@@ -275,6 +275,46 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
     end
   end
 
+  describe "Eldan EMP (34168, quest 6585)" do
+    # Its Proxy 67199 (aimed at the primary target) casts 34169 at the field unit; 34169 has no
+    # telegraph, so its CCStateSet and Damage rows (telegraph targets) take Spell4AoeTargetConstraints
+    # 277's units: 3, within 5 m of the point (Spell.AoeTargets).
+    test "the pulse at the field unit takes the 3 nearest foes within 5 m of the point" do
+      {caster, actions} = cast(%{spell4_id: 34_168, client_cast_id: 7, ground_position: @point})
+      field = field(actions)
+      {px, py, pz} = @point
+
+      foes =
+        for {n, dx} <- [{1, 1.0}, {2, 2.0}, {3, 3.0}, {4, 4.0}, {5, 9.0}],
+            do: creature(0x4000_0010 + n, 31_000, {px + dx, py, pz}) |> Map.put(:faction, 170)
+
+      units = [FieldUnit.unit(field) | foes]
+
+      {caster, actions} = Caster.execute(caster, cast_id(actions), player(), 3_000, world(units))
+
+      # The proxied pulse: aimed at the field unit, placed at the point.
+      [pulse] =
+        for {_, :server_spell_start, bin} <- actions,
+            s = Decode.start(bin),
+            s.spell4_id == 34_169,
+            do: s
+
+      assert pulse.primary_target_id == field.guid
+      assert pulse.field_position == @point
+
+      {_caster, actions} =
+        Caster.execute(caster, pulse.server_unique_id, player(), 3_000, world(units))
+
+      damaged = for {:damage, guid, _} <- actions, uniq: true, do: guid
+      cc = for {:apply_aura, guid, %{cc_state: 9}} <- actions, uniq: true, do: guid
+      nearest = Enum.map(Enum.take(foes, 3), & &1.guid)
+
+      assert Enum.sort(damaged) == Enum.sort(nearest)
+      assert Enum.sort(cc) == Enum.sort(nearest)
+      check_packets(actions)
+    end
+  end
+
   describe "missile timing (Spell.Missile, 0x140543460)" do
     # A Heal row flagged 0x1 aimed at the caster (the shape of Spell4Effects 78168) on Fear Fetish
     # Mojo, whose first missile is the water ball 6558 (20 m/s, minMissileSpeed 20): the client

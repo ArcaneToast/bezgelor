@@ -129,6 +129,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorWorld.Zone.ClientSideInteractions
 
   alias BezgelorWorld.Spell.{
+    AoeTargets,
     AuraEffects,
     CastMethod,
     Charges,
@@ -2055,6 +2056,17 @@ defmodule BezgelorWorld.Spell.Caster do
         else: telegraphed
 
     telegraphed = Enum.map(telegraphed, fn {_t, _guid, target} -> target end)
+
+    # A cast placed at a point with no telegraph takes its "telegraph" targets by the spell's AoE
+    # target constraints round the point (Spell.AoeTargets).
+    telegraphed =
+      if telegraphs == [],
+        do:
+          Enum.map(
+            AoeTargets.select(cast, unit, world, &can_damage?/2),
+            &target(@target_telegraph, &1)
+          ),
+        else: telegraphed
 
     # A creature's spell with no telegraph at all whose effects aim at
     # "telegraph" targets (the Bruiser Bot's Crush: a channel proxying its hit,

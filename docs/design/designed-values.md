@@ -423,6 +423,13 @@ Within each area the most gameplay-relevant entries come first.
   carry it and the point on. Basis: docs/research/2026-10-21-ground-targeted-casts.md, "The
   field unit". Where: `spell/field_unit.ex` (`@max_lifetime_ms`), `spell/caster.ex`
   `field_unit/4`, `field_unit_gone/1`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
+- **A cast placed at a point with no telegraph takes its telegraph targets by its AoE target
+  constraints** (Spell4 spell4AoeTargetConstraintsId: Tether Mine's tether 38861, 1 unit in 0-5
+  m; Eldan EMP's 34169, 3 units in 0-5 m): the units within the row's range of the point and
+  arc of the caster's facing that the caster may hurt, nearest first, at most `targetCount`; the
+  row's `targetSelection` is not read, and casts without a point keep the strict reading (no
+  telegraph, no telegraph targets). Basis: the rows and the tooltips ("The first foe that walks
+  into the mine will be Tethered"). Where: `spell/aoe_targets.ex`. Status: designed.
 - **SpellEffectImmunity (79) does not stop the holder's own effects**: rows
   from other casters of the type in dataBits00 leave it out, a Damage row with
   CombatLogImmune; its own spells still land on it (a boss's "Immune to
