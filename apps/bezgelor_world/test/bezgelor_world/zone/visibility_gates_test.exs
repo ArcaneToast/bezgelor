@@ -40,6 +40,67 @@ defmodule BezgelorWorld.Zone.VisibilityGatesTest do
     assert VisibilityGates.shown?(19_189, achieved)
   end
 
+  describe "a copy the zone does not have" do
+    # Sergeant Kormak of Tremor Ridge: 16664 until "He's the Brains" (3765) is achieved (gate
+    # 6904: 3765 not taken or accepted), then 21263 (6910: achieved or completed), who takes it in
+    # too. The captured world has no spawn of 21263.
+    @kormak 16_664
+    @kormak_after 21_263
+    @hes_the_brains 3765
+
+    test "the copy the zone has stands in for the hand-in" do
+      zone = zone_of([@kormak])
+      gates = %{@kormak => 6904}
+
+      refute MapSet.member?(
+               VisibilityGates.hidden(zone, gates, log(@hes_the_brains, :achieved)),
+               0
+             )
+
+      # Handed in: nobody needs him, and his gate hides him.
+      assert MapSet.member?(
+               VisibilityGates.hidden(zone, gates, log(@hes_the_brains, :completed)),
+               0
+             )
+    end
+
+    test "with both copies in the zone, the gate decides" do
+      zone = zone_of([@kormak, @kormak_after])
+      gates = %{@kormak => 6904, @kormak_after => 6910}
+
+      assert VisibilityGates.hidden(zone, gates, log(@hes_the_brains, :achieved)) ==
+               MapSet.new([0])
+    end
+
+    # Conservationist Caius: 26119 is hidden while "Delivering the Bad News" (5914) is accepted and
+    # its objective 1 ("Eavesdrop on Caius's conversation", TargetGroup 8159 = 26119) is not done;
+    # 26997, his vignette copy, is shown then (12252). Objective 1 follows objective 0 (sequential).
+    test "an open objective's only target stands in, a later one's does not" do
+      zone = zone_of([26_119, 26_997])
+      gates = %{26_119 => 12_251, 26_997 => 12_252}
+      {:ok, accepted, _} = QuestLog.force_accept(QuestLog.new(), 5914)
+
+      # On objective 0 ("Report to Caius", the vignette copy): 26119 is not needed yet.
+      assert VisibilityGates.hidden(zone, gates, accepted) == MapSet.new([0])
+
+      on_objective_1 = progress(accepted, 5914, [1, 0, 0, 0, 0])
+      assert VisibilityGates.hidden(zone, gates, on_objective_1) == MapSet.new()
+    end
+
+    test "the chain /c quest prep completes reaches the step a giver is shown at" do
+      # Arwick Redleaf (27732), the only giver of "Arwick's Revenge" (6310), is shown once
+      # "Everything You Ever Wanted to Know" (8784) is achieved or completed (10009).
+      assert {:ok, chain, false} = BezgelorWorld.Quest.Chain.required(6310)
+      assert 8784 in chain
+      refute VisibilityGates.shown?(10_009, QuestLog.new([]))
+
+      assert VisibilityGates.shown?(
+               10_009,
+               QuestLog.new(for id <- chain, do: %{id: id, state: 3, objectives: []})
+             )
+    end
+  end
+
   describe "at the Exo-Lab" do
     setup do
       id = 72_500 + System.unique_integer([:positive])
@@ -106,9 +167,26 @@ defmodule BezgelorWorld.Zone.VisibilityGatesTest do
   end
 
   # (5861 has no objectives: it is achieved as it is taken.)
-  defp log(quest_id, :achieved),
-    do:
-      QuestLog.new([
-        %{id: quest_id, state: QuestLog.state(:achieved), flags: 2, objectives: [], reset: nil}
-      ])
+  defp log(quest_id, state) when state in [:achieved, :completed] do
+    {:ok, info} = BezgelorWorld.Quest.Info.get(quest_id)
+    goals = Enum.map(info.objectives, &BezgelorWorld.Quest.Info.max_progress/1)
+
+    QuestLog.new([
+      %{id: quest_id, state: QuestLog.state(state), flags: 2, objectives: goals, reset: nil}
+    ])
+  end
+
+  defp progress(log, quest_id, objectives) do
+    quest = Map.fetch!(log.quests, quest_id)
+    QuestLog.new([%{quest | objectives: objectives}])
+  end
+
+  # A zone of one unit per creature, unit ids from 0.
+  defp zone_of(creature_ids),
+    do: %{
+      creatures:
+        Map.new(Enum.with_index(creature_ids), fn {id, i} ->
+          {i, %{entity: %{creature_id: id}}}
+        end)
+    }
 end

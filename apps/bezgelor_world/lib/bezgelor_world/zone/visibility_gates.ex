@@ -18,12 +18,16 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
 
   The zone indexes its creatures' gates when it loads (`index/1`, the creature ids that
   have one) and works out, for a player's quest log, which of its units that player does
-  not see (`hidden/3`).
+  not see (`hidden/3`). A gated unit the player needs now, whose copy for the player's step
+  the zone does not have, stays in view (`stand_ins/3`).
   """
 
   alias BezgelorData.Store
+  alias BezgelorWorld.Quest.{Info, ObjectiveRules, QuestLog, Relations}
   alias BezgelorWorld.Spell.Prerequisite
 
+  @accepted 1
+  @achieved 2
   @quest_types [6, 68, 43, 22, 23, 33, 34, 35, 36]
   @nested 11
   @max_depth 4
@@ -68,18 +72,88 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
 
   @doc """
   The units of `zone_creatures` a player with quest log `log` does not see: those of a
-  creature in `gates` (`index/1`) whose gate the log does not meet.
+  creature in `gates` (`index/1`) whose gate the log does not meet, unless the creature
+  stands in for a copy the zone does not have (`stand_ins/3`).
   """
   @spec hidden(map(), map(), struct()) :: MapSet.t()
   def hidden(_zone_creatures, gates, _log) when map_size(gates) == 0, do: MapSet.new()
 
   def hidden(%{creatures: creatures}, gates, log) do
-    shown = for {id, prerequisite} <- gates, into: %{}, do: {id, shown?(prerequisite, log)}
+    gated_out =
+      for {id, prerequisite} <- gates, not shown?(prerequisite, log), into: MapSet.new(), do: id
 
-    for {unit_id, creature} <- creatures,
-        Map.get(shown, creature_id(creature), true) == false,
-        into: MapSet.new(),
-        do: unit_id
+    if MapSet.size(gated_out) == 0 do
+      MapSet.new()
+    else
+      present =
+        for {_unit_id, creature} <- creatures,
+            id = creature_id(creature),
+            id != nil,
+            into: MapSet.new(),
+            do: id
+
+      out =
+        MapSet.difference(
+          gated_out,
+          stand_ins(gated_out, MapSet.difference(present, gated_out), log)
+        )
+
+      for {unit_id, creature} <- creatures,
+          MapSet.member?(out, creature_id(creature)),
+          into: MapSet.new(),
+          do: unit_id
+    end
+  end
+
+  @doc """
+  The creatures of `hidden_ids` (gated out for quest log `log`) that the player needs now and
+  that no creature of `shown_ids` (the zone's others) can serve: a receiver of a quest the
+  player has achieved (unless the communicator takes it in), or a creature an open objective of
+  an accepted quest names (`Quest.ObjectiveRules.matches?/3`, as a kill, a use or a talk).
+
+  A gate shows the copy of an NPC for one step of a story, and the next step's copy takes over
+  (Sergeant Kormak of Tremor Ridge is 16664 until "He's the Brains" 3765 is achieved, then 21263,
+  who takes it in). Where the zone does not have the copy for the player's step (the captured
+  world has no spawn of 21263, nor of 53295, Rogum's escort copy for "Touring Woodhaven" 9087),
+  the copy it has stands in for it, as it did before the gates were applied, so the step can
+  still be done. Designed (docs/design/designed-values.md, Quests:
+  "Quest-state copies of an NPC").
+  """
+  @spec stand_ins(MapSet.t(), MapSet.t(), struct()) :: MapSet.t()
+  def stand_ins(hidden_ids, shown_ids, log) do
+    active = QuestLog.active(log)
+
+    receivers =
+      for %{id: quest_id, state: @achieved} <- active,
+          {:ok, info} <- [Info.get(quest_id)],
+          not Info.communicator_received?(info),
+          ids = Relations.receivers(quest_id),
+          not Enum.any?(ids, &MapSet.member?(shown_ids, &1)),
+          id <- ids,
+          MapSet.member?(hidden_ids, id),
+          do: id
+
+    targets =
+      for %{id: quest_id, state: @accepted} <- active,
+          {:ok, info} <- [Info.get(quest_id)],
+          {objective, index} <- Enum.with_index(info.objectives),
+          needed = Enum.filter(hidden_ids, &names?(objective, &1)),
+          needed != [],
+          QuestLog.objective_active?(log, quest_id, index),
+          not Enum.any?(shown_ids, &names?(objective, &1)),
+          id <- needed,
+          do: id
+
+    MapSet.new(receivers ++ targets)
+  end
+
+  defp names?(objective, creature_id) do
+    groups = Relations.target_groups(creature_id)
+
+    Enum.any?(
+      [:kill, :activate, :interact],
+      &ObjectiveRules.matches?(objective, {&1, creature_id}, groups)
+    )
   end
 
   defp quest_only?(_id, 0), do: false
