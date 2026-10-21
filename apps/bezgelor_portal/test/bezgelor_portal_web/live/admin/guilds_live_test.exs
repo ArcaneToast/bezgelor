@@ -91,8 +91,10 @@ defmodule BezgelorPortalWeb.Admin.GuildsLiveTest do
 
     @tag permissions: ["characters.view"]
     test "needs guilds.view", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/guilds")
-      assert html =~ "You need the guilds.view permission"
+      assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+               live(conn, ~p"/admin/guilds")
+
+      assert message =~ "guilds.view"
     end
   end
 

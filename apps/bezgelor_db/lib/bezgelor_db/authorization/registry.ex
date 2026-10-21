@@ -104,13 +104,12 @@ defmodule BezgelorDb.Authorization.Registry do
     {"characters.manage_bank", "items", "economy",
      "Put items in a character's bank, move them to the bags, set the bank bag slots"},
     {"collections.grant_mounts", "items", "economy",
-     "Add mounts to collection, summon any mount"},
+     "Add mounts, vanity pets and pet flair to collection, summon any mount or pet"},
     {"collections.grant_costumes", "items", "economy", "Unlock costume pieces and dyes"},
-    {"collections.grant_pets", "items", "economy",
-     "Unlock vanity pets and pet flair, summon any vanity pet"},
 
     # -- economy ---------------------------------------------------------------
     {"economy.grant_currency", "economy", "economy", "Gift gold or other currencies"},
+    {"characters.modify_currency", "economy", "economy", "Add/subtract a character's currency (character page)"},
     {"economy.grant_items", "economy", "economy",
      "Send items via system mail, put materials in a supply satchel"},
     {"economy.grant_rewards", "economy", "economy",

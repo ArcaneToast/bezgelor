@@ -1,7 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.EventsLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
 
-  @moduletag permissions: ["server.view_logs", "events.manage"]
+  @moduletag permissions: ["server.view_logs", "events.manage", "characters.view"]
 
   import Ecto.Query
 

@@ -82,8 +82,10 @@ defmodule BezgelorPortalWeb.Admin.HousingLiveTest do
 
     @tag permissions: ["characters.view"]
     test "needs housing.view", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/housing")
-      assert html =~ "You need the housing.view permission"
+      assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+               live(conn, ~p"/admin/housing")
+
+      assert message =~ "housing.view"
     end
   end
 

@@ -207,7 +207,7 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
       assert compose(view, %{"recipients" => t.name}) =~ "Mail sent to 1"
     end
 
-    @tag permissions: ["server.view_logs"]
+    @tag permissions: ["mail.view_log"]
     test "without mail.send_system nothing is sent", %{conn: conn} do
       t = character("Nope")
       {:ok, view, _} = live(conn, ~p"/admin/mail")
@@ -458,8 +458,10 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
     test "needs characters.view_mail", %{conn: conn} do
       t = character("Private")
 
-      assert {:error, {:live_redirect, %{to: "/admin/characters"}}} =
+      assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
                live(conn, ~p"/admin/characters/#{t.id}/mail")
+
+      assert message =~ "characters.view_mail"
     end
 
     @tag permissions: @all_mail
@@ -511,8 +513,9 @@ defmodule BezgelorPortalWeb.Admin.MailLiveTest do
   end
 
   test "the sidebar links to the mail pages for admins with the permissions", %{conn: conn} do
-    # AdminLiveCase's default permission is only server.view_logs
-    {:ok, _view, html} = live(conn, ~p"/admin/mail")
+    # AdminLiveCase's default permission is only server.view_logs: no mail links, no mail page
+    {:ok, _view, html} = live(conn, ~p"/admin")
     refute html =~ "Send System Mail"
+    assert {:error, {:redirect, %{to: "/admin"}}} = live(conn, ~p"/admin/mail")
   end
 end

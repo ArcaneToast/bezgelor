@@ -55,6 +55,7 @@ defmodule BezgelorPortalWeb.SignedInPagesTest do
     assert html =~ ~s(href="/privacy")
   end
 
+  @tag permissions: ["server.view_logs", "economy.view_stats"]
   test "the economy page links to the marketplace instead of saying it is missing", %{conn: conn} do
     {:ok, _view, html} = live(conn, ~p"/admin/economy")
     assert html =~ ~s(href="/admin/marketplace")

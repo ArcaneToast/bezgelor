@@ -19,8 +19,10 @@ defmodule BezgelorPortalWeb.Live.Hooks do
   - `:fetch_current_account` - Loads the current account if logged in (does not require auth)
   - `:require_auth` - Requires authentication, redirects to login if not authenticated
   - `:require_admin` - Requires authentication AND at least one admin permission AND TOTP enabled
+  - `:require_admin_page` - `:require_admin`, and the key the page declares in
+    `BezgelorPortalWeb.AdminPages` (every admin LiveView route uses it)
   - `{:require_permission, key}` - `:require_admin`, and the permission `key` (Phoenix LiveDashboard
-    and the metrics pages use `"server.view_metrics"`)
+    uses `"server.view_metrics"`)
   """
 
   import Phoenix.LiveView
@@ -28,6 +30,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
 
   alias BezgelorDb.{Accounts, Authorization}
   alias BezgelorPortal.TOTP
+  alias BezgelorPortalWeb.AdminPages
 
   @session_key :current_account_id
 
@@ -101,6 +104,32 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     end
   end
 
+  def on_mount(:require_admin_page, params, session, socket) do
+    case on_mount(:require_admin, params, session, socket) do
+      {:cont, socket} ->
+        keys =
+          socket.assigns.current_account
+          |> Authorization.get_account_permissions()
+          |> Enum.map(& &1.key)
+
+        if AdminPages.allowed?(socket.view, keys) do
+          {:cont, socket}
+        else
+          requirement = describe(AdminPages.requirement(socket.view))
+
+          socket =
+            socket
+            |> put_flash(:error, "You don't have the #{requirement} permission.")
+            |> redirect(to: "/admin")
+
+          {:halt, socket}
+        end
+
+      {:halt, socket} ->
+        {:halt, socket}
+    end
+  end
+
   def on_mount({:require_permission, key}, params, session, socket) do
     case on_mount(:require_admin, params, session, socket) do
       {:cont, socket} ->
@@ -120,6 +149,10 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     end
   end
 
+  defp describe(nil), do: "page's"
+  defp describe(:staff), do: "admin"
+  defp describe(keys), do: keys |> List.wrap() |> Enum.join(" or ")
+
   defp assign_current_account(socket, session) do
     case session[@session_key] || session["current_account_id"] do
       nil ->
@@ -131,38 +164,10 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     end
   end
 
-  # Admin permissions that grant access to the admin panel
-  @admin_permissions [
-    "users.view",
-    "users.ban",
-    "characters.view",
-    "characters.modify_items",
-    "economy.view_stats",
-    "economy.view_transactions",
-    "events.broadcast_message",
-    "server.view_logs",
-    "server.view_metrics",
-    "server.set_log_levels",
-    "chat.view_logs",
-    "chat.mute",
-    "chat.whisper",
-    "admin.manage_roles",
-    "admin.view_audit_log",
-    "characters.view_mail",
-    "mail.send_system",
-    "mail.view_log",
-    "loot.view",
-    "guilds.view",
-    "market.view",
-    "stream.view",
-    "trades.view",
-    "store.view",
-    "bugs.view",
-    "memories.view"
-  ]
-
+  # Any staff permission (every declared key but the account entitlements) opens the admin panel;
+  # each page then needs its own key (BezgelorPortalWeb.AdminPages).
   defp has_admin_access?(account) do
-    Authorization.has_any_permission?(account, @admin_permissions)
+    Authorization.has_any_permission?(account, BezgelorDb.Authorization.Registry.staff_keys())
   end
 
   # Server status helpers

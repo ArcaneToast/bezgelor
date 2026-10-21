@@ -121,7 +121,9 @@ defmodule BezgelorPortalWeb.Admin.LootLiveTest do
   test "without loot.view the page says so", %{conn: conn} do
     other = admin_account(["server.view_logs"])
     conn = conn |> recycle() |> Phoenix.ConnTest.init_test_session(%{current_account_id: other.id})
-    {:ok, _view, html} = live(conn, ~p"/admin/loot")
-    assert html =~ "You need the loot.view permission"
+    assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+             live(conn, ~p"/admin/loot")
+
+    assert message =~ "loot.view"
   end
 end

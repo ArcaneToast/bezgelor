@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.Admin.ServerLiveTest do
   use BezgelorPortalWeb.AdminLiveCase, async: false
   @moduletag :no_client_data
+  @moduletag permissions: ["server.view_logs", "events.broadcast_message", "server.kick_players"]
 
   alias BezgelorDb.Authorization
   alias BezgelorProtocol.PacketReader
@@ -98,6 +99,20 @@ defmodule BezgelorPortalWeb.Admin.ServerLiveTest do
 
     assert_receive {:disconnect, "Kicked by administrator"}
     assert [%{action: "server.kick_player"}] = Authorization.list_audit_log(admin_id: admin.id)
+  end
+
+  @tag permissions: ["server.view_logs"]
+  test "the page alone does not kick or broadcast", %{conn: conn, admin: admin} do
+    account_id = online_player("Stays")
+    {:ok, view, _html} = live(conn, ~p"/admin/server")
+
+    assert render_click(view, "kick_player", %{"id" => to_string(account_id)}) =~ "server.kick_players"
+    assert render_click(view, "kick_all", %{}) =~ "server.kick_players"
+    assert render_click(view, "send_broadcast", %{"message" => "Hello"}) =~ "events.broadcast_message"
+
+    refute_received {:disconnect, _}
+    refute_received {:send_packet, :server_realm_broadcast, _}
+    assert Authorization.list_audit_log(admin_id: admin.id) == []
   end
 
   @tag permissions: []

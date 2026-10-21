@@ -3,10 +3,12 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
   Admin LiveView for role management.
 
   Features:
-  - List all roles with permission counts
-  - Create new roles
-  - Edit role permissions
+  - List all roles with their rule and permission counts
+  - Create new roles (each starts with an empty rule: nothing until edited)
+  - Edit a role's rule (BezgelorPortalWeb.Admin.RoleEditLive)
   - Delete non-protected roles
+
+  Roles are rules over the permissions' risk tiers and domains (docs/design/roles-and-permissions.md).
   """
   use BezgelorPortalWeb, :live_view
 
@@ -33,7 +35,9 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
       <div class="flex items-center justify-between">
         <div>
           <h1 class="text-2xl font-bold">Role Management</h1>
-          <p class="text-base-content/70">Manage admin roles and permissions</p>
+          <p class="text-base-content/70">
+            Each role is a rule: the risk tiers and domains it gets, plus keys included or excluded one by one
+          </p>
         </div>
         <button
           :if={"roles.create" in get_permission_keys(@current_account)}
@@ -59,7 +63,7 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
       <!-- Create Modal -->
       <.modal :if={@show_create_modal} id="create-role-modal" show on_cancel={JS.push("hide_create_modal")}>
         <:title>Create New Role</:title>
-        <form phx-submit="create_role" class="space-y-4">
+        <form id="create-role-form" phx-submit="create_role" class="space-y-4">
           <div class="form-control">
             <label class="label">
               <span class="label-text">Role Name</span>
@@ -111,7 +115,7 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
           <div>
             <h3 class="card-title text-lg">
               {@role.name}
-              <span :if={@role.protected} class="badge badge-warning badge-sm">Protected</span>
+              <span :if={@role.protected} class="badge badge-warning badge-sm">Built-in</span>
             </h3>
             <p class="text-sm text-base-content/70 mt-1">
               {@role.description || "No description"}
@@ -120,6 +124,10 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
         </div>
 
         <div class="mt-4 space-y-2">
+          <div class="flex items-center gap-2 text-sm">
+            <.icon name="hero-funnel" class="size-4 text-base-content/50" />
+            <span>{@role.rule}</span>
+          </div>
           <div class="flex items-center gap-2 text-sm">
             <.icon name="hero-key" class="size-4 text-base-content/50" />
             <span>{@role.permission_count} permissions</span>
@@ -174,7 +182,8 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
 
     attrs = %{
       name: params["name"],
-      description: params["description"]
+      description: params["description"],
+      rule: %{}
     }
 
     case Authorization.create_role(attrs) do
@@ -237,6 +246,7 @@ defmodule BezgelorPortalWeb.Admin.RolesLive do
         name: role.name,
         description: role.description,
         protected: role.protected,
+        rule: if(role.rule, do: BezgelorDb.Authorization.Rules.describe(role.rule), else: "a list made by hand"),
         permission_count: length(permissions),
         user_count: users
       }

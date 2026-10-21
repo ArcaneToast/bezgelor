@@ -56,8 +56,10 @@ defmodule BezgelorPortalWeb.Admin.MarketplaceLiveTest do
   describe "the page" do
     @tag permissions: ["characters.view"]
     test "needs market.view", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/marketplace")
-      assert html =~ "You need the market.view permission"
+      assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+               live(conn, ~p"/admin/marketplace")
+
+      assert message =~ "market.view"
     end
 
     @tag permissions: @all

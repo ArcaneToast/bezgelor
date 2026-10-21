@@ -6,7 +6,11 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
   - Filterable by admin, action type, target, date range
   - Paginated results
   - Detail expansion for JSON details
-  - Export to CSV/JSON
+  - Export to CSV/JSON (`admin.export_audit_log`)
+
+  The page needs `admin.view_audit_log` (`read` tier: moderators and game masters see it).
+  Privileged chat commands are here too, as `gm_command.<verb>` with the command line, the
+  permission it needs and the outcome (filter with `gm_command.*`).
   """
   use BezgelorPortalWeb, :live_view
 
@@ -16,9 +20,13 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    can_export =
+      Authorization.has_permission?(socket.assigns.current_account, "admin.export_audit_log")
+
     {:ok,
      assign(socket,
        page_title: "Audit Log",
+       can_export: can_export,
        entries: [],
        page: 1,
        has_more: false,
@@ -67,7 +75,7 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
           <h1 class="text-2xl font-bold">Audit Log</h1>
           <p class="text-base-content/70">View admin action history</p>
         </div>
-        <div class="flex gap-2">
+        <div :if={@can_export} class="flex gap-2">
           <button type="button" class="btn btn-outline btn-sm" phx-click="export_csv">
             <.icon name="hero-document-arrow-down" class="size-4" />
             Export CSV
@@ -104,7 +112,7 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
                 type="text"
                 name="action"
                 value={@action_filter}
-                placeholder="e.g., user.*, character.set_level"
+                placeholder="e.g., user.*, gm_command.*"
                 class="input input-bordered input-sm"
               />
             </div>
@@ -302,6 +310,9 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
   end
 
   @impl true
+  def handle_event("export_csv", _, %{assigns: %{can_export: false}} = socket),
+    do: {:noreply, put_flash(socket, :error, "You don't have the admin.export_audit_log permission.")}
+
   def handle_event("export_csv", _, socket) do
     entries = get_all_filtered_entries(socket.assigns)
     csv = entries_to_csv(entries)
@@ -316,6 +327,9 @@ defmodule BezgelorPortalWeb.Admin.AuditLogLive do
   end
 
   @impl true
+  def handle_event("export_json", _, %{assigns: %{can_export: false}} = socket),
+    do: {:noreply, put_flash(socket, :error, "You don't have the admin.export_audit_log permission.")}
+
   def handle_event("export_json", _, socket) do
     entries = get_all_filtered_entries(socket.assigns)
     json = Jason.encode!(Enum.map(entries, &entry_to_map/1), pretty: true)

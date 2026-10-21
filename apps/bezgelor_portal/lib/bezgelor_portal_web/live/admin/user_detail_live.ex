@@ -176,7 +176,7 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
               <% end %>
 
               <button
-                :if={"admin.manage_roles" in @permissions}
+                :if={"admin.assign_roles" in @permissions}
                 type="button"
                 class="btn btn-outline btn-sm"
                 phx-click="show_role_modal"
@@ -599,6 +599,12 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
 
   @impl true
   def handle_event("toggle_role", %{"role-id" => role_id}, socket) do
+    if "admin.assign_roles" in socket.assigns.permissions,
+      do: toggle_role(role_id, socket),
+      else: {:noreply, put_flash(socket, :error, "You don't have the admin.assign_roles permission.")}
+  end
+
+  defp toggle_role(role_id, socket) do
     admin = socket.assigns.current_account
     user = socket.assigns.user
     role_id = String.to_integer(role_id)
@@ -618,12 +624,9 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
            |> put_flash(:info, "Role '#{role.name}' removed")
            |> assign(user_roles: Authorization.get_account_roles(user))}
         else
-          # Check TOTP requirement for admin roles
-          role_has_admin_perms = Enum.any?(role.permissions, fn p ->
-            String.starts_with?(p.key, "admin.") or
-            String.starts_with?(p.key, "users.") or
-            String.starts_with?(p.key, "characters.")
-          end)
+          # A role with any staff permission (BezgelorDb.Authorization.Registry) needs 2FA.
+          staff_keys = BezgelorDb.Authorization.Registry.staff_keys()
+          role_has_admin_perms = Enum.any?(role.permissions, &(&1.key in staff_keys))
 
           if role_has_admin_perms and is_nil(user.totp_enabled_at) do
             {:noreply, put_flash(socket, :error, "User must enable 2FA before receiving admin roles")}

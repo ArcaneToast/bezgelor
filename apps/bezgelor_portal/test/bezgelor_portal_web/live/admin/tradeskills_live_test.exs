@@ -53,8 +53,10 @@ defmodule BezgelorPortalWeb.Admin.TradeskillsLiveTest do
 
     @tag permissions: ["characters.view"]
     test "needs tradeskills.view", %{conn: conn} do
-      {:ok, _view, html} = live(conn, ~p"/admin/tradeskills")
-      assert html =~ "You need the tradeskills.view permission"
+      assert {:error, {:redirect, %{to: "/admin", flash: %{"error" => message}}}} =
+               live(conn, ~p"/admin/tradeskills")
+
+      assert message =~ "tradeskills.view"
     end
   end
 

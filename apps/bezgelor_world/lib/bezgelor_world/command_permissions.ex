@@ -57,7 +57,7 @@ defmodule BezgelorWorld.CommandPermissions do
     {"reputation", "characters.modify_reputation", [{["list"], "characters.view"}]},
     {"costume", "collections.grant_costumes", [{["list"], "characters.view"}]},
     {"dye", "collections.grant_costumes", [{["list"], "characters.view"}]},
-    {"pet", "collections.grant_pets", [{["list"], "characters.view"}]},
+    {"pet", "collections.grant_mounts", [{["list"], "characters.view"}]},
     {"tradeskill", "economy.grant_items",
      [
        {[:end], "characters.view"},

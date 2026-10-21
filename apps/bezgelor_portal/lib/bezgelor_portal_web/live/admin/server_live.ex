@@ -32,6 +32,10 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
      socket
      |> assign(
        page_title: "Server Operations",
+       permissions:
+         socket.assigns.current_account
+         |> Authorization.get_account_permissions()
+         |> Enum.map(& &1.key),
        active_tab: :status,
        broadcast_form: %{"message" => "", "target" => "all", "tier" => "medium"},
        tiers: @tiers,
@@ -249,7 +253,30 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
     {:noreply, assign(socket, active_tab: String.to_existing_atom(tab))}
   end
 
+  # Broadcasting needs events.broadcast_message, kicking server.kick_players (the page itself
+  # server.view_logs, BezgelorPortalWeb.AdminPages).
   def handle_event("send_broadcast", %{"message" => message} = params, socket) do
+    if "events.broadcast_message" in socket.assigns.permissions,
+      do: send_broadcast(message, params, socket),
+      else: denied(socket, "events.broadcast_message")
+  end
+
+  def handle_event("kick_player", params, socket) do
+    if "server.kick_players" in socket.assigns.permissions,
+      do: kick_player(params, socket),
+      else: denied(socket, "server.kick_players")
+  end
+
+  def handle_event("kick_all", _params, socket) do
+    if "server.kick_players" in socket.assigns.permissions,
+      do: kick_all(socket),
+      else: denied(socket, "server.kick_players")
+  end
+
+  defp denied(socket, key),
+    do: {:noreply, put_flash(socket, :error, "You don't have the #{key} permission.")}
+
+  defp send_broadcast(message, params, socket) do
     message = String.trim(message)
     target = Map.get(params, "target", "all")
     tier = parse_tier(Map.get(params, "tier", "medium"))
@@ -277,7 +304,7 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
     end
   end
 
-  def handle_event("kick_player", %{"id" => id_str}, socket) do
+  defp kick_player(%{"id" => id_str}, socket) do
     admin = socket.assigns.current_account
 
     with {account_id, ""} <- Integer.parse(id_str),
@@ -290,7 +317,7 @@ defmodule BezgelorPortalWeb.Admin.ServerLive do
     end
   end
 
-  def handle_event("kick_all", _, socket) do
+  defp kick_all(socket) do
     players = socket.assigns.connected_players
     Enum.each(players, &Portal.kick_player(&1.account_id, "Server-wide kick by administrator"))
 

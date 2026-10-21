@@ -91,7 +91,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # Admin routes
   live_session :admin,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -171,7 +171,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # The game event stream (F12): explorer, dashboards, abuse alerts, debug recording.
   live_session :admin_stream,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "stream.view"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -184,7 +184,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # Player bug reports with their captured context and bead ids (docs/design/bug-reports.md).
   live_session :admin_bugs,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "bugs.view"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -195,7 +195,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # Login notices: server messages at character select and in game (docs/design/login-notices.md).
   live_session :admin_notices,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "events.broadcast_message"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -205,7 +205,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # What players remember of the original game, for the ground-truth workflow (docs/design/player-commands.md).
   live_session :admin_memories,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "memories.view"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -216,7 +216,7 @@ defmodule BezgelorPortalWeb.Router do
 
   # The player-to-player trade log (docs/research/2026-10-11-trade.md).
   live_session :admin_trades,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "trades.view"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
@@ -227,7 +227,7 @@ defmodule BezgelorPortalWeb.Router do
   # The storefront catalog, purchase log and account reward state
   # (docs/research/2026-10-12-storefront.md).
   live_session :admin_store,
-    on_mount: [{BezgelorPortalWeb.Live.Hooks, {:require_permission, "store.view"}}] do
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
     scope "/admin", BezgelorPortalWeb.Admin do
       pipe_through :browser
 
