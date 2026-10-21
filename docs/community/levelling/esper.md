@@ -6,36 +6,36 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 2 | 2 h 58 min | 46 | 374 | 687 | 5.9 h |
-| Dominion | 2 | 2 | 3 h 9 min | 47 | 367 | 786 | 6.3 h |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 0 | — | 38 | 94 | 380 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
-| 4 | 13 min | 4 min |
-| 5 | 20 min | 21 min |
-| 6 | 25 min | 33 min |
-| 7 | 40 min | 40 min |
-| 8 | 47 min | 51 min |
-| 9 | 1 h 4 min | 1 h 1 min |
-| 10 | 1 h 17 min | 1 h 16 min |
-| 11 | 1 h 25 min | 1 h 33 min |
-| 12 | 1 h 37 min | 1 h 57 min |
-| 13 | 2 h 3 min | 2 h 22 min |
-| 14 | 2 h 28 min | 2 h 45 min |
-| 15 | 2 h 52 min | 3 h 12 min |
+| 3 | 4 s | 8 s |
+| 4 | 13 min | 3 min |
+| 5 | 20 min | 29 min |
+| 6 | 25 min | 48 min |
+| 7 | 40 min | 1 h 3 min |
+| 8 | 47 min | 1 h 32 min |
+| 9 | 1 h 4 min | 1 h 54 min |
+| 10 | 1 h 17 min | 2 h 12 min |
+| 11 | 1 h 25 min | 2 h 37 min |
+| 12 | 1 h 37 min | 2 h 50 min |
+| 13 | 2 h 3 min | 3 h 53 min |
+| 14 | 2 h 28 min | — |
+| 15 | 2 h 52 min | — |
 
 ## What stopped it
 
 **Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** An objective would not count: 7 times (Skeech Incursion , The Face of Justice, Fragments of the Past). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** Turn in refused: 33 times (A Daring Escape, Heightened Security, Glitterfur Assistance). A path mission would not finish: 15 times. Event not finished: 5 times. An objective would not count: 4 times (Small Modifications, Wildwood Terraformer, Sobering Up). No live target: 3 times (quest 5625). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Holdout not started: 1 time.
 
 ## Abilities
 
@@ -59,18 +59,20 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 859 | 6% | 343712 |
-| Telekinetic Strike | damage | 1338 | 5% | 275688 |
-| Mind Over Body | heal | 806 | 6% | 168122 |
-| Telekinetic Strike | damage | 1327 | 4% | 133596 |
-| Reap | damage | 406 | 6% | 110294 |
-| Concentrated Blade Proxy | damage | 453 | 5% | 82344 |
-| Crush - Proxy | damage | 172 | 2% | 13099 |
+| Mind Burst | damage | 964 | 6% | 296149 |
+| Telekinetic Strike | damage | 1085 | 4% | 205607 |
+| Telekinetic Strike | damage | 1744 | 5% | 195955 |
+| Mind Over Body | heal | 746 | 4% | 132396 |
+| Reap | damage | 505 | 3% | 117111 |
+| Concentrated Blade Proxy | damage | 450 | 5% | 72643 |
+| Crush - Proxy | damage | 194 | 5% | 13188 |
+| Reverie - 5 Point Proxy | heal | 3 | 0% | 664 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-21 | bot 3 | 91079ec0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 38 | 94 | 61 | [report](../test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 20 | 185 | 19 | [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | reached 15 in 3 h 12 min | 15 | 22 | 181 | 12 | [report](../test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 13 | 194 | 31 | [report](../test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
@@ -93,35 +95,11 @@ Totals across 4 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Exile) on 2026-10-20, in 2 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md)
-* **Best level when it never reached 15:** every run of the current bot reached it.
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 13 (Dominion) on 2026-10-21. [report](../test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Automated Demolition | 2 |
-| an objective would not count | By Leaps and Bounds | 2 |
-| an objective would not count | Fiery Vengeance | 2 |
-| an objective would not count | Flush the Ambush | 2 |
-| an objective would not count | Following Orders | 2 |
-| an objective would not count | Fragments of the Past | 2 |
-| an objective would not count | Invasive Intelligence | 2 |
-| an objective would not count | Lost in Translation | 2 |
-| an objective would not count | Moodoo Voodoo | 2 |
-| an objective would not count | Support Training: Healing | 2 |
-| an objective would not count | The Face of Justice | 2 |
-| an objective would not count | Up, Up, and Away | 2 |
-| an objective would not count | Weapons of War | 2 |
-| an objective would not count | Wildwood Terraformer | 2 |
-| a quest item never arrived | quest 3769 | 2 |
-| a quest item never arrived | quest 4743 | 2 |
-| a quest item never arrived | quest 4771 | 2 |
-| a quest item never arrived | quest 4951 | 2 |
-| a quest item never arrived | quest 4982 | 2 |
-| a quest ability was missing | quest 6667 | 2 |
-| a kind of objective the bot can't do yet | Blinding Light | 2 |
-| a kind of objective the bot can't do yet | They're Back! | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

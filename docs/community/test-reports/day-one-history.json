@@ -1657,6 +1657,31 @@
       "blockers": 4,
       "issues": [],
       "report": "day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2c.json"
+    },
+    {
+      "date": "2026-10-21",
+      "commit": "91079ec0",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14462.2,
+      "result": "stopped",
+      "final_level": 13,
+      "deaths": 38,
+      "quests_completed": 94,
+      "quests_attempted": 134,
+      "blockers": 61,
+      "issues": [
+        92,
+        343,
+        344,
+        353
+      ],
+      "report": "day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.json"
     }
   ]
 }
