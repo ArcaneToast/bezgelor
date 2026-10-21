@@ -416,15 +416,19 @@ defmodule BezgelorWorld.Spell.Caster do
         result = cast_result(client_cast_id, spell4_id, @cast_result_spell_already_casting)
         release_parents(caster, [request], [result])
 
-      {:already_casting, _spell4_id} ->
+      {:already_casting, spell4_id} ->
+        log_refused(unit, request, "already casting spell4 #{spell4_id}")
         {caster, []}
 
       :error ->
+        log_refused(unit, request, "unknown spell")
         release_parents(caster, [request], [cast_result(client_cast_id, 0, @cast_result_spell_unknown)])
 
       # An item use is refused on the global cooldown, not queued: the item is
       # consumed when the cast executes (BezgelorWorld.ItemUse).
       {:error, @cast_result_spell_global_cooldown, channel} ->
+        log_refused(unit, request, "global cooldown (channel #{inspect(channel)})")
+
         if Map.get(request, :refuse_on_global_cooldown, false) do
           spell4_id = Map.get(request, :spell4_id, 0)
           release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, @cast_result_spell_global_cooldown)])
@@ -433,9 +437,20 @@ defmodule BezgelorWorld.Spell.Caster do
         end
 
       {:error, result, spell4_id} ->
+        log_refused(unit, request, "CastResult 0x#{Integer.to_string(result, 16)} for spell4 #{spell4_id}")
         release_parents(caster, [request], [cast_result(client_cast_id, spell4_id, result)])
     end
   end
+
+  # A creature's own cast (a script's, its Moment of Opportunity proxy, a self cast)
+  # that is refused or dropped says why at debug, since nothing else shows it.
+  defp log_refused(%{type: :creature} = unit, request, why) do
+    Logger.debug(
+      "[Cast] creature #{Map.get(unit, :guid)} cast of #{inspect(Map.get(request, :spell4_id) || Map.get(request, :spell4_base_id))} refused: #{why}"
+    )
+  end
+
+  defp log_refused(_unit, _request, _why), do: :ok
 
   @doc """
   A threshold spell's window may have expired: close it (ServerSpellThresholdClear)
