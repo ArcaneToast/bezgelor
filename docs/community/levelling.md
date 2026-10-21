@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Stalker | 15 in 2 h 5 min | 15 in 2 h 12 min | 19 | 371 |
 | 3 | Esper | 15 in 2 h 52 min | 15 in 3 h 12 min | 42 | 366 |
 | 4 | Warrior | stopped at 14 | 15 in 3 h 14 min | 65 | 357 |
-| 5 | Spellslinger | 15 in 3 h 33 min | stopped at 14 | 66 | 365 |
+| 5 | Spellslinger | 15 in 3 h 25 min | stopped at 14 | 65 | 367 |
 | 6 | Engineer | stopped at 14 | stopped at 12 | 68 | 290 |
 
 ### Awards
@@ -138,13 +138,13 @@ The latest round of the current bot, class against class.
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Ignite, with 9218 hits.
+The ability that hit the most times was Quick Draw - Impact Right, with 9697 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 756334 damage.
 The best critical-hit rate was Warrior, at 9% of 17885 hits.
 Yihwa won the most fights against the bots, 7 of them.
-The quest that took longest was Weapons of War, at 30 min (Spellslinger, Exile).
+The quest that took longest was Weapons of War, at 21 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 5 to 6 in 1 min.
-Across these runs: 2123 quests completed, 4302 creatures killed, 36.1 h played.
+Across these runs: 2125 quests completed, 4304 creatures killed, 35.9 h played.
 
 ## Levels 15–30
 
@@ -166,7 +166,7 @@ No runs yet: this band comes after the first release.
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
 
 <!-- levelling:generated:end -->

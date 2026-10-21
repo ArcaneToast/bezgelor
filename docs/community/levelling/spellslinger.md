@@ -6,11 +6,11 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 5 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 1 | 3 h 33 min | 78 | 311 | 576 | 7.6 h |
+| Exile | 3 | 2 | 3 h 29 min | 112 | 498 | 914 | 11.0 h |
 | Dominion | 2 | 1 | 3 h 38 min | 51 | 367 | 771 | 7.7 h |
 
 ## Time to each level
@@ -18,22 +18,22 @@ Totals across 4 runs of the current bot.
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 4 s | 6 s |
-| 4 | 9 min | 4 min |
-| 5 | 15 min | 24 min |
-| 6 | 22 min | 37 min |
-| 7 | 40 min | 45 min |
-| 8 | 50 min | 54 min |
-| 9 | 1 h 13 min | 1 h 4 min |
-| 10 | 1 h 28 min | 1 h 23 min |
-| 11 | 1 h 40 min | 1 h 45 min |
+| 4 | 11 min | 4 min |
+| 5 | 21 min | 24 min |
+| 6 | 28 min | 37 min |
+| 7 | 44 min | 45 min |
+| 8 | 52 min | 54 min |
+| 9 | 1 h 9 min | 1 h 4 min |
+| 10 | 1 h 22 min | 1 h 23 min |
+| 11 | 1 h 37 min | 1 h 45 min |
 | 12 | 1 h 54 min | 2 h 20 min |
-| 13 | 2 h 22 min | 3 h 4 min |
-| 14 | 2 h 50 min | 3 h 28 min |
-| 15 | 3 h 33 min | — |
+| 13 | 2 h 21 min | 3 h 4 min |
+| 14 | 2 h 49 min | 3 h 28 min |
+| 15 | 3 h 25 min | — |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4771). An objective would not count: 11 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). No spawn: 3 times (quest 10043). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). Oracle rejected: 1 time. A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** An objective would not count: 18 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4771). A quest ability was missing: 4 times (quest 6667, quest 7023). No live target: 3 times (quest 4987). No spawn: 3 times (quest 10043). A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** An objective would not count: 8 times (The Face of Justice, Fragments of the Past, Lost in Translation). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,21 +43,18 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Flame Burst | damage | 574 | 7% | 166475 |
-| Vitality Burst - C1 | heal | 1062 | 9% | 151588 |
-| Ignite - Final Tick | damage | 1086 | 9% | 137956 |
-| Quick Draw - Impact Right | damage | 2170 | 8% | 134834 |
-| Ignite | damage | 4087 | 7% | 99412 |
-| Quick Draw - Impact Right | damage | 3137 | 4% | 99412 |
-| Quick Draw - Impact Left | damage | 1395 | 7% | 86260 |
-| Quick Draw - Impact Left | damage | 2689 | 5% | 83703 |
-| Charged Shot - C1 | damage | 532 | 8% | 64409 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 27285 |
-| Charged Shot - C4 | damage | 32 | 6% | 19765 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 9% | 6142 |
-| Runic Healing | heal | 329 | 7% | 4336 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 10 | 10% | 1303 |
-| Vitality Burst - C2 | heal | 1 | 0% | 377 |
+| Quick Draw - Impact Right | damage | 4703 | 5% | 236007 |
+| Quick Draw - Impact Left | damage | 3555 | 6% | 170758 |
+| Flame Burst | damage | 488 | 5% | 168771 |
+| Vitality Burst - C1 | heal | 980 | 5% | 149037 |
+| Ignite - Final Tick | damage | 905 | 5% | 126001 |
+| Ignite | damage | 3579 | 5% | 98506 |
+| Charged Shot - C1 | damage | 500 | 4% | 65719 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28346 |
+| Charged Shot - C4 | damage | 35 | 0% | 25339 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 6% | 6367 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 8 | 12% | 1008 |
+| Vitality Burst - C2 | heal | 3 | 33% | 409 |
 
 **Dominion**
 
@@ -76,6 +73,7 @@ Totals across 4 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | reached 15 in 3 h 25 min | 15 | 34 | 187 | 29 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 3 h 33 min | 15 | 35 | 185 | 22 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 31 | 180 | 13 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | reached 15 in 3 h 31 min | 15 | 35 | 193 | 39 | [report](../test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
@@ -89,28 +87,36 @@ Totals across 4 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Spellslinger (Exile) on 2026-10-20, in 3 h 33 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md)
+* **Best time to 15:** Spellslinger (Exile) on 2026-10-20, in 3 h 25 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md)
 * **Best level when it never reached 15:** 14 (Dominion) on 2026-10-20. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md)
 
 ## What keeps coming back
 
 | Blocker | Quest | Runs |
 |---|---|---:|
-| no spawn | quest 10043 | 2 |
-| an objective would not count | By Leaps and Bounds | 2 |
+| no spawn | quest 10043 | 3 |
+| an objective would not count | By Leaps and Bounds | 3 |
+| an objective would not count | Moodoo Voodoo | 3 |
+| an objective would not count | Support Training: Healing | 3 |
+| an objective would not count | Up, Up, and Away | 3 |
+| an objective would not count | Weapons of War | 3 |
+| a quest item never arrived | quest 3769 | 3 |
+| a quest item never arrived | quest 4951 | 3 |
+| a quest ability was missing | quest 6667 | 3 |
+| a teleport failed | quest 10043 | 3 |
+| a kind of objective the bot can't do yet | They're Back! | 3 |
+| an objective would not count | Automated Demolition | 2 |
+| an objective would not count | Breakout | 2 |
+| an objective would not count | Fiery Vengeance | 2 |
+| an objective would not count | Following Orders | 2 |
 | an objective would not count | Fragments of the Past | 2 |
+| an objective would not count | Invasive Intelligence | 2 |
 | an objective would not count | Lost in Translation | 2 |
-| an objective would not count | Moodoo Voodoo | 2 |
-| an objective would not count | Support Training: Healing | 2 |
 | an objective would not count | The Face of Justice | 2 |
-| an objective would not count | Up, Up, and Away | 2 |
-| an objective would not count | Weapons of War | 2 |
-| a quest item never arrived | quest 3769 | 2 |
-| a quest item never arrived | quest 4951 | 2 |
-| a quest ability was missing | quest 6667 | 2 |
-| a teleport failed | quest 10043 | 2 |
+| a quest item never arrived | quest 4743 | 2 |
+| a quest item never arrived | quest 4771 | 2 |
+| a quest item never arrived | quest 4982 | 2 |
 | a kind of objective the bot can't do yet | Blinding Light | 2 |
-| a kind of objective the bot can't do yet | They're Back! | 2 |
 | a kind of objective the bot can't do yet | quest 3645 | 2 |
 
 [All classes and their leaderboards](../levelling.md)
