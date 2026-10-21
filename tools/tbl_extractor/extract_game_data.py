@@ -731,6 +731,15 @@ TABLE_CONFIG = {
         'transform': lambda records: [select_fields(r, SPELL4BASE_FIELDS) for r in records],
         'compact': True
     },
+    # The client-side interactions (castMethod 5 windows: yes/no, keypad, tapping and memory
+    # minigames): type, threshold, time limit (`duration`, ms), flags. Spell4Base
+    # clientSideInteractionId names the row.
+    'ClientSideInteraction.tbl': {
+        'output': 'ClientSideInteraction.json',
+        'key': 'clientsideinteraction',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # Quests (NexusForever QuestInfo/XpManager/AssetManager): XP per level and
     # the quest reward formula inputs, and target groups for group objectives.
     'XpPerLevel.tbl': {
@@ -1287,6 +1296,7 @@ SPELL4BASE_FIELDS = [
     'parameterAEAngle', 'parameterAEMaxAngle', 'parameterAEDistance', 'parameterAEMaxDistance',
     'spell4BaseIdPrerequisiteSpell', 'spell4SpellTypesIdSpellType', 'castMethod', 'school',
     'spellClass', 'weaponSlot', 'castBarType', 'classIdPlayer', 'targetingFlags', 'telegraphFlagsEnum',
+    'clientSideInteractionId',
 ]
 
 
