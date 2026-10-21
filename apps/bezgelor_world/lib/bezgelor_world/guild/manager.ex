@@ -542,6 +542,9 @@ defmodule BezgelorWorld.Guild.Manager do
           ranks: BezgelorWorld.Guild.Permissions.default_ranks(req.type, req.master_title, req.council_title, req.member_title)
         }
 
+        # The founder's queued write-behind credits land first, before the fee's transaction.
+        BezgelorDb.WriteBehind.flush(cid)
+
         case Guilds.create(attrs) do
           {:ok, row} ->
             guild = Store.from_row(row)

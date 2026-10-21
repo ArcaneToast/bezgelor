@@ -187,6 +187,9 @@ defmodule BezgelorWorld.Marketplace do
 
       opts = [settings: s, now: now, order_limit: Rules.order_limit(tier, ents), escrow: escrow]
 
+      # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+      BezgelorDb.WriteBehind.flush(ctx.character_id)
+
       case Marketplace.place_order(params, opts) do
         {:ok, r} ->
           {inventory_packets, deltas} = Process.delete(escrow_ref) || {[], []}
@@ -343,6 +346,9 @@ defmodule BezgelorWorld.Marketplace do
 
       escrow = fn -> take_listed_item(ctx.character_id, req.item_guid, escrow_ref) end
 
+      # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+      BezgelorDb.WriteBehind.flush(ctx.character_id)
+
       case Marketplace.post_auction(params, settings: s, now: now, listing_limit: Rules.listing_limit(tier, ents), escrow: escrow) do
         {:ok, r} ->
           {inventory_packets, deltas} = Process.delete(escrow_ref) || {[], []}
@@ -409,6 +415,9 @@ defmodule BezgelorWorld.Marketplace do
 
     with :ok <- check_open(ctx, :auction) do
       {tier, ents} = account(ctx)
+
+      # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+      BezgelorDb.WriteBehind.flush(ctx.character_id)
 
       case Marketplace.bid(req.auction_id, ctx.character_id, req.amount,
              settings: Rules.settings(),

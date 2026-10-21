@@ -73,10 +73,11 @@ defmodule BezgelorDb.WriteBehind do
       committed write-behind work. Nothing is corrupted: the database comes
       back as it was at an earlier commit.
     * Anything that moves value between characters or out of the game
-      (trades, mail, auctions, vendors, salvage, crafting, plug payments,
-      quest turn-ins) flushes the characters' queues first and writes
-      synchronously, so a crash can roll a player back but never duplicate an
-      item or credits.
+      (trades, mail, the marketplace, vendors, salvage, crafting, the guild
+      bank and registration fee, plug payments, quest turn-ins) flushes the
+      characters' queues before its transaction and writes synchronously, so
+      a crash can roll a player back but never duplicate an item or credits
+      (`BezgelorWorld.WriteBehind.NoDuplicateTest` checks each path).
 
   Settings (`config :bezgelor_db, :write_behind, ...`): `enabled` (default
   true; false runs every job at once in the caller, as before),

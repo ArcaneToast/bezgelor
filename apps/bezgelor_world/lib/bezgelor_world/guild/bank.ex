@@ -96,6 +96,9 @@ defmodule BezgelorWorld.Guild.Bank do
     cid = ctx.character_id
     now = DateTime.utc_now()
 
+    # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+    BezgelorDb.WriteBehind.flush(cid)
+
     result =
       Guilds.transaction(fn ->
         access = lock(gid, cid)
@@ -176,6 +179,9 @@ defmodule BezgelorWorld.Guild.Bank do
   def withdraw(ctx, gid, req) do
     cid = ctx.character_id
     now = DateTime.utc_now()
+
+    # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+    BezgelorDb.WriteBehind.flush(cid)
 
     result =
       Guilds.transaction(fn ->
@@ -324,6 +330,9 @@ defmodule BezgelorWorld.Guild.Bank do
   def money(ctx, gid, amount) when amount != 0 do
     cid = ctx.character_id
     now = DateTime.utc_now()
+
+    # The player's queued write-behind writes (loot, credits) land first, before the transaction.
+    BezgelorDb.WriteBehind.flush(cid)
 
     result =
       Guilds.transaction(fn ->
