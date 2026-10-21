@@ -82,6 +82,24 @@ PLACE_ATTEMPTS = 24              # ring slots tried before a unit is dropped for
 # instance definition, not in the open world.
 TRAINING_ROOM = {70967, 70975, 71386}
 
+# The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
+# carry it (in all 97,188 captured creature and object spawns each creation type is one
+# entity type, the same number but for 20, SimpleCollidable 32, and 18, BindPoint 19). A designed spawn takes it when it is one of the
+# unit kinds the zone spawns through the creature pipeline (NonPlayer 0, CollectableUnit 8,
+# Simple 10, AiTurret 13, SimpleCollidable 32: ServerEntityCreate's unit model); any other
+# kind (a door, a portal, a taxi: their own systems) stays NonPlayer. Report 49: the
+# Skeech Burrows of 5960 (26640, CreationTypeEnum 10) were spawned as NonPlayer units,
+# which a player's area attack hits, and they then fought back.
+CAPTURED_ENTITY_TYPE = {20: 32, 18: 19}
+UNIT_ENTITY_TYPES = (0, 8, 10, 13, 32)
+
+
+def entity_type(creature):
+    t = creature.get('CreationTypeEnum', 0) or 0
+    t = CAPTURED_ENTITY_TYPE.get(t, t)
+    return t if t in UNIT_ENTITY_TYPES else 0
+
+
 KILL = (2, 46)
 KILL_GROUP = (8, 16)
 ACTIVATE = (5, 9, 12)
@@ -285,7 +303,7 @@ def main():
         c = creatures[cid]
         level = c.get('maxLevel') or c.get('minLevel') or (quests[quest_id]['conLevel'] if quest_id in quests else 1)
         out.append({
-            'world_id': world, 'creature_id': cid, 'position': [round(v, 3) for v in pos],
+            'world_id': world, 'creature_id': cid, 'entity_type': entity_type(c), 'position': [round(v, 3) for v in pos],
             'rotation': [0.0, 0.0, 0.0], 'area_id': zone, 'display_info': display_info(cid),
             'faction1': c.get('factionId', 0), 'faction2': c.get('factionId', 0),
             'level': level, 'respawn_time_ms': respawn, 'quest_id': quest_id, 'role': role,

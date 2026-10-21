@@ -271,4 +271,34 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     # every member now has at least one live unit: the count needs seven distinct units
     assert Enum.all?(members, fn cid -> Scope.places(cid) != [] end)
   end
+
+  # Report 49 (5960 Skeech Incursion): the burrow at WorldLocation2 20020 turned to face the player,
+  # fought, moved and could not be collapsed. Every designed spawn was a NonPlayer unit, so the
+  # player's area attacks on the Skeech beside it (Shaman 26049, Hag 26620) hit the burrow too, and
+  # it went into combat. Creature2 26640 is CreationTypeEnum 10 (Simple), as the captures carry such
+  # objects: a Simple unit can't be attacked, so it never fights and stays a thing to activate.
+  test "a designed quest object is created as the entity type its Creature2 names (5960: the Skeech Burrows are Simple)" do
+    burrows = Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_640))
+    assert length(burrows) == 5
+    assert Enum.all?(burrows, &(&1.entity_type == 10))
+
+    skeech =
+      Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id in [26_047, 26_049, 26_620]))
+
+    assert skeech != [] and Enum.all?(skeech, &(&1.entity_type == 0))
+
+    {_count, cs} = Creatures.load_spawns(Creatures.new(1387), [])
+    units = for {_g, c} <- cs.creatures, c.entity.creature_id in [26_640, 26_049, 26_620], do: c
+
+    by_creature = Enum.group_by(units, & &1.entity.creature_id)
+    assert length(by_creature[26_640]) == 5
+
+    for c <- by_creature[26_640] do
+      refute BezgelorWorld.Spell.Unit.attackable?(BezgelorWorld.Spell.Unit.from_creature(c))
+    end
+
+    for c <- by_creature[26_049] ++ by_creature[26_620] do
+      assert BezgelorWorld.Spell.Unit.attackable?(BezgelorWorld.Spell.Unit.from_creature(c))
+    end
+  end
 end

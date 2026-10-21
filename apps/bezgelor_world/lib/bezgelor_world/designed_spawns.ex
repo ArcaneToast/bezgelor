@@ -10,7 +10,8 @@ defmodule BezgelorWorld.DesignedSpawns do
 
   `for_world/1` returns a world's entries as spawn definitions in the shape of
   `creature_spawns.json` (`BezgelorWorld.Zone.Creatures` spawns them with the
-  captured ones), flagged `designed: true`. Missing file: no designed spawns.
+  captured ones), flagged `designed: true`, as the entity type of the entry
+  (Creature2 CreationTypeEnum, see the generator). Missing file: no designed spawns.
   """
 
   require Logger
@@ -51,7 +52,7 @@ defmodule BezgelorWorld.DesignedSpawns do
   defp spawn_def(e) do
     %{
       world_id: e["world_id"],
-      entity_type: 0,
+      entity_type: entity_type(e["entity_type"]),
       creature_id: e["creature_id"],
       quest_checklist_idx: 0,
       position: Enum.map(e["position"], &(&1 * 1.0)),
@@ -68,6 +69,15 @@ defmodule BezgelorWorld.DesignedSpawns do
       quest_id: e["quest_id"],
       label: e["basis"]
     }
+  end
+
+  # The generator gives each entry the entity type its Creature2 CreationTypeEnum names, as
+  # the captures carry it (a Simple quest object such as 5960's Skeech Burrow 26640 is not a
+  # NonPlayer combatant); only the unit kinds the creature pipeline spawns, else NonPlayer.
+  defp entity_type(type) do
+    if type in BezgelorProtocol.Packets.World.ServerEntityCreate.unit_model_types(),
+      do: type,
+      else: 0
   end
 
   defp load do

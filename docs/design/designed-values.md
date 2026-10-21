@@ -1765,10 +1765,24 @@ and why.
   Status: designed (the ambushers stand beside the bushes from the start).
 - **Faction and level come from Creature2** (`factionId` for both factions;
   the level stat is `maxLevel`, else `minLevel`, else the quest level); display
-  id is the first entry of the creature's display group; no outfit. Entity type
-  is NonPlayer (0) for all, also for objects. Status: designed; client check
-  pending for the objects (Signal Flares, Radar Dishes: do they look right and
-  can they be used?).
+  id is the first entry of the creature's display group; no outfit. Status:
+  designed.
+- **The entity type is the one Creature2 `CreationTypeEnum` names** (2026-10-21,
+  owner report 49): in the 97,188 captured creature and object spawns each
+  creation type is one entity type, the same number but for 20
+  (SimpleCollidable 32) and 18 (BindPoint 19). A designed spawn takes it when
+  it is a unit kind the creature pipeline spawns (NonPlayer 0, CollectableUnit
+  8, Simple 10, AiTurret 13, SimpleCollidable 32: 191 Simple, 37
+  CollectableUnit, 5 SimpleCollidable); a door, portal, taxi or other kind with
+  its own system stays NonPlayer. Until then every designed spawn was NonPlayer,
+  objects too: the Skeech Burrows of Skeech Incursion (5960, Creature2 26640,
+  Simple, Faction2 219 "Friendly To All", which a player may fight) were hit by
+  the player's area attacks on the Skeech beside them, then fought, turned and
+  chased, and could no longer be collapsed. A Simple unit cannot be attacked
+  (`Spell.Unit.attackable?/1`) and does not wander. Basis: derived (the
+  capture's mapping). Status: derived; client check pending for the objects
+  (Signal Flares, Radar Dishes, the burrows: do they look right and can they be
+  used?).
 - **A chain quest whose giver is also its receiver, and has no spawn in the
   world, gets the NPC at the quest's receiver location** (Quest2
   `WorldLocation2IdReceiver`; role `giver`): 25 NPCs in the levelling zones
