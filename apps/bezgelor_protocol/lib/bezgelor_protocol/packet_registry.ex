@@ -163,6 +163,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       # Spell casting (cast loop runs in the zone instance)
       client_cast_spell: Handler.CastSpellHandler,
       client_cast_spell_continuous: Handler.CastSpellContinuousHandler,
+      client_move_to_cast: Handler.MoveToCastHandler,
       client_spell_stop_cast: Handler.SpellStopCastHandler,
       client_spell_client_side_interaction: Handler.SpellClientSideInteractionHandler,
       client_cancel_effect: Handler.CancelEffectHandler,

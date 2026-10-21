@@ -1,14 +1,23 @@
 defmodule BezgelorProtocol.Handler.CastSpellHandler do
   @moduledoc """
-  Handles ClientCastSpell (0x009A) and ClientCastSpellContinuous (0x04DB).
+  Handles ClientCastSpell (0x009A), ClientCastSpellContinuous (0x04DB) and
+  ClientMoveToCast (0x009B).
 
-  Layouts (NexusForever):
+  Layouts (NexusForever; ClientMoveToCast from the client's pack at 0x140093950):
 
   ```
   ClientCastSpell:           ClientSpellCastUniqueId uint32, BagIndex uint16,
                              TargetUnitId uint32, ButtonPressed bit
   ClientCastSpellContinuous: BagIndex uint16, TargetUnitId uint32, ButtonPressed bit
+  ClientMoveToCast:          ClientSpellCastUniqueId uint32, BagIndex uint16,
+                             Position (3 x float32)
   ```
+
+  ClientMoveToCast is the press of a ground-targeted ability: the client sends it
+  instead of ClientCastSpell when the spell's Spell4TargetMechanics targetType is 4
+  (0x14039ab8c in its cast function 0x14039a0ec), with the point the player placed
+  (+0x6D10) and no target or button bit. The cast is aimed at that point
+  (`ground_position`, see `BezgelorWorld.Spell.Caster`).
 
   The client never names a spell: BagIndex is a slot of the Ability inventory,
   whose item is the Spell4Base (see `BezgelorProtocol.AbilityPackets`). The cast
@@ -46,6 +55,25 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   def read(:client_cast_spell_continuous, payload) do
     with {:ok, rest} <- read_common(PacketReader.new(payload)),
          do: {:ok, Map.put(rest, :client_cast_id, 0)}
+  end
+
+  def read(:client_move_to_cast, payload) do
+    reader = PacketReader.new(payload)
+
+    with {:ok, client_cast_id, reader} <- PacketReader.read_uint32(reader),
+         {:ok, bag_index, reader} <- PacketReader.read_uint16(reader),
+         {:ok, x, reader} <- PacketReader.read_float32(reader),
+         {:ok, y, reader} <- PacketReader.read_float32(reader),
+         {:ok, z, _reader} <- PacketReader.read_float32(reader) do
+      {:ok,
+       %{
+         client_cast_id: client_cast_id,
+         bag_index: bag_index,
+         target_id: 0,
+         button_pressed: true,
+         ground_position: {x, y, z}
+       }}
+    end
   end
 
   defp read_common(reader) do
@@ -102,13 +130,21 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
       # The last casts, for a bug report's context (BezgelorWorld.BugReport.Activity).
       BezgelorWorld.BugReport.Activity.cast(session[:character_id], base, cast.target_id)
 
-      ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, %{
+      request = %{
         spell4_base_id: base,
         tier: 1,
         target_id: cast.target_id,
         client_cast_id: cast.client_cast_id,
         confirm_cast: confirm_cast?(cast)
-      })
+      }
+
+      request =
+        case cast do
+          %{ground_position: position} -> Map.put(request, :ground_position, position)
+          _ -> request
+        end
+
+      ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, request)
     else
       _ -> Logger.debug("[Cast] Ignoring cast for unknown ability slot #{cast.bag_index}")
     end
@@ -120,10 +156,13 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   # ClientSpellCastUniqueId): the cast is answered with ServerSpellConfirmCast
   # (`BezgelorWorld.Spell.Caster`, #393). ClientCastSpellContinuous carries no id. Turned off
   # with `config :bezgelor_world, confirm_own_casts: false` (ServerSpellStart, as NexusForever).
-  defp confirm_cast?(%{client_cast_id: id}) when is_integer(id) and id > 0,
+  @doc false
+  # Shared with ClientCastObjectiveAbility (`BezgelorWorld.Handler.QuestHandler`), whose press
+  # makes the same client spell object (0x1403988d0).
+  def confirm_cast?(%{client_cast_id: id}) when is_integer(id) and id > 0,
     do: Application.get_env(:bezgelor_world, :confirm_own_casts, true) == true
 
-  defp confirm_cast?(_cast), do: false
+  def confirm_cast?(_cast), do: false
 
   # Class abilities fill the Ability slots from 0, mount spells from
   # AbilityPackets.mount_slot_base(), the recall spells (the Recall button, Recall: House,

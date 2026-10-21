@@ -108,12 +108,24 @@ defmodule BezgelorWorld.Quest.QuestAbilitiesTest do
         |> PacketWriter.write_uint32(9)
         |> PacketWriter.write_bits(34448, 18)
         |> PacketWriter.write_uint32(77)
-        |> PacketWriter.write_bits(0, 32)
-        |> PacketWriter.write_bits(0, 32)
-        |> PacketWriter.write_bits(0, 32)
+        |> PacketWriter.write_float32(1.5)
+        |> PacketWriter.write_float32(-2.0)
+        |> PacketWriter.write_float32(300.25)
 
-      assert {:ok, %ClientCastObjectiveAbility{client_cast_id: 9, spell4_id: 34448, target_unit_id: 77}, _} =
-               ClientCastObjectiveAbility.read(PacketReader.new(PacketWriter.to_binary(w)))
+      assert {:ok,
+              %ClientCastObjectiveAbility{client_cast_id: 9, spell4_id: 34448, target_unit_id: 77, position: {1.5, -2.0, 300.25}},
+              _} = ClientCastObjectiveAbility.read(PacketReader.new(PacketWriter.to_binary(w)))
+    end
+
+    # The 23 bytes the client's pack function (0x140093f80) writes for client cast id 9, Spell4
+    # 34610, no target and the ground point (100.5, -20.25, 4000.75) (`oracle.py --pack`; the
+    # oracle test in apps/bezgelor_protocol/test/client_oracle/client_cast_packets_test.exs).
+    test "ClientCastObjectiveAbility reads the client's own bytes, ground point included" do
+      payload = Base.decode16!("090000003287000000000000240B010088060330E81501")
+
+      assert {:ok,
+              %ClientCastObjectiveAbility{client_cast_id: 9, spell4_id: 34_610, target_unit_id: 0, position: {100.5, -20.25, 4000.75}},
+              _} = ClientCastObjectiveAbility.read(PacketReader.new(payload))
     end
   end
 
