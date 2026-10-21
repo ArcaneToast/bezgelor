@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""The routes the quest vehicles fly (`apps/bezgelor_data/priv/data/vehicle_routes.json`, bez-2m8).
+
+Every vehicle a 1-15 quest asks the player to ride is an EntityType 9 Taxi (Creature2
+CreationTypeEnum 9) whose rider can't get out (the client never sends ClientVehicleDisembark from
+a Taxi). Retail flew them somewhere: "Jump into the Stinger ... and travel to Tempest Refuge"
+(4767), "Ride the Hoverbike to your destination" (6997, 7055), "Travel with the Greenbough Guardian
+to Woodhaven" (6805), the city tours (9898-9900, 9903, 9904). No client table names a route for a
+vehicle (no Creature2 field, Spline2 column, Spell4 effect or QuestDirection points at one), but the
+client's Spline2 table holds splines no taxi route and no captured creature uses, and some of them
+start at a quest vehicle and end where its quest goes next.
+
+The vehicles: a creature with a spawn (`creature_spawns.json`, `designed_spawns.json`) that is a
+Taxi with a passenger seat (its UnitVehicle's numberPassengers) and that a quest objective names
+(the objective's `data`, or `$(creature=ID)` in its text). Its quest is that objective's quest.
+
+Rule `spline` (derived): the route is a Spline2 of the vehicle's world that
+
+  * no TaxiRoute and no captured creature (`entity_splines.json`) uses, and has no camera field of
+    view on its nodes (`fovy`: the cinematic camera splines, such as 6560 beside the Stinger);
+  * travels at least MIN_LENGTH;
+  * starts (its first travelled node, ordinal 1) within START_RANGE of the vehicle, sideways;
+  * ends (its last travelled node) within END_RANGE, sideways, of a place the quest goes: the quest's
+    receiver location (Quest2 WorldLocation2IdReceiver and the alternate receivers), a map marker of
+    one of its objectives (QuestObjective worldLocationsIdIndicator00-03), or the receiver location or
+    an objective marker of a quest that follows it (one with this quest in preq_quest0-02).
+
+Of several, the one that starts nearest, then the one that ends nearest. The rider is set down at
+the spline's end (`destination`), unless it hovers more than HOVER above the nearest unit standing
+within STANDING of it sideways (and at most DROP below): then at that unit's height.
+
+Rule `designed` (guess), for a vehicle with no such spline: a straight line from the vehicle to its
+quest's receiver location in the same world, else the first marker of a later objective of the
+quest, else of a following quest. Points every STEP, each CRUISE above the highest terrain within
+CLEARANCE of it (`BEZGELOR_TERRAIN_DIR`, the server's own ground heights: tools/terrain), the
+heights smoothed so the climb and the descent are gentle; the taxi flight (BezgelorProtocol.
+TaxiFlight) climbs straight up from the vehicle to the first point and comes straight down from
+the last onto the destination, as a taxi does. With no terrain file for the world, no route.
+
+The server flies a route at the taxi speed (BezgelorWorld.Taxi.flight_speed/0); see
+docs/design/designed-values.md ("Quest vehicles fly a route") and
+docs/research/2026-10-21-quest-vehicle-routes.md.
+
+    python3 -I tools/vehicle_routes/generate.py [--data DIR] [--terrain DIR] [--out FILE] [--check] [--report]
+
+`--data` defaults to $BEZGELOR_DATA_DIR when it holds Spline2.json, else priv/data. `--check` exits 1
+when the committed file would change (2 without the client tables). `--report` prints every
+vehicle's candidates.
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+PRIV = os.path.join(ROOT, 'apps', 'bezgelor_data', 'priv', 'data')
+OUT = os.path.join(PRIV, 'vehicle_routes.json')
+DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'terrain'))
+
+TAXI = 9                 # Creature2 CreationTypeEnum: EntityType 9 Taxi
+START_RANGE = 30.0       # a route's first travelled node is this close to the vehicle, sideways
+END_RANGE = 30.0         # ... and its last this close to where the quest goes
+MIN_LENGTH = 50.0        # shorter splines are a creature's fidget, not a ride
+STANDING = 15.0          # the rider lands at the height of the nearest unit this close to the end, sideways ...
+DROP = 15.0              # ... and at most this far below it, when the end hovers more than HOVER above it
+HOVER = 3.0
+STEP = 10.0              # designed route: a point every STEP along the line
+CRUISE = 20.0            # ... this far above the highest terrain within CLEARANCE of it
+CLEARANCE = 20.0
+SMOOTH = 5               # ... heights: the highest of 2*SMOOTH+1 neighbours, then their average
+OBJECTIVE_KEYS = ['objective0'] + ['objective0%d' % i for i in range(1, 6)]
+CREATURE_LINK = re.compile(r'\$\(creature=(\d+)\)')
+
+
+def data_dir(arg):
+    if arg:
+        return arg
+    env = os.environ.get('BEZGELOR_DATA_DIR')
+    if env and os.path.exists(os.path.join(env, 'Spline2.json')):
+        return env
+    return PRIV
+
+
+def read_json(path):
+    with open(path, encoding='utf8') as f:
+        return json.load(f)
+
+
+def load(d, name):
+    path = os.path.join(d, name)
+    if not os.path.exists(path):
+        path = os.path.join(PRIV, name)
+    doc = read_json(path)
+    if isinstance(doc, dict):
+        lists = [k for k in doc if isinstance(doc[k], list)]
+        return doc[lists[0]] if len(lists) == 1 else doc
+    return doc
+
+
+def h(a, b):
+    return math.hypot(a[0] - b[0], a[2] - b[2])
+
+
+def r(v, n=3):
+    return round(v + 0.0, n)
+
+
+def pos(row, prefix='position'):
+    return (row[prefix + '0'], row[prefix + '1'], row[prefix + '2'])
+
+
+class Tables:
+    def __init__(self, d):
+        self.splines = {s['ID']: s for s in load(d, 'Spline2.json')}
+        self.nodes = {}
+        for i in range(1, 5):
+            for n in load(d, 'Spline2Node_part%d.json' % i):
+                self.nodes.setdefault(n['splineId'], []).append(n)
+        for ns in self.nodes.values():
+            ns.sort(key=lambda n: n['ordinal'])
+        self.taxi_splines = {t['spline2Id'] for t in load(d, 'TaxiRoute.json')}
+        entity = read_json(os.path.join(PRIV, 'entity_splines.json'))['by_world']
+        self.entity_splines = {e['spline']['spline_id'] for w in entity.values() for e in w}
+        self.locations = {w['ID']: w for w in load(d, 'world_locations.json')}
+        self.quests = {q['ID']: q for q in load(d, 'quests.json')}
+        self.objectives = {o['ID']: o for o in load(d, 'quest_objectives.json')}
+        texts = load(d, 'texts.json')
+        self.texts = texts.get('texts', texts)
+        self.creatures = {}
+        for i in range(1, 5):
+            for c in load(d, 'creatures_part%d.json' % i):
+                self.creatures[c['ID']] = c
+        self.vehicles = {v['ID']: v for v in load(d, 'UnitVehicle.json')}
+        self.spawns = []
+        for z in read_json(os.path.join(PRIV, 'creature_spawns.json'))['zone_spawns']:
+            for s in z['creature_spawns']:
+                self.spawns.append((z['world_id'], s['creature_id'], tuple(s['position'])))
+        for s in read_json(os.path.join(PRIV, 'designed_spawns.json'))['spawns']:
+            self.spawns.append((s['world_id'], s['creature_id'], tuple(s['position'])))
+        self.next_quests = {}
+        for q in self.quests.values():
+            for k in ('preq_quest0', 'preq_quest01', 'preq_quest02'):
+                if q.get(k):
+                    self.next_quests.setdefault(q[k], []).append(q['ID'])
+
+    def location(self, wid):
+        w = self.locations.get(wid)
+        return (w['worldId'], pos(w)) if w else None
+
+    def quest_objectives(self, qid):
+        q = self.quests.get(qid) or {}
+        return [q[k] for k in OBJECTIVE_KEYS if q.get(k) and q[k] in self.objectives]
+
+    def markers(self, oid):
+        o = self.objectives[oid]
+        return [o['worldLocationsIdIndicator0%d' % i] for i in range(4) if o['worldLocationsIdIndicator0%d' % i]]
+
+    def receivers(self, qid):
+        q = self.quests.get(qid) or {}
+        keys = ['WorldLocation2IdReceiver'] + ['worldLocation2IdAltReceiver0%d' % i for i in range(3)]
+        return [q[k] for k in keys if q.get(k)]
+
+    def is_ridden_taxi(self, cid):
+        c = self.creatures.get(cid)
+        if not c or c.get('CreationTypeEnum') != TAXI:
+            return False
+        v = self.vehicles.get(c.get('unitVehicleId') or 0)
+        return bool(v and v.get('numberPassengers', 0) > 0)
+
+    def objective_naming(self, cid):
+        """(quest, objective) pairs whose objective names creature `cid`, in quest order."""
+        found = []
+        for qid in sorted(self.quests):
+            for oid in self.quest_objectives(qid):
+                o = self.objectives[oid]
+                text = self.texts.get(str(o.get('localizedTextIdFull') or 0), '')
+                named = {int(m) for m in CREATURE_LINK.findall(text)}
+                if o.get('data') == cid or cid in named:
+                    found.append((qid, oid))
+        return found
+
+
+def targets(t, world, qid, oid):
+    """Where quest `qid` goes, objective `oid` being the ride: [(what, WorldLocation2 id, position, rank)],
+    rank 0 for the quest's receiver, 1 for a marker of a later objective, 2 for a following quest's place
+    and 3 for a marker of the ride's own or an earlier objective (a loop back to the vehicle)."""
+    out = []
+
+    def add(what, wid, rank):
+        loc = t.location(wid)
+        if loc and loc[0] == world:
+            out.append((what, wid, loc[1], rank))
+
+    for wid in t.receivers(qid):
+        add('the receiver of %d' % qid, wid, 0)
+    objectives = t.quest_objectives(qid)
+    ride = objectives.index(oid) if oid in objectives else -1
+    for i, o in enumerate(objectives):
+        for wid in t.markers(o):
+            add('a marker of objective %d' % o, wid, 1 if i > ride else 3)
+    for nq in t.next_quests.get(qid, []):
+        for wid in t.receivers(nq):
+            add('the receiver of %d (after %d)' % (nq, qid), wid, 2)
+        for o in t.quest_objectives(nq):
+            for wid in t.markers(o):
+                add('a marker of objective %d of %d (after %d)' % (o, nq, qid), wid, 2)
+    return out
+
+
+def designed_goal(goals):
+    """The destination of a designed route: the quest's receiver, else a later objective's marker, else a
+    following quest's place (never back to the vehicle)."""
+    ranked = sorted((g for g in goals if g[3] < 3), key=lambda g: g[3])
+    return ranked[0] if ranked else None
+
+
+def travelled(ns):
+    return ns[1:-1] if len(ns) >= 4 else []
+
+
+def length(points):
+    return sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+
+
+def candidates(t, world, at, goals):
+    out = []
+    for sid, ns in t.nodes.items():
+        s = t.splines.get(sid)
+        if not s or s['worldId'] != world or sid in t.taxi_splines or sid in t.entity_splines:
+            continue
+        if any(n.get('fovy') for n in ns):
+            continue
+        tn = travelled(ns)
+        if not tn:
+            continue
+        first, last = pos(tn[0]), pos(tn[-1])
+        start = h(at, first)
+        if start > START_RANGE:
+            continue
+        points = [pos(n) for n in tn]
+        if length(points) < MIN_LENGTH:
+            continue
+        ends = sorted((h(last, p), what, wid) for what, wid, p, _rank in goals)
+        if ends and ends[0][0] <= END_RANGE:
+            out.append(dict(spline_id=sid, start=start, end=ends[0][0], goal=ends[0][1], goal_wl=ends[0][2],
+                            last=last, points=points))
+    out.sort(key=lambda c: (round(c['start'], 3), round(c['end'], 3), c['spline_id']))
+    return out
+
+
+def ground_under(t, world, end):
+    """The rider's landing point under a spline's `end`: the end itself, unless it hovers more than HOVER above
+    the nearest unit standing within STANDING sideways and at most DROP below it; then at that unit's height
+    (the spawns stand on the ground or on a platform, which the terrain heights don't know)."""
+    near = sorted((h(end, p), p[1]) for w, _c, p in t.spawns
+                  if w == world and h(end, p) <= STANDING and 0.0 <= end[1] - p[1] <= DROP)
+    return (end[0], near[0][1], end[2]) if near and end[1] - near[0][1] > HOVER else end
+
+
+def heading(a, b):
+    """The yaw facing from a to b (NexusForever's spline facing: atan2(-dx, -dz))."""
+    return math.atan2(-(b[0] - a[0]), -(b[2] - a[2]))
+
+
+def designed_points(at, dest, height):
+    """A designed route from `at` to `dest` over the terrain `height(x, z)` (None off the map)."""
+    dist = h(at, dest)
+    steps = max(1, int(math.ceil(dist / STEP)))
+    line = [(at[0] + (dest[0] - at[0]) * i / steps, at[2] + (dest[2] - at[2]) * i / steps) for i in range(steps + 1)]
+    ground = []
+    for x, z in line:
+        around = [height(x + dx, z + dz) for dx, dz in
+                  ((0, 0), (CLEARANCE, 0), (-CLEARANCE, 0), (0, CLEARANCE), (0, -CLEARANCE))]
+        around = [v for v in around if v is not None]
+        if not around:
+            return None
+        ground.append(max(around))
+    # The ends are never lower than the vehicle and the destination stand.
+    ground[0] = max(ground[0], at[1])
+    ground[-1] = max(ground[-1], dest[1])
+    peaks = [max(ground[max(0, i - SMOOTH):i + SMOOTH + 1]) for i in range(len(ground))]
+    smooth = [sum(peaks[max(0, i - SMOOTH):i + SMOOTH + 1]) / len(peaks[max(0, i - SMOOTH):i + SMOOTH + 1])
+              for i in range(len(peaks))]
+    # Averaging may dip under a peak: never below the clearance itself.
+    heights = [max(s, p) + CRUISE for s, p in zip(smooth, ground)]
+    return [(x, y, z) for (x, z), y in zip(line, heights)]
+
+
+def terrain_for(world, terrain_dir, worlds):
+    from check_spawns import Terrain
+    row = worlds.get(world)
+    name = (row or {}).get('assetPath') or ''
+    name = name.replace('\\', '/').split('/')[-1]
+    path = os.path.join(terrain_dir, name + '.bzt')
+    return Terrain(path).height if name and os.path.exists(path) else None
+
+
+def build(d, terrain_dir, report=False):
+    t = Tables(d)
+    worlds = {w['ID']: w for w in load(d, 'World.json')}
+    seen = {}
+    for world, cid, at in t.spawns:
+        if t.is_ridden_taxi(cid) and (cid, world) not in seen:
+            seen[(cid, world)] = at
+    routes = []
+    for (cid, world), at in sorted(seen.items()):
+        naming = t.objective_naming(cid)
+        if not naming:
+            continue
+        qid, oid = naming[0]
+        goals = targets(t, world, qid, oid)
+        found = candidates(t, world, at, goals)
+        if report:
+            print('creature %d (world %d, quest %d, objective %d) at %s' % (cid, world, qid, oid, [round(c) for c in at]))
+            for c in found:
+                print('   spline %d: starts %.1f m from it, ends %.1f m from %s (WorldLocation2 %d), %.0f m long'
+                      % (c['spline_id'], c['start'], c['end'], c['goal'], c['goal_wl'], length(c['points'])))
+        record = {'creature_id': cid, 'world_id': world, 'quest_id': qid, 'objective_id': oid,
+                  'at': [r(v) for v in at]}
+        if found:
+            c = found[0]
+            others = ', '.join('%d (starts %.0f m away)' % (o['spline_id'], o['start']) for o in found[1:])
+            dest = ground_under(t, world, c['last'])
+            drop = c['last'][1] - dest[1]
+            record.update({
+                'spline_ids': [c['spline_id']],
+                'destination': [r(v) for v in dest],
+                'destination_yaw': r(heading(c['points'][-2], c['points'][-1]), 4),
+                'provenance': 'derived',
+                'basis': ('Spline2 %d, which nothing else uses, starts %.1f m from the vehicle and ends %.1f m from %s '
+                          '(WorldLocation2 %d), %.0f m of travel; the rider gets off at its end%s (rule `spline`).%s'
+                          % (c['spline_id'], c['start'], c['end'], c['goal'], c['goal_wl'], length(c['points']),
+                             ', %.1f m down on the ground the units beside it stand on' % drop if drop > 0.05 else '',
+                             ' Also matching: %s.' % others if others else '')),
+            })
+            routes.append(record)
+            continue
+        dest = designed_goal(goals)
+        height = terrain_for(world, terrain_dir, worlds) if dest else None
+        points = designed_points(at, dest[2], height) if height else None
+        if report:
+            print('   no spline; designed toward %s: %s' % (dest and dest[0], 'ok' if points else 'no terrain'))
+        if not points:
+            continue
+        record.update({
+            'points': [[r(v, 1) for v in p] for p in points],
+            'destination': [r(v) for v in dest[2]],
+            'destination_yaw': r(heading(points[-2], points[-1]) if len(points) > 1 else 0.0, 4),
+            'provenance': 'guess',
+            'basis': ('No unused Spline2 runs from the vehicle to where its quest goes: a designed line to %s '
+                      '(WorldLocation2 %d), %.0f m, %d m above the highest terrain within %d m (rule `designed`). '
+                      'A capture of the retail ride would settle it.'
+                      % (dest[0], dest[1], h(at, dest[2]), CRUISE, CLEARANCE)),
+        })
+        routes.append(record)
+    return {
+        '_comment': ('The route each quest vehicle flies with its rider (BezgelorWorld.VehicleRoutes): generated by '
+                     'tools/vehicle_routes/generate.py from the client tables, the spawns and the terrain (the rules '
+                     'are in its docstring). `spline_ids`: the Spline2 the vehicle follows; `points`: a designed path '
+                     'instead; `destination`: where the rider is set down, facing `destination_yaw`; `at`: the '
+                     'vehicle the route starts from. Flown at the taxi speed, with the taxi\'s takeoff and landing '
+                     '(docs/design/designed-values.md, "Quest vehicles fly a route").'),
+        'vehicle_routes': routes,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--data')
+    parser.add_argument('--terrain', default=os.environ.get('BEZGELOR_TERRAIN_DIR') or os.path.join(DATA_HOME, 'terrain'))
+    parser.add_argument('--out', default=OUT)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--report', action='store_true')
+    args = parser.parse_args()
+
+    d = data_dir(args.data)
+    if not os.path.exists(os.path.join(d, 'Spline2.json')):
+        print('no client tables in %s' % d, file=sys.stderr)
+        sys.exit(2)
+
+    text = json.dumps(build(d, args.terrain, args.report), indent=1) + '\n'
+    if args.check:
+        current = open(args.out, encoding='utf8').read() if os.path.exists(args.out) else ''
+        if current != text:
+            print('%s is stale: run tools/vehicle_routes/generate.py' % os.path.relpath(args.out, ROOT), file=sys.stderr)
+            sys.exit(1)
+        return
+    if not args.report:
+        with open(args.out, 'w', encoding='utf8') as f:
+            f.write(text)
+        print('wrote %s (%d routes)' % (os.path.relpath(args.out, ROOT), len(json.loads(text)['vehicle_routes'])))
+
+
+if __name__ == '__main__':
+    main()

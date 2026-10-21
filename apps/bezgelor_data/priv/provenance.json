@@ -140,6 +140,12 @@
     "taxi_vehicles"
    ]
   },
+  "vehicle_routes.json": {
+   "area": "Open world and spawns: Quest vehicle routes",
+   "sections": [
+    "vehicle_routes"
+   ]
+  },
   "spell_effect_overrides.json": {
    "area": "Open world and spawns: Speed pads",
    "sections": [

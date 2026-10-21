@@ -1,0 +1,98 @@
+# Where the quest vehicles go (bez-2m8)
+
+Every vehicle a 1-15 quest asks the player to ride is an EntityType 9 Taxi, whose client never
+gets out by itself (docs/design/designed-values.md, "Boarding a world vehicle uses it"). Until
+now the server seated the rider for 5 s and set them down where they got in. Retail flew them:
+"Jump into the Stinger at Kriton's Command Post and travel to Tempest Refuge" (4767), "Ride the
+Hoverbike to your destination" (6997, 7055), "Travel with the Greenbough Guardian to Woodhaven"
+(6805), the tours of Thayd and Illium. This note is the search for their routes. The result is
+`apps/bezgelor_data/priv/data/vehicle_routes.json`, written by `tools/vehicle_routes/generate.py`
+(the rules are in its docstring; `--report` prints every candidate).
+
+## What names a route: nothing
+
+No client table links a vehicle or its quest to a path:
+
+* **Creature2** has no spline or path field for these creatures (20169 "Q4767 Revenge From Above -
+  cinematic vehicle - Bombing Vehicle", 30875, 31734, 34026, 34027, 69653-69655, 69795, 69796):
+  `unitVehicleId`, an activate range, a `questAnimStateId`, no route.
+* **Spline2** has three columns (ID, worldId, splineType); **Spline2Node** has positions, a
+  facing, `eventId`, `frameTime` (cumulative distance, as on the taxi splines), `delay` and
+  `fovy`. Nothing in either names a creature or a quest.
+* **Spell4Effects**: the candidate spline ids below appear only as unrelated values (a spell id
+  or a prerequisite id that happens to be equal), not as an effect's spline.
+* **QuestDirection** entries are WorldLocation2 markers by zone, not paths.
+
+The NexusForever captures (`entity_splines.json`) hold the splines creatures were seen on; none
+of these vehicles is among them (they were spawned on demand in retail and never captured).
+
+## What the geometry says: a spline that starts at the vehicle and ends where the quest goes
+
+Of the 13,304 Spline2 rows, 224 are taxi routes' and 3,303 captured creatures'. Among the rest,
+for each vehicle (its designed spawn, which stands on its objective's marker): a spline of the
+same world whose first travelled node (ordinal 1) is within **30 m** of the vehicle, sideways,
+and whose last travelled node is within **30 m** of a place the quest goes (its receiver
+location, an objective's marker, or the receiver or an objective marker of the quest that
+follows), at least 50 m long and without a camera field of view (`fovy`).
+
+| Vehicle | Quest | Spline2 | From the vehicle | Its end | Length | Ride at 30 u/s |
+|---|---|---|---|---|---|---|
+| The Stinger 20169 | 4767 Pack Your Bags | 5470 | 5.0 m | 22.9 m from 4767's receiver (WL2 12912, Tempest Refuge) | 2,080 m, up to 73 m high | 69 s |
+| Fire Suppressor 30875 | 6673 Firefighting | 9066 | 1.0 m | 4.8 m from 6805's first marker (WL2 24672, the Shrine of the Guardian) | 1,790 m, up to 170 m high, over Emberwood | 60 s |
+| Greenbough Guardian 31734 | 6805 Journey to Woodhaven | 9447 | 4.5 m | 0.1 m from objective 11579's marker (WL2 24596, Woodhaven) | 676 m | 23 s |
+| Hoverbike 34026 | 6997 Wayfarer's Passage | 10208 | 13.7 m | 0.9 m from objective 12984's marker (WL2 26433, "your destination") | 1,235 m | 41 s |
+| Hoverbike 34027 | 7055 Wayfarer's Passage | 10209 | 4.8 m | 0.6 m from objective 12986's marker (WL2 26432) | 448 m | 15 s |
+| Jakke's Tour Grinder 69653 | 9898 Thayd Tour 1 | 22053 | 3.1 m | 6.1 m from 9898's receiver (WL2 49454, the second tour's Grinder) | 2,577 m, 63 s of stops at 7 nodes | 149 s |
+| Beraxa's Tour Grinder 69654 | 9899 Thayd Tour 2 | 22091 | 0.9 m | 4.4 m from 9899's receiver (WL2 49462, the third tour's Grinder) | 1,979 m, 62 s at 8 stops | 128 s |
+| Darak's Tour Grinder 69655 | 9900 Thayd Tour 3 | 22092 | 1.4 m | 8.5 m from 4964's receiver (WL2 14282, Sergeant Renzig at the Galeras landing zone) | 1,784 m, 63 s at 6 stops | 122 s |
+| Vector's Tour Hot Rod 69795 | 9903 Illium Tour 2 | 22114 | 1.7 m | 5.6 m from 9903's receiver (WL2 49501, the third tour's Hot Rod) | 1,918 m, 43 s at 5 stops | 107 s |
+| Crydax's Tour Hot Rod 69796 | 9904 Illium Tour 3 | 22115 | 1.0 m | 10.5 m from 9905's marker (WL2 49602, "Take the Hot Rod to Hycrest", the Illium gate) | 2,034 m, 60 s at 6 stops | 128 s |
+
+Every one is found; none needs the designed fallback. What makes these readings strong:
+
+* **One spline each, from the vehicle's own spot.** Only the Stinger has rivals: 4923 (starts
+  24.6 m away, 4,007 m, looping back on itself) and 5462 (29.5 m away, 1,310 m, lower). 5470
+  starts 5 m from the Stinger, carries the most node events (1, 5, 6, 7, 8: a bombing run's
+  drops, "Revenge From Above"?) and stays nearest the cinematic camera spline beside it (6560,
+  `fovy` 0.8727 = 50 degrees on all 277 nodes, a 46 s shot from the Stinger to the refuge): a
+  mean of 46 m from the camera against 59 m (4923) and 104 m (5462).
+* **Chains.** 9066 (the Fire Suppressor) ends 12 m from where 9447 (the Greenbough Guardian)
+  starts: 6673 hands over to 6805 at the Shrine of the Guardian, and 9447 ends on the marker
+  where the second Guardian (47728) waits at Woodhaven. The Thayd tours 22053 -> 22091 -> 22092
+  and the Illium tours 22113 -> 22114 -> 22115 are consecutive rows, each starting within 10 m
+  of the previous one's end. 22113 (Illium Tour 1, 9902, Aexa's Hot Rod 69791) starts at 9904's
+  receiver; that vehicle has no spawn yet, so it has no record.
+* **The third tours leave town.** 22092 ends at the Galeras landing zone beside Sergeant Renzig,
+  who receives the next quest (4964 "Galeras Deployment"); 22115 ends at the Illium gate, the
+  marker of 9905 "Auroria Deployment"'s "Take the Hot Rod to Hycrest".
+* **The Fire Suppressor's spline is the firefight.** 9066 climbs to 170 m over Emberwood and
+  passes within 17 m of objective 10462's marker 23819 and 47 m of 23818, with node event 3 at
+  16 of its 40 nodes (the extinguisher's drops?), before it comes back to the shrine.
+* **The tours stop.** Their nodes carry delays (5 to 8 stops, 43-63 s in all) and node events
+  1 to 8 in order: the guide's lines at each sight, played by the client from the spline's own
+  timing (`BezgelorCore.Spline` keeps the delays).
+
+The hoverbike 34026 has a second unused spline from its spot, 20065 (8 m away), which ends at the
+other hoverbike (34027) instead of the destination; the end rule leaves it out.
+
+## Where the rider gets off
+
+At the spline's last travelled node, which for most is on the ground (within 3 m of the units
+standing beside it: the terrain heights agree within 1.5 m). Two exceptions:
+
+* the Stinger's end (-882.3) is 7 m above the terrain (-889.3) but level with Flight Master
+  Jacob (-883.1) on Tempest Refuge's platform: it stays;
+* the Fire Suppressor's end hovers 8.6 m above the Shrine of the Guardian, where the Guardian
+  stands: the rider is set down at the Guardian's height (-879.1).
+
+## Not settled
+
+* **The speed.** Spline2 has none; the server flies them at the taxi speed, 30 u/s. A tour Grinder
+  driving through Thayd at 108 km/h is probably too fast, and the Stinger's camera shot (1,521 m
+  in 46 s, 33 u/s) suggests the Stinger flew about that fast.
+* **The node events** (`eventId`) are the client's to play or the server's to send; nothing here
+  sends them.
+* **Who sees it.** The server flies a copy of the vehicle that everyone sees, and the parked
+  vehicle stays for the others; retail may have phased it.
+
+A recording of any of these rides would settle all three.

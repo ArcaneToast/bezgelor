@@ -116,6 +116,8 @@ defmodule BezgelorData.Store do
     :speed_pads,
     # The taxi vehicle a flight-path taxi seats the player in (designed)
     :taxi_vehicles,
+    # The route each quest vehicle flies with its rider (derived, designed)
+    :vehicle_routes,
     # Designed changes to single Spell4Effects rows (merged in get_spell4_effects/1)
     :spell_effect_overrides,
     # Spawn data
@@ -643,6 +645,14 @@ defmodule BezgelorData.Store do
       :error -> get(:taxi_vehicles, :default)
     end
   end
+
+  @doc """
+  The route a quest vehicle of Creature2 `creature_id` flies with its rider
+  (`priv/data/vehicle_routes.json`, `tools/vehicle_routes/generate.py`;
+  `BezgelorWorld.VehicleRoutes`), or `:error`.
+  """
+  @spec get_vehicle_route(non_neg_integer()) :: {:ok, map()} | :error
+  def get_vehicle_route(creature_id), do: get(:vehicle_routes, creature_id)
 
   # Speed pads and holorings (designed, `priv/data/speed_pads.json`; see
   # `BezgelorWorld.Zone.SpeedPads`)
@@ -2513,6 +2523,8 @@ defmodule BezgelorData.Store do
       fn -> load_speed_pads() end,
       # The taxi vehicle of a flight (designed, BezgelorWorld.Taxi.vehicle/1)
       fn -> load_taxi_vehicles() end,
+      # The quest vehicles' routes (BezgelorWorld.VehicleRoutes)
+      fn -> load_vehicle_routes() end,
       fn -> load_spell_effect_overrides() end,
       # The creature that drops a quest's starter item (designed)
       fn -> load_quest_starter_drops() end,
@@ -3165,6 +3177,21 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load taxi vehicles: #{inspect(reason)}")
+    end
+  end
+
+  defp load_vehicle_routes do
+    table_name = table_name(:vehicle_routes)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("vehicle_routes.json")) do
+      {:ok, data} ->
+        routes = Map.get(data, :vehicle_routes, [])
+        :ets.insert(table_name, Enum.map(routes, &{Map.get(&1, :creature_id), &1}))
+        Logger.debug("Loaded #{length(routes)} vehicle routes")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load vehicle routes: #{inspect(reason)}")
     end
   end
 
