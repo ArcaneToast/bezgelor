@@ -85,12 +85,17 @@ defmodule BezgelorPortalWeb.DocsHTML do
     """
   end
 
-  @doc "The subtitle of a series page (\"Architecture walkthrough, part 2 of 5\"), or nil."
+  @doc """
+  The subtitle of a page of the architecture walkthrough ("Architecture walkthrough,
+  part 2 of 5"), or nil: the other series have no numbered parts.
+  """
   def series_subtitle(nil), do: nil
   def series_subtitle(%{index: 0}), do: nil
 
-  def series_subtitle(%{index: i, pages: pages}),
+  def series_subtitle(%{index: i, pages: [%{series: :architecture} | _] = pages}),
     do: "Architecture walkthrough, part #{i} of #{length(pages) - 1}"
+
+  def series_subtitle(_series), do: nil
 
   @doc """
   A rendered document without its first `<h1>`: the page header shows the title
