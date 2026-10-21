@@ -64,6 +64,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
+  alias BezgelorWorld.Zone.Traps
   alias BezgelorWorld.Zone.VisibilityGates
   alias BezgelorWorld.Quest.ObjectiveRules
   alias BezgelorWorld.Quest.{QuestLog, Relations}
@@ -2546,6 +2547,14 @@ defmodule BezgelorWorld.Zone.Instance do
     # Class pets follow or attack (Zone.Pets).
     {state, pet_casts} = Pets.tick(state, now)
 
+    # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
+    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3))
+
+    state =
+      Enum.reduce(trap_casts, state, fn {owner, request}, state ->
+        update_caster(state, owner, &Caster.cast(&1, request, &2, now))
+      end)
+
     state =
       Enum.reduce(casts ++ pet_casts, state, fn
         {guid, %{cancel_casts: true}}, state ->
@@ -2718,6 +2727,7 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
     state = Pets.dismiss_all(state, guid)
+    state = Traps.left(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
     state = ServiceHooks.left(state, guid)
@@ -2897,6 +2907,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:despawn_unit, _, _}), do: true
   defp state_action?({:quest_advance_by_unit, _, _, _, _, _}), do: true
   defp state_action?({:despawn_field_unit, _}), do: true
+  defp state_action?({:summon_trap, _, _}), do: true
   defp state_action?(action) when is_tuple(action), do: elem(action, 0) in @aura_actions
 
   defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
@@ -3013,6 +3024,27 @@ defmodule BezgelorWorld.Zone.Instance do
   # The cast that placed a field unit ended (Spell.FieldUnit).
   defp apply_state_action(state, _guid, {:despawn_field_unit, unit_id}),
     do: despawn_field_unit(state, unit_id)
+
+  # A SummonTrap effect (Spell.Traps): the trap appears for every player in view.
+  defp apply_state_action(state, _guid, {:summon_trap, owner, trap}) do
+    {faction, level} =
+      case {Map.get(state.player_info, owner), Map.get(state.entities, owner)} do
+        {%{character: character}, %Entity{} = entity} ->
+          {Map.get(character, :faction_id), entity.level}
+
+        _ ->
+          {nil, nil}
+      end
+
+    case Traps.summon(state, owner, trap, now: now(), faction: faction, level: level) do
+      {state, nil} ->
+        state
+
+      {state, guid} ->
+        introduce_creature(state, guid)
+        state
+    end
+  end
 
   defp apply_state_action(state, _guid, {:despawn_unit, unit_id, delay_ms}) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
@@ -3280,6 +3312,31 @@ defmodule BezgelorWorld.Zone.Instance do
 
       _ ->
         state
+    end
+  end
+
+  # The nearest unit within `radius` of a trap at `position` that its owner may hurt (Zone.Traps).
+  defp trap_foe(state, owner, position, radius) do
+    with %{} = info <- Map.get(state.player_info, owner),
+         %Entity{} = entity <- Map.get(state.entities, owner) do
+      owner_unit = spell_unit(state, entity, info)
+
+      state
+      |> spell_world()
+      |> Map.fetch!(:units_near)
+      |> then(& &1.(position, radius + 2.0))
+      |> Enum.filter(fn u ->
+        u.guid != owner and not FieldUnit.field_unit?(u) and
+          distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0) and
+          Caster.damageable?(u, owner_unit)
+      end)
+      |> Enum.min_by(&distance(&1.position, position), fn -> nil end)
+      |> case do
+        nil -> nil
+        u -> u.guid
+      end
+    else
+      _ -> nil
     end
   end
 

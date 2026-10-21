@@ -72,6 +72,8 @@ defmodule BezgelorWorld.Spell.Caster do
       invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
       cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
       cast ends
+    * `{:summon_trap, owner_guid, trap}` - a SummonTrap effect (`BezgelorWorld.Spell.Traps`):
+      the zone places the trap unit and casts its spell for the owner when a foe comes near
 
   Threshold (multi-tap) spells, castMethod 6 with a `thresholdTime` and
   Spell4Thresholds rows (e.g. Relentless Strikes 32078 -> 32079 -> 32080): the
@@ -142,6 +144,7 @@ defmodule BezgelorWorld.Spell.Caster do
     Prerequisite,
     SupportEffects,
     TelegraphRows,
+    Traps,
     Unit,
     UnitEffects,
     Vital
@@ -332,6 +335,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:impact, pos_integer(), non_neg_integer(), [tuple()]}
           | {:spawn_field_unit, FieldUnit.t()}
           | {:despawn_field_unit, non_neg_integer()}
+          | {:summon_trap, non_neg_integer(), map()}
           | {:item_used, map()}
 
   @typedoc """
@@ -1337,7 +1341,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # A row that lands as an aura (crowd control, a buff, a DoT) is waited for through the
     # aura itself (`finish_due/4`), so a Knockdown the target resisted doesn't hold the cast.
     duration =
-      if aura_row?(effect) or Map.get(effect, :effectType) in UnitEffects.types(),
+      if aura_row?(effect) or Map.get(effect, :effectType) in [Traps.type() | UnitEffects.types()],
         do: 0,
         else: Map.get(effect, :durationTime) || 0
 
@@ -2328,6 +2332,11 @@ defmodule BezgelorWorld.Spell.Caster do
         type in UnitEffects.types() ->
           {targets, actions ++ UnitEffects.actions(effect, targets), proxies}
 
+        # SummonTrap (NexusForever has no handler): a trap unit where the row lands (Tether Mine at
+        # its field unit) that casts its spell for the caster when a foe comes near (Spell.Traps).
+        type == Traps.type() ->
+          {targets, actions ++ Traps.actions(effect, targets, caster_unit, spell4), proxies}
+
         # QuestAdvanceObjective (NexusForever has no handler): dataBits00 the Quest2 id,
         # dataBits01 the 0-based index of the objective in the quest, dataBits02 the amount, for
         # each player it hits (PlayerQuests.objective_advanced/4 has the evidence).
@@ -2829,6 +2838,10 @@ defmodule BezgelorWorld.Spell.Caster do
          (not (Map.get(victim, :type) == :player and Map.get(caster_unit, :type) == :player) and
             Faction.units_hostile?(caster_unit, victim)))
   end
+
+  @doc "May `caster_unit`'s spells hurt `victim` (Spell.Unit snapshots)? (`Zone.Traps`.)"
+  @spec damageable?(map(), map()) :: boolean()
+  def damageable?(victim, caster_unit), do: can_damage?(victim, caster_unit)
 
   # A hit between players of a running battleground: PvP Power / Defense.
   defp pvp_scale(d, caster_unit, victim) do

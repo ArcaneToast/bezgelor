@@ -1,0 +1,88 @@
+defmodule BezgelorWorld.Spell.Traps do
+  @moduledoc """
+  SummonTrap (Spell4Effects type 0x6A): a unit that waits where the spell put it and casts a spell
+  when a foe comes near. NexusForever has the type and no handler.
+
+  ## Evidence
+
+  The 64 rows all aim at the primary target (targetFlags 2) and read, by the values they share:
+
+    * `dataBits00`: the trap's Creature2 (Tether Mine's 26850 "Stealth Proximity Mine", display
+      `PRP_TetherOff_000_BLU.m3`; the Medic's and Engineer's stations, the Esper's Mirage);
+    * `dataBits01`: the spell it casts (Tether Mine's 38861 "Stalker - Tether Mine - CC": CCStateSet
+      Tether, 7.5 s, on one unit within 5 m by its AoE constraints, `Spell.AoeTargets`);
+    * `dataBits02`: 0, 500, 1000 or 2000 (a delay before it is armed, ms);
+    * `dataBits04`: a float, 1 to 5.2 m (Tether Mine 5.2: the reach it notices a foe at);
+    * `durationTime`: how long it stays (Tether Mine 30 s; 15 s to 120 s, one 9,999,999).
+
+  The tooltip of Tether Mine 38860 (Spell4 localizedTextIdActionBarTooltip 311984): "Deploy a mine,
+  lasting 30s, at the targeted area. The first foe that walks into the mine will be Tethered."
+  Its row lands on the cast's field unit (`Spell.FieldUnit`), the point the player placed.
+
+  ## What the server does
+
+  `actions/4` turns each row into `{:summon_trap, caster_guid, trap}`; `BezgelorWorld.Zone.Traps`
+  places the unit, arms it, and when the first unit the owner may hurt comes within the reach,
+  the owner casts the trap's spell at that unit, placed at the trap (so the spell's AoE
+  constraints are counted from it), and the trap is gone. **Designed** (docs/design/designed-values.md,
+  "Spells: auras and effects"): the owner casts the spell (its rows aimed at the caster land on the
+  player: Tether Mine's AMP proc, prerequisite 37037), the trap is used up by its first foe, and
+  `dataBits03`, `dataBits05` (a Prerequisite id) to `dataBits08` are not read. Traps whose spell is
+  for allies (the Medic's stations) are outside levels 1-15 and not handled differently.
+  """
+
+  @effect_summon_trap 0x6A
+
+  @type trap :: %{
+          creature_id: non_neg_integer(),
+          spell4_id: non_neg_integer(),
+          source_spell4_id: non_neg_integer(),
+          position: {float(), float(), float()},
+          yaw: float(),
+          arm_ms: non_neg_integer(),
+          radius: float(),
+          duration_ms: non_neg_integer()
+        }
+
+  @doc "The SummonTrap effect type."
+  @spec type() :: non_neg_integer()
+  def type, do: @effect_summon_trap
+
+  @doc """
+  The `{:summon_trap, caster_guid, trap}` actions of a SummonTrap `effect` on the targets whose
+  flags match its targetFlags: one trap at each such target's position. Pure.
+  """
+  @spec actions(map(), [map()], map(), map()) :: [{:summon_trap, non_neg_integer(), trap()}]
+  def actions(effect, targets, caster, spell4) do
+    flags = Map.get(effect, :targetFlags, 0) || 0
+
+    for t <- targets,
+        Bitwise.band(t.flags, flags) != 0,
+        (Map.get(effect, :dataBits00) || 0) > 0,
+        do: {:summon_trap, caster.guid, trap(effect, t.unit, caster, spell4)}
+  end
+
+  @doc "The trap a SummonTrap `effect` of `spell4` places at `at` (a Spell.Unit) for `caster`."
+  @spec trap(map(), map(), map(), map()) :: trap()
+  def trap(effect, at, caster, spell4) do
+    %{
+      creature_id: Map.get(effect, :dataBits00) || 0,
+      spell4_id: Map.get(effect, :dataBits01) || 0,
+      source_spell4_id: Map.get(spell4, :id, 0),
+      position: at.position,
+      yaw: yaw(caster),
+      arm_ms: Map.get(effect, :dataBits02) || 0,
+      radius: float(Map.get(effect, :dataBits04) || 0),
+      duration_ms: Map.get(effect, :durationTime) || 0
+    }
+  end
+
+  # dataBits are u32 holding a float's bits.
+  defp float(bits) do
+    <<f::little-float-32>> = <<bits::little-unsigned-32>>
+    f
+  end
+
+  defp yaw(%{rotation: {yaw, _, _}}) when is_number(yaw), do: yaw / 1
+  defp yaw(_), do: 0.0
+end

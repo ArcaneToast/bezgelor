@@ -48,9 +48,42 @@ and no handler for either.
   the player.
 * Field visuals (0x140546e60): a Spell4Visual with targetFlags 0x8 is created at +0x160 with the yaw at
   +0x170. Fear Fetish's visual group (9688) has none, only the caster's VisualEffect 21308 (the throw).
-* Missiles (0x140546060 -> 0x1405458e0 -> 0x140545760). Fear Fetish's Spell4ClientMissile 6558 (a water
-  ball, targetFlags 2) flies from the caster to the units in the spell's target list. With no unit hit,
-  no missile is drawn. Retail's positional unit at the point would have been one; we don't spawn it yet.
+* Missiles (0x140546060 -> 0x1405458e0 -> 0x140545760). A missile starts at the caster for
+  Spell4ClientMissile `originUnitEnum` 0 (the primary target for 1, each listed unit for 2 and more).
+  0x140545760 then sends one with `targetFlags` 0x2 to the spell's primary target (+0x158), when the
+  client knows that unit (0x1403d90d0), and one with 0x4 to each unit of the target list but the
+  caster, the primary target and the origin. Fear Fetish's water ball 6558 (origin 0, targetFlags 2,
+  20 m/s) therefore flies from the thrower to the primary target, whether a Moodie is hit or not. With
+  the caster as the primary target it went nowhere. (An earlier reading here had it fly to the units
+  of the target list.)
+
+## The field unit
+
+Retail aimed a ground cast at an invisible unit at the point, its primary target; the server now does
+too (`BezgelorWorld.Spell.FieldUnit`).
+
+* **The data.** Spell4Base `creature2IdPositionalAoe` names a Creature2 for 3,045 of the 44,838 bases,
+  nearly all of a ground mechanic (mechanic 10: 922 with one, 35 without; 18: 758/32; 19: 830/34). The
+  most named are 16623 "Hostile Invisible Unit for Fields (0 hit radius)" (1,945 bases: GOOP Cannon,
+  Tether Mine), 4064 "Hostile Invisible Unit for Fields (1.2 hit radius)" (390: Fear Fetish Mojo) and
+  12045 "Friendly Invisible Unit for Fields" (63: Voidspring). Their description is "Invisible Unit for
+  Field Spell Visuals", `CreationTypeEnum` 10 (a Simple entity), level 1; the model (Creature2ModelInfo
+  546 / 2956, display info 21720 / 23539) is `Art\NPC\InvisibleMan\InvisibleMan.m3`: the client
+  draws nothing for the unit itself, only what the spell puts on it.
+* **The client's side.** No client code reading the column was found (its name appears only as the
+  table's column name); the unit comes from the server (ServerEntityCreate) and is named as the
+  primary target. ServerSpellStart's PrimaryTargetId (unpacked struct +0x18) goes through 0x1405a51a0
+  and 0x140561780 to 0x14053d1f0, which keeps it at spell +0x158 (the caster at +0x154) and looks the
+  unit up; for the caster's own spell object, ServerSpellConfirmCast's PrimaryTargetId (struct +0x8)
+  replaces it (0x1405a4e60). The missiles fly to it (above); 0x140543460 times a missile's hit on the
+  caster to it; mode-1 telegraphs of a targetType-4 spell take their rotation from it.
+* **Its rows.** The effect rows aimed at the primary target land on it: Fear Fetish's SummonCreature
+  108392 (Creature2 31530 "Moodie Fear Fetish", 10 s; an earlier reading here called it a
+  UnitPropertyModifier), Tether Mine's SummonTrap 84108 (the mine), GOOP Cannon's Proxy 176863 and
+  Eldan EMP's Proxy 67199 (their proxied spells are cast at it, at the point), Voidspring's Proxy
+  85646.
+* **Its lifetime** is not in the data. Ours (designed): it goes with its cast's ServerSpellFinish, or
+  when the cast ends without running, at most 60 s after it appeared.
 
 ## What the server does now
 
@@ -61,18 +94,31 @@ and no handler for either.
   point is pulled back to within the range plus 5 m (designed). The cast's targetTypeFlags-0x2 telegraphs
   are placed and hit at the point. FieldPosition, the ConfirmCast Position and PrimaryDestination name
   the point. Its proxies at the caster or at no unit inherit the point.
-* A ground cast aimed at no unit runs its Proxy rows aimed at the primary target once, at the point. This
-  is designed: it stands in for the positional unit.
+* A player's ground cast whose base names a positional unit spawns it at the point, facing as the
+  caster, before its ServerSpellStart, and names it as the primary target of the start and the
+  confirm; the rows aimed at the primary target land on it, and the casts it proxies at it carry it
+  and the point on. It is no telegraph's or AoE's target and not a unit the spell hit (quest
+  SpellSuccess). It goes with the cast (designed values: docs/design/designed-values.md).
+* A cast placed at a point with no telegraph takes its telegraph targets by its Spell4
+  `spell4AoeTargetConstraintsId` row round the point (`BezgelorWorld.Spell.AoeTargets`, designed:
+  hostile units, nearest first, at most `targetCount`).
+* SummonTrap (`BezgelorWorld.Spell.Traps`, `BezgelorWorld.Zone.Traps`): the trap unit waits at the field
+  unit for the row's duration; the first foe within its reach sets it off, its owner casts its spell
+  at that foe, placed at the trap, and the trap is gone (designed).
+* A ground cast whose spell names no positional unit and is aimed at no unit still runs its Proxy rows
+  aimed at the primary target once, at the point (the earlier stand-in).
+* Data: `Spell4Base.json` keeps `creature2IdPositionalAoe`; `Spell4AoeTarget.json` (Spell4's
+  constraints id) and `Spell4AoeTargetConstraints.json` are new extracts.
 
 ## Ground-targeted spells in reach
 
 | Spell | Who | Data | State |
 |---|---|---|---|
-| 34610 Fear Fetish Mojo (6667, 10488) | quest ability | 5 m circles 11182/4790 at the point; Proxy 108390 (telegraph targets, up to 5) casts 46291 (Fluff + CCStateSet) on each | works: each Moodie in the circle is credited once (zone test) |
-| 36528 GOOP Cannon (6975, 12855) | quest ability, multiphase, 1 s | Proxy 176863 aimed at the primary target -> 69964, its 5 m circle 2120 at the point (damage, CCStateSet, type 81) | the proxy now goes off at the point (designed stand-in) |
-| 34168 Eldan EMP (6585, 10231) | quest ability, 2 s | Proxy 67199 at the primary target -> 34169, which has no telegraph; its targets come from Spell4AoeTargetConstraints 277 (360 degrees, 5 m, 3 targets, AoE TargetGroup 3353) | the proxy goes off at the point but hits nothing: AoE-constraint targeting is not built (follow-up) |
-| 38860 Tether Mine (Stalker, level 12) | class ability | 5 m circles 1961/10894 at the caster, 1962 at the point; effect 106 at the primary target (the mine) | the cast now runs (ClientMoveToCast was unhandled before); the mine needs the positional unit (follow-up) |
-| 39134 Voidspring (Spellslinger, level 14) | class ability | 10 m circle 2112 at the caster; Proxy 85646 at the primary target -> 39261 | the cast now runs; its Proxy goes off at the point |
+| 34610 Fear Fetish Mojo (6667, 10488) | quest ability, field unit 4064 | 5 m circles 11182/4790 at the point; Proxy 108390 (telegraph targets, up to 5) casts 46291 (Fluff + CCStateSet) on each; SummonCreature 108392 (31530) at the field unit; water ball 6558 to the field unit | each Moodie in the circle is credited once; the missile has its field unit to fly to (zone tests); the summoned Fetish is not built (SummonCreature has no handler) |
+| 36528 GOOP Cannon (6975, 12855) | quest ability, multiphase, 1 s, field unit 16623 | Proxy 176863 aimed at the primary target -> 69964, its 5 m circle 2120 at the point (damage, CCStateSet, type 81) | 69964 is cast at the field unit, at the point |
+| 34168 Eldan EMP (6585, 10231) | quest ability, 2 s | Proxy 67199 at the primary target -> 34169, which has no telegraph; its targets come from Spell4AoeTargetConstraints 277 (360 degrees, 5 m, 3 targets, AoE TargetGroup 3353) | 34169 is cast at the field unit and takes the 3 nearest foes within 5 m of the point (AoE TargetGroup 3353 not read) |
+| 38860 Tether Mine (Stalker, level 12) | class ability, field unit 16623 | 5 m circles 1961/10894 at the caster, 1962 at the point; SummonTrap 84108 at the primary target: mine 26850, 30 s, 5.2 m, casts 38861 (Tether, CCState 20, 7.5 s, AoE constraints 108: 1 unit in 5 m) | the mine appears at the point for 30 s; the first foe in reach is Tethered and the mine goes (zone test); the Tether's leash on movement is not enforced |
+| 39134 Voidspring (Spellslinger, level 14) | class ability, field unit 12045 | 10 m circle 2112 at the caster; Proxy 85646 at the primary target -> 39261 | 39261 is cast at the field unit, at the point |
 | 33366 Mirage (Esper, level 16) | class ability | | outside levels 1-15 |
 
 The other proxy-parent quests of 30e4f948: 6904 Flamethrower (39991) and 7829/7830 Fire Extinguisher
@@ -81,10 +127,12 @@ not ground-targeted and are unchanged.
 
 ## Open
 
-* The positional unit (Spell4Base creature2IdPositionalAoe) spawned at the point as the cast's primary
-  target, so that primary-target effects (Tether Mine's 106, Fear Fetish's UnitPropertyModifier 108392)
-  and missiles have a unit to reach.
-* Spell4AoeTargetConstraints targeting for spells whose telegraph-target rows have no telegraph (Eldan
-  EMP's 34169).
-* Client testing: whether the circle, the throw and the Moodies' fear now show where the circle was
-  placed. Bot runs prove the server side only.
+* SummonCreature (0x15, 1,951 rows, no handler): Fear Fetish's Moodie Fear Fetish (31530) at the field
+  unit for 10 s. Its row's durationTime still holds the cast's ServerSpellFinish, and with it the field
+  unit, for 10 s.
+* Tether (CCState 20): the leash on the tethered unit's movement, and ServerEntityCCTetherUnit.
+* Spell4AoeTargetConstraints `targetSelection` and the AoE TargetGroups (Spell4Base
+  `targetGroupIdAoeGroup`).
+* Client testing: whether the water ball now flies to the point, the circle stays there, the Moodies
+  flee, and the Tether Mine's mine shows and tethers the first foe. Bot runs prove the server side
+  only.
