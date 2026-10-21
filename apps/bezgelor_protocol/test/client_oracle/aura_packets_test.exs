@@ -9,6 +9,7 @@ defmodule BezgelorProtocol.ClientOracle.AuraPacketsTest do
   alias BezgelorProtocol.Packets.World.{
     ServerEntityCCStateRemove,
     ServerEntityCCStateSet,
+    ServerEntityCCTetherUnit,
     ServerEntityStatUpdateInteger,
     ServerPetDespawned,
     ServerPetSpawned,
@@ -28,6 +29,22 @@ defmodule BezgelorProtocol.ClientOracle.AuraPacketsTest do
       cc_type: 8,
       spell_effect_unique_id: 77
     })
+  end
+
+  test "ServerEntityCCTetherUnit: one uint32, the unit the Tether is measured from" do
+    check(:server_entity_cc_tether_unit, ServerEntityCCTetherUnit, %ServerEntityCCTetherUnit{
+      unit_id: 0x4000_0002
+    })
+
+    {:ok, %{struct: hex}} =
+      ClientOracle.unpack(
+        :server_entity_cc_tether_unit,
+        ClientOracle.encode(ServerEntityCCTetherUnit, %ServerEntityCCTetherUnit{
+          unit_id: 0x4000_0002
+        })
+      )
+
+    assert <<0x4000_0002::little-32, _::binary>> = Base.decode16!(hex, case: :mixed)
   end
 
   test "ServerEntityCCStateRemove" do
