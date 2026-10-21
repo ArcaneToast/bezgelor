@@ -769,6 +769,14 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # A crowd-control state's numbers (CCStateSet dataBits07 names the row): the Tether's length
+    # (dataFloat00) the client holds its own player to (Spell.Tether).
+    'CCStateAdditionalData.tbl': {
+        'output': 'CCStateAdditionalData.json',
+        'key': 'ccstateadditionaldata',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # The missiles a spell draws: when each is born (castStage, clientDelay, birthDuration), how
     # fast it flies (speedMps) and the animation event it waits for (modelEventIdDelayedBy).
     'Spell4ClientMissile.tbl': {

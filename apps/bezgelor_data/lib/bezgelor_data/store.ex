@@ -236,6 +236,8 @@ defmodule BezgelorData.Store do
     :spell4_aoe_targets,
     # The constraints (Spell4AoeTargetConstraints: angle, targetCount, minRange, maxRange), by id
     :spell4_aoe_target_constraints,
+    # A crowd-control state's numbers (CCStateAdditionalData: the Tether's length), by id
+    :cc_state_additional_data,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
     # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
@@ -1597,6 +1599,21 @@ defmodule BezgelorData.Store do
   end
 
   @doc """
+  A CCStateAdditionalData row (the id a CCStateSet effect names in `dataBits07`): `ccStatesId`,
+  `dataInt00`..`dataInt04`, `dataFloat00`..`dataFloat04`. `nil` when there is none or the table
+  is missing.
+  """
+  @spec cc_state_additional_data(non_neg_integer() | nil) :: map() | nil
+  def cc_state_additional_data(id) when is_integer(id) and id > 0 do
+    case get(:cc_state_additional_data, id) do
+      {:ok, row} -> row
+      _ -> nil
+    end
+  end
+
+  def cc_state_additional_data(_id), do: nil
+
+  @doc """
   The missile the client times a Spell4's hits by: its first client missile (Spell4
   `spell4ClientMissileId00`, a Spell4ClientMissile row: `castStage`, `clientDelay`,
   `birthDuration`, `speedMps`, `modelEventIdDelayedBy`, ...), with the Spell4's
@@ -2694,6 +2711,9 @@ defmodule BezgelorData.Store do
           "Spell4AoeTargetConstraints.json",
           "spell4aoetargetconstraints"
         )
+      end,
+      fn ->
+        load_client_table(:cc_state_additional_data, "CCStateAdditionalData.json", "ccstateadditionaldata")
       end,
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
