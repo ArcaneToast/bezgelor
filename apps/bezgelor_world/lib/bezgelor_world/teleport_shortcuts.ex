@@ -39,6 +39,8 @@ defmodule BezgelorWorld.TeleportShortcuts do
   @front 2.0
   @tracked 0x02
 
+  @quest_command "/c tp quest"
+
   @usage "Usage: /c tp npc <name or creature id> | /c tp quest <quest id or title words> | /c tp next"
 
   @type location :: map()
@@ -169,8 +171,26 @@ defmodule BezgelorWorld.TeleportShortcuts do
     do: {:say, ["Usage: /c tp quest <quest id or title words>"], session}
 
   defp quest(query, session, opts) do
+    case resolve_quest(query, session, opts) do
+      {:ok, id, session} -> go_quest(id, session)
+      {:say, _lines, _session} = said -> said
+    end
+  end
+
+  @doc """
+  The quest a tester typed: a quest id, title words, or the number of an entry of the list shown last
+  (`opts[:command]` names the command that list was for, "/c tp quest" by default, so a number only
+  picks from the list of its own command). `{:ok, quest_id, session}`, or `{:say, lines, session}` with the
+  reply: no such quest, or a numbered list of several (kept in the session). Shared with
+  `BezgelorWorld.QuestShortcuts`.
+  """
+  @spec resolve_quest(String.t(), map(), keyword()) ::
+          {:ok, non_neg_integer(), map()} | {:say, [String.t()], map()}
+  def resolve_quest(query, session, opts \\ []) do
+    opts = Keyword.put_new(opts, :command, @quest_command)
+
     case pick(query, :quest, session, opts) do
-      {:ok, {:quest, id}} -> go_quest(id, session)
+      {:ok, {:quest, id}} -> {:ok, id, session}
       :none -> search_quest(query, session, opts)
     end
   end
@@ -179,7 +199,7 @@ defmodule BezgelorWorld.TeleportShortcuts do
     case Integer.parse(query) do
       {id, ""} ->
         case Info.get(id) do
-          {:ok, _} -> go_quest(id, session)
+          {:ok, _} -> {:ok, id, session}
           :error -> {:say, ["No quest has the id #{id}."], session}
         end
 
@@ -199,11 +219,11 @@ defmodule BezgelorWorld.TeleportShortcuts do
             {:say, ["No quest title has those words in it."], session}
 
           [{id, _, _}] ->
-            go_quest(id, session)
+            {:ok, id, session}
 
           _ ->
             case Enum.filter(matches, fn {_id, lower, _} -> lower == needle end) do
-              [{id, _, _}] -> go_quest(id, session)
+              [{id, _, _}] -> {:ok, id, session}
               _ -> list_quests(matches, session, opts)
             end
         end
@@ -220,8 +240,9 @@ defmodule BezgelorWorld.TeleportShortcuts do
 
     more = length(matches) - length(shown)
     footer = if more > 0, do: ["(#{more} more; be more specific)"], else: []
+    command = Keyword.fetch!(opts, :command)
 
-    {:say, ["Several quests match. Type /c tp quest <number>:" | lines] ++ footer,
+    {:say, ["Several quests match. Type #{command} <number>:" | lines] ++ footer,
      offer(session, :quest, Enum.map(shown, fn {id, _, _} -> {:quest, id} end), opts)}
   end
 
@@ -611,7 +632,7 @@ defmodule BezgelorWorld.TeleportShortcuts do
               title = Context.quest_title(id),
               is_binary(title),
               title != "" do
-            {id, String.downcase(title), title}
+            {id, String.downcase(String.trim(title)), String.trim(title)}
           end
 
         if list != [], do: :persistent_term.put({__MODULE__, :titles}, list)
@@ -638,14 +659,19 @@ defmodule BezgelorWorld.TeleportShortcuts do
   end
 
   defp offer(session, kind, entries, opts),
-    do: Map.put(session, @key, %{kind: kind, at: now(opts), entries: entries})
+    do: Map.put(session, @key, %{kind: kind, at: now(opts), entries: entries, command: opts[:command]})
 
   defp forget(session), do: Map.delete(session, @key)
+
+  @doc "The session without the list a number picks from (a quest was chosen from it)."
+  @spec clear_offer(map()) :: map()
+  def clear_offer(session), do: forget(session)
 
   # `query` is the number of an entry of the list this connection was shown last, for this form, if it is
   # still fresh; otherwise it is searched for as typed.
   defp pick(query, kind, session, opts) do
-    with %{kind: ^kind, at: at, entries: entries} <- Map.get(session, @key),
+    with %{kind: ^kind, at: at, entries: entries} = offered <- Map.get(session, @key),
+         true <- Map.get(offered, :command) == opts[:command],
          true <- now(opts) - at <= @offer_ttl_ms,
          {n, ""} <- Integer.parse(query),
          true <- n >= 1 and n <= length(entries) do

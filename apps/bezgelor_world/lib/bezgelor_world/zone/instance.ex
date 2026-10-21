@@ -504,6 +504,18 @@ defmodule BezgelorWorld.Zone.Instance do
   def quest_abandon({zone_id, instance_id}, guid, quest_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:quest_abandon, guid, quest_id})
 
+  @doc """
+  The tester command `/c quest` (`BezgelorWorld.Zone.QuestCommands`): `request` is `{:add | :prep | :complete |
+  :finish | :reset, quest_id}` or `:list`. The reply is data for `BezgelorWorld.QuestShortcuts` to word.
+  """
+  @spec quest_command({non_neg_integer(), instance_id()}, non_neg_integer(), term()) ::
+          {:ok, tuple()} | {:error, :not_in_world}
+  def quest_command({zone_id, instance_id}, guid, request) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:quest_command, guid, request}, @call_timeout)
+  catch
+    :exit, _ -> {:error, :not_in_world}
+  end
+
   @doc "ClientQuestComplete: turn in `quest_id` with Quest2Reward `reward` (0 = none)."
   def quest_complete({zone_id, instance_id}, guid, quest_id, reward, communicator),
     do:
@@ -2233,6 +2245,17 @@ defmodule BezgelorWorld.Zone.Instance do
       {:reply,
        CommandHooks.snapshot(state, guid, target_guid: target_guid, quest_ctx: &quest_ctx/3),
        state}
+
+  def handle_call({:quest_command, guid, request}, _from, state) do
+    with {:ok, snap} <- CommandHooks.snapshot(state, guid, quest_ctx: &quest_ctx/3),
+         %{} = info <- state.player_info[guid] do
+      {info, outbound, reply} = BezgelorWorld.Zone.QuestCommands.run(request, snap, info)
+      state = update_quests(state, guid, fn _info, _entity -> {info, outbound} end)
+      {:reply, {:ok, reply}, state}
+    else
+      _ -> {:reply, {:error, :not_in_world}, state}
+    end
+  end
 
   def handle_call({:trade_probe, guids}, _from, state),
     do: {:reply, TradeHooks.probe(state, guids), state}

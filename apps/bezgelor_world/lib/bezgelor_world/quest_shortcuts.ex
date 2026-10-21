@@ -1,0 +1,244 @@
+defmodule BezgelorWorld.QuestShortcuts do
+  @moduledoc """
+  `/c quest ...`: a tester takes a quest, skips its chain, finishes it or starts over, without playing
+  the quests before it (the chat handler runs it behind the same permission as the teleport commands,
+  `BezgelorWorld.Handler.ClientChatHandler`). NexusForever has a `quest` category too (add, achieve,
+  list...); the names here follow it where they mean the same.
+
+    * `add <id or title words>` - give the quest now, whatever its prerequisites, level or faction, through
+      the normal accept (tracker, objectives, items, quest abilities). Says what it skipped.
+    * `prep <id or title words>` - mark every earlier quest of its chain done, then leave the quest for its
+      giver: the real accept is tested. Says what it completed and where the giver is.
+    * `complete <id or title words>` - finish all objectives of a quest you have: ready to hand in.
+    * `finish <id or title words>` - hand it in with its rewards.
+    * `reset <id or title words>` - take it out of the log and the history, to take it again.
+    * `list` - the active quests with their ids and progress.
+
+  The quest is a quest id, or title words searched as `/c tp quest` does (`BezgelorWorld.TeleportShortcuts.resolve_quest/3`):
+  several matches give a numbered list that the same command with the number picks from.
+
+  The change itself is made in the player's zone (`BezgelorWorld.Zone.QuestCommands`); this module parses,
+  asks and words the reply. `run/3` returns `{:say, lines, session}`.
+  """
+
+  alias BezgelorWorld.BugReport.Context
+  alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.TeleportShortcuts
+  alias BezgelorWorld.Zone.Instance
+
+  @verbs %{
+    "add" => :add,
+    "prep" => :prep,
+    "complete" => :complete,
+    "finish" => :finish,
+    "reset" => :reset
+  }
+  @usage "Usage: /c quest add <id or title> | /c quest prep <id or title> | /c quest complete <id or title> | " <>
+           "/c quest finish <id or title> | /c quest reset <id or title> | /c quest list"
+
+  @accepted 1
+  @achieved 2
+  @completed 3
+
+  @doc "The usage line."
+  @spec usage() :: String.t()
+  def usage, do: @usage
+
+  @doc """
+  Run the form `args` (the words after `/c quest`) for the player whose connection session is `session`.
+  `opts` (tests): `:zone`, a module with `quest_command/3` (default the zone instance).
+  """
+  @spec run([String.t()], map(), keyword()) :: {:say, [String.t()], map()}
+  def run(args, session, opts \\ [])
+  def run(["list"], session, opts), do: ask(:list, session, opts)
+
+  def run([verb | words], session, opts) when is_map_key(@verbs, verb) do
+    command = "/c quest #{verb}"
+
+    case Enum.join(words, " ") do
+      "" ->
+        {:say, ["Usage: #{command} <quest id or title words>"], session}
+
+      query ->
+        case TeleportShortcuts.resolve_quest(query, session, Keyword.put(opts, :command, command)) do
+          {:ok, id, session} ->
+            ask({Map.fetch!(@verbs, verb), id}, TeleportShortcuts.clear_offer(session), opts)
+
+          {:say, _lines, _session} = said ->
+            said
+        end
+    end
+  end
+
+  def run(_args, session, _opts), do: {:say, [@usage], session}
+
+  # -- the zone ----------------------------------------------------------------------------
+
+  defp ask(request, session, opts) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid],
+         {:ok, reply} <-
+           Keyword.get(opts, :zone, Instance).quest_command(
+             {world_id, session[:instance_id] || 1},
+             guid,
+             request
+           ) do
+      {:say, words(reply), session}
+    else
+      _ -> {:say, ["You can only use /c quest in the world."], session}
+    end
+  end
+
+  # -- the words ---------------------------------------------------------------------------
+
+  defp words({:added, id, skipped}) do
+    [
+      "Gave you #{named(id)}." <>
+        if(skipped == [], do: "", else: " Skipped: " <> Enum.join(skipped, "; ") <> ".")
+    ]
+  end
+
+  defp words({:already_have, id}),
+    do: [
+      "You already have #{named(id)}. /c quest reset #{id} takes it away so you can take it again."
+    ]
+
+  defp words({:prepped, id, done, truncated?, remaining, standing}) do
+    completed =
+      case done do
+        [] -> "No earlier quest was left to complete."
+        _ -> "Completed #{length(done)} earlier #{plural(done)}: #{list_quests(done)}."
+      end
+
+    cut =
+      if truncated?,
+        do: [" (The chain is long; I stopped early. Run it again to go further.)"],
+        else: []
+
+    [completed <> Enum.join(cut)] ++ prep_outcome(id, remaining, standing)
+  end
+
+  defp words({:ready, id}),
+    do: [
+      "All objectives of #{named(id)} are done. It is ready to hand in (/c quest finish #{id})."
+    ]
+
+  defp words({:already_ready, id}),
+    do: ["#{named(id)} is already ready to hand in (/c quest finish #{id})."]
+
+  defp words({:no_quest, id}),
+    do: ["You do not have #{named(id)} in progress. /c quest add #{id} gives it to you."]
+
+  defp words({:already_done, id}),
+    do: ["You have already handed in #{named(id)}. /c quest reset #{id} lets you take it again."]
+
+  defp words({:finished, id, choice?}) do
+    [
+      "Handed in #{named(id)} with its rewards." <>
+        if(choice?, do: " It offers a choice of reward; none was picked.", else: "")
+    ]
+  end
+
+  defp words({:reset, id, was}) do
+    [
+      "Took #{named(id)} out of your quest log and history. /c quest add #{id} (or its giver) gives it again." <>
+        if(was == @completed,
+          do: " If your quest log still shows it as done, log out and in once.",
+          else: ""
+        )
+    ]
+  end
+
+  defp words({:no_trace, id}), do: ["You have no trace of #{named(id)} to reset."]
+
+  defp words({:list, []}), do: ["You have no active quests."]
+
+  defp words({:list, quests}) do
+    ["Your active quests:" | Enum.map(quests, &list_line/1)]
+  end
+
+  defp words({:error, :not_finished}),
+    do: ["Could not hand it in; nothing was granted. Look at the server log."]
+
+  defp words({:error, reason}), do: ["That did not work (#{inspect(reason)})."]
+
+  defp prep_outcome(id, _remaining, @completed),
+    do: ["You have already finished #{named(id)}. /c quest reset #{id} lets you take it again."]
+
+  defp prep_outcome(id, _remaining, standing) when standing in [@accepted, @achieved],
+    do: ["You already have #{named(id)}."]
+
+  defp prep_outcome(id, [], nil) do
+    case giver_names(id) do
+      [] ->
+        ["#{named(id)} has no giver; /c quest add #{id} gives it to you."]
+
+      names ->
+        [
+          "#{named(id)} is now offered by #{Enum.join(names, " or ")}. /c tp quest #{id} takes you there."
+        ]
+    end
+  end
+
+  defp prep_outcome(id, remaining, nil),
+    do: [
+      "#{named(id)} is still not offered: " <>
+        Enum.join(remaining, "; ") <> ". /c quest add #{id} gives it anyway."
+    ]
+
+  defp list_line(%{id: id, state: state, progress: progress}) do
+    status =
+      cond do
+        state == @achieved ->
+          "ready to hand in"
+
+        progress == [] ->
+          "in progress"
+
+        true ->
+          Enum.map_join(progress, ", ", fn {have, need} ->
+            "#{shown(have, need)}/#{shown(need, need)}"
+          end)
+      end
+
+    "#{id} #{quoted(Context.quest_title(id))} - #{status}"
+  end
+
+  # Dynamic objectives count per mille; the player sees a percentage.
+  defp shown(value, 1000), do: "#{div(value, 10)}%"
+  defp shown(value, _need), do: Integer.to_string(value)
+
+  defp list_quests(ids) do
+    shown = Enum.take(ids, 12)
+    rest = length(ids) - length(shown)
+
+    Enum.map_join(shown, ", ", &"#{&1} #{quoted(Context.quest_title(&1))}") <>
+      if(rest > 0, do: " and #{rest} more", else: "")
+  end
+
+  defp plural([_]), do: "quest"
+  defp plural(_), do: "quests"
+
+  defp giver_names(id) do
+    id
+    |> Relations.givers()
+    |> Enum.map(fn creature_id ->
+      case BezgelorData.get_creature_with_name(creature_id) do
+        {:ok, %{name: name}} when is_binary(name) and name != "" -> name
+        _ -> "creature #{creature_id}"
+      end
+    end)
+    |> Enum.uniq()
+    |> Enum.take(3)
+  end
+
+  defp named(id) do
+    case Info.get(id) do
+      {:ok, _} -> "#{quoted(Context.quest_title(id))} (quest #{id})"
+      :error -> "quest #{id}"
+    end
+  end
+
+  defp quoted(nil), do: "(untitled)"
+  defp quoted(title), do: "'#{String.trim(title)}'"
+end

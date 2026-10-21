@@ -28,6 +28,13 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     * `/c tp quest <quest id or title words>` - to the quest's giver
     * `/c tp next` - to the next step of the tracked quest
 
+  Quests for testers (`BezgelorWorld.QuestShortcuts`):
+
+    * `/c quest add <id or title>` - give a quest whatever its prerequisites say
+    * `/c quest prep <id or title>` - complete the quests before it, so its giver offers it
+    * `/c quest complete|finish|reset <id or title>` - fill its objectives, hand it in, take it away
+    * `/c quest list` - the active quests
+
   `/c teleport name <zone>` (a localized text search in NexusForever) isn't
   ported. NexusForever gates commands by RBAC permission; here the account
   needs the portal's `characters.teleport` permission unless
@@ -41,6 +48,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.BindPoint
   alias BezgelorWorld.Social
+  alias BezgelorWorld.QuestShortcuts
   alias BezgelorWorld.TeleportShortcuts
   alias BezgelorWorld.Social.{Chat, Config, Moderation, Presence, RateLimit, Text}
   alias BezgelorWorld.Zone.Instance
@@ -332,6 +340,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["item" | args] ->
         if allowed?(state), do: item(args, state), else: denied(state)
 
+      # Testers take, skip, finish and reset quests (BezgelorWorld.QuestShortcuts).
+      ["quest" | args] ->
+        if allowed?(state), do: quest(args, state), else: denied(state)
+
       # The storefront economy (BezgelorWorld.Storefront.Commands): account currencies,
       # the store, reward tracks and the daily login.
       ["currency", "account" | _] = parts ->
@@ -482,6 +494,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
             "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next | " <>
+            "/c quest add|prep|complete|finish|reset <id or title> | /c quest list | " <>
             "/c character xp <amount> | /c character level <level> | " <>
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
             "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
@@ -581,6 +594,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp item(_args, state), do: reply(state, "Usage: /c item add <itemId> [quantity]")
+
+  defp quest(args, state) do
+    {:say, lines, session} = QuestShortcuts.run(args, state.session_data)
+    {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+  end
 
   defp currency(["character", "add", type, amount], state) when type in ["credits", "1"] do
     with {n, ""} when n > 0 <- Integer.parse(amount),
