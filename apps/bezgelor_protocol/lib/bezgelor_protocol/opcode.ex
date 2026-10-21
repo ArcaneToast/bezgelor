@@ -64,6 +64,9 @@ defmodule BezgelorProtocol.Opcode do
     {:server_flight_path_clear, 0x0187, "ServerFlightPathClear"},
     # The taxi's landing sound (UnitVehicle.soundEventIdLanding of the player's taxi).
     {:server_taxi_landing, 0x083A, "ServerTaxiLanding"},
+    # Boarding a vehicle unit: the client's "Vehicle" activation (0x14039e260) sends the unit
+    # and a seat (BezgelorWorld.Zone.VehicleSeats).
+    {:client_vehicle_board, 0x01B0, "ClientVehicleBoard"},
     # Services (docs/research/2026-10-11-services.md), from the client's pack and
     # unpack functions: the repair request (Global RepairItemVendor /
     # RepairAllItemsVendor, three u64), its confirmation (RepairItemCompleted),

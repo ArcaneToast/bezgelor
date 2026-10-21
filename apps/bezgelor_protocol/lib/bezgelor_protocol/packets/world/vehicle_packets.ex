@@ -132,6 +132,37 @@ defmodule BezgelorProtocol.Packets.World.ServerUnlockMount do
   def write(%__MODULE__{} = p, writer), do: {:ok, PacketWriter.write_bits(writer, p.spell4_id, 18)}
 end
 
+defmodule BezgelorProtocol.Packets.World.ClientVehicleBoard do
+  @moduledoc """
+  ClientVehicleBoard (0x01B0, not named by NexusForever): the player boards the vehicle
+  `unit_id`. Sent by the client's "Vehicle" activation (WildStar64.exe 0x14039e260, entry 27 of
+  the activation table 0x140c48150) when the player uses a vehicle unit with a free seat.
+  Layout, from the pack function 0x140089250 (37 bits, size function 0x140089240): `unit_id`
+  32 bits, `seat_type` 2 bits (the client always sends 3: any seat), `seat_position` 3 bits
+  (always 0). See `BezgelorWorld.Zone.VehicleSeats`.
+  """
+  @behaviour BezgelorProtocol.Packet.Readable
+
+  alias BezgelorProtocol.PacketReader
+
+  defstruct unit_id: 0, seat_type: 3, seat_position: 0
+
+  @type t :: %__MODULE__{unit_id: non_neg_integer(), seat_type: 0..3, seat_position: 0..7}
+
+  @impl true
+  def opcode, do: :client_vehicle_board
+
+  @impl true
+  def read(reader) do
+    with {:ok, unit_id, reader} <- PacketReader.read_bits(reader, 32),
+         {:ok, seat_type, reader} <- PacketReader.read_bits(reader, 2),
+         {:ok, seat_position, reader} <- PacketReader.read_bits(reader, 3) do
+      {:ok, %__MODULE__{unit_id: unit_id, seat_type: seat_type, seat_position: seat_position},
+       reader}
+    end
+  end
+end
+
 defmodule BezgelorProtocol.Packets.World.ClientVehicleDisembark do
   @moduledoc """
   ClientVehicleDisembark (0x01AF): the player leaves its vehicle (the dismount

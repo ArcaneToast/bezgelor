@@ -76,6 +76,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # EntityType values (from NexusForever)
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
   @entity_type_nonplayer 0
+  @entity_type_vehicle 3
   @entity_type_door 4
   @entity_type_harvest_unit 5
   @entity_type_mount 7
@@ -126,6 +127,14 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   (CreatureId 18 bits, NexusForever `HarvestUnitEntityModel`) and no unit stats.
   """
   def harvest_unit_type, do: @entity_type_harvest_unit
+
+  @doc """
+  EntityTypes Vehicle (3) and Taxi (9): a unit with seats. The client reads both with its
+  Vehicle model (CreatureId, UnitVehicleId, the passengers; see `write_entity_model/2`), and
+  offers to board one with a free seat (`BezgelorWorld.Zone.VehicleSeats`). A world unit of
+  either type is spawned through the creature pipeline with its `unit_vehicle_id`.
+  """
+  def vehicle_types, do: [@entity_type_vehicle, @entity_type_taxi]
 
   @doc "EntityType Door (NexusForever DoorEntity)."
   def door_type, do: @entity_type_door
@@ -480,12 +489,13 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     end)
   end
 
-  # A taxi (EntityType 9): the client reads it with its Vehicle model reader
-  # (ServerEntityCreate unpack 0x140096fa0, model table 0x140c1ea30: types 3
+  # A taxi (EntityType 9) or a vehicle (3): the client reads both with its Vehicle
+  # model reader (ServerEntityCreate unpack 0x140096fa0, model table 0x140c1ea30: types 3
   # and 9 -> 0x140096750): CreatureId 18 bits, UnitVehicleId 14 bits, passenger
   # count 3 bits and the passengers. No OwnerId: NexusForever's TaxiEntityModel
   # has one, the client doesn't read it.
-  defp write_entity_model(writer, %{entity_type: @entity_type_taxi} = packet) do
+  defp write_entity_model(writer, %{entity_type: type} = packet)
+       when type in [@entity_type_taxi, @entity_type_vehicle] do
     writer =
       writer
       |> PacketWriter.write_bits(packet.creature_id, 18)
@@ -1223,6 +1233,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       guid: entity.guid,
       entity_type: spawn_entity_type(spawn_def),
       creature_id: creature_id,
+      # A world vehicle's seats and who sits in them (BezgelorWorld.Zone.VehicleSeats).
+      unit_vehicle_id: spawn_def[:unit_vehicle_id] || 0,
+      passengers: Map.get(creature_state, :passengers) || [],
       quest_checklist_idx: spawn_def[:quest_checklist_idx] || 0,
       active_prop_id: spawn_def[:active_prop_id] || 0,
       owner_id: get_in(spawn_def, [:pet, :owner]) || 0,
@@ -1289,6 +1302,10 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   defp spawn_entity_type(spawn_def) do
     case spawn_def[:entity_type] do
       type when type in @unit_model_types -> type
+      # A vehicle needs its UnitVehicle (the model's seats); without one it is a plain unit.
+      type when type in [@entity_type_vehicle, @entity_type_taxi] ->
+        if (spawn_def[:unit_vehicle_id] || 0) > 0, do: type, else: @entity_type_nonplayer
+
       @entity_type_mailbox -> @entity_type_mailbox
       @entity_type_pet -> @entity_type_pet
       @entity_type_door -> @entity_type_door
