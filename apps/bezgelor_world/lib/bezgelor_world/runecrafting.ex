@@ -247,7 +247,7 @@ defmodule BezgelorWorld.Runecrafting do
   # model committed together.
   defp order(%{character: %{id: cid} = character} = ctx, kind, guid, fun) do
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
 

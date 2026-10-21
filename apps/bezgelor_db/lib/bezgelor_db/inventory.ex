@@ -19,7 +19,7 @@ defmodule BezgelorDb.Inventory do
   """
 
   import Ecto.Query
-  alias BezgelorDb.Repo
+  alias BezgelorDb.{Repo, WriteBehind}
   alias BezgelorDb.Schema.{Bag, InventoryItem}
 
   # NexusForever InventoryLocation capacities (Inventory 16, PlayerBank 32) and
@@ -94,6 +94,10 @@ defmodule BezgelorDb.Inventory do
   @doc "Get all items in character inventory."
   @spec get_items(integer()) :: [InventoryItem.t()]
   def get_items(character_id) do
+    # Queued loot written first (BezgelorDb.WriteBehind; nothing to wait for
+    # unless the character has a write-behind commit in flight).
+    WriteBehind.flush(character_id, [:inventory])
+
     InventoryItem
     |> where([i], i.character_id == ^character_id)
     |> order_by([i], [i.container_type, i.bag_index, i.slot])
@@ -103,6 +107,8 @@ defmodule BezgelorDb.Inventory do
   @doc "Get items in a specific container."
   @spec get_items(integer(), atom()) :: [InventoryItem.t()]
   def get_items(character_id, container_type) do
+    WriteBehind.flush(character_id, [:inventory])
+
     InventoryItem
     |> where([i], i.character_id == ^character_id and i.container_type == ^container_type)
     |> order_by([i], [i.bag_index, i.slot])
@@ -112,6 +118,8 @@ defmodule BezgelorDb.Inventory do
   @doc "Get item at a specific location."
   @spec get_item_at(integer(), atom(), integer(), integer()) :: InventoryItem.t() | nil
   def get_item_at(character_id, container_type, bag_index, slot) do
+    WriteBehind.flush(character_id, [:inventory])
+
     Repo.get_by(InventoryItem,
       character_id: character_id,
       container_type: container_type,
@@ -340,6 +348,8 @@ defmodule BezgelorDb.Inventory do
   @doc "Count total quantity of an item in inventory."
   @spec count_item(integer(), integer()) :: integer()
   def count_item(character_id, item_id) do
+    WriteBehind.flush(character_id, [:inventory])
+
     InventoryItem
     |> where([i], i.character_id == ^character_id and i.item_id == ^item_id)
     |> Repo.aggregate(:sum, :quantity) || 0
@@ -384,6 +394,8 @@ defmodule BezgelorDb.Inventory do
   """
   @spec find_empty_slot(integer(), atom()) :: {integer(), integer()} | nil
   def find_empty_slot(character_id, container_type \\ :bag) do
+    WriteBehind.flush(character_id, [:inventory])
+
     occupied =
       InventoryItem
       |> where([i], i.character_id == ^character_id and i.container_type == ^container_type)
@@ -402,6 +414,7 @@ defmodule BezgelorDb.Inventory do
   @doc "An item instance by its id (the guid the client knows it by)."
   @spec get_item(integer(), integer()) :: InventoryItem.t() | nil
   def get_item(character_id, id) do
+    WriteBehind.flush(character_id, [:inventory])
     Repo.get_by(InventoryItem, character_id: character_id, id: id)
   end
 
@@ -462,14 +475,31 @@ defmodule BezgelorDb.Inventory do
           {1, _} = InventoryItem |> where([i], i.id == ^item.id) |> Repo.delete_all()
           acc
 
+        # `id` when the caller reserved it (`reserve_item_ids/1`): the client already has it.
         {:insert, attrs}, acc ->
-          case %InventoryItem{} |> InventoryItem.changeset(attrs) |> Repo.insert() do
+          case %InventoryItem{id: Map.get(attrs, :id)} |> InventoryItem.changeset(attrs) |> Repo.insert() do
             {:ok, item} -> [item | acc]
             {:error, reason} -> Repo.rollback(reason)
           end
       end)
       |> Enum.reverse()
     end)
+  end
+
+  @doc """
+  Reserve `n` ids from `inventory_items`' sequence, for items whose guid the
+  client is told before the row is written (`BezgelorWorld.Inventory.commit/2`).
+  `nextval` is not transactional and needs no commit to disk, so this is fast
+  even when writes are slow; an id never used leaves a gap, nothing else.
+  """
+  @spec reserve_item_ids(non_neg_integer()) :: [pos_integer()]
+  def reserve_item_ids(0), do: []
+
+  def reserve_item_ids(n) when is_integer(n) and n > 0 do
+    %{rows: rows} =
+      Repo.query!("SELECT nextval(pg_get_serial_sequence('inventory_items', 'id')) FROM generate_series(1, $1)", [n])
+
+    List.flatten(rows)
   end
 
   @doc """
@@ -626,6 +656,8 @@ defmodule BezgelorDb.Inventory do
   """
   @spec money(integer()) :: %{pos_integer() => non_neg_integer()}
   def money(character_id) do
+    WriteBehind.flush(character_id, [:currency])
+
     case Repo.get_by(CharacterCurrency, character_id: character_id) do
       nil -> %{}
       currency -> Map.new(@currency_type_fields, fn {id, field} -> {id, Map.get(currency, field) || 0} end)
@@ -640,6 +672,7 @@ defmodule BezgelorDb.Inventory do
   """
   @spec get_currencies(integer()) :: [map()]
   def get_currencies(character_id) do
+    WriteBehind.flush(character_id, [:currency])
     currency = get_or_create_currency(character_id)
 
     CharacterCurrency.currency_fields()
@@ -695,6 +728,9 @@ defmodule BezgelorDb.Inventory do
           {:ok, CharacterCurrency.t()} | {:error, atom()}
   def modify_currency(character_id, currency_type, amount) when is_atom(currency_type) do
     if currency_type in CharacterCurrency.currency_fields() do
+      # Every earlier gain written first (`add_currency_behind/3`): the check and
+      # the new total see them.
+      WriteBehind.flush(character_id, [:currency])
       currency = get_or_create_currency(character_id)
 
       case CharacterCurrency.modify_changeset(currency, currency_type, amount) do
@@ -735,7 +771,54 @@ defmodule BezgelorDb.Inventory do
   """
   @spec get_currency(integer(), atom()) :: integer()
   def get_currency(character_id, currency_type) when is_atom(currency_type) do
+    WriteBehind.flush(character_id, [:currency])
     currency = get_or_create_currency(character_id)
     Map.get(currency, currency_type, 0)
+  end
+
+  @doc """
+  Add a gain (`amount` > 0) to a character's currency without waiting for the
+  database: the new total is returned at once and the write is queued on the
+  character's writer (`BezgelorDb.WriteBehind`, tag `:currency`). Used where
+  the client is told right away (loot). Inside a transaction, or with
+  write-behind off, it is `modify_currency/3`.
+
+  The total is the last one told (the overlay, while a gain is queued) or the
+  stored one, plus `amount`, capped as `modify_currency/3` caps it.
+  """
+  @spec add_currency_behind(integer(), atom(), pos_integer()) :: {:ok, non_neg_integer()} | {:error, atom()}
+  def add_currency_behind(character_id, currency_type, amount)
+      when is_atom(currency_type) and is_integer(amount) and amount > 0 do
+    cond do
+      currency_type not in CharacterCurrency.currency_fields() ->
+        {:error, :invalid_currency}
+
+      not WriteBehind.enabled?() or Repo.in_transaction?() ->
+        with {:ok, currency} <- modify_currency(character_id, currency_type, amount),
+             do: {:ok, Map.get(currency, currency_type, 0)}
+
+      true ->
+        key = {:currency, currency_type}
+
+        base =
+          case WriteBehind.overlay(character_id, key) do
+            {:ok, total} -> total
+            :error -> Map.get(get_or_create_currency(character_id), currency_type, 0)
+          end
+
+        max = CharacterCurrency.currency_info(currency_type)[:max]
+        total = if max, do: min(base + amount, max), else: base + amount
+        token = WriteBehind.put_overlay(character_id, key, total)
+
+        WriteBehind.enqueue(
+          character_id,
+          :currency,
+          fn -> modify_currency(character_id, currency_type, amount) end,
+          what: "#{currency_type} +#{amount}",
+          after: fn _ -> WriteBehind.clear_overlay(character_id, key, token) end
+        )
+
+        {:ok, total}
+    end
   end
 end

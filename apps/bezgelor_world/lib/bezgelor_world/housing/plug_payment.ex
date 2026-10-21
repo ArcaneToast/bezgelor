@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Housing.PlugPayment do
           {:ok, term(), [struct()]} | {:error, term()}
   def charge(character_id, %{money: money, items: items}, write) do
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(character_id, fn ->
         if money != %{} or items != %{}, do: TradeskillsDb.lock_character!(character_id)
 
         with :ok <- enough_money(character_id, money),

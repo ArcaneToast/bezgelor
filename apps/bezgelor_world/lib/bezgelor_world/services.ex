@@ -233,7 +233,7 @@ defmodule BezgelorWorld.Services do
   end
 
   defp charge_and_unlock(character_id, price, bought) do
-    BezgelorDb.Repo.transaction(fn ->
+    BezgelorDb.WriteBehind.transaction(character_id, fn ->
       rewards = Vendor.apply_currency(character_id, [{1, -price}], :bank_slot)
 
       case CharacterServices.set_bank_slots_bought(character_id, bought) do

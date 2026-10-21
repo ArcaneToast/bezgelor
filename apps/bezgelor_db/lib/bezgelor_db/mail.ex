@@ -327,6 +327,7 @@ defmodule BezgelorDb.Mail do
   """
   @spec adjust_credits(integer(), integer()) :: {:ok, integer()} | {:error, :insufficient_funds}
   def adjust_credits(character_id, delta) do
+    BezgelorDb.WriteBehind.flush(character_id, [:currency])
     BezgelorDb.Inventory.get_or_create_currency(character_id)
 
     {n, rows} =

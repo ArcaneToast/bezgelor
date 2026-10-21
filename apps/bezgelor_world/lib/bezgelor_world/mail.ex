@@ -137,7 +137,7 @@ defmodule BezgelorWorld.Mail do
   defp store_player_mail(ctx, req, plan, model, recipient) do
     now = DateTime.utc_now()
 
-    tx(fn ->
+    tx(ctx, fn ->
       balance =
         case Db.adjust_credits(ctx.character_id, -(plan.postage + req.credits)) do
           {:ok, balance} -> balance
@@ -244,7 +244,7 @@ defmodule BezgelorWorld.Mail do
   @spec take_attachment(ctx(), map()) :: [struct()]
   def take_attachment(ctx, %{mail_id: mail_id, index: index} = req) do
     result =
-      tx(fn ->
+      tx(ctx, fn ->
         mail = lock_deliverable!(ctx, mail_id)
         require_mailbox!(ctx, req.mailbox_unit_id)
         if Rules.unpaid_cod?(mail), do: Repo.rollback(:mail_insufficient_funds)
@@ -323,7 +323,7 @@ defmodule BezgelorWorld.Mail do
   @spec take_cash(ctx(), map()) :: [struct()]
   def take_cash(ctx, %{mail_id: mail_id} = req) do
     result =
-      tx(fn ->
+      tx(ctx, fn ->
         mail = lock_deliverable!(ctx, mail_id)
         require_mailbox!(ctx, req.mailbox_unit_id)
 
@@ -419,7 +419,7 @@ defmodule BezgelorWorld.Mail do
   @spec pay_cod(ctx(), map()) :: [struct()]
   def pay_cod(ctx, %{mail_id: mail_id} = req) do
     result =
-      tx(fn ->
+      tx(ctx, fn ->
         mail = lock_deliverable!(ctx, mail_id)
         require_mailbox!(ctx, req.mailbox_unit_id)
         unless Rules.unpaid_cod?(mail), do: Repo.rollback(:mail_does_not_exist)
@@ -490,7 +490,7 @@ defmodule BezgelorWorld.Mail do
   @spec return_mail(ctx(), map()) :: [struct()]
   def return_mail(ctx, %{mail_id: mail_id}) do
     result =
-      tx(fn ->
+      tx(ctx, fn ->
         mail = lock_deliverable!(ctx, mail_id)
         unless Rules.returnable?(mail), do: Repo.rollback(:mail_cannot_return)
         sender = Characters.get_character(mail.sender_id) || Repo.rollback(:mail_cannot_return)
@@ -535,7 +535,7 @@ defmodule BezgelorWorld.Mail do
   def delete_mail(ctx, ids) do
     Enum.flat_map(ids, fn id ->
       result =
-        tx(fn ->
+        tx(ctx, fn ->
           mail = lock_deliverable!(ctx, id)
           unless Rules.can_delete?(mail), do: Repo.rollback(:mail_cannot_delete)
           :ok = Db.delete_mail(id, ctx.character_id)
@@ -738,6 +738,12 @@ defmodule BezgelorWorld.Mail do
   # -- helpers ---------------------------------------------------------------------------
 
   # Run in a transaction; a `Repo.rollback(reason)` gives `{:error, reason}`.
+  # With the player's context, its queued write-behind writes (loot) land first.
+  defp tx(%{character_id: cid}, fun) do
+    BezgelorDb.WriteBehind.flush(cid)
+    tx(fun)
+  end
+
   defp tx(fun) do
     Repo.transaction(fun)
   rescue

@@ -310,6 +310,9 @@ defmodule BezgelorDb.Characters do
   """
   @spec set_experience(integer(), non_neg_integer(), pos_integer()) :: :ok | {:error, :not_found}
   def set_experience(character_id, total_xp, level, rest_bonus_xp \\ nil) do
+    # A queued value must not land after this one (BezgelorDb.WriteBehind).
+    BezgelorDb.WriteBehind.flush(character_id, [:character])
+
     changes =
       [total_xp: total_xp, level: level] ++
         if(rest_bonus_xp, do: [rest_bonus_xp: rest_bonus_xp], else: [])
@@ -368,6 +371,8 @@ defmodule BezgelorDb.Characters do
           {:ok, CharacterCurrency.t()} | {:error, :character_not_found | Ecto.Changeset.t()}
   def add_currency(character_id, currency_type, amount)
       when is_integer(character_id) and is_atom(currency_type) and amount >= 0 do
+    # Earlier queued gains first (BezgelorDb.WriteBehind), so the total includes them.
+    BezgelorDb.WriteBehind.flush(character_id, [:currency])
     # Get or create currency record for character
     case get_or_create_currency(character_id) do
       {:ok, currency} ->

@@ -158,7 +158,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
     rand = Keyword.get(opts, :rand, &:rand.uniform/0)
 
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
         satchel = SupplySatchel.load(cid)

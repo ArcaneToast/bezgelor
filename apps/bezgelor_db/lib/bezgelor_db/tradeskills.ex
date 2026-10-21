@@ -175,6 +175,8 @@ defmodule BezgelorDb.Tradeskills do
   @doc "A character's supply satchel: `%{material_id => amount}` (amounts above 0)."
   @spec satchel(integer()) :: %{non_neg_integer() => pos_integer()}
   def satchel(character_id) do
+    BezgelorDb.WriteBehind.flush(character_id, [:satchel])
+
     CharacterSupplySatchel
     |> where([s], s.character_id == ^character_id and s.amount > 0)
     |> select([s], {s.material_id, s.amount})
@@ -187,6 +189,8 @@ defmodule BezgelorDb.Tradeskills do
   def put_satchel(_character_id, amounts) when map_size(amounts) == 0, do: :ok
 
   def put_satchel(character_id, amounts) do
+    # Absolute amounts: a queued (older) save must not land after this one.
+    BezgelorDb.WriteBehind.flush(character_id, [:satchel])
     t = now()
 
     rows =

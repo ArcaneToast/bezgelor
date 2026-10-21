@@ -716,7 +716,11 @@ defmodule BezgelorWorld.Zone.Loot do
         with true <- count > 0 || :satchel,
              {:ok, model} <- BezgelorWorld.Inventory.create(model, item_id, count, :loot),
              {:ok, packets} <-
-               BezgelorWorld.Inventory.commit(model, reason: if(Map.get(entry.drop, :source) == :harvest, do: :harvest, else: :loot)) do
+               BezgelorWorld.Inventory.commit(model,
+                 reason: if(Map.get(entry.drop, :source) == :harvest, do: :harvest, else: :loot),
+                 # The client is told now; the bags are written behind (bez-7pn).
+                 write_behind: true
+               ) do
           Enum.each(packets, &send_packet(conn, &1))
           :bag
         end
@@ -745,14 +749,15 @@ defmodule BezgelorWorld.Zone.Loot do
   defp to_satchel(cid, item_id, count, source) do
     alias BezgelorWorld.SupplySatchel
 
-    satchel = SupplySatchel.load(cid)
+    # Not a material: no satchel to read.
+    satchel = if SupplySatchel.material_id(item_id), do: SupplySatchel.load(cid), else: %{}
 
     case SupplySatchel.add(satchel, item_id, count) do
       {_, 0, _} ->
         {count, []}
 
       {satchel2, added, rest} ->
-        packets = SupplySatchel.save(cid, satchel, satchel2)
+        packets = SupplySatchel.save(cid, satchel, satchel2, write_behind: true)
         BezgelorWorld.EconomyEvents.items(cid, [{item_id, added}], if(source == :harvest, do: :harvest, else: :loot))
         {rest, packets}
     end
@@ -790,11 +795,12 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp give_credits(state, guid, amount, entry, how) do
     with %{character: %{id: cid} = character, connection: conn} <- state.player_info[guid] do
-      case BezgelorDb.Inventory.modify_currency(cid, :gold, amount) do
-        {:ok, currency} ->
-          BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, amount, currency.gold, :loot)
+      # The new total is told now; the credits are written behind (bez-7pn).
+      case BezgelorDb.Inventory.add_currency_behind(cid, :gold, amount) do
+        {:ok, gold} ->
+          BezgelorWorld.EconomyEvents.currency(cid, @currency_credits, amount, gold, :loot)
           send_packet(conn, %ServerChannelUpdateLoot{currency_id: @currency_credits, amount: amount})
-          send_packet(conn, ServerCombatReward.currency(@currency_credits, currency.gold))
+          send_packet(conn, ServerCombatReward.currency(@currency_credits, gold))
 
           DropLog.record(%{
             character_id: cid,

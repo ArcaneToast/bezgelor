@@ -9,7 +9,10 @@ defmodule BezgelorWorld.Inventory do
   the database is the source of truth. Each operation loads the character's
   items into a model (`load/1`), runs NexusForever's logic on it purely
   (`move/3`, `split/4`, `delete/2` on the model), and `commit/2` writes the
-  difference in one transaction and returns the packets.
+  difference in one transaction and returns the packets. Loot commits with
+  `write_behind: true`: the client is told first and the write is queued
+  (`BezgelorDb.WriteBehind`); until it lands, `load/1` returns the queued
+  state, so the next operation builds on what the client sees.
 
   Locations (InventoryLocation): Equipped 0 (31 slots, bag index =
   EquippedItem), Inventory 1 (16 slots plus the size of each bag in
@@ -18,6 +21,8 @@ defmodule BezgelorWorld.Inventory do
 
   alias BezgelorData.Store
   alias BezgelorDb.Inventory, as: Db
+  alias BezgelorDb.Schema.InventoryItem
+  alias BezgelorDb.WriteBehind
 
   alias BezgelorProtocol.Packets.World.{
     ServerItemAdd,
@@ -164,9 +169,18 @@ defmodule BezgelorWorld.Inventory do
     }
   end
 
-  @doc "Load a character's inventory model from the database."
+  @doc """
+  Load a character's inventory model: from the database, or, while a
+  write-behind commit (`commit/2` with `write_behind: true`) is still queued,
+  as that commit left it (the state the client was told).
+  """
   @spec load(integer()) :: %__MODULE__{}
-  def load(character_id), do: new(character_id, Db.get_items(character_id))
+  def load(character_id) do
+    case is_integer(character_id) && WriteBehind.overlay(character_id, :inventory) do
+      {:ok, stored} -> new(character_id, stored)
+      _ -> new(character_id, Db.get_items(character_id))
+    end
+  end
 
   @doc "The item at a location, or nil."
   def get_item(%__MODULE__{bags: bags}, location, index) do
@@ -783,10 +797,11 @@ defmodule BezgelorWorld.Inventory do
 
   @doc """
   The database changes (`BezgelorDb.Inventory.apply_changes/1`) that turn the
-  loaded inventory into `model`.
+  loaded inventory into `model`. `ids` (new item ref => reserved database id)
+  gives the new rows their ids.
   """
-  @spec changes(%__MODULE__{}) :: [tuple()]
-  def changes(%__MODULE__{} = model) do
+  @spec changes(%__MODULE__{}, map()) :: [tuple()]
+  def changes(%__MODULE__{} = model, ids \\ %{}) do
     current = Map.new(items(model), &{&1.id, &1})
 
     updates =
@@ -842,11 +857,15 @@ defmodule BezgelorWorld.Inventory do
            durability: item.stored.durability,
            bound: item.stored.bound
          }
-         |> Map.merge(Map.take(item.stored, @carried_attrs))}
+         |> Map.merge(Map.take(item.stored, @carried_attrs))
+         |> put_id(Map.get(ids, ref))}
       end
 
     updates ++ inserts
   end
+
+  defp put_id(attrs, nil), do: attrs
+  defp put_id(attrs, id), do: Map.put(attrs, :id, id)
 
   @doc """
   Did the operation change what is equipped (properties, default attack,
@@ -868,6 +887,18 @@ defmodule BezgelorWorld.Inventory do
   Persist `model` and return `{:ok, packets}` (packet structs in order, new
   items with their database guid), or `{:error, reason}`.
 
+  New items get their ids from the table's sequence first
+  (`BezgelorDb.Inventory.reserve_item_ids/1`), so the packets never wait for
+  the rows to be written.
+
+  With `write_behind: true` (loot), outside a database transaction, the
+  packets come back at once and the write is queued on the character's
+  writer (`BezgelorDb.WriteBehind`, tag `:inventory`); until it is written,
+  `load/1` returns the inventory as this commit left it. Without it (or
+  inside a transaction: mail, trade, crafting, vendor, quest rewards) the
+  write is done here, after the queued ones, and `{:error, reason}` means
+  nothing changed.
+
   The item counts that changed go on the event stream (`item.acquired` /
   `item.removed`, `BezgelorWorld.EconomyEvents`) with `opts[:reason]` as the
   source or sink; without one, the reason of the operation's item packets
@@ -876,12 +907,14 @@ defmodule BezgelorWorld.Inventory do
   """
   @spec commit(%__MODULE__{}, keyword()) :: {:ok, [struct()]} | {:error, term()}
   def commit(%__MODULE__{} = model, opts \\ []) do
-    with {:ok, inserted} <- Db.apply_changes(changes(model)) do
-      ids = model.new_items |> Enum.zip(inserted) |> Map.new()
+    with {:ok, ids} <- reserve_ids(model),
+         changes = changes(model, ids),
+         :ok <- persist(model, changes, ids, opts) do
+      rows = new_rows(changes)
 
       packets =
         Enum.map(model.packets, fn
-          {:item_add, ref, reason} -> ServerItemAdd.from_db(Map.fetch!(ids, ref), reason)
+          {:item_add, ref, reason} -> ServerItemAdd.from_db(Map.fetch!(rows, Map.fetch!(ids, ref)), reason)
           {:item_resend, guid} -> resend(model, guid)
           packet -> packet
         end)
@@ -898,6 +931,88 @@ defmodule BezgelorWorld.Inventory do
 
       {:ok, packets}
     end
+  end
+
+  defp persist(_model, [], _ids, _opts), do: :ok
+
+  defp persist(%{character_id: cid} = model, changes, ids, opts) do
+    if Keyword.get(opts, :write_behind, false) and is_integer(cid) and WriteBehind.enabled?() and
+         not BezgelorDb.Repo.in_transaction?() do
+      token = WriteBehind.put_overlay(cid, :inventory, settled(model, ids))
+
+      WriteBehind.enqueue(cid, :inventory, fn -> Db.apply_changes(changes) end,
+        what: "inventory (#{length(changes)} changes)",
+        after: fn _ -> WriteBehind.clear_overlay(cid, :inventory, token) end
+      )
+    else
+      # Queued commits first: these changes may refer to their rows.
+      if is_integer(cid), do: WriteBehind.flush(cid, [:inventory])
+
+      case Db.apply_changes(changes) do
+        {:ok, _rows} -> :ok
+        {:error, reason} -> {:error, reason}
+      end
+    end
+  end
+
+  # New rows as the database will hold them, by id (what ServerItemAdd is built from).
+  defp new_rows(changes) do
+    for {:insert, %{id: id} = attrs} <- changes, into: %{}, do: {id, new_row(attrs)}
+  end
+
+  defp new_row(attrs) do
+    %InventoryItem{}
+    |> InventoryItem.changeset(attrs)
+    |> Ecto.Changeset.apply_changes()
+    |> Map.put(:id, attrs.id)
+  end
+
+  # Every item as stored once `model` is written: the overlay `load/1` reads while
+  # a write-behind commit is queued.
+  defp settled(model, ids) do
+    new = model |> changes(ids) |> new_rows()
+
+    for item <- items(model) do
+      case item.id do
+        {:new, _} = ref ->
+          Map.fetch!(new, Map.fetch!(ids, ref))
+
+        _id ->
+          stored =
+            Map.merge(item.stored, %{
+              container_type: @containers[item.location],
+              bag_index: 0,
+              slot: item.index,
+              quantity: item.quantity
+            })
+
+          if item.location == @equipped and item.info.bag?,
+            do: Map.put(stored, :max_stack, item.info.max_stack),
+            else: stored
+      end
+    end
+  end
+
+  # Database ids for the model's new items (`{:new, ref} => id`), from a small
+  # per-process stash of reserved ids.
+  @id_batch 32
+
+  defp reserve_ids(%{new_items: []}), do: {:ok, %{}}
+
+  defp reserve_ids(model) do
+    current = Map.new(items(model), &{&1.id, &1})
+    refs = Enum.filter(model.new_items, &Map.has_key?(current, &1))
+    n = length(refs)
+    stash = Process.get(:bezgelor_item_id_stash, [])
+
+    stash =
+      if length(stash) >= n, do: stash, else: stash ++ Db.reserve_item_ids(max(n - length(stash), @id_batch))
+
+    {taken, rest} = Enum.split(stash, n)
+    Process.put(:bezgelor_item_id_stash, rest)
+    {:ok, refs |> Enum.zip(taken) |> Map.new()}
+  rescue
+    error -> {:error, {:reserve_ids, Exception.message(error)}}
   end
 
   @doc "How many of each item id the model gained or lost since it was loaded: `[{item_id, delta}]` (pure)."

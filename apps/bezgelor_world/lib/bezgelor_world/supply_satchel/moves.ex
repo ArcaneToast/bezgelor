@@ -19,7 +19,7 @@ defmodule BezgelorWorld.SupplySatchel.Moves do
   @spec to_satchel(map(), map()) :: {:ok, [struct()]} | {:error, atom()}
   def to_satchel(%{id: cid} = character, %{item_guid: guid, amount: amount}) do
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
         satchel = SupplySatchel.load(cid)
@@ -46,7 +46,7 @@ defmodule BezgelorWorld.SupplySatchel.Moves do
   @spec from_satchel(map(), map()) :: {:ok, [struct()]} | {:error, atom()}
   def from_satchel(%{id: cid} = character, %{material_id: material_id, amount: amount}) do
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
         satchel = SupplySatchel.load(cid)

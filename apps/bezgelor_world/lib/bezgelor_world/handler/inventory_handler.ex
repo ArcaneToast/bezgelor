@@ -111,7 +111,7 @@ defmodule BezgelorWorld.Handler.InventoryHandler do
   defp commit(character_id, model, deltas, {item_reason, currency_reason}) do
     {guild_payments, deltas} = Enum.split_with(deltas, &match?({:guild, _, _, _}, &1))
 
-    BezgelorDb.Repo.transaction(fn ->
+    BezgelorDb.WriteBehind.transaction(character_id, fn ->
       for {:guild, ctx, guild_id, price} <- guild_payments do
         case BezgelorWorld.Guild.Bank.pay_repair(ctx, guild_id, price) do
           :ok -> :ok

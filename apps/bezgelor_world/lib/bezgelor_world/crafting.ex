@@ -412,7 +412,7 @@ defmodule BezgelorWorld.Crafting do
     all_needs = merge_needs(needs, order.extras)
 
     result =
-      Repo.transaction(fn ->
+      BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
         satchel = SupplySatchel.load(cid)

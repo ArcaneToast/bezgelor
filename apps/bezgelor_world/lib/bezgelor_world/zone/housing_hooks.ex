@@ -627,7 +627,7 @@ defmodule BezgelorWorld.Zone.HousingHooks do
 
     if Enum.all?(totals, fn {c, a} -> Map.get(money, c, 0) >= a end) do
       result =
-        BezgelorDb.Repo.transaction(fn ->
+        BezgelorDb.WriteBehind.transaction(cid, fn ->
           rewards =
             BezgelorWorld.Vendor.apply_currency(
               cid,

@@ -101,6 +101,10 @@ defmodule BezgelorDb.Trades do
   end
 
   defp transact(a, b, validate) do
+    # Both characters' queued loot and credits are written first: the trade
+    # locks and re-reads their rows (BezgelorDb.WriteBehind).
+    BezgelorDb.WriteBehind.flush_many([a.character_id, b.character_id])
+
     result =
       try do
         Repo.transaction(fn -> run(a, b, validate) end)

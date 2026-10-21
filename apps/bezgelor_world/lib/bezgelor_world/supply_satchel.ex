@@ -17,6 +17,7 @@ defmodule BezgelorWorld.SupplySatchel do
 
   alias BezgelorData.Tradeskills, as: Data
   alias BezgelorDb.Tradeskills, as: Db
+  alias BezgelorDb.WriteBehind
   alias BezgelorProtocol.Packets.World.Tradeskills.ServerSupplySatchelUpdate
   alias BezgelorWorld.Account.Rewards
 
@@ -34,9 +35,17 @@ defmodule BezgelorWorld.SupplySatchel do
     _ -> @default_limit
   end
 
-  @doc "A character's satchel."
+  @doc """
+  A character's satchel: from the database, or, while a write-behind save is
+  queued (`save/4` with `write_behind: true`), as that save left it.
+  """
   @spec load(integer()) :: t()
-  def load(character_id), do: Db.satchel(character_id)
+  def load(character_id) do
+    case WriteBehind.overlay(character_id, :satchel) do
+      {:ok, satchel} -> satchel
+      :error -> Db.satchel(character_id)
+    end
+  end
 
   @doc "The 512 slot counts ServerPlayerCreate carries (index = material id)."
   @spec slots(t()) :: [non_neg_integer()]
@@ -95,11 +104,32 @@ defmodule BezgelorWorld.SupplySatchel do
     end)
   end
 
-  @doc "Write the changed slots and return their ServerSupplySatchelUpdate packets."
-  @spec save(integer(), t(), t()) :: [struct()]
-  def save(character_id, before, now) do
+  @doc """
+  Write the changed slots and return their ServerSupplySatchelUpdate packets.
+  With `write_behind: true` (loot), outside a transaction, the packets come
+  back at once and the write is queued (`BezgelorDb.WriteBehind`, tag
+  `:satchel`); `load/1` returns `now` until it is written.
+  """
+  @spec save(integer(), t(), t(), keyword()) :: [struct()]
+  def save(character_id, before, now, opts \\ []) do
     changed = changes(before, now)
-    Db.put_satchel(character_id, changed)
+
+    cond do
+      changed == %{} ->
+        :ok
+
+      Keyword.get(opts, :write_behind, false) and WriteBehind.enabled?() and not BezgelorDb.Repo.in_transaction?() ->
+        token = WriteBehind.put_overlay(character_id, :satchel, now)
+
+        WriteBehind.enqueue(character_id, :satchel, fn -> Db.put_satchel(character_id, changed) end,
+          what: "supply satchel",
+          after: fn _ -> WriteBehind.clear_overlay(character_id, :satchel, token) end
+        )
+
+      true ->
+        Db.put_satchel(character_id, changed)
+    end
+
     packets(changed)
   end
 
