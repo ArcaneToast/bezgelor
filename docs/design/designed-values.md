@@ -1926,6 +1926,23 @@ and why.
   quest pane names the bushes as the objective's units; in retail the ambusher
   came out of the bush the grenade hit, which the server does not script.
   Status: designed (the ambushers stand beside the bushes from the start).
+- **An activation checklist with no marker stands where its QuestDirection
+  leads** (2026-10-21, bez-wla): an activation objective that needs more units
+  than exist (a used unit counts once until it respawns) and has no map marker
+  in a world the server spawns takes the first location of its QuestDirection
+  (`questDirectionId`: the client's direction arrow for the objective; the
+  server reads the first entry as "where the objective is" too, `Quest.Info`)
+  that lies in a spawned world, and its count of units (at most 12) stand on a
+  ring there, apart from the 40 unit rule (the units are meant to be near each
+  other). Before, such an objective got one unit beside the quest giver (a
+  guess), the others refused by the 40 unit rule. Fragments of the Past (5694):
+  six Eldan Datacube Fragments round the Datacube Terminal (QuestDirection 65,
+  entry 94, a 70 unit marker), not one beside the giver 260 units away. With
+  neither a marker nor a direction, the extra units stand on a ring of 10 units
+  round the first captured spawn of the target (labelled guess). Objectives
+  whose markers lead into an instance are left to the instance's definition.
+  Basis: the direction is the client's own pointer; the ring is ours. Status:
+  designed.
 - **Faction and level come from Creature2** (`factionId` for both factions;
   the level stat is `maxLevel`, else `minLevel`, else the quest level); display
   id is the first entry of the creature's display group; no outfit. Status:

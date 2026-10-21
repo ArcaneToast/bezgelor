@@ -20,6 +20,9 @@ where the quest says they are, from the client's own tables:
     zone, at the quest's receiver location (when it is the receiver too), else
     the receiver location of the quest it follows, else the first objective's
     marker there;
+  * an activation objective with no marker in a spawned world that needs more units than
+    exist: its QuestDirection's first location in a spawned world (the units stand on a ring
+    there); with no direction either, a ring round the target's first captured spawn (guess);
   * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
     ActivateChecklist): the mission's own location rows (PathMission
     worldLocation2Id00-03);
@@ -152,6 +155,8 @@ def main():
     groups = {g['ID']: g for g in load('TargetGroup.json')}
     wl = {w['ID']: w for w in load('world_locations.json')}
     prerequisites = {p['ID']: p for p in load('prerequisites.json')}
+    directions = {d['ID']: d for d in load('QuestDirection.json')}
+    direction_entries = {e['ID']: e for e in load('QuestDirectionEntry.json')}
 
     # Spawns the server makes: creatures, and the object kinds Zone.Creatures
     # spawns (8, 12, 19, 14, and HarvestUnits quests are about, which count as
@@ -278,6 +283,52 @@ def main():
             if w:
                 out.append(w)
         return out
+
+    def direction_markers(o, worlds):
+        """The place an objective without a map marker of its own is at: the first location of
+        its QuestDirection (the client's direction arrow for the objective; the server reads the
+        first one as "where the objective is" too, `Quest.Info`) that lies in one of `worlds`.
+        Returned as a stand-in marker (a copy of the WorldLocation2 row, with the direction and
+        entry it came from in `_direction`).
+        """
+        d = directions.get(o.get('questDirectionId', 0))
+        if not d:
+            return []
+        for i in range(16):
+            e = direction_entries.get(d.get('questDirectionEntryId%02d' % i, 0))
+            w = wl.get(e['worldLocation2Id']) if e else None
+            if w and w['worldId'] in worlds:
+                return [dict(w, _direction=(d['ID'], e['ID']))]
+        return []
+
+    def live_count(cid):
+        return captured_live_count[cid] + designed_counts[cid]
+
+    def units_short(o, ids):
+        """Does the objective have fewer live units (captured, and designed so far) than the
+        count it needs, as far as the generator places them (MAX_SPAWNS_PER_OBJECTIVE)?"""
+        count = max(o.get('count', 1), 1)
+        return count > 1 and sum(live_count(i) for i in ids) < min(count, MAX_SPAWNS_PER_OBJECTIVE)
+
+    def target_markers(o, role, ids, worlds):
+        """Where an objective's targets are placed: its map markers in `worlds`; when an
+        activation has none there and needs more units than exist (a used unit counts once
+        until it respawns: a checklist of one placed unit never completes), the first place its
+        QuestDirection leads to in `worlds`."""
+        mk = [m for m in markers(o) if m['worldId'] in worlds]
+        if mk or role != 'activate' or not units_short(o, ids):
+            return mk
+        # An objective whose own markers lead into an instance is placed by the instance's
+        # definition (the Combat Training Room's dummies): its direction is the way in.
+        if any(m['worldId'] in instance_worlds for m in markers(o)):
+            return mk
+        return direction_markers(o, worlds)
+
+    def objective_label(o, role, n, m):
+        if '_direction' in m:
+            return ('objective %d has no marker: QuestDirection %d entry %d, WorldLocation2 %d (%s of %d)'
+                    % (o['ID'], m['_direction'][0], m['_direction'][1], m['ID'], role, n))
+        return 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n)
 
     def display_info(cid):
         es = sorted(entries.get(creatures[cid].get('creature2DisplayGroupId', 0), []), key=lambda e: e['id'])
@@ -456,7 +507,7 @@ def main():
                     ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
                     if not ids or any(i in spawned_ids[world] for i in ids):
                         continue
-                    mk = [m for m in markers(o) if m['worldId'] == world]
+                    mk = target_markers(o, role, ids, {world})
                     # Without a marker here the creatures are only invented when they
                     # exist nowhere (a guess beside the quest giver); with one, when
                     # they are missing from this world.
@@ -475,8 +526,8 @@ def main():
                         cid = ids[j % len(ids)]
                         if mk:
                             place_on(world, cid, mk, j, n, qid, role,
-                                     lambda m, o=o, role=role, n=n: 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n),
-                                     respawn)
+                                     lambda m, o=o, role=role, n=n: objective_label(o, role, n, m),
+                                     respawn, repeat='_direction' in mk[0])
                         else:
                             point = (giver_pos[0] + 6.0, giver_pos[1], giver_pos[2]) if n == 1 else (giver_pos[0], giver_pos[1], giver_pos[2])
                             place_on(world, cid, [point_marker(point, 20.0)], j, n, qid, role,
@@ -660,7 +711,7 @@ def main():
                 ids = [i for i in ids if i not in designed_ids]
                 if not ids:
                     continue
-                mk = objective_markers(o)
+                mk = target_markers(o, role, ids, spawn_worlds)
                 if not mk:
                     for cid in ids:
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
@@ -673,7 +724,8 @@ def main():
                 for j in range(n):
                     cid = ids[j % len(ids)]
                     place_on(mk[j % len(mk)]['worldId'], cid, mk, j, n, qid, role,
-                             lambda m, o=o, role=role, n=n: 'objective %d marker WorldLocation2 %d (%s of %d)' % (o['ID'], m['ID'], role, n), respawn)
+                             lambda m, o=o, role=role, n=n: objective_label(o, role, n, m), respawn,
+                             repeat='_direction' in mk[0])
         return len(out) - before
 
     # A placed quest giver offers quests of its own, whose receivers and targets
@@ -820,12 +872,18 @@ def main():
     # 40 m spacing only keeps unrelated units from piling up. A kill objective is topped
     # up the same way, but only in an area the capture never saw a creature in, and
     # counting only the units on its markers (report 50: "Kill Skeech", 9027).
-    def live_count(cid):
-        return captured_live_count[cid] + designed_counts[cid]
-
     def in_marker_area(p, mk):
         return any(math.dist(tuple(p), (m['position0'], m['position1'], m['position2'])) <= m['radius'] + NEARBY
                    for m in mk if m['worldId'] == mk[0]['worldId'])
+
+    def top_up_label(o, count, m):
+        if '_captured' in m:
+            return ('top-up to count %d for objective %d, which has no marker or direction: beside the captured spawn of %d: guess'
+                    % (count, o['ID'], m['_captured']))
+        if '_direction' in m:
+            return ('top-up to count %d for objective %d (QuestDirection %d entry %d, WorldLocation2 %d)'
+                    % (count, o['ID'], m['_direction'][0], m['_direction'][1], m['ID']))
+        return 'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID'])
 
     def place_top_ups():
         before = len(out)
@@ -847,7 +905,7 @@ def main():
                 if not ids:
                     continue
                 target = min(count, MAX_SPAWNS_PER_OBJECTIVE)
-                mk = objective_markers(o)
+                mk = target_markers(o, role, ids, spawn_worlds)
                 if role == 'kill':
                     # A kill objective is topped up only in an area the capture never saw a creature
                     # in (no captured NonPlayer spawn on its markers: elsewhere the capture's density
@@ -862,6 +920,16 @@ def main():
                     needed = target - sum(live_count(i) for i in ids)
                 if needed <= 0:
                     continue
+                if not mk and role == 'activate':
+                    # No marker and no direction: the one place the client data does give is the
+                    # capture's own spawn of a target (the first, in a world the server spawns).
+                    for i in ids:
+                        for w in sorted(spawn_worlds):
+                            if live_in_world[w].get(i):
+                                mk = [dict(point_marker(live_in_world[w][i][0], 20.0), worldId=w, _captured=i)]
+                                break
+                        if mk:
+                            break
                 if not mk:
                     fresh = [i for i in ids if live_count(i) == 0] or ids[:1]
                     for cid in fresh:
@@ -880,7 +948,7 @@ def main():
                 while added < needed and attempts < needed * 4 + PLACE_ATTEMPTS:
                     cid = ordered[attempts % len(ordered)]
                     if place_on(mk[0]['worldId'], cid, mk, base + attempts, target, qid, role,
-                                lambda m, o=o, count=count: 'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID']), RESPAWN_MS, repeat=True):
+                                lambda m, o=o, count=count: top_up_label(o, count, m), RESPAWN_MS, repeat=True):
                         added += 1
                     attempts += 1
         return len(out) - before

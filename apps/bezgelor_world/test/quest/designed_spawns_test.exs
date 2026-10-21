@@ -218,6 +218,65 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
+  describe "an activation checklist with no marker in a spawned world (bez-wla)" do
+    # {quest, objective, creature, count, world}: activation objectives whose count the
+    # captures and the marker rules left short (one unit, beside the giver, or none).
+    @direction_objectives [
+      {5694, 8491, 25_248, 6, 22},
+      {3753, 4822, 25_337, 9, 22},
+      {6639, 10_436, 30_903, 8, 22},
+      {9368, 17_863, 57_065, 8, 22}
+    ]
+
+    test "each gets its count of units where its QuestDirection leads" do
+      for {quest, objective, creature, count, world} <- @direction_objectives do
+        {:ok, row} = Store.get_quest_objective(objective)
+        assert row.count == count
+        assert row.worldLocationsIdIndicator00 == 0, "objective #{objective} has a marker of its own"
+
+        designed = Enum.filter(DesignedSpawns.for_world(world), &(&1.creature_id == creature))
+        assert length(designed) == count, "objective #{objective}: #{length(designed)} of #{count} units"
+
+        [first | _] = Store.quest_direction_locations(row.questDirectionId)
+        {:ok, place} = Store.get_world_location(first)
+        [px, _, pz] = [place.position0, place.position1, place.position2]
+
+        for s <- designed do
+          assert s.quest_id == quest
+          refute s.label =~ ": guess"
+          assert s.label =~ "objective #{objective} has no marker: QuestDirection #{row.questDirectionId}"
+          [x, _, z] = s.position
+          # on the ring round the direction's place (12 units is the ring's cap)
+          assert :math.sqrt((x - px) * (x - px) + (z - pz) * (z - pz)) <= 12.0 + 0.01
+        end
+
+        # the distinct units the server counts: all of them, the old guess beside the giver gone
+        assert length(Scope.places(creature)) >= count
+        refute Enum.any?(designed, &(&1.label =~ "around the quest giver"))
+      end
+    end
+
+    test "Fragments of the Past (5694): six Eldan Datacube Fragments at the Datacube Terminal, not by the giver" do
+      fragments = Enum.filter(DesignedSpawns.for_world(22), &(&1.creature_id == 25_248))
+      assert length(fragments) == 6
+
+      # the captured Datacube Terminal (25253) of the next objective stands in the same place
+      {tx, _, tz} = hd(Scope.places(25_253)).position
+
+      for %{position: [x, _, z]} <- fragments do
+        assert :math.sqrt((x - tx) * (x - tx) + (z - tz) * (z - tz)) < 70.0
+      end
+    end
+
+    test "without a marker or a direction, the units beyond the captured one stand round it (4944: 3 units of 18876)" do
+      designed = Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 18_876))
+      assert length(designed) == 2
+      assert Enum.all?(designed, &(&1.label =~ "beside the captured spawn of 18876"))
+      assert Enum.all?(designed, &String.ends_with?(&1.label, ": guess"))
+      assert length(Scope.places(18_876)) == 3
+    end
+  end
+
   test "kill targets that hide in other units stand beside them, apart (6625: the Bonerazer Ambushers in the Suspicious Bushes)" do
     # "Kill $m(creature=30600) hiding in $m(creature=31054)": the objective's targetGroupIdRewardPane
     # (3570) names the bushes. On the marker's ring the five ambushers stood within 12 units of each
