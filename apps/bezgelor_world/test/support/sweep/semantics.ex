@@ -101,6 +101,11 @@ defmodule BezgelorWorld.Sweep.Semantics do
       o.type in @spell_success ->
         if exists?(:spells, o.data), do: :spell
 
+      # A quest ability the zone calls for (BezgelorWorld.Quest.ZoneAbilities): its cast uses
+      # the objective's nearest unit.
+      exists?(:spells, BezgelorWorld.Quest.ZoneAbilities.spell_for(o.id) || 0) ->
+        :quest_ability
+
       o.type == @craft_schematic ->
         if BezgelorData.Tradeskills.schematic(o.data), do: :craft
 
@@ -130,7 +135,8 @@ defmodule BezgelorWorld.Sweep.Semantics do
   end
 
   # Whether a player can cause the event on the creature. An inert unit (no activate spell, no
-  # activation prompt, no auto attack: `ObjectiveRules.inert_scenery?/1`) has nothing to press or
+  # activation prompt, not a datacube or a vehicle to board, no auto attack:
+  # `ObjectiveRules.inert_scenery?/1`) has nothing to press or
   # cast at, so it is activated only by passing through it, when an objective says so
   # (`ObjectiveRules.pass_through_unit?/1`), or, a harvest node (Creature2 CreationTypeEnum 5), by
   # gathering it (`BezgelorWorld.Zone.Harvest`). Before bez-ie6 the zone credited every inert unit

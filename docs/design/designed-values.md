@@ -1581,6 +1581,31 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (`sync_quest_abilities`), `handler/quest_handler.ex` `CastObjectiveAbility`.
   Status: designed, client check pending (is the button drawn, does the key
   cast?).
+- **Quest abilities a zone calls for (bez-c57): a quest-tagged spell nothing
+  grants is the ability of the objective whose marker zone its cast
+  prerequisite names, and a cast uses the nearest of the objective's units
+  within 25 m.** "Call a Greenbough Guardian in Point Firestorm to destroy
+  Firestorm Flingatron catapults" (6672, QuestObjective 10392, Unknown10 on the
+  Flingatrons 30840, units with nothing to press) gets Spell4 34493 "Call of the
+  Guardian" on the tracker while it is open; a successful cast counts the
+  nearest Flingatron within 25 m of the player that they have not used up as
+  activated (once per unit), and it goes from their view (the guardian
+  destroyed it). Basis: retail's text "use a spirit stone near the flingatrons.
+  Call forth a Greenbough Guardian to destroy their siege equipment" (Jabbithole
+  quest page, 2017); the quest pushes the virtual item 942 "Spirit Stone"
+  ("Calls a Greenbough guardian to your aid."); 34493 ("Q6672- Summoning
+  Witchgiant", a 2 s cast, tooltip "Calls a Greenbough Guardian to destroy
+  Dominion Catapults") has a RavelSignal as its only effect and the cast
+  prerequisite 22289 InSubZone 2840 Point Firestorm ("You must be near a
+  Catapult in Point Firestorm"), the zone of the objective's marker 23816; no
+  item, unit, objective, action bar set or other spell names it. The rule
+  (`tools/quest_zone_abilities.py`: tagged with the quest, a player tooltip,
+  granted by nothing, RavelSignals only, an InSubZone cast prerequisite on an
+  objective's marker zone) finds this one link in all quests. The 25 m radius is
+  ours (the guardian's Unearthing Smash, Spell4 45917, reaches 25 m); the
+  guardian (51696) is not summoned and no smash is shown. Where:
+  `quest/zone_abilities.ex`, `quest/abilities.ex`, `zone/instance.ex`
+  `zone_ability_used/3`. Status: designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with

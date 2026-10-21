@@ -2802,6 +2802,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     state
     |> update_quests(guid, &PlayerQuests.spell_succeeded(&1, spell4_id, creature_ids))
+    |> zone_ability_used(guid, spell4_id)
     |> ScriptHooks.spell_cast(guid, spell4_id, hit, &script_effect/2)
     |> ActivityHooks.cast(guid, spell4_id, &script_effect/2)
   end
@@ -4701,6 +4702,63 @@ defmodule BezgelorWorld.Zone.Instance do
       %{state | player_info: Map.put(state.player_info, guid, info)}
     else
       _ -> state
+    end
+  end
+
+  # A quest's zone ability cast (BezgelorWorld.Quest.ZoneAbilities: "Call a Greenbough Guardian
+  # in Point Firestorm to destroy Firestorm Flingatron catapults", 6672, Spell4 34493, whose only
+  # effect is a RavelSignal to retail's script): the nearest unit within @zone_ability_radius of
+  # the player that an activation of it would advance one of the spell's unfinished objectives
+  # with, and that the player has not used up, is used: the guardian destroyed that catapult.
+  # The radius is ours (the cast's own prerequisite only asks for the subzone; the guardian's
+  # Unearthing Smash, Spell4 45917, reaches 25 m). Designed, docs/design/designed-values.md,
+  # "Quest abilities".
+  @zone_ability_radius 25.0
+
+  defp zone_ability_used(state, guid, spell4_id) do
+    with [_ | _] = objective_ids <- BezgelorWorld.Quest.ZoneAbilities.objectives_of(spell4_id),
+         %{} = info <- state.player_info[guid],
+         %Entity{position: position} <- state.entities[guid],
+         log = Map.get(info, :quests) || QuestLog.new(),
+         wanted = for({^spell4_id, id} <- BezgelorWorld.Quest.Abilities.wanted(log), id in objective_ids, do: id),
+         [_ | _] = objectives <- objective_infos(log, wanted),
+         {unit_id, creature_id} <- nearest_zone_ability_unit(state, guid, position, objectives) do
+      Logger.debug("[Quest] #{guid}'s quest ability #{spell4_id} used unit #{unit_id} (creature #{creature_id})")
+
+      state
+      |> update_quests(guid, fn info, _entity ->
+        PlayerQuests.activated(info, creature_id, unit_key(state, unit_id, creature_id), checklist_bit(state, unit_id))
+      end)
+      |> hide_spent_unit(guid, unit_id)
+    else
+      _ -> state
+    end
+  end
+
+  # The objectives (BezgelorWorld.Quest.Info) of the log's quests with these ids.
+  defp objective_infos(_log, []), do: []
+
+  defp objective_infos(log, ids) do
+    for quest <- QuestLog.active(log),
+        {:ok, info} <- [BezgelorWorld.Quest.Info.get(quest.id)],
+        o <- info.objectives,
+        o.id in ids,
+        do: o
+  end
+
+  defp nearest_zone_ability_unit(state, guid, position, objectives) do
+    hidden = get_in(state.player_info, [guid, :hidden_units]) || MapSet.new()
+
+    state.zone_creatures
+    |> Creatures.in_range(position, @zone_ability_radius, false, now())
+    |> Enum.filter(fn %{entity: %Entity{guid: unit_id, creature_id: creature_id}} ->
+      is_integer(creature_id) and not MapSet.member?(hidden, unit_id) and
+        Enum.any?(objectives, &ObjectiveRules.matches?(&1, {:activate, creature_id}, Relations.target_groups(creature_id)))
+    end)
+    |> Enum.min_by(&distance(&1.entity.position, position), fn -> nil end)
+    |> case do
+      %{entity: %Entity{guid: unit_id, creature_id: creature_id}} -> {unit_id, creature_id}
+      nil -> nil
     end
   end
 

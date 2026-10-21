@@ -60,6 +60,12 @@
     "drops"
    ]
   },
+  "quest_zone_abilities.json": {
+   "area": "Quests: Quest abilities",
+   "sections": [
+    "abilities"
+   ]
+  },
   "eldan_teleporters.json": {
    "area": "Open world and spawns: Eldan Teleporters",
    "sections": [

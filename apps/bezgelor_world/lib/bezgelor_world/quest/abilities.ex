@@ -42,7 +42,7 @@ defmodule BezgelorWorld.Quest.Abilities do
 
   alias BezgelorData.Store
   alias BezgelorProtocol.Packets.World.ServerQuestSpellShortcut
-  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Quest.{Info, QuestLog, ZoneAbilities}
 
   @spell_success_types [11, 13, 35, 36]
 
@@ -53,7 +53,11 @@ defmodule BezgelorWorld.Quest.Abilities do
   @doc "QuestObjectiveTypes whose `data` is a Spell4 id the player must cast."
   def spell_success_types, do: @spell_success_types
 
-  @doc "The shortcuts `log` calls for: unfinished SpellSuccess objectives of Accepted quests."
+  @doc """
+  The shortcuts `log` calls for: unfinished SpellSuccess objectives of Accepted quests, and
+  unfinished objectives with a zone ability (`BezgelorWorld.Quest.ZoneAbilities`: "Call a
+  Greenbough Guardian", Spell4 34493 on QuestObjective 10392).
+  """
   @spec wanted(QuestLog.t()) :: MapSet.t(shortcut())
   def wanted(log) do
     accepted = QuestLog.state(:accepted)
@@ -62,11 +66,12 @@ defmodule BezgelorWorld.Quest.Abilities do
         quest.state == accepted,
         {:ok, info} <- [Info.get(quest.id)],
         {o, index} <- Enum.with_index(info.objectives),
-        o.type in @spell_success_types and o.data > 0,
+        spell = objective_spell(o),
+        spell != nil,
         Enum.at(quest.objectives, index, 0) < Info.max_progress(o),
         QuestLog.can_update?(quest, info, o, index),
         into: MapSet.new(),
-        do: {tracked_spell(o.data), o.id}
+        do: {tracked_spell(spell), o.id}
   end
 
   @doc """
@@ -122,6 +127,9 @@ defmodule BezgelorWorld.Quest.Abilities do
         index
     end
   end
+
+  defp objective_spell(%{type: type, data: data}) when type in @spell_success_types and data > 0, do: data
+  defp objective_spell(%{id: id}), do: ZoneAbilities.spell_for(id)
 
   @doc "Whether the player may cast quest spell `spell4_id` now."
   @spec allowed?(QuestLog.t(), non_neg_integer()) :: boolean()
