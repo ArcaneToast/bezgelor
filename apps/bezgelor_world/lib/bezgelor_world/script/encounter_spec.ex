@@ -19,6 +19,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
           "despawn_on_reset": true,        // a wipe despawns it (world bosses)
           "auto_attack": true,             // or false, or [spell4 ids] replacing its swings
           "stationary": false,             // never chases (casts at range)
+          "aggressive": false,             // opens fire on players its faction is at peace with
+          "passives": [spell4 ids],        // cast on itself on spawn and after each reset
           "interrupt_armor": 2,
           "on_aggro": [actions], "on_reset": [actions], "on_death": [actions],
           "abilities": [                   // in every phase unless "phases" lists some
@@ -298,6 +300,8 @@ defmodule BezgelorWorld.Script.EncounterSpec do
       difficulty: difficulty,
       leash_range: (get(enc, :leash_range, @default_leash) || @default_leash) / 1,
       aggro_range: get(enc, :aggro_range),
+      aggressive: get(enc, :aggressive, false) == true,
+      passives: List.wrap(get(enc, :passives, [])),
       despawn_on_reset: get(enc, :despawn_on_reset, false),
       auto_attack: get(enc, :auto_attack, true),
       stationary: get(enc, :stationary, false),

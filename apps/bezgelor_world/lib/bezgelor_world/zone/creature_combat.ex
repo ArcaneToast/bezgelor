@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       ServerEntityAggroSwitch to the targeted player (`CreatureEntity.SetTarget`).
     * **Aggro**: an idle creature whose faction is hostile to a live player
       within #{15.0} units (plus both hit radii) attacks it. Neutral creatures
-      only fight back.
+      only fight back, unless a script makes them `aggressive` (`aggro_target/3`).
     * **Chase**: out of reach, the creature runs (Creature2ModelInfo runLand)
       to within reach of its target, re-pathing as the target moves. In reach
       it stops and faces the target (SetRotationFaceUnit).
@@ -108,6 +108,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @doc """
   The live player an idle creature aggroes on, or nil: the nearest player
   hostile to it within aggro range.
+
+  A script's `aggressive` flag (an encounter's `"aggressive": true`) widens
+  "hostile" to every player who sees the creature as fair game (the player's
+  own view of its faction is not friendly, `Faction.client_disposition/3`): a
+  creature whose own faction is at peace with everyone still opens fire. The
+  New Player Experience's Sim-Turrets are Friendly To All (219) so that they
+  can be fought, yet their Charging is cast at the player ("While the turret
+  charges, use an interrupt ability on it!"). Designed: which units start the
+  fight is not in the client's data.
   """
   @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
   def aggro_target(creature_state, players, position) do
@@ -137,7 +146,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           range = aggro_range * level_factor(unit.level, Map.get(player, :level))
 
           if d <= range + unit.hit_radius + player.hit_radius and
-               Faction.disposition(unit.faction, player.faction) == :hostile,
+               (Faction.disposition(unit.faction, player.faction) == :hostile or
+                  (Map.get(flags, :aggressive, false) and
+                     Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)),
              do: guid
         end)
       end
@@ -198,6 +209,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @cc_incapacitate [0, 1, 5, 6, 7, 8, 9, 12, 24]
   @cc_root [2]
   @cc_no_attack [3, 4]
+
+  @doc """
+  Is the creature under crowd control that stops it acting (Stun, Sleep,
+  Polymorph, Fear, Hold, Knockdown, Vulnerability, Disable, Subdue)? A
+  script's timed casts wait for it to end (`Script.Encounter`).
+  """
+  @spec incapacitated?(map(), integer()) :: boolean()
+  def incapacitated?(c, now), do: under?(cc_states(c, now), @cc_incapacitate)
 
   @doc "The crowd-control states a creature is under now."
   @spec cc_states(map(), integer()) :: MapSet.t(non_neg_integer())

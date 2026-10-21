@@ -13,14 +13,19 @@ defmodule BezgelorWorld.Script.Encounter do
   leash and evade. The encounter adds to it:
 
     * on spawn it sets the creature's leash range, interrupt armor and flags
-      (`stationary` bosses never chase), and replaces or disables its
-      auto-attacks (`auto_attack`);
+      (`stationary` bosses never chase, `aggressive` ones open fire on players
+      their own faction is at peace with), replaces or disables its
+      auto-attacks (`auto_attack`) and casts its `passives` on itself; it
+      casts them again when it is back home after a reset (an evade strips
+      its auras);
     * on aggro it enters phase 1 and starts a zone timer per ability; each
       timer casts the ability's spell through the normal spell pipeline
       (`{:cast, :self, spell4_id, target}`: ServerSpellStart with the spell's
       telegraphs placed at the start of the cast, the effects at execution) and
       starts again. While a cast is in progress the creature stands and faces
-      its target instead of swinging or moving (`casting_until`);
+      its target instead of swinging or moving (`casting_until`), and while
+      crowd control stops it acting (a stun, a Moment of Opportunity) its
+      timers wait;
     * damage that takes it to a phase's `health_below` enters that phase once:
       the old phase's abilities stop, the new phase's start, its `on_enter`
       actions run (`[:bezgelor, :script, :encounter, :phase]`);
@@ -110,8 +115,17 @@ defmodule BezgelorWorld.Script.Encounter do
       def on_death(killer, ctx), do: Encounter.on_death(killer, ctx)
       @impl true
       def on_signal(name, data, ctx), do: Encounter.on_signal(name, data, ctx)
+      @impl true
+      def on_reset(ctx), do: Encounter.on_reset(ctx)
 
-      defoverridable on_load: 1, on_enter_combat: 2, on_damaged: 3, on_timer: 3, on_evade: 1, on_death: 2, on_signal: 3
+      defoverridable on_load: 1,
+                     on_enter_combat: 2,
+                     on_damaged: 3,
+                     on_timer: 3,
+                     on_evade: 1,
+                     on_death: 2,
+                     on_signal: 3,
+                     on_reset: 1
     end
   end
 
@@ -131,20 +145,19 @@ defmodule BezgelorWorld.Script.Encounter do
   defp normalize({actions, state}, _old) when is_list(actions), do: {actions, state}
 
   defp with_setup({actions, state}, spec) do
-    flags =
-      %{stationary: spec.stationary}
-      |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
-
-    {actions ++ setup_actions(spec, flags) ++ spec.on_spawn, state}
+    {actions ++ setup_actions(spec, setup_flags(spec)) ++ passive_casts(spec) ++ spec.on_spawn, state}
   end
 
-  defp setup_actions(spec) do
-    flags =
-      %{stationary: spec.stationary}
-      |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
+  defp setup_actions(spec), do: setup_actions(spec, setup_flags(spec))
 
-    setup_actions(spec, flags)
+  defp setup_flags(spec) do
+    %{stationary: spec.stationary}
+    |> then(&if(spec.aggro_range, do: Map.put(&1, :aggro_range, spec.aggro_range), else: &1))
+    |> then(&if(Map.get(spec, :aggressive), do: Map.put(&1, :aggressive, true), else: &1))
   end
+
+  # Its passives: spells it casts on itself (an immunity it is meant to carry).
+  defp passive_casts(spec), do: for(id <- Map.get(spec, :passives, []), do: {:cast, :self, id, :self})
 
   defp setup_actions(spec, flags) do
     [
@@ -268,6 +281,18 @@ defmodule BezgelorWorld.Script.Encounter do
       # or silent (an encounter module's shield phase).
       restore = [{:set_flags, :self, %{invulnerable: false, passive: false}}, {:hold, :self, 0} | setup_actions(spec)]
       {[{:cancel_timers}] ++ hazards_gone(spec) ++ restore ++ spec.on_reset ++ despawn, reset_state(state(ctx))}
+    end
+  end
+
+  @doc """
+  Back home after a reset, at full health: the evade took its auras, so it
+  casts its `passives` again.
+  """
+  @impl true
+  def on_reset(ctx) do
+    case passive_casts(args(ctx)) do
+      [] -> :ok
+      casts -> casts
     end
   end
 
@@ -415,10 +440,20 @@ defmodule BezgelorWorld.Script.Encounter do
     if spec.events, do: Bezgelor.Events.emit(type, attrs)
   end
 
+  # Casting, or under crowd control that stops it acting.
   defp busy?(ctx) do
     case ctx.owner && ctx.z.zone_creatures.creatures[ctx.owner] do
-      %{casting_until: until} when is_integer(until) -> until > now(ctx)
-      _ -> false
+      %{} = c ->
+        casting? =
+          case Map.get(c, :casting_until) do
+            until when is_integer(until) -> until > now(ctx)
+            _ -> false
+          end
+
+        casting? or BezgelorWorld.Zone.CreatureCombat.incapacitated?(c, now(ctx))
+
+      _ ->
+        false
     end
   end
 
