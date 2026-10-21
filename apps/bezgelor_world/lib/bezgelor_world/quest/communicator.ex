@@ -20,20 +20,22 @@ defmodule BezgelorWorld.Quest.Communicator do
       2082) need script events we don't have and aren't sent.
 
   `meets?/2` is the client's condition check (0x14043d3d0), in its order:
-  world, WorldZone, class, race, faction, level, quest states (state 0 = the
-  quest isn't in the log), prerequisite, and whether the delivered quest is
-  one the player could take (`:deliverable?`). Reputation isn't modelled (no
-  reputation rows in the starting zones). NexusForever's `Meets` compares
-  MinLevel against MaxLevel and treats state 0 as a real state; both differ
-  from the client and aren't copied.
+  world, WorldZone, class, race, faction, level, quest conditions
+  (`quest_condition?/3`: a state, or an objective of a quest in progress),
+  prerequisite, and whether the delivered quest is one the player could take
+  (`:deliverable?`). Reputation isn't modelled (no reputation rows in the
+  starting zones). NexusForever's `Meets` compares MinLevel against MaxLevel
+  and reads every quest condition as a QuestState; both differ from the client
+  and aren't copied.
   """
 
   import Bitwise
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Quest.QuestLog
+  alias BezgelorWorld.Quest.{Info, QuestLog}
 
   @server_triggered 0x01
+  @quest_conditions [{:quest00, :state00}, {:quest01, :state01}, {:quest02, :state02}]
 
   @type player :: %{
           optional(:world_id) => non_neg_integer(),
@@ -98,11 +100,7 @@ defmodule BezgelorWorld.Quest.Communicator do
       fn -> f(m, :factionId) == 0 or f(m, :factionId) == Map.get(player, :faction) end,
       fn -> f(m, :maxLevel) == 0 or Map.get(player, :level, 1) <= f(m, :maxLevel) end,
       fn -> f(m, :minLevel) == 0 or Map.get(player, :level, 1) >= f(m, :minLevel) end,
-      fn ->
-        Enum.all?([{:quest00, :state00}, {:quest01, :state01}, {:quest02, :state02}], fn {q, st} ->
-          f(m, q) == 0 or (QuestLog.quest_state(log, f(m, q)) || 0) == f(m, st)
-        end)
-      end,
+      fn -> Enum.all?(@quest_conditions, fn {q, st} -> quest_condition?(log, f(m, q), f(m, st)) end) end,
       fn ->
         f(m, :prerequisiteId) == 0 or
           Map.get(player, :meets_prerequisite, fn _ -> false end).(f(m, :prerequisiteId))
@@ -118,6 +116,44 @@ defmodule BezgelorWorld.Quest.Communicator do
     Enum.all?(checks, & &1.())
   end
 
+  @doc """
+  A row's quest condition (`quest00`-`quest02` with `state00`-`state02`) as the client reads it
+  (0x14043d870). `state` is not a QuestState: with `s` the client's state of the quest (0 when it
+  isn't in the log; Mentioned, Abandoned and Ignored read as 0), it is
+
+    * 5-10: objective `state - 5` is complete, 14-19: objective `state - 14` isn't, both only while
+      the quest is Accepted or Achieved (FUN_1405510d0, `QuestLog.objective_complete?/3`);
+    * 11: the quest can be taken (`s` 0 or Botched, or Completed with Quest2 flag 0x20 or a repeat
+      period); 12: Accepted or Achieved; 13: Achieved or Completed;
+    * anything else: `s` equals it (0 not in the log, 1 Accepted, 2 Achieved, 3 Completed, 4 Botched).
+
+  Quest 0 is no condition; a quest the client doesn't know fails. So a call that waits on an objective
+  of a quest (Levian Bay's 2624: "objective 0 of 5959 complete", delivering 5960) rings only while that
+  quest is in progress: once it is Completed, `s` is 3 and the condition is false.
+  """
+  @spec quest_condition?(QuestLog.t(), non_neg_integer(), non_neg_integer()) :: boolean()
+  def quest_condition?(_log, 0, _state), do: true
+
+  def quest_condition?(log, quest_id, state) do
+    case Info.get(quest_id) do
+      {:ok, info} ->
+        s = QuestLog.quest_state(log, quest_id) || 0
+        s = if s in [5, 6, 7], do: 0, else: s
+
+        cond do
+          s in [1, 2] and state in 5..10 -> QuestLog.objective_complete?(log, quest_id, state - 5)
+          s in [1, 2] and state in 14..19 -> not QuestLog.objective_complete?(log, quest_id, state - 14)
+          state == 11 -> s in [0, 4] or (s == 3 and (Info.retakeable?(info) or Info.repeat_period(info) != 0))
+          state == 12 -> s in [1, 2]
+          state == 13 -> s in [2, 3]
+          true -> s == state
+        end
+
+      :error ->
+        false
+    end
+  end
+
   defp f(m, key), do: Map.get(m, key, 0)
 
   @doc "Drop the cached index (after reloading static data)."
@@ -128,11 +164,10 @@ defmodule BezgelorWorld.Quest.Communicator do
       nil ->
         rows = Store.list(:communicator_messages)
 
+        delivering = Enum.filter(rows, &(f(&1, :questIdDelivered) != 0))
+
         index = %{
-          delivers:
-            rows
-            |> Enum.filter(&(f(&1, :questIdDelivered) != 0))
-            |> Enum.group_by(&f(&1, :questIdDelivered)),
+          delivers: Enum.group_by(delivering, &f(&1, :questIdDelivered)),
           server_by_zone:
             rows
             |> Enum.filter(&((f(&1, :flags) &&& @server_triggered) != 0 and f(&1, :worldZoneId) != 0))

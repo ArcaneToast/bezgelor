@@ -101,6 +101,49 @@ defmodule BezgelorWorld.Quest.CommunicatorCallsTest do
     end
   end
 
+  describe "calls that wait on a quest in progress (Levian Bay, call 2624 delivering 5960)" do
+    @dominion 166
+    # 5959's chain, done.
+    @before_5959 [5855, 5856, 5857, 5868, 6789, 5859, 5860]
+
+    defp done(ids), do: for(id <- ids, do: %{id: id, state: 3})
+
+    defp row(id), do: Enum.find(BezgelorData.Store.list(:communicator_messages), &(&1.id == id))
+
+    test "the quest condition is the client's (0x14043d870), not a QuestState" do
+      in_progress = QuestLog.new([%{id: 5959, state: 1, objectives: [1, 0, 0, 0]}])
+      untouched = QuestLog.new([%{id: 5959, state: 1, objectives: [0, 0, 0, 0]}])
+      completed = QuestLog.new(done([5959]))
+
+      # 5: objective 0 complete, 14: objective 0 not complete; only while the quest is in progress.
+      assert Communicator.quest_condition?(in_progress, 5959, 5)
+      refute Communicator.quest_condition?(untouched, 5959, 5)
+      refute Communicator.quest_condition?(completed, 5959, 5)
+      assert Communicator.quest_condition?(untouched, 5959, 14)
+      refute Communicator.quest_condition?(completed, 5959, 14)
+      # 12: Accepted or Achieved; 13: Achieved or Completed; 11: can be taken.
+      assert Communicator.quest_condition?(untouched, 5959, 12)
+      refute Communicator.quest_condition?(completed, 5959, 12)
+      assert Communicator.quest_condition?(completed, 5959, 13)
+      assert Communicator.quest_condition?(QuestLog.new(), 5959, 11)
+      refute Communicator.quest_condition?(completed, 5959, 11)
+      # Otherwise the state itself; Mentioned reads as 0 (not in the log).
+      assert Communicator.quest_condition?(completed, 5959, 3)
+      assert Communicator.quest_condition?(QuestLog.new([%{id: 5959, state: 5}]), 5959, 0)
+      assert Communicator.quest_condition?(completed, 0, 7)
+    end
+
+    test "2624 meets the player only while objective 0 of 5959 is done and 5959 not turned in" do
+      m = row(2624)
+      assert %{quest00: 5959, state00: 5, questIdDelivered: 5960} = m
+      player = fn log -> %{level: 6, race: 1, class: 1, faction: @dominion, log: log, meets_prerequisite: fn _ -> true end} end
+
+      assert Communicator.meets?(m, player.(QuestLog.new(done(@before_5959) ++ [%{id: 5959, state: 2, objectives: [1, 1, 1, 1]}])))
+      refute Communicator.meets?(m, player.(QuestLog.new(done(@before_5959 ++ [5959]))))
+    end
+
+  end
+
   describe "answering a missed call (a Mentioned quest)" do
     test "10457 is delivered by call 7906 and accepted from the call, without a quest giver" do
       assert Communicator.delivered?(10_457)

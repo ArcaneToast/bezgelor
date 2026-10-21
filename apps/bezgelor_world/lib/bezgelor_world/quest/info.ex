@@ -57,6 +57,8 @@ defmodule BezgelorWorld.Quest.Info do
   # QuestFlags / Quest2 flags tested by NexusForever QuestInfo.
   @flag_auto_complete 0x0001
   @flag_communicator_received 0x0008
+  # Not in NexusForever: read by the client (see retakeable?/1).
+  @flag_retakeable 0x0020
   @flag_cannot_abandon 0x4000
   @flag_cannot_abandon_when_achieved 0x8000
   @flag_contract 0x80000
@@ -220,6 +222,9 @@ defmodule BezgelorWorld.Quest.Info do
   def cannot_abandon?(info), do: flag?(info, @flag_cannot_abandon)
   def cannot_abandon_when_achieved?(info), do: flag?(info, @flag_cannot_abandon_when_achieved)
   def contract?(info), do: flag?(info, @flag_contract)
+
+  @doc "Quest2 flag 0x20: a Completed quest can be taken again (the client's checks above and 0x14043d870)."
+  def retakeable?(info), do: flag?(info, @flag_retakeable)
 
   defp flag?(info, flag), do: (field(info, :flags) &&& flag) != 0
 
