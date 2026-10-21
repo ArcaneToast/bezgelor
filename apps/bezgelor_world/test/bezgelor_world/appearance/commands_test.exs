@@ -53,6 +53,15 @@ defmodule BezgelorWorld.Appearance.CommandsTest do
       assert {"No account item 9999999 in AccountItem.tbl.", [], []} = Commands.run("account", ["item", "add", "9999999"], ctx)
       {text, [], []} = Commands.run("account", ["item", "list"], ctx)
       assert text =~ "item 85"
+
+      [row | _] = AccountItems.list(account.id)
+      row_id = row.id
+
+      assert {"Removed account inventory row " <> _, [%{id: ^row_id}], []} =
+               Commands.run("account", ["item", "remove", "#{row_id}"], ctx)
+
+      assert {"No account inventory row " <> _, [], []} = Commands.run("account", ["item", "remove", "#{row_id}"], ctx)
+      assert {"Usage: /c account item remove" <> _, [], []} = Commands.run("account", ["item", "remove", "x"], ctx)
     end
 
     test "entitlements", %{ctx: ctx, character: character} do

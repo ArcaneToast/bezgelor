@@ -120,6 +120,21 @@ defmodule BezgelorWorld.Appearance.Commands do
     end
   end
 
+  defp do_run("account", ["item", "remove", id], ctx) do
+    with {row_id, ""} <- Integer.parse(id) do
+      case AccountItems.take(ctx.account_id, row_id) do
+        nil ->
+          {"No account inventory row #{row_id} (see /c account item list).", [], []}
+
+        _row ->
+          {"Removed account inventory row #{row_id}.",
+           [%BezgelorProtocol.Packets.World.ServerAccountItemRemove{id: row_id}], []}
+      end
+    else
+      _ -> {"Usage: /c account item remove <inventoryId>", [], []}
+    end
+  end
+
   defp do_run("account", ["entitlement", "list"], ctx) do
     counts = Entitlements.counts(ctx)
 
@@ -149,7 +164,7 @@ defmodule BezgelorWorld.Appearance.Commands do
 
   defp do_run("account", _, _ctx),
     do:
-      {"Usage: /c account currency list|add|remove|set ... | /c account item list|add <id> [pending] | " <>
+      {"Usage: /c account currency list|add|remove|set ... | /c account item list|add <id> [pending]|remove <inventoryId> | " <>
          "/c account entitlement list|add|set <id> <n>", [], []}
 
   # -- /c costume ----------------------------------------------------------------------------
