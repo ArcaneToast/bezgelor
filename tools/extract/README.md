@@ -62,9 +62,9 @@ extractor reads them through `--terrain-areas`.
 The default `--out` is `$XDG_DATA_HOME/bezgelor/data` (`~/.local/share/bezgelor/data` when
 `XDG_DATA_HOME` is not set).
 
-The server's loaders still read the committed `apps/bezgelor_data/priv/data` directory; pointing
-`BEZGELOR_DATA_DIR` at your extracted directory is a separate change. Until then, use `--out` to the
-committed directory to refresh it, or copy the result there:
+The server reads `BEZGELOR_DATA_DIR` first (default: the same `$XDG_DATA_HOME/bezgelor/data`) and the
+committed `apps/bezgelor_data/priv/data` second (`BezgelorData.DataDir`), so a default extraction is found
+without further setup. To refresh the committed directory instead, use `--out` to it:
 
 ```bash
 python3 -I tools/extract/extract_all.py --db-dir <DB> --lang-file <en-US.bin> --out apps/bezgelor_data/priv/data
