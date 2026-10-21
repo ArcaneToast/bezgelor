@@ -869,13 +869,18 @@ defmodule BezgelorData.Store do
 
   @doc """
   Get spline nodes for a spline ID.
-  Returns nodes sorted by ordinal (waypoint order).
+  Returns the nodes in the order the client builds them: a stable sort by ordinal, so
+  nodes with the same ordinal keep their table row order (`row`), not their ID order.
+  The client reads the rows in table order, appends each to its spline's list and
+  sorts the list with `std::list::sort` on ordinal alone (loader 0x140633380, sort
+  0x140634490, comparator 0x140633370 `a.ordinal < b.ordinal`). 23 splines have tied
+  ordinals; four have every ordinal 0 (7694, taxi route 72, is one).
   """
   @spec get_spline_nodes(non_neg_integer()) :: [map()]
   def get_spline_nodes(spline_id) do
     ids = lookup_index(:spline_nodes_by_spline, spline_id)
     fetch_by_ids(:spline_nodes, ids)
-    |> Enum.sort_by(& &1.ordinal)
+    |> Enum.sort_by(&{&1.ordinal, &1.row})
   end
 
   @doc """
@@ -3859,18 +3864,20 @@ defmodule BezgelorData.Store do
       end
 
     # Load Spline2Node (spline waypoints) - split across multiple files
-    node_count =
-      1..4
-      |> Enum.map(fn part ->
+    # Each node keeps its `row`, its position in the table (the parts in order): the
+    # client breaks ordinal ties by it (see get_spline_nodes/1).
+    {node_count, _rows} =
+      Enum.reduce(1..4, {0, 0}, fn part, {count, first_row} ->
         nodes_path = DataDir.resolve("Spline2Node_part#{part}.json")
 
         case load_json_raw(nodes_path) do
           {:ok, data} ->
             nodes = Map.get(data, :spline2node, [])
 
-            for node <- nodes do
+            for {node, index} <- Enum.with_index(nodes, first_row) do
               normalized = %{
                 id: node[:ID],
+                row: index,
                 spline_id: node[:splineId],
                 ordinal: node[:ordinal],
                 position0: node[:position0],
@@ -3887,13 +3894,12 @@ defmodule BezgelorData.Store do
               :ets.insert(nodes_table, {node[:ID], normalized})
             end
 
-            length(nodes)
+            {count + length(nodes), first_row + length(nodes)}
 
           {:error, _reason} ->
-            0
+            {count, first_row}
         end
       end)
-      |> Enum.sum()
 
     if spline_count > 0 do
       Logger.debug("Loaded #{spline_count} splines with #{node_count} waypoints")
