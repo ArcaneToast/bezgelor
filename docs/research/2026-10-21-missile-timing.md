@@ -121,3 +121,29 @@ Probebot's auto-attack 65736: 66 ms, then 200 m/s).
   animation event may still land slightly before the projectile does.
 * A ranged creature's attack: the player's health and its floating number should drop when the
   projectile arrives.
+
+## Melee hits on a player (report 57)
+
+Owner report 57, 2026-10-21 (dev server eb70351a, a level 8 Medic fighting Creature2 61455 in
+Celestion): "I'm being attacked and taking damage but it's reflected on my health after a second or
+two rather than immediately when it's taken."
+
+* **The server sends the health with the hit.** `test/e2e/creature_hit_timing_session_test.exs` lets a
+  yeti swing at a headless client and times the packets where the client reads them: per swing,
+  ServerSpellStart, the ServerCombatLog, ServerPlayerHealthUpdate, ServerSpellGo and ServerSpellFinish
+  come in one burst, the health update 0-3 ms after the combat log. Nothing in the zone batches or
+  ticks health in combat (`Zone.Instance.damage_player/4` sends it at once).
+* **The client applies the health on arrival.** ServerPlayerHealthUpdate's handler (0x1403da0b0) sets
+  the local player's health (unit vtable +0x50) and raises `UI_HealthChanged` and
+  `RefreshHealthShieldBar`; the TargetFrame addon redraws the bar every frame (`NextFrame`, no fill
+  rate). ServerEntityHealthUpdate (0x1403da270) skips the local player.
+* **The client holds the number back.** A Damage row without flags 0x1 (a melee auto-attack: Garr
+  6275, Yeti 33251) shows its number when the caster's animation reaches its Hit event (ModelEvent 2:
+  0x1405d77a0 -> the model at unit +0x16e8, vtable +0x1b0), as above.
+
+So against a melee creature the player's bar drops at the start of each swing and the number follows
+at the swing's Hit event. With a swing every 2.5 s, the drop that comes 1 to 2 s after a number is
+the *next* swing's: this is the most likely reading of the report (not confirmed in game). The
+general fix is the one the missiles need for their animation events: hold a hit's effects to the
+caster's Hit event, which needs each creature model's animation event times (M3 files; the tables
+have none).

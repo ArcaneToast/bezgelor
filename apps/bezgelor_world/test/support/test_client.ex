@@ -32,7 +32,10 @@ defmodule BezgelorWorld.TestClient do
             # `oracle_sample/3`: {first, every} - per opcode, check the first
             # `first` distinct packets, then one in `every`; and the counts.
             sample: nil,
-            seen_by_opcode: %{}
+            seen_by_opcode: %{},
+            # `timestamps/1`: when each packet came off the socket, as
+            # {opcode, monotonic ms}, oldest first (before any oracle check).
+            arrivals: nil
 
   @type t :: %__MODULE__{}
 
@@ -127,6 +130,12 @@ defmodule BezgelorWorld.TestClient do
   def take_failures(%{failures: nil} = client), do: {client, []}
   def take_failures(client), do: {%{client | failures: []}, Enum.reverse(client.failures)}
 
+  @doc "Record when each packet arrives from now on (`arrivals`, read with `take_arrivals/1`)."
+  def timestamps(client), do: %{client | arrivals: []}
+
+  @doc "The recorded arrivals ({opcode, monotonic ms}, oldest first), cleared."
+  def take_arrivals(client), do: {%{client | arrivals: []}, client.arrivals || []}
+
   @doc "Drop what's in the inbox."
   def clear(client), do: %{client | inbox: []}
 
@@ -154,6 +163,7 @@ defmodule BezgelorWorld.TestClient do
   end
 
   defp absorb(client, data) do
+    at = System.monotonic_time(:millisecond)
     {:ok, frames, rest} = Framing.parse_packets(client.buffer <> data)
 
     packets =
@@ -182,6 +192,11 @@ defmodule BezgelorWorld.TestClient do
       end)
 
     client = %{client | seen_by_opcode: seen}
+
+    client =
+      if is_list(client.arrivals),
+        do: %{client | arrivals: client.arrivals ++ for({name, _} <- packets, do: {name, at})},
+        else: client
 
     results =
       fresh
