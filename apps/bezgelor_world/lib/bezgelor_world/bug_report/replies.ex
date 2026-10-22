@@ -16,33 +16,38 @@ defmodule BezgelorWorld.BugReport.Replies do
   @doc "The subject and message for a report in `status`."
   @spec text(BugReport.t(), String.t(), String.t() | nil) :: {String.t(), String.t()}
   def text(%BugReport{} = report, status, note \\ nil) do
-    about = about(report)
+    thanks =
+      "Thank you for your report about #{about(report)}#{sent_on(report)}." <> quoted(report)
 
     {subject, body} =
       case status do
         "confirmed" ->
           {"We can see the problem",
-           "Thank you for your report about #{about}. We looked into it and we can see the problem too. " <>
+           thanks <>
+             "We looked into it and we can see the problem too. " <>
              "We are working on it and will write to you again when it is fixed."}
 
         "fixed" ->
           {"Fixed: thank you",
-           "Thank you for your report about #{about}. We fixed it. It may take until the next server update " <>
+           thanks <>
+             "We fixed it. It may take until the next server update " <>
              "before you see the change. Thank you for helping us make the game better."}
 
         "wont_fix" ->
           {"About your report",
-           "Thank you for your report about #{about}. We looked at it carefully. For now it will stay as it is, " <>
+           thanks <>
+             "We looked at it carefully. For now it will stay as it is, " <>
              "or we cannot change it at the moment, so we closed the report. We are glad you told us."}
 
         "duplicate" ->
           {"Someone else found it too",
-           "Thank you for your report about #{about}. Another player reported the same problem, so we joined " <>
+           thanks <>
+             "Another player reported the same problem, so we joined " <>
              "the two reports. We will keep working on it from there."}
 
         _ ->
           {"About your report",
-           "Thank you for your report about #{about}. We looked at it and closed it. Thank you for telling us."}
+           thanks <> "We looked at it and closed it. Thank you for telling us."}
       end
 
     body = if note in [nil, ""], do: body, else: body <> "\n\n" <> note
@@ -53,6 +58,40 @@ defmodule BezgelorWorld.BugReport.Replies do
     case get_in(ctx || %{}, ["quest", "title"]) do
       nil -> "\"#{String.downcase(Categories.area_label(area))}\""
       title -> "the quest \"#{title}\""
+    end
+  end
+
+  # " of 21 October": the day the report was sent, so a player with several reports knows which one.
+  defp sent_on(%BugReport{inserted_at: %{day: day} = at}),
+    do: " of #{day} #{Calendar.strftime(at, "%B")}"
+
+  defp sent_on(_report), do: ""
+
+  # The player's own words (up to @quote_length characters), then a paragraph break before the decision.
+  @quote_length 160
+
+  defp quoted(%BugReport{description: text}) when is_binary(text) do
+    case text |> String.split() |> Enum.join(" ") do
+      "" -> " "
+      words -> "\n\nYou wrote: \"#{shorten(words)}\"\n\n"
+    end
+  end
+
+  defp quoted(_report), do: " "
+
+  defp shorten(text) do
+    if String.length(text) <= @quote_length do
+      text
+    else
+      cut = String.slice(text, 0, @quote_length)
+
+      cut =
+        case String.split(cut, " ") do
+          [_single] -> cut
+          words -> words |> Enum.drop(-1) |> Enum.join(" ")
+        end
+
+      String.trim_trailing(cut, ".,;:!? ") <> "…"
     end
   end
 

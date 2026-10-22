@@ -122,7 +122,9 @@ defmodule BezgelorWorld.BugReport.StatusAndBeadTest do
         {subject, body} = Replies.text(r, status)
         assert subject != ""
         assert body =~ "Hunting Nex"
-        assert String.length(body) < 400
+        assert body =~ "of 12 October"
+        assert body =~ "You wrote: \"Gwynneth killed five Nex and it says 0 of 10\""
+        assert String.length(body) < 600
       end
 
       {_, body} = Replies.text(r, "fixed", "It is live on the next restart.")
@@ -132,6 +134,20 @@ defmodule BezgelorWorld.BugReport.StatusAndBeadTest do
     test "a report with no quest names its area" do
       {_, body} = Replies.text(report(%{context: %{}, area: "housing"}), "fixed")
       assert body =~ "housing"
+    end
+
+    test "a long report is quoted shortened at a word, an empty one not at all" do
+      long = String.duplicate("the turret keeps shooting me ", 20)
+      {_, body} = Replies.text(report(%{description: long}), "duplicate")
+      [_, quote] = Regex.run(~r/You wrote: "([^"]*)"/, body)
+      head = String.trim_trailing(quote, "…")
+      assert quote != head
+      assert String.starts_with?(long, head <> " ")
+      assert String.length(quote) <= 161
+
+      {_, body} = Replies.text(report(%{description: ""}), "duplicate")
+      refute body =~ "You wrote"
+      assert body =~ "October. Another player"
     end
   end
 end

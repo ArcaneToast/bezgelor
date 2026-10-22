@@ -217,7 +217,9 @@ at once). One run:
 4. **Reply**: for confirmed, fixed, won't fix, duplicate and closed the player is mailed once
    (`BezgelorWorld.Mail.send_system/2`, sender "Game Master", source `bug_report`). The status is
    marked as told only after the mail is stored: a failed mail is retried next run, a told status
-   is never mailed again.
+   is never mailed again. The mail names the report by its quest (or area) and the day it was sent,
+   and quotes the player's own words (up to 160 characters, cut at a word), so a player with several
+   reports knows which one it answers.
 
 Where the workspace is: `config :bezgelor_world, :bug_reports, workspace:` or the nearest
 directory with `.beads/` above the working directory; `br_path` for the executable. Tests use a
