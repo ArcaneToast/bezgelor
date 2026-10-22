@@ -145,9 +145,6 @@ defmodule BezgelorWorld.Tutorial.Arkship do
     end
   end
 
-  @doc "No manifestations on the arkship."
-  def manifestations_pending?(_spec, _player, _quests), do: false
-
   @doc "The prompts for `:arrival`, `{:accepted, quest}`, `{:objective, quest, index}`."
   def prompts(spec, player, event) do
     for p <- spec.prompts, matches?(p, event), action <- prompt_actions(p, player), do: action

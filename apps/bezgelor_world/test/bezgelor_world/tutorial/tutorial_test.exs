@@ -100,12 +100,19 @@ defmodule BezgelorWorld.TutorialTest do
     assert ClientActivation.dialog(74_861, Map.merge(log, %{10_533 => {3, [1]}, 10_524 => {3, []}})) == [{:new, 10_526}]
   end
 
-  test "manifestations credit once each within range, with their buffs in order", %{spec: spec} do
-    units = [%{guid: 1, position: {0.0, 0.0, 2.0}}, %{guid: 2, position: {50.0, 0.0, 0.0}}]
-    q = quests(%{10_520 => {1, [0, 0, 0, 0, 0]}})
-    {actions, passed} = Tutorial.manifestations(spec, @exile, units, MapSet.new(), q)
-    assert actions == [{:advance_objective, 7, 21_294, 1}, {:apply_aura, 7, 85_708}]
-    assert {[], ^passed} = Tutorial.manifestations(spec, @exile, units, passed, q)
+  test "each manifestation passed through gives its Primal Power buff, obj0/1/2 in order", %{spec: spec} do
+    # The zone credits the pass (Zone.PassThrough); the objective's new progress picks the buff.
+    for {progress, buff} <- [{1, 85_708}, {2, 86_888}, {3, 86_889}] do
+      q = quests(%{10_523 => {1, [progress, 1, 0, 0, 0]}})
+      assert {:apply_aura, 8, buff} in Tutorial.objective_changed(spec, @dominion, 10_523, 0, q, false)
+
+      q = quests(%{10_520 => {1, [progress, 1, 0, 0, 0]}})
+      assert {:apply_aura, 7, buff} in Tutorial.objective_changed(spec, @exile, 10_520, 0, q, false)
+    end
+
+    # The quest's other objectives give none.
+    q = quests(%{10_523 => {1, [3, 1, 1, 0, 0]}})
+    refute Enum.any?(Tutorial.objective_changed(spec, @dominion, 10_523, 2, q, true), &match?({:apply_aura, _, _}, &1))
   end
 
   test "prompts: movement on the first quest, Dorian's call for an Exile, Artemis's for the Dominion", %{spec: spec} do

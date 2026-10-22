@@ -369,9 +369,10 @@ TUTORIAL = {
              'into that zone. See docs/research/2026-10-11-npe.md.',
     'factions': FLOW,
     'projectors': PROJECTORS,
-    'manifestations': {'creature_id': 73500, 'range': 4.0, 'buffs': [85708, 86888, 86889], 'source': 'derived',
+    'manifestations': {'creature_id': 73500, 'buffs': [85708, 86888, 86889], 'source': 'derived',
                        'basis': 'TargetGroup 14425 (objective "Jump through Primal Manifestations"); Spell4 85708/86888/86889 '
-                                '"Primal Power obj0/1/2 - Jump Buff"; the 4-unit range is a guess'},
+                                '"Primal Power obj0/1/2 - Jump Buff", one per manifestation passed; the zone credits '
+                                'passing through from movement (BezgelorWorld.Zone.PassThrough)'},
     'combat_projector': {'creature_id': 73735, 'source': 'derived',
                          'basis': 'Navigating Nexus objective 21325/21356 "Right-click the Combat Projector ... to continue to the Combat Simulation"'},
     'barrier': {'creature_id': 73610, 'source': 'guess',

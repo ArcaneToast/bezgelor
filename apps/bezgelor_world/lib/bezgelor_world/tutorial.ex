@@ -27,11 +27,12 @@ defmodule BezgelorWorld.Tutorial do
       player to the combat simulation (Exiles see NF's combat cinematic); the
       Housing, Mission and Cryo projectors move the player into the zone their
       EnterZone objective names, once the objectives before it are done.
-    * **Scripted moments**: the barrier opens after the movement lesson; the
-      Primal Manifestations credit the player who jumps through them (within
-      4 units) and give their Primal Power buff; "accept the quest from the
-      guide" is done by coming within the client's dialog range (6 units) of
-      the guide, whom the client can't talk to then; the Eldan Defense Construct
+    * **Scripted moments**: the barrier opens after the movement lesson; each
+      Primal Manifestation the player jumps through (credited by the zone
+      from movement, `BezgelorWorld.Zone.PassThrough`) gives its Primal Power
+      buff; "accept the quest from the guide" is done by coming within the
+      client's dialog range (6 units) of the guide, whom the client can't
+      talk to then; the Eldan Defense Construct
       appears when the player reaches its platform; the sim-mines credit the
       objective whose data the table has wrong.
     * **Departure**: a Departures Terminal, once the briefing is done, takes
@@ -129,7 +130,7 @@ defmodule BezgelorWorld.Tutorial do
   defp manifestations(nil), do: nil
 
   defp manifestations(m),
-    do: %{creature_id: m["creature_id"], range: m["range"] || 4.0, buffs: m["buffs"] || []}
+    do: %{creature_id: m["creature_id"], buffs: m["buffs"] || []}
 
   defp location(%{"position" => [x, y, z]} = l) do
     %{
@@ -304,8 +305,24 @@ defmodule BezgelorWorld.Tutorial do
         role -> if objective_done_at?(quests, quest_id, index), do: prompts(spec, player, {:objective, role, index}), else: []
       end
 
-    construct ++ prompts
+    construct ++ manifestation_buff(spec, f, player, quest_id, index, quests) ++ prompts
   end
+
+  # A Primal Manifestation passed through (the "Jump through" objective's progress went up:
+  # the zone credits it from movement, `BezgelorWorld.Zone.PassThrough`) gives its Primal
+  # Power buff, obj0/1/2 in the order they are passed.
+  defp manifestation_buff(%{manifestations: %{buffs: [_ | _] = buffs}}, f, player, quest_id, index, quests) do
+    with true <- quest_id == f.quests.construct,
+         ^index <- objective_index(quest_id, f.objectives.manifestations),
+         {_state, progress} <- quests.(quest_id),
+         passed when is_integer(passed) and passed > 0 <- Enum.at(progress, index) do
+      [{:apply_aura, player.guid, Enum.at(buffs, passed - 1, List.last(buffs))}]
+    else
+      _ -> []
+    end
+  end
+
+  defp manifestation_buff(_spec, _f, _player, _quest_id, _index, _quests), do: []
 
   @doc """
   The tutorial popups (ServerTutorial) and scripted communicator calls
@@ -417,36 +434,6 @@ defmodule BezgelorWorld.Tutorial do
     end
   end
 
-  # -- manifestations -----------------------------------------------------------------
-
-  @doc """
-  The tick's proximity check for the Primal Manifestations: `units` are the
-  live manifestation units (`guid`, `position`), `passed` the guids this player
-  already went through. Returns `{actions, passed}`.
-  """
-  @spec manifestations(map(), map(), [map()], MapSet.t(), quests()) :: {[tuple()], MapSet.t()}
-  def manifestations(%{manifestations: nil}, _player, _units, passed, _quests), do: {[], passed}
-
-  def manifestations(spec, player, units, passed, quests) do
-    f = side(spec, player)
-    objective = f.objectives.manifestations
-    m = spec.manifestations
-
-    if state(quests, f.quests.construct) == @accepted and not objective_done?(quests, f.quests.construct, objective) do
-      Enum.reduce(units, {[], passed}, fn unit, {actions, passed} ->
-        if MapSet.member?(passed, unit.guid) or distance(player.position, unit.position) > m.range do
-          {actions, passed}
-        else
-          buff = Enum.at(m.buffs, MapSet.size(passed), List.last(m.buffs))
-          new = [{:advance_objective, player.guid, objective, 1}] ++ if(buff, do: [{:apply_aura, player.guid, buff}], else: [])
-          {actions ++ new, MapSet.put(passed, unit.guid)}
-        end
-      end)
-    else
-      {[], passed}
-    end
-  end
-
   # -- the guide ----------------------------------------------------------------------
 
   @doc """
@@ -486,14 +473,6 @@ defmodule BezgelorWorld.Tutorial do
 
   @doc "How near the guide the player must come to meet her: the client's dialog range."
   def talk_range, do: @talk_range
-
-  @doc "Whether the player has a pending manifestation objective (the tick's cheap guard)."
-  def manifestations_pending?(%{manifestations: nil}, _player, _quests), do: false
-
-  def manifestations_pending?(spec, player, quests) do
-    f = side(spec, player)
-    state(quests, f.quests.construct) == @accepted and not objective_done?(quests, f.quests.construct, f.objectives.manifestations)
-  end
 
   # -- helpers ------------------------------------------------------------------------
 

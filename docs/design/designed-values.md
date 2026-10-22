@@ -6010,12 +6010,14 @@ Research: `docs/research/2026-10-11-npe.md`. Data: `apps/bezgelor_data/priv/data
   plays for Exiles when the second Navigating Nexus completes; Dominion players
   get none.** NF has only the Exile capture and never plays it. Where:
   `Tutorial.completed/5`. Status: designed.
-- **A Primal Manifestation credits the "Jump through" objective (and casts
-  its Primal Power buff, obj0/1/2 in order) when the player passes within 4
-  units of it, checked each 250 ms zone tick.** The client sends nothing for
-  touching a unit without an activate spell. Where:
-  `Tutorial.manifestations/5`, `Scripts.TutorialMap.update/2`. Status:
-  designed.
+- **A Primal Manifestation credits the "Jump through" objective when the
+  player's movement goes through its column, as every pass-through unit does
+  (Quests, "Passing through a unit ..."); each credit casts its Primal Power
+  buff, obj0/1/2 in the order passed.** The client sends nothing for touching
+  a unit without an activate spell. Until 2026-10-22 the script checked a 4
+  unit sphere about the spawn point each 250 ms tick, which a client on the
+  walkway 4.7 to 5.1 m above it never entered (player report 60). Where:
+  `Zone.PassThrough`, `Tutorial.objective_changed/6`. Status: designed.
 - **The Virtual Eldan Defense Construct spawns when the player reaches its
   platform (objective 21295/21308)** and again on a later visit while the kill
   is not done. Where: `Tutorial.objective_changed/6`, `arrival/4`. Status:

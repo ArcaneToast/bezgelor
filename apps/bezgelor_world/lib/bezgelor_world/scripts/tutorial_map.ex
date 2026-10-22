@@ -5,11 +5,11 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   Exile arkship (world 1537, `BezgelorWorld.Tutorial.Arkship`). It runs the tutorial chain from
   the world's instance data (`BezgelorWorld.Tutorial`, whose moduledoc lists
   what the server does): arrival, the quests nobody gives or receives, the
-  projectors, the Primal Manifestations, the construct and the departure to
+  projectors, the Primal Manifestations' buffs, the construct and the departure to
   Nexus. One player per instance (the world is a `tutorial` instanced map).
 
   State: `spawned?` (the instance's extra spawns are out), `construct?` (the
-  construct was spawned), `passed` (manifestation guids per player).
+  construct was spawned).
 
   Logging `[Tutorial]`; telemetry `[:bezgelor, :tutorial, :arrival | :step |
   :departure]`.
@@ -24,7 +24,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   @impl true
   def on_load(ctx) do
     {world_id, _instance} = Context.zone(ctx)
-    {[], %{spec: Tutorial.spec(world_id), spawned?: false, construct?: false, passed: %{}}}
+    {[], %{spec: Tutorial.spec(world_id), spawned?: false, construct?: false}}
   end
 
   @impl true
@@ -115,23 +115,10 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   def update(_elapsed_ms, ctx) do
     s = Context.state(ctx)
 
-    with %{manifestations: %{creature_id: id}} = spec <- s.spec,
+    with %{manifestations: %{}} = spec <- s.spec,
          players when players != [] <- Context.players(ctx) do
-      {actions, passed} =
-        Enum.reduce(players, {[], s.passed}, fn player, {actions, passed} ->
-          q = quests(ctx, player.guid)
-          actions = actions ++ guide(spec, player, q, ctx)
-
-          if Tutorial.manifestations_pending?(spec, player, q) do
-            mine = Map.get(passed, player.guid, MapSet.new())
-            {more, mine} = Tutorial.manifestations(spec, player, Context.creatures(ctx, id), mine, q)
-            {actions ++ more, Map.put(passed, player.guid, mine)}
-          else
-            {actions, passed}
-          end
-        end)
-
-      if actions == [], do: :ok, else: {actions, %{s | passed: passed}}
+      actions = Enum.flat_map(players, &guide(spec, &1, quests(ctx, &1.guid), ctx))
+      if actions == [], do: :ok, else: actions
     else
       _ -> :ok
     end

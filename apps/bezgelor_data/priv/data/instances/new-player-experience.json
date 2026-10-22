@@ -2214,13 +2214,12 @@
   ],
   "manifestations": {
    "creature_id": 73500,
-   "range": 4.0,
    "buffs": [
     85708,
     86888,
     86889
    ],
-   "basis": "TargetGroup 14425 (objective \"Jump through Primal Manifestations\"); Spell4 85708/86888/86889 \"Primal Power obj0/1/2 - Jump Buff\"; the 4-unit range is a guess",
+   "basis": "TargetGroup 14425 (objective \"Jump through Primal Manifestations\"); Spell4 85708/86888/86889 \"Primal Power obj0/1/2 - Jump Buff\", one per manifestation passed; the zone credits passing through from movement (BezgelorWorld.Zone.PassThrough)",
    "provenance": "derived"
   },
   "combat_projector": {
