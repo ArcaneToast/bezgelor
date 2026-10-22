@@ -1806,6 +1806,64 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `ride_route/5`, `BezgelorProtocol.Connection` `{:vehicle_route, flight}`,
   `TaxiFlight` (designed path hops, `@turn_ms`), `Zone.TaxiVehicle`
   (`@route_set_down_ms`, `@route_park_ms`). Status: guess.
+- **Escorts and tours** (bez-yvb): an objective that asks the player to go with
+  a moving unit is done when the unit arrives, and by nothing else. No client
+  table says how such an objective is done (the type is ActivateEntity or
+  SucceedCSI, the target a TargetGroup or a creature); until bez-ie6 walking
+  past the unit credited it, then talking to it. `tools/escort_routes/generate.py`
+  finds the 1-15 ones and their routes (`priv/data/escort_routes.json`,
+  docs/research/2026-10-22-escort-routes.md): **rides** (9: the tours' "Take
+  the first tour of Thayd", the hoverbikes' "Ride to your destination",
+  "Travel with the Greenbough Guardian"), done when the quest vehicle's route
+  (above) sets its rider down (`Zone.Instance` `ride_over/3`); **escorts** (10)
+  and a **watch** (4762, "Wait for a Crimson Siege Tank to detonate antitank
+  mines"), whose unit walks a route: an unused client Spline2 from where the
+  unit (or its quest's giver, or the earlier objective's unit or marker)
+  stands to where the objective goes (derived, 10 of 11: Calidor 9681, the
+  Exile Tank 5447, the siege tank 5038, the Pack Kurg 4323, the Exile Field
+  Agent 4821, Sera Melfield 6129, the Lifter's escort 9065, the Spatial
+  Anomaly 3377, Rogum 17362, Demydra 17712), else a designed straight line
+  (a guess: Myyn Longweed's way out of the Arachnotorium, 8816).
+  `Scripts.Escorts` walks them, one copy of the unit per player, with the
+  creature mover (`{:move_to, ...}` point by point) at the unit's model's
+  walkLand times its MoveSpeedMultiplier (derived). Ours: (1) **start**: the
+  quest accepted, the objective open, the required objectives before it done
+  (5101's escort row is not marked sequential, but the tank is stuck until
+  the honey is cleared), and the player within **40 m** of the route's start
+  (`escort_start_range`; a watch: within **250 m** of its end,
+  `escort_watch_range`); (2) the unit **waits** at its next point while the
+  player is more than **25 m** from it (`escort_wait_range`); (3) it
+  **fails** and goes when the player is more than **100 m** from it
+  (`escort_fail_range`; a watch: leaves 250 m of its end), dies, logs out or
+  leaves the zone, or drops the quest, or the unit dies; the objective stays
+  open and the escort starts again when the player comes back; (4) at the
+  last point the objective is done and the unit stays **3 s**
+  (`escort_park_ms`), then goes; (5) the unit is passive (it does not leave
+  its route to fight) and keeps its faction, so it can be attacked where its
+  faction can; (6) **one unit per player**, each credited for its own: the
+  data's escort units are personal copies ("Galeras - 1 - Q5101 - Quest Object
+  - Exile Tank - Personal", 20035; "Exile Field Agent - Personal Phase", 52088)
+  or quest-state copies of an NPC behind a visibility prerequisite (Rogum's
+  "Escort Target" 53295 beside his giver 53147; Demydra's "Escort NPC" 54707,
+  shown while objective 3 of 9170 is active), and the giver must stay for the
+  others (Calidor gives seven quests); the copy walked is the first of the
+  unit and its copies whose visibility prerequisite shows it to the player
+  (`Escorts.walker/2`), and the world's units of them leave that player's
+  view while it walks (`{:hide_from, ...}`); others see the copy, as they see
+  a quest vehicle's; (7) a Spline2 node event beside a unit of a hidden
+  objective of the quest uses that unit for the player when the unit reaches
+  it (6878's hidden checklist of the five Strange Panels: events 1-5 are each
+  6 to 8 m from one). Talking to, activating or killing the unit, or standing
+  in the objective's marker ("Follow the Spatial Anomaly", 6165, has a 40 m
+  marker where it goes), no longer counts (`ObjectiveRules.matches?/3`,
+  `location_objective?/1`). Basis for the walk: Spline2 has no speed; the
+  model's walk speed keeps a running player ahead. What would settle it: a
+  recording of a retail escort (when it set off, whether it waited, how fast,
+  what one player saw of another's), or the client's handling of the node
+  events. Where: `tools/escort_routes/generate.py`, `priv/data/escort_routes.json`,
+  `escorts.ex`, `scripts/escorts.ex` (`@tick_ms`, `@wait_ms`), `zone/instance.ex`
+  `ride_over/3`, `hide_unit_for/3`. Status: guess (the start, wait, fail and
+  park values; one copy per player), derived (the routes, the speeds).
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
   `datacubeId` or `datacubeVolumeId` and no activate spell is used with
   ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):
