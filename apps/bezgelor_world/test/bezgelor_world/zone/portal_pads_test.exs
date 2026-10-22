@@ -36,6 +36,46 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
     end
   end
 
+  describe "lit_rule/1 and lit?/2: the look the client gives a pad" do
+    alias BezgelorWorld.Quest.QuestLog
+
+    test "the training teleporters play AP_State0_Idle under their quests' prerequisite, else AP_State2_Idle" do
+      # Creature2 modelSequenceIdAnimationPriority00/01 and prerequisiteIdPriority00.
+      assert PortalPads.lit_rule(71_123) == [{1118, 38_064}, {1122, 0}]
+      assert PortalPads.lit_rule(71_124) == [{1118, 38_063}, {1122, 0}]
+      assert PortalPads.lit_rule(71_122) == [{1118, 38_062}, {1122, 0}]
+      assert PortalPads.lit_rule(71_103) == [{1118, 38_061}, {1122, 0}]
+    end
+
+    test "a portal with no conditional look has no rule (always usable)" do
+      for id <- [70_970, 23_700, 23_701], do: assert(PortalPads.lit_rule(id) == nil, "#{id}")
+    end
+
+    test "the Exile Healing pad is lit while 10043 or 10072 is accepted, the Tanking pad while 10070 or 10071 is" do
+      healing = PortalPads.lit_rule(71_123)
+      tanking = PortalPads.lit_rule(71_124)
+      with_10043 = QuestLog.new([%{id: 10_043, state: 1, objectives: [0, 0]}])
+
+      assert PortalPads.lit?(healing, with_10043)
+      refute PortalPads.lit?(tanking, with_10043)
+      refute PortalPads.lit?(healing, QuestLog.new())
+
+      assert PortalPads.lit?(
+               tanking,
+               QuestLog.new([%{id: 10_071, state: 1, objectives: [0, 0, 0]}])
+             )
+
+      # Turned in (the owner, 2026-10-22): both are dim.
+      done = QuestLog.new([%{id: 10_043, state: 3, objectives: [1, 4]}])
+      refute PortalPads.lit?(healing, done)
+      refute PortalPads.lit?(tanking, done)
+    end
+
+    test "nil (no rule) is always lit" do
+      assert PortalPads.lit?(nil, QuestLog.new())
+    end
+  end
+
   test "Teleporters.step/4 takes the trigger's radius" do
     pad = %{id: 1, position: {0.0, 0.0, 0.0}}
     {nil, armed} = Teleporters.step([pad], {10.0, 0.0, 0.0}, nil, 3.0)
@@ -94,6 +134,93 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
     end
   end
 
+  # Tremor Ridge, Algoroc: the Exile Healing (71123) and Tanking (71124) teleporters, 9.5 units
+  # apart, and a spot 6 units from both (owner, 2026-10-22: Graoxa Sandsmasher, an Exile Medic,
+  # turned in 10043 and walked onto the dim Tanking teleporter, and it took them in).
+  @healing_pad {3718.261, -1022.48, -4639.043}
+  @tanking_pad {3727.801, -1022.485, -4638.762}
+  @between {3723.0, -1022.4, -4633.0}
+  @aside {3723.0, -1022.4, -4632.0}
+
+  describe "in Algoroc, a dim pad does not take the player in" do
+    setup do
+      instance_id = 900 + rem(System.unique_integer([:positive]), 90_000)
+      zone = {51, instance_id}
+      {:ok, _} = InstanceSupervisor.start_instance(51, instance_id, %{id: 51, name: "Algoroc"})
+      MemoryStore.reset(@character_id)
+
+      on_exit(fn ->
+        InstanceSupervisor.stop_instance(51, instance_id)
+        MemoryStore.reset(@character_id)
+      end)
+
+      wait_until(fn ->
+        unit_at(zone, 71_123, @healing_pad) && unit_at(zone, 71_124, @tanking_pad)
+      end)
+
+      {:ok,
+       zone: zone,
+       healing: unit_at(zone, 71_123, @healing_pad),
+       tanking: unit_at(zone, 71_124, @tanking_pad)}
+    end
+
+    test "with 10043 accepted the lit Healing pad takes the player, the dim Tanking pad does not",
+         %{zone: zone, healing: healing} do
+      seed(10_043, 1, [0, 0])
+      guid = enter(zone, @between, faction: 167, class: 4)
+      # The first move after entering only arms the pads (Teleporters.step/4).
+      Instance.player_moved(zone, guid, @aside, nil)
+
+      Instance.player_moved(zone, guid, @tanking_pad, nil)
+      refute_receive {:use_portal, _}, 500
+
+      Instance.player_moved(zone, guid, @between, nil)
+      Instance.player_moved(zone, guid, @healing_pad, nil)
+      assert_receive {:use_portal, ^healing}, 2_000
+    end
+
+    test "with 10043 turned in, neither pad takes the player", %{zone: zone} do
+      seed(10_043, 3, [1, 4])
+      guid = enter(zone, @between, faction: 167, class: 4)
+      # The first move after entering only arms the pads (Teleporters.step/4).
+      Instance.player_moved(zone, guid, @aside, nil)
+
+      Instance.player_moved(zone, guid, @tanking_pad, nil)
+      refute_receive {:use_portal, _}, 500
+      Instance.player_moved(zone, guid, @between, nil)
+      Instance.player_moved(zone, guid, @healing_pad, nil)
+      refute_receive {:use_portal, _}, 500
+    end
+
+    test "with the Tanking quest 10070 accepted the Tanking pad takes the player", %{
+      zone: zone,
+      tanking: tanking
+    } do
+      seed(10_070, 1, [0, 0, 0])
+      guid = enter(zone, @between, faction: 167, class: 1)
+      Instance.player_moved(zone, guid, @aside, nil)
+
+      Instance.player_moved(zone, guid, @tanking_pad, nil)
+      assert_receive {:use_portal, ^tanking}, 2_000
+    end
+  end
+
+  defp unit_at(zone, creature_id, position) do
+    zone
+    |> Instance.creatures_in_range(position, 3.0, true)
+    |> Enum.find_value(&(&1.entity.creature_id == creature_id && &1.entity.guid))
+  end
+
+  defp seed(quest_id, state, objectives),
+    do:
+      MemoryStore.save_quest(@character_id, %{
+        id: quest_id,
+        state: state,
+        flags: 2,
+        objectives: objectives,
+        reset: nil
+      })
+
   defp pad_unit(zone) do
     zone
     |> Instance.creatures_in_range(@pad, 5.0, true)
@@ -125,7 +252,7 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
       })
 
   # The test process is the player's connection: it receives `{:use_portal, unit}`.
-  defp enter(zone, position) do
+  defp enter(zone, position, opts \\ []) do
     player = %Entity{
       guid: EntityId.player(@character_id),
       type: :player,
@@ -137,13 +264,15 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
       max_health: 2000
     }
 
+    faction = Keyword.get(opts, :faction, 166)
+
     character = %{
       id: @character_id,
-      class: 5,
-      race: 5,
+      class: Keyword.get(opts, :class, 5),
+      race: if(faction == 167, do: 1, else: 5),
       level: 13,
       total_xp: 30_000,
-      faction_id: 166,
+      faction_id: faction,
       name: "Zala"
     }
 

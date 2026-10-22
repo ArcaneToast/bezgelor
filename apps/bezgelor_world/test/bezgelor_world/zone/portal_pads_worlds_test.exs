@@ -133,21 +133,29 @@ defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
     MemoryStore.reset(@character_id)
     on_exit(fn -> MemoryStore.reset(@character_id) end)
 
-    for quest_id <- CombatTrainingRoom.quests(),
-        do:
-          MemoryStore.save_quest(@character_id, %{
-            id: quest_id,
-            state: 1,
-            flags: 2,
-            objectives: [0, 0, 0, 0],
-            reset: nil
-          })
+    # And 9960 done: the Augmentor's Teleporter of the Defile (70314) is lit only after it
+    # (Creature2 prerequisiteIdPriority00 37335, 9960 completed; PortalPads.lit_rule/1).
+    seeds =
+      for(
+        quest_id <- CombatTrainingRoom.quests(),
+        do: %{id: quest_id, state: 1, objectives: [0, 0, 0, 0]}
+      ) ++
+        [%{id: 9960, state: 3, objectives: [1, 1]}]
+
+    for quest <- seeds,
+        do: MemoryStore.save_quest(@character_id, Map.merge(quest, %{flags: 2, reset: nil}))
+
+    log = BezgelorWorld.Quest.QuestLog.new(seeds)
 
     for {world, %{zone: zone, pads: list}} <- pads, list != [] do
       guid = enter(zone, approach(hd(list), list))
 
       for pad <- list do
         where = "#{pad.creature_id} (unit #{pad.guid}) in world #{world}"
+
+        assert PortalPads.lit?(pad.lit, log),
+               "#{where} is dim for the seeded quests: seed the quest its look names"
+
         beside = approach(pad, list)
 
         # Beside it (outside the trigger and its re-arm margin, clear of the others), walking

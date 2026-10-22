@@ -66,6 +66,14 @@ defmodule BezgelorWorld.Zone.VisibilityGates do
 
   def gate(_creature_id), do: nil
 
+  @doc """
+  Can the server read prerequisite `id` from a quest log alone (the condition types above,
+  nested up to #{@max_depth} deep)? `Zone.PortalPads` reads a pad's look by the same test.
+  """
+  @spec quest_gate?(non_neg_integer()) :: boolean()
+  def quest_gate?(id) when is_integer(id) and id > 0, do: quest_only?(id, @max_depth)
+  def quest_gate?(_id), do: false
+
   @doc "Does a player with quest log `log` see units of a creature whose gate is `prerequisite`?"
   @spec shown?(non_neg_integer(), struct()) :: boolean()
   def shown?(prerequisite, log), do: Prerequisite.met?(prerequisite, %{quests: log})

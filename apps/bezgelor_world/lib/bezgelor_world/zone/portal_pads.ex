@@ -27,6 +27,28 @@ defmodule BezgelorWorld.Zone.PortalPads do
   teleporter 71103 shows only with 10037 or 10069 accepted) never fires, and one that appears
   under the player waits until it steps off and on again.
 
+  ## Lit and dim
+
+  A pad whose look depends on the player's quests is used only while the client shows it lit.
+  Creature2 gives a unit up to five animation priorities, `modelSequenceIdAnimationPriority00`
+  to `04`, each under `prerequisiteIdPriority00` to `04` (0: none); the client copies both lists
+  from the Creature2 row into the unit's creation data (WildStar64.exe 1.7.8.16042,
+  0x140485490: +0x274 and +0x288 of the row, five entries each) and the unit plays the first
+  sequence whose prerequisite holds (the reading `Scripts.CallOfTheGuardian` and
+  `Zone.PlayerQuests.checklist_shown?/3` rest on: the Flingatron's wreck, the Signal Flare's
+  light). The four Combat Training Room teleporters play AP_State0_Idle (ModelSequence 1118)
+  under their quests' prerequisite and AP_State2_Idle (1122) otherwise: Exile Healing 71123
+  under 38064 (10043 or 10072 accepted), Exile Tanking 71124 under 38063 (10070 or 10071),
+  Dominion Healing 71122 under 38062 (10073 or 10074), Dominion Tanking 71103 under 38061
+  (10037 or 10069). So the lit pad is the one of the player's quest, as the owner saw
+  (2026-10-22: with 10043 turned in, the dim Tanking pad still took an Exile Medic in).
+
+  The rule (`lit_rule/1`, `lit?/2`): a pad with a conditional animation priority is lit when the
+  first priority whose prerequisite holds is a conditional one, and fires only then. Derived:
+  it reads the client's own condition from the client's own data, for every walk-in pad that
+  has one. Applied only when every such prerequisite is one the server reads from the quest log
+  alone (`Zone.VisibilityGates.quest_gate?/1`); another pad keeps firing as before.
+
   Designed (docs/design/designed-values.md, "Instanced maps"): the radius, and that a portal
   of these types is used by walking into it. Logs `[Portal]`; telemetry
   `[:bezgelor, :portal_pad, :use]` with `creature_id` and `world_id`. Switch:
@@ -37,7 +59,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
 
   alias BezgelorData.Store
   alias BezgelorWorld.{Instances, Teleporters}
-  alias BezgelorWorld.Zone.Creatures
+  alias BezgelorWorld.Quest.QuestLog
+  alias BezgelorWorld.Zone.{Creatures, VisibilityGates}
 
   @instance_portal 14
   # InstancePortal.tbl instancePortalTypeEnum the client offers a click for (0x140479d06).
@@ -50,8 +73,12 @@ defmodule BezgelorWorld.Zone.PortalPads do
           id: non_neg_integer(),
           guid: non_neg_integer(),
           creature_id: non_neg_integer(),
-          position: {float(), float(), float()}
+          position: {float(), float(), float()},
+          lit: lit_rule()
         }
+
+  @typedoc "A unit's animation priorities, `[{model_sequence_id, prerequisite_id}]` in order, or nil (no conditional look)."
+  @type lit_rule :: [{non_neg_integer(), non_neg_integer()}] | nil
 
   @doc "Is the feature on? `config :bezgelor_world, :portal_pads, false` turns it off."
   @spec enabled?() :: boolean()
@@ -102,13 +129,16 @@ defmodule BezgelorWorld.Zone.PortalPads do
         |> Enum.map(& &1.entity.creature_id)
         |> Enum.uniq()
         |> Enum.filter(&walk_in?/1)
+        |> Map.new(&{&1, lit_rule(&1)})
 
-      for creature <- Creatures.list(creatures), creature.entity.creature_id in walk_in do
+      for creature <- Creatures.list(creatures),
+          Map.has_key?(walk_in, creature.entity.creature_id) do
         %{
           id: creature.entity.guid,
           guid: creature.entity.guid,
           creature_id: creature.entity.creature_id,
-          position: Map.get(creature, :spawn_position) || creature.entity.position
+          position: Map.get(creature, :spawn_position) || creature.entity.position,
+          lit: walk_in[creature.entity.creature_id]
         }
       end
     else
@@ -117,6 +147,46 @@ defmodule BezgelorWorld.Zone.PortalPads do
   end
 
   def index(_creatures), do: []
+
+  @doc """
+  The look rule of Creature2 `creature_id` (see "Lit and dim"): its animation priorities
+  `[{model_sequence_id, prerequisite_id}]` in order, when at least one has a prerequisite and
+  every prerequisite is one the server reads from the quest log; else nil.
+  """
+  @spec lit_rule(non_neg_integer()) :: lit_rule()
+  def lit_rule(creature_id) do
+    with {:ok, row} <- Store.get_creature_full(creature_id),
+         [_ | _] = priorities <- priorities(row),
+         [_ | _] = conditions <- for({_sequence, p} <- priorities, p != 0, do: p),
+         true <- Enum.all?(conditions, &VisibilityGates.quest_gate?/1) do
+      priorities
+    else
+      _ -> nil
+    end
+  end
+
+  defp priorities(row) do
+    for i <- 0..4,
+        sequence = Map.get(row, :"modelSequenceIdAnimationPriority0#{i}") || 0,
+        sequence != 0,
+        do: {sequence, Map.get(row, :"prerequisiteIdPriority0#{i}") || 0}
+  end
+
+  @doc """
+  Is a pad of look rule `rule` lit for a player with quest log `log`: is the first animation
+  priority whose prerequisite holds a conditional one? Always for a rule of nil.
+  """
+  @spec lit?(lit_rule(), QuestLog.t() | nil) :: boolean()
+  def lit?(nil, _log), do: true
+
+  def lit?(rule, log) do
+    log = log || QuestLog.new()
+
+    case Enum.find(rule, fn {_sequence, p} -> p == 0 or VisibilityGates.shown?(p, log) end) do
+      {_sequence, prerequisite} -> prerequisite != 0
+      nil -> false
+    end
+  end
 
   @doc """
   Player `guid` moved to `position`: a walk-in portal it stepped into (and sees) is used, by
@@ -130,9 +200,11 @@ defmodule BezgelorWorld.Zone.PortalPads do
       {fired, disarmed} = Teleporters.step(pads, position, Map.get(info, :portal_pads), radius())
       state = put_in(state.player_info[guid], Map.put(info, :portal_pads, disarmed))
 
-      if fired && not hidden?(info, fired.guid),
-        do: use_pad(state, guid, info, fired),
-        else: state
+      cond do
+        fired == nil or hidden?(info, fired.guid) -> state
+        lit?(Map.get(fired, :lit), Map.get(info, :quests)) -> use_pad(state, guid, info, fired)
+        true -> dim_pad(state, info, fired)
+      end
     else
       _ -> state
     end
@@ -154,6 +226,17 @@ defmodule BezgelorWorld.Zone.PortalPads do
   defp hidden?(info, unit_id) do
     MapSet.member?(Map.get(info, :gated_units) || MapSet.new(), unit_id) or
       MapSet.member?(Map.get(info, :hidden_units) || MapSet.new(), unit_id)
+  end
+
+  # A pad the client shows dim for this player: not used (logged, so a report can tell).
+  defp dim_pad(state, info, pad) do
+    name = Map.get(Map.get(info, :character) || %{}, :name) || "player"
+
+    Logger.info(
+      "[Portal] #{name} steps onto portal #{pad.creature_id} (unit #{pad.guid}) in world #{state.zone_id}: dim (its quest prerequisite is not met), not used"
+    )
+
+    state
   end
 
   defp use_pad(state, guid, info, pad) do

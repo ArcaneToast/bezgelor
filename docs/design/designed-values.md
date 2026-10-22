@@ -3967,6 +3967,27 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   2026-10-21 (10037: "it didn't take me anywhere"). Where: `Zone.PortalPads`
   (config `:portal_pads`, `:portal_pad_radius`), `Connection` `{:use_portal, unit}`.
   Status: derived (no click) / designed (walking in, the radius).
+- **A walk-in pad the client shows dim does not take the player in.** Creature2 gives a
+  unit up to five animation priorities (`modelSequenceIdAnimationPriority00`-`04`), each
+  under a prerequisite (`prerequisiteIdPriority00`-`04`, 0 none); the client copies both
+  lists into the unit's creation data (WildStar64.exe 0x140485490, Creature2 +0x274 and
+  +0x288) and the unit plays the first sequence whose prerequisite holds. The Combat
+  Training Room teleporters play AP_State0_Idle (1118, lit) under their quests'
+  prerequisite and AP_State2_Idle (1122, dim) otherwise: 71123 Exile Healing under
+  38064 (10043 or 10072 accepted), 71124 Exile Tanking under 38063 (10070 or 10071),
+  71122 Dominion Healing under 38062 (10073 or 10074), 71103 Dominion Tanking under 38061
+  (10037 or 10069). The rule, for every walk-in pad: a pad with a conditional animation
+  priority fires only while the first priority that holds is a conditional one (the client's
+  lit look), and only when every such prerequisite is one the server reads from the quest
+  log (`Zone.VisibilityGates.quest_gate?/1`; another pad fires as before). The same rule
+  makes the Augmentor's Teleporter of the Defile (70314, Initialization Core Y-83) usable
+  only once 9960 is completed (1120 under 37335). Owner report 2026-10-22 (with 10043 turned
+  in, the dim Tanking pad took an Exile Medic in). Where: `Zone.PortalPads` `lit_rule/1`,
+  `lit?/2`. Status: derived (the condition is the client's look, read from its own tables);
+  that a dim pad does nothing is the owner's expectation, not checked against retail. The
+  client function that picks the sequence was not located; the reading is the one the
+  Flingatron wreck and the Signal Flare (`Scripts.CallOfTheGuardian`,
+  `PlayerQuests.checklist_shown?/3`) already rest on.
 - **The client's click on a type 1 or 3 portal is not ClientEntityInteract 0x24.**
   The activation's handler (0x14039d4a0) casts the unit's activate spell when it has
   one (the transports to Fragment Zero and the Steady Traveler: 78150, 78151, 30475)
