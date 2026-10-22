@@ -1994,6 +1994,29 @@
         158
       ],
       "report": "day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "57a78aa2",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 11061.6,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 24,
+      "quests_completed": 187,
+      "quests_attempted": 201,
+      "blockers": 17,
+      "issues": [
+        92,
+        158
+      ],
+      "report": "day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.json"
     }
   ]
 }

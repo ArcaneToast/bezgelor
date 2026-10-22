@@ -6,34 +6,36 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 8 | 31 | 69 | 0.5 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 3 h 4 min | 24 | 187 | 397 | 3.1 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 7 s | 8 s |
-| 4 | 12 min | 3 min |
-| 5 | 19 min | 29 min |
-| 6 | 26 min | 48 min |
-| 7 | — | 1 h 3 min |
-| 8 | — | 1 h 32 min |
-| 9 | — | 1 h 54 min |
-| 10 | — | 2 h 12 min |
-| 11 | — | 2 h 37 min |
-| 12 | — | 2 h 50 min |
-| 13 | — | 3 h 53 min |
+| 4 | 12 min | 4 min |
+| 5 | 19 min | 28 min |
+| 6 | 26 min | 41 min |
+| 7 | — | 49 min |
+| 8 | — | 55 min |
+| 9 | — | 1 h 4 min |
+| 10 | — | 1 h 17 min |
+| 11 | — | 1 h 25 min |
+| 12 | — | 1 h 40 min |
+| 13 | — | 2 h 4 min |
+| 14 | — | 2 h 31 min |
+| 15 | — | 3 h 4 min |
 
 ## What stopped it
 
 **Exile.** A path mission would not finish: 3 times. A teleport failed: 3 times (quest 10043). Crash: 1 time. An objective would not count: 1 time (Support Training: Healing).
 
-**Dominion.** Turn in refused: 33 times (A Daring Escape, Heightened Security, Glitterfur Assistance). A path mission would not finish: 15 times. Event not finished: 5 times. An objective would not count: 4 times (Small Modifications, Wildwood Terraformer, Sobering Up). No live target: 3 times (quest 5625). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Holdout not started: 1 time.
+**Dominion.** Turn in refused: 6 times (Up in Flames, What Must Be Done, A Meeting in Darkness). An objective would not count: 5 times (Support Training: Healing, The Face of Justice, Secrets of the Falkrin). A path mission would not finish: 3 times. A teleport failed: 3 times (quest 10074). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -51,14 +53,13 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 964 | 6% | 296149 |
-| Telekinetic Strike | damage | 1085 | 4% | 205607 |
-| Telekinetic Strike | damage | 1744 | 5% | 195955 |
-| Mind Over Body | heal | 746 | 4% | 132396 |
-| Reap | damage | 505 | 3% | 117111 |
-| Concentrated Blade Proxy | damage | 450 | 5% | 72643 |
-| Crush - Proxy | damage | 194 | 5% | 13188 |
-| Reverie - 5 Point Proxy | heal | 3 | 0% | 664 |
+| Mind Burst | damage | 791 | 7% | 333144 |
+| Telekinetic Strike | damage | 1406 | 5% | 306307 |
+| Reap | damage | 413 | 7% | 119251 |
+| Telekinetic Strike | damage | 1051 | 5% | 117171 |
+| Mind Over Body | heal | 313 | 5% | 86452 |
+| Concentrated Blade Proxy | damage | 398 | 8% | 78316 |
+| Crush - Proxy | damage | 163 | 7% | 14818 |
 
 ## History
 
@@ -66,6 +67,7 @@ Totals across 1 run of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-22 | bot 5 | 57a78aa2 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 8 | 31 | 6 | [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 3 | 3bcf46c0 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 50 | 81 | 78 | [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
+| 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 3 h 4 min | 15 | 24 | 187 | 17 | [report](../test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-21 | bot 3 | 91079ec0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 38 | 94 | 61 | [report](../test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 20 | 185 | 19 | [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | reached 15 in 3 h 12 min | 15 | 22 | 181 | 12 | [report](../test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
@@ -89,11 +91,13 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best time to 15:** Esper (Dominion) on 2026-10-22, in 3 h 4 min. [report](../test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Support Training: Healing | 2 |
 
 [All classes and their leaderboards](../levelling.md)
