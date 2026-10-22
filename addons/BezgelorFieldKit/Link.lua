@@ -78,7 +78,8 @@ function Link:Join()
 		global = ICCommLib.CodeEnumICCommChannelType.Global
 	end
 
-	self.channel = ICCommLib.JoinChannel(Config.ChannelName, global)
+	local bOk, channel = pcall(ICCommLib.JoinChannel, Config.ChannelName, global)
+	self.channel = bOk and channel or nil
 	if not self.channel then
 		self:SetState("offline", "The game would not open the channel.")
 		return

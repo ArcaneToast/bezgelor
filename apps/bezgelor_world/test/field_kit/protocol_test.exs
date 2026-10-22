@@ -41,6 +41,12 @@ defmodule BezgelorWorld.FieldKit.ProtocolTest do
     assert {:error, nil, "too_large", _, _} = Protocol.decode(big)
   end
 
+  test "what the server sends is plain ASCII; characters beyond it are escapes" do
+    text = Protocol.ok(1, %{title: "Größe – done 😀"})
+    refute text =~ ~r/[^\x00-\x7F]/
+    assert %{"data" => %{"title" => "Größe – done 😀"}} = Jason.decode!(text)
+  end
+
   test "replies, errors and pushes are JSON objects of version 1" do
     assert %{"v" => 1, "re" => 3, "ok" => true, "data" => %{"a" => 1}, "lines" => ["x"]} =
              Jason.decode!(Protocol.ok(3, %{a: 1}, ["x"]))

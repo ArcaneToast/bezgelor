@@ -37,7 +37,8 @@ by character id) for pushes; the entry goes with the connection.
 
 ## The protocol (version 1)
 
-One JSON object per message. Text is UTF-8.
+One JSON object per message, in plain ASCII both ways: every character beyond ASCII is a `\u`
+escape, so the client's narrow string and its text check see nothing they could misread.
 
 ```
 request   {"v":1, "id":7, "op":"quest.setup", "args":{...}}

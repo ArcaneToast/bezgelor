@@ -2,9 +2,10 @@
 -- Bezgelor Field Kit: a small JSON encoder and decoder (Lua 5.1, no dependencies).
 --
 -- Encoding: nil is null, a table with keys 1..n (and nothing else) is an array, any other table
--- an object (an empty table is an object). Strings are written as UTF-8 with the characters JSON
--- requires escaped. Decoding: objects and arrays become tables, null becomes nil, \u escapes
--- become UTF-8.
+-- an object (an empty table is an object). The text is plain ASCII: control characters and every
+-- character beyond ASCII are written as \u escapes (a byte that is not UTF-8 becomes U+FFFD), so
+-- what the client sends always passes its text check. Decoding: objects and arrays become tables,
+-- null becomes nil, \u escapes become UTF-8.
 -----------------------------------------------------------------------------------------------
 
 local FK = FieldKitCore
@@ -16,10 +17,47 @@ local escapes = {
 	["\n"] = "\\n", ["\r"] = "\\r", ["\t"] = "\\t",
 }
 
+local function unicodeEscape(code)
+	if code < 0x10000 then
+		return string.format("\\u%04x", code)
+	end
+	code = code - 0x10000
+	return string.format("\\u%04x\\u%04x", 0xD800 + math.floor(code / 0x400), 0xDC00 + code % 0x400)
+end
+
+-- One UTF-8 sequence (a lead byte and its continuation bytes) as a \u escape.
+local function escapeUtf8(seq)
+	local b1 = seq:byte(1)
+	local n = #seq
+	local code
+	if n == 2 and b1 >= 0xC2 and b1 <= 0xDF then
+		code = (b1 - 0xC0) * 0x40 + (seq:byte(2) - 0x80)
+	elseif n == 3 and b1 >= 0xE0 and b1 <= 0xEF then
+		code = (b1 - 0xE0) * 0x1000 + (seq:byte(2) - 0x80) * 0x40 + (seq:byte(3) - 0x80)
+		if code < 0x800 or (code >= 0xD800 and code <= 0xDFFF) then
+			code = nil
+		end
+	elseif n == 4 and b1 >= 0xF0 and b1 <= 0xF4 then
+		code = (b1 - 0xF0) * 0x40000 + (seq:byte(2) - 0x80) * 0x1000 + (seq:byte(3) - 0x80) * 0x40 + (seq:byte(4) - 0x80)
+		if code < 0x10000 or code > 0x10FFFF then
+			code = nil
+		end
+	end
+	if not code then
+		-- Not UTF-8: one replacement character per byte.
+		return string.rep("\\ufffd", n)
+	end
+	return unicodeEscape(code)
+end
+
 local function encodeString(s)
-	return '"' .. s:gsub('[%c"\\]', function(c)
+	s = s:gsub('[%c"\\]', function(c)
 		return escapes[c] or string.format("\\u%04x", c:byte())
-	end) .. '"'
+	end)
+	-- A lead byte with its continuation bytes, then any stray continuation byte.
+	s = s:gsub("[\192-\255][\128-\191]*", escapeUtf8)
+	s = s:gsub("[\128-\191]", "\\ufffd")
+	return '"' .. s .. '"'
 end
 
 local function isArray(t)

@@ -15,6 +15,8 @@ defmodule BezgelorWorld.FieldKit.Protocol do
 
       {"v": 1, "push": "bug.status", "data": {...}}
 
+  Text is JSON in plain ASCII (characters beyond it as `\\u` escapes), both ways.
+
   `v` is the protocol version: this server speaks `versions/0`. A request of another version is
   answered with `unsupported_version` and the versions the server speaks, so a newer addon can
   fall back. `lines` are the plain-language lines the typed command shows for the same action.
@@ -105,5 +107,7 @@ defmodule BezgelorWorld.FieldKit.Protocol do
   @spec push(String.t(), map()) :: binary()
   def push(event, data), do: encode(%{v: 1, push: event, data: data})
 
-  defp encode(map), do: Jason.encode!(map)
+  # Plain ASCII: every character beyond it is a \u escape, so the client's narrow string carries
+  # nothing it could misread.
+  defp encode(map), do: Jason.encode!(map, escape: :unicode_safe)
 end
