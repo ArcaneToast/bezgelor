@@ -669,6 +669,41 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  @doc """
+  The height a client stands at to run or jump through the pass-through unit (creature
+  `creature_id` spawned at `position`, `BezgelorWorld.Quest.ObjectiveRules.pass_through_unit?/1`)
+  in `world_id`, for objective `o`. Its spawn point is often no place a player can be: the Primal
+  Manifestations' lie 4.7 to 5.1 m under the walkway (player report 60), the stasis-field
+  soldiers float 3 to 6 m up. In order: a marker of the objective's QuestDirection in the
+  unit's column (the walkway: WorldLocation2 51698 to 51700 above the manifestations), the
+  terrain under the unit when it is within the column's reach, the spawn point's own height.
+  """
+  def pass_through_height(world_id, creature_id, {x, y, z}, o) do
+    radius = BezgelorWorld.Zone.PassThrough.radius(creature_id)
+    reach = BezgelorWorld.Zone.PassThrough.height()
+
+    marker =
+      with %{id: id} <- o,
+           {:ok, row} <- Store.get_quest_objective(id) do
+        for location <- Store.quest_direction_locations(Map.get(row, :questDirectionId) || 0),
+            {:ok, l} <- [Store.get_world_location(location)],
+            l.worldId == world_id,
+            :math.sqrt((l.position0 - x) ** 2 + (l.position2 - z) ** 2) <= radius,
+            abs(l.position1 - y) <= reach,
+            do: l.position1 * 1.0
+      else
+        _ -> []
+      end
+
+    ground = BezgelorData.Terrain.height_at(world_id, x, z)
+
+    cond do
+      marker != [] -> hd(marker)
+      is_number(ground) and abs(ground - y) <= reach -> ground
+      true -> y
+    end
+  end
+
   @doc "An objective's WorldLocation2 markers: [{world_id, position}]."
   def locations(o) do
     for id <- Map.get(o, :locations, []),

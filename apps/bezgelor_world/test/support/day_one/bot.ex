@@ -45,7 +45,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   alias BezgelorWorld.DayOne.{Bags, Clock, Knowledge, LogCapture, Report, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
-  alias BezgelorWorld.Quest.{QuestLog, Store}
+  alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
 
   # WorldZone -> teleporter creature of the Combat Training Room (used before
   # travelling and when entering; defined up here for the early use).
@@ -2508,14 +2508,19 @@ defmodule BezgelorWorld.DayOne.Bot do
             end
 
           {:ok, s, c} ->
-            s = approach(s, c)
-            s = use_unit(s, c, how)
+            pass_through? =
+              how == :activate and ObjectiveRules.pass_through_unit?(c.entity.creature_id)
+
+            s =
+              if pass_through?,
+                do: pass_through(s, objective, c),
+                else: s |> approach(c) |> use_unit(c, how)
 
             # Not an object and nothing moved: a creature to defeat ("free",
             # "rescue" and escort objectives also count kills).
             s =
               if how == :activate and progress_of(s, quest.id, index) == progress and
-                   alive?(creature(s, c.entity.guid)) and
+                   alive?(creature(s, c.entity.guid)) and not pass_through? and
                    not Knowledge.usable?(c.entity.creature_id),
                  do:
                    support_or_fight(s, c, fn s -> progress_of(s, quest.id, index) >= needed end),
@@ -2625,6 +2630,41 @@ defmodule BezgelorWorld.DayOne.Bot do
         else: s
 
     move_to(s, near(target, s.position, reach), target)
+  end
+
+  # A unit an objective says to move through (`ObjectiveRules.pass_through_unit?/1`): the client
+  # sends nothing for it, only its movement, so the bot runs through it as a player does, at the
+  # height a client stands at there (`Knowledge.pass_through_height/4`): from 8 m before it to 6 m
+  # past it, 1 m beside its centre, jumping 2.5 m over the middle 6 m, with position updates
+  # 0.875 m apart (a client's 125 ms at 7 m/s). Before, the bot stood 2.5 m from the spawn point
+  # at the spawn point's height, which is 5 m under the walkway for the Primal Manifestations of
+  # the New Player Experience: no client can be there (player report 60).
+  defp pass_through(s, objective, c),
+    do: Clock.within(:using, fn -> pass_through_untimed(s, objective, c) end)
+
+  defp pass_through_untimed(s, objective, c) do
+    {x, _, z} = position = c.entity.position
+    height = Knowledge.pass_through_height(s.world, c.entity.creature_id, position, objective)
+    {px, _, pz} = s.position
+    d = :math.sqrt((x - px) ** 2 + (z - pz) ** 2)
+    {dx, dz} = if d < 0.01, do: {1.0, 0.0}, else: {(x - px) / d, (z - pz) / d}
+    {sx, sz} = {x - dz, z + dx}
+    start = {sx - 8 * dx, height, sz - 8 * dz}
+
+    s =
+      if Knowledge.distance(s.position, start) > 100,
+        do: travel(s, s.world, start),
+        else: move_to(s, start)
+
+    s = %{s | report: Report.count(s.report, :activations)}
+
+    Enum.reduce(-8..6, s, fn i, s ->
+      t = i * 0.875
+      lift = if abs(t) <= 3.0, do: 2.5 * (1 - t * t / 9), else: 0.0
+      s = move_to(s, {sx + t * dx, height + lift, sz + t * dz})
+      {s, _} = pump(s, 125)
+      s
+    end)
   end
 
   defp use_unit(s, c, how), do: Clock.within(:using, fn -> use_unit_untimed(s, c, how) end)

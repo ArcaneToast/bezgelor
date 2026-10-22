@@ -106,6 +106,20 @@ defmodule BezgelorWorld.Zone.PassThroughTest do
       refute PassThrough.crossed?({508.63, -438.0, 293.9}, {508.7, -438.0, 293.9}, @spawn, r)
     end
 
+    test "the day-one bot runs through a manifestation on the walkway, not at its spawn point" do
+      # The quest's direction markers (WorldLocation2 51700 / 51699 / 51698) over each one.
+      for {spawn, walkway} <- [
+            {{464.81, -410.57, 280.38}, -405.47},
+            {{482.72, -420.95, 296.0}, -416.27},
+            {{508.63, -429.19, 293.9}, -424.25}
+          ] do
+        height =
+          BezgelorWorld.DayOne.Knowledge.pass_through_height(3460, 73_500, spawn, %{id: 21_307})
+
+        assert_in_delta height, walkway, 0.01
+      end
+    end
+
     test "a relocation across it counts only where it ends" do
       r = PassThrough.radius(73_500)
       refute PassThrough.crossed?({480.0, @walkway, 293.9}, {540.0, @walkway, 293.9}, @spawn, r)
