@@ -29,15 +29,18 @@ defmodule BezgelorWorld.DayOne.Bot do
   # (group_quests_skipped); spell objectives cast at distinct targets; use objectives keep their
   # used units across attempts and search past the spawns already searched. 3: an activation
   # waits out its activate spell's cooldown, a refused or interrupted one is made again, and a
-  # used unit counts again once its respawn period has run (bez-3pc).
-  @revision 3
+  # used unit counts again once its respawn period has run (bez-3pc). 4: bags looked after
+  # (bez-f9c): bags equipped, room made before a turn-in for its item rewards, a margin of free
+  # slots kept, junk and unwanted gear sold at a vendor close by (items_sold, items_discarded,
+  # bags_equipped, turn_in_room_made).
+  @revision 4
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Clock, Knowledge, LogCapture, Report, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Knowledge, LogCapture, Report, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{QuestLog, Store}
@@ -45,6 +48,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # WorldZone -> teleporter creature of the Combat Training Room (used before
   # travelling and when entering; defined up here for the early use).
   @training_teleporters %{4819 => 71_124, 4821 => 71_123}
+
+  # Free bag slots housekeeping keeps (see manage_bags/1).
+  @bag_margin 4
 
   # QuestState
   @accepted 1
@@ -151,7 +157,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     s0 = %__MODULE__{
       config: config,
-      report: Report.new(Map.drop(config, [:account, :session_key])),
+      report: Report.new(Map.drop(config, [:account, :session_key])) |> bag_counters(),
       account: config.account,
       started_ms: now,
       deadline_ms: now + config.time_budget_s * 1000,
@@ -1168,6 +1174,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | level: current_level(s)}
     s = recover(s)
     s = maybe_repair(s)
+    s = manage_bags(s)
 
     s = if s.config.mode == :fast, do: fast_catch_up(s, log), else: s
     s = skip_group_quests(s, log)
@@ -1574,9 +1581,20 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp complete(s, quest_id, title, communicator, mark) do
     reward = choose_reward(s, quest_id)
+    {s, room} = room_for_rewards(s, quest_id, reward)
     s = send_msg(s, :client_quest_complete, Wire.quest_complete(quest_id, reward, communicator))
 
-    case await(s, &quest_state?(&1, quest_id, [@completed]), 15_000) do
+    case await(s, &(quest_state?(&1, quest_id, [@completed]) or inventory_full?(&1)), 15_000) do
+      {s, {:server_generic_error, _}} ->
+        blocker(s, :turn_in_refused,
+          quest: quest_id,
+          quest_title: title,
+          detail:
+            "ServerGenericError ItemInventoryFull: the rewards take #{room.needed} slots, #{room.free} free after making room",
+          logs: LogCapture.problems(mark)
+        )
+        |> give_up({:turn_in, quest_id})
+
       {s, {_, _}} ->
         s = %{
           s
@@ -1586,7 +1604,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         }
 
         s = %{s | report: Report.count(s.report, :quests_completed)}
-        s |> vacuum() |> equip_upgrades()
+        s |> vacuum() |> equip_upgrades() |> manage_bags()
 
       {s, nil} ->
         blocker(s, :turn_in_refused,
@@ -1630,6 +1648,32 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp quest_state?(_, _, _), do: false
+
+  defp inventory_full?({:server_generic_error, <<code, _::binary>>}),
+    do: code == BezgelorProtocol.Packets.World.ServerGenericError.item_inventory_full()
+
+  defp inventory_full?(_), do: false
+
+  # Before a turn-in: room for its item rewards (the fixed ones and the chosen one) plus one, as a
+  # careful player makes before talking to the receiver: the server refuses a turn-in the bags
+  # can't hold (ServerGenericError ItemInventoryFull). Bags first, then `make_room/2`.
+  defp room_for_rewards(s, quest_id, reward) do
+    needed = Bags.reward_slots(Knowledge.info(quest_id), reward)
+
+    if needed == 0 do
+      {s, %{needed: 0, free: free_slots(s)}}
+    else
+      free = free_slots(s)
+
+      if free >= needed + 1 do
+        {s, %{needed: needed, free: free}}
+      else
+        s = s |> equip_bags() |> make_room(needed + 1 - free_slots(s))
+        s = %{s | report: Report.count(s.report, :turn_in_room_made)}
+        {s, %{needed: needed, free: free_slots(s)}}
+      end
+    end
+  end
 
   defp report_quest(s, quest_id, event),
     do: %{s | report: Report.quest(s.report, quest_id, event)}
@@ -3682,6 +3726,13 @@ defmodule BezgelorWorld.DayOne.Bot do
                 "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}"
               )
 
+            # While at the vendor: sell the junk and unwanted gear, and the cheapest commons
+            # the margin of free slots needs.
+            candidates = room_candidates(s)
+            low = for {tier, item} <- candidates, tier <= 2, do: item
+            short = max(@bag_margin - free_slots(s) - length(low), 0)
+            commons = for {3, item} <- candidates, do: item
+            {s, _sold} = sell(s, low ++ Enum.take(commons, short))
             travel(s, world, home)
         end
     end
@@ -3722,7 +3773,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Equip bag items better than what's worn in the same slot (same item type, a
-  # class may wear it, higher power level or quality).
+  # class may wear it, higher power level or quality), then the bags (`equip_bags/1`).
   defp equip_upgrades(s), do: Clock.within(:housekeeping, fn -> equip_upgrades_untimed(s) end)
 
   defp equip_upgrades_untimed(s) do
@@ -3760,6 +3811,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           end
       end
     end)
+    |> equip_bags()
   end
 
   defp upgrade_slot(s, item, equipped) do
@@ -3779,30 +3831,199 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  # Full bags: delete the junk (quality 1) to make room.
+  # Housekeeping keeps a margin of free slots (`@bag_margin`), in the order of
+  # `Bags.candidates/3`: junk, unwanted gear, the cheapest common items. `bags_full` counts the
+  # checks that found 2 or fewer free (as bots before revision 4 counted them).
   defp manage_bags(s), do: Clock.within(:housekeeping, fn -> manage_bags_untimed(s) end)
 
   defp manage_bags_untimed(s) do
-    items = BezgelorDb.Inventory.get_items(s.character_id, :bag)
-    free = bag_capacity(s) - length(items)
+    free = free_slots(s)
+    s = if free <= 2, do: %{s | report: Report.count(s.report, :bags_full)}, else: s
 
-    if free <= 2 do
-      junk =
-        for i <- items,
-            {:ok, d} <- [BezgelorData.Store.get(:items, i.item_id)],
-            d.quality_id <= 1,
-            do: i
-
-      s = %{s | report: Report.count(s.report, :bags_full)}
-
-      Enum.reduce(Enum.take(junk, 4), s, fn i, s ->
-        s = send_msg(s, :client_item_delete, Wire.item_delete({1, i.slot}))
-        {s, _} = pump(s, 200)
-        %{s | report: Report.count(s.report, :junk_deleted)}
-      end)
+    if free < @bag_margin do
+      s = equip_bags(s)
+      make_room(s, @bag_margin - free_slots(s))
     else
       s
     end
+  end
+
+  defp free_slots(s) do
+    items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id, :bag) end) || []
+    bag_capacity(s) - length(items)
+  end
+
+  defp bag_counters(report),
+    do:
+      update_in(
+        report.counters,
+        &Map.merge(
+          %{bags_equipped: 0, items_sold: 0, items_discarded: 0, turn_in_room_made: 0},
+          &1
+        )
+      )
+
+  # Bags from loot and rewards into the bag slots (EquippedItem Bag0-3) through ClientItemMove, as
+  # gear is: an empty slot first, then in place of a smaller bag (`Bags.bag_moves/3`).
+  defp equip_bags(s) do
+    items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id) end) || []
+    bag = for i <- items, i.container_type == :bag, usable_item?(s, i.item_id), do: i
+    equipped = for i <- items, i.container_type == :equipped, do: i
+    free = bag_capacity(s) - Enum.count(items, &(&1.container_type == :bag))
+
+    Enum.reduce(Bags.bag_moves(bag, equipped, free), s, fn {item, slot}, s ->
+      s = send_msg(s, :client_item_move, Wire.item_move({1, item.slot}, {0, slot}))
+
+      case await(
+             s,
+             &(elem(&1, 0) in [:server_item_move, :server_item_swap, :server_item_error]),
+             3_000
+           ) do
+        {s, {:server_item_error, data}} ->
+          blocker(s, :equip_refused,
+            detail:
+              "bag #{item.item_id} (bag #{item.slot}) to bag slot #{slot}: ServerItemError #{Base.encode16(data)}"
+          )
+
+        {s, {_, _}} ->
+          %{s | report: Report.count(s.report, :bags_equipped)}
+
+        {s, nil} ->
+          blocker(s, :equip_refused,
+            detail: "bag #{item.item_id} (bag #{item.slot}) to bag slot #{slot}: no answer"
+          )
+      end
+    end)
+  end
+
+  # Free `n` slots in the order of `Bags.candidates/3`. With a vendor close by
+  # (`@sell_distance`), walk over and sell instead: all the junk and unwanted gear while there,
+  # and the common items the room needs; else delete what the room needs. Never quest items,
+  # items an active quest needs, equipped items or bags still worth wearing.
+  @sell_distance 150
+
+  defp make_room(s, n) when n <= 0, do: s
+
+  defp make_room(s, n) do
+    candidates = room_candidates(s)
+
+    case candidates != [] && nearby_vendor(s) do
+      {cid, pos} ->
+        low = for {tier, item} <- candidates, tier <= 2, do: item
+        commons = for {3, item} <- candidates, do: item
+        to_sell = low ++ Enum.take(commons, max(n - length(low), 0))
+        {s, sold} = sell_trip(s, cid, pos, to_sell)
+        left = n - length(sold)
+        sold_ids = MapSet.new(sold, & &1.id)
+
+        discard(
+          s,
+          candidates |> Enum.reject(fn {_t, i} -> i.id in sold_ids end) |> Enum.take(max(left, 0))
+        )
+
+      _ ->
+        discard(s, Enum.take(candidates, n))
+    end
+  end
+
+  defp room_candidates(s) do
+    items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id) end) || []
+    bag = for i <- items, i.container_type == :bag, do: i
+    equipped = for i <- items, i.container_type == :equipped, do: i
+    active = s |> quest_log() |> QuestLog.active() |> Enum.map(&Knowledge.info(&1.id))
+
+    Bags.candidates(bag, equipped, %{
+      class: s.config.class,
+      level: s.level,
+      needed: Bags.needed_items(active)
+    })
+  end
+
+  defp discard(s, candidates) do
+    Enum.reduce(candidates, s, fn {tier, i}, s ->
+      s = send_msg(s, :client_item_delete, Wire.item_delete({1, i.slot}))
+
+      case await(s, &(elem(&1, 0) in [:server_item_delete, :server_item_error]), 2_000) do
+        {s, {:server_item_delete, _}} ->
+          s = %{s | report: Report.count(s.report, :items_discarded)}
+          if tier == 1, do: %{s | report: Report.count(s.report, :junk_deleted)}, else: s
+
+        {s, other} ->
+          note(
+            s,
+            "discard: item #{i.item_id} (bag #{i.slot}) not deleted: #{inspect(other && elem(other, 0))}"
+          )
+      end
+    end)
+  end
+
+  # The nearest vendor of this world within `@sell_distance`, as `{creature_id, position}`.
+  defp nearby_vendor(s) do
+    vendors =
+      case Process.get({:day_one_vendors, s.world}) do
+        nil ->
+          list =
+            for {cid, spawns} <- Knowledge.spawns(s.world),
+                repair_vendor?(cid),
+                sp <- spawns,
+                sp.live,
+                do: {cid, sp.position}
+
+          Process.put({:day_one_vendors, s.world}, list)
+          list
+
+        list ->
+          list
+      end
+
+    vendors
+    |> Enum.filter(fn {_, pos} -> Knowledge.distance(pos, s.position) <= @sell_distance end)
+    |> Enum.min_by(fn {_, pos} -> Knowledge.distance(pos, s.position) end, fn -> nil end)
+  end
+
+  # Walk to the vendor, sell, walk back. `{s, sold}`.
+  defp sell_trip(s, cid, pos, items) do
+    {world, home} = {s.world, s.position}
+    s = travel(s, world, near(pos, s.position, 3.0))
+
+    case find_unit(s, cid, pos, 40) do
+      nil ->
+        {note(s, "sell: vendor #{cid} not found at #{inspect(round_pos(pos))}")
+         |> travel(world, home), []}
+
+      unit ->
+        s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
+        s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x31))
+        {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
+        {s, sold} = sell(s, items)
+        {travel(s, world, home), sold}
+    end
+  end
+
+  # Sell to the open vendor (ClientSellItemToVendor, the whole stack); stops at the first sale
+  # that gets no answer (the shop is not open).
+  defp sell(s, items) do
+    Enum.reduce_while(items, {s, []}, fn i, {s, sold} ->
+      s = send_msg(s, :client_sell_item_to_vendor, Wire.vendor_sell({1, i.slot}))
+
+      case await(
+             s,
+             &(elem(&1, 0) in [:server_item_delete, :server_item_error, :server_generic_error]),
+             2_000
+           ) do
+        {s, {:server_item_delete, _}} ->
+          {:cont, {%{s | report: Report.count(s.report, :items_sold)}, [i | sold]}}
+
+        {s, other} ->
+          s =
+            note(
+              s,
+              "sell: item #{i.item_id} (bag #{i.slot}) not sold: #{inspect(other && elem(other, 0))}"
+            )
+
+          {:halt, {s, sold}}
+      end
+    end)
   end
 
   defp bag_capacity(s) do
@@ -4691,4 +4912,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   @doc false
   def sweep_now_ms, do: now_ms()
+
+  @doc false
+  # The day-one turn-in (room for the rewards, then ClientQuestComplete), for the bag tests.
+  def sweep_turn_in(s, quest_id), do: turn_in(%{s | level: current_level(s)}, %{id: quest_id})
+
+  @doc false
+  def sweep_manage_bags(s), do: s |> equip_upgrades() |> manage_bags()
 end
