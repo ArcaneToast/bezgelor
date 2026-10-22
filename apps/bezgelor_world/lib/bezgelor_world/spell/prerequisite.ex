@@ -37,6 +37,16 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       `objectId` (Equal) or none (NotEqual), as the client's check walks the
       unit's spells. NexusForever names the type but has no check. Sprint's
       speed modifiers depend on it (group 539, the Sprinter item special).
+    * 130 (NexusForever "Spell130") - the unit has an active spell of Spell4Group `objectId`
+      cast by the other unit of the check (Equal) or none (NotEqual). The client (case 130 of
+      the switch, 0x1404a2bd8) passes the other unit's id to 0x140469a70, which walks the unit's
+      spells (+0x15c8) for one whose caster (+0x154) is that id and that the spell table (vtable
+      +0x38) puts in the group; with no other unit, Equal fails and NotEqual holds; `value`
+      isn't read. The area spells' preferred targets are the use: Mending Probes 41333's 43686
+      is NotEqual group 743, the group of its own HoT 41334 (list 839), so the probes go first to
+      allies without this Medic's probes (`Spell.AoeTargets`). The other unit is passed to
+      `met?/3`; the unit's spells and their casters are `:aura_casters` (`{spell4_id,
+      caster_guid}`).
     * 28 InCombat - the unit is in combat (Equal) or not (NotEqual), from its
       `:in_combat?` (the zone sets it for players: on a creature's threat
       list). NexusForever has the type but no handler. It gates resource
@@ -182,6 +192,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_purchased_title 288
   @type_under_spell 15
   @type_spell_obj 129
+  @type_spell_obj_by_other 130
   @type_in_target_group 44
   @type_in_combat 28
   @type_unknown50 50
@@ -213,6 +224,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_other_prerequisite,
                    @type_under_spell,
                    @type_spell_obj,
+                   @type_spell_obj_by_other,
                    @type_tradeskill_profession,
                    @type_in_target_group,
                    @type_in_combat,
@@ -264,6 +276,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   def met?(id, _unit) when id in [0, nil], do: true
 
   def met?(id, unit) do
+    evaluate(id, unit)
+  end
+
+  @doc """
+  Does `unit` meet prerequisite `id`, checked against `other` (the caster of the spell the check
+  is for)? The types that compare two units (130) read `other`; the rest are as `met?/2`.
+  """
+  @spec met?(non_neg_integer() | nil, map(), map() | nil) :: boolean()
+  def met?(id, unit, %{guid: guid}), do: met?(id, Map.put(unit, :prerequisite_other, guid))
+  def met?(id, unit, _other), do: met?(id, unit)
+
+  defp evaluate(id, unit) do
     case Store.get_prerequisite(id) do
       {:ok, entry} ->
         conditions =
@@ -342,6 +366,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :amps,
         :auras,
         :aura_stacks,
+        :aura_casters,
+        :prerequisite_other,
         :class,
         :vitals,
         :tradeskills,
@@ -406,6 +432,23 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case comparison do
       @equal -> in_group?
       @not_equal -> not in_group?
+      _ -> :unhandled
+    end
+  end
+
+  # Spell130: a spell of group `objectId` on the unit that the other unit cast (the moduledoc).
+  defp condition_met?({@type_spell_obj_by_other, comparison, group, _value}, unit) do
+    other = Map.get(unit, :prerequisite_other)
+
+    cast_by_other? =
+      other != nil and
+        Enum.any?(Map.get(unit, :aura_casters) || [], fn {spell4_id, caster} ->
+          caster == other and group in Store.get_spell4_groups(spell4_id)
+        end)
+
+    case comparison do
+      @equal -> cast_by_other?
+      @not_equal -> not cast_by_other?
       _ -> :unhandled
     end
   end

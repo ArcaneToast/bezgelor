@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7738 of 10031 (77%) | 1 |
-| Prerequisites | 273 | 29 | 12 | 182 | 50 | 35821 of 49184 (73%) | 0 |
+| Prerequisites | 273 | 30 | 12 | 181 | 50 | 35876 of 49184 (73%) | 0 |
 | Spell effects | 151 | 15 | 34 | 17 | 85 | 118577 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -127,13 +127,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 29 | 12 | 182 | 50 | 273 |
+| prerequisiteTypeId values | 30 | 12 | 181 | 50 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **35821 of 49184** (73%);
-* conditions of established or probable values: **35262 of 35482** (99%);
+* all conditions: **35876 of 49184** (73%);
+* conditions of established or probable values: **35317 of 35537** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -255,7 +255,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 127 | PathHoldoutPlayer | hypothesis | 11 | 0% |  |
 | 128 | Faction128 | hypothesis | 8 | 0% |  |
 | 129 | SpellObj | established | 146 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 130 | Spell130 | hypothesis | 55 | 0% |  |
+| 130 | SpellObjByOther | established | 55 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 131 | Level131 | hypothesis | 3 | 0% |  |
 | 133 | Item133 | probable | 13 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Progress.Engine` |
 | 134 | Item134 | probable | 34 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Progress.Engine` |

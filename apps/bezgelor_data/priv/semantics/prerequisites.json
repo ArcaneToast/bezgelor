@@ -1996,18 +1996,26 @@
    "tests": []
   },
   "130": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite"
+   ],
    "evidence": [
+    {
+     "address": "0x1404a2bd8",
+     "kind": "client-decompile",
+     "note": "case 130: takes the context's second unit ([rdx+8], the other unit) and calls 0x140469a70(unit, other id, objectId); with no second unit, Equal is false and NotEqual true; value (+0xC) unused",
+     "source": "WildStar64.exe 1.7.8.16042 case 130 of FUN_1404a2100 at 0x1404a2bd8"
+    },
+    {
+     "address": "0x140469a70",
+     "kind": "client-decompile",
+     "note": "walks the unit's spell list (unit+0x15C8) for a spell whose caster id (spell+0x154) is the other unit's and that the spell table (vtable +0x38) puts in group objectId",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_140469a70"
+    },
     {
      "kind": "client-table",
      "note": "failure text: 'Spell requirement not met'",
      "source": "PrerequisiteType.tbl 130 localizedTextIdError"
-    },
-    {
-     "address": "0x1404a2100",
-     "kind": "client-decompile",
-     "note": "evaluated inline in the switch",
-     "source": "WildStar64.exe 1.7.8.16042 FUN_1404a2100 (condition switch, 295 cases)"
     },
     {
      "kind": "nf",
@@ -2017,24 +2025,34 @@
      "kind": "data-correlation",
      "note": "55 conditions; comparisons {1: 39, 2: 16}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "17 Spell4 prerequisiteIdAoePreferredTarget rows are type 130 NotEqual: Mending Probes 41333's 43686 names group 743, which holds its own HoT 41334 (Spell4GroupList 839); Devastator Probes' names 437",
+     "source": "Spell4.tbl prerequisiteIdAoePreferredTarget, Prerequisite 43686, Spell4GroupList 839"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
+     "confidence": "high",
      "counter_evidence": [],
      "evidence": [
-      "PrerequisiteType.tbl 130"
+      "WildStar64.exe 0x1404a2bd8",
+      "WildStar64.exe 0x140469a70",
+      "Prerequisite 43686 with Spell4GroupList 839"
      ],
-     "statement": "The condition tests what the failure text names ('Spell requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "statement": "objectId is a Spell4Group; the condition holds when the unit has an active spell in that group cast by the other unit of the check (Equal) or has none (NotEqual)"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Spell requirement not met'.",
-   "name": "Spell130",
-   "next_experiment": "Read the inline case in FUN_1404a2100 for what it compares.",
+   "meaning": "The unit has (Equal) or lacks (NotEqual) an active spell in Spell4Group `objectId` cast by the other unit of the check (an area spell's caster); `value` isn't read.",
+   "name": "SpellObjByOther",
+   "next_experiment": "None needed for the reading; in the client, recast Mending Probes among 6 allies and see the probes go first to allies without them.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "established",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs",
+    "apps/bezgelor_world/test/spell/aoe_target_limit_test.exs"
+   ]
   },
   "131": {
    "consumers": [],

@@ -216,6 +216,13 @@ defmodule BezgelorWorld.Spell.Auras do
   end
 
   @doc """
+  Each aura's Spell4 and its caster: `[{spell4_id, caster_guid}]` (the Spell130 prerequisite,
+  `Spell.Prerequisite` type 130, asks whether a unit carries a spell its caster put on it).
+  """
+  @spec casters(t()) :: [{non_neg_integer(), non_neg_integer() | nil}]
+  def casters(auras), do: for(aura <- Map.values(auras), do: {aura.spell4_id, Map.get(aura, :caster_guid)})
+
+  @doc """
   A predicate for `remove/4` from an effect's selector:
 
     * `{:spell4, id}`, `{:spell4_base, id}`, `{:spell_group, id}`

@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Spell.Unit do
 
       %{guid, type: :player | :creature, entity_type, position, rotation, hit_radius,
         faction, level, health, max_health, shield, max_shield, properties, alive?,
-        abilities, action_set, vitals, auras, aura_stacks, class}
+        abilities, action_set, vitals, auras, aura_stacks, aura_casters, class}
 
   `abilities` (known) and `action_set` (Limited Action Set) are Spell4Base ids,
   and `amps` the augment Spell4 ids of the AMPs taken, for prerequisites
@@ -13,7 +13,8 @@ defmodule BezgelorWorld.Spell.Unit do
   `vitals` are class resources (`BezgelorWorld.Spell.Vital`), `auras` the
   Spell4 ids the unit is under, `aura_stacks` the stack count of each
   (`%{spell4_id => stacks}`, from the aura container; SpellStack
-  prerequisites), `class` a player's class
+  prerequisites), `aura_casters` each aura's Spell4 and caster (`{spell4_id,
+  caster_guid}`; Spell130 prerequisites), `class` a player's class
   id (nil for creatures; resolves class-specific vitals).
 
   `entity_type` is NexusForever's EntityType (0 NonPlayer, 20 Player, ...).
@@ -84,6 +85,7 @@ defmodule BezgelorWorld.Spell.Unit do
       vitals: vitals,
       auras: [],
       aura_stacks: %{},
+      aura_casters: [],
       # Players have no Creature2Difficulty (179): present but nil, as for creatures.
       creature_difficulty: nil,
       # A unit the zone hasn't told otherwise is not in combat and not stealthed.
@@ -183,6 +185,8 @@ defmodule BezgelorWorld.Spell.Unit do
       auras: creature_state |> Map.get(:auras, %{}) |> Map.values() |> Enum.map(& &1.spell4_id),
       # Stack counts per Spell4 (SpellStack prerequisites, Prerequisite type 59).
       aura_stacks: Auras.stack_counts(Map.get(creature_state, :auras, %{})),
+      # Each aura's Spell4 and caster (Spell130 prerequisites: an area's preferred targets).
+      aura_casters: Auras.casters(Map.get(creature_state, :auras, %{})),
       # A creature script's opt-in: its spells' delayed Proxy effects land after their delay (Spell.Caster).
       delay_proxies: get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
       # Crowd-control states it is under (Vulnerability: DamageCalculator).

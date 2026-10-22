@@ -67,6 +67,21 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
     assert Prerequisite.met?(33154, %{auras: [42569]})
   end
 
+  # 43686 (Mending Probes' preferred AoE targets): type 130, NotEqual, Spell4Group 743, the
+  # group of the probes' HoT 41334. The client (0x1404a2bd8 -> 0x140469a70) looks for a spell of
+  # the group on the unit that the other unit cast.
+  test "type 130 is a spell of a group on the unit that the other unit (the caster) cast" do
+    medic = %{guid: 7}
+    mine = %{auras: [41_334], aura_casters: [{41_334, 7}]}
+    another_medics = %{auras: [41_334], aura_casters: [{41_334, 8}]}
+
+    refute Prerequisite.met?(43_686, mine, medic)
+    assert Prerequisite.met?(43_686, another_medics, medic)
+    assert Prerequisite.met?(43_686, %{auras: [], aura_casters: []}, medic)
+    # Without the other unit, NotEqual holds, as in the client.
+    assert Prerequisite.met?(43_686, mine)
+  end
+
   test "unknown prerequisites and unhandled types fail, as in NexusForever" do
     refute Prerequisite.met?(999_999_999, %{action_set: []})
 
