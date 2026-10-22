@@ -25,6 +25,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
 
   alias BezgelorDb.{Accounts, Characters, Realms, Repo}
   alias BezgelorProtocol.{AbilityPackets, PacketReader, PacketWriter, TcpListener}
+  alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
 
@@ -584,6 +585,165 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     TestClient.close(client)
   end
 
+  # Player report 60: a Dominion Medic jumped through the Primal Manifestations of
+  # "Deconstruct the Construct" (10523) and none counted. The client sends nothing for
+  # it, only its movement; the manifestations' spawn points lie 4.7 to 5.1 m below the
+  # walkway the quest's direction markers mark (WorldLocation2 51700, 51699, 51698), so a
+  # player running and jumping along it never came within the old 4 and 5 unit spheres
+  # of them (BezgelorWorld.Zone.PassThrough).
+  @manifestations [
+    # {spawn point (NF capture), walkway height (the direction marker above it)}
+    {{464.81, -410.57, 280.38}, -405.47},
+    {{482.72, -420.95, 296.00}, -416.27},
+    {{508.63, -429.19, 293.90}, -424.25}
+  ]
+  # Spell4 85708 / 86888 / 86889, "Primal Power obj0/1/2 - Jump Buff".
+  @primal_power [85_708, 86_888, 86_889]
+
+  test "Dominion: Deconstruct the Construct - jumping through the manifestations, the platform, the construct, the Cryo Projector",
+       ctx do
+    {client, zone, guid} = enter_solitude(ctx, "Jumpdom")
+    client = accept(client, 10_523)
+    client = await_quest(client, 10_523, 1)
+    client = TestClient.clear(client)
+
+    # Run along the walkway from one manifestation to the next and jump through each:
+    # ClientEntityCommand position updates 0.875 m apart (7 m/s at the client's 125 ms),
+    # passing 1 m beside its centre, with a 2.5 m jump from 3 m before it to 3 m past it.
+    {client, _from} =
+      Enum.reduce(@manifestations, {client, {600.0, -405.47, 284.0}}, fn {{x, _, z} = spot, walkway}, {client, from} ->
+        client = jump_through(client, from, spot, walkway)
+        {client, {x, walkway, z}}
+      end)
+
+    client = await_objective(client, 10_523, 0, 3)
+
+    # Each pass gave its Primal Power buff, in order (the player's cast of it on itself).
+    {client, _} = TestClient.collect(client, 500)
+
+    buffs =
+      for {:server_spell_start, data} <- client.inbox,
+          {:ok, _cast, r} = PacketReader.read_uint32(PacketReader.new(data)),
+          {:ok, spell4_id, _} = PacketReader.read_bits(r, 18),
+          spell4_id in @primal_power,
+          do: spell4_id
+
+    assert buffs == @primal_power
+
+    # Jump up to the platform (21308): the construct appears; destroy it (21310); the
+    # Cryo Projector ends the simulation (21311) in the Dominion docking bay.
+    client = move(client, {473.0, -393.2, 255.8})
+    client = await_objective(client, 10_523, 2, 1)
+    client = kill_near(client, zone, guid, 73_499, {429.3, -388.9, 253.8}, 1)
+    client = move(client, {389.0, -383.6, 251.6})
+    client = activate(client, unit(zone, 73_745, {389.0, -383.7, 251.6}).entity.guid)
+    client = follow_teleport(client, 5999)
+    client = await_quest(client, 10_523, 2)
+    # The receiver's place (WorldLocation2 52906): turned in.
+    client = move(client, {-3669.2, -438.0, -4352.7})
+    client = complete(client, 10_523)
+    client = await_quest(client, 10_523, 3)
+    TestClient.close(client)
+  end
+
+  # Movement updates from `from` through the manifestation at `spot` (its spawn point) and
+  # 6 m past it, on the walkway at height `walkway`, jumping over the middle 6 m.
+  defp jump_through(client, {fx, _, fz}, {x, _, z}, walkway) do
+    length = :math.sqrt((x - fx) * (x - fx) + (z - fz) * (z - fz))
+    {dx, dz} = {(x - fx) / length, (z - fz) / length}
+    # 1 m to the side of the centre.
+    {sx, sz} = {x - dz, z + dx}
+    # A single step to 8 m before it (the run there is not this test's subject).
+    client = move(client, {sx - 8 * dx, walkway, sz - 8 * dz})
+
+    Enum.reduce(-8..6, client, fn i, client ->
+      s = i * 0.875
+      height = if abs(s) <= 3.0, do: 2.5 * (1 - s * s / 9), else: 0.0
+      move(client, {sx + s * dx, walkway + height, sz + s * dz})
+    end)
+  end
+
+  # A Dominion Warrior in the Solitude of Secrets with the chain done up to Servicing
+  # Circuitry (10522): Deconstruct the Construct is next.
+  defp enter_solitude(ctx, name) do
+    {:ok, character} =
+      Characters.create_character(ctx.account.id, %{
+        realm_id: Application.get_env(:bezgelor_realm, :realm_id),
+        name: name <> for(_ <- 1..6, into: "", do: <<Enum.random(?a..?z)>>),
+        sex: 0,
+        race: 1,
+        class: 1,
+        level: 2,
+        faction_id: 166,
+        world_id: 3460,
+        world_zone_id: 5968,
+        location_x: 611.1,
+        location_y: -399.6,
+        location_z: 283.2
+      })
+
+    # (Tests keep quests in the in-memory store.)
+    MemoryStore.reset(character.id)
+
+    for quest_id <- [10_521, 10_532, 10_533, 10_524, 10_526, 10_541, 10_522],
+        do: MemoryStore.save_quest(character.id, %{id: quest_id, state: 3, flags: 0, objectives: [], reset: nil})
+
+    Process.put(:npe_character_id, character.id)
+
+    client =
+      ctx.port
+      |> TestClient.connect()
+      |> TestClient.hello_realm(ctx.account.id, ctx.session_key, ctx.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+      |> TestClient.skip_oracle([:server_entity_create, :server_entity_command])
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(character.id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<5968::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
+
+    zone = zone_key(character.id)
+    assert zone, "no tutorial instance"
+    {client, zone, BezgelorCore.EntityId.player(character.id)}
+  end
+
+  # Wait for the client to be told objective `index` of `quest_id` reached `count`
+  # (ServerQuestObjectiveUpdate: QuestId 15 bits, index u32, progress u32; a checklist
+  # objective's progress is a mask, one bit per unit, the client counts its bits).
+  defp await_objective(client, quest_id, index, count, timeout \\ 10_000) do
+    deadline = System.monotonic_time(:millisecond) + timeout
+    progress = objective_progress(client, quest_id, index)
+
+    cond do
+      progress != nil and popcount(progress) >= count ->
+        assert popcount(progress) == count
+        client
+
+      System.monotonic_time(:millisecond) > deadline ->
+        flunk("quest #{quest_id} objective #{index}: #{inspect(progress && popcount(progress))}, expected #{count}")
+
+      true ->
+        {client, _} = TestClient.collect(client, 100)
+        await_objective(client, quest_id, index, count, deadline - System.monotonic_time(:millisecond))
+    end
+  end
+
+  defp objective_progress(client, quest_id, index) do
+    for {:server_quest_objective_update, data} <- client.inbox,
+        {:ok, ^quest_id, r} <- [PacketReader.read_bits(PacketReader.new(data), 15)],
+        {:ok, ^index, r} <- [PacketReader.read_uint32(r)],
+        {:ok, progress, _} <- [PacketReader.read_uint32(r)],
+        reduce: nil,
+        do: (_ -> progress)
+  end
+
+  defp popcount(0), do: 0
+  defp popcount(n), do: Bitwise.band(n, 1) + popcount(Bitwise.bsr(n, 1))
+
   test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
     {client, zone, guid} = wake(ctx, "Novicea", @novice_exile_warrior, {10_513, 10_527})
 
@@ -674,20 +834,15 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client = complete(client, 10_519)
     client = await_quest(client, 10_519, 3)
 
-    # Deconstruct the Construct: the manifestations, the platform, the construct, the Cryo Projector.
+    # Deconstruct the Construct: the manifestations (jumped through along the walkway, as
+    # the Dominion test does), the platform, the construct, the Cryo Projector.
     client = accept(client, 10_520)
     client = await_quest(client, 10_520, 1)
 
-    client =
-      Enum.reduce(
-        [{464.8, -410.6, 280.4}, {482.7, -421.0, 296.0}, {508.6, -429.2, 293.9}],
-        client,
-        fn at, client ->
-          client = move(client, at)
-          Process.sleep(500)
-          client
-        end
-      )
+    {client, _} =
+      Enum.reduce(@manifestations, {client, {600.0, -405.47, 284.0}}, fn {{x, _, z} = spot, walkway}, {client, from} ->
+        {jump_through(client, from, spot, walkway), {x, walkway, z}}
+      end)
 
     client = move(client, {508.6, -424.2, 294.1})
     client = move(client, {473.0, -393.2, 255.8})

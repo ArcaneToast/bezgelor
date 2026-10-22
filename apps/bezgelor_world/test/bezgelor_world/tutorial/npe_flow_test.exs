@@ -335,12 +335,15 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     Instance.quest_complete(zone, guid, 10_519, 0, false)
     await_state(id, 10_519, 3)
 
-    # Deconstruct the Construct: the manifestations (the tick credits passing through),
-    # the platform (the construct appears), the kill, the Cryo Projector to the docking bay.
+    # Deconstruct the Construct: the manifestations (the zone credits passing through,
+    # Zone.PassThrough), the platform (the construct appears), the kill, the Cryo Projector
+    # to the docking bay. The player stands on the walkway at each manifestation (its
+    # direction marker, WorldLocation2 51700 / 51699 / 51698), 4.7 to 5.1 m above its spawn
+    # point, where a client is: not at the spawn point under the walkway.
     Instance.quest_accept(zone, guid, 10_520)
     await_state(id, 10_520, 1)
 
-    for at <- [{464.8, -410.6, 280.4}, {482.7, -421.0, 296.0}, {508.6, -429.2, 293.9}] do
+    for at <- [{465.2, -405.5, 280.7}, {482.6, -416.3, 296.2}, {508.6, -424.2, 294.1}] do
       move(zone, guid, at)
       Process.sleep(400)
     end
