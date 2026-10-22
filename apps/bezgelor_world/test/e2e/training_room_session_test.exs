@@ -61,7 +61,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
         sex: 0,
         race: 1,
         class: 1,
-        level: 8,
+        level: Keyword.get(opts, :level, 8),
         faction_id: Keyword.get(opts, :faction_id, 167),
         world_id: Keyword.get(opts, :world_id, 51),
         world_zone_id: Keyword.get(opts, :world_zone_id, 23),
@@ -136,21 +136,56 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     TestClient.close(client)
   end
 
-  test "the Dominion Tanking teleporter takes a player with 10037 into room 4820, the room's teleporter out", %{port: port} do
-    # Deradune, beside the teleporter the client's quest arrow points at (WorldLocation2 50307).
-    position = {-5630.0, -982.0, -871.0}
+  # The owner's report (2026-10-21): a level 13 Dominion took Support Training 10037 at the
+  # Deradune teleporters, got "Use the teleporter in Bloodfire Village to enter the Combat
+  # Training Room" (19137) at once, and the teleporter took them nowhere. The client sends
+  # nothing for this teleporter (its InstancePortal row 232 is type 0: no click, see
+  # Zone.PortalPads), so this session sends only what a real client can: the accept, the zone
+  # it reports, and its movement.
+  test "a level 13 Dominion with 10037 walks onto the Deradune teleporter into room 4820, credited on arrival", %{
+    port: port
+  } do
+    # Where `/c tp quest 10037` put the owner: 6 units from the teleporter (WorldLocation2 50307).
+    start = {-5634.71, -982.09, -867.04}
+    pad = {-5629.34, -982.01, -870.08}
 
-    p = player(position: position, faction_id: 166, world_id: 22, world_zone_id: 484)
-    {:ok, _} = BezgelorDb.Quests.accept_quest(p.character.id, 10_037)
+    p = player(position: start, faction_id: 166, world_id: 22, world_zone_id: 484, level: 13)
     client = enter(port, p)
     guid = BezgelorCore.EntityId.player(p.character.id)
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(0, 484))
 
-    teleporter = unit_near({22, 1}, 71_103, position)
+    teleporter = unit_near({22, 1}, 71_103, pad)
     assert teleporter, "Teleporter to Combat Training Room (Dominion Tanking) is not spawned in Deradune"
+    assert BezgelorWorld.Zone.PortalPads.walk_in?(71_103)
 
-    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(teleporter.entity.guid, @interaction_instance_portal))
+    # The quest from M.A.C. (70963, beside the teleporters); the teleporter, gated on it
+    # (Creature2 prerequisiteIdVisibility 38061), comes into view.
+    client = TestClient.send_packet(client, :client_quest_accept, Wire.quest_accept(10_037))
+    {client, state} = TestClient.expect(client, :server_quest_state_change)
+    assert Wire.quest_state(state) == {10_037, 1}
+    client = TestClient.clear(client)
+
+    # Walking about beside it (inside the objective's marker, outside the teleporter): the
+    # teleporter comes into view (at the view sync a move brings), no credit, no trip.
+    client =
+      Enum.reduce([start, {-5631.5, -982.0, -865.0}, {-5626.0, -982.0, -866.5}, start], client, fn position, client ->
+        Process.sleep(400)
+        TestClient.send_packet(client, :client_entity_command, Wire.move(now(), position))
+      end)
+
+    {client, inbox} = TestClient.collect(client, 1_500)
+    assert Enum.any?(inbox, &created?(&1, teleporter.entity.guid)), "the teleporter is not sent once 10037 is taken"
+    refute Enum.any?(inbox, &match?({:server_quest_objective_update, _}, &1)), "19137 credited before the trip"
+    refute Enum.any?(inbox, &match?({:server_change_world, _}, &1))
+
+    # Onto the teleporter: into the Dominion Tanking room.
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(now(), pad))
     {client, 3406} = change_world(client)
-    client = loaded(client)
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(484, 4820))
+    {client, update} = TestClient.expect(client, :server_quest_objective_update, 10_000)
+    assert Wire.objective_update(update) == {10_037, 0, 1}
 
     [%{key: {3406, instance_id}}] = Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
     assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
@@ -158,13 +193,23 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
     assert_in_delta x, -282.182, 1.0
     assert_in_delta z, 445.852, 1.0
 
+    # Out by the room's teleporter (70970, 4 units on), walked onto as well.
     exit_portal = unit_near({3406, instance_id}, 70_970, {-282.182, -118.071, 445.852})
     assert exit_portal, "the Dominion Tanking room has no exit teleporter"
-    client = TestClient.send_packet(client, :client_entity_interact, Wire.interact(exit_portal.entity.guid, @interaction_instance_portal))
+    {ex, ey, ez} = exit_portal.entity.position
+    client = TestClient.clear(client)
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(now(), {-282.0, -118.071, 444.0}))
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(now(), {ex, ey, ez}))
     {client, 22} = change_world(client)
     client = loaded(client)
 
     assert {:ok, _} = Instance.get_entity({22, 1}, guid)
     TestClient.close(client)
   end
+
+  defp now, do: rem(System.monotonic_time(:millisecond), 0xFFFFFFFF)
+
+  # A ServerEntityCreate of unit `guid`.
+  defp created?({:server_entity_create, <<unit::little-32, _::bits>>}, guid), do: unit == guid
+  defp created?(_packet, _guid), do: false
 end

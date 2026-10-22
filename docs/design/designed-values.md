@@ -2464,9 +2464,9 @@ script.
 - **The headless bot's support actions** (test support only): the Tanking room
   is done by hitting the dummies until the objective moves (a hit is a taunt
   for the script); the Healing room only by classes whose slotted abilities
-  have a Heal effect (Esper, Medic, Spellslinger at level 6). The Dominion
-  rooms (WorldZones 4820, 4822) are built but the bot is not taught them
-  (#158).
+  have a Heal effect (Esper, Medic, Spellslinger at level 6). The bot steps onto
+  the teleporters, the Dominion rooms' (WorldZones 4820, 4822) too, as a player
+  must (it used ClientEntityInteract 0x24 before, which no client sends for them).
 
 
 ## Paths

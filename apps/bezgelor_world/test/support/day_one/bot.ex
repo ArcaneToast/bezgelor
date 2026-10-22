@@ -47,7 +47,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # WorldZone -> teleporter creature of the Combat Training Room (used before
   # travelling and when entering; defined up here for the early use).
-  @training_teleporters %{4819 => 71_124, 4821 => 71_123}
+  @training_teleporters %{4819 => 71_124, 4821 => 71_123, 4820 => 71_103, 4822 => 71_122}
 
   # Free bag slots housekeeping keeps (see manage_bags/1).
   @bag_margin 4
@@ -2855,23 +2855,22 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # Classes whose abilities heal at the quests' level (Esper 6, Medic 6, Spellslinger 6).
   @healer_classes [3, 4, 7]
-  # The Combat Training Room's teleporter of each room (Creature2): Tanking 4819 and
-  # Healing 4821. The Celestion rooms (4820, 4822) have no teleporter spawn and no
-  # room yet, so their quests are left alone (a finding, not worked on).
+  # The Combat Training Room's teleporter of each room (`@training_teleporters`): Tanking
+  # 4819 (Exile) and 4820 (Dominion), Healing 4821 and 4822.
   # Training dummies: the Holo-Assailants hit and the M.A.C. healed, not defeated.
   @healing_dummies [70_966, 70_967]
-  @interaction_instance_portal 0x24
 
   defp support_training_feasible?(quest_id, ctx) do
     case Knowledge.support_room(quest_id) do
       nil -> true
-      4819 -> true
-      4821 -> ctx.class in @healer_classes
+      tanking when tanking in [4819, 4820] -> true
+      healing when healing in [4821, 4822] -> ctx.class in @healer_classes
       _ -> false
     end
   end
 
-  # Use the room's teleporter (ClientEntityInteract, InstancePortal) and load into the room.
+  # Step onto the room's teleporter and load into the room. The client offers no click for it
+  # (InstancePortal type 0, `BezgelorWorld.Zone.PortalPads`): walking in is all a player can do.
   defp enter_training_room(s, quest, zone_id) do
     portal = Map.get(@training_teleporters, zone_id)
 
@@ -2898,7 +2897,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             )
 
           [position | _] ->
-            s = travel(s, s.world, near(position, s.position, 3.0))
+            # Beside it first (outside its trigger and re-arm margin), then onto it.
+            s = travel(s, s.world, near(position, s.position, 6.0))
             {s, _} = pump(s, 500)
 
             case find_unit(s, portal, position, 40.0) do
@@ -2911,13 +2911,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
               unit ->
                 since = s.pkt_seq
-
-                s =
-                  send_msg(
-                    s,
-                    :client_entity_interact,
-                    Wire.interact(unit.entity.guid, @interaction_instance_portal)
-                  )
+                s = move_to(s, unit.entity.position)
 
                 case await_since(s, since, &match?({:server_change_world, _}, &1), 20_000) do
                   {s, {_, _}} ->
@@ -2937,7 +2931,7 @@ defmodule BezgelorWorld.DayOne.Bot do
                   {s, nil} ->
                     blocker(s, :teleport_failed,
                       quest: quest.id,
-                      detail: "interacting with teleporter #{portal} gave no ServerChangeWorld"
+                      detail: "stepping onto teleporter #{portal} gave no ServerChangeWorld"
                     )
                 end
             end
