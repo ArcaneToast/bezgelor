@@ -747,9 +747,34 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp announce(guid, events, auras) do
+    log_aura_events(guid, events)
+
     guid
     |> AuraPackets.for_events(events, auras)
     |> Enum.each(&broadcast_to_viewers(guid, &1))
+  end
+
+  # A creature gaining or losing an immunity (SpellEffectImmunity: an NPE Sim-Turret's Turret
+  # Immune) or a crowd-control state (a stun, a Moment of Opportunity's Vulnerability and
+  # Disable), at debug, so a report of a creature that can't be hurt or keeps acting shows why.
+  defp log_aura_events(guid, events) do
+    Enum.each(events, fn
+      {:added, aura} -> if logged_aura?(aura), do: Logger.debug("[Auras] creature #{guid} gains #{describe_aura(aura)}")
+      {:removed, aura, reason} -> if logged_aura?(aura), do: Logger.debug("[Auras] creature #{guid} loses #{describe_aura(aura)} (#{reason})")
+      _ -> :ok
+    end)
+  end
+
+  defp logged_aura?(aura), do: is_integer(aura[:effect_immunity]) or is_integer(aura[:cc_state])
+
+  defp describe_aura(aura) do
+    what =
+      cond do
+        is_integer(aura[:effect_immunity]) -> "immunity to effect type #{aura.effect_immunity}"
+        true -> "CC state #{aura.cc_state}"
+      end
+
+    "spell4 #{aura[:spell4_id]} (#{what}, cast #{aura[:cast_id]} by #{aura[:caster_guid]})"
   end
 
   # -- interrupt armor (Spell.InterruptArmor) --------------------------------------
