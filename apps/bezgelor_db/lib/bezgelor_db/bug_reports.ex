@@ -5,13 +5,14 @@ defmodule BezgelorDb.BugReports do
   the `br` tracker and mirrors the bead's status back (`BezgelorWorld.BugReport.Sync`).
 
   The game never depends on `br` at runtime: everything the game needs (rate limiting, a
-  player's own list, the staff list) is answered from this table.
+  player's own list, the staff list, the retest queue, the known issues) is answered from this
+  table and from `tracker_issues` (`BezgelorDb.Schema.TrackerIssue`), which the sync job fills.
   """
 
   import Ecto.Query
 
   alias BezgelorDb.Repo
-  alias BezgelorDb.Schema.BugReport
+  alias BezgelorDb.Schema.{BugReport, TrackerIssue}
 
   @doc "Store a new report (status `received`)."
   @spec create(map()) :: {:ok, BugReport.t()} | {:error, Ecto.Changeset.t()}
@@ -98,5 +99,84 @@ defmodule BezgelorDb.BugReports do
   @spec status_counts() :: %{String.t() => non_neg_integer()}
   def status_counts do
     from(r in BugReport, group_by: r.status, select: {r.status, count(r.id)}) |> Repo.all() |> Map.new()
+  end
+
+  # -- the retest queue -----------------------------------------------------------------------
+
+  @doc "An account's reports with the status `fixed`, newest first (the retest queue reads these)."
+  @spec fixed_for_account(integer(), pos_integer()) :: [BugReport.t()]
+  def fixed_for_account(account_id, limit \\ 20) do
+    BugReport
+    |> where([r], r.account_id == ^account_id and r.status == "fixed")
+    |> order_by(desc: :id)
+    |> limit(^limit)
+    |> Repo.all()
+  end
+
+  @doc """
+  Record the player's check of a fix (`BugReport.verdict_changeset/2`): `"works"` or
+  `"still_broken"` with their note. The sync job takes it to the tracker.
+  """
+  @spec record_verdict(BugReport.t(), String.t(), String.t() | nil, DateTime.t()) ::
+          {:ok, BugReport.t()} | {:error, Ecto.Changeset.t()}
+  def record_verdict(%BugReport{} = report, verdict, note, now \\ DateTime.utc_now()) do
+    report
+    |> BugReport.verdict_changeset(%{player_verdict: verdict, player_note: note, verdict_at: now})
+    |> Repo.update()
+  end
+
+  @doc "Reports whose player verdict has not been taken to the tracker yet, oldest first."
+  @spec pending_verdicts() :: [BugReport.t()]
+  def pending_verdicts do
+    BugReport
+    |> where(
+      [r],
+      not is_nil(r.bead_id) and not is_nil(r.player_verdict) and is_nil(r.verdict_synced_at)
+    )
+    |> order_by(asc: :id)
+    |> Repo.all()
+  end
+
+  # -- known issues and retest beads (written by the sync job) --------------------------------
+
+  @doc """
+  Make `tracker_issues` hold exactly `rows` (maps for `TrackerIssue.changeset/2`, one per bead):
+  rows are inserted or updated by `bead_id`, beads no longer listed are deleted. One transaction.
+  Returns `{:ok, %{kept: n, deleted: n}}`.
+  """
+  @spec replace_tracker_issues([map()]) :: {:ok, map()} | {:error, term()}
+  def replace_tracker_issues(rows) do
+    Repo.transaction(fn ->
+      existing = TrackerIssue |> Repo.all() |> Map.new(&{&1.bead_id, &1})
+
+      for row <- rows do
+        (existing[row.bead_id] || %TrackerIssue{})
+        |> TrackerIssue.changeset(row)
+        |> Repo.insert_or_update!()
+      end
+
+      keep = MapSet.new(rows, & &1.bead_id)
+      gone = for {id, _} <- existing, not MapSet.member?(keep, id), do: id
+      {deleted, _} = Repo.delete_all(from(t in TrackerIssue, where: t.bead_id in ^gone))
+      %{kept: length(rows), deleted: deleted}
+    end)
+  end
+
+  @doc "Open known issues (label `known-issue`) about any of `quest_ids`, oldest bead first."
+  @spec known_issues([integer()]) :: [TrackerIssue.t()]
+  def known_issues([]), do: []
+
+  def known_issues(quest_ids) when is_list(quest_ids) do
+    TrackerIssue
+    |> where([t], t.known_issue and t.bead_status != "closed")
+    |> where([t], fragment("? && ?::integer[]", t.quest_ids, ^quest_ids))
+    |> order_by(asc: :id)
+    |> Repo.all()
+  end
+
+  @doc "Beads marked for a retest (label `retest`), newest first."
+  @spec retest_issues(pos_integer()) :: [TrackerIssue.t()]
+  def retest_issues(limit \\ 30) do
+    TrackerIssue |> where([t], t.retest) |> order_by(desc: :id) |> limit(^limit) |> Repo.all()
   end
 end

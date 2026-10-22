@@ -37,6 +37,12 @@ defmodule BezgelorDb.Schema.BugReport do
     field :notified_status, :string
     field :notified_at, :utc_datetime_usec
     field :synced_at, :utc_datetime_usec
+    field :fixed_at, :utc_datetime_usec
+    field :fix_commit, :string
+    field :player_verdict, :string
+    field :player_note, :string
+    field :verdict_at, :utc_datetime_usec
+    field :verdict_synced_at, :utc_datetime_usec
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -45,11 +51,17 @@ defmodule BezgelorDb.Schema.BugReport do
 
   @create ~w(account_id character_id character_name source area issue subcategory_id quest_id
              target_creature_id ability_id description world_id zone_id context)a
-  @update ~w(status bead_id bead_status reply_note notified_status notified_at synced_at)a
+  @update ~w(status bead_id bead_status reply_note notified_status notified_at synced_at fixed_at
+             fix_commit verdict_synced_at)a
+  @verdicts ~w(works still_broken)
+  # The longest note a player adds when a fix did not work for them.
+  @max_note 300
 
   def sources, do: @sources
   def statuses, do: @statuses
   def max_description, do: @max_description
+  def verdicts, do: @verdicts
+  def max_note, do: @max_note
 
   @doc "A status in plain words, for players (the `/c bug status` line and the portal)."
   @spec status_text(String.t()) :: String.t()
@@ -75,5 +87,19 @@ defmodule BezgelorDb.Schema.BugReport do
     |> cast(attrs, @update)
     |> validate_inclusion(:status, @statuses)
     |> unique_constraint(:bead_id, name: :bug_reports_bead)
+  end
+
+  @doc """
+  The player's check of a fix (`BezgelorWorld.BugReport.Retest`): `player_verdict` `works` or
+  `still_broken`, `player_note` (their words, needed for `still_broken`), `verdict_at`. The sync
+  job takes it to the tracker and sets `verdict_synced_at`, so a new verdict clears that.
+  """
+  def verdict_changeset(report, attrs) do
+    report
+    |> cast(attrs, [:player_verdict, :player_note, :verdict_at])
+    |> validate_required([:player_verdict, :verdict_at])
+    |> validate_inclusion(:player_verdict, @verdicts)
+    |> validate_length(:player_note, max: @max_note)
+    |> put_change(:verdict_synced_at, nil)
   end
 end

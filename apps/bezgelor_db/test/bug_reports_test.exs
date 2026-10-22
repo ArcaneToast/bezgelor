@@ -94,4 +94,84 @@ defmodule BezgelorDb.BugReportsTest do
   test "status_text is plain language for every status" do
     for s <- BugReport.statuses(), do: assert(BugReport.status_text(s) =~ ~r/^[a-z]/)
   end
+
+  describe "the retest queue" do
+    test "a verdict is recorded with its time; a new one waits for the sync again" do
+      {a, _} = account_with_character()
+      r = report(a.id, %{quest_id: 7})
+
+      {:ok, r} =
+        BugReports.update(r, %{bead_id: "bz-1", status: "fixed", fixed_at: DateTime.utc_now()})
+
+      assert BugReports.fixed_for_account(a.id) |> Enum.map(& &1.id) == [r.id]
+
+      {:ok, r} = BugReports.record_verdict(r, "works", nil)
+      assert r.player_verdict == "works" and r.verdict_at != nil
+      assert Enum.map(BugReports.pending_verdicts(), & &1.id) == [r.id]
+
+      {:ok, r} = BugReports.update(r, %{verdict_synced_at: DateTime.utc_now()})
+      assert BugReports.pending_verdicts() == []
+
+      {:ok, r} = BugReports.record_verdict(r, "still_broken", "the yeti still does not count")
+      assert r.verdict_synced_at == nil
+      assert [%{player_note: "the yeti still does not count"}] = BugReports.pending_verdicts()
+    end
+
+    test "only works and still_broken are verdicts, and the note has a limit" do
+      {a, _} = account_with_character()
+      r = report(a.id)
+      assert {:error, cs} = BugReports.record_verdict(r, "meh", nil)
+      assert %{player_verdict: _} = errors_on(cs)
+      long = String.duplicate("x", BugReport.max_note() + 1)
+      assert {:error, cs} = BugReports.record_verdict(r, "still_broken", long)
+      assert %{player_note: _} = errors_on(cs)
+    end
+
+    test "a report without a bead has no verdict to sync" do
+      {a, _} = account_with_character()
+      {:ok, _} = a.id |> report() |> BugReports.record_verdict("works", nil)
+      assert BugReports.pending_verdicts() == []
+    end
+  end
+
+  describe "tracker issues" do
+    defp issue(bead_id, attrs) do
+      Map.merge(%{bead_id: bead_id, bead_status: "open", synced_at: DateTime.utc_now()}, attrs)
+    end
+
+    test "the sync's rows replace the table: kept, updated and deleted by bead" do
+      assert {:ok, %{kept: 2, deleted: 0}} =
+               BugReports.replace_tracker_issues([
+                 issue("bz-a", %{
+                   known_issue: true,
+                   quest_ids: [3480],
+                   summary: "The yetis may not count."
+                 }),
+                 issue("bz-b", %{retest: true, quest_ids: [5960]})
+               ])
+
+      assert {:ok, %{kept: 1, deleted: 1}} =
+               BugReports.replace_tracker_issues([
+                 issue("bz-a", %{known_issue: true, quest_ids: [3480], summary: "Fixed text."})
+               ])
+
+      assert [%{bead_id: "bz-a", summary: "Fixed text."}] = BugReports.known_issues([3480])
+      assert BugReports.retest_issues() == []
+    end
+
+    test "known issues: open beads labelled known-issue about any of the quests" do
+      {:ok, _} =
+        BugReports.replace_tracker_issues([
+          issue("bz-a", %{known_issue: true, quest_ids: [1, 2]}),
+          issue("bz-b", %{known_issue: true, quest_ids: [2], bead_status: "closed"}),
+          issue("bz-c", %{retest: true, quest_ids: [2]}),
+          issue("bz-d", %{known_issue: true, quest_ids: [3]})
+        ])
+
+      assert BugReports.known_issues([2]) |> Enum.map(& &1.bead_id) == ["bz-a"]
+      assert BugReports.known_issues([3, 9]) |> Enum.map(& &1.bead_id) == ["bz-d"]
+      assert BugReports.known_issues([]) == []
+      assert BugReports.retest_issues() |> Enum.map(& &1.bead_id) == ["bz-c"]
+    end
+  end
 end
