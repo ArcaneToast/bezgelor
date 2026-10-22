@@ -242,7 +242,8 @@ defmodule BezgelorData.Store do
     :race_models,
     :spell_sequences,
     :weapon_sequences,
-    # A spell's AoE target constraints (Spell4 spell4AoeTargetConstraintsId), by Spell4 id
+    # A spell's AoE target constraints and AoE target prerequisites (Spell4
+    # spell4AoeTargetConstraintsId, prerequisiteIdAoeTarget, prerequisiteIdAoePreferredTarget), by Spell4 id
     :spell4_aoe_targets,
     # The constraints (Spell4AoeTargetConstraints: angle, targetCount, minRange, maxRange), by id
     :spell4_aoe_target_constraints,
@@ -1616,6 +1617,18 @@ defmodule BezgelorData.Store do
          {:ok, constraints} <- get(:spell4_aoe_target_constraints, id) do
       constraints
     else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  The prerequisite a Spell4's area takes its units first from (Spell4
+  `prerequisiteIdAoePreferredTarget`, 73 rows: Mending Probes' 43686); `nil` when it names none.
+  """
+  @spec spell4_aoe_preferred_target(non_neg_integer()) :: pos_integer() | nil
+  def spell4_aoe_preferred_target(spell4_id) do
+    case get(:spell4_aoe_targets, spell4_id) do
+      {:ok, %{prerequisiteIdAoePreferredTarget: id}} when is_integer(id) and id > 0 -> id
       _ -> nil
     end
   end

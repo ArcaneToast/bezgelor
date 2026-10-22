@@ -752,16 +752,17 @@ TABLE_CONFIG = {
             r for r in (sparse(select_fields(r, SPELL4_MISSILE_FIELDS)) for r in records) if len(r) > 1],
         'compact': True
     },
-    # Which units a spell with no hit-area telegraph takes round its point (Spell4
-    # spell4AoeTargetConstraintsId): an arc, a range and a count. Kept apart from spells.json, only
-    # the rows that name one (Spell.AoeTargets).
+    # Which units an area spell takes (Spell4 spell4AoeTargetConstraintsId: an arc, a range, a
+    # count and a selection order) and the prerequisites its units meet or are taken first for
+    # (prerequisiteIdAoeTarget, prerequisiteIdAoePreferredTarget). Kept apart from spells.json, only
+    # the rows that name one, zero fields omitted (Spell.AoeTargets).
     'Spell4AoeTarget': {
         'source': 'Spell4.tbl',
         'output': 'Spell4AoeTarget.json',
         'key': 'spell4aoetarget',
         'transform': lambda records: [
-            select_fields(r, ['ID', 'spell4AoeTargetConstraintsId'])
-            for r in records if r.get('spell4AoeTargetConstraintsId')],
+            r for r in (sparse(select_fields(r, SPELL4_AOE_TARGET_FIELDS)) for r in records)
+            if len(r) > 1],
         'compact': True
     },
     'Spell4AoeTargetConstraints.tbl': {
@@ -1412,6 +1413,10 @@ SPELL4_AURA_FIELDS = ['spell4StackGroupId', 'stackPriority', 'spellCastStealthCh
                       'spell4IdMechanicAlternateSpell', 'spell4IdPetSwitch', 'spell4GroupListId',
                       'prerequisiteIdCasterPersistence', 'prerequisiteIdTargetPersistence', 'uiFlags',
                       'spellCoolDownId00', 'spellCoolDownId01', 'spellCoolDownId02']
+
+
+SPELL4_AOE_TARGET_FIELDS = ['ID', 'spell4AoeTargetConstraintsId', 'prerequisiteIdAoeTarget',
+                            'prerequisiteIdAoePreferredTarget']
 
 
 SPELL4_MISSILE_FIELDS = ['ID', 'missileSpeed', 'minMissileSpeed'] + [
