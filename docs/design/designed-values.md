@@ -1658,11 +1658,29 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   off): its cast plays out in view and the unit despawns itself. Where: `zone/instance.ex`
   `hide_spent_unit/3`, `protocol/creature_view.ex`. Status: designed.
 - **Passing through a unit an objective says to move through uses it** (bez-6t8,
-  bez-ie6): a player within 5 units of a unit with no activate spell, no activation
-  prompt and no auto attack (`ObjectiveRules.inert_scenery?/1`) is credited as if they
-  had activated it, once per unit, when an objective it would advance says in its text
-  to move through it ("jump", "move", "go", "run", "fly" or "fall" followed by
-  "through": `ObjectiveRules.pass_through_unit?/1`). Basis: "Jump through stasis fields
+  bez-ie6, player report 60): a player whose movement enters the column of a unit with
+  no activate spell, no activation prompt and no auto attack
+  (`ObjectiveRules.inert_scenery?/1`) is credited as if they had activated it, once per
+  unit, when an objective it would advance says in its text to move through it ("jump",
+  "move", "go", "run", "fly" or "fall" followed by "through":
+  `ObjectiveRules.pass_through_unit?/1`). The client sends nothing for it (report 60's
+  minute of jumping holds only ClientEntityCommand packets), so the server checks the
+  stretch between two position updates against the column (`Zone.PassThrough`). The
+  column is a vertical cylinder about the spawn point: its radius is the unit's hit
+  radius (Creature2ModelInfo.hitRadius x Creature2.modelScale, 1.0 scaled for a
+  creature with no model: Primal Manifestation 2.0, Loftite Crystal 1.0, Weave Knot 1.5)
+  **plus 2.0 m** (the player's own hit radius, 1.0, and 1.0 m of slack), and it reaches
+  **8 m above and below** the spawn point. A step of more than **20 m** in one update is
+  a relocation and counts only where it ends. Basis for the column (until 2026-10-22 a
+  5 m sphere about the spawn point, which a client on the walkway entered only within
+  1.8 and 0.8 m of straight over two of the manifestations, the first never, and none
+  in a jump):
+  the Primal Manifestations' spawn points lie 4.7 to 5.1 m below the walkway the player
+  crosses them on (QuestDirection 2488's markers, WorldLocation2 51698 to 51700, and the
+  "[DNT] Arrow" units 75134 stand there, straight above them; report 60 was filed at that
+  height), a jump goes higher still, and the stasis-field soldiers float 3 to 6 m above
+  the ground. The radius slack, the 8 m and the 20 m are ours. Why credit at all: "Jump
+  through stasis fields
   to free the Dominion Soldiers" (8855/8856), "Collect a Loftite Crystal ... by jumping
   through it" (5076), "Jump through flying Whimfibers" (7517), "Jump through Weave
   Knot" (16365) and "Jump through Primal Manifestation" (21294/21307) have no press or
@@ -1673,7 +1691,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   ("Kneel before the Spectre of Despair", 9689), tours and escorts (9898, 6878),
   Simple objects used with an item or vehicle (4771, 6594) and combatants whose model
   has no auto attack. 11 units qualify. Where: `quest/objective_rules.ex`,
-  `zone/instance.ex` `inert_units_credit/3`. Status: designed.
+  `zone/pass_through.ex`, `zone/instance.ex` `inert_units_credit/4`. Status: designed.
 - **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
   Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
   is created as that EntityType with its UnitVehicle, so the client offers to

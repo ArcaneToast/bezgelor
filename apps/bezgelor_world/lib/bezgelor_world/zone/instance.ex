@@ -62,6 +62,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
   alias BezgelorWorld.Zone.{Mounts, Pets, PlayerAuras, PlayerQuests, PlayerResources, TaxiVehicle, VehicleSeats}
   alias BezgelorWorld.Zone.Mobility
+  alias BezgelorWorld.Zone.PassThrough
   alias BezgelorWorld.Zone.PlayerPaths
   alias BezgelorWorld.Zone.SpeedPads
   alias BezgelorWorld.Zone.Summons
@@ -1554,7 +1555,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> SpeedPads.moved(guid, entity.position, position, fn state, spell4_id ->
                 speed_pad_cast(state, guid, spell4_id)
               end)
-              |> inert_units_moved(guid, position),
+              |> inert_units_moved(guid, entity.position, position),
             else: state
 
         {:noreply, state}
@@ -4933,33 +4934,31 @@ defmodule BezgelorWorld.Zone.Instance do
     |> path_unit(guid, unit_id)
   end
 
-  # A player who came within a few units of a pass-through unit (inert scenery
+  # A player whose movement went through a pass-through unit (inert scenery
   # that an objective says to move through; `ObjectiveRules.pass_through_unit?/1`)
   # passed through it: "Jump through stasis fields to free the Dominion
-  # soldiers" (8855, the soldiers 47687/47688 inside Exile Stasis Fields 47684)
-  # is the client's mechanic — the field pops, the objective counts, and no
-  # press or cast exists to drive it server-side. Credited like an activation,
-  # once per unit per player (bez-6t8; a designed reading,
-  # docs/design/designed-values.md, Quests). Other inert units (emote targets,
-  # tour guides, escorts, combatants with no auto attack) are not credited by
-  # coming near them (bez-ie6).
-  @inert_unit_radius 5.0
-
-  defp inert_units_moved(state, guid, position) do
+  # soldiers" (8855, the soldiers 47687/47688 inside Exile Stasis Fields 47684),
+  # "Jump through Primal Manifestations" (10520/10523) are the client's mechanic:
+  # the client sends no message for it, so the movement between two position
+  # updates is checked against the unit's column (`Zone.PassThrough`, player
+  # report 60). Credited like an activation, once per unit per player (bez-6t8;
+  # a designed reading, docs/design/designed-values.md, Quests). Other inert
+  # units (emote targets, tour guides, escorts, combatants with no auto attack)
+  # are not credited by coming near them (bez-ie6).
+  defp inert_units_moved(state, guid, from, to) do
     # Cheap exit: most zones have no inert scenery at all.
-    if Map.get(state, :inert_units) == nil, do: state, else: inert_units_credit(state, guid, position)
+    if Map.get(state, :inert_units) in [nil, []], do: state, else: inert_units_credit(state, guid, from, to)
   end
 
-  defp inert_units_credit(state, guid, position) do
+  defp inert_units_credit(state, guid, from, to) do
     # A unit hidden from the player is spent for them: nothing to credit (bez-g3x).
     hidden = get_in(state.player_info, [guid, :hidden_units]) || MapSet.new()
 
     state.inert_units
-    |> Enum.filter(fn {unit_position, {unit_id, _}} ->
-      not MapSet.member?(hidden, unit_id) and
-        AI.distance(unit_position, position) <= @inert_unit_radius
+    |> Enum.filter(fn {unit_position, {unit_id, _, radius}} ->
+      not MapSet.member?(hidden, unit_id) and PassThrough.crossed?(from, to, unit_position, radius)
     end)
-    |> Enum.reduce(state, fn {unit_position, {unit_id, creature_id}}, state ->
+    |> Enum.reduce(state, fn {unit_position, {unit_id, creature_id, _}}, state ->
       spent_before? = unit_done?(state, guid, unit_id, creature_id)
 
       state =
@@ -5171,15 +5170,16 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # The zone's pass-through units (spawn position + the unit they belong to),
-  # built once at zone load. These units never move (no AI, no auto attack).
+  # The zone's pass-through units (spawn position + the unit they belong to and
+  # the radius of its column, `Zone.PassThrough`), built once at zone load. These
+  # units never move (no AI, no auto attack).
   defp index_inert_units(state) do
     inert =
       for {_guid, c} <- state.zone_creatures.creatures,
           %Entity{creature_id: creature_id, guid: unit_id, position: position} = c.entity,
           ObjectiveRules.pass_through_unit?(creature_id),
           spawn_position = Map.get(c, :spawn_position) || position,
-          do: {spawn_position, {unit_id, creature_id}}
+          do: {spawn_position, {unit_id, creature_id, PassThrough.radius(creature_id)}}
 
     Map.put(state, :inert_units, inert)
   end

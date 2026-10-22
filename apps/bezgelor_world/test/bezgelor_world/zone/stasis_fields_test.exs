@@ -7,8 +7,8 @@ defmodule BezgelorWorld.Zone.StasisFieldsTest do
   spell and no activation prompt: no press or cast exists to free them, so a
   live player could not advance the objective (the day-one bot "freed" them
   by killing them, which a client cannot target). The client's mechanic is
-  movement — the field pops when jumped through. `inert_units_moved/3`
-  credits the activation when the player comes within a few units of a
+  movement — the field pops when jumped through. `inert_units_moved/4`
+  credits the activation when the player's movement enters the column of a
   pass-through unit (inert scenery an objective says to move through:
   `ObjectiveRules.pass_through_unit?/1`; other inert units, `PassThroughTest`).
   """

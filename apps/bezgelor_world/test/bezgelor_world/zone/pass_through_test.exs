@@ -12,7 +12,7 @@ defmodule BezgelorWorld.Zone.PassThroughTest do
   use BezgelorWorld.ScriptCase, async: false
 
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules}
-  alias BezgelorWorld.Zone.Instance
+  alias BezgelorWorld.Zone.{Instance, PassThrough}
 
   describe "which units are passed through" do
     test "the objectives that say to move through their target" do
@@ -57,6 +57,59 @@ defmodule BezgelorWorld.Zone.PassThroughTest do
         assert ObjectiveRules.inert_scenery?(creature_id), "#{creature_id} is no longer inert"
         refute ObjectiveRules.pass_through_unit?(creature_id), "#{creature_id}"
       end
+    end
+  end
+
+  describe "the column (Zone.PassThrough)" do
+    # Player report 60: the third Primal Manifestation's spawn point and the walkway above it
+    # (its direction marker, WorldLocation2 51698; the report was filed standing at -424.1).
+    @spawn {508.63, -429.19, 293.9}
+    @walkway -424.25
+
+    test "the radius is the creature's hit radius and 2 m" do
+      # Primal Manifestation: no model, scale 2; Loftite Crystal: model 1265 (1.0), scale 1.
+      assert PassThrough.radius(73_500) == 4.0
+      assert PassThrough.radius(13_120) == 3.0
+      assert PassThrough.radius(52_989) == 3.5
+    end
+
+    test "running along the walkway through a manifestation counts; the old 4 and 5 unit spheres never saw it" do
+      r = PassThrough.radius(73_500)
+      # One update 2 m before it, the next 2 m past it, 1 m to the side, both on the walkway.
+      from = {508.63 - 2.0, @walkway, 293.9 + 1.0}
+      to = {508.63 + 2.0, @walkway, 293.9 + 1.0}
+      assert PassThrough.crossed?(from, to, @spawn, r)
+
+      assert BezgelorCore.AI.distance(from, @spawn) > 5.0 and
+               BezgelorCore.AI.distance(to, @spawn) > 5.0
+    end
+
+    test "a jump over it counts, its highest point too" do
+      r = PassThrough.radius(73_500)
+      apex = {508.63, @walkway + 2.5, 293.9 + 1.0}
+      assert PassThrough.crossed?(apex, apex, @spawn, r)
+
+      assert PassThrough.crossed?(
+               {505.0, @walkway + 1.0, 294.9},
+               {512.0, @walkway + 1.0, 294.9},
+               @spawn,
+               r
+             )
+    end
+
+    test "passing beside it, above or below its reach does not" do
+      r = PassThrough.radius(73_500)
+      # 4.5 m to the side.
+      refute PassThrough.crossed?({500.0, @walkway, 298.4}, {516.0, @walkway, 298.4}, @spawn, r)
+      # More than 8 m above or below the spawn point.
+      refute PassThrough.crossed?({508.63, -420.0, 293.9}, {508.7, -420.0, 293.9}, @spawn, r)
+      refute PassThrough.crossed?({508.63, -438.0, 293.9}, {508.7, -438.0, 293.9}, @spawn, r)
+    end
+
+    test "a relocation across it counts only where it ends" do
+      r = PassThrough.radius(73_500)
+      refute PassThrough.crossed?({480.0, @walkway, 293.9}, {540.0, @walkway, 293.9}, @spawn, r)
+      assert PassThrough.crossed?({480.0, @walkway, 293.9}, {509.0, @walkway, 293.9}, @spawn, r)
     end
   end
 

@@ -368,8 +368,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   47687/47688 of "Stasis, Interrupted" (15897/15898, TargetGroup 6671), the Loftite
   Crystal 13120 of "By Leaps and Bounds" (5076, TargetGroup 7534), the Primal
   Manifestation 73500 (21294/21307), the Weave Knot 52989 (16365) and the Whimfibers
-  20791/20870/20875 (7517, TargetGroup 7618). Only these are credited by coming near
-  (`BezgelorWorld.Zone.Instance`, `inert_units_moved/3`): an emote target ("Kneel before
+  20791/20870/20875 (7517, TargetGroup 7618). Only these are credited by moving through
+  them (`BezgelorWorld.Zone.PassThrough`, `Zone.Instance` `inert_units_moved/4`): an emote target ("Kneel before
   the Spectre of Despair", 18563), a tour guide ("Hop on Belle Walker", 18895), an escort
   ("Escort Calidor as he explores", 12598) or a boss with no auto attack is not.
   """
