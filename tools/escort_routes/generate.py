@@ -50,6 +50,10 @@ have). With no terrain file for the world or no anchor, no route.
 `speed` (u/s, derived): the unit's model's `walkLand` (Creature2ModelInfo) times its MoveSpeedMultiplier
 (Creature2OverrideProperties, UnitProperty2 100); WALK for a unit with no model row (the most common walkLand).
 
+`copies`: the other creatures of the unit's name whose description names the quest (the copies of an NPC
+for the steps of its story); the server walks the first of the unit and its copies whose visibility
+prerequisite shows it to the player at that moment (BezgelorWorld.Escorts.walker/2).
+
 `events`: a node of the spline with an `eventId` (Spline2Node) beside which (EVENT_RANGE, sideways) a unit of
 another, hidden objective of the quest stands (QuestObjective flags 0x8: the player has no other way to do it): when the escort reaches that node the player uses that unit (6878's
 hidden checklist "invis - updates checklist" of the five Strange Panels, whose five node events are each 6 to
@@ -336,10 +340,20 @@ def walker(t, qid, units):
     return next((c for c in units if t.tagged(c, qid)), units[0])
 
 
+def copies(t, qid, cid):
+    """The other creatures of the walker's name whose description names the quest: the copies of an NPC for
+    the steps of its story, one of which the server shows at the escort's step ("Rogum - Q9087 - Escort
+    Target" 53295 beside the giver's Rogum 53147, each behind a visibility prerequisite)."""
+    name = t.text((t.creatures.get(cid) or {}).get('localizedTextIdName'))
+    return sorted(c for c, row in t.creatures.items()
+                  if c != cid and name and t.tagged(c, qid) and t.text(row.get('localizedTextIdName')) == name)
+
+
 def escort_record(t, world, qid, objectives, i, oid, kind, units, terrain, report):
     record = {'quest_id': qid, 'objective_id': oid, 'kind': kind, 'world_id': world,
               'creature_id': walker(t, qid, units)}
     cid = record['creature_id']
+    record['copies'] = copies(t, qid, cid)
     goals = goals_of(t, world, qid, oid, units)
     found = []
     starts = anchors(t, world, qid, objectives, i, units)

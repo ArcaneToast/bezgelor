@@ -7,6 +7,10 @@
    "kind": "escort",
    "world_id": 426,
    "creature_id": 12535,
+   "copies": [
+    23393,
+    51201
+   ],
    "spline_ids": [
     3377
    ],
@@ -32,6 +36,9 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 17499,
+   "copies": [
+    56492
+   ],
    "spline_ids": [
     4323
    ],
@@ -57,6 +64,7 @@
    "kind": "watch",
    "world_id": 51,
    "creature_id": 19387,
+   "copies": [],
    "spline_ids": [
     5038
    ],
@@ -82,6 +90,9 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 52088,
+   "copies": [
+    18888
+   ],
    "spline_ids": [
     4821
    ],
@@ -107,6 +118,7 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 19720,
+   "copies": [],
    "spline_ids": [
     6129
    ],
@@ -132,6 +144,10 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 20035,
+   "copies": [
+    20036,
+    20063
+   ],
    "spline_ids": [
     5447
    ],
@@ -157,6 +173,7 @@
    "kind": "escort",
    "world_id": 22,
    "creature_id": 31223,
+   "copies": [],
    "spline_ids": [
     9065
    ],
@@ -191,6 +208,7 @@
    "kind": "escort",
    "world_id": 22,
    "creature_id": 32509,
+   "copies": [],
    "spline_ids": [
     9681
    ],
@@ -290,6 +308,9 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 46664,
+   "copies": [
+    46923
+   ],
    "points": [
     [
      2567.8,
@@ -429,6 +450,9 @@
    "kind": "escort",
    "world_id": 51,
    "creature_id": 53147,
+   "copies": [
+    53295
+   ],
    "spline_ids": [
     17362
    ],
@@ -454,6 +478,9 @@
    "kind": "escort",
    "world_id": 22,
    "creature_id": 54707,
+   "copies": [
+    54706
+   ],
    "spline_ids": [
     17712
    ],

@@ -104,6 +104,12 @@ class RealData(unittest.TestCase):
         self.assertEqual({(e['creature_id'], e['objective_id']) for e in events}, {(32742, 12698)})
         self.assertEqual(len({tuple(e['at']) for e in events}), 5)
 
+    def test_the_copies_of_an_npc_for_its_steps(self):
+        # Rogum gives "Touring Woodhaven"; his "Escort Target" copy walks the tour.
+        self.assertEqual(self.records[16462]['copies'], [53295])
+        # The Exile Tank: its "Personal" unit walks; the stuck one gave the quest, the third waits at the post.
+        self.assertEqual((self.records[7305]['creature_id'], self.records[7305]['copies']), (20035, [20036, 20063]))
+
     def test_speeds_from_the_model(self):
         self.assertEqual(self.records[7305]['speed'], 4.0)    # the Exile Tank's walkLand
         self.assertEqual(self.records[6604]['speed'], 9.0)    # the Pack Kurg: walkLand 5 x MoveSpeedMultiplier 1.8
