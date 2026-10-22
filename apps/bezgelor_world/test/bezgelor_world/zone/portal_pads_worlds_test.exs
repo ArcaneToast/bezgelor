@@ -1,0 +1,221 @@
+defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
+  @moduledoc """
+  Every walk-in portal (`BezgelorWorld.Zone.PortalPads`) of the level 1-15 worlds, of both
+  factions, over the data: each world is loaded as a zone, and each pad it indexes must lead
+  somewhere a portal can take a player, at the portal's own minimum level, and must be used by
+  a player who steps onto it.
+
+  The day-one runs of 2026-10-22 (bot revision 5) stepped onto the Combat Training Room
+  teleporters of both factions (71123 and 71124 in Algoroc, 71103 in Deradune) and none took
+  them anywhere: the characters had reached level 6 in that world, and the portal was checked
+  against their level at world entry (`BezgelorProtocol.Connection` `{:level_changed, level}`
+  now keeps it). This test holds the rule for every pad, so that a pad missing from a world, one
+  that fires for its neighbour, or one whose destination has no arrival is caught here.
+  """
+  use BezgelorDb.DataCase
+
+  alias BezgelorCore.{Entity, EntityId}
+  alias BezgelorWorld.Instances
+  alias BezgelorWorld.Instances.Rules
+  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Scripts.CombatTrainingRoom
+  alias BezgelorWorld.Teleporters
+  alias BezgelorWorld.Zone.{Creatures, InstanceSupervisor, PortalPads}
+  alias BezgelorWorld.Zone.Instance
+
+  @moduletag timeout: 300_000
+
+  @character_id 4383
+  # The Combat Training Room's teleporters: Exile Healing and Tanking (Algoroc, Celestion),
+  # Dominion Healing and Tanking (Deradune, Ellevar).
+  @training [71_123, 71_124, 71_122, 71_103]
+  @training_room 3406
+
+  setup_all do
+    worlds = level_1_15_worlds()
+
+    pads =
+      for world <- worlds, into: %{} do
+        instance_id = 900 + rem(System.unique_integer([:positive]), 90_000)
+
+        {:ok, pid} =
+          InstanceSupervisor.start_instance(world, instance_id, %{
+            id: world,
+            name: "world #{world}"
+          })
+
+        # The spawns (and the pads) are indexed in handle_continue, before any call is served.
+        state = :sys.get_state(pid, 60_000)
+
+        training =
+          for c <- Creatures.list(state.zone_creatures),
+              c.entity.creature_id in @training,
+              do: {c.entity.creature_id, c.entity.guid}
+
+        {world, %{zone: {world, instance_id}, pads: state.portal_pads, training: training}}
+      end
+
+    on_exit(fn ->
+      for {world, %{zone: {_, id}}} <- pads, do: InstanceSupervisor.stop_instance(world, id)
+    end)
+
+    {:ok, worlds: worlds, pads: pads}
+  end
+
+  # The worlds the designed spawns cover: those of levels 1-15 (designed_spawns.json `worlds`,
+  # `max_level` 15), the Exile and Dominion starting worlds and continents among them.
+  defp level_1_15_worlds do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/designed_spawns.json")
+    %{"worlds" => worlds, "max_level" => 15} = path |> File.read!() |> Jason.decode!()
+    worlds
+  end
+
+  test "every spawn of a training teleporter in the level 1-15 worlds is a walk-in pad", %{
+    pads: pads
+  } do
+    spawned =
+      for {world, %{training: list}} <- pads,
+          {creature_id, guid} <- list,
+          do: {world, creature_id, guid}
+
+    indexed =
+      for {world, %{pads: list}} <- pads,
+          pad <- list,
+          into: MapSet.new(),
+          do: {world, pad.creature_id, pad.guid}
+
+    for spawn <- spawned,
+        do: assert(MapSet.member?(indexed, spawn), "#{inspect(spawn)} is not a pad")
+
+    # Both factions' teleporters, in both of each faction's zones (Algoroc and Celestion,
+    # Deradune and Ellevar): two spawns of each, of the world data or (71103) the designed spawns.
+    for creature_id <- @training do
+      worlds = for {world, ^creature_id, _guid} <- spawned, do: world
+      assert length(worlds) == 2, "#{creature_id}: #{length(worlds)} spawns, expected 2"
+    end
+  end
+
+  test "every walk-in pad of the level 1-15 worlds leads into another world, with an arrival, at its minimum level",
+       %{pads: pads} do
+    all = for {world, %{pads: list}} <- pads, pad <- list, do: {world, pad}
+    assert all != []
+
+    for {world, pad} <- all do
+      where = "#{pad.creature_id} (unit #{pad.guid}) in world #{world}"
+      assert {:ok, %{direction: :enter} = portal} = Instances.portal(pad.creature_id), where
+      assert portal.world_id != world, where
+      assert Rules.instanced?(portal.world_id), where
+
+      # A character at the portal's minimum level is let through (the level checked is the
+      # character's level now, not at its world entry).
+      {min, _max} = portal.levels || {0, 0}
+      assert Rules.level_ok?(portal.levels, max(min, 1)), where
+
+      # The arrival the teleport takes (Instances.destination: the start for this portal).
+      doc = BezgelorData.Instances.for_world(portal.world_id)
+      assert %{position: {_, _, _}} = BezgelorData.Instances.start(doc, pad.creature_id), where
+
+      if pad.creature_id in @training do
+        assert portal.world_id == @training_room, where
+        assert portal[:dialog] == false, "#{where} opens a game mode dialog"
+
+        assert %{"for_portal" => _} =
+                 Enum.find(doc["entrances"], &(&1["for_portal"] == pad.creature_id)),
+               where
+      end
+    end
+  end
+
+  test "stepping onto each walk-in pad of the level 1-15 worlds uses that pad, and walking beside it does not",
+       %{pads: pads} do
+    # The Support Training quests taken, so the pads they show (71103: Creature2
+    # prerequisiteIdVisibility 38061, 10037 or 10069) are in view.
+    MemoryStore.reset(@character_id)
+    on_exit(fn -> MemoryStore.reset(@character_id) end)
+
+    for quest_id <- CombatTrainingRoom.quests(),
+        do:
+          MemoryStore.save_quest(@character_id, %{
+            id: quest_id,
+            state: 1,
+            flags: 2,
+            objectives: [0, 0, 0, 0],
+            reset: nil
+          })
+
+    for {world, %{zone: zone, pads: list}} <- pads, list != [] do
+      guid = enter(zone, approach(hd(list), list))
+
+      for pad <- list do
+        where = "#{pad.creature_id} (unit #{pad.guid}) in world #{world}"
+        beside = approach(pad, list)
+
+        # Beside it (outside the trigger and its re-arm margin, clear of the others), walking
+        # about: the zone sees a move only when the position changes, and its first sight of the
+        # player arms the pads it is outside of.
+        {bx, by, bz} = beside
+        Instance.player_moved(zone, guid, beside, nil)
+        Instance.player_moved(zone, guid, {bx, by + 0.25, bz}, nil)
+        refute_receive {:use_portal, _}, 100, where
+
+        # Onto it: this pad, not a neighbour.
+        Instance.player_moved(zone, guid, pad.position, nil)
+        assert_receive {:use_portal, unit}, 2_000, where
+        assert unit == pad.guid, "#{where}: stepping onto it used unit #{unit}"
+        refute_receive {:use_portal, _}, 100, where
+      end
+
+      {:ok, _} = Instance.leave(zone, guid)
+    end
+  end
+
+  # A point 6 units from `pad`, clear of every pad's trigger and re-arm sphere.
+  defp approach(pad, pads) do
+    {x, y, z} = pad.position
+    clear = PortalPads.radius() + Teleporters.rearm_margin()
+
+    [
+      {6.0, 0.0},
+      {-6.0, 0.0},
+      {0.0, 6.0},
+      {0.0, -6.0},
+      {4.3, 4.3},
+      {-4.3, 4.3},
+      {4.3, -4.3},
+      {-4.3, -4.3}
+    ]
+    |> Enum.map(fn {dx, dz} -> {x + dx, y, z + dz} end)
+    |> Enum.find(fn point -> Enum.all?(pads, &(distance(&1.position, point) > clear)) end) ||
+      flunk("no clear approach to #{pad.creature_id} at #{inspect(pad.position)}")
+  end
+
+  defp distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by) + (az - bz) * (az - bz))
+
+  # The test process is the player's connection: it receives `{:use_portal, unit}`.
+  defp enter(zone, position) do
+    player = %Entity{
+      guid: EntityId.player(@character_id),
+      type: :player,
+      name: "Pathfinder",
+      level: 15,
+      position: position,
+      rotation: {0.0, 0.0, 0.0},
+      health: 2000,
+      max_health: 2000
+    }
+
+    character = %{
+      id: @character_id,
+      class: 3,
+      race: 1,
+      level: 15,
+      total_xp: 60_000,
+      faction_id: 167,
+      name: "Pathfinder"
+    }
+
+    :ok = Instance.enter(zone, player, character, self())
+    EntityId.player(@character_id)
+  end
+end
