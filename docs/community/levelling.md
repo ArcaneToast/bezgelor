@@ -120,30 +120,30 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
-| 2 | Medic | stopped at 6 | not run yet | 2 | 27 |
-| 3 | Stalker | stopped at 6 | not run yet | 2 | 27 |
-| 4 | Engineer | stopped at 6 | not run yet | 4 | 31 |
+| 2 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
+| 3 | Medic | stopped at 6 | not run yet | 2 | 27 |
+| 4 | Stalker | stopped at 6 | not run yet | 2 | 27 |
 | 5 | Esper | stopped at 6 | not run yet | 8 | 31 |
 | 6 | Spellslinger | stopped at 6 | not run yet | 9 | 30 |
 
 ### Awards
 
 * **Fastest to 15:** Warrior (Dominion), in 2 h 25 min. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Most kills:** Warrior (Dominion), 374 kills. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Fewest deaths (on a run that reached 15):** Warrior (Dominion), 10 deaths. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Quest machine:** Warrior (Dominion), 185 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 386020 damage. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Most kills:** Engineer (Dominion), 420 kills. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Fewest deaths (on a run that reached 15):** Engineer (Dominion), 9 deaths. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Quest machine:** Engineer (Dominion), 186 quests completed. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 424776 damage. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Unluckiest:** Warrior (Dominion), 10 deaths. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 2315 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 404182 damage.
-The best critical-hit rate was Engineer, at 9% of 1191 hits.
+The ability that hit the most times was Pulse Blast - Damage, with 3505 hits.
+The ability that did the most damage in total was Pulse Blast - Damage, with 424776 damage.
+The best critical-hit rate was Warrior, at 8% of 8983 hits.
 Skeech Scratcher won the most fights against the bots, 4 of them.
-The quest that took longest was Shellshock!, at 7 min (Spellslinger, Exile).
-The fastest level-up was Medic (Exile), from level 4 to 5 in 3 min.
-Across these runs: 358 quests completed, 841 creatures killed, 4.9 h played.
+The quest that took longest was Trespassers Will Be Violated, at 8 min (Engineer, Dominion).
+The fastest level-up was Engineer (Dominion), from level 3 to 4 in 3 min.
+Across these runs: 544 quests completed, 1261 creatures killed, 7.4 h played.
 
 ## Levels 15–30
 

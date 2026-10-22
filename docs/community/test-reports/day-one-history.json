@@ -1926,6 +1926,30 @@
       "blockers": 3,
       "issues": [],
       "report": "day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "57a78aa2",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 9028.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 9,
+      "quests_completed": 186,
+      "quests_attempted": 207,
+      "blockers": 23,
+      "issues": [
+        92,
+        158,
+        353
+      ],
+      "report": "day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.json"
     }
   ]
 }
