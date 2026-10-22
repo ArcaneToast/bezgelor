@@ -130,14 +130,12 @@ defmodule BezgelorWorld.DayOne.Knowledge do
           (creatures ++ objects ++ designed)
           |> Enum.filter(&is_integer(Map.get(&1, :creature_id)))
           |> Enum.group_by(& &1.creature_id, fn s ->
-            %{
-              difficulty_id: creature_difficulty(s.creature_id),
+            spawn_record(s, %{
               position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
-              respawn_ms: Map.get(s, :respawn_time_ms, 0) || 0,
               area_id: Map.get(s, :area_id, 0) || 0,
               entity_type: Map.get(s, :entity_type, 0),
               live: s.live
-            }
+            })
           end)
           |> Map.merge(tutorial_spawns(world_id), fn _cid, a, b -> a ++ b end)
           |> Map.merge(instance_spawns(world_id), fn _cid, a, b -> a ++ b end)
@@ -159,9 +157,7 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       instance ->
         instance
         |> BezgelorData.Instances.spawns(:normal)
-        |> Enum.group_by(& &1.creature_id, fn s ->
-          %{position: s.position, area_id: 0, entity_type: 0, live: true}
-        end)
+        |> Enum.group_by(& &1.creature_id, &spawn_record(&1, %{position: &1.position}))
     end
   end
 
@@ -172,15 +168,29 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       %{spawns: spawns} ->
         spawns
         |> Enum.filter(&is_integer(&1.creature_id))
-        |> Enum.group_by(& &1.creature_id, fn s ->
-          %{position: s.position, area_id: 0, entity_type: 0, live: true}
-        end)
+        |> Enum.group_by(& &1.creature_id, &spawn_record(&1, %{position: &1.position}))
 
       _ ->
         %{}
     end
   rescue
     _ -> %{}
+  end
+
+  # One spawn's record, the same keys from every source (`respawn_window/2` and
+  # `unit_reuse_window/2` read them all): the instance and tutorial spawns had no
+  # respawn_ms or difficulty_id, and five Exile runs crashed at level 6 on the missing key.
+  defp spawn_record(s, fields) do
+    Map.merge(
+      %{
+        difficulty_id: creature_difficulty(s.creature_id),
+        respawn_ms: Map.get(s, :respawn_time_ms, 0) || 0,
+        area_id: 0,
+        entity_type: 0,
+        live: true
+      },
+      fields
+    )
   end
 
   @doc "Spawns of any of `creature_ids` in the world: [{creature_id, spawn}]."
