@@ -57,6 +57,7 @@ import collections
 import json
 import math
 import os
+import re
 DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('~/.local/share'), 'bezgelor')  # external inputs live here by default
 import sys
 
@@ -243,7 +244,7 @@ def main():
             real = data in creatures and not (name(data) or '').startswith('[TEMPLATE]')
             return 'kill', list(dict.fromkeys(([data] if real else members(data)) + members(tg)))
         if t == 5 and tg != 0:
-            return 'activate', list(dict.fromkeys(named(data, tg) + members(tg)))
+            return 'activate', list(dict.fromkeys(named(data, tg) + members(tg) + linked_vehicles(o)))
         if t in ACTIVATE and named(data, tg):
             return 'activate', named(data, tg)
         if t in ACTIVATE_GROUP:
@@ -264,6 +265,15 @@ def main():
         if t == 4 and tg != 0:
             return 'activate', members(tg)
         return None, []
+
+    def linked_vehicles(o):
+        """Vehicles (Creature2 CreationTypeEnum 3 or 9 with a UnitVehicle) the objective's text names: boarding
+        one is how the objective is done, whatever its TargetGroup holds ("Hop on $(creature=69791) for a tour of
+        Illium", 18912, whose TargetGroup 12582 holds only the tour's sights; 9898's holds its Grinder too)."""
+        text = texts.get(str(o.get('localizedTextIdFull') or 0)) or ''
+        return [cid for cid in map(int, re.findall(r'\$\(creature=(\d+)\)', text))
+                if cid in creatures and creatures[cid].get('CreationTypeEnum') in (3, 9)
+                and creatures[cid].get('unitVehicleId')]
 
     def has_activate(cid):
         c = creatures.get(cid)
