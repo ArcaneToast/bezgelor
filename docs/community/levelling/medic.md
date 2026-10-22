@@ -10,30 +10,28 @@ Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
-| Dominion | 1 | 0 | — | 11 | 97 | 470 | 2.6 h |
+| Exile | 1 | 0 | — | 2 | 27 | 84 | 0.3 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 5 s | 8 s |
+| 3 | 6 s | 8 s |
 | 4 | 6 min | 2 min |
-| 5 | 9 min | 10 min |
-| 6 | 11 min | 21 min |
-| 7 | 19 min | 30 min |
-| 8 | 23 min | 38 min |
-| 9 | 32 min | 50 min |
-| 10 | 38 min | 1 h 2 min |
-| 11 | 43 min | 1 h 10 min |
-| 12 | 50 min | 1 h 18 min |
-| 13 | 1 h | 1 h 31 min |
-| 14 | 1 h 11 min | — |
-| 15 | 1 h 21 min | — |
+| 5 | 10 min | 10 min |
+| 6 | 16 min | 21 min |
+| 7 | — | 30 min |
+| 8 | — | 38 min |
+| 9 | — | 50 min |
+| 10 | — | 1 h 2 min |
+| 11 | — | 1 h 10 min |
+| 12 | — | 1 h 18 min |
+| 13 | — | 1 h 31 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). No heal to hand: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** Crash: 1 time. A path mission would not finish: 1 time.
 
 **Dominion.** Turn in refused: 35 times (A Daring Escape, Heightened Security, Glitterfur Assistance). A path mission would not finish: 14 times. Event not finished: 4 times. An objective would not count: 2 times (Sobering Up, Stick It to Them!). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,25 +41,18 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1428 | 5% | 171789 |
-| Atomize | damage | 519 | 8% | 95203 |
-| Devastator Probes - T. Detonate | damage | 458 | 5% | 85113 |
-| Devastator Probes - T. Detonate | damage | 415 | 4% | 77729 |
-| Devastator Probes - T. Detonate | damage | 362 | 4% | 68170 |
-| Discharge | damage | 1264 | 6% | 62203 |
-| Devastator Probes - T. Detonate | damage | 328 | 3% | 62013 |
-| Devastator Probes - T. Detonate | damage | 276 | 6% | 53324 |
-| Gamma Rays - Left Line | damage | 436 | 4% | 52090 |
-| Gamma Rays - Right Line | damage | 422 | 3% | 50593 |
-| Fissure - Proxy | damage | 485 | 5% | 48225 |
-| Mending Probes - HoT | heal | 1002 | 6% | 30720 |
-| Discharge | damage | 1179 | 4% | 29804 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Crisis Wave | heal | 86 | 5% | 21500 |
-| Paralytic Surge | damage | 278 | 4% | 18880 |
-| Emission | heal | 194 | 6% | 8307 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 24 | 0% | 4405 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 7 | 14% | 883 |
+| Gamma Rays | damage | 262 | 7% | 14682 |
+| Discharge | damage | 517 | 5% | 8581 |
+| Atomize | damage | 47 | 6% | 4563 |
+| Gamma Rays - Left Line | damage | 80 | 5% | 4137 |
+| Devastator Probes - T. Detonate | damage | 38 | 16% | 4130 |
+| Devastator Probes - T. Detonate | damage | 30 | 10% | 3320 |
+| Gamma Rays - Right Line | damage | 61 | 3% | 3026 |
+| Fissure - Proxy | damage | 39 | 0% | 2084 |
+| Paralytic Surge | damage | 62 | 5% | 1893 |
+| Devastator Probes - T. Detonate | damage | 18 | 6% | 1860 |
+| Devastator Probes - T. Detonate | damage | 12 | 8% | 1250 |
+| Devastator Probes - T. Detonate | damage | 10 | 10% | 1054 |
 
 **Dominion**
 
@@ -88,6 +79,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-22 | bot 5 | 57a78aa2 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 2 | 27 | 2 | [report](../test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-21 | bot 3 | 25273619 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 11 | 97 | 57 | [report](../test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 1 h 21 min | 15 | 5 | 188 | 20 | [report](../test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | reached 15 in 1 h 28 min | 15 | 6 | 186 | 8 | [report](../test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
@@ -102,7 +94,7 @@ Totals across 1 run of the current bot.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 13 (Dominion) on 2026-10-21. [report](../test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md)
+* **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
 

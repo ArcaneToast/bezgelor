@@ -119,32 +119,28 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Stalker | 15 in 3 h 42 min | stopped at 11 | 67 | 303 |
-| 2 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
-| 3 | Medic | not run yet | stopped at 13 | 11 | 97 |
-| 4 | Esper | stopped at 11 | stopped at 13 | 88 | 175 |
-| 5 | Engineer | stopped at 11 | stopped at 13 | 101 | 181 |
+| 1 | Medic | stopped at 6 | not run yet | 2 | 27 |
+| 2 | Engineer | not run yet | not run yet | — | — |
+| 3 | Esper | not run yet | not run yet | — | — |
+| 4 | Spellslinger | not run yet | not run yet | — | — |
+| 5 | Stalker | not run yet | not run yet | — | — |
 | 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Stalker (Exile), in 3 h 42 min. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
-* **Most kills:** Medic (Dominion), 470 kills. [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md)
-* **Fewest deaths (on a run that reached 15):** Spellslinger (Dominion), 31 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
-* **Quest machine:** Stalker (Exile), 203 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
-* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 436691 damage. [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md)
-* **Healer of the round:** Esper (Exile), 215244 healing done. [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md)
-* **Unluckiest:** Engineer (Exile), 60 deaths. [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md)
+* **Most kills:** Medic (Exile), 84 kills. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Quest machine:** Medic (Exile), 27 quests completed. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Hardest hitter:** Medic (Exile), Gamma Rays, 14682 damage. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Unluckiest:** Medic (Exile), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 10224 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 719259 damage.
-The best critical-hit rate was Spellslinger, at 7% of 14950 hits.
-Vitara Elemental won the most fights against the bots, 15 of them.
-The quest that took longest was The Protectors of Celestion, at 35 min (Esper, Exile).
-The fastest level-up was Medic (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 942 quests completed, 2867 creatures killed, 30.2 h played.
+The ability that hit the most times was Discharge, with 517 hits.
+The ability that did the most damage in total was Gamma Rays, with 14682 damage.
+The best critical-hit rate was Medic, at 6% of 1176 hits.
+The quest that took longest was More Important Than Revenge, at 4 min (Medic, Exile).
+The fastest level-up was Medic (Exile), from level 4 to 5 in 3 min.
+Across these runs: 27 quests completed, 84 creatures killed, 0.3 h played.
 
 ## Levels 15–30
 
@@ -165,7 +161,7 @@ No runs yet: this band comes after the first release.
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
-| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
+| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
 
