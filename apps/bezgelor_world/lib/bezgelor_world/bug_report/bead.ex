@@ -7,7 +7,7 @@ defmodule BezgelorWorld.BugReport.Bead do
   level 3" and the report number. Staff open the report number in the portal for the rest.
   The player's own words are kept (the `/c bug` intro tells the player the developers read them).
 
-  Labels: `player-report`, `area-<area>`, `source-<chat|client_window>`, and `quest-<id>` when the
+  Labels: `player-report`, `area-<area>`, `source-<chat|client_window|field_kit>`, and `quest-<id>` when the
   report names a quest. The external reference `bugreport:<id>` links the bead to the report and
   lets the sync job find a bead it created before a crash.
   """

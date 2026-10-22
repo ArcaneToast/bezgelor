@@ -5227,6 +5227,29 @@ stored, the conversation, the tracker, the replies) is our design.
   `bugs.view_report`) and `bugs.manage` (run the sync, audited, `bugs.sync`). Super Admin
   and Admin hold both. Where: `seeds/permissions.exs`, `seeds/roles.exs`. Status: designed.
 
+## The Field Kit addon (ICComm requests)
+
+Design: `docs/design/field-kit.md`. ICComm is the client's (docs/research/2026-10-22-addon-channel.md);
+the channel name, the protocol and every limit below are ours.
+
+- **Channel `BezgelorFieldKit`, Global, one id per player.** Any other name or type is refused
+  with `BadName`; nothing is relayed between players. Why: the channel is a private line to the
+  server, not a chat. Where: `BezgelorWorld.FieldKit`, `Handler.FieldKitHandler`. Status: designed.
+- **Requests: at most 30 in 10 seconds per player**, the rest answered `throttled`. Why: a
+  window's clicks never come near it; a script looping on a teleport does. Where:
+  `Handler.FieldKitHandler` (`@max_per_window`, `@window_ms`). Status: designed, to tune.
+- **A request is at most 8 KiB.** Why: the longest real request (a bug report of 500 characters
+  with its fields) is under 1 KiB; the client could send 50000 characters. Where:
+  `FieldKit.Protocol` (`@max_request_bytes`). Status: designed.
+- **Addon timeouts: 8 s for the channel to open, three tries, 12 s per request, 45 s for a
+  quest setup.** Why: a join is answered at once by a server that has the Field Kit; a setup
+  can wait on a zone and a teleport. Where: `addons/BezgelorFieldKit/Config.lua`. Status:
+  designed, to tune.
+- **Quest setup order: reset, level, prep, add, travel; a failed step stops the rest; the level
+  is only raised; `level` alone is the quest's `preq_level` (at least 1).** Why: the order a
+  tester does it by hand; a step after a failed one would test the wrong state. Where:
+  `BezgelorWorld.QuestSetup`. Status: designed.
+
 ## Login notices (character select and in game)
 
 Design: `docs/design/login-notices.md`; research: `docs/research/2026-10-13-welcome-window.md`.

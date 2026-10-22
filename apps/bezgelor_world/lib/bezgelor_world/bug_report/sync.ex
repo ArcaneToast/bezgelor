@@ -148,6 +148,13 @@ defmodule BezgelorWorld.BugReport.Sync do
                 to: status,
                 bead_id: updated.bead_id
               })
+
+              # A player with the Field Kit open sees it at once; the reply mail still follows.
+              BezgelorWorld.FieldKit.push(updated.character_id, "bug.status", %{
+                report_id: updated.id,
+                status: status,
+                status_text: BezgelorDb.Schema.BugReport.status_text(status)
+              })
             end
 
             {updated, if(previous != status, do: %{summary | changed: summary.changed + 1}, else: summary)}

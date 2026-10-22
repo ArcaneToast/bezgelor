@@ -88,7 +88,7 @@ defmodule BezgelorWorld.BugReport.Reports do
   @doc """
   File a report for the player whose connection session is `session`.
 
-  `attrs` (atom keys): `:source` (`"chat"` or `"client_window"`), `:area`, `:issue`,
+  `attrs` (atom keys): `:source` (`"chat"`, `"client_window"` or `"field_kit"`), `:area`, `:issue`,
   `:subcategory_id`, `:quest_id`, `:target_creature_id`, `:ability_id`, `:description`.
   Returns `{:ok, report}` or `{:error, :too_soon | :rate_limited | :empty | :too_long | :no_account}`.
   """

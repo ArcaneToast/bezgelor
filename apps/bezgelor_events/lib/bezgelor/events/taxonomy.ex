@@ -491,7 +491,7 @@ defmodule Bezgelor.Events.Taxonomy do
     # ---- player bug reports (BezgelorWorld.BugReport; docs/design/bug-reports.md) ----------
     {:bug_reported, "bug.reported", :system, :event,
      subject: :bug_report,
-     doc: "A player filed a bug report. `source` (chat, client_window), `area`, `quest_id`, `length` (never the text)."},
+     doc: "A player filed a bug report. `source` (chat, client_window, field_kit), `area`, `quest_id`, `length` (never the text)."},
     {:bug_cancelled, "bug.cancelled", :system, :event,
      visibility: :admin, doc: "A `/c bug` conversation ended without a report. `reason` (cancelled, expired), `step`."},
     {:bug_refused, "bug.refused", :system, :event,

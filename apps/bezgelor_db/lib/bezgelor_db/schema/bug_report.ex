@@ -1,6 +1,7 @@
 defmodule BezgelorDb.Schema.BugReport do
   @moduledoc """
-  A bug report a player filed from the game (`/c bug` or the client's Report a Bug window); see
+  A bug report a player filed from the game (`/c bug`, the client's Report a Bug window or the Field
+  Kit addon's bug wizard, `source` chat, client_window or field_kit); see
   `BezgelorDb.BugReports` and docs/design/bug-reports.md.
 
   `status` is the player-facing state: `received` (stored, not yet in the tracker), `filed` (a
@@ -9,7 +10,7 @@ defmodule BezgelorDb.Schema.BugReport do
   use Ecto.Schema
   import Ecto.Changeset
 
-  @sources ~w(chat client_window)
+  @sources ~w(chat client_window field_kit)
   @statuses ~w(received filed confirmed fixed wont_fix duplicate closed)
   # The longest description the client's own window accepts (ErrorDialog.lua: > 500 disables the button).
   @max_description 500

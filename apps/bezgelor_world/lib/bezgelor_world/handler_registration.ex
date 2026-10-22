@@ -72,6 +72,10 @@ defmodule BezgelorWorld.HandlerRegistration do
     # The client's Report a Bug and Report Player windows (BezgelorWorld.BugReport)
     {:client_report_bug, BezgelorWorld.Handler.BugReportHandler.Window},
     {:client_incident_report, BezgelorWorld.Handler.BugReportHandler.Incident},
+    # Addon channels (ICComm): the Field Kit addon's private line (BezgelorWorld.FieldKit)
+    {:client_ic_comm_channel_join, BezgelorWorld.Handler.FieldKitHandler.Join},
+    {:client_ic_comm_message, BezgelorWorld.Handler.FieldKitHandler.Message},
+    {:client_ic_comm_channel_not_joined, BezgelorWorld.Handler.FieldKitHandler.NotJoined},
     # Inventory (NexusForever Handler/Item)
     {:client_item_move, ItemMoveHandler},
     {:client_item_split, ItemSplitHandler},

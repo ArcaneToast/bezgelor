@@ -70,6 +70,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Mail.Service,
       # Player bug reports: recent casts and targets, the log buffer, the br sync job
       BezgelorWorld.BugReport.Supervisor,
+      # The connections whose Field Kit addon has its channel open, for pushes (a Registry)
+      BezgelorWorld.FieldKit,
       # Login notices: sends the active notices a few seconds after a login (docs/design/login-notices.md)
       BezgelorWorld.Notices,
       # When each character may use /c stuck again (an ETS table that outlives zone changes)

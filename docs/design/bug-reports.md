@@ -42,7 +42,7 @@ SQLite plus a JSONL export. It was set up with `br init --prefix bz`, so bead id
 * Beads are committed, so they are public if the repository is. A bead never holds the
   character's name, the account or any address (see "Privacy").
 
-## Two doors, one report
+## Three doors, one report
 
 ### 1. `!bug`: a guided chat conversation
 
@@ -103,6 +103,15 @@ and the text. The handler (`BezgelorWorld.Handler.BugReportHandler.Window`) turn
 of source `client_window`, area from the subcategory (`Categories`), and tells the player with
 a system chat line, since no server message answers it. Same context, same rate limit, same
 pipeline.
+
+### 3. The Field Kit add-on's wizard
+
+Players who install the Bezgelor Field Kit ([field-kit.md](field-kit.md)) get a step-by-step window
+that asks what `!bug` asks (area, quest and problem, ability, creature, words) and sends one
+`bug.submit` request over the add-on's private channel. `BezgelorWorld.FieldKit.Requests` files it
+through the same `Reports.file/3`, as source `field_kit`, and answers with the report's number;
+a status change later reaches the window as a push. The add-on is optional: `!bug` (`/c bug`) does
+everything it does.
 
 `ClientIncidentReport` (0x06C5) is the **Report Player** window, not a bug report (spam, bot,
 cheat, AFK about another player). It is decoded and put on the event stream as `player.reported`
