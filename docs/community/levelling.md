@@ -121,10 +121,10 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
 | 2 | Medic | stopped at 6 | not run yet | 2 | 27 |
-| 3 | Engineer | stopped at 6 | not run yet | 4 | 31 |
-| 4 | Esper | stopped at 6 | not run yet | 8 | 31 |
-| 5 | Spellslinger | stopped at 6 | not run yet | 9 | 30 |
-| 6 | Stalker | not run yet | not run yet | — | — |
+| 3 | Stalker | stopped at 6 | not run yet | 2 | 27 |
+| 4 | Engineer | stopped at 6 | not run yet | 4 | 31 |
+| 5 | Esper | stopped at 6 | not run yet | 8 | 31 |
+| 6 | Spellslinger | stopped at 6 | not run yet | 9 | 30 |
 
 ### Awards
 
@@ -143,7 +143,7 @@ The best critical-hit rate was Engineer, at 9% of 1191 hits.
 Skeech Scratcher won the most fights against the bots, 4 of them.
 The quest that took longest was Shellshock!, at 7 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 4 to 5 in 3 min.
-Across these runs: 331 quests completed, 761 creatures killed, 4.6 h played.
+Across these runs: 358 quests completed, 841 creatures killed, 4.9 h played.
 
 ## Levels 15–30
 
@@ -166,6 +166,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
 
 <!-- levelling:generated:end -->
