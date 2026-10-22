@@ -152,6 +152,12 @@
     "vehicle_routes"
    ]
   },
+  "escort_routes.json": {
+   "area": "Quests: Escort and tour routes",
+   "sections": [
+    "escort_routes"
+   ]
+  },
   "spell_effect_overrides.json": {
    "area": "Open world and spawns: Speed pads",
    "sections": [

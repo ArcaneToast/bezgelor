@@ -118,6 +118,8 @@ defmodule BezgelorData.Store do
     :taxi_vehicles,
     # The route each quest vehicle flies with its rider (derived, designed)
     :vehicle_routes,
+    # The escort and tour objectives and the routes their units walk (derived, designed)
+    :escort_routes,
     # Designed changes to single Spell4Effects rows (merged in get_spell4_effects/1)
     :spell_effect_overrides,
     # Spawn data
@@ -671,6 +673,18 @@ defmodule BezgelorData.Store do
   """
   @spec get_vehicle_route(non_neg_integer()) :: {:ok, map()} | :error
   def get_vehicle_route(creature_id), do: get(:vehicle_routes, creature_id)
+
+  @doc """
+  The escort or tour objective QuestObjective `objective_id` and its route
+  (`priv/data/escort_routes.json`, `tools/escort_routes/generate.py`; `BezgelorWorld.Escorts`),
+  or `:error`.
+  """
+  @spec get_escort_route(non_neg_integer()) :: {:ok, map()} | :error
+  def get_escort_route(objective_id), do: get(:escort_routes, objective_id)
+
+  @doc "Every escort and tour objective (`get_escort_route/1`'s records)."
+  @spec escort_routes() :: [map()]
+  def escort_routes, do: list(:escort_routes)
 
   # Speed pads and holorings (designed, `priv/data/speed_pads.json`; see
   # `BezgelorWorld.Zone.SpeedPads`)
@@ -2680,6 +2694,8 @@ defmodule BezgelorData.Store do
       fn -> load_taxi_vehicles() end,
       # The quest vehicles' routes (BezgelorWorld.VehicleRoutes)
       fn -> load_vehicle_routes() end,
+      # The escort and tour objectives' routes (BezgelorWorld.Escorts)
+      fn -> load_escort_routes() end,
       fn -> load_spell_effect_overrides() end,
       # The creature that drops a quest's starter item (designed)
       fn -> load_quest_starter_drops() end,
@@ -3367,6 +3383,21 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load vehicle routes: #{inspect(reason)}")
+    end
+  end
+
+  defp load_escort_routes do
+    table_name = table_name(:escort_routes)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("escort_routes.json")) do
+      {:ok, data} ->
+        routes = Map.get(data, :escort_routes, [])
+        :ets.insert(table_name, Enum.map(routes, &{Map.get(&1, :objective_id), &1}))
+        Logger.debug("Loaded #{length(routes)} escort routes")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load escort routes: #{inspect(reason)}")
     end
   end
 

@@ -1,0 +1,498 @@
+#!/usr/bin/env python3
+"""The routes of the 1-15 quests' escort and tour objectives (`apps/bezgelor_data/priv/data/escort_routes.json`,
+bez-yvb).
+
+Some objectives ask the player to go with a unit that moves: "Escort $(creature=32509) as he explores the
+excavation site" (6878), "Escort the $(creature=20063) to its post" (5101), "Wait for a $(creature=19387) to
+detonate antitank mines" (4762), "Take the first tour of Thayd" (9898, on the tour's Grinder). No client table
+says how such an objective is done: the type is the plain ActivateEntity (5) or SucceedCSI (12), the target a
+TargetGroup or a creature, and no Creature2, Spline2 or QuestObjective column names a route. The client's
+Spline2 table holds splines nothing else uses, and for most of these one starts where the unit stands and
+ends where the objective goes (docs/research/2026-10-22-escort-routes.md).
+
+The objectives (of a quest of conLevel 1 to MAX_LEVEL):
+
+  * `ride`: an objective of a quest vehicle's quest (`vehicle_routes.json`) that comes after the boarding
+    objective and names the vehicle (its TargetGroup, `data` or a `$(creature=ID)` link), shares the boarding
+    objective's TargetGroup, or has a map marker within END_RANGE of where the vehicle's route ends ("Take the
+    first tour of Thayd", 18896; "Ride the Hoverbike to your destination", 12984; "Travel with the Greenbough
+    Guardian to Woodhaven", 11579). It is done when the ride ends; its route is the vehicle's.
+  * `escort` and `watch`: an objective whose full or short text says "escort", "follow", "tour" or "travel
+    with" (`escort`: the player goes with the unit), or "wait for <unit> to" (`watch`: the player waits while it
+    goes, 4762), that is not a ride, not the boarding of a vehicle, not of a kind that is credited by arriving
+    already (TalkTo 3, EnterZone 17, TalkToTargetGroup 18, EnterArea 22), a kill (2, 8, 15, 16, 46: 6588's
+    hidden "Escort Lifter" row) or a checklist (10, 13, 14: the capitals' Tour Holoprojectors), and whose text is
+    not about a trail, a cable or a signature (the Scent Trail of 3167) nor "for escort" (7018 secures a
+    prisoner). Its unit is one the objective names (TargetGroup members, `data`, `$(creature=ID)` links): the
+    first whose Creature2 description names the quest ("Q5014"), else the first. It walks the route from `start`
+    to `destination`, and the objective is done when it arrives.
+
+Rule `spline` (derived), for an escort or a watch: a Spline2 of the world that no TaxiRoute and no captured
+creature uses, with no camera field of view, at least MIN_LENGTH long, whose first travelled node is within
+START_RANGE (sideways) of an anchor and whose last is within reach of a place the objective goes. The places:
+the objective's own map markers, a later objective's, the quest's receiver location, a following quest's
+(`tools/vehicle_routes/generate.py` `targets`), each reached within END_RANGE or its WorldLocation2 radius if
+larger (the Spatial Anomaly's 40764 is 40 m wide); and the captured spawns of units whose Creature2 description
+names the quest, within END_RANGE (the Pack Kurg's 4323 ends between the two "Supply Handler - Q4749" of
+Tempest Refuge). The anchors, best first: the captured spawns (NexusForever's world data) of the objective's
+units, of the quest's givers and of the units of its earlier objectives; the map markers of the objective and
+of the earlier ones (where the player meets the unit); the designed spawns of its units. Of several, the
+nearest start, then the nearest end. A watch whose unit has no captured spawn may start anywhere: the spline
+that ends nearest a place the objective goes.
+
+Rule `designed` (guess), with no such spline: a straight line from a captured spawn of the unit, else the
+marker of the latest earlier objective (where the player finds it: "Find Myyn Longweed" comes before "Help him
+escape", 8816), else the first anchor, to the objective's own marker (the first more than START_RANGE from the anchor), else a later objective's, else the quest's receiver
+location, a point every STEP: at the terrain's height (`BEZGELOR_TERRAIN_DIR`) when both ends stand within
+GROUND of it, else straight between the two ends' heights (a cave or a structure the height map does not
+have). With no terrain file for the world or no anchor, no route.
+
+`speed` (u/s, derived): the unit's model's `walkLand` (Creature2ModelInfo) times its MoveSpeedMultiplier
+(Creature2OverrideProperties, UnitProperty2 100); WALK for a unit with no model row (the most common walkLand).
+
+`events`: a node of the spline with an `eventId` (Spline2Node) beside which (EVENT_RANGE, sideways) a unit of
+another, hidden objective of the quest stands (QuestObjective flags 0x8: the player has no other way to do it): when the escort reaches that node the player uses that unit (6878's
+hidden checklist "invis - updates checklist" of the five Strange Panels, whose five node events are each 6 to
+8 m from one of them).
+
+    python3 -I tools/escort_routes/generate.py [--data DIR] [--terrain DIR] [--out FILE] [--check] [--report]
+
+`--check` exits 1 when the committed file would change (2 without the client tables). `--report` prints every
+objective's candidates.
+"""
+import argparse
+import importlib.util
+import json
+import math
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+
+
+def _vehicle_routes():
+    """tools/vehicle_routes/generate.py (its tables, `targets`, the terrain), under a name of its own."""
+    spec = importlib.util.spec_from_file_location('vehicle_routes_generate',
+                                                  os.path.join(ROOT, 'tools', 'vehicle_routes', 'generate.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+vr = _vehicle_routes()
+
+PRIV = vr.PRIV
+OUT = os.path.join(PRIV, 'escort_routes.json')
+VEHICLE_ROUTES = os.path.join(PRIV, 'vehicle_routes.json')
+
+MAX_LEVEL = 15
+START_RANGE = 30.0       # a route's first travelled node is this close to an anchor, sideways
+END_RANGE = 30.0         # ... its last this close to where the objective goes (or within the marker's radius)
+MIN_LENGTH = 50.0
+EVENT_RANGE = 10.0       # a node event uses a unit of the quest standing this close
+STEP = 10.0              # a designed route: a point every STEP
+GROUND = 3.0             # ... on the terrain when both its ends stand this close to it
+WALK = 3.0               # walkLand of a unit with no model row (the most common value)
+MOVE_SPEED = 100         # UnitProperty2 MoveSpeedMultiplier
+
+ESCORT_TEXT = re.compile(r'\b(escort|follow|tour)\b|\btravel with\b', re.I)
+WATCH_TEXT = re.compile(r'\bwait for (an? |the )?\$\(creature=\d+\) to\b', re.I)
+NOT_AN_ESCORT = re.compile(r'\b(trails?|cables?|signature)\b|\bfor escort\b', re.I)
+ARRIVAL_TYPES = {3, 17, 18, 22}
+KILL_TYPES = {2, 8, 15, 16, 46}
+CHECKLIST_TYPES = {10, 13, 14}
+CREATURE_LINK = re.compile(r'\$\(?creature= ?(\d+)\)?')
+# QuestObjectiveType whose `data` names a creature or a TargetGroup (not an area, a zone, an item or a quest).
+UNIT_DATA_TYPES = {2, 3, 5, 8, 9, 10, 12, 14, 15, 16, 18, 21, 23, 28, 32, 46}
+HIDDEN = 0x0008          # QuestObjectiveFlags: hidden
+
+
+class Tables(vr.Tables):
+    def __init__(self, d):
+        super().__init__(d)
+        self.groups = {g['ID']: g for g in vr.load(d, 'TargetGroup.json')}
+        self.overrides = {o['ID']: dict((p[0], p[1]) for p in o['properties'])
+                          for o in vr.load(d, 'Creature2OverrideProperties.json')}
+        self.captured = []
+        for z in vr.read_json(os.path.join(PRIV, 'creature_spawns.json'))['zone_spawns']:
+            for s in z['creature_spawns']:
+                self.captured.append((z['world_id'], s['creature_id'], tuple(s['position'])))
+        self.designed = [(s['world_id'], s['creature_id'], tuple(s['position']))
+                         for s in vr.read_json(os.path.join(PRIV, 'designed_spawns.json'))['spawns']]
+        self.givers = {}
+        for cid, c in self.creatures.items():
+            for k, v in c.items():
+                if k.startswith('questIdGiven') and v:
+                    self.givers.setdefault(v, []).append(cid)
+
+    def text(self, tid):
+        return self.texts.get(str(tid or 0), '')
+
+    def radius(self, wid):
+        return (self.locations.get(wid) or {}).get('radius') or 0.0
+
+    def tagged(self, cid, qid):
+        return re.search(r'\bQ%d\b' % qid, (self.creatures.get(cid) or {}).get('description') or '') is not None
+
+    def members(self, gid, seen=()):
+        g = self.groups.get(gid)
+        if not g or gid in seen:
+            return []
+        ms = [g.get('data%d' % i, 0) for i in range(7)]
+        ms = [m for m in ms if m]
+        if g['type'] in (1, 9):
+            return ms
+        if g['type'] in (10, 11):
+            return [x for m in ms for x in self.members(m, seen + (gid,))]
+        return []
+
+    def units(self, o):
+        """The creatures an objective names: its TargetGroup's, `data` (a creature, else a TargetGroup) and the
+        `$(creature=ID)` links of its text, in that order."""
+        out = list(self.members(o.get('targetGroupIdRewardPane') or 0))
+        data = (o.get('data') or 0) if o['type'] in UNIT_DATA_TYPES else 0
+        if data in self.creatures:
+            out.append(data)
+        elif data:
+            out += self.members(data)
+        for tid in (o.get('localizedTextIdFull'), o.get('localizedTextIdShort')):
+            out += [int(m) for m in CREATURE_LINK.findall(self.text(tid))]
+        return [c for c in dict.fromkeys(out) if c in self.creatures]
+
+    def speed(self, cid):
+        c = self.creatures.get(cid) or {}
+        m = self.models.get(c.get('creature2ModelInfoId') or 0)
+        walk = m.get('walkLand') if m else None
+        mult = self.overrides.get(cid, {}).get(MOVE_SPEED, 1.0)
+        what = ('Creature2ModelInfo %d walkLand %g' % (m['ID'], walk)) if walk else 'walk %g (no model row)' % WALK
+        if mult != 1.0:
+            what += ' times MoveSpeedMultiplier %g' % mult
+        return vr.r((walk or WALK) * mult, 3), what
+
+
+def vehicle_records():
+    return vr.read_json(VEHICLE_ROUTES)['vehicle_routes']
+
+
+def ride_of(t, rides, objectives, i, o, qid):
+    """The vehicle route whose ride objective `o` (index `i` of quest `qid`) is, or None, and why."""
+    for route in rides.get(qid, []):
+        if route['objective_id'] not in objectives or i <= objectives.index(route['objective_id']):
+            continue
+        board = t.objectives[route['objective_id']]
+        tg = o.get('targetGroupIdRewardPane') or 0
+        if route['creature_id'] in t.units(o):
+            return route, 'names the vehicle'
+        if tg and tg == (board.get('targetGroupIdRewardPane') or 0):
+            return route, 'shares its TargetGroup (%d)' % tg
+        for w in t.markers(o['ID']):
+            loc = t.location(w)
+            if loc and loc[0] == route['world_id'] and vr.h(loc[1], route['destination']) <= END_RANGE:
+                return route, 'its marker (WorldLocation2 %d) is where the route ends' % w
+    return None, None
+
+
+def escort_kind(t, o, boarding):
+    if o['ID'] in boarding or o['type'] in ARRIVAL_TYPES | KILL_TYPES | CHECKLIST_TYPES:
+        return None
+    text = ' '.join(t.text(o.get(k)) for k in ('localizedTextIdFull', 'localizedTextIdShort'))
+    if NOT_AN_ESCORT.search(text):
+        return None
+    if WATCH_TEXT.search(text):
+        return 'watch'
+    return 'escort' if ESCORT_TEXT.search(text) else None
+
+
+def anchors(t, world, qid, objectives, i, units):
+    """[(what, position)]: where an escort may start (see the docstring), best first, no place twice."""
+    out = []
+
+    def spawns(what, cids, rows):
+        for cid in cids:
+            out.extend(('%s %d' % (what, cid), p) for w, c, p in rows if w == world and c == cid)
+
+    spawns('the captured spawn of', units, t.captured)
+    spawns('the captured spawn of the quest giver', t.givers.get(qid, []), t.captured)
+    for o in objectives[:i]:
+        spawns('the captured spawn of', t.units(t.objectives[o]), t.captured)
+    for o in [objectives[i]] + objectives[:i]:
+        for wid in t.markers(o):
+            loc = t.location(wid)
+            if loc and loc[0] == world:
+                out.append(('the marker of objective %d (WorldLocation2 %d)' % (o, wid), loc[1]))
+    spawns('the designed spawn of', units, t.designed)
+    seen, unique = set(), []
+    for what, p in out:
+        if p not in seen:
+            seen.add(p)
+            unique.append((what, p))
+    return unique
+
+
+def goals_of(t, world, qid, oid, units):
+    """[(what, position, reach)]: where the objective goes (see the docstring)."""
+    out = [('%s (WorldLocation2 %d)' % (what, wid), p, max(END_RANGE, t.radius(wid)))
+           for what, wid, p, _rank in vr.targets(t, world, qid, oid)]
+    out += [('%d, a unit whose description names Q%d' % (c, qid), p, END_RANGE)
+            for w, c, p in t.captured if w == world and c not in units and t.tagged(c, qid)]
+    return out
+
+
+def candidates(t, world, at, goals, anywhere=False):
+    """Unused splines from `at` (anywhere: wherever they start) to a goal: dicts, best first."""
+    out = []
+    for sid, ns in t.nodes.items():
+        s = t.splines.get(sid)
+        if not s or s['worldId'] != world or sid in t.taxi_splines or sid in t.entity_splines:
+            continue
+        if any(n.get('fovy') for n in ns):
+            continue
+        tn = vr.travelled(ns)
+        if not tn:
+            continue
+        points = [vr.pos(n) for n in tn]
+        start = vr.h(at, points[0]) if at else 0.0
+        if (not anywhere and start > START_RANGE) or vr.length(points) < MIN_LENGTH:
+            continue
+        ends = sorted((vr.h(points[-1], p), what) for what, p, reach in goals if vr.h(points[-1], p) <= reach)
+        if ends:
+            out.append(dict(spline_id=sid, start=start, end=ends[0][0], goal=ends[0][1], points=points))
+    out.sort(key=lambda c: (round(c['start'], 3), round(c['end'], 3), c['spline_id']))
+    return out
+
+
+def node_events(t, world, qid, oid, spline_id):
+    """Node events beside a unit of another, hidden objective of the quest (see the docstring)."""
+    own = set(t.units(t.objectives[oid]))
+    others = {}
+    for o in t.quest_objectives(qid):
+        if o != oid and t.objectives[o].get('flags', 0) & HIDDEN:
+            for cid in t.units(t.objectives[o]):
+                if cid not in own:
+                    others.setdefault(cid, o)
+    out = []
+    for idx, n in enumerate(vr.travelled(t.nodes.get(spline_id, []))):
+        if not n.get('eventId'):
+            continue
+        at = vr.pos(n)
+        near = sorted((vr.h(at, p), c, p) for w, c, p in t.captured + t.designed
+                      if w == world and c in others and vr.h(at, p) <= EVENT_RANGE)
+        if near:
+            d, cid, p = near[0]
+            out.append({'node': idx, 'event_id': n['eventId'], 'creature_id': cid, 'objective_id': others[cid],
+                        'at': [vr.r(v) for v in p]})
+    return out
+
+
+def designed_start(t, world, objectives, i, units, starts):
+    """Where a designed route starts: a captured spawn of the unit, else the marker of the latest earlier
+    objective (where the player found it: "Find Myyn Longweed" before "Help him escape", 8816), else the first
+    anchor."""
+    unit = next(((w, p) for w, p in starts if w.startswith('the captured spawn of ')
+                 and int(w.split()[-1]) in units), None)
+    if unit:
+        return unit
+    for o in reversed(objectives[:i]):
+        for wid in t.markers(o):
+            loc = t.location(wid)
+            if loc and loc[0] == world:
+                return ('the marker of objective %d (WorldLocation2 %d)' % (o, wid), loc[1])
+    return starts[0] if starts else None
+
+
+def designed_goal(t, world, qid, oid, start):
+    own = [(wid, t.location(wid)) for wid in t.markers(oid)]
+    own = [('a marker of objective %d (WorldLocation2 %d)' % (oid, wid), loc[1]) for wid, loc in own
+           if loc and loc[0] == world and vr.h(loc[1], start) > START_RANGE]
+    later = [('%s (WorldLocation2 %d)' % (what, wid), p)
+             for what, wid, p, rank in sorted(vr.targets(t, world, qid, oid), key=lambda g: (g[3] != 1, g[3]))
+             if rank < 3 and vr.h(p, start) > START_RANGE]
+    return (own + later or [None])[0]
+
+
+def designed_points(start, dest, height):
+    """A point every STEP from `start` to `dest`: on the terrain `height(x, z)` when both ends stand within GROUND
+    of it, else straight between their heights. None off the map."""
+    hs, hd = height(start[0], start[2]), height(dest[0], dest[2])
+    if hs is None or hd is None:
+        return None, None
+    on_ground = abs(start[1] - hs) <= GROUND and abs(dest[1] - hd) <= GROUND
+    steps = max(1, int(math.ceil(vr.h(start, dest) / STEP)))
+    out = []
+    for i in range(steps + 1):
+        f = i / steps
+        x, z = start[0] + (dest[0] - start[0]) * f, start[2] + (dest[2] - start[2]) * f
+        y = height(x, z) if on_ground else start[1] + (dest[1] - start[1]) * f
+        if y is None:
+            return None, None
+        out.append((x, y, z))
+    return out, on_ground
+
+
+def walker(t, qid, units):
+    """The unit that walks: the first whose Creature2 description names the quest, else the first."""
+    return next((c for c in units if t.tagged(c, qid)), units[0])
+
+
+def escort_record(t, world, qid, objectives, i, oid, kind, units, terrain, report):
+    record = {'quest_id': qid, 'objective_id': oid, 'kind': kind, 'world_id': world,
+              'creature_id': walker(t, qid, units)}
+    cid = record['creature_id']
+    goals = goals_of(t, world, qid, oid, units)
+    found = []
+    starts = anchors(t, world, qid, objectives, i, units)
+    for what, at in starts:
+        found += [(c, what) for c in candidates(t, world, at, goals)]
+    found.sort(key=lambda f: (round(f[0]['start'], 3), round(f[0]['end'], 3), f[0]['spline_id']))
+    how = None
+    if found:
+        c, what = found[0]
+        how = 'starts %.1f m from %s' % (c['start'], what)
+        others = sorted({f[0]['spline_id'] for f in found} - {c['spline_id']})
+    elif kind == 'watch' and not any(w == world and u in units for w, u, _p in t.captured):
+        ends = candidates(t, world, None, goals, anywhere=True)
+        ends.sort(key=lambda c: (round(c['end'], 3), c['spline_id']))
+        if ends:
+            c, others = ends[0], [e['spline_id'] for e in ends[1:]]
+            how = ('comes from %.0f m away (the unit has no captured spawn: it comes to the player)'
+                   % vr.h(c['points'][0], c['points'][-1]))
+            if report:
+                print('   %s ends %.1f m from %s: %s' % (c['spline_id'], c['end'], c['goal'], how))
+    if report:
+        print('%d/%d %s, unit %d of %s; anchors %s' % (qid, oid, kind, cid, units,
+                                                       [(w, [round(v) for v in p]) for w, p in starts][:4]))
+        for f, what in found[:3]:
+            print('   spline %d starts %.1f m from %s, ends %.1f m from %s' % (f['spline_id'], f['start'], what,
+                                                                            f['end'], f['goal']))
+    speed, speed_what = t.speed(cid)
+    if how:
+        points = c['points']
+        record.update({
+            'spline_ids': [c['spline_id']],
+            'start': [vr.r(v) for v in points[0]],
+            'destination': [vr.r(v) for v in points[-1]],
+            'destination_yaw': vr.r(vr.heading(points[-2], points[-1]), 4),
+            'speed': speed,
+            'events': node_events(t, world, qid, oid, c['spline_id']),
+            'provenance': 'derived',
+            'basis': ('Spline2 %d, which nothing else uses, %s and ends %.1f m from %s, %.0f m of travel (rule '
+                      '`spline`); at %s.%s' % (c['spline_id'], how, c['end'], c['goal'], vr.length(points),
+                                               speed_what, ' Also matching: %s.' % ', '.join(map(str, others))
+                                               if others else '')),
+        })
+        return record
+    start = designed_start(t, world, objectives, i, units, starts)
+    goal = designed_goal(t, world, qid, oid, start[1]) if start else None
+    points, on_ground = designed_points(start[1], goal[1], terrain) if goal and terrain else (None, None)
+    if report:
+        print('   designed from %s to %s: %s' % (start and start[0], goal and goal[0], 'ok' if points else 'none'))
+    if not points:
+        record.update(provenance='guess', basis='No unused Spline2 and no designed line (%s): no route.'
+                      % ('no anchor' if not start else 'no goal' if not goal else 'no terrain'))
+        return record
+    record.update({
+        'points': [[vr.r(v, 1) for v in p] for p in points],
+        'start': [vr.r(v) for v in points[0]],
+        'destination': [vr.r(v) for v in points[-1]],
+        'destination_yaw': vr.r(vr.heading(points[-2], points[-1]), 4),
+        'speed': speed,
+        'events': [],
+        'provenance': 'guess',
+        'basis': ('No unused Spline2 runs from the unit to where the objective goes: a designed straight line from '
+                  '%s to %s, %.0f m, %s (rule `designed`); at %s. A recording of the retail escort would settle it.'
+                  % (start[0], goal[0], vr.h(points[0], points[-1]),
+                     'on the terrain' if on_ground else 'between the two ends\' heights (off the height map)',
+                     speed_what)),
+    })
+    return record
+
+
+def build(d, terrain_dir, report=False):
+    t = Tables(d)
+    worlds = {w['ID']: w for w in vr.load(d, 'World.json')}
+    routes = vehicle_records()
+    rides = {}
+    for route in routes:
+        rides.setdefault(route['quest_id'], []).append(route)
+    boarding = {route['objective_id'] for route in routes}
+    terrains = {}
+    records = []
+    for qid in sorted(t.quests):
+        if not 1 <= (t.quests[qid].get('conLevel') or 0) <= MAX_LEVEL:
+            continue
+        objectives = t.quest_objectives(qid)
+        for i, oid in enumerate(objectives):
+            o = t.objectives[oid]
+            route, why = ride_of(t, rides, objectives, i, o, qid)
+            if route:
+                records.append({
+                    'quest_id': qid, 'objective_id': oid, 'kind': 'ride', 'world_id': route['world_id'],
+                    'vehicle_creature_id': route['creature_id'], 'provenance': route['provenance'],
+                    'basis': ('Done when the ride on %d ends: the objective comes after its boarding (%d) and %s; '
+                              'the route is the vehicle\'s (vehicle_routes.json).'
+                              % (route['creature_id'], route['objective_id'], why)),
+                })
+                if report:
+                    print('%d/%d ride on %d: %s' % (qid, oid, route['creature_id'], why))
+                continue
+            kind = escort_kind(t, o, boarding)
+            units = [c for c in t.units(o) if not t.is_ridden_taxi(c)] if kind else []
+            if not units:
+                if kind and report:
+                    print('%d/%d %s: names no unit' % (qid, oid, kind))
+                continue
+            locs = [t.location(w) for w in t.markers(oid) + t.receivers(qid)]
+            spawned = [w for w, c, _p in t.captured + t.designed if c in units]
+            world = next((loc[0] for loc in locs if loc), spawned[0] if spawned else None)
+            if world is None:
+                records.append({'quest_id': qid, 'objective_id': oid, 'kind': kind, 'world_id': None,
+                                'creature_id': walker(t, qid, units), 'provenance': 'guess',
+                                'basis': 'No map marker, receiver or spawn names a world: no route.'})
+                continue
+            if world not in terrains:
+                terrains[world] = vr.terrain_for(world, terrain_dir, worlds)
+            terrain = terrains[world]
+            records.append(escort_record(t, world, qid, objectives, i, oid, kind, units, terrain, report))
+    return {
+        '_comment': ('The escort and tour objectives of the 1-15 quests and their routes (BezgelorWorld.Escorts): '
+                     'generated by tools/escort_routes/generate.py (the rules are in its docstring). `kind`: '
+                     '`escort` (the unit walks, the player goes with it), `watch` (the player waits while it goes), '
+                     '`ride` (done when the ride on `vehicle_creature_id` ends, vehicle_routes.json). `creature_id` '
+                     'walks from `start` along `spline_ids` (a client Spline2) or `points` (designed) to '
+                     '`destination` at `speed`; at each of `events` (a travelled node of the spline) the player uses '
+                     'that unit. Designed: docs/design/designed-values.md, "Escorts and tours".'),
+        'escort_routes': records,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--data')
+    parser.add_argument('--terrain', default=os.environ.get('BEZGELOR_TERRAIN_DIR') or os.path.join(vr.DATA_HOME, 'terrain'))
+    parser.add_argument('--out', default=OUT)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--report', action='store_true')
+    args = parser.parse_args()
+
+    d = vr.data_dir(args.data)
+    if not os.path.exists(os.path.join(d, 'Spline2.json')):
+        print('no client tables in %s' % d, file=sys.stderr)
+        sys.exit(2)
+
+    text = json.dumps(build(d, args.terrain, args.report), indent=1) + '\n'
+    if args.check:
+        current = open(args.out, encoding='utf8').read() if os.path.exists(args.out) else ''
+        if current != text:
+            print('%s is stale: run tools/escort_routes/generate.py' % os.path.relpath(args.out, ROOT), file=sys.stderr)
+            sys.exit(1)
+        return
+    if not args.report:
+        with open(args.out, 'w', encoding='utf8') as f:
+            f.write(text)
+        print('wrote %s (%d objectives)' % (os.path.relpath(args.out, ROOT), len(json.loads(text)['escort_routes'])))
+
+
+if __name__ == '__main__':
+    main()
