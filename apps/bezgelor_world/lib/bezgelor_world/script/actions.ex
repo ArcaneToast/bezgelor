@@ -92,6 +92,9 @@ defmodule BezgelorWorld.Script.Actions do
       would: the objectives that count its activation count it, once per unit (a quest's
       zone ability: `BezgelorWorld.Scripts.CallOfTheGuardian` uses the Flingatron its
       guardian smashed)
+    * `{:hide_from, player, who}`, `{:show_to, player, who}` - the units of `who` leave the
+      player's view, for them alone, and come back (an escort's unit while its walking copy
+      stands in for it: `BezgelorWorld.Scripts.Escorts`)
     * `{:quest_push, player, quest_id}` - start a quest for the player with no
       quest giver (its prerequisites are checked): tutorial steps
     * `{:quest_finish, player, quest_id}` - complete an Achieved quest with its

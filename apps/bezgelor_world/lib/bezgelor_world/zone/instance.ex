@@ -5258,6 +5258,42 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A script takes a unit out of one player's view (`{:hide_from, ...}`: the world's Calidor while the
+  # copy of him that player escorts walks, BezgelorWorld.Scripts.Escorts) and brings it back
+  # (`{:show_to, ...}`). Kept in `script_hidden`, apart from the used units (`hidden_units`) and the
+  # gates, whose refreshes leave it out of view until the script shows it.
+  defp hide_unit_for(state, guid, unit_id) do
+    with %{connection: connection} = info <- Map.get(state.player_info, guid) do
+      if connection in BezgelorWorld.CreatureViewers.viewers(unit_id) do
+        {:ok, writer} = ServerEntityDestroy.write(%ServerEntityDestroy{guid: unit_id}, PacketWriter.new())
+        Connection.send_packet(connection, :server_entity_destroy, PacketWriter.to_binary(writer))
+        BezgelorWorld.CreatureViewers.remove(unit_id, connection)
+      end
+
+      send(connection, {:hide_creature, unit_id})
+      info = Map.update(info, :script_hidden, MapSet.new([unit_id]), &MapSet.put(&1, unit_id))
+      %{state | player_info: Map.put(state.player_info, guid, info)}
+    else
+      _ -> state
+    end
+  end
+
+  defp show_unit_to(state, guid, unit_id) do
+    with %{connection: connection} = info <- Map.get(state.player_info, guid),
+         true <- script_hidden?(info, unit_id) do
+      info = Map.update!(info, :script_hidden, &MapSet.delete(&1, unit_id))
+
+      unless MapSet.member?(Map.get(info, :hidden_units, MapSet.new()), unit_id) or gated?(info, unit_id),
+        do: send(connection, {:unhide_creature, unit_id})
+
+      %{state | player_info: Map.put(state.player_info, guid, info)}
+    else
+      _ -> state
+    end
+  end
+
+  defp script_hidden?(info, unit_id), do: MapSet.member?(Map.get(info, :script_hidden, MapSet.new()), unit_id)
+
   # A unit busy with a cast of its own (`casting_until`, set by a script's cast) is not hidden
   # when its use is spent: its cast plays out where the player can see it (an Explosive
   # Sim-Mine of the New Player Experience goes off once armed, then despawns itself).
@@ -5337,7 +5373,9 @@ defmodule BezgelorWorld.Zone.Instance do
                 false
             end
 
-          unless done? or gated?(info, unit_id), do: send(connection, {:unhide_creature, unit_id})
+          unless done? or gated?(info, unit_id) or script_hidden?(info, unit_id),
+            do: send(connection, {:unhide_creature, unit_id})
+
           done?
         end)
 
@@ -5396,7 +5434,8 @@ defmodule BezgelorWorld.Zone.Instance do
       send(connection, {:hide_creature, unit_id})
     end
 
-    for unit_id <- back, not MapSet.member?(spent, unit_id), do: send(connection, {:unhide_creature, unit_id})
+    for unit_id <- back, not MapSet.member?(spent, unit_id), not script_hidden?(info, unit_id),
+        do: send(connection, {:unhide_creature, unit_id})
 
     if MapSet.size(gone) + MapSet.size(back) > 0 do
       Logger.debug("[Quest] #{info.guid} visibility gates: #{MapSet.size(gone)} units hidden, #{MapSet.size(back)} shown (zone #{state.zone_id})")
@@ -5529,6 +5568,8 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp script_effect(state, {:use_unit, player, unit_id}), do: use_unit(state, player, unit_id)
+  defp script_effect(state, {:hide_unit, player, unit_id}), do: hide_unit_for(state, player, unit_id)
+  defp script_effect(state, {:show_unit, player, unit_id}), do: show_unit_to(state, player, unit_id)
 
   defp script_effect(state, {:quest_advance, player, objective_id, amount}),
     do: update_quests(state, player, &PlayerQuests.objective_advanced(&1, objective_id, amount))
@@ -5781,12 +5822,23 @@ defmodule BezgelorWorld.Zone.Instance do
             else: state
 
         Logger.info("Player #{guid} left taxi #{taxi.guid}")
-        state
+        ride_over(state, guid, taxi)
 
       _ ->
         state
     end
   end
+
+  # A quest vehicle set its rider down at the end of its route: the rides it ends are done
+  # ("Take the first tour of Thayd" 18896, "Ride the Hoverbike to your destination" 12984:
+  # BezgelorWorld.Escorts.rides/1, bez-yvb). A flight-path taxi ends none.
+  defp ride_over(state, guid, %{kind: :quest_vehicle, creature_id: creature_id}) do
+    Enum.reduce(BezgelorWorld.Escorts.rides(creature_id), state, fn {_quest_id, objective_id}, state ->
+      update_quests(state, guid, &PlayerQuests.objective_advanced(&1, objective_id, 1))
+    end)
+  end
+
+  defp ride_over(state, _guid, _taxi), do: state
 
   # -- world vehicles (BezgelorWorld.Zone.VehicleSeats) -------------------------------
 

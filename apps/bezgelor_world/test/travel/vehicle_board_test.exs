@@ -579,6 +579,42 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
     end
   end
 
+  describe "in Thayd: the first tour is done when the Grinder sets its rider down (bez-yvb)" do
+    # Thayd Tour: Spaceships and Science (9898): "Hop on Jakke's Tour Grinder" (18895, boarding) and
+    # "Take the first tour of Thayd" (18896, BezgelorWorld.Escorts' ride on 69653: Spline2 22053).
+    @tour 9898
+    @grinder 69_653
+    @grinder_at {3930.479, -776.211, -2393.486}
+
+    setup do
+      id = 73_000 + System.unique_integer([:positive])
+      MemoryStore.reset(id)
+      on_exit(fn -> MemoryStore.reset(id) end)
+      MemoryStore.save_quest(id, %{id: @tour, state: 1, flags: 2, objectives: [0, 0], reset: nil})
+      zone = start_zone(world_id: 51, instance_id: 830_000 + System.unique_integer([:positive]))
+      [grinder] = creatures_of(zone, @grinder, @grinder_at, 5.0)
+      {:ok, id: id, zone: zone, grinder: grinder}
+    end
+
+    test "boarding counts the hop on, the end of the route the tour", %{id: id, zone: zone, grinder: grinder} do
+      assert BezgelorWorld.Escorts.rides(@grinder) == [{@tour, 18_896}]
+
+      guid = enter_near(zone, id, @grinder_at)
+      collect_packets(300)
+      Instance.board_vehicle(zone, guid, grinder.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, flight}}, 1_000
+      assert %{splines: [%{spline_id: 22_053, speed: 16.0}]} = flight
+      assert eventually(fn -> objectives(id, @tour) == [1, 0] end, 1_000), inspect(objectives(id, @tour))
+
+      {_packets, state} = TaxiFlight.start(connection_state(zone, guid), flight)
+      state = Enum.reduce_while(1..10, state, fn _, state -> fly_on(state) end)
+      refute Map.has_key?(state.session_data, :taxi_flight)
+
+      # The rider is set down at the end of the tour: done.
+      assert eventually(fn -> objectives(id, @tour) == [1, 1] end, 2_000), inspect(objectives(id, @tour))
+    end
+  end
+
   describe "at Woodhaven: the Greenbough Guardian has no route" do
     setup do
       id = 72_000 + System.unique_integer([:positive])
@@ -737,8 +773,18 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
         do: op
   end
 
-  defp objectives(id),
-    do: (id |> MemoryStore.dump() |> get_in([:quests, @quest]) || %{})[:objectives]
+  defp objectives(id, quest \\ @quest),
+    do: (id |> MemoryStore.dump() |> get_in([:quests, quest]) || %{})[:objectives]
+
+  # The flight's legs, one after the other, to its end.
+  defp fly_on(state) do
+    if Map.has_key?(state.session_data, :taxi_flight) do
+      {_packets, state} = leg_end(state)
+      {:cont, state}
+    else
+      {:halt, state}
+    end
+  end
 
   defp enter_near(zone, id, {x, y, z}),
     do:

@@ -1238,6 +1238,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  defp apply_action(state, key, {:hide_from, player, who}, effect), do: per_viewer(state, key, player, who, :hide_unit, effect)
+  defp apply_action(state, key, {:show_to, player, who}, effect), do: per_viewer(state, key, player, who, :show_unit, effect)
+
   defp apply_action(state, key, {:quest_push, player, quest_id}, effect),
     do:
       Enum.reduce(
@@ -1962,6 +1965,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   end
 
   defp one(state, key, who), do: state |> units(key, who) |> List.first()
+
+  # `{:hide_from, player, who}` / `{:show_to, player, who}`: each unit of `who` leaves (or comes back
+  # into) each player's view, for them alone.
+  defp per_viewer(state, key, player, who, kind, effect) do
+    for(p <- units(state, key, player), unit <- units(state, key, who), do: {p, unit})
+    |> Enum.reduce(state, fn {p, unit}, state -> effect.(state, {kind, p, unit}) end)
+  end
 
   defp target_of(state, guid) when is_integer(guid) do
     case state.zone_creatures.creatures[guid] do

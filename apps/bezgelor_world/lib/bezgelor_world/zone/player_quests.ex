@@ -1355,7 +1355,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   this player: it advanced an objective of an active quest
   (`quest.used_units`, set by `activated/3` and `interacted/3`) and no
   objective still unfinished could use it again (a later step of the same
-  quest, Veggie Cannon 2716, keeps the cannon). The zone hides a spent unit
+  quest, Veggie Cannon 2716, keeps the cannon; a ride not yet over keeps its quest
+  vehicle, bez-yvb). The zone hides a spent unit
   from the player that used it, so its interaction prompt goes (bez-g3x).
   """
   @spec unit_spent?(map(), non_neg_integer(), term()) :: boolean()
@@ -1372,7 +1373,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         |> Enum.any?(fn {o, index} ->
           Enum.at(quest.objectives, index, 0) < Info.max_progress(o) and
             not QuestLog.unit_used?(quest, o.id, unit_key) and
-            ObjectiveRules.matches?(o, {:activate, creature_id}, groups)
+            (ObjectiveRules.matches?(o, {:activate, creature_id}, groups) or
+               BezgelorWorld.Escorts.ride_vehicle(o.id) == creature_id)
         end)
       end)
 

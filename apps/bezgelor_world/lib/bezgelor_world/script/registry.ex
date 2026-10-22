@@ -165,7 +165,21 @@ defmodule BezgelorWorld.Script.Registry do
             kind: :map
           }
 
-    {boss_bindings ++ encounter_bindings ++ talking_head_bindings, world_bosses}
+    # The escort and watch objectives of a world (escort_routes.json): one map script per world
+    # that has one walks their units (BezgelorWorld.Escorts).
+    escort_bindings =
+      for world_id <- BezgelorWorld.Escorts.worlds(),
+          do: %{
+            type: :map,
+            id: world_id,
+            module: BezgelorWorld.Scripts.Escorts,
+            args: %{slug: {:escorts, world_id}, world_id: world_id},
+            source: "escort_routes.json",
+            name: "Escorts(#{world_id})",
+            kind: :map
+          }
+
+    {boss_bindings ++ encounter_bindings ++ talking_head_bindings ++ escort_bindings, world_bosses}
   end
 
   defp boss_binding(slug, boss) do

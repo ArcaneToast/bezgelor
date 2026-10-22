@@ -130,7 +130,16 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       when kind in [:activate, :interact] and creature_id in @scripted_dummies,
       do: false
 
-  def matches?(objective, {kind, creature_id}, groups) do
+  # An escort or a watch is done when its unit arrives, a ride when the vehicle sets its rider down
+  # (BezgelorWorld.Escorts, bez-yvb): talking to Calidor, killing the siege tank or using one of the
+  # tour's sights does not count it.
+  def matches?(%{id: objective_id} = objective, event, groups) do
+    not BezgelorWorld.Escorts.on_arrival?(objective_id) and unit_matches?(objective, event, groups)
+  end
+
+  def matches?(objective, event, groups), do: unit_matches?(objective, event, groups)
+
+  defp unit_matches?(objective, {kind, creature_id}, groups) do
     data = objective.data
     tg = Map.get(objective, :target_group, 0)
     in_group? = fn group -> group != 0 and group in groups end
@@ -239,7 +248,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   room in world 3406).
   """
   def location_objective?(objective) do
-    Map.get(objective, :locations, []) != [] and
+    # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
+    # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
+    Map.get(objective, :locations, []) != [] and not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
       (objective.type == @enter_area or
          (objective.type == @enter_zone and destination_zone(objective) == nil) or
          (objective.type == @activate_entity and objective.data == 0 and

@@ -14,6 +14,7 @@ defmodule BezgelorWorld.Script.Context do
     * `players/1`, `player/2`, `players_in_range/3`, `random_player/2`
     * `creature/2`, `creatures/2` (by Creature2 id), `creatures_in_range/3`
     * `quest_state/3` - a player's QuestState for a quest (nil if not in its log)
+    * `quest_log/2` - a player's quest log (`BezgelorWorld.Quest.QuestLog`), nil if none
     * `spawned/2` - unit ids this script spawned with a tag
     * `threat/1` - the owner's threat list, highest first
     * `zone/1` - `{world_id, instance_id}`
@@ -110,6 +111,9 @@ defmodule BezgelorWorld.Script.Context do
       _ -> nil
     end
   end
+
+  @doc "A player's quest log (`BezgelorWorld.Quest.QuestLog`), or nil."
+  def quest_log(%__MODULE__{z: z}, guid), do: get_in(z.player_info, [guid, :quests])
 
   # -- creatures -------------------------------------------------------------------
 
