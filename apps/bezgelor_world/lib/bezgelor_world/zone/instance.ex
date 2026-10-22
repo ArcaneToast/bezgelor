@@ -3792,43 +3792,49 @@ defmodule BezgelorWorld.Zone.Instance do
       nil ->
         state
 
+      # Only the casts under way stop: an instant cast waiting for its execution (the
+      # Moment of Opportunity an interrupt earlier in the same execution started) goes on.
       caster ->
-        pending = caster.pending
-        {caster, _actions} = Caster.interrupt(caster, @cast_result_cc_interrupt)
-
-        state = %{
-          state
-          | creature_casters: Map.put(state.creature_casters, guid, caster),
-            zone_creatures:
-              Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
-        }
-
-        # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
-        moo_spell =
-          get_in(state.zone_creatures.creatures, [
-            guid,
-            Access.key(:script_flags, %{}),
-            :moo_spell
-          ])
-
-        state =
-          case BezgelorWorld.Zone.CombatHooks.creature_interrupted(
-                 guid,
-                 pending,
-                 &send_to_players(state, &1, &2, nil),
-                 moo_spell
-               ) do
-            nil -> state
-            moo -> cast_for(state, guid, moo, now())
-          end
-
-        ScriptHooks.creature_interrupted(
-          state,
-          guid,
-          for({_id, %{spell4: s}} <- pending, do: s.id),
-          &script_effect/2
-        )
+        case Caster.interrupt_under_way(caster, @cast_result_cc_interrupt) do
+          {_caster, _actions, stopped} when map_size(stopped) == 0 -> state
+          {caster, _actions, stopped} -> creature_cast_interrupted(state, guid, caster, stopped)
+        end
     end
+  end
+
+  defp creature_cast_interrupted(state, guid, caster, pending) do
+    state = %{
+      state
+      | creature_casters: Map.put(state.creature_casters, guid, caster),
+        zone_creatures:
+          Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
+    }
+
+    # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).
+    moo_spell =
+      get_in(state.zone_creatures.creatures, [
+        guid,
+        Access.key(:script_flags, %{}),
+        :moo_spell
+      ])
+
+    state =
+      case BezgelorWorld.Zone.CombatHooks.creature_interrupted(
+             guid,
+             pending,
+             &send_to_players(state, &1, &2, nil),
+             moo_spell
+           ) do
+        nil -> state
+        moo -> cast_for(state, guid, moo, now())
+      end
+
+    ScriptHooks.creature_interrupted(
+      state,
+      guid,
+      for({_id, %{spell4: s}} <- pending, do: s.id),
+      &script_effect/2
+    )
   end
 
   # Spell.AuraEffects actions.

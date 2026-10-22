@@ -245,6 +245,63 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTest do
     refute eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 13_000)
   end
 
+  # Bug report 54 (bez-27u), as the dev log has it: a level 1 Medic casting from the bar interrupts
+  # the first turret and kills it with Discharge; about 25 s later the second turret is interrupted
+  # from 8.9 m (the report's position) and hit with Discharge 0.8 s later. Live, the second one kept
+  # Turret Immune and took nothing.
+  @tag timeout: 180_000
+  test "the second turret, interrupted after the first is destroyed, opens up and takes damage", %{id: id, zone: zone} do
+    medic = [faction_id: 166, race: 12, class: 4, level: 1]
+    guid = enter(zone, connection(), id: id, position: {150.0, -855.0, 470.0}, character: medic, health: 100_000, luck: false)
+    first = turret_at(zone, @turret_spot)
+    other_spot = {114.16, -864.21, 428.63}
+    other = turret_at(zone, other_spot)
+
+    # Between the two (6 m from the first, 27 m from the second): both open fire.
+    face(zone, guid, @turret_spot, 6.0)
+    charging? = fn t -> (c = creature(zone, t)) && is_integer(c[:casting_until]) && c.casting_until > now() end
+    assert eventually(fn -> charging?.(first) end, 10_000)
+    cast_from_bar(zone, guid, @paralytic_surge, guid)
+    first_at = now()
+    assert eventually(fn -> @moo in Unit.from_creature(creature(zone, first)).auras end, 3_000)
+
+    # Discharge from the bar 1.2 s later lands; then it is destroyed.
+    Process.sleep(1_200)
+    health = creature(zone, first).entity.health
+    cast_from_bar(zone, guid, @discharge, guid)
+    assert eventually(fn -> creature(zone, first).entity.health < health end, 3_000), "no damage on the first turret"
+    strike_down(zone, guid, first)
+    assert eventually(fn -> Enum.at(quest(id).objectives, 4) == 1 end, 2_000)
+
+    # The report's spot, 8.9 m from the second turret (on its -x side), facing it.
+    me = {105.4, -864.2, 427.2}
+    Instance.player_moved(zone, guid, me, {Telegraph.angle_to(me, other_spot), 0.0, 0.0})
+
+    # About 25 s after the first interrupt (Paralytic Surge is off its cooldown), mid-charge.
+    Process.sleep(max(25_000 - (now() - first_at), 0))
+
+    assert eventually(
+             fn ->
+               :ok = Instance.update_entity(zone, guid, &%{&1 | health: 100_000, max_health: 100_000})
+               if charging?.(other), do: cast_from_bar(zone, guid, @paralytic_surge, guid)
+               Process.sleep(300)
+               @moo in Unit.from_creature(creature(zone, other)).auras
+             end,
+             30_000
+           ),
+           "the second turret: no Moment of Opportunity: #{inspect(Unit.from_creature(creature(zone, other)).auras)}"
+
+    unit = Unit.from_creature(creature(zone, other))
+    refute @turret_immune in unit.auras, "the second turret kept Turret Immune: #{inspect(unit.auras)}"
+    refute MapSet.member?(unit.effect_immunities, 8)
+
+    # Discharge from the bar 0.8 s later, from 8.9 m: it lands.
+    Process.sleep(500)
+    health = creature(zone, other).entity.health
+    cast_from_bar(zone, guid, @discharge, guid)
+    assert eventually(fn -> creature(zone, other).entity.health < health end, 3_000), "no damage on the second turret"
+  end
+
   # A player at `d` units from the turret (along +x), in view, not interacting with it.
   test "a turret fires at a player within its 30 m line and not at one beyond", %{id: id, zone: zone} do
     near = {80.83 + 25.0, -864.21, 426.11}

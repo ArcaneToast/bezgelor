@@ -1668,6 +1668,25 @@ defmodule BezgelorWorld.Spell.Caster do
     release_parents(%{caster | pending: %{}}, Map.values(pending), actions)
   end
 
+  @doc """
+  An interrupting crowd control landed on a creature: the casts it has under way (a cast
+  bar or a channel, `CastMethod.duration/1` above 0) are interrupted as by `interrupt/3`;
+  instant casts that only wait for their execution go on, since there is nothing left to
+  interrupt. Returns the casts stopped (`%{cast_id => cast}`) as well.
+
+  That keeps the Moment of Opportunity an interrupt starts (an instant self cast, executed
+  a moment later) from being cancelled by the next interrupting effect of the same
+  execution: a unit inside two hit areas of a spell is hit twice (`select_targets/4`), so
+  the Medic's Paralytic Surge stunned the second NPE Sim-Turret twice and the second stun
+  dropped its Moment of Opportunity (bug report 54).
+  """
+  @spec interrupt_under_way(t(), non_neg_integer(), non_neg_integer() | nil) :: {t(), [action()], map()}
+  def interrupt_under_way(%__MODULE__{pending: pending} = caster, cast_result, guid \\ nil) do
+    {stopped, kept} = Map.split_with(pending, fn {_id, cast} -> CastMethod.duration(cast.spell4) > 0 end)
+    {caster, actions} = interrupt(%{caster | pending: stopped}, cast_result, guid)
+    {%{caster | pending: Map.merge(caster.pending, kept)}, actions, stopped}
+  end
+
   @doc "Is anything being cast?"
   @spec casting?(t()) :: boolean()
   def casting?(%__MODULE__{pending: pending}), do: map_size(pending) > 0
