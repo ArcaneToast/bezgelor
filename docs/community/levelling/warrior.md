@@ -6,34 +6,34 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 6 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 3 | 1 | 3 h 55 min | 109 | 550 | 958 | 12.0 h |
-| Dominion | 3 | 1 | 3 h 14 min | 70 | 431 | 951 | 11.3 h |
+| Exile | 1 | 0 | — | 3 | 27 | 68 | 0.4 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 5 s | 6 s |
+| 3 | 6 s | 6 s |
 | 4 | 10 min | 4 min |
-| 5 | 17 min | 20 min |
-| 6 | 19 min | 30 min |
-| 7 | 30 min | 34 min |
-| 8 | 34 min | 40 min |
-| 9 | 44 min | 47 min |
-| 10 | 57 min | 1 h 1 min |
-| 11 | 1 h 10 min | 1 h 20 min |
-| 12 | 1 h 27 min | 1 h 48 min |
-| 13 | 2 h 23 min | 2 h 27 min |
-| 14 | 3 h 23 min | 2 h 51 min |
+| 5 | 16 min | 20 min |
+| 6 | 22 min | 30 min |
+| 7 | — | 34 min |
+| 8 | — | 40 min |
+| 9 | — | 47 min |
+| 10 | — | 1 h 1 min |
+| 11 | — | 1 h 20 min |
+| 12 | — | 1 h 48 min |
+| 13 | — | 2 h 27 min |
+| 14 | — | 2 h 51 min |
 | 15 | — | 3 h 14 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 10 times (By Leaps and Bounds, Weapons of War, Moodoo Voodoo). No live target: 3 times (quest 4987). A quest ability was missing: 3 times (quest 6667). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** Crash: 1 time.
 
 **Dominion.** An objective would not count: 5 times (The Face of Justice, Fragments of the Past, Lost in Translation). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,22 +43,13 @@ Totals across 6 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2399 | 9% | 358263 |
-| Shield Burst | damage | 394 | 11% | 63810 |
-| Menacing Strike | damage | 1250 | 12% | 61542 |
-| Rampage - Wound L2R | damage | 293 | 10% | 44763 |
-| Relentless Strikes - Damage 1 | damage | 340 | 15% | 39202 |
-| Relentless Strikes - Damage 1 | damage | 607 | 8% | 32408 |
-| Relentless Strikes - Damage 2 | damage | 559 | 8% | 28696 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 26722 |
-| Relentless Strikes - Damage 2 | damage | 230 | 9% | 25847 |
-| Leap - AE Damage | damage | 234 | 12% | 24800 |
-| Relentless Strikes - Damage 2 | damage | 458 | 9% | 21977 |
-| Kick | damage | 264 | 9% | 11488 |
-| Relentless Strikes - Damage 2 | damage | 61 | 10% | 6691 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 37 | 5% | 6553 |
-| Atomic Surge | damage | 134 | 10% | 3876 |
-| Atomic Surge | damage | 296 | 9% | 2138 |
+| Whirlwind - Damage Proxy - Norm | damage | 192 | 15% | 18162 |
+| Relentless Strikes - Damage 1 | damage | 287 | 7% | 9815 |
+| Relentless Strikes - Damage 2 | damage | 291 | 6% | 9796 |
+| Relentless Strikes - Damage 2 | damage | 269 | 8% | 8984 |
+| Rampage - Wound L2R | damage | 66 | 12% | 4679 |
+| Leap - AE Damage | damage | 33 | 12% | 2084 |
+| Kick | damage | 45 | 4% | 778 |
 
 **Dominion**
 
@@ -83,6 +74,7 @@ Totals across 6 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-22 | bot 5 | 57a78aa2 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 3 | 27 | 1 | [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 31 | 179 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 46 | 172 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Dominion | human | strict | 4 h | reached 15 in 3 h 14 min | 15 | 19 | 185 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
@@ -106,32 +98,11 @@ Totals across 6 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Warrior (Dominion) on 2026-10-20, in 3 h 14 min. [report](../test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-20. [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md)
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Automated Demolition | 3 |
-| an objective would not count | By Leaps and Bounds | 3 |
-| an objective would not count | Fiery Vengeance | 3 |
-| an objective would not count | Fragments of the Past | 3 |
-| an objective would not count | Invasive Intelligence | 3 |
-| an objective would not count | Moodoo Voodoo | 3 |
-| an objective would not count | The Face of Justice | 3 |
-| an objective would not count | Up, Up, and Away | 3 |
-| an objective would not count | Weapons of War | 3 |
-| a quest item never arrived | quest 3769 | 3 |
-| a quest item never arrived | quest 4743 | 3 |
-| a quest item never arrived | quest 4771 | 3 |
-| a quest item never arrived | quest 4951 | 3 |
-| a quest ability was missing | quest 6667 | 3 |
-| a kind of objective the bot can't do yet | They're Back! | 3 |
-| no live target | quest 4987 | 2 |
-| an objective would not count | Following Orders | 2 |
-| an objective would not count | Rummage for Clues | 2 |
-| an objective would not count | Spawned Out | 2 |
-| a quest item never arrived | quest 4982 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
