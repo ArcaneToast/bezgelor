@@ -82,6 +82,22 @@ defmodule BezgelorData.TerrainTest do
     assert_in_delta Terrain.height("Slope", 4097.5, -2558.5), -800.0 + 0.75 + 0.375, 0.001
   end
 
+  test "heights/2 reads several points with one open, nil where there is no terrain" do
+    write_map(@tmp, "Slope", 72, 59, fn vx, vz -> -800.0 + vx + vz * 0.5 end)
+
+    assert [a, b, nil, nil] =
+             Terrain.heights("Slope", [
+               {4100.0, -2560.0 + 6},
+               {4097.0, -2560.0},
+               {4130.0, -2550.0},
+               {40_000.0, 0.0}
+             ])
+
+    assert_in_delta a, Terrain.height("Slope", 4100.0, -2560.0 + 6), 0.001
+    assert_in_delta b, -799.5, 0.001
+    assert Terrain.heights("NoSuchMap", [{0.0, 0.0}]) == [nil]
+  end
+
   test "a map without a file, a bad file" do
     assert Terrain.height("NoSuchMap", 0.0, 0.0) == nil
 

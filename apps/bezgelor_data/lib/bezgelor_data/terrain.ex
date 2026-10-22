@@ -106,6 +106,38 @@ defmodule BezgelorData.Terrain do
 
   def height(_map, _x, _z), do: nil
 
+  @doc """
+  Terrain heights under each `{x, z}` of `points` on map `map`, in order (nil
+  where there is none), reading the file once: for a line of sight's samples.
+  All nil when the map has no file.
+  """
+  @spec heights(String.t(), [{number(), number()}]) :: [float() | nil]
+  def heights(map, points) when is_binary(map) and is_list(points) do
+    path = Path.join(dir(), map <> ".bzt")
+
+    case :file.open(String.to_charlist(path), [:read, :raw, :binary]) do
+      {:ok, fd} ->
+        try do
+          Enum.map(points, fn {x, z} -> point_height(fd, map, x, z) end)
+        after
+          :file.close(fd)
+        end
+
+      {:error, reason} ->
+        missing(map, path, reason)
+        Enum.map(points, fn _ -> nil end)
+    end
+  end
+
+  defp point_height(fd, map, x, z) do
+    tx = x + @origin * @grid_size
+    tz = z + @origin * @grid_size
+    gx = floor(tx / @grid_size)
+    gz = floor(tz / @grid_size)
+
+    if gx in 0..(@grids - 1) and gz in 0..(@grids - 1), do: read_height(fd, map, gx, gz, tx, tz)
+  end
+
   defp read_height(fd, map, gx, gz, tx, tz) do
     cx = rem(floor(tx / @cell_size), 16)
     cz = rem(floor(tz / @cell_size), 16)
