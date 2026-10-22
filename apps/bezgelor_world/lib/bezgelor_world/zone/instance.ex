@@ -2297,10 +2297,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:hidden_units, guid}, _from, state) do
-    info = Map.get(state.player_info, guid) || %{}
-
-    {:reply, MapSet.union(Map.get(info, :gated_units, MapSet.new()), Map.get(info, :hidden_units, MapSet.new())),
-     state}
+    {:reply, unseen_units(Map.get(state.player_info, guid) || %{}), state}
   end
 
   def handle_call({:damage_creature, guid, attacker_guid, amount}, _from, state) do
@@ -3421,10 +3418,18 @@ defmodule BezgelorWorld.Zone.Instance do
          alive?: (entity.health || 0) > 0,
          level: entity.level || 1,
          connection: info.connection,
-         stealthed?: PlayerAuras.stealthed?(info)
+         stealthed?: PlayerAuras.stealthed?(info),
+         # What its client is not shown, and the world for line of sight (BezgelorWorld.Sight).
+         unseen: unseen_units(info),
+         world_id: state.zone_id
        }}
     end
   end
+
+  # The units this player's client is not sent (`hidden_units/2`): kept out by a visibility gate,
+  # or used up or held back by the zone.
+  defp unseen_units(info),
+    do: MapSet.union(Map.get(info, :gated_units) || MapSet.new(), Map.get(info, :hidden_units) || MapSet.new())
 
   # Run a Caster function for a creature (given its caster and spell unit) and
   # perform the actions: packets to the zone's players, scheduled execution and
@@ -4383,6 +4388,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:effect_immunities, BezgelorWorld.Spell.Auras.effect_immunities(Map.get(info, :auras, %{})))
     |> Map.put(:absorb, PlayerResources.absorb_left(info, now()))
     |> Map.put(:duel_opponent, info[:duel_opponent])
+    # The creatures its client is not shown (BezgelorWorld.Sight.in_view?/3).
+    |> Map.put(:unseen, unseen_units(info))
     |> Map.merge(PvpHooks.unit_fields_of(info))
     |> Map.put(:interrupt_armor, PlayerAuras.interrupt_armor(info))
     |> Map.merge(%{
@@ -4665,6 +4672,8 @@ defmodule BezgelorWorld.Zone.Instance do
     now = now()
 
     %{
+      # (Line of sight over its terrain: BezgelorWorld.Sight.)
+      world_id: state.zone_id,
       units_near: fn position, radius ->
         creatures =
           state.zone_creatures

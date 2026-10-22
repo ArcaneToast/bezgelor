@@ -105,6 +105,14 @@ defmodule BezgelorWorld.Script.BayZoneTest do
     for c <- of_ids(zone, ids), do: damage(zone, c.entity.guid, player, @sturdy)
   end
 
+  # The player hits creature `c` from 10 m: a creature drops a player its client is not shown
+  # (BezgelorWorld.Sight), and where the run last left the player may be beyond the view range.
+  defp engage(zone, player, c) do
+    {x, y, z} = c.entity.position
+    move(zone, player, {x + 10.0, y, z})
+    damage(zone, c.entity.guid, player, 1)
+  end
+
   defp move(zone, player, {x, y, z}), do: Instance.update_entity(zone, player, &%{&1 | position: {x / 1, y / 1, z / 1}})
   defp at(name), do: List.to_tuple(adv()["places"][name])
 
@@ -507,7 +515,7 @@ defmodule BezgelorWorld.Script.BayZoneTest do
       ids = for m <- adv()["rivals"]["teams"][team], do: m["creature"]
       step_until(zone, fn -> length(of_ids(zone, ids)) == 5 end, "the team")
       [first | _] = of_ids(zone, ids)
-      damage(zone, first.entity.guid, player, 1)
+      engage(zone, player, first)
       step_until(zone, fn -> map_state(zone).team_state.alpha == :engaged end, "engaged", 4_000)
       assert status_of(zone, 673, 4629) == :succeeded
       kill_ids(zone, player, ids)
@@ -769,7 +777,7 @@ defmodule BezgelorWorld.Script.BayZoneTest do
     ids = team_ids(zone, slot)
     step_until(zone, fn -> length(of_ids(zone, ids)) == 5 end, "team #{slot} stands")
     [first | _] = of_ids(zone, ids)
-    damage(zone, first.entity.guid, player, 1)
+    engage(zone, player, first)
     step_until(zone, fn -> map_state(zone).team_state[slot] == :engaged end, "team #{slot} engaged", 4_000)
     kill_ids(zone, player, ids)
     step_until(zone, fn -> map_state(zone).team_state[slot] == :dead end, "team #{slot} dead")

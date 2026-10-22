@@ -652,6 +652,35 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **A creature fights only a player whose client is shown it, and it can see**
+  (owner reports 36, 37 and 51, "something invisible is hitting me"). One rule,
+  either way between a player and a creature:
+  - *In view*: within the view range the client is sent creatures at
+    (`BezgelorProtocol.CreatureView`, 200 units) and not kept from that player
+    (a visibility gate, a unit the zone hid from them). A creature does not
+    aggro on a player it is not in view of and drops one that leaves its view.
+  - *Line of sight over the terrain* (the client's heightmaps,
+    `BezgelorData.Terrain`): the terrain under the line between the units'
+    eyes, 1.5 m above where they stand, may rise at most 0.5 m above it,
+    sampled every metre. A unit more than 1 m under the terrain (a cave, a room
+    under a hill) or a map without terrain counts as clear: only the terrain is
+    known, not buildings, props or water. A creature does not aggro across a
+    ridge; in reach without a line it closes in to 1 m (a stationary one stops,
+    and gives the target up).
+  - *Reach of a targeted hit*: the primary target of a cast between a player
+    and a creature hostile to each other is hit only within the spell's Spell4
+    range (no range: the view range) plus both hit radii plus 3 m for position
+    lag, in view and in line of sight, at each execution. A player's cast
+    doesn't land on a creature beyond its range either. Telegraphs are not
+    changed.
+
+  Basis: the client knows only the units it was sent; the eye height, margins
+  and lag allowance are ours (the client binary's strings include
+  `Caster_Needs_LoS`, NexusForever's CastResult 0xA6, but how or whether the
+  client tests a line was not read). Where: `BezgelorWorld.Sight`
+  (`@eye_height`, `@terrain_margin`, `@under_terrain`, `@step`,
+  `@reach_margin`), `Zone.CreatureCombat` (`@los_close_in`),
+  `Spell.Caster.primary_in_reach?/4`. Status: designed.
 - **A deflected attack starts the fight:** a creature that is idle,
   patrolling or wandering and deflects a player's attack enters combat
   with that player (threat 100, as a damaging opener). Before, only damage

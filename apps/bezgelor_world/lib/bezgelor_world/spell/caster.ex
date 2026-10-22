@@ -2070,7 +2070,8 @@ defmodule BezgelorWorld.Spell.Caster do
           with id when is_integer(id) and id != 0 <- cast.target_id,
                false <- id == unit.guid,
                lookup when is_function(lookup, 1) <- Map.get(world, :unit),
-               %{} = target <- lookup.(id) do
+               %{} = target <- lookup.(id),
+               true <- primary_in_reach?(cast, unit, target, world) do
             [target(@target_primary, target)]
           else
             _ -> []
@@ -2144,6 +2145,25 @@ defmodule BezgelorWorld.Spell.Caster do
         else: target(caster_flags, unit)
 
     [caster_target | primary] ++ telegraphed
+  end
+
+  # A hostile primary target between a player and a creature, either way, is hit only within
+  # the spell's reach, in the player's view of the creature and in line of sight (BezgelorWorld.Sight):
+  # a creature does not hit a player who can't see it, and a player's cast doesn't land on a
+  # creature out of its range. Checked at each execution. Other pairs (allies, pets, players in
+  # a duel) are as before.
+  defp primary_in_reach?(cast, unit, target, world) do
+    with true <- {Map.get(unit, :type), Map.get(target, :type)} in [{:creature, :player}, {:player, :creature}],
+         why when why != :ok <- BezgelorWorld.Sight.reaches(unit, target, cast.spell4, Map.get(world, :world_id)),
+         true <- can_damage?(target, unit) do
+      Logger.debug(
+        "[Spell] #{unit.type} #{unit.guid} spell4 #{cast.spell4.id}: primary target #{target.guid} not hit (#{inspect(why)})"
+      )
+
+      false
+    else
+      _ -> true
+    end
   end
 
   @target_mechanic_self_or_ally 4

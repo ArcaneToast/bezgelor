@@ -18,6 +18,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     * **Aggro**: an idle creature whose faction is hostile to a live player
       within #{15.0} units (plus both hit radii) attacks it. Neutral creatures
       only fight back, unless a script makes them `aggressive` (`aggro_target/3`).
+    * **Sight**: a creature only fights a player whose client is shown it and
+      that it has a line of sight to (`BezgelorWorld.Sight`): it doesn't aggro on
+      a player beyond the view range, kept from the creature (a visibility gate)
+      or behind a ridge, drops one that goes out of view, and doesn't swing
+      through the terrain (it closes in; a stationary one gives up).
     * **Chase**: out of reach, the creature runs (Creature2ModelInfo runLand)
       to within reach of its target, re-pathing as the target moves. In reach
       it stops and faces the target (SetRotationFaceUnit).
@@ -40,7 +45,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorCore.AI
   alias BezgelorData.Store
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
-  alias BezgelorWorld.{CreatureViewers, Faction}
+  alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
 
   alias BezgelorProtocol.Packets.World.{
@@ -60,6 +65,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @repath_distance 1.5
   # Stop this far inside reach, so small target moves don't restart the chase.
   @reach_margin 0.75
+  # In reach with the terrain in the way, it runs this close (BezgelorWorld.Sight).
+  @los_close_in 1.0
   # Chase toward where a moving target will be this far ahead, renewing the
   # path when it would be off by @repath_moving; a target is "still" after
   # @still_ms without a position change.
@@ -132,6 +139,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           not Map.get(player, :stealthed?, false),
           d = distance(position, player.position),
           d <= aggro_range + player.hit_radius + 2.0,
+          # Its client must be shown the creature (BezgelorWorld.Sight).
+          Sight.in_view?(player, guid(creature_state), position),
           do: {d, guid, player}
 
     # A script's passive flag: it only fights back.
@@ -150,7 +159,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           if d <= range + unit.hit_radius + player.hit_radius and
                (Faction.disposition(unit.faction, player.faction) == :hostile or
                   (Map.get(flags, :aggressive, false) and
-                     Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)),
+                     Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)) and
+               Sight.clear?(Map.get(player, :world_id), position, player.position),
              do: guid
         end)
       end
@@ -273,9 +283,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp fight(c, players, now) do
     position = current_position(c, now)
     # Stealthed players drop off: the creature loses them (designed; the
-    # Stalker's Tactical Retreat also drops its threat explicitly).
+    # Stalker's Tactical Retreat also drops its threat explicitly). So do players
+    # whose client is no longer shown it (BezgelorWorld.Sight): out of view range,
+    # or kept from them.
     live =
-      for {guid, %{alive?: true} = p} <- players, not Map.get(p, :stealthed?, false), into: MapSet.new(), do: guid
+      for {guid, %{alive?: true} = p} <- players,
+          not Map.get(p, :stealthed?, false),
+          Sight.in_view?(p, guid(c), position),
+          into: MapSet.new(),
+          do: guid
 
     flags = Map.get(c, :script_flags, %{})
     # An AI turret (EntityType 13) is fixed where it stands (designed).
@@ -304,6 +320,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         cc = cc_states(c, now)
 
         {c, velocity} = track_target(c, target_guid, target.position, now)
+        in_reach? = distance(position, target.position) <= reach
 
         cond do
           # A script's cast in progress (a boss ability): stand, face the
@@ -311,10 +328,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           casting?(c, now) ->
             {stop(c, position, target_guid), []}
 
-          distance(position, target.position) > reach ->
+          not in_reach? ->
             if under?(cc, @cc_root) or Map.get(flags, :stationary, false),
               do: {stop(c, position, target_guid), []},
               else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
+
+          # In reach, but the terrain is between them (BezgelorWorld.Sight): no swing; it
+          # closes in, round the ridge's edge as the straight line allows.
+          not Sight.clear?(Map.get(target, :world_id), position, target.position) ->
+            if under?(cc, @cc_root) or Map.get(flags, :stationary, false),
+              do: {stop(c, position, target_guid), []},
+              else: {chase(c, position, target, velocity, @los_close_in, profile, now), []}
 
           under?(cc, @cc_no_attack) ->
             {stop(c, position, target_guid), []}
@@ -340,17 +364,22 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # stationary creature (one with no leash path: it never chases) drops the targets
   # farther than the most its abilities reach (the script's `cast_range` flag, from
   # the abilities' Spell4 ranges and telegraphs), or than it aggroes at, whichever is
-  # more, measured as the aggro test does (hit radii included). With none left it
-  # leaves combat where it stands. Without a `cast_range` flag nothing changes.
+  # more, measured as the aggro test does (hit radii included), and those it has no
+  # line of sight to. With none left it leaves combat where it stands. Without a
+  # `cast_range` flag nothing changes.
   defp in_cast_range(threat, players, position, c, flags) do
     case Map.get(flags, :cast_range) do
       cast_range when is_number(cast_range) and cast_range > 0 ->
         reach = max(cast_range, Map.get(flags, :aggro_range) || @aggro_range) + profile(c).hit_radius
 
+        # (Line of sight: BezgelorWorld.Sight.)
         Map.filter(threat, fn {guid, _} ->
           case Map.get(players, guid) do
-            %{position: at, hit_radius: radius} -> distance(position, at) <= reach + radius
-            _ -> false
+            %{position: at, hit_radius: radius} = p ->
+              distance(position, at) <= reach + radius and Sight.clear?(Map.get(p, :world_id), position, at)
+
+            _ ->
+              false
           end
         end)
 
