@@ -100,8 +100,8 @@ Of the 114 class abilities of levels 1-15 (SpellLevel), 17 have hits the client 
 | Warrior | 14 | Plasma Blast (32342) | 0 / 0 / 60, animation event 2 |
 
 Across all spells, 2,233 Spell4 rows have such hits; 421 of their missiles wait for an animation
-event, which the server does not add (it would need the models' animation timings), so those hits
-land earlier than the client draws them by that event's time. Creatures' missiles change too (the
+event, which the server did not add at first (it needs the models' animation timings); since
+2026-10-22 it does ([2026-10-22-hit-timing.md](2026-10-22-hit-timing.md)). Creatures' missiles change too (the
 Probebot's auto-attack 65736: 66 ms, then 200 m/s).
 
 ## Tests
@@ -147,3 +147,6 @@ the *next* swing's: this is the most likely reading of the report (not confirmed
 general fix is the one the missiles need for their animation events: hold a hit's effects to the
 caster's Hit event, which needs each creature model's animation event times (M3 files; the tables
 have none).
+
+**Done 2026-10-22**: the event times are read from the models; see
+[2026-10-22-hit-timing.md](2026-10-22-hit-timing.md).

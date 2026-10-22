@@ -16,12 +16,10 @@ defmodule BezgelorWorld.Spell.Missile do
   where the distance is from the caster to the unit hit, in three dimensions, or to the spell's
   primary target when the unit hit is the caster. A unit that close (under 0.00001 m) is hit at
   once. A missile that waits for an animation event (`modelEventIdDelayedBy`) waits for it too
-  (0x140542e70, from the caster's model): that part is not modelled, so those hits land
-  earlier than the client draws them by the event's time.
+  (0x140542e70, from the caster's model): `BezgelorWorld.Spell.HitTiming` adds that part.
 
-  Without 0x1 the client's part comes from the caster's animation (0x140542e70); the server
-  covers those rows by Spell4Effects `delayTime` (`Spell.Caster`). Periodic rows are auras and
-  keep their own ticks.
+  Without 0x1 the client's part comes from the caster's animation (the Hit event), also in
+  `BezgelorWorld.Spell.HitTiming`. Periodic rows are auras and keep their own ticks.
 
   The server applies a timed hit (the health it takes, the combat log, the threat) after
   `impact_ms/3`, so the health bar, the death and the number come when the missile arrives

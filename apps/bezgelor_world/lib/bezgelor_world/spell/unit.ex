@@ -65,6 +65,8 @@ defmodule BezgelorWorld.Spell.Unit do
       position: entity.position,
       rotation: entity.rotation,
       hit_radius: @default_hit_radius,
+      # With the race, the model that times the player's swings (Spell.HitTiming).
+      sex: Map.get(character, :sex),
       faction: Map.get(character, :faction_id) || 166,
       # Faction2 id -> reputation amount (the client asks it before the faction rows).
       reputation: BezgelorWorld.Progress.ReputationCache.get(Map.get(character, :id)),
@@ -148,6 +150,8 @@ defmodule BezgelorWorld.Spell.Unit do
       rotation: entity.rotation,
       hit_radius: hit_radius(entity.creature_id),
       creature_id: entity.creature_id,
+      # The Creature2DisplayInfo it shows: its model times its swings (Spell.HitTiming).
+      display_info: Map.get(entity, :display_info),
       # A vendor spawn (the designed service-NPC protection, Faction.units_hostile?/2).
       vendor?: spawn_def[:vendor] == true,
       # A quest scene's prop (a projection, the dead): never attackable (Zone.SceneProps).

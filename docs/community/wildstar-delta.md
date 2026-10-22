@@ -13,7 +13,7 @@ Of the **22,293** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,834 | 44.1% |
 
-Besides the data, 1,689 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
+Besides the data, 1,690 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -95,7 +95,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 40 / 181 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 40 / 182 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 160 | 172 | 284 | 46.1% | 23 / 148 |
 | [New player experience](#new-player-experience) | 1 | 63 | 103 | 61.7% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 589 | 112 | 15.8% | 17 / 99 |
@@ -106,7 +106,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 296 / 596 |
-| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,689 |
+| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,690 |
 
 ## Combat and classes
 
@@ -114,14 +114,14 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-181 entries in the [designed-values register](../design/designed-values.md): 40 guess or to tune, 107 designed with a stated basis, 17 deviations from NexusForever, 17 taken from the client.
+182 entries in the [designed-values register](../design/designed-values.md): 40 guess or to tune, 107 designed with a stated basis, 17 deviations from NexusForever, 18 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 8 | 3 | 5 | 0 | 0 |
 | Combat: creatures | 33 | 8 | 21 | 0 | 4 |
-| Combat: player | 28 | 2 | 14 | 8 | 4 |
+| Combat: player | 29 | 2 | 14 | 8 | 5 |
 | Death, corpses, respawn | 14 | 5 | 5 | 3 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 11 | 1 | 10 | 0 | 0 |

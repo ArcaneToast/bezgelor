@@ -60,10 +60,31 @@ Within each area the most gameplay-relevant entries come first.
   effect setup 0x1405d77a0 and flight time 0x140543460
   (docs/research/2026-10-21-missile-timing.md); NF applies every effect at the
   Go. Designed: a target that died or left the zone meanwhile takes nothing; a
-  player caster who left the zone lands nothing; the caster's animation event a
-  missile can wait for (modelEventIdDelayedBy) is not added. Where:
-  `spell/missile.ex`, `spell/caster.ex` `on_impact/5`, `zone/instance.ex`
-  `{:spell_impact, ...}`. Status: derived (timing), designed (cancel rules).
+  player caster who left the zone lands nothing; a creature caster that left
+  the zone lands nothing, one that died meanwhile still lands it (the client
+  has the hit queued); an interrupt after the Go stops nothing. The caster's
+  animation event a missile waits for (modelEventIdDelayedBy) is added (next
+  entry). Where: `spell/missile.ex`, `spell/hit_timing.ex`, `spell/caster.ex`
+  `on_impact/5`, `zone/instance.ex` `{:spell_impact, ...}`,
+  `{:creature_spell_impact, ...}`. Status: derived (timing), designed (cancel
+  rules).
+- **A swing's hit lands when the swing connects**: the same rows without flags
+  0x1 take their health (with the combat log and threat) when the caster's
+  spell animation reaches its Hit (ModelEvent 2), the time the client holds the
+  number for: the spell's primary caster sequence (ModelSequenceByWeapon-swapped
+  for the caster's weapon) on the caster's model, read from the M3 (a yeti's
+  Default_Attack_L2R 533 ms, a garr's 667 ms; ModelEvents.json,
+  `tools/tbl_extractor/model_events.py`). A missile with modelEventIdDelayedBy
+  adds that event's time to its flight. Basis: 0x1405d77a0, 0x140542e70, the
+  model's event lookup 0x1402f6fd0 (docs/research/2026-10-22-hit-timing.md).
+  Designed: a sequence with variants (the client picks one at random per cast,
+  by weight) uses the weighted mean of their times; a player's weapon is the
+  class's (each class has one weapon type); swimming, hovering, flying and
+  seats (ModelSequenceByMode, BySeatPosture) do not swap the sequence; a
+  humanoid creature's weapon is the first weapon among its display's
+  itemDisplayIds. Where: `spell/hit_timing.ex` `@class_weapons`,
+  `tools/tbl_extractor/model_events.py` `hit_times/5`. Status: derived (timing),
+  designed (variants, mode and seat swaps, creature weapons).
 - **A cast blocked only by the global cooldown is queued** (one slot per
   channel) rather than rejected. NF rejects. Where: `spell/caster.ex`
   `queue/4`. Status: NF deviation.

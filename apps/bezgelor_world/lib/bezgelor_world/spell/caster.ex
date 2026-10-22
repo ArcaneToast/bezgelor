@@ -65,9 +65,9 @@ defmodule BezgelorWorld.Spell.Caster do
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
       the jump), for players and for creatures that opt in (`delay_proxies`)
     * `{:impact, delay_ms, target_guid, actions}` - a hit the client times by the spell's
-      missile (`BezgelorWorld.Spell.Missile`): perform `actions` (the damage or heal, its
-      combat log, the threat) after the delay, when the missile reaches `target_guid`, and
-      only if that unit is still there and alive
+      missile or the caster's animation (`BezgelorWorld.Spell.HitTiming`): perform `actions`
+      (the damage or heal, its combat log, the threat) after the delay, when the missile
+      reaches `target_guid` or the swing connects, and only if that unit is still there and alive
     * `{:spawn_field_unit, field}` / `{:despawn_field_unit, guid}` - a ground-targeted cast's
       invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
       cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
@@ -142,7 +142,7 @@ defmodule BezgelorWorld.Spell.Caster do
     DesignedLinks,
     EffectCoverage,
     FieldUnit,
-    Missile,
+    HitTiming,
     Prerequisite,
     Summons,
     SupportEffects,
@@ -1386,7 +1386,8 @@ defmodule BezgelorWorld.Spell.Caster do
         field_unit: owned_field_unit(cast)
       })
 
-    # A missile still in flight (Spell.Missile) holds the cast until it lands.
+    # A missile still in flight or a swing still on its way (Spell.HitTiming) holds the cast until
+    # it lands.
     hold = Enum.max([finish_hold(spell4) | for({:impact, ms, _, _} <- effect_actions, do: min(ms, @max_finish_hold))])
 
     {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, [{:schedule_finish, hold, cast_id}]}
@@ -2466,7 +2467,7 @@ defmodule BezgelorWorld.Spell.Caster do
         type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
-          missile = Missile.timing(effect, spell4)
+          timing = HitTiming.timing(effect, spell4, caster_unit)
 
           targets
           |> Enum.with_index()
@@ -2486,7 +2487,7 @@ defmodule BezgelorWorld.Spell.Caster do
                     calc_opts,
                     acc
                   ),
-                  missile,
+                  timing,
                   t,
                   caster_unit
                 ),
@@ -2496,7 +2497,7 @@ defmodule BezgelorWorld.Spell.Caster do
         type in support_effects and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
-          missile = Missile.timing(effect, spell4)
+          timing = HitTiming.timing(effect, spell4, caster_unit)
 
           targets
           |> Enum.with_index()
@@ -2516,7 +2517,7 @@ defmodule BezgelorWorld.Spell.Caster do
                     calc_opts,
                     acc
                   ),
-                  missile,
+                  timing,
                   t,
                   caster_unit
                 ),
@@ -2528,15 +2529,16 @@ defmodule BezgelorWorld.Spell.Caster do
       end
   end
 
-  # A hit the client times by the spell's missile (Spell.Missile) lands when the missile arrives:
-  # what the row did to the unit (the health it took or gained, its combat log, the threat) waits
-  # in `{:impact, ms, unit_guid, actions}`. ServerSpellGo lists the result at once, as the client
-  # expects (it holds the number back itself). `before` is the accumulator the row started from.
+  # A hit the client times by the spell's missile or the caster's animation (Spell.HitTiming)
+  # lands when the missile arrives or the swing connects: what the row did to the unit (the health
+  # it took or gained, its combat log, the threat) waits in `{:impact, ms, unit_guid, actions}`.
+  # ServerSpellGo lists the result at once, as the client expects (it holds the number back
+  # itself). `before` is the accumulator the row started from.
   defp on_impact(_before, acc, nil, _t, _caster_unit), do: acc
 
-  defp on_impact({_, before, _}, {targets, actions, proxies} = acc, missile, t, caster_unit) do
+  defp on_impact({_, before, _}, {targets, actions, proxies} = acc, timing, t, caster_unit) do
     landed = Enum.drop(actions, length(before))
-    ms = Missile.impact_ms(missile, caster_unit.position, impact_position(targets, t, caster_unit))
+    ms = HitTiming.impact_ms(timing, caster_unit.position, impact_position(targets, t, caster_unit))
 
     if landed == [] or ms == 0,
       do: acc,
