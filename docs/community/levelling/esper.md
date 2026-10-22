@@ -6,34 +6,32 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 0 | — | 50 | 81 | 338 | 3.8 h |
 | Dominion | 1 | 0 | — | 38 | 94 | 380 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 8 s |
-| 4 | 13 min | 3 min |
-| 5 | 20 min | 29 min |
-| 6 | 25 min | 48 min |
-| 7 | 40 min | 1 h 3 min |
-| 8 | 47 min | 1 h 32 min |
-| 9 | 1 h 4 min | 1 h 54 min |
-| 10 | 1 h 17 min | 2 h 12 min |
-| 11 | 1 h 25 min | 2 h 37 min |
-| 12 | 1 h 37 min | 2 h 50 min |
-| 13 | 2 h 3 min | 3 h 53 min |
-| 14 | 2 h 28 min | — |
-| 15 | 2 h 52 min | — |
+| 3 | 5 s | 8 s |
+| 4 | 9 min | 3 min |
+| 5 | 16 min | 29 min |
+| 6 | 33 min | 48 min |
+| 7 | 49 min | 1 h 3 min |
+| 8 | 1 h 12 min | 1 h 32 min |
+| 9 | 1 h 35 min | 1 h 54 min |
+| 10 | 1 h 55 min | 2 h 12 min |
+| 11 | 2 h 30 min | 2 h 37 min |
+| 12 | — | 2 h 50 min |
+| 13 | — | 3 h 53 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4743). An objective would not count: 12 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest ability was missing: 3 times (quest 6667). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** Turn in refused: 27 times (More Important Than Revenge, Deadstar Annihilation, Tremor Ridge Kidnappings). A path mission would not finish: 25 times. An objective would not count: 14 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). A quest ability was missing: 6 times (quest 6667, quest 6975). Event not finished: 3 times. No spawn: 3 times (quest 10043). Holdout not started: 1 time. A teleport failed: 1 time (quest 10043).
 
 **Dominion.** Turn in refused: 33 times (A Daring Escape, Heightened Security, Glitterfur Assistance). A path mission would not finish: 15 times. Event not finished: 5 times. An objective would not count: 4 times (Small Modifications, Wildwood Terraformer, Sobering Up). No live target: 3 times (quest 5625). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Holdout not started: 1 time.
 
@@ -43,17 +41,13 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 820 | 4% | 324937 |
-| Telekinetic Strike | damage | 1249 | 6% | 258498 |
-| Mind Over Body | heal | 735 | 4% | 159149 |
-| Telekinetic Strike | damage | 1259 | 5% | 125632 |
-| Reap | damage | 439 | 7% | 115942 |
-| Concentrated Blade Proxy | damage | 424 | 4% | 76697 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28626 |
-| Crush - Proxy | damage | 154 | 5% | 12104 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 6% | 5335 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 7 | 14% | 897 |
-| Reverie - 1 Point Proxy | heal | 8 | 12% | 288 |
+| Telekinetic Strike | damage | 2191 | 6% | 272593 |
+| Mind Burst | damage | 690 | 5% | 224987 |
+| Mind Over Body | heal | 1121 | 6% | 215244 |
+| Reap | damage | 325 | 6% | 69701 |
+| Concentrated Blade Proxy | damage | 403 | 6% | 61628 |
+| Crush - Proxy | damage | 149 | 7% | 9973 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 37 | 8% | 5981 |
 
 **Dominion**
 
@@ -72,6 +66,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-22 | bot 3 | 3bcf46c0 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 50 | 81 | 78 | [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
 | 2026-10-21 | bot 3 | 91079ec0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 38 | 94 | 61 | [report](../test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 20 | 185 | 19 | [report](../test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | reached 15 in 3 h 12 min | 15 | 22 | 181 | 12 | [report](../test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
@@ -100,6 +95,9 @@ Totals across 1 run of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| turn in refused | Expedition: They Came from Fragment Zero! | 2 |
+| turn in refused | [Dungeon] Protogames Preparations | 2 |
 
 [All classes and their leaderboards](../levelling.md)

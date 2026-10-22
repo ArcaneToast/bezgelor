@@ -1733,6 +1733,32 @@
         178
       ],
       "report": "day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "3bcf46c0",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 13794.1,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 50,
+      "quests_completed": 81,
+      "quests_attempted": 121,
+      "blockers": 78,
+      "issues": [
+        92,
+        96,
+        102,
+        127,
+        178
+      ],
+      "report": "day-one-esper-strict-2026-10-22-exile-human-4h-bot3.json"
     }
   ]
 }
