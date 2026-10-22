@@ -13,7 +13,7 @@ Of the **22,293** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,834 | 44.1% |
 
-Besides the data, 1,688 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
+Besides the data, 1,689 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -106,7 +106,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 296 / 596 |
-| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,688 |
+| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,689 |
 
 ## Combat and classes
 
