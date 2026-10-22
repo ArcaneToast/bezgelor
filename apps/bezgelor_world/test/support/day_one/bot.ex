@@ -32,8 +32,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # used unit counts again once its respawn period has run (bez-3pc). 4: bags looked after
   # (bez-f9c): bags equipped, room made before a turn-in for its item rewards, a margin of free
   # slots kept, junk and unwanted gear sold at a vendor close by (items_sold, items_discarded,
-  # bags_equipped, turn_in_room_made).
-  @revision 4
+  # bags_equipped, turn_in_room_made). 5: walks onto the training-room teleporters as a client
+  # must (no ClientEntityInteract 0x24); first runs with creature auto-attacks that deal damage
+  # (130 models had hit for 0), so earlier runs underrate difficulty.
+  @revision 5
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
