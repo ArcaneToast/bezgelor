@@ -60,7 +60,7 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
         name: "Tester" <> suffix,
         sex: 0,
         race: 1,
-        class: 1,
+        class: Keyword.get(opts, :class, 1),
         level: Keyword.get(opts, :level, 8),
         faction_id: Keyword.get(opts, :faction_id, 167),
         world_id: Keyword.get(opts, :world_id, 51),
@@ -205,6 +205,88 @@ defmodule BezgelorWorld.E2E.TrainingRoomSessionTest do
 
     assert {:ok, _} = Instance.get_entity({22, 1}, guid)
     TestClient.close(client)
+  end
+
+  # The day-one Exile runs of 2026-10-22 (bot revision 5): each level 5 character came to
+  # Algoroc, reached level 6 there, took a Support Training quest and stepped onto its
+  # teleporter, and nothing happened. The portal (row 230, levels 6-50) was checked against
+  # the level the connection loaded at world entry (5), so it was refused as too low
+  # ("[Instance] ... too low for portal 230", ServerGenericError, no ServerChangeWorld).
+  # This session gains its level in play as they did, then walks onto the Exile Healing
+  # teleporter (71123) at Tremor Ridge, as an Esper (the Healing quests are for healers).
+  test "an Exile who reaches level 6 in Algoroc walks onto the Tremor Ridge Healing teleporter into room 4821, credited on arrival",
+       %{port: port} do
+    pad = {3718.261, -1022.48, -4639.043}
+    # 6 units from the Healing teleporter, on the side away from the Tanking one (9.5 units on).
+    start = {3712.5, -1022.4, -4637.0}
+
+    p = player(position: start, level: 5, class: 3, world_zone_id: 13)
+    client = enter(port, p)
+    guid = BezgelorCore.EntityId.player(p.character.id)
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(0, 13))
+
+    teleporter = unit_near({51, 1}, 71_123, pad)
+
+    assert teleporter,
+           "Teleporter to Combat Training Room (Exile Healing) is not spawned at Tremor Ridge"
+
+    assert BezgelorWorld.Zone.PortalPads.walk_in?(71_123)
+
+    # Level 6 in play (as experience from kills and quests brings it): the portal's minimum.
+    Instance.grant_xp({51, 1}, guid, BezgelorWorld.Quest.Experience.min_xp_for_level(6), 1)
+    assert_level(guid, 6)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    client = TestClient.send_packet(client, :client_quest_accept, Wire.quest_accept(10_043))
+    {client, state} = TestClient.expect(client, :server_quest_state_change)
+    assert Wire.quest_state(state) == {10_043, 1}
+    client = TestClient.clear(client)
+
+    # Beside it: no trip.
+    client =
+      TestClient.send_packet(
+        client,
+        :client_entity_command,
+        Wire.move(now(), {3713.0, -1022.4, -4635.0})
+      )
+
+    {client, inbox} = TestClient.collect(client, 800)
+    refute Enum.any?(inbox, &match?({:server_change_world, _}, &1))
+
+    # Onto the teleporter: into the Exile Healing room.
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(now(), pad))
+    {client, 3406} = change_world(client)
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(13, 4821))
+    {client, update} = TestClient.expect(client, :server_quest_objective_update, 10_000)
+    assert Wire.objective_update(update) == {10_043, 0, 1}
+
+    [%{key: {3406, instance_id}}] =
+      Instances.list() |> Enum.filter(&Map.has_key?(&1.occupants, p.character.id))
+
+    assert {:ok, %{position: {x, _y, z}}} = Instance.get_entity({3406, instance_id}, guid)
+    # The Exile Healing room (WorldZone 4821, exit location 50337).
+    assert_in_delta x, 199.89, 1.0
+    assert_in_delta z, -242.872, 1.0
+
+    TestClient.close(client)
+  end
+
+  # The zone has the player at `level` (experience is applied in the zone process).
+  defp assert_level(guid, level, tries \\ 100) do
+    case Instance.get_entity({51, 1}, guid) do
+      {:ok, %{level: ^level}} ->
+        :ok
+
+      _ when tries > 0 ->
+        Process.sleep(50)
+        assert_level(guid, level, tries - 1)
+
+      other ->
+        flunk("not level #{level}: #{inspect(other, limit: 5)}")
+    end
   end
 
   defp now, do: rem(System.monotonic_time(:millisecond), 0xFFFFFFFF)
