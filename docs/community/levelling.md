@@ -121,9 +121,9 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
 | 2 | Medic | stopped at 6 | not run yet | 2 | 27 |
-| 3 | Engineer | not run yet | not run yet | — | — |
-| 4 | Esper | not run yet | not run yet | — | — |
-| 5 | Spellslinger | not run yet | not run yet | — | — |
+| 3 | Spellslinger | stopped at 6 | not run yet | 9 | 30 |
+| 4 | Engineer | not run yet | not run yet | — | — |
+| 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
@@ -140,10 +140,10 @@ The latest round of the current bot, class against class.
 The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 2315 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 404182 damage.
 The best critical-hit rate was Warrior, at 8% of 8983 hits.
-Malfunctioning Security Construct won the most fights against the bots, 1 of them.
-The quest that took longest was Seizing Control, at 5 min (Warrior, Dominion).
+Deadstar Punisher won the most fights against the bots, 1 of them.
+The quest that took longest was Shellshock!, at 7 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 4 to 5 in 3 min.
-Across these runs: 239 quests completed, 526 creatures killed, 3.1 h played.
+Across these runs: 269 quests completed, 603 creatures killed, 3.7 h played.
 
 ## Levels 15–30
 
@@ -165,7 +165,7 @@ No runs yet: this band comes after the first release.
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
 
 <!-- levelling:generated:end -->

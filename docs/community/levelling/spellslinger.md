@@ -10,30 +10,30 @@ Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
-| Dominion | 1 | 1 | 3 h 57 min | 31 | 186 | 379 | 4.0 h |
+| Exile | 1 | 0 | — | 9 | 30 | 77 | 0.6 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
-| 4 | 11 min | 4 min |
-| 5 | 21 min | 29 min |
+| 3 | 6 s | 6 s |
+| 4 | 10 min | 4 min |
+| 5 | 20 min | 29 min |
 | 6 | 28 min | 44 min |
-| 7 | 44 min | 52 min |
-| 8 | 52 min | 1 h |
-| 9 | 1 h 9 min | 1 h 11 min |
-| 10 | 1 h 22 min | 1 h 28 min |
-| 11 | 1 h 37 min | 1 h 42 min |
-| 12 | 1 h 54 min | 2 h 8 min |
-| 13 | 2 h 21 min | 2 h 48 min |
-| 14 | 2 h 49 min | 3 h 18 min |
-| 15 | 3 h 25 min | 3 h 57 min |
+| 7 | — | 52 min |
+| 8 | — | 1 h |
+| 9 | — | 1 h 11 min |
+| 10 | — | 1 h 28 min |
+| 11 | — | 1 h 42 min |
+| 12 | — | 2 h 8 min |
+| 13 | — | 2 h 48 min |
+| 14 | — | 3 h 18 min |
+| 15 | — | 3 h 57 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 18 times (By Leaps and Bounds, Support Training: Healing, Weapons of War). A quest item never arrived: 15 times (quest 4951, quest 3769, quest 4771). A quest ability was missing: 4 times (quest 6667, quest 7023). No live target: 3 times (quest 4987). No spawn: 3 times (quest 10043). A teleport failed: 1 time (quest 10043). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A path mission would not finish: 3 times. Crash: 1 time.
 
 **Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (The Face of Justice, Wildwood Terraformer). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,18 +43,11 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 4703 | 5% | 236007 |
-| Quick Draw - Impact Left | damage | 3555 | 6% | 170758 |
-| Flame Burst | damage | 488 | 5% | 168771 |
-| Vitality Burst - C1 | heal | 980 | 5% | 149037 |
-| Ignite - Final Tick | damage | 905 | 5% | 126001 |
-| Ignite | damage | 3579 | 5% | 98506 |
-| Charged Shot - C1 | damage | 500 | 4% | 65719 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28346 |
-| Charged Shot - C4 | damage | 35 | 0% | 25339 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 6% | 6367 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 8 | 12% | 1008 |
-| Vitality Burst - C2 | heal | 3 | 33% | 409 |
+| Quick Draw - Impact Right | damage | 1039 | 5% | 24098 |
+| Quick Draw - Impact Left | damage | 921 | 6% | 21464 |
+| Charged Shot - C1 | damage | 90 | 2% | 4082 |
+| Ignite - Final Tick | damage | 49 | 6% | 2786 |
+| Ignite | damage | 215 | 5% | 2222 |
 
 **Dominion**
 
@@ -76,6 +69,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-22 | bot 5 | bb754426 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 9 | 30 | 4 | [report](../test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | reached 15 in 3 h 25 min | 15 | 34 | 187 | 29 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 3 h 33 min | 15 | 35 | 185 | 22 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 3 | c6d8bd51 | Dominion | human | strict | 4 h | reached 15 in 3 h 57 min | 15 | 31 | 186 | 7 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
@@ -91,8 +85,8 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** Spellslinger (Dominion) on 2026-10-20, in 3 h 57 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
-* **Best level when it never reached 15:** every run of the current bot reached it.
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
 
