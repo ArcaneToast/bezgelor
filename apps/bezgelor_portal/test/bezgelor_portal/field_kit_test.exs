@@ -1,0 +1,166 @@
+defmodule BezgelorPortal.FieldKitTest do
+  @moduledoc """
+  The Bezgelor Field Kit addon as shipped (addons/BezgelorFieldKit, docs/design/field-kit.md): the zip
+  builds and holds exactly the addon's folder; the toc, the forms and the Lua agree with each other;
+  nothing in it carries a Carbine notice; and, where `lua5.1` is installed, the addon's
+  logic passes its headless tests (addons/test/field_kit_test.lua). The download route serves the zip.
+  """
+  use BezgelorPortalWeb.ConnCase, async: true
+  @moduletag :no_client_data
+
+  alias BezgelorPortal.FieldKit
+
+  @repo Path.expand("../../../..", __DIR__)
+  @addon Path.join(@repo, "addons/BezgelorFieldKit")
+
+  defp file(name), do: File.read!(Path.join(@addon, name))
+
+  test "the zip holds the addon's folder and nothing else" do
+    assert FieldKit.available?()
+    assert FieldKit.name() == "BezgelorFieldKit"
+    assert FieldKit.version() =~ ~r/^\d+\.\d+\.\d+$/
+    assert FieldKit.file_name() == "BezgelorFieldKit-#{FieldKit.version()}.zip"
+
+    assert {:ok, zip} = FieldKit.zip()
+    assert {:ok, entries} = :zip.unzip(zip, [:memory])
+    names = entries |> Enum.map(fn {name, _} -> to_string(name) end) |> Enum.sort()
+
+    on_disk =
+      @addon
+      |> Path.join("**")
+      |> Path.wildcard()
+      |> Enum.filter(&File.regular?/1)
+      |> Enum.map(&("BezgelorFieldKit/" <> Path.relative_to(&1, @addon)))
+      |> Enum.sort()
+
+    assert names == on_disk
+    assert "BezgelorFieldKit/toc.xml" in names
+    assert Enum.all?(names, &String.starts_with?(&1, "BezgelorFieldKit/"))
+
+    {_, toc} =
+      Enum.find(entries, fn {name, _} -> to_string(name) == "BezgelorFieldKit/toc.xml" end)
+
+    assert toc == file("toc.xml")
+  end
+
+  test "the toc names the addon as its folder, by Bezgelor, at the client's API version, and every file it lists exists" do
+    toc = file("toc.xml")
+    assert {:ok, _} = xml(toc)
+    assert toc =~ ~s(Name="BezgelorFieldKit")
+    assert toc =~ ~s(Author="Bezgelor")
+    # Apollo.GetAPIVersion() in the client returns 16 (docs/research/2026-10-22-addon-channel.md).
+    assert toc =~ ~s(APIVersion="16")
+
+    listed =
+      for [_, kind, name] <- Regex.scan(~r/<(Script|Form) Name="([^"]+)"/, toc), do: {kind, name}
+
+    assert length(listed) >= 2
+
+    for {_kind, name} <- listed,
+        do: assert(File.exists?(Path.join(@addon, name)), "#{name} is listed but missing")
+
+    shipped = @addon |> File.ls!() |> Enum.reject(&(&1 == "toc.xml")) |> Enum.sort()
+
+    assert shipped == listed |> Enum.map(&elem(&1, 1)) |> Enum.sort(),
+           "a file in the folder is not in the toc"
+  end
+
+  test "the forms are well-formed, and the Lua and the forms agree on names" do
+    forms = file("FieldKit.xml")
+    assert {:ok, _} = xml(forms)
+
+    lua =
+      Enum.map_join(
+        ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua FieldKit.lua),
+        "\n",
+        &file/1
+      )
+
+    names = MapSet.new(Regex.scan(~r/\sName="([^"]+)"/, forms), fn [_, n] -> n end)
+
+    for [_, name] <- Regex.scan(~r/FindChild\("([^"]+)"\)/, lua) do
+      assert MapSet.member?(names, name),
+             "FindChild(#{inspect(name)}) has no control of that name in FieldKit.xml"
+    end
+
+    for [_, name] <- Regex.scan(~r/LoadForm\(self\.xmlDoc, "([^"]+)"/, lua) do
+      assert forms =~ ~s(<Form Class=) and forms =~ ~s(Name="#{name}"),
+             "LoadForm(#{inspect(name)}) is not a form"
+    end
+
+    methods = MapSet.new(Regex.scan(~r/function FieldKit:(\w+)\(/, lua), fn [_, m] -> m end)
+
+    for [_, function] <- Regex.scan(~r/<Event Name="\w+" Function="(\w+)"\/>/, forms) do
+      assert MapSet.member?(methods, function),
+             "the event handler #{function} is not a method of the addon"
+    end
+
+    for [_, handler] <-
+          Regex.scan(~r/Register(?:EventHandler|SlashCommand)\("?[^"]*"?,\s*"(\w+)"/, lua) do
+      assert MapSet.member?(methods, handler), "#{handler} is registered but not defined"
+    end
+  end
+
+  test "the addon is ours: no Carbine notice, and its author is Bezgelor" do
+    for {path, contents} <- FieldKit.files() do
+      refute contents =~ ~r/Copyright.*Carbine|NCSOFT Corporation/i,
+             "#{path} carries a Carbine notice"
+    end
+  end
+
+  test "the channel name is the server's" do
+    assert file("Config.lua") =~ ~s(ChannelName = "#{BezgelorWorld.FieldKit.channel_name()}")
+  end
+
+  @tag :lua
+  test "each Lua file compiles, and the addon's headless tests pass (lua5.1)" do
+    case {System.find_executable("luac5.1"), System.find_executable("lua5.1")} do
+      {luac, lua} when is_binary(luac) and is_binary(lua) ->
+        for name <- ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua FieldKit.lua) do
+          assert {_, 0} =
+                   System.cmd(luac, ["-p", Path.join(@addon, name)], stderr_to_stdout: true)
+        end
+
+        {out, status} =
+          System.cmd(lua, [Path.join(@repo, "addons/test/field_kit_test.lua"), @addon],
+            stderr_to_stdout: true,
+            cd: @repo
+          )
+
+        assert status == 0, out
+        assert out =~ ~r/\d+ checks passed, 0 failed/
+
+      _ ->
+        IO.puts("lua5.1 is not installed: the Field Kit's Lua was not compiled or run")
+    end
+  end
+
+  test "/downloads/field-kit.zip serves the zip; /download and the guide link to it", %{
+    conn: conn
+  } do
+    conn = get(conn, "/downloads/field-kit.zip")
+    assert conn.status == 200
+    assert get_resp_header(conn, "content-type") |> hd() =~ "application/zip"
+
+    assert get_resp_header(conn, "content-disposition") |> hd() =~
+             "BezgelorFieldKit-#{FieldKit.version()}.zip"
+
+    assert {:ok, [_ | _]} = :zip.unzip(conn.resp_body, [:memory])
+
+    download = build_conn() |> get("/download") |> html_response(200)
+    assert download =~ ~s(href="/downloads/field-kit.zip")
+    assert download =~ ~s(href="/help/field-kit")
+
+    guide = build_conn() |> get("/help/field-kit") |> html_response(200)
+    assert guide =~ "/downloads/field-kit.zip"
+    assert guide =~ "/c quest setup"
+    assert guide =~ "%APPDATA%"
+  end
+
+  defp xml(text) do
+    {doc, _} = text |> String.to_charlist() |> :xmerl_scan.string(quiet: true)
+    {:ok, doc}
+  catch
+    :exit, reason -> {:error, reason}
+  end
+end

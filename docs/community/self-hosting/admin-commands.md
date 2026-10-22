@@ -284,11 +284,14 @@ when several quests match you get a numbered list, and `/c quest <form> <number>
 | `/c quest finish <id or title>` | `quests.modify` | Hands it in with its rewards (finishing the objectives first if needed) |
 | `/c quest reset <id or title>` | `quests.modify` | Takes it out of your quest log and history so it can be taken again |
 | `/c quest list` | `characters.view` | Your active quests with their numbers and progress |
+| `/c quest info <id or title>` | `characters.view` | Its title, level, the level it needs, its zone, who gives it and where you stand with it |
+| `/c quest setup <id or title> [reset] [level [n]] [prep\|add] [go\|next]` | `quests.modify` | Several of the above in the order a tester needs them: reset, raise your level (to `n`, or to the level the quest needs; never lowered), prep or add, then go to its giver (`go`) or its next step (`next`). Each step also needs its own command's permission (`characters.modify_level` for the level, `characters.teleport` for going); a step that fails stops the rest |
 
 `prep` also sends the earlier quests' accepted and completed events, so achievements that count quests count them.
 After `prep` or `reset` the client's quest log may only catch up after you log out and back in.
 With `/c tp quest` and `/c tp next` (above), testing a quest is `/c quest prep <id>`, `/c tp quest <id>`, take it,
-then `/c tp next`.
+then `/c tp next`, or in one line `/c quest setup <id> prep go`. The [Field Kit](/help/field-kit) add-on's tester page
+runs the same steps from a window.
 
 ### Paths
 

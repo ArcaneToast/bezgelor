@@ -20,6 +20,8 @@ defmodule BezgelorPortalWeb.PlayerDocs do
      "Bezgelor's own commands start with /c: press /, type c stuck (or bug, why, progress, remember) and press Enter."},
     {"reporting-bugs", "reporting-bugs.md",
      "How to report a bug from inside the game with /c bug or the Report a Bug window, what happens to your report and what it includes."},
+    {"field-kit", "field-kit.md",
+     "The Bezgelor Field Kit add-on: report a bug in a few clicks from a window in the game. How to install it, open it and use it; testers also get a quest setup panel."},
     {"getting-unstuck", "getting-unstuck.md",
      "Caught in the scenery? /c stuck moves you to a safe place after ten seconds of standing still. When it works, when it does not, and why we ask where it happened."},
     {"asking-why", "asking-why.md",

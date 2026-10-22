@@ -1,0 +1,501 @@
+-----------------------------------------------------------------------------------------------
+-- Bezgelor Field Kit: the bug report wizard, for every player.
+--
+-- The same report as typing /c bug, in a few clicks: what it is about, the details the game can
+-- fill in (your quest, your target, the ability you used), your own words, a last look, send.
+-- The server answers with the report's number, and tells you later when its status changes.
+-- When the server does not answer the Field Kit, the report goes through the game's own Report a
+-- Bug message instead (the server files that too, without a number to show here).
+-----------------------------------------------------------------------------------------------
+
+require "Window"
+require "GameLib"
+require "QuestLib"
+
+local FK = FieldKitCore
+local FieldKit = FK.Addon
+
+local ktSteps = { "AreaStep", "DetailStep", "DescribeStep", "ReviewStep", "DoneStep" }
+local ktTitles = {
+	AreaStep = "What is it about?",
+	DetailStep = "The details",
+	DescribeStep = "What happened?",
+	ReviewStep = "Ready to send",
+	DoneStep = "Thank you!",
+}
+local ktHints = {
+	AreaStep = "Pick the part of the game the problem is in.",
+	DetailStep = "We filled in what the game knows. Change anything that is wrong.",
+	DescribeStep = "In your own words: what you did, what you expected, what happened instead.",
+	ReviewStep = "This is what the developers will see, with where you are and what you were doing.",
+	DoneStep = "",
+}
+-- Areas whose details step has something to ask.
+local ktDetailAreas = { quest = true, combat = true, npc = true }
+
+local function areas(self)
+	local tHello = self.link and self.link:Hello()
+	return (tHello and tHello.bug and tHello.bug.areas) or FK.DefaultAreas
+end
+
+local function issues(self)
+	local tHello = self.link and self.link:Hello()
+	return (tHello and tHello.bug and tHello.bug.issues) or FK.DefaultIssues
+end
+
+local function maxDescription(self)
+	local tHello = self.link and self.link:Hello()
+	return (tHello and tHello.bug and tHello.bug.max_description) or 500
+end
+
+local function labelOf(tList, strId)
+	for _, tEntry in ipairs(tList) do
+		if tEntry.id == strId then
+			return tEntry.label
+		end
+	end
+	return strId
+end
+
+function FieldKit:WizardInit()
+	local wndDescription = self.wndBug:FindChild("Description")
+	wndDescription:SetMaxTextLength(maxDescription(self))
+	self:WizardReset()
+end
+
+function FieldKit:WizardReset()
+	self:WizardStopPicking()
+	self.tBug = { step = "AreaStep" }
+	self.wndBug:FindChild("Description"):SetText("")
+	self.wndBug:FindChild("ReportList"):DestroyChildren()
+	self:WizardShow("AreaStep")
+end
+
+function FieldKit:WizardOnStatus(strState)
+	local bOnline = strState == "online"
+	local wndNote = self.wndBug:FindChild("OfflineNote")
+	wndNote:Show(strState == "offline" or strState == "outdated")
+	self.wndBug:FindChild("MyReportsBtn"):Enable(bOnline)
+	if self.tBug and self.tBug.step == "AreaStep" then
+		self:WizardDrawAreas()
+	end
+end
+
+-----------------------------------------------------------------------------------------------
+-- Moving between the steps
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:WizardShow(strStep)
+	self.tBug.step = strStep
+	for _, strName in ipairs(ktSteps) do
+		self.wndBug:FindChild(strName):Show(strName == strStep)
+	end
+
+	local nIndex = ({ AreaStep = 1, DetailStep = 2, DescribeStep = 3, ReviewStep = 4 })[strStep]
+	local strCount = nIndex and string.format("Step %d of 4: ", nIndex) or ""
+	self.wndBug:FindChild("StepTitle"):SetText(strCount .. ktTitles[strStep])
+	self.wndBug:FindChild("StepHint"):SetText(ktHints[strStep])
+
+	local wndBack = self.wndBug:FindChild("BackBtn")
+	local wndNext = self.wndBug:FindChild("NextBtn")
+	wndBack:Show(strStep ~= "AreaStep" and strStep ~= "DoneStep")
+	wndNext:Show(strStep ~= "DoneStep")
+	wndNext:SetText(strStep == "ReviewStep" and "Send" or "Next")
+
+	if strStep == "AreaStep" then
+		self:WizardDrawAreas()
+	elseif strStep == "DetailStep" then
+		self:WizardDrawDetails()
+		self:WizardFetchContext()
+	elseif strStep == "DescribeStep" then
+		self:OnDescriptionChanged()
+		self.wndBug:FindChild("Description"):SetFocus()
+	elseif strStep == "ReviewStep" then
+		self:WizardDrawReview()
+	end
+	self:WizardUpdateNext()
+end
+
+function FieldKit:WizardUpdateNext()
+	local tBug = self.tBug
+	local bReady = true
+	if tBug.step == "AreaStep" then
+		bReady = tBug.area ~= nil
+	elseif tBug.step == "DescribeStep" then
+		local strText = self.wndBug:FindChild("Description"):GetText() or ""
+		bReady = strText:match("%S") ~= nil or tBug.quest ~= nil or tBug.issue ~= nil
+	elseif tBug.step == "ReviewStep" then
+		bReady = not tBug.bSending
+	end
+	self.wndBug:FindChild("NextBtn"):Enable(bReady)
+end
+
+function FieldKit:OnWizardNext()
+	local strStep = self.tBug.step
+	if strStep == "AreaStep" then
+		self:WizardShow(ktDetailAreas[self.tBug.area] and "DetailStep" or "DescribeStep")
+	elseif strStep == "DetailStep" then
+		self:WizardStopPicking()
+		self:WizardShow("DescribeStep")
+	elseif strStep == "DescribeStep" then
+		self.tBug.description = self.wndBug:FindChild("Description"):GetText() or ""
+		self:WizardShow("ReviewStep")
+	elseif strStep == "ReviewStep" then
+		self:WizardSend()
+	end
+end
+
+function FieldKit:OnWizardBack()
+	local strStep = self.tBug.step
+	self:WizardStopPicking()
+	if strStep == "DetailStep" then
+		self:WizardShow("AreaStep")
+	elseif strStep == "DescribeStep" then
+		self.tBug.description = self.wndBug:FindChild("Description"):GetText() or ""
+		self:WizardShow(ktDetailAreas[self.tBug.area] and "DetailStep" or "AreaStep")
+	elseif strStep == "ReviewStep" then
+		self:WizardShow("DescribeStep")
+	end
+end
+
+function FieldKit:OnNewReport()
+	self:WizardReset()
+end
+
+-----------------------------------------------------------------------------------------------
+-- Lists (one choice per group)
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:WizardAddItem(wndList, strText, tData, bChecked)
+	local wndItem = Apollo.LoadForm(self.xmlDoc, "ListItem", wndList, self)
+	FK.SetItemText(wndItem, strText)
+	wndItem:SetData(tData)
+	wndItem:SetCheck(bChecked == true)
+	return wndItem
+end
+
+function FieldKit:WizardAddHeader(wndList, strText)
+	local wndHeader = Apollo.LoadForm(self.xmlDoc, "SectionHeader", wndList, self)
+	wndHeader:SetText(strText)
+	return wndHeader
+end
+
+function FieldKit:WizardOnListItem(wndControl, tData)
+	local tBug = self.tBug
+	-- One choice per group: uncheck the others, keep this one checked.
+	for _, wndSibling in ipairs(wndControl:GetParent():GetChildren()) do
+		local tOther = wndSibling:GetData()
+		if wndSibling ~= wndControl and type(tOther) == "table" and tOther.kind == tData.kind then
+			wndSibling:SetCheck(false)
+		end
+	end
+	wndControl:SetCheck(true)
+
+	if tData.kind == "area" then
+		if tBug.area ~= tData.id then
+			tBug.quest, tBug.issue, tBug.ability = nil, nil, nil
+		end
+		tBug.area = tData.id
+	elseif tData.kind == "quest" then
+		tBug.quest = tData.id and { id = tData.id, title = tData.title } or nil
+	elseif tData.kind == "issue" then
+		tBug.issue = tData.id
+	elseif tData.kind == "ability" then
+		tBug.ability = tData.id and { id = tData.id, name = tData.name } or nil
+	end
+	self:WizardUpdateNext()
+end
+
+function FieldKit:WizardDrawAreas()
+	local wndList = self.wndBug:FindChild("AreaList")
+	wndList:DestroyChildren()
+	for _, tArea in ipairs(areas(self)) do
+		self:WizardAddItem(wndList, tArea.label, { kind = "area", id = tArea.id }, self.tBug.area == tArea.id)
+	end
+	wndList:ArrangeChildrenVert(0)
+end
+
+-----------------------------------------------------------------------------------------------
+-- The details step: quest and problem, ability, creature
+-----------------------------------------------------------------------------------------------
+
+-- The tracked quests first, then the rest of the log (the client knows these without asking).
+function FieldKit:WizardQuestsFromLog()
+	local tQuests = self:TesterQuestsInLog()
+	if not self.tBug.quest and tQuests[1] and tQuests[1].tracked then
+		self.tBug.quest = { id = tQuests[1].id, title = tQuests[1].title }
+	end
+	return tQuests
+end
+
+function FieldKit:WizardDrawDetails()
+	local tBug = self.tBug
+	local wndList = self.wndBug:FindChild("DetailList")
+	wndList:DestroyChildren()
+
+	if tBug.area == "quest" then
+		self:WizardAddHeader(wndList, "Which quest?")
+		local tSeen = {}
+		for _, tQuest in ipairs(self:WizardQuestsFromLog()) do
+			tSeen[tQuest.id] = true
+			self:WizardAddItem(wndList, tQuest.title or ("Quest " .. tQuest.id), { kind = "quest", id = tQuest.id, title = tQuest.title },
+				tBug.quest and tBug.quest.id == tQuest.id)
+		end
+		for _, tQuest in ipairs((self.tContext and self.tContext.quests) or {}) do
+			if not tSeen[tQuest.id] then
+				self:WizardAddItem(wndList, tQuest.title or ("Quest " .. tQuest.id), { kind = "quest", id = tQuest.id, title = tQuest.title },
+					tBug.quest and tBug.quest.id == tQuest.id)
+			end
+		end
+		self:WizardAddItem(wndList, "None of these", { kind = "quest" }, tBug.quest == nil)
+
+		self:WizardAddHeader(wndList, "What went wrong?")
+		for _, tIssue in ipairs(issues(self)) do
+			self:WizardAddItem(wndList, tIssue.label, { kind = "issue", id = tIssue.id }, tBug.issue == tIssue.id)
+		end
+	elseif tBug.area == "combat" then
+		self:WizardAddHeader(wndList, "Which ability? (the ones you used last)")
+		local tAbilities = (self.tContext and self.tContext.abilities) or {}
+		if #tAbilities == 0 then
+			self:WizardAddHeader(wndList, "None used in the last few minutes.")
+		end
+		for _, tAbility in ipairs(tAbilities) do
+			self:WizardAddItem(wndList, tAbility.name or ("Ability " .. tAbility.id), { kind = "ability", id = tAbility.id, name = tAbility.name },
+				tBug.ability and tBug.ability.id == tAbility.id)
+		end
+		self:WizardAddItem(wndList, "None of these", { kind = "ability" }, tBug.ability == nil)
+	end
+	wndList:ArrangeChildrenVert(0)
+
+	local bTarget = tBug.area == "combat" or tBug.area == "npc"
+	self.wndBug:FindChild("TargetRow"):Show(bTarget)
+	if bTarget and not tBug.unit then
+		self:WizardUseTarget(true)
+	end
+	self:WizardDrawTarget()
+end
+
+-- Ask the server what /c bug would offer (your active quests, recent abilities, target).
+function FieldKit:WizardFetchContext()
+	if not self.link:IsOnline() then
+		return
+	end
+	self.link:Request("bug.context", {}, function(tReply)
+		if tReply.ok then
+			self.tContext = tReply.data
+			if self.tBug.step == "DetailStep" then
+				self:WizardDrawDetails()
+			end
+		end
+	end)
+end
+
+function FieldKit:WizardDrawTarget()
+	local unit = self.tBug.unit
+	local strText
+	if self.bPicking then
+		strText = "Click a creature or character in the world..."
+	elseif unit then
+		strText = "About: " .. (unit.name or "?")
+	else
+		strText = "No creature picked."
+	end
+	self.wndBug:FindChild("TargetText"):SetText(strText)
+	self.wndBug:FindChild("PickBtn"):SetText(self.bPicking and "Stop picking" or "Pick in the world")
+end
+
+-- Take the current target as the creature the report is about.
+function FieldKit:WizardUseTarget(bQuiet)
+	local unitTarget = GameLib.GetTargetUnit()
+	if unitTarget and unitTarget:IsValid() then
+		self.tBug.unit = { id = unitTarget:GetId(), name = unitTarget:GetName(), object = unitTarget }
+	elseif not bQuiet then
+		self.tBug.unit = nil
+	end
+	self:WizardDrawTarget()
+end
+
+function FieldKit:OnUseTarget()
+	self:WizardUseTarget(false)
+end
+
+function FieldKit:OnClearTarget()
+	self.tBug.unit = nil
+	self:WizardDrawTarget()
+end
+
+function FieldKit:OnPickInWorld()
+	self.bPicking = not self.bPicking
+	self:WizardDrawTarget()
+end
+
+function FieldKit:WizardStopPicking()
+	if self.bPicking then
+		self.bPicking = false
+		if self.tBug then
+			self:WizardDrawTarget()
+		end
+	end
+end
+
+-- GameClickUnit: the next unit clicked while picking is the one the report is about.
+function FieldKit:OnGameClickUnit(unitClicked)
+	if not self.bPicking or not unitClicked then
+		return
+	end
+	self.bPicking = false
+	self.tBug.unit = { id = unitClicked:GetId(), name = unitClicked:GetName(), object = unitClicked }
+	self:WizardDrawTarget()
+end
+
+-----------------------------------------------------------------------------------------------
+-- Describe and review
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:OnDescriptionChanged()
+	local strText = self.wndBug:FindChild("Description"):GetText() or ""
+	local nMax = maxDescription(self)
+	self.wndBug:FindChild("CharCount"):SetText(string.format("%d / %d", Apollo.StringLength(strText), nMax))
+	self:WizardUpdateNext()
+end
+
+function FieldKit:WizardSummary()
+	local tBug = self.tBug
+	local tLines = { "About: " .. labelOf(areas(self), tBug.area) }
+	if tBug.quest then
+		tLines[#tLines + 1] = "Quest: " .. (tBug.quest.title or ("quest " .. tBug.quest.id))
+	end
+	if tBug.issue then
+		tLines[#tLines + 1] = "Problem: " .. labelOf(issues(self), tBug.issue)
+	end
+	if tBug.ability then
+		tLines[#tLines + 1] = "Ability: " .. (tBug.ability.name or tostring(tBug.ability.id))
+	end
+	if tBug.unit and (tBug.area == "combat" or tBug.area == "npc") then
+		tLines[#tLines + 1] = "Creature: " .. (tBug.unit.name or "?")
+	end
+	local strWords = tBug.description or ""
+	tLines[#tLines + 1] = ""
+	tLines[#tLines + 1] = strWords:match("%S") and ('"' .. strWords .. '"') or "(no words of your own)"
+	return tLines
+end
+
+function FieldKit:WizardDrawReview()
+	local tLines = self:WizardSummary()
+	if not self.link:IsOnline() then
+		tLines[#tLines + 1] = ""
+		tLines[#tLines + 1] = "The Field Kit is not connected, so this goes through the game's own Report a Bug message."
+	end
+	self.wndBug:FindChild("ReviewText"):SetText(table.concat(tLines, "\n"))
+end
+
+-----------------------------------------------------------------------------------------------
+-- Sending
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:WizardSend()
+	local tBug = self.tBug
+	if not self.link:IsOnline() then
+		self:WizardSendFallback()
+		return
+	end
+
+	tBug.bSending = true
+	self:WizardUpdateNext()
+	local tArgs = {
+		area = tBug.area,
+		issue = tBug.issue,
+		quest_id = tBug.quest and tBug.quest.id or nil,
+		ability_id = tBug.ability and tBug.ability.id or nil,
+		unit_id = (tBug.unit and (tBug.area == "combat" or tBug.area == "npc")) and tBug.unit.id or nil,
+		description = tBug.description or "",
+	}
+	self.link:Request("bug.submit", tArgs, function(tReply)
+		tBug.bSending = false
+		if tReply.ok then
+			self:WizardDone(string.format("Your report is number %s. The developers will read it, and we will send you an in-game mail when we have looked at it.",
+				tostring(tReply.data and tReply.data.report_id or "?")))
+		else
+			local tError = tReply.error or {}
+			local strText = tError.message or "The report could not be sent."
+			if tError.code == "rate_limited" and tError.retry_after then
+				strText = strText .. string.format(" (You can send it in %d seconds; your report is kept here.)", tError.retry_after)
+			end
+			self.wndBug:FindChild("ReviewText"):SetText(table.concat(self:WizardSummary(), "\n") .. "\n\n" .. strText)
+			self:WizardUpdateNext()
+		end
+	end)
+end
+
+-- The server does not answer the Field Kit: send the client's own report (GameLib.ReportBug),
+-- which the server files as a report too, from the client's window.
+function FieldKit:WizardSendFallback()
+	local tBug = self.tBug
+	local strText = tBug.description or ""
+	local tExtra = {}
+	if tBug.issue then
+		tExtra[#tExtra + 1] = labelOf(issues(self), tBug.issue)
+	end
+	if tBug.ability then
+		tExtra[#tExtra + 1] = "ability " .. (tBug.ability.name or tostring(tBug.ability.id))
+	end
+	if #tExtra > 0 then
+		strText = strText .. " [" .. table.concat(tExtra, "; ") .. "]"
+	end
+	strText = strText:sub(1, maxDescription(self))
+
+	local unit = tBug.unit and tBug.unit.object
+	if unit and not unit:IsValid() then
+		unit = nil
+	end
+	GameLib.ReportBug(FK.FallbackSubcategory[tBug.area] or 37, unit, tBug.quest and tBug.quest.id or 0, strText)
+	self:WizardDone("Sent through the game's own Report a Bug message. The server answers that one in chat with your report's number.")
+end
+
+function FieldKit:WizardDone(strText)
+	self:WizardShow("DoneStep")
+	self.wndBug:FindChild("DoneText"):SetText(strText)
+end
+
+-----------------------------------------------------------------------------------------------
+-- Your reports and their news
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:WizardAddReportLine(strText)
+	local wndList = self.wndBug:FindChild("ReportList")
+	local wndLine = Apollo.LoadForm(self.xmlDoc, "ResultLine", wndList, self)
+	wndLine:SetAML(string.format('<P Font="CRB_InterfaceSmall" TextColor="ffd7d7d7">%s</P>', FK.Escape(strText)))
+	wndLine:SetHeightToContentHeight()
+	wndList:ArrangeChildrenVert(0)
+end
+
+function FieldKit:OnMyReports()
+	self.link:Request("bug.status", {}, function(tReply)
+		self.wndBug:FindChild("ReportList"):DestroyChildren()
+		if not tReply.ok then
+			self:WizardAddReportLine((tReply.error and tReply.error.message) or "Could not get your reports.")
+			return
+		end
+		local tReports = (tReply.data and tReply.data.reports) or {}
+		if #tReports == 0 then
+			self:WizardAddReportLine("You have not sent any reports yet.")
+		end
+		for _, tReport in ipairs(tReports) do
+			self:WizardAddReportLine(string.format("%s. %s: %s", tostring(tReport.id), tReport.summary or "", tReport.status_text or tReport.status or ""))
+		end
+	end)
+	if self.tBug.step ~= "DoneStep" then
+		self:WizardDone("Your latest reports:")
+	end
+end
+
+-- A push: one of your reports changed status.
+function FieldKit:WizardOnStatusPush(tData)
+	local strText = string.format("News: report %s is now %s.", tostring(tData.report_id or "?"), tData.status_text or tData.status or "?")
+	if self.tBug.step == "DoneStep" then
+		self:WizardAddReportLine(strText)
+	end
+	if self.wndMain:FindChild("Results") then
+		self:AddResult("info", strText)
+	end
+end

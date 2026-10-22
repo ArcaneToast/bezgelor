@@ -37,6 +37,7 @@ defmodule BezgelorPortalWeb.Router do
     get "/terms", ContentController, :terms
     get "/privacy", ContentController, :privacy
     get "/download", ContentController, :download
+    get "/downloads/field-kit.zip", DownloadController, :field_kit
     get "/community", ContentController, :community
     get "/community/docs", DocsController, :index
     get "/community/docs/reports/:name", DocsController, :report

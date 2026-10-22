@@ -5,7 +5,8 @@ need to leave or open a website. Your report goes straight to the people who bui
 together with the details they need to find the problem.
 
 There are two ways to report: typing `/c bug` in chat, or using the game's own **Report a Bug**
-window. Both send the same kind of report.
+window. Both send the same kind of report. With the [Bezgelor Field Kit](field-kit.md) add-on
+installed, there is a third: a short step-by-step window that sends the same report too.
 
 ## The quick way: `/c bug` in chat
 

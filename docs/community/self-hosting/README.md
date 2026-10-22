@@ -127,6 +127,20 @@ reports), **Game Master** (helps players: teleports, levels, quests) or **Senior
 events), or make your own. [Roles and permissions](admin-commands.md#roles-and-permissions) explains the roles,
 how to give one to someone else, how to make your own, and the development switch that makes everyone an admin.
 
+## The Field Kit add-on (optional)
+
+The Bezgelor Field Kit is an add-on for the client: a bug report wizard for every player, and a quest setup
+and quick action panel for testers. Your server already speaks to it; there is nothing to configure. Your
+website serves it at `/downloads/field-kit.zip`, zipped from `addons/BezgelorFieldKit` when the portal is
+built, and the [Field Kit guide](/help/field-kit) tells players how to install it (unzip into
+`%APPDATA%\NCSOFT\WildStar\Addons`). To hand the zip out another way, `mix bezgelor.field_kit.zip --out dist/`
+writes it to a folder.
+
+It talks to the server over the client's own add-on channels (ICComm), not chat, so nothing shows in anyone's
+chat tabs. It is optional: every request it sends stands for a `/c` command, needs that command's permission
+([admin commands](admin-commands.md)) and writes the same audit log entry. A player without the add-on types
+the commands instead. The [design notes](../../design/field-kit.md) describe the protocol.
+
 ## Development or a release
 
 `./scripts/start.sh` runs the development setup: the code reloads as it changes, errors show their details in
