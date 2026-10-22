@@ -121,19 +121,20 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
 | 2 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
-| 3 | Medic | stopped at 6 | not run yet | 2 | 27 |
-| 4 | Stalker | stopped at 6 | not run yet | 2 | 27 |
-| 5 | Esper | stopped at 6 | not run yet | 8 | 31 |
-| 6 | Spellslinger | stopped at 6 | not run yet | 9 | 30 |
+| 3 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
+| 4 | Medic | stopped at 6 | not run yet | 2 | 27 |
+| 5 | Stalker | stopped at 6 | not run yet | 2 | 27 |
+| 6 | Esper | stopped at 6 | not run yet | 8 | 31 |
 
 ### Awards
 
 * **Fastest to 15:** Warrior (Dominion), in 2 h 25 min. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Most kills:** Engineer (Dominion), 420 kills. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Fewest deaths (on a run that reached 15):** Engineer (Dominion), 9 deaths. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Quest machine:** Engineer (Dominion), 186 quests completed. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Quest machine:** Spellslinger (Dominion), 193 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 424776 damage. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Unluckiest:** Warrior (Dominion), 10 deaths. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Healer of the round:** Spellslinger (Dominion), 38366 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Unluckiest:** Spellslinger (Dominion), 25 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
 
 ### Fun facts from the latest runs
 
@@ -141,9 +142,9 @@ The ability that hit the most times was Pulse Blast - Damage, with 3505 hits.
 The ability that did the most damage in total was Pulse Blast - Damage, with 424776 damage.
 The best critical-hit rate was Warrior, at 8% of 8983 hits.
 Skeech Scratcher won the most fights against the bots, 4 of them.
-The quest that took longest was Trespassers Will Be Violated, at 8 min (Engineer, Dominion).
+The quest that took longest was Skeech Incursion , at 11 min (Spellslinger, Dominion).
 The fastest level-up was Engineer (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 544 quests completed, 1261 creatures killed, 7.4 h played.
+Across these runs: 737 quests completed, 1659 creatures killed, 10.5 h played.
 
 ## Levels 15–30
 
