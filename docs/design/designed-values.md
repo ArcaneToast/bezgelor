@@ -1184,6 +1184,16 @@ table or NF data has drop rates) and **to tune**.
   180 s, then ServerEntityDestroy and ServerLootRemove. Where: `Loot.Config`
   `pinata_scatter`, `pinata_lifetime_ms`; `Zone.Loot`. Status: designed
   (lifetime and scatter; the pinata model and flow are the client's).
+- **A pinata is in view like a creature:** sent to a party member within 200
+  units of it, destroyed for that member beyond 220 and sent again (with its
+  ServerLootNotify) on coming back; the drop itself stays until taken or
+  expired. Basis: the client offers the Vacuum key for every lootable pinata
+  unit it has, a cash one at any distance (0x1403a64f0), so a pinata the client
+  never lost kept "V - loot" up after the player walked off (bez-6a1);
+  NexusForever removes every grid entity out of its vision range. The ranges
+  are our creature view's (`CreatureView.view_range/0`, `forget_range/0`).
+  Where: `Zone.Loot` `sync_views/1`. Status: designed (the ranges; retail's
+  view distance is not known).
 - **Pinata switch (diagnostic, 2026-10-12):** `!loot pinatas off` hands each
   drop straight to a party member instead of spawning pinatas (drop *i* to
   member *i* mod party size; credits still split between the members near the

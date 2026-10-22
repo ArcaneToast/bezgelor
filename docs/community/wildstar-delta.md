@@ -13,7 +13,7 @@ Of the **22,293** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,475 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,834 | 44.1% |
 
-Besides the data, 1,684 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
+Besides the data, 1,685 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 487 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -101,12 +101,12 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Open world and spawns](#open-world-and-spawns) | 8 | 589 | 112 | 15.8% | 17 / 99 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,184 | 6,720 | 38.5% | 34 / 199 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
-| [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 21 / 170 |
+| [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 21 / 171 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 296 / 596 |
-| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,684 |
+| **All** | 984 | 11,475 | 9,834 | 44.1% | 487 / 1,685 |
 
 ## Combat and classes
 
@@ -6950,7 +6950,7 @@ Vendor types, prices and stock. 1,764 records in 4 files: reference 229, derived
 
 ### Economy and items: chosen in code
 
-170 entries in the [designed-values register](../design/designed-values.md): 21 guess or to tune, 114 designed with a stated basis, 17 deviations from NexusForever, 18 taken from the client.
+171 entries in the [designed-values register](../design/designed-values.md): 21 guess or to tune, 115 designed with a stated basis, 17 deviations from NexusForever, 18 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -6958,7 +6958,7 @@ Vendor types, prices and stock. 1,764 records in 4 files: reference 229, derived
 | Bank, durability, repair, bind points and recall | 26 | 3 | 16 | 1 | 6 |
 | Economy | 1 | 0 | 1 | 0 | 0 |
 | Inventory and vendors | 19 | 2 | 6 | 10 | 1 |
-| Loot | 23 | 5 | 14 | 0 | 4 |
+| Loot | 24 | 5 | 15 | 0 | 4 |
 | Marketplace: commodity exchange (CX) and auction house (AH) | 23 | 2 | 19 | 0 | 2 |
 | Storefront, reward tracks and daily login | 31 | 5 | 23 | 0 | 3 |
 | Trade (player to player) | 21 | 2 | 18 | 0 | 1 |
