@@ -103,6 +103,64 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
      email: email, sts_port: sts_port, realm_port: TcpListener.get_port(:signup_realm_listener)}
   end
 
+  # bez-bss: in development no mail is delivered (the link waits in /dev/mailbox), so
+  # what an account that never verified its email can do matters. Nothing past the
+  # website looks at `email_verified_at`: the portal login, STS and the realm all let
+  # it through. This pins that, so a gate added later is a decision and not an accident.
+  test "an account that never verified its email still logs into the game", ctx do
+    {:ok, view, _html} = live(build_conn(), ~p"/register")
+
+    params = %{
+      "registration" => %{
+        "email" => ctx.email,
+        "password" => @password,
+        "password_confirmation" => @password,
+        "terms_accepted" => "true"
+      }
+    }
+
+    _html = render_submit(view, "register", params)
+    assert_redirect(view, "/login")
+
+    # The verification mail is waiting (in development: at /dev/mailbox) and unused.
+    assert [_] = Swoosh.Adapters.Local.Storage.Memory.all()
+    account = Accounts.get_by_email(ctx.email)
+    refute Accounts.email_verified?(account)
+
+    # The website accepts the password.
+    assert {:ok, _} = BezgelorPortal.Auth.authenticate(ctx.email, @password)
+
+    # STS issues a game token.
+    sts = StsClient.connect(ctx.sts_port)
+    {sts, 200, _key_data} = StsClient.srp_login(sts, ctx.email, @password)
+    {sts, 200, _finish} = StsClient.request(sts, "/Auth/LoginFinish", "<Request></Request>\n")
+
+    {sts, 200, token_reply} =
+      StsClient.request(sts, "/Auth/RequestGameToken", "<Request></Request>\n")
+
+    StsClient.close(sts)
+    [_, guid] = Regex.run(~r/<Token>([0-9a-f-]{36})<\/Token>/, token_reply)
+    <<guid_bin::16-bytes, _::binary>> = guid |> String.split("-") |> guid_to_raw()
+
+    # The realm accepts the token and names the world.
+    {:ok, socket} = :gen_tcp.connect(~c"localhost", ctx.realm_port, [:binary, active: false])
+    assert :server_hello = recv_plain(socket)
+    auth = ClientPackets.client_hello_auth(email: ctx.email, game_token: guid_bin)
+
+    :ok =
+      :gen_tcp.send(
+        socket,
+        Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth)
+      )
+
+    assert {:server_auth_accepted, _} = recv_encrypted(socket)
+    assert {:server_realm_messages, _} = recv_encrypted(socket)
+    assert {:server_realm_info, _} = recv_encrypted(socket)
+    :ok = :gen_tcp.close(socket)
+
+    refute Accounts.email_verified?(Accounts.get_by_email(ctx.email))
+  end
+
   test "an account created on the website gets into the game", ctx do
     # -- 1. signup on the portal ----------------------------------------------
     {:ok, view, _html} = live(build_conn(), ~p"/register")
