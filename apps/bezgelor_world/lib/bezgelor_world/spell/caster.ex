@@ -2102,6 +2102,15 @@ defmodule BezgelorWorld.Spell.Caster do
 
     telegraphed = Enum.map(telegraphed, fn {_t, _guid, target} -> target end)
 
+    # An area spell takes at most its AoE target count of the units in its hit areas (Mending
+    # Probes: "yourself and 4 allies"), the ones it is for, by its selection rule (Spell.AoeTargets).
+    taken =
+      cast
+      |> AoeTargets.limit(unit, Enum.map(telegraphed, & &1.unit), &can_damage?/2)
+      |> MapSet.new(& &1.guid)
+
+    telegraphed = Enum.filter(telegraphed, &MapSet.member?(taken, &1.unit.guid))
+
     # A cast placed at a point with no telegraph takes its "telegraph" targets by the spell's AoE
     # target constraints round the point (Spell.AoeTargets).
     telegraphed =

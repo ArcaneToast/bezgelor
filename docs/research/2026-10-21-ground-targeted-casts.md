@@ -165,7 +165,7 @@ SummonTrap and Proc `dataBits01`):
 * SummonCreature's `dataBits01` (164 values) and `dataBits06` to `dataBits09`: no meaning found.
 * SummonTrap's `dataBits03` and `dataBits06` to `dataBits08` (flags; none set on Tether Mine).
 * Spell4AoeTargetConstraints `targetSelection` (1 to 5; Tether's and Eldan EMP's are 1, read as the
-  nearest) and the AoE TargetGroups (Spell4Base `targetGroupIdAoeGroup`; Tether's base names none,
+  nearest; now read for every area spell: docs/research/2026-10-22-aoe-target-limits.md) and the AoE TargetGroups (Spell4Base `targetGroupIdAoeGroup`; Tether's base names none,
   Eldan EMP's 3353 is not read).
 * Prerequisite InTargetGroup for faction and race groups (0x3b4a20 not read).
 * Client testing: whether the water ball now flies to the point, the circle stays there, the Moodies

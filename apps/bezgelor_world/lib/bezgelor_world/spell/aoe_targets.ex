@@ -1,61 +1,122 @@
 defmodule BezgelorWorld.Spell.AoeTargets do
   @moduledoc """
-  The units a spell placed at a point takes when it has no telegraph to take them with: its AoE
-  target constraints.
+  How many units an area spell takes, and which: its AoE target constraints.
 
   Spell4 `spell4AoeTargetConstraintsId` names a Spell4AoeTargetConstraints row (690 rows: `angle`
-  in degrees, `targetCount`, `minRange`, `maxRange`, `targetSelection`). Some spells whose effect
-  rows aim at "telegraph" targets (targetFlags 0x4) have no Spell4Telegraph row at all, so only
-  the constraints say whom they reach: Tether Mine's tether (38861, the spell its mine casts:
-  CCStateSet Tether, constraints 108: 360 degrees, 1 target, 0-5 m) and Eldan EMP's pulse (34169,
-  proxied by 34168 at its point: constraints 277, 360 degrees, 3 targets, 0-5 m).
+  in degrees, `targetCount`, `minRange`, `maxRange`, `targetSelection`); 17,213 Spell4 rows name
+  one. `targetCount` is the most units the spell takes in one execution (0: no limit); the
+  tooltips print it as `$(spell=N.aoeTc)`: Mending Probes 41333, "Attach probes to yourself and
+  $(spell=41333.aoeTc) allies", row 454, `targetCount` 4. The caster is not one of them: it is
+  the rows' caster target (targetFlags 0x1), the counted units are their telegraph targets (0x4),
+  so "yourself and 4 allies" is five units. Crisis Wave 41382 says the same ("yourself and
+  $(spell=41382.aoeTc) allies", row 661, 4).
 
-  **Designed** (docs/design/designed-values.md, "Spells: auras and effects"), for a cast placed at a
-  point (a ground cast, the casts it proxies at its point, a trap's spell: the cast's
-  `ground_position`) with no telegraph:
+  `targetSelection` is the client's `Spell.CodeEnumAOESelectionType` (registered by
+  WildStar64.exe 0x1405e8230 as Lua numbers: None 0, Closest 1, Furthest 2, Random 3,
+  LowestAbsoluteHealth 4, MissingMostHealth 5; `Spell:GetAOETargetInfo` 0x1405ecf20 returns
+  it as `eSelectionType`, read from the row by 0x1405698c0). The tooltips agree with the values:
+  Crisis Wave (5) "prioritizing allies missing the most health", Healing Torrent 39116 (5)
+  "the $(spell=39116.aoeTc) most injured allies", Collapse 39372 (2) "Pull the
+  $(spell=39372.aoeTc) furthest foes", Energy Barrage 69924 (3) "$(spell=69924.aoeTc) random
+  targets", the test spell 27181 (4) "lowest absolute health". Mending Probes is 1, Closest.
 
-    * the units within `minRange`..`maxRange` of the point (plus their hit radius), and within
-      `angle` of the caster's facing when it is under 360 degrees;
-    * only units the caster may hurt (`can_hurt.(unit, caster)`), never the caster nor a field unit
-      (`Spell.FieldUnit`);
-    * the nearest first, at most `targetCount` (0: no limit).
+  Spell4 `prerequisiteIdAoePreferredTarget` (73 rows) names a prerequisite that the units to
+  take first meet. Mending Probes' is type 130, NotEqual, group 743 (Devastator Probes' the same
+  type, group 437):
+  the client's evaluator (0x1404a2bd8 -> 0x140469a70) walks the unit's spells for one the other
+  unit (the caster) cast that is in Spell4Group 743, and the probes' HoT 41334 is in it (group
+  list 839), so the probes go first to allies that don't already carry this Medic's probes.
 
-  `targetSelection` (1 for the four rows above) is not read. A cast without a point keeps the old
-  reading: no telegraph, no telegraph targets (creatures: their primary target, `Spell.Caster`).
+  The client only reports these values; which units the server took is not in it. **Designed**
+  (docs/design/designed-values.md, "Spells: auras and effects", "An area spell takes at most its
+  AoE target count"), here in one place:
+
+    * the units counted are those the spell is for (`disposition/1`): a spell whose rows (and
+      the spells they proxy) only harm takes foes (`can_hurt.(unit, caster)`), one whose rows only
+      heal takes allies (`SupportEffects.healable?/2`), others by their target mechanic's flags
+      (Spell4TargetMechanics `flags` 0x10 foes, else 0x8 allies), else any unit;
+    * the preferred units first, then by `targetSelection` (`order/3`); a tie goes to the nearer
+      unit, then the lower guid; distances are from the cast's point, else the caster;
+    * at most `targetCount` different units; a unit in two hit areas keeps both entries;
+    * per execution: a channel's pulse or a multiphase step chooses again, while a heal or damage
+      over time stays on the units its cast chose (an aura on each).
+
+  A spell with no row, or a count of 0, takes every unit as before.
+
+  A cast placed at a point with no telegraph (a ground cast, the casts it proxies at its point, a
+  trap's spell: the cast's `ground_position`) takes its telegraph targets from the constraints
+  alone (`select/4`): Tether Mine's tether (38861, constraints 108: 360 degrees, 1 target, 0-5 m)
+  and Eldan EMP's pulse (34169: 277, 360 degrees, 3 targets, 0-5 m): the units within
+  `minRange`..`maxRange` of the point (plus their hit radius) and within `angle` of the caster's
+  facing when it is under 360 degrees, never the caster nor a field unit (`Spell.FieldUnit`). A
+  cast without a point keeps the strict reading: no telegraph, no telegraph targets (creatures:
+  their primary target, `Spell.Caster`).
   """
+
+  import Bitwise
 
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.FieldUnit
+  alias BezgelorWorld.Spell.{FieldUnit, Prerequisite, SupportEffects}
 
   # Units are searched this far beyond the constraints' range (hit radii).
   @search_margin 20.0
 
+  # Spell.CodeEnumAOESelectionType (0x1405e8230).
+  @closest 1
+  @furthest 2
+  @random 3
+  @lowest_absolute_health 4
+  @missing_most_health 5
+
+  # Spell4Effects targetFlags.
+  @target_primary 0x02
+  @target_telegraph 0x04
+
+  # Effect types that harm (Damage, DistanceDependentDamage, Transference) and that heal (Heal,
+  # Absorption, HealShields); Proxy rows are followed into the spell they cast.
+  @harm_effects [0x08, 0x0C, 0x05]
+  @heal_effects [0x0A, 0x1D, 0x76]
+  @effect_proxy 0x1A
+  @proxy_depth 3
+
+  # Spell4TargetMechanics flags: 0x10 on 11,187 of the 11,359 area spells whose effects only
+  # harm, 0x8 on 1,269 of the 1,288 whose effects only heal (the bits' names are not in the
+  # client).
+  @mechanic_foes 0x10
+  @mechanic_allies 0x08
+
+  @typedoc "Whom an area spell's limit counts."
+  @type disposition :: :foes | :allies | :any
+
   @doc """
   The units (Spell.Unit snapshots) a cast placed at a point takes by its spell's AoE target
-  constraints, nearest first; `[]` for a cast without a point or a spell without constraints.
-  `world` is the caster's (`units_near`), `can_hurt.(unit, caster)` the caster's hostility rule.
+  constraints, in the order chosen; `[]` for a cast without a point or a spell without
+  constraints. `world` is the caster's (`units_near`), `can_hurt.(unit, caster)` the caster's
+  hostility rule.
   """
   @spec select(map(), map(), map(), (map(), map() -> boolean())) :: [map()]
-  def select(%{ground_position: {_, _, _} = point, spell4: spell4}, caster, world, can_hurt) do
+  def select(
+        %{ground_position: {_, _, _} = point, spell4: spell4} = cast,
+        caster,
+        world,
+        can_hurt
+      ) do
     case Store.spell4_aoe_target_constraints(spell4.id) do
       %{maxRange: max} = constraints when is_number(max) and max > 0 ->
         min = Map.get(constraints, :minRange) || 0.0
-        count = Map.get(constraints, :targetCount) || 0
         angle = Map.get(constraints, :angle) || 360.0
 
         world
         |> units_near(point, max + @search_margin)
         |> Enum.filter(&(&1.guid != caster.guid and not FieldUnit.field_unit?(&1)))
-        |> Enum.map(&{Telegraph.distance(point, &1.position), &1})
-        |> Enum.filter(fn {d, u} ->
+        |> Enum.filter(fn u ->
+          d = Telegraph.distance(point, u.position)
+
           d >= min and d <= max + (Map.get(u, :hit_radius) || 1.0) and
-            in_arc?(point, u, caster, angle) and
-            can_hurt.(u, caster)
+            in_arc?(point, u, caster, angle)
         end)
-        |> Enum.sort_by(&elem(&1, 0))
-        |> Enum.map(&elem(&1, 1))
-        |> then(&if(count > 0, do: Enum.take(&1, count), else: &1))
+        |> choose(cast, caster, can_hurt, constraints)
 
       _ ->
         []
@@ -63,6 +124,122 @@ defmodule BezgelorWorld.Spell.AoeTargets do
   end
 
   def select(_cast, _caster, _world, _can_hurt), do: []
+
+  @doc """
+  The units of an execution's hit areas that the spell takes: `units` (Spell.Unit snapshots, a
+  unit once per hit area it is in) limited by the spell's AoE target constraints, in their order;
+  `units` unchanged when the spell has none or a count of 0.
+  """
+  @spec limit(map(), map(), [map()], (map(), map() -> boolean())) :: [map()]
+  def limit(%{spell4: spell4} = cast, caster, units, can_hurt) do
+    case Store.spell4_aoe_target_constraints(spell4.id) do
+      %{targetCount: count} = constraints when is_integer(count) and count > 0 ->
+        chosen = units |> Enum.uniq_by(& &1.guid) |> choose(cast, caster, can_hurt, constraints)
+        guids = MapSet.new(chosen, & &1.guid)
+        Enum.filter(units, &MapSet.member?(guids, &1.guid))
+
+      _ ->
+        units
+    end
+  end
+
+  def limit(_cast, _caster, units, _can_hurt), do: units
+
+  # The units the spell is for, preferred first, in its selection order, at most its count.
+  defp choose(units, %{spell4: spell4} = cast, caster, can_hurt, constraints) do
+    count = Map.get(constraints, :targetCount) || 0
+    selection = Map.get(constraints, :targetSelection) || @closest
+    origin = origin(cast, caster)
+    preferred = Store.spell4_aoe_preferred_target(spell4.id)
+    disposition = disposition(spell4)
+
+    {first, rest} =
+      units
+      |> Enum.filter(&for?(disposition, &1, caster, can_hurt))
+      |> Enum.split_with(&(preferred != nil and Prerequisite.met?(preferred, &1, caster)))
+
+    (order(first, selection, origin) ++ order(rest, selection, origin))
+    |> then(&if(count > 0, do: Enum.take(&1, count), else: &1))
+  end
+
+  # A foe running home (evading) is still one: the damage rows show it immune (Spell.Caster).
+  defp for?(:foes, unit, caster, can_hurt), do: can_hurt.(Map.put(unit, :evading?, false), caster)
+  defp for?(:allies, unit, caster, _can_hurt), do: SupportEffects.healable?(unit, caster)
+  defp for?(:any, _unit, _caster, _can_hurt), do: true
+
+  @doc """
+  `units` in a `targetSelection`'s order (Spell.CodeEnumAOESelectionType): Closest (1) and
+  None (0, and any other value) nearest to `origin` first, Furthest (2) farthest first, Random
+  (3) shuffled, LowestAbsoluteHealth (4) least health first, MissingMostHealth (5) most health
+  missing first. Ties go to the nearer unit, then the lower guid.
+  """
+  @spec order([map()], non_neg_integer(), {number(), number(), number()}) :: [map()]
+  def order(units, @random, _origin), do: Enum.shuffle(units)
+
+  def order(units, selection, origin) do
+    Enum.sort_by(units, fn u ->
+      d = Telegraph.distance(origin, u.position)
+      health = Map.get(u, :health) || 0
+
+      case selection do
+        @furthest -> {-d, u.guid}
+        @lowest_absolute_health -> {health, d, u.guid}
+        @missing_most_health -> {-((Map.get(u, :max_health) || health) - health), d, u.guid}
+        _closest_or_none -> {d, u.guid}
+      end
+    end)
+  end
+
+  @doc """
+  Whom a spell's AoE limit counts: `:foes` when its rows aimed at telegraph targets (and the
+  rows aimed at the primary target of the spells they proxy) only harm, `:allies` when they only
+  heal, else by its base's target mechanic flags (0x10 foes, 0x8 allies), else `:any`.
+  """
+  @spec disposition(map()) :: disposition()
+  def disposition(spell4) do
+    case effect_kinds(spell4.id, @target_telegraph, 0) do
+      [:harm] -> :foes
+      [:heal] -> :allies
+      _ -> mechanic_disposition(spell4)
+    end
+  end
+
+  defp effect_kinds(_spell4_id, _flags, depth) when depth > @proxy_depth, do: []
+
+  defp effect_kinds(spell4_id, flags, depth) do
+    spell4_id
+    |> Store.get_spell4_effects()
+    |> Enum.filter(&(band(Map.get(&1, :targetFlags, 0) || 0, flags) != 0))
+    |> Enum.flat_map(fn effect ->
+      case Map.get(effect, :effectType) do
+        type when type in @harm_effects -> [:harm]
+        type when type in @heal_effects -> [:heal]
+        @effect_proxy -> effect_kinds(Map.get(effect, :dataBits00, 0), @target_primary, depth + 1)
+        _ -> []
+      end
+    end)
+    |> Enum.uniq()
+    |> Enum.sort()
+  end
+
+  defp mechanic_disposition(%{base_spell_id: base}) do
+    with {:ok, %{spell4TargetMechanicId: id}} <- Store.get_spell4_base(base),
+         {:ok, %{flags: flags}} <- Store.get(:spell4_target_mechanics, id) do
+      cond do
+        band(flags, @mechanic_foes) != 0 -> :foes
+        band(flags, @mechanic_allies) != 0 -> :allies
+        true -> :any
+      end
+    else
+      _ -> :any
+    end
+  end
+
+  defp mechanic_disposition(_spell4), do: :any
+
+  # Distances are measured from the cast's point, else from the caster.
+  defp origin(%{ground_position: {_, _, _} = point}, _caster), do: point
+  defp origin(_cast, caster), do: caster.position
 
   defp in_arc?(_point, _unit, _caster, angle) when angle >= 360, do: true
 

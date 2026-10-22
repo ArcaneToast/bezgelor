@@ -117,6 +117,57 @@ defmodule BezgelorWorld.Combat.HealCreatureTest do
            )
   end
 
+  # bez-l2d4: "yourself and $(spell=41333.aoeTc) allies" - Spell4AoeTargetConstraints 454,
+  # targetCount 4, targetSelection 1 (Closest). The HoT is an aura on each unit the cast took: its
+  # ticks stay on them, and a unit that comes nearer later gets none (Spell.AoeTargets).
+  test "Medic: Mending Probes takes the medic and the 4 nearest of 6 allies, and its probes stay on them",
+       ctx do
+    medic =
+      enter_player(ctx.zone, 4, position: @pos, class: 4, level: 8, health: 5_000, faction: 167)
+
+    macs =
+      for d <- [2.0, 3.0, 4.0, 5.0, 6.0, 7.0] do
+        guid =
+          spawn_creature(ctx.world_id, ahead(@pos, 0.0, d),
+            creature_id: 70_967,
+            level: 8,
+            health: 2_000,
+            faction: 171
+          )
+
+        :ok = Instance.update_creature(ctx.zone, guid, &put_in(&1.entity.health, 500))
+        guid
+      end
+
+    {near, far} = Enum.split(macs, 4)
+
+    cast(ctx.zone, medic, 25_530, medic)
+
+    assert eventually(
+             fn -> Enum.all?(near, &probed?(ctx.zone, &1)) end,
+             3_000,
+             "the probes did not attach to the 4 nearest allies"
+           )
+
+    assert hot?(zone_state(ctx.zone).player_info[medic][:auras]), "the probes are not on the medic"
+    for guid <- far, do: refute(probed?(ctx.zone, guid), "a fifth or sixth ally has probes")
+
+    # The farthest comes to the medic's side: the probes do not move to it.
+    [last | _] = Enum.reverse(far)
+    :ok = Instance.update_creature(ctx.zone, last, &put_in(&1.entity.position, ahead(@pos, 0.0, 1.0)))
+
+    assert eventually(
+             fn ->
+               baseline = Enum.max(Enum.map(far, &creature(ctx.zone, &1).entity.health))
+               Enum.all?(near, &(creature(ctx.zone, &1).entity.health > baseline))
+             end,
+             8_000,
+             "the probes did not heal the 4 allies they took"
+           )
+
+    for guid <- far, do: refute(probed?(ctx.zone, guid), "the probes moved to another ally")
+  end
+
   defp probed?(zone, guid), do: hot?(Map.get(creature(zone, guid), :auras))
 
   defp hot?(auras), do: Enum.any?(Map.values(auras || %{}), &(&1[:spell4_id] == 41_334))

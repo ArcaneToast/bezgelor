@@ -156,11 +156,12 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
 
       field = field(actions)
 
-      # The zone's world has the field unit at the point, beside two Moodies.
-      moodies = [
-        creature(0x4000_0001, 30_233, {110.0, 0.0, 100.0}),
-        creature(0x4000_0002, 30_233, {114.0, 0.0, 101.0})
-      ]
+      # The zone's world has the field unit at the point, beside two Moodies, of their spawns'
+      # faction (1017): the Fetish takes foes, and 171 is friendly to the Exile caster
+      # (Spell.AoeTargets).
+      moodies =
+        for {guid, position} <- [{0x4000_0001, {110.0, 0.0, 100.0}}, {0x4000_0002, {114.0, 0.0, 101.0}}],
+            do: creature(guid, 30_233, position) |> Map.put(:faction, 1017)
 
       units = [FieldUnit.unit(field) | moodies]
 

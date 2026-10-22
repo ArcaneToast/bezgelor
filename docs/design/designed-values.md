@@ -448,15 +448,34 @@ Within each area the most gameplay-relevant entries come first.
   carry it and the point on. Basis: docs/research/2026-10-21-ground-targeted-casts.md, "The
   field unit". Where: `spell/field_unit.ex` (`@max_lifetime_ms`), `spell/caster.ex`
   `field_unit/4`, `field_unit_gone/1`, `zone/instance.ex` `spawn_field_unit/2`. Status: designed.
+- **An area spell takes at most its AoE target count, the units it is for, by its selection rule**
+  (bez-l2d4). The data (derived): Spell4 `spell4AoeTargetConstraintsId` names a
+  Spell4AoeTargetConstraints row whose `targetCount` the tooltips print as `$(spell=N.aoeTc)`
+  (Mending Probes 41333, "yourself and $(spell=41333.aoeTc) allies": row 454, 4; 1,603 tooltip
+  uses); the caster is the rows' caster target (0x1), not one of the count, so "yourself and 4
+  allies" is five units. `targetSelection` is the client's `Spell.CodeEnumAOESelectionType`
+  (WildStar64.exe 0x1405e8230: None 0, Closest 1, Furthest 2, Random 3, LowestAbsoluteHealth 4,
+  MissingMostHealth 5), and the tooltips agree (Crisis Wave 5 "prioritizing allies missing the most
+  health", Collapse 2 "the furthest foes", Energy Barrage 3 "random targets"); Mending Probes is
+  1, Closest: its tooltip does not say lowest health. Spell4 `prerequisiteIdAoePreferredTarget`
+  (73 spells) names whom to take first: Mending Probes' 43686 is "no spell of group 743 (its own
+  HoT) cast by this caster" (Prerequisite type 130). Ours (designed): the units counted are those
+  the spell is for (rows that only harm: foes; only heal: allies; else Spell4TargetMechanics flags
+  0x10 foes, 0x8 allies; else any); preferred units first, then by `targetSelection`, ties to the
+  nearer unit, then the lower guid; distances from the cast's point, else the caster; per
+  execution (a channel's pulse chooses again; a heal or damage over time stays on the units its
+  cast took). The client only reports these values (`Spell:GetAOETargetInfo`): which units retail
+  took is not in it. Where: `spell/aoe_targets.ex` (`choose/5`, `order/3`, `disposition/1`), called
+  by `spell/caster.ex` `select_targets/4`. Status: designed (the count and the order's meaning
+  derived; whom it counts, the ties and the origin a guess).
 - **A cast placed at a point with no telegraph takes its telegraph targets by its AoE target
   constraints** (Spell4 spell4AoeTargetConstraintsId: Tether Mine's tether 38861, 1 unit in 0-5
   m; Eldan EMP's 34169, 3 units in 0-5 m): the units within the row's range of the point and
-  arc of the caster's facing that the caster may hurt, nearest first, at most `targetCount`; the
-  row's `targetSelection` is not read, and casts without a point keep the strict reading (no
-  telegraph, no telegraph targets). Basis: the rows and the tooltips ("The first foe that walks
-  into the mine will be Tethered"); Tether's constraints (108) have `targetSelection` 1, as 457 of
-  the 690 rows, and its base names no AoE TargetGroup. Where: `spell/aoe_targets.ex`. Status:
-  designed.
+  arc of the caster's facing, chosen as above (the units the spell is for, its selection rule, at
+  most `targetCount`); casts without a point keep the strict reading (no telegraph, no telegraph
+  targets). Basis: the rows and the tooltips ("The first foe that walks into the mine will be
+  Tethered"); Tether's constraints (108) have `targetSelection` 1, as 457 of the 690 rows, and its
+  base names no AoE TargetGroup. Where: `spell/aoe_targets.ex`. Status: designed.
 - **A SummonTrap's mine waits at the point and its owner casts its spell at the first foe**:
   SummonTrap (0x6A, no NexusForever handler) places dataBits00's Creature2 where the row lands
   (the field unit) for durationTime (Tether Mine: 26850 for 30 s), armed after dataBits02 ms,
