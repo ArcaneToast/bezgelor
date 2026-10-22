@@ -59,7 +59,7 @@ defmodule BezgelorWorld.Why.QuestChatTest do
       {lines, session} = WhyChat.run("quest #{ctx.quest_id} 1", ctx.session, opts(ctx))
 
       assert hd(lines) =~ "About step 1 of '#{ctx.title}'"
-      assert List.last(lines) == "Type /c bug to report a problem with it."
+      assert List.last(lines) =~ "/c bug"
       refute Enum.any?(lines, &(&1 == "Details:"))
       assert %{quest_id: id, objective: 0, why: [_ | _]} = session[WhyChat.quest_key()]
       assert id == ctx.quest_id

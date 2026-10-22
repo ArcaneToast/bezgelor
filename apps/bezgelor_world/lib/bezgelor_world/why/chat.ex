@@ -55,7 +55,12 @@ defmodule BezgelorWorld.Why.Chat do
 
         # `/c bug` next offers this quest first and files the answer with the report.
         remembered = %{quest_id: result.quest_id, objective: result.index, why: player_lines}
-        {lines ++ ["Type /c bug to report a problem with it."], Map.put(session, @quest_key, remembered)}
+        hint =
+          if Enum.any?(player_lines, &String.contains?(&1, "/c bug")),
+            do: [],
+            else: ["Type /c bug to report a problem with it."]
+
+        {lines ++ hint, Map.put(session, @quest_key, remembered)}
 
       {:error, reason} ->
         {[refusal(reason)], session}
