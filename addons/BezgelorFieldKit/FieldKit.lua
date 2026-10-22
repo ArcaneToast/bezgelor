@@ -54,6 +54,8 @@ end
 -----------------------------------------------------------------------------------------------
 
 function FieldKit:OnLoad()
+	-- Our own sprites (the badge) before the form that names them.
+	self.bSprites = pcall(Apollo.LoadSprites, "FieldKitSprites.xml")
 	self.xmlDoc = XmlDoc.CreateFromFile("FieldKit.xml")
 	self.xmlDoc:RegisterCallback("OnDocLoaded", self)
 end
@@ -72,6 +74,7 @@ function FieldKit:OnDocLoaded()
 
 	self.wndTester = self.wndMain:FindChild("TesterPage")
 	self.wndBug = self.wndMain:FindChild("BugPage")
+	self.wndQuests = self.wndMain:FindChild("QuestsPage")
 
 	for _, strCommand in ipairs(Config.SlashCommands) do
 		Apollo.RegisterSlashCommand(strCommand, "OnSlashCommand", self)
@@ -83,11 +86,21 @@ function FieldKit:OnDocLoaded()
 	Apollo.RegisterEventHandler("GameClickUnit", "OnGameClickUnit", self)
 	Apollo.RegisterEventHandler("CharacterCreated", "OnCharacterCreated", self)
 	Apollo.RegisterEventHandler("WindowManagementReady", "OnWindowManagementReady", self)
+	-- The quest log changes: known issues are asked for again (Tracker.lua).
+	Apollo.RegisterEventHandler("QuestInit", "OnQuestLogChanged", self)
+	Apollo.RegisterEventHandler("QuestStateChanged", "OnQuestLogChanged", self)
+	Apollo.RegisterEventHandler("QuestTrackedChanged", "OnQuestLogChanged", self)
+	-- The objective tracker hands addons the window for their section.
+	Apollo.RegisterEventHandler("ObjectiveTrackerLoaded", "OnObjectiveTrackerLoaded", self)
 	self:OnInterfaceMenuListHasLoaded()
 
 	self.link = FK.Link.New(self)
+	self:RetestInit()
 	self:TesterInit()
 	self:WizardInit()
+	self:QuestsInit()
+	self:TrackerInit()
+	self:BadgeInit()
 	self:ShowPage("bug")
 	self:OnLinkStatus("connecting")
 
@@ -100,6 +113,8 @@ function FieldKit:OnCharacterCreated()
 	if self.link and not self.link:IsOnline() then
 		self.link:Start()
 	end
+	-- The stock tracker and menus may have loaded after us.
+	self:TrackerHook()
 end
 
 function FieldKit:OnInterfaceMenuListHasLoaded()
@@ -149,14 +164,18 @@ end
 -- Opening and closing
 -----------------------------------------------------------------------------------------------
 
--- /fk opens the window; /fk bug the bug wizard; /fk test the tester page; /fk key <letter> sets
--- the hotkey; /fk retry reconnects.
+-- /fk opens the window; /fk bug the bug wizard; /fk test the tester page; /fk quests the Quests
+-- page; /fk why asks about your target; /fk key <letter> sets the hotkey; /fk retry reconnects.
 function FieldKit:OnSlashCommand(strCommand, strArgs)
 	local strWord, strRest = (strArgs or ""):match("^%s*(%S*)%s*(.-)%s*$")
 	strWord = (strWord or ""):lower()
 
 	if strWord == "bug" then
 		self:Open("bug")
+	elseif strWord == "quests" or strWord == "quest" then
+		self:Open("quests")
+	elseif strWord == "why" then
+		self:QuestsWhyTarget()
 	elseif strWord == "test" or strWord == "tester" then
 		self:Open("tester")
 	elseif strWord == "retry" then
@@ -196,8 +215,12 @@ function FieldKit:Open(strPage)
 		-- Until the player picks a tab, testers start on the tester page, players on the wizard.
 		self:ShowPage(self:IsTester() and "tester" or "bug")
 	end
+	local bWasShown = self.wndMain:IsShown()
 	self.wndMain:Invoke()
 	self.wndMain:ToFront()
+	if not bWasShown then
+		self:BadgeStamp()
+	end
 end
 
 function FieldKit:OnClose()
@@ -220,9 +243,26 @@ function FieldKit:ShowPage(strPage)
 	end
 	self.strPage = strPage
 	self.wndTester:Show(strPage == "tester")
+	self.wndQuests:Show(strPage == "quests")
 	self.wndBug:Show(strPage == "bug")
 	self.wndMain:FindChild("TabTester"):SetCheck(strPage == "tester")
+	self.wndMain:FindChild("TabQuests"):SetCheck(strPage == "quests")
 	self.wndMain:FindChild("TabBug"):SetCheck(strPage == "bug")
+	if strPage == "quests" then
+		self:QuestsDrawList()
+	end
+end
+
+-- The tabs side by side: Tester (testers only), Quests, Report a bug.
+function FieldKit:LayoutTabs(bTester)
+	local tTabs = bTester and { "TabTester", "TabQuests", "TabBug" } or { "TabQuests", "TabBug" }
+	local nCount = #tTabs
+	for i, strName in ipairs(tTabs) do
+		local wndTab = self.wndMain:FindChild(strName)
+		wndTab:SetAnchorPoints((i - 1) / nCount, 0, i / nCount, 0)
+		wndTab:SetAnchorOffsets(i == 1 and 24 or 0, 60, i == nCount and -24 or 0, 96)
+	end
+	self.wndMain:FindChild("TabTester"):Show(bTester)
 end
 
 function FieldKit:OnTabTester()
@@ -255,12 +295,17 @@ function FieldKit:OnLinkStatus(strState, strDetail)
 	wndFooter:FindChild("RetryBtn"):Show(strState == "offline" or strState == "outdated")
 
 	local bTester = self:IsTester()
-	self.wndMain:FindChild("TabTester"):Show(bTester)
+	self:LayoutTabs(bTester)
 	if not bTester and self.strPage == "tester" then
 		self:ShowPage("bug")
 	end
 	self:TesterOnStatus(strState)
 	self:WizardOnStatus(strState)
+	self:QuestsOnStatus(strState)
+	if strState == "online" then
+		self:TrackerHook()
+		self:TrackerRefreshKnown()
+	end
 end
 
 function FieldKit:OnRetry()
@@ -327,6 +372,81 @@ end
 
 function FieldKit:OnClearResults()
 	self.wndMain:FindChild("Results"):DestroyChildren()
+end
+
+-----------------------------------------------------------------------------------------------
+-- The badge: our logo slapped on the window's top-left corner (FieldKitSprites.xml). It lets
+-- every click through (IgnoreMouse), so the title bar and the tabs under it work as before. On
+-- opening it lands like a stamp (from 115% and see-through to its place); under the mouse it
+-- wobbles once. Without our sprites it is simply hidden.
+-----------------------------------------------------------------------------------------------
+
+local knStampSteps = 7
+local knStampScale = 0.15
+
+function FieldKit:BadgeInit()
+	self.wndBadge = self.wndMain:FindChild("Badge")
+	local bLoaded = self.bSprites and (not Apollo.IsSpriteLoaded or Apollo.IsSpriteLoaded("BezgelorFieldKit_Logo"))
+	self.wndBadge:Show(bLoaded and true or false)
+	if not bLoaded then
+		return
+	end
+	local l, t, r, b = self.wndBadge:GetAnchorOffsets()
+	self.tBadgeHome = { l = l, t = t, r = r, b = b }
+	self.bWobbleSprite = not Apollo.IsSpriteLoaded or Apollo.IsSpriteLoaded("BezgelorFieldKit_LogoWobble")
+end
+
+-- The badge at `fScale` of its size about its own middle.
+function FieldKit:BadgeScale(fScale)
+	local h = self.tBadgeHome
+	local cx, cy = (h.l + h.r) / 2, (h.t + h.b) / 2
+	local hw, hh = (h.r - h.l) / 2 * fScale, (h.b - h.t) / 2 * fScale
+	self.wndBadge:SetAnchorOffsets(math.floor(cx - hw), math.floor(cy - hh), math.floor(cx + hw), math.floor(cy + hh))
+end
+
+function FieldKit:BadgeStamp()
+	if not self.tBadgeHome or not self.wndBadge:IsShown() then
+		return
+	end
+	self.nStampStep = 0
+	self:BadgeScale(1 + knStampScale)
+	self.wndBadge:SetOpacity(0, 0)
+	self.wndBadge:SetOpacity(1, 6)
+	self.timerStamp = ApolloTimer.Create(0.03, true, "OnBadgeStampTick", self)
+	if not self.timerHover then
+		self.timerHover = ApolloTimer.Create(0.1, true, "OnBadgeHoverTick", self)
+	end
+end
+
+function FieldKit:OnBadgeStampTick()
+	self.nStampStep = (self.nStampStep or 0) + 1
+	local f = math.min(self.nStampStep / knStampSteps, 1)
+	-- Ease out: quick at first, settling into place.
+	self:BadgeScale(1 + knStampScale * (1 - f) * (1 - f))
+	if f >= 1 and self.timerStamp then
+		self.timerStamp:Stop()
+		self.timerStamp = nil
+	end
+end
+
+-- The badge ignores the mouse, so hovering is read from the mouse position over its square.
+function FieldKit:OnBadgeHoverTick()
+	if not self.wndMain:IsShown() or not self.bWobbleSprite then
+		return
+	end
+	local tMouse = self.wndBadge:GetMouse()
+	local h = self.tBadgeHome
+	local bOver = tMouse ~= nil and tMouse.x >= 0 and tMouse.y >= 0 and tMouse.x <= (h.r - h.l) and tMouse.y <= (h.b - h.t)
+	if bOver and not self.bBadgeOver then
+		self.wndBadge:SetSprite("BezgelorFieldKit_LogoWobble")
+		self.timerWobble = ApolloTimer.Create(0.45, false, "OnBadgeWobbleDone", self)
+	end
+	self.bBadgeOver = bOver
+end
+
+function FieldKit:OnBadgeWobbleDone()
+	self.timerWobble = nil
+	self.wndBadge:SetSprite("BezgelorFieldKit_Logo")
 end
 
 -----------------------------------------------------------------------------------------------

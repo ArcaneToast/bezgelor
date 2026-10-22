@@ -59,10 +59,49 @@ defmodule BezgelorPortal.FieldKitTest do
     for {_kind, name} <- listed,
         do: assert(File.exists?(Path.join(@addon, name)), "#{name} is listed but missing")
 
+    # Besides the toc's scripts and forms: the sprite file the add-on loads itself
+    # (Apollo.LoadSprites, as the shipped add-ons do) and the textures it names.
+    sprites = sprite_files()
     shipped = @addon |> File.ls!() |> Enum.reject(&(&1 == "toc.xml")) |> Enum.sort()
 
-    assert shipped == listed |> Enum.map(&elem(&1, 1)) |> Enum.sort(),
-           "a file in the folder is not in the toc"
+    assert shipped == Enum.sort(Enum.map(listed, &elem(&1, 1)) ++ sprites),
+           "a file in the folder is not in the toc or the sprite file"
+  end
+
+  # The sprite file Apollo.LoadSprites loads, and the textures its frames name.
+  defp sprite_files do
+    lua = file("FieldKit.lua")
+
+    case Regex.run(~r/Apollo\.LoadSprites, "([^"]+)"/, lua) do
+      [_, sheet] ->
+        textures =
+          for [_, t] <- Regex.scan(~r/Texture="([^"]+)"/, file(sheet)), uniq: true, do: t
+
+        [sheet | textures]
+
+      nil ->
+        []
+    end
+  end
+
+  test "the badge: its sprites are ours, defined, and their texture is a 32-bit TGA made by the tool" do
+    sheet = file("FieldKitSprites.xml")
+    assert {:ok, _} = xml(sheet)
+    defined = MapSet.new(Regex.scan(~r/<Sprite Name="([^"]+)"/, sheet), fn [_, n] -> n end)
+
+    used =
+      Regex.scan(~r/"(BezgelorFieldKit_\w+)"/, file("FieldKit.xml") <> file("FieldKit.lua"))
+      |> Enum.map(fn [_, n] -> n end)
+
+    assert used != []
+
+    for name <- used,
+        do: assert(MapSet.member?(defined, name), "#{name} is not in FieldKitSprites.xml")
+
+    <<0, 0, 2, _::binary-size(9), w::little-16, h::little-16, 32, 8, _::binary>> =
+      File.read!(Path.join(@addon, "FieldKitLogo.tga"))
+
+    assert {w, h} == {256, 256}
   end
 
   test "the forms are well-formed, and the Lua and the forms agree on names" do
@@ -71,7 +110,7 @@ defmodule BezgelorPortal.FieldKitTest do
 
     lua =
       Enum.map_join(
-        ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua FieldKit.lua),
+        ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua),
         "\n",
         &file/1
       )
@@ -116,7 +155,8 @@ defmodule BezgelorPortal.FieldKitTest do
   test "each Lua file compiles, and the addon's headless tests pass (lua5.1)" do
     case {System.find_executable("luac5.1"), System.find_executable("lua5.1")} do
       {luac, lua} when is_binary(luac) and is_binary(lua) ->
-        for name <- ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua FieldKit.lua) do
+        for name <-
+              ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua) do
           assert {_, 0} =
                    System.cmd(luac, ["-p", Path.join(@addon, name)], stderr_to_stdout: true)
         end

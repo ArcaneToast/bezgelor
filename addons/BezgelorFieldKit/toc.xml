@@ -5,6 +5,9 @@
     <Script Name="Link.lua"/>
     <Script Name="Tester.lua"/>
     <Script Name="Wizard.lua"/>
+    <Script Name="Quests.lua"/>
+    <Script Name="Retest.lua"/>
+    <Script Name="Tracker.lua"/>
     <Script Name="FieldKit.lua"/>
     <Form Name="FieldKit.xml"/>
 </Addon>

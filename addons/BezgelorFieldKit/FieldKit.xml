@@ -12,7 +12,10 @@
             <Event Name="ButtonSignal" Function="OnClose"/>
         </Control>
 
-        <!-- The two pages -->
+        <!-- The pages: Tester (testers only), Quests, Report a bug. FieldKit.lua lays the tabs out. -->
+        <Control Class="Button" Name="TabQuests" Base="BK3:btnMetal_TabMainMid" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0.333" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="60" RAnchorPoint="0.666" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="96" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Quests" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02" Tooltip="Why isn't this working? Your quests, step by step, and known issues">
+            <Event Name="ButtonCheck" Function="OnTabQuests"/>
+        </Control>
         <Control Class="Button" Name="TabTester" Base="BK3:btnMetal_TabMainLeft" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="60" RAnchorPoint="0.5" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="96" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Tester" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02">
             <Event Name="ButtonCheck" Function="OnTabTester"/>
         </Control>
@@ -89,6 +92,26 @@
             </Control>
         </Control>
 
+        <!-- Quests page: why isn't this working, step by step; known issues (Quests.lua) -->
+        <Control Class="Window" Name="QuestsPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" Visible="0" BGColor="white" TextColor="white">
+            <Control Class="Window" Name="QuestsTitle" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_HeaderSmall" Text="Why isn't this working?" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
+            <Control Class="Window" Name="QuestsHint" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="32" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="70" RelativeToClient="1" Font="CRB_InterfaceMedium" Text="Pick one of your quests, or ask about your target. The same in chat: /c why quest, /c why, /c known." Template="Default" TextColor="UI_TextHoloBody" BGColor="white" DT_WORDBREAK="1" IgnoreMouse="1"/>
+            <Control Class="Window" Name="QuestListFrame" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="74" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="234" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
+            <Control Class="Window" Name="QuestList" LAnchorPoint="0" LAnchorOffset="8" TAnchorPoint="0" TAnchorOffset="80" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="0" BAnchorOffset="228" RelativeToClient="1" Font="Default" Text="" Template="Holo_ScrollListSmall" VScroll="1" AutoHideScroll="1" BGColor="white" TextColor="white"/>
+            <Control Class="Button" Name="WhyTargetBtn" Base="BK3:btnHolo_Blue_Med" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="-6" TAnchorPoint="0" TAnchorOffset="238" RAnchorPoint="0" RAnchorOffset="200" BAnchorPoint="0" BAnchorOffset="294" RelativeToClient="1" Font="CRB_Button" Text="Why? (my target)" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="UI_BtnTextBluePressed" FlybyTextColor="UI_BtnTextBlueFlyby" PressedFlybyTextColor="UI_BtnTextBluePressedFlyby" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="Why can't I attack, use or talk to my target? Typed: /c why">
+                <Event Name="ButtonSignal" Function="OnQuestsWhyTarget"/>
+            </Control>
+            <Control Class="Button" Name="KnownBtn" Base="BK3:btnHolo_Blue_Med" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="194" TAnchorPoint="0" TAnchorOffset="238" RAnchorPoint="0" RAnchorOffset="400" BAnchorPoint="0" BAnchorOffset="294" RelativeToClient="1" Font="CRB_Button" Text="Known issues" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="UI_BtnTextBluePressed" FlybyTextColor="UI_BtnTextBlueFlyby" PressedFlybyTextColor="UI_BtnTextBluePressedFlyby" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="Problems we already know about in your quests. Typed: /c known">
+                <Event Name="ButtonSignal" Function="OnQuestsKnown"/>
+            </Control>
+            <Control Class="Button" Name="DetailsBtn" Base="BK3:btnHolo_Check" ButtonType="Check" LAnchorPoint="1" LAnchorOffset="-160" TAnchorPoint="0" TAnchorOffset="250" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="282" RelativeToClient="1" Font="CRB_InterfaceMedium" Text="  Details" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_TextHoloBody" PressedTextColor="UI_TextHoloBody" FlybyTextColor="UI_TextHoloBody" PressedFlybyTextColor="UI_TextHoloBody" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="HoloButtonSmall" Visible="0" Tooltip="Testers: objective ids, types and creature counts">
+                <Event Name="ButtonCheck" Function="OnQuestsDetails"/>
+                <Event Name="ButtonUncheck" Function="OnQuestsDetails"/>
+            </Control>
+            <Control Class="Window" Name="AnswerFrame" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="300" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
+            <Control Class="Window" Name="AnswerList" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="306" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-6" RelativeToClient="1" Font="Default" Text="" Template="Holo_ScrollListSmall" VScroll="1" AutoHideScroll="1" BGColor="white" TextColor="white"/>
+        </Control>
+
         <!-- Bug page: the wizard (Wizard.lua) -->
         <Control Class="Window" Name="BugPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
             <Control Class="Window" Name="StepTitle" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_HeaderSmall" Text="" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
@@ -137,6 +160,9 @@
                 <Control Class="Window" Name="ReportList" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="146" RAnchorPoint="1" RAnchorOffset="-4" BAnchorPoint="1" BAnchorOffset="-6" RelativeToClient="1" Font="Default" Text="" Template="Holo_ScrollListSmall" VScroll="1" AutoHideScroll="1" BGColor="white" TextColor="white"/>
             </Control>
 
+            <Control Class="Button" Name="RetestBanner" Base="BK3:btnHolo_ListView_Simple" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-100" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="-64" RelativeToClient="1" Font="CRB_InterfaceMedium_B" Text="" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_WindowTextOrange" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="HoloButtonSmall" Visible="0" Tooltip="Typed: /c bug list, /c bug retest">
+                <Event Name="ButtonSignal" Function="OnMyReports"/>
+            </Control>
             <Control Class="Window" Name="OfflineNote" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="1" TAnchorOffset="-100" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="-60" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="The Field Kit is not connected: your report will go through the game's own Report a Bug message, which the server files too." Template="Default" TextColor="UI_WindowTextOrange" BGColor="white" DT_WORDBREAK="1" DT_VCENTER="1" IgnoreMouse="1" Visible="0"/>
             <Control Class="Button" Name="BackBtn" Base="BK3:btnHolo_Blue_Med" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="-6" TAnchorPoint="1" TAnchorOffset="-58" RAnchorPoint="0" RAnchorOffset="170" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="CRB_Button" Text="Back" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="UI_BtnTextBluePressed" FlybyTextColor="UI_BtnTextBlueFlyby" PressedFlybyTextColor="UI_BtnTextBluePressedFlyby" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02">
                 <Event Name="ButtonSignal" Function="OnWizardBack"/>
@@ -153,6 +179,61 @@
                 <Event Name="ButtonSignal" Function="OnRetry"/>
             </Control>
         </Control>
+
+        <!-- The badge: our logo on the top-left corner, a third of it past the frame. Last, so it draws
+             on top; IgnoreMouse, so clicks and drags go through it to the window. The texture is
+             FieldKitLogo.tga (tools/field_kit/logo.py), its sprites FieldKitSprites.xml. -->
+        <Control Class="Window" Name="Badge" LAnchorPoint="0" LAnchorOffset="-64" TAnchorPoint="0" TAnchorOffset="-60" RAnchorPoint="0" RAnchorOffset="76" BAnchorPoint="0" BAnchorOffset="80" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BezgelorFieldKit_Logo" Picture="1" NoClip="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
+    </Form>
+
+    <!-- Under one step of a quest's answer (Quests.lua): report it, find it -->
+    <Form Class="Window" Name="StepActions" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="38" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Button" Name="ReportStepBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="12" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="190" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Report a problem" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="Opens the bug report with this quest and step filled in">
+            <Event Name="ButtonSignal" Function="OnStepReport"/>
+        </Control>
+        <Control Class="Button" Name="TakeStepBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="190" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="360" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Take me there" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="A map pin and the direction arrow">
+            <Event Name="ButtonSignal" Function="OnStepTake"/>
+        </Control>
+        <Control Class="Button" Name="TeleportStepBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="360" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="530" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Teleport there" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Visible="0" Tooltip="Game Masters: typed /c tp quest or /c tp next">
+            <Event Name="ButtonSignal" Function="OnStepTeleport"/>
+        </Control>
+    </Form>
+
+    <!-- Under a fixed report in My reports (Retest.lua): check it -->
+    <Form Class="Window" Name="RetestActions" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="-6" BAnchorPoint="0" BAnchorOffset="76" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Button" Name="TakeBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="146" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Take me there" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="A map pin and the direction arrow to the quest">
+            <Event Name="ButtonSignal" Function="OnRetestTake"/>
+        </Control>
+        <Control Class="Button" Name="WorksBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="146" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="286" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Works now" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Tooltip="Typed: /c bug confirm &lt;number&gt;">
+            <Event Name="ButtonSignal" Function="OnRetestWorks"/>
+        </Control>
+        <Control Class="Button" Name="BrokenBtn" Base="BK3:btnHolo_Red_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="286" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="0" RAnchorOffset="426" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Still broken" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffffffff" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="PushbuttonDigi02" Tooltip="Typed: /c bug reopen &lt;number&gt; &lt;what still happens&gt;">
+            <Event Name="ButtonSignal" Function="OnRetestBroken"/>
+        </Control>
+        <Control Class="Button" Name="SetupBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="426" TAnchorPoint="0" TAnchorOffset="2" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="36" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Set it up" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Visible="0" Tooltip="Testers: reset the quest, raise your level, give it, go to its giver">
+            <Event Name="ButtonSignal" Function="OnRetestSetup"/>
+        </Control>
+        <Control Class="EditBox" Name="NoteBox" LAnchorPoint="0" LAnchorOffset="10" TAnchorPoint="0" TAnchorOffset="40" RAnchorPoint="1" RAnchorOffset="-150" BAnchorPoint="0" BAnchorOffset="72" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="" Template="Holo_InputBox" TextColor="UI_TextHoloBody" BGColor="white" DT_VCENTER="1" Border="1" UseTemplateBG="1" Visible="0" Tooltip="What still happens, in your own words"/>
+        <Control Class="Button" Name="TeleportBtn" Base="BK3:btnHolo_Blue_Small" ButtonType="PushButton" LAnchorPoint="1" LAnchorOffset="-146" TAnchorPoint="0" TAnchorOffset="38" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="72" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="Teleport there" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="UI_BtnTextBlueDisabled" WindowSoundTemplate="PushbuttonDigi02" Visible="0" Tooltip="Game Masters: typed /c tp quest &lt;id&gt;">
+            <Event Name="ButtonSignal" Function="OnRetestTeleport"/>
+        </Control>
+    </Form>
+
+    <!-- Our part of the stock quest tracker's right-click menu (Tracker.lua), below its own buttons -->
+    <Form Class="Window" Name="TrackerMenuExtra" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="1" TAnchorOffset="-100" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="ExtraDivider" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="4" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_InsetDivider" Picture="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
+        <Control Class="Window" Name="ExtraList" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white"/>
+    </Form>
+
+    <!-- One entry in that menu -->
+    <Form Class="Button" Name="TrackerMenuItem" Base="BK3:btnHolo_ListView_Simple" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_TextHoloBody" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="HoloButtonSmall">
+        <Event Name="ButtonSignal" Function="OnTrackerMenuItem"/>
+    </Form>
+
+    <!-- The known issues of the tracked quests, as a section of the stock objective tracker (Tracker.lua) -->
+    <Form Class="Window" Name="TrackerKnownSection" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="60" RelativeToClient="1" Font="Default" Text="" Template="Default" IgnoreMouse="1" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="SectionTitle" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="22" RelativeToClient="1" Font="CRB_InterfaceSmall_B" Text="Known issues (Bezgelor Field Kit)" Template="Default" TextColor="UI_TextHoloTitle" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" Name="SectionLines" LAnchorPoint="0" LAnchorOffset="6" TAnchorPoint="0" TAnchorOffset="24" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="Default" Text="" Template="Default" IgnoreMouse="1" BGColor="white" TextColor="white"/>
     </Form>
 
     <!-- One choice in a list; its text sits in Label (FieldKitCore.SetItemText) -->

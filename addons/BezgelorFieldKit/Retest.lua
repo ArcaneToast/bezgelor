@@ -1,0 +1,184 @@
+-----------------------------------------------------------------------------------------------
+-- Bezgelor Field Kit: reported, fixed, confirmed (the retest queue).
+--
+-- When a bug you reported is fixed and the fix is in the server, "My reports" lists it as
+-- "fixed, please check it" with:
+--   * Take me there: a map pin and the direction arrow to the quest (Game Masters also get
+--     Teleport there, which the server allows only to them);
+--   * Works now: closes the report (/c bug confirm <n>); a thank-you mail follows;
+--   * Still broken: reopens it with your words (/c bug reopen <n> <words>).
+-- Testers also see the beads marked for a retest, each with "Set it up" (the quest setup that
+-- resets the quest, raises the level, gives it and goes to its giver).
+-----------------------------------------------------------------------------------------------
+
+require "Window"
+
+local FK = FieldKitCore
+local FieldKit = FK.Addon
+
+function FieldKit:RetestInit()
+	self.nRetestWaiting = 0
+end
+
+-- The hello said how many fixed reports wait for this account's check.
+function FieldKit:RetestOnHello(tHello)
+	self:RetestSetWaiting((tHello and tHello.retest_waiting) or 0)
+end
+
+-- How many wait; a quiet alert on the Interface Menu entry when there are more than before.
+function FieldKit:RetestSetWaiting(nWaiting)
+	local nBefore = self.nRetestWaiting or 0
+	self.nRetestWaiting = nWaiting
+	local wndBanner = self.wndBug:FindChild("RetestBanner")
+	if nWaiting > 0 then
+		wndBanner:SetText(nWaiting == 1 and "A problem you reported is fixed: please check it"
+			or string.format("%d problems you reported are fixed: please check them", nWaiting))
+	end
+	if nWaiting > nBefore then
+		Event_FireGenericEvent("InterfaceMenuList_AlertAddOn", FK.Config.DisplayName, { true, "A problem you reported is fixed.", nWaiting })
+	end
+	self:RetestShowBanner()
+end
+
+-- The banner sits above the wizard's buttons; the report list has the room on the last page.
+function FieldKit:RetestShowBanner()
+	local bShow = (self.nRetestWaiting or 0) > 0 and self.link:IsOnline() and not (self.tBug and self.tBug.step == "DoneStep")
+	self.wndBug:FindChild("RetestBanner"):Show(bShow)
+end
+
+-- A push: a report's status changed. A fix to check raises the count.
+function FieldKit:RetestOnStatusPush(tData)
+	if tData.retest == "check" then
+		self:RetestSetWaiting((self.nRetestWaiting or 0) + 1)
+	end
+end
+
+-----------------------------------------------------------------------------------------------
+-- My reports: the list, and the queue under it
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:RetestDraw(tEntries, bTeleport)
+	local wndList = self.wndBug:FindChild("ReportList")
+	local nChecks = 0
+	for _, tEntry in ipairs(tEntries or {}) do
+		local strHead
+		if tEntry.kind == "bead" then
+			strHead = string.format("%s: %s", tEntry.about or "?", tEntry.status_text or "")
+		else
+			strHead = string.format("%s. %s: %s", tostring(tEntry.report_id), tEntry.about or "?", tEntry.status_text or "")
+		end
+		self:WizardAddReportLine(strHead)
+		if tEntry.note then
+			self:WizardAddReportLine("   " .. tEntry.note)
+		end
+
+		local wndRow = Apollo.LoadForm(self.xmlDoc, "RetestActions", wndList, self)
+		for _, strName in ipairs({ "TakeBtn", "WorksBtn", "BrokenBtn", "SetupBtn", "TeleportBtn" }) do
+			wndRow:FindChild(strName):SetData(tEntry)
+		end
+		local bMine = tEntry.kind == "report" and tEntry.state == "check"
+		wndRow:FindChild("TakeBtn"):Show(tEntry.quest_id ~= nil)
+		wndRow:FindChild("WorksBtn"):Show(bMine)
+		wndRow:FindChild("BrokenBtn"):Show(bMine)
+		wndRow:FindChild("SetupBtn"):Show(type(tEntry.setup_plan) == "table")
+		wndRow:FindChild("TeleportBtn"):Show(bTeleport == true and tEntry.quest_id ~= nil)
+		if bMine then
+			nChecks = nChecks + 1
+		end
+	end
+	wndList:ArrangeChildrenVert(0)
+	self:RetestSetWaiting(nChecks)
+end
+
+function FieldKit:RetestReload()
+	self.link:Request("bug.retest", {}, function(tReply)
+		if tReply.ok then
+			local tData = tReply.data or {}
+			if #(tData.entries or {}) > 0 then
+				self:WizardAddReportLine("")
+				self:WizardAddReportLine("To check:")
+			end
+			self:RetestDraw(tData.entries, tData.teleport)
+		end
+	end)
+end
+
+-----------------------------------------------------------------------------------------------
+-- The buttons
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:OnRetestTake(wndHandler, wndControl)
+	local tEntry = wndControl:GetData() or {}
+	self:TakeMeThere(tEntry.quest_id, nil, function(tReply, strText)
+		self:WizardAddReportLine(strText)
+	end)
+end
+
+function FieldKit:OnRetestTeleport(wndHandler, wndControl)
+	local tEntry = wndControl:GetData() or {}
+	self.link:Request("tp.quest", { quest_id = tEntry.quest_id }, function(tReply)
+		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "On your way.")
+			or ((tReply.error and tReply.error.message) or "The teleport was refused."))
+	end)
+end
+
+function FieldKit:OnRetestWorks(wndHandler, wndControl)
+	local tEntry = wndControl:GetData() or {}
+	wndControl:Enable(false)
+	self.link:Request("bug.confirm", { report_id = tEntry.report_id }, function(tReply)
+		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "Thank you!")
+			or ((tReply.error and tReply.error.message) or "That could not be saved."))
+		if tReply.ok then
+			self:RetestSetWaiting(math.max((self.nRetestWaiting or 1) - 1, 0))
+		else
+			wndControl:Enable(true)
+		end
+	end)
+end
+
+-- The first press opens the box for your words; the second sends them.
+function FieldKit:OnRetestBroken(wndHandler, wndControl)
+	local tEntry = wndControl:GetData() or {}
+	local wndRow = wndControl:GetParent()
+	local wndNote = wndRow:FindChild("NoteBox")
+	if not wndNote:IsShown() then
+		wndNote:Show(true)
+		wndNote:SetFocus()
+		wndControl:SetText("Send")
+		return
+	end
+	local strNote = wndNote:GetText() or ""
+	if not strNote:match("%S") then
+		self:WizardAddReportLine("Please add a few words about what still happens.")
+		return
+	end
+	wndControl:Enable(false)
+	self.link:Request("bug.reopen", { report_id = tEntry.report_id, note = strNote }, function(tReply)
+		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "Reopened. Thank you.")
+			or ((tReply.error and tReply.error.message) or "That could not be saved."))
+		if tReply.ok then
+			wndNote:Show(false)
+			self:RetestSetWaiting(math.max((self.nRetestWaiting or 1) - 1, 0))
+		else
+			wndControl:Enable(true)
+		end
+	end)
+end
+
+-- Testers: the quest setup the server suggested for this item (quest.setup, the same as typing
+-- /c quest setup <id> reset level add go).
+function FieldKit:OnRetestSetup(wndHandler, wndControl)
+	local tEntry = wndControl:GetData() or {}
+	local tPlan = tEntry.setup_plan
+	if type(tPlan) ~= "table" then
+		return
+	end
+	self:WizardAddReportLine("Setting up quest " .. tostring(tPlan.quest_id) .. "...")
+	self.link:Request("quest.setup", tPlan, function(tReply)
+		if tReply.ok then
+			self:WizardAddReportLine("Ready: quest " .. tostring(tPlan.quest_id) .. ".")
+		else
+			self:WizardAddReportLine((tReply.error and tReply.error.message) or "The setup failed.")
+		end
+	end, FK.Config.SetupTimeout)
+end

@@ -162,6 +162,8 @@ function FieldKit:OnListItem(wndHandler, wndControl)
 	elseif tData.kind == "recent" then
 		wndControl:SetCheck(false)
 		self:TesterApplyRecent(tData.entry)
+	elseif tData.kind == "whyquest" then
+		self:QuestsAsk(tData.id, tData.title, nil)
 	else
 		self:WizardOnListItem(wndControl, tData)
 	end

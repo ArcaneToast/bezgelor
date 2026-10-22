@@ -6,7 +6,11 @@
 -- The client is not here, so its API is faked just enough to run the addon's own logic: the
 -- JSON code, the channel (join, hello, requests, replies, pushes, timeouts, offline), the tester
 -- page's quest setup and quick actions, the bug wizard from area to report number, and the
--- fallback to GameLib.ReportBug. Windows are stubs that remember what was set on them. What this
+-- fallback to GameLib.ReportBug; the Quests page (why, step by step, Report a problem preloaded,
+-- Take me there, Teleport there only when the server offers it), the entries in the stock
+-- quest tracker's and target's menus (against stand-ins of those addons) and its section of
+-- known issues, the retest queue in My reports, and the badge. Windows are stubs that
+-- remember what was set on them. What this
 -- cannot show is how the window looks or whether the client calls back as assumed; that is the
 -- owner's in-game checklist (docs/design/field-kit.md).
 -----------------------------------------------------------------------------------------------
@@ -76,9 +80,19 @@ function Wnd:SetMaxTextLength(n) self.maxLength = n end
 function Wnd:SetFocus() end
 function Wnd:MoveToLocation(l) self.location = l end
 function Wnd:GetLocation() return { ToTable = function() return { x = 1 } end } end
+function Wnd:SetOpacity(f, rate) self.opacity, self.opacityRate = f, rate end
+function Wnd:GetAnchorOffsets()
+	local o = self.offsets or { 0, 0, 100, 100 }
+	return o[1], o[2], o[3], o[4]
+end
+function Wnd:SetAnchorOffsets(l, t, r, b) self.offsets = { l, t, r, b } end
+function Wnd:SetAnchorPoints(l, t, r, b) self.points = { l, t, r, b } end
+function Wnd:GetMouse() return env.mouse end
+function Wnd:SetSprite(s) self.sprite = s end
+function Wnd:IsValid() return true end
 
 local function install()
-	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {} }
+	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {} }
 
 	_G.FieldKitCore = nil
 	_G.require = function() end
@@ -97,6 +111,13 @@ local function install()
 		IsControlKeyDown = function() return env.ctrl end,
 		IsShiftKeyDown = function() return env.shift end,
 		StringLength = function(s) return #s end,
+		-- The stock addons the Field Kit hooks into (Tracker.lua), when a test puts them there.
+		GetAddon = function(name) return env.stock[name] end,
+		LoadSprites = function(file)
+			if env.noSprites then error("no such file") end
+			env.sprites[#env.sprites + 1] = file
+		end,
+		IsSpriteLoaded = function(name) return not env.noSprites end,
 	}
 	_G.XmlDoc = {
 		CreateFromFile = function(file)
@@ -108,7 +129,8 @@ local function install()
 	}
 	_G.ApolloTimer = {
 		Create = function(sec, rep, fn, obj)
-			local t = { fn = fn, obj = obj }
+			local t = { fn = fn, obj = obj, sec = sec, rep = rep }
+			function t:Stop() self.stopped = true end
 			table.insert(env.timers, t)
 			return t
 		end,
@@ -122,6 +144,8 @@ local function install()
 		ReportBug = function(sub, unit, quest, text)
 			table.insert(env.reports, { sub = sub, unit = unit, quest = quest, text = text })
 		end,
+		SetNavPoint = function(pos, mapZone) env.navpoint = { pos = pos, mapZone = mapZone } end,
+		ShowNavPointHintArrow = function() env.arrow = true end,
 	}
 	_G.Quest = { QuestState_Unknown = 0 }
 	_G.QuestLib = {
@@ -152,22 +176,27 @@ local function install()
 	}
 end
 
-local function quest(id, title, tracked)
+local function quest(id, title, tracked, objectives)
 	return {
 		GetId = function() return id end,
 		GetTitle = function() return title end,
 		GetConLevel = function() return 3 end,
 		IsTracked = function() return tracked end,
 		GetState = function() return 1 end,
+		GetVisibleObjectiveData = function() return objectives or {} end,
 	}
 end
 
-local function unit(id, name)
-	return { GetId = function() return id end, GetName = function() return name end, IsValid = function() return true end }
+local function unit(id, name, player)
+	return { GetId = function() return id end, GetName = function() return name end, IsValid = function() return true end,
+		IsACharacter = function() return player == true end }
 end
 
-local function load()
+-- Load the addon as the client does; `setup` runs after the stand-ins are installed (the stock
+-- addons present, our sprites missing).
+local function load(setup)
 	install()
+	if setup then setup() end
 	local toc = assert(io.open(root .. "/toc.xml")):read("*a")
 	for script in toc:gmatch('<Script Name="([^"]+)"') do
 		local chunk = assert(loadfile(root .. "/" .. script))
@@ -203,17 +232,57 @@ local function tick(ms)
 	end
 end
 
-local function connect(addon, gm)
+local function connect(addon, gm, extra)
 	local ch = env.channel
 	ch.obj[ch.joinFn](ch.obj, ch, 5)
 	local hello = lastRequest()
 	check(hello.op == "hello" and hello.v == 1, "hello is the first request")
-	reply({ gm = gm, protocol = 1, character = "Tester",
+	local data = { gm = gm, protocol = 1, character = "Tester",
 		ops = { ["quest.setup"] = gm, ["quest.info"] = gm, why = true, ["bug.submit"] = true, ["bug.context"] = true,
-			["bug.status"] = true, ["tp.next"] = gm, ["tp.npc"] = gm, ["target.kill"] = false, ["death.revive"] = gm,
-			["character.level"] = gm },
+			["bug.status"] = true, ["tp.next"] = gm, ["tp.quest"] = gm, ["tp.npc"] = gm, ["target.kill"] = false,
+			["death.revive"] = gm, ["character.level"] = gm, ["why.quest"] = true, ["why.target"] = true,
+			["known.quests"] = true, ["quest.where"] = true, ["bug.retest"] = true, ["bug.confirm"] = true,
+			["bug.reopen"] = true },
 		bug = { areas = { { id = "quest", label = "Quest" }, { id = "npc", label = "NPC" }, { id = "other", label = "Other" } },
-			issues = { { id = "didnt_count", label = "An objective didn't count" } }, max_description = 500 } })
+			issues = { { id = "didnt_count", label = "An objective didn't count" } }, max_description = 500 } }
+	for k, v in pairs(extra or {}) do data[k] = v end
+	reply(data)
+end
+
+-- Every request the addon sent, decoded, oldest first.
+local function requests()
+	local t = {}
+	for i, text in ipairs(env.sent) do t[i] = Json.Decode(text) end
+	return t
+end
+
+-- The last request of an op, or nil.
+local function lastOf(op)
+	local all = requests()
+	for i = #all, 1, -1 do
+		if all[i].op == op then return all[i] end
+	end
+end
+
+-- Answer the request `req` (not necessarily the last) as the server.
+local function answer(req, data, lines)
+	serverSays({ v = 1, re = req.id, ok = true, data = data or {}, lines = lines or {} })
+end
+
+-- The text of every child of a list (lines and button rows), top to bottom.
+local function texts(wndList)
+	local t = {}
+	for _, w in ipairs(wndList.children) do t[#t + 1] = w.text end
+	return table.concat(t, "\n")
+end
+
+-- The children of a list loaded from a form.
+local function rows(wndList, form)
+	local t = {}
+	for _, w in ipairs(wndList.children) do
+		if w.name == form then t[#t + 1] = w end
+	end
+	return t
 end
 
 local function results(addon)
@@ -484,6 +553,294 @@ tests["opening: slash commands, the hotkey and the Interface Menu"] = function()
 	check(addon.wndMain.shown, "G alone does nothing")
 	local saved = addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account)
 	check(saved.strHotkey == "G", "the hotkey is saved")
+end
+
+-- A why.quest answer for quest 3480, step 2 waiting on a creature nobody can find.
+local function whyAnswer(req)
+	answer(req, {
+		quest_id = 3480, title = "'Reporting for Duty'", state = "in_progress", quest_lines = {},
+		objectives = {
+			{ index = 0, text = "Talk to Durek", done = true, counts = "It counts when you talk to: Durek.", waiting = { "This step is done." }, units = {} },
+			{ index = 1, text = "Kill 3 Yetis", done = false, counts = "It counts when you defeat: Yeti.",
+				waiting = { "Still to do: 3 more (0 of 3 so far)." }, blocked = true,
+				units = { { creature_id = 9, name = "Yeti", status = "no_spawn", text = "Yeti: we do not know of one in the world." } } },
+		},
+		known = { { quest_id = 3480, objectives = { 1 }, summary = "The yetis may not count.", workaround = "Leave the cave and come back." } },
+		where = { kind = "objective", index = 1, label = "the yeti cave", position = { x = 1, y = 2, z = 3 }, map_zone_id = 7 },
+	}, { "About 'Reporting for Duty':", "2. Kill 3 Yetis", "   Still to do: 3 more (0 of 3 so far)." })
+end
+
+tests["quests: the page lists your quests, explains one step by step, with a row of buttons per step"] = function()
+	local addon = load()
+	env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }
+	connect(addon, false)
+	addon:Open("quests")
+	check(addon.strPage == "quests" and addon.wndQuests.shown, "the Quests page opens")
+	local list = addon.wndQuests:FindChild("QuestList")
+	check(#list.children == 2 and list.children[1].kids.Label.text:find("^%* Reporting for Duty"), "the log, tracked first")
+
+	addon:OnListItem(list.children[1], list.children[1])
+	local req = lastOf("why.quest")
+	check(req and req.args.quest_id == 3480 and req.args.objective == nil, "asks why.quest for the whole quest")
+	whyAnswer(req)
+
+	local answerList = addon.wndQuests:FindChild("AnswerList")
+	local text = texts(answerList)
+	check(text:find("2. Kill 3 Yetis") and text:find("we do not know of one"), "each step, with where its creatures are")
+	check(text:find("Known issue %(step 2%): The yetis may not count.") and text:find("Leave the cave"), "the known issue and its workaround")
+	check(text:find("Where to go: the yeti cave"), "where to go")
+	local actions = rows(answerList, "StepActions")
+	check(#actions == 2, "a row of buttons under each step")
+	check(actions[2].kids.TakeStepBtn.shown and not actions[1].kids.TakeStepBtn.shown, "Take me there only for a step not done")
+	check(not actions[2].kids.TeleportStepBtn.shown, "no teleport for a player")
+	check(not addon.wndQuests:FindChild("DetailsBtn").shown, "no details box for a player")
+end
+
+tests["quests: Report a problem from a step opens the wizard with everything but your words"] = function()
+	local addon = load()
+	env.log = { quest(3480, "Reporting for Duty", true) }
+	connect(addon, false)
+	env.target = unit(77, "Grumpy Yeti")
+	addon:QuestsAsk(3480, "Reporting for Duty", 1)
+	check(lastOf("why.quest").args.objective == 1, "asks about step 2 (index 1)")
+	whyAnswer(lastOf("why.quest"))
+
+	local step = rows(addon.wndQuests:FindChild("AnswerList"), "StepActions")[2]
+	addon:OnStepReport(step.kids.ReportStepBtn, step.kids.ReportStepBtn)
+	check(addon.strPage == "bug" and addon.wndBug:FindChild("DescribeStep").shown, "straight to your words")
+	addon.wndBug:FindChild("Description"):SetText("Killed three, still 0.")
+	addon:OnWizardNext()
+	local review = addon.wndBug:FindChild("ReviewText").text
+	check(review:find("Quest: Reporting for Duty") and review:find("Step: 2") and review:find("Your target: Grumpy Yeti"), "the review shows quest, step and target")
+	check(review:find("What the server says") and review:find("Kill 3 Yetis"), "and the server's answer")
+	addon:OnWizardNext()
+	local sent = lastOf("bug.submit").args
+	check(sent.area == "quest" and sent.quest_id == 3480 and sent.issue == "didnt_count", "a quest report about that quest")
+	check(sent.objective == 1 and sent.origin == "tracker" and sent.unit_id == 77, "with the step, where it came from and the target")
+	check(sent.description == "Killed three, still 0.", "and your words")
+end
+
+tests["quests: Take me there pins the place and points the arrow; Teleport there only when the server offers it"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:TakeMeThere(3480, 1)
+	local req = lastOf("quest.where")
+	check(req.args.quest_id == 3480 and req.args.objective == 1, "asks where")
+	answer(req, { kind = "objective", label = "the yeti cave", position = { x = 10.5, y = -2, z = 30 }, map_zone_id = 7, here = true, teleport = false })
+	check(env.navpoint and env.navpoint.pos.x == 10.5 and env.navpoint.pos.z == 30 and env.navpoint.mapZone == 7, "the client's map pin")
+	check(env.arrow, "and its arrow")
+	local opened
+	for _, e in ipairs(env.events) do if e.name == "ContentFinder_OpenMapToNavPoint" then opened = e.args[1] end end
+	check(opened == 7, "the map opens at the pin")
+
+	-- A player: the server says no teleport, so none is asked for.
+	local before = #env.sent
+	addon:TeleportThere(3480, nil)
+	answer(lastOf("quest.where"), { kind = "giver", label = "Durek", position = { x = 1, y = 1, z = 1 }, teleport = false, teleport_op = "tp.quest" })
+	check(#env.sent == before + 1 and lastRequest().op == "quest.where", "no teleport request for a player")
+
+	-- A Game Master: the teleport the server named.
+	local gm = load()
+	connect(gm, true)
+	gm:TeleportThere(3480, 1)
+	answer(lastOf("quest.where"), { kind = "objective", label = "cave", position = { x = 1, y = 1, z = 1 }, teleport = true, teleport_op = "tp.next" })
+	check(lastRequest().op == "tp.next" and lastRequest().args.quest_id == 3480, "tp.next for a step of a quest in the log")
+end
+
+tests["tracker: our entries in the quest tracker's menu; a step's entry asks about that step"] = function()
+	local closed = false
+	local tracker = { xmlDoc = {} }
+	function tracker:ShowQuestRightClick(queQuest)
+		self.wndQuestRightClick = Apollo.LoadForm(self.xmlDoc, "QuestTrackerRightClick", nil, self)
+		self.wndQuestRightClick.offsets = { 0, 0, 222, 222 }
+		self.shownFor = queQuest
+	end
+	function tracker:OnQuestTrackerRightClickClose() closed = true end
+	-- The stock tracker is there before the Field Kit loads.
+	local addon = load(function() env.stock.QuestTracker = tracker end)
+	check(addon.bQuestMenuHooked, "the menu is hooked")
+	connect(addon, false)
+
+	local q = quest(3480, "Reporting for Duty", true, {
+		{ nIndex = 0, strDescription = "Talk to Durek", nCompleted = 1, nNeeded = 1 },
+		{ nIndex = 1, strDescription = "Kill <T>3</T> Yetis", nCompleted = 0, nNeeded = 3 },
+	})
+	tracker:ShowQuestRightClick(q)
+	check(tracker.shownFor == q, "the tracker's own menu still opens")
+	local menu = tracker.wndQuestRightClick
+	check(menu.offsets[4] > 222, "the menu grows for our part")
+	local extra = rows(menu, "TrackerMenuExtra")[1]
+	local items = extra.kids.ExtraList.children
+	check(#items == 3, "why, report, and one entry for the step not done")
+	check(items[1].text:find("Why isn't this working%?") and items[2].text:find("Report a problem"), "the two quest entries")
+	check(items[3].text:find("Why%? Kill 3 Yetis"), "the step's entry, without markup")
+
+	addon:OnTrackerMenuItem(items[3], items[3])
+	check(closed, "the tracker's menu closes")
+	local req = lastOf("why.quest")
+	check(req.args.quest_id == 3480 and req.args.objective == 1 and addon.strPage == "quests", "asks about that step, on the Quests page")
+
+	tracker:ShowQuestRightClick(q)
+	local items2 = rows(tracker.wndQuestRightClick, "TrackerMenuExtra")[1].kids.ExtraList.children
+	addon:OnTrackerMenuItem(items2[2], items2[2])
+	check(addon.strPage == "bug" and addon.tBug.quest.id == 3480 and addon.tBug.origin == "tracker", "Report a problem opens the wizard on the quest")
+end
+
+tests["tracker: without the stock tracker or menu nothing is hooked and nothing breaks"] = function()
+	local addon = load()
+	connect(addon, false)
+	check(not addon.bQuestMenuHooked and not addon.bTargetMenuHooked, "nothing hooked")
+	env.stock.QuestTracker = { ShowQuestRightClick = "not a function" }
+	addon:TrackerHook()
+	check(not addon.bQuestMenuHooked, "an unexpected tracker is left alone")
+	addon:OnSlashCommand("fk", "why")
+	check(addon.strPage == "quests", "/fk why still asks about the target, from the Quests page")
+end
+
+tests["tracker: the target's right-click menu gets Why for a creature, not for a player"] = function()
+	local addon = load()
+	local built = {}
+	local menu = { wndMain = Apollo.LoadForm(nil, "ContextMenuPlayerForm", nil, nil) }
+	function menu:RedrawAll() self.redrawn = true end
+	function menu:HelperBuildRegularButton(list, key, text) built[#built + 1] = { list = list, key = key, text = text } end
+	function menu:ResizeAndRedraw() self.resized = true end
+	function menu:ProcessContextClick(key) self.clicked = key end
+	env.stock.ContextMenuPlayer = menu
+	addon:TrackerHook()
+	connect(addon, false)
+	check(addon.bTargetMenuHooked, "hooked")
+
+	menu.unitTarget = unit(5, "Moodie", false)
+	menu:RedrawAll()
+	check(menu.redrawn and #built == 1 and built[1].key == "BezgelorFieldKitWhy" and menu.resized, "one entry for a creature")
+	menu.unitTarget = unit(6, "Another Player", true)
+	menu:RedrawAll()
+	check(#built == 1, "none for another player")
+
+	env.target = unit(5, "Moodie", false)
+	menu:ProcessContextClick("BezgelorFieldKitWhy")
+	check(lastRequest().op == "why.target" and menu.clicked == nil, "ours asks why.target")
+	menu:ProcessContextClick("Whisper")
+	check(menu.clicked == "Whisper", "the menu's own entries still work")
+end
+
+tests["known issues: asked for the log on connect; shown in the list, the menu and the tracker section"] = function()
+	local addon = load()
+	env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }
+	connect(addon, false)
+	local req = lastOf("known.quests")
+	check(req and #req.args.quest_ids == 2, "the quests of the log")
+
+	addon:OnObjectiveTrackerLoaded(Apollo.LoadForm(nil, "ObjectiveTrackerForm", nil, nil))
+	local registered
+	for _, e in ipairs(env.events) do if e.name == "ObjectiveTracker_NewAddOn" then registered = e.args[1] end end
+	check(registered and registered.strAddon == "Bezgelor Field Kit" and registered.strDefaultSort and registered.bNoBtn, "a section of the objective tracker")
+	check(not addon.wndSection.shown, "hidden while nothing is known")
+
+	answer(req, { issues = { { quest_id = 3480, objectives = {}, summary = "The commander may not offer it.", workaround = "Relog." } } })
+	check(addon:TrackerKnownCount(3480) == 1 and addon:TrackerKnownCount(12) == 0, "remembered per quest")
+	check(addon.wndSection.shown and texts(addon.wndSection:FindChild("SectionLines")):find("Reporting for Duty: The commander may not offer it. Relog."), "the section shows it")
+
+	addon:Open("quests")
+	check(addon.wndQuests:FindChild("QuestList").children[1].kids.Label.text:find("known issue"), "the Quests list marks the quest")
+	local entries = addon:TrackerMenuEntries(quest(3480, "Reporting for Duty", true))
+	check(entries[#entries].text:find("^Known issue: The commander"), "and the tracker's menu says it")
+end
+
+tests["retest: a fixed report to check, Take me there, Works now, Still broken with your words"] = function()
+	local addon = load()
+	connect(addon, false, { retest_waiting = 1 })
+	check(addon.wndBug:FindChild("RetestBanner").shown and addon.wndBug:FindChild("RetestBanner").text:find("is fixed"), "a banner says a fix waits")
+	local alerted
+	for _, e in ipairs(env.events) do if e.name == "InterfaceMenuList_AlertAddOn" then alerted = true end end
+	check(alerted, "and the Interface Menu entry lights up")
+
+	addon:OnMyReports()
+	answer(lastOf("bug.status"), { reports = { { id = 41, summary = "Quest Reporting for Duty", status = "fixed", status_text = "fixed, please check it", retest = "check" } } })
+	local retest = lastOf("bug.retest")
+	check(retest ~= nil, "My reports asks for the queue")
+	answer(retest, { tester = false, teleport = false, entries = {
+		{ kind = "report", report_id = 41, quest_id = 3480, about = "'Reporting for Duty'", state = "check", status_text = "fixed, please check it" } } })
+	local list = addon.wndBug:FindChild("ReportList")
+	check(texts(list):find("41. Quest Reporting for Duty: fixed, please check it"), "listed as fixed, please check it")
+	local row = rows(list, "RetestActions")[1]
+	check(row.kids.TakeBtn.shown and row.kids.WorksBtn.shown and row.kids.BrokenBtn.shown, "the three buttons")
+	check(not row.kids.SetupBtn.shown and not row.kids.TeleportBtn.shown, "no setup or teleport for a player")
+
+	addon:OnRetestTake(row.kids.TakeBtn, row.kids.TakeBtn)
+	check(lastRequest().op == "quest.where" and lastRequest().args.quest_id == 3480, "Take me there asks where")
+	answer(lastRequest(), { kind = "giver", label = "Durek", position = { x = 1, y = 2, z = 3 }, map_zone_id = 7, here = true })
+	check(env.navpoint and env.arrow, "the pin and the arrow")
+
+	addon:OnRetestWorks(row.kids.WorksBtn, row.kids.WorksBtn)
+	check(lastRequest().op == "bug.confirm" and lastRequest().args.report_id == 41, "Works now: bug.confirm")
+	reply({ report_id = 41, retest = "works" }, { "Thank you for checking!" })
+	check(texts(list):find("Thank you for checking!") and not addon.wndBug:FindChild("RetestBanner").shown, "thanks, and nothing waits any more")
+
+	local before = #env.sent
+	addon:OnRetestBroken(row.kids.BrokenBtn, row.kids.BrokenBtn)
+	check(row.kids.NoteBox.shown and #env.sent == before, "Still broken first asks for your words")
+	addon:OnRetestBroken(row.kids.BrokenBtn, row.kids.BrokenBtn)
+	check(#env.sent == before, "nothing sent without words")
+	row.kids.NoteBox:SetText("Still 0 of 3.")
+	addon:OnRetestBroken(row.kids.BrokenBtn, row.kids.BrokenBtn)
+	check(lastRequest().op == "bug.reopen" and lastRequest().args.note == "Still 0 of 3.", "then bug.reopen with them")
+end
+
+tests["retest: a tester gets Set it up (the server's plan) and Teleport there when the server allows it"] = function()
+	local addon = load()
+	connect(addon, true)
+	addon:OnMyReports()
+	answer(lastOf("bug.status"), { reports = {} })
+	local plan = { quest_id = 5960, reset = true, level = "min", add = true, prep = false, travel = "giver" }
+	answer(lastOf("bug.retest"), { tester = true, teleport = true, entries = {
+		{ kind = "bead", bead_id = "bz-1", quest_id = 5960, about = "Bead bz-1: 'Skeech'", state = "check", status_text = "fixed, please retest", note = "Kill three.", setup_plan = plan } } })
+	local list = addon.wndBug:FindChild("ReportList")
+	check(texts(list):find("Kill three."), "the retest note")
+	local row = rows(list, "RetestActions")[1]
+	check(row.kids.SetupBtn.shown and row.kids.TeleportBtn.shown, "Set it up and Teleport there")
+	check(not row.kids.WorksBtn.shown, "a bead has no Works now: that is the player's")
+	addon:OnRetestSetup(row.kids.SetupBtn, row.kids.SetupBtn)
+	local setup = lastRequest()
+	check(setup.op == "quest.setup" and setup.args.quest_id == 5960 and setup.args.reset == true and setup.args.travel == "giver", "the server's plan, as quest.setup")
+	addon:OnRetestTeleport(row.kids.TeleportBtn, row.kids.TeleportBtn)
+	check(lastRequest().op == "tp.quest" and lastRequest().args.quest_id == 5960, "tp.quest")
+end
+
+tests["badge: our sprites are loaded; it stamps in on opening and wobbles under the mouse"] = function()
+	local addon = load()
+	check(env.sprites[1] == "FieldKitSprites.xml", "the sprites are loaded before the form")
+	local badge = addon.wndMain:FindChild("Badge")
+	check(badge.shown, "the badge shows")
+	addon:Open()
+	check(badge.opacity == 1 and badge.opacityRate and badge.opacityRate > 0, "it fades in")
+	local l, t, r, b = badge:GetAnchorOffsets()
+	check(r - l > 100, "it starts larger than its place")
+	for _ = 1, 10 do addon:OnBadgeStampTick() end
+	local l2, t2, r2, b2 = badge:GetAnchorOffsets()
+	check(r2 - l2 < r - l and r2 - l2 == 100, "and settles at its place")
+
+	env.mouse = { x = 50, y = 50 }
+	addon:OnBadgeHoverTick()
+	check(badge.sprite == "BezgelorFieldKit_LogoWobble", "the mouse over it: a wobble")
+	addon:OnBadgeWobbleDone()
+	check(badge.sprite == "BezgelorFieldKit_Logo", "then back")
+
+	local without = load(function() env.noSprites = true end)
+	check(not without.wndMain:FindChild("Badge").shown, "without our sprites there is no badge")
+	without:Open()
+	check(without.wndMain.shown, "and the window opens all the same")
+end
+
+tests["tabs: a player has Quests and Report a bug; a tester also Tester"] = function()
+	local addon = load()
+	connect(addon, false)
+	local quests, bug = addon.wndMain:FindChild("TabQuests"), addon.wndMain:FindChild("TabBug")
+	check(quests.points[1] == 0 and quests.points[3] == 0.5 and bug.points[1] == 0.5, "two tabs, side by side")
+	local gm = load()
+	connect(gm, true)
+	local tester = gm.wndMain:FindChild("TabTester")
+	check(tester.shown and tester.points[3] > 0.3 and tester.points[3] < 0.34, "three tabs for a tester")
 end
 
 -----------------------------------------------------------------------------------------------

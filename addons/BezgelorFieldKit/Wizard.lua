@@ -75,6 +75,11 @@ function FieldKit:WizardOnStatus(strState)
 	local bOnline = strState == "online"
 	local wndNote = self.wndBug:FindChild("OfflineNote")
 	wndNote:Show(strState == "offline" or strState == "outdated")
+	if bOnline then
+		self:RetestOnHello(self.link:Hello())
+	else
+		self.wndBug:FindChild("RetestBanner"):Show(false)
+	end
 	self.wndBug:FindChild("MyReportsBtn"):Enable(bOnline)
 	if self.tBug and self.tBug.step == "AreaStep" then
 		self:WizardDrawAreas()
@@ -101,6 +106,9 @@ function FieldKit:WizardShow(strStep)
 	wndBack:Show(strStep ~= "AreaStep" and strStep ~= "DoneStep")
 	wndNext:Show(strStep ~= "DoneStep")
 	wndNext:SetText(strStep == "ReviewStep" and "Send" or "Next")
+	if self.link then
+		self:RetestShowBanner()
+	end
 
 	if strStep == "AreaStep" then
 		self:WizardDrawAreas()
@@ -162,6 +170,32 @@ function FieldKit:OnNewReport()
 	self:WizardReset()
 end
 
+-- "Report a problem" from the quest tracker or the Quests page: the wizard with the quest, the
+-- step (nIndex, 0-based, or nil for the whole quest), the server's why answer and your target
+-- filled in, so only your words are left. A step goes straight to the words; the whole quest
+-- asks what went wrong first. The server files its own why answer with the report.
+function FieldKit:WizardFromQuest(nQuestId, strTitle, nIndex, tWhyLines)
+	self:WizardReset()
+	local tBug = self.tBug
+	tBug.area = "quest"
+	tBug.quest = { id = nQuestId, title = strTitle }
+	tBug.objective = nIndex
+	tBug.origin = "tracker"
+	tBug.issue = nIndex and "didnt_count" or nil
+	tBug.why = tWhyLines
+	self:WizardUseTarget(true)
+	self:Open("bug")
+	self:WizardShow(nIndex and "DescribeStep" or "DetailStep")
+
+	if not tWhyLines and self.link:IsOnline() then
+		self.link:Request("why.quest", { quest_id = nQuestId, objective = nIndex }, function(tReply)
+			if tReply.ok and self.tBug == tBug then
+				tBug.why = tReply.lines
+			end
+		end)
+	end
+end
+
 -----------------------------------------------------------------------------------------------
 -- Lists (one choice per group)
 -----------------------------------------------------------------------------------------------
@@ -194,9 +228,14 @@ function FieldKit:WizardOnListItem(wndControl, tData)
 	if tData.kind == "area" then
 		if tBug.area ~= tData.id then
 			tBug.quest, tBug.issue, tBug.ability = nil, nil, nil
+			tBug.objective, tBug.origin, tBug.why = nil, nil, nil
 		end
 		tBug.area = tData.id
 	elseif tData.kind == "quest" then
+		if not tBug.quest or tBug.quest.id ~= tData.id then
+			-- Another quest: the step and the answer were about the one before.
+			tBug.objective, tBug.why = nil, nil
+		end
 		tBug.quest = tData.id and { id = tData.id, title = tData.title } or nil
 	elseif tData.kind == "issue" then
 		tBug.issue = tData.id
@@ -365,18 +404,28 @@ function FieldKit:WizardSummary()
 	if tBug.quest then
 		tLines[#tLines + 1] = "Quest: " .. (tBug.quest.title or ("quest " .. tBug.quest.id))
 	end
+	if tBug.objective then
+		tLines[#tLines + 1] = "Step: " .. (tBug.objective + 1)
+	end
 	if tBug.issue then
 		tLines[#tLines + 1] = "Problem: " .. labelOf(issues(self), tBug.issue)
 	end
 	if tBug.ability then
 		tLines[#tLines + 1] = "Ability: " .. (tBug.ability.name or tostring(tBug.ability.id))
 	end
-	if tBug.unit and (tBug.area == "combat" or tBug.area == "npc") then
-		tLines[#tLines + 1] = "Creature: " .. (tBug.unit.name or "?")
+	if tBug.unit and (tBug.area == "combat" or tBug.area == "npc" or tBug.origin) then
+		tLines[#tLines + 1] = (tBug.origin and "Your target: " or "Creature: ") .. (tBug.unit.name or "?")
 	end
 	local strWords = tBug.description or ""
 	tLines[#tLines + 1] = ""
 	tLines[#tLines + 1] = strWords:match("%S") and ('"' .. strWords .. '"') or "(no words of your own)"
+	if type(tBug.why) == "table" and #tBug.why > 0 then
+		tLines[#tLines + 1] = ""
+		tLines[#tLines + 1] = "What the server says about it (sent with the report):"
+		for i = 1, math.min(#tBug.why, 4) do
+			tLines[#tLines + 1] = tBug.why[i]
+		end
+	end
 	return tLines
 end
 
@@ -407,8 +456,10 @@ function FieldKit:WizardSend()
 		issue = tBug.issue,
 		quest_id = tBug.quest and tBug.quest.id or nil,
 		ability_id = tBug.ability and tBug.ability.id or nil,
-		unit_id = (tBug.unit and (tBug.area == "combat" or tBug.area == "npc")) and tBug.unit.id or nil,
+		unit_id = (tBug.unit and (tBug.area == "combat" or tBug.area == "npc" or tBug.origin)) and tBug.unit.id or nil,
 		description = tBug.description or "",
+		objective = tBug.quest and tBug.objective or nil,
+		origin = tBug.origin,
 	}
 	self.link:Request("bug.submit", tArgs, function(tReply)
 		tBug.bSending = false
@@ -483,14 +534,17 @@ function FieldKit:OnMyReports()
 		for _, tReport in ipairs(tReports) do
 			self:WizardAddReportLine(string.format("%s. %s: %s", tostring(tReport.id), tReport.summary or "", tReport.status_text or tReport.status or ""))
 		end
+		-- The fixed ones to check (and, for testers, the retest beads), with their buttons.
+		self:RetestReload()
 	end)
 	if self.tBug.step ~= "DoneStep" then
 		self:WizardDone("Your latest reports:")
 	end
 end
 
--- A push: one of your reports changed status.
+-- A push: one of your reports changed status (a fix to check also raises the banner).
 function FieldKit:WizardOnStatusPush(tData)
+	self:RetestOnStatusPush(tData)
 	local strText = string.format("News: report %s is now %s.", tostring(tData.report_id or "?"), tData.status_text or tData.status or "?")
 	if self.tBug.step == "DoneStep" then
 		self:WizardAddReportLine(strText)
