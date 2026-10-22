@@ -2321,6 +2321,19 @@ and why.
   own InSubZone check (`spell/prerequisite.ex`) reads the unit's WorldZone
   through the parent chain, so that is where the client lets the quest be
   accepted. Status: designed.
+- **A receiver is in view at its quest's hand-in** (2026-10-22, report 35 and
+  the levels 1-15 placement audit, `test/quest/quest_npc_placement_test.exs`):
+  the map's "1" is the quest's receiver location (Quest2
+  `WorldLocation2IdReceiver` and the alternate receivers' locations). When no
+  receiver of a quest (captured live or designed) stands within **200 m** (the
+  range the server sends units in, `CreatureView`) of any of those locations in
+  its world, the receiver the location is for (`receiver_for`) gets a second
+  spawn at the first one. Not for a quest handed in over the communicator
+  (Quest2 flags 0x0008). 12 receivers of 12 quests: the capture saw them at
+  another step of their story (Agent Lex 931 m away; 32509's Ellevar hand-ins
+  6880 and 6881 at 329 and 344 m) or on the other continent (9153's receiver in Algoroc, its
+  hand-in in Northern Wilds). Basis: the quest's own receiver location (derived).
+  Status: designed.
 - **An activation objective is topped up to its `count` on its own markers**
   (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
   counts once until it respawns, so to have `count` distinct units alive the

@@ -16,6 +16,8 @@ where the quest says they are, from the client's own tables:
   * givers: the receiver location of the quest it is given after (the chain
     rule), else its own quest's receiver location when the giver is the receiver
     too, else the first objective's marker;
+  * a receiver captured or placed only out of view (more than 200 m, or in another world)
+    of its quest's receiver location: a second spawn there (report 35's question);
   * a giver whose quest's accept prerequisite is an InSubZone (type 26, Equal)
     condition on a zone the giver does not stand in: a second spawn inside that
     zone, at the quest's receiver location (when it is the receiver too), else
@@ -823,6 +825,50 @@ def main():
         return len(out) - before
 
     place_zone_givers()
+
+    # A receiver is in view at its quest's hand-in (report 35: the map's "1" is the quest's
+    # receiver location). A quest's receiver may have been captured at another step of its
+    # story, hundreds of metres from where this quest is handed in, or on another continent.
+    # When none of a quest's receivers (captured live or designed) stands within VIEW_RANGE
+    # (the 200 m the server sends units within) of any of its receiver locations, in that
+    # location's world, the receiver the location is for (`receiver_for`) gets a second spawn
+    # at the first one. A quest handed in over the communicator (Quest2 flags 0x0008) needs
+    # no one there.
+    VIEW_RANGE = 200.0
+
+    def receiver_in_view(rec, loc):
+        world = loc['worldId']
+        at = (loc['position0'], loc['position1'], loc['position2'])
+        spots = [tuple(p) for cid in rec for p in live_in_world[world].get(cid, [])]
+        spots += [tuple(e['position']) for e in out if e['world_id'] == world and e['creature_id'] in rec]
+        return any(math.dist(p, at) <= VIEW_RANGE for p in spots)
+
+    def in_scope_with_designed(qid, q):
+        # The sweep's scope, counting the givers' and receivers' designed spawns too (a quest
+        # with no zone of its own whose receiver this tool placed: Rookery Rumble 3664).
+        return quest_in_sweep_scope(qid, q) or any(
+            e['creature_id'] in givers.get(qid, []) + receivers.get(qid, []) and sweep_zone_family(e['area_id']) is not None
+            for e in out)
+
+    def place_far_receivers():
+        before = len(out)
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+                    or (q.get('flags', 0) & 0x80000) or (q.get('flags', 0) & 0x0008)
+                    or not in_scope_with_designed(qid, q)):
+                continue
+            qrec = [c for c in receivers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
+            locs = receiver_locations(q)
+            if not qrec or not locs or any(receiver_in_view(qrec, w) for w in locs):
+                continue
+            w = locs[0]
+            place_on(w['worldId'], receiver_for(qid, qrec), [w], 0, 1, qid, 'receiver',
+                     'quest %d receiver location (WorldLocation2 %d): no receiver of the quest within %d m of it'
+                     % (qid, w['ID'], VIEW_RANGE), 0)
+        return len(out) - before
+
+    place_far_receivers()
 
     # Soldier holdouts whose beacon (the unit the player presses F on to start the
     # event) the captures lack: the beacon stands at the mission's location
