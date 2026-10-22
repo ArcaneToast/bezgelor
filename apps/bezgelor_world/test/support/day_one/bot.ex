@@ -1830,9 +1830,37 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp describe_plan({kind, list}) when is_list(list),
     do: "#{kind} #{inspect(Enum.take(list, 8))}"
 
+  defp describe_plan({:escort, route}),
+    do: "#{route.kind} #{route.creature_id} over #{length(route.points)} points (#{route.provenance})"
+
   defp describe_plan(plan), do: inspect(plan)
 
   # -- objectives ---------------------------------------------------------------------------
+
+  defp ride_on(s, quest, index, max, until) do
+    if progress_of(s, quest.id, index) >= max or now_ms() > until do
+      s
+    else
+      {s, _} = pump(s, 1_000)
+      ride_on(s, quest, index, max, until)
+    end
+  end
+
+  defp escort_follow(s, quest, index, route, max, until) do
+    if progress_of(s, quest.id, index) >= max or now_ms() > until do
+      s
+    else
+      copy =
+        s
+        |> creatures_near(s.position, 150.0)
+        |> Enum.filter(&(&1.entity.creature_id in BezgelorWorld.Escorts.creatures(route)))
+        |> Enum.max_by(& &1.entity.guid, fn -> nil end)
+
+      s = if copy && route.kind == :escort, do: move_to(s, near(copy.entity.position, s.position, 3.0), copy.entity.position), else: s
+      {s, _} = pump(s, 1_000)
+      escort_follow(s, quest, index, route, max, until)
+    end
+  end
 
   defp do_objective(s, quest, objective, index, {:kill, ids}),
     do: kill_for(s, quest, objective, index, ids)
@@ -1862,6 +1890,41 @@ defmodule BezgelorWorld.DayOne.Bot do
       kill_for(s, quest, objective, index, fight)
     else
       s
+    end
+  end
+
+  # An escort or a watch (Knowledge.plan's {:escort, route}, BezgelorWorld.Escorts): the server
+  # walks a copy of its unit for this player once they stand at the route's start (a watch: near
+  # its end). Go there, then keep beside the copy (the newest unit of the route's creature: it was
+  # spawned after the world's own) until it arrives and the objective is done, or the route's time
+  # and a minute have passed.
+  defp do_objective(s, quest, objective, index, {:escort, route}) do
+    start = if route.kind == :watch, do: List.last(route.points), else: hd(route.points)
+    s = travel(s, route.world_id, start)
+    lengths = route.points |> Enum.chunk_every(2, 1, :discard) |> Enum.map(fn [a, b] -> Knowledge.distance(a, b) end)
+    budget = round(Enum.sum(lengths) / BezgelorWorld.Escorts.speed(route) * 1000) + 60_000
+    max = BezgelorWorld.Quest.Info.max_progress(objective)
+    escort_follow(s, quest, index, route, max, now_ms() + budget)
+  end
+
+  # A ride (Knowledge.plan's {:ride, vehicle}, BezgelorWorld.Escorts): board the quest vehicle
+  # (ClientVehicleBoard) and stay on; the server flies its route, sets the rider down at its end
+  # and the objective is done there. Then the bot is where the server put it.
+  defp do_objective(s, quest, objective, index, {:ride, vehicle}) do
+    with {:ok, %{world_id: world, at: [x, y, z]}} <- BezgelorData.Store.get_vehicle_route(vehicle),
+         s = travel(s, world, {x, y, z}),
+         %{entity: %{guid: unit, position: at}} <-
+           s |> creatures_near({x, y, z}, 40.0) |> Enum.find(&(&1.entity.creature_id == vehicle)) do
+      s = s |> move_to(near(at, s.position, 2.0), at) |> send_msg(:client_vehicle_board, Wire.vehicle_board(unit))
+      max = BezgelorWorld.Quest.Info.max_progress(objective)
+      s = ride_on(s, quest, index, max, now_ms() + 420_000)
+
+      case me(s) do
+        %{position: position} -> %{s | position: position}
+        _ -> s
+      end
+    else
+      _ -> s
     end
   end
 

@@ -22,6 +22,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     * `{:buy, [{vendor_creature_id, vendor_index, item_id}]}` - buy the objective's item from a vendor
       (VirtualCollect whose TargetGroup is a vendor: "Buy a bottle of Oxian Oil")
     * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
+    * `{:ride, vehicle_creature_id}` - board the quest vehicle and ride its route to the end
+    * `{:escort, route}` - go to an escort's start (a watch: near its end) and keep beside the unit the
+      server walks until it arrives (`BezgelorWorld.Escorts.route/1`)
     * `{:quest, quest_id}` - complete another quest (CompleteQuest)
     * `{:event, data}` - a public event (CompleteEvent)
     * `{:unsupported, reason}` - nothing the bot (or the server) can drive
@@ -415,6 +418,17 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # objective on the mine (BezgelorWorld.Tutorial.activated/5), so use the mine.
       (mine = tutorial_mine(o)) != nil ->
         {:activate, [mine]}
+
+      # An escort or a watch (BezgelorWorld.Escorts, bez-yvb): the server walks its unit when the
+      # player is at the route's start (a watch: near its end); keep beside it until it arrives.
+      match?({:ok, _}, BezgelorWorld.Escorts.route(Map.get(o, :id))) ->
+        {:ok, route} = BezgelorWorld.Escorts.route(o.id)
+        {:escort, route}
+
+      # A ride (BezgelorWorld.Escorts): board the quest vehicle (ClientVehicleBoard) and stay on to
+      # the end of its route.
+      (vehicle = BezgelorWorld.Escorts.ride_vehicle(Map.get(o, :id))) != nil ->
+        {:ride, vehicle}
 
       type in @kill_types ->
         {:kill, [data]}

@@ -5612,7 +5612,8 @@
       "errors": [],
       "handled": 1131,
       "routes": {
-        "event": 1070,
+        "escort": 1,
+        "event": 1069,
         "location": 5,
         "spell_effect": 56
       },
@@ -6245,9 +6246,11 @@
       "errors": [],
       "handled": 1065,
       "routes": {
-        "event": 566,
-        "location": 324,
+        "escort": 9,
+        "event": 549,
+        "location": 323,
         "reputation": 3,
+        "ride": 9,
         "spell_effect": 100,
         "undriven": 72
       },

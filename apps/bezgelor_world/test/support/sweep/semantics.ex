@@ -76,6 +76,15 @@ defmodule BezgelorWorld.Sweep.Semantics do
       ObjectiveRules.reputation_objective?(o) ->
         :reputation
 
+      # An escort or a watch: its unit walks a route and the objective is done when it arrives
+      # (BezgelorWorld.Escorts; nothing else counts it).
+      match?({:ok, _}, BezgelorWorld.Escorts.route(o.id)) ->
+        :escort
+
+      # A ride: done when its quest vehicle's route sets the rider down.
+      (vehicle = BezgelorWorld.Escorts.ride_vehicle(o.id)) && match?({:ok, _}, Store.get_vehicle_route(vehicle)) ->
+        :ride
+
       o.type == @complete_event and
           (Map.has_key?(ctx.events, o.data) or ObjectiveRules.event_stand_in?(o) or ObjectiveRules.paired_event?(o)) ->
         :public_event

@@ -710,6 +710,58 @@ defmodule BezgelorWorld.Sweep.Player do
 
   defp drive(p, o, idx, {:location, places}, max), do: drive_location(p, o, idx, places, max)
 
+  # A ride (BezgelorWorld.Escorts): board the quest vehicle (ClientVehicleBoard) and stay on to the end
+  # of its route, where the server sets the rider down and the objective is done.
+  defp drive(p, _o, idx, {:ride, vehicle}, max) do
+    since = p.s.pkt_seq
+
+    with {:ok, %{world_id: world, at: [x, y, z]}} <- BezgelorData.Store.get_vehicle_route(vehicle),
+         p = go(p, world, {x, y, z}),
+         %{entity: %{guid: unit}} <-
+           p.s |> Bot.sweep_creatures_near({x, y, z}, 40.0, false) |> Enum.find(&(&1.entity.creature_id == vehicle)) do
+      p = pump(%{p | s: Bot.sweep_send(p.s, :client_vehicle_board, Wire.vehicle_board(unit))}, 1_000)
+
+      p =
+        Enum.reduce_while(1..600, p, fn _, p ->
+          p = guard(p)
+          if done?(p, idx, max), do: {:halt, p}, else: {:cont, pump(p, 1_000)}
+        end)
+
+      moved_checks(p, idx, max, since, "riding #{vehicle} to the end of its route")
+    else
+      _ -> {p, [check("progress", "fail", "no quest vehicle #{vehicle} to board")]}
+    end
+  end
+
+  # An escort or a watch (BezgelorWorld.Escorts): at the route's start (a watch: near its end) the server
+  # walks a copy of the unit for this player (the newest unit of its creature); keep beside it until it
+  # arrives.
+  defp drive(p, _o, idx, {:escort, route}, max) do
+    since = p.s.pkt_seq
+    start = if route.kind == :watch, do: List.last(route.points), else: hd(route.points)
+    p = go(p, route.world_id, start)
+
+    p =
+      Enum.reduce_while(1..600, p, fn _, p ->
+        p = guard(p)
+
+        if done?(p, idx, max) or p.deadline < System.monotonic_time(:millisecond) do
+          {:halt, p}
+        else
+          copy =
+            p.s
+            |> Bot.sweep_creatures_near(p.s.position, 150.0, false)
+            |> Enum.filter(&(&1.entity.creature_id in BezgelorWorld.Escorts.creatures(route)))
+            |> Enum.max_by(& &1.entity.guid, fn -> nil end)
+
+          s = if copy && route.kind == :escort, do: Bot.sweep_move_to(p.s, copy.entity.position), else: p.s
+          {:cont, pump(%{p | s: s}, 1_000)}
+        end
+      end)
+
+    moved_checks(p, idx, max, since, "#{route.kind} of #{route.creature_id}")
+  end
+
   # VirtualCollect whose group holds both objects to use and creatures to fight: the usable ones are
   # activated, the rest fought, until the objective is full. The server credits {:kill, _} or
   # {:activate, _} for type 32 alike, so a mixed group works in either order.
