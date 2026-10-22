@@ -776,8 +776,16 @@ Within each area the most gameplay-relevant entries come first.
   `@reach_margin`. Status: designed.
 - **Creature auto-attack per family** (`creature_auto_attacks.json`): matched
   by family, alias or prefix; humanoids use Spell4 5960; objects get none and
-  never fight. Where: `tools/tbl_extractor/extract_game_data.py`
-  (`HUMANOID_AUTO_ATTACK`). Status: designed.
+  never fight. A family spell must deal damage (a damage effect with a stat
+  parameter): nine families have only old rows whose damage effects carry no
+  value, which the client's formula makes 0 (Moodie, Grund, Kurg, Murgh,
+  Oghra, Osun, Pell, Protostar, Ikthian Claws; the Darkloam Moodies hit for 0,
+  owner reports 55 and 56). Those take the shared "(ct)" attack of the weapon
+  their spell names (Unarmed 5649, 1H 5960, 2H 32867, Pistols 27545, Rifle
+  2764, Claws 2605), else 2605; a boss's own attack is never a family's.
+  Where: `tools/tbl_extractor/extract_game_data.py` (`HUMANOID_AUTO_ATTACK`,
+  `SHARED_WEAPON_AUTO_ATTACKS`); checked by
+  `test/combat/creature_attack_damage_test.exs`. Status: designed.
 - **Crowd control on creatures:** Stun, Sleep, Polymorph, Fear, Hold,
   Knockdown, Disable and Subdue stop all action; Root stops movement; Disarm
   and Silence stop attacks. Where: `zone/creature_combat.ex`

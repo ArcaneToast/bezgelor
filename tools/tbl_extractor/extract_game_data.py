@@ -1551,6 +1551,16 @@ AUTO_ATTACK_FAMILY_ALIASES = {
 # humanoid claws, character (humanoid NPC) models the shared one-handed sword.
 FALLBACK_AUTO_ATTACK = 2605
 HUMANOID_AUTO_ATTACK = 5960
+# The shared "[AUTO-ATTACK](ct) Humanoid Shared <weapon>" attacks, for a family
+# whose own spells deal no damage, by the weapon its spell names (first match).
+SHARED_WEAPON_AUTO_ATTACKS = (
+    (r'Unarmed|Gloves', 5649),
+    (r'\b1H', 5960),
+    (r'\b2H', 32867),
+    (r'Pistol', 27545),
+    (r'Rifle', 2764),
+    (r'Claw', 2605),
+)
 # Asset folders of models that are characters (humanoid NPCs).
 HUMANOID_ASSET_FOLDERS = ('', 'npc', 'character')
 # Asset folders of models that are combatants at all; the rest (Prop, FX,
@@ -1637,6 +1647,13 @@ def transform_creature_auto_attacks(records: list) -> list:
     ("Ikthian Claws") count when the family itself has none. Unmatched
     creature models get FALLBACK_AUTO_ATTACK, character models (humanoid NPCs)
     HUMANOID_AUTO_ATTACK, and objects (props, effects...) 0: they never attack.
+
+    A spell whose damage effects carry no value (no parameters and no base:
+    the client's EffectValue gives 0) is no attack. Some families have only
+    such rows (Moodie, Grund, Kurg, Oghra, Osun, Pell...; the Darkloam Moodies
+    hit for 0, owner reports 55 and 56): a damaging family spell is preferred,
+    and a family with none takes the shared "(ct)" attack of the weapon its
+    spell names (SHARED_WEAPON_AUTO_ATTACKS), else FALLBACK_AUTO_ATTACK.
     """
     import re
 
@@ -1645,6 +1662,7 @@ def transform_creature_auto_attacks(records: list) -> list:
 
     excluded = re.compile(r'DEPRECAT|DELETE|DEPR_|\[OLD|TEST|One-Off|No Damage|Quest|\bQ\d', re.I)
     spells = TblExtractor(str(TBL_DIR / 'Spell4.tbl')).extract()
+    damaging = damaging_spells()
     index = {}
     for spell in spells:
         description = spell['description']
@@ -1653,9 +1671,12 @@ def transform_creature_auto_attacks(records: list) -> list:
         name = re.sub(r'^\[[^\]]*\](\([^)]*\))?\s*', '', description)
         head = re.split(r'\s+-\s+|\s+Unarmed|\s+1H|\s+2H|\s+\(', name)[0]
         key = norm(head.split('_')[0])
-        rank = (0 if '(ct)' in description else 1, spell['ID'])
+        if re.search(r'\bBoss\b', description, re.I) and 'boss' not in key:
+            # A boss's own attack ("Grund 2H - Redmoon Boss ..."), not its family's.
+            continue
+        rank = (0 if spell['ID'] in damaging else 1, 0 if '(ct)' in description else 1, spell['ID'])
         if key and (key not in index or rank < index[key][0]):
-            index[key] = (rank, spell['ID'])
+            index[key] = (rank, spell['ID'], description)
 
     out = []
     for record in records:
@@ -1675,6 +1696,15 @@ def transform_creature_auto_attacks(records: list) -> list:
         match = index.get(family) or min(
             (v for k, v in index.items() if len(family) >= 4 and k.startswith(family)),
             default=None)
+        if match is not None and match[1] not in damaging:
+            # The family's spells deal nothing: the shared attack of its weapon.
+            out.append({
+                'ID': record['ID'],
+                'family': parts[2] if len(parts) > 3 else folder,
+                'spell4Id': shared_weapon_auto_attack(match[2]),
+                'matched': False,
+            })
+            continue
         out.append({
             'ID': record['ID'],
             'family': parts[2] if len(parts) > 3 else folder,
@@ -1682,6 +1712,41 @@ def transform_creature_auto_attacks(records: list) -> list:
             'matched': match is not None,
         })
     return out
+
+
+# SpellEffectTypes that deal damage: Transference, Damage,
+# DistanceDependentDamage, DistributedDamage.
+DAMAGE_EFFECT_TYPES = (0x05, 0x08, 0x0C, 0x21)
+
+
+# SpellEffectParameterTypes of the primary stats, Grit, Assault and Support Power.
+STAT_PARAMETER_TYPES = (1, 2, 3, 4, 5, 11, 12, 13)
+
+
+def damaging_spells() -> set:
+    """
+    Spell4 ids with a damage effect that scales with its caster's stats (a
+    stat parameter), as the standard creature attacks do (0.55 and 0.8 of
+    Brutality and Assault Power). The client's EffectValue
+    (DamageCalculator.base_value/3) gives a damage effect without parameters
+    or a base 0; a flat base alone (Osun Form's 1000) doesn't follow the
+    creature's level.
+    """
+    out = set()
+    for e in TblExtractor(str(TBL_DIR / 'Spell4Effects.tbl')).extract():
+        if e['effectType'] in DAMAGE_EFFECT_TYPES and any(
+                e.get(f'parameterType0{i}') in STAT_PARAMETER_TYPES for i in range(4)):
+            out.add(e['spellId'])
+    return out
+
+
+def shared_weapon_auto_attack(description: str) -> int:
+    """The shared "(ct)" auto-attack of the weapon a family spell's description names."""
+    import re
+    for pattern, spell4_id in SHARED_WEAPON_AUTO_ATTACKS:
+        if re.search(pattern, description, re.I):
+            return spell4_id
+    return FALLBACK_AUTO_ATTACK
 
 
 # A route's spline starts and ends within this distance of its two taxi nodes.

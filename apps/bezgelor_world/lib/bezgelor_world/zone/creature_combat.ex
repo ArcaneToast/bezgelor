@@ -765,7 +765,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     %{
       spell4_id: spell4_id,
-      attacks: if(spell4_id, do: [spell4_id | List.wrap(second_attack(spell4_id))], else: []),
+      attacks: attacks(spell4_id),
       object?: auto_attack == 0,
       range: range,
       interval: max(interval, @min_attack_interval),
@@ -773,6 +773,24 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       hit_radius: Unit.from_creature(c).hit_radius
     }
   end
+
+  @doc """
+  The spells a Creature2 swings with when it isn't a pet: its model's auto-attack
+  (`Store.get_creature_auto_attack/1`) and that attack's "#2", if there is one; [] for
+  an object or a creature with no model.
+  """
+  @spec auto_attacks(non_neg_integer()) :: [non_neg_integer()]
+  def auto_attacks(creature_id) do
+    case model_info_id(creature_id) do
+      nil -> []
+      model_info -> model_info |> Store.get_creature_auto_attack() |> attacks()
+    end
+  end
+
+  defp attacks(spell4_id) when is_integer(spell4_id) and spell4_id > 0,
+    do: [spell4_id | List.wrap(second_attack(spell4_id))]
+
+  defp attacks(_spell4_id), do: []
 
   # "... Auto-Attack #2 ..." for an "... Auto-Attack #1 ..." spell, if it exists.
   defp second_attack(spell4_id) do
