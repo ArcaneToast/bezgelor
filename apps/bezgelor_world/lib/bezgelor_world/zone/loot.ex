@@ -27,6 +27,9 @@ defmodule BezgelorWorld.Zone.Loot do
       lootable item pinata is within 30 units, GameFormula 326, or a lootable
       cash pinata is anywhere, so the vacuum takes cash at any distance). Both send
       ClientLootItem (or ClientLootVacuum); the server decides.
+    * The key is offered for the pinata **units the client has**, so a pinata is
+      in view like any unit: destroyed for a member beyond 220 units, sent
+      again within 200 (`tick/2`, `BezgelorProtocol.CreatureView`'s ranges).
     * ServerLootGrant removes the pinata (the client destroys the unit and
       fires LootTakenBy); the item itself arrives as ServerItemAdd, credits as
       ServerChannelUpdateLoot + ServerCombatReward.
@@ -49,7 +52,7 @@ defmodule BezgelorWorld.Zone.Loot do
   """
 
   alias BezgelorCore.{AI, Entity, EntityId}
-  alias BezgelorProtocol.{Connection, PacketWriter}
+  alias BezgelorProtocol.{Connection, CreatureView, PacketWriter}
 
   alias BezgelorProtocol.Packets.World.{
     LootItem,
@@ -318,7 +321,11 @@ defmodule BezgelorWorld.Zone.Loot do
             # DisplayInfo 0 is the leading suspect for the 2026-10-12 crash.
             pinata_display: if(Map.get(config, :gm_no_display, false), do: 0, else: pinata_display(pinata_creature(drop))),
             created_at: now,
-            expires_at: now + config.pinata_lifetime_ms
+            expires_at: now + config.pinata_lifetime_ms,
+            # The members whose client has the pinata unit now (see sync_views/1).
+            shown_to: MapSet.new(),
+            # GM `:notify` test aid: the drop is never sent as a unit.
+            pinata_units: Map.get(config, :gm_show, :full) != :notify
           })
 
         {entry, rr}
@@ -329,9 +336,8 @@ defmodule BezgelorWorld.Zone.Loot do
 
     state =
       if Map.get(config, :pinatas, true) do
-        state = put_loot(state, %{l | drops: Enum.reduce(entries, l.drops, &Map.put(&2, &1.id, &1))})
-        show(state, entries, party.members, Map.get(config, :gm_show, :full))
-        state
+        entries = show(state, entries, party.members, Map.get(config, :gm_show, :full))
+        put_loot(state, %{l | drops: Enum.reduce(entries, l.drops, &Map.put(&2, &1.id, &1))})
       else
         hand_over(put_loot(state, l), entries)
       end
@@ -435,32 +441,58 @@ defmodule BezgelorWorld.Zone.Loot do
   defp leader_guid(%{settings: %{leader: leader}}) when is_integer(leader), do: EntityId.player(leader)
   defp leader_guid(_party), do: nil
 
-  # The pinatas appear for `viewers`: one EntityCreate per drop (the same for
-  # everyone, encoded once) and one ServerLootNotify per viewer (who may loot
-  # what differs).
+  # The pinatas appear for the `viewers` within view range of them, as any
+  # unit does (BezgelorProtocol.CreatureView): one EntityCreate per drop (the
+  # same for everyone, encoded once) and one ServerLootNotify per viewer (who
+  # may loot what differs). A member further off is sent them when it comes
+  # into view (sync_views/1). Returns the entries with `shown_to` filled in.
   # `mode` (GM test aids only): :full, :unit (the units without the notify) or
-  # :notify (the notify without the units).
-  defp show(_state, [], _viewers, _mode), do: :ok
+  # :notify (the notify without the units, to everyone in the party).
+  defp show(_state, [], _viewers, _mode), do: []
 
   defp show(state, entries, viewers, mode) do
-    creates = if mode == :notify, do: [], else: Enum.map(entries, &{:server_entity_create, encode(pinata_create(&1))})
+    creates = if mode == :notify, do: %{}, else: Map.new(entries, &{&1.id, encode(pinata_create(&1))})
+    range = CreatureView.view_range()
 
-    for guid <- viewers, %{connection: c} <- [state.player_info[guid]] do
-      Enum.each(creates, fn {op, data} -> Connection.send_packet(c, op, data) end)
+    Enum.reduce(viewers, entries, fn guid, entries ->
+      case state.player_info[guid] do
+        %{connection: c} ->
+          seen = if mode == :notify, do: entries, else: Enum.filter(entries, &in_view?(state, guid, &1, range))
 
-      if(mode == :unit, do: [], else: entries)
-      |> Enum.group_by(& &1.owner)
-      |> Enum.each(fn {owner, es} ->
-        send_packet(c, %ServerLootNotify{
-          owner_unit_id: owner,
-          parent_unit_id: 0,
-          explosion: false,
-          items: Enum.map(es, &loot_item(&1, guid))
-        })
-      end)
+          for e <- seen, data = creates[e.id], do: Connection.send_packet(c, :server_entity_create, data)
+          if mode != :unit, do: notify(c, seen, guid)
+
+          ids = if mode == :notify, do: MapSet.new(), else: MapSet.new(seen, & &1.id)
+
+          Enum.map(entries, fn e ->
+            if MapSet.member?(ids, e.id), do: %{e | shown_to: MapSet.put(e.shown_to, guid)}, else: e
+          end)
+
+        _ ->
+          entries
+      end
+    end)
+  end
+
+  # One ServerLootNotify per corpse for the `entries` `viewer` is told about.
+  defp notify(connection, entries, viewer) do
+    entries
+    |> Enum.group_by(& &1.owner)
+    |> Enum.each(fn {owner, es} ->
+      send_packet(connection, %ServerLootNotify{
+        owner_unit_id: owner,
+        parent_unit_id: 0,
+        explosion: false,
+        items: Enum.map(es, &loot_item(&1, viewer))
+      })
+    end)
+  end
+
+  defp in_view?(state, guid, entry, range) do
+    case state.entities[guid] do
+      %Entity{position: p} -> distance(p, entry.position) <= range
+      _ -> false
     end
-
-    :ok
   end
 
   defp pinata_create(entry) do
@@ -496,7 +528,10 @@ defmodule BezgelorWorld.Zone.Loot do
       item_id: item_id,
       amount: entry.drop.count,
       can_loot: entry.state == :open and MapSet.member?(entry.can_loot, viewer),
-      requires_roll: rolling? and MapSet.member?(Map.get(entry, :rollers, MapSet.new()), viewer),
+      # (Not again for a member who has rolled: a fresh notify would reopen its popup.)
+      requires_roll:
+        rolling? and MapSet.member?(Map.get(entry, :rollers, MapSet.new()), viewer) and
+          not Map.has_key?(Map.get(entry, :rolls, %{}), viewer),
       only_master_lootable: entry.state == :master,
       explosion: false,
       roll_time: if(rolling?, do: max(entry.roll_deadline - now(), 0), else: 0),
@@ -918,7 +953,10 @@ defmodule BezgelorWorld.Zone.Loot do
   # Lifecycle
   # ---------------------------------------------------------------------------
 
-  @doc "Each second: rolls whose time is up, free-for-all timers, expired pinatas, lapsed tags."
+  @doc """
+  Each second: rolls whose time is up, free-for-all timers, expired pinatas,
+  the pinatas each member is near enough to see (`sync_views/1`), lapsed tags.
+  """
   @spec tick(map(), integer()) :: map()
   def tick(state, now) do
     l = loot(state)
@@ -935,9 +973,58 @@ defmodule BezgelorWorld.Zone.Loot do
             entry -> tick_drop(state, entry, now)
           end
         end)
+        |> sync_views()
       end
 
     expire_tags(state, now)
+  end
+
+  # A pinata is a unit like any other: a member who moves out of view range of
+  # it (CreatureView's forget range, 220 units) is sent ServerEntityDestroy, and
+  # it is sent again (EntityCreate and its ServerLootNotify) when the member
+  # comes back within view range (200 units), as creatures are. The client
+  # offers the Vacuum key for a lootable cash pinata it knows at any distance
+  # (0x1403a64f0, called for every unit it has from 0x140459330): without this a
+  # player who walked off from a drop kept "V - loot" on screen until the
+  # pinata expired (bez-6a1). docs/research/2026-10-21-vacuum-prompt.md.
+  defp sync_views(state) do
+    view = CreatureView.view_range()
+    forget = CreatureView.forget_range()
+
+    loot(state).drops
+    |> Map.values()
+    |> Enum.filter(&Map.get(&1, :pinata_units, true))
+    |> Enum.reduce(state, fn entry, state ->
+      shown = Map.get(entry, :shown_to, MapSet.new())
+      now_shown = Enum.reduce(entry.members, shown, &sync_view(state, entry, &1, &2, view, forget))
+      if now_shown == shown, do: state, else: put_drop(state, Map.put(entry, :shown_to, now_shown))
+    end)
+  end
+
+  defp sync_view(state, entry, guid, shown, view, forget) do
+    seen? = MapSet.member?(shown, guid)
+
+    case {state.player_info[guid], state.entities[guid]} do
+      {%{connection: c}, %Entity{position: p}} ->
+        d = distance(p, entry.position)
+
+        cond do
+          seen? and d > forget ->
+            send_packet(c, %ServerEntityDestroy{guid: entry.id})
+            MapSet.delete(shown, guid)
+
+          not seen? and d <= view ->
+            Connection.send_packet(c, :server_entity_create, encode(pinata_create(entry)))
+            notify(c, [entry], guid)
+            MapSet.put(shown, guid)
+
+          true ->
+            shown
+        end
+
+      _ ->
+        MapSet.delete(shown, guid)
+    end
   end
 
   defp tick_drop(state, %{state: :rolling} = entry, now) do
@@ -989,6 +1076,11 @@ defmodule BezgelorWorld.Zone.Loot do
   """
   @spec left(map(), non_neg_integer()) :: map()
   def left(state, guid) do
+    # Its client has no pinata units any more (introduce/3 sends them again).
+    l = loot(state)
+    drops = Map.new(l.drops, fn {id, e} -> {id, Map.update(e, :shown_to, MapSet.new(), &MapSet.delete(&1, guid))} end)
+    state = put_loot(state, %{l | drops: drops})
+
     state =
       loot(state).drops
       |> Map.values()
@@ -1015,22 +1107,30 @@ defmodule BezgelorWorld.Zone.Loot do
     Enum.reduce(tags, state, &clear_tag(&2, &1))
   end
 
-  @doc "A player entered: it sees its party's pinatas."
-  @spec introduce(map(), non_neg_integer(), pid()) :: :ok
+  @doc """
+  A player entered: it sees its party's pinatas within view range (the others
+  as it comes near them, `tick/2`).
+  """
+  @spec introduce(map(), non_neg_integer(), pid()) :: map()
   def introduce(state, guid, connection) do
-    entries = for {_, e} <- loot(state).drops, guid in e.members, do: e
+    range = CreatureView.view_range()
+
+    entries =
+      for {_, e} <- loot(state).drops,
+          guid in e.members,
+          Map.get(e, :pinata_units, true),
+          in_view?(state, guid, e, range),
+          do: e
 
     for e <- entries do
       Connection.send_packet(connection, :server_entity_create, encode(pinata_create(e)))
     end
 
-    entries
-    |> Enum.group_by(& &1.owner)
-    |> Enum.each(fn {owner, es} ->
-      send_packet(connection, %ServerLootNotify{owner_unit_id: owner, items: Enum.map(es, &loot_item(&1, guid))})
-    end)
+    notify(connection, entries, guid)
 
-    :ok
+    Enum.reduce(entries, state, fn e, state ->
+      put_drop(state, Map.update(e, :shown_to, MapSet.new([guid]), &MapSet.put(&1, guid)))
+    end)
   end
 
   @doc "The instance's drops and tags, for the portal."

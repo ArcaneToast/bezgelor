@@ -2069,7 +2069,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
     send_player_stats(entity, character, properties, connection, true)
     DuelHooks.introduce(state, connection)
-    Loot.introduce(state, entity.guid, connection)
+    state = Loot.introduce(state, entity.guid, connection)
     AppearanceHooks.introduce(state, connection)
     GroupHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)
     SocialHooks.entered({state.zone_id, state.instance_id}, entity, character, connection)

@@ -27,6 +27,14 @@ defmodule BezgelorProtocol.CreatureView do
   @sync_distance 8.0
   @sync_interval_ms 1_000
 
+  @doc "A unit within this distance of a player is created for it."
+  @spec view_range() :: float()
+  def view_range, do: @view_range
+
+  @doc "A unit the player knows is destroyed for it beyond this distance."
+  @spec forget_range() :: float()
+  def forget_range, do: @forget_range
+
   @doc """
   Initial view on world entry: returns the packets to send and the updated
   session_data (visible set registered).

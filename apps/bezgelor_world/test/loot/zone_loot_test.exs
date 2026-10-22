@@ -270,6 +270,74 @@ defmodule BezgelorWorld.Loot.ZoneLootTest do
     refute_packet(:a, :server_loot_grant)
   end
 
+  test "loot left behind leaves the client's view out of range and comes back on returning", ctx do
+    # bez-6a1: the client offers the Vacuum key for every lootable pinata unit it has (cash at
+    # any distance, 0x1403a64f0), so a pinata must leave its view like any unit, or "V - loot"
+    # stays on screen after the player walks off.
+    p = player("Leaver", level: 10)
+    a = join(ctx.zone, p, :a)
+    creature = spawn_creature(ctx.world_id, @snowstalker)
+    flush(:a)
+    kill(ctx.world_id, creature, a)
+    ids = drops(ctx.pid) |> Enum.map(& &1.id) |> Enum.sort()
+    assert length(ids) == 3
+    flush(:a)
+
+    # Still within view range (200): nothing changes.
+    {x, y, z} = @position
+    :ok = Instance.update_entity_position(ctx.zone, a.guid, {x + 150.0, y, z})
+    refute_packet(:a, :server_entity_destroy, 1_500)
+
+    # Beyond the forget range (220): each pinata is destroyed for the player, once.
+    :ok = Instance.update_entity_position(ctx.zone, a.guid, {x + 300.0, y, z})
+
+    destroyed =
+      for _ <- 1..3 do
+        <<guid::little-32, _::binary>> = packet(:a, :server_entity_destroy, 3_000)
+        guid
+      end
+
+    assert Enum.sort(destroyed) == ids
+    refute_packet(:a, :server_entity_destroy, 1_500)
+    refute_packet(:a, :server_entity_create, 0)
+    # The drops are still there (not expired, no LootRemove).
+    assert drops(ctx.pid) |> Enum.map(& &1.id) |> Enum.sort() == ids
+
+    # Back within view range: the pinatas and their loot notice come again.
+    :ok = Instance.update_entity_position(ctx.zone, a.guid, {x + 10.0, y, z})
+    for _ <- 1..3, do: packet(:a, :server_entity_create, 3_000)
+    for _ <- 1..3, do: packet(:a, :server_loot_notify, 3_000)
+    refute_packet(:a, :server_entity_create, 1_500)
+
+    Instance.loot(ctx.zone, a.guid, :vacuum)
+    for _ <- 1..3, do: packet(:a, :server_loot_grant)
+    assert drops(ctx.pid) == []
+  end
+
+  test "each party member's view of the pinatas follows its own distance", ctx do
+    p1 = player("Near", level: 10)
+    p2 = player("Afar", level: 10)
+    {x, y, z} = @position
+    a = join(ctx.zone, p1, :a)
+    b = join(ctx.zone, p2, :b, {x + 90.0, y, z})
+    group_up(a, b, %{loot_rule: 0, loot_rule_threshold: 0, loot_threshold: 3, harvest_rule: 0})
+    kill(ctx.world_id, spawn_creature(ctx.world_id, @snowstalker), a)
+    assert [_ | _] = ds = drops(ctx.pid)
+    assert Enum.all?(ds, &(b.guid in &1.members))
+    for _ <- ds, do: packet(:b, :server_entity_create)
+    flush(:a)
+    flush(:b)
+
+    :ok = Instance.update_entity_position(ctx.zone, b.guid, {x + 400.0, y, z})
+    for _ <- ds, do: packet(:b, :server_entity_destroy, 3_000)
+    refute_packet(:a, :server_entity_destroy, 0)
+
+    # Seen again from the edge of the view range; the near member never lost them.
+    :ok = Instance.update_entity_position(ctx.zone, b.guid, {x + 195.0, y, z})
+    for _ <- ds, do: packet(:b, :server_entity_create, 3_000)
+    refute_packet(:a, :server_entity_create, 0)
+  end
+
   test "group need before greed: both roll, the need wins, everyone hears the rolls", ctx do
     p1 = player("Needy", level: 10)
     p2 = player("Greedy", level: 10)
