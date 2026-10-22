@@ -6,33 +6,31 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 0 | — | 76 | 340 | 684 | 8.0 h |
-| Dominion | 2 | 1 | 2 h 26 min | 40 | 299 | 718 | 6.5 h |
+| Exile | 1 | 0 | — | 60 | 82 | 334 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 6 s |
-| 4 | 6 min | 2 min |
+| 3 | 8 s | 6 s |
+| 4 | 5 min | 2 min |
 | 5 | 10 min | 13 min |
-| 6 | 13 min | 25 min |
-| 7 | 26 min | 29 min |
-| 8 | 32 min | 37 min |
-| 9 | 41 min | 44 min |
-| 10 | 57 min | 1 h 3 min |
-| 11 | 1 h 5 min | 2 h 8 min |
-| 12 | 1 h 29 min | 3 h 44 min |
-| 13 | 2 h 28 min | — |
-| 14 | 3 h 28 min | — |
+| 6 | 26 min | 25 min |
+| 7 | 39 min | 29 min |
+| 8 | 57 min | 37 min |
+| 9 | 1 h 13 min | 44 min |
+| 10 | 1 h 34 min | 1 h 3 min |
+| 11 | 2 h 39 min | 2 h 8 min |
+| 12 | — | 3 h 44 min |
 
 ## What stopped it
 
-**Exile.** A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). An objective would not count: 10 times (By Leaps and Bounds, Weapons of War, Moodoo Voodoo). No live target: 3 times (quest 4987). A quest ability was missing: 3 times (quest 6667). Accept refused: 1 time (Mining Opportunity). Turn in refused: 1 time (Rummage for Clues). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** Turn in refused: 29 times (More Important Than Revenge, Deadstar Annihilation, Tremor Ridge Kidnappings). A path mission would not finish: 23 times. An objective would not count: 13 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). A quest ability was missing: 6 times (quest 6667, quest 6975). Event not finished: 4 times. No spawn: 3 times (quest 10070). Accept refused: 1 time (Mining Opportunity). Holdout not started: 1 time. A teleport failed: 1 time (quest 10070).
 
 **Dominion.** An objective would not count: 6 times (Skeech Incursion , The Face of Justice, Fragments of the Past). A path mission would not finish: 2 times.
 
@@ -42,15 +40,12 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 3479 | 8% | 414037 |
-| Pulse Blast - Damage | damage | 3026 | 11% | 194127 |
-| Electrocute | damage | 893 | 9% | 65111 |
-| Particle Ejector | damage | 646 | 8% | 43195 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28346 |
-| Zap | damage | 218 | 8% | 20839 |
-| Flak Cannon - Damage | damage | 568 | 7% | 20081 |
-| Hyper Wave | damage | 237 | 8% | 15975 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 38 | 13% | 6701 |
+| Pulse Blast - Damage | damage | 6065 | 6% | 436691 |
+| Electrocute | damage | 1507 | 5% | 97292 |
+| Particle Ejector | damage | 1044 | 5% | 62481 |
+| Zap | damage | 187 | 5% | 14637 |
+| Hyper Wave | damage | 175 | 3% | 9780 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 37 | 11% | 6105 |
 
 **Dominion**
 
@@ -66,6 +61,7 @@ Totals across 4 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-21 | bot 3 | 3bcf46c0 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 60 | 82 | 79 | [report](../test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 36 | 172 | 19 | [report](../test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 32 | 118 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-20-dominion-human-4h-bot2b.md) |
 | 2026-10-19 | bot 1 | cfbf50ec | Exile | human | strict | 4 h | stopped at level 14 | 14 | 39 | 193 | 36 | [report](../test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
@@ -81,31 +77,11 @@ Totals across 4 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Engineer (Dominion) on 2026-10-19, in 2 h 26 min. [report](../test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-20. [report](../test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md)
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 11 (Exile) on 2026-10-21. [report](../test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| accept refused | Mining Opportunity | 2 |
-| an objective would not count | By Leaps and Bounds | 2 |
-| an objective would not count | Emergency Extraction | 2 |
-| an objective would not count | Fiery Vengeance | 2 |
-| an objective would not count | Following Orders | 2 |
-| an objective would not count | Fragments of the Past | 2 |
-| an objective would not count | Invasive Intelligence | 2 |
-| an objective would not count | Lost in Translation | 2 |
-| an objective would not count | Moodoo Voodoo | 2 |
-| an objective would not count | Skeech Incursion | 2 |
-| an objective would not count | The Face of Justice | 2 |
-| an objective would not count | Up, Up, and Away | 2 |
-| an objective would not count | Weapons of War | 2 |
-| a quest item never arrived | quest 3769 | 2 |
-| a quest item never arrived | quest 4743 | 2 |
-| a quest item never arrived | quest 4951 | 2 |
-| a quest item never arrived | quest 4982 | 2 |
-| a quest ability was missing | quest 6667 | 2 |
-| a kind of objective the bot can't do yet | They're Back! | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
 | 3 | Medic | not run yet | stopped at 13 | 11 | 97 |
 | 4 | Esper | not run yet | stopped at 13 | 38 | 94 |
-| 5 | Engineer | not run yet | not run yet | — | — |
+| 5 | Engineer | stopped at 11 | not run yet | 60 | 82 |
 | 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
@@ -132,19 +132,19 @@ The latest round of the current bot, class against class.
 * **Most kills:** Medic (Dominion), 470 kills. [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md)
 * **Fewest deaths (on a run that reached 15):** Spellslinger (Dominion), 31 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md)
 * **Quest machine:** Stalker (Exile), 203 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
-* **Hardest hitter:** Esper (Dominion), Mind Burst, 296149 damage. [report](test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md)
+* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 436691 damage. [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md)
 * **Healer of the round:** Esper (Dominion), 133060 healing done. [report](test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md)
-* **Unluckiest:** Stalker (Exile), 40 deaths. [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md)
+* **Unluckiest:** Engineer (Exile), 60 deaths. [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Ignite, with 4295 hits.
-The ability that did the most damage in total was Mind Burst, with 296149 damage.
+The ability that hit the most times was Pulse Blast - Damage, with 6065 hits.
+The ability that did the most damage in total was Pulse Blast - Damage, with 436691 damage.
 The best critical-hit rate was Spellslinger, at 7% of 14950 hits.
 Vitara Elemental won the most fights against the bots, 10 of them.
-The quest that took longest was Dangerous Highlands, at 23 min (Stalker, Dominion).
+The quest that took longest was The Protectors of Celestion, at 26 min (Engineer, Exile).
 The fastest level-up was Medic (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 680 quests completed, 1783 creatures killed, 18.3 h played.
+Across these runs: 762 quests completed, 2117 creatures killed, 22.3 h played.
 
 ## Levels 15–30
 
@@ -163,7 +163,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
