@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
 | 3 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
 | 4 | Esper | stopped at 6 | 15 in 3 h 4 min | 32 | 218 |
-| 5 | Warrior | stopped at 6 | 15 in 3 h 13 min | 16 | 204 |
+| 5 | Warrior | stopped at 14 | 15 in 3 h 13 min | 25 | 357 |
 | 6 | Medic | stopped at 6 | not run yet | 2 | 27 |
 
 ### Awards
@@ -138,13 +138,13 @@ The latest round of the current bot, class against class.
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 3505 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 464942 damage.
-The best critical-hit rate was Warrior, at 9% of 11334 hits.
+The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 4799 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 816815 damage.
+The best critical-hit rate was Warrior, at 9% of 16651 hits.
 Eldan Protector won the most fights against the bots, 4 of them.
-The quest that took longest was Skeech Incursion , at 11 min (Spellslinger, Dominion).
+The quest that took longest was Further Analysis, at 14 min (Warrior, Exile).
 The fastest level-up was Stalker (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 1104 quests completed, 2475 creatures killed, 16.3 h played.
+Across these runs: 1257 quests completed, 2710 creatures killed, 19.9 h played.
 
 ## Levels 15–30
 
