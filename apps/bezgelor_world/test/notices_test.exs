@@ -93,4 +93,33 @@ defmodule BezgelorWorld.NoticesTest do
     Delivery.login(1, 2, self())
     assert broadcasts(200) == []
   end
+
+  test "with the notices, one chat line when fixed bug reports wait for the player's check" do
+    {account, character} = account_with_character()
+
+    {:ok, report} =
+      BezgelorDb.BugReports.create(%{
+        account_id: account.id,
+        character_id: character.id,
+        source: "chat",
+        area: "quest",
+        description: "x",
+        context: %{"quest" => %{"title" => "Hunting Nex"}}
+      })
+
+    # Fixed a day ago: before this server started, so the fix is in it.
+    {:ok, _} =
+      BezgelorDb.BugReports.update(report, %{
+        status: "fixed",
+        bead_id: "bz-n1",
+        fixed_at: DateTime.add(DateTime.utc_now(), -86_400, :second)
+      })
+
+    Delivery.deliver(account.id, character.id, self())
+    assert_receive {:"$gen_cast", {:send_packet, :server_chat, _payload}}, 500
+
+    # An account with nothing to check gets no line.
+    Delivery.deliver(account.id + 1_000_000, 2, self())
+    refute_receive {:"$gen_cast", {:send_packet, :server_chat, _}}, 200
+  end
 end

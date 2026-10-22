@@ -89,7 +89,9 @@ defmodule BezgelorWorld.BugReport.Reports do
   File a report for the player whose connection session is `session`.
 
   `attrs` (atom keys): `:source` (`"chat"`, `"client_window"` or `"field_kit"`), `:area`, `:issue`,
-  `:subcategory_id`, `:quest_id`, `:target_creature_id`, `:ability_id`, `:description`.
+  `:subcategory_id`, `:quest_id`, `:target_creature_id`, `:ability_id`, `:description`; for a
+  report started from a quest, `:origin` (`"tracker"`, `"why"`), `:objective` (the step, 0-based)
+  and `:why` (the "why" answer's lines), kept in the context under `"tracker"`.
   Returns `{:ok, report}` or `{:error, :too_soon | :rate_limited | :empty | :too_long | :no_account}`.
   """
   @spec file(map(), map(), keyword()) :: {:ok, BugReport.t()} | {:error, atom()}
@@ -130,6 +132,7 @@ defmodule BezgelorWorld.BugReport.Reports do
 
   defp store(session, attrs, source, description, opts) do
     context = Keyword.get_lazy(opts, :context, fn -> Context.capture(session, quest_id: attrs[:quest_id], ability_id: attrs[:ability_id]) end)
+    context = with_tracker(context, attrs)
 
     row = %{
       account_id: session[:account_id],
@@ -148,6 +151,26 @@ defmodule BezgelorWorld.BugReport.Reports do
       context: context
     }
 
+    store_row(row, source, description)
+  end
+
+  # A report started from a quest (the Field Kit's quest tracker entries, or the chat after `/c
+  # why quest`): which step, where it was started from and the server's "why" answer at the time,
+  # in the context JSON under "tracker".
+  defp with_tracker(context, attrs) do
+    tracker =
+      %{
+        "origin" => attrs[:origin] && to_string(attrs[:origin]),
+        "objective" => attrs[:objective],
+        "why" => attrs[:why]
+      }
+      |> Enum.reject(fn {_k, v} -> v in [nil, []] end)
+      |> Map.new()
+
+    if tracker == %{}, do: context, else: Map.put(context, "tracker", tracker)
+  end
+
+  defp store_row(row, source, description) do
     case BugReports.create(row) do
       {:ok, report} ->
         Logger.info(

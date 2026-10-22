@@ -55,6 +55,34 @@ defmodule BezgelorWorld.BugReport.Br do
     end
   end
 
+  @doc "Every bead with `label` (open and closed), as br's JSON maps (without comments)."
+  @spec list_label(String.t(), opts()) :: {:ok, [map()]} | {:error, term()}
+  def list_label(label, opts \\ []) do
+    case run(["list", "--all", "--limit", "0", "--label", label], opts) do
+      {:ok, %{"issues" => issues}} -> {:ok, issues}
+      {:ok, other} -> {:error, {:unexpected, other}}
+      error -> error
+    end
+  end
+
+  @doc "Add a comment to a bead."
+  @spec comment(String.t(), String.t(), opts()) :: :ok | {:error, term()}
+  def comment(id, text, opts \\ []) do
+    with {:ok, _} <- run(["comments", "add", id, text], opts), do: :ok
+  end
+
+  @doc "Reopen a closed bead; br keeps `reason` as a comment (`Reopened: <reason>`)."
+  @spec reopen(String.t(), String.t(), opts()) :: :ok | {:error, term()}
+  def reopen(id, reason, opts \\ []) do
+    with {:ok, _} <- run(["reopen", id, "--reason", reason], opts), do: :ok
+  end
+
+  @doc "Take a label off a bead."
+  @spec remove_label(String.t(), String.t(), opts()) :: :ok | {:error, term()}
+  def remove_label(id, label, opts \\ []) do
+    with {:ok, _} <- run(["update", id, "--remove-label", label], opts), do: :ok
+  end
+
   @doc "A bead with its comments."
   @spec show(String.t(), opts()) :: {:ok, map()} | {:error, term()}
   def show(id, opts \\ []) do

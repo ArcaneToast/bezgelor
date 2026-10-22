@@ -11,14 +11,20 @@ defmodule BezgelorWorld.BugReport.Chat do
       /c bug <words>         answer with your own words
       /c bug yes             send the report once it is shown
       /c bug cancel          stop
-      /c bug status          your recent reports and what became of them
+      /c bug status          your recent reports and what became of them (also /c bug list)
+      /c bug confirm <n>     a fixed report: it works now (closes it, with thanks)
+      /c bug reopen <n> <words>  a fixed report: it still happens (reopens it with your words)
+      /c bug retest          the retest queue: your fixed reports to check; for testers also
+                             the beads marked for a retest, with the quest setup for each
       /c bug help            how it works
+
+  The retest queue is `BezgelorWorld.BugReport.Retest`.
 
   `run/3` returns `{lines, session}`: the lines to show as system chat and the updated session.
   """
 
   alias BezgelorDb.BugReports
-  alias BezgelorWorld.BugReport.{Categories, Context, Conversation, Reports}
+  alias BezgelorWorld.BugReport.{Categories, Context, Conversation, Reports, Retest}
 
   require Logger
 
@@ -28,24 +34,110 @@ defmodule BezgelorWorld.BugReport.Chat do
   @help [
     "Found a problem? Type /c bug and I will ask a few short questions.",
     "Answer with /c bug 2 (a number from the list) or /c bug <your words>.",
-    "/c bug cancel stops. /c bug status shows your earlier reports.",
+    "/c bug cancel stops. /c bug list shows your earlier reports; /c bug confirm <n> or /c bug reopen <n> <words> answers a fix.",
     "The developers read what you send. You can also use the Report a Bug window in the Interface menu."
   ]
 
   @doc """
   Run `/c bug <text>` for the player with connection `session`. `opts` (tests): `:clock` (a
   millisecond clock), `:offers` (replaces the quests/abilities/target functions the conversation
-  offers), `:report` (options for `Reports.file/3`).
+  offers), `:report` (options for `Reports.file/3`), `:retest` (options for
+  `BezgelorWorld.BugReport.Retest`), `:tester?` (whether the account may run quest setups; else
+  the permission check decides).
   """
   @spec run(String.t(), map(), keyword()) :: {[String.t()], map()}
   def run(text, session, opts \\ []) do
     text = String.trim(text)
 
-    case String.downcase(text) do
-      "help" -> {@help, session}
-      "?" -> {@help, session}
-      status when status in ["status", "list", "mine"] -> {status_lines(session), session}
+    case String.split(text, ~r/\s+/, parts: 3) |> Enum.map(&String.downcase/1) do
+      [word] when word in ["help", "?"] -> {@help, session}
+      [word] when word in ["status", "list", "mine"] -> {status_lines(session, opts), session}
+      ["confirm" | rest] -> {confirm(rest, session, opts), session}
+      ["reopen" | _] -> {reopen(text, session, opts), session}
+      ["retest"] -> {retest_lines(session, tester?(session, opts), opts), session}
       _ -> converse(text, session, opts)
+    end
+  end
+
+  # -- the player's check of a fix ----------------------------------------------------------
+
+  defp confirm([n], session, opts) do
+    case Integer.parse(n) do
+      {id, ""} ->
+        case Retest.confirm(session, id, Keyword.get(opts, :retest, [])) do
+          {:ok, _} ->
+            ["Thank you for checking! Report #{id} is closed; we will send you a short thank-you mail."]
+
+          {:error, reason} ->
+            [Retest.refusal(reason)]
+        end
+
+      _ ->
+        ["Usage: /c bug confirm <report number> (/c bug list shows the numbers)."]
+    end
+  end
+
+  defp confirm(_, _session, _opts),
+    do: ["Usage: /c bug confirm <report number> (/c bug list shows the numbers)."]
+
+  defp reopen(text, session, opts) do
+    case Regex.run(~r/^\S+\s+(\d+)\s*(.*)$/s, text) do
+      [_, id, note] ->
+        case Retest.reopen(session, String.to_integer(id), note, Keyword.get(opts, :retest, [])) do
+          {:ok, _} ->
+            ["Thank you. Report #{id} is reopened with your words; the developers will look at it again."]
+
+          {:error, reason} ->
+            [Retest.refusal(reason)]
+        end
+
+      _ ->
+        ["Usage: /c bug reopen <report number> <what still happens>."]
+    end
+  end
+
+  # Testers: the accounts that may run a quest setup (the same check as the typed command).
+  defp tester?(session, opts) do
+    Keyword.get_lazy(opts, :tester?, fn ->
+      match?(
+        {granted, _} when granted in [:granted, :switch],
+        BezgelorWorld.Handler.ClientChatHandler.access(["quest", "setup"], %{session_data: session})
+      )
+    end)
+  end
+
+  @doc """
+  The lines `/c bug retest` shows: the account's fixed reports to check and, for testers, the
+  beads marked for a retest with the quest setup that gets them there.
+  """
+  @spec retest_lines(map(), boolean(), keyword()) :: [String.t()]
+  def retest_lines(session, tester?, opts \\ []) do
+    case Retest.queue(session, tester?, Keyword.get(opts, :retest, [])) do
+      [] ->
+        ["Nothing waits for a retest."]
+
+      entries ->
+        ["To check:"] ++
+          Enum.flat_map(entries, fn e ->
+            head =
+              if e.kind == "report",
+                do: "#{e.report_id}. #{e.about}: #{e.status_text}",
+                else: "#{e.about}: #{e.status_text}"
+
+            note = if e.note, do: ["   #{e.note}"], else: []
+
+            hint =
+              cond do
+                e.kind == "report" and e.state == "check" ->
+                  ["   /c bug confirm #{e.report_id}, or /c bug reopen #{e.report_id} <what happens>"]
+
+                true ->
+                  []
+              end
+
+            setup = if e.setup, do: ["   Set up: #{e.setup}"], else: []
+            [head] ++ note ++ hint ++ setup
+          end)
     end
   end
 
@@ -85,12 +177,13 @@ defmodule BezgelorWorld.BugReport.Chat do
   end
 
   defp event({:submit, draft}, session, opts) do
-    attrs = Map.merge(draft, %{source: "chat"})
+    attrs = draft |> Map.merge(%{source: "chat"}) |> Map.merge(why_context(draft, session))
 
     case Reports.file(session, attrs, Keyword.get(opts, :report, [])) do
       {:ok, report} ->
         {["Thank you! Your report (number #{report.id}) was sent to the developers.",
-          "We will send you a mail when we have looked at it. /c bug status shows where it stands."], session}
+          "We will send you a mail when we have looked at it. /c bug status shows where it stands."],
+         Map.delete(session, BezgelorWorld.Why.Chat.quest_key())}
 
       {:error, reason} when reason in [:too_soon, :rate_limited] ->
         wait = wait_seconds(session, opts)
@@ -151,12 +244,44 @@ defmodule BezgelorWorld.BugReport.Chat do
     end
   end
 
+  # A report about the quest the player last asked `/c why quest` about carries that step and
+  # answer (the Field Kit's tracker entries send the same).
+  defp why_context(draft, session) do
+    case session[BezgelorWorld.Why.Chat.quest_key()] do
+      %{quest_id: id} = why when id == draft.quest_id and is_integer(id) ->
+        %{origin: "why", objective: why.objective, why: why.why}
+
+      _ ->
+        %{}
+    end
+  end
+
+  # The quest the player last asked `/c why quest` about comes first, then the tracked ones.
+  defp with_why_quest(quests, session) do
+    case session[BezgelorWorld.Why.Chat.quest_key()] do
+      %{quest_id: id} when is_integer(id) ->
+        {asked, rest} = Enum.split_with(quests, &(&1.id == id))
+
+        asked =
+          case {asked, Context.quest_title(id)} do
+            {[q | _], _} -> [q]
+            {[], nil} -> []
+            {[], title} -> [%{id: id, title: title, tracked: false}]
+          end
+
+        asked ++ rest
+
+      _ ->
+        quests
+    end
+  end
+
   # What the conversation may offer, read only when a step needs it.
   defp ctx(session, opts) do
     case Keyword.get(opts, :offers) do
       nil ->
         %{
-          quests: fn -> Context.current_quests(session[:character_id]) end,
+          quests: fn -> session[:character_id] |> Context.current_quests() |> with_why_quest(session) end,
           abilities: fn -> Context.recent_abilities(session[:character_id]) end,
           target: fn -> Context.current_target(session) end
         }
@@ -171,18 +296,30 @@ defmodule BezgelorWorld.BugReport.Chat do
 
   # -- status -----------------------------------------------------------------------------
 
-  @doc "The lines `/c bug status` shows: the player's latest reports and their state."
-  @spec status_lines(map()) :: [String.t()]
-  def status_lines(session) do
+  @doc """
+  The lines `/c bug status` (and `/c bug list`) shows: the player's latest reports and their
+  state; a fixed report waiting for the player's check says how to answer it.
+  """
+  @spec status_lines(map(), keyword()) :: [String.t()]
+  def status_lines(session, opts \\ []) do
     case session[:account_id] do
       id when is_integer(id) ->
-        case recent(session) do
+        case recent(session, 5, opts) do
           [] ->
             ["You have not sent any reports yet. Type /c bug to send one."]
 
           reports ->
             ["Your latest reports:"] ++
-              for r <- reports, do: "#{r.id}. #{r.summary}: #{r.status_text}"
+              Enum.flat_map(reports, fn r ->
+                line = "#{r.id}. #{r.summary}: #{r.status_text}"
+
+                if r.retest == "check",
+                  do: [
+                    line,
+                    "   Works now? /c bug confirm #{r.id}. Still broken? /c bug reopen #{r.id} <what happens>"
+                  ],
+                  else: [line]
+              end)
         end
 
       _ ->
@@ -192,18 +329,26 @@ defmodule BezgelorWorld.BugReport.Chat do
 
   @doc """
   The player's latest reports, newest first, as `/c bug status` lists them (shared with the Field
-  Kit): `[%{id, summary, status, status_text, filed_at}]`.
+  Kit): `[%{id, summary, quest_id, status, status_text, retest, filed_at}]`; `retest` is the
+  report's place in the retest queue (`BezgelorWorld.BugReport.Retest.state/2`: "check",
+  "awaiting_deploy", "works", "reopened") or nil.
   """
-  @spec recent(map(), pos_integer()) :: [map()]
-  def recent(session, limit \\ 5) do
+  @spec recent(map(), pos_integer(), keyword()) :: [map()]
+  def recent(session, limit \\ 5, opts \\ []) do
+    retest = Keyword.get(opts, :retest, [])
+
     case session[:account_id] do
       id when is_integer(id) ->
         for r <- BugReports.list_for_account(id, limit) do
+          state = Retest.state(r, retest)
+
           %{
             id: r.id,
             summary: summary(r),
+            quest_id: r.quest_id,
             status: r.status,
-            status_text: status_text(r.status),
+            status_text: Retest.status_text(r, retest),
+            retest: state && Atom.to_string(state),
             filed_at: r.inserted_at
           }
         end

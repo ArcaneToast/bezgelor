@@ -7,6 +7,8 @@ defmodule BezgelorWorld.BugReport.Supervisor do
   * `LogBuffer` - the short memory of the server log (ETS owner and `:logger` handler);
   * the task supervisor the sync runs under;
   * `Syncer` - the scheduled sync with the `br` tracker.
+
+  At start it reads the running commit and start time (`Deploy.warm/0`).
   """
   use Supervisor
 
@@ -14,6 +16,9 @@ defmodule BezgelorWorld.BugReport.Supervisor do
 
   @impl true
   def init(_opts) do
+    # The commit and start time a fixed report is compared with (the retest queue).
+    BezgelorWorld.BugReport.Deploy.warm()
+
     children = [
       BezgelorWorld.BugReport.Activity,
       BezgelorWorld.BugReport.LogBuffer,

@@ -282,9 +282,15 @@ defmodule BezgelorWorld.BugReport.Conversation do
       ["Or type /c bug cancel to stop."]
   end
 
+  # The quests the player tracks come first (`Context.current_quests/1`), marked, so the quest on
+  # their screen is number 1.
   def prompt(%__MODULE__{step: :quest_pick, options: quests}) do
     ["Which quest is it? Reply with /c bug and a number:"] ++
-      (quests |> Enum.with_index(1) |> Enum.map(fn {q, i} -> "#{i}. #{q.title}" end)) ++
+      (quests
+       |> Enum.with_index(1)
+       |> Enum.map(fn {q, i} ->
+         "#{i}. #{q.title}" <> if(Map.get(q, :tracked), do: " (the quest you track)", else: "")
+       end)) ++
       ["0. None of these"]
   end
 

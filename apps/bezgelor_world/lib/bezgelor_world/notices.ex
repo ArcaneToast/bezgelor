@@ -4,7 +4,8 @@ defmodule BezgelorWorld.Notices do
   world entry, each active notice arrives as a ServerRealmBroadcast, a chat line, or the client's
   realm broadcast window for a window notice the account has not seen in its current version
   (`BezgelorProtocol.Notices.in_world/2`). The realm server sends the titles at character
-  select (`BezgelorProtocol.Handler.RealmAuthHandler`).
+  select (`BezgelorProtocol.Handler.RealmAuthHandler`). With them comes one chat line when the
+  account has fixed bug reports waiting for its check (`BezgelorWorld.BugReport.Retest`).
 
   One process for the realm: it waits out the delay, so neither the connection nor the zone
   does any notice work, then reads the notices, sends them to the connection if it is still
@@ -53,6 +54,7 @@ defmodule BezgelorWorld.Notices do
       if tier == :high, do: Store.mark_seen(notice, account_id)
     end
 
+    retest_notice(account_id, connection)
     windows = Enum.count(plan, &match?({_, :high}, &1))
 
     if plan != [] do
@@ -61,6 +63,23 @@ defmodule BezgelorWorld.Notices do
     end
 
     Enum.map(plan, fn {n, tier} -> {n.id, tier} end)
+  end
+
+  # A quiet chat line when reports the player sent are fixed in this server and wait for their
+  # check (BezgelorWorld.BugReport.Retest); derived from the reports, so nothing is marked as seen.
+  defp retest_notice(account_id, connection) do
+    case BezgelorWorld.BugReport.Retest.notice_line(account_id) do
+      nil ->
+        :ok
+
+      line ->
+        for {opcode, payload} <- BezgelorWorld.BugReport.Chat.packets([line]),
+            do: Connection.send_packet(connection, opcode, payload)
+
+        :ok
+    end
+  rescue
+    e -> Logger.warning("[Notices] the retest reminder was skipped: #{Exception.message(e)}")
   end
 
   @doc "Whether login notices are sent in game."

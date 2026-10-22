@@ -13,7 +13,7 @@ defmodule BezgelorWorld.BugReport.SyncTest do
 
   alias BezgelorDb.BugReports
   alias BezgelorDb.Mail, as: MailDb
-  alias BezgelorWorld.BugReport.{Bead, Br, Reports, Sync, Triage}
+  alias BezgelorWorld.BugReport.{Bead, Br, Reports, Status, Sync, Triage}
 
   @moduletag skip: System.find_executable("br") == nil && "br is not installed"
 
@@ -177,6 +177,123 @@ defmodule BezgelorWorld.BugReport.SyncTest do
     File.mkdir_p!(empty)
     on_exit(fn -> File.rm_rf(empty) end)
     assert {:error, _} = Sync.run(workspace: empty)
+  end
+
+  describe "the retest queue" do
+    # Filed, then closed as fixed (label and reason with a commit), mirrored and mailed.
+    defp fixed_report(ctx) do
+      report = file_report(ctx)
+      {:ok, _} = Sync.run(ctx.opts)
+      bead_id = BugReports.get(report.id).bead_id
+      br!(ctx, ["update", bead_id, "--add-label", "fixed"])
+      br!(ctx, ["close", bead_id, "--reason", "Fixed: objective 767 counts kills again (4f2a9c1)"])
+      {:ok, _} = Sync.run(ctx.opts)
+      {BugReports.get(report.id), bead_id}
+    end
+
+    defp comments(ctx, bead_id), do: Enum.map(bead(ctx, bead_id)["comments"] || [], & &1["text"])
+
+    test "a fix's close time and commit are mirrored onto the report", ctx do
+      {report, bead_id} = fixed_report(ctx)
+      assert report.status == "fixed"
+      assert report.fix_commit == "4f2a9c1"
+      assert DateTime.compare(report.fixed_at, Status.closed_at(bead(ctx, bead_id))) == :eq
+    end
+
+    test "works now: one thank-you mail and a note on the bead, once", ctx do
+      {report, bead_id} = fixed_report(ctx)
+      {:ok, _} = BugReports.record_verdict(report, "works", nil)
+
+      assert {:ok, %{verified: 1, reopened: 0}} = Sync.run(ctx.opts)
+      assert Enum.any?(comments(ctx, bead_id), &(&1 =~ "it works now"))
+      assert Enum.count(mails(ctx), &(&1.subject == "Thank you for checking")) == 1
+      assert length(mails(ctx)) == 2, "the fixed mail and the thanks, nothing else"
+
+      r = BugReports.get(report.id)
+      assert {r.status, r.notified_status, r.verdict_synced_at != nil} == {"fixed", "verified", true}
+
+      assert {:ok, %{verified: 0}} = Sync.run(ctx.opts)
+      assert Enum.count(comments(ctx, bead_id), &(&1 =~ "it works now")) == 1
+      assert Enum.count(mails(ctx), &(&1.subject == "Thank you for checking")) == 1
+      assert length(mails(ctx)) == 2, "the fixed mail and the thanks, nothing else"
+    end
+
+    test "still broken: the bead is reopened with the player's words, the fixed label goes", ctx do
+      {report, bead_id} = fixed_report(ctx)
+      {:ok, _} = BugReports.record_verdict(report, "still_broken", "#{ctx.character.name} killed 3, still 0 of 10")
+
+      assert {:ok, %{reopened: 1}} = Sync.run(ctx.opts)
+      bead = bead(ctx, bead_id)
+      assert bead["status"] == "open"
+      refute "fixed" in bead["labels"]
+      words = Enum.find(comments(ctx, bead_id), &(&1 =~ "still happens"))
+      assert words =~ "<player> killed 3, still 0 of 10"
+      refute words =~ ctx.character.name
+
+      # The same run mirrored the reopened bead: the report is with the developers again.
+      r = BugReports.get(report.id)
+      assert r.status == "filed" and r.verdict_synced_at != nil
+      assert BezgelorWorld.BugReport.Retest.state(r) == :reopened
+
+      # Fixed again: the player is mailed again and asked again.
+      br!(ctx, ["close", bead_id, "--reason", "Fixed: really this time"])
+      assert {:ok, %{changed: 1, mailed: 1}} = Sync.run(ctx.opts)
+      r = BugReports.get(report.id)
+      assert r.status == "fixed" and DateTime.compare(r.fixed_at, r.verdict_at) == :gt
+      assert BezgelorWorld.BugReport.Retest.state(r, deploy: [boot_at: DateTime.add(DateTime.utc_now(), 60, :second)]) == :check
+    end
+
+    test "beads marked known-issue or retest become tracker_issues with only the text for players", ctx do
+      {:ok, known} =
+        Br.create(
+          %{title: "Internal: the kill credit races the despawn", description: "stack trace here", labels: ["known-issue", "quest-3480", "objective-767"], external_ref: "test:known"},
+          ctx.opts
+        )
+
+      br!(ctx, ["comments", "add", known, "Internal: looks like the despawn timer"])
+      br!(ctx, ["comments", "add", known, "Known issue: The yetis may not count for you."])
+      br!(ctx, ["comments", "add", known, "Workaround: Leave the cave and come back."])
+      br!(ctx, ["comments", "add", known, "GM workaround: /c quest complete 3480"])
+
+      {:ok, retest} = Br.create(%{title: "retest me", description: "x", labels: ["retest", "quest-5960"], external_ref: "test:retest"}, ctx.opts)
+      br!(ctx, ["comments", "add", retest, "Retest: Kill three Skeech, then hand in."])
+
+      assert {:ok, %{marked: 2}} = Sync.run(ctx.opts)
+
+      [issue] = BugReports.known_issues([3480])
+      assert issue.bead_id == known
+      assert issue.summary == "The yetis may not count for you."
+      assert issue.workaround == "Leave the cave and come back."
+      assert issue.gm_workaround == "/c quest complete 3480"
+      assert issue.objective_ids == [767]
+
+      row = Map.from_struct(issue) |> Map.values() |> Enum.filter(&is_binary/1) |> Enum.join(" ")
+      refute row =~ "Internal" or row =~ "stack trace" or row =~ "despawn"
+
+      assert [%{bead_id: ^retest, retest_note: "Kill three Skeech, then hand in.", quest_ids: [5960]}] = BugReports.retest_issues()
+
+      # The label taken off: gone at the next run.
+      br!(ctx, ["update", known, "--remove-label", "known-issue"])
+      assert {:ok, %{marked: 1}} = Sync.run(ctx.opts)
+      assert BugReports.known_issues([3480]) == []
+    end
+  end
+
+  test "Status reads a fix's commit, the close time, marked comments and label ids" do
+    bead = %{
+      "close_reason" => "Fixed: report 1234567 counts again (4F2A9C1), see deadbeef",
+      "closed_at" => "2026-10-22T21:48:50.229916472Z",
+      "labels" => ["quest-3480", "quest-12", "objective-767", "questx-1"],
+      "comments" => [%{"text" => "Known issue: first"}, %{"text" => "known issue:  second "}]
+    }
+
+    assert Status.fix_commit(bead) == "4f2a9c1"
+    assert Status.fix_commit(%{"close_reason" => "Fixed: deadbeef only words"}) == nil
+    assert Status.closed_at(bead) == ~U[2026-10-22 21:48:50.229916Z]
+    assert Status.comment(bead, "Known issue") == "second"
+    assert Status.comment(bead, "Workaround") == nil
+    assert Status.label_ids(bead, "quest") == [3480, 12]
+    assert Status.label_ids(bead, "objective") == [767]
   end
 
   test "the triage inbox lists untriaged beads with their report, groups duplicates and flags guesses", ctx do

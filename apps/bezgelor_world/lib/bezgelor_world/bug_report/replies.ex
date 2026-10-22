@@ -39,6 +39,13 @@ defmodule BezgelorWorld.BugReport.Replies do
              "We looked at it carefully. For now it will stay as it is, " <>
              "or we cannot change it at the moment, so we closed the report. We are glad you told us."}
 
+        # The player checked the fix and said it works (`BezgelorWorld.BugReport.Retest`).
+        "verified" ->
+          {"Thank you for checking",
+           "Thank you for checking our fix for #{about(report)}#{sent_on(report)}. " <>
+             "We are glad it works for you now, so we closed your report. " <>
+             "Players like you make the game better."}
+
         "duplicate" ->
           {"Someone else found it too",
            thanks <>

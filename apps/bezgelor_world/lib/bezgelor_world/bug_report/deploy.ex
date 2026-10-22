@@ -1,0 +1,130 @@
+defmodule BezgelorWorld.BugReport.Deploy do
+  @moduledoc """
+  Whether a fix is in the server that is running (docs/design/bug-reports.md, "The retest
+  queue"): a report counts as fixed for the player only once its bead is closed as fixed *and*
+  the running server includes the fix. Nothing is stored for this; it is decided when asked.
+
+  The rule, in order:
+
+  1. **The fixing commit.** When the bead's close reason names a commit (`Fixed: ... 4f2a9c1`,
+     mirrored into `bug_reports.fix_commit` by the sync job) and the server knows the commit it
+     runs from (`BezgelorWorld.BugReport.Context.server_commit/0`, read at start), git decides:
+     `git merge-base --is-ancestor <fix> <running>`. Yes or no is the answer.
+  2. **Closed, then restarted.** Otherwise (no commit named, a release without git, a commit git
+     does not know): the fix counts as deployed when the server started after the bead was
+     closed (`fixed_at`).
+
+  Answers of git are cached per commit for the life of the node.
+
+  `opts` (tests): `:boot_at` (a `DateTime`), `:includes` (a function from a commit to
+  `true | false | :unknown`).
+  """
+
+  alias BezgelorWorld.BugReport.Context
+
+  require Logger
+
+  @boot_key {__MODULE__, :boot_at}
+
+  @doc "Read the running commit and the start time now (called when the bug report processes start)."
+  @spec warm() :: :ok
+  def warm do
+    _ = boot_at()
+    _ = Context.server_commit()
+    :ok
+  end
+
+  @doc "When this server started (the VM's start)."
+  @spec boot_at() :: DateTime.t()
+  def boot_at do
+    case :persistent_term.get(@boot_key, nil) do
+      nil ->
+        up_ms =
+          System.convert_time_unit(
+            System.monotonic_time() - :erlang.system_info(:start_time),
+            :native,
+            :millisecond
+          )
+
+        at = DateTime.add(DateTime.utc_now(), -up_ms, :millisecond)
+        :persistent_term.put(@boot_key, at)
+        at
+
+      at ->
+        at
+    end
+  end
+
+  @doc """
+  Is the fix of `report` (`fixed_at`, `fix_commit`) in the running server? False when the report
+  has no `fixed_at`.
+  """
+  @spec deployed?(map(), keyword()) :: boolean()
+  def deployed?(report, opts \\ [])
+  def deployed?(%{fixed_at: nil}, _opts), do: false
+
+  def deployed?(%{fixed_at: %DateTime{} = fixed_at} = report, opts) do
+    includes = Keyword.get(opts, :includes, &includes?/1)
+
+    case Map.get(report, :fix_commit) do
+      commit when is_binary(commit) and commit != "" ->
+        case includes.(commit) do
+          answer when is_boolean(answer) -> answer
+          :unknown -> restarted_since?(fixed_at, opts)
+        end
+
+      _ ->
+        restarted_since?(fixed_at, opts)
+    end
+  end
+
+  defp restarted_since?(fixed_at, opts) do
+    boot = Keyword.get_lazy(opts, :boot_at, &boot_at/0)
+    DateTime.compare(boot, fixed_at) == :gt
+  end
+
+  @doc """
+  Does the running commit contain `commit`? `true`, `false`, or `:unknown` (no running commit
+  known, no git, or git does not know the commit).
+  """
+  @spec includes?(String.t()) :: boolean() | :unknown
+  def includes?(commit) do
+    with running when is_binary(running) <- Context.server_commit(),
+         true <- Regex.match?(~r/^[0-9a-f]{7,40}$/, commit) do
+      key = {__MODULE__, :includes, commit}
+
+      case :persistent_term.get(key, nil) do
+        nil ->
+          answer = ask_git(commit, running)
+          :persistent_term.put(key, answer)
+          answer
+
+        answer ->
+          answer
+      end
+    else
+      _ -> :unknown
+    end
+  end
+
+  defp ask_git(commit, running) do
+    case System.cmd("git", ["merge-base", "--is-ancestor", commit, running],
+           stderr_to_stdout: true
+         ) do
+      {_, 0} ->
+        true
+
+      {_, 1} ->
+        false
+
+      {out, status} ->
+        Logger.debug(
+          "[BugReport] git could not compare #{commit} with #{running} (#{status}): #{String.trim(out)}"
+        )
+
+        :unknown
+    end
+  rescue
+    _ -> :unknown
+  end
+end
