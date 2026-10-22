@@ -1500,6 +1500,23 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   or max(radius, **20**) when that is 0. Basis: the real trigger volumes are in
   map files we don't have. Where: `quest/objective_rules.ex` `@min_radius`,
   `@min_height`. Status: designed, ask for client feedback.
+- **EnterZone (17) is done on arrival in the WorldZone its `data` names, never at
+  its marker; the marker counts only when `data` names no WorldZone.** NexusForever
+  reads `data` as the zone id ("data = ZoneId") and credits it on the zone change, and
+  every non-zero `data` of the 199 rows is a WorldZone but one (6389's 967, a row no
+  quest uses). 129 of them have their marker
+  outside that zone, at the way in: the teleporter in Bloodfire Village for "enter
+  the Combat Training Room" (19137, `data` 4820 in world 3406), the taxi kiosk in
+  Gallow for "fly to Thayd" (7669, `data` 122), a ship's dock for an expedition. The
+  marker rule credited those at the departure (owner report 2026-10-21, quest 10037).
+  The quest's receiver stands in the destination in the 1-15 cases checked (taxis,
+  expeditions, The Path to Celestion, Auroria Deployment), so arriving is needed
+  anyway. A player who is already in the zone (or one inside it) when the quest or
+  the step comes is credited at the next move: the zone of the last ClientZoneChange
+  counts as being there (designed; retail's rule for this case is unknown). Where:
+  `quest/objective_rules.ex` `destination_zone/1`, `location_objective?/1`;
+  `zone/player_quests.ex` `zone_entered/4`, `moved/3`. Status: derived (the
+  reading of `data`) / designed (already there).
 - **Trigger volumes from WorldLocation2:** radius <= 1.0 is widened to 3.0.
   Where: `trigger_manager.ex` `@default_radius`. Status: designed.
 - **CollectItem drops:** each kill **or activation** of a creature in the

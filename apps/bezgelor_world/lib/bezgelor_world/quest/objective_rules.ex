@@ -68,10 +68,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @activate_target_group_checklist 14
   @unknown15 15
   @kill_target_group 16
-  # "Enter using the teleporter / vehicle / taxi": an EnterArea by riding
-  # something ("Enter Exo-Lab 79 using the Eldan Teleporter", "Use a Taxi
-  # Kiosk in Gallow to fly to Thayd"); credited like EnterArea, by arrival.
-  @enter_by_teleporter 17
+  # EnterZone (NexusForever: "data = ZoneId"): enter a WorldZone, often by riding something
+  # ("Enter Exo-Lab 79 using the Eldan Teleporter", "Use a Taxi Kiosk in Gallow to fly to
+  # Thayd"). Credited on arrival in `data` (`destination_zone/1`); its map marker counts only
+  # when `data` names no WorldZone.
+  @enter_zone 17
   @talk_to_target_group 18
   @gather_resource 21
   @enter_area 22
@@ -229,14 +230,43 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   of the Ancient Tower", "Investigate ship wreckage"), when they have a map
   marker (worldLocationsIdIndicator, WorldLocation2). Being inside a marker
   completes them: see `at_location?/3`.
+
+  An EnterZone (17) objective is one only when its `data` names no WorldZone
+  (`destination_zone/1`): otherwise it is done by arriving in that zone, and its
+  marker is often the way there, not the place itself ("Use the teleporter in
+  Bloodfire Village to enter the Combat Training Room", QuestObjective 19137: marker
+  WorldLocation2 50307 on the teleporter in Deradune, `data` WorldZone 4820, the
+  room in world 3406).
   """
   def location_objective?(objective) do
     Map.get(objective, :locations, []) != [] and
-      (objective.type in [@enter_area, @enter_by_teleporter] or
+      (objective.type == @enter_area or
+         (objective.type == @enter_zone and destination_zone(objective) == nil) or
          (objective.type == @activate_entity and objective.data == 0 and
             Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
          event_stand_in?(objective) or trail?(objective))
   end
+
+  @doc """
+  The WorldZone an EnterZone (17) objective is done in: its `data` when that is a
+  WorldZone, else nil.
+
+  NexusForever reads `data` as the zone id and credits it when the player's zone
+  changes; every non-zero `data` of the 199 rows is a WorldZone but one (6389's 967, a
+  row no quest uses, names none). The zone is the
+  destination, wherever the marker is: of the 197 with a zone, 55 have their marker
+  inside it and 129 outside, at the way in (a teleporter, a taxi kiosk, a ship's
+  dock: "Use a Taxi Kiosk in Gallow to fly to Thayd", 7669, marker in Gallow, `data`
+  122 Thayd). Being in the zone or one inside it completes the objective: on
+  ClientZoneChange (`BezgelorWorld.Zone.PlayerQuests.zone_entered/4`), or at the next
+  move of a player who is there already (`PlayerQuests.moved/3`).
+  """
+  @spec destination_zone(map()) :: non_neg_integer() | nil
+  def destination_zone(%{type: @enter_zone, data: zone_id}) when is_integer(zone_id) and zone_id > 0 do
+    if match?({:ok, _}, Store.get(:zones, zone_id)), do: zone_id
+  end
+
+  def destination_zone(_objective), do: nil
 
   @show_target_markers 0x80
   # Faction2 219: friendly to everyone, the faction of the scenery units quests use.

@@ -527,7 +527,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   The player is at `position` in world `world_id`: location objectives
   (EnterArea, ActivateEntity with only a map marker; see
   `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1`) whose marker it
-  is inside are done. Cheap when the player has none.
+  is inside are done, and so are EnterZone objectives whose WorldZone
+  (`ObjectiveRules.destination_zone/1`) the player is in already (the zone of its
+  last ClientZoneChange, or one inside it): a quest taken, or a step reached, in the
+  zone it asks to enter. Cheap when the player has none.
   """
   @spec moved(map(), non_neg_integer(), {number(), number(), number()}) :: {map(), outbound()}
   def moved(info, world_id, position), do: moved(info, world_id, position, [], 8)
@@ -541,10 +544,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp moved(info, world_id, position, out, rounds) do
     {info, watch} = location_watch(info)
+    zones = if watch == [], do: [], else: zone_and_parents(Map.get(info, :world_zone_id) || 0)
 
     reached =
       for {quest_id, o} <- watch,
-          ObjectiveRules.at_location?(o, world_id, position),
+          arrived?(o, zones, world_id, position),
           into: MapSet.new(),
           do: {quest_id, o.id}
 
@@ -561,8 +565,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     end
   end
 
-  # The player's incomplete location objectives, cached in its info until the
-  # quest log changes.
+  defp arrived?(objective, zones, world_id, position) do
+    case ObjectiveRules.destination_zone(objective) do
+      nil -> ObjectiveRules.at_location?(objective, world_id, position)
+      zone_id -> zone_id in zones
+    end
+  end
+
+  # The player's incomplete location and EnterZone objectives, cached in its info until
+  # the quest log changes.
   defp location_watch(%{location_watch: {log, watch}} = info) do
     if log == log(info), do: {info, watch}, else: location_watch(Map.delete(info, :location_watch))
   end
@@ -573,7 +584,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     watch =
       for {quest, info_q} <- accepted_quests(log),
           {o, index} <- Enum.with_index(info_q.objectives),
-          ObjectiveRules.location_objective?(o),
+          ObjectiveRules.location_objective?(o) or ObjectiveRules.destination_zone(o) != nil,
           Enum.at(quest.objectives, index, 0) < Info.max_progress(o),
           do: {quest.id, o}
 
