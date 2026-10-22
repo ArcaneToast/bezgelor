@@ -166,6 +166,15 @@ defmodule BezgelorWorld.DayOne.Wire do
   def item_delete({loc, index}),
     do: PacketWriter.new() |> PacketWriter.write_bits(loc, 9) |> PacketWriter.write_uint32(index) |> PacketWriter.to_binary()
 
+  @doc "ClientSellItemToVendor: ItemLocation (Location 9, BagIndex u32), Quantity u32 (0: the whole stack)."
+  def vendor_sell({loc, index}, quantity \\ 0) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(loc, 9)
+    |> PacketWriter.write_uint32(index)
+    |> PacketWriter.write_uint32(quantity)
+    |> PacketWriter.to_binary()
+  end
+
   @doc "ClientResurrectAccept: UnitId u32, ResurrectionType u32 (1 Wake Here)."
   def resurrect_accept(unit, type \\ 1), do: <<unit::little-32, type::little-32>>
 
