@@ -11,6 +11,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import generate as gen  # noqa: E402
 
+TERRAIN = os.environ.get('BEZGELOR_TERRAIN_DIR') or os.path.join(gen.DATA_HOME, 'terrain')
+
 
 class DesignedRoute(unittest.TestCase):
     def test_cruises_above_the_terrain_and_ends_over_both_ends(self):
@@ -48,6 +50,33 @@ class DesignedRoute(unittest.TestCase):
         self.assertIsNone(gen.designed_goal(goals[:1]))
 
 
+class Speed(unittest.TestCase):
+    class Tables:
+        creatures = {1: {'creature2ModelInfoId': 9}, 2: {'creature2ModelInfoId': 0}}
+        models = {9: {'ID': 9, 'runLand': 16.0, 'runAir': 12.0}}
+
+    def test_on_the_ground_runland_in_the_air_runair(self):
+        flat = lambda x, z: 100.0  # noqa: E731
+        ground = [(0.0, 100.0, 0.0), (10.0, 100.4, 0.0), (20.0, 99.9, 0.0)]
+        speed, basis = gen.route_speed(self.Tables, 1, ground, flat)
+        self.assertEqual(speed, {'speed': 16.0, 'ground': True})
+        self.assertIn('runLand 16', basis)
+        air = [(x, y + 60.0, z) for x, y, z in ground]
+        self.assertEqual(gen.route_speed(self.Tables, 1, air, flat)[0], {'speed': 12.0, 'ground': False})
+
+    def test_the_median_ignores_a_tunnel_or_a_hole_in_the_terrain(self):
+        # A city street's nodes off the heightmap (a tunnel, a bridge) don't make the route fly.
+        height = lambda x, z: 4000.0 if x == 20.0 else (None if x == 30.0 else 0.0)  # noqa: E731
+        points = [(0.0, 0.0, 0.0), (10.0, 0.2, 0.0), (20.0, 0.0, 0.0), (30.0, 0.0, 0.0), (40.0, 0.1, 0.0)]
+        self.assertAlmostEqual(gen.above_ground(points, height), 0.05)
+        self.assertTrue(gen.route_speed(self.Tables, 1, points, height)[0]['ground'])
+
+    def test_no_terrain_or_no_model_no_speed(self):
+        self.assertEqual(gen.route_speed(self.Tables, 1, [(0.0, 0.0, 0.0)], None), ({}, ''))
+        self.assertEqual(gen.route_speed(self.Tables, 1, [(0.0, 0.0, 0.0)], lambda x, z: None), ({}, ''))
+        self.assertEqual(gen.route_speed(self.Tables, 2, [(0.0, 0.0, 0.0)], lambda x, z: 0.0), ({}, ''))
+
+
 @unittest.skipUnless(os.path.exists(os.path.join(gen.data_dir(None), 'Spline2.json')), 'needs the client tables')
 class RealData(unittest.TestCase):
     @classmethod
@@ -72,6 +101,18 @@ class RealData(unittest.TestCase):
     def test_a_hovering_end_lands_on_the_units_ground(self):
         # 9066 ends 8.6 m above the Shrine of the Guardian, where the Greenbough Guardian stands.
         self.assertAlmostEqual(self.routes[30875]['destination'][1], -879.082, places=2)
+
+    @unittest.skipUnless(os.path.isdir(TERRAIN), 'needs the terrain heights')
+    def test_ground_routes_at_the_models_land_speed_flights_at_its_air_speed(self):
+        routes = {r['creature_id']: r for r in gen.build(gen.data_dir(None), TERRAIN)['vehicle_routes']}
+        speeds = {c: (r['speed'], r['ground']) for c, r in routes.items()}
+        # The Stinger and the Fire Suppressor fly (runAir 30); the Greenbough Guardian walks
+        # (runLand 10); the hoverbikes and the tour Grinders and Hot Rods drive (model 1913, runLand 16).
+        self.assertEqual(speeds[20169], (30.0, False))
+        self.assertEqual(speeds[30875], (30.0, False))
+        self.assertEqual(speeds[31734], (10.0, True))
+        for cid in (34026, 34027, 69653, 69654, 69655, 69795, 69796):
+            self.assertEqual(speeds[cid], (16.0, True), cid)
 
     def test_a_vehicle_no_objective_names_has_no_route(self):
         # The Greenbough Guardian at Woodhaven (47728), a Taxi spawned for 6805's arrival.

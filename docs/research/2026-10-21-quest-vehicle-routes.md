@@ -85,11 +85,37 @@ standing beside it: the terrain heights agree within 1.5 m). Two exceptions:
 * the Fire Suppressor's end hovers 8.6 m above the Shrine of the Guardian, where the Guardian
   stands: the rider is set down at the Guardian's height (-879.1).
 
+## The speed, and the ground (2026-10-22)
+
+Spline2 has no speed, nor does UnitVehicle (seats, postures, sounds, water effects) or Creature2.
+The vehicles' models do: Creature2ModelInfo has a walk and a run speed per medium (`walkLand`,
+`runLand`, `runAir`, `runHover`, `runWater`), the speeds the creature chase already uses
+(`runLand`). Creature2OverrideProperties gives the tour vehicles no MoveSpeedMultiplier (100), only
+JumpHeight 3.4 (129) and GravityMultiplier 0.85 (130): units that drive on the ground and fall.
+
+| Model | Vehicles | runLand | runAir | Route above the terrain (median) |
+|---|---|---|---|---|
+| 3502 PRP_attackship_defiance | the Stinger | 10 | 30 | 69.6 m (5470) |
+| 4518 PRP_Elevator_FloatingPlatform | the Fire Suppressor | 10 | 30 | 61.5 m (9066) |
+| 831 WitchGiant | the Greenbough Guardian | 10 | 30 | 0.3 m (9447) |
+| 1913 Mount_DefianceSpeeder | the hoverbikes, the tour Grinders and Hot Rods | 16 | 12 | 0.0 m (10208, 10209, 22053, 22091, 22092, 22113-22115) |
+
+So a route flies at its model's `runAir` when it is in the air and drives at its `runLand` on the
+ground (`tools/vehicle_routes/generate.py`, `speed`, `ground`): the Stinger and the Fire Suppressor
+stay at 30 u/s (the Stinger's camera shot, 1,521 m in 46 s, is 33 u/s), the Greenbough Guardian
+walks at 10, and the hoverbikes and tours drive at 16 (a 2,577 m tour of Thayd in 161 s plus its
+63 s of stops, where 30 u/s took 86 s).
+
+The ground routes need no terrain following: their nodes were laid on the ground. Where the terrain
+file knows the ground the nodes are within 0.1 m of it; elsewhere they run through what the height map
+does not have (Thayd's 22053 dives through a tunnel up to 476 m under the height map, 22091 crosses
+bridges 31 to 55 m above it). Snapping them to the terrain would put the tour on the mountain above its
+tunnel, so the vehicle keeps the spline's heights.
+
 ## Not settled
 
-* **The speed.** Spline2 has none; the server flies them at the taxi speed, 30 u/s. A tour Grinder
-  driving through Thayd at 108 km/h is probably too fast, and the Stinger's camera shot (1,521 m
-  in 46 s, 33 u/s) suggests the Stinger flew about that fast.
+* **The speed** is the model's run speed: retail may have driven a tour slower (its walk speed is 3)
+  or at a speed of its own script.
 * **The node events** (`eventId`) are the client's to play or the server's to send; nothing here
   sends them.
 * **Who sees it.** The server flies a copy of the vehicle that everyone sees, and the parked

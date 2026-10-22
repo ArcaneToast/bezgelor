@@ -37,9 +37,13 @@ heights smoothed so the climb and the descent are gentle; the taxi flight (Bezge
 TaxiFlight) climbs straight up from the vehicle to the first point and comes straight down from
 the last onto the destination, as a taxi does. With no terrain file for the world, no route.
 
-The server flies a route at the taxi speed (BezgelorWorld.Taxi.flight_speed/0); see
-docs/design/designed-values.md ("Quest vehicles fly a route") and
-docs/research/2026-10-21-quest-vehicle-routes.md.
+The speed (`speed`, derived) is the vehicle's own, from its model (Creature2ModelInfo): `runLand` for a
+route on the ground (`ground`: its travelled nodes stand a median of at most GROUND above the terrain,
+where the terrain file knows the ground: a city's streets, bridges and tunnels are not in it), `runAir`
+for one in the air. A spline route keeps its nodes' heights: the ground ones were laid on the ground.
+With no terrain file for the world, or no model, no `speed`: the server flies it at the taxi speed
+(BezgelorWorld.Taxi.flight_speed/0). See docs/design/designed-values.md ("Quest vehicles fly a route")
+and docs/research/2026-10-21-quest-vehicle-routes.md.
 
     python3 -I tools/vehicle_routes/generate.py [--data DIR] [--terrain DIR] [--out FILE] [--check] [--report]
 
@@ -71,6 +75,7 @@ STEP = 10.0              # designed route: a point every STEP along the line
 CRUISE = 20.0            # ... this far above the highest terrain within CLEARANCE of it
 CLEARANCE = 20.0
 SMOOTH = 5               # ... heights: the highest of 2*SMOOTH+1 neighbours, then their average
+GROUND = 3.0             # a route whose nodes stand a median of at most this above the terrain is on the ground
 OBJECTIVE_KEYS = ['objective0'] + ['objective0%d' % i for i in range(1, 6)]
 CREATURE_LINK = re.compile(r'\$\(creature=(\d+)\)')
 
@@ -134,6 +139,7 @@ class Tables:
             for c in load(d, 'creatures_part%d.json' % i):
                 self.creatures[c['ID']] = c
         self.vehicles = {v['ID']: v for v in load(d, 'UnitVehicle.json')}
+        self.models = {m['ID']: m for m in load(d, 'Creature2ModelInfo.json')}
         self.spawns = []
         for z in read_json(os.path.join(PRIV, 'creature_spawns.json'))['zone_spawns']:
             for s in z['creature_spawns']:
@@ -289,6 +295,42 @@ def designed_points(at, dest, height):
     return [(x, y, z) for (x, z), y in zip(line, heights)]
 
 
+def above_ground(points, height):
+    """The median height of `points` above the terrain `height(x, z)`, over the points the terrain
+    knows (None when it knows none)."""
+    above = sorted(y - g for x, y, z in points for g in [height(x, z)] if g is not None)
+    if not above:
+        return None
+    n = len(above)
+    return above[n // 2] if n % 2 else (above[n // 2 - 1] + above[n // 2]) / 2
+
+
+def model_speed(t, cid, ground):
+    """(speed, what) of creature `cid`'s model: runLand on the ground, runAir in the air; None without
+    a model row or that speed."""
+    c = t.creatures.get(cid) or {}
+    m = t.models.get(c.get('creature2ModelInfoId') or 0) or {}
+    key = 'runLand' if ground else 'runAir'
+    speed = m.get(key)
+    return (speed, 'Creature2ModelInfo %d %s %g u/s' % (m['ID'], key, speed)) if speed else None
+
+
+def route_speed(t, cid, points, height):
+    """The `speed`, `ground` and a basis sentence for a route through `points` (see the docstring), or
+    ({}, '') when the terrain or the model can't tell."""
+    above = above_ground(points, height) if height else None
+    if above is None:
+        return {}, ''
+    ground = abs(above) <= GROUND
+    found = model_speed(t, cid, ground)
+    if not found:
+        return {}, ''
+    speed, what = found
+    return ({'speed': speed, 'ground': ground},
+            ' At its model\'s speed %s (%s: its nodes stand a median of %.1f m above the terrain).'
+            % (what, 'on the ground' if ground else 'in the air', above))
+
+
 def terrain_for(world, terrain_dir, worlds):
     from check_spawns import Terrain
     row = worlds.get(world)
@@ -320,26 +362,29 @@ def build(d, terrain_dir, report=False):
                       % (c['spline_id'], c['start'], c['end'], c['goal'], c['goal_wl'], length(c['points'])))
         record = {'creature_id': cid, 'world_id': world, 'quest_id': qid, 'objective_id': oid,
                   'at': [r(v) for v in at]}
+        height = terrain_for(world, terrain_dir, worlds)
         if found:
             c = found[0]
             others = ', '.join('%d (starts %.0f m away)' % (o['spline_id'], o['start']) for o in found[1:])
             dest = ground_under(t, world, c['last'])
             drop = c['last'][1] - dest[1]
+            speed, speed_basis = route_speed(t, cid, c['points'], height)
             record.update({
                 'spline_ids': [c['spline_id']],
                 'destination': [r(v) for v in dest],
                 'destination_yaw': r(heading(c['points'][-2], c['points'][-1]), 4),
+                **speed,
                 'provenance': 'derived',
                 'basis': ('Spline2 %d, which nothing else uses, starts %.1f m from the vehicle and ends %.1f m from %s '
-                          '(WorldLocation2 %d), %.0f m of travel; the rider gets off at its end%s (rule `spline`).%s'
+                          '(WorldLocation2 %d), %.0f m of travel; the rider gets off at its end%s (rule `spline`).%s%s'
                           % (c['spline_id'], c['start'], c['end'], c['goal'], c['goal_wl'], length(c['points']),
                              ', %.1f m down on the ground the units beside it stand on' % drop if drop > 0.05 else '',
-                             ' Also matching: %s.' % others if others else '')),
+                             speed_basis, ' Also matching: %s.' % others if others else '')),
             })
             routes.append(record)
             continue
         dest = designed_goal(goals)
-        height = terrain_for(world, terrain_dir, worlds) if dest else None
+        height = height if dest else None
         points = designed_points(at, dest[2], height) if height else None
         if report:
             print('   no spline; designed toward %s: %s' % (dest and dest[0], 'ok' if points else 'no terrain'))
@@ -349,6 +394,7 @@ def build(d, terrain_dir, report=False):
             'points': [[r(v, 1) for v in p] for p in points],
             'destination': [r(v) for v in dest[2]],
             'destination_yaw': r(heading(points[-2], points[-1]) if len(points) > 1 else 0.0, 4),
+            **route_speed(t, cid, points, height)[0],
             'provenance': 'guess',
             'basis': ('No unused Spline2 runs from the vehicle to where its quest goes: a designed line to %s '
                       '(WorldLocation2 %d), %.0f m, %d m above the highest terrain within %d m (rule `designed`). '
@@ -361,7 +407,8 @@ def build(d, terrain_dir, report=False):
                      'tools/vehicle_routes/generate.py from the client tables, the spawns and the terrain (the rules '
                      'are in its docstring). `spline_ids`: the Spline2 the vehicle follows; `points`: a designed path '
                      'instead; `destination`: where the rider is set down, facing `destination_yaw`; `at`: the '
-                     'vehicle the route starts from. Flown at the taxi speed, with the taxi\'s takeoff and landing '
+                     'vehicle the route starts from; `speed`: the vehicle model\'s own (runLand on the `ground`, '
+                     'runAir in the air), else the taxi speed. Flown with the taxi\'s takeoff and landing '
                      '(docs/design/designed-values.md, "Quest vehicles fly a route").'),
         'vehicle_routes': routes,
     }
