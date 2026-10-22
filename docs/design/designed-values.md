@@ -865,7 +865,8 @@ Within each area the most gameplay-relevant entries come first.
   its ancestors, else Beloved for its own faction and Neutral for any other;
   the Lua `Unit:GetDispositionTo` (0x140654830) always answers from the
   player's side. Players' factions have rows towards few factions, so "Friendly
-  To All" (219) units are neutral to players and can be fought, as the New
+  To All" (219) units are neutral to players and can be fought (those no content
+  asks to kill are at peace, below), as the New
   Player Experience's Sim-Turrets (73494/74862) and Virtual Eldan Defense
   Construct (73499) and other 219 kill targets ("Exact Change 4.0",
   Silverscale Dreadnaught) were; their own view (Beloved with 165 and 164)
@@ -900,9 +901,21 @@ Within each area the most gameplay-relevant entries come first.
   Naturalists 615, ...) or a reputation faction (`Reputation.reputation_faction?/1`)
   can't be hurt by the player, nor hurt it, while the player has no reputation
   amount with that faction or a parent. A reputation the client shows hostile
-  (Shunned or below) makes it fightable, as does any reputation entry. Friendly
-  To All (219) stays fightable, and so does every creature a quest asks to kill
-  (KillCreature 2/46, KillTargetGroup 8/16 through TargetGroup). Basis: the owner
+  (Shunned or below) makes it fightable, as does any reputation entry. Every
+  creature some content asks the player to kill stays fightable: one whose kill
+  advances a quest objective (`ObjectiveRules.matches?/3` with a kill), counts
+  for a challenge (`Challenge.creature_groups/1`) or a public event's kill
+  objective (KillTargetGroup, KillClusterTargetGroup), or that a Soldier holdout
+  sends (its waves and bosses). Friendly To All (219) is such a faction too (its
+  own rows are Beloved towards 165, the players' parent), so of its 4,119
+  spawned creature ids only those kill targets can be fought (2026-10-22,
+  report 26: a Medic's Discharge at a yeti hit the Crash Survivor 11172 beside
+  it, which fought back; before, every 219 creature could be fought). For 219
+  the peace is one way: the player can't hurt such a unit, but its own spells
+  still reach the player, since a 219 unit never starts a fight and what it
+  casts is scripted (the New Player Experience's mines, environmental traps). The
+  kill targets keep the New Player Experience's Sim-Turrets and construct,
+  Exact Change 4.0 and the Q5905 Skeledroids fightable. Basis: the owner
   doesn't recall attacking the starting areas' locals ("it must start neutral or
   the equivalent"); the client itself would show them neutral and let a player
   try. Kill objectives checked (2026-10-14, per the quest's faction): without the
@@ -911,7 +924,9 @@ Within each area the most gameplay-relevant entries come first.
   (Squirg Friendly 373, objectives 9381/9968), Cortex Prime Whitewater 30896
   (Ikthian Friendly 342, objectives 10438/10442); with it, none changes. Where:
   `faction.ex` `at_peace?/3`, `kill_target?/1`; `why/target.ex` says "at peace
-  with you". Status: designed (owner decision).
+  with you"; `test/combat/aoe_peace_test.exs`. Status: designed (owner decision;
+  the 219 part designed 2026-10-22, client check pending: a Crash Survivor's
+  nameplate colour and whether the client lets a hostile ability target it).
 - **AI turrets (EntityType 13) can be attacked, and never move.** NexusForever's
   AiTurretEntity is not a unit; Quest2 kill objectives name CreationTypeEnum 13
   creatures (objectives 21288/21316, "Interrupt the Sim-Turret ... then destroy

@@ -320,6 +320,17 @@ defmodule BezgelorData.Paths do
   @spec holdout_for_beacon(non_neg_integer()) :: non_neg_integer() | nil
   def holdout_for_beacon(creature_id), do: Map.get(targets().beacons, creature_id)
 
+  @doc "Every creature a Soldier holdout sends at the player: its waves' creatures and its bosses."
+  @spec holdout_attackers() :: MapSet.t(non_neg_integer())
+  def holdout_attackers do
+    for {_mission, h} <- targets().holdouts,
+        creature <-
+          (h.boss || []) ++
+            Enum.flat_map(h.waves || [], fn w -> Enum.map(w.spawns, &elem(&1, 0)) end),
+        into: MapSet.new(),
+        do: creature
+  end
+
   @doc "Creature2 ids a scan-type mission (Scan, ScanChecklist, FieldStudy, SpecimenSurvey) counts."
   @spec scan_targets(non_neg_integer()) :: [non_neg_integer()]
   def scan_targets(mission_id), do: get_in(targets(), [:scans, mission_id, :creatures]) || []

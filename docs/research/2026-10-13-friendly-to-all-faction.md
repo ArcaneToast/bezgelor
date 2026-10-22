@@ -122,9 +122,18 @@ The mines (21287 and the rest) are activated, not attacked.
   they start at peace. A player with no reputation with such a faction can't
   hurt its creatures (quest givers, vendors and the rest, a Protostar Bot
   included) and they can't hurt the player, until the reputation turns hostile.
-  Friendly To All (219) and every quest kill target stay fightable
-  (`Faction.at_peace?/3`). Whether retail sent starting reputations for these
-  factions is unknown; nothing in the client's tables gives one.
+  Every quest kill target stays fightable (`Faction.at_peace?/3`). Whether
+  retail sent starting reputations for these factions is unknown; nothing in
+  the client's tables gives one.
+* **Ambient Friendly To All units (2026-10-22, report 26).** A Medic's Discharge
+  at a yeti in Northern Wilds hit the Crash Survivor (11172, 219) beside it,
+  which fought back; the owner reports the survivor as friendly and not
+  attackable. 219 now counts as a local faction: only a 219 creature some
+  content asks the player to kill (a quest, challenge or public event kill, a
+  holdout's attackers: `Faction.kill_target?/1`) can be fought, which keeps every
+  unit in the table above fightable. Still to check in the client: the Crash
+  Survivor's nameplate colour, and whether the client lets a hostile ability
+  target it.
 * **The turret's mechanic is not built.** It should cast "Charging" (85469, an
   8 s cast) while immune to damage ("Turret Immune" 85474, SpellEffectImmunity
   to Damage). An interrupt applies "Moment of Opportunity" (85472), which

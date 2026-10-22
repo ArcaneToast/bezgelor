@@ -53,7 +53,9 @@ defmodule BezgelorWorld.Faction do
   receiver, or a vendor) can't be fought, and (owner decision, 2026-10-14)
   neither can a creature of a local or reputation faction the player has no
   reputation with (`at_peace?/3`), as players remember the starting areas'
-  locals; Friendly To All (219) and every quest kill target stay fightable.
+  locals. Friendly To All (219) counts as one of them (2026-10-22, report 26):
+  of its creatures, only those some content asks the player to kill
+  (`kill_target?/1`) can be fought.
   Between creatures, and for a creature's own aggression
   (`Zone.CreatureCombat`), the NexusForever rule above stays (designed:
   docs/design/designed-values.md, Combat: creatures).
@@ -133,50 +135,78 @@ defmodule BezgelorWorld.Faction do
     v = Map.get(victim, :faction) || 166
 
     case {player_side?(attacker), player_side?(victim)} do
-      {true, false} -> player_may_fight?(a, Map.get(attacker, :reputation) || %{}, victim)
-      {false, true} -> player_may_fight?(v, Map.get(victim, :reputation) || %{}, attacker)
+      {true, false} -> player_may_fight?(a, Map.get(attacker, :reputation) || %{}, victim, :player)
+      {false, true} -> player_may_fight?(v, Map.get(victim, :reputation) || %{}, attacker, :creature)
       _ -> can_attack?(v, a)
     end
   end
 
-  defp player_may_fight?(player_faction, reputation, creature) do
+  # A Friendly To All creature at peace with the player can't be hurt by the player, but its
+  # own spells still reach the player: 219 units never start a fight (`Zone.CreatureCombat`
+  # keeps NexusForever's rule), so what they cast is scripted on purpose (the New Player
+  # Experience's mines, the environmental traps and hazards). Designed (2026-10-22).
+  defp player_may_fight?(player_faction, reputation, creature, attacker) do
     case client_disposition(player_faction, Map.get(creature, :faction) || 166, reputation) do
-      :hostile -> true
-      :friendly -> false
-      :neutral -> not service_npc?(creature) and not at_peace?(player_faction, reputation, creature)
+      :hostile ->
+        true
+
+      :friendly ->
+        false
+
+      :neutral ->
+        not service_npc?(creature) and
+          not (at_peace?(player_faction, reputation, creature) and
+                 not (attacker == :creature and friendly_to_all?(creature)))
     end
   end
 
-  # Faction2 "Friendly To All": scripted targets (the tutorial's Sim-Turrets, the
-  # construct, Exact Change 4.0) stay fightable while neutral.
+  # Faction2 "Friendly To All".
   @friendly_to_all 219
 
+  defp friendly_to_all?(creature), do: @friendly_to_all in ancestors(Map.get(creature, :faction) || 0)
+
   @doc """
-  Is a creature the player sees as neutral one of a local faction it is at peace
+  Is a creature the player sees as neutral one of a faction it is at peace
   with? Owner decision (2026-10-14; designed): a creature whose faction (or a
   parent) is a local faction (its own rows are friendly towards the player,
   like Protostar 255 or Lopp Friendly 363) or a reputation faction
   (`Progress.Reputation.reputation_faction?/1`) can't be fought while the
-  player has no reputation amount with it or a parent. Friendly To All (219)
-  and every creature a quest asks to kill (KillCreature, KillTargetGroup) stay
-  fightable. A reputation that has fallen to hostile makes the player's view
-  hostile, so the creature can be fought again.
+  player has no reputation amount with it or a parent. A reputation that has
+  fallen to hostile makes the player's view hostile, so the creature can be
+  fought again.
+
+  "Friendly To All" (219) is such a faction: its own rows are Beloved towards
+  165, the parent of both player factions. Its creatures are at peace too
+  (report 26: a Crash Survivor 11172 standing by a yeti took a Medic's
+  Discharge and fought back), so only the ones some content asks the player
+  to kill can be fought (`kill_target?/1`: the New Player Experience's
+  Sim-Turrets and construct, Exact Change 4.0, the Q5905 Skeledroids, ...).
+  Designed (2026-10-22), replacing the 2026-10-14 reading that kept every 219
+  creature fightable. For 219 the peace is one way (`units_hostile?/2`): the
+  player can't hurt such a creature, but its own spells, which are scripted
+  (219 units never start a fight), still reach the player: the New Player
+  Experience's mines, the environmental traps.
   """
   @spec at_peace?(non_neg_integer(), map(), map()) :: boolean()
   def at_peace?(player_faction, reputation, creature) do
     faction = Map.get(creature, :faction) || 0
     chain = ancestors(faction)
 
-    @friendly_to_all not in chain and reputation_level(chain, reputation) == nil and
+    reputation_level(chain, reputation) == nil and
       not kill_target?(Map.get(creature, :creature_id)) and
       (client_level(faction, player_faction) >= @level_popular or
          Enum.any?(chain, &BezgelorWorld.Progress.Reputation.reputation_faction?/1))
   end
 
-  @kill_objective_types [2, 46]
-  @kill_group_objective_types [8, 16]
-
-  @doc "Does any quest objective ask to kill this creature (directly or through a TargetGroup)?"
+  @doc """
+  Does some content ask the player to kill this creature? A creature whose kill
+  advances a quest objective (`Quest.ObjectiveRules.matches?/3` with a kill:
+  KillCreature, KillTargetGroup(s), the "kill named" type, VirtualCollect, a
+  kill-or-use ActivateEntity group, ...), counts for a challenge (Combat,
+  General, Item and Collect target groups, `Challenge.creature_groups/1`) or a
+  public event's kill objective (KillTargetGroup, KillClusterTargetGroup), or
+  that a Soldier holdout sends at the player (its waves and bosses).
+  """
   @spec kill_target?(integer() | nil) :: boolean()
   def kill_target?(creature_id) when is_integer(creature_id), do: MapSet.member?(kill_targets(), creature_id)
   def kill_target?(_), do: false
@@ -186,12 +216,12 @@ defmodule BezgelorWorld.Faction do
     case :persistent_term.get({__MODULE__, :kill_targets}, nil) do
       nil ->
         set =
-          for o <- Store.list(:quest_objectives),
-              id <- objective_creatures(Map.get(o, :type), Map.get(o, :data, 0)),
-              into: MapSet.new(),
-              do: id
+          quest_kill_targets()
+          |> MapSet.union(challenge_kill_targets())
+          |> MapSet.union(event_kill_targets())
+          |> MapSet.union(BezgelorData.Paths.holdout_attackers())
 
-        :persistent_term.put({__MODULE__, :kill_targets}, set)
+        if MapSet.size(set) > 0, do: :persistent_term.put({__MODULE__, :kill_targets}, set)
         set
 
       set ->
@@ -199,9 +229,44 @@ defmodule BezgelorWorld.Faction do
     end
   end
 
-  defp objective_creatures(type, data) when type in @kill_objective_types and is_integer(data), do: [data]
-  defp objective_creatures(type, data) when type in @kill_group_objective_types, do: BezgelorData.Paths.target_group_creatures(data)
-  defp objective_creatures(_type, _data), do: []
+  defp quest_kill_targets do
+    for o <- Store.list(:quest_objectives),
+        objective = %{
+          type: Map.get(o, :type, 0),
+          data: Map.get(o, :data, 0) || 0,
+          target_group: Map.get(o, :targetGroupIdRewardPane, 0) || 0
+        },
+        id <- objective_candidates(objective),
+        BezgelorWorld.Quest.ObjectiveRules.matches?(objective, {:kill, id}, BezgelorWorld.Quest.Relations.target_groups(id)),
+        into: MapSet.new(),
+        do: id
+  end
+
+  # The creatures an objective could name: `data` itself, and the members of `data` and of its
+  # own TargetGroup when they are groups.
+  defp objective_candidates(%{data: data, target_group: tg}) do
+    Enum.uniq([data | BezgelorData.Paths.target_group_creatures(data)] ++ BezgelorData.Paths.target_group_creatures(tg))
+    |> Enum.filter(&(is_integer(&1) and &1 > 0))
+  end
+
+  defp challenge_kill_targets do
+    for c <- Store.list(:creatures),
+        id = Map.get(c, :id),
+        is_integer(id),
+        BezgelorWorld.Challenge.creature_groups(id) != [],
+        into: MapSet.new(),
+        do: id
+  end
+
+  @event_kill_types [:kill_target_group, :kill_cluster_target_group]
+
+  defp event_kill_targets do
+    for o <- Store.list(:public_event_objectives),
+        BezgelorData.PublicEvents.objective_type(Map.get(o, :publicEventObjectiveTypeEnum, 0)) in @event_kill_types,
+        id <- BezgelorData.Paths.target_group_creatures(Map.get(o, :objectId, 0) || 0),
+        into: MapSet.new(),
+        do: id
+  end
 
   @doc """
   A creature players deal with rather than fight: it gives or receives quests

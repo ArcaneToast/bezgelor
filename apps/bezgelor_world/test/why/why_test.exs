@@ -298,6 +298,13 @@ defmodule BezgelorWorld.WhyTest do
       assert Enum.join(lines, "\n") =~ "are at peace with you"
     end
 
+    test "a Friendly To All creature no content asks to kill is at peace (report 26)" do
+      # 11172 Crash Survivor, Northern Wilds.
+      {lines, _, meta} = Why.run("", snap(%{target: creature(%{creature_id: 11_172, faction: 219})}))
+      assert Enum.join(lines, "\n") =~ "Friendly To All and no quest, challenge or event asks you to kill it"
+      assert meta.answer == :blocked
+    end
+
     test "an evading creature cannot be hurt" do
       {lines, _, _} = Why.run("", snap(%{target: creature(%{ai_state: :evade})}))
       assert Enum.join(lines, "\n") =~ "evading"

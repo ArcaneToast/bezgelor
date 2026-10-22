@@ -85,10 +85,39 @@ defmodule BezgelorWorld.FactionTest do
   describe "units_hostile?/2" do
     @player %{type: :player, faction: @exile}
 
-    test "a player may hit a Friendly To All creature, and it may hit back" do
-      turret = %{type: :creature, faction: 219}
+    test "a player may hit a Friendly To All kill target, and it may hit back" do
+      turret = %{type: :creature, faction: 219, creature_id: 73_494}
       assert Faction.units_hostile?(@player, turret)
       assert Faction.units_hostile?(turret, @player)
+    end
+
+    test "a Friendly To All creature no content asks to kill is at peace (report 26)" do
+      # 11172 Crash Survivor (Northern Wilds): a Discharge at a yeti beside it hit it.
+      survivor = %{type: :creature, faction: 219, creature_id: 11_172}
+      refute Faction.kill_target?(11_172)
+      assert Faction.at_peace?(@exile, %{}, survivor)
+      refute Faction.units_hostile?(@player, survivor)
+      refute Faction.units_hostile?(%{@player | faction: @dominion}, survivor)
+      # One way only: a 219 unit's own (scripted) spells still reach the player (the NPE's
+      # mines 73463/73667/73668 go off on a player inside their telegraph).
+      assert Faction.units_hostile?(survivor, @player)
+
+      assert Faction.units_hostile?(%{type: :creature, faction: 219, creature_id: 73_463}, @player)
+      # A local faction's creature stays at peace both ways.
+      refute Faction.units_hostile?(%{type: :creature, faction: 255, creature_id: 13_821}, @player)
+      # A unit with no creature row is no kill target either.
+      refute Faction.units_hostile?(@player, %{type: :creature, faction: 219})
+    end
+
+    test "kill targets: quests, challenges, public events and Soldier holdouts" do
+      # Q5905's Skeledroid Scrapper (219, KillTargetGroup), the NPE construct (219, KillCreature).
+      assert Faction.kill_target?(26_326)
+      assert Faction.kill_target?(73_499)
+      # A Combat challenge's TargetGroup (Prehistoric Pumera, 219, Whitevale).
+      assert Faction.kill_target?(19_968)
+      # A holdout's thief (M2079 Honeyhive, 219): the soldier must stop them.
+      assert Faction.kill_target?(37_224)
+      assert Faction.units_hostile?(@player, %{type: :creature, faction: 219, creature_id: 37_224})
     end
 
     test "a neutral quest giver can't be fought; a neutral 219 Sim-Turret can" do
@@ -103,6 +132,7 @@ defmodule BezgelorWorld.FactionTest do
       turret = %{type: :creature, faction: 219, creature_id: 73_494}
       refute Faction.service_npc?(turret)
       assert Faction.units_hostile?(@player, turret)
+
       assert Faction.units_hostile?(%{@player | faction: @dominion}, %{turret | creature_id: 74_862})
     end
 
@@ -141,7 +171,8 @@ defmodule BezgelorWorld.FactionTest do
 
     test "a pet takes its owner's view" do
       pet = %{type: :creature, faction: @exile, owner_guid: 42}
-      assert Faction.units_hostile?(pet, %{type: :creature, faction: 219})
+      assert Faction.units_hostile?(pet, %{type: :creature, faction: 219, creature_id: 73_494})
+      refute Faction.units_hostile?(pet, %{type: :creature, faction: 219, creature_id: 11_172})
       refute Faction.units_hostile?(pet, %{type: :creature, faction: 171})
     end
 

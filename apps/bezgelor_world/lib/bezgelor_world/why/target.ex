@@ -169,6 +169,15 @@ defmodule BezgelorWorld.Why.Target do
       view == :neutral and Faction.service_npc?(%{creature_id: target.creature_id}) ->
         [%{kind: :blocked, text: "It is neutral and offers quests or wares, so it cannot be attacked."}]
 
+      view == :neutral and target.faction == 219 and
+          Faction.at_peace?(mine, reputation, %{faction: target.faction, creature_id: target.creature_id}) ->
+        [
+          %{
+            kind: :blocked,
+            text: "It is Friendly To All and no quest, challenge or event asks you to kill it, so you cannot attack it."
+          }
+        ]
+
       view == :neutral and Faction.at_peace?(mine, reputation, %{faction: target.faction, creature_id: target.creature_id}) ->
         [
           %{
