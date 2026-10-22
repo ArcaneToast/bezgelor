@@ -94,6 +94,21 @@ defmodule BezgelorWorld.BugReport.KnownIssues do
   def chat(text, session, gm?) do
     text = String.trim(text)
 
+    if String.downcase(text) in ["help", "?"],
+      do: help(),
+      else: answer(text, session, gm?)
+  end
+
+  @doc "The lines `/c known help` shows."
+  @spec help() :: [String.t()]
+  def help do
+    [
+      "/c known lists the problems we already know about in your current quests, and what you can do about them.",
+      "/c known <quest id> for one quest. If something else does not work, type /c why quest or /c bug."
+    ]
+  end
+
+  defp answer(text, session, gm?) do
     {quest_ids, scope} =
       case Integer.parse(text) do
         {id, ""} when id > 0 ->

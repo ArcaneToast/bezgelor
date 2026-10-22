@@ -172,6 +172,7 @@ defmodule BezgelorWorld.Why.QuestChatTest do
     test "nothing known says so and points to /c why quest", ctx do
       assert [line] = KnownIssues.chat("#{ctx.quest_id}", ctx.session, false)
       assert line =~ "We know of no problem"
+      assert KnownIssues.chat("help", ctx.session, false) == KnownIssues.help()
     end
   end
 
