@@ -4756,6 +4756,9 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
 
       if new_abilities != [], do: send(connection, {:abilities_added, new_abilities})
+      # The connection's copy of the character is from world entry: its level checks (instance
+      # portals) read the new level from here on.
+      if is_pid(connection), do: send(connection, {:level_changed, character.level})
       info = update_in(info.spells.abilities, &(&1 ++ new_abilities))
 
       properties = PlayerProperties.for_character(character)

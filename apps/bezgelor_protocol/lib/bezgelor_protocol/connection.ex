@@ -258,6 +258,19 @@ defmodule BezgelorProtocol.Connection do
      update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
   end
 
+  # The player levelled up in play (the zone's experience): the session's character, loaded at
+  # world entry, takes the new level, which the instance portals check
+  # (BezgelorWorld.Instances.portal_interact/2).
+  def handle_info({:level_changed, level}, state) do
+    case state.session_data[:character] do
+      %{} = character ->
+        {:noreply, put_in(state.session_data[:character], Map.put(character, :level, level))}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   # Mount spells unlocked in play: their Ability slots follow the ones sent at
   # entry (AbilityPackets.mount_slot/1).
   def handle_info({:mounts_added, spell4_base_ids}, state) do
