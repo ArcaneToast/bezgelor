@@ -119,19 +119,19 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
-| 2 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
-| 3 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
-| 4 | Esper | stopped at 6 | 15 in 3 h 4 min | 32 | 218 |
-| 5 | Warrior | stopped at 14 | 15 in 3 h 13 min | 25 | 357 |
-| 6 | Medic | stopped at 6 | not run yet | 2 | 27 |
+| 1 | Medic | 15 in 1 h 30 min | not run yet | 5 | 196 |
+| 2 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
+| 3 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
+| 4 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
+| 5 | Esper | stopped at 6 | 15 in 3 h 4 min | 32 | 218 |
+| 6 | Warrior | stopped at 14 | 15 in 3 h 13 min | 25 | 357 |
 
 ### Awards
 
-* **Fastest to 15:** Stalker (Dominion), in 1 h 57 min. [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Fastest to 15:** Medic (Exile), in 1 h 30 min. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
 * **Most kills:** Engineer (Dominion), 420 kills. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 4 deaths. [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Quest machine:** Spellslinger (Dominion), 193 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Quest machine:** Medic (Exile), 196 quests completed. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
 * **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 446780 damage. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Healer of the round:** Esper (Dominion), 86452 healing done. [report](test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Unluckiest:** Spellslinger (Dominion), 25 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 16651 hits.
 Eldan Protector won the most fights against the bots, 4 of them.
 The quest that took longest was Further Analysis, at 14 min (Warrior, Exile).
 The fastest level-up was Stalker (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 1257 quests completed, 2710 creatures killed, 19.9 h played.
+Across these runs: 1426 quests completed, 2984 creatures killed, 21.2 h played.
 
 ## Levels 15–30
 
