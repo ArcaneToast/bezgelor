@@ -29,6 +29,7 @@ defmodule BezgelorWorld.CommandPermissions do
     {"remember", :public, []},
     {"stuck", :public, []},
     {"why", :public, []},
+    {"known", :public, []},
     {"progress", :public, []},
     {"guess", :public, []},
     {"wip", :public, []},

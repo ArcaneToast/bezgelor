@@ -279,11 +279,41 @@ defmodule BezgelorWorld.Zone.CommandHooks do
          # The units the player's quest state hides (`Zone.VisibilityGates`).
          hidden: Map.get(info, :gated_units) || MapSet.new(),
          target: target_view(state, Keyword.get(opts, :target_guid) || entity.target_guid, guid, position, now),
-         encounter_creature_id: engaged_encounter(state, position)
+         encounter_creature_id: engaged_encounter(state, position),
+         counts: counts(state, Keyword.get(opts, :count, []), position, now)
        }}
     else
       _ -> {:error, :not_in_world}
     end
+  end
+
+  # For `/c why quest` (`BezgelorWorld.Why.Objective`): the creatures of the given ids in this
+  # zone instance, `%{creature_id => %{alive, dead, nearest}}` (`nearest`: the distance to the
+  # closest live one, nil with none). Only the ids asked for; `%{}` when none were.
+  defp counts(_state, [], _position, _now), do: %{}
+
+  defp counts(state, ids, position, _now) do
+    wanted = MapSet.new(ids)
+
+    state.zone_creatures
+    |> Creatures.list()
+    |> Enum.filter(
+      &(MapSet.member?(wanted, &1.entity.creature_id) and not Map.get(&1, :despawned, false))
+    )
+    |> Enum.reduce(%{}, fn c, acc ->
+      entry = Map.get(acc, c.entity.creature_id, %{alive: 0, dead: 0, nearest: nil})
+
+      entry =
+        if AI.dead?(c.ai) do
+          %{entry | dead: entry.dead + 1}
+        else
+          # The last stored position: close enough for "how far", without moving anything.
+          d = Stuck.distance(position, c.entity.position)
+          %{entry | alive: entry.alive + 1, nearest: if(entry.nearest, do: min(entry.nearest, d), else: d)}
+        end
+
+      Map.put(acc, c.entity.creature_id, entry)
+    end)
   end
 
   # Creatures within the quest view range: `[%{guid, creature_id, name, distance}]`, nearest first.

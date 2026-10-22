@@ -9,7 +9,8 @@ defmodule BezgelorWorld.PlayerCommands do
   | `/c bug` | `BezgelorWorld.BugReport.Chat` (docs/design/bug-reports.md) |
   | `/c remember` | `BezgelorWorld.Memory.Chat` |
   | `/c stuck` | `BezgelorWorld.Stuck.Chat` |
-  | `/c why` | `BezgelorWorld.Why.Chat` |
+  | `/c why` | `BezgelorWorld.Why.Chat` (`/c why quest`: `BezgelorWorld.Why.Objective`) |
+  | `/c known` | `BezgelorWorld.BugReport.KnownIssues` (docs/design/bug-reports.md) |
   | `/c progress` | `BezgelorWorld.Guess.Chat` |
 
   `verbs/0` is the list the chat handler uses to leave them out of the `gm.command` event.
@@ -19,7 +20,7 @@ defmodule BezgelorWorld.PlayerCommands do
   alias BezgelorWorld.BugReport.Activity
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
-  @verbs ~w(bug remember stuck why progress guess wip)
+  @verbs ~w(bug remember stuck why known progress guess wip)
 
   @doc "The verbs of the commands for everyone."
   @spec verbs() :: [String.t()]
@@ -27,8 +28,9 @@ defmodule BezgelorWorld.PlayerCommands do
 
   @doc """
   The zone's snapshot of the player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`), with the
-  target as this connection knows it. `{:error, :not_in_world}` outside the world. `opts`
-  (tests): `:zone`, a module with `command_snapshot/3`.
+  target as this connection knows it. `{:error, :not_in_world}` outside the world. `opts`:
+  `:count` (creature ids the zone counts for the snapshot's `counts`, `/c why quest`); tests:
+  `:zone`, a module with `command_snapshot/3` (and `/4` when `:count` is given).
   """
   @spec snapshot(map(), keyword()) :: {:ok, map()} | {:error, :not_in_world}
   def snapshot(session, opts \\ []) do
@@ -36,7 +38,13 @@ defmodule BezgelorWorld.PlayerCommands do
          world_id when not is_nil(world_id) <- session[:world_id],
          true <- Map.get(session, :in_world, false) do
       target_guid = Activity.get(session[:character_id]).target_guid
-      Keyword.get(opts, :zone, ZoneInstance).command_snapshot({world_id, session[:instance_id] || 1}, guid, target_guid)
+      zone = Keyword.get(opts, :zone, ZoneInstance)
+      key = {world_id, session[:instance_id] || 1}
+
+      case Keyword.get(opts, :count, []) do
+        [] -> zone.command_snapshot(key, guid, target_guid)
+        ids -> zone.command_snapshot(key, guid, target_guid, ids)
+      end
     else
       _ -> {:error, :not_in_world}
     end

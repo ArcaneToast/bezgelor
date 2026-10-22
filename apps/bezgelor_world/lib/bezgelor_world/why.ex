@@ -50,6 +50,7 @@ defmodule BezgelorWorld.Why do
       "/c why explains why something does not work. Target a quest giver or creature and type /c why.",
       "With nothing targeted it lists the quests nearby you cannot take and the ones you cannot hand in.",
       "/c why <name> works for a quest, an ability or an item you carry. /c why <number> gives more detail.",
+      "/c why quest [step] explains the quest you track, step by step (/c why quest <quest id> [step] for another). /c known lists problems we already know about in your quests.",
       "If nothing is wrong that I can see, type /c bug and tell us."
     ]
   end

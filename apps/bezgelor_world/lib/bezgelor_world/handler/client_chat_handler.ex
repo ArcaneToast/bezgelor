@@ -420,6 +420,19 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["why" | args] ->
         why(Enum.join(args, " "), state)
 
+      # Known issues in your quests (everyone; BezgelorWorld.BugReport.KnownIssues).
+      ["known" | args] ->
+        gm? = match?({g, _} when g in [:granted, :switch], access(["quest", "complete"], state))
+
+        {Enum.flat_map(
+           BezgelorWorld.BugReport.KnownIssues.chat(
+             Enum.join(args, " "),
+             state.session_data,
+             gm?
+           ),
+           &system/1
+         ), state}
+
       [category | args] when category in ["progress", "guess", "wip"] ->
         {Enum.flat_map(
            BezgelorWorld.Guess.Chat.run(Enum.join(args, " "), state.session_data),

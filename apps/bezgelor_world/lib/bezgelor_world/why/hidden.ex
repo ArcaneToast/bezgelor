@@ -218,7 +218,9 @@ defmodule BezgelorWorld.Why.Hidden do
 
   # The tracker's text without its markup: `$(creature=26072)` and `$creature=53147` become the
   # creature's name (`$p(...)` its possessive), other `$...(...)` tokens and `<text ...>` tags go.
-  defp plain(text) do
+  @doc "Quest tracker text without its markup (creature tokens become names). Also used by `Why.Objective`."
+  @spec plain(String.t()) :: String.t()
+  def plain(text) do
     text
     |> then(
       &Regex.replace(~r/\$(\w?)\(creature=(\d+)\)|\$creature=(\d+)/, &1, fn _, form, id, bare ->

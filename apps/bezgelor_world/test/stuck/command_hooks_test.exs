@@ -199,5 +199,23 @@ defmodule BezgelorWorld.Zone.CommandHooksTest do
 
       assert {:error, :not_in_world} = Instance.command_snapshot(ctx.zone, 424_242, nil)
     end
+
+    test "the snapshot counts the creatures asked for (/c why quest), alive and how near", ctx do
+      {world_id, _} = ctx.zone
+      {x, y, z} = @here
+      {:ok, guid} = BezgelorWorld.CreatureManager.spawn_creature(1, {x + 30.0, y, z}, world_id)
+
+      :ok =
+        Instance.update_creature(ctx.zone, guid, fn c ->
+          %{c | entity: %{c.entity | creature_id: 4_242_424}}
+        end)
+
+      assert {:ok, %{counts: counts}} = Instance.command_snapshot(ctx.zone, ctx.guid, nil, [4_242_424, 4_242_425])
+      assert %{4_242_424 => %{alive: 1, dead: 0, nearest: nearest}} = counts
+      assert_in_delta nearest, 30.0, 0.5
+      refute Map.has_key?(counts, 4_242_425)
+
+      assert {:ok, %{counts: %{}}} = Instance.command_snapshot(ctx.zone, ctx.guid, nil)
+    end
   end
 end

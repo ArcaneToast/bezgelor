@@ -67,6 +67,8 @@ defmodule BezgelorWorld.BugReport.Context do
   }
   @dropped_event_prefixes ["chat.", "login.", "session.login", "session.connected"]
   @dropped_key ~r/ip|email|token|key|pass/i
+  # A quest's flag the client sets when the player tracks it (QuestLog).
+  @tracked_flag 0x02
 
   @doc """
   Capture the context of the player whose connection session is `session` (the connection's
@@ -170,26 +172,32 @@ defmodule BezgelorWorld.BugReport.Context do
   """
   @spec world_name(non_neg_integer(), non_neg_integer() | nil) :: String.t() | nil
   def world_name(world_id, zone_id) do
-    map_zone =
-      BezgelorData.Lore.map_zone_of_world_zone(zone_id) ||
-        case for(
-               j <- Store.list(:map_zone_world_joins),
-               j.worldId == world_id,
-               match?(%{mapZoneIdParent: 0}, BezgelorData.Lore.map_zone(j.mapZoneId)),
-               uniq: true,
-               do: j.mapZoneId
-             ) do
-          [only] -> only
-          _ -> nil
-        end
-
-    with id when is_integer(id) <- map_zone,
+    with id when is_integer(id) <- map_zone(world_id, zone_id),
          %{localizedTextIdName: text_id} <- top_map_zone(id, 0),
          name when is_binary(name) and name != "" <- BezgelorData.text_or_nil(text_id) do
       name
     else
       _ -> BezgelorWorld.Instances.Admin.world_name(world_id)
     end
+  end
+
+  @doc """
+  The map (MapZone id) a place lies on: the map of the WorldZone `zone_id`, else the world's only
+  top map; nil when neither is known. The Field Kit's map pin names it (`GameLib.SetNavPoint`).
+  """
+  @spec map_zone(non_neg_integer() | nil, non_neg_integer() | nil) :: non_neg_integer() | nil
+  def map_zone(world_id, zone_id) do
+    BezgelorData.Lore.map_zone_of_world_zone(zone_id) ||
+      case for(
+             j <- Store.list(:map_zone_world_joins),
+             j.worldId == world_id,
+             match?(%{mapZoneIdParent: 0}, BezgelorData.Lore.map_zone(j.mapZoneId)),
+             uniq: true,
+             do: j.mapZoneId
+           ) do
+        [only] -> only
+        _ -> nil
+      end
   end
 
   # A sub-map (the Elder Vault's own map) stands for its top map (Levian Bay).
@@ -239,8 +247,15 @@ defmodule BezgelorWorld.BugReport.Context do
     end
   end
 
-  # The git commit the server runs from, read once (nil in a release without git).
-  defp commit do
+  defp commit, do: server_commit()
+
+  @doc """
+  The git commit the server runs from (short form), read once (nil in a release without git).
+  `BezgelorWorld.BugReport.Deploy` reads it at start, so it names the code that is running even
+  when the checkout moves on later.
+  """
+  @spec server_commit() :: String.t() | nil
+  def server_commit do
     key = {__MODULE__, :commit}
 
     case :persistent_term.get(key, :unset) do
@@ -330,10 +345,13 @@ defmodule BezgelorWorld.BugReport.Context do
   end
 
   @doc """
-  The player's current quests for the `/c bug` quest list: `[%{id, title}]`, active quests
-  (accepted or achieved) in quest id order, those without a title left out.
+  The player's current quests for the `/c bug` quest list: `[%{id, title, tracked}]`, active
+  quests (accepted or achieved), the ones the player tracks first (so the quest on screen is
+  number 1), then in quest id order; those without a title left out.
   """
-  @spec current_quests(integer() | nil) :: [%{id: integer(), title: String.t()}]
+  @spec current_quests(integer() | nil) :: [
+          %{id: integer(), title: String.t(), tracked: boolean()}
+        ]
   def current_quests(nil), do: []
 
   def current_quests(character_id) do
@@ -341,11 +359,12 @@ defmodule BezgelorWorld.BugReport.Context do
     |> QuestStore.impl().load()
     |> QuestLog.new()
     |> QuestLog.active()
-    |> Enum.sort_by(& &1.id)
-    |> Enum.flat_map(fn q ->
+    |> Enum.map(&{&1, Bitwise.band(&1.flags || 0, @tracked_flag) != 0})
+    |> Enum.sort_by(fn {q, tracked?} -> {not tracked?, q.id} end)
+    |> Enum.flat_map(fn {q, tracked?} ->
       case quest_title(q.id) do
         nil -> []
-        title -> [%{id: q.id, title: title}]
+        title -> [%{id: q.id, title: title, tracked: tracked?}]
       end
     end)
   end

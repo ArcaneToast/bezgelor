@@ -474,18 +474,20 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   What `/c why`, `/c progress` and `/c remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
-  `target_guid`: the target as the connection knows it.
+  `target_guid`: the target as the connection knows it; `count`: creature ids to count in the
+  instance (the snapshot's `counts`, for `/c why quest`).
   """
   @spec command_snapshot(
           {non_neg_integer(), instance_id()},
           non_neg_integer(),
-          non_neg_integer() | nil
+          non_neg_integer() | nil,
+          [non_neg_integer()]
         ) ::
           {:ok, map()} | {:error, :not_in_world}
-  def command_snapshot({zone_id, instance_id}, guid, target_guid \\ nil) do
+  def command_snapshot({zone_id, instance_id}, guid, target_guid \\ nil, count \\ []) do
     GenServer.call(
       via_tuple(zone_id, instance_id),
-      {:command_snapshot, guid, target_guid},
+      {:command_snapshot, guid, target_guid, count},
       @call_timeout
     )
   catch
@@ -2332,11 +2334,14 @@ defmodule BezgelorWorld.Zone.Instance do
       else: {:reply, :none, state}
   end
 
-  def handle_call({:command_snapshot, guid, target_guid}, _from, state),
+  def handle_call({:command_snapshot, guid, target_guid, count}, _from, state),
     do:
       {:reply,
-       CommandHooks.snapshot(state, guid, target_guid: target_guid, quest_ctx: &quest_ctx/3),
-       state}
+       CommandHooks.snapshot(state, guid,
+         target_guid: target_guid,
+         quest_ctx: &quest_ctx/3,
+         count: count
+       ), state}
 
   def handle_call({:quest_command, guid, request}, _from, state) do
     with {:ok, snap} <- CommandHooks.snapshot(state, guid, quest_ctx: &quest_ctx/3),

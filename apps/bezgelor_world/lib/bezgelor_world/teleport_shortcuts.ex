@@ -500,7 +500,13 @@ defmodule BezgelorWorld.TeleportShortcuts do
     end
   end
 
-  defp objective_creatures(objective) do
+  @doc """
+  The creatures (with a spawn, captured or designed) whose kill, activation or interaction
+  advances `objective` (`BezgelorWorld.Quest.ObjectiveRules.matches?/3`). Also read by `/c why
+  quest` (`BezgelorWorld.Why.Objective`).
+  """
+  @spec objective_creatures(map()) :: [non_neg_integer()]
+  def objective_creatures(objective) do
     for %{id: id} <- creature_index(),
         Enum.any?([:kill, :activate, :interact], fn kind ->
           ObjectiveRules.matches?(objective, {kind, id}, MapSet.new(Relations.target_groups(id)))
@@ -598,6 +604,68 @@ defmodule BezgelorWorld.TeleportShortcuts do
   end
 
   # [%{creature_id, world_id, position, yaw, area_id}] of the given creature ids.
+  @doc """
+  Where creatures spawn: `%{creature_id => [world_id]}` (captured and designed spawns), for the
+  ids given; an id with no spawn is not in the map.
+  """
+  @spec spawn_worlds([non_neg_integer()]) :: %{non_neg_integer() => [non_neg_integer()]}
+  def spawn_worlds(ids) do
+    ids
+    |> MapSet.new()
+    |> spawns_of()
+    |> Enum.group_by(& &1.creature_id, & &1.world_id)
+    |> Map.new(fn {id, worlds} -> {id, Enum.uniq(worlds)} end)
+  end
+
+  @doc "A world's name for players (`Celestion`), or `world <id>`."
+  @spec world_name(non_neg_integer()) :: String.t()
+  def world_name(world_id), do: world_label(world_id)
+
+  @doc """
+  Where a quest's giver or one of its objectives is, for a map pin (the Field Kit's *Take me
+  there*): `{:ok, %{world_id, zone_id, position, label}}` or `:none`. `kind` is `:giver`
+  (the nearest spawn of a creature that gives it) or `{:objective, index}` (its map marker, else
+  the nearest spawn of its target). Nothing moves; `me` is `%{world_id, position}`.
+  """
+  @spec place_of(non_neg_integer(), :giver | {:objective, non_neg_integer()}, map()) ::
+          {:ok, map()} | :none
+  def place_of(quest_id, :giver, me) do
+    ids = Relations.givers(quest_id)
+    spawns = if ids == [], do: [], else: spawns_of(MapSet.new(ids))
+
+    case spawns do
+      [] ->
+        :none
+
+      spawns ->
+        {spawn, _} = nearest(spawns, me)
+
+        {:ok,
+         %{
+           world_id: spawn.world_id,
+           zone_id: if(spawn.area_id > 0, do: spawn.area_id),
+           position: spawn.position,
+           label: "#{creature_name(spawn.creature_id)} (#{place(spawn.world_id, spawn.area_id)})"
+         }}
+    end
+  end
+
+  def place_of(quest_id, {:objective, index}, me) do
+    with {:ok, info} <- Info.get(quest_id),
+         %{} = objective <- Enum.at(info.objectives, index),
+         {:ok, location, label} <- objective_place(objective, me) do
+      {:ok,
+       %{
+         world_id: location.world_id,
+         zone_id: location[:zone_id],
+         position: location.position,
+         label: label
+       }}
+    else
+      _ -> :none
+    end
+  end
+
   defp spawns_of(ids) do
     captured =
       for zone <- Store.get_all_spawn_zones(),
