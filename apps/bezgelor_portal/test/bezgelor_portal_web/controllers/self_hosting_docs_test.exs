@@ -64,7 +64,7 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
           [verb] <- Regex.scan(~r/"(\w+)"/, list, capture: :all_but_first),
           do: verb
 
-    player = ~w(bug remember stuck why progress guess wip)
+    player = BezgelorWorld.PlayerCommands.verbs()
     verbs = Enum.uniq(single ++ grouped) -- player
     assert length(verbs) > 30
 

@@ -12,6 +12,8 @@ for everyone").
 | `!remember <text>` | Records how something worked in the original game, with where the player stood | `BezgelorWorld.Memory.*` |
 | `!stuck` | After 10 s standing still, moves the player to a safe place | `BezgelorWorld.Stuck`, `Zone.CommandHooks` |
 | `!why [number \| words]` | Says in plain words why a quest, creature, object, ability or item does not work | `BezgelorWorld.Why.*` |
+| `!why quest [id] [step] [details]` | A quest step by step: what each step counts, what it waits for, where its units are, its known issues | `BezgelorWorld.Why.Objective` |
+| `!known [id]` | The known issues of the player's quests (beads staff marked `known-issue`) | `BezgelorWorld.BugReport.KnownIssues` |
 | `!progress` | Says how far along the place is and what is a guess | `BezgelorWorld.Guess` |
 
 Every command answers `help` (`!stuck help`, `!why help`, ...). Every reply is short plain text
@@ -154,6 +156,40 @@ When nothing is wrong that the server can see, it says so and suggests `!bug`: a
 "fine" while the player sees a problem is exactly the bug we want reported. The last answer's list
 is kept in the session (`why_offered`) so that `!why 2` works.
 
+### `!why quest`: a quest, step by step
+
+`!why quest` explains the quest the player tracks (else the first in progress); `!why quest 2`
+only its second step (the tracker's numbering); `!why quest 3480 [step]` another quest
+(`BezgelorWorld.Why.Objective`, the Field Kit's `why.quest`). For each visible step:
+
+* **what it counts**, from the rules that advance it: the creatures whose kill, activation or
+  interaction `ObjectiveRules.matches?/3` accepts (`TeleportShortcuts.objective_creatures/1`), named
+  with the verbs that apply (defeat, use, talk to); an item for a collect step; the marked place for
+  a location step; arriving in a zone. When none applies: "I can't tell from the game data what
+  this step counts" (counted as `unknown_condition`, never a guess);
+* **what it waits for:** how many are left (a dynamic step's per mille back to the tracker's
+  count, rounded as `QuestLog` counts a kill), or the earlier step a sequential one follows
+  (`QuestLog.can_update?/4`), or that an undriven hidden step finishes with the others;
+* **where its units are** (at most four names): near you (within the quest view range, not hidden,
+  with the distance); hidden from you by your quest state, with what it waits for
+  (`Why.Hidden.sentence/3`); elsewhere in this instance (the zone's `counts` of the ids asked for,
+  alive, with the nearest); all defeated for now; only in another world (the captured and designed
+  spawns); or no spawn known anywhere. All of them without a spawn, or all hidden, **blocks** the
+  step and says so.
+
+Then where to go (the step's map marker or its target's nearest spawn, else the giver), and the
+quest's known issues. A quest the player does not have says why they cannot take it (the checks
+of `Why.Quest.blockers/2`); a finished one where to hand it in. Objective ids, types, data, target
+groups and creature counts stay out of the player's words: `details` adds them, only for accounts
+that may look up quests (characters.view). The answer is remembered in the session (`why_quest`):
+the next `!bug` offers that quest first and files the step and answer with the report.
+
+### `!known`
+
+`!known` lists the known issues of the player's active quests, `!known 3480` of one quest: the
+`Known issue:` and `Workaround:` text staff wrote on the bead, the `GM workaround:` only for
+accounts that may change quests (quests.modify). See docs/design/bug-reports.md ("Known issues").
+
 ## `!progress`: how far along is this?
 
 It gives the zone's or instance's level on the [fidelity map](../community/fidelity-map.md) (0-3
@@ -178,7 +214,7 @@ output and, with `--check`, fail when it is stale; `python3 -I tools/provenance/
 
 | What | Where |
 |---|---|
-| Each command's logic | `test/memory/*`, `test/stuck_test.exs`, `test/why/why_test.exs`, `test/guess_test.exs` (world) |
+| Each command's logic | `test/memory/*`, `test/stuck_test.exs`, `test/why/why_test.exs`, `test/why/objective_test.exs`, `test/why/quest_chat_test.exs`, `test/guess_test.exs` (world) |
 | The zone side of `!stuck` and the snapshot | `test/stuck/command_hooks_test.exs` |
 | Memory rows, the index | `player_memories_test.exs` (db), `guesses_test.exs` (data) |
 | All four in one headless session, oracle on | `test/e2e/player_commands_session_test.exs` |

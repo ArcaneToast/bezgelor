@@ -63,6 +63,37 @@ Game: You cannot use Gauntlets of the Wilds because:
 It looks for a quest name first, then an ability of your class, then an item you carry. If
 several match, it lists them and you pick with `/c why 2`.
 
+## A quest, step by step
+
+`/c why quest` explains the quest you track, one step at a time: what each step counts, how many
+are left, and where the creatures or things it needs are. `/c why quest 2` is about the second
+step only (as the quest tracker numbers them). For another quest, add its number:
+`/c why quest 3480 2`.
+
+```
+You:  /c why quest 2
+Game: About step 2 of 'Reporting for Duty':
+      Kill 3 Yetis
+         It counts when you defeat: Yeti.
+         Still to do: 2 more (1 of 3 so far).
+         - Yeti: 3 in this area, not near you (the closest is 140 m away).
+      Where to go: Yeti (Northern Wilds, Frost Cave).
+      If it still does not work, type /c bug and tell us what you did.
+```
+
+Where a creature is, it says one of: near you; hidden from you until you do something (and
+what); in this area but not near; all defeated for now (they come back); only in another place;
+or that we know of none in the world (then the step cannot be done yet, and it says so). If we
+already know about a problem with the quest, the answer ends with it and what you can do.
+
+If you then type `/c bug`, that quest is the first one offered, and your report includes this
+answer.
+
+## Problems we already know about
+
+`/c known` lists the problems we already know about in your current quests, with what you can do
+meanwhile when there is something. `/c known 3480` is about one quest.
+
 ## "A condition we don't fully understand yet"
 
 Quests, objects and abilities can have many kinds of requirements, and for some of them we do not
@@ -91,4 +122,7 @@ That is exactly the kind of thing we want to hear about: [how to report a bug](r
 | `/c why` | Explains your target, or lists what is blocked nearby |
 | `/c why 2` | More about number 2 from the last answer |
 | `/c why` and a name | A quest, an ability of your class, or an item you carry |
+| `/c why quest` | The quest you track, step by step (`/c why quest 2`: only step 2) |
+| `/c why quest 3480` | Another quest by its number (`/c why quest 3480 2`: its step 2) |
+| `/c known` | Problems we already know about in your quests |
 | `/c why help` | A short reminder |

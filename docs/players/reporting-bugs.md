@@ -46,8 +46,15 @@ Game: Here is your report. ... You wrote: I killed three yetis and the tracker s
 | `/c bug` and your own words | Describe the problem (up to 500 characters). You can do this at any step, even first. |
 | `/c bug yes` | Send a report the game held back because you'd reached the limit (see below) |
 | `/c bug cancel` | Stop. Nothing is sent. |
-| `/c bug status` | See your recent reports and where each one stands |
+| `/c bug status` or `/c bug list` | See your recent reports and where each one stands |
+| `/c bug confirm 12` | Report 12 was fixed, and it works now for you (see "Fixed: please check it") |
+| `/c bug reopen 12` and your words | Report 12 was fixed, but it still happens: say what you see |
+| `/c bug retest` | Your fixed reports that wait for you to check them |
 | `/c bug help` | A short reminder of these commands |
+
+When the quest list comes up, the quest you track is number 1. If you just asked
+`/c why quest` about a quest ([asking why](asking-why.md)), that quest is number 1 instead, and
+your report includes what the game said about it.
 
 Your report is sent as soon as you've described the problem and answered the questions, and the
 game shows you what was sent. To stop before that, type `/c bug cancel`. If you walk away in the
@@ -85,6 +92,21 @@ cheating). Those reports go to the staff, not to the bug list.
    decided not to change. Sometimes it includes a short note from the developer.
 
 You can check at any time with `/c bug status`.
+
+### Fixed: please check it
+
+When a problem you reported is fixed, and the fix is in the server you play on, the game asks you
+to check it: a short line in chat when you log in (or straight away if you are playing), and
+`/c bug list` shows the report as **fixed, please check it**. Go and try it, then:
+
+- **It works now:** type `/c bug confirm 12` (your report's number). The report is closed and we
+  send you a short thank-you mail.
+- **It still happens:** type `/c bug reopen 12` and what you see, for example
+  `/c bug reopen 12 the yetis still don't count`. The report goes back to the developers with
+  your words.
+
+You can only answer your own reports. A fix the developers have made but that is not on the
+server yet shows as **fixed, coming with the next server update**.
 
 You can send a report every 10 seconds, and up to 20 in an hour. If you reach the limit, `/c bug`
 tells you straight away how long to wait, before you write anything. A report that was already

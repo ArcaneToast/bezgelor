@@ -5249,6 +5249,31 @@ the channel name, the protocol and every limit below are ours.
   is only raised; `level` alone is the quest's `preq_level` (at least 1).** Why: the order a
   tester does it by hand; a step after a failed one would test the wrong state. Where:
   `BezgelorWorld.QuestSetup`. Status: designed.
+- **A fix counts as deployed when git says the running commit contains the commit the bead's close
+  reason names; with no commit, no git or a commit git does not know, when the server started after
+  the bead was closed.** Why: the owner wants a player asked to check a fix only once it is in the
+  server they play on; the commit is exact where it is known, a restart is the next best sign.
+  Where: `BezgelorWorld.BugReport.Deploy`, docs/design/bug-reports.md ("The retest queue"). Status:
+  designed.
+- **A player's "still broken" note: 1 to 300 characters; staff text for players (Known issue,
+  Workaround, GM workaround, Retest): the last such comment, at most 600 characters.** Why: one or
+  two sentences, as the 500-character report and the 600-character reply note. Where:
+  `BezgelorDb.Schema.BugReport` (`@max_note`), `BugReport.Status.comment/2`. Status: designed.
+- **`/c why quest` names at most 4 creatures per step; `known.quests` takes at most 40 quest ids;
+  `objective` is 0 to 31.** Why: a chat answer stays a few lines; a quest log holds fewer quests
+  than 40; quests have at most six objectives. Where: `BezgelorWorld.Why.Objective`
+  (`@max_units`), `FieldKit.Requests` (`@max_known_quests`, `step_index/1`). Status: designed.
+- **The add-on asks for known issues when the channel opens and when the quest log changes, at
+  most every 3 s.** Why: a burst of quest updates (a kill counting for several steps) asks once.
+  Where: `addons/BezgelorFieldKit/Tracker.lua` (`OnQuestLogChanged`). Status: designed, to tune.
+- **The badge: the logo turned 30 degrees counter-clockwise, 256 x 256 with 14 px of room, a black
+  shadow 4 px right and 6 px down, a 3 px box blur three times, 45% opaque; shown 140 px wide from
+  64 px left and 60 px above the window's corner; on opening it fades in and eases from 115% to its
+  size in 7 steps of 0.03 s; under the mouse it turns 4 degrees each way in 0.38 s.** Why: the
+  owner asked for a sticker on the corner, about a third outside, readable, with a shadow and a
+  stamp; these numbers looked right in the preview (the lettering stays readable at 30 degrees).
+  Where: `tools/field_kit/logo.py`, `addons/BezgelorFieldKit/FieldKit.xml` (`Badge`),
+  `FieldKit.lua` (the badge), `FieldKitSprites.xml`. Status: designed, to check in game.
 
 ## Login notices (character select and in game)
 

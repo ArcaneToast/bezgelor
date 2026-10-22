@@ -25,7 +25,8 @@ If the chat box is already open, just type the whole line, `/c stuck`, and press
 |---|---|
 | `/c bug` | Report a problem ([how](reporting-bugs.md)) |
 | `/c stuck` | Move to a safe place when the scenery traps you ([how](getting-unstuck.md)) |
-| `/c why` | What the game can see in your way ([how](asking-why.md)) |
+| `/c why` | What the game can see in your way; `/c why quest` explains your quest step by step ([how](asking-why.md)) |
+| `/c known` | Problems we already know about in your quests ([how](asking-why.md#problems-we-already-know-about)) |
 | `/c progress` | How far along the place you are in is ([how](how-complete-is-it.md)) |
 | `/c remember` | Tell us what you remember of the original game ([how](remembering-the-original.md)) |
 | `/c` | A short list of these commands |

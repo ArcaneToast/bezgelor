@@ -1,7 +1,10 @@
 # The Bezgelor Field Kit
 
 The Field Kit is a small add-on for your game client. It puts bug reporting in a window: a few
-clicks instead of typed questions. Testers also get a panel to set up quests for testing.
+clicks instead of typed questions. It also answers "why isn't this working?" for your quests and
+your target, right from the quest tracker, tells you about problems we already know, and asks
+you to check a fix when a problem you reported is fixed. Testers also get a panel to set up
+quests for testing.
 
 You don't need it to play or to report bugs. Everything it does, you can also do by typing
 commands in chat ([typing commands](typing-commands.md)). It is just quicker.
@@ -27,11 +30,40 @@ To remove it, delete the `BezgelorFieldKit` folder.
 Any of these:
 
 - the **Interface Menu** (the button at the bottom of your screen): *Bezgelor Field Kit*;
-- type `/fk` in chat and press Enter (`/fk bug` goes straight to the bug report);
+- type `/fk` in chat and press Enter (`/fk bug` goes straight to the bug report, `/fk quests`
+  to your quests, `/fk why` asks about your target);
 - press **Ctrl+Shift+F**. To use another letter, type `/fk key` and the letter, for example
   `/fk key j`.
 
 The line at the bottom of the window says whether the Field Kit is connected to the server.
+
+## Why isn't this working?
+
+**From the quest tracker.** Right-click a quest in the quest tracker on the right of your screen.
+Under the game's own choices there are the Field Kit's:
+
+- **Why isn't this working?** explains the quest, step by step;
+- **Report a problem** opens the bug report with the quest filled in;
+- **Why? ...** for each step you have not finished: the explanation of that step;
+- **Known issue: ...** when we already know about a problem with the quest.
+
+**From your target.** Right-click your target's portrait: **Why isn't this working?** says why
+you can't attack it, talk to it or use it, as far as the game can see.
+
+**The Quests page** in the Field Kit window does the same for any quest in your log: click a
+quest and the answer appears below. For each step it says what it counts, how many are left, and
+where the creatures or things it needs are (near you, hidden from you until something happens,
+somewhere else in the area, all defeated for now, elsewhere in the world, or nowhere we know
+of). Under each step:
+
+- **Report a problem**: the bug report with the quest, the step, the answer and your target
+  already filled in. You only add your own words.
+- **Take me there**: puts a pin on your map and points the arrow at the place.
+
+**Why? (my target)** and **Known issues** do the same as `/c why` and `/c known`.
+
+If we already know about a problem in one of the quests you track, the quest tracker shows a
+short note about it, with what you can do meanwhile.
 
 ## Report a bug
 
@@ -54,6 +86,17 @@ between reports, and a limit per hour).
 If the Field Kit can't reach the server, the bottom line says so, and your report goes through the
 game's own Report a Bug message instead. It still reaches us.
 
+## A problem you reported is fixed: please check it
+
+When a problem you reported is fixed and the fix is on the server, the **Report a bug** page
+says so in orange, and the Field Kit's entry in the Interface Menu lights up. **My reports** lists
+the report as *fixed, please check it*, with three buttons:
+
+- **Take me there**: a pin on your map and the arrow to the quest;
+- **Works now**: closes the report; we send you a short thank-you mail;
+- **Still broken**: type what still happens in the box that opens, and press **Send**. The
+  report goes back to the developers with your words.
+
 ## For testers
 
 Testers (accounts the server lets use test commands) also see a **Tester** page. Other players
@@ -69,6 +112,10 @@ don't see it, and the server refuses its requests from them anyway.
   page in again. Nothing is stored on the server.
 - **Quick actions:** ask *why* about your target, kill your target, revive yourself, go to the next
   step, go to a creature by its id, set your level.
+- **Teleport there** appears next to *Take me there* on the Quests page and in My reports, for
+  accounts allowed to teleport.
+- **My reports** also lists the bugs the developers marked for a retest, each with **Set it up**:
+  the quest reset, your level raised to it, the quest given and you at its giver.
 
 Each of these is a command you can type too:
 
@@ -82,7 +129,14 @@ Each of these is a command you can type too:
 | Next step | `/c tp next` |
 | Go to NPC | `/c tp npc <creature id>` |
 | Set level | `/c character level <level>` |
-| My reports | `/c bug status` |
+| My reports | `/c bug status` (or `/c bug list`); the ones to check: `/c bug retest` |
+| Why isn't this working? (a quest or a step) | `/c why quest <id> [step]` |
+| Why? (my target) | `/c why` with a target |
+| Known issues | `/c known` |
+| Take me there | the "Where to go" line of `/c why quest` |
+| Works now / Still broken | `/c bug confirm <n>` / `/c bug reopen <n> <your words>` |
+| Teleport there | `/c tp quest <id>` or `/c tp next <id>` |
+| Set it up (a retest) | `/c quest setup <id> reset level add go` |
 
 ## Something wrong?
 

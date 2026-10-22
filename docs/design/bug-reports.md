@@ -59,8 +59,15 @@ is per player and ends with the connection. The server asks short questions; the
 | `!bug the vendor ate my money` | Free text: kept as the description (at any step, also first thing) |
 | `!bug yes` | Sends a report the rate limit held back, once the wait is over |
 | `!bug cancel` | Stop; nothing is sent |
-| `!bug status` | The player's latest reports and where they stand |
+| `!bug status` (or `list`) | The player's latest reports and where they stand; a fix to check says how to answer it |
+| `!bug confirm 12` | A fixed report works now: recorded, closed with thanks ("The retest queue") |
+| `!bug reopen 12 <words>` | A fixed report still fails: reopened with the player's words |
+| `!bug retest` | The retest queue: the player's fixes to check; testers also the beads labelled `retest` |
 | `!bug help` | A four-line reminder |
+
+The quest list offers the quests the player tracks first, marked "(the quest you track)", and
+before them the quest the player last asked `/c why quest` about; a report about that quest
+keeps the step and the answer in its context (`"tracker"`: `origin` `why`, `objective`, `why`).
 
 One free-text description (500 characters, the same limit as the client's window). There is no
 confirm step: once the words are in and every question is answered the report is sent, and the
@@ -112,6 +119,10 @@ that asks what `!bug` asks (area, quest and problem, ability, creature, words) a
 through the same `Reports.file/3`, as source `field_kit`, and answers with the report's number;
 a status change later reaches the window as a push. The add-on is optional: `!bug` (`/c bug`) does
 everything it does.
+
+A report started from the add-on's quest tracker entries or its Quests page (`bug.submit` with
+`origin` `tracker` and `objective`) carries the step and the server's own "why" answer, computed
+when it is filed (never text from the add-on), in the context under `"tracker"`.
 
 `ClientIncidentReport` (0x06C5) is the **Report Player** window, not a bug report (spam, bot,
 cheat, AFK about another player). It is decoded and put on the event stream as `player.reported`
@@ -189,7 +200,10 @@ Not captured: chat contents (the report text is the only text), whispers, e-mail
 `bug_reports` (migration `20261020090000_create_bug_reports.exs`, `BezgelorDb.BugReports`):
 account and character ids (no foreign keys, the report outlives a deleted character), source,
 area, issue, client subcategory, quest, target creature, ability, description, world and zone,
-the context, `status`, `bead_id`, `bead_status`, `reply_note`, `notified_status`, timestamps.
+the context, `status`, `bead_id`, `bead_status`, `reply_note`, `notified_status`, timestamps; for
+the retest queue `fixed_at`, `fix_commit` (from the bead) and `player_verdict`, `player_note`,
+`verdict_at`, `verdict_synced_at` (the player's check of a fix). `tracker_issues` holds the beads
+marked `known-issue` or `retest` (below).
 
 Status, in the player's words (`BezgelorDb.Schema.BugReport.status_text/1`): `received` (stored),
 `filed` (a bead exists, "with the developers"), `confirmed`, `fixed`, `wont_fix` ("closed, we will
@@ -247,6 +261,94 @@ the repository's tracker.
 A bead comment starting `Reply to player:` is appended to the mail, so staff can say a sentence
 of their own. Write it for a player: short, plain, no ids.
 
+The full run, in order (`BezgelorWorld.BugReport.Sync`): the players' verdicts on fixes go to the
+tracker first (so the list read next sees a reopened bead), then file, mirror, reply as above,
+then the beads marked for players or testers are read into `tracker_issues` (below).
+
+## Known issues (`known-issue`)
+
+A bead staff mark for players is shown to them where they are: on the quest in the Field Kit's
+tracker entries and Quests page, in `/c known` and at the end of `/c why quest`
+(`BezgelorWorld.BugReport.KnownIssues`). The game never reads the tracker; the sync job writes
+what it may show into `tracker_issues` (migration `20261026090000_bug_retest_and_known_issues.exs`,
+`BezgelorDb.Schema.TrackerIssue`) and replaces the rows on every run, so a label taken off or a
+bead closed disappears at the next run.
+
+**To make a bead a known issue** (any bead, a player report or not):
+
+```
+br update <id> --add-label known-issue --add-label quest-3480          # the quest (several allowed)
+br update <id> --add-label objective-767                               # optional: one step (QuestObjective id)
+br comments add <id> "Known issue: The yetis in the cave may not count for you."
+br comments add <id> "Workaround: Leave the cave and come back, then kill them again."
+br comments add <id> "GM workaround: /c quest complete 3480"            # shown only to accounts that may change quests
+```
+
+* Shown while the bead is open (open, in progress, deferred); closing it takes it away.
+* Only the **last** comment of each prefix is used (`Known issue:`, `Workaround:`,
+  `GM workaround:`), up to 600 characters. No other text of the bead leaves the tracker: not its
+  title, description, labels or other comments, and not the bead id (it stays on the server).
+  Without a `Known issue:` comment players read a standard sentence ("We know about a problem
+  with this quest and are working on it.").
+* A step is named by its QuestObjective id (the bead description of a player report lists them,
+  `objective 767`); the game shows it as the tracker's step number.
+* Write for a player: short, plain, no ids, no internal names. `GM workaround:` may name commands.
+
+## The retest queue (`retest`): reported, fixed, confirmed
+
+A report counts as **fixed for the player** once its bead is closed as fixed (the table above)
+**and** the running server has the fix (`BezgelorWorld.BugReport.Deploy`):
+
+1. **The fixing commit, when the close reason names one.** The sync job mirrors the bead's
+   `closed_at` into `bug_reports.fixed_at` and the first word of 7 to 40 hex digits with a digit
+   and a letter in the close reason into `fix_commit` (`Fixed: objective 767 counts (4f2a9c1)`).
+   When the server knows the commit it runs from (read at start, `git rev-parse --short HEAD`),
+   `git merge-base --is-ancestor <fix> <running>` decides, yes or no.
+2. **Otherwise, closed and restarted since.** No commit named, no git (a release), or a commit git
+   does not know: the fix counts as deployed when the server started after the bead was closed.
+
+So name the commit when you close: `br close <id> --reason "Fixed: <what changed> (<commit>)"`.
+
+Where a report stands is derived, never stored (`BezgelorWorld.BugReport.Retest.state/2`):
+
+| state | when | the player sees |
+|---|---|---|
+| `check` | fixed, deployed, no verdict since the fix | "fixed, please check it" |
+| `awaiting_deploy` | fixed, not in this server yet | "fixed, coming with the next server update" |
+| `works` | the player said it works (after the fix) | "fixed, you confirmed it works" |
+| `reopened` | the player said it still happens (after the fix) | "reopened with your words" |
+
+**The player is told** at login (one chat line with the login notices, `BezgelorWorld.Notices`),
+at once when a fix already in the server lands while they play (a chat line from the sync, and
+the Field Kit's `bug.status` push), in `/c bug list` and the Field Kit's My reports. The fixed
+mail is sent as before, when the bead closes.
+
+**The player answers** (only their own reports; another account's number is "not found"):
+
+* *Works now* (`/c bug confirm <n>`, `bug.confirm`): `player_verdict` `works`. The next sync
+  mails "Thank you for checking" once (`notified_status` `verified`, which also counts as told
+  about the fix) and adds `Player checked the fix in game (report <n>): it works now.` to the bead.
+* *Still broken* (`/c bug reopen <n> <words>`, `bug.reopen`, 1 to 300 characters):
+  `player_verdict` `still_broken` with the words. The next sync adds the words to the bead (the
+  character's name replaced by `<player>`), reopens it and takes its `fixed` label off; the
+  mirror then shows the report as with the developers again, and the next decision is mailed
+  again (`notified_status` `reopened`). Fixed again later (a newer `closed_at`), the player is
+  asked again: a verdict counts only for the fix it answered.
+
+Nothing needs cleaning up: a verdict is a few columns of the report, synced once
+(`verdict_synced_at`).
+
+**Testers** (accounts that may run `/c quest setup`, quests.modify) also see, in `/c bug retest`
+and the Field Kit's My reports, the beads labelled `retest`, each with the quest setup that gets
+them there (`/c quest setup <id> reset level add go`, one click in the Field Kit):
+
+```
+br update <id> --add-label retest --add-label quest-5960
+br comments add <id> "Retest: Kill three Skeech in the burrow, then hand the quest in."
+```
+
+Only the last `Retest:` comment is shown (to testers), never the bead's own text.
+
 ## What staff do with a bead (triage)
 
 `mix bezgelor.bugs.triage [--all] [--delta PATH]` lists the player-report beads nobody has looked
@@ -271,7 +373,10 @@ Triaging one group:
    * *Confirmed*: `br update <id> --add-label confirmed`. If it needs discussion outside the
      tracker, file a GitHub issue and put its number in a bead comment.
    * *Fixed*: fix it with a test, then `br update <id> --add-label fixed` and
-     `br close <id> --reason "Fixed: <what changed, commit>"`.
+     `br close <id> --reason "Fixed: <what changed> (<commit>)"`. The commit decides when the
+     player is asked to check it ("The retest queue").
+   * *Known issue* (players should know while it is open): see "Known issues"; add
+     `known-issue`, the `quest-<id>` label and a `Known issue:` comment.
    * *Won't fix*: `br close <id> --reason "Won't fix: <why>"` (label `wontfix`).
    * *Duplicate*: `br update <id> --add-label duplicate`,
      `br close <id> --reason "Duplicate of <other bead>"`, and link them with `br dep add`.
@@ -300,10 +405,10 @@ Triaging one group:
 
 | | |
 |---|---|
-| `apps/bezgelor_db` | migration, `Schema.BugReport`, `BugReports` |
+| `apps/bezgelor_db` | migrations, `Schema.BugReport`, `Schema.TrackerIssue`, `BugReports` |
 | `apps/bezgelor_protocol` | `ClientReportBug`, `ClientIncidentReport`, the two one-line hooks (casts, target) |
-| `apps/bezgelor_world/lib/bezgelor_world/bug_report/` | `Conversation`, `Chat`, `Context`, `Reports`, `Activity`, `LogBuffer`, `Br`, `Bead`, `Status`, `Sync`, `Syncer`, `Replies`, `Triage`, `Categories`, `Supervisor` |
+| `apps/bezgelor_world/lib/bezgelor_world/bug_report/` | `Conversation`, `Chat`, `Context`, `Reports`, `Activity`, `LogBuffer`, `Br`, `Bead`, `Status`, `Sync`, `Syncer`, `Replies`, `Triage`, `Categories`, `Supervisor`, `KnownIssues`, `Retest`, `Deploy` |
 | `apps/bezgelor_world/lib/bezgelor_world/handler/bug_report_handler.ex` | the two client windows |
 | `apps/bezgelor_world/lib/mix/tasks/` | `bezgelor.bugs.sync`, `bezgelor.bugs.triage` |
 | `apps/bezgelor_portal` | `Admin.BugReportsLive`, the dashboard list |
-| tests | `bug_report/*_test.exs`, `e2e/bug_report_session_test.exs` (world); `bug_reports_test.exs` (db); `report_windows_test.exs` (protocol); `bug_reports_live_test.exs` (portal) |
+| tests | `bug_report/*_test.exs` (with `retest_test.exs`; the sync against a real `br` in `sync_test.exs`), `why/quest_chat_test.exs`, `notices_test.exs`, `e2e/bug_report_session_test.exs` (world); `bug_reports_test.exs` (db); `report_windows_test.exs` (protocol); `bug_reports_live_test.exs` (portal) |
