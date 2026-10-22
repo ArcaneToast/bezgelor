@@ -119,18 +119,18 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
-| 2 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
-| 3 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
-| 4 | Medic | stopped at 6 | not run yet | 2 | 27 |
-| 5 | Stalker | stopped at 6 | not run yet | 2 | 27 |
+| 1 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
+| 2 | Warrior | stopped at 6 | 15 in 2 h 25 min | 13 | 212 |
+| 3 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
+| 4 | Spellslinger | stopped at 6 | 15 in 3 h 3 min | 34 | 223 |
+| 5 | Medic | stopped at 6 | not run yet | 2 | 27 |
 | 6 | Esper | stopped at 6 | not run yet | 8 | 31 |
 
 ### Awards
 
-* **Fastest to 15:** Warrior (Dominion), in 2 h 25 min. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Fastest to 15:** Stalker (Dominion), in 1 h 57 min. [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Most kills:** Engineer (Dominion), 420 kills. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Fewest deaths (on a run that reached 15):** Engineer (Dominion), 9 deaths. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 4 deaths. [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Quest machine:** Spellslinger (Dominion), 193 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 424776 damage. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Healer of the round:** Spellslinger (Dominion), 38366 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
@@ -143,8 +143,8 @@ The ability that did the most damage in total was Pulse Blast - Damage, with 424
 The best critical-hit rate was Warrior, at 8% of 8983 hits.
 Skeech Scratcher won the most fights against the bots, 4 of them.
 The quest that took longest was Skeech Incursion , at 11 min (Spellslinger, Dominion).
-The fastest level-up was Engineer (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 737 quests completed, 1659 creatures killed, 10.5 h played.
+The fastest level-up was Stalker (Dominion), from level 3 to 4 in 3 min.
+Across these runs: 925 quests completed, 2058 creatures killed, 12.4 h played.
 
 ## Levels 15–30
 
