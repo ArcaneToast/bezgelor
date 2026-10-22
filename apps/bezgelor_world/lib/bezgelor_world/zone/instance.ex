@@ -3549,8 +3549,9 @@ defmodule BezgelorWorld.Zone.Instance do
             {:damage, _target, _amount} = damage, state ->
               apply_state_action(state, aura.caster_guid, damage)
 
-            {:heal, target, amount}, state ->
-              heal_player(state, target, amount, aura.caster_guid)
+            # A player or a friendly creature (a HoT on M.A.C. of the Combat Training Room).
+            {:heal, _target, _amount} = heal, state ->
+              apply_state_action(state, aura.caster_guid, heal)
 
             {:heal_threat, healer, target, threat}, state ->
               HealThreat.apply(state, healer, target, threat)

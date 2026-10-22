@@ -19,9 +19,20 @@ defmodule BezgelorWorld.Combat.HealCreatureTest do
   end
 
   # {class, name, Spell4Base of a heal that is slotted at level 8}
-  for {class, name, base} <- [{3, "Esper", 19_030}, {4, "Medic", 16_336}, {7, "Spellslinger", 23_418}] do
+  for {class, name, base} <- [
+        {3, "Esper", 19_030},
+        {4, "Medic", 16_336},
+        {7, "Spellslinger", 23_418}
+      ] do
     test "#{name}: the level 6-9 heal ability heals a friendly creature", ctx do
-      player = enter_player(ctx.zone, 1, position: @pos, class: unquote(class), level: 8, health: 5_000, faction: 167)
+      player =
+        enter_player(ctx.zone, 1,
+          position: @pos,
+          class: unquote(class),
+          level: 8,
+          health: 5_000,
+          faction: 167
+        )
 
       mac =
         spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0),
@@ -49,12 +60,79 @@ defmodule BezgelorWorld.Combat.HealCreatureTest do
     end
   end
 
+  # Report 58 (2026-10-22, Combat Training Room): "Mending probes spawned - appeared to heal me -
+  # but didn't attach to allies and heal them." Mending Probes (Spell4Base 25530, tier 1 Spell4
+  # 41333) proxies its HoT (41334: Heal every 2 s for 12 s) at the caster and at the units of its
+  # telegraph (TelegraphDamage 2312, a 21.2 m square round the caster); the HoT lands on the
+  # allies among them. Its ticks on a creature were dropped: the zone healed players only.
+  test "Medic: Mending Probes attaches to the allies round the medic and heals them over time",
+       ctx do
+    medic =
+      enter_player(ctx.zone, 3, position: @pos, class: 4, level: 8, health: 5_000, faction: 167)
+
+    hurt = fn guid ->
+      :ok = Instance.update_creature(ctx.zone, guid, &put_in(&1.entity.health, 500))
+    end
+
+    mac = fn d ->
+      spawn_creature(ctx.world_id, ahead(@pos, 0.0, d),
+        creature_id: 70_967,
+        level: 8,
+        health: 2_000,
+        faction: 171
+      )
+    end
+
+    near = for d <- [3.0, 6.0, 9.0], do: mac.(d)
+    # Out of the probes' reach: it gets back only what any creature does by itself.
+    control = mac.(40.0)
+    # An enemy beside the medic (Dominion, 166) is in the square, but not an ally.
+    enemy =
+      spawn_creature(ctx.world_id, ahead(@pos, 0.0, 2.0), level: 8, health: 2_000, faction: 166)
+
+    Enum.each([control, enemy | near], hurt)
+
+    cast(ctx.zone, medic, 25_530, medic)
+
+    assert eventually(
+             fn -> Enum.all?(near, &probed?(ctx.zone, &1)) end,
+             3_000,
+             "the probes did not attach to the allies"
+           )
+
+    assert hot?(zone_state(ctx.zone).player_info[medic][:auras]),
+           "the probes are not on the medic"
+
+    refute probed?(ctx.zone, control)
+    refute probed?(ctx.zone, enemy), "an enemy has probes"
+
+    # And they heal: each ally gains more than the control.
+    assert eventually(
+             fn ->
+               baseline = creature(ctx.zone, control).entity.health
+               Enum.all?(near, &(creature(ctx.zone, &1).entity.health > baseline))
+             end,
+             8_000,
+             "the probes did not heal the allies"
+           )
+  end
+
+  defp probed?(zone, guid), do: hot?(Map.get(creature(zone, guid), :auras))
+
+  defp hot?(auras), do: Enum.any?(Map.values(auras || %{}), &(&1[:spell4_id] == 41_334))
+
   test "a heal doesn't reach a creature the caster can attack", ctx do
     # Faction 171 is hostile to Dominion players (166).
-    player = enter_player(ctx.zone, 2, position: @pos, class: 3, level: 8, health: 5_000, faction: 166)
+    player =
+      enter_player(ctx.zone, 2, position: @pos, class: 3, level: 8, health: 5_000, faction: 166)
 
     enemy =
-      spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0), creature_id: 70_967, level: 8, health: 2_000, faction: 171)
+      spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0),
+        creature_id: 70_967,
+        level: 8,
+        health: 2_000,
+        faction: 171
+      )
 
     :ok = Instance.update_creature(ctx.zone, enemy, &put_in(&1.entity.health, 500))
     cast(ctx.zone, player, 19_030, enemy)

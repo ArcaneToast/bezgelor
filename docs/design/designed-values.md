@@ -2208,7 +2208,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/objective_rules.ex` `@scripted_dummies`. Status: designed.
 - **A heal reaches a living creature the caster cannot attack** (M.A.C. in the
   Combat Training Room); before, heals landed on players only. Where:
-  `spell/support_effects.ex` `healable?/2`. Status: designed (#103).
+  `spell/support_effects.ex` `healable?/2`. Status: designed (#103). Its heals over
+  time do too: a HoT's ticks on a creature (Mending Probes' 41334 on M.A.C.) are
+  applied as an instant heal is (`Creatures.heal/3`); before, the zone ran them
+  through the players' heal and dropped them (report 58, 2026-10-22). Where:
+  `zone/instance.ex` `run_periodic_auras/2`.
 
 - **A quest is refused while one of its exclusive alternatives is active or
   done** (Quest2 `questIdExclusionPreq0-2`; Accepted, Achieved or Completed

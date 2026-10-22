@@ -266,11 +266,16 @@ defmodule BezgelorCore.Telegraph do
 
   # -- maths (NexusForever MathsExtensions / Telegraph helpers) ----------------
 
+  # Ray casting along +x. An edge counts when its ends lie on either side of the point's z, one
+  # end on the line counting as below it (the half-open rule): NexusForever's strict test on both
+  # ends counts no edge at a corner on the point's z line, so a square turned 45 degrees round a
+  # caster facing along an axis (Mending Probes' TelegraphDamage 2312: its corners then lie on the
+  # caster's x and z lines) missed every unit due east or west of it on exactly the caster's z.
   defp point_inside_polygon?(polygon, {px, _py, pz}) do
     polygon
     |> Enum.zip(tl(polygon) ++ [hd(polygon)])
     |> Enum.reduce(false, fn {{cx, _, cz}, {nx, _, nz}}, inside ->
-      crosses = (cz > pz and nz < pz) or (cz < pz and nz > pz)
+      crosses = cz > pz != nz > pz
 
       if crosses and px < (nx - cx) * (pz - cz) / (nz - cz) + cx,
         do: not inside,

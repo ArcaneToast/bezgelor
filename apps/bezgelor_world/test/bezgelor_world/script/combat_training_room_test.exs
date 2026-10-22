@@ -9,6 +9,9 @@ defmodule BezgelorWorld.CombatTrainingRoomTest.Spawner do
   def on_signal(:heal_to_full, creature_id, _ctx),
     do: [{:set_health, {:creature_id, creature_id}, {:pct, 100}}]
 
+  def on_signal(:set_health, {creature_id, pct}, _ctx),
+    do: [{:set_health, {:creature_id, creature_id}, {:pct, pct}}]
+
   def on_signal(_name, _data, _ctx), do: :ok
 end
 
@@ -263,8 +266,8 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
     defp quest(id, objectives),
       do: %{id: id, state: 1, flags: 0, objectives: objectives, reset: nil}
 
-    defp objective_update do
-      assert_receive {:sent, :server_quest_objective_update, data, _}, 3_000
+    defp objective_update(timeout \\ 3_000) do
+      assert_receive {:sent, :server_quest_objective_update, data, _}, timeout
       {:ok, quest_id, r} = PacketReader.read_bits(PacketReader.new(data), 15)
       {:ok, index, r} = PacketReader.read_uint32(r)
       {:ok, completed, _} = PacketReader.read_uint32(r)
@@ -382,6 +385,58 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
                end,
                3_000
              )
+    end
+  end
+
+  describe "a Medic in the Healing room" do
+    setup do
+      MemoryStore.reset(7701)
+      on_exit(fn -> MemoryStore.reset(7701) end)
+
+      zone =
+        start_zone(
+          scripts: [
+            {:map, :all, CombatTrainingRoom, nil},
+            {:map, :all, Spawner, nil},
+            {:creature, [70_966, 70_967], Healing, nil}
+          ]
+        )
+
+      {:ok, zone: zone}
+    end
+
+    # Report 58 (2026-10-22): the probes healed the Medic and not M.A.C. Mending Probes (25530)
+    # puts its HoT (41334) on the allies in its square round the caster; M.A.C. due east on the
+    # caster's own z (as the room's M.A.C.s stand on the arrival's z) is in it, its ticks heal a
+    # creature, and M.A.C. healed to full by them credits "heal M.A.C. to full health" (10043
+    # objective 1).
+    test "Mending Probes heals M.A.C. to full and credits the healing objective", %{zone: zone} do
+      MemoryStore.save_quest(7701, quest(10_043, [1, 0]))
+
+      medic =
+        enter(zone, connection(),
+          position: {200.0, -118.0, -243.0},
+          character: %{level: 6, class: 4}
+        )
+
+      :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_967, {206.0, -118.0, -243.0}}])
+
+      assert eventually(
+               fn -> match?([_], creatures_of(zone, 70_967, {206.0, -118.0, -243.0}, 5.0)) end,
+               3_000
+             )
+
+      # Nearly full, so that the first ticks fill him (the Healing script hurts him to 25% first).
+      Process.sleep(300)
+      :ok = trigger(zone, "Spawner", :on_signal, [:set_health, {70_967, 97}])
+
+      BezgelorWorld.Zone.Instance.cast_spell(zone, medic, %{
+        spell4_base_id: 25_530,
+        target_id: medic,
+        client_cast_id: 1
+      })
+
+      assert %{quest_id: 10_043, index: 1, completed: 1} = objective_update(8_000)
     end
   end
 

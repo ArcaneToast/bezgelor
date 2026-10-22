@@ -65,6 +65,36 @@ defmodule BezgelorCore.TelegraphTest do
     refute Telegraph.inside?(rect, {0.0, 6.0, -5.0}, 0.0)
   end
 
+  # Report 58 (2026-10-22): Mending Probes' TelegraphDamage 2312, a 21.2 m square turned 45
+  # degrees round the caster, has its corners on the caster's x and z lines. A unit due east or
+  # west of the caster on exactly its z (M.A.C. of the Combat Training Room stands on the
+  # arrival's z) lies on the line through two corners, which the ray test counted wrongly.
+  test "a square turned 45 degrees takes units on the lines through its corners" do
+    td = %{
+      damageShapeEnum: 2,
+      param00: 21.2,
+      param01: 20.0,
+      param02: 21.2,
+      yPositionOffset: -7.5,
+      rotationDegrees: 45.0
+    }
+
+    t = Telegraph.new(td, {200.0, -118.0, -243.0}, 0.0)
+
+    for p <- [
+          {206.0, -118.0, -243.0},
+          {194.0, -118.0, -243.0},
+          {200.0, -118.0, -249.0},
+          {200.0, -118.0, -237.0},
+          {203.0, -118.0, -243.0}
+        ],
+        do: assert(Telegraph.inside?(t, p, 0.0), inspect(p))
+
+    # Its corners are 30 m out on those lines.
+    refute Telegraph.inside?(t, {232.0, -118.0, -243.0}, 0.0)
+    refute Telegraph.inside?(t, {200.0, -118.0, -275.0}, 0.0)
+  end
+
   test "position offsets move the telegraph forward" do
     t = Telegraph.new(%{damageShapeEnum: 0, param00: 1.0, zPositionOffset: 3.0}, @origin, 0.0)
     assert Telegraph.inside?(t, ahead(3.0), 0.0)
@@ -86,7 +116,13 @@ defmodule BezgelorCore.TelegraphTest do
   end
 
   test "a cross hits both arms of its X and not the diagonals (Thunder Cross, TelegraphDamage 1854)" do
-    t = Telegraph.new(%{damageShapeEnum: 3, param00: 10.0, param01: 10.0, param02: 34.0}, @origin, 0.0)
+    t =
+      Telegraph.new(
+        %{damageShapeEnum: 3, param00: 10.0, param01: 10.0, param02: 34.0},
+        @origin,
+        0.0
+      )
+
     assert Telegraph.inside?(t, ahead(15.0), 1.0)
     assert Telegraph.inside?(t, {15.0, 0.0, 0.0}, 1.0)
     assert Telegraph.inside?(t, {3.0, 0.0, 14.0}, 1.0)
