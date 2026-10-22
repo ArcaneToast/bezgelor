@@ -1630,10 +1630,29 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   passenger spell): on the spot for the takeoff (`taxi_takeoff_ms`, 2 s), the
   climb to the route's start at `taxi_vertical_speed` (5 u/s), the route at the
   **taxi speed** (`taxi_flight_speed`, 30 u/s; the client spline's own node
-  delays kept), then the taxi's landing and leave order at the route's
-  `destination` (the goodbye packet, StandState 0, off the platform, out of the
-  seat, the copy's death state and removal, movement control back). A logout
-  mid-ride saves the destination, as a taxi flight does. The 10 vehicles of
+  delays kept), then the end of the route at its `destination`. **The end of
+  the route** is not the taxi's (owner report on 4767, 2026-10-21: the Stinger
+  "touched the landing pad diagonally, waited/froze for a few seconds then
+  exploded": it came down still facing along Spline2 5470's last segment, a
+  38 m dive onto Tempest Refuge's platform, waited the taxi model's 3.4 s
+  landing, then got the taxi's exit, a death state, which on the Stinger's own
+  model is its death). The copy is a quest vehicle (`kind: :quest_vehicle`):
+  (1) it turns to the route's `destination_yaw`, level, on the way down: a
+  blended SetRotation alone, **3 s** before a route that ends on the
+  destination ends (`vehicle_route_turn_ms`; the client keeps a unit's
+  rotation apart from its position, ServerEntityCommand's command switch
+  0x1405b4ab0, so the spline goes on), or as the descent starts when the
+  destination is below the route's end (the Fire Suppressor's); (2) at the
+  touchdown the goodbye packet and StandState 0, and **0.5 s** later
+  (`vehicle_route_set_down_ms`) the rider off the platform, out of the seat,
+  movement control back; (3) no death state: the copy stays parked, empty, for
+  **3 s** (`vehicle_route_park_ms`), then a plain ServerEntityDestroy. Taxis
+  (`Zone.TaxiVehicle`, `kind: :taxi`) keep their landing and exit. No client
+  field says how a vehicle leaves: UnitVehicle has seats, postures, takeoff
+  and landing sounds (none on these vehicles' rows) and water effects;
+  Creature2 has no despawn or exit effect for them. How long the client takes
+  to blend the turn, the turn's timing, the beat and the parking are ours. A
+  logout mid-ride saves the destination, as a taxi flight does. The 10 vehicles of
   the 1-15 quests all have a client spline (derived, the generator's rule
   `spline`: an unused Spline2 that starts within 30 m of the vehicle and ends
   within 30 m of the quest's receiver, an objective marker or a following
@@ -1646,8 +1665,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the highest terrain within 20 m (`guess` records); none does today. A Taxi
   with no route (the Greenbough Guardian waiting at Woodhaven, 47728) keeps the
   5 s standing ride. Ours, not the client's: flying it at all as a taxi flight
-  (the copy, the takeoff and landing animations of Mount_Taxi.m3's StandStates,
-  the copy's exit), the speed (the Spline2 tables have no speed: frameTime is
+  (the copy, the takeoff and landing StandStates of Mount_Taxi.m3 sent to
+  other models, how the copy ends: above), the speed (the Spline2 tables have no speed: frameTime is
   distance), where the rider gets off (the spline's last travelled node,
   brought down onto the units standing below when it hovers more than 3 m above
   them: the Fire Suppressor's ends 8.6 m above the shrine), and that the rider
@@ -1658,7 +1677,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Stinger's bombing run?). Where: `tools/vehicle_routes/generate.py`,
   `priv/data/vehicle_routes.json`, `vehicle_routes.ex`, `zone/instance.ex`
   `ride_route/5`, `BezgelorProtocol.Connection` `{:vehicle_route, flight}`,
-  `TaxiFlight` (designed path hops). Status: guess.
+  `TaxiFlight` (designed path hops, `@turn_ms`), `Zone.TaxiVehicle`
+  (`@route_set_down_ms`, `@route_park_ms`). Status: guess.
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
   `datacubeId` or `datacubeVolumeId` and no activate spell is used with
   ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):
