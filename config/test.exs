@@ -82,12 +82,15 @@ config :bezgelor_world, guild_bank_requires_banker: false
 
 # A taxi's takeoff, landing and exit animations (2 s, 3.4 s and 1.3 s in the
 # game) are waited for in a few milliseconds, and it climbs and comes down 20
-# times faster; the tests check the packets' order.
+# times faster; so are a quest vehicle's set-down beat and parking (0.5 s and
+# 3 s); the tests check the packets' order.
 config :bezgelor_world,
   taxi_takeoff_ms: 60,
   taxi_landing_ms: 60,
   taxi_vanish_ms: 60,
-  taxi_vertical_speed: 100.0
+  taxi_vertical_speed: 100.0,
+  vehicle_route_set_down_ms: 60,
+  vehicle_route_park_ms: 60
 
 config :logger, level: :warning
 

@@ -51,6 +51,20 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   A player who arrives mid-flight gets the taxi with its passenger
   (`introduce/1`); a passenger who leaves the zone (logout) takes the taxi
   with it (`removed/1`).
+
+  **A quest vehicle** flying its route (`BezgelorWorld.VehicleRoutes`, `kind:
+  :quest_vehicle`: the Stinger, the Fire Suppressor, the Hoverbikes, the tours)
+  is a copy of a world vehicle, also an EntityType 9 unit, but its model is not
+  the taxi's: its death is its own (the Stinger's an explosion), not an exit.
+  It ends its route differently (designed, docs/design/designed-values.md,
+  "Quest vehicles fly a route"):
+
+    * it has turned to the destination's facing on the way down
+      (`BezgelorProtocol.TaxiFlight`), and `touchdown/3` keeps that facing;
+    * it doesn't wait for the taxi model's landing: the passenger gets off
+      `vehicle_route_set_down_ms` after the touchdown (`landing_waits/2`);
+    * no death state: it stays parked, empty, for `vehicle_route_park_ms`,
+      then goes with a plain ServerEntityDestroy (`land/1`, `vanish_ms/1`).
   """
 
   alias BezgelorProtocol.Packets.World.{
@@ -69,6 +83,10 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   # the model's timeline, Default_Death 30000-31233 ms.
   @landing_ms 3_400
   @vanish_ms 1_300
+  # A quest vehicle (designed): a beat between its touchdown and the passenger
+  # getting off, and how long it stays parked after.
+  @route_set_down_ms 500
+  @route_park_ms 3_000
 
   @type t :: %{
           required(:guid) => non_neg_integer(),
@@ -81,10 +99,17 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
           required(:position) => {float(), float(), float()},
           required(:rotation) => {float(), float(), float()},
           required(:stand_state) => non_neg_integer(),
+          required(:kind) => kind(),
           optional(:landing) => %{position: tuple(), rotation: tuple() | nil}
         }
 
   @type outbound :: Vehicles.outbound()
+
+  @typedoc """
+  A flight-path taxi (`:taxi`, the default) or a quest vehicle flying its route
+  (`:quest_vehicle`, `BezgelorWorld.VehicleRoutes`).
+  """
+  @type kind :: :taxi | :quest_vehicle
 
   @doc """
   How long the landing plays before the passenger gets off (config
@@ -101,6 +126,25 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   def vanish_ms, do: Application.get_env(:bezgelor_world, :taxi_vanish_ms, @vanish_ms)
 
   @doc """
+  How long `taxi` stays after its passenger gets off before it is removed: a
+  taxi's exit (`vanish_ms/0`), or a quest vehicle parked (config
+  `vehicle_route_park_ms`, 3 s).
+  """
+  @spec vanish_ms(t()) :: non_neg_integer()
+  def vanish_ms(%{kind: :quest_vehicle}),
+    do: Application.get_env(:bezgelor_world, :vehicle_route_park_ms, @route_park_ms)
+
+  def vanish_ms(_taxi), do: vanish_ms()
+
+  @doc """
+  The beat between a quest vehicle's touchdown and its passenger getting off
+  (config `vehicle_route_set_down_ms`, 0.5 s).
+  """
+  @spec route_set_down_ms() :: non_neg_integer()
+  def route_set_down_ms,
+    do: Application.get_env(:bezgelor_world, :vehicle_route_set_down_ms, @route_set_down_ms)
+
+  @doc """
   A taxi `guid` for `player` (`%{guid, position, rotation}`) from a vehicle
   (`BezgelorWorld.Taxi.vehicle/1`), and the packets that create it, seat
   the player and take off.
@@ -115,6 +159,7 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
       display_info: Map.get(vehicle, :display_info) || 0,
       faction: Map.get(vehicle, :faction) || 0,
       passenger_spell4_id: Map.get(vehicle, :passenger_spell4_id),
+      kind: Map.get(vehicle, :kind) || :taxi,
       position: player.position,
       rotation: player.rotation || {0.0, 0.0, 0.0},
       # The takeoff below.
@@ -130,10 +175,18 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   @doc """
   The taxi starts down onto the end of its route: the driver's goodbye to the
   passenger, still seated. The taxi remembers where its passenger gets off
-  (`position`, `rotation`) for `land/1`. Its landing is `set_down/1`.
+  (`position`, `rotation`) for `land/1`. Its landing is `set_down/1`. A quest
+  vehicle has turned to `rotation` on the way down: it faces that way from
+  now on.
   """
   @spec touchdown(t(), tuple(), tuple() | nil) :: {t(), outbound()}
   def touchdown(taxi, position, rotation) do
+    taxi =
+      case {taxi, rotation} do
+        {%{kind: :quest_vehicle}, {_, _, _}} -> %{taxi | rotation: rotation}
+        _ -> taxi
+      end
+
     {Map.put(taxi, :landing, %{position: position, rotation: rotation}),
      [{:player, %ServerTaxiLanding{}}]}
   end
@@ -160,6 +213,17 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
     {max(descent_ms - landing, 0), max(descent_ms, landing)}
   end
 
+  @doc """
+  `landing_waits/1` for `taxi`. A quest vehicle's model has no taxi landing to
+  wait for: `set_down/1` as it touches down, and the passenger off
+  `route_set_down_ms/0` later.
+  """
+  @spec landing_waits(t(), non_neg_integer()) :: {non_neg_integer(), non_neg_integer()}
+  def landing_waits(%{kind: :quest_vehicle}, descent_ms),
+    do: {descent_ms, descent_ms + route_set_down_ms()}
+
+  def landing_waits(_taxi, descent_ms), do: landing_waits(descent_ms)
+
   @doc "Is the taxi landing (`touchdown/3` done)?"
   @spec landing?(t()) :: boolean()
   def landing?(taxi), do: Map.has_key?(taxi, :landing)
@@ -168,6 +232,8 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
   The landing has played: the passenger off the platform at its destination
   (`touchdown/3`'s, else the taxi's position), out of its seat, the taxi's
   exit, and the passenger's movement control back. The taxi itself goes with
+  `vanish/1`. A quest vehicle has no exit: no death state (on its own model
+  the death plays as such: the Stinger explodes); it stays parked until
   `vanish/1`.
   """
   @spec land(t()) :: outbound()
@@ -184,14 +250,17 @@ defmodule BezgelorWorld.Zone.TaxiVehicle do
          commands: TaxiFlight.off_vehicle_commands(position, rotation || taxi.rotation)
        }}
 
+    exit =
+      if Map.get(taxi, :kind) == :quest_vehicle,
+        do: [],
+        else: [{:all, %ServerEntityDeathState{unit_id: taxi.guid, dead: true}}]
+
     Vehicles.off_vehicle(taxi.guid, player, off_platform) ++
-      [
-        {:all, %ServerEntityDeathState{unit_id: taxi.guid, dead: true}},
-        {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}
-      ]
+      exit ++
+      [{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}]
   end
 
-  @doc "The taxi's removal after its exit (`land/1`)."
+  @doc "The taxi's removal after its exit, or a quest vehicle's after it parked (`land/1`)."
   @spec vanish(non_neg_integer()) :: outbound()
   def vanish(taxi_guid), do: [Vehicles.destroy(taxi_guid)]
 

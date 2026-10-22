@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
 
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules}
   alias BezgelorWorld.VehicleRoutes
-  alias BezgelorWorld.Zone.VehicleSeats
+  alias BezgelorWorld.Zone.{TaxiVehicle, VehicleSeats}
 
   @quest 4767
   @stinger 20_169
@@ -366,6 +366,25 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert state.session_data.entity.position == flight.destination.position
       assert [_] = creatures_of(zone, @stinger, @stinger_at, 5.0)
       assert objectives(id) == [1]
+    end
+
+    test "the end of the ride's waits: no taxi landing to wait for, a short beat, a short park" do
+      quest_vehicle = %{kind: :quest_vehicle}
+
+      for key <- [:vehicle_route_set_down_ms, :vehicle_route_park_ms] do
+        value = Application.fetch_env!(:bezgelor_world, key)
+        Application.delete_env(:bezgelor_world, key)
+        on_exit(fn -> Application.put_env(:bezgelor_world, key, value) end)
+      end
+
+      # Set down at the touchdown, the rider off 0.5 s after; parked 3 s.
+      assert TaxiVehicle.landing_waits(quest_vehicle, 0) == {0, 500}
+      assert TaxiVehicle.landing_waits(quest_vehicle, 1_700) == {1_700, 2_200}
+      assert TaxiVehicle.vanish_ms(quest_vehicle) == 3_000
+
+      # A taxi's are unchanged: its landing, then its exit (test config: 60 ms each).
+      assert TaxiVehicle.landing_waits(%{kind: :taxi}, 0) == TaxiVehicle.landing_waits(0)
+      assert TaxiVehicle.vanish_ms(%{kind: :taxi}) == TaxiVehicle.vanish_ms()
     end
 
     test "logging out mid-ride lands at the end", %{id: id, zone: zone, stinger: stinger} do

@@ -5696,7 +5696,9 @@ defmodule BezgelorWorld.Zone.Instance do
   # The flight comes down onto its destination (a descent of `descent_ms`): the
   # goodbye now, the landing animation so that it ends at the touchdown
   # (:taxi_set_down); the passenger gets off once both are done (:taxi_off),
-  # and the taxi goes after its exit (:taxi_vanish).
+  # and the taxi goes after its exit (:taxi_vanish). A quest vehicle: set down
+  # at the touchdown, the passenger off a beat later, removed once it has
+  # stood parked (TaxiVehicle.landing_waits/2, vanish_ms/1).
   defp land_taxi_vehicle(state, guid, position, rotation, descent_ms) do
     case state.player_info[guid] do
       %{taxi: %{} = taxi} ->
@@ -5704,7 +5706,7 @@ defmodule BezgelorWorld.Zone.Instance do
           state
         else
           {taxi, outbound} = TaxiVehicle.touchdown(taxi, position, rotation)
-          {set_down_ms, off_ms} = TaxiVehicle.landing_waits(descent_ms)
+          {set_down_ms, off_ms} = TaxiVehicle.landing_waits(taxi, descent_ms)
 
           {taxi, outbound} =
             if set_down_ms == 0 do
@@ -5742,7 +5744,7 @@ defmodule BezgelorWorld.Zone.Instance do
     case state.player_info[guid] do
       %{taxi: %{guid: ^taxi_guid} = taxi} ->
         send_mount_outbound(state, guid, TaxiVehicle.land(taxi))
-        Process.send_after(self(), {:taxi_vanish, taxi_guid}, TaxiVehicle.vanish_ms())
+        Process.send_after(self(), {:taxi_vanish, taxi_guid}, TaxiVehicle.vanish_ms(taxi))
         state = put_in(state.player_info[guid].taxi, nil)
         spell4_id = taxi.passenger_spell4_id
 
