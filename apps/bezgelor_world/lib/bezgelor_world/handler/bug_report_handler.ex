@@ -122,9 +122,16 @@ defmodule BezgelorWorld.Handler.BugReportHandler do
   defp nonzero(n), do: n
 
   # The creature template of the unit the player picked in the window, when it is in the zone.
-  defp creature_id(_session, 0), do: nil
+  defp creature_id(session, guid), do: unit_creature_id(session, guid)
 
-  defp creature_id(session, guid) do
+  @doc """
+  The creature id of unit `guid` in the player's zone, or nil (no such unit, not a creature, 0).
+  Also used for the unit a player picks in the Field Kit's bug wizard.
+  """
+  @spec unit_creature_id(map(), integer() | nil) :: integer() | nil
+  def unit_creature_id(_session, guid) when guid in [0, nil], do: nil
+
+  def unit_creature_id(session, guid) do
     case {session[:world_id], session[:instance_id]} do
       {nil, _} ->
         nil

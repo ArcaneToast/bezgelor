@@ -79,7 +79,7 @@ defmodule BezgelorWorld.CommandPermissions do
     {"durability", "characters.manage_durability", [{[:end], :public}]},
 
     # Quests and paths
-    {"quest", "quests.modify", [{["list"], "characters.view"}]},
+    {"quest", "quests.modify", [{["list"], "characters.view"}, {["info"], "characters.view"}]},
     {"path", "characters.manage_paths",
      [{[:end], "characters.view"}, {["info"], "characters.view"}]},
     {"datacube", "characters.modify_lore", [{["list"], "characters.view"}]},

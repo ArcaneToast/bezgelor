@@ -14,6 +14,14 @@ defmodule BezgelorWorld.QuestShortcuts do
     * `finish <id or title words>` - hand it in with its rewards.
     * `reset <id or title words>` - take it out of the log and the history, to take it again.
     * `list` - the active quests with their ids and progress.
+    * `info <id or title words>` - its title, level, the level it needs, its zone, its givers and where
+      you stand with it (`info/2`, also the Field Kit's quest card).
+    * `setup <id or title words> [reset] [level [n]] [prep|add] [go|next]` - several of these in the
+      order a tester needs them (`BezgelorWorld.QuestSetup`; the chat handler runs it, since it can
+      teleport).
+
+  `perform/3` and `describe/1` are the same change and words for the Field Kit
+  (`BezgelorWorld.FieldKit.Requests`).
 
   The quest is a quest id, or title words searched as `/c tp quest` does (`BezgelorWorld.TeleportShortcuts.resolve_quest/3`):
   several matches give a numbered list that the same command with the number picks from.
@@ -35,7 +43,8 @@ defmodule BezgelorWorld.QuestShortcuts do
     "reset" => :reset
   }
   @usage "Usage: /c quest add <id or title> | /c quest prep <id or title> | /c quest complete <id or title> | " <>
-           "/c quest finish <id or title> | /c quest reset <id or title> | /c quest list"
+           "/c quest finish <id or title> | /c quest reset <id or title> | /c quest list | " <>
+           "/c quest info <id or title> | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next]"
 
   @accepted 1
   @achieved 2
@@ -71,11 +80,46 @@ defmodule BezgelorWorld.QuestShortcuts do
     end
   end
 
+  def run(["info" | words], session, opts) do
+    case Enum.join(words, " ") do
+      "" ->
+        {:say, ["Usage: /c quest info <quest id or title words>"], session}
+
+      query ->
+        case TeleportShortcuts.resolve_quest(
+               query,
+               session,
+               Keyword.put(opts, :command, "/c quest info")
+             ) do
+          {:ok, id, session} ->
+            {:say, info_lines(info(id, session)), TeleportShortcuts.clear_offer(session)}
+
+          {:say, _lines, _session} = said ->
+            said
+        end
+    end
+  end
+
   def run(_args, session, _opts), do: {:say, [@usage], session}
 
   # -- the zone ----------------------------------------------------------------------------
 
   defp ask(request, session, opts) do
+    case perform(request, session, opts) do
+      {:ok, reply} -> {:say, describe(reply), session}
+      {:error, :not_in_world} -> {:say, ["You can only use /c quest in the world."], session}
+    end
+  end
+
+  @doc """
+  Make a quest change in the player's zone (`BezgelorWorld.Zone.QuestCommands`), shared by `/c quest`
+  and the Field Kit: `request` is `:list` or `{verb, quest_id}` with verb `:add`, `:prep`, `:complete`,
+  `:finish` or `:reset`. Returns the zone's answer (`describe/1` words it) or
+  `{:error, :not_in_world}`. `opts[:zone]` replaces the zone instance (tests).
+  """
+  @spec perform(:list | {atom(), non_neg_integer()}, map(), keyword()) ::
+          {:ok, term()} | {:error, :not_in_world}
+  def perform(request, session, opts \\ []) do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid],
          {:ok, reply} <-
@@ -84,13 +128,92 @@ defmodule BezgelorWorld.QuestShortcuts do
              guid,
              request
            ) do
-      {:say, words(reply), session}
+      {:ok, reply}
     else
-      _ -> {:say, ["You can only use /c quest in the world."], session}
+      _ -> {:error, :not_in_world}
     end
   end
 
+  @doc "The verbs `perform/3` takes, by the word typed after `/c quest`."
+  @spec verbs() :: %{String.t() => atom()}
+  def verbs, do: @verbs
+
+  @doc """
+  What a tester sees about a quest before setting it up (`/c quest info`, the Field Kit): id, title,
+  level, the level it needs, its zone and world, its givers, and where the player stands with it.
+  """
+  @spec info(non_neg_integer(), map()) :: map() | nil
+  def info(quest_id, session) do
+    case Info.get(quest_id) do
+      {:ok, info} ->
+        zone_id = Info.field(info, :worldZoneId)
+        mine = Context.quest_info(session[:character_id], quest_id)
+
+        # The world is where `/c tp quest` would go (its giver, else its first place).
+        world_id =
+          case TeleportShortcuts.to_quest(quest_id, session) do
+            {:go, %{world_id: world_id}, _text, _session} -> world_id
+            _ -> nil
+          end
+
+        %{
+          id: quest_id,
+          title: Context.quest_title(quest_id),
+          level: Info.field(info, :conLevel),
+          min_level: max(Info.field(info, :preq_level), 1),
+          zone_id: if(zone_id > 0, do: zone_id),
+          zone: zone_name(zone_id),
+          world_id: world_id,
+          world: world_id && Context.world_name(world_id, if(zone_id > 0, do: zone_id)),
+          givers: giver_names(quest_id),
+          state: (mine && mine[:state]) || "not in the quest log"
+        }
+
+      :error ->
+        nil
+    end
+  end
+
+  defp zone_name(zone_id) when zone_id > 0 do
+    case BezgelorData.get_zone(zone_id) do
+      {:ok, %{name_text_id: text_id}} when is_integer(text_id) ->
+        BezgelorData.text_or_nil(text_id)
+
+      _ ->
+        nil
+    end
+  end
+
+  defp zone_name(_), do: nil
+
+  @doc "The lines `/c quest info` shows for `info/2`'s answer."
+  @spec info_lines(map() | nil) :: [String.t()]
+  def info_lines(nil), do: ["No such quest."]
+
+  def info_lines(q) do
+    where =
+      [q.zone, q.world != q.zone && q.world, q.world_id && "world #{q.world_id}"]
+      |> Enum.reject(&(&1 in [nil, false]))
+      |> Enum.join(", ")
+
+    givers =
+      case q.givers do
+        [] -> "no giver with a known place"
+        names -> "given by " <> Enum.join(names, " or ")
+      end
+
+    [
+      "#{quoted(q.title)} (quest #{q.id}): level #{q.level}, needs level #{q.min_level}" <>
+        if(where == "", do: "", else: ", in #{where}") <> "; #{givers}.",
+      "You: #{q.state}."
+    ]
+  end
+
   # -- the words ---------------------------------------------------------------------------
+
+  @doc "The lines a chat command shows for a zone answer of `perform/3`."
+  @spec describe(term()) :: [String.t()]
+  def describe(reply), do: words(reply)
 
   defp words({:added, id, skipped}) do
     [

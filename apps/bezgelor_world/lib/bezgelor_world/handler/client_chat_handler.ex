@@ -50,7 +50,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ServerChat, ServerChatAccept}
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.BindPoint
+  alias BezgelorWorld.GmActions
   alias BezgelorWorld.Social
+  alias BezgelorWorld.QuestSetup
   alias BezgelorWorld.QuestShortcuts
   alias BezgelorWorld.TeleportShortcuts
   alias BezgelorWorld.Social.{Chat, Config, Moderation, Presence, RateLimit, Text}
@@ -340,17 +342,35 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   # the permission and the outcome) whether it ran or was refused. Commands let through only by the
   # development switch are not: on such a server everyone is an administrator.
   defp execute(parts, access, via, state) do
-    case access do
+    case authorize(parts, access, via, state, fn -> dispatch(parts, state) end) do
+      {:ok, result} -> result
+      {:denied, key} -> denied(state, key)
+    end
+  end
+
+  @doc """
+  Run `fun` if the account may use the command form `parts` (its words, as typed after `/c`), with
+  the permission check and admin audit log of a typed command: `{:ok, fun_result}`, or
+  `{:denied, key}` (written to the audit log as refused). `access` is `access(parts, state)`, or
+  nil to compute it. `via` names the door (`:chat`, `:slash`, `:field_kit`). The Field Kit
+  (`BezgelorWorld.FieldKit.Requests`) runs each typed request through this with the command form it
+  stands for, so both doors need, and record, the same permission.
+  """
+  @spec authorize([String.t()], term(), atom() | nil, map(), (-> result)) ::
+          {:ok, result} | {:denied, String.t()}
+        when result: term()
+  def authorize(parts, access, via, state, fun) do
+    case access || access(parts, state) do
       :public ->
-        dispatch(parts, state)
+        {:ok, fun.()}
 
       {:switch, _key} ->
-        dispatch(parts, state)
+        {:ok, fun.()}
 
       {:granted, key} ->
         result =
           try do
-            dispatch(parts, state)
+            fun.()
           rescue
             error ->
               audit(parts, key, "failed", via, state)
@@ -358,11 +378,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           end
 
         audit(parts, key, "ran", via, state)
-        result
+        {:ok, result}
 
       {:denied, key} ->
         audit(parts, key, "denied", via, state)
-        denied(state, key)
+        {:denied, key}
     end
   end
 
@@ -420,7 +440,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["item" | args] ->
         item(args, state)
 
-      # Testers take, skip, finish and reset quests (BezgelorWorld.QuestShortcuts).
+      # Testers take, skip, finish and reset quests (BezgelorWorld.QuestShortcuts); setup runs
+      # several steps, a teleport among them (BezgelorWorld.QuestSetup).
+      ["quest", "setup" | args] ->
+        quest_setup(args, state)
+
       ["quest" | args] ->
         quest(args, state)
 
@@ -541,7 +565,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
           "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
             "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next [id or title] | " <>
-            "/c quest add|prep|complete|finish|reset <id or title> | /c quest list | " <>
+            "/c quest add|prep|complete|finish|reset|info <id or title> | /c quest list | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next] | " <>
             "/c character xp <amount> | /c character level <level> | " <>
             "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
             "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
@@ -583,26 +607,24 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   # -- character, item, currency (NexusForever Character/Item/CurrencyCommandCategory)
 
-  # ExpReason.Cheat
-  @xp_reason_cheat 1
-
+  # Experience and level: BezgelorWorld.GmActions, shared with the Field Kit. Outside the world
+  # nothing happens and the reply is the same, as before the actions were shared.
   defp character(["xp", amount], state) do
-    case Integer.parse(amount) do
-      {n, ""} when n > 0 ->
-        zone_cast(state, &Instance.grant_xp(&1, &2, n, @xp_reason_cheat))
-        reply(state, "Granted #{n} experience.")
-
-      _ ->
-        reply(state, "Usage: /c character xp <amount>")
+    with {n, ""} when n > 0 <- Integer.parse(amount),
+         result when result != {:error, :invalid_amount} <-
+           GmActions.grant_xp(state.session_data, n) do
+      reply(state, "Granted #{n} experience.")
+    else
+      _ -> reply(state, "Usage: /c character xp <amount>")
     end
   end
 
-  # NexusForever sets the level directly; here it grants the experience the
-  # level needs, so the level-up path (stats, abilities) runs.
+  # NexusForever sets the level directly; GmActions.set_level/2 grants the
+  # experience the level needs, so the level-up path (stats, abilities) runs.
   defp character(["level", level], state) do
     with {n, ""} <- Integer.parse(level),
-         min when is_integer(min) <- BezgelorWorld.Quest.Experience.min_xp_for_level(n) do
-      zone_cast(state, &Instance.grant_xp_to(&1, &2, min, @xp_reason_cheat))
+         result when result != {:error, :invalid_level} <-
+           GmActions.set_level(state.session_data, n) do
       reply(state, "Raising your level to #{n}.")
     else
       _ -> reply(state, "Usage: /c character level <level> (2-50)")
@@ -654,6 +676,52 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   defp quest(args, state) do
     {:say, lines, session} = QuestShortcuts.run(args, state.session_data)
     {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+  end
+
+  # `/c quest setup` needs quests.modify like the rest of /c quest; each of its steps also needs the
+  # permission of its own command (BezgelorWorld.QuestSetup.permissions/1), checked before any runs.
+  defp quest_setup(args, state) do
+    with {:ok, query, plan} <- QuestSetup.parse(args),
+         {:ok, id, session} <-
+           TeleportShortcuts.resolve_quest(query, state.session_data, command: "/c quest setup") do
+      state = %{state | session_data: TeleportShortcuts.clear_offer(session)}
+      plan = %{plan | quest_id: id}
+
+      case setup_denied(plan, nil, state) do
+        nil ->
+          {results, packets, state} = QuestSetup.run(plan, state)
+          {packets ++ Enum.flat_map(QuestSetup.lines(results), &system/1), state}
+
+        key ->
+          denied(state, key)
+      end
+    else
+      :error ->
+        reply(state, QuestSetup.usage())
+
+      {:say, lines, session} ->
+        {Enum.flat_map(lines, &system/1), %{state | session_data: session}}
+    end
+  end
+
+  @doc """
+  The first permission a quest setup plan needs and the account lacks (written to the audit log as
+  refused, with the step's command form), or nil when every step may run. Shared with the Field Kit.
+  """
+  @spec setup_denied(QuestSetup.t(), atom() | nil, map()) :: String.t() | nil
+  def setup_denied(plan, via, state) do
+    Enum.find_value(QuestSetup.permissions(plan), fn {_step, words} ->
+      parts = words ++ [Integer.to_string(plan.quest_id)]
+
+      case access(parts, state) do
+        {:denied, key} ->
+          audit(parts, key, "denied", via, state)
+          key
+
+        _ ->
+          nil
+      end
+    end)
   end
 
   defp currency(["character", "add", type, amount], state) when type in ["credits", "1"] do
@@ -998,22 +1066,15 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
 
   # `arrived`: the reply to add once the teleport has started (the shortcuts say where they took the player).
   defp start_teleport(state, location, arrived \\ nil) do
-    case Teleport.teleport_to(state, Map.put(location, :source, :gm)) do
+    case GmActions.teleport(state, location) do
       {:ok, packets, state} ->
         {packets ++ if(arrived, do: system(arrived), else: []), state}
 
-      {:error, :pending, packets, state} ->
-        {packets ++ system("You have a pending teleport! Please wait to use this command."),
-         state}
-
-      {:error, :dead, packets, state} ->
-        {packets ++ system("You can't teleport while dead."), state}
-
-      {:error, :invalid_world, packets, state} ->
-        {packets ++ system("#{location.world_id} is not a valid world id!"), state}
-
-      {:error, _reason, packets, state} ->
-        {packets, state}
+      {:error, reason, packets, state} ->
+        case GmActions.teleport_refusal(reason, location) do
+          nil -> {packets, state}
+          text -> {packets ++ system(text), state}
+        end
     end
   end
 

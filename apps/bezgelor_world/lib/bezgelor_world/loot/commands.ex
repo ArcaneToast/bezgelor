@@ -64,12 +64,10 @@ defmodule BezgelorWorld.Loot.Commands do
   def run(_args, _zone, nil, _account_id), do: "You are not in a zone."
 
   def run(["pinata", "kill"], zone, guid, account_id) do
-    Logger.info("[Loot] GM pinata kill by #{guid}", account_id: account_id)
-
-    case Instance.scripts(zone, {:damage_target, guid, 100.0}) do
-      {:ok, _health} -> "Your target was killed; its loot drops as on any kill."
+    case kill_target(zone, guid, account_id) do
+      :ok -> "Your target was killed; its loot drops as on any kill."
       {:error, :no_target} -> "Target a creature first, then type /c loot pinata kill."
-      other -> "Could not kill the target: #{inspect(other)}"
+      {:error, other} -> "Could not kill the target: #{inspect(other)}"
     end
   end
 
@@ -92,4 +90,22 @@ defmodule BezgelorWorld.Loot.Commands do
   end
 
   def run(_args, _zone, _guid, _account_id), do: @usage
+
+  @doc """
+  Kill the player's current target with GM damage, so its normal kill path drops its loot
+  (`/c loot pinata kill`, and the Field Kit's kill-target action): `:ok` or `{:error, reason}`
+  (`:no_target` when nothing is targeted).
+  """
+  @spec kill_target({non_neg_integer(), non_neg_integer()}, non_neg_integer(), integer() | nil) ::
+          :ok | {:error, term()}
+  def kill_target(zone, guid, account_id) do
+    Logger.info("[Loot] GM pinata kill by #{guid}", account_id: account_id)
+
+    case Instance.scripts(zone, {:damage_target, guid, 100.0}) do
+      {:ok, _health} -> :ok
+      {:error, :no_target} -> {:error, :no_target}
+      # Anything else is passed on whole, as the chat reply has always shown it.
+      other -> {:error, other}
+    end
+  end
 end

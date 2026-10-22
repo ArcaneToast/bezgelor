@@ -72,6 +72,26 @@ defmodule BezgelorWorld.TeleportShortcuts do
 
   def run(_args, session, _opts), do: {:say, [@usage], session}
 
+  # -- by id (the Field Kit and BezgelorWorld.QuestSetup) ------------------------------------
+
+  @doc "Where `/c tp quest <quest_id>` goes: the same result as `run/3`, for a quest id."
+  @spec to_quest(non_neg_integer(), map()) :: result()
+  def to_quest(quest_id, session) do
+    case Info.get(quest_id) do
+      {:ok, _} -> go_quest(quest_id, session)
+      :error -> {:say, ["No quest has the id #{quest_id}."], session}
+    end
+  end
+
+  @doc "Where `/c tp next [quest_id]` goes (nil: the tracked quest, else the first active one)."
+  @spec to_next(non_neg_integer() | nil, map(), keyword()) :: result()
+  def to_next(quest_id, session, opts \\ []), do: next(session, opts, quest_id)
+
+  @doc "Where `/c tp npc <creature_id>` goes."
+  @spec to_npc(non_neg_integer(), map(), keyword()) :: result()
+  def to_npc(creature_id, session, opts \\ []) when is_integer(creature_id),
+    do: search_npc(Integer.to_string(creature_id), session, opts)
+
   # -- npc ---------------------------------------------------------------------------------
 
   defp npc("", session, _opts), do: {:say, ["Usage: /c tp npc <name or creature id>"], session}

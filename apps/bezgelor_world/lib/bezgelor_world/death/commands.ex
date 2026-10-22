@@ -32,22 +32,33 @@ defmodule BezgelorWorld.Death.Commands do
   end
 
   defp admin(session, action) do
+    case perform(session, action) do
+      {:ok, %{} = status} -> describe(status)
+      {:ok, :killed} -> ["You died (GM). The death dialog shows the rules in force."]
+      {:ok, :revived} -> ["You wake up (GM)."]
+      {:ok, :cleared} -> ["Your Wake Here cooldown is over."]
+      {:error, :not_in_world} -> ["/c death: you are not in the world"]
+      {:error, :no_answer} -> ["/c death: the zone did not answer"]
+      {:error, reason} -> ["/c death: #{reason_text(reason)}"]
+    end
+  end
+
+  @doc """
+  The death action behind `/c death status|kill|revive|cooldown`, shared with the Field Kit:
+  `action` is `:status`, `:kill`, `:revive` or `:clear_cooldown`. `{:ok, result}` (the zone's
+  answer) or `{:error, reason}` (`:not_in_world`, `:no_answer`, `:already_dead`, `:not_dead`, ...).
+  """
+  @spec perform(map(), :status | :kill | :revive | :clear_cooldown) ::
+          {:ok, term()} | {:error, term()}
+  def perform(session, action) do
     with world_id when is_integer(world_id) <- session[:world_id],
          guid when is_integer(guid) <- session[:entity_guid] do
-      zone = {world_id, session[:instance_id] || 1}
-
-      case Instance.death_admin(zone, guid, action) do
-        {:ok, %{} = status} -> describe(status)
-        {:ok, :killed} -> ["You died (GM). The death dialog shows the rules in force."]
-        {:ok, :revived} -> ["You wake up (GM)."]
-        {:ok, :cleared} -> ["Your Wake Here cooldown is over."]
-        {:error, reason} -> ["/c death: #{reason_text(reason)}"]
-      end
+      Instance.death_admin({world_id, session[:instance_id] || 1}, guid, action)
     else
-      _ -> ["/c death: you are not in the world"]
+      _ -> {:error, :not_in_world}
     end
   catch
-    :exit, _ -> ["/c death: the zone did not answer"]
+    :exit, _ -> {:error, :no_answer}
   end
 
   defp set_mode(mode, session) do
@@ -73,8 +84,12 @@ defmodule BezgelorWorld.Death.Commands do
   defp money(copper) when copper >= 100, do: "#{div(copper, 100)} silver #{rem(copper, 100)} copper"
   defp money(copper), do: "#{copper} copper"
 
-  defp reason_text(:already_dead), do: "you are already dead"
-  defp reason_text(:not_dead), do: "you are not dead"
-  defp reason_text(:not_here), do: "you are not in this zone"
-  defp reason_text(reason), do: inspect(reason)
+  @doc "A refused death action (`perform/2`) in plain words."
+  @spec reason_text(term()) :: String.t()
+  def reason_text(:already_dead), do: "you are already dead"
+  def reason_text(:not_dead), do: "you are not dead"
+  def reason_text(:not_here), do: "you are not in this zone"
+  def reason_text(:not_in_world), do: "you are not in the world"
+  def reason_text(:no_answer), do: "the zone did not answer"
+  def reason_text(reason), do: inspect(reason)
 end

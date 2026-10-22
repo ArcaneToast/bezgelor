@@ -176,13 +176,13 @@ defmodule BezgelorWorld.BugReport.Chat do
   def status_lines(session) do
     case session[:account_id] do
       id when is_integer(id) ->
-        case BugReports.list_for_account(id, 5) do
+        case recent(session) do
           [] ->
             ["You have not sent any reports yet. Type /c bug to send one."]
 
           reports ->
             ["Your latest reports:"] ++
-              for r <- reports, do: "#{r.id}. #{summary(r)}: #{status_text(r.status)}"
+              for r <- reports, do: "#{r.id}. #{r.summary}: #{r.status_text}"
         end
 
       _ ->
@@ -190,7 +190,32 @@ defmodule BezgelorWorld.BugReport.Chat do
     end
   end
 
-  defp summary(report) do
+  @doc """
+  The player's latest reports, newest first, as `/c bug status` lists them (shared with the Field
+  Kit): `[%{id, summary, status, status_text, filed_at}]`.
+  """
+  @spec recent(map(), pos_integer()) :: [map()]
+  def recent(session, limit \\ 5) do
+    case session[:account_id] do
+      id when is_integer(id) ->
+        for r <- BugReports.list_for_account(id, limit) do
+          %{
+            id: r.id,
+            summary: summary(r),
+            status: r.status,
+            status_text: status_text(r.status),
+            filed_at: r.inserted_at
+          }
+        end
+
+      _ ->
+        []
+    end
+  end
+
+  @doc "A report's one-line summary: its quest's title, else its area."
+  @spec summary(BezgelorDb.Schema.BugReport.t()) :: String.t()
+  def summary(report) do
     title = report.context |> get_in(["quest", "title"])
     if title, do: "Quest #{title}", else: Categories.area_label(report.area)
   end
