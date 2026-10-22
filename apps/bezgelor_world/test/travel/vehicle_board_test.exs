@@ -164,7 +164,9 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
                "#{creature_id}"
 
         assert route.spline_ids == [spline.spline_id]
-        assert spline.speed == BezgelorWorld.Taxi.flight_speed()
+        # The vehicle model's own speed (generate.py: runLand on the ground, runAir in the air).
+        assert spline.speed == VehicleRoutes.speed(route)
+        assert spline.speed == (route[:speed] || BezgelorWorld.Taxi.flight_speed())
         assert origin.position == {x, y, z}
 
         assert %{world_id: ^world_id, position: {_, _, _}, rotation: {_, +0.0, +0.0}} =
@@ -177,6 +179,26 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
                  faction: 219
                } = vehicle
       end
+    end
+
+    test "a ground vehicle drives at its model's land speed, a flying one at its air speed" do
+      speeds =
+        for creature_id <- @routed,
+            {:ok, route} = BezgelorData.Store.get_vehicle_route(creature_id),
+            into: %{},
+            do: {creature_id, {VehicleRoutes.speed(route), route[:ground]}}
+
+      # Creature2ModelInfo 3502 (the Stinger) and 4518 (the Fire Suppressor): runAir 30; 831 (the
+      # Greenbough Guardian): runLand 10; 1913 (the hoverbikes, tour Grinders and Hot Rods): runLand 16.
+      assert speeds[20_169] == {30.0, false}
+      assert speeds[30_875] == {30.0, false}
+      assert speeds[31_734] == {10.0, true}
+
+      for creature_id <- [34_026, 34_027, 69_653, 69_654, 69_655, 69_795, 69_796],
+          do: assert(speeds[creature_id] == {16.0, true}, "#{creature_id}")
+
+      # No speed in the record: the taxi's.
+      assert VehicleRoutes.speed(%{}) == BezgelorWorld.Taxi.flight_speed()
     end
 
     test "no route: in another world, far from the route's start, or a vehicle without one" do

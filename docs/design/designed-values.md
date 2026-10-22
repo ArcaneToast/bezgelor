@@ -1737,8 +1737,24 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   stands (its creature and UnitVehicle, the spawn's display and faction, no
   passenger spell): on the spot for the takeoff (`taxi_takeoff_ms`, 2 s), the
   climb to the route's start at `taxi_vertical_speed` (5 u/s), the route at the
-  **taxi speed** (`taxi_flight_speed`, 30 u/s; the client spline's own node
-  delays kept), then the end of the route at its `destination`. **The end of
+  **vehicle's own speed** (the client spline's own node delays kept), then the
+  end of the route at its `destination`. **The speed** (derived, bez-2m8): the
+  vehicle's model's run speed (Creature2ModelInfo), `runLand` for a route on
+  the ground, `runAir` for one in the air (the route's `speed` and `ground`,
+  `VehicleRoutes.speed/1`). A route is on the ground when its travelled nodes
+  stand a median of at most 3 m above the terrain heights (the Greenbough
+  Guardian's 9447 0.3 m, the hoverbikes' and the six tours' 0.0 m; the
+  Stinger's 5470 69.6 m and the Fire Suppressor's 9066 61.5 m are in the
+  air), which gives the hoverbikes and the tour Grinders and Hot Rods (model
+  1913, Mount_DefianceSpeeder.m3) 16 u/s where they flew at 30, the
+  Greenbough Guardian (831, the Witch Giant) 10, and the Stinger (3502) and the
+  Fire Suppressor (4518) 30, as before. The ground splines need no terrain
+  following: their nodes were laid on the ground, through Thayd's streets and
+  tunnels the terrain heights do not have (22053 runs up to 476 m under the
+  height map), and the vehicle keeps the spline's heights. Still ours: whether
+  the client drove a ground vehicle at its run or walk speed (walkLand 3) or
+  a scripted speed, and the taxi speed for a route with no `speed` (no
+  terrain file for the world, or no model). **The end of
   the route** is not the taxi's (owner report on 4767, 2026-10-21: the Stinger
   "touched the landing pad diagonally, waited/froze for a few seconds then
   exploded": it came down still facing along Spline2 5470's last segment, a
@@ -1774,7 +1790,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   with no route (the Greenbough Guardian waiting at Woodhaven, 47728) keeps the
   5 s standing ride. Ours, not the client's: flying it at all as a taxi flight
   (the copy, the takeoff and landing StandStates of Mount_Taxi.m3 sent to
-  other models, how the copy ends: above), the speed (the Spline2 tables have no speed: frameTime is
+  other models, how the copy ends: above), that the model's run speed is the
+  speed it was driven at (the Spline2 tables have no speed: frameTime is
   distance), where the rider gets off (the spline's last travelled node,
   brought down onto the units standing below when it hovers more than 3 m above
   them: the Fire Suppressor's ends 8.6 m above the shrine), and that the rider

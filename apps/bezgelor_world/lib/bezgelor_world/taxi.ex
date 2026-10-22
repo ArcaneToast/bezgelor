@@ -254,11 +254,12 @@ defmodule BezgelorWorld.Taxi do
     end
   end
 
-  @doc "Spline2 `id` as a one-shot flight at the taxi speed."
-  @spec spline(non_neg_integer()) :: {:ok, Spline.t()} | :error | {:error, atom()}
-  def spline(0), do: :error
+  @doc "Spline2 `id` as a one-shot flight at `speed` (units/s; the taxi speed by default)."
+  @spec spline(non_neg_integer(), number() | nil) :: {:ok, Spline.t()} | :error | {:error, atom()}
+  def spline(id, speed \\ nil)
+  def spline(0, _speed), do: :error
 
-  def spline(id) do
+  def spline(id, speed) do
     with {:ok, spline} <- Store.get_spline(id) do
       nodes =
         Enum.map(spline.nodes, fn node ->
@@ -269,7 +270,7 @@ defmodule BezgelorWorld.Taxi do
           }
         end)
 
-      Spline.new(id, nodes, spline.spline_type || 1, @spline_one_shot, flight_speed())
+      Spline.new(id, nodes, spline.spline_type || 1, @spline_one_shot, speed || flight_speed())
     end
   end
 
