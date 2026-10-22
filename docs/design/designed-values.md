@@ -2602,11 +2602,20 @@ script.
   for retail (the retail scripts are server side); the extra units stand a few
   units from the first, in the objective's WorldLocation2. Status: designed,
   provenance guess on every unit.
-- **The way out is Creature2 70970 ("Teleporter to Combat Training Room",
-  no portal row), standing 4 units from the arrival marker** in each room.
-  Basis: it is the only other teleporter creature of the room; the position is
-  a guess. Stepping onto it takes the player out. Status: designed, client check
-  pending.
+- **The way out is the teleporter the player arrives on.** The room's own
+  structure (`STR_Ship_ShipHand_CombatTraining_001`, its `.1.dgn`) carries the
+  teleporter model `PRP_Quest_Teleporter_000.m3` (the display of 70970 and of the
+  entrance teleporters), and the arrival is each room's WorldZone
+  `worldLocation2IdExit` (50337, 50336, 50338, 50335, radius 3). Creature2 70970
+  ("Teleporter to Combat Training Room", no portal row) is its trigger: it stands
+  on the arrival point, shown as the invisible man (Creature2DisplayInfo 21780,
+  as the housing exit pad), and the player uses it by stepping off and back on
+  (it never fires for a player who arrives on it). Report 59 (2026-10-22): with
+  70970 drawn 4 units to the side, each room showed a second teleporter "with no
+  effect above it", oddly placed. Where: `instances/combat-training-room.json`
+  (`exit_portal`, `exit-*` spawns). Status: derived (the place, the model in the
+  map) / guess (70970 as the trigger, unseen); where the .dgn places the model
+  was not decoded, the owner's "the middle one is where you arrive" places it.
 - **M.A.C. (70967) stands 15 units from the Healing arrival, hurt to 25% of
   his health; healed to full (checked each second), everybody within 80 units
   gets the healing objectives (19143, 19174) and he is hurt again.** Basis: the

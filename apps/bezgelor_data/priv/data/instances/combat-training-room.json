@@ -1,6 +1,6 @@
 {
  "schema": "bezgelor.instance.v2",
- "generated_by": "hand-written for #103 (Support Training quests), from the client tables: World 3406 Map/CombatRolesTraining, WorldZone 4818-4822, WorldLocation2 50254 50255 50335 50336 50337 50338 50568 50569 50571 50572, Creature2 70966 70967 70968 70970 70975 71103 71122 71123 71124 71382 71386, InstancePortal 230 231 232 233",
+ "generated_by": "hand-written for #103 (Support Training quests), from the client tables: World 3406 Map/CombatRolesTraining, WorldZone 4818-4822, WorldLocation2 50254 50255 50335 50336 50337 50338 50568 50569 50571 50572, Creature2 70966 70967 70968 70970 70975 71103 71122 71123 71124 71382 71386, InstancePortal 230 231 232 233, the room structure STR_Ship_ShipHand_CombatTraining_001",
  "slug": "combat-training-room",
  "name": "Combat Training Room",
  "kind": "micro",
@@ -151,10 +151,11 @@
    "position": [
     199.89,
     -118.071,
-    -238.872
+    -242.872
    ],
-   "basis": "Creature2 70970 is the other 'Teleporter to Combat Training Room' (InstancePortal creation type, no portal row); WorldZone 4821's exit location 50337, four units to the side so that arrivals do not stand on it",
-   "provenance": "guess"
+   "basis": "the room's structure (STR_Ship_ShipHand_CombatTraining_001, its .1.dgn) carries the teleporter model PRP_Quest_Teleporter_000.m3 (the display of Creature2 70970 and of the entrance teleporters) at WorldZone 4821's worldLocation2IdExit 50337 (radius 3), where the player arrives: the way out is that teleporter (report 59: a second teleporter, 4 units to the side, had no effect above it and looked misplaced). 70970 ('Teleporter to Combat Training Room', InstancePortal creation type, no portal row) is its trigger, standing on it",
+   "provenance": "derived",
+   "world_location_id": 50337
   },
   {
    "kind": "exit_portal",
@@ -164,10 +165,11 @@
    "position": [
     -282.047,
     -118.071,
-    -238.814
+    -242.814
    ],
-   "basis": "as above, WorldZone 4819's exit location 50336",
-   "provenance": "guess"
+   "basis": "the room's structure (STR_Ship_ShipHand_CombatTraining_001, its .1.dgn) carries the teleporter model PRP_Quest_Teleporter_000.m3 (the display of Creature2 70970 and of the entrance teleporters) at WorldZone 4819's worldLocation2IdExit 50336 (radius 3), where the player arrives: the way out is that teleporter (report 59: a second teleporter, 4 units to the side, had no effect above it and looked misplaced). 70970 ('Teleporter to Combat Training Room', InstancePortal creation type, no portal row) is its trigger, standing on it",
+   "provenance": "derived",
+   "world_location_id": 50336
   },
   {
    "kind": "exit_portal",
@@ -177,10 +179,11 @@
    "position": [
     199.897,
     -118.071,
-    449.791
+    445.791
    ],
-   "basis": "as above, WorldZone 4822's exit location 50338",
-   "provenance": "guess"
+   "basis": "the room's structure (STR_Ship_ShipHand_CombatTraining_001, its .1.dgn) carries the teleporter model PRP_Quest_Teleporter_000.m3 (the display of Creature2 70970 and of the entrance teleporters) at WorldZone 4822's worldLocation2IdExit 50338 (radius 3), where the player arrives: the way out is that teleporter (report 59: a second teleporter, 4 units to the side, had no effect above it and looked misplaced). 70970 ('Teleporter to Combat Training Room', InstancePortal creation type, no portal row) is its trigger, standing on it",
+   "provenance": "derived",
+   "world_location_id": 50338
   },
   {
    "kind": "exit_portal",
@@ -190,10 +193,11 @@
    "position": [
     -282.182,
     -118.071,
-    449.852
+    445.852
    ],
-   "basis": "as above, WorldZone 4820's exit location 50335",
-   "provenance": "guess"
+   "basis": "the room's structure (STR_Ship_ShipHand_CombatTraining_001, its .1.dgn) carries the teleporter model PRP_Quest_Teleporter_000.m3 (the display of Creature2 70970 and of the entrance teleporters) at WorldZone 4820's worldLocation2IdExit 50335 (radius 3), where the player arrives: the way out is that teleporter (report 59: a second teleporter, 4 units to the side, had no effect above it and looked misplaced). 70970 ('Teleporter to Combat Training Room', InstancePortal creation type, no portal row) is its trigger, standing on it",
+   "provenance": "derived",
+   "world_location_id": 50335
   }
  ],
  "spawns": [
@@ -556,12 +560,12 @@
    "position": [
     199.89,
     -118.071,
-    -238.872
+    -242.872
    ],
    "yaw": 0,
    "role": "portal",
-   "basis": "see the exit_portal entrance",
-   "display_info": 30081,
+   "basis": "on the room's own teleporter (see the exit_portal entrance: WorldZone 4821's exit location 50337), shown as the invisible man (Creature2DisplayInfo 21780, as the housing exit pad) so that the map's teleporter is the only one seen; the unit's own display (30081) drew a second copy of the model without the lit effect",
+   "display_info": 21780,
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess"
@@ -573,12 +577,12 @@
    "position": [
     -282.047,
     -118.071,
-    -238.814
+    -242.814
    ],
    "yaw": 0,
    "role": "portal",
-   "basis": "see the exit_portal entrance",
-   "display_info": 30081,
+   "basis": "on the room's own teleporter (see the exit_portal entrance: WorldZone 4819's exit location 50336), shown as the invisible man (Creature2DisplayInfo 21780, as the housing exit pad) so that the map's teleporter is the only one seen; the unit's own display (30081) drew a second copy of the model without the lit effect",
+   "display_info": 21780,
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess"
@@ -590,12 +594,12 @@
    "position": [
     199.897,
     -118.071,
-    449.791
+    445.791
    ],
    "yaw": 0,
    "role": "portal",
-   "basis": "see the exit_portal entrance",
-   "display_info": 30081,
+   "basis": "on the room's own teleporter (see the exit_portal entrance: WorldZone 4822's exit location 50338), shown as the invisible man (Creature2DisplayInfo 21780, as the housing exit pad) so that the map's teleporter is the only one seen; the unit's own display (30081) drew a second copy of the model without the lit effect",
+   "display_info": 21780,
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess"
@@ -607,12 +611,12 @@
    "position": [
     -282.182,
     -118.071,
-    449.852
+    445.852
    ],
    "yaw": 0,
    "role": "portal",
-   "basis": "see the exit_portal entrance",
-   "display_info": 30081,
+   "basis": "on the room's own teleporter (see the exit_portal entrance: WorldZone 4820's exit location 50335), shown as the invisible man (Creature2DisplayInfo 21780, as the housing exit pad) so that the map's teleporter is the only one seen; the unit's own display (30081) drew a second copy of the model without the lit effect",
+   "display_info": 21780,
    "faction1": 219,
    "faction2": 219,
    "provenance": "guess"

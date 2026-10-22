@@ -6,7 +6,9 @@ defmodule BezgelorWorld.CombatTrainingRoomTest.Spawner do
   def on_signal(:spawn, {creature_id, {x, y, z}}, _ctx),
     do: [{:spawn, creature_id, {x / 1, y / 1, z / 1}, tag: :spawned}]
 
-  def on_signal(:heal_to_full, creature_id, _ctx), do: [{:set_health, {:creature_id, creature_id}, {:pct, 100}}]
+  def on_signal(:heal_to_full, creature_id, _ctx),
+    do: [{:set_health, {:creature_id, creature_id}, {:pct, 100}}]
+
   def on_signal(_name, _data, _ctx), do: :ok
 end
 
@@ -41,34 +43,112 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
     end
 
     test "the teleporters of Algoroc lead in without a dialog, the room's teleporter out" do
-      assert {:ok, %{direction: :enter, world_id: 3406, dialog: false, creature_id: 71_123}} = Instances.portal(71_123)
+      assert {:ok, %{direction: :enter, world_id: 3406, dialog: false, creature_id: 71_123}} =
+               Instances.portal(71_123)
+
       assert {:ok, %{direction: :enter, world_id: 3406, dialog: false}} = Instances.portal(71_124)
       assert {:ok, %{direction: :exit}} = Instances.portal(70_970)
     end
 
     test "the Algoroc teleporters are spawned as portals (entity type 14) next to the M.A.C. quest givers" do
-      {:ok, %{object_spawns: objects, creature_spawns: creatures}} = BezgelorData.Store.get_creature_spawns(51)
-      assert Enum.count(objects, &(&1.creature_id in [71_123, 71_124] and &1.entity_type == 14)) == 4
+      {:ok, %{object_spawns: objects, creature_spawns: creatures}} =
+        BezgelorData.Store.get_creature_spawns(51)
+
+      assert Enum.count(objects, &(&1.creature_id in [71_123, 71_124] and &1.entity_type == 14)) ==
+               4
+
       assert Enum.any?(creatures, &(&1.creature_id == 70_962))
     end
 
     test "the Dominion Tanking teleporter 71103 stands in Deradune and Ellevar beside its sibling 71122" do
       {:ok, %{object_spawns: objects}} = BezgelorData.Store.get_creature_spawns(22)
-      sibling = for o <- objects, o.creature_id == 71_122 and o.entity_type == 14, do: List.to_tuple(o.position)
+
+      sibling =
+        for o <- objects,
+            o.creature_id == 71_122 and o.entity_type == 14,
+            do: List.to_tuple(o.position)
+
       assert length(sibling) == 2
 
       # The captured data has no spawn of 71103: the designed spawns place it (where the quests
       # 10037 and 10069 point the player), as portals, one beside each sibling.
       refute Enum.any?(objects, &(&1.creature_id == 71_103))
-      designed = for d <- BezgelorWorld.DesignedSpawns.for_world(22), d.creature_id == 71_103, do: d
+
+      designed =
+        for d <- BezgelorWorld.DesignedSpawns.for_world(22), d.creature_id == 71_103, do: d
+
       assert length(designed) == 2
       assert Enum.all?(designed, &(&1.entity_type == 14 and &1.designed))
       assert Enum.sort(Enum.map(designed, & &1.quest_id)) == [10_037, 10_069]
 
       for d <- designed do
-        near = Enum.min(for s <- sibling, do: BezgelorCore.AI.distance(List.to_tuple(d.position), s))
+        near =
+          Enum.min(for s <- sibling, do: BezgelorCore.AI.distance(List.to_tuple(d.position), s))
+
         assert near > 1.0 and near < 15.0, "71103 stands #{near} from its sibling"
       end
+    end
+
+    # Report 59 (2026-10-22): "two teleporters in front of them, and the one to the left has no
+    # effect above it". The room's own structure carries the teleporter the player arrives on
+    # (STR_Ship_ShipHand_CombatTraining_001 places PRP_Quest_Teleporter_000.m3), at WorldZone
+    # worldLocation2IdExit; the way out is that teleporter, so its unit stands on it, unseen.
+    test "each room has exactly one teleporter, the one the player arrives on, and it is the way out" do
+      doc = Data.for_world(3406)
+      teleporters = [70_970, 71_103, 71_122, 71_123, 71_124]
+
+      rooms = [
+        {71_123, 4821, 50_337},
+        {71_124, 4819, 50_336},
+        {71_122, 4822, 50_338},
+        {71_103, 4820, 50_335}
+      ]
+
+      for {portal, zone, location} <- rooms do
+        %{position: {sx, _, sz}} = Data.start(doc, portal)
+        assert {:ok, %{exit_location_id: ^location}} = BezgelorData.Store.get(:zones, zone)
+
+        in_room =
+          for %{"position" => [x, _y, z]} = s <- doc["spawns"],
+              s["creature_id"] in teleporters,
+              :math.sqrt((x - sx) ** 2 + (z - sz) ** 2) < 60.0,
+              do: s
+
+        assert [exit] = in_room, "room #{zone}: #{length(in_room)} teleporter units"
+        assert exit["creature_id"] == 70_970
+        [x, _y, z] = exit["position"]
+        assert_in_delta x, sx, 0.01, "room #{zone}: the way out is not on the arrival"
+        assert_in_delta z, sz, 0.01, "room #{zone}: the way out is not on the arrival"
+
+        # Shown as the invisible man (Creature2DisplayInfo 21780): the map's teleporter is the one seen.
+        assert exit["display_info"] == 21_780
+
+        assert Enum.any?(doc["entrances"], fn e ->
+                 e["kind"] == "exit_portal" and e["creature_id"] == 70_970 and
+                   e["position"] == exit["position"]
+               end)
+      end
+
+      assert length(for s <- doc["spawns"], s["creature_id"] in teleporters, do: s) == 4
+    end
+
+    test "the training teleporters stand only in Algoroc, Celestion, Deradune and Ellevar; 70970 nowhere outside the room" do
+      for world <- [22, 51, 426, 990, 1387],
+          {:ok, %{object_spawns: objects, creature_spawns: creatures}} <- [
+            BezgelorData.Store.get_creature_spawns(world)
+          ] do
+        refute Enum.any?(objects ++ creatures, &(&1.creature_id == 70_970)),
+               "70970 in world #{world}"
+      end
+
+      {:ok, %{object_spawns: algoroc}} = BezgelorData.Store.get_creature_spawns(51)
+      {:ok, %{object_spawns: deradune}} = BezgelorData.Store.get_creature_spawns(22)
+      count = fn objects, id -> Enum.count(objects, &(&1.creature_id == id)) end
+      assert count.(algoroc, 71_123) == 2 and count.(algoroc, 71_124) == 2
+      assert count.(deradune, 71_122) == 2 and count.(deradune, 71_103) == 0
+
+      assert count.(algoroc, 71_122) == 0 and count.(deradune, 71_123) == 0 and
+               count.(deradune, 71_124) == 0
     end
 
     test "the instance's spawns carry the creatures' display and faction" do
@@ -125,17 +205,25 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       assert length(objectives) == 12
     end
 
-    test "each has as many units of its TargetGroup in its place as its count", %{spawns: spawns, objectives: objectives} do
+    test "each has as many units of its TargetGroup in its place as its count", %{
+      spawns: spawns,
+      objectives: objectives
+    } do
       for o <- objectives do
         places =
-          for id <- o.locations, {:ok, l} <- [BezgelorData.Store.get_world_location(id)], l.worldId == 3406, do: l
+          for id <- o.locations,
+              {:ok, l} <- [BezgelorData.Store.get_world_location(id)],
+              l.worldId == 3406,
+              do: l
 
         in_place =
           Enum.count(spawns, fn s ->
             [x, _y, z] = s["position"]
 
             o.target_group in Quest.Relations.target_groups(s["creature_id"]) and
-              Enum.any?(places, fn l -> :math.sqrt((l.position0 - x) ** 2 + (l.position2 - z) ** 2) <= l.radius end)
+              Enum.any?(places, fn l ->
+                :math.sqrt((l.position0 - x) ** 2 + (l.position2 - z) ** 2) <= l.radius
+              end)
           end)
 
         assert in_place >= o.count,
@@ -172,7 +260,8 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       {:ok, zone: zone}
     end
 
-    defp quest(id, objectives), do: %{id: id, state: 1, flags: 0, objectives: objectives, reset: nil}
+    defp quest(id, objectives),
+      do: %{id: id, state: 1, flags: 0, objectives: objectives, reset: nil}
 
     defp objective_update do
       assert_receive {:sent, :server_quest_objective_update, data, _}, 3_000
@@ -202,7 +291,8 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       assert %{quest_id: 10_073, index: 0, completed: 1} = objective_update()
     end
 
-    test "M.A.C. of the Dominion Healing room is healed to full four times: the objective is done", %{zone: zone} do
+    test "M.A.C. of the Dominion Healing room is healed to full four times: the objective is done",
+         %{zone: zone} do
       MemoryStore.save_quest(7701, quest(10_073, [1, 0]))
       enter(zone, connection(), position: {195.0, -118.0, 446.0}, character: %{level: 6})
       :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_966, {205.0, -118.0, 446.0}}])
@@ -223,21 +313,35 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       end
     end
 
-    test "a Dominion Holo-Assailant hit credits the taunt objective of the Dominion quests", %{zone: zone} do
+    test "a Dominion Holo-Assailant hit credits the taunt objective of the Dominion quests", %{
+      zone: zone
+    } do
       MemoryStore.save_quest(7701, quest(10_037, [1, 0, 0]))
-      player = enter(zone, connection(), position: {-270.0, -118.0, 446.0}, character: %{level: 6})
+
+      player =
+        enter(zone, connection(), position: {-270.0, -118.0, 446.0}, character: %{level: 6})
+
       :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_968, {-256.0, -118.0, 446.0}}])
-      [assailant] = creatures_of(zone, 70_968, {-256.0, -118.0, 446.0}, 20.0) |> Enum.map(& &1.entity.guid)
+
+      [assailant] =
+        creatures_of(zone, 70_968, {-256.0, -118.0, 446.0}, 20.0) |> Enum.map(& &1.entity.guid)
 
       damage(zone, assailant, player, 5)
       assert %{quest_id: 10_037, index: 1, completed: 1} = objective_update()
     end
 
-    test "a Holo-Assailant hit credits the taunt objective once, then again after it forgot", %{zone: zone} do
+    test "a Holo-Assailant hit credits the taunt objective once, then again after it forgot", %{
+      zone: zone
+    } do
       MemoryStore.save_quest(7701, quest(10_070, [1, 0, 0]))
-      player = enter(zone, connection(), position: {-270.0, -118.0, -243.0}, character: %{level: 6})
+
+      player =
+        enter(zone, connection(), position: {-270.0, -118.0, -243.0}, character: %{level: 6})
+
       :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_975, {-256.0, -118.0, -243.0}}])
-      [assailant] = creatures_of(zone, 70_975, {-256.0, -118.0, -243.0}, 20.0) |> Enum.map(& &1.entity.guid)
+
+      [assailant] =
+        creatures_of(zone, 70_975, {-256.0, -118.0, -243.0}, 20.0) |> Enum.map(& &1.entity.guid)
 
       damage(zone, assailant, player, 5)
       assert %{quest_id: 10_070, index: 1, completed: 1} = objective_update()
@@ -252,7 +356,8 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       assert %{quest_id: 10_070, index: 1, completed: 2} = objective_update()
     end
 
-    test "M.A.C. is hurt, and healed to full he credits the healing objective and is hurt again", %{zone: zone} do
+    test "M.A.C. is hurt, and healed to full he credits the healing objective and is hurt again",
+         %{zone: zone} do
       MemoryStore.save_quest(7701, quest(10_043, [1, 0]))
       enter(zone, connection(), position: {195.0, -118.0, -243.0}, character: %{level: 6})
       :ok = trigger(zone, "Spawner", :on_signal, [:spawn, {70_967, {205.0, -118.0, -243.0}}])
@@ -294,7 +399,15 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
   defp spawn_template_creature do
     alias BezgelorWorld.Zone.Creatures
     cs = Creatures.new(950_000 + System.unique_integer([:positive]))
-    {{:ok, guid}, cs} = Creatures.spawn_dynamic(cs, %{creature_id: 70_967, position: [0.0, 0.0, 0.0], faction1: 171, faction2: 171})
+
+    {{:ok, guid}, cs} =
+      Creatures.spawn_dynamic(cs, %{
+        creature_id: 70_967,
+        position: [0.0, 0.0, 0.0],
+        faction1: 171,
+        faction2: 171
+      })
+
     {:ok, guid, cs}
   end
 end
