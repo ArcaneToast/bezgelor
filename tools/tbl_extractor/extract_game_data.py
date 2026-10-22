@@ -665,11 +665,12 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
-    # Unit hit radius for telegraph hit tests
+    # Unit hit radius for telegraph hit tests; the walk and run speeds on land (creatures,
+    # escorts) and the run speed in the air (a quest vehicle that flies its route)
     'Creature2ModelInfo.tbl': {
         'output': 'Creature2ModelInfo.json',
         'key': 'creature2modelinfo',
-        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'walkLand', 'runLand']) for r in records],
+        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'walkLand', 'runLand', 'runAir']) for r in records],
         'compact': True
     },
     # A creature's model and clothes: Creature2.creature2DisplayGroupId and
