@@ -11,7 +11,9 @@ It runs the producers in order:
   1. tools/tbl_extractor/language_extractor.py      (texts.json; the table joins need it)
   2. tools/tbl_extractor/extract_game_data.py       (all tables and raw dumps)
   3. tools/tbl_extractor/item_special.py            (ItemSpecial.json, item_specials.json)
-  4. tools/terrain/extract_terrain.py               (only with --terrain)
+  4. tools/tbl_extractor/model_events.py            (ModelEvents.json; only with --client-dir,
+                                                     it reads the models in the archive)
+  5. tools/terrain/extract_terrain.py               (only with --terrain)
 
 and then writes manifest.json (file, sha256, size, producer and source table of
 every file). The default output directory is $XDG_DATA_HOME/bezgelor/data; the
@@ -125,6 +127,11 @@ def build_manifest(out_dir, terrain_dir):
         entries.append({"file": name, "sha256": sha256(path), "size": path.stat().st_size,
                         "producer": "tools/tbl_extractor/item_special.py",
                         "table": "ClientDB " + table})
+    models = out_dir / "ModelEvents.json"
+    if models.exists():
+        entries.append({"file": "ModelEvents.json", "sha256": sha256(models), "size": models.stat().st_size,
+                        "producer": "tools/tbl_extractor/model_events.py",
+                        "table": "Art/**/*.m3 + ClientDB Spell4, VisualEffect, ModelSequence"})
     if terrain_dir:
         for path in sorted(Path(terrain_dir).glob("*.bzt")):
             entries.append({"file": "terrain/" + path.name, "sha256": sha256(path),
@@ -249,6 +256,13 @@ def main():
 
         print("== item specials")
         run([sys.executable, "-I", TBL_EXTRACTOR / "item_special.py", db_dir, "--out", out_dir])
+
+        if args.client_dir:
+            print("== model events (the models' Hit times)")
+            run([sys.executable, "-I", TBL_EXTRACTOR / "model_events.py", db_dir,
+                 "--index", Path(args.client_dir) / "ClientData.index", "--out", out_dir])
+        else:
+            print("== model events: skipped (needs --client-dir: it reads the models in the archive)")
 
         if args.terrain:
             print("== terrain")

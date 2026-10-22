@@ -232,6 +232,14 @@ defmodule BezgelorData.Store do
     :spell4_missiles,
     # The missiles spells draw (Spell4ClientMissile: birth, speed), by id
     :spell4_client_missiles,
+    # When a caster's animation reaches its Hit (ModelEvents.json, read from the models): the
+    # models' event times, the Creature2DisplayInfo and Race models, the Spell4 animations and
+    # their ModelSequenceByWeapon swaps
+    :model_hits,
+    :display_models,
+    :race_models,
+    :spell_sequences,
+    :weapon_sequences,
     # A spell's AoE target constraints (Spell4 spell4AoeTargetConstraintsId), by Spell4 id
     :spell4_aoe_targets,
     # The constraints (Spell4AoeTargetConstraints: angle, targetCount, minRange, maxRange), by id
@@ -1631,6 +1639,75 @@ defmodule BezgelorData.Store do
   end
 
   @doc """
+  The ModelSequence a Spell4's caster plays (its visual group's primary caster VisualEffect,
+  0x140540c10), swapped for the caster's weapon (`weapon`, a ModelSequenceByWeapon index 1-10, 0
+  for none). `nil` when the spell has none or ModelEvents.json is missing.
+  """
+  @spec spell_sequence(non_neg_integer(), non_neg_integer()) :: pos_integer() | nil
+  def spell_sequence(spell4_id, weapon \\ 0) do
+    case get(:spell_sequences, spell4_id) do
+      {:ok, %{sequence: sequence}} when is_integer(sequence) and sequence > 0 ->
+        with true <- weapon in 1..10,
+             {:ok, %{weapons: weapons}} <- get(:weapon_sequences, sequence),
+             swapped when is_integer(swapped) and swapped > 0 <- Enum.at(weapons, weapon - 1) do
+          swapped
+        else
+          _ -> sequence
+        end
+
+      _ ->
+        nil
+    end
+  end
+
+  @doc """
+  The model a Creature2DisplayInfo shows and the ModelSequenceByWeapon index of the weapon it
+  holds: `{model, weapon}`, or `nil` when the model has no hit times.
+  """
+  @spec display_model(non_neg_integer() | nil) :: {pos_integer(), non_neg_integer()} | nil
+  def display_model(display_info) when is_integer(display_info) and display_info > 0 do
+    case get(:display_models, display_info) do
+      {:ok, %{model: model} = row} -> {model, Map.get(row, :weapon, 0) || 0}
+      _ -> nil
+    end
+  end
+
+  def display_model(_display_info), do: nil
+
+  @doc "The model of a Race (`sex` 0 male, 1 female), or `nil` when it has no hit times."
+  @spec race_model(non_neg_integer() | nil, non_neg_integer() | nil) :: pos_integer() | nil
+  def race_model(race, sex) when is_integer(race) do
+    with {:ok, row} <- get(:race_models, race),
+         model when is_integer(model) and model > 0 <- if(sex == 1, do: row.female, else: row.male) do
+      model
+    else
+      _ -> nil
+    end
+  end
+
+  def race_model(_race, _sex), do: nil
+
+  @doc """
+  How long into ModelSequence `sequence` a model's animation reaches ModelEvent `event` (ms; 2 is
+  Hit), as the client reads it from the model (0x1402f6fd0); 0 when it doesn't.
+  """
+  @spec model_event_ms(pos_integer() | nil, pos_integer() | nil, pos_integer()) :: non_neg_integer()
+  def model_event_ms(model, sequence, event) when is_integer(model) and is_integer(sequence) do
+    case get(:model_hits, model) do
+      {:ok, %{hits: hits}} ->
+        Enum.find_value(hits, 0, fn
+          [^sequence, ^event, ms] -> ms
+          _ -> nil
+        end)
+
+      _ ->
+        0
+    end
+  end
+
+  def model_event_ms(_model, _sequence, _event), do: 0
+
+  @doc """
   Client ClientSideInteraction row (the window of a castMethod 5 spell, named by its Spell4Base
   `clientSideInteractionId`): `interactionType`, `threshold`, `duration` (ms), `flags`, ...
   """
@@ -2704,6 +2781,11 @@ defmodule BezgelorData.Store do
       fn ->
         load_client_table(:spell4_client_missiles, "Spell4ClientMissile.json", "spell4clientmissile")
       end,
+      fn -> load_client_table(:model_hits, "ModelEvents.json", "modelhits") end,
+      fn -> load_client_table(:display_models, "ModelEvents.json", "displaymodels") end,
+      fn -> load_client_table(:race_models, "ModelEvents.json", "racemodels") end,
+      fn -> load_client_table(:spell_sequences, "ModelEvents.json", "spellsequences") end,
+      fn -> load_client_table(:weapon_sequences, "ModelEvents.json", "weaponsequences") end,
       fn -> load_client_table(:spell4_aoe_targets, "Spell4AoeTarget.json", "spell4aoetarget") end,
       fn ->
         load_client_table(

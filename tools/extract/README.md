@@ -45,6 +45,9 @@ It runs these producers in order, into `--out`:
 2. `tools/tbl_extractor/extract_game_data.py` writes the 173 transformed tables and the 28 raw
    dumps (Creature2 and Spline2Node are split into four parts each, as the server expects).
 3. `tools/tbl_extractor/item_special.py` writes `ItemSpecial.json` and `item_specials.json`.
+   With `--client-dir`, `tools/tbl_extractor/model_events.py` then writes `ModelEvents.json`: the time
+   each creature's and character's spell animation takes to reach its Hit, read from the models in
+   `ClientData.archive` (the server lands a swing's damage then). Without it the step is skipped.
 4. `tools/terrain/extract_terrain.py` writes the terrain height files, but only when you pass
    `--terrain`. Those go to their own directory (see below), not into `--out`.
 
