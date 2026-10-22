@@ -2413,10 +2413,13 @@ script.
   71122, instance portal 233, in Deradune beside the givers 70963 and 71110;
   the objectives' markers 50568/50569 and 50255 and their QuestDirections lie
   in them). The rooms have the same layout, 688 units apart along z. The
-  Dominion Tanking teleporter 71103 has no object spawn in the world database,
-  so nothing yet stands in Deradune to use it (Support Training 10037 and 10069
-  cannot be started from there). Status: designed; the missing teleporter is a
-  gap in the captured data.
+  Dominion Tanking teleporter 71103 has no object spawn in the world database;
+  a designed spawn stands at the QuestDirection locations of 10037 and 10069
+  (`tools/designed_spawns/generate.py`). Status: designed; the missing teleporter
+  is a gap in the captured data.
+- **The teleporters, in and out, are walked into** (InstancePortal rows 230-233
+  are type 0, 70970 has none: the client offers no click; see "Instanced maps",
+  `Zone.PortalPads`). Status: derived.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
@@ -2427,7 +2430,8 @@ script.
 - **The way out is Creature2 70970 ("Teleporter to Combat Training Room",
   no portal row), standing 4 units from the arrival marker** in each room.
   Basis: it is the only other teleporter creature of the room; the position is
-  a guess. Status: designed, client check pending (is it usable as an exit?).
+  a guess. Stepping onto it takes the player out. Status: designed, client check
+  pending.
 - **M.A.C. (70967) stands 15 units from the Healing arrival, hurt to 25% of
   his health; healed to full (checked each second), everybody within 80 units
   gets the healing objectives (19143, 19174) and he is hurt again.** Basis: the
@@ -3773,6 +3777,28 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   transports and shiphand terminals, 2 the "Out" portals paired with type 0, 3
   "Return to Nexus" / escape exits. Where: `BezgelorWorld.Instances.portal/1`.
   Status: derived (to confirm in the client).
+- **A portal of type 0 or 2, or a portal object with no row, is used by walking
+  into it (within 3.0 units); the client clicks only types 1 and 3.** The client
+  gives a unit its "InstancePortal" activation (entry 0x24 of the activation table
+  at 0x140c48150, cursor "Instance", range 6) only when the Creature2's
+  `instancePortalId` row has `instancePortalTypeEnum` 1 or 3 (WildStar64.exe
+  0x140479d06), so right-click and F send nothing for Stormtalon's Lair In and Out
+  (23700, 23701), the Combat Training Room teleporters (71103, 71122, 71123, 71124:
+  rows 230-233, type 0) or the room's way out (70970, no row). The server uses such a
+  portal when the player steps into it, under the Eldan Teleporters' rule (not for a
+  player who arrives on it; again after stepping off), and not while the player's
+  quest state hides it (71103 shows only with 10037 or 10069). The radius is that of
+  the Dominion training teleporters' own WorldLocation2 (50307, 50310). Owner report
+  2026-10-21 (10037: "it didn't take me anywhere"). Where: `Zone.PortalPads`
+  (config `:portal_pads`, `:portal_pad_radius`), `Connection` `{:use_portal, unit}`.
+  Status: derived (no click) / designed (walking in, the radius).
+- **The client's click on a type 1 or 3 portal is not ClientEntityInteract 0x24.**
+  The activation's handler (0x14039d4a0) casts the unit's activate spell when it has
+  one (the transports to Fragment Zero and the Steady Traveler: 78150, 78151, 30475)
+  and otherwise sends ClientActivateUnit (0x00B3); NexusForever names 0x24
+  InstancePortal but no client path sends it for a portal. The server still answers
+  ClientEntityInteract 0x24 (tests, the bots) and does not yet take either click
+  through a portal. Status: open (found 2026-10-21).
 - **Portal destinations come from the instance data's entrances
   (`creature_id`, `instance_portal_id`); a portal not in the data is refused
   (InstanceNotFound).** Basis: the client tables don't say where a portal

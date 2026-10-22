@@ -290,6 +290,19 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, state}
   end
 
+  # The player stepped into an instance portal the client offers no click for
+  # (BezgelorWorld.Zone.PortalPads): used as a ClientEntityInteract on it would be.
+  def handle_info({:use_portal, unit_id}, state) do
+    {packets, state} = BezgelorWorld.Instances.portal_interact(state, unit_id)
+
+    state =
+      Enum.reduce(packets, state, fn {opcode, payload}, acc ->
+        do_send_encrypted_world_packet(acc, opcode, payload)
+      end)
+
+    {:noreply, state}
+  end
+
   # The player boarded a quest vehicle with a route (BezgelorWorld.VehicleRoutes): the zone
   # asks for its flight, flown as a taxi's (BezgelorProtocol.TaxiFlight). Already flying: nothing.
   def handle_info({:vehicle_route, flight}, state) do

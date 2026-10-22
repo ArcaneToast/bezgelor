@@ -239,6 +239,13 @@ telemetry `[:bezgelor, :instance, :created | :entered | :left | :unloaded |
    InteractionType 0x24 (NF's `InstancePortal`) on a portal unit. Check that
    right-clicking Stormtalon's Lair's portal in Galeras sends that (the log
    shows `[Instance] ... portal` lines either way).
+   *Answered from the client (2026-10-21):* it sends nothing. The client gives a
+   unit its InstancePortal activation only for a portal row of type 1 or 3
+   (WildStar64.exe 0x140479d06), and that activation's handler (0x14039d4a0)
+   casts the unit's activate spell or sends ClientActivateUnit, never
+   ClientEntityInteract. Stormtalon's In and Out portals (types 0 and 2) are
+   walked into: `BezgelorWorld.Zone.PortalPads` (docs/design/designed-values.md,
+   "Instanced maps"). Clicks on type 1 and 3 portals are still open.
 2. **Mail after a teleport.** We re-send the inbox on every map entry (NF
    does); check the mail window after a teleport has each mail once.
 3. **Dialog behaviour**: whether the game mode dialog closes by itself on

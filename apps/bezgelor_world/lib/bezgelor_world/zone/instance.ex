@@ -82,6 +82,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.AppearanceHooks
   alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Zone.TeleporterHooks
+  alias BezgelorWorld.Zone.PortalPads
   alias BezgelorWorld.Zone.ClientSideInteractions
   alias BezgelorWorld.Spell.{
     Caster,
@@ -1197,6 +1198,8 @@ defmodule BezgelorWorld.Zone.Instance do
       # The zone's hoverboard speed pads and holorings (Zone.SpeedPads), indexed
       # once its spawns are loaded.
       speed_pads: [],
+      # The instance portals a player walks into (Zone.PortalPads), indexed likewise.
+      portal_pads: [],
       duels: BezgelorWorld.Zone.Duels.new(),
       services: ServiceHooks.new(),
       loot: Loot.new()
@@ -1221,7 +1224,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = index_inert_units(%{state | zone_creatures: zone_creatures})
     # Creatures that only some quest states show (Zone.VisibilityGates).
     state = Map.put(state, :visibility_gates, VisibilityGates.index(zone_creatures))
-    state = %{state | speed_pads: SpeedPads.index(zone_creatures)}
+    state = %{state | speed_pads: SpeedPads.index(zone_creatures), portal_pads: PortalPads.index(zone_creatures)}
     state = ActivityHooks.zone_loaded(state)
     # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
     state = BezgelorWorld.Zone.HousingHooks.zone_loaded(state)
@@ -1492,7 +1495,10 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:player_relocated, guid, position, rotation}, state) do
     {:noreply, state} =
-      handle_cast({:player_moved, guid, position, rotation}, TeleporterHooks.arrived(state, guid))
+      handle_cast(
+        {:player_moved, guid, position, rotation},
+        state |> TeleporterHooks.arrived(guid) |> PortalPads.arrived(guid)
+      )
 
     {:noreply, TeleporterHooks.landed(state, guid, &teleporter_cast(&1, guid, &2))}
   end
@@ -1542,6 +1548,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> LoreHooks.moved(guid, position)
               |> CommandHooks.moved(guid, position)
               |> TeleporterHooks.moved(guid, position, &teleporter_cast(&1, guid, &2))
+              |> PortalPads.moved(guid, position)
               |> SpeedPads.moved(guid, entity.position, position, fn state, spell4_id ->
                 speed_pad_cast(state, guid, spell4_id)
               end)

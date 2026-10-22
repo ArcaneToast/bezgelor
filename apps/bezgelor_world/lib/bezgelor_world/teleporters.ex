@@ -149,10 +149,10 @@ defmodule BezgelorWorld.Teleporters do
     end
   end
 
-  @doc "The teleporters whose sphere holds `position`."
-  @spec inside([t()], position()) :: [t()]
-  def inside(teleporters, position) do
-    r2 = radius() * radius()
+  @doc "The teleporters whose sphere (of `radius`, `radius/0` by default) holds `position`."
+  @spec inside([t()], position(), float()) :: [t()]
+  def inside(teleporters, position, radius \\ radius()) do
+    r2 = radius * radius
     Enum.filter(teleporters, &(distance2(&1.position, position) <= r2))
   end
 
@@ -161,16 +161,22 @@ defmodule BezgelorWorld.Teleporters do
 
   `state` is nil for a player not seen yet: whatever it stands in is then disarmed and nothing
   fires (it has just arrived, or logged in on a pad).
+
+  Anything with an `id` and a `position` is a trigger here, and `radius` (`radius/0` by
+  default) the size of its sphere: `BezgelorWorld.Zone.PortalPads` uses the rule for the
+  instance portals a player walks into.
   """
-  @spec step([t()], position(), state() | nil) :: {t() | nil, state()}
-  def step(teleporters, position, nil) do
-    {nil, MapSet.new(inside(teleporters, position), & &1.id)}
+  @spec step([t()], position(), state() | nil, float()) :: {t() | nil, state()}
+  def step(teleporters, position, state, radius \\ radius())
+
+  def step(teleporters, position, nil, radius) do
+    {nil, MapSet.new(inside(teleporters, position, radius), & &1.id)}
   end
 
-  def step(teleporters, position, %MapSet{} = disarmed) do
-    inside = inside(teleporters, position)
+  def step(teleporters, position, %MapSet{} = disarmed, radius) do
+    inside = inside(teleporters, position, radius)
     inside_ids = MapSet.new(inside, & &1.id)
-    keep = rearm_radius2()
+    keep = (radius + rearm_margin()) * (radius + rearm_margin())
 
     # still disarmed: inside the rearm sphere (the radius plus the margin)
     still =
@@ -261,11 +267,6 @@ defmodule BezgelorWorld.Teleporters do
           dz = z1 - z2
           dx * dx + dz * dz
         )
-  end
-
-  defp rearm_radius2 do
-    r = radius() + rearm_margin()
-    r * r
   end
 
   defp load do
