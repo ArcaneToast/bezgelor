@@ -1759,6 +1759,30 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-22-exile-human-4h-bot3.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "3bcf46c0",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14450.6,
+      "result": "stopped",
+      "final_level": 13,
+      "deaths": 41,
+      "quests_completed": 99,
+      "quests_attempted": 139,
+      "blockers": 58,
+      "issues": [
+        343,
+        344,
+        353
+      ],
+      "report": "day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.json"
     }
   ]
 }

@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Spellslinger | not run yet | 15 in 3 h 57 min | 31 | 186 |
 | 3 | Medic | not run yet | stopped at 13 | 11 | 97 |
 | 4 | Esper | stopped at 11 | stopped at 13 | 88 | 175 |
-| 5 | Engineer | stopped at 11 | not run yet | 60 | 82 |
+| 5 | Engineer | stopped at 11 | stopped at 13 | 101 | 181 |
 | 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
@@ -138,13 +138,13 @@ The latest round of the current bot, class against class.
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 6065 hits.
-The ability that did the most damage in total was Mind Burst, with 521136 damage.
+The ability that hit the most times was Pulse Blast - Damage, with 10224 hits.
+The ability that did the most damage in total was Pulse Blast - Damage, with 719259 damage.
 The best critical-hit rate was Spellslinger, at 7% of 14950 hits.
-Vitara Elemental won the most fights against the bots, 10 of them.
+Vitara Elemental won the most fights against the bots, 15 of them.
 The quest that took longest was The Protectors of Celestion, at 35 min (Esper, Exile).
 The fastest level-up was Medic (Dominion), from level 3 to 4 in 2 min.
-Across these runs: 843 quests completed, 2455 creatures killed, 26.2 h played.
+Across these runs: 942 quests completed, 2867 creatures killed, 30.2 h played.
 
 ## Levels 15–30
 
@@ -163,7 +163,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
