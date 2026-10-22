@@ -1866,6 +1866,26 @@
       "blockers": 4,
       "issues": [],
       "report": "day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "57a78aa2",
+      "class": "engineer",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 1370.1,
+      "result": "stopped",
+      "final_level": 6,
+      "deaths": 4,
+      "quests_completed": 31,
+      "quests_attempted": 33,
+      "blockers": 6,
+      "issues": [],
+      "report": "day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.json"
     }
   ]
 }

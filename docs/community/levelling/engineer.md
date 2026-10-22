@@ -6,32 +6,32 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 60 | 82 | 334 | 4.0 h |
-| Dominion | 1 | 0 | — | 41 | 99 | 412 | 4.0 h |
+| Exile | 1 | 0 | — | 4 | 31 | 89 | 0.4 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 8 s | 8 s |
-| 4 | 5 min | 3 min |
-| 5 | 10 min | 25 min |
-| 6 | 26 min | 41 min |
-| 7 | 39 min | 58 min |
-| 8 | 57 min | 1 h 15 min |
-| 9 | 1 h 13 min | 1 h 25 min |
-| 10 | 1 h 34 min | 1 h 58 min |
-| 11 | 2 h 39 min | 2 h 21 min |
+| 3 | 6 s | 8 s |
+| 4 | 6 min | 3 min |
+| 5 | 11 min | 25 min |
+| 6 | 18 min | 41 min |
+| 7 | — | 58 min |
+| 8 | — | 1 h 15 min |
+| 9 | — | 1 h 25 min |
+| 10 | — | 1 h 58 min |
+| 11 | — | 2 h 21 min |
 | 12 | — | 2 h 42 min |
 | 13 | — | 2 h 58 min |
 
 ## What stopped it
 
-**Exile.** Turn in refused: 29 times (More Important Than Revenge, Deadstar Annihilation, Tremor Ridge Kidnappings). A path mission would not finish: 23 times. An objective would not count: 13 times (By Leaps and Bounds, Support Training: Tanking, Weapons of War). A quest item never arrived: 12 times (quest 4951, quest 3769, quest 4743). A quest ability was missing: 6 times (quest 6667, quest 6975). Event not finished: 4 times. No spawn: 3 times (quest 10070). Accept refused: 1 time (Mining Opportunity). Holdout not started: 1 time. A teleport failed: 1 time (quest 10070).
+**Exile.** A path mission would not finish: 3 times. A teleport failed: 3 times (quest 10070). Crash: 1 time. An objective would not count: 1 time (Support Training: Tanking).
 
 **Dominion.** Turn in refused: 35 times (A Daring Escape, Heightened Security, Glitterfur Assistance). A path mission would not finish: 14 times. Event not finished: 5 times. An objective would not count: 2 times (Wildwood Terraformer, Sobering Up). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -41,12 +41,9 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 6065 | 6% | 436691 |
-| Electrocute | damage | 1507 | 5% | 97292 |
-| Particle Ejector | damage | 1044 | 5% | 62481 |
-| Zap | damage | 187 | 5% | 14637 |
-| Hyper Wave | damage | 175 | 3% | 9780 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 37 | 11% | 6105 |
+| Pulse Blast - Damage | damage | 1011 | 9% | 44747 |
+| Electrocute | damage | 165 | 10% | 7249 |
+| Zap | damage | 15 | 7% | 689 |
 
 **Dominion**
 
@@ -64,6 +61,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-22 | bot 5 | 57a78aa2 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 4 | 31 | 6 | [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 3 | 3bcf46c0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 41 | 99 | 58 | [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
 | 2026-10-21 | bot 3 | 3bcf46c0 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 60 | 82 | 79 | [report](../test-reports/day-one-engineer-strict-2026-10-21-exile-human-4h-bot3.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 36 | 172 | 19 | [report](../test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
@@ -82,13 +80,10 @@ Totals across 2 runs of the current bot.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 13 (Dominion) on 2026-10-22. [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md)
+* **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| turn in refused | Expedition: They Came from Fragment Zero! | 2 |
-| turn in refused | [Dungeon] Protogames Preparations | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
