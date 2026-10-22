@@ -6,36 +6,36 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 3 | 27 | 68 | 0.4 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 2 h 25 min | 10 | 185 | 374 | 2.4 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 6 s |
+| 3 | 6 s | 7 s |
 | 4 | 10 min | 4 min |
-| 5 | 16 min | 20 min |
-| 6 | 22 min | 30 min |
-| 7 | — | 34 min |
-| 8 | — | 40 min |
-| 9 | — | 47 min |
-| 10 | — | 1 h 1 min |
-| 11 | — | 1 h 20 min |
-| 12 | — | 1 h 48 min |
-| 13 | — | 2 h 27 min |
-| 14 | — | 2 h 51 min |
-| 15 | — | 3 h 14 min |
+| 5 | 16 min | 25 min |
+| 6 | 22 min | 33 min |
+| 7 | — | 38 min |
+| 8 | — | 42 min |
+| 9 | — | 49 min |
+| 10 | — | 1 h 3 min |
+| 11 | — | 1 h 11 min |
+| 12 | — | 1 h 27 min |
+| 13 | — | 1 h 50 min |
+| 14 | — | 2 h 5 min |
+| 15 | — | 2 h 25 min |
 
 ## What stopped it
 
 **Exile.** Crash: 1 time.
 
-**Dominion.** An objective would not count: 5 times (The Face of Justice, Fragments of the Past, Lost in Translation). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 4 times (Support Training: Tanking, The Face of Justice, Wildwood Terraformer). A teleport failed: 3 times (quest 10069). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). Turn in refused: 1 time (A Violent End).
 
 ## Abilities
 
@@ -55,26 +55,27 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2377 | 8% | 373179 |
-| Shield Burst | damage | 604 | 8% | 105011 |
-| Menacing Strike | damage | 1817 | 9% | 91298 |
-| Relentless Strikes - Damage 1 | damage | 626 | 8% | 74003 |
-| Rampage - Wound L2R | damage | 403 | 6% | 65308 |
-| Leap - AE Damage | damage | 368 | 5% | 40013 |
-| Relentless Strikes - Damage 2 | damage | 323 | 7% | 38217 |
-| Relentless Strikes - Damage 1 | damage | 637 | 7% | 32456 |
-| Relentless Strikes - Damage 2 | damage | 605 | 6% | 29549 |
-| Relentless Strikes - Damage 2 | damage | 516 | 8% | 23767 |
-| Relentless Strikes - Damage 2 | damage | 189 | 9% | 22040 |
-| Kick | damage | 337 | 7% | 15527 |
-| Atomic Surge | damage | 258 | 8% | 7786 |
-| Atomic Surge | damage | 611 | 11% | 4710 |
+| Whirlwind - Damage Proxy - Norm | damage | 2123 | 7% | 386020 |
+| Menacing Strike | damage | 1569 | 8% | 87028 |
+| Shield Burst | damage | 437 | 9% | 82248 |
+| Relentless Strikes - Damage 1 | damage | 467 | 8% | 68216 |
+| Rampage - Wound L2R | damage | 283 | 7% | 53919 |
+| Relentless Strikes - Damage 2 | damage | 302 | 9% | 45173 |
+| Leap - AE Damage | damage | 291 | 9% | 35915 |
+| Relentless Strikes - Damage 1 | damage | 512 | 8% | 30591 |
+| Relentless Strikes - Damage 2 | damage | 471 | 8% | 26829 |
+| Relentless Strikes - Damage 2 | damage | 400 | 8% | 21117 |
+| Relentless Strikes - Damage 2 | damage | 131 | 11% | 19411 |
+| Kick | damage | 259 | 7% | 13576 |
+| Atomic Surge | damage | 169 | 12% | 5751 |
+| Atomic Surge | damage | 386 | 10% | 3473 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-22 | bot 5 | 57a78aa2 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 3 | 27 | 1 | [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 2 h 25 min | 15 | 10 | 185 | 8 | [report](../test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 31 | 179 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | stopped at level 14 | 14 | 46 | 172 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2b.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Dominion | human | strict | 4 h | reached 15 in 3 h 14 min | 15 | 19 | 185 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
@@ -98,7 +99,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best time to 15:** Warrior (Dominion) on 2026-10-22, in 2 h 25 min. [report](../test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md)
 
 ## What keeps coming back
