@@ -17,6 +17,14 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   Spline2 5470 to Tempest Refuge) flies it as a taxi does, in a copy of the vehicle, and sets
   the rider down at its end; one without (the Greenbough Guardian at Woodhaven, 47728) still
   seats the rider for 5 s.
+
+  The owner's ride of 4767 (2026-10-21): "it touched the landing pad diagonally, waited/froze
+  for a few seconds then exploded". The copy ended as a flight-path taxi does: StandState 0,
+  3.4 s for the taxi model's landing, then ServerEntityDeathState, the taxi model's exit, which
+  on the Stinger's own model is its death; and it came down still facing along the spline's
+  last segment, a 38 m dive onto the platform. A quest vehicle now turns to the route's
+  `destination_yaw` on the way down, sets the rider down half a second after the touchdown, and
+  parks for 3 s with no death state before it goes.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -179,6 +187,44 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       refute VehicleRoutes.flight(51, @stinger, 288, %{unit | position: {x + 100.0, y, z}})
       {gx, gy, gz} = @guardian_at
       refute VehicleRoutes.flight(51, @guardian, 403, %{position: {gx, gy, gz}})
+    end
+
+    test "a quest vehicle faces its destination on the way down; a taxi keeps its heading" do
+      arrival = {1.0, 0.0, 0.0}
+
+      flight = %{
+        splines: [%{points: [{0.0, 30.0, 0.0}, {100.0, 30.0, 0.0}], speed: 30.0}],
+        destination: %{position: {100.0, 0.0, 0.0}, rotation: arrival},
+        pad: {0.0, 0.0, 0.0}
+      }
+
+      # A descent: the quest vehicle's turns to the destination's rotation, no extra turn.
+      quest = TaxiFlight.legs(Map.put(flight, :vehicle, %{kind: :quest_vehicle}), 2_000)
+      assert %{landing: true, rotation: ^arrival} = List.last(quest)
+      refute Enum.any?(quest, &Map.has_key?(&1, :turn))
+
+      # A taxi's faces the way it flew (along +X: yaw -pi/2), and never turns on its own.
+      for vehicle <- [nil, %{kind: :taxi}, %{creature_id: 37_280}] do
+        taxi = TaxiFlight.legs(Map.put(flight, :vehicle, vehicle), 2_000)
+        assert %{landing: true, rotation: {yaw, +0.0, +0.0}} = List.last(taxi)
+        assert_in_delta yaw, -:math.pi() / 2, 1.0e-9
+        refute Enum.any?(taxi, &Map.has_key?(&1, :turn))
+      end
+
+      # No descent (the route ends on the destination): the quest vehicle's last leg turns.
+      on_ground = %{flight | destination: %{position: {100.0, 30.0, 0.0}, rotation: arrival}}
+      legs = TaxiFlight.legs(Map.put(on_ground, :vehicle, %{kind: :quest_vehicle}), 2_000)
+      assert [:hold, :path, :path] = Enum.map(legs, & &1.kind)
+      assert %{turn: ^arrival, landing: false} = List.last(legs)
+
+      refute on_ground
+             |> Map.put(:vehicle, %{kind: :taxi})
+             |> TaxiFlight.legs(2_000)
+             |> Enum.any?(&Map.has_key?(&1, :turn))
+
+      assert TaxiFlight.turn_commands(arrival) == [
+               %{type: :set_rotation, rotation: arrival, blend: true}
+             ]
     end
 
     test "a designed route (points, no Spline2) is one straight path at the taxi speed" do
@@ -368,6 +414,78 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert objectives(id) == [1]
     end
 
+    test "the end of the ride: the copy turns to destination_yaw on the way down, the rider is set down with control, no death state",
+         %{id: id, zone: zone, stinger: stinger} do
+      guid = enter_near(zone, id, @stinger_at)
+      collect_packets(300)
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, flight}}, 1_000
+
+      # A quest vehicle, arriving facing the route's destination_yaw, level.
+      assert %{vehicle: %{kind: :quest_vehicle}, destination: %{rotation: arrival}} = flight
+      assert {-0.6205, +0.0, +0.0} = arrival
+
+      {_packets, state} = TaxiFlight.start(connection_state(zone, guid), flight)
+      %{vehicle: taxi} = state.session_data.taxi_flight
+      collect_packets(300)
+
+      # Spline2 5470 ends on the platform: no descent. Its last leg turns to the arrival.
+      assert [:hold, :path, :spline] = Enum.map(state.session_data.taxi_flight.legs, & &1.kind)
+      assert %{kind: :spline, turn: ^arrival} = List.last(state.session_data.taxi_flight.legs)
+
+      refute Enum.any?(
+               Enum.drop(state.session_data.taxi_flight.legs, -1),
+               &Map.has_key?(&1, :turn)
+             )
+
+      {[], state} = leg_end(state)
+      {[], state} = leg_end(state)
+      collect_packets(300)
+
+      # vehicle_route_turn_ms before the spline ends: the turn, on its own (the spline goes on).
+      {[], state} = flight_event(state, :turn)
+      turn = collect_packets(300)
+
+      assert Enum.any?(turn, &command_is?(&1, taxi, TaxiFlight.turn_commands(arrival))),
+             "the copy turns to destination_yaw"
+
+      assert %{taxi: %{guid: ^taxi, rotation: ^arrival}} = player_info(zone, guid)
+
+      # The spline's end: the touchdown facing the arrival, the rider off a beat later with
+      # control back, the copy parked (no death state: on its own model that is an explosion),
+      # then removed.
+      {[], state} = leg_end(state)
+      landing = collect_until_destroy(taxi, 2_000)
+      ops = Enum.map(landing, &elem(&1, 0))
+
+      refute :server_entity_death_state in ops
+
+      assert Enum.filter(
+               ops,
+               &(&1 in [
+                   :server_taxi_landing,
+                   :server_vehicle_passenger_remove,
+                   :server_movement_control,
+                   :server_entity_destroy
+                 ])
+             ) == [
+               :server_taxi_landing,
+               :server_vehicle_passenger_remove,
+               :server_movement_control,
+               :server_entity_destroy
+             ]
+
+      assert payload(landing, :server_movement_control) ==
+               encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: guid})
+
+      # The rider stands at the destination, facing the arrival.
+      {:ok, entity} = Instance.get_entity(zone, guid)
+      assert entity.position == flight.destination.position
+      assert entity.rotation == arrival
+      assert state.session_data.entity.position == flight.destination.position
+      assert %{taxi: nil} = player_info(zone, guid)
+    end
+
     test "the end of the ride's waits: no taxi landing to wait for, a short beat, a short park" do
       quest_vehicle = %{kind: :quest_vehicle}
 
@@ -381,6 +499,7 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert TaxiVehicle.landing_waits(quest_vehicle, 0) == {0, 500}
       assert TaxiVehicle.landing_waits(quest_vehicle, 1_700) == {1_700, 2_200}
       assert TaxiVehicle.vanish_ms(quest_vehicle) == 3_000
+      assert TaxiFlight.turn_ms() == 3_000
 
       # A taxi's are unchanged: its landing, then its exit (test config: 60 ms each).
       assert TaxiVehicle.landing_waits(%{kind: :taxi}, 0) == TaxiVehicle.landing_waits(0)
@@ -626,9 +745,29 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   end
 
   # The flight's next leg: as when the current one's timer fires.
-  defp leg_end(state) do
+  defp leg_end(state), do: flight_event(state, :leg_end)
+
+  defp flight_event(state, event) do
     %{ref: ref} = state.session_data.taxi_flight
-    TaxiFlight.handle({:taxi_flight, ref, :leg_end}, state)
+    TaxiFlight.handle({:taxi_flight, ref, event}, state)
+  end
+
+  defp player_info({world_id, instance_id}, guid),
+    do: GenServer.call(Instance.via_tuple(world_id, instance_id), :get_state).player_info[guid]
+
+  # The packets up to `unit`'s ServerEntityDestroy.
+  defp collect_until_destroy(unit, timeout) do
+    receive do
+      {:sent, op, data, verdict} ->
+        assert verdict == :ok, "#{op} rejected by the client: #{inspect(verdict)}"
+
+        case {op, data} do
+          {:server_entity_destroy, <<^unit::little-32, _::bits>>} -> [{op, data}]
+          packet -> [packet | collect_until_destroy(unit, timeout)]
+        end
+    after
+      timeout -> flunk("no ServerEntityDestroy of #{unit} within #{timeout} ms")
+    end
   end
 
   # ServerEntityCreate of an EntityType 9 (Taxi) unit: its guid, else nil.

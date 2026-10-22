@@ -32,6 +32,16 @@ defmodule BezgelorProtocol.TaxiFlight do
        the driver's goodbye, the landing animation timed to end at the
        touchdown, then the player off and the taxi gone).
 
+  **A quest vehicle** (`vehicle.kind == :quest_vehicle`, `BezgelorWorld.VehicleRoutes`)
+  settles onto its destination facing the destination's rotation (the route's
+  `destination_yaw`, level) instead of the way its last spline points: its
+  descent turns to it (a blended SetRotation as it starts), and when its route
+  ends on the destination with no descent (the Stinger's Spline2 5470 dives
+  onto Tempest Refuge's platform) the blended SetRotation goes out
+  `vehicle_route_turn_ms` before the last hop ends, on its own (the client keeps
+  a unit's rotation apart from its position: the spline goes on). Designed:
+  docs/design/designed-values.md ("Quest vehicles fly a route").
+
   A leg's state has Move without the ground bit 0x100, so the taxi is drawn at
   the command's height instead of being snapped to the terrain
   (`BezgelorProtocol.CreatureMovement`). Every player in the zone, the rider
@@ -78,25 +88,36 @@ defmodule BezgelorProtocol.TaxiFlight do
   @vertical_speed 5.0
   # Shorter legs (and the across part of a climb or a descent) are left out.
   @min_leg 0.5
+  # A quest vehicle turns to its destination's facing this long before the end
+  # of a route with no descent (designed).
+  @turn_ms 3_000
 
   @type position :: {float(), float(), float()}
 
   @typedoc """
   One leg of a flight: on the pad (`:hold`), a straight path (`:path`, the
   climb, a connection between hops or the descent: `landing: true`) or a hop's
-  spline (`:spline`). `ms` is how long it lasts.
+  spline (`:spline`). `ms` is how long it lasts. A quest vehicle's last leg,
+  when its route has no descent, also has `turn`: the rotation it turns to
+  `turn_ms/0` before the leg ends.
   """
   @type leg ::
           %{kind: :hold, ms: non_neg_integer(), position: position()}
           | %{
-              kind: :path,
-              ms: number(),
-              points: [position()],
-              speed: float(),
-              rotation: position() | nil,
-              landing: boolean()
+              required(:kind) => :path,
+              required(:ms) => number(),
+              required(:points) => [position()],
+              required(:speed) => float(),
+              required(:rotation) => position() | nil,
+              required(:landing) => boolean(),
+              optional(:turn) => position()
             }
-          | %{kind: :spline, ms: number(), spline: Spline.t()}
+          | %{
+              required(:kind) => :spline,
+              required(:ms) => number(),
+              required(:spline) => Spline.t(),
+              optional(:turn) => position()
+            }
 
   @typedoc "A designed hop: a straight path through `points` at `speed` (no client spline)."
   @type path_hop :: %{points: [position()], speed: float()}
@@ -115,6 +136,13 @@ defmodule BezgelorProtocol.TaxiFlight do
   """
   @spec takeoff_ms() :: non_neg_integer()
   def takeoff_ms, do: Application.get_env(:bezgelor_world, :taxi_takeoff_ms, @takeoff_ms)
+
+  @doc """
+  How long before the end of a route with no descent a quest vehicle turns to
+  its destination's facing (config `vehicle_route_turn_ms`, 3 s).
+  """
+  @spec turn_ms() :: non_neg_integer()
+  def turn_ms, do: Application.get_env(:bezgelor_world, :vehicle_route_turn_ms, @turn_ms)
 
   @doc "Climb and descent speed in units/s (config `taxi_vertical_speed`)."
   @spec vertical_speed() :: float()
@@ -177,15 +205,30 @@ defmodule BezgelorProtocol.TaxiFlight do
   connection between hops), and the descent onto the destination's pad
   (`flight.destination.position`). Legs shorter than #{@min_leg} units are
   left out.
+
+  A quest vehicle (`flight.vehicle.kind == :quest_vehicle`) with a destination
+  rotation faces it on the descent; with no descent, its last leg turns to it
+  (`turn`).
   """
   @spec legs(map(), non_neg_integer()) :: [leg()]
-  def legs(%{splines: [first | _] = splines, destination: %{position: dest}, pad: pad}, hold_ms) do
+  def legs(
+        %{splines: [first | _] = splines, destination: %{position: dest}, pad: pad} = flight,
+        hold_ms
+      ) do
     last = List.last(splines)
     start = hd(first.points)
     finish = List.last(last.points)
+    arrival = arrival_rotation(flight)
 
     climb = vertical_path(pad, start, :up, heading(first.points))
-    descent = vertical_path(finish, dest, :down, heading(Enum.reverse(last.points), :backward))
+
+    descent =
+      vertical_path(
+        finish,
+        dest,
+        :down,
+        arrival || heading(Enum.reverse(last.points), :backward)
+      )
 
     hops =
       splines
@@ -195,10 +238,33 @@ defmodule BezgelorProtocol.TaxiFlight do
         [a] -> [hop_leg(a)]
       end)
 
-    ([%{kind: :hold, ms: hold_ms, position: pad}, climb] ++
-       hops ++ [descent && %{descent | landing: true}])
-    |> Enum.reject(&is_nil/1)
+    legs =
+      ([%{kind: :hold, ms: hold_ms, position: pad}, climb] ++
+         hops ++ [descent && %{descent | landing: true}])
+      |> Enum.reject(&is_nil/1)
+
+    if arrival && is_nil(descent),
+      do: List.update_at(legs, -1, &Map.put(&1, :turn, arrival)),
+      else: legs
   end
+
+  # A quest vehicle's facing at its destination (VehicleRoutes: the route's
+  # destination_yaw), else nil: a taxi keeps the way it flew.
+  defp arrival_rotation(%{
+         vehicle: %{kind: :quest_vehicle},
+         destination: %{rotation: {_, _, _} = rotation}
+       }),
+       do: rotation
+
+  defp arrival_rotation(_flight), do: nil
+
+  @doc """
+  The command that turns a flying unit to `rotation` on its own (a quest
+  vehicle settling, `legs/2`'s `turn`): blended, and only the rotation, so
+  the client keeps moving it along its spline or path.
+  """
+  @spec turn_commands({float(), float(), float()}) :: [map()]
+  def turn_commands(rotation), do: [%{type: :set_rotation, rotation: rotation, blend: true}]
 
   @doc "The commands of a path leg (`legs/2`): flying state, the facing, the path."
   @spec path_commands(map()) :: [map()]
@@ -304,6 +370,13 @@ defmodule BezgelorProtocol.TaxiFlight do
     {[], state |> move_to(taxi, position, nil) |> CreatureView.maybe_sync()}
   end
 
+  # A quest vehicle turns to its destination's facing on the way down.
+  defp on_event(:turn, %{legs: [%{turn: rotation} = leg | _]} = taxi, state) do
+    position = leg_position(leg, now() - taxi.leg_started)
+    packets = List.wrap(entity_command(taxi, turn_commands(rotation)))
+    {packets, move_to(state, taxi, position, rotation)}
+  end
+
   defp on_event(:leg_end, %{legs: [_done]} = taxi, state), do: finish(taxi, state)
 
   defp on_event(:leg_end, %{legs: [_done | rest]} = taxi, state) do
@@ -315,6 +388,7 @@ defmodule BezgelorProtocol.TaxiFlight do
 
   defp begin_leg(%{legs: [leg | _]} = taxi) do
     taxi = Map.put(taxi, :leg_started, now())
+    if leg[:turn], do: schedule(taxi.ref, :turn, max(round(leg.ms) - turn_ms(), 0))
     schedule(taxi.ref, :leg_end, round(leg.ms))
     {leg_packets(taxi, leg), taxi}
   end

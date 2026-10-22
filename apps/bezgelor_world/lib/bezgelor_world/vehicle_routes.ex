@@ -15,9 +15,11 @@ defmodule BezgelorWorld.VehicleRoutes do
   connection, in a copy of the vehicle (the creature, its UnitVehicle, the spawn's display and
   faction) that the zone creates where the vehicle stands (`BezgelorWorld.Zone.TaxiVehicle`):
   the takeoff, the route at the taxi speed (`BezgelorWorld.Taxi.flight_speed/0`), the landing
-  at the route's `destination`, where the rider is set down by the taxi's leave order. The
-  world vehicle stays for the others. Designed: docs/design/designed-values.md ("Quest vehicles
-  fly a route").
+  at the route's `destination`, where the rider is set down by the taxi's leave order. As a
+  quest vehicle (`kind: :quest_vehicle`) it turns to `destination_yaw` on the way down, sets the
+  rider down without waiting for a taxi's landing, and parks instead of playing the taxi's exit
+  (its death: the Stinger's explodes): `BezgelorWorld.Zone.TaxiVehicle`. The world vehicle stays
+  for the others. Designed: docs/design/designed-values.md ("Quest vehicles fly a route").
   """
 
   alias BezgelorData.Store
@@ -51,7 +53,8 @@ defmodule BezgelorWorld.VehicleRoutes do
           vehicle_id: vehicle_id,
           display_info: Map.get(unit, :display_info) || 0,
           faction: Map.get(unit, :faction) || 0,
-          passenger_spell4_id: nil
+          passenger_spell4_id: nil,
+          kind: :quest_vehicle
         }
       }
     else
