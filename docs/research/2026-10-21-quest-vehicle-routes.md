@@ -61,7 +61,9 @@ Every one is found; none needs the designed fallback. What makes these readings 
   where the second Guardian (47728) waits at Woodhaven. The Thayd tours 22053 -> 22091 -> 22092
   and the Illium tours 22113 -> 22114 -> 22115 are consecutive rows, each starting within 10 m
   of the previous one's end. 22113 (Illium Tour 1, 9902, Aexa's Hot Rod 69791) starts at 9904's
-  receiver; that vehicle has no spawn yet, so it has no record.
+  receiver; that vehicle had no spawn (18912's TargetGroup 12582 holds the tour's sights, not the
+  Hot Rod its text names). Since bez-yvb the designed spawns place it at 18912's marker, and 22113
+  starts 3.4 m from it and ends 7.8 m from 9902's receiver: 2,191 m (derived).
 * **The third tours leave town.** 22092 ends at the Galeras landing zone beside Sergeant Renzig,
   who receives the next quest (4964 "Galeras Deployment"); 22115 ends at the Illium gate, the
   marker of 9905 "Auroria Deployment"'s "Take the Hot Rod to Hycrest".

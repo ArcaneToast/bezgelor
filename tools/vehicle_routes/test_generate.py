@@ -85,7 +85,7 @@ class RealData(unittest.TestCase):
 
     def test_every_1_15_quest_vehicle_has_its_spline(self):
         expected = {20169: 5470, 30875: 9066, 31734: 9447, 34026: 10208, 34027: 10209,
-                    69653: 22053, 69654: 22091, 69655: 22092, 69795: 22114, 69796: 22115}
+                    69653: 22053, 69654: 22091, 69655: 22092, 69791: 22113, 69795: 22114, 69796: 22115}
         self.assertEqual({c: r['spline_ids'] for c, r in self.routes.items()},
                          {c: [s] for c, s in expected.items()})
         for r in self.routes.values():
@@ -111,7 +111,7 @@ class RealData(unittest.TestCase):
         self.assertEqual(speeds[20169], (30.0, False))
         self.assertEqual(speeds[30875], (30.0, False))
         self.assertEqual(speeds[31734], (10.0, True))
-        for cid in (34026, 34027, 69653, 69654, 69655, 69795, 69796):
+        for cid in (34026, 34027, 69653, 69654, 69655, 69791, 69795, 69796):
             self.assertEqual(speeds[cid], (16.0, True), cid)
 
     def test_a_vehicle_no_objective_names_has_no_route(self):

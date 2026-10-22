@@ -51,7 +51,7 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   @guardian 47_728
   @guardian_at {1245.04, -949.091, -2578.234}
   # Every quest vehicle with a route (tools/vehicle_routes/generate.py).
-  @routed [20_169, 30_875, 31_734, 34_026, 34_027, 69_653, 69_654, 69_655, 69_795, 69_796]
+  @routed [20_169, 30_875, 31_734, 34_026, 34_027, 69_653, 69_654, 69_655, 69_791, 69_795, 69_796]
 
   describe "which units are vehicles" do
     test "the Stinger and the other 1-15 vehicle quest units" do
@@ -194,7 +194,7 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       assert speeds[30_875] == {30.0, false}
       assert speeds[31_734] == {10.0, true}
 
-      for creature_id <- [34_026, 34_027, 69_653, 69_654, 69_655, 69_795, 69_796],
+      for creature_id <- [34_026, 34_027, 69_653, 69_654, 69_655, 69_791, 69_795, 69_796],
           do: assert(speeds[creature_id] == {16.0, true}, "#{creature_id}")
 
       # No speed in the record: the taxi's.

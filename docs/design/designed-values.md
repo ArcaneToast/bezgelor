@@ -1776,15 +1776,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and landing sounds (none on these vehicles' rows) and water effects;
   Creature2 has no despawn or exit effect for them. How long the client takes
   to blend the turn, the turn's timing, the beat and the parking are ours. A
-  logout mid-ride saves the destination, as a taxi flight does. The 10 vehicles of
+  logout mid-ride saves the destination, as a taxi flight does. The 11 vehicles of
   the 1-15 quests all have a client spline (derived, the generator's rule
   `spline`: an unused Spline2 that starts within 30 m of the vehicle and ends
   within 30 m of the quest's receiver, an objective marker or a following
   quest's place): the Stinger 5470 to Tempest Refuge, the Fire Suppressor 9066
   over Emberwood to the Shrine of the Guardian, the Greenbough Guardian 9447 to
   Woodhaven, the Hoverbikes 10208 and 10209 to Wayfarer's Passage's
-  destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22114,
-  22115 (docs/research/2026-10-21-quest-vehicle-routes.md). A vehicle with no
+  destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22113,
+  22114, 22115 (docs/research/2026-10-21-quest-vehicle-routes.md; 22113 is
+  Aexa's Tour Hot Rod 69791, placed since bez-yvb at its "Hop on" objective's
+  marker, Designed spawns). A vehicle with no
   spline would get a designed straight line to its quest's receiver, 20 m above
   the highest terrain within 20 m (`guess` records); none does today. A Taxi
   with no route (the Greenbough Guardian waiting at Woodhaven, 47728) keeps the
@@ -2349,7 +2351,9 @@ and why.
   is the receiver too, else the first objective's map marker
   (`worldLocationsIdIndicator00-03`); an objective target at that objective's
   markers, spread over the marker's radius when the objective's `count` needs
-  several; a path mission target at the mission's own location
+  several (an ActivateEntity objective's units are its TargetGroup's and, since
+  bez-yvb, a vehicle its text names: "Hop on $(creature=69791) for a tour of
+  Illium", 18912, whose TargetGroup holds only the tour's sights); a path mission target at the mission's own location
   (PathMission `worldLocation2Id00-03`; Assassinate, Demolition, Rescue, SWAT
   and Explorer ActivateChecklist). The audit's zones are covered, the levelling
   zones and the capitals (the tool's `LEVELLING_ZONES` and `CAPITAL_ZONES`).
