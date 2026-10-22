@@ -240,5 +240,241 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       assert %{"ok" => true, "data" => %{"quests" => [], "abilities" => [], "target" => nil}} =
                reply(state, "bug.context")
     end
+
+    test "a report from the quest tracker keeps where it was started and which step", %{
+      state: state
+    } do
+      assert %{"ok" => true, "data" => %{"report_id" => id}} =
+               reply(state, "bug.submit", %{
+                 "area" => "quest",
+                 "issue" => "didnt_count",
+                 "quest_id" => 3480,
+                 "objective" => 1,
+                 "origin" => "tracker",
+                 "description" => "Step two never counts."
+               })
+
+      # Outside the world there is no why answer to file; the step and the origin are kept.
+      assert %{"origin" => "tracker", "objective" => 1} = BugReports.get(id).context["tracker"]
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "bug.submit", %{
+                 "area" => "quest",
+                 "objective" => 99,
+                 "description" => "x"
+               })
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "bug.submit", %{
+                 "area" => "quest",
+                 "origin" => "somewhere",
+                 "description" => "x"
+               })
+    end
+  end
+
+  describe "why, known issues and places" do
+    test "every player may ask; outside the world the answers say so", %{state: state} do
+      %{"data" => %{"ops" => ops, "gm" => false}} = reply(state, "hello")
+
+      for op <-
+            ~w(why.target why.quest known.quests quest.where bug.retest bug.confirm bug.reopen),
+          do: assert(ops[op], op)
+
+      assert %{"error" => %{"code" => "no_target"}} = reply(state, "why.target")
+
+      assert %{"error" => %{"code" => "not_in_world"}} =
+               reply(state, "why.quest", %{"quest_id" => 3480, "objective" => 0})
+
+      assert %{"error" => %{"code" => "not_in_world"}} =
+               reply(state, "quest.where", %{"quest_id" => 3480})
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "why.quest", %{"objective" => -1})
+
+      assert %{"error" => %{"code" => "bad_request"}} = reply(state, "quest.where", %{})
+    end
+
+    test "known issues: only the text for players, the GM workaround only for those who may change quests",
+         %{account: account, state: state} do
+      {:ok, _} =
+        BugReports.replace_tracker_issues([
+          %{
+            bead_id: "bz-fk1",
+            known_issue: true,
+            bead_status: "open",
+            quest_ids: [3480],
+            summary: "The commander may not offer it.",
+            workaround: "Relog.",
+            gm_workaround: "/c quest add 3480",
+            synced_at: DateTime.utc_now()
+          }
+        ])
+
+      assert %{"ok" => true, "data" => %{"issues" => [issue]}, "lines" => [_ | _]} =
+               reply(state, "known.quests", %{"quest_ids" => [3480, 5960]})
+
+      assert issue["summary"] == "The commander may not offer it." and
+               issue["workaround"] == "Relog."
+
+      assert issue["gm_workaround"] == nil
+      refute Map.has_key?(issue, "bead_id")
+
+      role(account, "Game Master")
+
+      assert %{"data" => %{"issues" => [%{"gm_workaround" => "/c quest add 3480"}]}} =
+               reply(state, "known.quests", %{"quest_ids" => [3480]})
+
+      assert %{"ok" => true, "data" => %{"issues" => []}, "lines" => []} =
+               reply(state, "known.quests", %{"quest_ids" => []})
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "known.quests", %{"quest_ids" => ["3480"]})
+
+      assert %{"error" => %{"code" => "too_long"}} =
+               reply(state, "known.quests", %{"quest_ids" => Enum.to_list(1..41)})
+    end
+  end
+
+  describe "the retest queue" do
+    # A report of the account, fixed a day ago (before this server started: the fix is in it).
+    defp fixed_report(account, character) do
+      {:ok, r} =
+        BugReports.create(%{
+          account_id: account.id,
+          character_id: character.id,
+          source: "field_kit",
+          area: "quest",
+          quest_id: 3480,
+          description: "x",
+          context: %{"quest" => %{"title" => "Reporting for Duty"}}
+        })
+
+      {:ok, r} =
+        BugReports.update(r, %{
+          status: "fixed",
+          bead_id: "bz-q#{r.id}",
+          fixed_at: DateTime.add(DateTime.utc_now(), -86_400, :second)
+        })
+
+      r
+    end
+
+    test "a player sees their fixed reports to check, and no setups or teleports", %{
+      account: account,
+      character: character,
+      state: state
+    } do
+      r = fixed_report(account, character)
+      id = r.id
+
+      assert %{"data" => %{"retest_waiting" => 1}} = reply(state, "hello")
+
+      assert %{
+               "ok" => true,
+               "data" => %{
+                 "tester" => false,
+                 "teleport" => false,
+                 "entries" => [%{"report_id" => ^id, "state" => "check", "setup_plan" => nil}]
+               }
+             } = reply(state, "bug.retest")
+
+      assert %{"data" => %{"reports" => [%{"id" => ^id, "retest" => "check"}]}} =
+               reply(state, "bug.status")
+    end
+
+    test "a tester sees the retest beads with a one-click setup, and may teleport", %{
+      account: account,
+      character: character,
+      state: state
+    } do
+      role(account, "Game Master")
+      fixed_report(account, character)
+
+      {:ok, _} =
+        BugReports.replace_tracker_issues([
+          %{
+            bead_id: "bz-rt9",
+            retest: true,
+            bead_status: "closed",
+            quest_ids: [5960],
+            retest_note: "Kill three.",
+            synced_at: DateTime.utc_now()
+          }
+        ])
+
+      assert %{"data" => %{"tester" => true, "teleport" => true, "entries" => entries}} =
+               reply(state, "bug.retest")
+
+      assert %{
+               "kind" => "bead",
+               "bead_id" => "bz-rt9",
+               "note" => "Kill three.",
+               "setup_plan" => plan
+             } =
+               Enum.find(entries, &(&1["kind"] == "bead"))
+
+      assert plan == %{
+               "quest_id" => 5960,
+               "reset" => true,
+               "level" => "min",
+               "add" => true,
+               "prep" => false,
+               "travel" => "giver"
+             }
+
+      assert %{"setup_plan" => %{"quest_id" => 3480}} =
+               Enum.find(entries, &(&1["kind"] == "report"))
+    end
+
+    test "works now and still broken, on the player's own reports only", %{
+      account: account,
+      character: character,
+      state: state
+    } do
+      a = fixed_report(account, character)
+      b = fixed_report(account, character)
+
+      assert %{"ok" => true, "data" => %{"retest" => "works"}} =
+               reply(state, "bug.confirm", %{"report_id" => a.id})
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "bug.reopen", %{"report_id" => b.id, "note" => " "})
+
+      assert %{"ok" => true, "data" => %{"retest" => "reopened"}} =
+               reply(state, "bug.reopen", %{"report_id" => b.id, "note" => "Still 0 of 3."})
+
+      assert BugReports.get(b.id).player_note == "Still 0 of 3."
+
+      assert %{"error" => %{"code" => "failed", "reason" => "already"}} =
+               reply(state, "bug.confirm", %{"report_id" => a.id})
+
+      # Another account's report: not found, and nothing changes.
+      {other, other_character} = account_with_character()
+      c = fixed_report(other, other_character)
+
+      assert %{"error" => %{"code" => "not_found"}} =
+               reply(state, "bug.confirm", %{"report_id" => c.id})
+
+      assert %{"error" => %{"code" => "not_found"}} =
+               reply(state, "bug.reopen", %{"report_id" => c.id, "note" => "mine"})
+
+      assert BugReports.get(c.id).player_verdict == nil
+    end
+
+    test "the teleport behind Take me there is refused to a player, whatever the add-on sends", %{
+      account: account,
+      state: state
+    } do
+      for {op, args} <- [{"tp.quest", %{"quest_id" => 3480}}, {"tp.next", %{"quest_id" => 3480}}] do
+        assert %{"error" => %{"code" => "forbidden", "permission" => "characters.teleport"}} =
+                 reply(state, op, args)
+      end
+
+      assert Enum.all?(
+               Authorization.list_audit_log(admin_id: account.id),
+               &(&1.details["outcome"] == "denied")
+             )
+    end
   end
 end

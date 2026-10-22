@@ -215,6 +215,51 @@ defmodule BezgelorWorld.E2E.FieldKitSessionTest do
     assert %{"ok" => true, "data" => %{"report_id" => report_id}} = filed
     assert %{source: "field_kit", quest_id: @quest_id, area: "quest"} = BugReports.get(report_id)
 
+    # The quest tracker's entries on the quest now in the log: why, where (with a teleport for a
+    # Game Master), and a report from the step with the server's own why answer.
+    {client, [], why} =
+      ask(client, channel_id, 6, "why.quest", %{
+        "quest_id" => @quest_id,
+        "objective" => 0,
+        "details" => true
+      })
+
+    assert %{
+             "ok" => true,
+             "data" => %{"state" => "in_progress", "objectives" => [step], "details" => [_ | _]},
+             "lines" => [_ | _]
+           } = why
+
+    assert %{"index" => 0, "counts" => _, "waiting" => [_ | _], "details" => [_ | _]} = step
+
+    {client, [], where} = ask(client, channel_id, 7, "quest.where", %{"quest_id" => @quest_id})
+
+    assert %{
+             "ok" => true,
+             "data" => %{
+               "teleport" => true,
+               "here" => true,
+               "world_id" => 426,
+               "position" => %{"x" => _}
+             }
+           } =
+             where
+
+    {client, [], from_tracker} =
+      ask(client, channel_id, 8, "bug.submit", %{
+        "area" => "quest",
+        "issue" => "didnt_count",
+        "quest_id" => @quest_id,
+        "objective" => 0,
+        "origin" => "tracker",
+        "description" => "From the tracker."
+      })
+
+    assert %{"ok" => true, "data" => %{"report_id" => tracker_report}} = from_tracker
+
+    assert %{"origin" => "tracker", "objective" => 0, "why" => [_ | _]} =
+             BugReports.get(tracker_report).context["tracker"]
+
     client = no_chat!(client)
 
     # The same setup typed: /c quest setup arrives as ClientCheat and answers in chat.
@@ -248,6 +293,32 @@ defmodule BezgelorWorld.E2E.FieldKitSessionTest do
 
     {client, [], status} = ask(client, channel_id, 3, "bug.status", %{})
     assert %{"ok" => true, "data" => %{"reports" => []}} = status
+
+    # Why and where for a quest the player does not have: why they can or cannot take it, and its
+    # giver for the map pin. No teleport is offered, and one asked for anyway is refused.
+    {client, [], why} =
+      ask(client, channel_id, 4, "why.quest", %{"quest_id" => @quest_id, "details" => true})
+
+    assert %{"ok" => true, "data" => %{"state" => "not_taken", "details" => nil}} = why
+
+    {client, [], where} = ask(client, channel_id, 5, "quest.where", %{"quest_id" => @quest_id})
+
+    assert %{
+             "ok" => true,
+             "data" => %{
+               "kind" => "giver",
+               "teleport" => false,
+               "teleport_op" => "tp.quest",
+               "position" => %{"x" => _}
+             }
+           } = where
+
+    {client, [], refused} = ask(client, channel_id, 6, "tp.quest", %{"quest_id" => @quest_id})
+
+    assert %{
+             "ok" => false,
+             "error" => %{"code" => "forbidden", "permission" => "characters.teleport"}
+           } = refused
 
     no_chat!(client) |> TestClient.close()
   end
