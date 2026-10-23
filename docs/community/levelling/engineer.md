@@ -6,36 +6,36 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 32 | 169 | 277 | 4.0 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 2 h 18 min | 12 | 185 | 393 | 2.3 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 9 s |
+| 3 | 6 s | 7 s |
 | 4 | 4 min | 3 min |
-| 5 | 10 min | 15 min |
-| 6 | 20 min | 27 min |
-| 7 | 27 min | 32 min |
-| 8 | 33 min | 37 min |
-| 9 | 43 min | 45 min |
-| 10 | 1 h 5 min | 58 min |
-| 11 | 1 h 27 min | 1 h 6 min |
-| 12 | 2 h 26 min | 1 h 20 min |
-| 13 | 3 h 30 min | 1 h 39 min |
-| 14 | — | 1 h 58 min |
-| 15 | — | 2 h 30 min |
+| 5 | 10 min | 21 min |
+| 6 | 20 min | 31 min |
+| 7 | 27 min | 36 min |
+| 8 | 33 min | 41 min |
+| 9 | 43 min | 49 min |
+| 10 | 1 h 5 min | 1 h 1 min |
+| 11 | 1 h 27 min | 1 h 11 min |
+| 12 | 2 h 26 min | 1 h 26 min |
+| 13 | 3 h 30 min | 1 h 44 min |
+| 14 | — | 2 h |
+| 15 | — | 2 h 18 min |
 
 ## What stopped it
 
 **Exile.** A quest ability was missing: 6 times (quest 6667, quest 6975). An objective would not count: 5 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** Turn in refused: 13 times (Language of the Gods, Scientific Method, The Root of Treachery). An objective would not count: 5 times (Support Training: Tanking, The Face of Justice, Sobering Up). A teleport failed: 3 times (quest 10069). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). An objective would not count: 1 time (The Face of Justice).
 
 ## Abilities
 
@@ -54,19 +54,20 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 3356 | 7% | 424776 |
-| Pulse Blast - Damage | damage | 2494 | 7% | 175551 |
-| Electrocute | damage | 1419 | 6% | 116243 |
-| Particle Ejector | damage | 983 | 7% | 98325 |
-| Flak Cannon - Damage | damage | 1108 | 5% | 60182 |
-| Hyper Wave | damage | 219 | 6% | 20640 |
-| Zap | damage | 175 | 6% | 20021 |
+| Pulse Blast - Damage | damage | 3155 | 6% | 387066 |
+| Pulse Blast - Damage | damage | 2288 | 9% | 155613 |
+| Electrocute | damage | 1253 | 7% | 95813 |
+| Particle Ejector | damage | 923 | 7% | 86550 |
+| Flak Cannon - Damage | damage | 967 | 5% | 45110 |
+| Zap | damage | 165 | 7% | 17400 |
+| Hyper Wave | damage | 196 | 4% | 16834 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 32 | 169 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 2 h 18 min | 15 | 12 | 185 | 5 | [report](../test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 25 | 183 | 24 | [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 2 h 30 min | 15 | 9 | 186 | 23 | [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-22 | bot 3 | 3bcf46c0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 41 | 99 | 58 | [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
@@ -86,7 +87,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best time to 15:** Engineer (Dominion) on 2026-10-23, in 2 h 18 min. [report](../test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Best level when it never reached 15:** 13 (Exile) on 2026-10-23. [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md)
 
 ## What keeps coming back
