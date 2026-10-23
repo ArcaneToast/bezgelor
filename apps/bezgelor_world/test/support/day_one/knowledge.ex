@@ -408,6 +408,16 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     _ -> nil
   end
 
+  # The quest vehicle whose route belongs to objective `o` (vehicle_routes.json `objective_id`), or nil.
+  defp boarding_vehicle(%{id: objective_id}) when is_integer(objective_id) do
+    Enum.find_value(Store.list(:vehicle_routes), fn
+      %{objective_id: ^objective_id, creature_id: creature_id} -> creature_id
+      _ -> nil
+    end)
+  end
+
+  defp boarding_vehicle(_o), do: nil
+
   @doc "What to do for an objective (see the moduledoc)."
   def plan(%{type: type, data: data} = o) do
     tg = Map.get(o, :target_group, 0)
@@ -429,6 +439,11 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # the end of its route.
       (vehicle = BezgelorWorld.Escorts.ride_vehicle(Map.get(o, :id))) != nil ->
         {:ride, vehicle}
+
+      # Boarding a quest vehicle counts the objective its route belongs to (ObjectiveRules): "Hop on
+      # Aexa's Tour Hot Rod" (18912), whose TargetGroup holds only the tour's sights.
+      (vehicle = boarding_vehicle(o)) != nil ->
+        {:activate, [vehicle]}
 
       type in @kill_types ->
         {:kill, [data]}

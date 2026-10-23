@@ -67,6 +67,22 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       refute ObjectiveRules.inert_scenery?(@stinger)
     end
 
+    test "boarding a routed quest vehicle counts the objective its route belongs to (bez-yvb)" do
+      # "Hop on $(creature=69791) for a tour of Illium" (18912): its TargetGroup 12582 holds the tour's
+      # sights and not the Hot Rod, which the text names; boarding it counted nothing.
+      for creature_id <- @routed do
+        {:ok, %{quest_id: quest_id, objective_id: objective_id}} =
+          BezgelorData.Store.get_vehicle_route(creature_id)
+
+        {:ok, info} = BezgelorWorld.Quest.Info.get(quest_id)
+        objective = Enum.find(info.objectives, &(&1.id == objective_id))
+        groups = BezgelorWorld.Quest.Relations.target_groups(creature_id)
+
+        assert ObjectiveRules.matches?(objective, {:activate, creature_id}, groups),
+               "#{creature_id}"
+      end
+    end
+
     test "a vehicle spawn is created with the Vehicle model; others keep theirs" do
       marked = VehicleSeats.mark(%{entity_type: 0, creature_id: @stinger}, @stinger)
       assert %{entity_type: 9, unit_vehicle_id: 288} = marked

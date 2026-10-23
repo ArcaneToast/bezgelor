@@ -134,10 +134,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # (BezgelorWorld.Escorts, bez-yvb): talking to Calidor, killing the siege tank or using one of the
   # tour's sights does not count it.
   def matches?(%{id: objective_id} = objective, event, groups) do
-    not BezgelorWorld.Escorts.on_arrival?(objective_id) and unit_matches?(objective, event, groups)
+    not BezgelorWorld.Escorts.on_arrival?(objective_id) and
+      (unit_matches?(objective, event, groups) or boards?(objective_id, event))
   end
 
   def matches?(objective, event, groups), do: unit_matches?(objective, event, groups)
+
+  # Boarding a quest vehicle (an activation of it, BezgelorWorld.Zone.VehicleSeats) counts the
+  # objective its route belongs to (vehicle_routes.json `objective_id`), whatever the objective's
+  # TargetGroup holds: "Hop on $(creature=69791) for a tour of Illium" (18912) names Aexa's Tour Hot
+  # Rod in its text, while its TargetGroup 12582 holds only the tour's sights (9898's 12558 holds its
+  # Grinder too). bez-yvb.
+  defp boards?(objective_id, {:activate, creature_id}),
+    do: match?({:ok, %{objective_id: ^objective_id}}, Store.get_vehicle_route(creature_id))
+
+  defp boards?(_objective_id, _event), do: false
 
   defp unit_matches?(objective, {kind, creature_id}, groups) do
     data = objective.data
