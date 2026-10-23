@@ -488,6 +488,23 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     assert health > 100
   end
 
+  test "a creature that dies in combat with a player releases it: the player regenerates again",
+       %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1012.0, 10.0, 1000.0})
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+    await(:server_player_health_update)
+
+    # The creature holds the player on its threat list: the player is in combat, no regeneration.
+    :ok = Instance.creature_enter_combat(zone, guid, @player)
+    {:ok, :killed, _} = CreatureManager.damage_creature(w, guid, @player, 1_000_000)
+
+    # Its threat went with it: out of combat, a hurt player heals again.
+    :ok = Instance.update_entity(zone, @player, &%{&1 | health: 100})
+    assert eventually(fn -> player_health(zone) >= 112 end, 2_000)
+  end
+
   describe "aggro_target/3" do
     alias BezgelorWorld.Zone.CreatureCombat
 
