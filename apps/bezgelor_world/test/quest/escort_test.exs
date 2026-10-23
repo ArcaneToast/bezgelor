@@ -6,9 +6,14 @@ defmodule BezgelorWorld.Quest.EscortTest do
   Now a copy of Calidor walks Spline2 9681 (nothing else uses it; it starts on his captured spawn and
   ends in the excavation site, its node events 1-5 each beside one of the five Strange Panels of the
   hidden checklist 12698) and the escort is done when he arrives (`BezgelorWorld.Scripts.Escorts`).
+
+  The world has three Calidors: his captured spawn at the route's start, and the designed receivers
+  at the hand-ins of 6880 and 6881, 329 and 344 m away (report 35's rule, `designed_spawns.json`),
+  out of view of the whole route. All three leave the escorting player's view while the copy walks.
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  alias BezgelorProtocol.CreatureView
   alias BezgelorWorld.Escorts
   alias BezgelorWorld.Quest.{MemoryStore, ObjectiveRules, Relations}
 
@@ -16,6 +21,8 @@ defmodule BezgelorWorld.Quest.EscortTest do
   @escort 12_598
   @calidor 32_509
   @calidor_at {-2927.675, -745.4135, -2599.531}
+  # The world's Calidors are within this of his captured spawn.
+  @world_range 1_000.0
 
   setup do
     id = 72_000 + System.unique_integer([:positive])
@@ -38,7 +45,8 @@ defmodule BezgelorWorld.Quest.EscortTest do
       )
 
     [calidor] = creatures_of(zone, @calidor, @calidor_at, 5.0)
-    {:ok, id: id, zone: zone, route: route, calidor: calidor}
+    world = for c <- creatures_of(zone, @calidor, @calidor_at, @world_range), do: c.entity.guid
+    {:ok, id: id, zone: zone, route: route, calidor: calidor, world: world}
   end
 
   defp escorts,
@@ -65,6 +73,20 @@ defmodule BezgelorWorld.Quest.EscortTest do
       refute ObjectiveRules.matches?(escort, {:activate, @calidor}, groups)
       refute ObjectiveRules.location_objective?(escort)
     end
+
+    test "the world's other Calidors, the receivers of 6880 and 6881, stand out of view of the route",
+         %{zone: zone, route: route, calidor: calidor} do
+      others =
+        for c <- creatures_of(zone, @calidor, @calidor_at, @world_range),
+            c.entity.guid != calidor.entity.guid,
+            do: c.entity.position
+
+      assert length(others) == 2
+
+      for p <- others,
+          point <- route.points,
+          do: assert(distance(p, point) > CreatureView.view_range())
+    end
   end
 
   describe "escorting Calidor" do
@@ -76,13 +98,12 @@ defmodule BezgelorWorld.Quest.EscortTest do
     end
 
     test "accept, follow, credit: a copy of Calidor walks the route and the escort is done when he arrives",
-         %{id: id, zone: zone, route: route, calidor: calidor} do
+         %{id: id, zone: zone, route: route, world: world} do
       guid = enter_near(zone, id, @calidor_at)
 
-      # The copy appears on the route's start; the world's Calidor leaves this player's view.
-      assert_receive {:connection_message, {:hide_creature, hidden}}, 3_000
-      assert hidden == calidor.entity.guid
-      assert [copy] = copies(zone, calidor, hd(route.points), 1_000.0)
+      # The copy appears on the route's start; the world's Calidors leave this player's view.
+      assert hidden(world) == Enum.sort(world)
+      assert [copy] = copies(zone, world, hd(route.points), 1_000.0)
       assert objectives(id) |> hd() == 0
 
       # The player follows him to the end of the route: the escort, and on the way the hidden
@@ -94,29 +115,29 @@ defmodule BezgelorWorld.Quest.EscortTest do
 
       assert Enum.at(objectives(id), 2) > 0, "a Strange Panel was checked off on the way"
 
-      # He stays a moment, then goes; the world's Calidor comes back into view, where he gives his quests.
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) == [] end, 3_000)
-      assert_receive {:connection_message, {:unhide_creature, ^hidden}}, 2_000
+      # He stays a moment, then goes; the world's Calidors come back into view, where he gives his quests.
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) == [] end, 3_000)
+      assert unhidden(world) == Enum.sort(world)
       assert [_] = creatures_of(zone, @calidor, @calidor_at, 5.0)
 
       # Done: no new escort starts at the start.
       Instance.player_moved(zone, guid, @calidor_at, nil)
       Process.sleep(1_300)
-      assert copies(zone, calidor, hd(route.points), 1_000.0) == []
+      assert copies(zone, world, hd(route.points), 1_000.0) == []
     end
 
     test "two players at once: one Calidor each, each credited",
-         %{id: id, zone: zone, route: route, calidor: calidor} do
+         %{id: id, zone: zone, route: route, world: world} do
       accept(id + 1)
       first = enter_near(zone, id, @calidor_at)
       second = enter_near(zone, id + 1, @calidor_at)
 
       assert eventually(
-               fn -> length(copies(zone, calidor, hd(route.points), 1_000.0)) == 2 end,
+               fn -> length(copies(zone, world, hd(route.points), 1_000.0)) == 2 end,
                3_000
              )
 
-      [a, b] = copies(zone, calidor, hd(route.points), 1_000.0)
+      [a, b] = copies(zone, world, hd(route.points), 1_000.0)
       follow(zone, first, a, route)
       follow(zone, second, b, route)
       assert eventually(fn -> hd(objectives(id)) == 1 and hd(objectives(id + 1)) == 1 end, 5_000)
@@ -133,14 +154,14 @@ defmodule BezgelorWorld.Quest.EscortTest do
       id: id,
       zone: zone,
       route: route,
-      calidor: calidor
+      world: world
     } do
       guid = enter_near(zone, id, @calidor_at)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) != [] end, 3_000)
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) != [] end, 3_000)
 
       # The player stays at the start: he walks on until he is 25 m away, and waits there.
       Process.sleep(1_500)
-      [copy] = copies(zone, calidor, hd(route.points), 1_000.0)
+      [copy] = copies(zone, world, hd(route.points), 1_000.0)
       {:ok, waiting} = position(zone, copy)
       assert flat(waiting, @calidor_at) > Escorts.wait_range() - 1.0
       assert flat(waiting, @calidor_at) < 60.0
@@ -159,33 +180,33 @@ defmodule BezgelorWorld.Quest.EscortTest do
     end
 
     test "the player runs off: he goes, the world's Calidor is back, and the escort can start again",
-         %{id: id, zone: zone, route: route, calidor: calidor} do
+         %{id: id, zone: zone, route: route, world: world} do
       guid = enter_near(zone, id, @calidor_at)
-      assert_receive {:connection_message, {:hide_creature, hidden}}, 3_000
-      [first] = copies(zone, calidor, hd(route.points), 1_000.0)
+      assert hidden(world) == Enum.sort(world)
+      [first] = copies(zone, world, hd(route.points), 1_000.0)
 
       {x, y, z} = @calidor_at
       Instance.player_moved(zone, guid, {x + 300.0, y, z}, nil)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) == [] end, 3_000)
-      assert_receive {:connection_message, {:unhide_creature, ^hidden}}, 2_000
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) == [] end, 3_000)
+      assert unhidden(world) == Enum.sort(world)
       assert hd(objectives(id)) == 0
 
       # Back at the start: a new escort, a new copy.
       Instance.player_moved(zone, guid, @calidor_at, nil)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) != [] end, 3_000)
-      refute copies(zone, calidor, hd(route.points), 1_000.0) == [first]
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) != [] end, 3_000)
+      refute copies(zone, world, hd(route.points), 1_000.0) == [first]
     end
 
     test "the player logs out mid-escort: he goes", %{
       id: id,
       zone: zone,
       route: route,
-      calidor: calidor
+      world: world
     } do
       guid = enter_near(zone, id, @calidor_at)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) != [] end, 3_000)
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) != [] end, 3_000)
       assert {:ok, _} = Instance.leave(zone, guid)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) == [] end, 3_000)
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) == [] end, 3_000)
       assert [_] = creatures_of(zone, @calidor, @calidor_at, 5.0)
     end
 
@@ -193,12 +214,12 @@ defmodule BezgelorWorld.Quest.EscortTest do
       id: id,
       zone: zone,
       route: route,
-      calidor: calidor
+      world: world
     } do
       guid = enter_near(zone, id, @calidor_at)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) != [] end, 3_000)
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) != [] end, 3_000)
       Instance.quest_abandon(zone, guid, @quest)
-      assert eventually(fn -> copies(zone, calidor, hd(route.points), 1_000.0) == [] end, 3_000)
+      assert eventually(fn -> copies(zone, world, hd(route.points), 1_000.0) == [] end, 3_000)
     end
   end
 
@@ -226,11 +247,25 @@ defmodule BezgelorWorld.Quest.EscortTest do
         health: 1_000
       )
 
-  # The copies of Calidor (every unit of his but the world's own).
-  defp copies(zone, calidor, at, range) do
+  # The copies of Calidor that walk escorts (every unit of his but the world's own, `world`).
+  defp copies(zone, world, at, range) do
     for c <- creatures_of(zone, @calidor, at, range),
-        c.entity.guid != calidor.entity.guid,
+        c.entity.guid not in world,
         do: c.entity.guid
+  end
+
+  # The world's Calidors this player was told to hide, or to show again, sorted.
+  defp hidden(world), do: received(:hide_creature, world)
+  defp unhidden(world), do: received(:unhide_creature, world)
+
+  defp received(kind, world) do
+    for guid <- Enum.sort(world),
+        (receive do
+           {:connection_message, {^kind, ^guid}} -> true
+         after
+           3_000 -> false
+         end),
+        do: guid
   end
 
   defp position(zone, guid) do
@@ -259,6 +294,9 @@ defmodule BezgelorWorld.Quest.EscortTest do
         :ok
     end
   end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
 
   defp flat({x1, _, z1}, {x2, _, z2}),
     do: :math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2))
