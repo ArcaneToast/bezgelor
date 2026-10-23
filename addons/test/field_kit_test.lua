@@ -196,18 +196,26 @@ local function newChannel(name, eType)
 		table.insert(env.sent, text)
 		return channel.nextId
 	end
-	local proxy = newproxy(true)
-	local mt = getmetatable(proxy)
-	mt.__index = function(self, key)
-		local fn = methods[key]
-		if not fn then return nil end
-		return function(selfArg, ...)
-			assert(selfArg == proxy, "Game.ICComm expected (call it with a colon): " .. key)
-			return fn(selfArg, ...)
+	-- As the client does (0x140764050): each JoinChannel call gives a new Lua object, and they all
+	-- reach the same channel. A proxy's __index can be cleared (invalidate): from then on indexing
+	-- it raises the error the owner saw, "attempt to index ... (a userdata value)".
+	channel.proxies = {}
+	function channel:NewProxy()
+		local proxy = newproxy(true)
+		local mt = getmetatable(proxy)
+		mt.__index = function(_, key)
+			local fn = methods[key]
+			if not fn then return nil end
+			return function(selfArg, ...)
+				assert(channel.proxies[selfArg], "Game.ICComm expected (call it with a colon): " .. key)
+				return fn(selfArg, ...)
+			end
 		end
+		mt.__newindex = function() error("attempt to index a userdata value") end
+		self.proxies[proxy] = true
+		return proxy
 	end
-	mt.__newindex = function() error("attempt to index a userdata value") end
-	channel.proxy = proxy
+	channel.proxy = channel:NewProxy()
 	return channel
 end
 
@@ -321,7 +329,7 @@ local function install()
 				env.joinPackets = env.joinPackets + 1
 			end
 			env.channel = channel
-			return channel.proxy
+			return channel:NewProxy()
 		end,
 	}
 end
@@ -355,6 +363,11 @@ end
 -- The server's answer to the join arrives: ServerICCommChannelJoin (result 5, Join) marks the
 -- channel ready (0x140630b07) and calls the join-result functions; ServerICCommChannelJoinResult
 -- only calls them with its result.
+-- The client's object for a join goes dead: indexing it raises, as the owner's report shows.
+local function invalidate(proxy)
+	getmetatable(proxy).__index = nil
+end
+
 local function serverJoins(result)
 	local ch = env.channel
 	result = result or 5
@@ -728,6 +741,56 @@ tests["link: the channel opened but no join result came: the hello goes on the n
 	env.channel.ready = true
 	tick(1000)
 	check(lastRequest() and lastRequest().op == "hello", "hello sent")
+end
+
+tests["link: the channel object dies after the join was sent: no error, dropped, joined again, the hello on the new object"] = function()
+	-- The owner's timeline: the join went out, the object lost its methods, and the next tick read
+	-- IsReady from it (Link.lua:158). Now: no error; the next tick joins again (JoinChannel hands
+	-- back the same channel with a new object, sending no second join), and the server's answer
+	-- to that join says hello on the new object.
+	local addon = load()
+	local first = addon.link.channel
+	invalidate(first)
+	tick(1000)
+	check(addon.link.channel == nil and addon.link.channelDead, "the dead object is dropped: " .. tostring(addon.link.channelDead))
+	tick(1000)
+	check(addon.link.attempts == 2 and addon.link.channel and addon.link.channel ~= first, "joined again, on a new object")
+	check(env.joins == 2 and env.joinPackets == 1, "JoinChannel twice, one join on the wire")
+	check(serverJoins(5), "the server's answer reaches the link")
+	check(lastRequest() and lastRequest().op == "hello", "and the hello goes on the new object")
+	reply({ gm = false, protocol = 1, character = "Tester", ops = {} })
+	check(addon.link:IsOnline(), "online")
+end
+
+tests["link: a channel object dead from the start: three joins, then offline; nothing raised"] = function()
+	local addon = load(function()
+		local join = ICCommLib.JoinChannel
+		ICCommLib.JoinChannel = function(name, eType)
+			local proxy = join(name, eType)
+			if proxy then invalidate(proxy) end
+			return proxy
+		end
+	end)
+	for _ = 1, 6 do tick(1000) end
+	check(addon.link.state == "offline", "offline after the attempts: " .. tostring(addon.link.state))
+	check(addon.link.attempts == 3 and env.joins == 3, "three joins and no more: " .. tostring(env.joins))
+	check(addon.link.channel == nil, "no object kept")
+end
+
+tests["link: a request on an object that died online: not sent, then joined again and the hello goes"] = function()
+	local addon = load()
+	connect(addon, false)
+	local first = addon.link.channel
+	invalidate(first)
+	local got
+	addon.link:Request("why", { quest = 1 }, function(reply) got = reply end)
+	check(got and got.error and got.error.code == "not_sent", "the request says it was not sent")
+	check(addon.link.channel == nil and addon.link.channelDead, "the object is dropped")
+	tick(1000)
+	check(addon.link.channel and addon.link.channel ~= first, "joined again, on a new object")
+	check(lastRequest() and lastRequest().op == "hello", "the hello goes at once: the channel was already open")
+	reply({ gm = false, protocol = 1, character = "Tester", ops = {} })
+	check(addon.link:IsOnline(), "online again")
 end
 
 tests["link: JoinChannel failing or missing says so in the details"] = function()

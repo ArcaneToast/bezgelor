@@ -142,10 +142,20 @@ function Link:Join()
 		self:SetState("offline", "The game would not open the channel.")
 		return
 	end
-	self.channel:SetJoinResultFunction(self:Handler("OnLinkJoinResult", "OnJoinResult"))
-	self.channel:SetReceivedMessageFunction(self:Handler("OnLinkMessage", "OnMessage"))
+	self:ChannelCall("SetJoinResultFunction", self:Handler("OnLinkJoinResult", "OnJoinResult"))
+	self:ChannelCall("SetReceivedMessageFunction", self:Handler("OnLinkMessage", "OnMessage"))
+	if not self.channel then
+		-- The object was dead already; OnTick joins again on its next tick.
+		self:Note("The channel object failed: " .. tostring(self.channelDead))
+		return
+	end
 
-	if self:ChannelReady() then
+	local bReady = self:ChannelReady()
+	if not self.channel then
+		self:Note("The channel object failed: " .. tostring(self.channelDead))
+		return
+	end
+	if bReady then
 		self:Note("The channel was already open; saying hello.")
 		self.joinDeadline = nil
 		self:SendHello()
@@ -154,12 +164,50 @@ function Link:Join()
 	end
 end
 
-function Link:ChannelReady()
-	if not self.channel or type(self.channel.IsReady) ~= "function" then
+-- Every call on the channel object goes through here. The object is a client userdata, and the
+-- client can invalidate it: the owner's report was "attempt to index field 'channel' (a userdata
+-- value)" at this file's ChannelReady, the second after the join. A call that raises (or a method
+-- the object no longer has, which calls nil) drops the object and says why in channelDead; OnTick
+-- then joins again, within the attempts limit. Returns ok, result; nothing is raised.
+function Link:ChannelCall(strMethod, ...)
+	local channel = self.channel
+	if channel == nil then
 		return false
 	end
-	local bOk, bReady = pcall(self.channel.IsReady, self.channel)
+	local bOk, result = pcall(function(...)
+		return channel[strMethod](channel, ...)
+	end, ...)
+	if not bOk then
+		self.channel = nil
+		self.channelDead = strMethod .. ": " .. tostring(result)
+		return false
+	end
+	return true, result
+end
+
+function Link:ChannelReady()
+	local bOk, bReady = self:ChannelCall("IsReady")
 	return bOk and bReady == true
+end
+
+-- The channel object was found dead: join again. JoinChannel gives back the channel the server
+-- already opened (with a new object), so the ready flag stands and the hello can go at once. The
+-- attempts limit still applies; a link that was online starts its count again.
+function Link:Rejoin()
+	local strWhy = self.channelDead or "the channel object is gone"
+	self.channelDead = nil
+	self.channel = nil
+	self.joinDeadline = nil
+	if self.state == "online" then
+		self.attempts = 0
+	end
+	if self.attempts >= Config.JoinAttempts then
+		self:Note("The channel object is gone (" .. strWhy .. "); no attempts left.")
+		self:SetState("offline", "The server did not answer. Bug reports go through the game's own report instead.")
+		return
+	end
+	self:Note("The channel object is gone (" .. strWhy .. "); joining again.")
+	self:Join()
 end
 
 function Link:OnJoinResult(channel, eResult)
@@ -228,10 +276,10 @@ function Link:Request(op, args, callback, timeoutSeconds, bHello)
 		callback = callback,
 		deadline = FK.Now() + (timeoutSeconds or Config.RequestTimeout) * 1000,
 	}
-	local sent = self.channel:SendMessage(text)
-	if not sent or sent == 0 then
+	local bCalled, sent = self:ChannelCall("SendMessage", text)
+	if not bCalled or not sent or sent == 0 then
 		self.pending[id] = nil
-		self:Note("The game did not send " .. op .. ".")
+		self:Note("The game did not send " .. op .. (bCalled and "." or " (the channel object failed)."))
 		callback({ ok = false, error = { code = "not_sent", message = "The game did not send it; try again." } })
 		return nil
 	end
@@ -274,6 +322,11 @@ end
 
 function Link:OnTick()
 	local now = FK.Now()
+
+	-- A channel object found dead on an earlier call: drop it and join again (within the attempts).
+	if self.channelDead then
+		self:Rejoin()
+	end
 
 	-- The server opened the channel but no join result reached us: go on with the hello.
 	if self.joinDeadline and self:ChannelReady() then

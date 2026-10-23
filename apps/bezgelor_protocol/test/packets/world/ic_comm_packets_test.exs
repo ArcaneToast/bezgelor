@@ -92,6 +92,39 @@ defmodule BezgelorProtocol.Packets.World.ICCommPacketsTest do
              )
   end
 
+  # The server's join replies, read back in the order the client's parsers read them
+  # (ServerICCommChannelJoin 0x140087990: type 3 bits, channel id uint64, name wide string;
+  # ServerICCommChannelJoinResult 0x140087a10: type 3 bits, result 4 bits, name wide string).
+  test "ServerICCommChannelJoin: type, channel id, name, in the client's order" do
+    packet = %ICComm.ServerChannelJoin{
+      type: 1,
+      channel_id: 0x464B_0000_0000_0007,
+      name: "BezgelorFieldKit"
+    }
+
+    {:ok, writer} = ICComm.ServerChannelJoin.write(packet, PacketWriter.new())
+    r = PacketReader.new(PacketWriter.to_binary(writer))
+
+    assert {:ok, 1, r} = PacketReader.read_bits(r, 3)
+    assert {:ok, 0x464B_0000_0000_0007, r} = PacketReader.read_bits(r, 64)
+    assert {:ok, "BezgelorFieldKit", _} = PacketReader.read_wide_string(r)
+  end
+
+  test "ServerICCommChannelJoinResult: type, result 4 bits, name, in the client's order" do
+    packet = %ICComm.ServerChannelJoinResult{
+      type: 1,
+      result: ICComm.join_result(:bad_name),
+      name: "Other"
+    }
+
+    {:ok, writer} = ICComm.ServerChannelJoinResult.write(packet, PacketWriter.new())
+    r = PacketReader.new(PacketWriter.to_binary(writer))
+
+    assert {:ok, 1, r} = PacketReader.read_bits(r, 3)
+    assert {:ok, 4, r} = PacketReader.read_bits(r, 4)
+    assert {:ok, "Other", _} = PacketReader.read_wide_string(r)
+  end
+
   test "the result codes are NexusForever's" do
     assert ICComm.channel_type(:global) == 1
     assert ICComm.join_result(:join) == 5

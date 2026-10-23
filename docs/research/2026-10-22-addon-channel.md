@@ -227,3 +227,73 @@ match NexusForever's models:
    while the first one uses the Field Kit.
 3. Stop the world server, `/reloadui`: the Field Kit says the server cannot be reached and the
    bug wizard offers to send through the client's own Report a Bug message.
+
+## Addendum 2026-10-23: the join reply, and the object the addon holds (bez-9l2w)
+
+The owner's 1.1.0 test failed with `attempt to index field 'channel' (a userdata value)` at
+Link.lua:158, one tick after the join; the server logged the channel open and no hello ever came.
+This addendum records what the client does with the join, read from decompiled code (headless
+Ghidra on `WildStar64.exe` 1.7.8.16042, exported to the RE workspace's `decomp/`: 0x140630930,
+0x140630cd0, 0x140630850, 0x140630e50, 0x1406a4770, 0x1406a47d0, 0x14062fb50, 0x1406a4060,
+0x1406a4280, 0x1406a4360, 0x1400f3040, 0x14005e8e0, 0x140056ab0, 0x140059170, 0x1406a3ea0, 0x1406a4d60).
+
+**Proven from the decompiled code**
+
+* **JoinChannel builds a new Lua object on every call.** The Lua binding (0x140764050) calls
+  0x140631010 for the channel, makes a 0x80-byte wrapper object (0x1406a4060, vtable 0x140b70020)
+  that holds the channel pointer at +0x68 and links itself into the channel's own list at +0x30,
+  and wraps it in a new userdata of metatable `Game.ICComm` (0x14005e8e0). So a second
+  `JoinChannel` for the same name returns a new userdata for the same channel object, sends no
+  join (0x140631010 only sends for a new name and type), and adds one more wrapper to the list.
+* **The channel object is kept in the client's map, keyed by (type, name), and is not freed by
+  the join reply.** 0x140630930 (ServerICCommChannelJoin) looks the channel up by (type, name). If
+  it is found, it stores the server's channel id at channel+0x18, sets the ready flag at
+  channel+0x2c to 1, and calls the join-result callback of every wrapper on the channel's list.
+  It frees nothing but its own temporary strings. If the name is not found, it does nothing: no
+  error, no reply.
+* **The join-result reply** (0x140630cd0, ServerICCommChannelJoinResult) reads the type, then the
+  result from the second field (`param_2[1]`), then the name; it sets the ready flag to
+  `result == 5` and calls each wrapper's callback with the result. It frees nothing either.
+* **IsReady** (0x1406a4770) takes the userdata's payload (wrapper), then the channel at +0x68, then
+  the flag at +0x2c. So an addon that reads `IsReady` after the join reads the server's answer.
+* **The callback** (0x1406a4360) runs only when the addon the record belongs to is loaded (its
+  state at +0x218 is above 5), and the callback helper (0x1400f3040) also skips when a flag at
+  +0xb09 of that addon is set (its meaning was not traced). The arguments are pushed through the converter (slot 3,
+  0x1406a3ea0), which makes a new `Game.ICComm` userdata for the channel argument.
+* **The server's reply carries what the parsers read.** ServerICCommChannelJoin: the type in 3
+  bits, the channel id at a 64-bit slot, the name wide. ServerICCommChannelJoinResult: type 3 bits,
+  result 4 bits, name wide. Bezgelor writes both in that order (ic_comm_packets.ex, now checked
+  byte for byte by ic_comm_packets_test.exs). The name must match the one the client sent: the
+  lookup is by (type, name), so a mismatch is silently ignored.
+
+**Not proven**
+
+* What clears the metatable (or `__index`) of the owner's userdata. None of the functions read
+  above sets a userdata's metatable to nil or frees the channel. The other places that could are
+  the converter's pop path (0x14005ac20 and the stack handling in 0x1406a3ea0) and the userdata's
+  collection, which I did not trace. A userdata that a Lua variable holds is not collected, so
+  the owner's `self.channel` should not be collected either; this is the open point.
+* Whether the join-result callback ran on the owner's join. No hello went out, so either it did
+  not run, or it ran and stopped before the hello. The addon now writes that to the link's notes.
+
+**Answers to the four questions**
+
+1. *What the client does with the Lua object on the join reply:* it sets the id and ready flag on
+   the C++ channel and calls each wrapper's callback. It does not free or replace the channel
+   object or the Lua object (proven for the two handlers above; the converter's pop path is not
+   traced).
+2. *Does the reply carry what the client expects:* yes, field by field (see above). The server
+   side is not the fault.
+3. *When is the object valid:* as long as the Lua variable holds the userdata and the client's
+   pointer chain (userdata, wrapper, channel) is intact. `IsReady` is true once the server's join
+   has arrived, and `SendMessage` queues only then (0x1406a47d0). Whether a userdata can lose its
+   metatable is not established.
+4. *Does the addon need to re-fetch:* a second `JoinChannel` for the same name is the supported way
+   to get a fresh object: it returns the channel the server already opened, with the ready flag
+   still set, and sends no second join (proven). The Field Kit now does this when a call on its
+   object fails (Link.lua `ChannelCall`, `Rejoin`), within the attempts limit.
+
+**What was changed.** Link.lua no longer indexes the channel directly: every call goes through
+`ChannelCall`, which catches the error and drops the object, and OnTick joins again within
+`Config.JoinAttempts`. The Lua tests reproduce the owner's error text on the old code (a
+`newproxy` userdata whose `__index` is cleared after the join) and pass on the new code.
