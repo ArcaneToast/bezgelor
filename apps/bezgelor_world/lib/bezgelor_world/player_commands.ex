@@ -12,6 +12,7 @@ defmodule BezgelorWorld.PlayerCommands do
   | `/c why` | `BezgelorWorld.Why.Chat` (`/c why quest`: `BezgelorWorld.Why.Objective`) |
   | `/c known` | `BezgelorWorld.BugReport.KnownIssues` (docs/design/bug-reports.md) |
   | `/c progress` | `BezgelorWorld.Guess.Chat` |
+  | `/c news` | `BezgelorWorld.BugReport.News` (docs/design/field-kit.md) |
 
   `verbs/0` is the list the chat handler uses to leave them out of the `gm.command` event.
   `/c guess` and `/c wip` are silent aliases of `/c progress`.
@@ -20,7 +21,7 @@ defmodule BezgelorWorld.PlayerCommands do
   alias BezgelorWorld.BugReport.Activity
   alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
-  @verbs ~w(bug remember stuck why known progress guess wip)
+  @verbs ~w(bug remember stuck why known progress guess wip news)
 
   @doc "The verbs of the commands for everyone."
   @spec verbs() :: [String.t()]

@@ -33,6 +33,7 @@ defmodule BezgelorWorld.CommandPermissions do
     {"progress", :public, []},
     {"guess", :public, []},
     {"wip", :public, []},
+    {"news", :public, []},
     {"help", :public, []},
 
     # Getting around

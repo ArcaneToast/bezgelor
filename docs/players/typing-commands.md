@@ -29,6 +29,7 @@ If the chat box is already open, just type the whole line, `/c stuck`, and press
 | `/c known` | Problems we already know about in your quests ([how](asking-why.md#problems-we-already-know-about)) |
 | `/c progress` | How far along the place you are in is ([how](how-complete-is-it.md)) |
 | `/c remember` | Tell us what you remember of the original game ([how](remembering-the-original.md)) |
+| `/c news` | What's new: your reports that are fixed and ready to check, and the latest release notes ([Field Kit](field-kit.md)) |
 | `/c` | A short list of these commands |
 
 Each one explains itself if you add `help`, for example `/c stuck help`.

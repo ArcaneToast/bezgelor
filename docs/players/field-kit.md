@@ -137,6 +137,7 @@ Each of these is a command you can type too:
 | Why isn't this working? (a quest or a step) | `/c why quest <id> [step]` |
 | Why? (my target) | `/c why` with a target |
 | Known issues | `/c known` |
+| News | `/c news` |
 | Take me there | the "Where to go" line of `/c why quest` |
 | Works now / Still broken | `/c bug confirm <n>` / `/c bug reopen <n> <your words>` |
 | Teleport there | `/c tp quest <id>` or `/c tp next <id>` |
