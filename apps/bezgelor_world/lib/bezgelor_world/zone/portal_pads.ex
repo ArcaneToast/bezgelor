@@ -65,9 +65,12 @@ defmodule BezgelorWorld.Zone.PortalPads do
   @instance_portal 14
   # InstancePortal.tbl instancePortalTypeEnum the client offers a click for (0x140479d06).
   @clickable [1, 3]
-  # The Dominion training teleporters' own WorldLocation2 (50307 Bloodfire Village, 50310
-  # Lightreach Mission: the QuestDirection locations the pads stand on) have radius 3.
-  @default_radius 3.0
+  # Half the hit radius of the training teleporters' display (Creature2DisplayInfo 27559 and
+  # 30081: hitRadius 2.0, scale 1.0; the pads' creature2ModelInfoId is 0, so the unit's own hit
+  # radius falls back to 1.0). No trigger volume is in the client data (the master plan's
+  # "Trigger volumes and navmesh files (neither exists in the client)"), so the pad's hit
+  # radius is the only size the data gives; the trigger is its centre (designed-values.md).
+  @default_radius 1.0
 
   @type pad :: %{
           id: non_neg_integer(),

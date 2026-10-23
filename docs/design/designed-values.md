@@ -2676,6 +2676,20 @@ script.
 - **The teleporters, in and out, are walked into** (InstancePortal rows 230-233
   are type 0, 70970 has none: the client offers no click; see "Instanced maps",
   `Zone.PortalPads`). Status: derived.
+- **Walk-in pad trigger radius 1.0 units, around the pad's centre.** Basis: no trigger volume is in the
+  client data (the master plan, line 140: "Trigger volumes and navmesh files (neither exists in the client)"), so the only size the
+  data gives is the pad's own hit radius. Creature2DisplayInfo 27559 (the teleporters 71103, 71122,
+  71123, 71124) and 30081 (the room's way out 70970) have hitRadius 2.0 and scale 1.0 (extracted from
+  `ClientData.archive` DB/Creature2DisplayInfo.tbl with `tools/tbl_extractor`); the pads' Creature2
+  creature2ModelInfoId is 0, so the server's unit hit radius falls back to 1.0 for them. Half of 2.0 is the
+  radius, with no margin added to it (the re-arm margin is separate, `Teleporters.rearm_margin/0`). An owner
+  report: the pad fired at its perimeter, at the old 3.0 (the radius of the WorldLocation2 the pads stand on,
+  which was taken as the trigger without evidence).
+  Stormtalon's Lair portals 23700 and 23701 (display 23695, hitRadius 1.0) take the same 1.0, so the value
+  is one for all walk-in pads; half their own hit radius would be 0.5. The client's model bounds (the
+  PRP_Quest_Teleporter_000.m3 mesh) were not decoded, so the edge is not checked against the model. Where:
+  `PortalPads` `@default_radius` (config `:portal_pad_radius`). Status: derived (the display hit radius) /
+  designed (the half, and one value for every walk-in pad).
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per

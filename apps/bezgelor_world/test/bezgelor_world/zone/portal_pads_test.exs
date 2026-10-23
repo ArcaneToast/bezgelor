@@ -119,6 +119,20 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
       assert_receive {:use_portal, ^pad}, 2_000
     end
 
+    test "standing at the edge (the pad's hit radius, 2 units) does not fire; near the centre does",
+         %{zone: zone, pad: pad} do
+      seed_10037()
+      guid = enter(zone, @start)
+      {px, py, pz} = @pad
+
+      Instance.player_moved(zone, guid, {-5631.5, -982.0, -865.0}, nil)
+      Instance.player_moved(zone, guid, {px + 2.0, py, pz}, nil)
+      refute_receive {:use_portal, _}, 300
+
+      Instance.player_moved(zone, guid, {px + 0.5, py, pz}, nil)
+      assert_receive {:use_portal, ^pad}, 2_000
+    end
+
     test "without 10037 the teleporter is not in view and does not fire", %{zone: zone} do
       guid = enter(zone, @start)
       Instance.player_moved(zone, guid, {-5631.5, -982.0, -865.0}, nil)
