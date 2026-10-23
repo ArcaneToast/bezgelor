@@ -189,6 +189,30 @@ defmodule BezgelorDb.Accounts do
   end
 
   @doc """
+  The stored form of a session key: upper-case hex of its 16 raw bytes.
+
+  The realm server stores the key in this form (`issue_session_key/1`) and the world
+  looks it up in it (`validate_session_key_with_account/3`); both must go through
+  here, so the two cannot drift apart. The client carries the raw bytes.
+  """
+  @spec encode_session_key(binary()) :: String.t()
+  def encode_session_key(raw_key) when is_binary(raw_key), do: Base.encode16(raw_key)
+
+  @doc """
+  Generates a fresh 16-byte session key for the account and stores it (hex, with its
+  creation time). Returns the raw bytes, the form the client receives.
+  """
+  @spec issue_session_key(Account.t()) :: {:ok, binary()} | {:error, Ecto.Changeset.t()}
+  def issue_session_key(account) do
+    raw_key = :crypto.strong_rand_bytes(16)
+
+    case update_session_key(account, encode_session_key(raw_key)) do
+      {:ok, _} -> {:ok, raw_key}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
   Get an account by email and session key.
 
   Used by the World Server to validate session keys issued by the Realm Server.

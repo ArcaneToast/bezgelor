@@ -4,8 +4,9 @@ defmodule BezgelorDb.RealmsTest do
   alias BezgelorDb.Realms
 
   describe "list_realms/0" do
-    test "returns empty list when no realms" do
-      assert Realms.list_realms() == []
+    # The test database always holds the home realm (BezgelorDb.DataCase.start_exunit/1).
+    test "returns only the home realm when no other realm exists" do
+      assert [%{name: "Home realm (test)"}] = Realms.list_realms()
     end
 
     test "returns all realms" do
@@ -13,7 +14,7 @@ defmodule BezgelorDb.RealmsTest do
       {:ok, _} = Realms.create_realm(%{name: "Realm2", address: "127.0.0.2", port: 24001, type: :pvp})
 
       realms = Realms.list_realms()
-      assert length(realms) == 2
+      assert length(realms) == 3
     end
   end
 

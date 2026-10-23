@@ -68,12 +68,9 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
     if realm.online do
       account_id = get_in(state.session_data, [:account_id])
 
-      # Generate new session key for the target realm
-      session_key = :crypto.strong_rand_bytes(16)
-
-      # Update account's session key in database
-      case update_session_key(account_id, session_key) do
-        :ok ->
+      # A fresh session key for the target realm, stored in the form the world checks.
+      case issue_session_key(account_id) do
+        {:ok, session_key} ->
           send_new_realm(realm, session_key, state)
 
         {:error, reason} ->
@@ -86,18 +83,12 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
     end
   end
 
-  defp update_session_key(nil, _session_key), do: {:error, :no_account}
+  defp issue_session_key(nil), do: {:error, :no_account}
 
-  defp update_session_key(account_id, session_key) do
+  defp issue_session_key(account_id) do
     case Accounts.get_by_id(account_id) do
-      nil ->
-        {:error, :account_not_found}
-
-      account ->
-        case Accounts.update_session_key(account, session_key) do
-          {:ok, _} -> :ok
-          {:error, reason} -> {:error, reason}
-        end
+      nil -> {:error, :account_not_found}
+      account -> Accounts.issue_session_key(account)
     end
   end
 

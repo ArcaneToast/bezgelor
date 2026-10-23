@@ -79,8 +79,8 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
   end
 
   defp validate_session(packet) do
-    # Session key comes as raw bytes, need to convert to hex for comparison
-    session_key_hex = Base.encode16(packet.session_key)
+    # The client sends raw bytes; the database holds the stored (hex) form.
+    session_key_hex = Accounts.encode_session_key(packet.session_key)
 
     # Use atomic validation that checks email + session_key + account_id together
     # to prevent race conditions between session lookup and account ID verification

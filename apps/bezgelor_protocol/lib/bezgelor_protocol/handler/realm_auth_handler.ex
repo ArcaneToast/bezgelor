@@ -30,7 +30,6 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
   }
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
-  alias BezgelorCrypto.Random
   alias BezgelorDb.Accounts
 
   require Logger
@@ -157,11 +156,8 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
   end
 
   defp generate_session_key(account) do
-    session_key = Random.bytes(16)
-    hex_key = Base.encode16(session_key)
-
-    case Accounts.update_session_key(account, hex_key) do
-      {:ok, _} -> {:ok, session_key}
+    case Accounts.issue_session_key(account) do
+      {:ok, session_key} -> {:ok, session_key}
       {:error, _} -> {:error, :database_error}
     end
   end

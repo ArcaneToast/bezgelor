@@ -7,7 +7,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
 
   ## Flow
 
-  1. Validate character belongs to authenticated account
+  1. Validate character belongs to authenticated account and to this realm
+     (a character of another realm gets ServerCharacterSelectFail)
   2. Update character's last_online timestamp
   3. Get spawn location (saved position or default)
   4. Send ServerWorldEnter + initialization packets
@@ -15,8 +16,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
-  alias BezgelorProtocol.Packets.World.ClientCharacterSelect
-  alias BezgelorProtocol.{MapEntry, PacketReader}
+  alias BezgelorProtocol.Packets.World.{ClientCharacterSelect, ServerCharacterSelectFail}
+  alias BezgelorProtocol.{MapEntry, PacketReader, PacketWriter}
   alias BezgelorDb.Characters
   alias BezgelorCore.Zone
 
@@ -53,6 +54,8 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
     # A quick relog: the last session's queued writes land first (BezgelorDb.WriteBehind).
     if is_integer(character_id), do: BezgelorDb.WriteBehind.flush(character_id)
 
+    this_realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+
     case Characters.get_character(account_id, character_id) do
       nil ->
         Logger.warning(
@@ -60,6 +63,16 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         )
 
         {:error, :character_not_found}
+
+      %{realm_id: realm_id} when realm_id != this_realm_id ->
+        # The account's character on another realm: the realm list shows only this
+        # realm's characters, so a client asking for it is not following the flow.
+        Logger.warning(
+          "Character #{character_id} of account #{account_id} belongs to realm #{realm_id}, " <>
+            "not this realm (#{this_realm_id})"
+        )
+
+        refuse(state)
 
       character ->
         # Rested experience earned while offline (before last_online moves on).
@@ -97,6 +110,12 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
         # once the client has loaded the world.
         {:reply_multi_world_encrypted, packets, state}
     end
+  end
+
+  # ServerCharacterSelectFail (Failed); the connection stays open on the character select.
+  defp refuse(state) do
+    {:ok, writer} = ServerCharacterSelectFail.write(ServerCharacterSelectFail.failed(), PacketWriter.new())
+    {:reply_world_encrypted, :server_character_select_fail, PacketWriter.to_binary(writer), state}
   end
 
   defp accrue_rest(character) do

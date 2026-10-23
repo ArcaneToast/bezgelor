@@ -47,6 +47,7 @@ defmodule BezgelorDb.DataCase do
     excluded = Keyword.get(opts, :exclude, [])
     database? = database_available?()
     excluded = if database?, do: excluded, else: [:database | excluded]
+    if database?, do: seed_home_realm()
     Ecto.Adapters.SQL.Sandbox.mode(Repo, :manual)
 
     # An include overrides every exclude, so without client data (include :no_client_data)
@@ -61,6 +62,42 @@ defmodule BezgelorDb.DataCase do
       end)
 
     ExUnit.start(opts |> Keyword.put(:exclude, excluded) |> Keyword.put(:include, included))
+  end
+
+  # The realm the server runs as is `config :bezgelor_realm, :realm_id` (default 1), and
+  # character select refuses a character of another realm. Tests that take "the first
+  # realm" (`ensure_realm/0`, or `List.first(Realms.list_realms()) || create`) must find
+  # that realm, so it exists in the test database from the start, committed outside any
+  # sandbox. The id sequence is moved past it so that a realm a test creates never
+  # collides with it.
+  defp seed_home_realm do
+    id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+
+    Ecto.Adapters.SQL.Sandbox.unboxed_run(Repo, fn ->
+      Repo.insert_all(
+        "realms",
+        [
+          %{
+            id: id,
+            name: "Home realm (test)",
+            address: "127.0.0.1",
+            port: 24000,
+            type: "pve",
+            flags: 0,
+            online: false,
+            note_text_id: 0,
+            inserted_at: DateTime.utc_now() |> DateTime.truncate(:second),
+            updated_at: DateTime.utc_now() |> DateTime.truncate(:second)
+          }
+        ],
+        on_conflict: :nothing
+      )
+
+      Repo.query!(
+        "SELECT setval(pg_get_serial_sequence('realms', 'id'), GREATEST((SELECT last_value FROM realms_id_seq), $1))",
+        [id]
+      )
+    end)
   end
 
   @doc false
