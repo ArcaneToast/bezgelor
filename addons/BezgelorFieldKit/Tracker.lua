@@ -183,10 +183,11 @@ function FieldKit:OnTrackerMenuItem(wndHandler, wndControl)
 	if type(tEntry) ~= "table" then
 		return
 	end
-	-- Close the tracker's menu as its own buttons do.
+	-- Close the tracker's menu as its own buttons do (or the Quests page's own menu).
 	if tEntry.tracker and type(tEntry.tracker.OnQuestTrackerRightClickClose) == "function" then
 		pcall(tEntry.tracker.OnQuestTrackerRightClickClose, tEntry.tracker)
 	end
+	self:QuestsCloseMenu()
 	if tEntry.action == "report" then
 		self:WizardFromQuest(tEntry.quest_id, tEntry.title, tEntry.index, nil)
 	else

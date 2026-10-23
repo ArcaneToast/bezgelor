@@ -201,7 +201,11 @@ to go and the known issues with their workaround. Under each step: *Report a pro
 with the quest, the step, the answer and the current target filled in, straight to *What
 happened?*; it sends `origin` `tracker` and `objective`), *Take me there* and, when the server
 allows it, *Teleport there*. *Why? (my target)* asks `why.target`, *Known issues* `known.quests`;
-testers have a *Details* box (ids, types, creature counts).
+testers have a *Details* box (ids, types, creature counts). Right-clicking a quest opens a menu
+made like the quest tracker's (`QuestMenu`, the stock frame and rows) with the entries the tracker's
+menu gets: why, *Report a problem*, *Why?* per unfinished step; the quest rows take right-clicks
+(`ProcessRightClick`, as the stock tracker's rows), and the line under the title says what a click
+and a right-click do.
 
 **Take me there** is the client's own navigation point: `quest.where` gives the place (the
 nearest spawn of the quest's giver, or the step's map marker or the nearest spawn of its target),
@@ -420,7 +424,9 @@ The title logo, tooltips, the quest tracker, why, known issues and fixes to chec
     shows its whole text. Each opens the Field Kit: why on the Quests page, the bug report straight at your words
     with the quest and step on the review page. The game's own entries (Hide, Abandon, Share)
     still work.
-15. **Why, step by step.** On the Quests page, click the quest: each step says what it counts, how
+15. **Why, step by step.** On the Quests page, right-click the quest: a menu like the tracker's opens
+    at the pointer with the same entries (*Why? (this quest)*, *Report a problem*, *Why? <step>*),
+    also before the Field Kit is connected; Esc or a click elsewhere closes it. Click the quest: each step says what it counts, how
     many are left and where its creatures are; *Take me there* sets the map pin, the arrow points to
     it and the map opens at it. As a player there is no *Teleport there*; as a Game Master there is,
     and it moves you. Typed `/c why quest` and `/c why quest 2` give the same in chat.

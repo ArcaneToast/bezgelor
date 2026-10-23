@@ -149,7 +149,7 @@ function FieldKit:OnToggleQuestLog(wndHandler, wndControl)
 end
 
 -- A click on a list item (the quest log here; the wizard's lists in Wizard.lua).
-function FieldKit:OnListItem(wndHandler, wndControl)
+function FieldKit:OnListItem(wndHandler, wndControl, eMouseButton)
 	local tData = wndControl:GetData()
 	if type(tData) ~= "table" then
 		return
@@ -163,7 +163,7 @@ function FieldKit:OnListItem(wndHandler, wndControl)
 		wndControl:SetCheck(false)
 		self:TesterApplyRecent(tData.entry)
 	elseif tData.kind == "whyquest" then
-		self:QuestsAsk(tData.id, tData.title, nil)
+		self:QuestsOnListItem(wndControl, tData, eMouseButton)
 	else
 		self:WizardOnListItem(wndControl, tData)
 	end

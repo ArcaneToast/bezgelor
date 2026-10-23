@@ -92,6 +92,25 @@ function Wnd:SetSprite(s) self.sprite = s end
 function Wnd:SetTooltip(s) self.tooltip = s end
 function Wnd:IsValid() return true end
 
+-- The size of each of our forms that is placed by offsets alone (all anchor points 0): a menu
+-- loaded from it starts that size, as in the client.
+local tFormSizes
+local function formSizes()
+	if not tFormSizes then
+		tFormSizes = {}
+		local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+		for tag in forms:gmatch("<Form [^>]*>") do
+			local a = {}
+			for k, v in tag:gmatch('([%w_]+)="([^"]*)"') do a[k] = v end
+			if a.Name and a.LAnchorPoint == "0" and a.TAnchorPoint == "0" and a.RAnchorPoint == "0" and a.BAnchorPoint == "0" then
+				tFormSizes[a.Name] = { tonumber(a.LAnchorOffset), tonumber(a.TAnchorOffset), tonumber(a.RAnchorOffset),
+					tonumber(a.BAnchorOffset) }
+			end
+		end
+	end
+	return tFormSizes
+end
+
 local function install()
 	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
 		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0 }
@@ -112,6 +131,8 @@ local function install()
 		RegisterEventHandler = function(ev, fn, obj) env.handlers[ev] = fn end,
 		LoadForm = function(doc, name, parent, handler)
 			local w = newWnd(name, parent)
+			local o = formSizes()[name]
+			if o then w.offsets = { o[1], o[2], o[3], o[4] } end
 			if parent then table.insert(parent.children, w) end
 			return w
 		end,
@@ -120,6 +141,7 @@ local function install()
 		StringLength = function(s) return #s end,
 		-- The client measures text in a font; here every character of every font is 6 px wide.
 		GetTextWidth = function(font, text) return #text * 6 end,
+		GetMouse = function() return { x = 400, y = 300 } end,
 		-- The stock addons the Field Kit hooks into (Tracker.lua), when a test puts them there.
 		GetAddon = function(name) return env.stock[name] end,
 		-- As in the client: a sprite file the client cannot find is skipped without an error; only
@@ -155,6 +177,7 @@ local function install()
 	_G.Event_FireGenericEvent = function(name, ...) table.insert(env.events, { name = name, args = { ... } }) end
 	_G.GameLib = {
 		CodeEnumAddonSaveLevel = { Character = 3, Account = 2 },
+		CodeEnumInputMouse = { Left = 0, Right = 1 },
 		IsCharacterLoaded = function() return env.characterLoaded end,
 		GetPlayerUnit = function() return env.playerUnit and { IsValid = function() return true end } or nil end,
 		GetTargetUnit = function() return env.target end,
@@ -972,6 +995,49 @@ tests["tracker: our rows are the stock menu rows, the menu grows by their height
 		check(#(w.tooltip or "") >= #w.text, "and the whole text is its tooltip: " .. tostring(w.tooltip))
 	end
 	check(items[3].text:find("%.%.%.$"), "a long step is cut: " .. items[3].text)
+end
+
+tests["quests page: a right-click on a quest opens the tracker's entries; a click asks why"] = function()
+	local addon = load()
+	env.log = { quest(3480, "Reporting for Duty", true, {
+		{ nIndex = 0, strDescription = "Talk to Durek", nCompleted = 1, nNeeded = 1 },
+		{ nIndex = 1, strDescription = "Kill 3 Yetis", nCompleted = 0, nNeeded = 3 },
+	}) }
+	addon:Open("quests")
+	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	check(forms:find("Click a quest to ask the server why it isn't working; right%-click it for more"), "the hint says what a click and a right-click do")
+	local item = rows(addon.wndQuests:FindChild("QuestList"), "QuestListItem")[1]
+	check(item ~= nil, "the quests are QuestListItem rows")
+	check(formAttrs("QuestListItem").ProcessRightClick == "1", "which take right-clicks")
+
+	-- Not connected yet: a right-click still opens the menu (the entries ask once connected).
+	local nSent = #env.sent
+	item:SetCheck(true)
+	addon:OnListItem(item, item, GameLib.CodeEnumInputMouse.Right)
+	local menu = addon.wndQuestMenu
+	check(menu ~= nil and menu.name == "QuestMenu", "a right-click opens the quest's menu")
+	check(not item.checked, "and does not leave the row picked")
+	check(#env.sent == nSent, "nothing is asked")
+	local entries = rows(menu, "TrackerMenuExtra")[1].kids.ExtraList.children
+	check(#entries == 3 and entries[1].text == "Why? (this quest)" and entries[2].text == "Report a problem"
+		and entries[3].text == "Why? Kill 3 Yetis", "the tracker menu's entries: why, report, why per unfinished step")
+	check(menu.offsets[4] - menu.offsets[2] == 60 + 3 * ktStockRow.height and menu.offsets[1] == 380,
+		"framed like the tracker's menu, at the pointer, as tall as its rows")
+
+	connect(addon, false)
+	addon:OnTrackerMenuItem(entries[3], entries[3])
+	check(addon.wndQuestMenu == nil, "an entry closes the menu")
+	local req = lastOf("why.quest")
+	check(req and req.args.quest_id == 3480 and req.args.objective == 1, "and asks about that step")
+
+	addon:OnListItem(item, item, GameLib.CodeEnumInputMouse.Left)
+	req = lastRequest()
+	check(req.op == "why.quest" and req.args.objective == nil, "a click asks about the whole quest")
+
+	addon:QuestsMenu(3480, "Reporting for Duty")
+	entries = rows(addon.wndQuestMenu, "TrackerMenuExtra")[1].kids.ExtraList.children
+	addon:OnTrackerMenuItem(entries[2], entries[2])
+	check(addon.strPage == "bug" and addon.tBug.quest.id == 3480, "Report a problem opens the wizard on the quest")
 end
 
 tests["tracker: without the stock tracker or menu nothing is hooked and nothing breaks"] = function()

@@ -56,13 +56,83 @@ function FieldKit:QuestsDrawList()
 		wndItem:Enable(false)
 	end
 	for _, tQuest in ipairs(tQuests) do
-		local wndItem = Apollo.LoadForm(self.xmlDoc, "ListItem", wndList, self)
+		-- QuestListItem takes right-clicks too (ProcessRightClick): they open the quest's menu.
+		local wndItem = Apollo.LoadForm(self.xmlDoc, "QuestListItem", wndList, self)
 		local strKnown = self:TrackerKnownCount(tQuest.id) > 0 and "  (known issue)" or ""
 		FK.SetItemText(wndItem, string.format("%s%s%s", tQuest.tracked and "* " or "", tQuest.title or ("Quest " .. tQuest.id), strKnown))
 		wndItem:SetData({ kind = "whyquest", id = tQuest.id, title = tQuest.title })
 		wndItem:SetCheck(self.tWhy ~= nil and self.tWhy.quest_id == tQuest.id)
 	end
 	wndList:ArrangeChildrenVert(0)
+end
+
+-- A click on a quest of the list asks the server about it; a right-click opens the same entries the
+-- quest tracker's menu gets (Tracker.lua): why, Report a problem, Why? per unfinished step. The
+-- client passes the mouse button to ButtonCheck and ButtonUncheck (the stock tracker reads it the
+-- same way, QuestTracker:OnQuestHintArrow), for a button with ProcessRightClick.
+function FieldKit:QuestsOnListItem(wndControl, tData, eMouseButton)
+	local nRight = (GameLib.CodeEnumInputMouse and GameLib.CodeEnumInputMouse.Right) or 1
+	if eMouseButton == nRight then
+		wndControl:SetCheck(self.tWhy ~= nil and self.tWhy.quest_id == tData.id)
+		self:QuestsMenu(tData.id, tData.title)
+	else
+		self:QuestsAsk(tData.id, tData.title, nil)
+	end
+end
+
+-- The client's quest object for an id, from the log (nil when it is not there).
+function FieldKit:QuestsFind(nQuestId)
+	local bOk, tEpisodes = pcall(QuestLib.GetAllEpisodes, true, true)
+	if not bOk or type(tEpisodes) ~= "table" then
+		return nil
+	end
+	for _, epiCurr in ipairs(tEpisodes) do
+		for _, queCurr in ipairs(epiCurr:GetVisibleQuests(true, true, true, true) or {}) do
+			if queCurr:GetId() == nQuestId then
+				return queCurr
+			end
+		end
+	end
+end
+
+-- Our own right-click menu for a quest on the Quests page, built like the tracker's
+-- (QuestTrackerRightClick: 200 px, the holo frame, 30 px of frame around the rows) at the pointer.
+function FieldKit:QuestsMenu(nQuestId, strTitle)
+	self:QuestsCloseMenu()
+	local queQuest = self:QuestsFind(nQuestId) or {
+		GetId = function() return nQuestId end,
+		GetTitle = function() return strTitle end,
+		GetVisibleObjectiveData = function() return {} end,
+	}
+	local tEntries = self:TrackerMenuEntries(queQuest)
+	local wndMenu = Apollo.LoadForm(self.xmlDoc, "QuestMenu", nil, self)
+	local tMouse = { x = 0, y = 0 }
+	if type(Apollo.GetMouse) == "function" then
+		local bOk, tAt = pcall(Apollo.GetMouse)
+		if bOk and type(tAt) == "table" then
+			tMouse = tAt
+		end
+	end
+	local nLeft, nTop, nRight, nBottom = wndMenu:GetAnchorOffsets()
+	local nX, nY = (tMouse.x or 0) - 20, (tMouse.y or 0) - 20
+	wndMenu:SetAnchorOffsets(nX, nY, nX + (nRight - nLeft), nY + (nBottom - nTop))
+	self:MenuAddRows(wndMenu, tEntries, nil)
+	self.wndQuestMenu = wndMenu
+	wndMenu:Invoke()
+	wndMenu:ToFront()
+	return wndMenu
+end
+
+function FieldKit:QuestsCloseMenu()
+	local wndMenu = self.wndQuestMenu
+	self.wndQuestMenu = nil
+	if wndMenu and wndMenu:IsValid() then
+		wndMenu:Destroy()
+	end
+end
+
+function FieldKit:OnQuestMenuClosed()
+	self:QuestsCloseMenu()
 end
 
 -----------------------------------------------------------------------------------------------
