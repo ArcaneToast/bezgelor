@@ -196,14 +196,22 @@ defmodule BezgelorProtocol.MovementCheck do
 
     stats =
       session[:move_check_stats] ||
-        %{total: 0, pending: 0, logged_at: nil, max_speed: 0.0, pending_max: 0.0}
+        %{
+          total: 0,
+          pending: 0,
+          logged_at: nil,
+          max_speed: 0.0,
+          pending_max: 0.0,
+          pending_far: 0.0
+        }
 
     stats = %{
       stats
       | total: stats.total + 1,
         pending: stats.pending + 1,
         max_speed: max(stats.max_speed, observed),
-        pending_max: max(stats.pending_max, observed)
+        pending_max: max(stats.pending_max, observed),
+        pending_far: max(stats.pending_far, details.distance)
     }
 
     stats =
@@ -216,16 +224,17 @@ defmodule BezgelorProtocol.MovementCheck do
               action(config.mode)
           )
 
-          %{stats | logged_at: now, pending: 0, pending_max: 0.0}
+          %{stats | logged_at: now, pending: 0, pending_max: 0.0, pending_far: 0.0}
 
         now - stats.logged_at >= config.summary_every_ms ->
           Logger.warning(
             "[MoveCheck] #{who(session)}: #{stats.pending} movement violations in the last " <>
-              "#{div(now - stats.logged_at, 1000)} s (fastest #{fmt(stats.pending_max)} m/s, allowed " <>
+              "#{div(now - stats.logged_at, 1000)} s (fastest #{fmt(stats.pending_max)} m/s, longest " <>
+              "#{fmt(stats.pending_far)} m in one move, allowed " <>
               "#{fmt(details.speed)} m/s; #{stats.total} this session); #{action(config.mode)}"
           )
 
-          %{stats | logged_at: now, pending: 0, pending_max: 0.0}
+          %{stats | logged_at: now, pending: 0, pending_max: 0.0, pending_far: 0.0}
 
         true ->
           stats
