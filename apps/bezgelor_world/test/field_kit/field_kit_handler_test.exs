@@ -159,6 +159,23 @@ defmodule BezgelorWorld.Handler.FieldKitHandlerTest do
       })
   end
 
+  test "a Field Kit channel from an earlier connection, with no join on this one, is taken up again",
+       %{state: state, character: character} do
+    # The client kept the channel it joined before a character switch and sends no new join.
+    {channel_id, _old} = open(state)
+    request = ~s({"v":1,"id":5,"op":"hello","args":{"version":"1.0.1"}})
+
+    {:reply_multi_world_encrypted,
+     [{:server_ic_comm_message_result, ack}, {:server_ic_comm_directed_message, reply}], state} =
+      FieldKitHandler.message(message_payload(channel_id, request, 9), state)
+
+    assert {^channel_id, 9, sent} = read_result(ack)
+    assert sent == ICComm.message_result(:sent)
+    assert {^channel_id, %{"re" => 5, "ok" => true}, _} = read_directed(reply)
+    assert %{channel_id: ^channel_id} = state.session_data[:field_kit]
+    assert FieldKit.connection(character.id) == self()
+  end
+
   test "more than 30 requests in 10 seconds are throttled", %{state: state} do
     {channel_id, state} = open(state)
     request = ~s({"v":1,"id":3,"op":"bug.status"})

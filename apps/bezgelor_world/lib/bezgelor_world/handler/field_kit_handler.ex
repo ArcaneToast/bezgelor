@@ -11,7 +11,9 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
     * `FieldKitHandler.Message` - ClientICCommMessage. On the player's Field Kit channel: one JSON
       request (`BezgelorWorld.FieldKit.Protocol`), answered by `BezgelorWorld.FieldKit.Requests`
       with ServerICCommDirectedMessage to this player only. Every message is acknowledged with
-      ServerICCommMessageResult (`Sent`, `Throttled`, or `NotInChannel` for another id).
+      ServerICCommMessageResult (`Sent`, `Throttled`, or `NotInChannel` for another id). A Field
+      Kit channel id this server handed out on an earlier connection (the client kept the channel
+      and sent no join) is taken up again for the connection's character.
     * `FieldKitHandler.NotJoined` - ClientICCommChannelNotJoined: the client no longer has the
       channel (the addon was turned off and the UI reloaded): the session forgets it.
 
@@ -149,6 +151,8 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
   end
 
   defp do_message(%ClientMessage{channel_id: channel_id} = message, state) do
+    state = adopt(channel_id, state)
+
     case state.session_data[@key] do
       %{channel_id: ^channel_id} = open ->
         now = System.monotonic_time(:millisecond)
@@ -228,6 +232,33 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
 
     {:reply_multi_world_encrypted, [{:server_ic_comm_message_result, encode(result)} | packets],
      state}
+  end
+
+  # The client keeps a channel it joined, and the flag that says it is open (0x140631010 sends the
+  # join only the first time a name and type are joined; the channel outlives a /reloadui). Should
+  # it also outlive a character switch (not traced; the owner's log shows sessions after a switch
+  # with no join at all), the add-on speaks on a Field Kit channel this connection never opened.
+  # The id is one this server handed out (its tag) and answers go to this connection only, so the
+  # channel is opened again for this character instead of the message being refused.
+  defp adopt(channel_id, state) do
+    character_id = state.session_data[:character_id]
+
+    if state.session_data[@key] == nil and is_integer(character_id) and
+         Bitwise.band(channel_id, 0xFFFF_0000_0000_0000) == @id_tag do
+      FieldKit.register(character_id)
+
+      Logger.debug(
+        "[FieldKit] channel #{channel_id} taken up again for character #{character_id} (no join on this connection)"
+      )
+
+      put_in(state.session_data[@key], %{
+        channel_id: channel_id,
+        opened_at: System.system_time(:second),
+        window: nil
+      })
+    else
+      state
+    end
   end
 
   # A fixed window: at most @max_per_window requests per @window_ms.
