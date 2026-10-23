@@ -146,7 +146,9 @@ local kstrWelcomeAddon = "WelcomeWindow"
 
 -- Whether the Welcome window should be open now, by the setting. "daily" asks the account's
 -- daily login rewards (AccountItemLib.GetDailyLoginRewardsAvailable, the call WelcomeWindow's own
--- Overview uses; read through pcall, so a call that is missing or fails means no reward).
+-- Overview uses). It fails open: only a definite 0 suppresses the window. A missing call, an
+-- error, or anything that is not a number (the reward data not loaded yet) leaves Carbine's
+-- behaviour alone.
 function FieldKit:WelcomeWanted()
 	local strMode = self:SettingGet("welcome")
 	if strMode == "always" then
@@ -155,10 +157,33 @@ function FieldKit:WelcomeWanted()
 	if strMode ~= "daily" then
 		return false
 	end
+	if type(AccountItemLib) ~= "table" or type(AccountItemLib.GetDailyLoginRewardsAvailable) ~= "function" then
+		return true
+	end
 	local bOk, nAvailable = pcall(function()
 		return AccountItemLib.GetDailyLoginRewardsAvailable()
 	end)
-	return bOk and type(nAvailable) == "number" and nAvailable > 0
+	if not bOk or type(nAvailable) ~= "number" then
+		return true
+	end
+	return nAvailable ~= 0
+end
+
+-- The client's DailyLoginUpdate (ServerDailyLoginUpdate, docs/community/lua-api/events/D.md; the
+-- reward data arriving after login). Only closes the window when the account's rewards are now a
+-- definite 0 while it is open; it never opens anything (that is Carbine's to do).
+function FieldKit:OnDailyLoginUpdate()
+	if self:SettingGet("welcome") ~= "daily" then
+		return
+	end
+	if self.tWelcomeAddon and type(AccountItemLib) == "table" and type(AccountItemLib.GetDailyLoginRewardsAvailable) == "function" then
+		local bOk, nAvailable = pcall(function()
+			return AccountItemLib.GetDailyLoginRewardsAvailable()
+		end)
+		if bOk and type(nAvailable) == "number" and nAvailable == 0 then
+			self:WelcomeApply()
+		end
+	end
 end
 
 -- Hook WelcomeWindow's CharacterCreated handler once, if the add-on and the handler are there.

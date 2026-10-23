@@ -90,6 +90,8 @@ function FieldKit:OnDocLoaded()
 	Apollo.RegisterEventHandler("SystemKeyDown", "OnSystemKeyDown", self)
 	Apollo.RegisterEventHandler("GameClickUnit", "OnGameClickUnit", self)
 	Apollo.RegisterEventHandler("WindowManagementReady", "OnWindowManagementReady", self)
+	-- The reward data arriving (Settings.lua): a definite 0 closes a Welcome window still open.
+	Apollo.RegisterEventHandler("DailyLoginUpdate", "OnDailyLoginUpdate", self)
 	-- The quest log changes: known issues are asked for again (Tracker.lua).
 	Apollo.RegisterEventHandler("QuestInit", "OnQuestLogChanged", self)
 	Apollo.RegisterEventHandler("QuestStateChanged", "OnQuestLogChanged", self)

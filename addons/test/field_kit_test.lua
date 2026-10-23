@@ -1589,13 +1589,56 @@ tests["welcome window: already open when the setting says no, it is closed; a re
 	check(other == 1, "their handler runs")
 end
 
-tests["welcome window: a broken daily-reward check means no reward, and nothing reaches the client"] = function()
+tests["welcome window: daily fails open: anything but a definite 0 leaves Carbine's behaviour alone"] = function()
 	local welcome = stockWelcome()
-	AccountItemLib = { GetDailyLoginRewardsAvailable = function() error("no such call") end }
+	local answer
+	AccountItemLib = { GetDailyLoginRewardsAvailable = function()
+		if answer == "error" then error("not loaded") end
+		return answer
+	end }
+	load(function() env.stock.WelcomeWindow = welcome end)
+	local cases = { { "nil", nil }, { "error", "error" }, { "not a number", "two" } }
+	for _, c in ipairs(cases) do
+		welcome.opened = 0
+		answer = c[2]
+		welcome.OnCharacterCreated(welcome)
+		check(welcome.opened == 1, "daily, " .. c[1] .. ": opened (fails open)")
+	end
+	welcome.opened = 0
+	local saved = AccountItemLib.GetDailyLoginRewardsAvailable
+	AccountItemLib.GetDailyLoginRewardsAvailable = nil
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 1, "daily, call missing: opened (fails open)")
+	AccountItemLib.GetDailyLoginRewardsAvailable = saved
+	welcome.opened = 0
+	answer = 0
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 0, "daily, a definite 0: not opened")
+	answer = 3
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 1, "daily, a reward waiting: opened")
+end
+
+tests["welcome window: the reward data arriving closes a window still open only on a definite 0"] = function()
+	local welcome = stockWelcome()
+	local rewards = nil
+	AccountItemLib = { GetDailyLoginRewardsAvailable = function() return rewards end }
 	local addon = load(function() env.stock.WelcomeWindow = welcome end)
 	addon:WelcomeHook()
-	welcome.OnCharacterCreated(welcome)
-	check(welcome.opened == 0, "treated as no reward")
+	welcome.wndMain:Show(true)
+	check(env.handlers.DailyLoginUpdate == "OnDailyLoginUpdate", "listens for DailyLoginUpdate")
+	fire(addon, "DailyLoginUpdate", {})
+	check(welcome.wndMain:IsShown(), "data not loaded (nil): still open")
+	rewards = 1
+	fire(addon, "DailyLoginUpdate", {})
+	check(welcome.wndMain:IsShown(), "a reward waiting: still open")
+	rewards = 0
+	fire(addon, "DailyLoginUpdate", {})
+	check(not welcome.wndMain:IsShown(), "a definite 0: closed")
+	addon:SettingSet("welcome", "always")
+	welcome.wndMain:Show(true)
+	fire(addon, "DailyLoginUpdate", {})
+	check(welcome.wndMain:IsShown(), "always: never closed by the data")
 end
 
 tests["news: the tab asks for the news; fixes to check have Works now and Still broken; release notes follow"] = function()

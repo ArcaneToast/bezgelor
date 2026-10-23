@@ -313,7 +313,11 @@ character is created: *Always*, *Only when a daily reward is waiting* (the defau
 does not replace WelcomeWindow. It wraps the instance's `OnCharacterCreated` (`Apollo.GetAddon`), as the
 quest tracker's menu is wrapped (Tracker.lua): when the setting says no, the wrapper does not call the
 original; the daily reward is asked through `AccountItemLib.GetDailyLoginRewardsAvailable` (the call
-WelcomeWindow's own Overview uses, read through `pcall`: a failure means no reward). CharacterCreated can
+WelcomeWindow's own Overview uses, read through `pcall`). It fails open: only a definite 0 suppresses the
+window; a missing call, an error or anything that is not a number (reward data not loaded yet) leaves
+Carbine's behaviour alone. The client's `DailyLoginUpdate` event (ServerDailyLoginUpdate, `events/D.md`,
+traced as indirect) re-checks: a definite 0 then closes a window still open, and nothing is ever opened by it
+(label: the event's use here is inferred from its traced server message). CharacterCreated can
 come before this add-on has loaded, so the window is also closed when it is open and the setting says no
 (`WelcomeApply`, on load, on CharacterCreated and when the setting changes). When WelcomeWindow is absent,
 or its handler is not a function, nothing is hooked. When another add-on has replaced the handler since,
@@ -321,8 +325,8 @@ the hook is left alone.
 
 What the code assumes and the client has not confirmed (see the checklist): the handler is looked up on the
 instance when the event fires (the same assumption the quest-tracker hooks make); the window is the
-instance's `wndMain`; `GetDailyLoginRewardsAvailable` returns a count; the reward count is already known
-when CharacterCreated fires.
+instance's `wndMain`; `GetDailyLoginRewardsAvailable` returns a count (a non-number is treated as not
+loaded yet).
 
 ### The title logo
 
@@ -564,8 +568,8 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     opens twice, note which.
 27. **Welcome window, daily (the default).** Pick *Only when a daily reward is waiting*. On an account with
     a daily login reward to claim: the window opens at login. With none waiting: it does not open. **(client)**
-    Whether the reward count is known at the moment the character is created: a window that is shut although a
-    reward waits is the sign that it is not yet.
+    Daily mode fails open: while the reward count is not loaded the window opens as Carbine would open it.
+    A window shut although a reward waits means the count read 0 (a finding, with the login's timing).
 28. **Welcome window, Never.** Pick *Never*, log in: the window does not open. Open it from the client's own
     menu (the Welcome entry, if your client has one): it still opens by hand. **(client)**
 29. **Welcome window, already open.** With *Never*, log in on a character where the window opened before the
