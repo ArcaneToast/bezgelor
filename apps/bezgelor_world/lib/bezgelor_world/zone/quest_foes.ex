@@ -19,11 +19,10 @@ defmodule BezgelorWorld.Zone.QuestFoes do
   """
 
   alias BezgelorProtocol.PacketWriter
-  alias BezgelorProtocol.Packets.World.ServerEntityFaction
+  alias BezgelorProtocol.Packets.World.{ServerEntityCreate, ServerEntityFaction}
   alias BezgelorWorld.CreatureViewers
   alias BezgelorWorld.Progress.ReputationCache
   alias BezgelorWorld.Quest.Foes
-  alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.Creatures
 
   @engage_range 30.0
@@ -41,14 +40,19 @@ defmodule BezgelorWorld.Zone.QuestFoes do
          true <- MapSet.size(wanted) > 0 do
       player = player_unit(state, guid, info)
 
-      state.zone_creatures
-      |> Creatures.list()
-      |> Enum.filter(fn c ->
-        MapSet.member?(wanted, c.entity.creature_id) and alive?(c) and
-          not Map.has_key?(c, :turned_from) and
-          Foes.turn?(player, Unit.from_creature(c))
+      candidates =
+        for c <- Creatures.list(state.zone_creatures),
+            MapSet.member?(wanted, c.entity.creature_id) and alive?(c) and
+              not Map.has_key?(c, :turned_from),
+            do: {c.entity.guid, faction_view(c)}
+
+      # Most kill targets can be fought already: decide once per creature, faction and vendor flag.
+      decisions =
+        for {_, view} <- candidates, uniq: true, into: %{}, do: {view, Foes.turn?(player, view)}
+
+      Enum.reduce(candidates, state, fn {unit, view}, state ->
+        if decisions[view], do: turn(state, unit, guid, player), else: state
       end)
-      |> Enum.reduce(state, &turn(&2, &1.entity.guid, guid, player))
     else
       _ -> state
     end
@@ -72,7 +76,7 @@ defmodule BezgelorWorld.Zone.QuestFoes do
   defp still_wanted?(state, c) do
     Enum.any?(state.player_info, fn {player_guid, info} ->
       MapSet.member?(Foes.wanted(Map.get(info, :quests)), c.entity.creature_id) and
-        Foes.turn?(player_unit(state, player_guid, info), Unit.from_creature(restored(c)))
+        Foes.turn?(player_unit(state, player_guid, info), faction_view(restored(c)))
     end)
   end
 
@@ -127,6 +131,17 @@ defmodule BezgelorWorld.Zone.QuestFoes do
   end
 
   defp restored(c), do: c
+
+  # What `Faction.units_hostile?/2` and `Faction.service_npc?/1` read of a creature (as `Spell.Unit` has it).
+  defp faction_view(c) do
+    {faction, _} = ServerEntityCreate.creature_factions(c)
+
+    %{
+      faction: faction,
+      creature_id: c.entity.creature_id,
+      vendor?: (Map.get(c, :spawn_def) || %{})[:vendor] == true
+    }
+  end
 
   defp alive?(%{ai: %{state: :dead}}), do: false
   defp alive?(c), do: not Map.get(c, :despawned, false)
