@@ -89,7 +89,9 @@ defmodule BezgelorWorld.E2E.LoreSessionTest do
   end
 
   test "a journal, the welcome tutorial, the archive and the map, and what a relog restores", %{port: port} do
-    who = new_character(426, @position)
+    # Stored in the zone it stands in (648, the map's zone there), so entering the world is
+    # no zone change and the welcome tutorial waits for the zone change below.
+    who = new_character(426, @position, 648)
     client = port |> log_in(who) |> enter_world(who.character)
     {client, _} = TestClient.collect(client, 500)
     client = TestClient.clear(client)

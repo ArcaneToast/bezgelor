@@ -100,7 +100,15 @@ defmodule BezgelorWorld.E2E.ElderVaultTeleporterSessionTest do
     client = log_in(ctx)
     {x, y, z} = @outside_top
     assert distance(position(ctx), {x - 15.0, y, z}) < 1.0
-    assert entity(ctx).zone_id == 0
+    # Stored without a zone: the server takes the one its zone map gives there (the
+    # terrain's 1304 above the cave), or keeps 0 without a map (BezgelorProtocol.WorldZone).
+    expected =
+      case BezgelorData.ZoneMap.zone_at(@world, position(ctx)) do
+        {:ok, zone} -> zone
+        _ -> 0
+      end
+
+    assert eventually(fn -> entity(ctx).zone_id == expected end), "the unit's zone is #{entity(ctx).zone_id}"
 
     # The data: the real pair, landing on the markers.
     assert %{to: %{position: to}} = Teleporters.get("wl19336-wl20473:in")

@@ -264,12 +264,14 @@ defmodule BezgelorWorld.E2E.SocialSessionTest do
     a = TestClient.send_packet(a, :client_player_info_request, info)
     {a, _} = TestClient.expect(a, :server_player_info_full_response)
 
-    # Beta changes zone: Alpha is told where Beta is now.
-    zone_change = PacketWriter.new() |> PacketWriter.write_bits(647, 15) |> PacketWriter.write_bits(1000, 15) |> PacketWriter.to_binary()
+    # Beta changes zone: Alpha is told where Beta is now. (596, Northern Wilds' area
+    # around 647: a zone Beta really is in, so the server takes the report where it
+    # works zones out from the map, BezgelorProtocol.WorldZone.)
+    zone_change = PacketWriter.new() |> PacketWriter.write_bits(647, 15) |> PacketWriter.write_bits(596, 15) |> PacketWriter.to_binary()
     b = TestClient.send_packet(b, :client_zone_change, zone_change)
     {a, location} = TestClient.expect(a, :server_friendship_location_update)
     assert <<1, _rest::binary>> = location
-    assert Presence.get(beta.id).world_zone_id == 1000
+    assert Presence.get(beta.id).world_zone_id == 596
 
     # Beta logs out: Alpha's client shows it offline (days since, never 0)...
     TestClient.close(b)

@@ -590,9 +590,11 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
   test "Scattered Supplies over the wire: communicator call, crates, turn in at Durek", ctx do
     {x, y, z} = @supply_camp
 
+    # Stored in the zone it stands in (597, the map's zone at the camp), so entering the
+    # world is no zone change.
     character =
       ctx.character
-      |> Ecto.Changeset.change(location_x: x, location_y: y, location_z: z)
+      |> Ecto.Changeset.change(location_x: x, location_y: y, location_z: z, world_zone_id: 597)
       |> Repo.update!()
 
     client = ctx |> log_in() |> enter_world(character)
@@ -600,11 +602,14 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     client = TestClient.clear(client)
 
     # ClientZoneChange (previous 15 bits, new 15 bits) into another Northern
-    # Wilds zone: the server-started call 7057 offers Reporting for Duty.
+    # Wilds zone: the server-started call 7057 (Northern Wilds, 35) offers Reporting
+    # for Duty. 590 is the camp's parent zone: one the player really is in, so the
+    # server takes the report where it works zones out from the map
+    # (BezgelorProtocol.WorldZone).
     zone_change =
       PacketWriter.new()
-      |> PacketWriter.write_bits(647, 15)
-      |> PacketWriter.write_bits(729, 15)
+      |> PacketWriter.write_bits(597, 15)
+      |> PacketWriter.write_bits(590, 15)
       |> PacketWriter.to_binary()
 
     client = TestClient.send_packet(client, :client_zone_change, zone_change)
@@ -746,16 +751,18 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
 
     calls = fn packets -> for {:server_communicator_message, data} <- packets, do: data end
 
+    # 596 is 647's parent zone (one the player really is in, so the server takes the
+    # report where it works zones out from the map, BezgelorProtocol.WorldZone).
     client = TestClient.clear(client)
-    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 729))
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 596))
     {client, packets} = TestClient.collect(client, 1_500)
     assert calls.(packets) != []
 
     # The client did not engage on the call (no ClientCommunicatorAction): the
     # next zone changes in Northern Wilds don't ring it again.
     client = TestClient.clear(client)
-    client = TestClient.send_packet(client, :client_zone_change, zone_change.(729, 647))
-    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 729))
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(596, 647))
+    client = TestClient.send_packet(client, :client_zone_change, zone_change.(647, 596))
     {client, packets} = TestClient.collect(client, 1_500)
     assert calls.(packets) == []
     TestClient.close(client)
