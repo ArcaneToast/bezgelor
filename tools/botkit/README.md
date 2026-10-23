@@ -244,4 +244,6 @@ against the protocol reference.
 
 ## License
 
-Part of Bezgelor, under the [GNU Affero General Public License v3.0](../../LICENSE).
+The bot kit is under the [MIT License](LICENSE), so you can build on it, share your bot or keep it to
+yourself as you like. The rest of Bezgelor, the server included, stays under the
+[GNU Affero General Public License v3.0](../../LICENSE).

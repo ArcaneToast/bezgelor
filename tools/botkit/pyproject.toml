@@ -8,9 +8,10 @@ version = "0.1.0"
 description = "Bots that play on a Bezgelor server over the real WildStar client protocol"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "AGPL-3.0-only" }
+license = { text = "MIT" }
 dependencies = []
 classifiers = [
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Framework :: AsyncIO",
     "Topic :: Games/Entertainment :: Role-Playing",
