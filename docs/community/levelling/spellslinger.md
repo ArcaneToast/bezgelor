@@ -10,30 +10,30 @@ Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 9 | 30 | 77 | 0.6 h |
+| Exile | 1 | 1 | 3 h 22 min | 23 | 203 | 324 | 3.4 h |
 | Dominion | 1 | 1 | 3 h 3 min | 25 | 193 | 398 | 3.1 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 7 s |
-| 4 | 10 min | 4 min |
-| 5 | 20 min | 36 min |
-| 6 | 28 min | 51 min |
-| 7 | — | 59 min |
-| 8 | — | 1 h 5 min |
-| 9 | — | 1 h 13 min |
-| 10 | — | 1 h 27 min |
-| 11 | — | 1 h 35 min |
-| 12 | — | 1 h 51 min |
-| 13 | — | 2 h 13 min |
-| 14 | — | 2 h 31 min |
-| 15 | — | 3 h 3 min |
+| 3 | 5 s | 7 s |
+| 4 | 11 min | 4 min |
+| 5 | 21 min | 36 min |
+| 6 | 29 min | 51 min |
+| 7 | 42 min | 59 min |
+| 8 | 51 min | 1 h 5 min |
+| 9 | 1 h 6 min | 1 h 13 min |
+| 10 | 1 h 21 min | 1 h 27 min |
+| 11 | 1 h 29 min | 1 h 35 min |
+| 12 | 1 h 41 min | 1 h 51 min |
+| 13 | 2 h 10 min | 2 h 13 min |
+| 14 | 2 h 29 min | 2 h 31 min |
+| 15 | 3 h 22 min | 3 h 3 min |
 
 ## What stopped it
 
-**Exile.** A path mission would not finish: 3 times. Crash: 1 time.
+**Exile.** Turn in refused: 11 times (The War On Slush, Research and Development, Horizon). An objective would not count: 9 times (Support Training: Healing, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). No heal to hand: 8 times. A quest item never arrived: 6 times (quest 4982, quest 4944). A path mission would not finish: 3 times. Accept refused: 2 times (Mining Opportunity, Slushed Away). No spawn: 1 time (This Little Land of Mines). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** Turn in refused: 13 times (Knock Knock, The Root of Treachery, Up in Flames). An objective would not count: 4 times (Support Training: Healing, The Face of Justice, Wildwood Terraformer). A path mission would not finish: 3 times. A teleport failed: 3 times (quest 10074). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,11 +43,21 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 1039 | 5% | 24098 |
-| Quick Draw - Impact Left | damage | 921 | 6% | 21464 |
-| Charged Shot - C1 | damage | 90 | 2% | 4082 |
-| Ignite - Final Tick | damage | 49 | 6% | 2786 |
-| Ignite | damage | 215 | 5% | 2222 |
+| Quick Draw - Impact Right | damage | 1655 | 8% | 135540 |
+| Ignite - Final Tick | damage | 852 | 6% | 133776 |
+| Flame Burst | damage | 359 | 8% | 133417 |
+| Vitality Burst - C1 | heal | 747 | 10% | 110890 |
+| Quick Draw - Impact Left | damage | 1164 | 8% | 93735 |
+| Ignite | damage | 2922 | 7% | 89561 |
+| Quick Draw - Impact Right | damage | 2073 | 6% | 73634 |
+| Quick Draw - Impact Left | damage | 1684 | 4% | 57249 |
+| Charged Shot - C1 | damage | 378 | 5% | 53697 |
+| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28798 |
+| Charged Shot - C4 | damage | 23 | 9% | 15621 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 39 | 5% | 11822 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 40 | 8% | 7499 |
+| Vitality Burst - C3 | heal | 1 | 0% | 506 |
+| Runic Healing | heal | 121 | 5% | 0 |
 
 **Dominion**
 
@@ -68,7 +78,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
-| 2026-10-22 | bot 5 | bb754426 | Exile | human | strict | 4 h | stopped at level 6 | 6 | 9 | 30 | 4 | [report](../test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | reached 15 in 3 h 22 min | 15 | 23 | 203 | 34 | [report](../test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 3 h 3 min | 15 | 25 | 193 | 23 | [report](../test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | reached 15 in 3 h 25 min | 15 | 34 | 187 | 29 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
 | 2026-10-20 | bot 2 | 9aae214e | Exile | human | strict | 4 h | reached 15 in 3 h 33 min | 15 | 35 | 185 | 22 | [report](../test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
@@ -86,10 +96,15 @@ Totals across 2 runs of the current bot.
 ## Records
 
 * **Best time to 15:** Spellslinger (Dominion) on 2026-10-22, in 3 h 3 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Best level when it never reached 15:** 6 (Exile) on 2026-10-22. [report](../test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Chromatic Magnificence | 2 |
+| an objective would not count | Support Training: Healing | 2 |
+| turn in refused | Expedition: Outpost M-13 | 2 |
+| turn in refused | Housing of the Future | 2 |
 
 [All classes and their leaderboards](../levelling.md)
