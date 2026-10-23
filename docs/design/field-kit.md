@@ -295,7 +295,10 @@ parts, both read when the tab opens:
   fix is not in the server yet are not listed.
 * **Release notes** (below): the newest published notices of kind `release_notes` (the portal's
   notices, `BezgelorDb.Notices`), at most five, newest first, each with its date and text as written.
-  The notices cannot hold `<`, `>` or `&`, so the text is plain.
+  The notices cannot hold `<`, `>` or `&`, so the text is plain. A note is shown in at most three lines
+  of the body font, word-wrapped to the list's width (`FK.ClipText`); a longer one ends with `...` and its
+  whole text is the body's tooltip (the *more* tooltip). Nothing is cut silently. The wrap uses
+  `Apollo.GetTextWidth`, so the line count is the client's measure, not an estimate.
 
 A player without the add-on sees the same content with `/c news` (the fix lines name the commands that
 answer them). The chat line at login (`BezgelorWorld.Notices`, the retest line) is unchanged.
@@ -578,7 +581,7 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     folder out, log in): the Field Kit loads, the Settings page still works, and no error is shown.
     Its error dialog or chat line means a finding.
 31. **Tooltips and layout.** Every control of the two new pages has a tooltip at the cursor. Check the layout
-    at the window's default size and after moving it: the release-note rows show their text whole (each
-    row is a fixed height: a long note that is cut off is a finding, with its length); the fix rows' box
-    and buttons do not overlap.
+    at the window's default size and after moving it: a release note longer than three lines ends with
+    `...`, and hovering it shows the whole text (a cut with no tooltip, or a line that runs past the row, is a
+    finding); the fix rows' box and buttons do not overlap.
 

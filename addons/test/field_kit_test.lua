@@ -118,6 +118,7 @@ function Wnd:GetMouse() return env.mouse end
 function Wnd:SetSprite(s) self.sprite = s end
 function Wnd:SetTooltip(s) self.tooltip = s end
 function Wnd:ChangeArt(s) self.art = s end
+function Wnd:GetWidth() return self.width or 0 end
 function Wnd:IsValid() return true end
 
 -- Our forms as FieldKit.xml defines them: each Form and its Controls, nested, with their attributes.
@@ -1763,6 +1764,43 @@ tests["slash: /fk news and /fk settings open their pages"] = function()
 	check(addon.strPage == "news" and addon.wndNews:IsShown(), "news")
 	clientCalls(addon, "OnSlashCommand", "fk", "settings")
 	check(addon.strPage == "settings" and addon.wndSettings:IsShown(), "settings")
+end
+
+tests["news: ClipText keeps what fits, and a cut is marked with ..."] = function()
+	load()
+	local width = function(s) return #s * 6 end
+	local text, cut = FieldKitCore.ClipText("short words", 1000, 3, width)
+	check(text == "short words" and not cut, "a short text is whole")
+	local text2, cut2 = FieldKitCore.ClipText("aaaa bbbb cccc dddd eeee", 60, 2, width)
+	check(cut2 and text2 == "aaaa bbbb\ncccc dd...", "cut after the last line that fits: " .. text2)
+	local text3 = FieldKitCore.ClipText("", 60, 2, width)
+	check(text3 == "", "an empty note is empty")
+end
+
+tests["news: a long release note is cut to three lines with ..., its whole text is the tooltip"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local long = string.rep("the quick brown fox jumps over the lazy dog ", 12)
+	answer(lastOf("news"), { fixes = {}, notes = {
+		{ id = 1, title = "Patch", body = long },
+		{ id = 2, title = "Short", body = "Short body." },
+	} })
+	local bodies = {}
+	for _, row in ipairs(addon.wndNews:FindChild("NewsList").children) do
+		if row.kids and row.kids.NoteBody then bodies[#bodies + 1] = row:FindChild("NoteBody") end
+	end
+	check(#bodies == 2, "a row per note")
+	local cutBody = bodies[1]
+	local nLines = 0
+	for line in cutBody.text:gmatch("[^\n]+") do
+		nLines = nLines + 1
+		check(#line * 6 <= 420 - 24, "each line fits the row: " .. line)
+	end
+	check(nLines == 3, "three lines at most: " .. nLines)
+	check(cutBody.text:sub(-3) == "...", "a cut is marked with ...")
+	check(cutBody.tooltip == long, "the whole text is the tooltip")
+	check(bodies[2].text == "Short body." and bodies[2].tooltip == "", "a short note is whole, no tooltip")
 end
 
 -----------------------------------------------------------------------------------------------

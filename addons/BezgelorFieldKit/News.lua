@@ -15,6 +15,48 @@ local FieldKit = FK.Addon
 
 local kstrNewsHint = "Fixes to the problems you reported, and the latest release notes."
 
+-- A release note's text: at most kNoteLines lines of the body font (CRB_InterfaceSmall, the
+-- note row's NoteBody), word-wrapped to the list's width less the inset. A longer note is cut
+-- after the last line that fits, with "...", and its whole text is the body's tooltip.
+local kNoteLines = 3
+local kNoteInset = 24
+local kNoteFallbackWidth = 420
+
+function FK.NoteTextWidth(strText)
+	return Apollo.GetTextWidth("CRB_InterfaceSmall", strText)
+end
+
+-- Returns the text to show and whether it was cut. fnWidth(text) is the width in pixels.
+function FK.ClipText(strText, nWidth, nLines, fnWidth)
+	local tLines, strCurrent = {}, ""
+	for strWord in string.gmatch(strText or "", "%S+") do
+		local strTry = strCurrent == "" and strWord or (strCurrent .. " " .. strWord)
+		if fnWidth(strTry) <= nWidth or strCurrent == "" then
+			strCurrent = strTry
+		else
+			tLines[#tLines + 1] = strCurrent
+			strCurrent = strWord
+		end
+	end
+	if strCurrent ~= "" then
+		tLines[#tLines + 1] = strCurrent
+	end
+	if #tLines <= nLines then
+		return table.concat(tLines, "\n"), false
+	end
+	local tKept = {}
+	for i = 1, nLines do
+		tKept[i] = tLines[i]
+	end
+	local strLast = tKept[nLines]
+	-- Drop whole characters (UTF-8 continuation bytes are not a character's start) until "..." fits.
+	while strLast ~= "" and fnWidth(strLast .. "...") > nWidth do
+		strLast = strLast:gsub("[\128-\191]*.$", "")
+	end
+	tKept[nLines] = strLast .. "..."
+	return table.concat(tKept, "\n"), true
+end
+
 function FieldKit:NewsInit()
 	self.strNewsMessage = nil
 end
@@ -63,11 +105,20 @@ function FieldKit:NewsDraw(tReply)
 	self:RetestSetWaiting(nChecks)
 
 	self:NewsAddHeading("Release notes")
+	local nWidth = wndList:GetWidth() or 0
+	if nWidth <= 0 then
+		nWidth = kNoteFallbackWidth
+	end
 	for _, tNote in ipairs(tData.notes or {}) do
 		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsNoteRow", wndList, self)
 		local strHead = tNote.date and (tNote.date .. "  " .. (tNote.title or "")) or (tNote.title or "")
 		wndRow:FindChild("NoteHead"):SetText(strHead)
-		wndRow:FindChild("NoteBody"):SetText(tNote.body or "")
+		-- A note longer than the row's lines is cut with "..."; its whole text is the tooltip.
+		local strFull = tNote.body or ""
+		local strShown, bCut = FK.ClipText(strFull, nWidth - kNoteInset, kNoteLines, FK.NoteTextWidth)
+		local wndBody = wndRow:FindChild("NoteBody")
+		wndBody:SetText(strShown)
+		wndBody:SetTooltip(bCut and strFull or "")
 	end
 	if #(tData.notes or {}) == 0 then
 		self:NewsAddLine("No release notes yet.")
