@@ -275,6 +275,38 @@ defmodule BezgelorWorld.E2E.FieldKitSessionTest do
     TestClient.close(client)
   end
 
+  # The owner's second client test: the addon joined during the loading screen, four seconds
+  # before ClientEnteredWorld. The answer goes at once (the client keeps it whatever the world
+  # state, docs/research/2026-10-22-addon-channel.md); the hello is answered before world entry,
+  # and the same channel still answers after it.
+  test "a join sent while the world loads opens the channel; hello before and after world entry",
+       ctx do
+    p = player("Game Master")
+    client = log_in(ctx.port, p)
+
+    select =
+      PacketWriter.new() |> PacketWriter.write_uint64(p.character.id) |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+
+    {client, channel_id} = join(client)
+    {client, [], hello} = ask(client, channel_id, 1, "hello", %{"version" => "1.0.0"})
+    assert %{"ok" => true, "data" => %{"gm" => true, "character" => name}} = hello
+    assert name == p.character.name
+
+    client = TestClient.send_packet(client, :client_entered_world, <<647::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 90_000)
+    {client, _} = TestClient.collect(client, 500)
+    client = TestClient.clear(client)
+
+    {client, [], status} = ask(client, channel_id, 2, "bug.status", %{})
+    assert %{"ok" => true, "data" => %{"reports" => []}} = status
+    assert BezgelorWorld.FieldKit.connection(p.character.id) != nil
+
+    no_chat!(client) |> TestClient.close()
+  end
+
   test "a player is refused the tester requests and keeps the bug tools", ctx do
     p = player(nil)
     client = ctx.port |> log_in(p) |> enter_world(p.character)
