@@ -36,8 +36,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # must (no ClientEntityInteract 0x24); first runs with creature auto-attacks that deal damage
   # (130 models had hit for 0), so earlier runs underrate difficulty. 6: follows escorts and
   # rides tours to their end, runs and jumps through pass-through units at walkway height; first
-  # runs with hit timing, sight and reach, and area target limits on the server.
-  @revision 6
+  # runs with hit timing, sight and reach, and area target limits on the server. 7: interrupts kept
+  # for the target's cast and pressed when its cast bar is up; an immune target that casts is not
+  # given up while the interrupt recharges (bez-h1e7); first runs with Gate's stun on its path.
+  @revision 7
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
