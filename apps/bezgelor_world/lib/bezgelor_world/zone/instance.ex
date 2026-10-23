@@ -2502,11 +2502,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A player's missile reached its target (Spell.Caster `{:impact, ...}`): the hit lands now on a
   # target still in the zone and alive (the client shows it on a unit it still has, 0x1405d79f0;
-  # a dead one takes nothing, designed). A caster who left the zone lands nothing.
-  def handle_info({:spell_impact, guid, target, landed}, state) do
+  # a dead one takes nothing, designed). A caster who left the zone lands nothing. A targeted hit
+  # the terrain now keeps from its target does not land (`impact_actions/5`).
+  def handle_info({:spell_impact, guid, target, landed, blocked}, state) do
     state =
       with true <- impact_target?(state, target),
            %{} = info <- Map.get(state.player_info, guid) do
+        landed = impact_actions(state, guid, target, landed, blocked)
         {state_actions, actions} = Enum.split_with(landed, &state_action?/1)
         Enum.each(actions, &perform_spell_action(state, guid, info, &1))
         Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
@@ -2518,10 +2520,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # A creature's missile reached its target: as for a player's, from a creature still in the zone.
-  def handle_info({:creature_spell_impact, guid, target, landed}, state) do
+  def handle_info({:creature_spell_impact, guid, target, landed, blocked}, state) do
     state =
       if impact_target?(state, target) and is_map_key(state.zone_creatures.creatures, guid),
-        do: perform_creature_actions(state, guid, landed),
+        do: perform_creature_actions(state, guid, impact_actions(state, guid, target, landed, blocked)),
         else: state
 
     {:noreply, state}
@@ -3397,6 +3399,23 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # What a timed hit does as it lands: `landed`, or for a targeted hit (`blocked` not nil,
+  # `Spell.Caster.targeted_hit?/2`) whose line from the caster to the target the terrain now
+  # covers (BezgelorWorld.Sight.clear?/3, where both stand now), `blocked` instead: the hit
+  # misses. Telegraph hits have no check. A unit no longer found counts as clear.
+  defp impact_actions(_state, _caster, _target, landed, nil), do: landed
+
+  defp impact_actions(state, caster, target, landed, blocked) do
+    with {_, _, _} = from <- unit_position(state, caster),
+         {_, _, _} = to <- unit_position(state, target),
+         false <- BezgelorWorld.Sight.clear?(state.zone_id, from, to) do
+      Logger.debug("[Spell] #{caster}'s hit on #{target} did not land: no line of sight", zone_id: state.zone_id)
+      blocked
+    else
+      _ -> landed
+    end
+  end
+
   # A missile's target is still there to be hit: a player of the zone with health, or a creature
   # of the zone that is not dead.
   defp impact_target?(state, guid) do
@@ -3475,8 +3494,8 @@ defmodule BezgelorWorld.Zone.Instance do
         state
 
       # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
-      {:impact, delay_ms, target, landed}, state ->
-        Process.send_after(self(), {:creature_spell_impact, guid, target, landed}, max(delay_ms, 0))
+      {:impact, delay_ms, target, landed, blocked}, state ->
+        Process.send_after(self(), {:creature_spell_impact, guid, target, landed, blocked}, max(delay_ms, 0))
         state
 
       {:damage, _target, _amount} = action, state ->
@@ -4636,8 +4655,8 @@ defmodule BezgelorWorld.Zone.Instance do
     do: Process.send_after(self(), {:spell_delayed_cast, guid, request}, max(delay_ms, 0))
 
   # A hit timed by the spell's missile (Spell.Missile): it lands when the missile arrives.
-  defp perform_spell_action(_state, guid, _info, {:impact, delay_ms, target, landed}),
-    do: Process.send_after(self(), {:spell_impact, guid, target, landed}, max(delay_ms, 0))
+  defp perform_spell_action(_state, guid, _info, {:impact, delay_ms, target, landed, blocked}),
+    do: Process.send_after(self(), {:spell_impact, guid, target, landed, blocked}, max(delay_ms, 0))
 
   defp perform_spell_action(_state, guid, _info, {:schedule_queued, delay_ms, channel}),
     do: Process.send_after(self(), {:spell_queued, guid, channel}, max(delay_ms, 0))

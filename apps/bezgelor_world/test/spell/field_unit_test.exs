@@ -358,7 +358,7 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
       {_targets, actions, _proxies} =
         Caster.run_effect(heal, spell4, caster, {targets, [], []}, %{})
 
-      assert [{:impact, ms, guid, landed}] = for({:impact, _, _, _} = i <- actions, do: i)
+      assert [{:impact, ms, guid, landed, _blocked}] = for({:impact, _, _, _, _} = i <- actions, do: i)
       assert guid == caster.guid
       assert landed != []
       # 12.01 m at 20 m/s, and the spell's 20 ms.

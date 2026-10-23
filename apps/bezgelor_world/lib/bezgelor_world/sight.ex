@@ -17,7 +17,12 @@ defmodule BezgelorWorld.Sight do
       more than #{1.0} m under the terrain (a cave, a room under a hill) is out of what
       the heightmap describes, so the line is taken as clear, as it is with no terrain
       file. A creature does not aggro across a ridge, a stationary one gives up a target
-      behind one, and a targeted spell's hit does not land through one, either way.
+      behind one, and a targeted spell's hit does not land through one, either way: checked
+      when the cast executes and, for a hit the client times (a swing that connects at its
+      Hit, a missile in flight: `Spell.HitTiming`), again as it lands, where both stand then
+      (`Zone.Instance`). A player whose hit the terrain stops is sent CastResult
+      Caster_Needs_LoS (0xA6), which the client shows as "Your target must be within line of
+      sight"; a creature's simply misses.
     * **Reach.** A targeted spell (the primary target of a cast between a player and a
       creature hostile to each other) lands only within its Spell4 range plus both hit
       radii plus #{3.0} m for the time a position update takes (`reaches/4`), checked at

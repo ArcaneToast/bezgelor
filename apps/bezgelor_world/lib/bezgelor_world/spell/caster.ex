@@ -64,10 +64,13 @@ defmodule BezgelorWorld.Spell.Caster do
     * `{:delayed_cast, delay_ms, request}` - call `cast/4` with `request` after the
       delay: a Proxy effect with its own delayTime (Leap's landing hit 700 ms after
       the jump), for players and for creatures that opt in (`delay_proxies`)
-    * `{:impact, delay_ms, target_guid, actions}` - a hit the client times by the spell's
-      missile or the caster's animation (`BezgelorWorld.Spell.HitTiming`): perform `actions`
-      (the damage or heal, its combat log, the threat) after the delay, when the missile
-      reaches `target_guid` or the swing connects, and only if that unit is still there and alive
+    * `{:impact, delay_ms, target_guid, actions, blocked}` - a hit the client times by the
+      spell's missile or the caster's animation (`BezgelorWorld.Spell.HitTiming`): perform
+      `actions` (the damage or heal, its combat log, the threat) after the delay, when the
+      missile reaches `target_guid` or the swing connects, and only if that unit is still there
+      and alive. `blocked` is nil, or, for a targeted hit (`targeted_hit?/2`), what to perform
+      instead when the terrain covers the line between the caster and the target as it lands
+      (`BezgelorWorld.Sight.clear?/3`): the player caster's Caster_Needs_LoS result
     * `{:spawn_field_unit, field}` / `{:despawn_field_unit, guid}` - a ground-targeted cast's
       invisible unit at its point (`BezgelorWorld.Spell.FieldUnit`): create it before the
       cast's ServerSpellStart goes out (it is the cast's primary target), remove it when the
@@ -182,6 +185,10 @@ defmodule BezgelorWorld.Spell.Caster do
   # TargetUnknown (NexusForever CastResult 0x5A): the unit the cast names is not in the world.
   @cast_result_target_unknown 0x5A
   @cast_result_spell_no_charges 0xB6
+  # Caster_Needs_LoS (Spell4CastResult 166, NexusForever CasterNeedsLoS): the client shows
+  # "Your target must be within line of sight" (Spell4CastResult localizedTextIdDisplayText
+  # 484592) through its cast-failure display (0x1405a5010 -> 0x1403a12a0).
+  @cast_result_caster_needs_los 0xA6
   # CastResult ClientSideInteractionFail (NexusForever CastResult 0x92)
   @cast_result_csi_fail 0x92
   # Spell4Base castMethod ClientSideInteraction: the cast waits for the
@@ -340,7 +347,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:consume_absorb, non_neg_integer(), non_neg_integer()}
           | {:forced_move, non_neg_integer(), tuple()}
           | {:delayed_cast, non_neg_integer(), map()}
-          | {:impact, pos_integer(), non_neg_integer(), [tuple()]}
+          | {:impact, pos_integer(), non_neg_integer(), [tuple()], [tuple()] | nil}
           | {:spawn_field_unit, FieldUnit.t()}
           | {:despawn_field_unit, non_neg_integer()}
           | {:summon_trap, non_neg_integer(), map()}
@@ -1115,11 +1122,16 @@ defmodule BezgelorWorld.Spell.Caster do
         # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
         # second, Thunder Cross's X growing outwards).
         telegraphs = Enum.filter(telegraphs, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
-        targets = select_targets(cast, unit, telegraphs, world)
+        {targets, missed} = select_targets(cast, unit, telegraphs, world)
 
         log_zero_targets(spell4, unit, targets, step.phase, emm, {telegraphs, world})
 
-        params = %{taxi_node: Map.get(cast, :taxi_node), phase: step.phase, emm: emm}
+        params = %{
+          taxi_node: Map.get(cast, :taxi_node),
+          phase: step.phase,
+          emm: emm,
+          root_spell4_id: root_spell4_id(cast, spell4)
+        }
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
         proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
 
@@ -1252,6 +1264,7 @@ defmodule BezgelorWorld.Spell.Caster do
            modify_actions ++
            effect_actions ++
            [{:to_all, :server_spell_go, go}] ++
+           out_of_sight(missed, unit, root_spell4_id(cast, spell4)) ++
            cooldown_changes ++
            [{:spell_success, spell4.id, hit}] ++
            completed_action(last?, unit, spell4, hit) ++ teleports ++ proxy_actions ++ next}
@@ -1388,7 +1401,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
     # A missile still in flight or a swing still on its way (Spell.HitTiming) holds the cast until
     # it lands.
-    hold = Enum.max([finish_hold(spell4) | for({:impact, ms, _, _} <- effect_actions, do: min(ms, @max_finish_hold))])
+    hold = Enum.max([finish_hold(spell4) | for({:impact, ms, _, _, _} <- effect_actions, do: min(ms, @max_finish_hold))])
 
     {%{caster | finishing: Map.put(caster.finishing, cast_id, entry)}, [{:schedule_finish, hold, cast_id}]}
   end
@@ -2058,23 +2071,26 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # -- targets and effects (NexusForever SelectTargets / ExecuteEffects) --------
 
-  # Targets in selection order: %{flags, unit, effects: []}.
+  # Targets in selection order: %{flags, unit, effects: []}, and why the cast's primary target
+  # was not hit (nil when it was, or there was none): `BezgelorWorld.Sight.reaches/4`.
   defp select_targets(cast, unit, telegraphs, world) do
-    primary =
+    {primary, missed} =
       case cast do
         # A ground cast's field unit stands where it was placed (Spell.FieldUnit).
         %{field_unit: %{guid: id} = field, target_id: id} ->
-          [target(@target_primary, FieldUnit.unit(field))]
+          {[target(@target_primary, FieldUnit.unit(field))], nil}
 
         _ ->
           with id when is_integer(id) and id != 0 <- cast.target_id,
                false <- id == unit.guid,
                lookup when is_function(lookup, 1) <- Map.get(world, :unit),
-               %{} = target <- lookup.(id),
-               true <- primary_in_reach?(cast, unit, target, world) do
-            [target(@target_primary, target)]
+               %{} = target <- lookup.(id) do
+            case primary_reach(cast, unit, target, world) do
+              :ok -> {[target(@target_primary, target)], nil}
+              why -> {[], why}
+            end
           else
-            _ -> []
+            _ -> {[], nil}
           end
       end
 
@@ -2153,27 +2169,55 @@ defmodule BezgelorWorld.Spell.Caster do
         do: Map.put(target(Bitwise.bor(caster_flags, @target_primary), unit), :self_named, true),
         else: target(caster_flags, unit)
 
-    [caster_target | primary] ++ telegraphed
+    {[caster_target | primary] ++ telegraphed, missed}
   end
 
   # A hostile primary target between a player and a creature, either way, is hit only within
   # the spell's reach, in the player's view of the creature and in line of sight (BezgelorWorld.Sight):
   # a creature does not hit a player who can't see it, and a player's cast doesn't land on a
-  # creature out of its range. Checked at each execution. Other pairs (allies, pets, players in
-  # a duel) are as before.
-  defp primary_in_reach?(cast, unit, target, world) do
-    with true <- {Map.get(unit, :type), Map.get(target, :type)} in [{:creature, :player}, {:player, :creature}],
+  # creature out of its range. Checked at each execution; a hit the client times (a missile, a
+  # swing) checks the line again when it lands (`on_impact/6`). Other pairs (allies, pets,
+  # players in a duel) are as before. `:ok`, or why not.
+  defp primary_reach(cast, unit, target, world) do
+    with true <- player_creature_pair?(unit, target),
          why when why != :ok <- BezgelorWorld.Sight.reaches(unit, target, cast.spell4, Map.get(world, :world_id)),
          true <- can_damage?(target, unit) do
       Logger.debug(
         "[Spell] #{unit.type} #{unit.guid} spell4 #{cast.spell4.id}: primary target #{target.guid} not hit (#{inspect(why)})"
       )
 
-      false
+      why
     else
-      _ -> true
+      _ -> :ok
     end
   end
+
+  # A player and a creature, either way round.
+  defp player_creature_pair?(unit, target),
+    do: {Map.get(unit, :type), Map.get(target, :type)} in [{:creature, :player}, {:player, :creature}]
+
+  @doc """
+  Is target `t` (`%{flags, unit}`) of a cast by `caster_unit` a targeted hit, one that lands only
+  in line of sight (`BezgelorWorld.Sight`): the cast's primary target, a player and a creature
+  hostile to each other? A telegraph's targets are not.
+  """
+  @spec targeted_hit?(map(), map()) :: boolean()
+  def targeted_hit?(%{flags: flags, unit: target}, caster_unit),
+    do:
+      Bitwise.band(flags, @target_primary) != 0 and target.guid != caster_unit.guid and
+        player_creature_pair?(caster_unit, target) and can_damage?(target, caster_unit)
+
+  # A player whose targeted hit the terrain kept from its target is told so: Caster_Needs_LoS,
+  # which the client shows as "Your target must be within line of sight". No client cast id:
+  # the cast was confirmed already, and an id would drop the pending cast it names
+  # (0x1405a5010). A creature's caster has no one to tell.
+  defp out_of_sight(:no_line_of_sight, unit, spell4_id), do: line_of_sight_result(unit, spell4_id)
+  defp out_of_sight(_why, _unit, _spell4_id), do: []
+
+  defp line_of_sight_result(%{type: :player}, spell4_id),
+    do: [cast_result(0, spell4_id, @cast_result_caster_needs_los)]
+
+  defp line_of_sight_result(_unit, _spell4_id), do: []
 
   @target_mechanic_self_or_ally 4
 
@@ -2518,7 +2562,8 @@ defmodule BezgelorWorld.Spell.Caster do
                   ),
                   timing,
                   t,
-                  caster_unit
+                  caster_unit,
+                  params
                 ),
               else: acc
           end)
@@ -2548,7 +2593,8 @@ defmodule BezgelorWorld.Spell.Caster do
                   ),
                   timing,
                   t,
-                  caster_unit
+                  caster_unit,
+                  params
                 ),
               else: acc
           end)
@@ -2562,16 +2608,22 @@ defmodule BezgelorWorld.Spell.Caster do
   # lands when the missile arrives or the swing connects: what the row did to the unit (the health
   # it took or gained, its combat log, the threat) waits in `{:impact, ms, unit_guid, actions}`.
   # ServerSpellGo lists the result at once, as the client expects (it holds the number back
-  # itself). `before` is the accumulator the row started from.
-  defp on_impact(_before, acc, nil, _t, _caster_unit), do: acc
+  # itself). `before` is the accumulator the row started from. A targeted hit lands only if the
+  # terrain does not cover the line when it lands (the zone checks, `BezgelorWorld.Sight`); if it
+  # does, the player caster is told why instead (`out_of_sight/3`).
+  defp on_impact(_before, acc, nil, _t, _caster_unit, _params), do: acc
 
-  defp on_impact({_, before, _}, {targets, actions, proxies} = acc, timing, t, caster_unit) do
+  defp on_impact({_, before, _}, {targets, actions, proxies} = acc, timing, t, caster_unit, params) do
     landed = Enum.drop(actions, length(before))
     ms = HitTiming.impact_ms(timing, caster_unit.position, impact_position(targets, t, caster_unit))
 
+    blocked =
+      if targeted_hit?(t, caster_unit),
+        do: line_of_sight_result(caster_unit, Map.get(params, :root_spell4_id, 0))
+
     if landed == [] or ms == 0,
       do: acc,
-      else: {targets, before ++ [{:impact, ms, t.unit.guid, landed}], proxies}
+      else: {targets, before ++ [{:impact, ms, t.unit.guid, landed, blocked}], proxies}
   end
 
   # Where the missile flies to: the unit hit, or the spell's primary target when the unit hit is

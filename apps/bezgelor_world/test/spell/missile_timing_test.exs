@@ -98,7 +98,7 @@ defmodule BezgelorWorld.Spell.MissileTimingTest do
   end
 
   defp impacts(actions),
-    do: for({:impact, ms, target, landed} <- actions, do: {ms, target, landed})
+    do: for({:impact, ms, target, landed, _blocked} <- actions, do: {ms, target, landed})
 
   defp check_packets(actions) do
     for {_, opcode, payload} <- actions,
