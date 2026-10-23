@@ -6,12 +6,12 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 2 h 40 min | 13 | 195 | 338 | 2.7 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 2 h 59 min | 13 | 184 | 402 | 3.0 h |
 
 ## Time to each level
 
@@ -19,23 +19,23 @@ Totals across 1 run of the current bot.
 |---:|---:|---:|
 | 3 | 6 s | 8 s |
 | 4 | 10 min | 4 min |
-| 5 | 19 min | 28 min |
-| 6 | 30 min | 41 min |
-| 7 | 37 min | 49 min |
-| 8 | 46 min | 55 min |
-| 9 | 57 min | 1 h 4 min |
-| 10 | 1 h 11 min | 1 h 17 min |
-| 11 | 1 h 19 min | 1 h 25 min |
+| 5 | 19 min | 25 min |
+| 6 | 30 min | 36 min |
+| 7 | 37 min | 40 min |
+| 8 | 46 min | 47 min |
+| 9 | 57 min | 57 min |
+| 10 | 1 h 11 min | 1 h 14 min |
+| 11 | 1 h 19 min | 1 h 24 min |
 | 12 | 1 h 34 min | 1 h 40 min |
-| 13 | 1 h 58 min | 2 h 4 min |
-| 14 | 2 h 20 min | 2 h 31 min |
-| 15 | 2 h 40 min | 3 h 4 min |
+| 13 | 1 h 58 min | 2 h 2 min |
+| 14 | 2 h 20 min | 2 h 21 min |
+| 15 | 2 h 40 min | 2 h 59 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 6 times (Support Training: Healing, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 6 times (quest 6667, quest 6975). No heal to hand: 4 times. A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** Turn in refused: 6 times (Up in Flames, What Must Be Done, A Meeting in Darkness). An objective would not count: 5 times (Support Training: Healing, The Face of Justice, Secrets of the Falkrin). A path mission would not finish: 3 times. A teleport failed: 3 times (quest 10074). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** Turn in refused: 15 times (Language of the Gods, Augmentations for Analysis, The Guardian of the Grove). An objective would not count: 5 times (Support Training: Healing, The Face of Justice, Sobering Up). No heal to hand: 4 times. A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 2 times (Blinding Light, quest 3645).
 
 ## Abilities
 
@@ -56,19 +56,20 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 791 | 7% | 333144 |
-| Telekinetic Strike | damage | 1406 | 5% | 306307 |
-| Reap | damage | 413 | 7% | 119251 |
-| Telekinetic Strike | damage | 1051 | 5% | 117171 |
-| Mind Over Body | heal | 313 | 5% | 86452 |
-| Concentrated Blade Proxy | damage | 398 | 8% | 78316 |
-| Crush - Proxy | damage | 163 | 7% | 14818 |
+| Telekinetic Strike | damage | 1498 | 7% | 337880 |
+| Mind Burst | damage | 803 | 7% | 327476 |
+| Telekinetic Strike | damage | 1100 | 5% | 122471 |
+| Reap | damage | 397 | 8% | 115970 |
+| Concentrated Blade Proxy | damage | 497 | 7% | 99314 |
+| Mind Over Body | heal | 218 | 7% | 51258 |
+| Crush - Proxy | damage | 180 | 7% | 15353 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 2 h 40 min | 15 | 13 | 195 | 13 | [report](../test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 2 h 59 min | 15 | 13 | 184 | 26 | [report](../test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | reached 15 in 2 h 41 min | 15 | 17 | 184 | 19 | [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 3 | 3bcf46c0 | Exile | human | strict | 4 h | stopped at level 11 | 11 | 50 | 81 | 78 | [report](../test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot3.md) |
 | 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 3 h 4 min | 15 | 24 | 187 | 17 | [report](../test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
@@ -100,6 +101,8 @@ Totals across 1 run of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Support Training: Healing | 2 |
 
 [All classes and their leaderboards](../levelling.md)

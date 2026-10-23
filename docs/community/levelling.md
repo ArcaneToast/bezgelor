@@ -120,16 +120,16 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
-| 2 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
-| 3 | Engineer | stopped at 13 | 15 in 2 h 18 min | 44 | 354 |
-| 4 | Esper | 15 in 2 h 40 min | not run yet | 13 | 195 |
+| 2 | Esper | 15 in 2 h 40 min | 15 in 2 h 59 min | 26 | 379 |
+| 3 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
+| 4 | Engineer | stopped at 13 | 15 in 2 h 18 min | 44 | 354 |
 | 5 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 | 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
 
 * **Fastest to 15:** Medic (Exile), in 1 h 41 min. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Most kills:** Medic (Dominion), 400 kills. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
+* **Most kills:** Esper (Dominion), 402 kills. [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Quest machine:** Medic (Exile), 200 quests completed. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 387066 damage. [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md)
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 5 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 1664 quests completed, 3074 creatures killed, 26.7 h played.
+Across these runs: 1848 quests completed, 3476 creatures killed, 29.7 h played.
 
 ## Levels 15–30
 

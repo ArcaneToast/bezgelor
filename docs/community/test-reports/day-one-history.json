@@ -2419,6 +2419,30 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-23-exile-human-4h-bot6.json"
+    },
+    {
+      "date": "2026-10-23",
+      "commit": "33a035f8",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 10789.5,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 13,
+      "quests_completed": 184,
+      "quests_attempted": 206,
+      "blockers": 26,
+      "issues": [
+        92,
+        158,
+        353
+      ],
+      "report": "day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.json"
     }
   ]
 }
