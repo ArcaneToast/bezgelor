@@ -1824,7 +1824,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22113,
   22114, 22115 (docs/research/2026-10-21-quest-vehicle-routes.md; 22113 is
   Aexa's Tour Hot Rod 69791, placed since bez-yvb at its "Hop on" objective's
-  marker, Designed spawns). A vehicle with no
+  marker, Designed spawns, where the capture saw it). Boarding a vehicle that
+  has a route counts the objective the route belongs to, whatever that
+  objective's TargetGroup holds (`ObjectiveRules.matches?/3`): Illium's "Hop
+  on" (18912) names the Hot Rod in its text while its TargetGroup holds only the
+  tour's sights, so boarding counted nothing and the ride after it, sequential,
+  could not count either ("nothing happens", 2026-10-22). Derived: the route's
+  `objective_id` is the generator's reading of the text. A vehicle with no
   spline would get a designed straight line to its quest's receiver, 20 m above
   the highest terrain within 20 m (`guess` records); none does today. A Taxi
   with no route (the Greenbough Guardian waiting at Woodhaven, 47728) keeps the
@@ -1900,8 +1906,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   what one player saw of another's), or the client's handling of the node
   events. Where: `tools/escort_routes/generate.py`, `priv/data/escort_routes.json`,
   `escorts.ex`, `scripts/escorts.ex` (`@tick_ms`, `@wait_ms`), `zone/instance.ex`
-  `ride_over/3`, `hide_unit_for/3`. Status: guess (the start, wait, fail and
-  park values; one copy per player), derived (the routes, the speeds).
+  `ride_over/3`, `hide_unit_for/3`. The testers' shortcuts take a tester to
+  where the escort starts (`TeleportShortcuts`): `/c tp next` (and `quest
+  setup ... next`) with an escort open goes to its route's start (a watch: its
+  end; a ride: its vehicle), not the objective's marker, which is where the
+  escort ends; `/c tp quest` (and `quest setup ... go`) goes to a giver spawn
+  that stands for this quest, captured or designed for it, and to one designed
+  for another quest only when there is no other: the owner's `quest setup 6878
+  reset add go` (2026-10-22) landed at the Calidor designed for the hand-in of
+  6880, 260 m from his escort's start, and "Calidor's not moving". Status:
+  guess (the start, wait, fail and park values; one copy per player), derived
+  (the routes, the speeds).
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
   `datacubeId` or `datacubeVolumeId` and no activate spell is used with
   ClientActivateUnit like a unit with a prompt (`ObjectiveRules.spell_less?/1`):
@@ -2457,9 +2472,14 @@ and why.
   is the receiver too, else the first objective's map marker
   (`worldLocationsIdIndicator00-03`); an objective target at that objective's
   markers, spread over the marker's radius when the objective's `count` needs
-  several (an ActivateEntity objective's units are its TargetGroup's and, since
-  bez-yvb, a vehicle its text names: "Hop on $(creature=69791) for a tour of
-  Illium", 18912, whose TargetGroup holds only the tour's sights); a path mission target at the mission's own location
+  several (an ActivateEntity objective's units are its TargetGroup's; one whose
+  text names a vehicle, and the ride objective after it with the same
+  TargetGroup, has that vehicle alone: "Hop on $(creature=69791) for a tour of
+  Illium", 18912, whose TargetGroup holds only the tour's sights. The sights are
+  seen from the ride and no table places them; until the owner's retest of
+  2026-10-22 all nine stood in a ring round the Hot Rod, and Thayd's ten round
+  the Grinder, with quest markers over them and the vehicle hidden among them);
+  a path mission target at the mission's own location
   (PathMission `worldLocation2Id00-03`; Assassinate, Demolition, Rescue, SWAT
   and Explorer ActivateChecklist). The audit's zones are covered, the levelling
   zones and the capitals (the tool's `LEVELLING_ZONES` and `CAPITAL_ZONES`).
