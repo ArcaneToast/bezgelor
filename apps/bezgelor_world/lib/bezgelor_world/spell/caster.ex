@@ -2571,7 +2571,7 @@ defmodule BezgelorWorld.Spell.Caster do
         type in support_effects and
             Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
           effect_id = next_effect_id(world)
-          timing = HitTiming.timing(effect, spell4, caster_unit)
+          timing = HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4)
 
           targets
           |> Enum.with_index()
@@ -2611,6 +2611,22 @@ defmodule BezgelorWorld.Spell.Caster do
   # itself). `before` is the accumulator the row started from. A targeted hit lands only if the
   # terrain does not cover the line when it lands (the zone checks, `BezgelorWorld.Sight`); if it
   # does, the player caster is told why instead (`out_of_sight/3`).
+  # A ForcedMove row moves its unit at its own delayTime, not with the rows the execution waited
+  # for (`effect_delay/1`): the move changes where the casts proxied before it put their
+  # telegraphs. Gate (34355) stuns along its path (Proxy 30436 at 140 ms, a 4 by 19 m rectangle
+  # ahead of the caster) and blinks 20 m forward at 200 ms; moved at 140 ms, the stun was placed
+  # at the landing point and hit nothing the Spellslinger passed through (bez-h1e7: no Spellslinger
+  # could interrupt the Sim-Turret in front of them). The move lands as a timed hit does
+  # (`{:impact, ms, unit, actions}`), on a unit still there and alive.
+  defp move_delay(effect, spell4) do
+    with @effect_forced_move <- Map.get(effect, :effectType),
+         ms when ms > 0 <- (Map.get(effect, :delayTime) || 0) - effect_delay(spell4) do
+      %{missile: nil, animation_ms: ms}
+    else
+      _ -> nil
+    end
+  end
+
   defp on_impact(_before, acc, nil, _t, _caster_unit, _params), do: acc
 
   defp on_impact({_, before, _}, {targets, actions, proxies} = acc, timing, t, caster_unit, params) do

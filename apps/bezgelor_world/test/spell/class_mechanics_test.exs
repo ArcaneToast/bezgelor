@@ -615,6 +615,17 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert y == py
     end
 
+    # Its Stun (Proxy 30436, delayTime 140) lands on the path before the blink (ForcedMove, 200):
+    # the move waits for its own delay (bez-h1e7).
+    test "Gate stuns the enemy on its path, then blinks 60 ms later" do
+      enemy = creature(1, ahead(5.0))
+      unit = player(7, %{})
+      {_c, _unit, timed} = run(Caster.new(), %{spell4_base_id: @gate, target_id: enemy.guid}, unit, 0, world([enemy]))
+      assert [{stun_at, 0}] = for {t, {:apply_aura, g, %{spell4_id: 30_436} = a}} <- timed, g == enemy.guid, do: {t, a.cc_state}
+      assert [move_at] = for {t, {:forced_move, g, _}} <- timed, g == unit.guid, do: t
+      assert {stun_at, move_at} == {140, 200}
+    end
+
     test "Phantasmal Armor shields the caster; damage takes from the shield first" do
       unit = player(3, %{15 => 1000.0})
       {_c, _unit, timed} = run(Caster.new(), %{spell4_base_id: @phantasmal_armor}, unit, 0, world([]))

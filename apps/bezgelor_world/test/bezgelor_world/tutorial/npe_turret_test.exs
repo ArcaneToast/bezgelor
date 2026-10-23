@@ -36,6 +36,8 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTest do
   # and Discharge.
   @paralytic_surge 26_543
   @discharge 38_201
+  # The Spellslinger's Gate (Spell4Base; tier 1 is Spell4 34355).
+  @gate 20_325
   @turret_spot {80.83, -864.21, 426.11}
 
   setup do
@@ -300,6 +302,33 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTest do
     health = creature(zone, other).entity.health
     cast_from_bar(zone, guid, @discharge, guid)
     assert eventually(fn -> creature(zone, other).entity.health < health end, 3_000), "no damage on the second turret"
+  end
+
+  # bez-h1e7: a Spellslinger's interrupt is Gate (34355: "Blink forward 20m and apply a Stun"),
+  # whose Stun (Proxy 30436 at 140 ms, a 4 by 19 m rectangle ahead) lands along the path before
+  # the blink (ForcedMove at 200 ms). The blink used to happen at 140 ms, so the stun was placed
+  # at the landing point, past the turret, and no Spellslinger standing in front of one could
+  # open it up; from 28 m (beyond the path) it did.
+  for d <- [2.5, 12.0] do
+    @d d
+    test "a level 1 Spellslinger's Gate from #{d} m stuns the turret on its path before the blink", %{id: id, zone: zone} do
+      slinger = [faction_id: 166, race: 1, class: 7, level: 1]
+      guid = enter(zone, connection(), id: id, position: {150.0, -855.0, 470.0}, character: slinger, health: 100_000, luck: false)
+      turret = turret_at(zone, @turret_spot)
+      face(zone, guid, @turret_spot, @d)
+      assert eventually(fn -> (c = creature(zone, turret)) && is_integer(c[:casting_until]) && c.casting_until > now() end, 10_000)
+
+      face(zone, guid, @turret_spot, @d)
+      cast(zone, guid, @gate, turret, 1)
+
+      unit = eventually(fn -> (u = Unit.from_creature(creature(zone, turret))) && @moo in u.auras && u end, 3_000)
+      assert unit, "no Moment of Opportunity: #{inspect(Unit.from_creature(creature(zone, turret)).auras)}"
+
+      # And it blinked its 20 m, through the turret.
+      {x, _, _} = @turret_spot
+      landed? = fn -> match?({:ok, %{position: {px, _, _}}} when abs(px - (x + @d - 20.0)) < 0.5, Instance.get_entity(zone, guid)) end
+      assert eventually(landed?, 1_000), "not blinked: #{inspect(Instance.get_entity(zone, guid))}"
+    end
   end
 
   # A player at `d` units from the turret (along +x), in view, not interacting with it.
