@@ -80,7 +80,9 @@ function FieldKit:WizardOnStatus(strState)
 	else
 		self.wndBug:FindChild("RetestBanner"):Show(false)
 	end
-	self.wndBug:FindChild("MyReportsBtn"):Enable(bOnline)
+	local wndMine = self.wndBug:FindChild("MyReportsBtn")
+	wndMine:Enable(bOnline)
+	wndMine:SetTooltip(bOnline and "Typed: /c bug status" or "Waiting for the server: your reports show here once connected.")
 	if self.tBug and self.tBug.step == "AreaStep" then
 		self:WizardDrawAreas()
 	end

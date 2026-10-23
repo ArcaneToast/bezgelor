@@ -35,6 +35,8 @@ function FieldKit:QuestsOnStatus(strState)
 	wnd:FindChild("WhyTargetBtn"):Enable(bOnline)
 	wnd:FindChild("KnownBtn"):Enable(bOnline)
 	wnd:FindChild("DetailsBtn"):Show(bOnline and self.link:Allows("quest.info"))
+	-- Testers get Details here once the server has said who may: until then, say so in its place.
+	wnd:FindChild("DetailsWaiting"):Show(self:TesterAccess() == "unknown")
 	if bOnline then
 		self:QuestsDrawList()
 	end

@@ -376,6 +376,77 @@ tests["json: round trip, escapes, unicode, numbers"] = function()
 	check(Json.Decode("[1] x") == nil, "trailing text is refused")
 end
 
+-- The Tester tab, its stand-in behind it, Details and My reports, as the window shows them.
+local function testerState(addon)
+	local w = addon.wndMain
+	return {
+		shown = w:FindChild("TabTester").shown,
+		enabled = w:FindChild("TabTester").enabled,
+		tip = w:FindChild("TabTester").tooltip or "",
+		waiting = w:FindChild("TabTesterWaiting").shown,
+		details = addon.wndQuests:FindChild("DetailsBtn").shown,
+		detailsWaiting = addon.wndQuests:FindChild("DetailsWaiting").shown,
+	}
+end
+
+tests["tabs: Tester unknown until the server answers: shown, disabled, saying it waits"] = function()
+	local addon = load()
+	local t = testerState(addon)
+	check(t.shown and not t.enabled, "the Tester tab shows, disabled")
+	check(t.tip:find("^Waiting for the server: testers' quest setup appears here once connected"), "and says why: " .. t.tip)
+	check(t.waiting, "the window behind it carries the same note")
+	check(not t.details and t.detailsWaiting, "Details is replaced by a waiting note")
+	check(addon.wndMain:FindChild("TabQuests").shown ~= false and addon.wndMain:FindChild("TabBug").shown ~= false,
+		"Quests and Report a bug show")
+	addon:Open("tester")
+	check(addon.strPage ~= "tester", "the Tester page does not open yet")
+	local wndMine = addon.wndBug:FindChild("MyReportsBtn")
+	check(not wndMine.enabled and wndMine.tooltip:find("^Waiting for the server"), "My reports waits, saying so")
+	-- Never connected: still unknown, not hidden.
+	for _ = 1, 30 do tick(1000) end
+	check(addon.link.state == "offline", "offline")
+	t = testerState(addon)
+	check(t.shown and not t.enabled and t.waiting, "offline before any answer: the tab still shows, disabled")
+end
+
+tests["tabs: Tester allowed: the tab and Details are there once the hello is answered"] = function()
+	local addon = load()
+	connect(addon, true)
+	local t = testerState(addon)
+	check(t.shown and t.enabled and not t.waiting, "the Tester tab is enabled")
+	check(not t.tip:find("Waiting"), "its tooltip says what it is: " .. t.tip)
+	check(t.details and not t.detailsWaiting, "Details shows in place of its note")
+	local wndMine = addon.wndBug:FindChild("MyReportsBtn")
+	check(wndMine.enabled and wndMine.tooltip == "Typed: /c bug status", "My reports is enabled")
+	addon:Open("tester")
+	check(addon.strPage == "tester", "the Tester page opens")
+end
+
+tests["tabs: Tester not allowed: the tab goes once the server says so"] = function()
+	local addon = load()
+	connect(addon, false)
+	local t = testerState(addon)
+	check(t.shown == false and not t.waiting, "the Tester tab is hidden")
+	check(not t.details and not t.detailsWaiting, "no Details and no note for a player")
+	local wndQuests = addon.wndMain:FindChild("TabQuests")
+	check(wndQuests.points[1] == 0 and wndQuests.offsets[1] == 24, "Quests is the first of two tabs")
+end
+
+tests["tabs: every tab button has a tooltip at the cursor"] = function()
+	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	local nTabs = 0
+	for tag in forms:gmatch("<Control [^>]*>") do
+		if tag:find('RadioGroup="FieldKitTabs"') then
+			nTabs = nTabs + 1
+			local strName = tag:match(' Name="([^"]+)"') or "?"
+			local strTip = tag:match(' Tooltip="([^"]*)"') or ""
+			check(#strTip > 0, strName .. " has a tooltip")
+			check(tag:find('TooltipType="OnCursor"') ~= nil, strName .. " shows it at the cursor")
+		end
+	end
+	check(nTabs == 3, "three tabs: " .. nTabs)
+end
+
 tests["link: joins the channel, says hello, goes online; a player sees only the bug page"] = function()
 	local addon = load()
 	check(env.channel.name == "BezgelorFieldKit" and env.channel.type == 1, "joins BezgelorFieldKit as a Global channel")
@@ -430,8 +501,10 @@ tests["link: its timer and channel callbacks reach the addon (linked to it), so 
 	tick(1000)
 	check(env.lostCallbacks == 0, "no callback is dropped")
 	for _ = 1, 8 do tick(1000) end
-	local tip = addon.wndMain:FindChild("Footer"):FindChild("DetailText").tooltip or ""
+	local wndStatus = addon.wndMain:FindChild("Footer"):FindChild("StatusText")
+	local tip = wndStatus.tooltip or ""
 	check(addon.link.attempts == 2 and tip:find("attempt 2 of 3"), "the timer ticks: a second attempt after 8 s: " .. tip)
+	check(wndStatus.text == "Connecting to the server... (attempt 2 of 3)", "on the one status line too: " .. wndStatus.text)
 	check(serverJoins(5), "the join result reaches the link")
 	check(lastRequest().op == "hello", "and the hello goes")
 	reply({ gm = true, character = "Tester", ops = {} })
@@ -466,8 +539,8 @@ tests["link: started when CharacterCreated came before the form loaded and loadi
 	end)
 	check(env.joinPackets == 1, "the join is sent")
 	check(addon.link.state == "connecting", "connecting")
-	local wndDetail = addon.wndMain:FindChild("Footer"):FindChild("DetailText")
-	check(wndDetail.text:find("Join sent"), "the footer's details say the join went")
+	local wndDetail = addon.wndMain:FindChild("Footer"):FindChild("StatusText")
+	check((wndDetail.tooltip or ""):find("Join sent"), "the status line's tooltip says the join went")
 	connect(addon, false)
 	check(addon.link:IsOnline(), "and online after the hello")
 	local tip = wndDetail.tooltip or ""
@@ -481,7 +554,7 @@ tests["link: a CharacterCreated missed entirely: the link starts once the charac
 		env.playerUnit = false
 	end)
 	check(env.joinPackets == 0, "nothing joined while loading")
-	check(addon.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("Waiting for the character"), "the details say why")
+	check(addon.wndMain:FindChild("Footer"):FindChild("StatusText").tooltip:find("Waiting for the character"), "the details say why")
 	tick(1000)
 	check(env.joinPackets == 0, "still loading")
 	env.characterLoaded = true
@@ -519,12 +592,12 @@ tests["link: JoinChannel failing or missing says so in the details"] = function(
 		ICCommLib.JoinChannel = function() error("bad argument") end
 	end)
 	check(addon.link.state == "offline", "offline")
-	check(addon.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("JoinChannel failed: .*bad argument"), "the error is shown")
+	check(addon.wndMain:FindChild("Footer"):FindChild("StatusText").tooltip:find("JoinChannel failed: .*bad argument"), "the error is shown")
 	local addon2 = load(function()
 		ICCommLib.JoinChannel = nil
 	end)
 	check(addon2.link.state == "offline", "offline without ICCommLib.JoinChannel")
-	check(addon2.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("no ICCommLib.JoinChannel"), "and says so")
+	check(addon2.wndMain:FindChild("Footer"):FindChild("StatusText").tooltip:find("no ICCommLib.JoinChannel"), "and says so")
 end
 
 tests["tester: quest setup sends the plan, shows each step and remembers it"] = function()

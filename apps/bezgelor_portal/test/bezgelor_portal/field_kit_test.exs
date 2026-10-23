@@ -187,7 +187,8 @@ defmodule BezgelorPortal.FieldKitTest do
           uniq: true,
           do: name
 
-    assert "DetailText" in from_lua
+    assert "StatusText" in from_lua
+    assert "TabTester" in from_lua
 
     for name <- from_lua do
       assert [tag] = Regex.run(~r/<Control [^>]*Name="#{name}"[^>]*>/, forms)

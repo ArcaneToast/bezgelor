@@ -123,9 +123,9 @@ its recent setups, the window position and its hotkey in the client's own saved 
   to the add-on (the one given to `Apollo.RegisterAddon`, or one linked with `Apollo.LinkAddon`). The
   link object is its own table, so it links itself to the add-on; unlinked, the owner's second test
   sat at *attempt 1 of 3* with the channel open on the server (research note, "Whose callbacks run").
-* **What the link did** shows under the status in the footer (*Joining channel ...*, *Join sent*,
-  *Join result 5 (Join)*, *Hello sent*, ...), the last eight steps in its tooltip, for a report
-  when it does not connect.
+* **What the link did:** the footer has one status line (*Connecting to the server... (attempt 1 of
+  3)*, *Connected as <name>*, ...); its tooltip lists the link's last eight steps (*Joining channel
+  ...*, *Join sent*, *Join result 5 (Join)*, *Hello sent*, ...), for a report when it does not connect.
 * **Another protocol version:** `outdated`, with a note to update the add-on.
 * **Timeouts:** 12 seconds per request (45 for a setup); a timed-out request is answered locally.
 * **Sizes:** the client's text rule for SendMessage allows printable text and line breaks up to 50000
@@ -143,7 +143,12 @@ the title logo, opening, saved settings), `FieldKit.xml`, `FieldKitSprites.xml` 
 loads an addon it has no setting for, so there is nothing to tick (the Addons entry of the options menu is
 greyed out until the player is in the world; docs/research/2026-10-22-addon-channel.md). Opened from the Interface
 Menu, `/fk` (`/fk bug`, `/fk quests`, `/fk why`, `/fk test`, `/fk retry`, `/fk key <letter>`) and
-Ctrl+Shift+F. The tabs are Tester (testers only), Quests and Report a bug.
+Ctrl+Shift+F. The tabs are Tester, Quests and Report a bug. Until the server has answered the hello
+the Tester tab shows disabled, its tooltip saying *Waiting for the server: testers' quest setup
+appears here once connected.*; it is enabled for an account the hello says may use it and hidden for
+the others. Other things that need the server say so in their place while it has not answered: the
+Quests page's *Details* (testers) is the note *Waiting for the server*, and *My reports* is disabled
+with a tooltip saying why.
 
 ```
 +--------------------------------------------------------------+
@@ -184,7 +189,8 @@ quest: the tracked quest picked, the rest of the log and what the server says yo
 problem; for combat: the abilities you used last and your target; for a creature: your target, or
 *Pick in the world* and click it), *What happened?* (your words, with a counter), *Ready to send* (what
 will be sent), then the report's number, *My reports* and *Report something else*. Players without
-tester permissions see the Quests page and this one; the Tester tab is hidden.
+tester permissions see the Quests page and this one; the Tester tab is hidden once the server has
+answered.
 
 ### The Quests page: why isn't this working?
 
@@ -296,7 +302,7 @@ wobble) that never showed in the owner's first client test. Why, from the client
 ### Tooltips
 
 Every control's help in the Field Kit is its tooltip (`Tooltip="..."` in `FieldKit.xml`; the
-footer's details line sets its own). The owner saw them over the chat window instead of at the
+footer's status line sets its own: the link's steps). The owner saw them over the chat window instead of at the
 control. A window's tooltip type is NavText unless its form says otherwise: a window starts with
 type 1 (0x1400c5e2e), and the form's `TooltipType` picks from `OnCursor`, `NavText`, `UserDraw`,
 `DynamicFloater` (0x1400f77de, the table at 0x140a33380). NavText tooltips are drawn at the anchor
@@ -354,12 +360,14 @@ As a Game Master account and a plain player account, on a server with this chang
    login the Addons entry is greyed out: the stock options screen enables it only in the world.)
 2. Log in. The Interface Menu has *Bezgelor Field Kit*; `/fk` and Ctrl+Shift+F open and close it. No
    Lua error window appears.
-3. The footer says *Connected as <name>* within a few seconds. Nothing appears in any chat tab, for you
-   or a second character standing next to you. The small line under the status says *The server
-   answered the hello.*; `/reloadui` and it connects again (*The channel was already open; saying
-   hello.*). If it does not connect, hover that line and note every step its tooltip lists, and
-   whether the server log has `Recv: ClientICCommChannelJoin`.
-4. Game Master: the Tester tab shows. Type 3480, Look up: the card shows Reporting for Duty, level 3.
+3. The footer says *Connected as <name>* within a few seconds, on one line. Nothing appears in any chat
+   tab, for you or a second character standing next to you. Hover the status line: its tooltip lists
+   the steps, ending *The server answered the hello.*; `/reloadui` and it connects again (*The
+   channel was already open; saying hello.*). If it does not connect, note the attempt it shows and
+   every step the tooltip lists, and whether the server log has `Recv: ClientICCommChannelJoin` and,
+   after it, `Recv: ClientICCommMessage`.
+4. Before it connects the Tester tab shows greyed out and its tooltip says it waits for the server.
+   Game Master, once connected: the Tester tab is enabled. Type 3480, Look up: the card shows Reporting for Duty, level 3.
    *From my log* lists your quests, tracked first; picking one fills the id.
 5. Tick Reset, Raise my level (empty), Give me the quest, Go to giver; Set it up. Each step appears in
    *What the server said*, the quest is in your log, you stand in front of its giver. Recent setups

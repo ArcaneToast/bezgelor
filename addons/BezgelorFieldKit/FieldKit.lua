@@ -271,8 +271,17 @@ end
 
 -- Does the server let this account run tester commands?
 function FieldKit:IsTester()
+	return self:TesterAccess() == "allowed"
+end
+
+-- What the server said about tester commands: "unknown" until it has answered the hello (the tab
+-- shows, disabled, saying so), then "allowed" or "denied" (the tab is hidden).
+function FieldKit:TesterAccess()
 	local tHello = self.link and self.link:Hello()
-	return tHello ~= nil and tHello.gm == true
+	if tHello == nil then
+		return "unknown"
+	end
+	return tHello.gm == true and "allowed" or "denied"
 end
 
 function FieldKit:ShowPage(strPage)
@@ -291,16 +300,32 @@ function FieldKit:ShowPage(strPage)
 	end
 end
 
--- The tabs side by side: Tester (testers only), Quests, Report a bug.
-function FieldKit:LayoutTabs(bTester)
-	local tTabs = bTester and { "TabTester", "TabQuests", "TabBug" } or { "TabQuests", "TabBug" }
+local kstrTesterWaiting = "Waiting for the server: testers' quest setup appears here once connected."
+local kstrTesterTip = "Testers: set a quest up (reset, level, add, go to its giver) and the quick actions"
+
+-- The tabs side by side: Tester, Quests, Report a bug. The Tester tab shows, disabled and saying
+-- why, until the server has answered; it stays for testers and goes for everyone else.
+function FieldKit:LayoutTabs(strAccess)
+	local bTesterTab = strAccess ~= "denied"
+	local tTabs = bTesterTab and { "TabTester", "TabQuests", "TabBug" } or { "TabQuests", "TabBug" }
 	local nCount = #tTabs
+	local wndWait = self.wndMain:FindChild("TabTesterWaiting")
 	for i, strName in ipairs(tTabs) do
-		local wndTab = self.wndMain:FindChild(strName)
-		wndTab:SetAnchorPoints((i - 1) / nCount, 0, i / nCount, 0)
-		wndTab:SetAnchorOffsets(i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 136)
+		local tPoints = { (i - 1) / nCount, 0, i / nCount, 0 }
+		local tOffsets = { i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 136 }
+		self.wndMain:FindChild(strName):SetAnchorPoints(unpack(tPoints))
+		self.wndMain:FindChild(strName):SetAnchorOffsets(unpack(tOffsets))
+		if strName == "TabTester" then
+			-- Behind the tab: a disabled button may not show its own tooltip.
+			wndWait:SetAnchorPoints(unpack(tPoints))
+			wndWait:SetAnchorOffsets(unpack(tOffsets))
+		end
 	end
-	self.wndMain:FindChild("TabTester"):Show(bTester)
+	local wndTester = self.wndMain:FindChild("TabTester")
+	wndTester:Show(bTesterTab)
+	wndTester:Enable(strAccess == "allowed")
+	wndTester:SetTooltip(strAccess == "allowed" and kstrTesterTip or kstrTesterWaiting)
+	wndWait:Show(strAccess == "unknown")
 end
 
 function FieldKit:OnTabTester()
@@ -322,18 +347,13 @@ function FieldKit:OnLinkStatus(strState, strDetail)
 		return
 	end
 	local wndFooter = self.wndMain:FindChild("Footer")
-	local strText = kStatusText[strState] or strState
-	if strState == "online" and strDetail then
-		strText = strText .. " as " .. strDetail
-	elseif strDetail then
-		strText = strText .. ": " .. strDetail
-	end
-	wndFooter:FindChild("StatusText"):SetText(strText)
+	self.strLinkState, self.strLinkDetail = strState, strDetail
+	self:DrawStatusLine()
 	wndFooter:FindChild("StatusText"):SetTextColor(strState == "online" and kcrGood or (strState == "connecting" and kcrInfo or kcrBad))
 	wndFooter:FindChild("RetryBtn"):Show(strState == "offline" or strState == "outdated")
 
 	local bTester = self:IsTester()
-	self:LayoutTabs(bTester)
+	self:LayoutTabs(self:TesterAccess())
 	if not bTester and self.strPage == "tester" then
 		self:ShowPage("bug")
 	end
@@ -350,14 +370,28 @@ function FieldKit:OnRetry()
 	self.link:Retry()
 end
 
--- The link's last step under the status, all of them in its tooltip (Link:Note).
+-- The footer's one status line: the state, and while connecting which attempt it is on. Every
+-- step the link took is in its tooltip (Link:Note).
+function FieldKit:DrawStatusLine()
+	local strState, strDetail = self.strLinkState or "connecting", self.strLinkDetail
+	local strText = kStatusText[strState] or strState
+	if strState == "online" and strDetail then
+		strText = strText .. " as " .. strDetail
+	elseif strDetail then
+		strText = strText .. ": " .. strDetail
+	elseif strState == "connecting" and self.link and (self.link.attempts or 0) > 0 then
+		strText = string.format("%s (attempt %d of %d)", strText, self.link.attempts, Config.JoinAttempts)
+	end
+	self.wndMain:FindChild("Footer"):FindChild("StatusText"):SetText(strText)
+end
+
 function FieldKit:OnLinkNote(strText, tNotes)
 	if not self.wndMain then
 		return
 	end
-	local wndDetail = self.wndMain:FindChild("Footer"):FindChild("DetailText")
-	wndDetail:SetText(strText)
-	wndDetail:SetTooltip(table.concat(tNotes, "\n"))
+	local wndStatus = self.wndMain:FindChild("Footer"):FindChild("StatusText")
+	wndStatus:SetTooltip("What the link did:\n" .. table.concat(tNotes, "\n"))
+	self:DrawStatusLine()
 end
 
 function FieldKit:OnLinkPush(strEvent, tData)
