@@ -513,7 +513,77 @@ end
 
 -- Once a second, from the link's tick: the send budget line in the tooltip.
 function FieldKit:OnLinkPace(tPace)
+	self:LoadingTick()
 	self:DrawStatusLine()
+end
+
+-----------------------------------------------------------------------------------------------
+-- Loading lines: one helper for every place that waits for a request (the News page, My reports,
+-- the report's send, the Quests and Tester answers). Each is a window of its page, hidden at rest
+-- (FieldKit.xml, the *Loading windows: the stock spinner and a line of text). It shows from the request until its callback runs, so the
+-- reply, an error and the timeout all clear it. The link's one-second tick (OnLinkPace) moves its
+-- dots; when the head of the outbox has waited over kLoadingWaitAfter for the game's send budget, it
+-- says how long the game is likely to take: the pacer's debt over the refill rate (Link.lua).
+-----------------------------------------------------------------------------------------------
+
+local kLoadingWaitAfter = 2000 -- ms
+local kBytesPerSecond = 100 -- the game's upload refill (Link.lua, knBucketRate)
+
+-- The text of one loading line now: its label with 1 to 3 dots, or the waiting wording.
+function FieldKit:LoadingText(tLoad, nNow)
+	local tPace = self.link and self.link.pace or {}
+	if (tPace.waiting or 0) > 0 and tPace.since and nNow - tPace.since > kLoadingWaitAfter then
+		local nSeconds = math.ceil(math.max(0, tPace.debt or 0) / kBytesPerSecond)
+		return string.format("Waiting for the game to send (about %d s)...", nSeconds)
+	end
+	return tLoad.label .. string.rep(".", tLoad.dots)
+end
+
+-- A loading line is a window of the page: its stock spinner (LoadSpin) and its text (LoadText).
+function FieldKit:LoadingDraw(tLoad)
+	tLoad.wnd:FindChild("LoadText"):SetText(self:LoadingText(tLoad, FK.Now()))
+	tLoad.wnd:Show(true)
+end
+
+-- Sends a request and shows strLabel (default "Loading") in wndLine until its callback runs.
+-- fnDone(reply) is called after the line is cleared. Returns what Link:Request returns.
+function FieldKit:RequestLoading(wndLine, strLabel, op, args, fnDone, nTimeout)
+	local tLoad = { wnd = wndLine, label = strLabel or "Loading", dots = 1 }
+	self.tLoads = self.tLoads or {}
+	table.insert(self.tLoads, tLoad)
+	self:LoadingDraw(tLoad)
+	return self.link:Request(op, args, function(tReply)
+		self:LoadingEnd(tLoad)
+		if fnDone then
+			fnDone(tReply)
+		end
+	end, nTimeout)
+end
+
+-- Forgets a finished request; its line is hidden unless another request still waits on it.
+function FieldKit:LoadingEnd(tLoad)
+	local tLoads = self.tLoads or {}
+	for i, tOther in ipairs(tLoads) do
+		if tOther == tLoad then
+			table.remove(tLoads, i)
+			break
+		end
+	end
+	for _, tOther in ipairs(tLoads) do
+		if tOther.wnd == tLoad.wnd then
+			return
+		end
+	end
+	tLoad.wnd:FindChild("LoadText"):SetText("")
+	tLoad.wnd:Show(false)
+end
+
+-- Once a second: the dots move on every line still waiting.
+function FieldKit:LoadingTick()
+	for _, tLoad in ipairs(self.tLoads or {}) do
+		tLoad.dots = tLoad.dots % 3 + 1
+		self:LoadingDraw(tLoad)
+	end
 end
 
 -----------------------------------------------------------------------------------------------

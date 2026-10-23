@@ -82,7 +82,7 @@ function FieldKit:OnLookupQuest()
 		self:AddResult("bad", "Type a quest id first.")
 		return
 	end
-	self.link:Request("quest.info", { quest_id = nId }, function(tReply)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), "Looking up the quest", "quest.info", { quest_id = nId }, function(tReply)
 		if tReply.ok then
 			self.tQuestInfo = tReply.data
 			self:TesterShowCard(tReply.data)
@@ -233,7 +233,7 @@ function FieldKit:OnRunSetup()
 	self.wndTester:FindChild("RunBtn"):Enable(false)
 	self:AddResult("info", "Setting up quest " .. tPlan.quest_id .. " (" .. typed(tPlan) .. ")")
 
-	self.link:Request("quest.setup", tPlan, function(tReply)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), "Setting up the quest", "quest.setup", tPlan, function(tReply)
 		self.bSetupRunning = false
 		self:TesterOnStatus(self.link.state)
 		if tReply.ok then
@@ -326,20 +326,20 @@ function FieldKit:OnQuickWhy()
 		strAbout = nId and tostring(nId) or ""
 	end
 	self:AddResult("info", "Why? " .. strAbout)
-	self.link:Request("why", { about = strAbout }, function(tReply) self:AddReply(tReply, "Why") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "why", { about = strAbout }, function(tReply) self:AddReply(tReply, "Why") end)
 end
 
 function FieldKit:OnQuickKill()
-	self.link:Request("target.kill", {}, function(tReply) self:AddReply(tReply, "Kill") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "target.kill", {}, function(tReply) self:AddReply(tReply, "Kill") end)
 end
 
 function FieldKit:OnQuickRevive()
-	self.link:Request("death.revive", {}, function(tReply) self:AddReply(tReply, "Revive") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "death.revive", {}, function(tReply) self:AddReply(tReply, "Revive") end)
 end
 
 function FieldKit:OnQuickNext()
 	local nId = questId(self.wndTester:FindChild("QuestId"))
-	self.link:Request("tp.next", { quest_id = nId }, function(tReply) self:AddReply(tReply, "Next step") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "tp.next", { quest_id = nId }, function(tReply) self:AddReply(tReply, "Next step") end)
 end
 
 function FieldKit:OnQuickNpc()
@@ -348,7 +348,7 @@ function FieldKit:OnQuickNpc()
 		self:AddResult("bad", "Type a creature id first.")
 		return
 	end
-	self.link:Request("tp.npc", { creature_id = nId }, function(tReply) self:AddReply(tReply, "Go to NPC") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "tp.npc", { creature_id = nId }, function(tReply) self:AddReply(tReply, "Go to NPC") end)
 end
 
 function FieldKit:OnQuickLevel()
@@ -357,5 +357,5 @@ function FieldKit:OnQuickLevel()
 		self:AddResult("bad", "Type a level from 1 to 50 first.")
 		return
 	end
-	self.link:Request("character.level", { level = nLevel }, function(tReply) self:AddReply(tReply, "Level") end)
+	self:RequestLoading(self.wndTester:FindChild("ResultsLoading"), nil, "character.level", { level = nLevel }, function(tReply) self:AddReply(tReply, "Level") end)
 end

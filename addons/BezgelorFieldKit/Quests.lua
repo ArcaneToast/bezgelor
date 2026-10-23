@@ -151,7 +151,7 @@ function FieldKit:QuestsAsk(nQuestId, strTitle, nIndex)
 	end
 	self:QuestsLine("Asking about " .. strWhat .. "...", kcrNote)
 	local bDetails = self.wndQuests:FindChild("DetailsBtn"):IsChecked()
-	self.link:Request("why.quest", { quest_id = nQuestId, objective = nIndex, details = bDetails }, function(tReply)
+	self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, "why.quest", { quest_id = nQuestId, objective = nIndex, details = bDetails }, function(tReply)
 		self:QuestsShowAnswer(tReply)
 	end)
 end
@@ -277,7 +277,7 @@ function FieldKit:QuestsWhyTarget()
 		return
 	end
 	self:QuestsLine("Asking about " .. (unitTarget:GetName() or "your target") .. "...", kcrNote)
-	self.link:Request("why.target", {}, function(tReply)
+	self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, "why.target", {}, function(tReply)
 		self:QuestsClear()
 		if not tReply.ok then
 			self:QuestsLine((tReply.error and tReply.error.message) or "The server could not answer.", kcrBad)
@@ -298,7 +298,7 @@ function FieldKit:OnQuestsKnown()
 		tIds[#tIds + 1] = tQuest.id
 	end
 	self:QuestsClear()
-	self.link:Request("known.quests", { quest_ids = FK.Take(tIds, 40) }, function(tReply)
+	self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, "known.quests", { quest_ids = FK.Take(tIds, 40) }, function(tReply)
 		self:QuestsClear()
 		if not tReply.ok then
 			self:QuestsLine((tReply.error and tReply.error.message) or "The server could not answer.", kcrBad)
@@ -343,7 +343,7 @@ end
 
 -- Ask the server where the quest's giver or step is, then pin it and point the arrow at it.
 function FieldKit:TakeMeThere(nQuestId, nIndex, fnDone)
-	self.link:Request("quest.where", { quest_id = nQuestId, objective = nIndex }, function(tReply)
+	self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, "quest.where", { quest_id = nQuestId, objective = nIndex }, function(tReply)
 		local strText
 		if tReply.ok then
 			local tPlace = tReply.data or {}
@@ -382,7 +382,7 @@ end
 
 -- Game Masters: the teleport the server offered (it checks the permission again).
 function FieldKit:TeleportThere(nQuestId, nIndex)
-	self.link:Request("quest.where", { quest_id = nQuestId, objective = nIndex }, function(tReply)
+	self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, "quest.where", { quest_id = nQuestId, objective = nIndex }, function(tReply)
 		if not tReply.ok then
 			self:QuestsLine((tReply.error and tReply.error.message) or "No place known.", kcrBad)
 			return
@@ -393,7 +393,7 @@ function FieldKit:TeleportThere(nQuestId, nIndex)
 			return
 		end
 		local strOp = tPlace.teleport_op == "tp.next" and "tp.next" or "tp.quest"
-		self.link:Request(strOp, { quest_id = nQuestId }, function(tGo)
+		self:RequestLoading(self.wndQuests:FindChild("AnswerLoading"), nil, strOp, { quest_id = nQuestId }, function(tGo)
 			if tGo.ok then
 				self:QuestsLine((tGo.lines and tGo.lines[1]) or "On your way.", kcrNote)
 			else

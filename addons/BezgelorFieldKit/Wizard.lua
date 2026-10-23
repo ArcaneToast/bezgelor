@@ -463,7 +463,7 @@ function FieldKit:WizardSend()
 		objective = tBug.quest and tBug.objective or nil,
 		origin = tBug.origin,
 	}
-	self.link:Request("bug.submit", tArgs, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("SendLine"), "Sending your report", "bug.submit", tArgs, function(tReply)
 		tBug.bSending = false
 		if tReply.ok then
 			self:WizardDone(string.format("Your report is number %s. The developers will read it, and we will send you an in-game mail when we have looked at it.",
@@ -523,7 +523,7 @@ function FieldKit:WizardAddReportLine(strText)
 end
 
 function FieldKit:OnMyReports()
-	self.link:Request("bug.status", {}, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), nil, "bug.status", {}, function(tReply)
 		self.wndBug:FindChild("ReportList"):DestroyChildren()
 		if not tReply.ok then
 			self:WizardAddReportLine((tReply.error and tReply.error.message) or "Could not get your reports.")

@@ -414,6 +414,15 @@ local function NextOut(outbox)
 	end
 end
 
+-- The bytes the bucket must hold before a waiting message goes (see Pump).
+local function Need(entry)
+	local nNeed = math.min(#entry.text, knMessageCap)
+	if entry.background then
+		nNeed = math.max(nNeed, knBackgroundLevel)
+	end
+	return nNeed
+end
+
 -- Hand the client every waiting message the bucket can pay for, in order. Called by Request (so an
 -- idle link sends at once) and by the one-second tick; it reads the balance only when something waits.
 function Link:Pump()
@@ -425,10 +434,7 @@ function Link:Pump()
 	local now = FK.Now()
 	while self.channel and #self.outbox > 0 do
 		local i, entry = NextOut(self.outbox)
-		local nNeed = math.min(#entry.text, knMessageCap)
-		if entry.background then
-			nNeed = math.max(nNeed, knBackgroundLevel)
-		end
+		local nNeed = Need(entry)
 		local nBudget = self:Budget(now)
 		if nBudget < nNeed then
 			break
@@ -460,6 +466,9 @@ function Link:Pump()
 	local _, head = NextOut(self.outbox)
 	if head then
 		pace.since = head.queuedAt
+		-- How many bytes the head is short of the bucket (negative capacity counts): the wait, in
+		-- seconds, is this over the refill rate (the loading line says it).
+		pace.debt = math.max(0, Need(head) - (pace.capacity or 0))
 		if now - head.queuedAt > knSlowAfter and (not pace.slowNoteAt or now - pace.slowNoteAt >= knSlowNoteEvery) then
 			pace.slowNoteAt = now
 			self:Note(string.format("Waiting %d s to send %s (%d bytes): the budget is %d bytes.",
@@ -467,6 +476,7 @@ function Link:Pump()
 		end
 	else
 		pace.since = nil
+		pace.debt = 0
 	end
 end
 

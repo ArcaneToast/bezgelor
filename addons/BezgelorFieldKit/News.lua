@@ -63,7 +63,7 @@ end
 
 -- Ask the server again and draw the page (on opening the tab, and after a fix is answered).
 function FieldKit:NewsOpen()
-	self.link:Request("news", {}, function(tReply)
+	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), nil, "news", {}, function(tReply)
 		self:NewsDraw(tReply)
 	end)
 end
@@ -140,7 +140,7 @@ end
 function FieldKit:OnNewsWorks(wndHandler, wndControl)
 	local tFix = wndControl:GetData() or {}
 	wndControl:Enable(false)
-	self.link:Request("bug.confirm", { report_id = tFix.report_id }, function(tReply)
+	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), "Saving your answer", "bug.confirm", { report_id = tFix.report_id }, function(tReply)
 		if tReply.ok then
 			self.strNewsMessage = (tReply.lines and tReply.lines[1]) or "Thank you!"
 		else
@@ -167,7 +167,7 @@ function FieldKit:OnNewsBroken(wndHandler, wndControl)
 		return
 	end
 	wndControl:Enable(false)
-	self.link:Request("bug.reopen", { report_id = tFix.report_id, note = strNote }, function(tReply)
+	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), "Saving your answer", "bug.reopen", { report_id = tFix.report_id, note = strNote }, function(tReply)
 		if tReply.ok then
 			self.strNewsMessage = (tReply.lines and tReply.lines[1]) or "Reopened. Thank you."
 		else

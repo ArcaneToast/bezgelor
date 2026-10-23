@@ -91,7 +91,7 @@ function FieldKit:RetestDraw(tEntries, bTeleport)
 end
 
 function FieldKit:RetestReload()
-	self.link:Request("bug.retest", {}, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), nil, "bug.retest", {}, function(tReply)
 		if tReply.ok then
 			local tData = tReply.data or {}
 			if #(tData.entries or {}) > 0 then
@@ -116,7 +116,7 @@ end
 
 function FieldKit:OnRetestTeleport(wndHandler, wndControl)
 	local tEntry = wndControl:GetData() or {}
-	self.link:Request("tp.quest", { quest_id = tEntry.quest_id }, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), nil, "tp.quest", { quest_id = tEntry.quest_id }, function(tReply)
 		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "On your way.")
 			or ((tReply.error and tReply.error.message) or "The teleport was refused."))
 	end)
@@ -125,7 +125,7 @@ end
 function FieldKit:OnRetestWorks(wndHandler, wndControl)
 	local tEntry = wndControl:GetData() or {}
 	wndControl:Enable(false)
-	self.link:Request("bug.confirm", { report_id = tEntry.report_id }, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), "Saving your answer", "bug.confirm", { report_id = tEntry.report_id }, function(tReply)
 		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "Thank you!")
 			or ((tReply.error and tReply.error.message) or "That could not be saved."))
 		if tReply.ok then
@@ -153,7 +153,7 @@ function FieldKit:OnRetestBroken(wndHandler, wndControl)
 		return
 	end
 	wndControl:Enable(false)
-	self.link:Request("bug.reopen", { report_id = tEntry.report_id, note = strNote }, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), "Saving your answer", "bug.reopen", { report_id = tEntry.report_id, note = strNote }, function(tReply)
 		self:WizardAddReportLine(tReply.ok and ((tReply.lines and tReply.lines[1]) or "Reopened. Thank you.")
 			or ((tReply.error and tReply.error.message) or "That could not be saved."))
 		if tReply.ok then
@@ -174,7 +174,7 @@ function FieldKit:OnRetestSetup(wndHandler, wndControl)
 		return
 	end
 	self:WizardAddReportLine("Setting up quest " .. tostring(tPlan.quest_id) .. "...")
-	self.link:Request("quest.setup", tPlan, function(tReply)
+	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), "Setting up the quest", "quest.setup", tPlan, function(tReply)
 		if tReply.ok then
 			self:WizardAddReportLine("Ready: quest " .. tostring(tPlan.quest_id) .. ".")
 		else

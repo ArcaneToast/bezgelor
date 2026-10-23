@@ -2354,6 +2354,7 @@ local ktMinHeight = {
 local ktStockSprites = {
 	["BK3:UI_BK3_Holo_Framing_2"] = true, ["BK3:UI_BK3_Holo_Framing_3"] = true,
 	["BK3:UI_BK3_Holo_InsetSimple"] = true, ["BK3:UI_BK3_Holo_InsetFlyout"] = true,
+	["CRB_Anim_Spinner:sprAnim_SpinnerSmall"] = true, -- the loading lines (SpriteDocs/CRB_Anim_Spinner.xml:52)
 	["BezgelorFieldKit_Logo"] = true, -- ours (FieldKitSprites.xml)
 }
 local ktStockFonts = {
