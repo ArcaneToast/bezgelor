@@ -10,12 +10,29 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
   Signal Flares (26016) of "Lighting the Way" (6780, objective 10601, count 5) in Levian
   Bay all share bit 0, and lighting one shows all twelve lit, done and unusable.
 
-  `assign/1` gives such spawns distinct indices: for each checklist objective whose target
-  units in the world number two or more and all read 0, the spawns get 0, 1, 2, ... in
-  spawn id order (a spawn already numbered for another objective keeps its index; an
-  objective with more than 32 units gives the rest 255, "none"). Which unit had which bit
-  in retail is not known; any distinct numbering behaves the same (one bit per unit, the
-  count is the number of bits). A derived value (docs/design/designed-values.md, Quests).
+  The capture's index comes from its `QuestChecklistIdx` column; an INSERT block without the
+  column is imported as 0 (`tools/spawn_importer/nexusforever_converter.py`): the three
+  Primal Manifestations (73500) of "Jump through Primal Manifestations" (10520 objective
+  21294, 10523 objective 21307, TargetGroup 14425) all read 0 in `creature_spawns.json`.
+  A designed spawn has no index unless its entry gives one (`nil`, `BezgelorWorld.DesignedSpawns`).
+
+  `assign/1` gives such spawns distinct indices. For each checklist objective whose target
+  units in the world number two or more:
+
+    * all read 0 (or none): the spawns get 0, 1, 2, ... in spawn id order (the manifestations
+      0, 1, 2; Levian Bay's flares 0 to 11);
+    * some carry an index from the data: those keep it, and the spawns without one (a
+      designed spawn) take the lowest bits that no other unit of any objective they serve
+      holds. The two designed Potential Recruits (18876) beside the captured one of "Unlikely Heroes"
+      (4944: objective 6989 counts 18876, objective 7149 talks to TargetGroup 1980, the
+      captured 18876, 18878 and 18879 with 1, 2 and 0) read 0 and shared bit 0 with each other
+      and with 18879; they get 3 and 4.
+
+  A spawn already numbered for another objective keeps its index; with no bit below 32 free a
+  spawn gets 255, "none". Captured units that share an index keep it: the data says so. Which
+  unit had which bit in retail is not known; any distinct numbering behaves the same (one bit
+  per unit, the count is the number of bits). A derived value (docs/design/designed-values.md,
+  Quests).
   """
 
   import Bitwise
@@ -53,18 +70,47 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
 
       by_pos = Map.new(indexed, fn {d, pos} -> {pos, d} end)
 
-      assigned =
+      objectives =
         targets
+        |> Enum.filter(fn {_objective_id, positions} -> length(positions) >= 2 end)
         |> Enum.sort_by(fn {objective_id, _} -> objective_id end)
-        |> Enum.reduce(%{}, fn {_objective_id, positions}, assigned ->
-          positions = Enum.sort_by(positions, &sort_key(by_pos[&1], &1))
+        |> Enum.map(fn {objective_id, positions} ->
+          {objective_id, Enum.sort_by(positions, &sort_key(by_pos[&1], &1))}
+        end)
 
-          uncaptured? =
-            Enum.all?(positions, &(Map.get(by_pos[&1], :quest_checklist_idx, 0) in [0, nil]))
+      # The spawns to number: every unit of an objective that the data numbers not at all,
+      # and the units without an index of the others.
+      unnumbered =
+        for {_objective_id, positions} <- objectives, reduce: MapSet.new() do
+          acc ->
+            uncaptured? = Enum.all?(positions, &(index_of(by_pos[&1]) in [0, nil]))
 
-          if length(positions) >= 2 and uncaptured?,
-            do: number(positions, assigned),
-            else: assigned
+            positions
+            |> Enum.filter(&(uncaptured? or index_of(by_pos[&1]) == nil))
+            |> MapSet.new()
+            |> MapSet.union(acc)
+        end
+
+      # position -> the positions that share an objective with it
+      neighbours =
+        for {_objective_id, positions} <- objectives, pos <- positions, reduce: %{} do
+          acc -> Map.update(acc, pos, positions, &(&1 ++ positions))
+        end
+
+      assigned =
+        Enum.reduce(objectives, %{}, fn {_objective_id, positions}, assigned ->
+          positions
+          |> Enum.filter(&MapSet.member?(unnumbered, &1))
+          |> Enum.reduce(assigned, fn pos, assigned ->
+            if Map.has_key?(assigned, pos),
+              do: assigned,
+              else:
+                Map.put(
+                  assigned,
+                  pos,
+                  free_index(neighbours[pos], pos, assigned, unnumbered, by_pos)
+                )
+          end)
         end)
 
       if assigned == %{},
@@ -73,31 +119,29 @@ defmodule BezgelorWorld.Quest.ChecklistIndex do
     end
   end
 
+  defp index_of(d), do: Map.get(d, :quest_checklist_idx)
+
   defp maybe_put(d, nil), do: d
   defp maybe_put(d, idx), do: Map.put(d, :quest_checklist_idx, idx)
 
-  # The spawns of one objective: those numbered for an earlier objective keep their bit,
-  # the rest take the lowest free ones.
-  defp number(positions, assigned) do
+  # The lowest bit no other unit of `pos`'s objectives holds: the data's index of a unit the
+  # data numbers, the index given to one already numbered here.
+  defp free_index(neighbours, pos, assigned, unnumbered, by_pos) do
     taken =
-      positions
-      |> Enum.map(&Map.get(assigned, &1))
-      |> Enum.filter(&(is_integer(&1) and &1 < 32))
+      neighbours
+      |> Enum.reject(&(&1 == pos))
+      |> Enum.map(fn other ->
+        if MapSet.member?(unnumbered, other),
+          do: Map.get(assigned, other),
+          else: index_of(by_pos[other])
+      end)
+      |> Enum.filter(&(is_integer(&1) and &1 >= 0 and &1 < 32))
       |> Enum.reduce(0, &(&2 ||| 1 <<< &1))
 
-    {assigned, _} =
-      Enum.reduce(positions, {assigned, taken}, fn pos, {assigned, taken} ->
-        if Map.has_key?(assigned, pos) do
-          {assigned, taken}
-        else
-          bit = free_bit(taken, 0)
-          idx = if bit < 32, do: bit, else: @none
-          taken = if bit < 32, do: taken ||| 1 <<< bit, else: taken
-          {Map.put(assigned, pos, idx), taken}
-        end
-      end)
-
-    assigned
+    case free_bit(taken, 0) do
+      32 -> @none
+      bit -> bit
+    end
   end
 
   defp free_bit(_taken, 32), do: 32

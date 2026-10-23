@@ -54,7 +54,9 @@ defmodule BezgelorWorld.DesignedSpawns do
       world_id: e["world_id"],
       entity_type: entity_type(e["entity_type"]),
       creature_id: e["creature_id"],
-      quest_checklist_idx: 0,
+      # None unless the entry gives one: the zone numbers a checklist objective's units
+      # (`BezgelorWorld.Quest.ChecklistIndex`); a client reads none as 0.
+      quest_checklist_idx: e["quest_checklist_idx"],
       position: Enum.map(e["position"], &(&1 * 1.0)),
       rotation: Enum.map(e["rotation"] || [0.0, 0.0, 0.0], &(&1 * 1.0)),
       area_id: e["area_id"] || 0,

@@ -433,7 +433,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     refute Enum.any?(DesignedSpawns.for_world(51), &(&1.label =~ "objective 16224"))
   end
 
-  # bez-7yh: the designed spawns file carries no QuestChecklistIdx (DesignedSpawns sends 0), but the
+  # bez-7yh: the designed spawns file carries no QuestChecklistIdx (DesignedSpawns gives none), but the
   # zone numbers a checklist objective's units as it loads them (`Quest.ChecklistIndex.assign/1`):
   # the five burrows of "Collapse Skeech Burrows" (9032, ActivateTargetGroupChecklist, count 5) go
   # out in ServerEntityCreate with indices 0 to 4, one bit each (the dev log's progress after two
@@ -441,7 +441,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   test "the five Skeech Burrows of 5960 are sent with distinct checklist indices, as Simple units" do
     assert Enum.all?(
              Enum.filter(DesignedSpawns.for_world(1387), &(&1.creature_id == 26_640)),
-             &(&1.quest_checklist_idx == 0)
+             &(&1.quest_checklist_idx == nil)
            )
 
     {_count, cs} = Creatures.load_spawns(Creatures.new(1387), [])

@@ -166,6 +166,37 @@ defmodule BezgelorWorld.Quest.ChecklistProgressTest do
       assert ChecklistIndex.assign(flares) == flares
     end
 
+    # bez-dkc2: a spawn without an index (a designed one) beside captured ones takes a bit that no
+    # other unit of its objectives holds; the captured keep theirs.
+    test "a spawn without an index beside captured ones takes a free bit" do
+      flares =
+        for {n, idx} <- [{1, 1}, {2, 0}, {3, nil}, {4, nil}],
+            do: %{id: 450 + n, creature_id: @flare, quest_checklist_idx: idx, position: [n * 1.0, 0.0, 0.0]}
+
+      assert Enum.map(ChecklistIndex.assign(flares), & &1.quest_checklist_idx) == [1, 0, 2, 3]
+    end
+
+    # "Unlikely Heroes" (4944): objective 6989 counts the Potential Recruit 18876 (one captured, index 1,
+    # and two designed top-ups), objective 7149 talks to TargetGroup 1980 (the captured 18876,
+    # 18878 and 18879: 1, 2 and 0). The top-ups read 0 and shared bit 0 with each other and 18879.
+    test "the designed Potential Recruits of 4944 take bits free in both of their objectives" do
+      {:ok, defs, _designed} = BezgelorWorld.Zone.Creatures.world_spawn_defs(51)
+      hunters = for %{creature_id: c} = d <- defs, c in [18_876, 18_878, 18_879], do: {c, !!d[:designed], d.quest_checklist_idx}
+
+      assert Enum.sort(hunters) == [{18_876, false, 1}, {18_876, true, 3}, {18_876, true, 4}, {18_878, false, 2}, {18_879, false, 0}]
+    end
+
+    # bez-dkc2: the capture's INSERT block for the Primal Manifestations (73500) of "Jump through
+    # Primal Manifestations" (10520 objective 21294, 10523 objective 21307, TargetGroup 14425) has
+    # no QuestChecklistIdx column, so the spawn file reads 0 for all three; the zone numbers them.
+    test "the New Player Experience's three Primal Manifestations are numbered 0 to 2" do
+      {:ok, zone_data} = BezgelorData.Store.get_creature_spawns(3460)
+      assert for(%{creature_id: 73_500} = d <- zone_data.creature_spawns, do: d.quest_checklist_idx) == [0, 0, 0]
+
+      {:ok, defs, _designed} = BezgelorWorld.Zone.Creatures.world_spawn_defs(3460)
+      assert Enum.sort(for %{creature_id: 73_500} = d <- defs, do: d.quest_checklist_idx) == [0, 1, 2]
+    end
+
     test "Levian Bay's twelve flares are numbered 0 to 11" do
       {:ok, defs, _designed} = BezgelorWorld.Zone.Creatures.world_spawn_defs(1387)
       idx = for %{creature_id: @flare} = d <- defs, do: d.quest_checklist_idx

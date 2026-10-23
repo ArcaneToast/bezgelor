@@ -1948,10 +1948,16 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **Checklist units without a captured index get distinct ones**: where every
   spawn of a checklist objective's units in a world reads index 0 (imported
   zones without the column, e.g. the twelve Signal Flares 26016 of Levian
-  Bay), the zone numbers them 0, 1, 2, ... in spawn id order (255, "none",
-  past 32). Which unit had which bit in retail is unknown; any distinct
-  numbering behaves the same. Where: `quest/checklist_index.ex`,
-  `zone/creatures.ex` `world_spawn_defs/1`. Status: derived.
+  Bay; the three Primal Manifestations 73500 of the New Player Experience), the
+  zone numbers them 0, 1, 2, ... in spawn id order (255, "none", past 32).
+  Where some carry a captured index, a spawn without one (a designed spawn: the
+  designed file gives none) takes the lowest bit no other unit of any of its
+  objectives holds (the two designed Potential Recruits 18876 of 4944 get 3 and 4 beside
+  the captured 0, 1 and 2); captured units that share an index keep it. Which
+  unit had which bit in retail is unknown; any distinct numbering behaves the
+  same. Where: `quest/checklist_index.ex`, `zone/creatures.ex`
+  `world_spawn_defs/1`; checked for levels 1-15 by
+  `test/quest/checklist_indices_data_test.exs`. Status: derived.
 - **A unit's activation counts when its activate spell succeeds** (not when
   ClientActivateUnitCast arrives): the Activate effect (0x07) of a player's
   spell on a creature credits it, whichever way the spell was cast (the
