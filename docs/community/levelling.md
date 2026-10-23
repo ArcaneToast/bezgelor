@@ -123,8 +123,8 @@ The latest round of the current bot, class against class.
 | 2 | Esper | 15 in 2 h 40 min | 15 in 2 h 59 min | 26 | 379 |
 | 3 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
 | 4 | Engineer | stopped at 13 | 15 in 2 h 18 min | 44 | 354 |
-| 5 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
-| 6 | Stalker | not run yet | not run yet | — | — |
+| 5 | Stalker | 15 in 3 h 43 min | not run yet | 22 | 195 |
+| 6 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 
 ### Awards
 
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 5 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 1848 quests completed, 3476 creatures killed, 29.7 h played.
+Across these runs: 2043 quests completed, 3801 creatures killed, 33.5 h played.
 
 ## Levels 15–30
 
@@ -167,6 +167,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
 
 <!-- levelling:generated:end -->

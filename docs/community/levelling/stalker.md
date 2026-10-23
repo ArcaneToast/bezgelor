@@ -6,34 +6,34 @@ Every run of the stalker in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 28 | 199 | 332 | 4.0 h |
-| Dominion | 1 | 1 | 1 h 57 min | 4 | 188 | 399 | 2.0 h |
+| Exile | 1 | 1 | 3 h 43 min | 22 | 195 | 325 | 3.7 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 8 s |
+| 3 | 6 s | 8 s |
 | 4 | 6 min | 3 min |
-| 5 | 10 min | 14 min |
-| 6 | 17 min | 26 min |
-| 7 | 24 min | 31 min |
-| 8 | 33 min | 35 min |
-| 9 | 45 min | 42 min |
-| 10 | 58 min | 53 min |
-| 11 | 1 h 5 min | 59 min |
-| 12 | 1 h 17 min | 1 h 11 min |
-| 13 | 2 h 8 min | 1 h 27 min |
-| 14 | 3 h 3 min | 1 h 39 min |
-| 15 | — | 1 h 57 min |
+| 5 | 11 min | 14 min |
+| 6 | 21 min | 26 min |
+| 7 | 27 min | 31 min |
+| 8 | 35 min | 35 min |
+| 9 | 46 min | 42 min |
+| 10 | 56 min | 53 min |
+| 11 | 1 h 2 min | 59 min |
+| 12 | 1 h 13 min | 1 h 11 min |
+| 13 | 2 h 6 min | 1 h 27 min |
+| 14 | 3 h 4 min | 1 h 39 min |
+| 15 | 3 h 43 min | 1 h 57 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 11 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). Turn in refused: 10 times (Stone Compatriot Rescue, Shields Up, Expedition: Outpost M-13). A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). A quest item never arrived: 6 times (quest 4982, quest 4944). A path mission would not finish: 2 times. No spawn: 1 time (This Little Land of Mines). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest ability was missing: 6 times (quest 6667, quest 6975). An objective would not count: 5 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). A path mission would not finish: 2 times. Accept refused: 1 time (Mining Opportunity). A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** Turn in refused: 5 times (Up in Flames, What Must Be Done, A Meeting in Darkness). A teleport failed: 3 times (quest 10069). An objective would not count: 2 times (Support Training: Tanking, The Face of Justice). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,21 +43,19 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 1050 | 6% | 124640 |
-| Punish | damage | 296 | 4% | 109485 |
-| Impale - Normal Damage | damage | 322 | 5% | 100102 |
-| Impale - Stealthed or Behind Damage | damage | 288 | 3% | 98308 |
-| Whiplash - Slash 1 - Proxy | damage | 1487 | 6% | 79348 |
-| Whiplash - Slash 2 - Proxy | damage | 1336 | 3% | 70725 |
-| Shred - Damage 1 | damage | 969 | 7% | 58207 |
-| Shred - Damage 1 | damage | 1448 | 4% | 37213 |
-| Shred - Damage 2 | damage | 1262 | 5% | 29867 |
-| Shred - Damage 2 | damage | 472 | 6% | 28508 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 27503 |
-| Stagger - Damage | damage | 664 | 6% | 20843 |
-| Razor Storm - AE Taunt | damage | 174 | 5% | 20421 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 39 | 8% | 11755 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 6% | 6391 |
+| Frenzy - Damage Proxy | damage | 901 | 4% | 127826 |
+| Punish | damage | 253 | 6% | 85249 |
+| Whiplash - Slash 1 - Proxy | damage | 1234 | 5% | 81496 |
+| Impale - Normal Damage | damage | 295 | 4% | 81032 |
+| Impale - Stealthed or Behind Damage | damage | 258 | 5% | 80909 |
+| Whiplash - Slash 2 - Proxy | damage | 1073 | 6% | 70501 |
+| Shred - Damage 1 | damage | 850 | 6% | 43496 |
+| Shred - Damage 1 | damage | 1252 | 6% | 32544 |
+| Shred - Damage 2 | damage | 1085 | 5% | 26359 |
+| Shred - Damage 2 | damage | 445 | 3% | 22449 |
+| Razor Storm - AE Taunt | damage | 161 | 6% | 22393 |
+| Stagger - Damage | damage | 657 | 5% | 21102 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 31 | 3% | 5573 |
 
 **Dominion**
 
@@ -80,6 +78,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 3 h 43 min | 15 | 22 | 195 | 11 | [report](../test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 28 | 199 | 30 | [report](../test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 1 h 57 min | 15 | 4 | 188 | 10 | [report](../test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-20 | bot 3 | c6d8bd51 | Exile | human | strict | 4 h | reached 15 in 3 h 42 min | 15 | 40 | 203 | 27 | [report](../test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
@@ -98,13 +97,11 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Stalker (Dominion) on 2026-10-22, in 1 h 57 min. [report](../test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-22. [report](../test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Best time to 15:** Stalker (Exile) on 2026-10-23, in 3 h 43 min. [report](../test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Support Training: Tanking | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
