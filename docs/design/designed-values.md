@@ -3683,11 +3683,12 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   a teleport's), all match. Where: `BezgelorProtocol.WorldZone`
   `@probe_distance`. Status: reference (map), designed (2 m).
 - **A client report of a child of the map's zone (parentZoneId, any depth) is taken**
-  and kept while the player stays within the parent; any other disagreeing report is
-  logged and ignored. Basis: the map knows only the terrain's zones, the client also
-  knows interiors (designed compromise: a client can claim only a subzone of where it
-  is). Without a zone map for the world, or `zone: [source: :client]`, the client's
-  report is used. Status: designed.
+  and kept while the player stays within the parent; **a parent of it is taken** until
+  the next lookup gives the map's zone back; any other disagreeing report is logged and
+  ignored. Basis: the map knows only the terrain's zones, the client also knows
+  interiors such as Surfskitter Cave (1311) under Levian Bay's 1304 (designed compromise:
+  a client can claim only a zone it is in or a subzone of it). Without a zone map for the
+  world, or `zone: [source: :client]`, the client's report is used. Status: designed.
 - **Message rates per connection and family `{per second, burst}`: movement {40, 80},
   cast {30, 60}, chat {5, 20}, interaction {15, 40}, other {30, 100}.** Basis: one real
   client's traffic in `logs/dev.log` (2026-10-17 and 2026-10-22, about 7,400 messages):
