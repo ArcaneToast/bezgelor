@@ -353,3 +353,61 @@ again, which the add-on ignores while its hello is pending or answered. If the c
 reply this fixes it; if the footer notes still show nothing after a full logout and login, the
 cause is not the reply and the repeats will be visible in the server log (debug level) as
 "join reply sent again".
+
+## Addendum 2026-10-23 (3): the unindexable channel userdata (bez-9l2w)
+
+**Question.** Why does the userdata that `ICCommLib.JoinChannel` returns have no usable `__index` in the owner's client (`attempt to index upvalue 'channel' (a userdata value)`), on every call, including the first call of a fresh session?
+
+**Answer (root cause, from decompiled code; not yet confirmed in a live client).** The userdata is created with no metatable, because the metatable it should get, registry `"Game.ICComm"`, is only created when the Lua module `ICComm` is loaded with `require`. The Field Kit calls `ICCommLib.JoinChannel` without ever requiring `ICComm`, and no shipped Carbine addon requires it either. The `ICCommLib` global itself exists in every state, so the call succeeds, the join goes out, and the Lua userdata is handed back with a NULL metatable. Lua 5.1 then raises "attempt to index ... (a userdata value)" on the first method access. The fix is one line: `require "ICComm"` before the first `JoinChannel` (see the ranked options).
+
+### The chain, with addresses (WildStar64.exe 1.7.8.16042)
+
+1. **The global library `ICCommLib` is created unconditionally.** The library-set constructor 0x14050b520 calls 0x140763df0 (at 0x14050bb56). That registrar calls `FUN_140057020(L, "ICCommLib", &PTR_s_JoinChannel_140b76210)` and creates the enum tables `CodeEnumICCommChannelType`, `CodeEnumICCommJoinResult`, `CodeEnumICCommMessageResult` and the constant `knInvalidICCommMessageId`. It never creates the `Game.ICComm` metatable. The `ICCommLib` function table at 0x140b76210 holds `JoinChannel` (0x140764050), `GetUploadCapacityByType` and `GetDownloadCapacityByType`, followed by entries for other libraries (the lua-api trace lists them as one table; the `0x0` pairs are separators).
+2. **The `ICComm` module is registered lazily.** The library-set constructor 0x14050a3c0 does (its line 364 in the export): `FUN_1400f2440(session+0x180, "ICComm", FUN_1406a4500)`. `FUN_1400f2440` (decompiled) stores `package.preload["ICComm"]` = a closure of `FUN_1406a4500`. The same pattern registers `CraftingLib` (line 153) and the other lazy classes. The session object is `*(DAT_140c65898+0x7340)`, the object addendum 1 also uses.
+3. **The metatable is built only by that loader.** `FUN_1406a4500` (the `ICComm` opener):
+   - `FUN_1400569b0(L, "Game.ICComm")`, the `luaL_newmetatable` equivalent (checks the registry, creates the table, stores it at `registry["Game.ICComm"]`);
+   - sets `mt.__index = mt`;
+   - for each `{name, fn}` of the method table at 0x140c5d6e0 (`__eq`, `__gc`, `GetName`, `GetType`, `IsReady`, `SendMessage`, `SendPrivateMessage`, `SetJoinResultFunction`, `SetReceivedMessageFunction`, `SetSendMessageResultFunction`, `SetThrottledFunction`), sets it on `mt`;
+   - `FUN_140057020(L, "ICComm", &PTR_DAT_140b70030)` registers the `ICComm` module, whose function table holds only `is` (0x1406a3ea0).
+   The only reference to `FUN_1406a4500` in the export is the preload registration at 0x14050a3c0 line 364. A data-pointer scan and a call-site scan found no other reference; the one RIP-relative reference is 0x50af5f inside 0x14050a3c0.
+4. **`JoinChannel` attaches the metatable by name, at call time.** `FUN_140764050`, after the channel is found or sent (0x140631010):
+   - `FUN_140059170(L, 0x10)` pushes a new userdata (payload: tag `0x3950`, then the wrapper pointer; the wrapper is built by `FUN_1406a4060`);
+   - `FUN_14005e8e0(L, registry, "Game.ICComm", top)` reads `registry["Game.ICComm"]` (`luaV_gettable`, see the corrections) and pushes it;
+   - `FUN_140058bf0(L, -2)` is `lua_setmetatable` (decompiled: a nil top gives a NULL metatable, `udata+0x10 = 0`).
+   So if `registry["Game.ICComm"]` is nil at that moment, the userdata has a NULL metatable, and indexing it fails with the message the owner saw. When the module is loaded, the method lookup itself is correct (`mt.__index = mt`, methods on `mt`).
+5. **`IsReady`, `SendMessage` and the other methods check the same metatable.** `FUN_140056ab0` (the argument check, `luaL_checkudata` equivalent) accepts a userdata only if its metatable equals `registry["Game.ICComm"]`. So without the module loaded, the methods could not run even if indexing worked.
+
+### Why every symptom fits
+
+* **Every call fails, including the first of a fresh session.** The module is never loaded, so the registry key is never set.
+* **The join still reaches the server.** The send happens inside `0x140631010`, before the userdata is built (step 4). The channel object and the join reply (addenda 1 and 2) do not need the metatable.
+* **Nothing the addon does changes it.** The metatable depends only on whether the module was loaded in that Lua state. It does not depend on the calling addon, the Lua environment, the `+0xb09` flag, `pcall` versus a direct call, the argument list (the name must be longer than 4 characters; the type and the optional third argument do not touch the metatable), or the order of calls. `pcall` only decides whether the error is caught.
+* **The error text is Lua 5.1's.** A userdata with a NULL metatable has no `__index`, so `luaV_gettable` raises the type error with "index" (decompiled: `FUN_14005e8e0` falls to `FUN_14005a950` when the `__index` lookup gives nil). The `upvalue 'channel'` part comes from the calling function's debug info.
+
+### What the shipped addons do
+
+* A search of the extracted UI tree (`re/data/ui_addons`, from `ClientData.index`, UI folder, `.lua` and `.xml`) finds `ICComm`/`JoinChannel` only as a chat call (`ChatSystemLib.JoinChannel`, `ChatLog.lua:2373`) and in the LuaDocData entry for `ICCommLib`. No shipped addon calls `ICCommLib`, and no shipped file contains `require "ICComm"`.
+* Shipped addons load classes with `require "<Class>"` at the top of the file (`require "Window"`, `require "Spell"`, `require "GameLib"`; `AbilitiesBuilder.lua:6-10`). The `ICComm` module needs the same treatment.
+* The Field Kit's `Link.lua` calls `ICCommLib.JoinChannel` with no `require` of `ICComm`. Its other requires (`Window`, `GameLib`, `QuestLib`, `Apollo`) are the usual ones.
+
+### Corrections to earlier addenda
+
+* **0x14005e8e0 is not a wrap function.** It is `luaV_gettable` (the "loop in gettable" error and the `__index` chain of Lua 5.1). The userdata's metatable is set by `lua_setmetatable` (0x140058bf0) inside `JoinChannel` (0x140764050). The earlier "wrap function 0x14005e8e0" was a misreading.
+* **0x1406a3ea0 is `ICCommLib.Is`, not a callback converter.** It is the `is` entry of the `ICComm` module table at 0x140b70030: it checks a userdata's metatable against `registry["Game.ICComm"]` and pushes a boolean. What pushes the channel argument for the join-result callback is still unidentified; the earlier "slot 3" attribution is wrong.
+* **The userdata's payload is at +0x30 of the Lua object** (the offset `FUN_140056ab0` reads); the earlier addenda did not give it.
+
+### Ranked options (step 4), and what each relies on
+
+1. **Load the module, then join (recommended).** `require "ICComm"` once, before the first `ICCommLib.JoinChannel`. That runs the opener (step 3), which sets `registry["Game.ICComm"]` and `mt.__index`, so the next `JoinChannel` userdata gets the metatable (step 4). The rest of the ICComm path (addenda 1 and 2) is already proven, so the server does not change. Evidence: 0x14050a3c0 line 364, 0x1406a4500, 0x140058bf0, 0x140764050, 0x140056ab0. Not run live.
+2. **If `require "ICComm"` itself fails**, Lua reports "module 'ICComm' not found" through the addon's error path, which is loud. Then fall back to the options below.
+3. **Typed command through `ChatSystemLib.Command`** (ClientCheat; docs/research/2026-10-14-slash-commands.md). Works, but the answers come back as System chat lines, so it is visible in chat.
+4. **Server push through a chat channel** (`ChatSystemLib.PostOnChannel` on the server side, the `ChatMessage` event on the addon side). Likely visible in a chat tab unless a hidden channel type exists. Not verified; no decompiled path shows a hidden type.
+5. **`GameLib.ReportBug`** (one-way bug report, already the Field Kit's fallback). No reply path.
+6. **`Event_FireGenericEvent`-style bridges.** Client-internal only; no decompiled path from a server message reaches them. Not recommended.
+
+### Proven, read, inferred, not run
+
+* **Proven by decompiled code** (addresses above): the registry key and `__index` setup in the opener; the metatable assignment in `JoinChannel` by `lua_setmetatable`; the `package.preload` registration; the single reference to the opener; the `ICCommLib` global being created unconditionally; the shipped UI lacking `require "ICComm"`.
+* **Read, not traced:** `FUN_14018b280(1)` (if it returned 0 the registration would be skipped; not expected); `FUN_140538fd0` (the caller of the library-set constructor, the session setup); the `+0xb09` flag (in the callback helper 0x1400f3040, off the metatable path).
+* **Inferred:** that the owner's session never loads the `ICComm` module, because no code path does and the symptom matches exactly. Lua 5.1 `require` checking `package.preload` before the file loaders is standard, and the Field Kit's other `require` lines rely on it.
+* **Not run:** the Unicorn oracle was not used. The metatable question needs a full Lua state (session, registry, preload table) under emulation, which the oracle does not build. A live client test confirms it: add `require "ICComm"` before the join and check the join completes, or `pcall(require, "ICComm")` and then check the channel's methods.
