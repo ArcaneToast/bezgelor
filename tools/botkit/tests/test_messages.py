@@ -92,7 +92,8 @@ class ClientMessages(unittest.TestCase):
         self.assertEqual(reads["ClientQuestAccept"], {"location": 300, "bag_index": 0, "quest_id": 3480})
         self.assertEqual(reads["ClientQuestComplete"]["reward_selection"], 2)
         self.assertEqual(reads["ClientLootItem"]["loot_unit_id"], 1610612801)
-        self.assertEqual(reads["ClientChat"]["message"], "Hello, Nexus")
+        self.assertEqual(reads["ClientChat (say)"]["message"], "Hello, Nexus")
+        self.assertEqual(reads["ClientChat (say)"]["channel_type"], cm.ChatChannel.SAY)
         self.assertTrue(reads["ClientEntityCommand"]["complete"])
         self.assertEqual(reads["ClientEntityCommand"]["commands"][0], ["set_position", [4110.5, -658.25, -5145.75]])
 

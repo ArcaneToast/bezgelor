@@ -55,9 +55,25 @@ LOCATION_NONE = 300
 
 
 class ChatChannel:
-    """ChatChannelType ids for ClientChat. Say is the one the sample uses; pass other ids as numbers."""
+    """ChatChannelType ids (NexusForever ChatChannelType, as `BezgelorWorld.Social` lists them)."""
 
-    SAY = 1
+    COMMAND = 1
+    SYSTEM = 2
+    DEBUG = 3
+    SAY = 4
+    YELL = 5
+    WHISPER = 6
+    PARTY = 7
+    EMOTE = 8
+    ZONE = 9
+    ZONE_PVP = 10
+    TRADE = 11
+    GUILD = 15
+    GUILD_OFFICER = 16
+    CUSTOM = 18
+    INSTANCE = 32
+    NEXUS = 33
+    ACCOUNT_WHISPER = 34
 
 
 def hello_auth(

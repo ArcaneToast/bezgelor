@@ -46,6 +46,12 @@ defmodule Golden do
     packet |> Map.from_struct() |> jsonable()
   end
 
+  def ordered(m) when is_map(m) and not is_struct(m),
+    do: m |> Enum.map(fn {k, v} -> {to_string(k), ordered(v)} end) |> Enum.sort() |> Jason.OrderedObject.new()
+
+  def ordered(l) when is_list(l), do: Enum.map(l, &ordered/1)
+  def ordered(v), do: v
+
   def jsonable(%{__struct__: _} = s), do: s |> Map.from_struct() |> jsonable()
   def jsonable(m) when is_map(m), do: Map.new(m, fn {k, v} -> {k, jsonable(v)} end)
   def jsonable(l) when is_list(l), do: Enum.map(l, &jsonable/1)
@@ -149,6 +155,16 @@ hello_realm =
   |> PacketWriter.write_uint32(3)
   |> PacketWriter.to_binary()
 
+# Wire.chat/1's layout on the Say channel (BezgelorWorld.Social: ChatChannelType Say is 4).
+say =
+  PacketWriter.new()
+  |> PacketWriter.write_bits(4, 14)
+  |> PacketWriter.write_uint64(0)
+  |> PacketWriter.write_wide_string("Hello, Nexus")
+  |> PacketWriter.write_bits(0, 5)
+  |> PacketWriter.write_uint16(0)
+  |> PacketWriter.to_binary()
+
 loot_item = PacketWriter.new() |> PacketWriter.write_bits(1_073_744_451, 32) |> PacketWriter.write_bits(1_610_612_801, 32) |> PacketWriter.write_bits(0, 1) |> PacketWriter.to_binary()
 move = Wire.move(123_456, {4110.5, -658.25, -5145.75}, 0.75)
 {:ok, move_read} = W.ClientEntityCommand.read(move)
@@ -172,7 +188,8 @@ client = [
   Golden.client("ClientQuestComplete", "quest_complete", %{quest_id: 3480, reward: 2, communicator: true}, :client_quest_complete, Wire.quest_complete(3480, 2, true), Golden.reader(W.ClientQuestComplete, Wire.quest_complete(3480, 2, true))),
   Golden.client("ClientLootVacuum", "loot_vacuum", %{}, :client_loot_vacuum, <<>>, %{}),
   Golden.client("ClientLootItem", "loot_item", %{owner_unit_id: 1_073_744_451, loot_unit_id: 1_610_612_801}, :client_loot_item, loot_item, Golden.jsonable(loot_read)),
-  Golden.client("ClientChat", "chat", %{text: "Hello, Nexus"}, :client_chat, Wire.chat("Hello, Nexus"), Golden.reader(W.Chat.ClientChat, Wire.chat("Hello, Nexus"))),
+  Golden.client("ClientChat (command channel)", "chat", %{text: "Hello, Nexus", channel: 1}, :client_chat, Wire.chat("Hello, Nexus"), Golden.reader(W.Chat.ClientChat, Wire.chat("Hello, Nexus"))),
+  Golden.client("ClientChat (say)", "chat", %{text: "Hello, Nexus"}, :client_chat, say, Golden.reader(W.Chat.ClientChat, say)),
   Golden.client("ClientResurrectAccept", "resurrect_accept", %{unit_id: 536_870_926, rez_type: 1}, :client_resurrect_accept, Wire.resurrect_accept(536_870_926, 1), Golden.reader(W.ClientResurrectAccept, Wire.resurrect_accept(536_870_926, 1))),
   Golden.client("ClientSelectRealm", "select_realm", %{realm_id: 2}, :client_realm_select, <<2::little-32>>, %{}),
   Golden.client("Server0635", "movement_control_ack", %{ticket: 5}, :server0635, <<5::little-32>>, %{})
@@ -441,16 +458,17 @@ crypto = %{
 out = Path.expand("../tests/golden/vectors.json", __DIR__)
 File.mkdir_p!(Path.dirname(out))
 
+# Keys sorted, so the file only changes when a vector does.
 File.write!(
   out,
   Jason.encode!(
-    %{
+    Golden.ordered(%{
       generated_by: "tools/botkit/golden/generate.exs",
       client: client,
       server: server,
       opcodes: opcodes,
       crypto: crypto
-    },
+    }),
     pretty: true
   ) <> "\n"
 )
