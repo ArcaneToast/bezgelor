@@ -380,6 +380,23 @@ defmodule BezgelorProtocol.Teleport do
     ]
   end
 
+  @doc """
+  The packets that put the unit the player controls (`unit`) back at `position`
+  facing `rotation` without a loading screen: what ends an in-world teleport
+  (`relocate/2`) - control taken (ServerMovementControlRemove), a server entity
+  command with the position (`relocate_commands/2`), control given back
+  (ServerMovementControl, which the client acknowledges with 0x0635). The movement
+  check's correction (`BezgelorProtocol.MovementCheck`, `:reject` mode).
+  """
+  @spec correction(non_neg_integer(), {number(), number(), number()}, {number(), number(), number()}) :: packets()
+  def correction(unit, position, rotation) do
+    [
+      control_remove(),
+      {:server_entity_command, CreatureMovement.encode(unit, relocate_commands(position, rotation))},
+      {:server_movement_control, encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: unit})}
+    ]
+  end
+
   defp zone_cast(fun) do
     fun.()
   catch

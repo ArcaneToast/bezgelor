@@ -251,14 +251,34 @@ defmodule BezgelorProtocol.Connection do
   # The unit this player's movement controls (a dead player's ghost, or its
   # mount), or nil for its own; set by the zone instance (NexusForever
   # Player.SetControl).
+  # The movement check takes the next position as it comes (the unit moved: a ghost
+  # at the body, the body at the ghost, a mount; BezgelorProtocol.MovementCheck).
   def handle_info({:control_unit, guid}, state) do
     session = state.session_data |> Map.put(:control_guid, guid) |> Map.delete(:mount_guid)
-    {:noreply, %{state | session_data: session}}
+    {:noreply, BezgelorProtocol.MovementCheck.control_changed(%{state | session_data: session})}
   end
 
   def handle_info({:control_unit, guid, :mount}, state) do
     session = state.session_data |> Map.put(:control_guid, guid) |> Map.put(:mount_guid, guid)
-    {:noreply, %{state | session_data: session}}
+    {:noreply, BezgelorProtocol.MovementCheck.control_changed(%{state | session_data: session})}
+  end
+
+  # The zone changed the player's MoveSpeedMultiplier or MountSpeedMultiplier (an
+  # aura): the speed the movement check allows (BezgelorProtocol.MovementCheck).
+  def handle_info({:speed_property, property, value}, state) do
+    {:noreply, BezgelorProtocol.MovementCheck.speed_property(state, property, value)}
+  end
+
+  # The zone moved the player itself (a ForcedMove: Gate's blink, a knockback): the
+  # connection's copy of the position follows, so the movement check measures the
+  # client's next position from there.
+  def handle_info({:server_moved, position}, state) do
+    state =
+      if state.session_data[:entity],
+        do: BezgelorProtocol.Handler.MovementHandler.apply_movement(state, position, nil),
+        else: state
+
+    {:noreply, state}
   end
 
   # Abilities granted in play (level up): their Ability bag indexes follow the
@@ -932,6 +952,7 @@ defmodule BezgelorProtocol.Connection do
   def leave_world(%{connection_type: :world} = state, reason) do
     if get_in(state.session_data, [:entity_guid]) != nil do
       session_logout(state.session_data, reason)
+      BezgelorProtocol.MovementCheck.log_totals(state.session_data)
 
       # Leave the zone first: the zone instance owns the player's world state, so
       # its final entity is what gets persisted.

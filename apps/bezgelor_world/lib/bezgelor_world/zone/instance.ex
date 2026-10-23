@@ -4025,6 +4025,10 @@ defmodule BezgelorWorld.Zone.Instance do
         unit_id: guid,
         properties: [{property, base / 1, value / 1}]
       })
+
+      # The movement check's allowed speed (BezgelorProtocol.MovementCheck).
+      if property in BezgelorProtocol.MovementCheck.speed_properties() and is_pid(info[:connection]),
+        do: send(info.connection, {:speed_property, property, value})
     end
   end
 
@@ -4568,6 +4572,10 @@ defmodule BezgelorWorld.Zone.Instance do
           ])
 
         send_to_players(state, :server_entity_command, data, nil)
+
+        # The connection's copy of the position, which its movement check measures from.
+        with %{connection: connection} when is_pid(connection) <- state.player_info[guid],
+             do: send(connection, {:server_moved, position})
 
         %{
           state

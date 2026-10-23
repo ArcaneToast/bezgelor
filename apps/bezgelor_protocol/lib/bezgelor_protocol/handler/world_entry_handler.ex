@@ -141,6 +141,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             world_id: world_id,
             instance_id: instance_id,
             zone_key: zone_key,
+            # The movement check starts afresh; the new zone reports the speed properties.
+            move_check: nil,
+            move_speed_multiplier: nil,
+            mount_speed_multiplier: nil,
             world_entered_at: if(login?, do: System.monotonic_time(:second), else: session[:world_entered_at])
           })
     }

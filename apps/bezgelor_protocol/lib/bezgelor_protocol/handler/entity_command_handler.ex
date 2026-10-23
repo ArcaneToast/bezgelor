@@ -51,6 +51,7 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
             [BezgelorWorld.VisibilityBroadcaster, BezgelorWorld.Zone.Instance]}
 
   alias BezgelorProtocol.Handler.MovementHandler
+  alias BezgelorProtocol.MovementCheck
   alias BezgelorProtocol.Packets.World.ClientEntityCommand
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.VisibilityBroadcaster
@@ -84,20 +85,36 @@ defmodule BezgelorProtocol.Handler.EntityCommandHandler do
           )
         end
 
-        broadcast_movement(packet, payload, state)
+        # The server checks how far the player could have moved (MovementCheck): in
+        # :reject mode a position that fails is neither relayed nor applied, and the
+        # client is put back.
+        case check_movement(packet, state) do
+          {:ok, state} ->
+            broadcast_movement(packet, payload, state)
 
-        state =
-          packet
-          |> apply_position(state)
-          |> BezgelorProtocol.CreatureView.maybe_sync()
+            state =
+              packet
+              |> apply_position(state)
+              |> BezgelorProtocol.CreatureView.maybe_sync()
 
-        {:ok, state}
+            {:ok, state}
+
+          {:reject, state, packets} ->
+            {:reply_multi_world_encrypted, packets, state}
+        end
 
       {:error, reason} ->
         Logger.warning("[EntityCommand] Failed to parse: #{inspect(reason)}")
         {:ok, state}
     end
   end
+
+  # Positions the client sends while a teleport is pending are ignored (below), so
+  # they aren't checked either.
+  defp check_movement(_packet, %{session_data: %{pending_teleport: _}} = state), do: {:ok, state}
+
+  defp check_movement(packet, state),
+    do: MovementCheck.check(state, ClientEntityCommand.position(packet))
 
   # The server owns the player's position: update it from the client's
   # SetPosition/SetRotation so logout saves, trigger volumes and visibility work.
