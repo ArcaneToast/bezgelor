@@ -623,6 +623,28 @@ tests["tooltips: every window shows its tooltip at the cursor, also one set from
 	check(nWindows > 100, "every window checked: " .. nWindows)
 end
 
+tests["buttons: a check or radio button listens for ButtonCheck, never ButtonSignal (the client sends it only for push buttons)"] = function()
+	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	local nChecked = 0
+	-- A control's own events are the ones before its first child control or its end tag; a
+	-- self-closing control has none.
+	local nPos = 1
+	while true do
+		local nStart, nEnd, tag = forms:find("(<Control [^>]*>)", nPos)
+		if not nStart then break end
+		nPos = nEnd + 1
+		if tag:find('ButtonType="Check"', 1, true) and tag:sub(-2) ~= "/>" then
+			local strName = tag:match(' Name="([^"]+)"') or "?"
+			local nStop = math.min(forms:find("<Control ", nPos, true) or #forms, forms:find("</Control>", nPos, true) or #forms)
+			for strEvent in forms:sub(nPos, nStop):gmatch('<Event Name="(%w+)"') do
+				nChecked = nChecked + 1
+				check(strEvent ~= "ButtonSignal", strName .. " listens for " .. strEvent)
+			end
+		end
+	end
+	check(nChecked >= 3, "the Welcome choices are among them: " .. nChecked)
+end
+
 tests["quests: the log already has quests when the form loads: the Quests page draws, no error"] = function()
 	local addon = load(function()
 		env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }
@@ -1516,7 +1538,7 @@ tests["errors: an error in a client callback is caught, shown on the status line
 	check(#caughtErrors == 1 and caughtErrors[1]:find("Tester%.lua:%d+"), "it is printed to the Debug channel")
 	local req = lastOf("client.error")
 	check(req ~= nil, "it is sent to the server")
-	check(req.args.version == "1.1.1" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
+	check(req.args.version == FieldKitCore.Config.Version and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
 	check(req.args.where:find("^Tester%.lua:%d+$") and req.args.step == "OnQuestLogChanged", "where, and the step")
 	check(req.args.stack:find("TesterQuestsInLog") and req.args.debug == true, "and the stack")
 	answer(req, { report_id = 77 })
