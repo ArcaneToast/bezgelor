@@ -162,6 +162,7 @@ local function build(def, parent)
 	w.shown = a.Visible ~= "0"
 	w.text = a.Text or ""
 	w.tooltip = a.Tooltip
+	w.radioGroup = a.RadioGroup
 	if a.LAnchorPoint == "0" and a.TAnchorPoint == "0" and a.RAnchorPoint == "0" and a.BAnchorPoint == "0" then
 		w.offsets = { tonumber(a.LAnchorOffset), tonumber(a.TAnchorOffset), tonumber(a.RAnchorOffset), tonumber(a.BAnchorOffset) }
 	end
@@ -1755,6 +1756,70 @@ tests["tabs: a tester sees five tabs, a player four; the Settings page shows the
 		end
 	end
 	check(now[3]:IsChecked() and not now[1]:IsChecked() and not now[2]:IsChecked(), "picking one unchecks the rest")
+end
+
+-- The Welcome choices of the Settings page, as drawn now (a redraw makes new buttons).
+local function settingChoices(addon)
+	local out = {}
+	for _, row in ipairs(addon.wndSettings:FindChild("SettingsList").children) do
+		for i = 1, 3 do
+			local c = row:FindChild("Choice" .. i)
+			if c:IsShown() then out[#out + 1] = c end
+		end
+	end
+	return out
+end
+
+local function checkedValues(addon)
+	local out = {}
+	for _, c in ipairs(settingChoices(addon)) do
+		if c:IsChecked() then out[#out + 1] = c:GetData().value end
+	end
+	return table.concat(out, ",")
+end
+
+-- The client's native radio group: a click checks the button and unchecks its siblings that
+-- share its RadioGroup (FieldKit.xml), then the button's own action runs.
+local function nativeClick(addon, wndChoice)
+	for _, sibling in pairs(wndChoice.parent.kids) do
+		if sibling.radioGroup and sibling.radioGroup == wndChoice.radioGroup then sibling:SetCheck(false) end
+	end
+	for _, sibling in ipairs(wndChoice.parent.children) do
+		if sibling.radioGroup and sibling.radioGroup == wndChoice.radioGroup then sibling:SetCheck(false) end
+	end
+	wndChoice:SetCheck(true)
+	addon:OnSettingChoice(nil, wndChoice)
+end
+
+tests["settings: the Welcome choices are one radio group; a click, a refused value or a restore leaves exactly one checked"] = function()
+	for _, kid in pairs(forms().SettingRow.kids) do
+		if kid.attrs.Name and kid.attrs.Name:match("^Choice%d$") then
+			check(kid.attrs.RadioGroup == "FieldKitSetting", kid.attrs.Name .. " is in the radio group")
+		end
+	end
+
+	local addon = load()
+	connect(addon, false)
+	addon:ShowPage("settings")
+	check(#settingChoices(addon) == 3 and checkedValues(addon) == "daily", "the default, daily, is the one checked")
+
+	nativeClick(addon, settingChoices(addon)[3])
+	check(addon:SettingGet("welcome") == "never", "Never is kept")
+	check(checkedValues(addon) == "never", "a click leaves only Never checked: " .. checkedValues(addon))
+
+	-- a refused value: the click's own check must not stay, and the kept one is the only one checked
+	local refused = settingChoices(addon)[1]
+	refused:SetData({ name = "welcome", value = "sometimes" })
+	nativeClick(addon, refused)
+	check(addon:SettingGet("welcome") == "never", "a value that is not a choice is refused")
+	check(checkedValues(addon) == "never", "a refused click leaves only the kept one: " .. checkedValues(addon))
+
+	-- a stale state with two checked (what the owner saw) is drawn again by a restore
+	settingChoices(addon)[1]:SetCheck(true)
+	addon:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, { tSettings = { welcome = "always" } })
+	check(checkedValues(addon) == "always", "a restore checks exactly the saved one: " .. checkedValues(addon))
+	addon:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, { tSettings = { welcome = "bogus" } })
+	check(checkedValues(addon) == "always", "a bad saved value leaves the one that is kept: " .. checkedValues(addon))
 end
 
 tests["slash: /fk news and /fk settings open their pages"] = function()

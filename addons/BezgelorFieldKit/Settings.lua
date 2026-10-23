@@ -124,14 +124,17 @@ function FieldKit:SettingsDraw()
 	wndList:ArrangeChildrenVert(0)
 end
 
--- A choice was picked: the other choices of its setting are unchecked, the setting is kept and
--- whatever it acts on is applied now.
+-- A choice was picked. The choices of a setting are one radio group (FieldKit.xml, RadioGroup
+-- "FieldKitSetting"), so the client unchecks the others itself; the page is drawn again anyway,
+-- so exactly the saved choice is checked. A refused value redraws too, which undoes the click's
+-- own check. Then whatever the setting acts on is applied now.
 function FieldKit:OnSettingChoice(wndHandler, wndControl)
 	local tData = wndControl:GetData() or {}
-	if not self:SettingSet(tData.name, tData.value) then
+	local bKept = self:SettingSet(tData.name, tData.value)
+	self:SettingsDraw()
+	if not bKept then
 		return
 	end
-	self:SettingsDraw()
 	if tData.name == "welcome" then
 		self:WelcomeHook()
 		self:WelcomeApply()
