@@ -312,17 +312,30 @@ fixed.
 The News tab (`News.lua`, server: `BezgelorWorld.BugReport.News`, the `news` op and `/c news`) has two
 parts, both read when the tab opens:
 
-* **Fixes you helped with** (top): the account's own reports whose fix is in the running server, the
-  retest queue's states `check` (*fixed, please check it*: *Works now* and *Still broken* as in *My
-  reports*, the same `bug.confirm` and `bug.reopen`, with the same two presses for *Still broken*) and
-  `works` (*fixed, you confirmed it works*, no buttons). An open report, a reopened one and one whose
-  fix is not in the server yet are not listed.
-* **Release notes** (below): the newest published notices of kind `release_notes` (the portal's
+* **Release notes** (top): the newest published notices of kind `release_notes` (the portal's
   notices, `BezgelorDb.Notices`), at most five, newest first, each with its date and text as written.
   The notices cannot hold `<`, `>` or `&`, so the text is plain. A note is shown in at most three lines
   of the body font, word-wrapped to the list's width (`FK.ClipText`); a longer one ends with `...` and its
   whole text is the body's tooltip (the *more* tooltip). Nothing is cut silently. The wrap uses
   `Apollo.GetTextWidth`, so the line count is the client's measure, not an estimate.
+* **Fixes you helped with** (below): the account's own reports whose fix is in the running server, the
+  retest queue's states `check` (*fixed, please check it*: *Works now* and *Still broken* as in *My
+  reports*, the same `bug.confirm` and `bug.reopen`, with the same two presses for *Still broken*) and
+  `works` (*fixed, you confirmed it works*, no buttons). An open report, a reopened one and one whose
+  fix is not in the server yet are not listed.
+  Each row reads the report's words first (`about: status`, *fixed, please check it*); its number is in the
+  row's tooltip (*Report 63*). A report with no words of its own keeps the number at the end of the line
+  (`fixed, please check it (report 63)`), since then the number is all a tester can use. Each row is as tall as
+  its buttons and one gap (`FK.RowGap`, 6 px) and grows only while its note box is open (`FK.FitRow`).
+
+**Loading lines** (1.1.5). Every page that waits for a request shows a line with the stock spinner
+(`CRB_Anim_Spinner:sprAnim_SpinnerSmall`, the one the shipped marketplace forms use) and its text: *Loading.*
+with the dots moving on the link's one-second tick. The line is shown from the request until its callback
+runs, so the reply, an error and the timeout all clear it (`FieldKit:RequestLoading`). When the head of the
+outbox has waited more than 2 s for the game's send budget, the text becomes *Waiting for the game to send
+(about N s)...*, where N is the pacer's debt (the head's bytes less the bucket) over 100 bytes a second,
+rounded up, never negative. The report's send shows *Sending your report...* the same way and is confirmed
+as *Your report was sent. Its number is N.*
 
 A player without the add-on sees the same content with `/c news` (the fix lines name the commands that
 answer them). The chat line at login (`BezgelorWorld.Notices`, the retest line) is unchanged.
@@ -572,8 +585,8 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     Hover each: a tooltip at the cursor (*News*: the fixes you helped with and the latest release notes;
     *Settings*: saved for this account on this computer).
 21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page's first line
-    is *Fixes to the problems you reported, and the latest release notes.*; under *Fixes you helped with* the
-    report reads `<n>. '<quest>': fixed, please check it` with *Works now* and *Still broken*. Press
+    is *Fixes to the problems you reported, and the latest release notes.*; the release notes come first, and under *Fixes you helped with* the
+    report reads `'<quest>': fixed, please check it` (hover it: *Report <n>*) with *Works now* and *Still broken*. Press
     *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page's top line says
     *Thank you!*, and the *My reports* banner count drops. Chat `/c bug list` shows the report as confirmed.
 22. **News, still broken.** On another fixed report press *Still broken*: a box opens under the row, and the

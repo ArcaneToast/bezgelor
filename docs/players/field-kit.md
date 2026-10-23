@@ -80,7 +80,8 @@ The **Report a bug** page asks four short things:
 3. **What happened**, in your own words (up to 500 characters).
 4. **A last look** at what will be sent. Press **Send**.
 
-The window shows your report's number. **My reports** lists your recent reports and what became
+The window says your report was sent and shows its number, and shows *Sending your report...* while it
+goes. **My reports** lists your recent reports and what became
 of them, and when a report's status changes while you are playing, the Field Kit tells you.
 
 It is the same report as `/c bug` ([reporting a bug](reporting-bugs.md)): the server adds where
