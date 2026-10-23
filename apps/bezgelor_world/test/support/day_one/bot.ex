@@ -2798,6 +2798,14 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp begin_use(s, c) do
     cond do
+      # A vehicle is used by boarding it: the client's Vehicle activation comes before its others
+      # (BezgelorWorld.Zone.VehicleSeats). Aexa's Tour Hot Rod counts "Hop on" only so (9902).
+      BezgelorWorld.Zone.VehicleSeats.vehicle(c.entity.creature_id) != nil ->
+        s = send_msg(s, :client_vehicle_board, Wire.vehicle_board(c.entity.guid))
+        s = %{s | report: Report.count(s.report, :activations)}
+        {s, _} = pump(s, 900)
+        s
+
       # A unit with an activate spell is used by casting it (ClientActivateUnitCast);
       # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
       Knowledge.activatable?(c.entity.creature_id) ->

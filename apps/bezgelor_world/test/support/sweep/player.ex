@@ -1057,6 +1057,9 @@ defmodule BezgelorWorld.Sweep.Player do
 
     {op, payload} =
       cond do
+        # A vehicle is used by boarding it: the client's Vehicle activation comes before its others
+        # (BezgelorWorld.Zone.VehicleSeats). Aexa's Tour Hot Rod counts "Hop on" only so (9902).
+        BezgelorWorld.Zone.VehicleSeats.vehicle(cid) != nil -> {:client_vehicle_board, Wire.vehicle_board(guid)}
         Knowledge.activatable?(cid) -> {:client_activate_unit_cast, Wire.activate_unit(p.s.seq, guid)}
         Knowledge.usable?(cid) -> {:client_activate_unit, Wire.activate_plain(guid)}
         true -> {:client_entity_interact, Wire.interact(guid)}
