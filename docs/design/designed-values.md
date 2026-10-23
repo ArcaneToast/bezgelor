@@ -719,6 +719,19 @@ Within each area the most gameplay-relevant entries come first.
   `Spell.Caster.primary_reach/4`, `Spell.Caster.targeted_hit?/2` and
   `on_impact/6`, `Zone.Instance.impact_actions/5`. Status: designed (the
   CastResult is the client's own; when it is shown is ours).
+- **A melee flyer comes down to its target, and a swing needs level ground** (bez-qycr,
+  player report 62: a Mossbeak Shredder "really high in the air" hit the player from above).
+  A creature whose attack has a range of 8 m or less swings only while it is within 3 m up or
+  down of its target, whatever the 3-D distance says (`CreatureCombat.level?/3`). A flyer
+  (`CorpseFall.flyer?/1`, Creature2 flags 0x20 or 0x1000) with such an attack closes in to a
+  point beside its target at the target's height (`level_toward/3`), not to the point on the
+  3-D line to it, which from a patrol 25 m up is straight above the target. Ranged attacks
+  (over 8 m) keep the 3-D reach alone. Basis: the Mossbeak Ragewing (Creature2 30330, text
+  "Mossbeak Shredder", a flyer by its flags) has 53 spawns in Woodhaven, 0 to 62 m above the
+  terrain under them (median 25 m), and a melee auto-attack (Spell4 6146, range 5 m); the
+  report's player stood on the terrain (y -948.1, terrain -948.125). The 8 m and the 3 m are
+  ours (a Creature2 row has no movement type, and no table says how high a swing reaches).
+  Status: designed.
 - **A deflected attack starts the fight:** a creature that is idle,
   patrolling or wandering and deflects a player's attack enters combat
   with that player (threat 100, as a damaging opener). Before, only damage

@@ -34,7 +34,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       it drops all threat, runs back there and heals to full, then resumes its
       patrol.
 
-  Reach is the attack spell's range plus both hit radii (edge to edge).
+  Reach is the attack spell's range plus both hit radii (edge to edge). A swing (an
+  attack of #{8.0} m or less) also needs the attacker level with its target, within
+  #{3.0} m up or down (`level?/3`), and a flying creature closing in for one comes down to
+  the target's height beside it instead of stopping on the 3-D line to it
+  (`level_toward/3`): a Mossbeak coming off a patrol 25 m up stopped 6 m straight above the
+  player it fought and hit it from there (player report 62, bez-qycr).
 
   Functions take a creature's state (as kept by `BezgelorWorld.Zone.Creatures`)
   and the zone's players as `%{guid => %{position, hit_radius, faction,
@@ -47,6 +52,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
+  alias BezgelorWorld.Zone.CorpseFall
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -76,6 +82,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # A target moving faster than this (units/s, horizontally) is "moving".
   @moving_speed 1.0
   @default_run_speed 7.0
+  # An attack of this range or less is a swing: it needs the attacker beside the target, not
+  # above or below it (`level?/3`), whatever the 3-D distance says (designed).
+  @melee_range 8.0
+  @swing_band 3.0
   @default_attack_interval 2_000
   # A swing every 1.5 s (the auto-attack's global cooldown) started each new
   # cast before the last swing animation finished, so swings went missing in
@@ -320,7 +330,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         cc = cc_states(c, now)
 
         {c, velocity} = track_target(c, target_guid, target.position, now)
-        in_reach? = distance(position, target.position) <= reach
+        in_reach? = distance(position, target.position) <= reach and level?(profile, position, target.position)
 
         cond do
           # A script's cast in progress (a boss ability): stand, face the
@@ -479,7 +489,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     # Already within stop distance of where the target is heading: run
     # alongside it (its velocity) rather than to a point that is at or behind
     # the creature, which would end the leg at once.
-    destination = toward(aim, position, stop_distance)
+    destination =
+      if profile.flyer? and profile.range <= @melee_range,
+        do: level_toward(aim, position, stop_distance),
+        else: toward(aim, position, stop_distance)
+
     speed = profile.run_speed
 
     case Map.get(c, :move) do
@@ -796,6 +810,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       spell4_id: spell4_id,
       attacks: attacks(spell4_id),
       object?: auto_attack == 0,
+      flyer?: CorpseFall.flyer?(c.entity.creature_id),
       range: range,
       interval: max(interval, @min_attack_interval),
       run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,
@@ -890,6 +905,21 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp distance({x1, y1, z1}, {x2, y2, z2}) do
     :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
+  end
+
+  # Is a swing's attacker level with its target? Only attacks of #{8.0} m or less are swings; a
+  # ranged attack is held to its 3-D reach alone.
+  defp level?(%{range: range}, {_, y1, _}, {_, y2, _}) when range <= @melee_range, do: abs(y1 - y2) <= @swing_band
+  defp level?(_profile, _from, _to), do: true
+
+  # The point `d` from `from` along the ground toward `to`, at `from`'s height: where a flyer
+  # stands to swing at a target (`from`), beside it and not above it.
+  defp level_toward({fx, fy, fz}, {tx, _ty, tz}, d) do
+    h = :math.sqrt((tx - fx) * (tx - fx) + (tz - fz) * (tz - fz))
+
+    if h < 0.001,
+      do: {fx + d, fy, fz},
+      else: {fx + (tx - fx) / h * d, fy, fz + (tz - fz) / h * d}
   end
 
   # The point `d` from `from` toward `to` (or `from` itself if they coincide).
