@@ -22,10 +22,11 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
   @world 625
   @start {10.0, 20.0, 30.0}
 
-  # WorldZones: 29 (top level) and its child 121; 647 elsewhere; 1234 unrelated.
+  # WorldZones: 29 (top level) and its child 121; 647 elsewhere, a child of 596; 1234 unrelated.
   @west 29
   @subzone 121
   @east 647
+  @east_parent 596
   @unrelated 1234
 
   @tmp Path.join(System.tmp_dir!(), "bezgelor_trust_checks_#{System.unique_integer([:positive])}")
@@ -241,7 +242,9 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
       assert state.session_data.zone_id == @west
     end
 
-    test "a lying client report doesn't change it; a subzone report is taken", %{state: state} do
+    test "a lying client report doesn't change it; a subzone or parent report is taken", %{
+      state: state
+    } do
       log =
         capture_log(fn ->
           {:ok, state} = ZoneChangeHandler.handle(Wire.zone_change(@west, @unrelated), state)
@@ -260,6 +263,13 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
           {:ok, state} = ZoneChangeHandler.handle(Wire.zone_change(@subzone, @east), state)
           assert state.session_data.zone_id == @east
           {:ok, state} = ZoneChangeHandler.handle(Wire.zone_change(@east, @west), state)
+          assert state.session_data.zone_id == @east
+
+          # A parent of the map's zone (the player is in it too) is taken, until the map's
+          # zone comes back at the next lookup.
+          {:ok, state} = ZoneChangeHandler.handle(Wire.zone_change(@east, @east_parent), state)
+          assert state.session_data.zone_id == @east_parent
+          state = walk(state, {45.0, 20.0, 30.0})
           assert state.session_data.zone_id == @east
         end)
 

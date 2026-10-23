@@ -14,11 +14,13 @@ defmodule BezgelorProtocol.WorldZone do
   and the friends' presence and chat channels.
 
   The map knows only the terrain's zones; the client also knows interiors (a
-  cave, a building) that are zones of their own. So a ClientZoneChange to a
-  **child** of the zone the map gives (WorldZone parentZoneId, at any depth) is
-  taken: a client can claim only a subzone of where it really is. Any other
-  report that disagrees with the map is logged and ignored. While the player
-  is in such a subzone, moving within its parent zone keeps it.
+  cave, a building) that are zones of their own. So a ClientZoneChange to a zone
+  on the map zone's branch is taken: a **child** of it (WorldZone parentZoneId,
+  at any depth: an interior) or one of its **parents** (the player is in it too).
+  A client can claim only a zone it really is in or a subzone of it. Any other
+  report that disagrees with the map is logged and ignored. While the player is
+  in a reported subzone, moving within its parent zone keeps it; a reported parent
+  gives way to the map's zone at the next lookup.
 
   Without a zone file for the world (`ZoneMap.available?/1`) or with
   `config :bezgelor_protocol, :trust_checks, zone: [source: :client]`, the
@@ -90,7 +92,7 @@ defmodule BezgelorProtocol.WorldZone do
   @doc """
   The client's ClientZoneChange (`previous` -> `new`): used as it is where the
   server can't work the zone out; otherwise compared with the server's zone and
-  taken only when it is a subzone of it.
+  taken only when it is a child or a parent of it.
   """
   @spec reported(map(), non_neg_integer(), non_neg_integer()) :: map()
   def reported(state, previous, new) do
@@ -132,6 +134,13 @@ defmodule BezgelorProtocol.WorldZone do
         )
 
         if session[:zone_id] != new, do: change(state, new, :client_subzone), else: state
+
+      server_zone != nil and new in ancestors(server_zone) ->
+        Logger.debug(
+          "[ZoneChange] #{who(session)}: client reports zone #{new}, a parent of the server's #{server_zone}: taken"
+        )
+
+        if session[:zone_id] != new, do: change(state, new, :client_parent), else: state
 
       true ->
         Logger.warning(
