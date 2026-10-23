@@ -158,7 +158,7 @@ defmodule BezgelorWorld.Quest.QuestCommandHandlerTest do
     {packets, state} = run(state, "help")
     assert [help] = texts(packets)
 
-    assert help =~ "/c quest add|prep|complete|finish|reset <id or title>" and
+    assert help =~ "/c quest add|prep|complete|finish|reset|info <id or title>" and
              help =~ "/c quest list"
 
     {packets, _} = run(state, "quest")
