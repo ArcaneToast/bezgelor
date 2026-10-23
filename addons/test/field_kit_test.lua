@@ -94,7 +94,7 @@ function Wnd:IsValid() return true end
 
 local function install()
 	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
-		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true }
+		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0 }
 
 	_G.FieldKitCore = nil
 	_G.require = function() end
@@ -102,7 +102,12 @@ local function install()
 
 	_G.Apollo = {
 		GetTickCount = function() return env.now end,
-		RegisterAddon = function(addon) env.addon = addon end,
+		-- The tables whose callbacks the client runs: the addon's own (RegisterAddon) and the ones linked
+		-- to it (LinkAddon, 0x14013b810, which adds the table to the addon's list, 0x137c20).
+		RegisterAddon = function(addon) env.addon = addon env.owned[addon] = true end,
+		LinkAddon = function(owner, t)
+			if env.owned[owner] and type(t) == "table" then env.owned[t] = true end
+		end,
 		RegisterSlashCommand = function(cmd, fn, obj) env.slash[cmd] = fn end,
 		RegisterEventHandler = function(ev, fn, obj) env.handlers[ev] = fn end,
 		LoadForm = function(doc, name, parent, handler)
@@ -180,7 +185,7 @@ local function install()
 			if not channel then
 				channel = { name = name, type = eType, nextId = 0, ready = false }
 				function channel:SetJoinResultFunction(fn, obj) self.joinFn, self.obj = fn, obj end
-				function channel:SetReceivedMessageFunction(fn, obj) self.recvFn = fn end
+				function channel:SetReceivedMessageFunction(fn, obj) self.recvFn, self.recvObj = fn, obj end
 				function channel:IsReady() return self.ready end
 				function channel:SendMessage(text)
 					if env.refuseSend then return 0 end
@@ -195,6 +200,32 @@ local function install()
 			return channel
 		end,
 	}
+end
+
+-- The client runs a stored callback (an ICComm function, a timer) only for a handler table that
+-- belongs to a loaded addon: the setters (0x1406a4280) and ApolloTimer.Create (0x1401335b0) find
+-- the addon by the table (0x14013a580, a raw comparison with each table the addon registered or
+-- linked); for any other table there is no addon, and the callback helper (0x1406a4360) skips it.
+-- Returns whether it ran.
+local function clientCalls(obj, fn, ...)
+	if not env.owned[obj] then
+		env.lostCallbacks = env.lostCallbacks + 1
+		return false
+	end
+	obj[fn](obj, ...)
+	return true
+end
+
+-- The server's answer to the join arrives: ServerICCommChannelJoin (result 5, Join) marks the
+-- channel ready (0x140630b07) and calls the join-result functions; ServerICCommChannelJoinResult
+-- only calls them with its result.
+local function serverJoins(result)
+	local ch = env.channel
+	result = result or 5
+	if result == 5 then
+		ch.ready = true
+	end
+	return clientCalls(ch.obj, ch.joinFn, ch, result)
 end
 
 local function quest(id, title, tracked, objectives)
@@ -247,7 +278,7 @@ end
 -- Answer as the server: the reply to the last request, or a push.
 local function serverSays(message)
 	local ch = env.channel
-	ch.obj[ch.recvFn](ch.obj, ch, Json.Encode(message), "Bezgelor")
+	clientCalls(ch.recvObj, ch.recvFn, ch, Json.Encode(message), "Bezgelor")
 end
 
 local function reply(data, lines)
@@ -258,15 +289,13 @@ local function tick(ms)
 	env.now = env.now + (ms or 1000)
 	for _, t in ipairs(env.timers) do
 		if not t.stopped then
-			t.obj[t.fn](t.obj)
+			clientCalls(t.obj, t.fn)
 		end
 	end
 end
 
 local function connect(addon, gm, extra)
-	local ch = env.channel
-	ch.ready = true
-	ch.obj[ch.joinFn](ch.obj, ch, 5)
+	serverJoins(5)
 	local hello = lastRequest()
 	check(hello.op == "hello" and hello.v == 1, "hello is the first request")
 	local data = { gm = gm, protocol = 1, character = "Tester",
@@ -382,17 +411,48 @@ end
 
 tests["link: an older server (another protocol) is outdated"] = function()
 	local addon = load()
-	local ch = env.channel
-	ch.obj[ch.joinFn](ch.obj, ch, 5)
+	serverJoins(5)
 	serverSays({ v = 1, re = lastRequest().id, ok = false, error = { code = "unsupported_version", supported = { 2 } } })
 	check(addon.link.state == "outdated", "outdated")
 end
 
 tests["link: a server without the channel answers BadName: offline at once"] = function()
 	local addon = load()
-	local ch = env.channel
-	ch.obj[ch.joinFn](ch.obj, ch, 4)
+	serverJoins(4)
 	check(addon.link.state == "offline", "offline on BadName")
+end
+
+tests["link: its timer and channel callbacks reach the addon (linked to it), so attempts move on"] = function()
+	-- The owner's second test: the server opened the channel, but the footer sat at "attempt 1 of
+	-- 3": the link's table was not the addon's, so the client ran none of its callbacks.
+	local addon = load()
+	check(env.owned[addon.link] == true, "the link is linked to the addon (Apollo.LinkAddon)")
+	tick(1000)
+	check(env.lostCallbacks == 0, "no callback is dropped")
+	for _ = 1, 8 do tick(1000) end
+	local tip = addon.wndMain:FindChild("Footer"):FindChild("DetailText").tooltip or ""
+	check(addon.link.attempts == 2 and tip:find("attempt 2 of 3"), "the timer ticks: a second attempt after 8 s: " .. tip)
+	check(serverJoins(5), "the join result reaches the link")
+	check(lastRequest().op == "hello", "and the hello goes")
+	reply({ gm = true, character = "Tester", ops = {} })
+	check(addon.link:IsOnline() and env.lostCallbacks == 0, "the answer reaches it too: online")
+end
+
+tests["link: the join answered while the world loads, its result not delivered: ready, hello"] = function()
+	-- The client answers the join before ClientEnteredWorld; should the join-result call not reach
+	-- us, IsReady (the flag the answer sets) is enough: the one-second check says hello.
+	local addon = load()
+	env.channel.ready = true
+	tick(1000)
+	check(lastRequest() and lastRequest().op == "hello", "hello once the channel is ready")
+	reply({ gm = false, character = "Tester", ops = {} })
+	check(addon.link:IsOnline(), "online")
+	serverJoins(5)
+	local hellos = 0
+	for _, r in ipairs(requests()) do
+		if r.op == "hello" then hellos = hellos + 1 end
+	end
+	check(hellos == 1, "a late join result does not say hello again")
 end
 
 tests["link: started when CharacterCreated came before the form loaded and loading is not done"] = function()

@@ -29,6 +29,19 @@ function Link.New(owner)
 	self.hello = nil
 	self.notes = {}
 	self.startedAt = FK.Now()
+	-- The link's own callbacks (its timer, the channel's join result and messages) are given this
+	-- table, not the addon's. The client runs a callback only for a table it can trace to a loaded
+	-- addon: the one passed to Apollo.RegisterAddon or one linked to it (the ICComm setters,
+	-- 0x1406a4280, and ApolloTimer.Create, 0x1401335b0, look the addon up by the table,
+	-- 0x14013a580). Unlinked, the join result and every answer were dropped and the timer never
+	-- ticked, so the link sat at "attempt 1 of 3". The shipped Mail addon links its compose
+	-- window the same way (Apollo.LinkAddon(luaMailSystem, self)).
+	if owner and Apollo and type(Apollo.LinkAddon) == "function" then
+		local bOk, strError = pcall(Apollo.LinkAddon, owner, self)
+		if not bOk then
+			self:Note("Apollo.LinkAddon failed: " .. tostring(strError))
+		end
+	end
 	return self
 end
 
@@ -164,8 +177,8 @@ function Link:OnJoinResult(channel, eResult)
 		self:SetState("offline", "This server does not offer the Field Kit.")
 		return
 	end
-	if self.joinDeadline == nil and self.helloId then
-		return -- the hello is already on its way (the channel was ready)
+	if self.helloId or self.state == "online" then
+		return -- the hello is already on its way or answered (the channel was found ready first)
 	end
 	self.joinDeadline = nil
 	self:SendHello()

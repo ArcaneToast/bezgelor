@@ -98,6 +98,19 @@ From the client's Lua registration tables (`tools/community/lua-api/data/trace.j
 * `channel:SetJoinResultFunction(strFunction, tHandler)`, `SetReceivedMessageFunction`,
   `SetSendMessageResultFunction`, `SetThrottledFunction` (0x1406a4a00 onwards) store a function
   name and a table on the channel object.
+* **Whose callbacks run.** The setters (all four call 0x1406a4280) keep the function name and a
+  registry reference to the table, and look up the addon the table belongs to (0x14013a390, then
+  0x14013a580): for each loaded addon, each table in its list at +0x1c8 is compared raw with the
+  given one (0x140134c00). The list holds the table given to `Apollo.RegisterAddon` and every table
+  given to `Apollo.LinkAddon(addon, t)` (0x14013b810, which adds `t` with 0x140137c20). For any
+  other table no addon is found and the slot's addon stays empty; the callback helper (0x1406a4360)
+  then skips the call (`test rax, rax` before `cmp [rax+0x218], 6`). `ApolloTimer.Create`
+  (0x1401335b0, table 0x140b57eb8) registers its handler through the same lookup (0x1400eb7d0 calls
+  0x14013a390). So a helper object that sets its own table as the handler must be linked first, as
+  the shipped Mail addon does for its compose window (`Apollo.LinkAddon(luaMailSystem, self)`).
+  The Field Kit's link object was not: the owner's second test showed the server opening the
+  channel while the footer stayed at "attempt 1 of 3", with no hello on the wire (no join result
+  reached it, and its one-second timer never ticked). It now links itself.
 * `channel:SendMessage(strMessage)` (0x1406a47d0) checks the text with the client's text rules
   (0x1403e1170, rule 27), and only when the channel is marked ready (`cmp [rdx+0x2c], 0` at
   0x1406a485e) queues it (0x140631240). A per-frame flush with a token bucket (0x1406305a9)
@@ -122,7 +135,13 @@ The world message switch (`handler_switch.csv`) sends the ICComm messages to sma
 | ServerICCommMessageResult (0x054C) | 0x140630e50 | calls the send-result functions |
 
 The callback helper (0x1406a4360) runs the stored Lua function on the stored table (through
-0x1400f3040), and only for an addon that is loaded (`cmp [rax+0x218], 6`). None of these
+0x1400f3040), and only when the table belongs to an addon (see "Whose callbacks run" above) that is
+loaded (`cmp [rax+0x218], 6`). None of the handlers checks whether the player is in the world: the
+world message switch (0x1403ec6a0) only checks that the message came on the current connection
+(`[this+0x7928]`, the object the sender 0x1403f4740 also requires), so an answer to a join sent
+during the loading screen marks the channel ready there and then. The handlers were checked against
+the unpack functions: ServerICCommChannelJoin (0x140087990) reads type 3 bits, id uint64, name;
+ServerICCommChannelJoinResult (0x140087a10) type 3 bits, result 4 bits, name, as Bezgelor writes them. None of these
 handlers calls the event dispatcher (0x1400ea3e0, `FireEvent`) or posts to a chat channel. So:
 
 * **Nothing reaches chat.** The `ChatMessage` event, which every chat window listens to, is fired

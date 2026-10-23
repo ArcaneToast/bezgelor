@@ -117,6 +117,12 @@ its recent setups, the window position and its hotkey in the client's own saved 
   `OnLoad`), when `GameLib.IsCharacterLoaded()` or a player unit says so, or on a one-second check
   until then. After a `/reloadui` the client still has the channel open and sends no second join
   (docs/research/2026-10-22-addon-channel.md), so a channel that `IsReady()` gets the hello at once.
+  The server answers the join at once, also while the world is still loading; the client keeps the
+  answer (no world-state check in its handler), so nothing is held back for `ClientEnteredWorld`.
+* **Whose callbacks run:** the client runs a timer or channel callback only for a table it can trace
+  to the add-on (the one given to `Apollo.RegisterAddon`, or one linked with `Apollo.LinkAddon`). The
+  link object is its own table, so it links itself to the add-on; unlinked, the owner's second test
+  sat at *attempt 1 of 3* with the channel open on the server (research note, "Whose callbacks run").
 * **What the link did** shows under the status in the footer (*Joining channel ...*, *Join sent*,
   *Join result 5 (Join)*, *Hello sent*, ...), the last eight steps in its tooltip, for a report
   when it does not connect.
