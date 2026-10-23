@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bezgelor-botkit"
+version = "0.1.0"
+description = "Bots that play on a Bezgelor server over the real WildStar client protocol"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-only" }
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: AsyncIO",
+    "Topic :: Games/Entertainment :: Role-Playing",
+]
+
+[project.urls]
+Homepage = "https://github.com/jrimmer/bezgelor"
+
+[project.scripts]
+botkit-sample = "bezgelor_botkit.sample:main"
+
+[tool.setuptools]
+packages = ["bezgelor_botkit"]
