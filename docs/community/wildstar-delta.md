@@ -13,7 +13,7 @@ Of the **22,308** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,493 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,831 | 44.1% |
 
-Besides the data, 1,723 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 498 of them are guesses or still to be tuned.
+Besides the data, 1,725 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 499 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -97,7 +97,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 41 / 186 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 160 | 191 | 285 | 44.8% | 24 / 150 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 160 | 191 | 285 | 44.8% | 25 / 152 |
 | [New player experience](#new-player-experience) | 1 | 63 | 103 | 61.7% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 584 | 112 | 15.9% | 17 / 100 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,188 | 6,716 | 38.4% | 35 / 204 |
@@ -107,7 +107,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 304 / 620 |
-| **All** | 984 | 11,493 | 9,831 | 44.1% | 498 / 1,723 |
+| **All** | 984 | 11,493 | 9,831 | 44.1% | 499 / 1,725 |
 
 ## Combat and classes
 
@@ -387,7 +387,7 @@ The creature that drops the item which starts a quest with no giver. 85 records 
 
 ### Quests, paths and progression: chosen in code
 
-150 entries in the [designed-values register](../design/designed-values.md): 24 guess or to tune, 101 designed with a stated basis, 12 deviations from NexusForever, 13 taken from the client.
+152 entries in the [designed-values register](../design/designed-values.md): 25 guess or to tune, 102 designed with a stated basis, 12 deviations from NexusForever, 13 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -396,7 +396,7 @@ The creature that drops the item which starts a quest with no giver. 85 records 
 | Experience and progression | 6 | 0 | 3 | 3 | 0 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 27 | 7 | 18 | 0 | 2 |
-| Quests | 67 | 11 | 45 | 4 | 7 |
+| Quests | 69 | 12 | 46 | 4 | 7 |
 
 The guesses and the values still to tune:
 
@@ -417,7 +417,8 @@ The guesses and the values still to tune:
 | Paths | A SWAT mission's tool spell | derived (one candidate), guess (picked among several; 45 of 181 rows) |
 | Paths | The tool goes on the path tracker while the mission is started and not complete | derived / guess |
 | Quests | A quest turn-in whose item rewards do not fit the bags is refused with ServerGenericError ItemInventoryFull ("Your inventory is full"); the quest stays Achie... | designed, a guess: what retail did is not known (refused, or mailed the reward). |
-| Quests | Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived page sees dropping it, once, while the quest is not t... | designed (to tune: whether retail made every trophy a guaranteed drop the first time) |
+| Quests | A quest accept whose pushed items, or quest-gated items it supplies, do not fit the bags is refused the same way: ServerGenericError ItemInventoryFull, and t... | designed, a guess (the refusal is NexusForever's behaviour, not footage) |
+| Quests | Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived page sees dropping it, once, while the quest is not t... | designed (to tune: whether retail made every trophy a guaranteed drop the first time). |
 | Quests | A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0, `objectAmount` 24, 40 or 240) pays the amount in t... | guess (client check: do the dailies pay a different essence on consecutive days?) |
 | Quests | EnterArea objectives with neither a marker nor a QuestDirection location are placed by hand | designed, the Coralus three guess (the three placed with a marker are hidden and optional: nothing shows in the client) |
 | Quests | Quest vehicles fly a route | guess |
