@@ -89,6 +89,19 @@ defmodule BezgelorWorld.Quest.StarterDropsTest do
       end
     end
 
+    test "a character who can never take the quest gets no starter item" do
+      character = create_character!(create_account().id)
+      MemoryStore.reset(character.id)
+      # 7620 is an Exile quest with no class or race condition: a Dominion character never takes it.
+      base = info(character)
+      who = %{id: character.id, level: 3, race: 1, class: 1}
+      dominion = %{base | character: Map.put(who, :faction_id, 166)}
+      exile = %{base | character: Map.put(who, :faction_id, 167)}
+
+      assert BezgelorWorld.Zone.PlayerQuests.quest_drops(dominion, @dropper) == []
+      assert BezgelorWorld.Zone.PlayerQuests.quest_drops(exile, @dropper) == [{@item, 1}]
+    end
+
     test "another creature drops no starter item" do
       character = create_character!(create_account().id)
       MemoryStore.reset(character.id)

@@ -483,8 +483,27 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
         for {quest_id, item_id} <- starter,
             starter_wanted?(log, quest_id),
+            starter_suits?(info, quest_id),
             not MapSet.member?(held, item_id),
             do: {item_id, 1}
+    end
+  end
+
+  # The player is of the faction, race and class the quest asks for (not its level: the item waits
+  # in the bags until the player is ready). The item of a quest the character can never take would
+  # sit in the bags for good, costing a slot for nothing. A character record without these facts
+  # (a test's) passes.
+  defp starter_suits?(info, quest_id) do
+    character = info.character
+
+    with {:ok, info_q} <- Info.get(quest_id),
+         faction when not is_nil(faction) <- Map.get(character, :faction_id),
+         race when not is_nil(race) <- Map.get(character, :race),
+         class when not is_nil(class) <- Map.get(character, :class) do
+      QuestLog.suits?(info_q, %{faction: faction, race: race, class: class, level: 100})
+    else
+      :error -> false
+      nil -> true
     end
   end
 
