@@ -131,6 +131,8 @@ defmodule BezgelorWorld.Application do
     BezgelorProtocol.PacketStats.init()
     # Achievements consume the event stream (F12).
     BezgelorWorld.Progress.Feed.attach()
+    # A suspension kicks the account's live sessions (BezgelorDb.Accounts.create_suspension/3).
+    BezgelorWorld.SuspensionKick.attach()
 
     result = Supervisor.start_link(children, opts)
 

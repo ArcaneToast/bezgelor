@@ -594,7 +594,28 @@ defmodule BezgelorDb.Accounts do
       end_time: end_time
     })
     |> Repo.insert()
+    |> tap(&announce_suspension/1)
   end
+
+  # The one place a suspension (ban) comes into being, so the one place that tells the
+  # world: `[:bezgelor, :account, :suspended]`, which each world server turns into a kick
+  # of the account's live sessions (BezgelorWorld.SuspensionKick). The database layer
+  # cannot call the world, hence the telemetry event. Only a suspension that is in force
+  # now is announced.
+  defp announce_suspension({:ok, %AccountSuspension{} = suspension}) do
+    if AccountSuspension.active?(suspension) do
+      :telemetry.execute([:bezgelor, :account, :suspended], %{count: 1}, %{
+        account_id: suspension.account_id,
+        suspension_id: suspension.id,
+        reason: suspension.reason,
+        permanent: is_nil(suspension.end_time)
+      })
+    end
+
+    :ok
+  end
+
+  defp announce_suspension(_error), do: :ok
 
   @doc """
   Get an account by character name.
