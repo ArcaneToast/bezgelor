@@ -26,10 +26,51 @@ handlers.
   elements the loader picks the one whose `APIVersion` matches the client's (0x140135ee2 to
   0x140135fd1). The shipped addons use the same file (`ui\ErrorDialog\toc.xml`: `Addon`, `Script`,
   `Form`).
-* `Apollo.GetAPIVersion()` (0x140119b30) returns 16. An addon whose `APIVersion` is older is
-  listed as out of date at character select, where the player can tick "Load out of date
-  addons"; the Field Kit declares 16.
+* `Apollo.GetAPIVersion()` (0x140119b30) returns 16. An addon whose `APIVersion` differs is out
+  of date; the Addons page of the options screen in the world has "Allow all out-of-date Addons
+  to load" (`GlobalIgnoreVersionMismatch`) and, per addon, "Allow out-of-date Addons to load".
+  The Field Kit declares 16.
 * No signature or allow-list was found on this path: the loader reads the folder it finds.
+
+## Whether an addon loads, and the greyed-out Addons button
+
+**Result:** a third-party addon that has never been configured loads by default, and the Addons
+entry of the options menu on the login and character screens is greyed out on every server: the
+stock options screen only enables it once the client is in the world. Nothing the server sends
+changes that. (Read from the client's code; not yet watched in a live client.)
+
+**The button.** The options menu is the protected addon `ui\ProtectedAddons\Options`
+(`OptionsScreen="1"` in its toc), the same screen before and after login.
+`InitOptionsControls`, run whenever the screen opens (`OnInvokeOptionsScreen`) and whenever a
+category is picked (`OnOptionsCheck`), does `AddonsBtn:Enable(IsInGame())` and the same for
+`CampBtn`, and unticks Addons when not in game; `OnOptionsCheck` shows the addon list only when
+`IsInGame()`. `IsInGame` in the options screen's table (0x140c567e0) is 0x140044a40, which returns
+whether the pointer at 0x140c65898 is set. The constructor 0x1403e1400 of an 0x8020-byte object
+(allocated at 0x1400343a8) stores itself there (0x1403e29d9) and its destructor clears it
+(0x1403e4903). The world message switch (0x1403ec6ee, which handles ServerPlayerEnteredWorld and
+ServerChangeWorld, not ServerCharacterList) is a method of that object: it reads the same field
++0x7340 through `this` (0x1403ec74f) and through the pointer (0x1403ec9d5). So the object, and
+`IsInGame()`, belong to the world session (inferred from the structure; it matches the button
+being greyed out at the login screen). The in-world `IsInGame` (table 0x140c59af0, 0x1400448e0)
+returns true unconditionally. `WillAddonLoad` (0x140043a20) also returns false while the pointer
+is unset: the addon list hangs off that object (+0x7340, then +0x9c0).
+
+**The load settings.** They are kept in `%APPDATA%\NCSOFT\WildStar\Addons.xml` (the path is built
+with `%s\%s\%s\%s`, `NCSOFT` and `Addons.xml` at 0x140539163 and 0x1400446fe). Its reader
+(0x140138377 onwards) takes, for each `<Addon>`, `LoadOnStart` (2 when the attribute is missing,
+0x140138416), `Folder`, `SubLoc`, `Carbine`, `IgnoreVersionForceLoad`, and `LoadCondition`
+children with `Condition` and their own `LoadOnStart`: the account, realm and character
+settings of the load dialog (`OptionsScreen.CodeEnumLoadLevel`: Machine, Account, Realm,
+Character; each Default, Yes or No). How those levels are combined was not traced; an addon
+that was never configured has none. An addon folder with no entry in `Addons.xml` is created
+with `LoadOnStart` 2 (0x140139a42, in 0x1401396e0) and then its toc is read (0x140135ad0).
+
+**The decision** (0x140136b00): `LoadOnStart` 0 is not loaded, 1 is loaded, and anything else
+(2, Default) is loaded unless the toc says `NoDefaultLoad="1"` (the lookup from 0x140136b91).
+Before that, an addon that is not Carbine's, whose `APIVersion` differs from the client's and that
+does not ignore the version can be refused (0x140136b1e to 0x140136b5c). The Field Kit's toc
+declares `APIVersion="16"` and no `NoDefaultLoad`, so it loads with no setting at all, and `/fk`
+opens it. `apps/bezgelor_portal/test/bezgelor_portal/field_kit_test.exs` keeps the toc that way.
 
 ## The ICComm calls
 
