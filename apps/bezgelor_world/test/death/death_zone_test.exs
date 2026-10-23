@@ -170,7 +170,9 @@ defmodule BezgelorWorld.DeathZoneTest do
       Process.sleep(150)
       Instance.resurrect(zone, guid, Death.flag(:wake_here))
       await_packet(:server_entity_death_state)
-      assert health(zone, guid) == div(max_health(zone, guid), 2)
+      # Half of max health; a regeneration tick may land before the read.
+      half = div(max_health(zone, guid), 2)
+      assert health(zone, guid) in half..(half + div(max_health(zone, guid), 50))
       assert Wallet.credits(character_id) == 1_000 - 10 * @level
 
       # The next death: Wake Here shows its cooldown, the token button joins it.
