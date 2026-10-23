@@ -6,34 +6,34 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 25 | 183 | 352 | 4.0 h |
-| Dominion | 1 | 1 | 2 h 30 min | 9 | 186 | 420 | 2.5 h |
+| Exile | 1 | 0 | — | 32 | 169 | 277 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 6 s | 9 s |
-| 4 | 6 min | 3 min |
+| 4 | 4 min | 3 min |
 | 5 | 10 min | 15 min |
-| 6 | 18 min | 27 min |
-| 7 | 24 min | 32 min |
-| 8 | 32 min | 37 min |
-| 9 | 42 min | 45 min |
-| 10 | 1 h 1 min | 58 min |
-| 11 | 1 h 8 min | 1 h 6 min |
-| 12 | 1 h 33 min | 1 h 20 min |
-| 13 | 2 h 32 min | 1 h 39 min |
-| 14 | 3 h 32 min | 1 h 58 min |
+| 6 | 20 min | 27 min |
+| 7 | 27 min | 32 min |
+| 8 | 33 min | 37 min |
+| 9 | 43 min | 45 min |
+| 10 | 1 h 5 min | 58 min |
+| 11 | 1 h 27 min | 1 h 6 min |
+| 12 | 2 h 26 min | 1 h 20 min |
+| 13 | 3 h 30 min | 1 h 39 min |
+| 14 | — | 1 h 58 min |
 | 15 | — | 2 h 30 min |
 
 ## What stopped it
 
-**Exile.** A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). An objective would not count: 8 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). Turn in refused: 7 times (Research and Development, Horizon, Stone Compatriot Rescue). A quest item never arrived: 6 times (quest 4982, quest 4944). A path mission would not finish: 2 times. No spawn: 1 time (This Little Land of Mines). A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** A quest ability was missing: 6 times (quest 6667, quest 6975). An objective would not count: 5 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
 **Dominion.** Turn in refused: 13 times (Language of the Gods, Scientific Method, The Root of Treachery). An objective would not count: 5 times (Support Training: Tanking, The Face of Justice, Sobering Up). A teleport failed: 3 times (quest 10069). A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -43,16 +43,12 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2788 | 5% | 366875 |
-| Pulse Blast - Damage | damage | 2728 | 8% | 181114 |
-| Electrocute | damage | 869 | 8% | 62488 |
-| Particle Ejector | damage | 569 | 7% | 45768 |
-| Q6982 - Mechari Detonate - Celestion T2E3 - JGP/DJU | damage | 1 | 0% | 28065 |
-| Flak Cannon - Damage | damage | 450 | 6% | 22026 |
-| Zap | damage | 168 | 6% | 21205 |
-| Hyper Wave | damage | 195 | 5% | 18909 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 39 | 5% | 11636 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 38 | 3% | 6422 |
+| Pulse Blast - Damage | damage | 3825 | 8% | 319532 |
+| Electrocute | damage | 1095 | 8% | 83007 |
+| Particle Ejector | damage | 994 | 7% | 68640 |
+| Zap | damage | 157 | 7% | 14960 |
+| Hyper Wave | damage | 159 | 8% | 10445 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 5881 |
 
 **Dominion**
 
@@ -70,6 +66,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 32 | 169 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 25 | 183 | 24 | [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 5 | 57a78aa2 | Dominion | human | strict | 4 h | reached 15 in 2 h 30 min | 15 | 9 | 186 | 23 | [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-22 | bot 3 | 3bcf46c0 | Dominion | human | strict | 4 h | stopped at level 13 | 13 | 41 | 99 | 58 | [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot3.md) |
@@ -89,15 +86,11 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Engineer (Dominion) on 2026-10-22, in 2 h 30 min. [report](../test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-22. [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md)
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 13 (Exile) on 2026-10-23. [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Support Training: Tanking | 2 |
-| turn in refused | Expedition: Outpost M-13 | 2 |
-| turn in refused | Housing of the Future | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

@@ -122,7 +122,7 @@ The latest round of the current bot, class against class.
 | 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
 | 2 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
 | 3 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
-| 4 | Engineer | not run yet | not run yet | — | — |
+| 4 | Engineer | stopped at 13 | not run yet | 32 | 169 |
 | 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Stalker | not run yet | not run yet | — | — |
 
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 5 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 1115 quests completed, 2066 creatures killed, 17.7 h played.
+Across these runs: 1284 quests completed, 2343 creatures killed, 21.8 h played.
 
 ## Levels 15–30
 
@@ -163,7 +163,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
