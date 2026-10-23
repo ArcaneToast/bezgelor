@@ -99,7 +99,23 @@ function Wnd:Destroy()
 	end
 end
 function Wnd:ArrangeChildrenVert() end
-function Wnd:SetHeightToContentHeight() end
+-- The client sizes a text window to its text: a line of CRB_InterfaceSmall is 18 px, a paragraph
+-- (one <P>) takes as many lines as its length at 6 px a character needs for the window's width
+-- (600 px when the stub has no width). The window's bottom moves to its new height, and the call
+-- returns the width and height, as the stock addons read them (AbilityAMPs).
+function Wnd:SetHeightToContentHeight()
+	local nWidth = (self.width and self.width > 0) and self.width or 600
+	local nLines = 0
+	for strPara in string.gmatch(self.text or "", "<P[^>]*>(.-)</P>") do
+		local nChars = #(strPara:gsub("&%a+;", "x"))
+		nLines = nLines + math.max(1, math.ceil(nChars * 6 / nWidth))
+	end
+	if nLines == 0 then nLines = 1 end
+	local nHeight = nLines * 18
+	local nLeft, nTop, nRight = self:GetAnchorOffsets()
+	self:SetAnchorOffsets(nLeft, nTop, nRight, nTop + nHeight)
+	return nWidth, nHeight
+end
 function Wnd:SetVScrollPos() end
 function Wnd:GetVScrollRange() return 0 end
 function Wnd:SetTextColor(c) self.color = c end
@@ -558,6 +574,21 @@ local function rows(wndList, form)
 		if w.name == form then t[#t + 1] = w end
 	end
 	return t
+end
+
+-- The lines a row's text window shows: its paragraphs, unescaped.
+local function paragraphs(wnd)
+	local t = {}
+	for strPara in string.gmatch(wnd.text or "", "<P[^>]*>(.-)</P>") do
+		t[#t + 1] = (strPara:gsub("&lt;", "<"):gsub("&gt;", ">"):gsub("&quot;", '"'):gsub("&amp;", "&"))
+	end
+	return t
+end
+
+-- A report row's words, one line per paragraph, joined with "\n".
+local function rowLines(row)
+	local wnd = row.kids.RetestHead or row.kids.NewsFixHead
+	return table.concat(paragraphs(wnd), "\n")
 end
 
 local function results(addon)
@@ -1516,10 +1547,9 @@ tests["retest: a fixed report to check, Take me there, Works now, Still broken w
 	answer(retest, { tester = false, teleport = false, entries = {
 		{ kind = "report", report_id = 41, quest_id = 3480, about = "'Reporting for Duty'", state = "check", status_text = "fixed, please check it" } } })
 	local list = addon.wndBug:FindChild("ReportList")
-	check(texts(list):find("Quest Reporting for Duty: fixed, please check it", 1, true), "listed as fixed, please check it, without the number first")
-	check(not texts(list):find("41. ", 1, true), "the number does not lead the line")
-	check(list.children[1].tooltip == "Report 41", "the number is in the line's tooltip: " .. tostring(list.children[1].tooltip))
 	local row = rows(list, "RetestActions")[1]
+	check(rowLines(row) == "Quest Reporting for Duty\nYou wrote: (no description)\nFixed, please check it", "the words: the name, what was written, then the status: " .. rowLines(row))
+	check(row.tooltip == "Report 41", "the number is in the row's tooltip: " .. tostring(row.tooltip))
 	check(row.kids.TakeBtn.shown and row.kids.WorksBtn.shown and row.kids.BrokenBtn.shown, "the three buttons")
 	check(not row.kids.SetupBtn.shown and not row.kids.TeleportBtn.shown, "no setup or teleport for a player")
 
@@ -1552,8 +1582,8 @@ tests["retest: a tester gets Set it up (the server's plan) and Teleport there wh
 	answer(lastOf("bug.retest"), { tester = true, teleport = true, entries = {
 		{ kind = "bead", bead_id = "bz-1", quest_id = 5960, about = "Bead bz-1: 'Skeech'", state = "check", status_text = "fixed, please retest", note = "Kill three.", setup_plan = plan } } })
 	local list = addon.wndBug:FindChild("ReportList")
-	check(texts(list):find("Kill three."), "the retest note")
 	local row = rows(list, "RetestActions")[1]
+	check(rowLines(row):find("Note: Kill three.", 1, true), "the retest note, labelled: " .. rowLines(row))
 	check(row.kids.SetupBtn.shown and row.kids.TeleportBtn.shown, "Set it up and Teleport there")
 	check(not row.kids.WorksBtn.shown, "a bead has no Works now: that is the player's")
 	addon:OnRetestSetup(row.kids.SetupBtn, row.kids.SetupBtn)
@@ -2479,11 +2509,12 @@ tests["news: the release notes come first, a fix shows its words first and its n
 	end
 	check(iNotes and iFixes and iNotes < iFixes, "release notes before the fixes: " .. tostring(iNotes) .. ", " .. tostring(iFixes))
 	local row = rows(list, "NewsFixRow")[1]
-	check(row and row.kids.NewsFixHead.text == "a door: fixed, please check it", "the row starts with the words, not the number")
-	check(row.kids.NewsFixHead.tooltip == "Report 7" and row.tooltip == "Report 7", "the number is in the tooltip")
-	check(row.offsets[4] == 96, "the row is as tall as its buttons and the gap: " .. row.offsets[4])
+	check(row and rowLines(row) == "a door\nYou wrote: (no description)\nFixed, please check it", "the row starts with the words, not the number: " .. tostring(row and rowLines(row)))
+	check(row.tooltip == "Report 7", "the number is in the tooltip: " .. tostring(row.tooltip))
+	-- the words (three lines), then the buttons, each with its gap
+	check(row.offsets[4] == 2 + 54 + 6 + 50 + 6, "the row is as tall as its words, buttons and the gap: " .. row.offsets[4])
 	addon:OnNewsBroken(nil, row.kids.BrokenBtn)
-	check(row.kids.NoteBox.shown and row.offsets[4] == 134, "with the note box open the row grows to fit it: " .. row.offsets[4])
+	check(row.kids.NoteBox.shown and row.offsets[4] == 2 + 54 + 6 + 50 + 6 + 32 + 6, "with the note box open the row grows by the box and a gap: " .. row.offsets[4])
 end
 
 tests["report: a fixed report in My reports is as tall as its buttons and gap, and grows only for its open box"] = function()
@@ -2494,12 +2525,108 @@ tests["report: a fixed report in My reports is as tall as its buttons and gap, a
 	answer(lastOf("bug.retest"), { tester = false, teleport = false, entries = {
 		{ kind = "report", report_id = 41, quest_id = 3480, about = "'Reporting for Duty'", state = "check", status_text = "fixed, please check it" } } })
 	local row = rows(addon.wndBug:FindChild("ReportList"), "RetestActions")[1]
-	check(row.offsets[4] == 58, "closed: the buttons (52) and the gap (6): " .. row.offsets[4])
+	-- closed: pad 2, the three lines of words (3 x 18), the gap, the buttons (50), the gap
+	check(row.offsets[4] == 2 + 54 + 6 + 50 + 6, "closed: the words, the buttons and one gap each: " .. row.offsets[4])
 	addon:OnRetestBroken(nil, row.kids.BrokenBtn)
-	check(row.kids.NoteBox.shown and row.offsets[4] == 96, "the note box open: " .. row.offsets[4])
-	check(FieldKitCore.ReportLine(63, "Quest name", "fixed") == "Quest name: fixed", "the words lead")
-	local strText, strTip = FieldKitCore.ReportLine(63, nil, "fixed")
-	check(strText == "fixed (report 63)" and strTip == "Report 63", "without words the number stays on the line, last: " .. strText)
+	check(row.kids.NoteBox.shown and row.offsets[4] == 2 + 54 + 6 + 50 + 6 + 32 + 6, "the note box open adds its own height and a gap: " .. row.offsets[4])
+end
+
+tests["report rows: the words are labelled lines (heading, wrote, filed, status, reply), capped, and the tooltip has the whole text"] = function()
+	local tLong = string.rep("the Darkspur Smuggler did not count ", 12)
+	local tEntry = { report_id = 12, target = "Darkspur Smuggler", category = "A character in the world (NPC or creature)",
+		description = tLong, filed = "2026-10-20", status_text = "fixed, please check it", note = "We are looking at it." }
+	local tLines, strTip = FieldKitCore.ReportRowText(tEntry, 408)
+	-- heading (1 line), what was written (3 lines, the last cut), filed, status, the reply (1 line)
+	check(#tLines == 7, "seven lines: " .. #tLines .. " " .. table.concat(tLines, "|"))
+	check(tLines[1] == "Darkspur Smuggler", "the heading is the target: " .. tostring(tLines[1]))
+	check(tLines[2]:sub(1, 12) == 'You wrote: "' and tLines[4]:sub(-3) == "...", "what was written is cut on its third line: " .. tLines[4])
+	check(tLines[5] == "Filed 2026-10-20" and tLines[6] == "Fixed, please check it", "the date, then the status: " .. tLines[5] .. " / " .. tLines[6])
+	check(tLines[7] == "We said: We are looking at it.", "the staff reply: " .. tostring(tLines[7]))
+	check(strTip:find("^Report 12\n") ~= nil and strTip:find(tLong, 1, true) ~= nil, "the tooltip has the report number and the whole text")
+	check(strTip:find("We said: We are looking at it.", 1, true) ~= nil, "and the whole reply")
+
+	-- No description: said, not left blank; a category stands in for a target that is missing.
+	local tNone, strNoneTip = FieldKitCore.ReportRowText({ report_id = 13, category = "Quest", status_text = "with the developers" }, 408)
+	check(tNone[1] == "Quest" and tNone[2] == "You wrote: (no description)", "a report with no words says so: " .. table.concat(tNone, "|"))
+	check(strNoneTip == "Report 13", "the tooltip is only the number: " .. strNoneTip)
+
+	-- A bead: its name, its status and its note, labelled.
+	local tBead = FieldKitCore.ReportRowText({ kind = "bead", about = "Bead bz-1: 'Skeech'", status_text = "fixed, please retest", note = "Kill three." }, 408)
+	check(table.concat(tBead, "|") == "Bead bz-1: 'Skeech'|Fixed, please retest|Note: Kill three.", "a bead's lines: " .. table.concat(tBead, "|"))
+end
+
+-- The report number a row's tooltip names ("Report 21", then its words).
+local function rowReport(row)
+	return tonumber((row.tooltip or ""):match("^Report (%d+)"))
+end
+
+-- A row's height, from its window's offsets.
+local function heightOf(wnd)
+	return wnd.offsets[4] - wnd.offsets[2]
+end
+
+tests["report rows: a report that names an ability, a creature or a quest reads as that target, in the category it was filed under"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnMyReports()
+	answer(lastOf("bug.status"), { reports = {
+		{ id = 21, summary = "Combat or an ability", status = "filed", status_text = "with the developers", retest = nil,
+			target = "Martin Fury", category = "Combat or an ability", description = "Martin Fury hits twice", filed = "2026-10-22" },
+		{ id = 22, summary = "A character in the world (NPC or creature)", status = "confirmed", status_text = "confirmed, we are on it", retest = nil,
+			target = "Darkspur Smuggler", category = "A character in the world (NPC or creature)", description = "It stands in the wall", filed = "2026-10-22", note = "We are looking at it." },
+		{ id = 23, summary = "Quest Reporting for Duty", status = "filed", status_text = "with the developers", retest = nil,
+			target = "Reporting for Duty", category = "Quest", description = "Cannot hand in", filed = "2026-10-21" } } })
+	local list = addon.wndBug:FindChild("ReportList")
+	local byId = {}
+	for _, row in ipairs(rows(list, "RetestActions")) do byId[rowReport(row)] = row end
+	check(rowLines(byId[21]) == "Martin Fury\nYou wrote: \"Martin Fury hits twice\"\nFiled 2026-10-22\nWith the developers", "an ability: " .. rowLines(byId[21]))
+	check(rowLines(byId[22]) == "Darkspur Smuggler\nYou wrote: \"It stands in the wall\"\nFiled 2026-10-22\nConfirmed, we are on it\nWe said: We are looking at it.", "a creature, with the reply: " .. rowLines(byId[22]))
+	check(rowLines(byId[23]) == "Reporting for Duty\nYou wrote: \"Cannot hand in\"\nFiled 2026-10-21\nWith the developers", "a quest: " .. rowLines(byId[23]))
+	check(not byId[21].kids.TakeBtn.shown, "no quest, no Take me there")
+end
+
+tests["layout: a report row is as tall as its words and buttons, the gap to the next row is 6 px, and it grows with the text"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local short = { report_id = 31, about = "a door", state = "check", status_text = "fixed, please check it", description = "Door" }
+	local long = { report_id = 32, about = "a door", state = "check", status_text = "fixed, please check it",
+		description = string.rep("the door stays shut ", 20), filed = "2026-10-20" }
+	answer(lastOf("news"), { fixes = { short, long }, notes = {} })
+	local list = addon.wndNews:FindChild("NewsList")
+	local rShort, rLong
+	for _, row in ipairs(rows(list, "NewsFixRow")) do
+		if rowReport(row) == 31 then rShort = row end
+		if rowReport(row) == 32 then rLong = row end
+	end
+	-- the short one's words: the heading, what was written and the status, three lines of 18 px; the buttons 50 px
+	local nWords = heightOf(rShort.kids.NewsFixHead)
+	check(nWords == 3 * 18, "the words are three lines of 18 px: " .. tostring(nWords))
+	local nButtons = heightOf(rShort.kids.WorksBtn)
+	check(nButtons == 50, "the buttons keep their 50 px: " .. tostring(nButtons))
+	check(heightOf(rShort) == 2 + nWords + 6 + nButtons + 6, "the row: pad, words, gap, buttons, gap: " .. heightOf(rShort))
+	check(rShort.offsets[4] - rShort.kids.WorksBtn.offsets[4] == 6, "the gap to the next row is 6 px")
+	-- the long one: heading (1), what was written (3, the last cut), filed (1), status (1): six lines
+	check(heightOf(rLong.kids.NewsFixHead) == 6 * 18, "the long report's words are capped at three lines of its text: " .. heightOf(rLong.kids.NewsFixHead))
+	check(rLong.offsets[4] > rShort.offsets[4], "a longer report is a taller row: " .. rLong.offsets[4] .. " > " .. rShort.offsets[4])
+	check(table.concat(paragraphs(rLong.kids.NewsFixHead), "\n"):find("...", 1, true), "and it is marked as cut")
+end
+
+tests["layout: a text window with no content-height call is sized by its line count"] = function()
+	local bare = { lines = nil, offsets = { 6, 2, 300, 100 } }
+	function bare:SetAML(t) self.text = t end
+	function bare:GetAnchorOffsets() return self.offsets[1], self.offsets[2], self.offsets[3], self.offsets[4] end
+	function bare:SetAnchorOffsets(l, t, r, b) self.offsets = { l, t, r, b } end
+	FieldKitCore.SetRowText(bare, { "one", "two", "three" })
+	check(bare.offsets[4] - bare.offsets[2] == 3 * FieldKitCore.RowLineHeight, "three lines, one line height each: " .. (bare.offsets[4] - bare.offsets[2]))
+	FieldKitCore.SetRowText(bare, {})
+	check(bare.offsets[4] - bare.offsets[2] == FieldKitCore.RowLineHeight, "an empty text is one line high")
+end
+
+tests["report rows: the version is 1.1.7"] = function()
+	check(FieldKitCore.Config.Version == "1.1.7", "Config.Version: " .. tostring(FieldKitCore.Config.Version))
+	local toc = assert(io.open(root .. "/toc.xml")):read("*a")
+	check(toc:find('Version="1.1.7"', 1, true) ~= nil, "toc.xml names 1.1.7")
 end
 
 -- The rows and the gaps of the report and news pages (FieldKit.xml): a control's bottom edge is its

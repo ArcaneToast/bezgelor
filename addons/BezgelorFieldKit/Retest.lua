@@ -57,35 +57,51 @@ end
 -- My reports: the list, and the queue under it
 -----------------------------------------------------------------------------------------------
 
--- The parts of a retest row that set its height (RetestActions in FieldKit.xml).
-local ktRetestRowParts = { "TakeBtn", "WorksBtn", "BrokenBtn", "SetupBtn", "NoteBox", "TeleportBtn" }
+-- A retest row's lines, top to bottom (RetestActions in FieldKit.xml): the words, the buttons, the
+-- note box (shown while Still broken is being answered), Teleport there.
+local function retestRowLines(wndRow)
+	return {
+		{ wnds = { wndRow:FindChild("RetestHead") } },
+		{ wnds = { wndRow:FindChild("TakeBtn"), wndRow:FindChild("WorksBtn"), wndRow:FindChild("BrokenBtn"), wndRow:FindChild("SetupBtn") } },
+		{ wnds = { wndRow:FindChild("NoteBox") } },
+		{ wnds = { wndRow:FindChild("TeleportBtn") } },
+	}
+end
 
+-- A row's buttons for an entry: Take me there for a quest; Works now and Still broken for a fixed
+-- report to check; Set it up and Teleport there for a tester (the server sends the setup and
+-- allows the teleport). The row is laid out again, so a button that is not shown takes no room.
+function FieldKit:RetestRowButtons(wndRow, tEntry, bTeleport)
+	for _, strName in ipairs({ "TakeBtn", "WorksBtn", "BrokenBtn", "SetupBtn", "TeleportBtn" }) do
+		wndRow:FindChild(strName):SetData(tEntry)
+	end
+	local bMine = tEntry.kind == "report" and tEntry.state == "check"
+	wndRow:FindChild("TakeBtn"):Show(tEntry.quest_id ~= nil)
+	wndRow:FindChild("WorksBtn"):Show(bMine)
+	wndRow:FindChild("BrokenBtn"):Show(bMine)
+	wndRow:FindChild("SetupBtn"):Show(type(tEntry.setup_plan) == "table")
+	wndRow:FindChild("TeleportBtn"):Show(bTeleport == true and tEntry.quest_id ~= nil)
+	FK.LayoutRow(wndRow, retestRowLines(wndRow))
+end
+
+-- The queue: a fixed report already listed in My reports gets its buttons on its own row; the rest
+-- (beads, and reports the list did not show) get a row under a "To check:" line.
 function FieldKit:RetestDraw(tEntries, bTeleport)
 	local wndList = self.wndBug:FindChild("ReportList")
-	local nChecks = 0
+	local nChecks, bHeaded = 0, false
 	for _, tEntry in ipairs(tEntries or {}) do
-		if tEntry.kind == "bead" then
-			self:WizardAddReportLine(string.format("%s: %s", tEntry.about or "?", tEntry.status_text or ""))
-		else
-			local strHead, strTip = FK.ReportLine(tEntry.report_id, tEntry.about, tEntry.status_text)
-			self:WizardAddReportLine(strHead, strTip)
+		local wndRow = tEntry.kind == "report" and self.tListedRows and self.tListedRows[tEntry.report_id]
+		if not wndRow then
+			if not bHeaded then
+				self:WizardAddReportLine("")
+				self:WizardAddReportLine("To check:")
+				bHeaded = true
+			end
+			wndRow = Apollo.LoadForm(self.xmlDoc, "RetestActions", wndList, self)
+			FK.FillReportRow(wndRow, wndRow:FindChild("RetestHead"), tEntry, FK.RowTextWidth(wndList))
 		end
-		if tEntry.note then
-			self:WizardAddReportLine("   " .. tEntry.note)
-		end
-
-		local wndRow = Apollo.LoadForm(self.xmlDoc, "RetestActions", wndList, self)
-		for _, strName in ipairs({ "TakeBtn", "WorksBtn", "BrokenBtn", "SetupBtn", "TeleportBtn" }) do
-			wndRow:FindChild(strName):SetData(tEntry)
-		end
-		local bMine = tEntry.kind == "report" and tEntry.state == "check"
-		wndRow:FindChild("TakeBtn"):Show(tEntry.quest_id ~= nil)
-		wndRow:FindChild("WorksBtn"):Show(bMine)
-		wndRow:FindChild("BrokenBtn"):Show(bMine)
-		wndRow:FindChild("SetupBtn"):Show(type(tEntry.setup_plan) == "table")
-		wndRow:FindChild("TeleportBtn"):Show(bTeleport == true and tEntry.quest_id ~= nil)
-		FK.FitRow(wndRow, ktRetestRowParts)
-		if bMine then
+		self:RetestRowButtons(wndRow, tEntry, bTeleport)
+		if tEntry.kind == "report" and tEntry.state == "check" then
 			nChecks = nChecks + 1
 		end
 	end
@@ -97,10 +113,6 @@ function FieldKit:RetestReload()
 	self:RequestLoading(self.wndBug:FindChild("ReportLoading"), nil, "bug.retest", {}, function(tReply)
 		if tReply.ok then
 			local tData = tReply.data or {}
-			if #(tData.entries or {}) > 0 then
-				self:WizardAddReportLine("")
-				self:WizardAddReportLine("To check:")
-			end
 			self:RetestDraw(tData.entries, tData.teleport)
 		end
 	end)
@@ -146,7 +158,7 @@ function FieldKit:OnRetestBroken(wndHandler, wndControl)
 	local wndNote = wndRow:FindChild("NoteBox")
 	if not wndNote:IsShown() then
 		wndNote:Show(true)
-		FK.FitRow(wndRow, ktRetestRowParts)
+		FK.LayoutRow(wndRow, retestRowLines(wndRow))
 		wndNote:SetFocus()
 		wndControl:SetText("Send")
 		return
@@ -162,7 +174,7 @@ function FieldKit:OnRetestBroken(wndHandler, wndControl)
 			or ((tReply.error and tReply.error.message) or "That could not be saved."))
 		if tReply.ok then
 			wndNote:Show(false)
-			FK.FitRow(wndRow, ktRetestRowParts)
+			FK.LayoutRow(wndRow, retestRowLines(wndRow))
 			self:RetestSetWaiting(math.max((self.nRetestWaiting or 1) - 1, 0))
 		else
 			wndControl:Enable(true)

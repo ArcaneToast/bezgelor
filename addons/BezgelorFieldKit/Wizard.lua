@@ -514,17 +514,76 @@ end
 -- Your reports and their news
 -----------------------------------------------------------------------------------------------
 
--- A report's line in a list: its words first (what it is about, then its status), and its number in
--- the tooltip ("Report 63"). A report with no words of its own keeps the number on the line, last:
--- then the number is the only thing a tester can use. Returns the line and its tooltip.
-function FK.ReportLine(nId, strAbout, strStatus)
-	local strTip = "Report " .. tostring(nId)
-	strStatus = strStatus or ""
-	if strAbout and strAbout:match("%S") then
-		return strAbout .. ": " .. strStatus, strTip
+-- The words of a report row, in plain language, one line each, so the player can recall what they
+-- reported: the heading (the target: quest, creature or ability; else the category), what they
+-- wrote, the filing date, the status and the staff reply. What they wrote is at most 3 lines and
+-- the staff reply at most 3, each cut with "..."; the whole text is in the row's tooltip, with the
+-- report number ("Report 63"). A bead (a tester's retest item) has no description or date: its
+-- heading is its name and its note is labelled. Returns the lines and the tooltip.
+local kHeadLines, kTextLines = 2, 3
+
+function FK.ReportRowText(tEntry, nWidth)
+	local tLines, tTip = {}, {}
+	local bBead = tEntry.kind == "bead"
+
+	local function add(strText, nMax)
+		local tWrapped = FK.WrapLines(strText, nWidth, nMax, FK.NoteTextWidth)
+		for _, strLine in ipairs(tWrapped) do
+			tLines[#tLines + 1] = strLine
+		end
 	end
-	local strPrefix = strStatus:match("%S") and (strStatus .. " ") or ""
-	return strPrefix .. "(report " .. tostring(nId) .. ")", strTip
+
+	if tEntry.report_id then
+		tTip[#tTip + 1] = "Report " .. tostring(tEntry.report_id)
+	end
+	local strHead = bBead and tEntry.about or (tEntry.target or tEntry.category or tEntry.about)
+	if strHead and strHead:match("%S") then
+		add(strHead, kHeadLines)
+	else
+		add("Report " .. tostring(tEntry.report_id or "?"), kHeadLines)
+	end
+
+	if not bBead then
+		local strWrote = tEntry.description and ('You wrote: "' .. tEntry.description .. '"') or "You wrote: (no description)"
+		add(strWrote, kTextLines)
+		if tEntry.description then
+			tTip[#tTip + 1] = strWrote
+		end
+		if tEntry.filed and tEntry.filed:match("%S") then
+			add("Filed " .. tEntry.filed, 1)
+		end
+	end
+
+	local strStatus = tEntry.status_text or ""
+	if strStatus:match("%S") then
+		add(strStatus:sub(1, 1):upper() .. strStatus:sub(2), 2)
+	end
+
+	if tEntry.note and tEntry.note:match("%S") then
+		local strLabel = bBead and "Note: " or "We said: "
+		add(strLabel .. tEntry.note, kTextLines)
+		tTip[#tTip + 1] = strLabel .. tEntry.note
+	end
+	return tLines, table.concat(tTip, "\n")
+end
+
+-- The width a row's words wrap to: the list's width less the row's side insets, or a fallback when the
+-- client has not measured the list yet.
+local kRowInset, kRowFallbackWidth = 12, 420
+function FK.RowTextWidth(wndList)
+	local nWidth = wndList and wndList:GetWidth() or 0
+	if nWidth <= 0 then
+		nWidth = kRowFallbackWidth
+	end
+	return nWidth - kRowInset
+end
+
+-- Fills a row's text window with a report's words (FK.ReportRowText) and the row's tooltip. The
+-- caller lays the row out (FK.LayoutRow), since the buttons under the words differ by form.
+function FK.FillReportRow(wndRow, wndText, tEntry, nWidth)
+	local tLines, strTip = FK.ReportRowText(tEntry, nWidth)
+	FK.SetRowText(wndText, tLines)
+	wndRow:SetTooltip(strTip)
 end
 
 function FieldKit:WizardAddReportLine(strText, strTip)
@@ -549,9 +608,28 @@ function FieldKit:OnMyReports()
 		if #tReports == 0 then
 			self:WizardAddReportLine("You have not sent any reports yet.")
 		end
+		-- One row per report, with its words (FK.ReportRowText); a fixed one to check gets its answers
+		-- here too, and the retest queue below fills in the rest for the same row.
+		local wndList = self.wndBug:FindChild("ReportList")
+		self.tListedRows = {}
 		for _, tReport in ipairs(tReports) do
-			local strText, strTip = FK.ReportLine(tReport.id, tReport.summary, tReport.status_text or tReport.status)
-			self:WizardAddReportLine(strText, strTip)
+			local tEntry = {
+				kind = "report",
+				report_id = tReport.id,
+				quest_id = tReport.quest_id,
+				about = tReport.summary,
+				target = tReport.target,
+				category = tReport.category,
+				description = tReport.description,
+				filed = tReport.filed,
+				note = tReport.note,
+				status_text = tReport.status_text or tReport.status,
+				state = tReport.retest,
+			}
+			local wndRow = Apollo.LoadForm(self.xmlDoc, "RetestActions", wndList, self)
+			FK.FillReportRow(wndRow, wndRow:FindChild("RetestHead"), tEntry, FK.RowTextWidth(wndList))
+			self.tListedRows[tReport.id] = wndRow
+			self:RetestRowButtons(wndRow, tEntry, false)
 		end
 		-- The fixed ones to check (and, for testers, the retest beads), with their buttons.
 		self:RetestReload()

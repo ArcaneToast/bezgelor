@@ -13,7 +13,7 @@ FK.Config = {
 	DisplayName = "Bezgelor Field Kit",
 	-- What the hello says (a hello must stay a small message: docs/design/field-kit.md, "Sending").
 	ShortName = "FieldKit",
-	Version = "1.1.6",
+	Version = "1.1.7",
 
 	-- The ICComm channel the server answers on (BezgelorWorld.FieldKit.channel_name/0).
 	ChannelName = "BezgelorFieldKit",
@@ -94,22 +94,61 @@ function FK.Take(list, n)
 	return out
 end
 
--- The gap between two list rows (the rows are sized to their content, FK.FitRow).
+-- The gap between two list rows: the row ends this far under its last line (FK.LayoutRow).
 FK.RowGap = 6
+-- The padding above a row's first line.
+FK.RowPad = 2
+-- The height of one line of CRB_InterfaceSmall, used only when the client cannot size a text to
+-- its content (FK.SetRowText).
+FK.RowLineHeight = 18
 
--- Sizes a list row to its content: the bottom edge of its lowest shown control named in tNames,
--- plus the gap. Called when a row is drawn, and when a row's box opens or closes.
-function FK.FitRow(wndRow, tNames)
-	local nBottom = 0
-	for _, strName in ipairs(tNames) do
-		local wnd = wndRow:FindChild(strName)
-		if wnd and wnd:IsShown() then
-			local _, _, _, nChildBottom = wnd:GetAnchorOffsets()
-			nBottom = math.max(nBottom, nChildBottom)
+-- Sets a row's text window to tLines, one line each (already wrapped to the column), and sizes the
+-- window to them. The client sizes it with SetHeightToContentHeight, as the stock addons do
+-- (AbilityAMPs, CommDisplay); the estimate of one RowLineHeight per line is for a client without it.
+function FK.SetRowText(wndText, tLines)
+	local tParts = {}
+	for i, strLine in ipairs(tLines) do
+		tParts[i] = string.format('<P Font="CRB_InterfaceSmall" TextColor="ffd7d7d7">%s</P>', FK.Escape(strLine))
+	end
+	wndText:SetAML(table.concat(tParts))
+	if wndText.SetHeightToContentHeight then
+		wndText:SetHeightToContentHeight()
+	else
+		local nLeft, nTop, nRight = wndText:GetAnchorOffsets()
+		wndText:SetAnchorOffsets(nLeft, nTop, nRight, nTop + math.max(#tLines, 1) * FK.RowLineHeight)
+	end
+end
+
+-- Lays a row out from its lines, top to bottom. A line is { wnds = { ... } }: its shown windows
+-- share its top, and its height is the tallest of their own heights (set the text window's height
+-- with FK.SetRowText first). Each line sits FK.RowGap under the one above, and the row ends
+-- FK.RowGap under the last, so the gap to the next row is FK.RowGap. A line with nothing shown
+-- takes no room. Called when a row is drawn, and when a box or a button in it opens or closes.
+function FK.LayoutRow(wndRow, tLines)
+	local nLeft, nTop, nRight = wndRow:GetAnchorOffsets()
+	local nY = FK.RowPad
+	for _, tLine in ipairs(tLines) do
+		local nLineHeight = 0
+		for _, wnd in ipairs(tLine.wnds) do
+			if wnd and wnd:IsShown() then
+				local _, nTop2, _, nBottom = wnd:GetAnchorOffsets()
+				nLineHeight = math.max(nLineHeight, nBottom - nTop2)
+			end
+		end
+		if nLineHeight > 0 then
+			for _, wnd in ipairs(tLine.wnds) do
+				if wnd and wnd:IsShown() then
+					local nWndLeft, _, nWndRight = wnd:GetAnchorOffsets()
+					wnd:SetAnchorOffsets(nWndLeft, nY, nWndRight, nY + nLineHeight)
+				end
+			end
+			nY = nY + nLineHeight + FK.RowGap
 		end
 	end
-	local nLeft, nTop, nRight = wndRow:GetAnchorOffsets()
-	wndRow:SetAnchorOffsets(nLeft, nTop, nRight, nTop + nBottom + FK.RowGap)
+	if nY == FK.RowPad then
+		nY = nY + FK.RowGap
+	end
+	wndRow:SetAnchorOffsets(nLeft, nTop, nRight, nTop + nY)
 	local wndList = wndRow:GetParent()
 	if wndList then
 		wndList:ArrangeChildrenVert(0)

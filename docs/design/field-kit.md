@@ -315,7 +315,10 @@ the same entries remain on the Quests page and `/fk why`.
 
 ### Fixes to check (the retest queue)
 
-`hello` says how many of the account's fixed reports wait for its check (`retest_waiting`): an
+Every report row in *My reports* (the `bug.status` list, open reports too) carries the same lines as
+the News rows (see News below); a fixed report to check has its buttons on its own row, and the retest
+queue (`bug.retest`) adds the rest under *To check:*, the testers' beads and any report the list did not
+show. `hello` says how many of the account's fixed reports wait for its check (`retest_waiting`): an
 orange line on the bug page and a quiet alert on the Interface Menu entry; a `bug.status` push
 with `retest` `check` raises it while playing. *My reports* lists the reports, then `bug.retest`:
 each report to check with *Take me there*, *Works now* (`bug.confirm`) and *Still broken* (a box
@@ -340,10 +343,16 @@ parts, both read when the tab opens:
   reports*, the same `bug.confirm` and `bug.reopen`, with the same two presses for *Still broken*) and
   `works` (*fixed, you confirmed it works*, no buttons). An open report, a reopened one and one whose
   fix is not in the server yet are not listed.
-  Each row reads the report's words first (`about: status`, *fixed, please check it*); its number is in the
-  row's tooltip (*Report 63*). A report with no words of its own keeps the number at the end of the line
-  (`fixed, please check it (report 63)`), since then the number is all a tester can use. Each row is as tall as
-  its buttons and one gap (`FK.RowGap`, 6 px) and grows only while its note box is open (`FK.FitRow`).
+  Each row is a list of labelled lines in plain language (`FK.ReportRowText`, shared by News, *My reports*
+  and the retest queue): the heading (the target, the quest, creature or ability; else the category), then
+  `You wrote: "<description>"` (at most three lines, the last cut with `...`; `(no description)` when the
+  player wrote nothing), `Filed <date>`, the status (*Fixed, please check it* / *You confirmed it works*),
+  and `We said: <note>` when staff replied (at most three lines). The tooltip has the whole text and the
+  report's number (*Report 63*). The words and the buttons under them are laid out by `FK.LayoutRow`: the
+  words' height is the client's own (`SetHeightToContentHeight`, as the stock addons size a text;
+  `FK.SetRowText`, with an estimate of 18 px a line only when that call is missing), each line sits
+  `FK.RowGap` (6 px) under the one above, and the row ends `FK.RowGap` under its last line, so the gap to
+  the next row is 6 px. A row grows only while its note box is open.
 
 **Loading lines** (1.1.5). Every page that waits for a request shows a line with the stock spinner
 (`CRB_Anim_Spinner:sprAnim_SpinnerSmall`, the one the shipped marketplace forms use) and its text: *Loading.*
@@ -603,7 +612,7 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     *Settings*: saved for this account on this computer).
 21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page's first line
     is *Fixes to the problems you reported, and the latest release notes.*; the release notes come first, and under *Fixes you helped with* the
-    report reads `'<quest>': fixed, please check it` (hover it: *Report <n>*) with *Works now* and *Still broken*. Press
+    report's heading is its quest's title, then `Fixed, please check it` (hover it: *Report <n>*; in 1.1.7 its words are the lines of checklist 1.1.7) with *Works now* and *Still broken*. Press
     *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page's top line says
     *Thank you!*, and the *My reports* banner count drops. Chat `/c bug list` shows the report as confirmed.
 22. **News, still broken.** On another fixed report press *Still broken*: a box opens under the row, and the
@@ -686,3 +695,23 @@ Settings rows have space between them)
 Evidence: steps 1 to 6 test what the server and the add-on do; the client's behaviour is in the research note
 (2026-10-22-addon-channel.md, the addendum of 2026-10-23). What the client does to the channel object after a join,
 and why its metatable is gone, is not established; step 3's notes are the evidence that will settle it.
+
+## In-game checklist: 1.1.7 (what each report row says)
+
+Not yet run in the client. Install 1.1.7 (the zip replaces the folder; `/reloadui` after unpacking). The
+rows must read as the player wrote them, so a tester can recall the report without its number.
+
+1. **A report with words.** File a report from a quest and one from an ability (*Combat or an ability*), each
+   with a sentence of text. Open *Report a bug*, *My reports*: each row's first line is the quest's title or
+   the ability's name, then `You wrote: "<the sentence>"`, `Filed <today>`, `With the developers`.
+2. **A long report.** File one with a paragraph. Its `You wrote` line stops after three lines with `...`; hover
+   the row: the tooltip has the whole text and `Report <n>`.
+3. **No words.** A report with no description reads `You wrote: (no description)`; nothing is blank.
+4. **A fix to check.** On a fixed report: the row has *Works now* and *Still broken* under its words, with the
+   gap of one row's spacing (about 6 px) between the buttons and the next row. Press *Still broken*: the box
+   opens and the row grows by the box and one gap, and nothing else moves.
+5. **A staff reply.** A report the developers answered shows `We said: <reply>` after its status.
+6. **News.** The same rows under *Fixes you helped with*; `/c news` and `/c bug list` print the same facts.
+7. **Sizing.** Rows with one, two and three lines of words are as tall as their words (no empty band between the
+   words and the buttons, and no clipped line). If a row's words are clipped or leave a band, report the row and
+   its line count: that is the one place the client's own sizing is in question (`FK.SetRowText`).

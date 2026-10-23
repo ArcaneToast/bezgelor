@@ -82,7 +82,11 @@ The **Report a bug** page asks four short things:
 
 The window says your report was sent and shows its number, and shows *Sending your report...* while it
 goes. **My reports** lists your recent reports and what became
-of them, and when a report's status changes while you are playing, the Field Kit tells you.
+of them, and when a report's status changes while you are playing, the Field Kit tells you. Each
+report reads as you wrote it: its heading (the quest, creature or ability it was about), then
+`You wrote: "..."` (the tooltip has all of it), the date you filed it, its status and any reply
+from the developers (`We said:`), so you can find the thing again and try it. *News* shows the same
+lines for the fixes you helped with.
 
 It is the same report as `/c bug` ([reporting a bug](reporting-bugs.md)): the server adds where
 you are, your quest, your target and what you did last, and the same limits apply (a short wait
@@ -95,7 +99,7 @@ game's own Report a Bug message instead. It still reaches us.
 
 When a problem you reported is fixed and the fix is on the server, the **Report a bug** page
 says so in orange, and the Field Kit's entry in the Interface Menu lights up. **My reports** lists
-the report as *fixed, please check it*, with three buttons:
+the report as *fixed, please check it*, with its words above three buttons:
 
 - **Take me there**: a pin on your map and the arrow to the quest;
 - **Works now**: closes the report; we send you a short thank-you mail;

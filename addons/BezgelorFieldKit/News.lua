@@ -27,8 +27,9 @@ function FK.NoteTextWidth(strText)
 	return Apollo.GetTextWidth("CRB_InterfaceSmall", strText)
 end
 
--- Returns the text to show and whether it was cut. fnWidth(text) is the width in pixels.
-function FK.ClipText(strText, nWidth, nLines, fnWidth)
+-- Wraps strText into lines at most nWidth pixels wide (fnWidth(text) measures one). At most nLines
+-- are kept; a cut text ends with "..." on its last line. Returns the lines and whether it was cut.
+function FK.WrapLines(strText, nWidth, nLines, fnWidth)
 	local tLines, strCurrent = {}, ""
 	for strWord in string.gmatch(strText or "", "%S+") do
 		local strTry = strCurrent == "" and strWord or (strCurrent .. " " .. strWord)
@@ -43,7 +44,7 @@ function FK.ClipText(strText, nWidth, nLines, fnWidth)
 		tLines[#tLines + 1] = strCurrent
 	end
 	if #tLines <= nLines then
-		return table.concat(tLines, "\n"), false
+		return tLines, false
 	end
 	local tKept = {}
 	for i = 1, nLines do
@@ -55,7 +56,13 @@ function FK.ClipText(strText, nWidth, nLines, fnWidth)
 		strLast = strLast:gsub("[\128-\191]*.$", "")
 	end
 	tKept[nLines] = strLast .. "..."
-	return table.concat(tKept, "\n"), true
+	return tKept, true
+end
+
+-- Returns the text to show, one line per "\n", and whether it was cut (FK.WrapLines).
+function FK.ClipText(strText, nWidth, nLines, fnWidth)
+	local tKept, bCut = FK.WrapLines(strText, nWidth, nLines, fnWidth)
+	return table.concat(tKept, "\n"), bCut
 end
 
 function FieldKit:NewsInit()
@@ -74,8 +81,15 @@ function FieldKit:NewsSetHint(strText)
 	self.wndNews:FindChild("NewsHint"):SetText(strText or self.strNewsMessage or kstrNewsHint)
 end
 
--- The parts of a fix row that set its height (NewsFixRow in FieldKit.xml): the note box is one of them.
-local ktFixRowParts = { "NewsFixHead", "WorksBtn", "BrokenBtn", "NoteBox" }
+-- A fix row's lines, top to bottom (NewsFixRow in FieldKit.xml): the words, the two answers, the
+-- note box (shown only while Still broken is being answered).
+local function newsRowLines(wndRow)
+	return {
+		{ wnds = { wndRow:FindChild("NewsFixHead") } },
+		{ wnds = { wndRow:FindChild("WorksBtn"), wndRow:FindChild("BrokenBtn") } },
+		{ wnds = { wndRow:FindChild("NoteBox") } },
+	}
+end
 
 -- The page: the release notes first, then the fixes you helped with.
 function FieldKit:NewsDraw(tReply)
@@ -112,10 +126,7 @@ function FieldKit:NewsDraw(tReply)
 	local nChecks = 0
 	for _, tFix in ipairs(tData.fixes or {}) do
 		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsFixRow", wndList, self)
-		local strText, strTip = FK.ReportLine(tFix.report_id, tFix.about, tFix.status_text)
-		wndRow:FindChild("NewsFixHead"):SetText(strText)
-		wndRow:FindChild("NewsFixHead"):SetTooltip(strTip)
-		wndRow:SetTooltip(strTip)
+		FK.FillReportRow(wndRow, wndRow:FindChild("NewsFixHead"), tFix, FK.RowTextWidth(wndList))
 		local bCheck = tFix.state == "check"
 		for _, strName in ipairs({ "WorksBtn", "BrokenBtn" }) do
 			local wndBtn = wndRow:FindChild(strName)
@@ -123,7 +134,7 @@ function FieldKit:NewsDraw(tReply)
 			wndBtn:Show(bCheck)
 		end
 		wndRow:FindChild("NoteBox"):Show(false)
-		FK.FitRow(wndRow, ktFixRowParts)
+		FK.LayoutRow(wndRow, newsRowLines(wndRow))
 		if bCheck then
 			nChecks = nChecks + 1
 		end
@@ -166,7 +177,7 @@ function FieldKit:OnNewsBroken(wndHandler, wndControl)
 	local wndNote = wndControl:GetParent():FindChild("NoteBox")
 	if not wndNote:IsShown() then
 		wndNote:Show(true)
-		FK.FitRow(wndControl:GetParent(), ktFixRowParts)
+		FK.LayoutRow(wndControl:GetParent(), newsRowLines(wndControl:GetParent()))
 		wndNote:SetFocus()
 		wndControl:SetText("Send")
 		return
