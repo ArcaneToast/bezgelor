@@ -197,6 +197,16 @@ defmodule BezgelorProtocol.Connection do
     handle_cast({:send_packet, opcode, payload}, state)
   end
 
+  # A sustained flood over the rate limits (BezgelorProtocol.RateLimit, :reject mode):
+  # stop normally, so terminate/2 runs the logout path.
+  def handle_info({:disconnect, :packet_flood}, state) do
+    Logger.warning(
+      "[#{server_name(state.connection_type)}] Disconnecting client: packet flood (#{state.session_data[:client_addr]})"
+    )
+
+    {:stop, :normal, disconnect_reason(state, :packet_flood)}
+  end
+
   # Admin kick/ban from the portal: stop normally so terminate/2 runs the logout
   # path (quest/position persistence, despawn, session cleanup).
   def handle_info({:disconnect, reason}, state) do
@@ -752,7 +762,9 @@ defmodule BezgelorProtocol.Connection do
         {:ok, state}
 
       handler ->
-        result = handler.handle(payload, state)
+        # Per-family rate limits (BezgelorProtocol.RateLimit); the wrappers pass and
+        # their handlers count the message inside.
+        result = BezgelorProtocol.RateLimit.guard(state, opcode_atom, &handler.handle(payload, &1))
         elapsed_us = System.monotonic_time(:microsecond) - start_time
         elapsed_ms = elapsed_us / 1000
 
