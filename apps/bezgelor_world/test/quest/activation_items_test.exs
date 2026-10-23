@@ -19,6 +19,7 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.PacketWriter
   alias BezgelorWorld.Handler.ItemUseHandler
+  alias BezgelorWorld.Inventory
   alias BezgelorWorld.Quest.{Info, MemoryStore}
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -26,6 +27,8 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
   @item 12_444
   @spell 26_663
   @giver 17_402
+  # An item with no use spell and no quest: a filler for the bags.
+  @filler 17_581
   @shacks [17_397, 17_398, 17_399]
 
   @pos {1000.0, -800.0, 1000.0}
@@ -140,6 +143,16 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
       end)
 
     guid
+  end
+
+  # Puts items with no use spell and no quest into the bags until they are full.
+  defp fill_bags(character_id, model \\ nil) do
+    model = model || Inventory.load(character_id)
+
+    case Inventory.create(model, @filler, 1, :loot) do
+      {:ok, model} -> fill_bags(character_id, model)
+      {:error, :item_inventory_full} -> {:ok, _} = Inventory.commit(model)
+    end
   end
 
   defp bag_items(character_id), do: BezgelorDb.Inventory.get_items(character_id, :bag)
@@ -281,6 +294,21 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
     assert MemoryStore.dump(character.id).quests[@quest].state == 2
     # The grenade is a quest clicky: using it costs nothing.
     assert item_count(character.id, @item) == 1
+  end
+
+  test "a quest whose supplied item the bags cannot hold is refused, and nothing is accepted", %{
+    character: character,
+    zone: zone,
+    guid: guid
+  } do
+    spawn_creature(zone, @giver, offset(@pos, 1))
+    fill_bags(character.id)
+
+    Instance.quest_accept(zone, guid, @quest)
+    Process.sleep(300)
+
+    assert item_count(character.id, @item) == 0
+    refute MemoryStore.dump(character.id) |> get_in([:quests, @quest])
   end
 
   test "an item the quest pushes or a CollectItem objective asks for is not supplied" do

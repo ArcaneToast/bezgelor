@@ -96,14 +96,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def accept(info, quest_id, location, ctx, bag_index \\ 0)
 
   def accept(info, quest_id, @no_item, ctx, _bag_index),
-    do: run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
+    do: accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
 
   def accept(info, quest_id, location, ctx, bag_index) do
     case starter_item(info, location, bag_index) do
       %{item_id: item_id} ->
         item = %{item_id: item_id, quest2_id_activation: BezgelorData.Store.item_quest_activation(item_id)}
         check = info |> check_ctx(ctx) |> Map.put(:item, item)
-        run(info, :accept, quest_id, QuestLog.accept(log(info), quest_id, check))
+        accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check))
 
       nil ->
         Logger.warning(
@@ -191,6 +191,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp turn_in(info, quest_id, op, result),
     do: atomically(info, quest_id, fn -> run(info, op, quest_id, result) end)
 
+  # The same for an accept: the items it pushes and supplies must fit (QuestLog.add cannot see the
+  # bags). Refused, the quest is not taken; accepted anyway, the quest would be missing the item
+  # its objectives need (bez-d1b: quest 4951 accepted with the bags full, item 12635 never given).
+  defp accept_run(info, quest_id, {:ok, _log, events} = result) do
+    if rewards_fit?(info, events),
+      do: run(info, :accept, quest_id, result),
+      else: refused_full(info, quest_id, :accept)
+  end
+
+  defp accept_run(info, quest_id, result), do: run(info, :accept, quest_id, result)
+
   # Whether the bags hold every item the turn-in gives: what it takes back (the pushed quest items)
   # leaves first, then each item reward goes in, stacking onto existing stacks before it takes a
   # free slot, as the real grants will (`Quest.ItemRewards`).
@@ -204,10 +215,13 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
             {:cont, Inventory.remove_count(model, item_id, count, :quest)}
 
           {kind, item_id, count}, model when kind in [:item, :push_item] and count > 0 ->
-            case Inventory.create(model, item_id, count, :quest) do
-              {:ok, model} -> {:cont, model}
-              {:error, :item_inventory_full} -> {:halt, :full}
-            end
+            fit_create(model, item_id, count)
+
+          # A supplied item is given only when the player does not hold one (ItemRewards).
+          {:supply_item, item_id, count}, model when count > 0 ->
+            if Inventory.item_count(model, item_id) > 0,
+              do: {:cont, model},
+              else: fit_create(model, item_id, count)
 
           _event, model ->
             {:cont, model}
@@ -223,7 +237,16 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       true
   end
 
-  defp item_event?({:item, _item_id, count}), do: count > 0
+  defp fit_create(model, item_id, count) do
+    case Inventory.create(model, item_id, count, :quest) do
+      {:ok, model} -> {:cont, model}
+      {:error, :item_inventory_full} -> {:halt, :full}
+    end
+  end
+
+  defp item_event?({kind, _item_id, count}) when kind in [:item, :push_item, :supply_item],
+    do: count > 0
+
   defp item_event?(_event), do: false
 
   defp refused_full(info, quest_id, op) do

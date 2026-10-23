@@ -1567,6 +1567,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   remembers. If retail mailed, the alternative is to mail the reward and say "Your bags are full: <item> was sent
   to your mailbox" (bez-8yc).
 
+- **A quest accept whose pushed items, or quest-gated items it supplies, do not fit the bags is refused the same
+  way: ServerGenericError ItemInventoryFull, and the quest is not taken.** NexusForever refuses it
+  (`QuestManager.QuestAdd`, the TODO in `QuestLog.add`). Accepted anyway, the quest would be missing the item its
+  objectives need: in the 2026-10-22 Exile esper run (bot3) quests 4951, 3769, 4743 and 4982 were accepted and their
+  items (12635, 6938, 12444, 12689) were absent at the same second. The bags' state at each accept is not in the
+  report, so full bags are the cause the test reproduces, not one the run measured. Same fit rule as the turn-in
+  (`Zone.PlayerQuests` `accept_run/3`, event `quest.turn_in_refused`). Status: designed, a guess (the refusal is
+  NexusForever's behaviour, not footage).
+
 - **Quest starter drops: an item that starts a quest drops from the creature the quest names or an archived
   page sees dropping it, once, while the quest is not taken.** 131 quests have a starter item (Quest2
   `preq_item` whose Item2 `quest2IdActivation` is the quest) and no creature gives them; the item is the
