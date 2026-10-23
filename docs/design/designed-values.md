@@ -1651,6 +1651,23 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   or max(radius, **20**) when that is 0. Basis: the real trigger volumes are in
   map files we don't have. Where: `quest/objective_rules.ex` `@min_radius`,
   `@min_height`. Status: designed, ask for client feedback.
+- **A quest foe the player's own side cannot fight turns hostile while its kill objective is active**
+  (bez-wcfo, 2026-10-23). While a player has a quest of one side (Quest2 `questPlayerFactionEnum` 0 or 1) whose
+  kill objective (types 2, 8, 15, 16, 46) is active (Accepted, unfinished, no sequential step before it
+  waiting), every live unit in the zone of a creature that objective counts, which the player could not fight
+  (`Faction.units_hostile?/2`) and which is no service NPC, takes Faction2 **218** "Hates Player" (its spawn
+  definition and entity; ServerEntityFaction to its viewers) and, within **30** units of the player, starts its
+  fight with that player. It stays so until it dies and takes its own faction back at its respawn, unless a
+  player in the zone still needs it turned. "The Face of Justice" (6591): Pyrius Octavian 51440 ("Q6591 Combat
+  Evil Guy - Script Spawned", Faction2 170 "Dominion NPC", Beloved to Dominion players) turns when the
+  confrontation (objective 16170) is done. Basis: the creature's own row says it was a script's combat copy and
+  the quest asks for the kill; 218 is the client's own hostile faction (its rows: level 0 towards 165, the
+  players' parent; no player row names it, so players see it as attackable); the captures show retail spawning
+  units on a faction other than their Creature2 row (Air Bursterbot 53057: 218 captured on 170). Which faction
+  and moment the retail script used is not known. Of the level 1-15 quests only 6591 is in the levelling scope;
+  3012, 3555, 3752 and 3834 (untitled rows) and 3731 (a test quest) have the same shape. A quest for both sides
+  is left alone. Where: `quest/foes.ex`, `zone/quest_foes.ex`. Status: designed (client check: Pyrius's name
+  turns red after the confrontation and he attacks).
 - **EnterZone (17) is done on arrival in the WorldZone its `data` names, never at
   its marker; the marker counts only when `data` names no WorldZone.** NexusForever
   reads `data` as the zone id ("data = ZoneId") and credits it on the zone change, and
