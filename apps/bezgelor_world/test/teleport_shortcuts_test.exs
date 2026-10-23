@@ -258,6 +258,73 @@ defmodule BezgelorWorld.TeleportShortcutsTest do
     end
   end
 
+  describe "escorts and tours (bez-yvb, the owner's retest of 2026-10-22)" do
+    alias BezgelorWorld.Escorts
+
+    test "quest: a giver's spawn designed for another quest is the last choice" do
+      # "Deciphering the Unknown" (6878) starts with "Escort Calidor", from his captured spawn. The
+      # designed Calidors at the hand-ins of 6880 and 6881 are nearer to most of Ellevar: `go` took
+      # the owner to the first, 260 m from where the escort starts.
+      {:ok, route} = Escorts.route(12_598)
+
+      for from <- [{-5635.4, -982.2, -866.3}, {-3126.0, -943.9, -2420.0}] do
+        assert {:go, location, "To Calidor Antevian" <> _, _} =
+                 Shortcuts.run(["quest", "6878"], %{world_id: 22, entity: %{position: from}})
+
+        assert horizontal(location.position, hd(route.points)) <= Escorts.start_range()
+      end
+    end
+
+    test "next: an escort or a watch where its unit's route starts (a watch: ends), a ride at its vehicle" do
+      routes = BezgelorData.Store.escort_routes()
+      assert length(routes) == 20
+
+      for %{kind: kind, objective_id: objective_id, quest_id: quest_id, world_id: world_id} <-
+            routes do
+        {:ok, info} = Info.get(quest_id)
+        index = Enum.find_index(info.objectives, &(&1.id == objective_id))
+
+        # Every objective before it done, as when a player reaches it.
+        objectives =
+          for {o, i} <- Enum.with_index(info.objectives),
+              do: if(i < index, do: Info.max_progress(o), else: 0)
+
+        log = %{
+          quest_id => %{id: quest_id, state: 1, flags: 2, objectives: objectives, reset: nil}
+        }
+
+        far = {5_000.0, -900.0, 5_000.0}
+        snap = {:ok, %{log: %QuestLog{quests: log}, position: far, world_id: world_id}}
+
+        assert {:go, location, text, _} =
+                 Shortcuts.run(
+                   ["next", "#{quest_id}"],
+                   %{world_id: world_id, entity: %{position: far}}, snapshot: snap),
+               "#{quest_id}"
+
+        assert location.world_id == world_id
+
+        case {kind, Escorts.route(objective_id)} do
+          {"ride", :error} ->
+            vehicle = Escorts.ride_vehicle(objective_id)
+            {:ok, %{at: at}} = BezgelorData.Store.get_vehicle_route(vehicle)
+
+            assert horizontal(location.position, List.to_tuple(at)) <=
+                     BezgelorWorld.Zone.VehicleSeats.board_range(vehicle),
+                   "#{quest_id}/#{objective_id}: #{text}"
+
+          {"watch", {:ok, route}} ->
+            assert horizontal(location.position, List.last(route.points)) <= Escorts.watch_range(),
+                   "#{quest_id}/#{objective_id}: #{text}"
+
+          {"escort", {:ok, route}} ->
+            assert horizontal(location.position, hd(route.points)) <= Escorts.start_range(),
+                   "#{quest_id}/#{objective_id}: #{text}"
+        end
+      end
+    end
+  end
+
   test "anything else is the usage" do
     assert {:say, [usage], _} = Shortcuts.run([], session())
     assert usage == Shortcuts.usage()

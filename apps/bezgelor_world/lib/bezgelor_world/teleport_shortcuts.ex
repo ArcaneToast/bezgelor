@@ -9,14 +9,15 @@ defmodule BezgelorWorld.TeleportShortcuts do
       (`BezgelorWorld.DesignedSpawns`). A name is a case-insensitive substring of the creature's name; an id
       is exact. Several different names match: a numbered list (at most 8), and `npc <number>` picks one.
     * `quest <quest id or title words>` - the quest's giver, from the same Creature2 quest lists the server
-      uses to decide who offers a quest (`BezgelorWorld.Quest.Relations`), the designed spawns included. A
-      quest no creature gives (an item or a communicator call starts it) is said so, and the player goes to
+      uses to decide who offers a quest (`BezgelorWorld.Quest.Relations`), the designed spawns included (a
+      spawn designed for another quest only when the giver has no other). A quest no creature gives (an item or a communicator call starts it) is said so, and the player goes to
       the first place its objectives or its receiver name instead.
     * `next [quest id or title words]` - the next step of that quest, or with none of the tracked quest (else
       the first active one): the map marker of its first
       unfinished objective (`worldLocationsIdIndicator`, then the QuestDirection places), else the nearest
-      spawn of the objective's target (`BezgelorWorld.Quest.ObjectiveRules.matches?/3`); a finished quest goes to
-      its receiver.
+      spawn of the objective's target (`BezgelorWorld.Quest.ObjectiveRules.matches?/3`); an escort or a watch
+      where its unit's route starts (a watch: ends), a ride at its quest vehicle (`BezgelorWorld.Escorts`); a
+      finished quest goes to its receiver.
 
   The player lands 2 units in front of the spawn, facing it. A list is kept per connection in the session
   (`:tp_offered`) for five minutes.
@@ -30,7 +31,7 @@ defmodule BezgelorWorld.TeleportShortcuts do
   alias BezgelorData.{Names, Store}
   alias BezgelorProtocol.Teleport
   alias BezgelorWorld.BugReport.Context
-  alias BezgelorWorld.DesignedSpawns
+  alias BezgelorWorld.{DesignedSpawns, Escorts}
   alias BezgelorWorld.PlayerCommands
   alias BezgelorWorld.Quest.{Communicator, Info, ObjectiveRules, QuestLog, Relations}
 
@@ -281,7 +282,7 @@ defmodule BezgelorWorld.TeleportShortcuts do
     {:ok, info} = Info.get(quest_id)
     title = quoted(Context.quest_title(quest_id), quest_id)
     givers = Relations.givers(quest_id)
-    giver_spawns = if givers == [], do: [], else: spawns_of(MapSet.new(givers))
+    giver_spawns = if givers == [], do: [], else: own_spawns(spawns_of(MapSet.new(givers)), quest_id)
 
     if giver_spawns != [] do
       {spawn, _} = nearest(giver_spawns, me)
@@ -300,6 +301,18 @@ defmodule BezgelorWorld.TeleportShortcuts do
         :none ->
           {:say, ["#{title} #{how}, and I do not know a place to take you."], session}
       end
+    end
+  end
+
+  # A giver's spawns that stand for this quest: the captured ones and those designed for it. A spawn
+  # designed for another quest (`designed_spawns.json` `quest_id`: Calidor Antevian at the hand-ins of
+  # 6880 and 6881) is a way there only when the giver has no other: "Deciphering the Unknown" (6878)
+  # starts with "Escort Calidor", whose route starts at his captured spawn, 260 m from the nearer
+  # of those two (bez-yvb).
+  defp own_spawns(spawns, quest_id) do
+    case Enum.filter(spawns, &(&1.for_quest in [nil, quest_id])) do
+      [] -> spawns
+      own -> own
     end
   end
 
@@ -467,6 +480,51 @@ defmodule BezgelorWorld.TeleportShortcuts do
   # {:ok, location, label} for an objective: its map markers, then the QuestDirection places, then the
   # nearest spawn of its target.
   defp objective_place(objective, me) do
+    case route_place(objective, me) do
+      :none -> marker_or_target_place(objective, me)
+      found -> found
+    end
+  end
+
+  # An escort or a watch (BezgelorWorld.Escorts) starts where its unit's route starts (a watch: where
+  # it ends), within `Escorts.start_range/0` (`watch_range/0`) of it, not at the objective's marker,
+  # which is where the escort ends ("Escort Calidor", 12598: the excavation site, 250 m from where he
+  # sets off). A ride starts at its quest vehicle (`Escorts.ride_vehicle/1`).
+  defp route_place(%{id: id}, me) when is_integer(id) do
+    case Escorts.route(id) do
+      {:ok, route} ->
+        {:ok, route_start(route), "where #{creature_name(route.creature_id)}'s #{route.kind} starts (#{place(route.world_id, nil)})"}
+
+      :error ->
+        with vehicle when is_integer(vehicle) <- Escorts.ride_vehicle(id),
+             [_ | _] = spawns <- spawns_of(MapSet.new([vehicle])) do
+          {spawn, _} = nearest(spawns, me)
+          {:ok, in_front(spawn), "#{creature_name(vehicle)} (#{place(spawn.world_id, spawn.area_id)})"}
+        else
+          _ -> :none
+        end
+    end
+  end
+
+  defp route_place(_objective, _me), do: :none
+
+  # Behind an escort's first point, facing along the route; a watch's last point, facing back along it.
+  defp route_start(%{kind: kind, points: points, world_id: world_id}) do
+    [{x, y, z} = at, {nx, _, nz} | _] = if kind == :watch, do: Enum.reverse(points), else: points
+    {dx, dz} = {nx - x, nz - z}
+    len = max(:math.sqrt(dx * dx + dz * dz), 0.001)
+    {ux, uz} = {dx / len, dz / len}
+    position = if kind == :watch, do: at, else: {x - ux * @front, y, z - uz * @front}
+
+    %{
+      world_id: world_id,
+      zone_id: nil,
+      position: position,
+      rotation: {normalise(:math.atan2(-ux, -uz)), 0.0, 0.0}
+    }
+  end
+
+  defp marker_or_target_place(objective, me) do
     markers = Map.get(objective, :locations, []) ++ Map.get(objective, :direction, [])
 
     case marker_place(markers, me) do
@@ -678,7 +736,7 @@ defmodule BezgelorWorld.TeleportShortcuts do
       for {world_id, defs} <- DesignedSpawns.all(),
           d <- defs,
           MapSet.member?(ids, d.creature_id) do
-        spawn(world_id, d)
+        %{spawn(world_id, d) | for_quest: Map.get(d, :quest_id)}
       end
 
     captured ++ designed
@@ -696,7 +754,9 @@ defmodule BezgelorWorld.TeleportShortcuts do
       world_id: world_id,
       position: List.to_tuple(Enum.map(s.position, &(&1 * 1.0))),
       yaw: yaw,
-      area_id: Map.get(s, :area_id) || 0
+      area_id: Map.get(s, :area_id) || 0,
+      # The quest a designed spawn was placed for (`own_spawns/2`); nil for a captured one.
+      for_quest: nil
     }
   end
 
