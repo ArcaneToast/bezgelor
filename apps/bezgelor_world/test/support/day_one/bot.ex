@@ -3539,7 +3539,12 @@ defmodule BezgelorWorld.DayOne.Bot do
       {s, _} = Clock.within(:recover, fn -> pump(s, 500) end)
       await_alive(s, waited + 500)
     else
-      s
+      if waited > 0 do
+        state = if dead?(s), do: "still dead", else: "alive"
+        note(s, "death: #{state} after #{div(waited, 1000)} s of waiting")
+      else
+        s
+      end
     end
   end
 
@@ -3826,6 +3831,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       # Nothing hostile left beside the body: Wake Here, half the health, on the spot.
       not hostile_near_body?(s) ->
         s = %{s | rez_since: nil, woke: {s.world, s.position}}
+        s = note(s, "death: Wake Here after #{div(waited, 1000)} s at the body")
         send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_wake_here))
 
       # Still something hostile there after the wait: the Holo-Crypt, away from it. Waking at the
@@ -3839,6 +3845,11 @@ defmodule BezgelorWorld.DayOne.Bot do
             report: Report.count(s.report, :holocrypt_wakes)
         }
 
+        s =
+          note(
+            s,
+            "death: Holo-Crypt after #{div(waited, 1000)} s, hostile creatures still near the body"
+          )
         send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, @rez_holocrypt))
 
       true ->
@@ -3853,37 +3864,40 @@ defmodule BezgelorWorld.DayOne.Bot do
   @rest_below 0.7
   @rest_until 0.92
 
+  # Each rest is noted with its health, its length and why it stopped, so the time a
+  # character spends getting its health back can be split by cause in a report.
   defp rest_up(s) do
-    if hp_fraction(s) < @rest_below and not dead?(s),
-      do: Clock.within(:recover, fn -> rest_loop(s, hp_fraction(s), 0) end),
-      else: s
+    if hp_fraction(s) < @rest_below and not dead?(s) do
+      hp0 = hp_fraction(s)
+      started = now_ms()
+      {s, why} = Clock.within(:recover, fn -> rest_loop(s, hp0, 0) end)
+      secs = div(now_ms() - started, 1000)
+      note(s, "rest #{pct(hp0)} to #{pct(hp_fraction(s))} in #{secs} s, stopped: #{why}")
+    else
+      s
+    end
   end
 
   defp rest_loop(s, last, n) do
     hp = hp_fraction(s)
 
     cond do
-      hp >= @rest_until ->
-        s
-
-      n >= 90 ->
-        s
-
-      dead?(s) ->
-        s
-
-      n > 0 and hp < last - 0.01 ->
-        s
-
-      attacker_of_mine(s) != nil ->
-        s
-
-      true ->
-        s = rest_heal(s)
-        {s, _} = pump(s, 1_000)
-        rest_loop(s, hp, n + 1)
+      hp >= @rest_until -> {s, :healed}
+      n >= 90 -> {s, :cap_90_s}
+      dead?(s) -> {s, :dead}
+      n > 0 and hp < last - 0.01 -> {s, :hit}
+      attacker_of_mine(s) != nil -> {s, :attacker}
+      true -> rest_step(s, hp, n)
     end
   end
+
+  defp rest_step(s, hp, n) do
+    s = rest_heal(s)
+    {s, _} = pump(s, 1_000)
+    rest_loop(s, hp, n + 1)
+  end
+
+  defp pct(fraction), do: "#{round(fraction * 100)}%"
 
   # Resting with a heal at hand: the classes that have one cast it (a Focus cost) rather than wait
   # for the 2% a second the body regenerates.
