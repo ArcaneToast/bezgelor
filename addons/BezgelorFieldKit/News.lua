@@ -1,11 +1,12 @@
 -----------------------------------------------------------------------------------------------
 -- Bezgelor Field Kit: the News tab.
 --
--- Two parts, both from the server's `news` request (BezgelorWorld.BugReport.News, also `/c news`):
+-- Two parts, both from the server's `news` request (BezgelorWorld.BugReport.News, also `/c news`),
+-- the release notes first:
+--   * the latest release notes, in plain language, newest first;
 --   * the fixes you helped with: your bug reports whose fix is in the server now. Works now
 --     confirms it (bug.confirm); Still broken reopens it with your words (bug.reopen), the same
---     requests and the same two presses as the retest queue in My reports (Retest.lua);
---   * the latest release notes, in plain language, newest first.
+--     requests and the same two presses as the retest queue in My reports (Retest.lua).
 -----------------------------------------------------------------------------------------------
 
 require "Apollo"
@@ -73,6 +74,10 @@ function FieldKit:NewsSetHint(strText)
 	self.wndNews:FindChild("NewsHint"):SetText(strText or self.strNewsMessage or kstrNewsHint)
 end
 
+-- The parts of a fix row that set its height (NewsFixRow in FieldKit.xml): the note box is one of them.
+local ktFixRowParts = { "NewsFixHead", "WorksBtn", "BrokenBtn", "NoteBox" }
+
+-- The page: the release notes first, then the fixes you helped with.
 function FieldKit:NewsDraw(tReply)
 	local wndList = self.wndNews:FindChild("NewsList")
 	wndList:DestroyChildren()
@@ -82,27 +87,6 @@ function FieldKit:NewsDraw(tReply)
 	end
 	self:NewsSetHint()
 	local tData = tReply.data or {}
-
-	self:NewsAddHeading("Fixes you helped with")
-	local nChecks = 0
-	for _, tFix in ipairs(tData.fixes or {}) do
-		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsFixRow", wndList, self)
-		wndRow:FindChild("NewsFixHead"):SetText(string.format("%s. %s: %s", tostring(tFix.report_id), tFix.about or "?", tFix.status_text or ""))
-		local bCheck = tFix.state == "check"
-		for _, strName in ipairs({ "WorksBtn", "BrokenBtn" }) do
-			local wndBtn = wndRow:FindChild(strName)
-			wndBtn:SetData(tFix)
-			wndBtn:Show(bCheck)
-		end
-		wndRow:FindChild("NoteBox"):Show(false)
-		if bCheck then
-			nChecks = nChecks + 1
-		end
-	end
-	if #(tData.fixes or {}) == 0 then
-		self:NewsAddLine("None are waiting. A problem you reported appears here once its fix is in the server.")
-	end
-	self:RetestSetWaiting(nChecks)
 
 	self:NewsAddHeading("Release notes")
 	local nWidth = wndList:GetWidth() or 0
@@ -123,6 +107,31 @@ function FieldKit:NewsDraw(tReply)
 	if #(tData.notes or {}) == 0 then
 		self:NewsAddLine("No release notes yet.")
 	end
+
+	self:NewsAddHeading("Fixes you helped with")
+	local nChecks = 0
+	for _, tFix in ipairs(tData.fixes or {}) do
+		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsFixRow", wndList, self)
+		local strText, strTip = FK.ReportLine(tFix.report_id, tFix.about, tFix.status_text)
+		wndRow:FindChild("NewsFixHead"):SetText(strText)
+		wndRow:FindChild("NewsFixHead"):SetTooltip(strTip)
+		wndRow:SetTooltip(strTip)
+		local bCheck = tFix.state == "check"
+		for _, strName in ipairs({ "WorksBtn", "BrokenBtn" }) do
+			local wndBtn = wndRow:FindChild(strName)
+			wndBtn:SetData(tFix)
+			wndBtn:Show(bCheck)
+		end
+		wndRow:FindChild("NoteBox"):Show(false)
+		FK.FitRow(wndRow, ktFixRowParts)
+		if bCheck then
+			nChecks = nChecks + 1
+		end
+	end
+	if #(tData.fixes or {}) == 0 then
+		self:NewsAddLine("None are waiting. A problem you reported appears here once its fix is in the server.")
+	end
+	self:RetestSetWaiting(nChecks)
 	wndList:ArrangeChildrenVert(0)
 end
 
@@ -157,6 +166,7 @@ function FieldKit:OnNewsBroken(wndHandler, wndControl)
 	local wndNote = wndControl:GetParent():FindChild("NoteBox")
 	if not wndNote:IsShown() then
 		wndNote:Show(true)
+		FK.FitRow(wndControl:GetParent(), ktFixRowParts)
 		wndNote:SetFocus()
 		wndControl:SetText("Send")
 		return

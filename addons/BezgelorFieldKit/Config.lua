@@ -93,3 +93,25 @@ function FK.Take(list, n)
 	end
 	return out
 end
+
+-- The gap between two list rows (the rows are sized to their content, FK.FitRow).
+FK.RowGap = 6
+
+-- Sizes a list row to its content: the bottom edge of its lowest shown control named in tNames,
+-- plus the gap. Called when a row is drawn, and when a row's box opens or closes.
+function FK.FitRow(wndRow, tNames)
+	local nBottom = 0
+	for _, strName in ipairs(tNames) do
+		local wnd = wndRow:FindChild(strName)
+		if wnd and wnd:IsShown() then
+			local _, _, _, nChildBottom = wnd:GetAnchorOffsets()
+			nBottom = math.max(nBottom, nChildBottom)
+		end
+	end
+	local nLeft, nTop, nRight = wndRow:GetAnchorOffsets()
+	wndRow:SetAnchorOffsets(nLeft, nTop, nRight, nTop + nBottom + FK.RowGap)
+	local wndList = wndRow:GetParent()
+	if wndList then
+		wndList:ArrangeChildrenVert(0)
+	end
+end

@@ -57,17 +57,19 @@ end
 -- My reports: the list, and the queue under it
 -----------------------------------------------------------------------------------------------
 
+-- The parts of a retest row that set its height (RetestActions in FieldKit.xml).
+local ktRetestRowParts = { "TakeBtn", "WorksBtn", "BrokenBtn", "SetupBtn", "NoteBox", "TeleportBtn" }
+
 function FieldKit:RetestDraw(tEntries, bTeleport)
 	local wndList = self.wndBug:FindChild("ReportList")
 	local nChecks = 0
 	for _, tEntry in ipairs(tEntries or {}) do
-		local strHead
 		if tEntry.kind == "bead" then
-			strHead = string.format("%s: %s", tEntry.about or "?", tEntry.status_text or "")
+			self:WizardAddReportLine(string.format("%s: %s", tEntry.about or "?", tEntry.status_text or ""))
 		else
-			strHead = string.format("%s. %s: %s", tostring(tEntry.report_id), tEntry.about or "?", tEntry.status_text or "")
+			local strHead, strTip = FK.ReportLine(tEntry.report_id, tEntry.about, tEntry.status_text)
+			self:WizardAddReportLine(strHead, strTip)
 		end
-		self:WizardAddReportLine(strHead)
 		if tEntry.note then
 			self:WizardAddReportLine("   " .. tEntry.note)
 		end
@@ -82,6 +84,7 @@ function FieldKit:RetestDraw(tEntries, bTeleport)
 		wndRow:FindChild("BrokenBtn"):Show(bMine)
 		wndRow:FindChild("SetupBtn"):Show(type(tEntry.setup_plan) == "table")
 		wndRow:FindChild("TeleportBtn"):Show(bTeleport == true and tEntry.quest_id ~= nil)
+		FK.FitRow(wndRow, ktRetestRowParts)
 		if bMine then
 			nChecks = nChecks + 1
 		end
@@ -143,6 +146,7 @@ function FieldKit:OnRetestBroken(wndHandler, wndControl)
 	local wndNote = wndRow:FindChild("NoteBox")
 	if not wndNote:IsShown() then
 		wndNote:Show(true)
+		FK.FitRow(wndRow, ktRetestRowParts)
 		wndNote:SetFocus()
 		wndControl:SetText("Send")
 		return
@@ -158,6 +162,7 @@ function FieldKit:OnRetestBroken(wndHandler, wndControl)
 			or ((tReply.error and tReply.error.message) or "That could not be saved."))
 		if tReply.ok then
 			wndNote:Show(false)
+			FK.FitRow(wndRow, ktRetestRowParts)
 			self:RetestSetWaiting(math.max((self.nRetestWaiting or 1) - 1, 0))
 		else
 			wndControl:Enable(true)

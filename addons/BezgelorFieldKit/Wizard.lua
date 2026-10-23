@@ -466,7 +466,7 @@ function FieldKit:WizardSend()
 	self:RequestLoading(self.wndBug:FindChild("SendLine"), "Sending your report", "bug.submit", tArgs, function(tReply)
 		tBug.bSending = false
 		if tReply.ok then
-			self:WizardDone(string.format("Your report is number %s. The developers will read it, and we will send you an in-game mail when we have looked at it.",
+			self:WizardDone(string.format("Your report was sent. Its number is %s. The developers will read it, and we will send you an in-game mail when we have looked at it.",
 				tostring(tReply.data and tReply.data.report_id or "?")))
 		else
 			local tError = tReply.error or {}
@@ -514,11 +514,27 @@ end
 -- Your reports and their news
 -----------------------------------------------------------------------------------------------
 
-function FieldKit:WizardAddReportLine(strText)
+-- A report's line in a list: its words first (what it is about, then its status), and its number in
+-- the tooltip ("Report 63"). A report with no words of its own keeps the number on the line, last:
+-- then the number is the only thing a tester can use. Returns the line and its tooltip.
+function FK.ReportLine(nId, strAbout, strStatus)
+	local strTip = "Report " .. tostring(nId)
+	strStatus = strStatus or ""
+	if strAbout and strAbout:match("%S") then
+		return strAbout .. ": " .. strStatus, strTip
+	end
+	local strPrefix = strStatus:match("%S") and (strStatus .. " ") or ""
+	return strPrefix .. "(report " .. tostring(nId) .. ")", strTip
+end
+
+function FieldKit:WizardAddReportLine(strText, strTip)
 	local wndList = self.wndBug:FindChild("ReportList")
 	local wndLine = Apollo.LoadForm(self.xmlDoc, "ResultLine", wndList, self)
 	wndLine:SetAML(string.format('<P Font="CRB_InterfaceSmall" TextColor="ffd7d7d7">%s</P>', FK.Escape(strText)))
 	wndLine:SetHeightToContentHeight()
+	if strTip then
+		wndLine:SetTooltip(strTip)
+	end
 	wndList:ArrangeChildrenVert(0)
 end
 
@@ -534,7 +550,8 @@ function FieldKit:OnMyReports()
 			self:WizardAddReportLine("You have not sent any reports yet.")
 		end
 		for _, tReport in ipairs(tReports) do
-			self:WizardAddReportLine(string.format("%s. %s: %s", tostring(tReport.id), tReport.summary or "", tReport.status_text or tReport.status or ""))
+			local strText, strTip = FK.ReportLine(tReport.id, tReport.summary, tReport.status_text or tReport.status)
+			self:WizardAddReportLine(strText, strTip)
 		end
 		-- The fixed ones to check (and, for testers, the retest beads), with their buttons.
 		self:RetestReload()

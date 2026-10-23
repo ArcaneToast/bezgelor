@@ -163,9 +163,9 @@ local function build(def, parent)
 	w.text = a.Text or ""
 	w.tooltip = a.Tooltip
 	w.radioGroup = a.RadioGroup
-	if a.LAnchorPoint == "0" and a.TAnchorPoint == "0" and a.RAnchorPoint == "0" and a.BAnchorPoint == "0" then
-		w.offsets = { tonumber(a.LAnchorOffset), tonumber(a.TAnchorOffset), tonumber(a.RAnchorOffset), tonumber(a.BAnchorOffset) }
-	end
+	-- The offsets as the form gives them, whatever the anchors (GetAnchorOffsets reads them back).
+	w.offsets = { tonumber(a.LAnchorOffset) or 0, tonumber(a.TAnchorOffset) or 0, tonumber(a.RAnchorOffset) or 0, tonumber(a.BAnchorOffset) or 0 }
+	w.anchorPoints = { tonumber(a.LAnchorPoint) or 0, tonumber(a.TAnchorPoint) or 0, tonumber(a.RAnchorPoint) or 0, tonumber(a.BAnchorPoint) or 0 }
 	for _, kid in ipairs(def.kids) do
 		w.kids[kid.attrs.Name] = build(kid, w)
 	end
@@ -1115,7 +1115,7 @@ tests["wizard: a quest report from area to report number"] = function()
 	check(req.args.area == "quest" and req.args.issue == "didnt_count" and req.args.quest_id == 3480, "with the details")
 	check(req.args.description == "The crates did not count." and req.args.unit_id == nil, "and the words, no creature")
 	reply({ report_id = 41, status = "received" })
-	check(page:FindChild("DoneStep").shown and page:FindChild("DoneText").text:find("number 41"), "the report number")
+	check(page:FindChild("DoneStep").shown and page:FindChild("DoneText").text:find("was sent. Its number is 41"), "the sent confirmation with the report number")
 
 	serverSays({ v = 1, push = "bug.status", data = { report_id = 41, status = "fixed", status_text = "fixed" } })
 	check(#page:FindChild("ReportList").children == 1, "a status push shows on the done page")
@@ -1516,7 +1516,9 @@ tests["retest: a fixed report to check, Take me there, Works now, Still broken w
 	answer(retest, { tester = false, teleport = false, entries = {
 		{ kind = "report", report_id = 41, quest_id = 3480, about = "'Reporting for Duty'", state = "check", status_text = "fixed, please check it" } } })
 	local list = addon.wndBug:FindChild("ReportList")
-	check(texts(list):find("41. Quest Reporting for Duty: fixed, please check it"), "listed as fixed, please check it")
+	check(texts(list):find("Quest Reporting for Duty: fixed, please check it", 1, true), "listed as fixed, please check it, without the number first")
+	check(not texts(list):find("41. ", 1, true), "the number does not lead the line")
+	check(list.children[1].tooltip == "Report 41", "the number is in the line's tooltip: " .. tostring(list.children[1].tooltip))
 	local row = rows(list, "RetestActions")[1]
 	check(row.kids.TakeBtn.shown and row.kids.WorksBtn.shown and row.kids.BrokenBtn.shown, "the three buttons")
 	check(not row.kids.SetupBtn.shown and not row.kids.TeleportBtn.shown, "no setup or teleport for a player")
@@ -2330,6 +2332,212 @@ tests["pacing: the pace line and the note about a long wait appear"] = function(
 	end
 	check(noted == 1, "one note about the wait, with the balance and the length: " .. table.concat(addon.link:Notes(), " | "))
 	check(#addon.link.pace.history <= 10, "the history keeps ten values")
+end
+
+-----------------------------------------------------------------------------------------------
+-- Loading lines (FieldKit.lua, RequestLoading), the news order, the report numbers, the row sizes
+-----------------------------------------------------------------------------------------------
+
+-- The text of a loading line (its child LoadText; the line itself is shown or hidden).
+local function loadText(wnd)
+	return wnd:FindChild("LoadText").text
+end
+
+tests["loading: the news line shows from the request to the reply, its dots move each second"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local line = addon.wndNews:FindChild("NewsLoading")
+	check(line.shown and loadText(line) == "Loading.", "shown with one dot at first: " .. tostring(loadText(line)))
+	tick(1000)
+	check(loadText(line) == "Loading..", "a second later, two dots: " .. loadText(line))
+	tick(1000)
+	check(loadText(line) == "Loading...", "three dots")
+	tick(1000)
+	check(loadText(line) == "Loading.", "and back to one")
+	answer(lastOf("news"), { fixes = {}, notes = {} })
+	check(not line.shown and loadText(line) == "", "cleared by the reply")
+end
+
+tests["loading: an error reply and a timeout both clear the line, and the page says why"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local line = addon.wndNews:FindChild("NewsLoading")
+	serverSays({ v = 1, re = lastOf("news").id, ok = false, error = { code = "failed", message = "The news is closed." } })
+	check(not line.shown and loadText(line) == "", "an error reply clears it")
+	check(addon.wndNews:FindChild("NewsHint").text:find("The news is closed.", 1, true), "and the page says why")
+	addon:OnTabNews()
+	check(line.shown, "asked again: shown")
+	for _ = 1, 14 do tick(1000) end
+	check(not line.shown and loadText(line) == "", "the timeout clears it too")
+	check(addon.wndNews:FindChild("NewsHint").text:find("did not answer in time", 1, true), "and the page says the server did not answer")
+end
+
+tests["loading: a request queued behind an 800 byte message shows the line; after 2 s the waiting wording, from the debt"] = function()
+	local addon = paced()
+	addon.link:Request("bug.submit", { description = string.rep("d", 760) }, function() end)
+	local line = addon.wndNews:FindChild("NewsLoading")
+	local news = {}
+	addon:RequestLoading(line, nil, "news", {}, function(r) news.reply = r end)
+	check(line.shown and loadText(line):find("^Loading%.+$"), "shown at once, while queued: " .. tostring(loadText(line)))
+	local answered = {}
+	advance(1, function() serverAnswersAll(answered) end)
+	check(line.shown and loadText(line):find("^Loading%.+$"), "still loading after 1 s: " .. tostring(loadText(line)))
+	advance(2, function() serverAnswersAll(answered) end)
+	local nSeconds = math.ceil(addon.link.pace.debt / 100)
+	check(addon.link.pace.debt > 1000 and nSeconds >= 10, "the pacer owes the bucket: " .. tostring(addon.link.pace.debt))
+	check(loadText(line) == string.format("Waiting for the game to send (about %d s)...", nSeconds),
+		"after 2 s the waiting wording with the seconds: " .. loadText(line))
+	advance(30, function() serverAnswersAll(answered) end)
+	check(news.reply and news.reply.ok == true, "the request was answered")
+	check(not line.shown and loadText(line) == "", "cleared by the reply")
+end
+
+tests["loading: every loading line has the stock spinner, 20 px square, beside its text"] = function()
+	local nLines = 0
+	local function walk(def)
+		if def.attrs.Name and def.attrs.Name:match("Loading$") or def.attrs.Name == "SendLine" then
+			nLines = nLines + 1
+			local spin, text
+			for _, kid in ipairs(def.kids) do
+				if kid.attrs.Name == "LoadSpin" then spin = kid.attrs end
+				if kid.attrs.Name == "LoadText" then text = kid.attrs end
+			end
+			check(spin and spin.Sprite == "CRB_Anim_Spinner:sprAnim_SpinnerSmall" and spin.Picture == "1",
+				def.attrs.Name .. " has the stock spinner")
+			check(spin and tonumber(spin.RAnchorOffset) - tonumber(spin.LAnchorOffset) == 20
+				and tonumber(spin.BAnchorOffset) - tonumber(spin.TAnchorOffset) == 20, def.attrs.Name .. " spinner is 20 px")
+			check(text and tonumber(text.LAnchorOffset) >= tonumber(spin.RAnchorOffset), def.attrs.Name .. " text starts after the spinner")
+			check(text and text.Font == "CRB_InterfaceSmall", def.attrs.Name .. " text uses the stock font")
+		end
+		for _, kid in ipairs(def.kids) do walk(kid) end
+	end
+	for _, def in pairs(forms()) do walk(def) end
+	check(nLines == 5, "five loading lines: " .. nLines)
+end
+
+tests["loading: a waiting request that runs out of its queue time clears the line"] = function()
+	local addon = paced()
+	addon.link:Request("bug.submit", { description = string.rep("d", 760) }, function() end)
+	local line = addon.wndNews:FindChild("NewsLoading")
+	local news = {}
+	addon:RequestLoading(line, nil, "news", {}, function(r) news.reply = r end)
+	-- the server never sends the news (nothing answers), and the queue limit passes
+	for _ = 1, 60 do tick(1000) end
+	check(news.reply and news.reply.error and news.reply.error.code == "timeout", "the queued request timed out")
+	check(not line.shown and loadText(line) == "", "and the line is cleared")
+end
+
+tests["report: the send shows Sending your report until the reply; the confirmation says it was sent"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon.tBug = { area = "other", description = "The door sticks.", step = "ReviewStep" }
+	addon:WizardSend()
+	local line = addon.wndBug:FindChild("SendLine")
+	check(line.shown and loadText(line) == "Sending your report.", "shown from the click: " .. tostring(loadText(line)))
+	answer(lastOf("bug.submit"), { report_id = 5 })
+	check(not line.shown and loadText(line) == "", "cleared by the reply")
+	check(addon.wndBug:FindChild("DoneText").text:find("was sent. Its number is 5", 1, true), "the confirmation says it was sent")
+end
+
+tests["news: the release notes come first, a fix shows its words first and its number in the tooltip, the row grows with its box"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	answer(lastOf("news"), {
+		fixes = { { report_id = 7, about = "a door", state = "check", status_text = "fixed, please check it" } },
+		notes = { { id = 1, title = "Patch 1.1", body = "Shiny things.", date = "2026-10-20" } },
+	})
+	local list = addon.wndNews:FindChild("NewsList")
+	local iNotes, iFixes
+	for i, w in ipairs(list.children) do
+		if w.text == "Release notes" then iNotes = i end
+		if w.text == "Fixes you helped with" then iFixes = i end
+	end
+	check(iNotes and iFixes and iNotes < iFixes, "release notes before the fixes: " .. tostring(iNotes) .. ", " .. tostring(iFixes))
+	local row = rows(list, "NewsFixRow")[1]
+	check(row and row.kids.NewsFixHead.text == "a door: fixed, please check it", "the row starts with the words, not the number")
+	check(row.kids.NewsFixHead.tooltip == "Report 7" and row.tooltip == "Report 7", "the number is in the tooltip")
+	check(row.offsets[4] == 96, "the row is as tall as its buttons and the gap: " .. row.offsets[4])
+	addon:OnNewsBroken(nil, row.kids.BrokenBtn)
+	check(row.kids.NoteBox.shown and row.offsets[4] == 134, "with the note box open the row grows to fit it: " .. row.offsets[4])
+end
+
+tests["report: a fixed report in My reports is as tall as its buttons and gap, and grows only for its open box"] = function()
+	local addon = load()
+	connect(addon, false, { retest_waiting = 1 })
+	addon:OnMyReports()
+	answer(lastOf("bug.status"), { reports = {} })
+	answer(lastOf("bug.retest"), { tester = false, teleport = false, entries = {
+		{ kind = "report", report_id = 41, quest_id = 3480, about = "'Reporting for Duty'", state = "check", status_text = "fixed, please check it" } } })
+	local row = rows(addon.wndBug:FindChild("ReportList"), "RetestActions")[1]
+	check(row.offsets[4] == 58, "closed: the buttons (52) and the gap (6): " .. row.offsets[4])
+	addon:OnRetestBroken(nil, row.kids.BrokenBtn)
+	check(row.kids.NoteBox.shown and row.offsets[4] == 96, "the note box open: " .. row.offsets[4])
+	check(FieldKitCore.ReportLine(63, "Quest name", "fixed") == "Quest name: fixed", "the words lead")
+	local strText, strTip = FieldKitCore.ReportLine(63, nil, "fixed")
+	check(strText == "fixed (report 63)" and strTip == "Report 63", "without words the number stays on the line, last: " .. strText)
+end
+
+-- The rows and the gaps of the report and news pages (FieldKit.xml): a control's bottom edge is its
+-- BAnchorOffset (every control here is anchored to its top), a row's height is its TAnchorOffset to BAnchorOffset.
+-- A control by "Form/Name": the control of that name inside that form (names repeat across forms).
+local function formControl(path)
+	local strForm, name = path:match("^(%w+)/(%w+)$")
+	local found
+	local function walk(def)
+		if def.attrs.Name == name then found = found or def.attrs end
+		for _, kid in ipairs(def.kids) do walk(kid) end
+	end
+	walk(forms()[strForm])
+	assert(found, path)
+	return found
+end
+local function bottomOf(a) return tonumber(a.BAnchorOffset) end
+local function topOf(a) return tonumber(a.TAnchorOffset) end
+
+tests["layout: a list row is its content plus one gap, and the gap is small"] = function()
+	local gap = FieldKitCore.RowGap
+	check(gap >= 4 and gap <= 8, "the row gap is small: " .. tostring(gap))
+	-- NewsFixRow closed: the head (2 to 36), the buttons (40 to 90) and the gap. The head holds two lines of CRB_InterfaceSmall.
+	local nFix = formControl("NewsFixRow/NewsFixRow")
+	check(bottomOf(formControl("NewsFixRow/WorksBtn")) - topOf(formControl("NewsFixRow/WorksBtn")) == 50, "the buttons are 50 px (the stock minimum)")
+	check(bottomOf(nFix) <= 96 + 2 and bottomOf(nFix) - bottomOf(formControl("NewsFixRow/WorksBtn")) == gap, "NewsFixRow: the buttons, then one gap")
+	check(bottomOf(formControl("NewsFixRow/NewsFixHead")) <= 40, "NewsFixRow: the head ends before the buttons")
+	local nRetest = formControl("RetestActions/RetestActions")
+	check(bottomOf(nRetest) - bottomOf(formControl("RetestActions/TakeBtn")) == gap, "RetestActions: the buttons, then one gap")
+	check(bottomOf(nRetest) <= 60, "RetestActions is at most the buttons, the gap and a little: " .. bottomOf(nRetest))
+	-- the boxes open below the buttons, and the row grows by its own box plus the gap
+	check(topOf(formControl("NewsFixRow/NoteBox")) >= bottomOf(formControl("NewsFixRow/BrokenBtn")) - 1, "the news note box sits below its buttons")
+	check(bottomOf(formControl("RetestActions/NoteBox")) - bottomOf(formControl("RetestActions/TakeBtn")) <= 40, "the retest note box is at most 40 px below the buttons")
+end
+
+tests["layout: the done step: the thank-you line, the buttons and the report list follow each other with small gaps"] = function()
+	local step, title, text = formControl("FieldKitForm/DoneStep"), formControl("FieldKitForm/StepTitle"), formControl("FieldKitForm/DoneText")
+	check(topOf(step) - bottomOf(title) <= 4, "the done step starts right under the title: " .. (topOf(step) - bottomOf(title)))
+	check(bottomOf(text) <= 56, "the thank-you text box is three lines: " .. bottomOf(text))
+	local btn = formControl("FieldKitForm/MyReportsBtn")
+	check(topOf(btn) - bottomOf(text) <= 6, "the buttons follow the text: " .. (topOf(btn) - bottomOf(text)))
+	local loading, frame, list = formControl("FieldKitForm/ReportLoading"), formControl("FieldKitForm/ReportFrame"), formControl("FieldKitForm/ReportList")
+	check(topOf(loading) - bottomOf(btn) <= 8 and topOf(frame) - bottomOf(loading) <= 6, "the loading line sits between the buttons and the list")
+	check(topOf(list) - topOf(frame) <= 8, "the list starts in its frame")
+end
+
+tests["tester: the radio group sits together (4 px apart), and the level boxes are next to their labels"] = function()
+	local none, giver, nxt = formControl("FieldKitForm/TravelNone"), formControl("FieldKitForm/TravelGiver"), formControl("FieldKitForm/TravelNext")
+	local nGap1 = tonumber(giver.LAnchorOffset) - tonumber(none.RAnchorOffset)
+	local nGap2 = tonumber(nxt.LAnchorOffset) - tonumber(giver.RAnchorOffset)
+	check(nGap1 >= 0 and nGap1 <= 6 and nGap2 >= 0 and nGap2 <= 6, "the radios are one group, a gap of at most 6 px: " .. nGap1 .. ", " .. nGap2)
+	check(none.RadioGroup == "FieldKitTravel" and giver.RadioGroup == none.RadioGroup and nxt.RadioGroup == none.RadioGroup, "one radio group")
+	check(tonumber(none.RAnchorOffset) - tonumber(none.LAnchorOffset) <= 80, "Stay is no wider than its label needs")
+	local stepLevel, levelValue = formControl("FieldKitForm/StepLevel"), formControl("FieldKitForm/LevelValue")
+	local nLevelGap = tonumber(levelValue.LAnchorOffset) - tonumber(stepLevel.RAnchorOffset)
+	check(nLevelGap >= 0 and nLevelGap <= 8, "the level box follows its label: " .. nLevelGap)
+	local revive, quick = formControl("FieldKitForm/ReviveBtn"), formControl("FieldKitForm/QuickLevel")
+	local nReviveX = tonumber(revive.LAnchorPoint) * 560 + tonumber(revive.LAnchorOffset)
+	local nQuickX = tonumber(quick.LAnchorPoint) * 560 + tonumber(quick.LAnchorOffset)
+	check(nQuickX == nReviveX, "the quick level box is on the Revive column: " .. nQuickX .. " vs " .. nReviveX)
 end
 
 -- Layout: the sizes and flags come from the shipped forms (the client's ui_addons/UI), counted
