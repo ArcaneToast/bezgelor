@@ -66,6 +66,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | op | args | data | typed | permission |
 |---|---|---|---|---|
 | `hello` | `version`, `protocols` | `protocol`, `versions`, `character`, `gm`, `ops`, `bug`, `retest_waiting`, `limits` | (none) | anyone |
+| `client.error` | `message`, `where`?, `stack`?, `step`?, `version`?, `count`?, `debug`?, `restored`? | `report_id` | (none) | anyone |
 | `bug.context` | | `quests`, `abilities`, `target` (what `/c bug` would offer) | `/c bug` | anyone |
 | `bug.submit` | `area`, `issue`?, `quest_id`?, `unit_id`?, `ability_id`?, `objective`?, `origin`?, `description` | `report_id`, `status`, `status_text` | `/c bug` | anyone |
 | `bug.status` | | `reports` (each with `quest_id` and `retest`) | `/c bug status` | anyone |
@@ -120,9 +121,28 @@ its recent setups, the window position and its hotkey in the client's own saved 
   The server answers the join at once, also while the world is still loading; the client keeps the
   answer (no world-state check in its handler), so nothing is held back for `ClientEnteredWorld`.
 * **Whose callbacks run:** the client runs a timer or channel callback only for a table it can trace
-  to the add-on (the one given to `Apollo.RegisterAddon`, or one linked with `Apollo.LinkAddon`). The
-  link object is its own table, so it links itself to the add-on; unlinked, the owner's second test
-  sat at *attempt 1 of 3* with the channel open on the server (research note, "Whose callbacks run").
+  to the add-on (research note, "Whose callbacks run"). The link's timer, its join result and its
+  messages are the add-on's own methods (`OnLinkTick`, `OnLinkJoinResult`, `OnLinkMessage`, which
+  hand them to the link), on the table given to `Apollo.RegisterAddon`, the one every shipped addon
+  uses. The link's own table was dropped (the owner's second test sat at *attempt 1 of 3* with the
+  channel open on the server); linked to the add-on with `Apollo.LinkAddon`, the third test still
+  brought no hello and an error dialog.
+* **Errors are shown and reported, never swallowed** (`Errors.lua`): every function the client calls
+  by name is an `On...` method, and each runs guarded (`xpcall` with `debug.traceback`, which the
+  client opens with Lua's other libraries; without it the report says so). An error shows on the
+  status line in red (*Field Kit error: <message> at <file:line>*) with the step, the stack and the
+  connection in its tooltip, and is printed to the Debug chat channel. When the channel is online it
+  goes to the server as `client.error`, filed in `bug_reports` with source `field_kit_error`, the
+  add-on's version, the stack and the step (`context["addon_error"]`, shown in the portal's admin);
+  otherwise the last five are kept in the account's saved settings and sent after the next hello the
+  server answers. The same error again counts up instead of being sent again. A part of loading that
+  fails is reported and the others, and the link, still start. Our hooks in the stock quest tracker
+  and target menus run guarded too, so an error there is ours, not the stock addon's. The server files
+  at most ten distinct add-on errors per connection, outside the player's own report limit.
+* **A channel from an earlier connection:** a message on a Field Kit channel id the server handed out
+  before (its tag), on a connection that sent no join, opens that channel again for the character:
+  the client keeps a channel it joined (it outlives a `/reloadui`, and may outlive a character
+  switch) and does not join it again.
 * **What the link did:** the footer has one status line (*Connecting to the server... (attempt 1 of
   3)*, *Connected as <name>*, ...); its tooltip lists the link's last eight steps (*Joining channel
   ...*, *Join sent*, *Join result 5 (Join)*, *Hello sent*, ...), for a report when it does not connect.
@@ -358,7 +378,13 @@ page's own explanation stays where it was, the line under its title (`QuestsHint
   the Lua sets; and, with `lua5.1` installed, `addons/test/field_kit_test.lua`: the add-on's logic
   against stand-ins for the client (the Quests page, the hooks against stand-ins of QuestTracker and
   ContextMenuPlayer, the retest queue, the link's start and join, the title logo shown while
-  `IsSpriteLoaded` is still false).
+  `IsSpriteLoaded` is still false, errors caught, shown, sent or kept). The stand-ins are as strict as
+  the client where it matters: `FindChild` finds only what `FieldKit.xml` gives a window (else nil);
+  the channel is a userdata whose `SendMessage` gives 0 while it is not ready or for text that fails
+  the client's rule; the client's enums; a callback runs only for the add-on's tables, by name, with
+  the table first, and an error in it is the client's error dialog, which every test expects never
+  to see. The portal test also checks that each function the client calls by name is a guarded
+  `On...` method.
 * `tools/field_kit/test_logo.py`: the logo texture (TGA header, the art upright and filling its
   region with nothing outside it, the sprite frames showing that region of this texture by its
   Addons-folder path, the committed file current).
@@ -374,7 +400,9 @@ As a Game Master account and a plain player account, on a server with this chang
    other step, log in. In the world, Esc, Addons lists BezgelorFieldKit as running, not out of date. (Before
    login the Addons entry is greyed out: the stock options screen enables it only in the world.)
 2. Log in. The Interface Menu has *Bezgelor Field Kit*; `/fk` and Ctrl+Shift+F open and close it. No
-   Lua error window appears.
+   Lua error window appears. If the status line turns red (*Field Kit error: ...*), hover it and
+   note the tooltip; the same error is in the portal's bug reports (source field_kit_error) once
+   the add-on is connected, and in the server log (`[FieldKit] add-on ... error`).
 3. The footer says *Connected as <name>* within a few seconds, on one line. Nothing appears in any chat
    tab, for you or a second character standing next to you. Hover the status line: its tooltip lists
    the steps, ending *The server answered the hello.*; `/reloadui` and it connects again (*The

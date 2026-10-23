@@ -97,14 +97,20 @@ function FieldKit:OnDocLoaded()
 	self:OnInterfaceMenuListHasLoaded()
 
 	self.link = FK.Link.New(self)
-	self:RetestInit()
-	self:TesterInit()
-	self:WizardInit()
-	self:QuestsInit()
-	self:TrackerInit()
-	self:LogoInit()
-	self:ShowPage("bug")
+	-- Each part on its own: one that fails is reported (Errors.lua) and the rest, and the link,
+	-- still start.
+	local Errors = FK.Errors
+	Errors.Call("OnDocLoaded: RetestInit", self.RetestInit, self)
+	Errors.Call("OnDocLoaded: TesterInit", self.TesterInit, self)
+	Errors.Call("OnDocLoaded: WizardInit", self.WizardInit, self)
+	Errors.Call("OnDocLoaded: QuestsInit", self.QuestsInit, self)
+	Errors.Call("OnDocLoaded: TrackerInit", self.TrackerInit, self)
+	Errors.Call("OnDocLoaded: LogoInit", self.LogoInit, self)
+	Errors.Call("OnDocLoaded: ShowPage", self.ShowPage, self, "bug")
 	self:OnLinkStatus("connecting")
+	if self.tShownError then
+		self:DrawStatusLine()
+	end
 	self:LinkStartWhenReady()
 end
 
@@ -177,7 +183,8 @@ function FieldKit:OnSave(eLevel)
 		return { tRecent = self.tRecent, nVersion = 1 }
 	elseif eLevel == GameLib.CodeEnumAddonSaveLevel.Account then
 		local tLocation = self.wndMain and self.wndMain:GetLocation():ToTable() or self.tLocation
-		return { tLocation = tLocation, strHotkey = self.strHotkey, nVersion = 1 }
+		-- Errors not yet sent (Errors.lua), for the next hello the server answers.
+		return { tLocation = tLocation, strHotkey = self.strHotkey, tErrors = FK.Errors.Save(), nVersion = 1 }
 	end
 end
 
@@ -198,6 +205,7 @@ function FieldKit:OnRestore(eLevel, tData)
 		if type(tData.strHotkey) == "string" and #tData.strHotkey == 1 then
 			self.strHotkey = tData.strHotkey
 		end
+		FK.Errors.Restore(tData.tErrors)
 	end
 end
 
@@ -220,6 +228,7 @@ function FieldKit:OnSlashCommand(strCommand, strArgs)
 	elseif strWord == "test" or strWord == "tester" then
 		self:Open("tester")
 	elseif strWord == "retry" then
+		self.tShownError = nil
 		self.link:Retry()
 		self:Open()
 	elseif strWord == "key" and strRest and #strRest == 1 and strRest:match("%a") then
@@ -342,14 +351,37 @@ end
 -- The link to the server
 -----------------------------------------------------------------------------------------------
 
+-- The client calls these for the link (Link:Handler): its one-second timer, the channel's join
+-- result and the server's messages. They are the addon's own, so the client finds the addon by
+-- the table (as for every event of every shipped addon), and guarded like every other call.
+function FieldKit:OnLinkTick()
+	if self.link then
+		self.link:OnTick()
+	end
+end
+
+function FieldKit:OnLinkJoinResult(channel, eResult)
+	if self.link then
+		self.link:OnJoinResult(channel, eResult)
+	end
+end
+
+function FieldKit:OnLinkMessage(channel, strMessage, strSender)
+	if self.link then
+		self.link:OnMessage(channel, strMessage, strSender)
+	end
+end
+
 function FieldKit:OnLinkStatus(strState, strDetail)
+	self.strLinkState, self.strLinkDetail = strState, strDetail
+	if strState == "online" then
+		self:ErrorsSendSaved()
+	end
 	if not self.wndMain then
 		return
 	end
 	local wndFooter = self.wndMain:FindChild("Footer")
-	self.strLinkState, self.strLinkDetail = strState, strDetail
 	self:DrawStatusLine()
-	wndFooter:FindChild("StatusText"):SetTextColor(strState == "online" and kcrGood or (strState == "connecting" and kcrInfo or kcrBad))
 	wndFooter:FindChild("RetryBtn"):Show(strState == "offline" or strState == "outdated")
 
 	local bTester = self:IsTester()
@@ -367,12 +399,18 @@ function FieldKit:OnLinkStatus(strState, strDetail)
 end
 
 function FieldKit:OnRetry()
+	self.tShownError = nil
 	self.link:Retry()
 end
 
 -- The footer's one status line: the state, and while connecting which attempt it is on. Every
 -- step the link took is in its tooltip (Link:Note).
+-- An error the addon caught (Errors.lua) takes the line, in red, until the next Retry; the state
+-- is then in the tooltip, which always has the link's steps.
 function FieldKit:DrawStatusLine()
+	if not self.wndMain then
+		return
+	end
 	local strState, strDetail = self.strLinkState or "connecting", self.strLinkDetail
 	local strText = kStatusText[strState] or strState
 	if strState == "online" and strDetail then
@@ -382,16 +420,84 @@ function FieldKit:DrawStatusLine()
 	elseif strState == "connecting" and self.link and (self.link.attempts or 0) > 0 then
 		strText = string.format("%s (attempt %d of %d)", strText, self.link.attempts, Config.JoinAttempts)
 	end
-	self.wndMain:FindChild("Footer"):FindChild("StatusText"):SetText(strText)
+	local tTip = {}
+	local tError = self.tShownError
+	if tError then
+		tTip[#tTip + 1] = FK.Errors.Line(tError)
+		tTip[#tTip + 1] = "While: " .. tostring(tError.step) .. (tError.count > 1 and string.format(" (%d times)", tError.count) or "")
+		if tError.stack then
+			tTip[#tTip + 1] = tError.stack
+		elseif not tError.debug then
+			tTip[#tTip + 1] = "(no stack: this game has no debug.traceback)"
+		end
+		tTip[#tTip + 1] = tError.sent and "Sent to the server as report " .. tostring(tError.sent) .. "."
+			or "Kept; it goes to the server once connected."
+		tTip[#tTip + 1] = ""
+		tTip[#tTip + 1] = "Connection: " .. strText
+	end
+	tTip[#tTip + 1] = "What the link did:"
+	for _, strNote in ipairs(self.tLinkNotes or {}) do
+		tTip[#tTip + 1] = strNote
+	end
+	local wndStatus = self.wndMain:FindChild("Footer"):FindChild("StatusText")
+	if tError then
+		wndStatus:SetText(FK.Errors.Line(tError))
+		wndStatus:SetTextColor(kcrBad)
+	else
+		wndStatus:SetText(strText)
+		wndStatus:SetTextColor(strState == "online" and kcrGood or (strState == "connecting" and kcrInfo or kcrBad))
+	end
+	wndStatus:SetTooltip(table.concat(tTip, "\n"))
 end
 
 function FieldKit:OnLinkNote(strText, tNotes)
-	if not self.wndMain then
-		return
-	end
-	local wndStatus = self.wndMain:FindChild("Footer"):FindChild("StatusText")
-	wndStatus:SetTooltip("What the link did:\n" .. table.concat(tNotes, "\n"))
+	self.tLinkNotes = tNotes
 	self:DrawStatusLine()
+end
+
+-----------------------------------------------------------------------------------------------
+-- Errors (Errors.lua): shown on the status line, sent when online, else kept for the next hello
+-----------------------------------------------------------------------------------------------
+
+function FieldKit:ErrorsShow(tRecord)
+	self.tShownError = tRecord
+	self:DrawStatusLine()
+end
+
+-- Send one error to the server, if it is online and takes them; true when the request went.
+function FieldKit:ErrorsSend(tRecord)
+	if tRecord.sending or tRecord.sent or not (self.link and self.link:IsOnline() and self.link:Allows("client.error")) then
+		return false
+	end
+	tRecord.sending = true
+	local id = self.link:Request("client.error", {
+		version = tRecord.version,
+		message = tRecord.message,
+		where = tRecord.where,
+		stack = tRecord.stack,
+		step = tRecord.step,
+		count = tRecord.count,
+		at = tRecord.at,
+		debug = tRecord.debug,
+		restored = tRecord.restored,
+	}, function(tReply)
+		tRecord.sending = nil
+		if tReply.ok then
+			tRecord.sent = tReply.data and tReply.data.report_id or true
+			FK.Errors.Sent(tRecord)
+		end
+		if tRecord == self.tShownError then
+			self:DrawStatusLine()
+		end
+	end)
+	return id ~= nil
+end
+
+-- After a hello the server answered: the errors kept since the last one.
+function FieldKit:ErrorsSendSaved()
+	for _, tRecord in ipairs(FK.Errors.Save()) do
+		self:ErrorsSend(tRecord)
+	end
 end
 
 function FieldKit:OnLinkPush(strEvent, tData)
@@ -494,5 +600,15 @@ end
 -- The one instance
 -----------------------------------------------------------------------------------------------
 
+-- Every function the client calls by name is an On... method: run each through Errors.Call, so
+-- an error is shown and reported instead of stopping the addon (Errors.lua).
+FK.Errors.GuardHandlers(FieldKit)
+
 local FieldKitInst = FieldKit:new()
+FK.Errors.fnShow = function(tRecord)
+	FieldKitInst:ErrorsShow(tRecord)
+end
+FK.Errors.fnSend = function(tRecord)
+	return FieldKitInst:ErrorsSend(tRecord)
+end
 FieldKitInst:Init()

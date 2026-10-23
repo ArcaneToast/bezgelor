@@ -204,7 +204,7 @@ defmodule BezgelorPortal.FieldKitTest do
 
     lua =
       Enum.map_join(
-        ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua),
+        ~w(Config.lua Errors.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua),
         "\n",
         &file/1
       )
@@ -232,6 +232,23 @@ defmodule BezgelorPortal.FieldKitTest do
           Regex.scan(~r/Register(?:EventHandler|SlashCommand)\("?[^"]*"?,\s*"(\w+)"/, lua) do
       assert MapSet.member?(methods, handler), "#{handler} is registered but not defined"
     end
+
+    # Errors.lua runs every On... method of the addon guarded, so each function the client calls
+    # by name (window events, events, slash commands, timers, the XML document, the link's channel
+    # and timer) must be one of them.
+    called =
+      Regex.scan(~r/<Event Name="\w+" Function="(\w+)"\/>/, forms) ++
+        Regex.scan(~r/Register(?:EventHandler|SlashCommand)\("?[^"]*"?,\s*"(\w+)"/, lua) ++
+        Regex.scan(~r/ApolloTimer\.Create\([^,]+,\s*\w+,\s*"(\w+)",\s*self\)/, lua) ++
+        Regex.scan(~r/RegisterCallback\("(\w+)"/, lua) ++
+        Regex.scan(~r/self:Handler\("(\w+)"/, lua)
+
+    assert length(called) > 40
+
+    for [_, name] <- called do
+      assert name =~ ~r/^On/ and MapSet.member?(methods, name),
+             "#{name} is called by the client but is not a guarded On... method of the addon"
+    end
   end
 
   test "the addon is ours: no Carbine notice, and its author is Bezgelor" do
@@ -250,7 +267,7 @@ defmodule BezgelorPortal.FieldKitTest do
     case {System.find_executable("luac5.1"), System.find_executable("lua5.1")} do
       {luac, lua} when is_binary(luac) and is_binary(lua) ->
         for name <-
-              ~w(Config.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua) do
+              ~w(Config.lua Errors.lua Json.lua Link.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua FieldKit.lua) do
           assert {_, 0} =
                    System.cmd(luac, ["-p", Path.join(@addon, name)], stderr_to_stdout: true)
         end

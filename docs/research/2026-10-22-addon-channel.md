@@ -110,10 +110,31 @@ From the client's Lua registration tables (`tools/community/lua-api/data/trace.j
   the shipped Mail addon does for its compose window (`Apollo.LinkAddon(luaMailSystem, self)`).
   The Field Kit's link object was not: the owner's second test showed the server opening the
   channel while the footer stayed at "attempt 1 of 3", with no hello on the wire (no join result
-  reached it, and its one-second timer never ticked). It now links itself.
-* `channel:SendMessage(strMessage)` (0x1406a47d0) checks the text with the client's text rules
-  (0x1403e1170, rule 27), and only when the channel is marked ready (`cmp [rdx+0x2c], 0` at
-  0x1406a485e) queues it (0x140631240). A per-frame flush with a token bucket (0x1406305a9)
+  reached it, and its one-second timer never ticked). Linked (`Apollo.LinkAddon`), the third test
+  still had no hello after the join, and an error dialog. `LinkAddon` does not add the table to the
+  addon itself: 0x140137c20 makes a sub-object named `<addon>_<n>` (`"%s_%d"`) holding the table's
+  reference, and the callback helper checks that object's state (`[rax+0x218]`), so a linked table
+  takes a path no timer or event of a shipped addon takes. The Field Kit now gives the client only
+  its registered table: the link's timer and channel functions are methods of the addon
+  (`OnLinkTick`, `OnLinkJoinResult`, `OnLinkMessage`) that hand the call to the link.
+* **How a callback is called.** The helper 0x1400f3040 (used for events too) takes the table by its
+  registry reference, looks the function up by name (`lua_getfield`, skipped unless it is a
+  function), pushes the table again as the first argument (0x1400f323d to 0x1400f3258) and then the
+  arguments its format string names: `Li` for a join result (the channel, the result), `LsS` for a
+  message (the channel, the text, the sender). It runs the call with the error handler 0x1400f3ff0
+  (a copy of Lua's `db_errorfb`: the message and `stack traceback:`), whose result becomes the
+  `LuaError` event. The stock ErrorDialog (`OnLuaError`) shows "An error has occurred in Addon"
+  with at most 1000 characters of that text under it and a Copy to Clipboard button, and prints a
+  line to the Debug chat channel; for an error it cannot ignore it indexes an undefined `wnd` and
+  fails before showing anything.
+* **The enums**, from the tables the client fills them from: `ICCommLib.CodeEnumICCommJoinResult`
+  (0x140c334c0) TooManyChannels 1, NoGuild 2, NoGroup 3, BadName 4, Join 5, Left 6,
+  MissingEntitlement 7; `CodeEnumICCommChannelType` (0x140c33c80) Global 1, Group 2, Guild 3.
+* `channel:SendMessage(strMessage)` (0x1406a47d0) checks its first argument is a `Game.ICComm`
+  (0x140056ab0), reads the text with `lua_tolstring`, checks it with the client's text rules
+  (0x1403e1170, rule 27) and only when the channel is marked ready (`cmp [rdx+0x2c], 0` at
+  0x1406a485e) queues it (0x140631240). It returns 0 when the text fails or the channel is not
+  ready; it raises no Lua error either way. A per-frame flush with a token bucket (0x1406305a9)
   sends **ClientICCommMessage** (0x054B, `mov edx, 0x54b` at 0x140630726). It returns the
   message id, which ServerICCommMessageResult echoes.
 * Rule 27 (filled at 0x1403e10c6 to 0x1403e114d): flags 0x40, at least 1 character, at most the
@@ -122,6 +143,15 @@ From the client's Lua registration tables (`tools/community/lua-api/data/trace.j
   breaks pass by flag 0x40; tabs and other control characters fail. The message is sent as
   a narrow string (the writer 0x140335fb0: length up to the first NUL, 1 bit plus 7 or 15 bits
   of length), so a message longer than 32767 bytes cannot be sent intact.
+
+## The Lua an addon runs in
+
+The client's Lua is 5.1.4 (its version string). When the state is made (0x1400f1adf) it opens the
+libraries of the table at 0x140b50620 (0x14078b630, Lua's `luaL_openlibs` loop): base, package,
+table, io, os, string, bit32 (a 5.2-style bit library) and math, and debug, with `traceback` and
+`getinfo`. Whether the addon environment later hides any of them was not traced; the shipped addons
+use `os.time` and `os.clock` and none uses `pcall`, `xpcall` or `debug`. The Field Kit checks for
+`debug.traceback` before it uses it (`Errors.lua`).
 
 ## What the client does with the server's messages
 

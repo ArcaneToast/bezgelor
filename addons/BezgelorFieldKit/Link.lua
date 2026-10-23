@@ -29,20 +29,21 @@ function Link.New(owner)
 	self.hello = nil
 	self.notes = {}
 	self.startedAt = FK.Now()
-	-- The link's own callbacks (its timer, the channel's join result and messages) are given this
-	-- table, not the addon's. The client runs a callback only for a table it can trace to a loaded
-	-- addon: the one passed to Apollo.RegisterAddon or one linked to it (the ICComm setters,
-	-- 0x1406a4280, and ApolloTimer.Create, 0x1401335b0, look the addon up by the table,
-	-- 0x14013a580). Unlinked, the join result and every answer were dropped and the timer never
-	-- ticked, so the link sat at "attempt 1 of 3". The shipped Mail addon links its compose
-	-- window the same way (Apollo.LinkAddon(luaMailSystem, self)).
-	if owner and Apollo and type(Apollo.LinkAddon) == "function" then
-		local bOk, strError = pcall(Apollo.LinkAddon, owner, self)
-		if not bOk then
-			self:Note("Apollo.LinkAddon failed: " .. tostring(strError))
-		end
-	end
 	return self
+end
+
+-- Whose functions the client calls for the link: its timer, the channel's join result and its
+-- messages. The client runs a callback only for a table it can trace to a loaded addon (the ICComm
+-- setters, 0x1406a4280, and ApolloTimer.Create, 0x1401335b0, look the addon up by the table,
+-- 0x14013a580): the addon's own table, given to Apollo.RegisterAddon, is the one every shipped
+-- addon uses, so the callbacks are the owner's (OnLinkTick, OnLinkJoinResult, OnLinkMessage),
+-- which hand them to the link. (The link's own table was dropped by the client; linked to the
+-- addon with Apollo.LinkAddon, it still brought no hello in the owner's test.)
+function Link:Handler(strOwnerFunction, strOwnFunction)
+	if self.owner and type(self.owner[strOwnerFunction]) == "function" then
+		return strOwnerFunction, self.owner
+	end
+	return strOwnFunction, self
 end
 
 -- What the link did, step by step, for the footer's details line and its tooltip: the join, its
@@ -90,7 +91,8 @@ end
 -- Called once the character is in the world, and again by Retry.
 function Link:Start()
 	if not self.timer then
-		self.timer = ApolloTimer.Create(1.0, true, "OnTick", self)
+		local strFunction, tHandler = self:Handler("OnLinkTick", "OnTick")
+		self.timer = ApolloTimer.Create(1.0, true, strFunction, tHandler)
 	end
 	self.attempts = 0
 	self:Join()
@@ -140,8 +142,8 @@ function Link:Join()
 		self:SetState("offline", "The game would not open the channel.")
 		return
 	end
-	self.channel:SetJoinResultFunction("OnJoinResult", self)
-	self.channel:SetReceivedMessageFunction("OnMessage", self)
+	self.channel:SetJoinResultFunction(self:Handler("OnLinkJoinResult", "OnJoinResult"))
+	self.channel:SetReceivedMessageFunction(self:Handler("OnLinkMessage", "OnMessage"))
 
 	if self:ChannelReady() then
 		self:Note("The channel was already open; saying hello.")
@@ -290,8 +292,18 @@ function Link:OnTick()
 		end
 	end
 
+	-- The requests past their time, collected first: a callback may send a new request, and a
+	-- table must not gain keys while pairs walks it.
+	local tExpired = {}
 	for id, entry in pairs(self.pending) do
 		if now > entry.deadline then
+			tExpired[#tExpired + 1] = id
+		end
+	end
+	table.sort(tExpired)
+	for _, id in ipairs(tExpired) do
+		local entry = self.pending[id]
+		if entry then
 			self.pending[id] = nil
 			entry.callback({ ok = false, error = { code = "timeout", message = "The server did not answer in time." } })
 		end

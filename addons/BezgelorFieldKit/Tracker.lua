@@ -102,12 +102,11 @@ function FieldKit:TrackerHookQuestMenu()
 	end
 	local fnOriginal = tracker.ShowQuestRightClick
 	local addon = self
+	-- Our part runs guarded (Errors.lua): an error in it is ours to show and report, and must not
+	-- reach the client as the stock tracker's.
 	tracker.ShowQuestRightClick = function(trackerSelf, queQuest, ...)
 		local tResult = { fnOriginal(trackerSelf, queQuest, ...) }
-		local bOk, strError = pcall(addon.TrackerExtendMenu, addon, trackerSelf, queQuest)
-		if not bOk then
-			addon.strTrackerError = tostring(strError)
-		end
+		FK.Errors.Call("the quest tracker's menu", addon.TrackerExtendMenu, addon, trackerSelf, queQuest)
 		return unpack(tResult)
 	end
 	return true
@@ -210,12 +209,12 @@ function FieldKit:TrackerHookTargetMenu()
 
 	menu.RedrawAll = function(menuSelf, ...)
 		local tResult = { fnRedraw(menuSelf, ...) }
-		pcall(addon.TrackerExtendTargetMenu, addon, menuSelf)
+		FK.Errors.Call("the target's menu", addon.TrackerExtendTargetMenu, addon, menuSelf)
 		return unpack(tResult)
 	end
 	menu.ProcessContextClick = function(menuSelf, eButtonType, ...)
 		if eButtonType == kstrMenuKey then
-			addon:QuestsWhyTarget()
+			FK.Errors.Call("the target menu's Why", addon.QuestsWhyTarget, addon)
 			return
 		end
 		return fnClick(menuSelf, eButtonType, ...)

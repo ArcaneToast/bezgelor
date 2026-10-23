@@ -32,6 +32,10 @@ end
 -----------------------------------------------------------------------------------------------
 
 local env -- per test: what the fakes recorded
+-- Per test, across its loads: errors that reached the client (its dialog), errors the addon
+-- caught and printed (Errors.lua), and whether the test means to cause some.
+local clientErrors, caughtErrors, expectErrors = {}, {}, false
+local clientCalls -- the client running one of the addon's functions (below)
 
 local Wnd = {}
 Wnd.__index = Wnd
@@ -41,10 +45,33 @@ local function newWnd(name, parent)
 		checked = false, enabled = true }, Wnd)
 end
 
-function Wnd:FindChild(name)
-	if not self.kids[name] then
-		self.kids[name] = newWnd(name, self)
+-- As in the client, FindChild finds a window of that name among the window's descendants, or
+-- returns nil. A window loaded from one of our forms has the children FieldKit.xml gives it, and
+-- nothing else. A stock window (another addon's form, not in our file) stays lenient: any name is
+-- there, made on first use.
+local function findIn(wnd, name)
+	for _, kid in pairs(wnd.kids) do
+		if kid.name == name then return kid end
 	end
+	for _, child in ipairs(wnd.children) do
+		if child.name == name then return child end
+	end
+	for _, kid in pairs(wnd.kids) do
+		local found = findIn(kid, name)
+		if found then return found end
+	end
+	for _, child in ipairs(wnd.children) do
+		local found = findIn(child, name)
+		if found then return found end
+	end
+end
+
+function Wnd:FindChild(name)
+	local found = findIn(self, name)
+	if found or self.strict then
+		return found
+	end
+	self.kids[name] = newWnd(name, self)
 	return self.kids[name]
 end
 function Wnd:SetText(t) self.text = t end
@@ -92,28 +119,99 @@ function Wnd:SetSprite(s) self.sprite = s end
 function Wnd:SetTooltip(s) self.tooltip = s end
 function Wnd:IsValid() return true end
 
--- The size of each of our forms that is placed by offsets alone (all anchor points 0): a menu
--- loaded from it starts that size, as in the client.
-local tFormSizes
-local function formSizes()
-	if not tFormSizes then
-		tFormSizes = {}
-		local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
-		for tag in forms:gmatch("<Form [^>]*>") do
-			local a = {}
-			for k, v in tag:gmatch('([%w_]+)="([^"]*)"') do a[k] = v end
-			if a.Name and a.LAnchorPoint == "0" and a.TAnchorPoint == "0" and a.RAnchorPoint == "0" and a.BAnchorPoint == "0" then
-				tFormSizes[a.Name] = { tonumber(a.LAnchorOffset), tonumber(a.TAnchorOffset), tonumber(a.RAnchorOffset),
-					tonumber(a.BAnchorOffset) }
+-- Our forms as FieldKit.xml defines them: each Form and its Controls, nested, with their attributes.
+local tForms
+local function forms()
+	if not tForms then
+		tForms = {}
+		local text = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+		local stack = {}
+		for strClose, strTag, strAttrs, strSelf in text:gmatch("<(/?)(%a+)([^>]*)>") do
+			if strTag == "Form" or strTag == "Control" then
+				if strClose == "/" then
+					table.remove(stack)
+				else
+					strSelf = strAttrs:sub(-1) == "/" and "/" or ""
+					local a = {}
+					for k, v in strAttrs:gmatch('([%w_]+)="([^"]*)"') do a[k] = v end
+					local def = { attrs = a, kids = {} }
+					if strTag == "Form" then
+						tForms[a.Name] = def
+					elseif stack[#stack] then
+						table.insert(stack[#stack].kids, def)
+					end
+					if strSelf ~= "/" then
+						table.insert(stack, def)
+					end
+				end
 			end
 		end
 	end
-	return tFormSizes
+	return tForms
+end
+
+-- A window and its children from a form definition, as the client builds it: shown unless the
+-- form says Visible="0"; a form placed by offsets alone (all anchor points 0) starts that size.
+local function build(def, parent)
+	local a = def.attrs
+	local w = newWnd(a.Name, parent)
+	w.strict = true
+	w.class = a.Class
+	w.shown = a.Visible ~= "0"
+	w.text = a.Text or ""
+	w.tooltip = a.Tooltip
+	if a.LAnchorPoint == "0" and a.TAnchorPoint == "0" and a.RAnchorPoint == "0" and a.BAnchorPoint == "0" then
+		w.offsets = { tonumber(a.LAnchorOffset), tonumber(a.TAnchorOffset), tonumber(a.RAnchorOffset), tonumber(a.BAnchorOffset) }
+	end
+	for _, kid in ipairs(def.kids) do
+		w.kids[kid.attrs.Name] = build(kid, w)
+	end
+	return w
+end
+
+-- The client's text rule 27 for ICComm messages (0x1403e1170 with the flags 0x40): at least one
+-- character and at most 50000 (GameFormula 1213); line breaks pass, other control characters
+-- (tabs, NUL, DEL) do not.
+local function passesRule27(text)
+	return type(text) == "string" and #text >= 1 and #text <= 50000 and not text:find("[%z\1-\9\11\12\14-\31\127]")
+end
+
+-- A channel as the client keeps it, and the userdata the addon holds. SendMessage (0x1406a47d0)
+-- returns 0 when the text fails rule 27 or the channel is not ready yet, else the message id.
+local function newChannel(name, eType)
+	local channel = { name = name, type = eType, nextId = 0, ready = false }
+	local methods = {}
+	function methods:SetJoinResultFunction(fn, obj) channel.joinFn, channel.obj = fn, obj end
+	function methods:SetReceivedMessageFunction(fn, obj) channel.recvFn, channel.recvObj = fn, obj end
+	function methods:IsReady() return channel.ready end
+	function methods:SendMessage(text)
+		if env.refuseSend or not passesRule27(text) or not channel.ready then
+			channel.refused = (channel.refused or 0) + 1
+			return 0
+		end
+		channel.nextId = channel.nextId + 1
+		table.insert(env.sent, text)
+		return channel.nextId
+	end
+	local proxy = newproxy(true)
+	local mt = getmetatable(proxy)
+	mt.__index = function(self, key)
+		local fn = methods[key]
+		if not fn then return nil end
+		return function(selfArg, ...)
+			assert(selfArg == proxy, "Game.ICComm expected (call it with a colon): " .. key)
+			return fn(selfArg, ...)
+		end
+	end
+	mt.__newindex = function() error("attempt to index a userdata value") end
+	channel.proxy = proxy
+	return channel
 end
 
 local function install()
 	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
-		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0 }
+		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0,
+		luaErrors = {}, printed = {} }
 
 	_G.FieldKitCore = nil
 	_G.require = function() end
@@ -130,9 +228,8 @@ local function install()
 		RegisterSlashCommand = function(cmd, fn, obj) env.slash[cmd] = fn end,
 		RegisterEventHandler = function(ev, fn, obj) env.handlers[ev] = fn end,
 		LoadForm = function(doc, name, parent, handler)
-			local w = newWnd(name, parent)
-			local o = formSizes()[name]
-			if o then w.offsets = { o[1], o[2], o[3], o[4] } end
+			local def = forms()[name]
+			local w = def and build(def, parent) or newWnd(name, parent)
 			if parent then table.insert(parent.children, w) end
 			return w
 		end,
@@ -160,7 +257,7 @@ local function install()
 	_G.XmlDoc = {
 		CreateFromFile = function(file)
 			return {
-				RegisterCallback = function(self, fn, obj) env.docLoaded = function() obj[fn](obj) end end,
+				RegisterCallback = function(self, fn, obj) env.docLoaded = function() clientCalls(obj, fn) end end,
 				IsLoaded = function() return true end,
 			}
 		end,
@@ -175,6 +272,11 @@ local function install()
 	}
 	_G.WindowLocation = { new = function(t) return t end }
 	_G.Event_FireGenericEvent = function(name, ...) table.insert(env.events, { name = name, args = { ... } }) end
+	-- Print writes to the Debug chat channel.
+	_G.Print = function(text)
+		table.insert(env.printed, text)
+		if text:find("Field Kit error") then table.insert(caughtErrors, text) end
+	end
 	_G.GameLib = {
 		CodeEnumAddonSaveLevel = { Character = 3, Account = 2 },
 		CodeEnumInputMouse = { Left = 0, Right = 1 },
@@ -199,30 +301,24 @@ local function install()
 	-- client (0x140764050, 0x140631010): a name of 4 characters or fewer gets nothing; the join is
 	-- sent (joinPackets) only the first time a name and type are joined in the session, later calls
 	-- return the same channel; IsReady is the flag the server's ServerICCommChannelJoin sets.
+	-- The addon gets a userdata (Game.ICComm) whose methods check it is one (luaL_checkudata);
+	-- env.channel is the test's view of it. The enums are the client's (0x140c334c0, 0x140c33c80).
 	_G.ICCommLib = {
-		CodeEnumICCommChannelType = { Global = 1 },
-		CodeEnumICCommJoinResult = { Join = 5, BadName = 4 },
+		CodeEnumICCommChannelType = { Global = 1, Group = 2, Guild = 3 },
+		CodeEnumICCommJoinResult = { TooManyChannels = 1, NoGuild = 2, NoGroup = 3, BadName = 4, Join = 5, Left = 6,
+			MissingEntitlement = 7 },
 		JoinChannel = function(name, eType)
 			env.joins = (env.joins or 0) + 1
 			if #name <= 4 then return nil end
 			local key = name .. "/" .. tostring(eType)
 			local channel = env.clientChannels[key]
 			if not channel then
-				channel = { name = name, type = eType, nextId = 0, ready = false }
-				function channel:SetJoinResultFunction(fn, obj) self.joinFn, self.obj = fn, obj end
-				function channel:SetReceivedMessageFunction(fn, obj) self.recvFn, self.recvObj = fn, obj end
-				function channel:IsReady() return self.ready end
-				function channel:SendMessage(text)
-					if env.refuseSend then return 0 end
-					self.nextId = self.nextId + 1
-					table.insert(env.sent, text)
-					return self.nextId
-				end
+				channel = newChannel(name, eType)
 				env.clientChannels[key] = channel
 				env.joinPackets = env.joinPackets + 1
 			end
 			env.channel = channel
-			return channel
+			return channel.proxy
 		end,
 	}
 end
@@ -232,12 +328,24 @@ end
 -- the addon by the table (0x14013a580, a raw comparison with each table the addon registered or
 -- linked); for any other table there is no addon, and the callback helper (0x1406a4360) skips it.
 -- Returns whether it ran.
-local function clientCalls(obj, fn, ...)
+-- The call itself goes through the client's helper (0x1400f3040): the function is looked up by
+-- name on the table, skipped when it is not a function, and called with the table first; an error
+-- in it is caught by the client's handler (0x1400f3ff0) and becomes the LuaError event, the dialog
+-- "An error has occurred in Addon": env.luaErrors, which every test expects to stay empty.
+function clientCalls(obj, fn, ...)
 	if not env.owned[obj] then
 		env.lostCallbacks = env.lostCallbacks + 1
 		return false
 	end
-	obj[fn](obj, ...)
+	if type(obj[fn]) ~= "function" then
+		env.lostCallbacks = env.lostCallbacks + 1
+		return false
+	end
+	local ok, err = pcall(obj[fn], obj, ...)
+	if not ok then
+		table.insert(env.luaErrors, tostring(err))
+		table.insert(clientErrors, tostring(err))
+	end
 	return true
 end
 
@@ -250,7 +358,7 @@ local function serverJoins(result)
 	if result == 5 then
 		ch.ready = true
 	end
-	return clientCalls(ch.obj, ch.joinFn, ch, result)
+	return clientCalls(ch.obj, ch.joinFn, ch.proxy, result)
 end
 
 local function quest(id, title, tracked, objectives)
@@ -281,7 +389,7 @@ local function load(setup, between)
 		chunk()
 	end
 	local addon = env.addon
-	addon:OnLoad()
+	clientCalls(addon, "OnLoad")
 	if between then between(addon) end
 	env.docLoaded()
 	return addon
@@ -290,7 +398,7 @@ end
 -- The client fires an event: the handler the addon registered for it, if any.
 local function fire(addon, event, ...)
 	local fn = env.handlers[event]
-	if fn then addon[fn](addon, ...) end
+	if fn then clientCalls(addon, fn, ...) end
 end
 
 local Json -- set after the first load
@@ -303,7 +411,7 @@ end
 -- Answer as the server: the reply to the last request, or a push.
 local function serverSays(message)
 	local ch = env.channel
-	clientCalls(ch.recvObj, ch.recvFn, ch, Json.Encode(message), "Bezgelor")
+	clientCalls(ch.recvObj, ch.recvFn, ch.proxy, Json.Encode(message), "Bezgelor")
 end
 
 local function reply(data, lines)
@@ -328,7 +436,7 @@ local function connect(addon, gm, extra)
 			["bug.status"] = true, ["tp.next"] = gm, ["tp.quest"] = gm, ["tp.npc"] = gm, ["target.kill"] = false,
 			["death.revive"] = gm, ["character.level"] = gm, ["why.quest"] = true, ["why.target"] = true,
 			["known.quests"] = true, ["quest.where"] = true, ["bug.retest"] = true, ["bug.confirm"] = true,
-			["bug.reopen"] = true },
+			["bug.reopen"] = true, ["client.error"] = true },
 		bug = { areas = { { id = "quest", label = "Quest" }, { id = "npc", label = "NPC" }, { id = "other", label = "Other" } },
 			issues = { { id = "didnt_count", label = "An objective didn't count" } }, max_description = 500 } }
 	for k, v in pairs(extra or {}) do data[k] = v end
@@ -518,11 +626,18 @@ tests["link: a server without the channel answers BadName: offline at once"] = f
 	check(addon.link.state == "offline", "offline on BadName")
 end
 
-tests["link: its timer and channel callbacks reach the addon (linked to it), so attempts move on"] = function()
+tests["link: its timer and channel callbacks reach the addon (its own table), so attempts move on"] = function()
 	-- The owner's second test: the server opened the channel, but the footer sat at "attempt 1 of
-	-- 3": the link's table was not the addon's, so the client ran none of its callbacks.
+	-- 3": the link's table was not the addon's, so the client ran none of its callbacks. Linked
+	-- with Apollo.LinkAddon, the third test still brought no hello; they are the addon's own now.
 	local addon = load()
-	check(env.owned[addon.link] == true, "the link is linked to the addon (Apollo.LinkAddon)")
+	local timer
+	for _, t in ipairs(env.timers) do
+		if t.fn == "OnLinkTick" then timer = t end
+	end
+	check(timer and timer.obj == addon and timer.rep == true, "the link's timer calls the addon's OnLinkTick every second")
+	check(env.channel.obj == addon and env.channel.joinFn == "OnLinkJoinResult", "the join result goes to the addon")
+	check(env.channel.recvObj == addon and env.channel.recvFn == "OnLinkMessage", "and the server's messages")
 	tick(1000)
 	check(env.lostCallbacks == 0, "no callback is dropped")
 	for _ = 1, 8 do tick(1000) end
@@ -1213,6 +1328,183 @@ tests["tabs: a player has Quests and Report a bug; a tester also Tester"] = func
 	check(tester.shown and tester.points[3] > 0.3 and tester.points[3] < 0.34, "three tabs for a tester")
 end
 
+-- A quest object the client could hand us that lacks a method: our code fails on it, in a file of
+-- the addon, as a real fault would.
+local function brokenQuest()
+	return { GetId = function() return 5 end }
+end
+
+local function statusLine(addon)
+	return addon.wndMain:FindChild("Footer"):FindChild("StatusText")
+end
+
+tests["errors: an error in a client callback is caught, shown on the status line and sent as client.error"] = function()
+	expectErrors = true
+	local addon = load()
+	connect(addon, false)
+	env.log = { brokenQuest() }
+	fire(addon, "QuestStateChanged")
+	check(#clientErrors == 0, "nothing reaches the client's error dialog")
+	local wnd = statusLine(addon)
+	check(wnd.text:find("^Field Kit error: attempt to call method 'GetState' %(a nil value%) at Tester%.lua:%d+$"),
+		"the status line says what and where: " .. wnd.text)
+	check(wnd.color == "ffff6a6a", "in red")
+	check(wnd.tooltip:find("While: OnQuestLogChanged") and wnd.tooltip:find("stack traceback"), "the tooltip has the step and the stack")
+	check(wnd.tooltip:find("Connection: Connected as Tester") and wnd.tooltip:find("What the link did:"), "and the connection and the link's steps")
+	check(#caughtErrors == 1 and caughtErrors[1]:find("Tester%.lua:%d+"), "it is printed to the Debug channel")
+	local req = lastOf("client.error")
+	check(req ~= nil, "it is sent to the server")
+	check(req.args.version == "1.0.1" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
+	check(req.args.where:find("^Tester%.lua:%d+$") and req.args.step == "OnQuestLogChanged", "where, and the step")
+	check(req.args.stack:find("TesterQuestsInLog") and req.args.debug == true, "and the stack")
+	answer(req, { report_id = 77 })
+	check(wnd.tooltip:find("Sent to the server as report 77"), "the tooltip says it was filed")
+	local saved = addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account)
+	check(#saved.tErrors == 0, "a filed error is not kept")
+	addon:OnRetry()
+	check(not statusLine(addon).text:find("error"), "Retry clears the line")
+end
+
+tests["errors: the same error every second counts up and is sent once"] = function()
+	expectErrors = true
+	local addon = load()
+	connect(addon, false)
+	env.log = { brokenQuest() }
+	for _ = 1, 5 do
+		fire(addon, "QuestStateChanged")
+		env.now = env.now + 3001 -- past its own throttle
+	end
+	local n = 0
+	for _, r in ipairs(requests()) do
+		if r.op == "client.error" then n = n + 1 end
+	end
+	check(n == 1, "one report: " .. n)
+	check(statusLine(addon).tooltip:find("%(5 times%)"), "the tooltip counts them")
+	check(#caughtErrors == 1, "printed once")
+end
+
+tests["errors: offline they are kept (the last five) in the saved settings and sent after the next hello"] = function()
+	expectErrors = true
+	local addon = load()
+	for i = 1, 7 do
+		FieldKitCore.Errors.Call("test step " .. i, function() error("broken " .. i) end)
+	end
+	local saved = addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account)
+	check(#saved.tErrors == 5 and saved.tErrors[1].message == "broken 3" and saved.tErrors[5].message == "broken 7",
+		"the last five are kept")
+	check(saved.tErrors[5].where:find("field_kit_test%.lua:%d+") and saved.tErrors[5].step == "test step 7", "with where and the step")
+	check(statusLine(addon).tooltip:find("Kept; it goes to the server once connected"), "the tooltip says it is kept")
+
+	-- The UI reloads (or the game restarts): the saved errors come back and go after the hello,
+	-- also one that was saved while its request was out.
+	saved.tErrors[1].sending = true
+	local addon2 = load()
+	addon2:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, saved)
+	connect(addon2, false)
+	local sent = {}
+	for _, r in ipairs(requests()) do
+		if r.op == "client.error" then sent[#sent + 1] = r end
+	end
+	check(#sent == 5 and sent[1].args.message == "broken 3" and sent[1].args.restored == true, "all five are sent after the hello")
+	for i, r in ipairs(sent) do
+		answer(r, { report_id = 100 + i })
+	end
+	check(#addon2:OnSave(GameLib.CodeEnumAddonSaveLevel.Account).tErrors == 0, "and kept no longer once filed")
+end
+
+tests["errors: a server without client.error keeps them"] = function()
+	expectErrors = true
+	local addon = load()
+	serverJoins(5)
+	reply({ gm = false, character = "Tester", ops = { why = true } })
+	check(addon.link:IsOnline(), "online")
+	FieldKitCore.Errors.Call("a step", function() error("boom") end)
+	check(lastOf("client.error") == nil, "not sent to a server that does not take it")
+	check(#addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account).tErrors == 1, "kept")
+end
+
+tests["errors: without the debug library the report says so, and nothing breaks"] = function()
+	expectErrors = true
+	local savedDebug = debug
+	local addon = load()
+	connect(addon, false)
+	_G.debug = nil
+	local ok = pcall(FieldKitCore.Errors.Call, "no debug", function() error("no stack here") end)
+	_G.debug = savedDebug
+	check(ok, "the guard works without it")
+	local req = lastOf("client.error")
+	check(req and req.args.stack == nil and req.args.debug == false and req.args.message == "no stack here", "sent without a stack")
+	check(statusLine(addon).tooltip:find("no debug.traceback"), "the tooltip says why")
+end
+
+tests["errors: a value that is not a string is reported too"] = function()
+	expectErrors = true
+	local addon = load()
+	FieldKitCore.Errors.Call("table error", function() error({ code = 1 }) end)
+	check(statusLine(addon).text:find("^Field Kit error: a table was raised"), "said plainly: " .. statusLine(addon).text)
+end
+
+tests["errors: a part of loading that fails is reported, and the link still starts"] = function()
+	expectErrors = true
+	local addon = load(function()
+		env.log = { brokenQuest() }
+	end)
+	check(env.joinPackets == 1, "the channel is joined all the same")
+	check(statusLine(addon).text:find("^Field Kit error: .* at Tester%.lua:%d+"), "the error is on the status line")
+	check(statusLine(addon).tooltip:find("While: OnDocLoaded: QuestsInit"), "with the part that failed")
+	env.log = {}
+	connect(addon, false)
+	check(addon.link:IsOnline(), "and goes online")
+	check(lastOf("client.error") ~= nil, "where the kept error is sent")
+end
+
+tests["errors: our part of the stock tracker's menu is guarded: reported, not swallowed, the menu still opens"] = function()
+	expectErrors = true
+	local tracker = { xmlDoc = {} }
+	function tracker:ShowQuestRightClick(queQuest)
+		self.wndQuestRightClick = Apollo.LoadForm(self.xmlDoc, "QuestTrackerRightClick", nil, self)
+		self.shownFor = queQuest
+		return "shown"
+	end
+	local addon = load(function() env.stock.QuestTracker = tracker end)
+	connect(addon, false)
+	local q = brokenQuest()
+	check(tracker:ShowQuestRightClick(q) == "shown" and tracker.shownFor == q, "the tracker's own menu opens")
+	check(statusLine(addon).text:find("^Field Kit error: attempt to call method 'GetTitle'"), "our error is shown: " .. statusLine(addon).text)
+	check(lastOf("client.error").args.step == "the quest tracker's menu", "and reported with where it happened")
+end
+
+tests["link: requests that time out together, one of them sending another, all get their answer"] = function()
+	local addon = load()
+	connect(addon, false)
+	local got = {}
+	addon.link:Request("why", {}, function(r)
+		got[#got + 1] = "first " .. r.error.code
+		addon.link:Request("why", {}, function(r2) got[#got + 1] = "third " .. r2.error.code end)
+	end)
+	addon.link:Request("why", {}, function(r) got[#got + 1] = "second " .. r.error.code end)
+	tick(13000)
+	check(got[1] == "first timeout" and got[2] == "second timeout", "both time out: " .. table.concat(got, ", "))
+	tick(13000)
+	check(got[3] == "third timeout", "the one sent from a callback too")
+end
+
+tests["link: a channel not ready yet sends nothing (SendMessage gives 0): the request says not sent"] = function()
+	local addon = load()
+	check(not env.channel.ready, "the join is not answered yet")
+	local got
+	local id = addon.link:Request("hello", {}, function(r) got = r end, nil, true)
+	check(id == nil and got and got.error.code == "not_sent", "not sent")
+	check(#env.sent == 0 and env.channel.refused == 1, "the client refused it")
+end
+
+tests["stand-ins: FindChild finds what our form has, and nothing else"] = function()
+	local addon = load()
+	check(addon.wndMain:FindChild("StatusText") ~= nil, "a window deep in the form")
+	check(addon.wndMain:FindChild("NoSuchWindow") == nil, "a name the form does not have is nil")
+	check(addon.wndQuests:FindChild("StatusText") == nil, "nor one outside the window searched")
+end
+
 -----------------------------------------------------------------------------------------------
 
 load()
@@ -1222,11 +1514,14 @@ local names = {}
 for name in pairs(tests) do names[#names + 1] = name end
 table.sort(names)
 for _, name in ipairs(names) do
+	clientErrors, caughtErrors, expectErrors = {}, {}, false
 	local ok, err = pcall(tests[name])
 	if not ok then
 		failures = failures + 1
 		io.stderr:write("ERROR in " .. name .. ": " .. tostring(err) .. "\n")
 	end
+	check(#clientErrors == 0, name .. ": no error reaches the client: " .. table.concat(clientErrors, " | "))
+	check(expectErrors or #caughtErrors == 0, name .. ": no error caught: " .. table.concat(caughtErrors, " | "))
 end
 
 print(string.format("%d checks passed, %d failed (%d tests)", passed, failures, #names))
