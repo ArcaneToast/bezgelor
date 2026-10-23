@@ -9,7 +9,8 @@
         <span class="text-white">& Connect</span>
       </h1>
       <p class="hero-gaming-subtitle">
-        You bring the WildStar client; we provide the server and a launcher.
+        You bring the WildStar client; we provide the server, a launcher and the Field Kit, an in-game
+        add-on that helps make Bezgelor better.
       </p>
     </div>
   </section>
@@ -19,16 +20,31 @@
     <div class="max-w-4xl mx-auto">
 
       <!-- What you need -->
-      <div id="client" class="text-center mb-12 animate-on-scroll">
-        <div class="card-gaming p-8 inline-block max-w-2xl">
+      <div id="client" class="grid gap-6 md:grid-cols-2 mb-12 animate-on-scroll">
+        <div class="card-gaming p-8 text-center">
           <div class="text-6xl mb-4" aria-hidden="true">💿</div>
-          <h2 class="text-2xl font-bold text-white mb-2">Your own WildStar client</h2>
+          <h2 class="text-2xl font-bold text-white mb-2">1. Your own WildStar client</h2>
           <p class="text-white/70 mb-2">
             You need your own copy of the WildStar client, build 16042 (the only build this server accepts).
             It is about 30 GB.
           </p>
           <p class="text-white/50 text-sm">
             We do not distribute the client or any game files.
+          </p>
+        </div>
+        <div class="card-gaming p-8 text-center">
+          <div class="text-6xl mb-4" aria-hidden="true">🧰</div>
+          <h2 class="text-2xl font-bold text-white mb-2">2. The Bezgelor Field Kit</h2>
+          <p class="text-white/70 mb-4">
+            Help make Bezgelor better. Report a problem from the game in a few clicks, see when it's
+            fixed, and find out why a quest step isn't working. Free, small, and recommended for everyone.
+          </p>
+          <a href={~p"/downloads/field-kit.zip"}
+             class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-2">
+            <span aria-hidden="true">📥</span> Download the Field Kit
+          </a>
+          <p class="text-white/50 text-sm">
+            <a href="#field-kit" class="text-[var(--gaming-cyan)] hover:underline">How to install it</a>
           </p>
         </div>
       </div>
@@ -57,11 +73,32 @@
             </div>
           </li>
 
-          <!-- Step 2 -->
+          <!-- Step 2: the Field Kit -->
+          <li class="card-gaming p-6">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-cyan)] shrink-0" aria-hidden="true">
+                2
+              </div>
+              <div>
+                <h3 class="text-xl font-bold text-white mb-2">Install the Field Kit</h3>
+                <p class="text-white/70 mb-3">
+                  Recommended: the <strong class="text-white">Bezgelor Field Kit</strong> add-on lets you report a
+                  problem from the game and tells you when it's fixed, so every player helps make Bezgelor better.
+                  <a href="#field-kit" class="text-[var(--gaming-cyan)] hover:underline">Install steps below</a>.
+                </p>
+                <a href={~p"/downloads/field-kit.zip"}
+                   class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2">
+                  <span aria-hidden="true">📥</span> Download the Field Kit
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 3 -->
           <li class="card-gaming p-6">
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 rounded-full bg-[var(--gaming-magenta)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-magenta)] shrink-0" aria-hidden="true">
-                2
+                3
               </div>
               <div>
                 <h3 class="text-xl font-bold text-white mb-2">Create an account</h3>
@@ -73,11 +110,11 @@
             </div>
           </li>
 
-          <!-- Step 3 -->
+          <!-- Step 4 -->
           <li class="card-gaming p-6">
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 rounded-full bg-[var(--gaming-orange)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-orange)] shrink-0" aria-hidden="true">
-                3
+                4
               </div>
               <div>
                 <h3 class="text-xl font-bold text-white mb-2">Get the launcher</h3>
@@ -107,11 +144,11 @@
             </div>
           </li>
 
-          <!-- Step 4 -->
+          <!-- Step 5 -->
           <li class="card-gaming p-6">
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 rounded-full bg-[var(--gaming-green)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-green)] shrink-0" aria-hidden="true">
-                4
+                5
               </div>
               <div>
                 <h3 class="text-xl font-bold text-white mb-2">Play</h3>
@@ -127,13 +164,15 @@
       <!-- The Field Kit add-on (optional) -->
       <div id="field-kit" class="mb-12 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-8 text-center">
-          <span class="text-glow-cyan">Optional: the Field Kit</span>
+          <span class="text-glow-cyan">The Field Kit: help make Bezgelor better</span>
         </h2>
         <div class="card-gaming p-6">
           <p class="text-white/70 mb-3">
-            The <strong class="text-white">Bezgelor Field Kit</strong> is a small add-on that lets you report a bug
-            from a window in the game, in a few clicks. Testers also get a panel to set up quests. You don't need
-            it: everything it does can be typed in chat too.
+            The <strong class="text-white">Bezgelor Field Kit</strong> is a small add-on for every player. Report a
+            problem from a window in the game in a few clicks, prefilled with your quest and target. Ask why a quest
+            step isn't working, see known issues for your quest, and get told when something you reported is fixed,
+            so you can check it. Testers also get a panel to set up quests. It's optional: everything it does can be
+            typed in chat too.
           </p>
           <a href={~p"/downloads/field-kit.zip"}
              class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-4">
@@ -225,7 +264,8 @@
           <div class="card-gaming p-6">
             <h3 class="text-lg font-bold text-white mb-2">I found a bug. Where do I report it?</h3>
             <p class="text-white/70">
-              In the game, type <code class="text-[var(--gaming-cyan)]">/c bug</code> in chat and follow the
+              In the game, use the <a href="#field-kit" class="text-[var(--gaming-cyan)] underline">Field Kit</a>'s
+              Report a problem, or type <code class="text-[var(--gaming-cyan)]">/c bug</code> in chat and follow the
               questions (<a href="/help/reporting-bugs" class="text-[var(--gaming-cyan)] underline">how it works</a>). Or open a
               <a href="https://github.com/jrimmer/bezgelor/issues" class="text-[var(--gaming-cyan)] underline" rel="noopener">GitHub issue</a>.
             </p>
