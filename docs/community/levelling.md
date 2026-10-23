@@ -119,7 +119,7 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | 15 in 1 h 41 min | not run yet | 4 | 200 |
+| 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
 | 2 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 | 3 | Engineer | not run yet | not run yet | — | — |
 | 4 | Esper | not run yet | not run yet | — | — |
@@ -129,8 +129,8 @@ The latest round of the current bot, class against class.
 ### Awards
 
 * **Fastest to 15:** Medic (Exile), in 1 h 41 min. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Most kills:** Medic (Exile), 346 kills. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Fewest deaths (on a run that reached 15):** Medic (Exile), 4 deaths. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Most kills:** Medic (Dominion), 400 kills. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
+* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Quest machine:** Medic (Exile), 200 quests completed. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 333703 damage. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Healer of the round:** Medic (Exile), 36747 healing done. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
@@ -143,8 +143,8 @@ The ability that did the most damage in total was Whirlwind - Damage Proxy - Nor
 The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 3 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
-The fastest level-up was Warrior (Dominion), from level 6 to 7 in 3 min.
-Across these runs: 553 quests completed, 952 creatures killed, 9.7 h played.
+The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
+Across these runs: 740 quests completed, 1352 creatures killed, 11.5 h played.
 
 ## Levels 15–30
 
