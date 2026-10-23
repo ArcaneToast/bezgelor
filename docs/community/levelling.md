@@ -119,9 +119,9 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Esper | 15 in 2 h 41 min | 15 in 3 h 4 min | 41 | 371 |
-| 2 | Spellslinger | 15 in 3 h 22 min | 15 in 3 h 3 min | 48 | 396 |
-| 3 | Medic | 15 in 1 h 30 min | not run yet | 5 | 196 |
+| 1 | Medic | 15 in 1 h 30 min | 15 in 1 h 30 min | 7 | 384 |
+| 2 | Esper | 15 in 2 h 41 min | 15 in 3 h 4 min | 41 | 371 |
+| 3 | Spellslinger | 15 in 3 h 22 min | 15 in 3 h 3 min | 48 | 396 |
 | 4 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
 | 5 | Engineer | stopped at 14 | 15 in 2 h 30 min | 34 | 369 |
 | 6 | Warrior | stopped at 14 | 15 in 3 h 13 min | 25 | 357 |
@@ -130,7 +130,7 @@ The latest round of the current bot, class against class.
 
 * **Fastest to 15:** Medic (Exile), in 1 h 30 min. [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md)
 * **Most kills:** Engineer (Dominion), 420 kills. [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md)
-* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 4 deaths. [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md)
+* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Quest machine:** Spellslinger (Exile), 203 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md)
 * **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 446780 damage. [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md)
 * **Healer of the round:** Spellslinger (Exile), 111396 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md)
@@ -143,8 +143,8 @@ The ability that did the most damage in total was Whirlwind - Damage Proxy - Nor
 The best critical-hit rate was Warrior, at 9% of 16651 hits.
 Dominion Swordsman{p:Dominion Swordsmen} won the most fights against the bots, 6 of them.
 The quest that took longest was The Protectors of Celestion, at 16 min (Spellslinger, Exile).
-The fastest level-up was Stalker (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 1904 quests completed, 3785 creatures killed, 29.7 h played.
+The fastest level-up was Medic (Dominion), from level 6 to 7 in 1 min.
+Across these runs: 2092 quests completed, 4198 creatures killed, 31.3 h played.
 
 ## Levels 15–30
 

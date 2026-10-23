@@ -2162,6 +2162,30 @@
         178
       ],
       "report": "day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.json"
+    },
+    {
+      "date": "2026-10-22",
+      "commit": "827d6e66",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 5454.1,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 2,
+      "quests_completed": 188,
+      "quests_attempted": 206,
+      "blockers": 18,
+      "issues": [
+        92,
+        158,
+        353
+      ],
+      "report": "day-one-medic-strict-2026-10-22-dominion-human-4h-bot5.json"
     }
   ]
 }
