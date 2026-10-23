@@ -672,7 +672,7 @@ tests["layout: tabs have a text margin; the pages sit below them with a gutter; 
 		end
 	end
 	check(pages == 5, "five pages: " .. pages)
-	check(forms().SettingRow.attrs.BAnchorOffset == "140", "a settings row is 140 px, with space under its 132 px content")
+	check(forms().SettingRow.attrs.BAnchorOffset == "148", "a settings row is 148 px, with space under its 142 px content (three 28 px choices)")
 end
 
 tests["tooltips: every window shows its tooltip at the cursor, also one set from Lua"] = function()
@@ -2330,6 +2330,157 @@ tests["pacing: the pace line and the note about a long wait appear"] = function(
 	end
 	check(noted == 1, "one note about the wait, with the balance and the length: " .. table.concat(addon.link:Notes(), " | "))
 	check(#addon.link.pace.history <= 10, "the history keeps ten values")
+end
+
+-- Layout: the sizes and flags come from the shipped forms (the client's ui_addons/UI), counted
+-- over all of them, not chosen here:
+--   btnHolo_Blue_Small and btnHolo_Red_Small: 53 px with CRB_Button (the lowest of ~250 uses is 50;
+--     the sprite, BK3.xml, is 53 px high with 27 px fixed at the top), DT_CENTER and DT_VCENTER.
+--   btnHolo_Blue_Med: the sprite is 72 px high; the uses run from 53 up.
+--   btnHolo_Check: the sprite is 26 px high. btnHolo_Radio_Small: 19 px, used at 19 or 20.
+--     The label of both: DT_CENTER="0" DT_VCENTER="1" (ClientLoginForms.xml:18, ChallengeTracker.xml:76,
+--     Achievements.xml:23), so it sits at the middle of the box, not at the top of the row.
+--   btnHolo_ListView_Mid 25 (QuestTracker), btnHolo_ListView_Simple 28.
+--   A pop-up list: Template="Holo_List" with UseTemplateBG (Character.xml DropdownContents,
+--     MatchMaker.xml and InstanceSettings.xml PrimeLevelList), whose frame (sprHolo_Alert_Flyout) is the
+--     panel behind the list; UI_BK3_Holo_InsetFlyout is only drawn inside such a panel.
+-----------------------------------------------------------------------------------------------
+
+local ktMinHeight = {
+	["BK3:btnHolo_Blue_Small"] = 50, ["BK3:btnHolo_Red_Small"] = 50, ["BK3:btnHolo_Blue_Med"] = 53,
+	["BK3:btnHolo_Check"] = 26, ["BK3:btnHolo_Radio_Small"] = 20,
+	["BK3:btnHolo_ListView_Mid"] = 25, ["BK3:btnHolo_ListView_Simple"] = 28,
+}
+local ktStockSprites = {
+	["BK3:UI_BK3_Holo_Framing_2"] = true, ["BK3:UI_BK3_Holo_Framing_3"] = true,
+	["BK3:UI_BK3_Holo_InsetSimple"] = true, ["BK3:UI_BK3_Holo_InsetFlyout"] = true,
+	["BezgelorFieldKit_Logo"] = true, -- ours (FieldKitSprites.xml)
+}
+local ktStockFonts = {
+	Default = true, Thick = true, CRB_Button = true, CRB_ButtonHeader = true, CRB_HeaderSmall = true,
+	CRB_HeaderMedium = true, CRB_InterfaceSmall = true, CRB_InterfaceSmall_B = true,
+	CRB_InterfaceMedium = true, CRB_InterfaceMedium_B = true,
+}
+
+local function eachDef(fn)
+	local function walk(def, form)
+		fn(def.attrs, form)
+		for _, kid in ipairs(def.kids) do walk(kid, form) end
+	end
+	for name, def in pairs(forms()) do walk(def, name) end
+end
+
+-- The height of a control placed by offsets from one edge (both anchor points the same), or nil.
+local function heightOf(a)
+	if a.TAnchorPoint == a.BAnchorPoint and a.TAnchorOffset and a.BAnchorOffset then
+		return tonumber(a.BAnchorOffset) - tonumber(a.TAnchorOffset)
+	end
+end
+
+tests["layout: every button is as tall as its stock sprite needs, its label centred"] = function()
+	local nButtons = 0
+	eachDef(function(a, form)
+		local nMin = ktMinHeight[a.Base or ""]
+		if a.Class == "Button" and nMin then
+			nButtons = nButtons + 1
+			local nHeight = heightOf(a)
+			if nHeight then
+				check(nHeight >= nMin, form .. "/" .. a.Name .. " is " .. nHeight .. " px, the stock minimum for " .. a.Base .. " is " .. nMin)
+			end
+			if a.Base:find("Blue_") or a.Base:find("Red_") then
+				check(a.DT_VCENTER == "1" and a.DT_CENTER == "1", form .. "/" .. a.Name .. " centres its label both ways")
+				check(a.Font == "CRB_Button", form .. "/" .. a.Name .. " uses the stock button font: " .. tostring(a.Font))
+			end
+		end
+	end)
+	check(nButtons >= 40, "the buttons were found: " .. nButtons)
+end
+
+tests["layout: check boxes and radio buttons have their label at the middle of the box, left aligned"] = function()
+	local nBoxes = 0
+	eachDef(function(a, form)
+		if a.Class == "Button" and (a.Base == "BK3:btnHolo_Check" or a.Base == "BK3:btnHolo_Radio_Small") then
+			nBoxes = nBoxes + 1
+			local who = form .. "/" .. a.Name
+			check(a.DT_VCENTER == "1", who .. " has DT_VCENTER (else the label sits at the top of the row)")
+			check(a.DT_CENTER == "0", who .. " has DT_CENTER=0 (the label starts after the box)")
+			check(a.DrawAsCheckbox == "1" and a.ButtonType == "Check", who .. " is drawn as a check box")
+			local nHeight = heightOf(a)
+			check(nHeight and nHeight >= ktMinHeight[a.Base], who .. " is at least as tall as its box: " .. tostring(nHeight))
+		end
+	end)
+	check(nBoxes == 11, "five check boxes (with Details) and six radio buttons: " .. nBoxes)
+end
+
+tests["layout: the quest log pop-up has the panel of a stock pop-up list behind it"] = function()
+	local popup
+	for _, kid in ipairs(forms().FieldKitForm.kids) do
+		if kid.attrs.Name == "TesterPage" then
+			for _, k in ipairs(kid.kids) do if k.attrs.Name == "QuestLogList" then popup = k end end
+		end
+	end
+	check(popup, "the pop-up is on the Tester page")
+	local a = popup.attrs
+	check(a.Template == "Holo_List" and a.UseTemplateBG == "1" and a.Border == "1", "the Holo_List template draws its panel")
+	check(a.Sprite == nil, "no bare InsetFlyout as the whole background")
+	check(a.NewWindowDepth == "1" and a.Visible == "0" and a.TooltipType == "OnCursor", "in front, closed at first")
+	local text = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	check(text:find('Name="QuestLogList".-<Pixie[^>]-Sprite="BK3:UI_BK3_Holo_InsetFlyout"'), "the InsetFlyout is drawn inside the panel")
+	local items = popup.kids[1].attrs
+	check(items.Name == "QuestLogItems" and items.RelativeToClient == "0"
+		and tonumber(items.LAnchorOffset) >= 40 and tonumber(items.TAnchorOffset) >= 45,
+		"the list sits inside the panel's 45 px frame margins")
+end
+
+tests["layout: only stock sprites, fonts and buttons are named"] = function()
+	local ktBases = {}
+	for base in pairs(ktMinHeight) do ktBases[base] = true end
+	for _, base in ipairs({ "BK3:btnHolo_Close", "BK3:btnMetal_TabMainLeft", "BK3:btnMetal_TabMainMid", "BK3:btnMetal_TabMainRight" }) do
+		ktBases[base] = true
+	end
+	eachDef(function(a, form)
+		local who = form .. "/" .. tostring(a.Name)
+		if a.Sprite then check(ktStockSprites[a.Sprite], who .. " names a known sprite: " .. a.Sprite) end
+		if a.Font then check(ktStockFonts[a.Font], who .. " names a stock font: " .. a.Font) end
+		if a.Base then check(ktBases[a.Base], who .. " names a stock button: " .. a.Base) end
+	end)
+end
+
+tests["layout: nothing on the Tester and Quests pages overlaps"] = function()
+	local width, height = 560, 590 -- a page: 620 - 2 x 30 wide, from 158 to 52 above the bottom of the 800 px window
+	local function rect(a)
+		return tonumber(a.LAnchorPoint) * width + tonumber(a.LAnchorOffset), tonumber(a.TAnchorPoint) * height + tonumber(a.TAnchorOffset),
+			tonumber(a.RAnchorPoint) * width + tonumber(a.RAnchorOffset), tonumber(a.BAnchorPoint) * height + tonumber(a.BAnchorOffset)
+	end
+	local ktAllowed = { -- drawn on purpose: a frame behind its list, the pop-up over the steps, Details in place of Waiting
+		RecentFrame = true, RecentList = true, ResultsFrame = true, Results = true, QuestLogList = true,
+		QuestListFrame = true, QuestList = true, AnswerFrame = true, AnswerList = true, DetailsWaiting = true,
+	}
+	local nPairs = 0
+	for _, page in ipairs({ "TesterPage", "QuestsPage" }) do
+		local kids = {}
+		for _, kid in ipairs(forms().FieldKitForm.kids) do
+			if kid.attrs.Name == page then kids = kid.kids end
+		end
+		check(#kids >= 10, page .. " has its controls")
+		for i, p in ipairs(kids) do
+			local l1, t1, r1, b1 = rect(p.attrs)
+			check(b1 <= height, page .. "/" .. p.attrs.Name .. " ends inside the page: " .. b1)
+			for j = i + 1, #kids do
+				local q = kids[j]
+				if not ktAllowed[p.attrs.Name] and not ktAllowed[q.attrs.Name] then
+					local l2, t2, r2, b2 = rect(q.attrs)
+					-- the art of a button reaches a few pixels past its box: 6 px across are allowed
+					local nSlack = (p.attrs.Class == "Button" and q.attrs.Class == "Button") and 6 or 0
+					local bOverlapX = math.min(r1, r2) - math.max(l1, l2) > nSlack
+					local bOverlapY = math.min(b1, b2) > math.max(t1, t2)
+					nPairs = nPairs + 1
+					check(not (bOverlapX and bOverlapY), page .. ": " .. p.attrs.Name .. " and " .. q.attrs.Name .. " overlap")
+				end
+			end
+		end
+	end
+	check(nPairs > 100, "the pairs were checked: " .. nPairs)
 end
 
 -----------------------------------------------------------------------------------------------
