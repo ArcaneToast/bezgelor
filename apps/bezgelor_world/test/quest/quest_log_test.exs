@@ -222,6 +222,21 @@ defmodule BezgelorWorld.Quest.QuestLogTest do
     assert {:error, :not_found} = QuestLog.abandon(log, 3667)
   end
 
+  test "abandon takes back the items the quest pushed (they would fill the bags for good)" do
+    # 3484 pushes item 6476 on accept.
+    {:ok, info} = Info.get(3484)
+    assert [{6476, 1}] = Info.pushed_items(info)
+    {:ok, log, _} = QuestLog.add(QuestLog.new(), info)
+    {:ok, _log, events} = QuestLog.abandon(log, 3484)
+    assert {:take_item, 6476, 1} in events
+  end
+
+  test "abandoning a quest that was only mentioned takes no items back" do
+    log = QuestLog.new([%{id: 3484, state: 5, flags: 0, objectives: [0]}])
+    {:ok, _log, events} = QuestLog.abandon(log, 3484)
+    refute Enum.any?(events, &match?({:take_item, _, _}, &1))
+  end
+
   test "abandon a quest a communicator call delivers: back to Mentioned, accepted again" do
     # Calls 1293 / 7057 deliver "Reporting for Duty" (NexusForever QuestAbandon).
     {:ok, log, events} = QuestLog.abandon(accepted(), @quest)

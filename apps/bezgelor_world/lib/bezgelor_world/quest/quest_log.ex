@@ -367,8 +367,12 @@ defmodule BezgelorWorld.Quest.QuestLog do
     if meets_prerequisites?(log, info, ctx), do: :ok, else: {:error, :prerequisites}
   end
 
-  @doc false
-  def meets_prerequisites?(log, info, ctx) do
+  @doc """
+  Is the quest one this player could ever take: their faction, race, class and level (`ctx`
+  `:faction`, `:race`, `:class`, `:level`), whatever else the quest asks for?
+  """
+  @spec suits?(Info.t(), map()) :: boolean()
+  def suits?(info, ctx) do
     faction = Map.get(ctx, :faction)
     faction_enum = Info.field(info, :questPlayerFactionEnum)
     race = Info.field(info, :preq_race)
@@ -380,6 +384,14 @@ defmodule BezgelorWorld.Quest.QuestLog do
       race != 0 and Map.get(ctx, :race) != race -> false
       class != 0 and Map.get(ctx, :class) != class -> false
       Map.get(ctx, :level, 1) < Info.field(info, :preq_level) -> false
+      true -> true
+    end
+  end
+
+  @doc false
+  def meets_prerequisites?(log, info, ctx) do
+    cond do
+      not suits?(info, ctx) -> false
       not prerequisite_quests_met?(log, info) -> false
       excluded?(log, info) -> false
       not prerequisite_met?(info, ctx) -> false
@@ -866,16 +878,20 @@ defmodule BezgelorWorld.Quest.QuestLog do
       case Map.get(log.quests, quest_id) do
         %{state: state} = quest when state in @active_states or state in @inactive_states ->
           if can_abandon?(quest, info) do
+            # The quest's items go with it, as they do on completion: pushed on accept, gathered
+            # for it, its starter item, a supplied activation item. A quest that was only mentioned
+            # or ignored holds none.
+            reclaim = reclaim_events(info, quest)
             quest = %{quest | objectives: Enum.map(quest.objectives, fn _ -> 0 end)} |> Map.delete(:used_units)
 
             # A quest a communicator call delivers goes back to Mentioned, so
             # it can be accepted again from the call (NexusForever QuestAbandon).
             if Communicator.delivered?(quest_id) do
               quest = %{quest | state: @mentioned, flags: 0}
-              {:ok, put_quest(log, quest), [state_change(quest), {:save, quest}]}
+              {:ok, put_quest(log, quest), reclaim ++ [state_change(quest), {:save, quest}]}
             else
               {:ok, %{log | quests: Map.delete(log.quests, quest_id)},
-               [state_change(%{quest | state: @abandoned}), {:delete, quest_id}]}
+               reclaim ++ [state_change(%{quest | state: @abandoned}), {:delete, quest_id}]}
             end
           else
             {:error, :cannot_abandon}
@@ -959,13 +975,7 @@ defmodule BezgelorWorld.Quest.QuestLog do
       # Pushed items, and the items CollectItem objectives gathered for the
       # receiver (a design: NexusForever doesn't take them; quests ask for them
       # to be brought, and they're quest items).
-      collected = for o <- info.objectives, item = Info.collect_item(o), item != nil, do: {item, o.count}
-
-      supplied = for item_id <- Store.quest_activation_items(info.id), do: {item_id, 1}
-
-      reclaim =
-        for {item_id, count} <- Info.pushed_items(info) ++ collected ++ Info.starter_items(info) ++ supplied,
-            do: {:take_item, item_id, count}
+      reclaim = quest_item_events(info)
 
       quest = %{quest | state: @completed, reset: next_reset(Info.repeat_period(info), now(ctx))} |> Map.delete(:used_units)
 
@@ -973,6 +983,21 @@ defmodule BezgelorWorld.Quest.QuestLog do
        pre_events ++ reclaim ++ reward_events ++ [state_change(quest), {:complete, quest}]}
     end
   end
+
+  # `{:take_item, item_id, count}` for every item a quest holds in the bags: pushed on accept, gathered
+  # for the receiver (a design: NexusForever doesn't take them; quests ask for them to be brought, and
+  # they're quest items), the starter item and a supplied activation item.
+  defp quest_item_events(info) do
+    collected = for o <- info.objectives, item = Info.collect_item(o), item != nil, do: {item, o.count}
+    supplied = for item_id <- Store.quest_activation_items(info.id), do: {item_id, 1}
+
+    for {item_id, count} <- Info.pushed_items(info) ++ collected ++ Info.starter_items(info) ++ supplied,
+        do: {:take_item, item_id, count}
+  end
+
+  defp reclaim_events(info, %{state: state}) when state in @active_states or state == @botched,
+    do: quest_item_events(info)
+  defp reclaim_events(_info, _quest), do: []
 
   defp quest_to_complete(log, info, ctx) do
     case Map.get(log.quests, info.id) do
