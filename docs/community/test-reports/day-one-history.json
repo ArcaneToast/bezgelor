@@ -2328,6 +2328,29 @@
         178
       ],
       "report": "day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.json"
+    },
+    {
+      "date": "2026-10-23",
+      "commit": "33a035f8",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 12224.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 39,
+      "quests_completed": 186,
+      "quests_attempted": 206,
+      "blockers": 23,
+      "issues": [
+        158,
+        353
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.json"
     }
   ]
 }

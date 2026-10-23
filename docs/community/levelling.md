@@ -120,7 +120,7 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
-| 2 | Spellslinger | 15 in 2 h 52 min | not run yet | 21 | 189 |
+| 2 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
 | 3 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 | 4 | Engineer | not run yet | not run yet | — | — |
 | 5 | Esper | not run yet | not run yet | — | — |
@@ -134,17 +134,17 @@ The latest round of the current bot, class against class.
 * **Quest machine:** Medic (Exile), 200 quests completed. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 333703 damage. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Healer of the round:** Spellslinger (Exile), 73279 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Unluckiest:** Warrior (Exile), 22 deaths. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Unluckiest:** Spellslinger (Dominion), 39 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 3876 hits.
+The ability that hit the most times was Quick Draw - Impact Right, with 5088 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 654390 damage.
 The best critical-hit rate was Warrior, at 9% of 12936 hits.
-Skeech Hag won the most fights against the bots, 3 of them.
+Skeech Hag won the most fights against the bots, 5 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 929 quests completed, 1686 creatures killed, 14.4 h played.
+Across these runs: 1115 quests completed, 2066 creatures killed, 17.7 h played.
 
 ## Levels 15–30
 
