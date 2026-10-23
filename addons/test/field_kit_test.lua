@@ -118,6 +118,8 @@ local function install()
 		IsControlKeyDown = function() return env.ctrl end,
 		IsShiftKeyDown = function() return env.shift end,
 		StringLength = function(s) return #s end,
+		-- The client measures text in a font; here every character of every font is 6 px wide.
+		GetTextWidth = function(font, text) return #text * 6 end,
 		-- The stock addons the Field Kit hooks into (Tracker.lua), when a test puts them there.
 		GetAddon = function(name) return env.stock[name] end,
 		-- As in the client: a sprite file the client cannot find is skipped without an error; only
@@ -889,7 +891,7 @@ tests["tracker: our entries in the quest tracker's menu; a step's entry asks abo
 	local tracker = { xmlDoc = {} }
 	function tracker:ShowQuestRightClick(queQuest)
 		self.wndQuestRightClick = Apollo.LoadForm(self.xmlDoc, "QuestTrackerRightClick", nil, self)
-		self.wndQuestRightClick.offsets = { 0, 0, 222, 222 }
+		self.wndQuestRightClick.offsets = { 0, 0, 200, 222 } -- QuestTrackerRightClick, after its Move
 		self.shownFor = queQuest
 	end
 	function tracker:OnQuestTrackerRightClickClose() closed = true end
@@ -905,12 +907,13 @@ tests["tracker: our entries in the quest tracker's menu; a step's entry asks abo
 	tracker:ShowQuestRightClick(q)
 	check(tracker.shownFor == q, "the tracker's own menu still opens")
 	local menu = tracker.wndQuestRightClick
-	check(menu.offsets[4] > 222, "the menu grows for our part")
 	local extra = rows(menu, "TrackerMenuExtra")[1]
 	local items = extra.kids.ExtraList.children
 	check(#items == 3, "why, report, and one entry for the step not done")
-	check(items[1].text:find("Why isn't this working%?") and items[2].text:find("Report a problem"), "the two quest entries")
-	check(items[3].text:find("Why%? Kill 3 Yetis"), "the step's entry, without markup")
+	check(items[1].text == "Why? (this quest)" and items[2].text == "Report a problem", "the two quest entries, short enough: "
+		.. items[1].text)
+	check(items[1].tooltip:find("^Why isn't this working%?"), "the whole text in the tooltip")
+	check(items[3].text:find("^Why%? Kill 3 Yetis"), "the step's entry, without markup")
 
 	addon:OnTrackerMenuItem(items[3], items[3])
 	check(closed, "the tracker's menu closes")
@@ -921,6 +924,54 @@ tests["tracker: our entries in the quest tracker's menu; a step's entry asks abo
 	local items2 = rows(tracker.wndQuestRightClick, "TrackerMenuExtra")[1].kids.ExtraList.children
 	addon:OnTrackerMenuItem(items2[2], items2[2])
 	check(addon.strPage == "bug" and addon.tBug.quest.id == 3480 and addon.tBug.origin == "tracker", "Report a problem opens the wizard on the quest")
+end
+
+-- The stock menu rows (QuestTracker.xml, QuestTrackerRightClick, RightClickOpenLogBtn and the rest).
+local ktStockRow = { height = 25, base = "BK3:btnHolo_ListView_Mid", font = "CRB_InterfaceSmall", margin = "8" }
+
+local function formAttrs(strForm)
+	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	local tag = forms:match('<Form [^>]*Name="' .. strForm .. '"[^>]*>')
+	local t = {}
+	for k, v in (tag or ""):gmatch('([%w_]+)="([^"]*)"') do t[k] = v end
+	return t
+end
+
+tests["tracker: our rows are the stock menu rows, the menu grows by their height, the text fits"] = function()
+	local row = formAttrs("TrackerMenuItem")
+	check(tonumber(row.BAnchorOffset) - tonumber(row.TAnchorOffset) == ktStockRow.height and row.TAnchorPoint == row.BAnchorPoint,
+		"a row is 25 px high, as the stock rows")
+	check(row.Base == ktStockRow.base and row.Font == ktStockRow.font and row.ButtonTextXMargin == ktStockRow.margin,
+		"the stock row's art, font and text margin")
+	check(row.DT_VCENTER == "1" and row.TooltipType == "OnCursor", "text centred vertically; tooltip at the cursor")
+
+	local tracker = { xmlDoc = {} }
+	function tracker:ShowQuestRightClick(queQuest)
+		self.wndQuestRightClick = Apollo.LoadForm(self.xmlDoc, "QuestTrackerRightClick", nil, self)
+		self.wndQuestRightClick.offsets = { 500, 300, 700, 522 }
+	end
+	local addon = load(function() env.stock.QuestTracker = tracker end)
+	connect(addon, false)
+	local q = quest(3480, "Reporting for Duty", true, {
+		{ nIndex = 0, strDescription = "Kill the Frost Yetis and the Snow Stalkers near the outpost", nCompleted = 0, nNeeded = 3 },
+		{ nIndex = 1, strDescription = "Talk to Durek", nCompleted = 0, nNeeded = 1 },
+	})
+	tracker:ShowQuestRightClick(q)
+	local menu = tracker.wndQuestRightClick
+	local extra = rows(menu, "TrackerMenuExtra")[1]
+	local items = extra.kids.ExtraList.children
+	check(#items == 4, "four rows")
+	check(menu.offsets[1] == 500 and menu.offsets[3] == 700 and menu.offsets[2] == 300, "the menu keeps its place and width")
+	check(menu.offsets[4] - 522 == #items * ktStockRow.height, "it grows by exactly the rows' height: " .. (menu.offsets[4] - 522))
+	local l, t, r, b = unpack(extra.offsets)
+	check(l == 30 and r == -30 and b == -30 and b - t == #items * ktStockRow.height,
+		"our part is in the stock list's column (inset 30 px) and as tall as its rows")
+	local nTextWidth = 200 - 2 * 30 - 2 * 8
+	for _, w in ipairs(items) do
+		check(Apollo.GetTextWidth("CRB_InterfaceSmall", w.text) <= nTextWidth, "the label fits the row: " .. w.text)
+		check(#(w.tooltip or "") >= #w.text, "and the whole text is its tooltip: " .. tostring(w.tooltip))
+	end
+	check(items[3].text:find("%.%.%.$"), "a long step is cut: " .. items[3].text)
 end
 
 tests["tracker: without the stock tracker or menu nothing is hooked and nothing breaks"] = function()
@@ -938,9 +989,27 @@ tests["tracker: the target's right-click menu gets Why for a creature, not for a
 	local addon = load()
 	local built = {}
 	local menu = { wndMain = Apollo.LoadForm(nil, "ContextMenuPlayerForm", nil, nil) }
-	function menu:RedrawAll() self.redrawn = true end
-	function menu:HelperBuildRegularButton(list, key, text) built[#built + 1] = { list = list, key = key, text = text } end
-	function menu:ResizeAndRedraw() self.resized = true end
+	-- As the stock menu: RedrawAll builds its rows and sizes the menu, which ResizeAndRedraw does
+	-- only while bSortedAndSized is false (ContextMenuPlayer.lua 589-602).
+	function menu:RedrawAll()
+		self.redrawn = true
+		self.bSortedAndSized = false
+		self.rows = 3
+		self:ResizeAndRedraw()
+	end
+	function menu:HelperBuildRegularButton(list, key, text)
+		local w = Apollo.LoadForm(nil, "BtnRegularContainer", list, self)
+		built[#built + 1] = { list = list, key = key, text = text, wnd = w }
+		self.rows = self.rows + 1
+		return w
+	end
+	function menu:ResizeAndRedraw()
+		self.resized = true
+		if not self.bSortedAndSized then
+			self.bSortedAndSized = true
+			self.sizedFor = self.rows
+		end
+	end
 	function menu:ProcessContextClick(key) self.clicked = key end
 	env.stock.ContextMenuPlayer = menu
 	addon:TrackerHook()
@@ -950,6 +1019,9 @@ tests["tracker: the target's right-click menu gets Why for a creature, not for a
 	menu.unitTarget = unit(5, "Moodie", false)
 	menu:RedrawAll()
 	check(menu.redrawn and #built == 1 and built[1].key == "BezgelorFieldKitWhy" and menu.resized, "one entry for a creature")
+	check(menu.sizedFor == 4, "the menu is sized again with our row in it (the stock one sizes once)")
+	check(Apollo.GetTextWidth("CRB_InterfaceSmall", built[1].text) <= 200 - 60 - 16, "the label fits: " .. built[1].text)
+	check((built[1].wnd.tooltip or ""):find("^Why isn't this working%?"), "the whole text in its tooltip")
 	menu.unitTarget = unit(6, "Another Player", true)
 	menu:RedrawAll()
 	check(#built == 1, "none for another player")

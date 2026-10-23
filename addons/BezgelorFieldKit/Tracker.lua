@@ -34,8 +34,42 @@ local ktStock = {
 }
 local kstrMenuKey = "BezgelorFieldKitWhy"
 local kstrSectionSort = "004BezgelorFieldKitKnown"
-local knItemHeight = 30
 local knMaxSteps = 6
+
+-- The rows of the stock right-click menus, which ours copy (QuestTracker.xml, QuestTrackerRightClick:
+-- buttons 25 px high, BK3:btnHolo_ListView_Mid, CRB_InterfaceSmall, ButtonTextXMargin 8, in a list
+-- inset 30 px from each side of the 200 px menu; ContextMenuPlayer.xml, BtnRegularContainer: 25 px,
+-- the text 8 px in). Our rows are the TrackerMenuItem form, the same.
+local knRowHeight = 25
+local knMenuInset = 30
+local knTextMargin = 8
+local kstrRowFont = "CRB_InterfaceSmall"
+local knTextWidthGuess = 7 -- px per character of kstrRowFont, when the client cannot measure
+
+-- The width of a text in a font: the client's own measure (Apollo.GetTextWidth), else a guess.
+function FK.TextWidth(strFont, strText)
+	if Apollo and type(Apollo.GetTextWidth) == "function" then
+		local bOk, nWidth = pcall(Apollo.GetTextWidth, strFont, strText)
+		if bOk and type(nWidth) == "number" then
+			return nWidth
+		end
+	end
+	return #strText * knTextWidthGuess
+end
+
+-- The first of the labels that fits nWidth; failing all, the last one cut with "...".
+function FK.FitText(strFont, nWidth, tLabels)
+	for _, strLabel in ipairs(tLabels) do
+		if FK.TextWidth(strFont, strLabel) <= nWidth then
+			return strLabel
+		end
+	end
+	local strText = tLabels[#tLabels] or ""
+	while #strText > 1 and FK.TextWidth(strFont, strText .. "...") > nWidth do
+		strText = strText:sub(1, #strText - 1)
+	end
+	return strText .. "..."
+end
 
 function FieldKit:TrackerInit()
 	self.tKnown = {} -- quest id -> { issues }
@@ -79,13 +113,16 @@ function FieldKit:TrackerHookQuestMenu()
 	return true
 end
 
--- The entries of our part of the menu for a quest.
+-- The entries of our part of the menu for a quest: `labels`, longest first, for the row (the first
+-- that fits the menu's width), and `text`, the whole of it, for the row's tooltip.
 function FieldKit:TrackerMenuEntries(queQuest)
 	local nQuestId = queQuest:GetId()
 	local strTitle = queQuest:GetTitle()
 	local tEntries = {
-		{ text = "Why isn't this working?", action = "why", quest_id = nQuestId, title = strTitle },
-		{ text = "Report a problem", action = "report", quest_id = nQuestId, title = strTitle },
+		{ text = "Why isn't this working? The server explains the quest step by step.", labels = { "Why isn't this working?", "Why? (this quest)", "Why?" },
+			action = "why", quest_id = nQuestId, title = strTitle },
+		{ text = "Report a problem with this quest (Bezgelor Field Kit).", labels = { "Report a problem", "Report" },
+			action = "report", quest_id = nQuestId, title = strTitle },
 	}
 	local bOk, tObjectives = pcall(queQuest.GetVisibleObjectiveData, queQuest)
 	if bOk and type(tObjectives) == "table" then
@@ -96,15 +133,14 @@ function FieldKit:TrackerMenuEntries(queQuest)
 			local bDone = (tObjective.nCompleted or 0) >= (tObjective.nNeeded or 1)
 			if not bDone and tObjective.nIndex then
 				local strText = tostring(tObjective.strDescription or ""):gsub("<[^>]*>", "")
-				if #strText > 34 then
-					strText = strText:sub(1, 33) .. "..."
-				end
-				tEntries[#tEntries + 1] = { text = "Why? " .. strText, action = "why", quest_id = nQuestId, title = strTitle, index = tObjective.nIndex }
+				tEntries[#tEntries + 1] = { text = "Why isn't this step working? " .. strText, labels = { "Why? " .. strText },
+					action = "why", quest_id = nQuestId, title = strTitle, index = tObjective.nIndex }
 			end
 		end
 	end
 	for _, tIssue in ipairs(self.tKnown[nQuestId] or {}) do
-		tEntries[#tEntries + 1] = { text = "Known issue: " .. (tIssue.summary or ""), action = "known", quest_id = nQuestId, title = strTitle }
+		local strKnown = "Known issue: " .. (tIssue.summary or "")
+		tEntries[#tEntries + 1] = { text = strKnown, labels = { strKnown }, action = "known", quest_id = nQuestId, title = strTitle }
 		break
 	end
 	return tEntries
@@ -116,22 +152,30 @@ function FieldKit:TrackerExtendMenu(trackerSelf, queQuest)
 		return
 	end
 	local tEntries = self:TrackerMenuEntries(queQuest)
-	local nExtra = 10 + #tEntries * knItemHeight
+	self:MenuAddRows(wndMenu, tEntries, trackerSelf)
+end
 
-	-- The menu grows by our part; our part sits at its bottom.
+-- Our rows at the bottom of a stock-style menu (the tracker's, or our own on the Quests page): the
+-- menu grows by exactly their height, they sit in the same column as its own rows (inset 30 px),
+-- and each label fits the row (the whole text is its tooltip). The stock menu was laid out with
+-- absolute offsets (its Move), so growing its bottom offset grows it.
+function FieldKit:MenuAddRows(wndMenu, tEntries, trackerSelf)
 	local nLeft, nTop, nRight, nBottom = wndMenu:GetAnchorOffsets()
+	local nTextWidth = (nRight - nLeft) - 2 * knMenuInset - 2 * knTextMargin
+	local nExtra = #tEntries * knRowHeight
 	wndMenu:SetAnchorOffsets(nLeft, nTop, nRight, nBottom + nExtra)
 	local wndExtra = Apollo.LoadForm(self.xmlDoc, "TrackerMenuExtra", wndMenu, self)
-	local l, t, r, b = wndExtra:GetAnchorOffsets()
-	wndExtra:SetAnchorOffsets(l, -nExtra - 14, r, b)
+	wndExtra:SetAnchorOffsets(knMenuInset, -knMenuInset - nExtra, -knMenuInset, -knMenuInset)
 	local wndList = wndExtra:FindChild("ExtraList")
 	for _, tEntry in ipairs(tEntries) do
 		local wndItem = Apollo.LoadForm(self.xmlDoc, "TrackerMenuItem", wndList, self)
-		wndItem:SetText("  " .. tEntry.text)
+		wndItem:SetText(FK.FitText(kstrRowFont, nTextWidth, tEntry.labels or { tEntry.text }))
+		wndItem:SetTooltip(tEntry.text)
 		tEntry.tracker = trackerSelf
 		wndItem:SetData(tEntry)
 	end
 	wndList:ArrangeChildrenVert(0)
+	return nExtra
 end
 
 function FieldKit:OnTrackerMenuItem(wndHandler, wndControl)
@@ -188,7 +232,22 @@ function FieldKit:TrackerExtendTargetMenu(menuSelf)
 	if not wndButtonList then
 		return
 	end
-	menuSelf:HelperBuildRegularButton(wndButtonList, kstrMenuKey, "Why isn't this working?")
+	-- The stock row: the text 8 px in from the left of the list (200 px menu, list inset 30 px).
+	local nListWidth = 200 - 2 * knMenuInset
+	if type(wndButtonList.GetWidth) == "function" then
+		local bOk, nWidth = pcall(wndButtonList.GetWidth, wndButtonList)
+		if bOk and type(nWidth) == "number" and nWidth > 0 then
+			nListWidth = nWidth
+		end
+	end
+	local strLabel = FK.FitText(kstrRowFont, nListWidth - 2 * knTextMargin, { "Why isn't this working?", "Why? (target)", "Why?" })
+	local wndRow = menuSelf:HelperBuildRegularButton(wndButtonList, kstrMenuKey, strLabel)
+	if type(wndRow) == "table" or type(wndRow) == "userdata" then
+		pcall(wndRow.SetTooltip, wndRow, "Why isn't this working? The server explains your target (Bezgelor Field Kit).")
+	end
+	-- RedrawAll has already sorted and sized the menu, without our row, and ResizeAndRedraw does
+	-- that once per menu (bSortedAndSized): ask it again, or our row hangs below the frame.
+	menuSelf.bSortedAndSized = false
 	menuSelf:ResizeAndRedraw()
 end
 

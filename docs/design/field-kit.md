@@ -218,7 +218,7 @@ client's UI scripts and our reference (`docs/community/lua-api/`):
 
 | Way in | Evidence | Verdict |
 |---|---|---|
-| The quest's right-click menu: `QuestTracker:ShowQuestRightClick(queQuest)` builds the menu `QuestTrackerRightClick` afresh each time (a right-click on a quest row, `OnQuestHintArrow`, or its gear button) and keeps it in `wndQuestRightClick` | QuestTracker.lua `ShowQuestRightClick`; `Apollo.GetAddon("QuestTracker")` returns the instance, whose methods are looked up on its class, so one can be wrapped on the instance | **Used.** One method with a stable argument, called through `self:`; our form goes below the menu's own buttons and the menu grows by its height. Nothing of Carbine's is redirected. |
+| The quest's right-click menu: `QuestTracker:ShowQuestRightClick(queQuest)` builds the menu `QuestTrackerRightClick` afresh each time (a right-click on a quest row, `OnQuestHintArrow`, or its gear button) and keeps it in `wndQuestRightClick` | QuestTracker.lua `ShowQuestRightClick`; `Apollo.GetAddon("QuestTracker")` returns the instance, whose methods are looked up on its class, so one can be wrapped on the instance | **Used.** One method with a stable argument, called through `self:`; our rows go below the menu's own buttons and the menu grows by exactly their height. Nothing of Carbine's is redirected. |
 | The objective tracker's add-on sections: `ObjectiveTracker_RequestParent`, `ObjectiveTrackerLoaded(wndForm)`, `ObjectiveTracker_NewAddOn` / `_UpdateAddOn` with `strAddon`, `strIcon`, `strDefaultSort`, `bNoBtn`, `bShow`, `strText`; sections sorted by their window's `GetData()` | `docs/community/lua-api/events/O.md` (ObjectiveTracker_NewAddOn), `addons/ObjectiveTracker.md`; used by ContractTracker, PublicEventTracker, ChallengeTracker, PathTracker, Navpoints and QuestTracker itself | **Used** for the known issues of the tracked quests, a section of its own shown only when there are any. It is the supported way, but adds a section, not entries on a quest's row. |
 | An event the tracker raises when it draws a quest or objective | QuestTracker fires only `ObjectiveTracker_*`, `ZoneMap_OpenMapToQuest`, `GenericEvent_QuestLink`, `ShowQuestLog`, `Tutorial_ShowCallout` | None exists. |
 | Objectives' own menu | `OnQuestObjectiveHintArrow` ignores the mouse button; objective rows (`QuestObjectiveItem`) have no menu | None: each unfinished step gets a "Why?" entry in its quest's menu instead, and the Quests page has per-step buttons. |
@@ -229,7 +229,18 @@ The target: the target frame opens `ContextMenuPlayer` for any unit, NPCs includ
 (`GenericEvent_NewContextMenuPlayerDetailed`, `docs/community/lua-api/events/G.md`,
 `addons/TargetFrame.md`). Its `RedrawAll` is wrapped to add one button with its own
 `HelperBuildRegularButton(list, key, text)` and `ResizeAndRedraw()` for a creature or object (not
-another player, `Unit:IsACharacter`), and `ProcessContextClick(key)` to answer our key.
+another player, `Unit:IsACharacter`), and `ProcessContextClick(key)` to answer our key. `RedrawAll`
+has already sized the menu by then, and `ResizeAndRedraw` sizes a menu once (`bSortedAndSized`), so
+the hook clears that flag before asking again; otherwise our row hangs below the frame.
+
+The rows look like the menus' own: the stock rows of `QuestTrackerRightClick` are 25 px buttons
+(`BK3:btnHolo_ListView_Mid`, `CRB_InterfaceSmall`, `ButtonTextXMargin` 8, the blue button text
+colours) in a list inset 30 px from each side of the 200 px menu, and `ContextMenuPlayer`'s
+`BtnRegularContainer` is 25 px with the text 8 px in. Our `TrackerMenuItem` is that row; our part sits
+in the same column, the menu grows by 25 px per row, and each label is the longest that fits the
+row as the client measures it (`Apollo.GetTextWidth`): *Why isn't this working?* becomes *Why? (this
+quest)* when it does not fit (*Why? (target)* on the target's menu), a step's *Why? <step>* is cut
+with "...", and the whole text is the row's tooltip.
 
 Every hook checks that the add-on and its methods are there, runs our part under `pcall`, and is
 made once (at load, on `CharacterCreated` and when the channel opens, since the stock add-ons may
@@ -402,17 +413,20 @@ The title logo, tooltips, the quest tracker, why, known issues and fixes to chec
     Quests, Report a bug. (The left and right tab ends use the stock left/right art; note if the
     middle art looks wrong at either end.)
 14. **The tracker menu.** Track Reporting for Duty (3480), add it with `/c quest add 3480`. Right-click
-    it in the quest tracker: under the game's own entries there are *Why isn't this working?*,
-    *Report a problem* and *Why? <step>* for each unfinished step, and the menu is tall enough for
-    them. Each opens the Field Kit: why on the Quests page, the bug report straight at your words
+    it in the quest tracker: under the game's own entries there are *Why? (this quest)* (or *Why
+    isn't this working?* if it fits), *Report a problem* and *Why? <step>* for each unfinished step,
+    in the same font, height and column as the game's own entries; the menu is exactly tall enough
+    for them, the last one fully visible, and no text runs past the menu's edges; hovering an entry
+    shows its whole text. Each opens the Field Kit: why on the Quests page, the bug report straight at your words
     with the quest and step on the review page. The game's own entries (Hide, Abandon, Share)
     still work.
 15. **Why, step by step.** On the Quests page, click the quest: each step says what it counts, how
     many are left and where its creatures are; *Take me there* sets the map pin, the arrow points to
     it and the map opens at it. As a player there is no *Teleport there*; as a Game Master there is,
     and it moves you. Typed `/c why quest` and `/c why quest 2` give the same in chat.
-16. **The target.** Target a creature, right-click its portrait: *Why isn't this working?* is in the
-    menu (not for another player's portrait) and answers on the Quests page. `/fk why` does the same.
+16. **The target.** Target a creature, right-click its portrait: *Why isn't this working?* (or *Why?
+    (target)*) is in the menu, inside its frame and like the other entries (not for another player's
+    portrait), and answers on the Quests page. `/fk why` does the same.
 17. **Known issues.** On the server, label a bead `known-issue` and `quest-3480`, add
     `Known issue: Test note.` and `Workaround: Test workaround.`, and sync (`mix bezgelor.bugs.sync`).
     `/reloadui`: the quest tracker has a "Known issues" section with the note (only while 3480 is

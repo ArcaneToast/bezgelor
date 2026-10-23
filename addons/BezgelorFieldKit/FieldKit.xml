@@ -224,14 +224,18 @@
         </Control>
     </Form>
 
-    <!-- Our part of the stock quest tracker's right-click menu (Tracker.lua), below its own buttons -->
-    <Form Class="Window" Name="TrackerMenuExtra" LAnchorPoint="0" LAnchorOffset="14" TAnchorPoint="1" TAnchorOffset="-100" RAnchorPoint="1" RAnchorOffset="-14" BAnchorPoint="1" BAnchorOffset="-14" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
-        <Control Class="Window" Name="ExtraDivider" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="4" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_InsetDivider" Picture="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
-        <Control Class="Window" Name="ExtraList" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="6" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white"/>
+    <!-- Our part of a stock-style right-click menu (Tracker.lua, MenuAddRows), below its own rows: the
+         tracker's quest menu, and the Field Kit's own quest menu (QuestMenu). Tracker.lua places it in the
+         same column as the menu's own list (inset 30 px left, right and bottom) and grows the menu by
+         exactly the height of its rows. -->
+    <Form Class="Window" Name="TrackerMenuExtra" LAnchorPoint="0" LAnchorOffset="30" TAnchorPoint="1" TAnchorOffset="-55" RAnchorPoint="1" RAnchorOffset="-30" BAnchorPoint="1" BAnchorOffset="-30" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="ExtraList" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="1" BAnchorOffset="0" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white"/>
     </Form>
 
-    <!-- One entry in that menu -->
-    <Form Class="Button" Name="TrackerMenuItem" Base="BK3:btnHolo_ListView_Simple" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="UI_TextHoloBody" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="HoloButtonSmall">
+    <!-- One entry in that menu: the stock row of QuestTrackerRightClick (QuestTracker.xml, e.g.
+         RightClickOpenLogBtn): 25 px, BK3:btnHolo_ListView_Mid, CRB_InterfaceSmall, 8 px text margin,
+         the blue button text colours. -->
+    <Form Class="Button" Name="TrackerMenuItem" Base="BK3:btnHolo_ListView_Mid" ButtonType="PushButton" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="25" RelativeToClient="1" Font="CRB_InterfaceSmall" Text="" DT_VCENTER="1" DT_CENTER="0" ButtonTextXMargin="8" BGColor="white" TextColor="UI_BtnTextBlueNormal" NormalTextColor="UI_BtnTextBlueNormal" PressedTextColor="UI_BtnTextBluePressed" FlybyTextColor="UI_BtnTextBlueFlyby" PressedFlybyTextColor="UI_BtnTextBluePressedFlyby" DisabledTextColor="UI_BtnTextBlueDisabled" Overlapped="1" TooltipType="OnCursor" TooltipFont="CRB_InterfaceSmall_O" Tooltip="">
         <Event Name="ButtonSignal" Function="OnTrackerMenuItem"/>
     </Form>
 
