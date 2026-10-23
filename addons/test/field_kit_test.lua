@@ -578,7 +578,9 @@ tests["tabs: Tester not allowed: the tab goes once the server says so"] = functi
 	check(t.shown == false and not t.waiting, "the Tester tab is hidden")
 	check(not t.details and not t.detailsWaiting, "no Details and no note for a player")
 	local wndQuests = addon.wndMain:FindChild("TabQuests")
-	check(wndQuests.points[1] == 0 and wndQuests.offsets[1] == 24, "Quests is the first of two tabs")
+	check(wndQuests.points[1] == 0.25 and wndQuests.offsets[1] == 0, "Quests is the second of four tabs")
+	check(addon.wndMain:FindChild("TabNews").points[1] == 0 and addon.wndMain:FindChild("TabNews").offsets[1] == 24,
+		"News is the first")
 end
 
 tests["tabs: every tab button has a tooltip at the cursor"] = function()
@@ -811,7 +813,8 @@ tests["tester: quest setup sends the plan, shows each step and remembers it"] = 
 	connect(addon, true)
 	check(addon:IsTester(), "a GM is a tester")
 	addon:Open()
-	check(addon.strPage == "tester", "a tester opens on the tester page")
+	check(addon.strPage == "news", "the window opens on News, for a tester too")
+	addon:ShowPage("tester")
 
 	local page = addon.wndTester
 	page:FindChild("QuestId"):SetText("3480")
@@ -1386,12 +1389,13 @@ end
 tests["tabs: a player has Quests and Report a bug; a tester also Tester"] = function()
 	local addon = load()
 	connect(addon, false)
-	local quests, bug = addon.wndMain:FindChild("TabQuests"), addon.wndMain:FindChild("TabBug")
-	check(quests.points[1] == 0 and quests.points[3] == 0.25 and bug.points[1] == 0.25, "four tabs side by side, Quests and Report a bug first")
+	local news, quests, bug = addon.wndMain:FindChild("TabNews"), addon.wndMain:FindChild("TabQuests"), addon.wndMain:FindChild("TabBug")
+	check(news.points[1] == 0 and news.points[3] == 0.25, "four tabs side by side: News first")
+	check(quests.points[1] == 0.25 and quests.points[3] == 0.5 and bug.points[1] == 0.5, "then Quests and Report a bug")
 	local gm = load()
 	connect(gm, true)
 	local tester = gm.wndMain:FindChild("TabTester")
-	check(tester.shown and tester.points[3] == 0.2, "five tabs for a tester, Tester first")
+	check(tester.shown and tester.points[1] == 0.2 and tester.points[3] == 0.4, "five tabs for a tester: News, then Tester")
 end
 
 -- A quest object the client could hand us that lacks a method: our code fails on it, in a file of
@@ -1787,7 +1791,7 @@ tests["tabs: a tester sees five tabs, a player four; the Settings page shows the
 	check(addon.wndMain:FindChild("TabTester"):IsShown(), "a tester sees the Tester tab")
 	check(addon.wndMain:FindChild("TabSettings").points[1] == 0.8 and addon.wndMain:FindChild("TabSettings").points[3] == 1,
 		"the fifth tab at the end")
-	check(addon.wndMain:FindChild("TabNews").points[1] == 0.6, "the News tab before it")
+	check(addon.wndMain:FindChild("TabNews").points[1] == 0, "the News tab first, before the Tester tab")
 
 	local player = load()
 	connect(player, false)

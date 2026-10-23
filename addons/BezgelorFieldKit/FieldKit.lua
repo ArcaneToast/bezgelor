@@ -282,8 +282,8 @@ function FieldKit:Open(strPage)
 	if strPage then
 		self:ShowPage(strPage)
 	elseif not self.bPageChosen then
-		-- Until the player picks a tab, testers start on the tester page, players on the wizard.
-		self:ShowPage(self:IsTester() and "tester" or "bug")
+		-- The window opens on News for everyone: the fixes and release notes first.
+		self:ShowPage("news")
 	end
 	self.wndMain:Invoke()
 	self.wndMain:ToFront()
@@ -339,16 +339,16 @@ end
 local kstrTesterWaiting = "Waiting for the server: testers' quest setup appears here once connected."
 local kstrTesterTip = "Testers: set a quest up (reset, level, add, go to its giver) and the quick actions"
 
--- The tabs side by side: Tester, Quests, Report a bug, News, Settings. The Tester tab shows,
--- disabled and saying why, until the server has answered; it stays for testers and goes for
--- everyone else.
+-- The tabs side by side: News, Tester (testers only), Quests, Report a bug, Settings. The Tester
+-- tab shows, disabled and saying why, until the server has answered; it stays for testers and
+-- goes for everyone else.
 local kstrTabArt = { first = "BK3:btnMetal_TabMainLeft", middle = "BK3:btnMetal_TabMainMid", last = "BK3:btnMetal_TabMainRight" }
 
 function FieldKit:LayoutTabs(strAccess)
 	local bTesterTab = strAccess ~= "denied"
-	local tTabs = { "TabQuests", "TabBug", "TabNews", "TabSettings" }
+	local tTabs = { "TabNews", "TabQuests", "TabBug", "TabSettings" }
 	if bTesterTab then
-		table.insert(tTabs, 1, "TabTester")
+		table.insert(tTabs, 2, "TabTester")
 	end
 	local nCount = #tTabs
 	local wndWait = self.wndMain:FindChild("TabTesterWaiting")
