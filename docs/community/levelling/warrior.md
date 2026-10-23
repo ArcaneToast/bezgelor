@@ -6,36 +6,35 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 22 | 189 | 272 | 4.0 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 0 | — | 15 | 164 | 334 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 9 s |
+| 3 | 6 s | 7 s |
 | 4 | 9 min | 4 min |
-| 5 | 16 min | 24 min |
-| 6 | 24 min | 32 min |
-| 7 | 30 min | 35 min |
-| 8 | 36 min | 40 min |
-| 9 | 45 min | 46 min |
-| 10 | 58 min | 57 min |
-| 11 | 1 h 6 min | 1 h 7 min |
-| 12 | 1 h 24 min | 1 h 25 min |
-| 13 | 2 h 24 min | 1 h 50 min |
-| 14 | 3 h 13 min | 2 h 16 min |
-| 15 | — | 3 h 13 min |
+| 5 | 16 min | 26 min |
+| 6 | 24 min | 34 min |
+| 7 | 30 min | 38 min |
+| 8 | 36 min | 42 min |
+| 9 | 45 min | 50 min |
+| 10 | 58 min | 1 h |
+| 11 | 1 h 6 min | 1 h 11 min |
+| 12 | 1 h 24 min | 1 h 26 min |
+| 13 | 2 h 24 min | 1 h 53 min |
+| 14 | 3 h 13 min | 3 h 27 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 11 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). Turn in refused: 7 times (Shoot for the Stars, Invasive Intelligence, Research and Development). A quest item never arrived: 6 times (quest 4982, quest 4944). Accept refused: 1 time (Mining Opportunity). No spawn: 1 time (This Little Land of Mines). A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
 
-**Dominion.** Turn in refused: 19 times ([Dungeon] Protogames Preparations, Hostile Negotiations, The Guardian of the Grove). An objective would not count: 6 times (The Face of Justice, Wildwood Terraformer, Sobering Up). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
+**Dominion.** An objective would not count: 3 times (The Face of Justice, Wildwood Terraformer, Planned Fallout). Turn in refused: 3 times (Knock Knock, The Root of Treachery, Up in Flames). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
 ## Abilities
 
@@ -64,26 +63,27 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2595 | 9% | 446780 |
-| Shield Burst | damage | 658 | 10% | 128711 |
-| Menacing Strike | damage | 2253 | 10% | 127341 |
-| Relentless Strikes - Damage 1 | damage | 723 | 10% | 94032 |
-| Rampage - Wound L2R | damage | 362 | 10% | 68674 |
-| Relentless Strikes - Damage 2 | damage | 388 | 9% | 49023 |
-| Leap - AE Damage | damage | 352 | 9% | 44871 |
-| Relentless Strikes - Damage 2 | damage | 212 | 10% | 27382 |
-| Relentless Strikes - Damage 1 | damage | 490 | 6% | 27349 |
-| Relentless Strikes - Damage 2 | damage | 468 | 7% | 25699 |
-| Relentless Strikes - Damage 2 | damage | 390 | 7% | 19605 |
-| Kick | damage | 332 | 9% | 17896 |
-| Atomic Surge | damage | 289 | 8% | 9860 |
-| Atomic Surge | damage | 639 | 8% | 5676 |
+| Whirlwind - Damage Proxy - Norm | damage | 1989 | 8% | 320687 |
+| Shield Burst | damage | 397 | 8% | 82717 |
+| Menacing Strike | damage | 1223 | 8% | 77715 |
+| Rampage - Wound L2R | damage | 283 | 8% | 48354 |
+| Relentless Strikes - Damage 1 | damage | 393 | 11% | 47346 |
+| Relentless Strikes - Damage 2 | damage | 250 | 9% | 29982 |
+| Relentless Strikes - Damage 1 | damage | 514 | 7% | 28678 |
+| Relentless Strikes - Damage 2 | damage | 486 | 6% | 25919 |
+| Leap - AE Damage | damage | 231 | 10% | 24203 |
+| Relentless Strikes - Damage 2 | damage | 408 | 9% | 20816 |
+| Kick | damage | 250 | 7% | 12843 |
+| Relentless Strikes - Damage 2 | damage | 106 | 10% | 11711 |
+| Atomic Surge | damage | 131 | 10% | 4934 |
+| Atomic Surge | damage | 375 | 13% | 3697 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 22 | 189 | 27 | [report](../test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 15 | 164 | 8 | [report](../test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 12 | 180 | 10 | [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Dominion | human | strict | 4 h | reached 15 in 3 h 13 min | 15 | 13 | 177 | 27 | [report](../test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
 | 2026-10-20 | bot 2 | c6d8bd51 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 31 | 179 | 18 | [report](../test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |

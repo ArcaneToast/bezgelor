@@ -119,7 +119,7 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Warrior | stopped at 14 | not run yet | 22 | 189 |
+| 1 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 | 2 | Engineer | not run yet | not run yet | — | — |
 | 3 | Esper | not run yet | not run yet | — | — |
 | 4 | Medic | not run yet | not run yet | — | — |
@@ -128,20 +128,20 @@ The latest round of the current bot, class against class.
 
 ### Awards
 
-* **Most kills:** Warrior (Exile), 272 kills. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Most kills:** Warrior (Dominion), 334 kills. [report](test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Quest machine:** Warrior (Exile), 189 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 333703 damage. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Unluckiest:** Warrior (Exile), 22 deaths. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 1887 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 333703 damage.
-The best critical-hit rate was Warrior, at 10% of 5900 hits.
-The Dredger won the most fights against the bots, 2 of them.
-The quest that took longest was Slushed Away, at 11 min (Warrior, Exile).
-The fastest level-up was Warrior (Exile), from level 6 to 7 in 5 min.
-Across these runs: 189 quests completed, 272 creatures killed, 4.0 h played.
+The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 3876 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 654390 damage.
+The best critical-hit rate was Warrior, at 9% of 12936 hits.
+Skeech Hag won the most fights against the bots, 3 of them.
+The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
+The fastest level-up was Warrior (Dominion), from level 6 to 7 in 3 min.
+Across these runs: 353 quests completed, 606 creatures killed, 8.0 h played.
 
 ## Levels 15–30
 
