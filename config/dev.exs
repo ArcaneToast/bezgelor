@@ -127,3 +127,11 @@ config :bezgelor_world, gm_commands_for_all: true
 config :bezgelor_world, :bug_reports,
   sync_enabled: true,
   sync_interval_ms: 300_000
+
+# Trust checks (BezgelorProtocol.TrustChecks: every limit is there): movement speed and the
+# message rate limits log violations and change nothing while the limits are tuned against
+# real clients; the WorldZone comes from the zone map where there is one.
+config :bezgelor_protocol, :trust_checks,
+  movement: [mode: :log],
+  rate_limit: [mode: :log],
+  zone: [source: :server]

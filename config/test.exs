@@ -128,3 +128,11 @@ config :bezgelor_world, :death_overrides, %{
   cost: 0,
   wake_here_everywhere: true
 }
+
+# Trust checks (BezgelorProtocol.TrustChecks): :log, so the day-one bot and the e2e clients,
+# which move and send far faster than a client, keep working; their violations are logged.
+# The checks' own tests set :reject themselves.
+config :bezgelor_protocol, :trust_checks,
+  movement: [mode: :log],
+  rate_limit: [mode: :log],
+  zone: [source: :server]
