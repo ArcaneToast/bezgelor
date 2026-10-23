@@ -24,7 +24,43 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - Release notes are cards: the date and title, then what the server changed and what the Field Kit changed, each as a list. A card grows to fit its words.
 - The News tab opens first, with the release notes above the fixes you helped with.
 - The Field Kit connects to the server in the game.
+- The Welcome window choices are one group, and the one you pick is kept.
 - Settings has a Welcome window choice: always, only when a daily reward is waiting, or never.
 - A request shows a loading line while it waits. A long wait for the game's send budget says how long.
 - Report rows say what you wrote, the target or category, the date filed, and the report number in the tooltip.
 - Tooltips appear at the cursor, and a right-click on a quest on the Quests page offers the tracker's entries.
+
+## 2026-10-22: Escorts and tours, combat fixes, and the Field Kit
+
+### Server
+
+- A creature attacks only a player whose game shows it and whom it can see, so nothing strikes you from beyond the view.
+- A targeted hit misses when terrain covers the line to its target as the hit lands.
+- A hit lands when the caster's swing connects.
+- Escort and tour objectives work: an escort walks its route, and boarding a quest vehicle counts for the objective its route belongs to.
+- Area spells take their target limit from the game data, so Mending Probes heal yourself and up to four allies.
+- Friendly To All creatures that no quest asks you to kill stay at peace.
+- Heals over time heal friendly creatures, and a square area reaches the units on its corner lines.
+- /c why quest explains a quest step by step, with its units and where they are; /c known lists the known issues.
+
+### Field Kit 1.0.1
+
+- The Field Kit, our add-on for testing and bug reports, is on the download page with its guides.
+- The Field Kit joins its channel to the server even when the game's windows load late, and reports its own errors to the server as bug reports.
+- Why, known issues and fixes to check appear in the add-on and in the quest tracker.
+- Right-click a quest on the Quests page for the tracker's menu entries.
+- Tooltips appear at the cursor, not over the chat window.
+- One status line at the top, every tab explained, and the Tester tab waits until the server answers.
+
+## 2026-10-21: Portals, death, loot and spells
+
+### Server
+
+- Walk into the training teleporters and other portals the game shows no click for; they take you in.
+- A quest vehicle with a route flies it as a taxi flight, and no longer waits at the landing.
+- A dead player lies as a corpse where they fell, and a player who arrives later sees the corpse lying down.
+- A quest turn-in that your bags cannot hold is refused, and the reward is not mailed to you.
+- Loot, credits, experience and quest progress reach you first and are saved behind, so a slow disk no longer delays your loot.
+- A missile hits when it arrives, and a ground-targeted spell goes off where you placed it.
+- A cast-time spell pressed while you are still moving goes off instead of being cancelled.
+- Creatures whose spells deal no damage strike with a weapon attack, so they hit back.
