@@ -1,0 +1,1001 @@
+{
+  "crypto": {
+    "auth_key": 15169238120312718981,
+    "srp": {
+      "b": "407e96012b24e1b12b068491754970e9992dc18e1eaae9a8a0bd060d8dccace0758e9c869d094a71bcaf949a94b363337eba1b18a96b0a78c9a388451ff8becf90c40b844166c1aec8baaf6f686df5c85324e90fec8553e9c89c442f8c8a5daf6b826c609ef3e9e761bd5ad20c7293e0ec44d832896c39207b1a01bc314b86df",
+      "a": "5ce27f58ed2bf5897271edd037b7448718d5d0d4d14b7de8011380d057b8c161307dbeb2c40b71775c88a5151ea1fa679b9e4682dcc48d1143ef9cea801c26ba327f33e505078f8583d43af8eb6076ab91fbe6a02945a9a7c0200650f921d870fa743fd0c1db5b93c059f9d80811851e2843c759f5abc940d1c00e94ba7cfd8a",
+      "key": "afd6d4d927b4dd0192b01aa9194d947ecbb2c6a7682b4e461fa8301b8ff3425f5538b5dd2d056a04c8040bdd38fcc808778cf76fe345b382fb8214ec7e7aa458",
+      "password": "hunter22",
+      "email": "Bot@Example.com",
+      "salt": "0102030405060708090a0b0c0d0e0f10",
+      "m1": "d8befd095b4384f497815f301315d83f0ecec387986ef734034f167762e36fb9",
+      "m2": "45f1b9e68359a34edee0ef517c851f5774efb853970a83b510b5aff5361eeffe",
+      "a_private": "FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA987654321"
+    },
+    "rc4": [
+      "7918768f1d65d3265bccf7528b",
+      "08c403ae7353dd03f0665836d830"
+    ],
+    "session_key": "00112233445566778899aabbccddeeff",
+    "game_token": {
+      "bytes": "e6098de8edece48501ab23cd45ef6789",
+      "guid": "e88d09e6-eced-85e4-01ab-23cd45ef6789"
+    },
+    "sample": "the quick brown fox jumps over the lazy dog, 0123456789",
+    "ticket_key": 10697209294266585854,
+    "rc4_key": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f40",
+    "encrypted_auth": "51d002a73d3376d6230335cb086f954d0b41e07b269e0aab3361588d200442af0b9b860da36ad46ef2ab37a3c340dfadb397203615514f",
+    "encrypted_ticket": "fe43c6637da566d214a989584e092794a52cc3e55c9e28f44bfb8280f28cd59070a4417ba19da2716df308735e933d6fd1d4beeefbbc5a"
+  },
+  "server": [
+    {
+      "name": "ServerHello",
+      "hex": "aa3e0000010000001500000000000000000000000000000000000b14332f0100000000000000000000000000000000",
+      "opcode": 3,
+      "expect": {
+        "realm_id": 1,
+        "auth_version": 16042,
+        "realm_group_id": 21,
+        "connection_type": 11,
+        "auth_message": 158963872
+      }
+    },
+    {
+      "name": "ServerAuthAccepted",
+      "hex": "00000000",
+      "opcode": 1425,
+      "expect": {
+        "disconnected_for_lag": 0
+      }
+    },
+    {
+      "name": "ServerAuthDenied",
+      "hex": "150000000700000000002040",
+      "opcode": 1597,
+      "expect": {
+        "result": 21,
+        "error_value": 7,
+        "suspended_days": 2.5
+      }
+    },
+    {
+      "name": "ServerRealmMessages",
+      "hex": "0100000000000000014046006f0075006e0064002000610020006200750067003f002000540079007000650020002f0063002000620075006700200069006e0020006300680061007400",
+      "opcode": 1891,
+      "expect": {
+        "messages.0.0": "Found a bug? Type /c bug in chat"
+      }
+    },
+    {
+      "name": "ServerRealmInfo",
+      "hex": "0302010ac05d00112233445566778899aabbccddeeff0300000010420065007a00670065006c006f00720001000000350100",
+      "opcode": 987,
+      "expect": {
+        "flags": 1,
+        "port": 24000,
+        "type": 1,
+        "host": "10.1.2.3",
+        "realm_name": "Bezgelor",
+        "session_key": "00112233445566778899aabbccddeeff",
+        "account_id": 3,
+        "note_text_id": 77
+      }
+    },
+    {
+      "name": "ServerCharacterList",
+      "hex": "90b52667a1010000010000000e000000000000001842006f0074006b0069007400730061006d0070006c00650084700a00003000000010000000102003000000000000010000000264000050000000a01a4014040000748045009024c400cea0c50000003f00000000e2ffffff5f02000000040000000600000008000000040000000000007e0000007d0000807f05000000a4020000a6020000020000002a000000028000200100000000000000000000000000008001000000000000000000",
+      "opcode": 279,
+      "expect": {
+        "realm_id": 1,
+        "server_time": 1792731952528,
+        "max_characters": 12,
+        "characters.0.id": 14,
+        "characters.0.name": "Botkitsample",
+        "characters.0.class_id": 1,
+        "characters.0.race": 1,
+        "characters.0.faction": 167,
+        "characters.0.level": 3,
+        "characters.0.world_id": 426,
+        "characters.0.world_zone_id": 648,
+        "characters.0.position": [
+          4110.5,
+          -658.25,
+          -5145.75
+        ],
+        "characters.0.yaw": 0.5,
+        "characters.0.path": 2,
+        "enabled_creation_ids": [
+          338,
+          339
+        ],
+        "disabled_creation_ids": [
+          21
+        ]
+      }
+    },
+    {
+      "name": "ServerCharacterCreate",
+      "hex": "0e00000000000000aa01000003",
+      "opcode": 220,
+      "expect": {
+        "result": 3,
+        "character_id": 14,
+        "world_id": 426
+      }
+    },
+    {
+      "name": "ServerCharacterCreate (name taken)",
+      "hex": "00000000000000000000000006",
+      "opcode": 220,
+      "expect": {
+        "result": 6,
+        "character_id": 0
+      }
+    },
+    {
+      "name": "ServerRealmList",
+      "hex": "000000000000000001000000020000000c4d0069006b0072006f007300000000000000000045000000000000000000000000000000000000000002c0000000008610c01b001dc01a401a001dc01c4018401b001c001b40194001000000000000000000000000000040000000000000008000011a401a80021d001a4019801c401900",
+      "opcode": 1889,
+      "expect": {
+        "realms.0.realm_id": 2,
+        "realms.0.name": "Mikros",
+        "realms.0.type": 1,
+        "realms.0.status": 1,
+        "realms.0.population": 2,
+        "realms.0.character_count": 3,
+        "realms.0.last_played_character": "Botkitsample",
+        "messages.0": [
+          "hi",
+          "there"
+        ]
+      }
+    },
+    {
+      "name": "ServerNewRealm",
+      "hex": "0000000000112233445566778899aabbccddeeff0100007fc15d189a00d200d600e400de00e60004000000020000",
+      "opcode": 1953,
+      "expect": {
+        "flags": 2,
+        "port": 24001,
+        "type": 1,
+        "host": "127.0.0.1",
+        "realm_name": "Mikros",
+        "session_key": "00112233445566778899aabbccddeeff"
+      }
+    },
+    {
+      "name": "ServerChangeWorld",
+      "hex": "aa01003ac022004812620067d0620000801f00000000",
+      "opcode": 173,
+      "expect": {
+        "position": [
+          4110.5,
+          -658.25,
+          -5145.75
+        ],
+        "yaw": 0.5,
+        "world_id": 426,
+        "pitch": 0.0
+      }
+    },
+    {
+      "name": "ServerPlayerChanged",
+      "hex": "0e00002001000000",
+      "opcode": 411,
+      "expect": {
+        "unknown": 1,
+        "guid": 536870926
+      }
+    },
+    {
+      "name": "ServerInstanceSettings",
+      "hex": "090000000cf401000000",
+      "opcode": 241,
+      "expect": {
+        "flags": 3,
+        "difficulty": 1,
+        "prime_level": 2,
+        "entity_send_update_interval_ms": 125
+      }
+    },
+    {
+      "name": "ServerMovementControl",
+      "hex": "050000001d00004000",
+      "opcode": 1590,
+      "expect": {
+        "ticket": 5,
+        "unit_id": 536870926,
+        "immediate": true
+      }
+    },
+    {
+      "name": "ServerEntityCreate (creature)",
+      "hex": "430a004080ed31000303a01b0000a018000000100100e80f3d9c0000a000000000200060ec8a00c0578801f8478b210000000000000b000000000080030000fe010000000000000060017860000000800d00000010700000d03d0400d03d140808000600feffff7f0000000000b8042e0100000000000000000000000000009026800300",
+      "opcode": 610,
+      "expect": {
+        "time": 9999,
+        "display_info": 1234,
+        "guid": 1073744451,
+        "entity_type": 0,
+        "create_flags": 3,
+        "faction1": 1208,
+        "faction2": 1208,
+        "outfit_info": 56,
+        "model.creature_id": 51126,
+        "stats.0": 442,
+        "stats.10": 3,
+        "stats.2": 500.0,
+        "properties.7": [
+          442.0,
+          442.0
+        ],
+        "commands.1.fields.vector": [
+          3939.0,
+          -687.5,
+          -5247.5
+        ],
+        "commands.4.fields.vector": [
+          1.5,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "name": "ServerEntityCreate (player)",
+      "hex": "0e00002094030000000000004000802104f0064007b0069006400730071006d0060007c006500610020000000000000000000a4700750069006c006400109a00000000000000020000801f0024000002004b0000a0180000000000000040010000004000d001160140921003388316531a070000000000000000000000c002f0d0ba800300004b2200004b2200000000008053e0140000000000000000000000004063000000000000000000000000000000",
+      "opcode": 610,
+      "expect": {
+        "guid": 536870926,
+        "entity_type": 20,
+        "faction1": 167,
+        "stats.0": 1200,
+        "commands.1.fields.vector": [
+          4110.5,
+          -658.25,
+          -5145.75
+        ],
+        "model.name": "Botkitsample",
+        "model.character_id": 14,
+        "model.guild_name": "Guild",
+        "model.title": 9
+      }
+    },
+    {
+      "name": "ServerEntityCreate (pinata)",
+      "hex": "41000060d27504831c0000020000000000000000005000000000100030764500e02bc400c0a3c510000000000080050000000000c0010000000000000000000000b0003c30000000c006000000000000000000000000000000000000000000000000000000000000000000",
+      "opcode": 610,
+      "expect": {
+        "guid": 1610612801,
+        "entity_type": 18,
+        "model.creature_id": 4567,
+        "model.item_id": 7299,
+        "model.item_count": 2,
+        "model.loot_type": 0
+      }
+    },
+    {
+      "name": "ServerEntityDestroy",
+      "hex": "430a004000",
+      "opcode": 853,
+      "expect": {
+        "guid": 1073744451
+      }
+    },
+    {
+      "name": "ServerEntityCommand",
+      "hex": "430a004092100000221c000000d010010000007f0000008000008080000000810000408100008081008800000000800e0000d0070000000000000040090a000000000001020000f801000000000010000000004a070000900b800700000080000040090200100d0200b00f02",
+      "opcode": 1592,
+      "expect": {
+        "time": 4242,
+        "guid": 1073744451,
+        "time_reset": false,
+        "server_controlled": true,
+        "commands.0.fields.value": 1,
+        "commands.2.fields.positions": [
+          [
+            1.0,
+            2.0,
+            3.0
+          ],
+          [
+            4.0,
+            5.0,
+            6.0
+          ]
+        ],
+        "commands.2.fields.speed": 4.0,
+        "commands.3.fields.vector": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "commands.4.fields.spline_id": 321,
+        "commands.4.fields.speed": 2.5,
+        "commands.4.fields.mode": 2,
+        "commands.5.fields.unit_id": 536870926,
+        "commands.6.fields.vector": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "commands.7.fields.vector": [
+          10.5,
+          20.25,
+          30.75
+        ]
+      }
+    },
+    {
+      "name": "ServerEntityHealthUpdate",
+      "hex": "430a00409001000000",
+      "opcode": 2359,
+      "expect": {
+        "unit_id": 1073744451,
+        "health": 400
+      }
+    },
+    {
+      "name": "ServerPlayerHealthUpdate",
+      "hex": "0e0000204c040000030000",
+      "opcode": 2351,
+      "expect": {
+        "mask": 3,
+        "unit_id": 536870926,
+        "health": 1100
+      }
+    },
+    {
+      "name": "ServerEntityStatUpdateInteger",
+      "hex": "0e0000205438000000",
+      "opcode": 2360,
+      "expect": {
+        "value": 450,
+        "stat": 20,
+        "unit_id": 536870926
+      }
+    },
+    {
+      "name": "ServerEntityStatUpdateFloat",
+      "hex": "0e0000200200407f08",
+      "opcode": 2357,
+      "expect": {
+        "value": 500.0,
+        "stat": 2,
+        "unit_id": 536870926
+      }
+    },
+    {
+      "name": "ServerEntityPropertiesUpdate",
+      "hex": "0e000020010700409c440080a244",
+      "opcode": 2362,
+      "expect": {
+        "unit_id": 536870926,
+        "properties.7": [
+          1250.0,
+          1.3e3
+        ]
+      }
+    },
+    {
+      "name": "ServerEntityDeathState",
+      "hex": "430a00408502000000",
+      "opcode": 2188,
+      "expect": {
+        "reason": 2,
+        "dead": true,
+        "unit_id": 1073744451,
+        "rez_health": 10
+      }
+    },
+    {
+      "name": "ServerUnitEnteredCombat",
+      "hex": "430a004001",
+      "opcode": 2202,
+      "expect": {
+        "unit_id": 1073744451,
+        "in_combat": true
+      }
+    },
+    {
+      "name": "ServerEntityTargetUnit",
+      "hex": "430a00400e00002004000000",
+      "opcode": 2312,
+      "expect": {
+        "unit_id": 1073744451,
+        "target_id": 536870926,
+        "threat_level": 4
+      }
+    },
+    {
+      "name": "ServerQuestInit",
+      "hex": "020000006400658001000000c8800a000000c06c0400000080000000800000004000000000000000800700000000000000000000c00100000000000000",
+      "opcode": 863,
+      "expect": {
+        "completed": [
+          100,
+          101
+        ],
+        "inactive.0.quest_id": 200,
+        "inactive.0.state": 5,
+        "active.0.quest_id": 3480,
+        "active.0.state": 1,
+        "active.0.flags": 2,
+        "active.0.objectives": [
+          1,
+          0
+        ],
+        "active.0.timer": 30
+      }
+    },
+    {
+      "name": "ServerQuestStateChange",
+      "hex": "988d0000008004000000",
+      "opcode": 860,
+      "expect": {
+        "state": 1,
+        "quest_id": 3480,
+        "objective_id": 9
+      }
+    },
+    {
+      "name": "ServerQuestObjectiveUpdate",
+      "hex": "988d0000000002000000",
+      "opcode": 865,
+      "expect": {
+        "progress": 4,
+        "quest_id": 3480,
+        "objective_index": 1
+      }
+    },
+    {
+      "name": "ServerCombatLog (damage)",
+      "hex": "c3040000400600004000000080000000c0000000000100008082e000000032a40000641a9100",
+      "opcode": 583,
+      "expect": {
+        "killed": true,
+        "type": 3,
+        "kind": "damage",
+        "amount": 19,
+        "target_id": 1073744451,
+        "caster_id": 536870926,
+        "spell4_id": 70054,
+        "combat_result": 2,
+        "details.raw_damage": 25,
+        "details.overkill": 3,
+        "details.effect_type": 8
+      }
+    },
+    {
+      "name": "ServerCombatLog (heal)",
+      "hex": "8c0c00004001000000000000804200000080000000c0000001",
+      "opcode": 583,
+      "expect": {
+        "type": 12,
+        "kind": "heal",
+        "amount": 50,
+        "target_id": 2,
+        "caster_id": 1,
+        "spell4_id": 3,
+        "combat_result": 1,
+        "details.overheal": 5
+      }
+    },
+    {
+      "name": "ServerCombatLog (deflect)",
+      "hex": "910000000001000080ce8800",
+      "opcode": 583,
+      "expect": {
+        "type": 17,
+        "kind": "deflect",
+        "target_id": 2,
+        "caster_id": 1,
+        "spell4_id": 70045,
+        "combat_result": 0
+      }
+    },
+    {
+      "name": "ServerChat",
+      "hex": "01400100000000000000020007000000000000000c218037003a80358034003a8039803080360038003680320008218032003d80338032003680370039006020019401b001b001bc01b000800038019401e001d401cc018402001800c06c0000700000000100",
+      "opcode": 456,
+      "expect": {
+        "text": "Hello, Nexus",
+        "unit_id": 536870926,
+        "chat_id": 5,
+        "from_name": "Botkitsample",
+        "from_realm": "Bezgelor",
+        "channel": 1,
+        "from_character_id": 14
+      }
+    },
+    {
+      "name": "ServerSpellCastResult",
+      "hex": "0c000000dfe43c00",
+      "opcode": 2044,
+      "expect": {
+        "result": 15,
+        "spell4_id": 58591,
+        "client_cast_id": 12
+      }
+    },
+    {
+      "name": "ServerSpellStart",
+      "hex": "e8310100f7d8dc630300800300000800c090020010000000000000000000000000000000000040",
+      "opcode": 2047,
+      "expect": {
+        "caster_id": 536870926,
+        "spell4_id": 55543,
+        "root_spell4_id": 55543,
+        "parent_spell4_id": 0,
+        "primary_target_id": 1073744451,
+        "server_cast_id": 78312
+      }
+    },
+    {
+      "name": "ServerSpellConfirmCast",
+      "hex": "01000000e8310100430a0040000000000000000000000000000000000000",
+      "opcode": 2045,
+      "expect": {
+        "client_cast_id": 1,
+        "primary_target_id": 1073744451,
+        "server_cast_id": 78312
+      }
+    },
+    {
+      "name": "ServerSpellFinish",
+      "hex": "e8310100",
+      "opcode": 2046,
+      "expect": {
+        "server_cast_id": 78312
+      }
+    },
+    {
+      "name": "ServerLootNotify",
+      "hex": "430a00400000000004000000840000c0040000000200000010000000020000000000000000000000000000000000000000000000200800000c00000060900300200000002000000000000000000000000000000000000000000200000002000700000000000000",
+      "opcode": 2034,
+      "expect": {
+        "owner_unit_id": 1073744451,
+        "explosion": false,
+        "items.0.loot_unit_id": 1610612802,
+        "items.0.type": 2,
+        "items.0.amount": 8,
+        "items.0.can_loot": true,
+        "items.1.loot_unit_id": 1610612801,
+        "items.1.type": 0,
+        "items.1.item_id": 7299,
+        "items.1.amount": 1
+      }
+    },
+    {
+      "name": "ServerLootGrant",
+      "hex": "430a00400e0000204100006000000000831c0000010000000100000000000000000000000000000000000000100000001000380000000000000000",
+      "opcode": 2213,
+      "expect": {
+        "owner_unit_id": 1073744451,
+        "looter_unit_id": 536870926,
+        "item.loot_unit_id": 1610612801,
+        "item.item_id": 7299
+      }
+    },
+    {
+      "name": "ServerDialogStart",
+      "hex": "4b00004000",
+      "opcode": 855,
+      "expect": {
+        "unit_id": 1073741899
+      }
+    },
+    {
+      "name": "ServerExperienceGained",
+      "hex": "0c000000030000000000000002000000430a0040",
+      "opcode": 428,
+      "expect": {
+        "reason": 2,
+        "total": 12,
+        "unit_id": 1073744451,
+        "rest_bonus": 3,
+        "signature_bonus": 0
+      }
+    },
+    {
+      "name": "ServerActionSet",
+      "hex": "2880890000000040e1110000110800000080a2040000960200000000000000c072000000000000000058120000000000000000cb0200000000000000606900000000000000002c0f0000000000000080250200000000000000b04c0000000000000000960a00000000000000c072010000000000004008300000008443000000cb060000000000000060e900000000000000002c1f0000000000000080250400000000000000b08c0000000000000000961200000000000000c072020000000000000058520000000000000000cb0a00000000000000606901000000000000002c2f0000000000000080250600000000000000b0cc0000000000000000961a00000000000000c072030000000000000058720000000000000000cb0e0000000000000060e901000000000000002c3f0000000000000080250800000000000000b00c0100000000000000962200000000000000c072040000000000000058920000000000000000cb1200000000000000606902000000000000002c4f0000000000000080250a00000000000000b04c0100000000000000962a00000000000000c072050000000000000058b20000000000000000cb160000000000000060e902000000000000002c5f0000000000000000",
+      "opcode": 413,
+      "expect": {
+        "spec": 0,
+        "result": 1,
+        "unlocked": 1,
+        "abilities": {
+          "0": 18309,
+          "1": 37968
+        },
+        "slots.12.shortcut_type": 2,
+        "slots.12.object_id": 4321
+      }
+    },
+    {
+      "name": "ServerItemAdd",
+      "hex": "030000000070000000000000000000008547101800000008000000000000000000000000000000000000000000000000000000000000fc0100000000000000000000000000000000000000000000000000000000000000000000004801000080180000001c000000000000000031",
+      "opcode": 273,
+      "expect": {
+        "reason": 49,
+        "item.item_id": 18309,
+        "item.guid": 123145302310915,
+        "item.location": 4,
+        "item.bag_index": 3,
+        "item.stack_count": 1,
+        "item.durability": 1.0
+      }
+    },
+    {
+      "name": "ServerGenericError",
+      "hex": "1b",
+      "opcode": 262,
+      "expect": {
+        "error": 27
+      }
+    },
+    {
+      "name": "ServerResurrectionShow",
+      "hex": "0900000000000000e803000007401f0000e02e000000",
+      "opcode": 435,
+      "expect": {
+        "dead": true,
+        "ghost_id": 9,
+        "time_until_rez_ms": 1000,
+        "show_rez_flags": 3,
+        "time_until_wake_here_ms": 2000,
+        "time_until_force_rez_ms": 3000
+      }
+    }
+  ],
+  "client": [
+    {
+      "args": {
+        "email": "bot@example.com",
+        "game_token": "e6098de8edece48501ab23cd45ef6789"
+      },
+      "function": "hello_auth",
+      "name": "ClientHelloAuth",
+      "read": {
+        "build": 16042,
+        "unused": 0,
+        "language": 0,
+        "email": "bot@example.com",
+        "game_token": "e6098de8edece48501ab23cd45ef6789",
+        "crypt_key_integer": 5512,
+        "game_mode": 0,
+        "inet_address": 0,
+        "realm_datacenter_id": 0,
+        "uuid_1": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      },
+      "hex": "aa3e00008815000000000000100062006f00740040006500780061006d0070006c0065002e0063006f006d00000000000000000000000000000000000000e6098de8edece48501ab23cd45ef6789000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "opcode": 1426
+    },
+    {
+      "args": {
+        "email": "bot@example.com",
+        "session_key": "00112233445566778899aabbccddeeff",
+        "account_id": 3
+      },
+      "function": "hello_realm",
+      "name": "ClientHelloRealm",
+      "read": {
+        "unused": 0,
+        "email": "bot@example.com",
+        "session_key": "00112233445566778899aabbccddeeff",
+        "account_id": 3,
+        "always3": 3
+      },
+      "hex": "0300000000112233445566778899aabbccddeeff00000000000000001e62006f00740040006500780061006d0070006c0065002e0063006f006d0003000000",
+      "opcode": 1423
+    },
+    {
+      "args": {
+        "name": "Botkitsample",
+        "path": 2,
+        "creation_id": 339
+      },
+      "function": "character_create",
+      "name": "ClientCharacterCreate",
+      "read": {
+        "name": "Botkitsample",
+        "values": [],
+        "path": 2,
+        "labels": [],
+        "bones": [],
+        "character_creation_id": 339
+      },
+      "hex": "530100001842006f0074006b0069007400730061006d0070006c006500020000000000000000",
+      "opcode": 603
+    },
+    {
+      "args": {
+        "character_id": 14
+      },
+      "function": "character_select",
+      "name": "ClientCharacterSelect",
+      "read": {
+        "character_id": 14
+      },
+      "hex": "0e00000000000000",
+      "opcode": 2013
+    },
+    {
+      "args": {
+        "world_zone_id": 648
+      },
+      "function": "entered_world",
+      "name": "ClientEnteredWorld",
+      "read": {},
+      "hex": "8802",
+      "opcode": 242
+    },
+    {
+      "args": {
+        "position": [
+          4110.5,
+          -658.25,
+          -5145.75
+        ],
+        "time_ms": 123456,
+        "yaw": 0.75
+      },
+      "function": "entity_command",
+      "name": "ClientEntityCommand",
+      "read": {
+        "complete": true,
+        "time": 123456,
+        "commands": [
+          [
+            "set_position",
+            [
+              4110.5,
+              -658.25,
+              -5145.75
+            ]
+          ],
+          [
+            "set_rotation",
+            [
+              0.75,
+              0.0,
+              0.0
+            ]
+          ]
+        ],
+        "command_count": 2
+      },
+      "hex": "40e201000200000002800eb00800928418c019b498030000fa010000000000000000",
+      "opcode": 1591
+    },
+    {
+      "args": {
+        "unit_id": 1073744451
+      },
+      "function": "entity_select",
+      "name": "ClientEntitySelect",
+      "read": {
+        "guid": 1073744451
+      },
+      "hex": "430a0040",
+      "opcode": 389
+    },
+    {
+      "args": {
+        "keep_attacking": true
+      },
+      "function": "cast_default_attack",
+      "name": "ClientCastDefaultAttack",
+      "read": {
+        "repeat": true
+      },
+      "hex": "01",
+      "opcode": 227
+    },
+    {
+      "args": {
+        "cast_id": 7,
+        "bag_index": 3,
+        "target_id": 1073744451,
+        "pressed": true
+      },
+      "function": "cast_spell",
+      "name": "ClientCastSpell",
+      "read": {
+        "bag_index": 3,
+        "target_id": 1073744451,
+        "client_cast_id": 7,
+        "button_pressed": true
+      },
+      "hex": "070000000300430a004001",
+      "opcode": 154
+    },
+    {
+      "args": {
+        "unit_id": 1073741899
+      },
+      "function": "entity_interact",
+      "name": "ClientEntityInteract",
+      "read": {
+        "type": 37,
+        "unit_id": 1073741899
+      },
+      "hex": "4b00004025",
+      "opcode": 2026
+    },
+    {
+      "args": {
+        "quest_id": 3480
+      },
+      "function": "quest_accept",
+      "name": "ClientQuestAccept",
+      "read": {
+        "location": 300,
+        "bag_index": 0,
+        "quest_id": 3480
+      },
+      "hex": "2c01000000301b",
+      "opcode": 859
+    },
+    {
+      "args": {
+        "quest_id": 3480,
+        "reward": 2,
+        "communicator": true
+      },
+      "function": "quest_complete",
+      "name": "ClientQuestComplete",
+      "read": {
+        "quest_id": 3480,
+        "communicator": true,
+        "reward_selection": 2
+      },
+      "hex": "980d0140",
+      "opcode": 861
+    },
+    {
+      "args": {},
+      "function": "loot_vacuum",
+      "name": "ClientLootVacuum",
+      "read": {},
+      "hex": "",
+      "opcode": 429
+    },
+    {
+      "args": {
+        "owner_unit_id": 1073744451,
+        "loot_unit_id": 1610612801
+      },
+      "function": "loot_item",
+      "name": "ClientLootItem",
+      "read": {
+        "request": false,
+        "owner_unit_id": 1073744451,
+        "loot_unit_id": 1610612801
+      },
+      "hex": "430a00404100006000",
+      "opcode": 335
+    },
+    {
+      "args": {
+        "text": "Hello, Nexus"
+      },
+      "function": "chat",
+      "name": "ClientChat",
+      "read": {
+        "message": "Hello, Nexus",
+        "formats": [],
+        "channel_type": 1,
+        "chat_id": 0,
+        "chat_message_id": 0
+      },
+      "hex": "0100000000000000000006124019001b001bc01b000b000880134019001e401dc01c00000000",
+      "opcode": 451
+    },
+    {
+      "args": {
+        "unit_id": 536870926,
+        "rez_type": 1
+      },
+      "function": "resurrect_accept",
+      "name": "ClientResurrectAccept",
+      "read": {
+        "unit_id": 536870926,
+        "rez_type": 1
+      },
+      "hex": "0e00002001000000",
+      "opcode": 346
+    },
+    {
+      "args": {
+        "realm_id": 2
+      },
+      "function": "select_realm",
+      "name": "ClientSelectRealm",
+      "read": {},
+      "hex": "02000000",
+      "opcode": 2015
+    },
+    {
+      "args": {
+        "ticket": 5
+      },
+      "function": "movement_control_ack",
+      "name": "Server0635",
+      "read": {},
+      "hex": "05000000",
+      "opcode": 1589
+    }
+  ],
+  "opcodes": {
+    "ServerEntityDeathState": 2188,
+    "ServerChat": 456,
+    "ServerExperienceGained": 428,
+    "ServerSpellFinish": 2046,
+    "ServerPlayerHealthUpdate": 2351,
+    "ClientCastSpell": 154,
+    "ClientEntityCommand": 1591,
+    "ClientEntityInteract": 2026,
+    "ServerAuthEncrypted": 118,
+    "ServerEntityCommand": 1592,
+    "ServerSpellConfirmCast": 2045,
+    "ServerEntityHealthUpdate": 2359,
+    "ServerInstanceSettings": 241,
+    "ServerCharacterList": 279,
+    "ServerNewRealm": 1953,
+    "ClientCharacterCreate": 603,
+    "ServerHello": 3,
+    "ServerSpellStart": 2047,
+    "ServerMovementControl": 1590,
+    "ServerLootGrant": 2213,
+    "ClientEnteredWorld": 242,
+    "ClientEntitySelect": 389,
+    "ServerCharacterSelectFail": 354,
+    "ServerEntityCreate": 610,
+    "Server0635": 1589,
+    "ServerRealmEncrypted": 988,
+    "ClientQuestAccept": 859,
+    "ServerQuestStateChange": 860,
+    "ServerQuestObjectiveUpdate": 865,
+    "ServerEntityTargetUnit": 2312,
+    "ClientHelloRealm": 1423,
+    "ClientQuestComplete": 861,
+    "ServerRealmList": 1889,
+    "ServerUnitEnteredCombat": 2202,
+    "ServerAuthDenied": 1597,
+    "ServerActionSet": 413,
+    "ClientCastDefaultAttack": 227,
+    "ServerItemAdd": 273,
+    "ServerRealmMessages": 1891,
+    "ClientEncrypted": 580,
+    "ServerCharacterCreate": 220,
+    "ServerCombatLog": 583,
+    "ClientRealmList": 1956,
+    "ServerEntityDestroy": 853,
+    "ClientSelectRealm": 2015,
+    "ServerEntityStatUpdateInteger": 2360,
+    "ClientChat": 451,
+    "ClientCharacterList": 2016,
+    "ServerSpellCastResult": 2044,
+    "ServerQuestInit": 863,
+    "ServerAuthAccepted": 1425,
+    "ServerDialogStart": 855,
+    "ServerPlayerChanged": 411,
+    "ClientLootVacuum": 429,
+    "ServerChangeWorld": 173,
+    "ServerRealmInfo": 987,
+    "ClientCharacterSelect": 2013,
+    "ServerGenericError": 262,
+    "ClientResurrectAccept": 346,
+    "ServerEntityPropertiesUpdate": 2362,
+    "ClientHelloAuth": 1426,
+    "ServerLootNotify": 2034,
+    "ClientLootItem": 335,
+    "ServerPlayerEnteredWorld": 97,
+    "ServerEntityStatUpdateFloat": 2357,
+    "ClientPregameKeepAlive": 577,
+    "ServerResurrectionShow": 435
+  },
+  "generated_by": "tools/botkit/golden/generate.exs"
+}
