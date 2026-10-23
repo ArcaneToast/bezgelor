@@ -297,3 +297,59 @@ Ghidra on `WildStar64.exe` 1.7.8.16042, exported to the RE workspace's `decomp/`
 `ChannelCall`, which catches the error and drops the object, and OnTick joins again within
 `Config.JoinAttempts`. The Lua tests reproduce the owner's error text on the old code (a
 `newproxy` userdata whose `__index` is cleared after the join) and pass on the new code.
+
+## Addendum 2026-10-23 (2): the client run on our join reply (bez-9l2w)
+
+The 1.1.1 test still showed the server opening the channel and the client never saying hello. This
+section runs the client's own code on the exact bytes `FieldKitHandler` sends
+(`apps/bezgelor_world/test/field_kit/field_kit_client_join_test.exs`; the oracle mode is
+`oracle.py <exe> 548 <payload> --ic-channel <type>:<name>`, `Client.ic_channel`).
+
+**Proven by running the client's code (Unicorn, WildStar64.exe 1.7.8.16042)**
+
+* **Opcode.** `:server_ic_comm_channel_join` is 0x0548; the client's message table names 0x0548
+  ServerICCommChannelJoin, and the world message switch's case for 0x0548 (0x1403efe2a) is
+  `call 0x140630930`, the handler above (0x0547 goes to 0x140630cd0).
+* **Field layout.** The client's unpack function (0x140087990) reads our payload with no bit left
+  over (331 of 336 bits, the rest is the last byte's padding) and fills the struct with type 1,
+  the channel id we sent, and the name `BezgelorFieldKit`, 16 characters, UTF-16, NUL-ended. The
+  wide-string length prefix (1 bit flag + 7 bits of characters) and the 3-bit type are read as
+  written.
+* **Name and type match.** The handler 0x140630930, run on that struct against a channel pending under
+  (Global, `BezgelorFieldKit`), finds it (the ordered-map lookup 0x140631e70 is the client's own),
+  stores our id at channel+0x18, sets the ready flag at channel+0x2c (what `IsReady()` reads,
+  0x1406a4770, a Lua boolean) and runs the join-result callback with 5 (Join). The same bytes
+  against `bezgelorfieldkit`, `BezgelorFieldKi`, `BezgelorFieldKit ` or type 2 are ignored
+  silently (ready 0, no callback): the comparison is exact, case-sensitive, and by length.
+* **Join result is not needed.** The join reply alone sets ready and runs the callback with Join.
+  ServerICCommChannelJoinResult (0x140630cd0) sets ready = (result == 5) and runs the callbacks with
+  the result; our BadName answer for another channel runs the callback with 4 and leaves ready 0.
+  Order does not matter: both handlers look the channel up by (type, name).
+
+**Built around the client's code, not the client's** (so labelled): the manager object
+(DAT_140c65c18) with one map node, the channel object and one callback wrapper. Their layouts are
+taken from the constructors 0x14062fb50 (id +0x18, ready +0x2c, wrapper list +0x30), 0x1406a4060
+(channel +0x68, next +0x78) and the map insert 0x140631430 (node: type +0x20, name +0x28, value
++0x30). The allocator, the string destructor and the Lua callback helper 0x1406a4360 are stubs
+(the helper's call is recorded, not run), so whether the Lua function then runs depends on the
+addon being loaded and the table being the registered one, which this does not test.
+
+**Not established**
+
+* Envelope: ServerICCommChannelJoin goes out exactly as every other world message does
+  (`do_send_encrypted_world_packet`: ServerRealmEncrypted 0x03DC around opcode + payload), and the
+  handlers do not look at the envelope; the dispatcher in front of the switch (the code that calls
+  0x1403ec6a0 through a vtable at 0x140b668d8) was not decompiled. Inferred: it is fine.
+* Timing: nothing read in the handlers, the switch (0x1403ec6a0: only the connection check
+  `param_2 == [[this+0x7928]+0x98]`) or the sender gates a reply on the world being entered. Whether
+  the dispatcher queues or drops messages during the loading screen was not traced. NexusForever has
+  the message models only, so there is no retail sequence to compare with.
+
+**What changed on the server.** Because the join is sent once per session and nothing in the above
+rules out a reply lost before the switch, the server sends the same reply again 1, 3 and 8 seconds
+after the join until the client's first ClientICCommMessage (`FieldKitHandler.resend/3`, run in the
+connection's process). A repeat is harmless: the handler stores the same id and runs the callback
+again, which the add-on ignores while its hello is pending or answered. If the cause is a lost
+reply this fixes it; if the footer notes still show nothing after a full logout and login, the
+cause is not the reply and the repeats will be visible in the server log (debug level) as
+"join reply sent again".

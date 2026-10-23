@@ -307,6 +307,46 @@ defmodule BezgelorWorld.E2E.FieldKitSessionTest do
     no_chat!(client) |> TestClient.close()
   end
 
+  # bez-9l2w: the client sends the join once per session, so the reply is sent again (unchanged)
+  # until the client's first message on the channel. Over the real socket: the second copy
+  # arrives about a second after the first and goes through the client's own handler like the
+  # first; after the hello no more copies come.
+  test "the join reply is sent again until the client speaks, and not after", ctx do
+    p = player("Game Master")
+    client = ctx.port |> log_in(p) |> enter_world(p.character)
+
+    payload =
+      PacketWriter.new()
+      |> PacketWriter.write_bits(1, 3)
+      |> PacketWriter.write_bits(0, 64)
+      |> PacketWriter.write_wide_string("BezgelorFieldKit")
+      |> PacketWriter.to_binary()
+
+    client = TestClient.send_packet(client, :client_ic_comm_channel_join, payload)
+    {client, first} = TestClient.expect(client, :server_ic_comm_channel_join)
+    {client, again} = TestClient.expect(client, :server_ic_comm_channel_join, 5_000)
+    assert again == first
+
+    if BezgelorProtocol.ClientOracle.available?() do
+      assert {:ok, %{"ready" => 1, "callbacks" => [%{"result" => 5}]}} =
+               BezgelorProtocol.ClientOracle.ic_channel(
+                 :server_ic_comm_channel_join,
+                 again,
+                 1,
+                 "BezgelorFieldKit"
+               )
+    end
+
+    {:ok, 1, r} = PacketReader.read_bits(PacketReader.new(first), 3)
+    {:ok, channel_id, _} = PacketReader.read_bits(r, 64)
+    {client, [], %{"ok" => true}} = ask(client, channel_id, 1, "hello", %{"version" => "1.1.2"})
+
+    # The copy due at three seconds, and the one at eight, are not sent.
+    {client, packets} = TestClient.collect(client, 3_000)
+    refute Enum.any?(packets, fn {op, _} -> op == :server_ic_comm_channel_join end)
+    TestClient.close(client)
+  end
+
   test "a player is refused the tester requests and keeps the bug tools", ctx do
     p = player(nil)
     client = ctx.port |> log_in(p) |> enter_world(p.character)

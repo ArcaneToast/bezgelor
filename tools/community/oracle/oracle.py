@@ -32,6 +32,10 @@ Usage:
     oracle.py <WildStar64.exe> --batch [--table message_table.csv] < lines
         each stdin line: "<msg_id_hex> <payload_hex>"; one JSON object per line on stdout
         (loads the PE once; each message still gets a fresh emulator)
+    oracle.py <WildStar64.exe> <548|547> <payload_hex> --ic-channel <type>:<name> [--table ...]
+        the ICComm join reply: the client's unpack AND its message handler, run on a pending channel
+        registered under (type, name); prints JSON with the parsed fields, the channel's ready flag,
+        stored id and the join-result callbacks that would run
     oracle.py <WildStar64.exe> <msg_id_hex> --pack <struct_hex> [--table message_table.csv]
         the client->server direction: run the message's pack function on a struct you lay out
         from the decompiled pack function, and print the bytes the client would send
@@ -257,6 +261,145 @@ class Client:
             'payload': bytes(uc.mem_read(PAYLOAD, (bits + 7) // 8)).hex(),
         }
 
+    def ic_channel(self, row, payload, chan_type, chan_name, handler_rva, name_off):
+        """Run the client's unpack function on `payload`, then the client's own message HANDLER
+        (the function the world message switch calls for it) on the struct that unpack filled in,
+        against a client-side ICComm channel registered under (`chan_type`, `chan_name`) - the
+        key ICCommLib.JoinChannel(name, type) stores a pending channel under.
+
+        The client's own code here: the unpack function, the handler (0x140630930 for
+        ServerICCommChannelJoin, 0x140630cd0 for ServerICCommChannelJoinResult), the ordered-map
+        lookup 0x140631e70 and every string copy. Built by hand, because the client builds it
+        during start-up: the manager object DAT_140c65c18 (a hash map by channel id that starts
+        empty, and the ordered map by (type, name) holding ONE node), the channel object (id at
+        +0x18, ready flag at +0x2c, list of Lua wrappers at +0x30) and one wrapper. Stubbed: the
+        allocator 0x14018b280 (bump), the string objects' destructor (no-op), the hash and equality
+        function pointers of the id map (only consulted when the map holds an entry), and the
+        Lua-callback helper 0x1406a4360 (recorded, not run).
+
+        Returns what the handler left behind: the parsed message, whether the channel is ready,
+        its id, and the join-result callbacks that would run (with the result code they get).
+        """
+        if not row.get('unpack_fn'):
+            raise ValueError('message has no unpack function')
+        fn = int(row['unpack_fn'], 16)
+        size = int(row['struct_size'] or 0)
+        B = self.base
+        MGR = DATA + 0x180000
+        HEAD, NODE, CHAN, WRAP, BUCKETS = MGR + 0x100, MGR + 0x200, MGR + 0x300, MGR + 0x400, MGR + 0x500
+        NAMEBUF, STUBS = MGR + 0x600, MGR + 0x700
+
+        uc = Uc(UC_ARCH_X86, UC_MODE_64)
+        uc.mem_map(B, (len(self.image) + 0xFFF) & ~0xFFF)
+        uc.mem_write(B, self.image)
+        for region in (STACK, HEAP, DATA, RET):
+            uc.mem_map(region, REGION)
+        uc.mem_write(RET, b'\xcc')
+        padded = payload + b'\0' * PAD
+        uc.mem_write(PAYLOAD, padded)
+        uc.mem_write(BUFOBJ + 0x20, struct.pack('<Q', PAYLOAD + len(padded)))
+        uc.mem_write(READER, struct.pack('<QIIQQQ', 0, 0, 0, BUFOBJ, PAYLOAD, 0))
+
+        # The hand-built manager (see the docstring). Ordered-map node layout from 0x140631e70:
+        # +0x10 left, +0x18 right, +0x20 type (int), +0x28 name (wide, NUL-ended), +0x30 channel.
+        uc.mem_write(NAMEBUF, chan_name.encode('utf-16-le') + b'\0\0')
+        # xor eax,eax; ret  /  mov eax,1; ret
+        uc.mem_write(STUBS, b'\x31\xc0\xc3' + b'\xb8\x01\x00\x00\x00\xc3')
+        uc.mem_write(MGR, struct.pack('<QQQQQ', 0, 8, BUCKETS, STUBS, STUBS + 3))
+        uc.mem_write(MGR + 0x30, struct.pack('<Q', HEAD))
+        uc.mem_write(HEAD + 8, struct.pack('<Q', NODE))
+        uc.mem_write(NODE + 0x10, struct.pack('<QQIIQQ', 0, 0, chan_type, 0, NAMEBUF, CHAN))
+        uc.mem_write(CHAN + 0x30, struct.pack('<Q', WRAP))
+        uc.mem_write(WRAP + 0x78, struct.pack('<Q', 0))
+        uc.mem_write(B + 0xc65c18, struct.pack('<Q', MGR))  # DAT_140c65c18
+
+        heap = [HEAP]
+        calls = []
+        dtor = struct.unpack('<Q', bytes(uc.mem_read(B + 0xb55060 + 8, 8)))[0]
+
+        def ret(uc):
+            rsp = uc.reg_read(UC_X86_REG_RSP)
+            uc.reg_write(UC_X86_REG_RIP, struct.unpack('<Q', uc.mem_read(rsp, 8))[0])
+            uc.reg_write(UC_X86_REG_RSP, rsp + 8)
+
+        def alloc(n):
+            p = heap[0]
+            heap[0] += (n + 15) & ~15
+            if heap[0] > HEAP + REGION:
+                raise MemoryError('emulated heap exhausted')
+            return p
+
+        def hook(uc, addr, _size, _user):
+            if addr == B + RVA_ARENA_ALLOC:
+                uc.reg_write(UC_X86_REG_RAX, alloc(uc.reg_read(UC_X86_REG_RDX)))
+                ret(uc)
+            elif addr == B + 0x18b280:  # the client's general allocator: size in rcx
+                uc.reg_write(UC_X86_REG_RAX, alloc(uc.reg_read(UC_X86_REG_RCX)))
+                ret(uc)
+            elif addr == dtor:
+                ret(uc)
+            elif addr == B + 0x6a4360:  # callback helper: record (wrapper, result) and return
+                rsp = uc.reg_read(UC_X86_REG_RSP)
+                result = struct.unpack('<I', uc.mem_read(rsp + 0x28, 4))[0]
+                calls.append({'wrapper': uc.reg_read(UC_X86_REG_RCX) - WRAP, 'result': result})
+                ret(uc)
+            elif addr == B + RVA_READER_SLOW_PATH:
+                raise OverflowError('reader slow path hit: the client read far past the payload')
+
+        for a in (B + RVA_ARENA_ALLOC, B + 0x18b280, dtor, B + 0x6a4360, B + RVA_READER_SLOW_PATH):
+            uc.hook_add(UC_HOOK_CODE, hook, begin=a, end=a)
+
+        def call(target, rcx, rdx, r8):
+            rsp = STACK + 0x100000
+            uc.mem_write(rsp, struct.pack('<Q', RET))
+            uc.reg_write(UC_X86_REG_RSP, rsp)
+            uc.reg_write(UC_X86_REG_RCX, rcx)
+            uc.reg_write(UC_X86_REG_RDX, rdx)
+            uc.reg_write(UC_X86_REG_R8, r8)
+            try:
+                uc.emu_start(target, RET, count=MAX_INSTRUCTIONS)
+            except UcError as e:
+                raise RuntimeError('emulation fault at 0x%x: %s' % (uc.reg_read(UC_X86_REG_RIP), e))
+            if uc.reg_read(UC_X86_REG_RIP) != RET:
+                raise RuntimeError('did not return within %d instructions' % MAX_INSTRUCTIONS)
+            return uc.reg_read(UC_X86_REG_RAX) & 0xFFFFFFFF
+
+        # 1. the dispatcher's unpack: HRESULT unpack(Reader *rcx, Arena *rdx, MsgStruct *r8)
+        hresult = call(fn, READER, ARENA, OUT)
+        cur, bit = struct.unpack('<QQ', uc.mem_read(READER + 0x18, 16))
+        consumed = (cur - PAYLOAD) * 8 + bit
+        total = len(payload) * 8
+        raw = bytes(uc.mem_read(OUT, max(size, 8)))
+        parsed = {'type': struct.unpack_from('<I', raw, 0)[0]}
+        ptr = struct.unpack_from('<Q', raw, name_off)[0]
+        if ptr:
+            # the string the unpack function built: UTF-16, NUL-ended (the handler measures it so)
+            chars = bytearray()
+            while len(chars) < 4096:
+                c = bytes(uc.mem_read(ptr + len(chars), 2))
+                if c == b'\0\0':
+                    break
+                chars += c
+            parsed['name_len'] = len(chars) // 2
+            parsed['name'] = chars.decode('utf-16-le')
+        if name_off == 0x10:
+            parsed['channel_id'] = struct.unpack_from('<Q', raw, 8)[0]
+        else:
+            parsed['result'] = struct.unpack_from('<I', raw, 4)[0]
+        out = {'hresult': hresult, 'consumed_bits': consumed, 'total_bits': total,
+               'parsed': parsed, 'struct': raw.hex()}
+        if hresult != 0 or consumed > total:
+            out['handler_ran'] = False
+            return out
+
+        # 2. the world message switch's call: handler(this rcx, MsgStruct *rdx); rcx is not read.
+        out['handler_ret'] = call(B + handler_rva, 0, OUT, 0)
+        out['handler_ran'] = True
+        out['ready'] = struct.unpack('<I', uc.mem_read(CHAN + 0x2c, 4))[0]
+        out['channel_id_stored'] = struct.unpack('<Q', uc.mem_read(CHAN + 0x18, 8))[0]
+        out['callbacks'] = calls
+        return out
+
 
 def verdict(r):
     """(accepted?, reason) - the oracle's accept rule."""
@@ -287,6 +430,10 @@ def main():
     ap.add_argument('--pack', metavar='STRUCT_HEX',
                     help='client->server: run the pack function on this message struct and print '
                          'the bytes it writes (JSON: bits, payload)')
+    ap.add_argument('--ic-channel', metavar='TYPE:NAME',
+                    help="run the client's unpack AND its message handler for ServerICCommChannelJoin "
+                         "(0x548) or ServerICCommChannelJoinResult (0x547) against a pending ICComm "
+                         "channel registered under this (type, name); prints JSON")
     a = ap.parse_args()
 
     client = Client(a.exe)
@@ -298,6 +445,18 @@ def main():
             if mid not in table:
                 raise KeyError('unknown message id 0x%04x' % mid)
             print(json.dumps(client.pack(table[mid], bytes.fromhex(a.pack))))
+        except Exception as e:
+            print('error: %s: %s' % (type(e).__name__, e))
+            return 2
+        return 0
+
+    if a.ic_channel is not None:
+        try:
+            mid = int(a.msg_id, 16)
+            handler_rva, name_off = {0x548: (0x630930, 0x10), 0x547: (0x630cd0, 0x8)}[mid]
+            ctype, cname = a.ic_channel.split(':', 1)
+            print(json.dumps(client.ic_channel(table[mid], bytes.fromhex(a.payload or ''),
+                                               int(ctype), cname, handler_rva, name_off)))
         except Exception as e:
             print('error: %s: %s' % (type(e).__name__, e))
             return 2

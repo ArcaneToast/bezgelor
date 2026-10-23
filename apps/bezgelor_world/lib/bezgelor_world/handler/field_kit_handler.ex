@@ -6,7 +6,9 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
     * `FieldKitHandler.Join` - ClientICCommChannelJoin. The Field Kit's channel (a Global channel
       named `BezgelorFieldKit`) is opened: ServerICCommChannelJoin with a channel id of this player's
       own, kept in the session as `:field_kit` (the same id again when the addon rejoins, after a
-      `/reloadui`), and the connection registered for pushes. Any other channel is refused with
+      `/reloadui`), and the connection registered for pushes. The reply is sent again after 1, 3
+      and 8 seconds until the client sends its first message on the channel (the client sends the
+      join once per session, so a reply it did not take would never be asked for again). Any other channel is refused with
       `BadName`: the server does not relay ICComm between players, so no player can read another's.
     * `FieldKitHandler.Message` - ClientICCommMessage. On the player's Field Kit channel: one JSON
       request (`BezgelorWorld.FieldKit.Protocol`), answered by `BezgelorWorld.FieldKit.Requests`
@@ -115,6 +117,7 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
 
         open =
           (state.session_data[@key] || %{window: nil})
+          |> Map.delete(:spoken)
           |> Map.merge(%{channel_id: channel_id, opened_at: System.system_time(:second)})
 
         state = put_in(state.session_data[@key], open)
@@ -122,7 +125,45 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
         Logger.debug("[FieldKit] channel open for character #{character_id} (#{channel_id})")
 
         joined = %ServerChannelJoin{type: global, channel_id: channel_id, name: name}
-        {:reply_world_encrypted, :server_ic_comm_channel_join, encode(joined), state}
+        payload = encode(joined)
+        schedule_resends(channel_id, payload)
+        {:reply_world_encrypted, :server_ic_comm_channel_join, payload, state}
+    end
+  end
+
+  # The client sends the join once per session (0x140631010), so the reply is the only chance. The
+  # client's handler (0x140630930) ignores a reply it cannot match to a pending channel and says
+  # nothing, and the server cannot see whether the client took it. The reply is therefore sent
+  # again, unchanged, after 1, 3 and 8 seconds, until the first ClientICCommMessage shows the
+  # client holds the channel. (Sending it again is harmless to the client: the handler stores the
+  # same id and runs the join-result callback again, which the add-on ignores while its hello is on
+  # its way. Whether any reply was ever lost is not established; see bez-9l2w.)
+  @resend_after_ms [1_000, 3_000, 8_000]
+
+  defp schedule_resends(channel_id, payload) do
+    connection = self()
+
+    Enum.each(@resend_after_ms, fn delay ->
+      # Runs in the connection's own process (Connection `:run`), serialised with its messages.
+      fun = fn state -> {:ok, resend(state, channel_id, payload), state} end
+      Process.send_after(connection, {:run, spawn(fn -> :ok end), make_ref(), fun}, delay)
+    end)
+  end
+
+  @doc false
+  # The packets to send again: the join reply, while this connection's channel is open and the
+  # client has not yet sent a message on it.
+  def resend(state, channel_id, payload) do
+    case state.session_data[@key] do
+      %{channel_id: ^channel_id} = open when not is_map_key(open, :spoken) ->
+        Logger.debug(
+          "[FieldKit] join reply sent again for channel #{channel_id} (no message yet)"
+        )
+
+        [{:server_ic_comm_channel_join, payload}]
+
+      _ ->
+        []
     end
   end
 
@@ -159,7 +200,9 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
 
         case allow(open.window, now) do
           {:ok, window} ->
-            state = put_in(state.session_data[@key], %{open | window: window})
+            state =
+              put_in(state.session_data[@key], Map.merge(open, %{window: window, spoken: true}))
+
             answer(message, state)
 
           :throttled ->

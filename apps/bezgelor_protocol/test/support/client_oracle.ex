@@ -40,7 +40,8 @@ defmodule BezgelorProtocol.ClientOracle do
         {:error, error}
 
       {:ok, %{"hresult" => 0} = r} ->
-        {:ok, %{consumed_bits: r["consumed_bits"], total_bits: r["total_bits"], struct: r["struct"]}}
+        {:ok,
+         %{consumed_bits: r["consumed_bits"], total_bits: r["total_bits"], struct: r["struct"]}}
 
       {:ok, %{"hresult" => hr}} ->
         {:error, "client unpack returned HRESULT 0x#{Integer.to_string(hr, 16)}"}
@@ -92,6 +93,57 @@ defmodule BezgelorProtocol.ClientOracle do
     end
   end
 
+  @doc """
+  The client's own handling of an ICComm join reply (`:server_ic_comm_channel_join`, handler
+  0x140630930, or `:server_ic_comm_channel_join_result`, handler 0x140630cd0): its unpack function
+  AND its message handler run on `payload`, against a pending channel registered under
+  (`type`, `name`), the key `ICCommLib.JoinChannel(name, type)` stores. Returns the decoded JSON:
+  `"parsed"` (what the unpack function read), `"ready"` (the flag `channel:IsReady()` returns),
+  `"channel_id_stored"`, and `"callbacks"` (the join-result calls, each with its `"result"`). See
+  `Client.ic_channel` in tools/community/oracle/oracle.py for what is the client's code and what
+  is hand-built around it.
+  """
+  def ic_channel(opcode, payload, type, name) when is_atom(opcode) and is_binary(payload) do
+    id = opcode |> Opcode.to_integer() |> Integer.to_string(16)
+
+    args = [
+      "-I",
+      script(),
+      exe(),
+      id,
+      Base.encode16(payload),
+      "--ic-channel",
+      "#{type}:#{name}",
+      "--table",
+      table()
+    ]
+
+    with {out, 0} <- System.cmd(python(), args, stderr_to_stdout: false),
+         line when is_binary(line) <- out |> String.split("\n", trim: true) |> List.last(),
+         {:ok, %{} = result} <- Jason.decode(line) do
+      {:ok, result}
+    else
+      {out, status} when is_integer(status) -> {:error, "oracle exited with #{status}: #{out}"}
+      other -> {:error, inspect(other)}
+    end
+  end
+
+  @doc "The name the client's message table gives a message id, e.g. \"ServerICCommChannelJoin\"."
+  def message_name(opcode) when is_atom(opcode) do
+    id = Opcode.to_integer(opcode)
+
+    table()
+    |> File.stream!()
+    |> Enum.find_value(fn line ->
+      with [hex, _dec, name | _] <- String.split(line, ","),
+           {^id, ""} <- Integer.parse(String.trim_leading(hex, "0x"), 16) do
+        name
+      else
+        _ -> nil
+      end
+    end)
+  end
+
   @doc "Serialize a Writable packet struct to payload bytes the way handlers do."
   def encode(module, packet) do
     # Exactly what handlers do (no explicit flush), so encoding bugs show up here.
@@ -117,6 +169,7 @@ defmodule BezgelorProtocol.ClientOracle do
 
     Path.join(base, "bezgelor")
   end
+
   @doc false
   def python, do: Path.join(dir(), "venv/bin/python")
   @doc false
@@ -211,7 +264,14 @@ defmodule BezgelorProtocol.ClientOracle.Pool do
         :binary,
         :exit_status,
         {:line, 1_048_576},
-        args: ["-I", ClientOracle.script(), ClientOracle.exe_path(), "--batch", "--table", ClientOracle.table()]
+        args: [
+          "-I",
+          ClientOracle.script(),
+          ClientOracle.exe_path(),
+          "--batch",
+          "--table",
+          ClientOracle.table()
+        ]
       ])
     end
 
