@@ -822,6 +822,49 @@ tests["link: a request on an object that died online: not sent, then joined agai
 	check(addon.link:IsOnline(), "online again")
 end
 
+-- The link's live timers: the one-second tick, the ones not stopped.
+local function liveLinkTimers()
+	local n = 0
+	for _, t in ipairs(env.timers) do
+		if t.fn == "OnLinkTick" and not t.stopped then n = n + 1 end
+	end
+	return n
+end
+
+tests["link: CharacterCreated while connecting or online: no second join, no second timer"] = function()
+	local addon = load()
+	check(env.joins == 1 and liveLinkTimers() == 1, "one join and one timer when the link starts")
+	fire(addon, "CharacterCreated")
+	check(addon.link.state == "connecting" and env.joins == 1, "while connecting, CharacterCreated joins nothing")
+	check(liveLinkTimers() == 1, "and makes no second timer")
+	connect(addon, false)
+	fire(addon, "CharacterCreated")
+	check(addon.link:IsOnline() and env.joins == 1, "online, CharacterCreated joins nothing")
+	check(liveLinkTimers() == 1, "and makes no second timer")
+end
+
+tests["link: offline, CharacterCreated joins again, once; a replaced timer is stopped"] = function()
+	local real
+	local addon = load(function()
+		real = ICCommLib.JoinChannel
+		ICCommLib.JoinChannel = nil -- the game refuses at once: offline
+	end)
+	check(addon.link.state == "offline" and not env.joins, "offline at once, nothing joined")
+	ICCommLib.JoinChannel = real
+	fire(addon, "CharacterCreated")
+	check(addon.link.state == "connecting" and env.joins == 1, "offline: CharacterCreated joins again, once")
+	check(liveLinkTimers() == 1, "and still one timer")
+
+	-- A replaced timer: Stop stops it; a later Start makes one new timer, and the old one stays stopped.
+	local old = addon.link.timer
+	addon.link:Stop()
+	check(old.stopped and addon.link.timer == nil, "Stop stops the timer and forgets it")
+	check(liveLinkTimers() == 0, "no timer runs after Stop")
+	fire(addon, "CharacterCreated")
+	check(liveLinkTimers() == 1 and old.stopped, "the next Start leaves one live timer; the old one is stopped")
+	check(env.joins == 1, "and no join for it while connecting")
+end
+
 tests["link: JoinChannel failing or missing says so in the details"] = function()
 	local addon = load(function()
 		ICCommLib.JoinChannel = function() error("bad argument") end

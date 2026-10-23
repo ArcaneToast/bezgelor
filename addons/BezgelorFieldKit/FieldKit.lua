@@ -100,6 +100,10 @@ function FieldKit:OnDocLoaded()
 	Apollo.RegisterEventHandler("ObjectiveTrackerLoaded", "OnObjectiveTrackerLoaded", self)
 	self:OnInterfaceMenuListHasLoaded()
 
+	if self.link then
+		self.link:Stop() -- a link replaced here leaves no timer running, and the new one starts again
+		self.bLinkStarted = false
+	end
 	self.link = FK.Link.New(self)
 	-- Each part on its own: one that fails is reported (Errors.lua) and the rest, and the link,
 	-- still start.
@@ -165,7 +169,7 @@ function FieldKit:OnCharacterCreated()
 	end
 	if not self.bLinkStarted then
 		self:LinkStartWhenReady()
-	elseif not self.link:IsOnline() then
+	else -- once started, Start joins again only when the link is offline (Link:Start)
 		self.link:Start()
 	end
 	-- The stock tracker and menus may have loaded after us.

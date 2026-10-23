@@ -39,7 +39,9 @@ The add-on keeps the channel object the client gave it, and every call on it is 
 owner's client raised `attempt to index field 'channel' (a userdata value)` at Link.lua:158, one tick after the join, and
 no hello was sent. A dead object is now dropped and the add-on joins again, within its attempts; the cause on the
 client's side is not established (research: 2026-10-22-addon-channel.md, addendum of 2026-10-23). The server's join
-replies were checked field by field against the client's handlers and are not the cause.
+replies were checked field by field against the client's handlers and are not the cause. The link starts once per
+session: a CharacterCreated while it is connecting or online changes nothing, and one while it is offline joins again
+(through the guarded rejoin, within the attempts). It keeps one timer; a replaced link stops its timer.
 
 The connection is registered in `BezgelorWorld.FieldKit` (a `Registry` in the world's supervision tree,
 by character id) for pushes; the entry goes with the connection.

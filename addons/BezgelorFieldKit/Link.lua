@@ -88,20 +88,50 @@ function Link:SetState(state, detail)
 	end
 end
 
--- Called once the character is in the world, and again by Retry.
-function Link:Start()
-	if not self.timer then
-		local strFunction, tHandler = self:Handler("OnLinkTick", "OnTick")
-		self.timer = ApolloTimer.Create(1.0, true, strFunction, tHandler)
+-- The one timer of the link: made the first time it is needed, then reused. Stop stops it.
+function Link:EnsureTimer()
+	if self.timer then
+		return
 	end
+	local strFunction, tHandler = self:Handler("OnLinkTick", "OnTick")
+	self.timer = ApolloTimer.Create(1.0, true, strFunction, tHandler)
+end
+
+-- Stops the timer and forgets it (a link that is replaced must not leave its timer running).
+function Link:Stop()
+	if self.timer then
+		self.timer:Stop()
+		self.timer = nil
+	end
+end
+
+-- Called once the character is in the world, and again by CharacterCreated. The link starts once
+-- per session: a later call joins again only when the link is truly offline (through Rejoin, so
+-- within the attempts limit). While a join is pending, or the link is online, a call changes
+-- nothing: no second JoinChannel, no second timer.
+function Link:Start()
+	self:EnsureTimer()
+	if self.started then
+		if self.state == "offline" then
+			self.attempts = 0
+			self:Rejoin("the link was offline")
+		end
+		return
+	end
+	self.started = true
 	self.attempts = 0
 	self:Join()
 end
 
+-- The footer's Retry, shown only when the link is offline or outdated: join again from the start.
 function Link:Retry()
+	self:EnsureTimer()
+	self.started = true
 	self.channel = nil
+	self.channelDead = nil
+	self.attempts = 0
 	self:SetState("connecting")
-	self:Start()
+	self:Join()
 end
 
 -- The client's ICCommLib.JoinChannel (0x140764050) sends ClientICCommChannelJoin only the first
@@ -193,8 +223,8 @@ end
 -- The channel object was found dead: join again. JoinChannel gives back the channel the server
 -- already opened (with a new object), so the ready flag stands and the hello can go at once. The
 -- attempts limit still applies; a link that was online starts its count again.
-function Link:Rejoin()
-	local strWhy = self.channelDead or "the channel object is gone"
+function Link:Rejoin(strReason)
+	local strWhy = strReason or self.channelDead or "the channel object is gone"
 	self.channelDead = nil
 	self.channel = nil
 	self.joinDeadline = nil
@@ -202,11 +232,11 @@ function Link:Rejoin()
 		self.attempts = 0
 	end
 	if self.attempts >= Config.JoinAttempts then
-		self:Note("The channel object is gone (" .. strWhy .. "); no attempts left.")
+		self:Note(strReason and ("No attempts left: " .. strReason .. ".") or ("The channel object is gone (" .. strWhy .. "); no attempts left."))
 		self:SetState("offline", "The server did not answer. Bug reports go through the game's own report instead.")
 		return
 	end
-	self:Note("The channel object is gone (" .. strWhy .. "); joining again.")
+	self:Note(strReason and ("Joining again: " .. strReason .. ".") or ("The channel object is gone (" .. strWhy .. "); joining again."))
 	self:Join()
 end
 
