@@ -1974,7 +1974,7 @@ tests["news: the tab asks for the news; fixes to check have Works now and Still 
 	local noteText = table.concat((function()
 		local t = {}
 		for _, row in ipairs(rows) do
-			if row.kids and row.kids.NoteBody then t[#t + 1] = row:FindChild("NoteBody").text end
+			if row.kids and row.kids.NoteBody then t[#t + 1] = table.concat(paragraphs(row:FindChild("NoteBody")), "\n") end
 		end
 		return t
 	end)(), "|")
@@ -2162,15 +2162,72 @@ tests["news: a long release note is cut to three lines with ..., its whole text 
 	end
 	check(#bodies == 2, "a row per note")
 	local cutBody = bodies[1]
-	local nLines = 0
-	for line in cutBody.text:gmatch("[^\n]+") do
-		nLines = nLines + 1
+	local lines = paragraphs(cutBody)
+	for _, line in ipairs(lines) do
 		check(#line * 6 <= 420 - 24, "each line fits the row: " .. line)
 	end
-	check(nLines == 3, "three lines at most: " .. nLines)
-	check(cutBody.text:sub(-3) == "...", "a cut is marked with ...")
+	check(#lines == 3, "three lines at most: " .. #lines)
+	check(lines[3]:sub(-3) == "...", "a cut is marked with ...")
 	check(cutBody.tooltip == long, "the whole text is the tooltip")
-	check(bodies[2].text == "Short body." and bodies[2].tooltip == "", "a short note is whole, no tooltip")
+	check(table.concat(paragraphs(bodies[2]), "\n") == "Short body." and bodies[2].tooltip == "", "a short note is whole, no tooltip")
+end
+
+-----------------------------------------------------------------------------------------------
+-- Release note cards (News.lua, FK.SetNoteBody): a shipped entry's parts as sub-headings with their
+-- items, the body text of an older note as before, every card sized to its content, newest first.
+local function noteRows(addon)
+	local t = {}
+	for _, row in ipairs(addon.wndNews:FindChild("NewsList").children) do
+		if row.kids and row.kids.NoteBody then t[#t + 1] = row end
+	end
+	return t
+end
+
+tests["news cards: a shipped entry shows its Server and Field Kit parts, each heading over its items"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	answer(lastOf("news"), { fixes = {}, notes = {
+		{ id = "release-2026-10-23", date = "2026-10-23", title = "Field Kit connects", body = "Server:\n- A & B.\nField Kit 1.1.9:\n- One.\n- Two.",
+			server = { "A & B." }, field_kit = { "One.", "Two." }, field_kit_version = "1.1.9" },
+		{ id = "release-2026-10-22", date = "2026-10-22", title = "Field Kit only", body = "Field Kit:\n- Three.",
+			server = {}, field_kit = { "Three." } },
+	} })
+	local cards = noteRows(addon)
+	check(#cards == 2, "a card per entry: " .. #cards)
+	check(cards[1]:FindChild("NoteHead").text == "2026-10-23  Field Kit connects", "the heading is date and title: " .. cards[1]:FindChild("NoteHead").text)
+	local lines = paragraphs(cards[1]:FindChild("NoteBody"))
+	check(table.concat(lines, "|") == "Server|- A & B.|Field Kit 1.1.9|- One.|- Two.", "the parts and their items: " .. table.concat(lines, "|"))
+	local only = paragraphs(cards[2]:FindChild("NoteBody"))
+	check(table.concat(only, "|") == "Field Kit|- Three.", "a part with no server items has no Server heading: " .. table.concat(only, "|"))
+	check(cards[1]:FindChild("NoteBody").tooltip == "" and cards[2]:FindChild("NoteBody").tooltip == "", "a card has no clipping tooltip")
+end
+
+tests["news cards: the height grows with the card's content, the gap under the last line is 6 px"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local many = {}
+	for i = 1, 10 do many[i] = "A change number " .. i .. " that says what the player will notice." end
+	answer(lastOf("news"), { fixes = {}, notes = {
+		{ id = "release-2026-10-23", date = "2026-10-23", title = "Long", server = many, field_kit = {}, body = "" },
+		{ id = "release-2026-10-22", date = "2026-10-22", title = "Short", server = { "One change." }, field_kit = {}, body = "" },
+		{ id = 9, date = "2026-10-01", title = "Legacy", body = "Only the body text." },
+	} })
+	local cards = noteRows(addon)
+	check(#cards == 3, "three cards: " .. #cards)
+	local function height(row)
+		local _, top, _, bottom = row:GetAnchorOffsets()
+		return bottom - top
+	end
+	check(height(cards[1]) > height(cards[2]), "the ten-item card is taller than the one-item card: " .. height(cards[1]) .. " > " .. height(cards[2]))
+	check(height(cards[3]) > 0 and height(cards[3]) < height(cards[2]), "a legacy card is sized to its one line too")
+	for _, row in ipairs(cards) do
+		local _, bodyTop, _, bodyBottom = row:FindChild("NoteBody"):GetAnchorOffsets()
+		check(bodyTop == 32 and height(row) == bodyBottom + FieldKitCore.RowGap, "the row ends a gap under its body: " .. height(row) .. " vs " .. bodyBottom)
+	end
+	-- the order is the server's: newest first, as sent
+	check(cards[1]:FindChild("NoteHead").text == "2026-10-23  Long" and cards[2]:FindChild("NoteHead").text == "2026-10-22  Short", "newest first, as the server sent them")
 end
 
 -----------------------------------------------------------------------------------------------

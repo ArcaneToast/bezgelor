@@ -64,6 +64,43 @@ function FK.ClipText(strText, nWidth, nLines, fnWidth)
 	return table.concat(tKept, "\n"), bCut
 end
 
+-- A release note's body (NewsNoteRow). A shipped entry comes with its parts (tNote.server and
+-- tNote.field_kit, lists of items, and tNote.field_kit_version): each part is a sub-heading ("Server",
+-- "Field Kit 1.1.9") and its items, one paragraph each, all shown, the window sized to them. A note
+-- from the older notices has only its body text: clipped to kNoteLines as before, the whole text in the
+-- tooltip when it is cut. Either way the body is sized to its content (FK.SetRowAML).
+local function noteItemsAML(strHeading, tItems)
+	local tParts = { string.format('<P Font="CRB_InterfaceSmall_B" TextColor="ffffffff">%s</P>', FK.Escape(strHeading)) }
+	for _, strItem in ipairs(tItems) do
+		tParts[#tParts + 1] = string.format('<P Font="CRB_InterfaceSmall" TextColor="ffd7d7d7">%s</P>', FK.Escape("- " .. strItem))
+	end
+	return table.concat(tParts), #tParts
+end
+
+function FK.SetNoteBody(wndBody, tNote, nWidth)
+	local tServer, tFieldKit = tNote.server or {}, tNote.field_kit or {}
+	if #tServer > 0 or #tFieldKit > 0 then
+		local tAML, nLines = {}, 0
+		if #tServer > 0 then
+			local strAML, nParas = noteItemsAML("Server", tServer)
+			tAML[#tAML + 1], nLines = strAML, nLines + nParas
+		end
+		if #tFieldKit > 0 then
+			local strHead = tNote.field_kit_version and ("Field Kit " .. tNote.field_kit_version) or "Field Kit"
+			local strAML, nParas = noteItemsAML(strHead, tFieldKit)
+			tAML[#tAML + 1], nLines = strAML, nLines + nParas
+		end
+		wndBody:SetTooltip("")
+		FK.SetRowAML(wndBody, table.concat(tAML), nLines)
+		return false
+	end
+	local strFull = tNote.body or ""
+	local tKept, bCut = FK.WrapLines(strFull, nWidth, kNoteLines, FK.NoteTextWidth)
+	FK.SetRowText(wndBody, tKept)
+	wndBody:SetTooltip(bCut and strFull or "")
+	return bCut
+end
+
 function FieldKit:NewsInit()
 	self.strNewsMessage = nil
 end
@@ -126,13 +163,10 @@ function FieldKit:NewsDraw(tReply)
 	for _, tNote in ipairs(tData.notes or {}) do
 		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsNoteRow", wndList, self)
 		local strHead = tNote.date and (tNote.date .. "  " .. (tNote.title or "")) or (tNote.title or "")
-		wndRow:FindChild("NoteHead"):SetText(strHead)
-		-- A note longer than the row's lines is cut with "..."; its whole text is the tooltip.
-		local strFull = tNote.body or ""
-		local strShown, bCut = FK.ClipText(strFull, nWidth - kNoteInset, kNoteLines, FK.NoteTextWidth)
-		local wndBody = wndRow:FindChild("NoteBody")
-		wndBody:SetText(strShown)
-		wndBody:SetTooltip(bCut and strFull or "")
+		local wndHead, wndBody = wndRow:FindChild("NoteHead"), wndRow:FindChild("NoteBody")
+		wndHead:SetText(strHead)
+		FK.SetNoteBody(wndBody, tNote, nWidth - kNoteInset)
+		FK.LayoutRow(wndRow, { { wnds = { wndHead } }, { wnds = { wndBody } } })
 	end
 	if #(tData.notes or {}) == 0 then
 		self:NewsAddLine("No release notes yet.")

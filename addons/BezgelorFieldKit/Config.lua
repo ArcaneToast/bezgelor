@@ -13,7 +13,7 @@ FK.Config = {
 	DisplayName = "Bezgelor Field Kit",
 	-- What the hello says (a hello must stay a small message: docs/design/field-kit.md, "Sending").
 	ShortName = "FieldKit",
-	Version = "1.1.8",
+	Version = "1.1.9",
 
 	-- The ICComm channel the server answers on (BezgelorWorld.FieldKit.channel_name/0).
 	ChannelName = "BezgelorFieldKit",
@@ -105,18 +105,24 @@ FK.RowLineHeight = 18
 -- Sets a row's text window to tLines, one line each (already wrapped to the column), and sizes the
 -- window to them. The client sizes it with SetHeightToContentHeight, as the stock addons do
 -- (AbilityAMPs, CommDisplay); the estimate of one RowLineHeight per line is for a client without it.
+-- Sets a row's text window to AML (its paragraphs, possibly with headings) and sizes the window to it;
+-- nLines is the estimate of its line count for a client that cannot size a text (FK.RowLineHeight each).
+function FK.SetRowAML(wndText, strAML, nLines)
+	wndText:SetAML(strAML)
+	if wndText.SetHeightToContentHeight then
+		wndText:SetHeightToContentHeight()
+	else
+		local nLeft, nTop, nRight = wndText:GetAnchorOffsets()
+		wndText:SetAnchorOffsets(nLeft, nTop, nRight, nTop + math.max(nLines, 1) * FK.RowLineHeight)
+	end
+end
+
 function FK.SetRowText(wndText, tLines)
 	local tParts = {}
 	for i, strLine in ipairs(tLines) do
 		tParts[i] = string.format('<P Font="CRB_InterfaceSmall" TextColor="ffd7d7d7">%s</P>', FK.Escape(strLine))
 	end
-	wndText:SetAML(table.concat(tParts))
-	if wndText.SetHeightToContentHeight then
-		wndText:SetHeightToContentHeight()
-	else
-		local nLeft, nTop, nRight = wndText:GetAnchorOffsets()
-		wndText:SetAnchorOffsets(nLeft, nTop, nRight, nTop + math.max(#tLines, 1) * FK.RowLineHeight)
-	end
+	FK.SetRowAML(wndText, table.concat(tParts), #tLines)
 end
 
 -- Lays a row out from its lines, top to bottom. A line is { wnds = { ... } }: its shown windows

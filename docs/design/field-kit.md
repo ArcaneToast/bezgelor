@@ -332,11 +332,17 @@ fixed.
 The News tab (`News.lua`, server: `BezgelorWorld.BugReport.News`, the `news` op and `/c news`) has two
 parts, both read when the tab opens:
 
-* **Release notes** (top): the newest published notices of kind `release_notes` (the portal's
-  notices, `BezgelorDb.Notices`), at most five, newest first, each with its date and text as written.
-  The notices cannot hold `<`, `>` or `&`, so the text is plain. A note is shown in at most three lines
-  of the body font, word-wrapped to the list's width (`FK.ClipText`); a longer one ends with `...` and its
-  whole text is the body's tooltip (the *more* tooltip). Nothing is cut silently. The wrap uses
+* **Release notes** (top): up to eight entries, newest first, each a card (`NewsNoteRow`). The entries are
+  the server's shipped file (`apps/bezgelor_world/priv/release_notes.json`, see *Release notes* in AGENTS.md)
+  merged with the portal's notices of kind `release_notes` (`BezgelorDb.Notices`), by date (`News.merge`).
+  A card's heading is its date and title (`NoteHead`). A shipped entry then shows a **Server** sub-heading
+  with its items and a **Field Kit x.y.z** sub-heading with its items (`FK.SetNoteBody`, the parts as AML
+  paragraphs, `- ` before each item); a part without items is left out. A card is sized to its words
+  (`SetHeightToContentHeight` through `FK.SetRowAML`, then `FK.LayoutRow`, as the fix rows), with the 6 px
+  gap under its last line. A notice, or an entry the add-on gets without its parts (an older server), shows
+  its body text as before: at most three lines of the body font, word-wrapped to the list's width
+  (`FK.WrapLines`), a longer one ending with `...` and its whole text as the body's tooltip. Nothing is cut
+  silently. The notices cannot hold `<`, `>` or `&`, so their text is plain. The wrap uses
   `Apollo.GetTextWidth`, so the line count is the client's measure, not an estimate.
 * **Fixes you helped with** (below): the account's own reports whose fix is in the running server, the
   retest queue's states `check` (*fixed, please check it*: *Works now* and *Still broken* as in *My
@@ -620,8 +626,9 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     happens.* Type words and press *Send*: the top line says *Reopened. Thank you.*, the row disappears,
     and `/c bug list` shows it reopened with your words.
 23. **News, release notes.** In the portal (Notices), publish a notice of kind *Release notes* with a title,
-    a short plain body and a date: *News* lists it under *Release notes* with its date and text, newest first,
-    and a draft or a *Community* notice is not listed. `/c news` in chat shows the same notes as lines.
+    a short plain body and a date: *News* lists it under *Release notes* with its date and text, newest first
+    (after the shipped entries of the same date), and a draft or a *Community* notice is not listed. `/c news`
+    in chat shows the same notes as lines. (Shipped entries are cards: checklist 1.1.9.)
 24. **News, nothing to show.** A player with no fixed reports and no notes: *None are waiting.* and
     *No release notes yet.* appear in place of the two lists.
 25. **Settings page.** Open *Settings*: one row, *Welcome window*, with its help line and three choices
@@ -715,3 +722,20 @@ rows must read as the player wrote them, so a tester can recall the report witho
 7. **Sizing.** Rows with one, two and three lines of words are as tall as their words (no empty band between the
    words and the buttons, and no clipped line). If a row's words are clipped or leave a band, report the row and
    its line count: that is the one place the client's own sizing is in question (`FK.SetRowText`).
+
+## In-game checklist: 1.1.9 (release note cards)
+
+Not yet run in the client. Install 1.1.9 (the zip replaces the folder; `/reloadui` after unpacking). The server
+must be running a build that has `priv/release_notes.json` (for the shipped cards); a server without it still
+shows the notices as text.
+
+1. **A shipped card.** Open *News*: the first card is the newest release, its heading the date and title. Under it
+   *Server* in white, then its items, each a line starting with `- `; then *Field Kit 1.1.9* with its items.
+2. **Order.** The cards run newest first; a release with only a server part has no Field Kit heading, and one with
+   only a Field Kit part has no *Server* heading.
+3. **Sizing.** A card with one item is short, one with ten items is as tall as its lines (no empty band under the
+   last item, no clipped line). The gap under the last line is about 6 px, the same as between two cards.
+4. **A notice.** A notice of kind *Release notes* (portal) shows its text as before: at most three lines with `...`
+   when it is long, and hovering it shows the whole text.
+5. **Words that wrap.** Resize nothing; if a long item's line is cut or a card leaves a band under its words, report
+   the card (its item count and length): the client's own text sizing is in question (`FK.SetRowAML`).
