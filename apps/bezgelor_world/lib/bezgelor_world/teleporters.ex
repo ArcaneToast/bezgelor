@@ -149,12 +149,19 @@ defmodule BezgelorWorld.Teleporters do
     end
   end
 
-  @doc "The teleporters whose sphere (of `radius`, `radius/0` by default) holds `position`."
+  @doc """
+  The teleporters whose sphere holds `position`. A trigger's sphere is its own `:radius` when it
+  has one (`BezgelorWorld.Zone.PortalPads` sizes each pad), else `radius` (`radius/0` by default).
+  """
   @spec inside([t()], position(), float()) :: [t()]
   def inside(teleporters, position, radius \\ radius()) do
-    r2 = radius * radius
-    Enum.filter(teleporters, &(distance2(&1.position, position) <= r2))
+    Enum.filter(teleporters, fn t ->
+      r = trigger_radius(t, radius)
+      distance2(t.position, position) <= r * r
+    end)
   end
+
+  defp trigger_radius(t, default), do: (Map.get(t, :radius) || default) / 1
 
   @doc """
   One position update of a player: `{fired, state}`, `fired` the teleporter to use or nil.
@@ -176,12 +183,13 @@ defmodule BezgelorWorld.Teleporters do
   def step(teleporters, position, %MapSet{} = disarmed, radius) do
     inside = inside(teleporters, position, radius)
     inside_ids = MapSet.new(inside, & &1.id)
-    keep = (radius + rearm_margin()) * (radius + rearm_margin())
 
-    # still disarmed: inside the rearm sphere (the radius plus the margin)
+    # still disarmed: inside the rearm sphere (each trigger's radius plus the margin)
     still =
       Enum.reduce(teleporters, MapSet.new(), fn t, acc ->
-        if MapSet.member?(disarmed, t.id) and distance2(t.position, position) <= keep,
+        keep = trigger_radius(t, radius) + rearm_margin()
+
+        if MapSet.member?(disarmed, t.id) and distance2(t.position, position) <= keep * keep,
           do: MapSet.put(acc, t.id),
           else: acc
       end)

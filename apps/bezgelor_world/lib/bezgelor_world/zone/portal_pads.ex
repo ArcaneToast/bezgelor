@@ -20,7 +20,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
 
   A walk-in portal (`walk_in?/1`) is an InstancePortal object (Creature2 CreationTypeEnum 14)
   with no activate spell and no clickable portal row, whose destination the server knows
-  (`Instances.portal/1`). It fires when the player steps within `radius/0` of it, under the
+  (`Instances.portal/1`). It fires when the player steps within `radius_of/1` of it (half its
+  unit's hit radius, the centre of the pad), under the
   Eldan Teleporters' rule (`Teleporters.step/4`): never for a player first seen inside it
   (arrival, login), armed again once the player has left it by the re-arm margin. A portal the
   player does not see (a quest-state gate, `Zone.VisibilityGates`: the Dominion Tanking
@@ -49,8 +50,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
   has one. Applied only when every such prerequisite is one the server reads from the quest log
   alone (`Zone.VisibilityGates.quest_gate?/1`); another pad keeps firing as before.
 
-  Designed (docs/design/designed-values.md, "Instanced maps"): the radius, and that a portal
-  of these types is used by walking into it. Logs `[Portal]`; telemetry
+  Designed (docs/design/designed-values.md, "Instanced maps"): the fraction of the hit radius,
+  and that a portal of these types is used by walking into it. Logs `[Portal]`; telemetry
   `[:bezgelor, :portal_pad, :use]` with `creature_id` and `world_id`. Switch:
   `config :bezgelor_world, :portal_pads, false`.
   """
@@ -60,23 +61,23 @@ defmodule BezgelorWorld.Zone.PortalPads do
   alias BezgelorData.Store
   alias BezgelorWorld.{Instances, Teleporters}
   alias BezgelorWorld.Quest.QuestLog
+  alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.{Creatures, VisibilityGates}
 
   @instance_portal 14
   # InstancePortal.tbl instancePortalTypeEnum the client offers a click for (0x140479d06).
   @clickable [1, 3]
-  # Half the hit radius of the training teleporters' display (Creature2DisplayInfo 27559 and
-  # 30081: hitRadius 2.0, scale 1.0; the pads' creature2ModelInfoId is 0, so the unit's own hit
-  # radius falls back to 1.0). No trigger volume is in the client data (the master plan's
-  # "Trigger volumes and navmesh files (neither exists in the client)"), so the pad's hit
-  # radius is the only size the data gives; the trigger is its centre (designed-values.md).
-  @default_radius 1.0
+  # The trigger is the pad's centre: half its unit's hit radius (`BezgelorWorld.Spell.Unit.hit_radius/1`).
+  # No trigger volume is in the client data (the master plan: "Trigger volumes and navmesh files
+  # (neither exists in the client)"), so the hit radius is the only size the data gives.
+  @radius_fraction 0.5
 
   @type pad :: %{
           id: non_neg_integer(),
           guid: non_neg_integer(),
           creature_id: non_neg_integer(),
           position: {float(), float(), float()},
+          radius: float(),
           lit: lit_rule()
         }
 
@@ -87,9 +88,13 @@ defmodule BezgelorWorld.Zone.PortalPads do
   @spec enabled?() :: boolean()
   def enabled?, do: Application.get_env(:bezgelor_world, :portal_pads, true)
 
-  @doc "The trigger radius of a walk-in portal; `config :bezgelor_world, :portal_pad_radius`."
-  @spec radius() :: float()
-  def radius, do: Application.get_env(:bezgelor_world, :portal_pad_radius, @default_radius) / 1
+  @doc """
+  The trigger radius of walk-in portal `creature_id`: its fraction (`@radius_fraction`, 0.5) of
+  its unit's hit radius. The client gives no trigger volume, so the centre of the pad is the
+  part of the unit's own size the data gives.
+  """
+  @spec radius_of(non_neg_integer()) :: float()
+  def radius_of(creature_id), do: @radius_fraction * Unit.hit_radius(creature_id)
 
   @doc """
   Is Creature2 `creature_id` an instance portal a player uses by walking into it: an
@@ -141,6 +146,7 @@ defmodule BezgelorWorld.Zone.PortalPads do
           guid: creature.entity.guid,
           creature_id: creature.entity.creature_id,
           position: Map.get(creature, :spawn_position) || creature.entity.position,
+          radius: radius_of(creature.entity.creature_id),
           lit: walk_in[creature.entity.creature_id]
         }
       end
@@ -200,7 +206,7 @@ defmodule BezgelorWorld.Zone.PortalPads do
   def moved(state, guid, position) do
     with [_ | _] = pads <- Map.get(state, :portal_pads, []),
          %{} = info <- state.player_info[guid] do
-      {fired, disarmed} = Teleporters.step(pads, position, Map.get(info, :portal_pads), radius())
+      {fired, disarmed} = Teleporters.step(pads, position, Map.get(info, :portal_pads))
       state = put_in(state.player_info[guid], Map.put(info, :portal_pads, disarmed))
 
       cond do

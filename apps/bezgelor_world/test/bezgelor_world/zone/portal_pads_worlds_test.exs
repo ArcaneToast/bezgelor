@@ -180,7 +180,6 @@ defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
   # A point 6 units from `pad`, clear of every pad's trigger and re-arm sphere.
   defp approach(pad, pads) do
     {x, y, z} = pad.position
-    clear = PortalPads.radius() + Teleporters.rearm_margin()
 
     [
       {6.0, 0.0},
@@ -193,7 +192,9 @@ defmodule BezgelorWorld.Zone.PortalPadsWorldsTest do
       {-4.3, -4.3}
     ]
     |> Enum.map(fn {dx, dz} -> {x + dx, y, z + dz} end)
-    |> Enum.find(fn point -> Enum.all?(pads, &(distance(&1.position, point) > clear)) end) ||
+    |> Enum.find(fn point ->
+      Enum.all?(pads, &(distance(&1.position, point) > &1.radius + Teleporters.rearm_margin()))
+    end) ||
       flunk("no clear approach to #{pad.creature_id} at #{inspect(pad.position)}")
   end
 

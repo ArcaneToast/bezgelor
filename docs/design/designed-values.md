@@ -228,8 +228,14 @@ Within each area the most gameplay-relevant entries come first.
   `zone/instance.ex` `update_players_in_combat/1`. Status: designed.
 - **Property modifiers end with their aura.** NF never removes them. Where:
   `spell/property_modifiers.ex`. Status: NF deviation.
-- **Default hit radius 1.0** for units with none (NF's default). Where:
-  `spell/unit.ex`. Status: NF-default.
+- **Hit radius: the model's, else the display's, else 1.0.** Creature2ModelInfo.hitRadius x modelScale when the
+  creature's model row exists (creature2ModelInfoId > 0). Otherwise Creature2DisplayInfo.hitRadius x the
+  display's scale x modelScale, the display of its group's first entry (the weight-0 pick; a spawn picks by
+  weight, and the spawn's own display is not known here). A hit radius of 0 in a row that exists is data, not
+  a gap: invisible casters and ground effects are points (Kraggar Cloud 26762, Infused Ground 57144 and the
+  Eldan Tower 57042 have 0 and keep it). 1.0 (NF's default) only when neither row exists. Where:
+  `spell/unit.ex` (`hit_radius/1`), also used by `Zone.SpeedPads` and `Zone.PassThrough`. Status: derived
+  (the data) / designed (the first-entry pick).
 - **Player max health in ServerEntityCreate is `200 + 50 x level`**, a
   "simple formula for now", while the zone's authoritative value comes from
   `PlayerProperties` (BaseHealth 200 per level plus gear). The two disagree, so
@@ -1718,8 +1724,10 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   minute of jumping holds only ClientEntityCommand packets), so the server checks the
   stretch between two position updates against the column (`Zone.PassThrough`). The
   column is a vertical cylinder about the spawn point: its radius is the unit's hit
-  radius (Creature2ModelInfo.hitRadius x Creature2.modelScale, 1.0 scaled for a
-  creature with no model: Primal Manifestation 2.0, Loftite Crystal 1.0, Weave Knot 1.5)
+  radius (`Spell.Unit.hit_radius/1`: Creature2ModelInfo.hitRadius x Creature2.modelScale, or for a
+  creature with no model its display's hitRadius x scale x modelScale: Primal Manifestation 73500 2.0,
+  Weave Knot 52989 1.5; before 2026-10-23 these took the 1.0 fallback, the Loftite Crystals' values
+  included)
   **plus 2.0 m** (the player's own hit radius, 1.0, and 1.0 m of slack), and it reaches
   **8 m above and below** the spawn point. A step of more than **20 m** in one update is
   a relocation and counts only where it ends. Basis for the column (until 2026-10-22 a
@@ -2676,20 +2684,18 @@ script.
 - **The teleporters, in and out, are walked into** (InstancePortal rows 230-233
   are type 0, 70970 has none: the client offers no click; see "Instanced maps",
   `Zone.PortalPads`). Status: derived.
-- **Walk-in pad trigger radius 1.0 units, around the pad's centre.** Basis: no trigger volume is in the
-  client data (the master plan, line 140: "Trigger volumes and navmesh files (neither exists in the client)"), so the only size the
-  data gives is the pad's own hit radius. Creature2DisplayInfo 27559 (the teleporters 71103, 71122,
-  71123, 71124) and 30081 (the room's way out 70970) have hitRadius 2.0 and scale 1.0 (extracted from
-  `ClientData.archive` DB/Creature2DisplayInfo.tbl with `tools/tbl_extractor`); the pads' Creature2
-  creature2ModelInfoId is 0, so the server's unit hit radius falls back to 1.0 for them. Half of 2.0 is the
-  radius, with no margin added to it (the re-arm margin is separate, `Teleporters.rearm_margin/0`). An owner
-  report: the pad fired at its perimeter, at the old 3.0 (the radius of the WorldLocation2 the pads stand on,
-  which was taken as the trigger without evidence).
-  Stormtalon's Lair portals 23700 and 23701 (display 23695, hitRadius 1.0) take the same 1.0, so the value
-  is one for all walk-in pads; half their own hit radius would be 0.5. The client's model bounds (the
-  PRP_Quest_Teleporter_000.m3 mesh) were not decoded, so the edge is not checked against the model. Where:
-  `PortalPads` `@default_radius` (config `:portal_pad_radius`). Status: derived (the display hit radius) /
-  designed (the half, and one value for every walk-in pad).
+- **Walk-in pad trigger radius: half its unit's hit radius, around the pad's centre.** Basis: no trigger
+  volume is in the client data (the master plan, line 140: "Trigger volumes and navmesh files (neither
+  exists in the client)"), so the only size the data gives is the unit's hit radius. The Combat Training
+  teleporters (71103, 71122, 71123, 71124) and the room's way out (70970) have no model info; their display
+  27559 (30081 for 70970) has hitRadius 2.0 and scale 1.0, so the hit radius is 2.0 and the radius 1.0. Stormtalon's
+  Lair portals 23700 and 23701 have model info 3160 (hitRadius 1.0), so their radius is 0.5. One rule for every
+  walk-in pad (`PortalPads.radius_of/1`, `Spell.Unit.hit_radius/1`), no margin added to the radius (the re-arm
+  margin is separate, `Teleporters.rearm_margin/0`). An owner report: the Combat Training pads fired at their
+  perimeter, at the old radius 3.0 (the radius of the WorldLocation2 the pads stand on, taken as the trigger
+  without evidence). The client's model bounds (PRP_Quest_Teleporter_000.m3) were not decoded, so the edge is
+  not checked against the mesh. Where: `PortalPads` `@radius_fraction` (0.5). Status: derived (the hit radius
+  from Creature2DisplayInfo) / designed (the half, one fraction for every walk-in pad).
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
@@ -4141,10 +4147,10 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   rows 230-233, type 0) or the room's way out (70970, no row). The server uses such a
   portal when the player steps into it, under the Eldan Teleporters' rule (not for a
   player who arrives on it; again after stepping off), and not while the player's
-  quest state hides it (71103 shows only with 10037 or 10069). The radius is that of
-  the Dominion training teleporters' own WorldLocation2 (50307, 50310). Owner report
+  quest state hides it (71103 shows only with 10037 or 10069). The radius is half the unit's hit radius
+  (see "Walk-in pad trigger radius" under "Instanced maps"; it was 3.0, the WorldLocation2 radius, until 2026-10-23). Owner report
   2026-10-21 (10037: "it didn't take me anywhere"). Where: `Zone.PortalPads`
-  (config `:portal_pads`, `:portal_pad_radius`), `Connection` `{:use_portal, unit}`.
+  (config `:portal_pads`), `Connection` `{:use_portal, unit}`.
   Status: derived (no click) / designed (walking in, the radius).
 - **A walk-in pad the client shows dim does not take the player in.** Creature2 gives a
   unit up to five animation priorities (`modelSequenceIdAnimationPriority00`-`04`), each
@@ -8606,8 +8612,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 - **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
   ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
   The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x
-  Creature2.modelScale, the same rule as `Spell.Unit`; a creature with no model uses the unit default 1.0,
-  scaled: 73461 is 2.0). Where: `SpeedPads.crossed/3`, `SpeedPads.radius/1`. Status: designed (the crossing
+  Creature2.modelScale, the same rule as `Spell.Unit.hit_radius/1`, which a creature with no model takes from
+  its display: 73461 is display hitRadius 1.0 x scale 2.0). Where: `SpeedPads.crossed/3`, `SpeedPads.radius/1`. Status: designed (the crossing
   test), derived (the radius).
 - **A holoring fires on a rider who flies through the ring: a sphere of radius 8.8 m centred on the spawn
   point, not the generic 1 m of its model.** The holoring creature (73416) names model 3344 (hitRadius 1.0, a
