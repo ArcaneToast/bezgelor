@@ -39,7 +39,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # runs with hit timing, sight and reach, and area target limits on the server. 7: interrupts kept
   # for the target's cast and pressed when its cast bar is up; an immune target that casts is not
   # given up while the interrupt recharges (bez-h1e7); first runs with Gate's stun on its path.
-  @revision 7
+  # 8: walks in steps at a legal run speed and goes on from the server's position after a correction
+  # (bez-xrl9), so the movement check finds nothing; runs take longer (walking is real time).
+  @revision 8
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -74,6 +76,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             instance: 1,
             world_zone: 0,
             position: {0.0, 0.0, 0.0},
+            # When the last step sent is walked off (monotonic ms): the next waits for it (`pay_for_step`).
+            step_due_ms: nil,
             seq: 1,
             started_ms: 0,
             deadline_ms: 0,
@@ -1002,17 +1006,98 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # -- moving ---------------------------------------------------------------------------
 
-  # Walk (ClientEntityCommand SetPosition) to a point of this world, facing `face`.
+  # Walk (ClientEntityCommand SetPosition) to a point of this world, facing `face`, as a client does
+  # (bez-xrl9): in short steps, one every `@step_ms`, each well inside what the server's movement check
+  # allows (`BezgelorProtocol.TrustChecks.movement/0`), never one jump. It takes the time the walk takes.
+  # Where the server has moved the player (a correction, a knockback, Gate's blink) the walk goes on
+  # from there: the position is read again at the start and after any ServerMovementControl.
+  # A turn on the spot (`position == s.position`) sends the position the server holds.
   defp move_to(s, position, face \\ nil) do
+    turning = position == s.position
+    s = adopt_server_position(s)
+    walk(s, if(turning, do: s.position, else: position), face, 0)
+  end
+
+  # Milliseconds between steps, and the share of the allowed run speed a step covers. The check fills
+  # its budget at run_speed * tolerance (12.5 m/s by default), so 96% of run_speed (9.6 m/s, 1.2 m a
+  # step) stays inside it with room for the pump's own delays. No sprint or mount: the base run speed
+  # is legal whatever the session's speed properties are (slows are not enforced).
+  @step_ms 125
+  @walk_share 0.96
+  # A server correction restarts the walk from where the player was put; after this many in one move
+  # the bot stops where it is.
+  @max_corrections 3
+  # The zone's position for the player may trail the bot's by a step or two; a difference beyond
+  # this is the server having moved the player.
+  @resync_m 5.0
+
+  defp walk(s, target, face, corrections) do
+    step_m = BezgelorProtocol.TrustChecks.movement().run_speed * @step_ms / 1000 * @walk_share
+    n = max(ceil(BezgelorCore.MovementBudget.distance(s.position, target) / step_m), 1)
+    walk_steps(s, s.position, target, face, 1, n, corrections)
+  end
+
+  defp walk_steps(s, from, {tx, ty, tz} = target, face, i, n, corrections) do
+    {x, y, z} = from
+    f = i / n
+    at = if i == n, do: target, else: {x + (tx - x) * f, y + (ty - y) * f, z + (tz - z) * f}
+
     yaw =
       case face do
         nil -> nil
-        {fx, _, fz} -> yaw_towards(position, {fx, 0.0, fz})
+        {fx, _, fz} -> yaw_towards(at, {fx, 0.0, fz})
       end
 
+    s = pay_for_step(s, at)
     time = rem(now_ms() - s.started_ms, 4_000_000_000)
-    s = send_msg(s, :client_entity_command, Wire.move(time, position, yaw))
-    %{s | position: position}
+    s = send_msg(s, :client_entity_command, Wire.move(time, at, yaw))
+    s = %{s | position: at}
+
+    if i == n do
+      s
+    else
+      {s, packets} = pump(s, @step_ms)
+
+      cond do
+        # The server moved the player to another place (a teleport, a spell's): the walk is over.
+        Enum.any?(packets, fn {op, _} -> op in [:server_change_world, :server_loading_screen] end) ->
+          s
+
+        # The server took the control and put the player somewhere: read where, go on from there.
+        Enum.any?(packets, fn {op, _} -> op in [:server_movement_control, :server_movement_control_remove] end) ->
+          s = %{s | report: Report.count(s.report, :move_corrections)}
+          s = adopt_server_position(s, 0.0)
+
+          if corrections < @max_corrections,
+            do: walk(s, target, face, corrections + 1),
+            else: note(s, "walk to #{inspect(round_pos(target))} stopped after #{corrections} corrections")
+
+        true ->
+          walk_steps(s, from, target, face, i + 1, n, corrections)
+      end
+    end
+  end
+
+  # A step takes the time it takes to walk: wait out the previous step's before sending the next, so
+  # moves in quick succession (callers that walk a few metres at a time) also stay at walking speed.
+  defp pay_for_step(s, at) do
+    rate = BezgelorProtocol.TrustChecks.movement().run_speed * @walk_share / 1000
+    wait = if s.step_due_ms, do: s.step_due_ms - now_ms(), else: 0
+    s = if wait > 0, do: elem(pump(s, wait), 0), else: s
+    %{s | step_due_ms: now_ms() + round(BezgelorCore.MovementBudget.distance(s.position, at) / rate)}
+  end
+
+  # Take the position the zone holds for the player when it is not where the bot thinks (beyond `min_m`).
+  defp adopt_server_position(s, min_m \\ @resync_m) do
+    case me(s) do
+      %{position: {_, _, _} = p} ->
+        if Knowledge.distance(s.position, p) > min_m,
+          do: %{s | position: p, report: Report.count(s.report, :position_resyncs)},
+          else: s
+
+      _ ->
+        s
+    end
   end
 
   defp yaw_towards({x, _, z}, {tx, _, tz}), do: :math.atan2(-(tx - x), -(tz - z))
@@ -1088,21 +1173,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  # Hops of at most 60 units, so the zone sees the way (areas, visibility).
-  defp step_towards(s, target) do
-    d = Knowledge.distance(s.position, target)
-
-    if d <= 60 do
-      move_to(s, target)
-    else
-      {x, y, z} = s.position
-      {tx, ty, tz} = target
-      f = 60 / d
-      s = move_to(s, {x + (tx - x) * f, y + (ty - y) * f, z + (tz - z) * f})
-      {s, _} = pump(s, 30)
-      step_towards(s, target)
-    end
-  end
+  # Walk to the point: `move_to` takes it in steps, so the zone sees the way (areas, visibility).
+  defp step_towards(s, target), do: move_to(s, target)
 
   defp teleport(s, world, {x, y, z}) do
     s = %{s | report: Report.count(s.report, :teleports)}
