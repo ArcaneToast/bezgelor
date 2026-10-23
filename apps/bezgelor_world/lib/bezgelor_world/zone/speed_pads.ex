@@ -51,10 +51,9 @@ defmodule BezgelorWorld.Zone.SpeedPads do
 
   alias BezgelorCore.AI
   alias BezgelorData.Store
+  alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.Creatures
 
-  # `Spell.Unit`'s default hit radius for a creature whose model is unknown.
-  @default_hit_radius 1.0
   # The shortest interval between two casts of one pad on one player, for a
   # spell whose own effects name no duration (the holoring's tier proxy).
   @default_cooldown_ms 1_000
@@ -131,23 +130,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     end
   end
 
-  defp model_radius(creature_id) do
-    with {:ok, creature} <- Store.get(:creatures, creature_id) do
-      scale = (Map.get(creature, :model_scale) || 1.0) / 1
-
-      hit_radius =
-        with model when is_integer(model) and model > 0 <- Map.get(creature, :model_info_id),
-             radius when is_number(radius) <- Store.get_model_hit_radius(model) do
-          radius / 1
-        else
-          _ -> @default_hit_radius
-        end
-
-      hit_radius * scale
-    else
-      _ -> @default_hit_radius
-    end
-  end
+  # The unit's hit radius (BezgelorWorld.Spell.Unit.hit_radius/1), the one rule for every creature.
+  defp model_radius(creature_id), do: Unit.hit_radius(creature_id)
 
   @doc """
   The shortest interval between two casts of the pad's spell on one player: the

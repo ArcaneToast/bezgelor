@@ -36,6 +36,14 @@ defmodule BezgelorWorld.Spell.UnitTest do
     assert Unit.attackable?(unit)
   end
 
+  test "a creature with no model info takes its display's hit radius, else 1.0" do
+    # Creature2 71123 (creature2ModelInfoId 0, display 27559: hitRadius 2.0, scale 1.0).
+    assert Unit.hit_radius(71_123) == 2.0
+    # Creature2 23700 has model info 3160 (hitRadius 1.0): the model path, unchanged.
+    assert Unit.hit_radius(23_700) == 1.0
+    assert Unit.hit_radius(nil) == 1.0
+  end
+
   test "a creature's unit: spawn faction, model hit radius, attackable by entity type" do
     # Creature2 72051 uses model info 3344 at scale 2.0.
     entity = %Entity{

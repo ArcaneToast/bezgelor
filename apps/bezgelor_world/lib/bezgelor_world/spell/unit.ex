@@ -51,7 +51,14 @@ defmodule BezgelorWorld.Spell.Unit do
   last, so it can also override a character-derived field.
   """
   @spec from_player(map(), map() | nil, map() | nil, map(), map(), map()) :: map()
-  def from_player(entity, character, properties \\ nil, spells \\ %{}, vitals \\ %{}, extra \\ %{}) do
+  def from_player(
+        entity,
+        character,
+        properties \\ nil,
+        spells \\ %{},
+        vitals \\ %{},
+        extra \\ %{}
+      ) do
     character = character || %{}
     level = entity.level || Map.get(character, :level) || 1
 
@@ -98,7 +105,9 @@ defmodule BezgelorWorld.Spell.Unit do
     # Every player field Prerequisite's clauses read (race, path, quest log,
     # achievements, titles, tradeskills, world, ...). The entity's level and the
     # default faction win over the character record's.
-    |> Map.merge(player_facts(character, %{level: level, faction: Map.get(character, :faction_id) || 166}))
+    |> Map.merge(
+      player_facts(character, %{level: level, faction: Map.get(character, :faction_id) || 166})
+    )
     |> Map.merge(extra)
   end
 
@@ -188,11 +197,13 @@ defmodule BezgelorWorld.Spell.Unit do
       # Each aura's Spell4 and caster (Spell130 prerequisites: an area's preferred targets).
       aura_casters: Auras.casters(Map.get(creature_state, :auras, %{})),
       # A creature script's opt-in: its spells' delayed Proxy effects land after their delay (Spell.Caster).
-      delay_proxies: get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
+      delay_proxies:
+        get_in(creature_state, [Access.key(:script_flags, %{}), :delay_proxies]) == true,
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).
-      effect_immunities: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.effect_immunities(),
+      effect_immunities:
+        creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.effect_immunities(),
       # A class pet's owner (Zone.Pets; Zone.Duels counts pets for their owners).
       owner_guid: get_in(spawn_def, [:pet, :owner]),
       # Base interrupt armor (spawn stat 21, see Zone.Creatures) plus auras'.
@@ -228,7 +239,13 @@ defmodule BezgelorWorld.Spell.Unit do
   def attackable?(%{scene_prop?: true}), do: false
 
   def attackable?(%{entity_type: type}),
-    do: type in [@entity_type_non_player, @entity_type_ai_turret, @entity_type_harvest, @entity_type_player]
+    do:
+      type in [
+        @entity_type_non_player,
+        @entity_type_ai_turret,
+        @entity_type_harvest,
+        @entity_type_player
+      ]
 
   # Client-side defaults for the creature's level (CreatureLevel x multipliers).
   defp creature_properties(%{creature_id: id, level: level} = entity) when is_integer(id) do
@@ -248,17 +265,45 @@ defmodule BezgelorWorld.Spell.Unit do
     end
   end
 
-  # NexusForever InitialiseHitRadius: Creature2ModelInfo.hitRadius x Creature2.modelScale.
-  defp hit_radius(nil), do: @default_hit_radius
+  # NexusForever InitialiseHitRadius: Creature2ModelInfo.hitRadius x Creature2.modelScale. A
+  # creature with no model info (creature2ModelInfoId 0) takes its display's hitRadius x the
+  # display's scale x modelScale, the display of its group's first entry (the one a spawn
+  # takes at weight 0). Otherwise 1.0.
+  @doc "The hit radius of Creature2 `creature_id` (units; see the rule above)."
+  @spec hit_radius(non_neg_integer() | nil) :: float()
+  def hit_radius(nil), do: @default_hit_radius
 
-  defp hit_radius(creature_id) do
+  def hit_radius(creature_id) do
     with {:ok, creature} <- Store.get(:creatures, creature_id),
-         model_info when is_integer(model_info) and model_info > 0 <-
-           Map.get(creature, :model_info_id),
-         radius when is_float(radius) <- Store.get_model_hit_radius(model_info) do
+         radius when is_float(radius) <- base_hit_radius(creature) do
       radius * ((Map.get(creature, :model_scale) || 1.0) / 1)
     else
       _ -> @default_hit_radius
+    end
+  end
+
+  # The model's hitRadius when the creature has a model row (0 included: a point, an invisible
+  # caster); else its display's hitRadius x scale; nil when neither row exists (1.0).
+  defp base_hit_radius(creature) do
+    case Map.get(creature, :model_info_id) do
+      model_info when is_integer(model_info) and model_info > 0 ->
+        Store.get_model_hit_radius(model_info) || display_hit_radius(creature)
+
+      _ ->
+        display_hit_radius(creature)
+    end
+  end
+
+  defp display_hit_radius(creature) do
+    case Store.display_info_for_group(Map.get(creature, :display_group_id) || 0) do
+      display when is_integer(display) and display > 0 ->
+        case Store.get_display_hit_radius(display) do
+          {radius, display_scale} -> radius * display_scale
+          nil -> nil
+        end
+
+      _ ->
+        nil
     end
   end
 end

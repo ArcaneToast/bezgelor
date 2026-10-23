@@ -33,10 +33,8 @@ defmodule BezgelorWorld.Zone.PassThrough do
   not a run: only where it ends counts.
   """
 
-  alias BezgelorData.Store
+  alias BezgelorWorld.Spell.Unit
 
-  # NexusForever UnitEntity.HitRadius default (also the player's).
-  @default_hit_radius 1.0
   # The player's own hit radius plus 1.0 m of slack, added to the unit's.
   @reach 2.0
   # How far above and below the unit's spawn point its column reaches.
@@ -52,27 +50,9 @@ defmodule BezgelorWorld.Zone.PassThrough do
   @spec height() :: float()
   def height, do: @height
 
-  @doc "The creature's hit radius: Creature2ModelInfo.hitRadius x Creature2.modelScale."
+  @doc "The creature's hit radius (`BezgelorWorld.Spell.Unit.hit_radius/1`)."
   @spec hit_radius(non_neg_integer()) :: float()
-  def hit_radius(creature_id) do
-    case Store.get(:creatures, creature_id) do
-      {:ok, creature} ->
-        scale = (Map.get(creature, :model_scale) || 1.0) / 1
-
-        hit_radius =
-          with model when is_integer(model) and model > 0 <- Map.get(creature, :model_info_id),
-               radius when is_number(radius) and radius > 0 <- Store.get_model_hit_radius(model) do
-            radius / 1
-          else
-            _ -> @default_hit_radius
-          end
-
-        hit_radius * scale
-
-      _ ->
-        @default_hit_radius
-    end
-  end
+  def hit_radius(creature_id), do: Unit.hit_radius(creature_id)
 
   @doc """
   Did the movement from `from` to `to` enter the column of radius `radius` about the spawn

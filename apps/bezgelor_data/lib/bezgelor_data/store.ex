@@ -274,6 +274,8 @@ defmodule BezgelorData.Store do
     :factions2,
     :faction_relationships,
     :creature_model_infos,
+    # Creature2DisplayInfo: hitRadius and scale of a display (a unit with no model info)
+    :creature_display_infos,
     :creature_auto_attacks,
     # Creature2DisplayGroupEntry / Creature2OutfitGroupEntry, one record per group
     :creature_display_groups,
@@ -495,11 +497,13 @@ defmodule BezgelorData.Store do
 
     # Use match_spec to retrieve all values, then filter in Elixir
     # This is still more efficient than tab2list as we process in batches
-    match_spec = [{
-      {:"$1", :"$2"},
-      [],
-      [:"$2"]
-    }]
+    match_spec = [
+      {
+        {:"$1", :"$2"},
+        [],
+        [:"$2"]
+      }
+    ]
 
     case :ets.select(table_name, match_spec, limit) do
       {items, continuation} ->
@@ -559,7 +563,8 @@ defmodule BezgelorData.Store do
   @doc "The TradeskillSchematic2 rows of a tradeskill (BezgelorData.Tradeskills)."
   @spec get_schematics_for_tradeskill(non_neg_integer()) :: [map()]
   def get_schematics_for_tradeskill(tradeskill_id),
-    do: fetch_by_ids(:tradeskill_schematics, lookup_index(:schematics_by_tradeskill, tradeskill_id))
+    do:
+      fetch_by_ids(:tradeskill_schematics, lookup_index(:schematics_by_tradeskill, tradeskill_id))
 
   # Public Events queries (client tables PublicEvent, PublicEventObjective, ...;
   # see BezgelorData.PublicEvents)
@@ -906,6 +911,7 @@ defmodule BezgelorData.Store do
   @spec get_spline_nodes(non_neg_integer()) :: [map()]
   def get_spline_nodes(spline_id) do
     ids = lookup_index(:spline_nodes_by_spline, spline_id)
+
     fetch_by_ids(:spline_nodes, ids)
     |> Enum.sort_by(&{&1.ordinal, &1.row})
   end
@@ -951,7 +957,9 @@ defmodule BezgelorData.Store do
     result =
       splines_with_start
       |> Enum.map(fn {spline_id, {sx, sy, sz}} ->
-        distance = :math.sqrt(:math.pow(px - sx, 2) + :math.pow(py - sy, 2) + :math.pow(pz - sz, 2))
+        distance =
+          :math.sqrt(:math.pow(px - sx, 2) + :math.pow(py - sy, 2) + :math.pow(pz - sz, 2))
+
         {spline_id, distance}
       end)
       |> Enum.filter(fn {_id, dist} -> dist <= max_distance end)
@@ -988,7 +996,12 @@ defmodule BezgelorData.Store do
   @doc """
   Find nearest spline using a pre-built spatial index (more efficient for batch lookups).
   """
-  @spec find_nearest_spline_indexed(map(), non_neg_integer(), {float(), float(), float()}, keyword()) ::
+  @spec find_nearest_spline_indexed(
+          map(),
+          non_neg_integer(),
+          {float(), float(), float()},
+          keyword()
+        ) ::
           {:ok, non_neg_integer(), float()} | :none
   def find_nearest_spline_indexed(spatial_index, world_id, {px, py, pz}, opts \\ []) do
     max_distance = Keyword.get(opts, :max_distance, 5.0)
@@ -1205,7 +1218,9 @@ defmodule BezgelorData.Store do
       {:ok, creature} ->
         0..24
         |> Enum.map(fn i ->
-          key = String.to_atom("questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}")
+          key =
+            String.to_atom("questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}")
+
           Map.get(creature, key)
         end)
         |> Enum.reject(&(&1 == 0 or is_nil(&1)))
@@ -1707,7 +1722,8 @@ defmodule BezgelorData.Store do
   @spec race_model(non_neg_integer() | nil, non_neg_integer() | nil) :: pos_integer() | nil
   def race_model(race, sex) when is_integer(race) do
     with {:ok, row} <- get(:race_models, race),
-         model when is_integer(model) and model > 0 <- if(sex == 1, do: row.female, else: row.male) do
+         model when is_integer(model) and model > 0 <-
+           if(sex == 1, do: row.female, else: row.male) do
       model
     else
       _ -> nil
@@ -1720,7 +1736,8 @@ defmodule BezgelorData.Store do
   How long into ModelSequence `sequence` a model's animation reaches ModelEvent `event` (ms; 2 is
   Hit), as the client reads it from the model (0x1402f6fd0); 0 when it doesn't.
   """
-  @spec model_event_ms(pos_integer() | nil, pos_integer() | nil, pos_integer()) :: non_neg_integer()
+  @spec model_event_ms(pos_integer() | nil, pos_integer() | nil, pos_integer()) ::
+          non_neg_integer()
   def model_event_ms(model, sequence, event) when is_integer(model) and is_integer(sequence) do
     case get(:model_hits, model) do
       {:ok, %{hits: hits}} ->
@@ -1907,7 +1924,14 @@ defmodule BezgelorData.Store do
     case get(:quest_directions, direction_id) do
       {:ok, direction} ->
         for i <- 0..15,
-            entry_id = Map.get(direction, String.to_atom("questDirectionEntryId" <> String.pad_leading(Integer.to_string(i), 2, "0")), 0),
+            entry_id =
+              Map.get(
+                direction,
+                String.to_atom(
+                  "questDirectionEntryId" <> String.pad_leading(Integer.to_string(i), 2, "0")
+                ),
+                0
+              ),
             entry_id != 0,
             {:ok, entry} <- [get(:quest_direction_entries, entry_id)],
             location = Map.get(entry, :worldLocation2Id, 0),
@@ -2237,13 +2261,16 @@ defmodule BezgelorData.Store do
   default, takes the first entry). NexusForever's PetEntity does the same lookup.
   """
   @spec display_info_for_group(non_neg_integer(), float()) :: non_neg_integer()
-  def display_info_for_group(group_id, pick \\ 0.0), do: pick_group_entry(:creature_display_groups, group_id, pick)
+  def display_info_for_group(group_id, pick \\ 0.0),
+    do: pick_group_entry(:creature_display_groups, group_id, pick)
 
   @doc "A Creature2OutfitInfo id of a Creature2 outfit group (like `display_info_for_group/2`)."
   @spec outfit_info_for_group(non_neg_integer(), float()) :: non_neg_integer()
-  def outfit_info_for_group(group_id, pick \\ 0.0), do: pick_group_entry(:creature_outfit_groups, group_id, pick)
+  def outfit_info_for_group(group_id, pick \\ 0.0),
+    do: pick_group_entry(:creature_outfit_groups, group_id, pick)
 
-  defp pick_group_entry(_table, group_id, _pick) when not is_integer(group_id) or group_id <= 0, do: 0
+  defp pick_group_entry(_table, group_id, _pick) when not is_integer(group_id) or group_id <= 0,
+    do: 0
 
   defp pick_group_entry(table, group_id, pick) do
     case get(table, group_id) do
@@ -2269,6 +2296,15 @@ defmodule BezgelorData.Store do
   def get_model_hit_radius(model_info_id) do
     case get(:creature_model_infos, model_info_id) do
       {:ok, info} -> Map.get(info, :hitRadius, 0) / 1
+      :error -> nil
+    end
+  end
+
+  @doc "Creature2DisplayInfo `{hit_radius, scale}` (nil when the display is unknown)."
+  @spec get_display_hit_radius(non_neg_integer()) :: {float(), float()} | nil
+  def get_display_hit_radius(display_info_id) do
+    case get(:creature_display_infos, display_info_id) do
+      {:ok, info} -> {Map.get(info, :hitRadius, 0) / 1, (Map.get(info, :scale) || 1.0) / 1}
       :error -> nil
     end
   end
@@ -2325,7 +2361,9 @@ defmodule BezgelorData.Store do
 
   List of `%{slot: slot_id, display_id: display_id}` maps.
   """
-  @spec get_item_visuals(non_neg_integer(), non_neg_integer(), [{non_neg_integer(), non_neg_integer()}]) :: [map()]
+  @spec get_item_visuals(non_neg_integer(), non_neg_integer(), [
+          {non_neg_integer(), non_neg_integer()}
+        ]) :: [map()]
   def get_item_visuals(race, sex, customizations) do
     # Get all customization entries for this race/sex combo
     # Race 0 entries are defaults that apply to all races
@@ -2341,8 +2379,8 @@ defmodule BezgelorData.Store do
     all_entries
     |> Enum.filter(fn entry ->
       # Entry is enabled (flags = 2)
+      # And matches at least one customization
       entry.flags == 2 &&
-        # And matches at least one customization
         matches_customization?(entry, custom_map)
     end)
     |> Enum.map(fn entry ->
@@ -2445,13 +2483,20 @@ defmodule BezgelorData.Store do
       # ItemDisplayId05 = ArmorFeet (slot 5)
       # ItemDisplayId06 = ArmorHands (slot 6)
       slot_mapping = [
-        {"itemDisplayId00", 20},  # WeaponPrimary
-        {"itemDisplayId01", 1},   # ArmorChest
-        {"itemDisplayId02", 2},   # ArmorLegs
-        {"itemDisplayId03", 3},   # ArmorHead
-        {"itemDisplayId04", 4},   # ArmorShoulder
-        {"itemDisplayId05", 5},   # ArmorFeet
-        {"itemDisplayId06", 6}    # ArmorHands
+        # WeaponPrimary
+        {"itemDisplayId00", 20},
+        # ArmorChest
+        {"itemDisplayId01", 1},
+        # ArmorLegs
+        {"itemDisplayId02", 2},
+        # ArmorHead
+        {"itemDisplayId03", 3},
+        # ArmorShoulder
+        {"itemDisplayId04", 4},
+        # ArmorFeet
+        {"itemDisplayId05", 5},
+        # ArmorHands
+        {"itemDisplayId06", 6}
       ]
 
       slot_mapping
@@ -2517,10 +2562,11 @@ defmodule BezgelorData.Store do
     entries = get_display_source_entries(source_id)
 
     # Filter by type_id
-    matching_entries = Enum.filter(entries, fn entry ->
-      entry_type_id = source_entry_field(entry, :item2TypeId) || 0
-      entry_type_id == type_id
-    end)
+    matching_entries =
+      Enum.filter(entries, fn entry ->
+        entry_type_id = source_entry_field(entry, :item2TypeId) || 0
+        entry_type_id == type_id
+      end)
 
     case matching_entries do
       [] ->
@@ -2537,11 +2583,12 @@ defmodule BezgelorData.Store do
           fallback_display_id
         else
           # Find entry matching level range
-          level_match = Enum.find(multiple, fn entry ->
-            min_level = source_entry_field(entry, :itemMinLevel) || 0
-            max_level = source_entry_field(entry, :itemMaxLevel) || 999
-            power_level >= min_level and power_level <= max_level
-          end)
+          level_match =
+            Enum.find(multiple, fn entry ->
+              min_level = source_entry_field(entry, :itemMinLevel) || 0
+              max_level = source_entry_field(entry, :itemMaxLevel) || 999
+              power_level >= min_level and power_level <= max_level
+            end)
 
           if level_match do
             source_entry_field(level_match, :itemDisplayId) || fallback_display_id
@@ -2558,7 +2605,10 @@ defmodule BezgelorData.Store do
   # starter gear showed only through the class fallback, and the first item
   # with its own display switched that off (issue #70).
   defp source_entry_field(entry, field) do
-    capitalized = field |> Atom.to_string() |> then(&(String.upcase(String.first(&1)) <> String.slice(&1, 1..-1//1)))
+    capitalized =
+      field
+      |> Atom.to_string()
+      |> then(&(String.upcase(String.first(&1)) <> String.slice(&1, 1..-1//1)))
 
     Map.get(entry, field) || Map.get(entry, Atom.to_string(field)) ||
       Map.get(entry, String.to_atom(capitalized)) || Map.get(entry, capitalized)
@@ -2641,62 +2691,194 @@ defmodule BezgelorData.Store do
       fn -> load_table(:spells, "spells.json", "spells") end,
       fn -> load_table(:items, "items.json", "items") end,
       fn -> load_client_table(:item_types, "Item2Type.json", "item2type") end,
-      fn -> load_client_table(:creation_armor_sets, "CharacterCreationArmorSet.json", "charactercreationarmorset") end,
+      fn ->
+        load_client_table(
+          :creation_armor_sets,
+          "CharacterCreationArmorSet.json",
+          "charactercreationarmorset"
+        )
+      end,
       fn -> load_table(:texts, "texts.json", "texts") end,
       # Housing (BezgelorData.Housing)
-      fn -> load_client_table(:housing_decor_info, "HousingDecorInfo.json", "housingdecorinfo") end,
+      fn ->
+        load_client_table(:housing_decor_info, "HousingDecorInfo.json", "housingdecorinfo")
+      end,
       fn -> load_client_table(:housing_plot_info, "HousingPlotInfo.json", "housingplotinfo") end,
       fn -> load_client_table(:housing_plot_types, "HousingPlotType.json", "housingplottype") end,
       fn -> load_client_table(:housing_plug_items, "HousingPlugItem.json", "housingplugitem") end,
-      fn -> load_client_table(:housing_property_info, "HousingPropertyInfo.json", "housingpropertyinfo") end,
-      fn -> load_client_table(:housing_residence_info, "HousingResidenceInfo.json", "housingresidenceinfo") end,
-      fn -> load_client_table(:housing_wallpaper_info, "HousingWallpaperInfo.json", "housingwallpaperinfo") end,
-      fn -> load_client_table(:housing_contribution_info, "HousingContributionInfo.json", "housingcontributioninfo") end,
-      fn -> load_client_table(:housing_neighborhood_info, "HousingNeighborhoodInfo.json", "housingneighborhoodinfo") end,
+      fn ->
+        load_client_table(
+          :housing_property_info,
+          "HousingPropertyInfo.json",
+          "housingpropertyinfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :housing_residence_info,
+          "HousingResidenceInfo.json",
+          "housingresidenceinfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :housing_wallpaper_info,
+          "HousingWallpaperInfo.json",
+          "housingwallpaperinfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :housing_contribution_info,
+          "HousingContributionInfo.json",
+          "housingcontributioninfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :housing_neighborhood_info,
+          "HousingNeighborhoodInfo.json",
+          "housingneighborhoodinfo"
+        )
+      end,
       fn -> load_client_table(:housing_map_info, "HousingMapInfo.json", "housingmapinfo") end,
-      fn -> load_client_table(:housing_decor_limit_categories, "HousingDecorLimitCategory.json", "housingdecorlimitcategory") end,
-      fn -> load_client_table(:housing_decor_types, "HousingDecorType.json", "housingdecortype") end,
+      fn ->
+        load_client_table(
+          :housing_decor_limit_categories,
+          "HousingDecorLimitCategory.json",
+          "housingdecorlimitcategory"
+        )
+      end,
+      fn ->
+        load_client_table(:housing_decor_types, "HousingDecorType.json", "housingdecortype")
+      end,
       fn -> load_client_table(:housing_builds, "HousingBuild.json", "housingbuild") end,
-      fn -> load_client_table(:item_housing_decor, "Item2HousingDecor.json", "item2housingdecor") end,
+      fn ->
+        load_client_table(:item_housing_decor, "Item2HousingDecor.json", "item2housingdecor")
+      end,
       fn -> load_client_table(:character_titles, "CharacterTitle.json", "charactertitle") end,
-      fn -> load_client_table(:character_title_categories, "CharacterTitleCategory.json", "charactertitlecategory") end,
+      fn ->
+        load_client_table(
+          :character_title_categories,
+          "CharacterTitleCategory.json",
+          "charactertitlecategory"
+        )
+      end,
       # Tradeskill data
       fn -> load_client_table(:tradeskills, "Tradeskill.json", "tradeskill") end,
       fn -> load_client_table(:tradeskill_tiers, "TradeskillTier.json", "tradeskilltier") end,
-      fn -> load_client_table(:tradeskill_schematics, "TradeskillSchematic2.json", "tradeskillschematic2") end,
-      fn -> load_client_table(:tradeskill_additives, "TradeskillAdditive.json", "tradeskilladditive") end,
-      fn -> load_client_table(:tradeskill_catalysts, "TradeskillCatalyst.json", "tradeskillcatalyst") end,
       fn ->
-        load_client_table(:tradeskill_catalyst_orderings, "TradeskillCatalystOrdering.json", "tradeskillcatalystordering")
+        load_client_table(
+          :tradeskill_schematics,
+          "TradeskillSchematic2.json",
+          "tradeskillschematic2"
+        )
       end,
-      fn -> load_client_table(:tradeskill_talent_tiers, "TradeskillTalentTier.json", "tradeskilltalenttier") end,
+      fn ->
+        load_client_table(:tradeskill_additives, "TradeskillAdditive.json", "tradeskilladditive")
+      end,
+      fn ->
+        load_client_table(:tradeskill_catalysts, "TradeskillCatalyst.json", "tradeskillcatalyst")
+      end,
+      fn ->
+        load_client_table(
+          :tradeskill_catalyst_orderings,
+          "TradeskillCatalystOrdering.json",
+          "tradeskillcatalystordering"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :tradeskill_talent_tiers,
+          "TradeskillTalentTier.json",
+          "tradeskilltalenttier"
+        )
+      end,
       fn -> load_client_table(:tradeskill_bonuses, "TradeskillBonus.json", "tradeskillbonus") end,
-      fn -> load_client_table(:tradeskill_harvesting_infos, "TradeskillHarvestingInfo.json", "tradeskillharvestinginfo") end,
-      fn -> load_client_table(:tradeskill_materials, "TradeskillMaterial.json", "tradeskillmaterial") end,
       fn ->
-        load_client_table(:tradeskill_material_categories, "TradeskillMaterialCategory.json", "tradeskillmaterialcategory")
+        load_client_table(
+          :tradeskill_harvesting_infos,
+          "TradeskillHarvestingInfo.json",
+          "tradeskillharvestinginfo"
+        )
       end,
-      fn -> load_client_table(:tradeskill_proficiencies, "TradeskillProficiency.json", "tradeskillproficiency") end,
+      fn ->
+        load_client_table(:tradeskill_materials, "TradeskillMaterial.json", "tradeskillmaterial")
+      end,
+      fn ->
+        load_client_table(
+          :tradeskill_material_categories,
+          "TradeskillMaterialCategory.json",
+          "tradeskillmaterialcategory"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :tradeskill_proficiencies,
+          "TradeskillProficiency.json",
+          "tradeskillproficiency"
+        )
+      end,
       fn -> load_client_table(:item_tradeskill, "Item2Tradeskill.json", "item2tradeskill") end,
       fn ->
-        load_client_table(:tradeskill_achievement_rewards, "TradeskillAchievementReward.json", "tradeskillachievementreward")
+        load_client_table(
+          :tradeskill_achievement_rewards,
+          "TradeskillAchievementReward.json",
+          "tradeskillachievementreward"
+        )
       end,
-      fn -> load_client_table(:tradeskill_creatures, "TradeskillCreatures.json", "tradeskillcreatures") end,
+      fn ->
+        load_client_table(
+          :tradeskill_creatures,
+          "TradeskillCreatures.json",
+          "tradeskillcreatures"
+        )
+      end,
       # Public events data (client tables)
       fn -> load_client_table(:public_events, "public_events.json", "publicevent") end,
-      fn -> load_client_table(:public_event_objectives, "public_event_objectives.json", "publiceventobjective") end,
-      fn -> load_client_table(:public_event_teams, "public_event_teams.json", "publiceventteam") end,
-      fn -> load_client_table(:public_event_votes, "public_event_votes.json", "publiceventvote") end,
-      fn -> load_client_table(:public_event_depots, "public_event_depots.json", "publiceventdepot") end,
-      fn -> load_client_table(:public_event_custom_stats, "public_event_custom_stats.json", "publiceventcustomstat") end,
       fn ->
-        load_client_table(:public_event_bomb_deployments, "public_event_bomb_deployments.json", "publiceventobjectivebombdeployment")
+        load_client_table(
+          :public_event_objectives,
+          "public_event_objectives.json",
+          "publiceventobjective"
+        )
       end,
       fn ->
-        load_client_table(:public_event_gather_resources, "public_event_gather_resources.json", "publiceventobjectivegatherresource")
+        load_client_table(:public_event_teams, "public_event_teams.json", "publiceventteam")
       end,
       fn ->
-        load_client_table(:public_event_virtual_item_depots, "public_event_virtual_item_depots.json", "publiceventvirtualitemdepot")
+        load_client_table(:public_event_votes, "public_event_votes.json", "publiceventvote")
+      end,
+      fn ->
+        load_client_table(:public_event_depots, "public_event_depots.json", "publiceventdepot")
+      end,
+      fn ->
+        load_client_table(
+          :public_event_custom_stats,
+          "public_event_custom_stats.json",
+          "publiceventcustomstat"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :public_event_bomb_deployments,
+          "public_event_bomb_deployments.json",
+          "publiceventobjectivebombdeployment"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :public_event_gather_resources,
+          "public_event_gather_resources.json",
+          "publiceventobjectivegatherresource"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :public_event_virtual_item_depots,
+          "public_event_virtual_item_depots.json",
+          "publiceventvirtualitemdepot"
+        )
       end,
       fn -> load_client_table(:virtual_items, "virtual_items.json", "virtualitem") end,
       # Instance/dungeon data
@@ -2719,75 +2901,233 @@ defmodule BezgelorData.Store do
       # Quest data
       fn -> load_client_table(:quests, "quests.json", "quest2") end,
       fn -> load_client_table(:quest_objectives, "quest_objectives.json", "questobjective") end,
-      fn -> load_client_table_with_fk(:quest_rewards, "quest_rewards.json", "quest2reward", :quest2Id) end,
+      fn ->
+        load_client_table_with_fk(:quest_rewards, "quest_rewards.json", "quest2reward", :quest2Id)
+      end,
       fn -> load_client_table(:quest_categories, "quest_categories.json", "questcategory") end,
       fn -> load_client_table(:quest_hubs, "quest_hubs.json", "questhub") end,
       # NPC/Vendor data
       fn -> load_table(:npc_vendors, "npc_vendors.json", "npc_vendors") end,
       fn -> load_vendor_inventories() end,
-      fn -> load_client_table(:creature_affiliations, "creature_affiliations.json", "creature2affiliation") end,
+      fn ->
+        load_client_table(
+          :creature_affiliations,
+          "creature_affiliations.json",
+          "creature2affiliation"
+        )
+      end,
       # Dialogue data
       fn -> load_client_table(:gossip_entries, "gossip_entries.json", "gossipentry") end,
       fn -> load_client_table(:gossip_sets, "gossip_sets.json", "gossipset") end,
       # Achievement data
       fn -> load_client_table(:achievements, "achievements.json", "achievement") end,
-      fn -> load_client_table(:achievement_categories, "achievement_categories.json", "achievementcategory") end,
-      fn -> load_client_table(:achievement_checklists, "achievement_checklists.json", "achievementchecklist") end,
+      fn ->
+        load_client_table(
+          :achievement_categories,
+          "achievement_categories.json",
+          "achievementcategory"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :achievement_checklists,
+          "achievement_checklists.json",
+          "achievementchecklist"
+        )
+      end,
       # Path data
       fn -> load_client_table(:path_missions, "path_missions.json", "pathmission") end,
       fn -> load_client_table(:path_episodes, "path_episodes.json", "pathepisode") end,
       fn -> load_client_table(:path_rewards, "path_rewards.json", "pathreward") end,
       fn -> load_client_table(:path_levels, "PathLevel.json", "pathlevel") end,
       fn ->
-        load_client_table(:path_soldier_assassinates, "PathSoldierAssassinate.json", "pathsoldierassassinate")
+        load_client_table(
+          :path_soldier_assassinates,
+          "PathSoldierAssassinate.json",
+          "pathsoldierassassinate"
+        )
       end,
       fn -> load_client_table(:path_soldier_swats, "PathSoldierSWAT.json", "pathsoldierswat") end,
       fn ->
-        load_client_table(:path_soldier_activates, "PathSoldierActivate.json", "pathsoldieractivate")
+        load_client_table(
+          :path_soldier_activates,
+          "PathSoldierActivate.json",
+          "pathsoldieractivate"
+        )
       end,
       fn ->
-        load_client_table(:path_explorer_activates, "PathExplorerActivate.json", "pathexploreractivate")
+        load_client_table(
+          :path_explorer_activates,
+          "PathExplorerActivate.json",
+          "pathexploreractivate"
+        )
       end,
-      fn -> load_client_table(:path_soldier_events, "PathSoldierEvent.json", "pathsoldierevent") end,
-      fn -> load_client_table(:path_soldier_event_waves, "PathSoldierEventWave.json", "pathsoldiereventwave") end,
-      fn -> load_client_table(:path_soldier_tower_defenses, "PathSoldierTowerDefense.json", "pathsoldiertowerdefense") end,
-      fn -> load_client_table(:path_explorer_areas, "PathExplorerArea.json", "pathexplorerarea") end,
-      fn -> load_client_table(:path_explorer_nodes, "PathExplorerNode.json", "pathexplorernode") end,
-      fn -> load_client_table(:path_explorer_scavenger_hunts, "PathExplorerScavengerHunt.json", "pathexplorerscavengerhunt") end,
-      fn -> load_client_table(:path_explorer_scavenger_clues, "PathExplorerScavengerClue.json", "pathexplorerscavengerclue") end,
-      fn -> load_client_table(:path_explorer_power_maps, "PathExplorerPowerMap.json", "pathexplorerpowermap") end,
-      fn -> load_client_table(:path_explorer_doors, "PathExplorerDoor.json", "pathexplorerdoor") end,
-      fn -> load_client_table(:path_explorer_door_entrances, "PathExplorerDoorEntrance.json", "pathexplorerdoorentrance") end,
-      fn -> load_client_table(:path_scientist_creature_infos, "PathScientistCreatureInfo.json", "pathscientistcreatureinfo") end,
-      fn -> load_client_table(:path_scientist_scanbot_profiles, "PathScientistScanBotProfile.json", "pathscientistscanbotprofile") end,
-      fn -> load_client_table(:path_scientist_datacube_discoveries, "PathScientistDatacubeDiscovery.json", "pathscientistdatacubediscovery") end,
-      fn -> load_client_table(:path_scientist_field_studies, "PathScientistFieldStudy.json", "pathscientistfieldstudy") end,
-      fn -> load_client_table(:path_scientist_specimen_surveys, "PathScientistSpecimenSurvey.json", "pathscientistspecimensurvey") end,
-      fn -> load_client_table(:path_scientist_experimentations, "PathScientistExperimentation.json", "pathscientistexperimentation") end,
-      fn -> load_client_table(:path_scientist_experimentation_patterns, "PathScientistExperimentationPattern.json", "pathscientistexperimentationpattern") end,
+      fn ->
+        load_client_table(:path_soldier_events, "PathSoldierEvent.json", "pathsoldierevent")
+      end,
+      fn ->
+        load_client_table(
+          :path_soldier_event_waves,
+          "PathSoldierEventWave.json",
+          "pathsoldiereventwave"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_soldier_tower_defenses,
+          "PathSoldierTowerDefense.json",
+          "pathsoldiertowerdefense"
+        )
+      end,
+      fn ->
+        load_client_table(:path_explorer_areas, "PathExplorerArea.json", "pathexplorerarea")
+      end,
+      fn ->
+        load_client_table(:path_explorer_nodes, "PathExplorerNode.json", "pathexplorernode")
+      end,
+      fn ->
+        load_client_table(
+          :path_explorer_scavenger_hunts,
+          "PathExplorerScavengerHunt.json",
+          "pathexplorerscavengerhunt"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_explorer_scavenger_clues,
+          "PathExplorerScavengerClue.json",
+          "pathexplorerscavengerclue"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_explorer_power_maps,
+          "PathExplorerPowerMap.json",
+          "pathexplorerpowermap"
+        )
+      end,
+      fn ->
+        load_client_table(:path_explorer_doors, "PathExplorerDoor.json", "pathexplorerdoor")
+      end,
+      fn ->
+        load_client_table(
+          :path_explorer_door_entrances,
+          "PathExplorerDoorEntrance.json",
+          "pathexplorerdoorentrance"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_creature_infos,
+          "PathScientistCreatureInfo.json",
+          "pathscientistcreatureinfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_scanbot_profiles,
+          "PathScientistScanBotProfile.json",
+          "pathscientistscanbotprofile"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_datacube_discoveries,
+          "PathScientistDatacubeDiscovery.json",
+          "pathscientistdatacubediscovery"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_field_studies,
+          "PathScientistFieldStudy.json",
+          "pathscientistfieldstudy"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_specimen_surveys,
+          "PathScientistSpecimenSurvey.json",
+          "pathscientistspecimensurvey"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_experimentations,
+          "PathScientistExperimentation.json",
+          "pathscientistexperimentation"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_scientist_experimentation_patterns,
+          "PathScientistExperimentationPattern.json",
+          "pathscientistexperimentationpattern"
+        )
+      end,
       fn -> load_client_table(:path_settler_hubs, "PathSettlerHub.json", "pathsettlerhub") end,
-      fn -> load_client_table(:path_settler_improvement_groups, "PathSettlerImprovementGroup.json", "pathsettlerimprovementgroup") end,
-      fn -> load_client_table(:path_settler_improvements, "PathSettlerImprovement.json", "pathsettlerimprovement") end,
-      fn -> load_client_table(:path_settler_infrastructures, "PathSettlerInfrastructure.json", "pathsettlerinfrastructure") end,
-      fn -> load_client_table(:path_settler_mayors, "PathSettlerMayor.json", "pathsettlermayor") end,
-      fn -> load_client_table(:path_settler_sheriffs, "PathSettlerSheriff.json", "pathsettlersheriff") end,
+      fn ->
+        load_client_table(
+          :path_settler_improvement_groups,
+          "PathSettlerImprovementGroup.json",
+          "pathsettlerimprovementgroup"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_settler_improvements,
+          "PathSettlerImprovement.json",
+          "pathsettlerimprovement"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :path_settler_infrastructures,
+          "PathSettlerInfrastructure.json",
+          "pathsettlerinfrastructure"
+        )
+      end,
+      fn ->
+        load_client_table(:path_settler_mayors, "PathSettlerMayor.json", "pathsettlermayor")
+      end,
+      fn ->
+        load_client_table(:path_settler_sheriffs, "PathSettlerSheriff.json", "pathsettlersheriff")
+      end,
       # Lore and exploration
       fn -> load_client_table(:datacubes, "Datacube.json", "datacube") end,
       fn -> load_client_table(:datacube_volumes, "DatacubeVolume.json", "datacubevolume") end,
       fn -> load_client_table(:zone_completions, "ZoneCompletion.json", "zonecompletion") end,
-      fn -> load_client_table(:creature_datacubes, "creature_datacubes.json", "creature_datacubes") end,
+      fn ->
+        load_client_table(:creature_datacubes, "creature_datacubes.json", "creature_datacubes")
+      end,
       fn -> load_client_table(:archive_articles, "ArchiveArticle.json", "archivearticle") end,
       fn -> load_client_table(:archive_entries, "ArchiveEntry.json", "archiveentry") end,
-      fn -> load_client_table(:archive_unlock_rules, "ArchiveEntryUnlockRule.json", "archiveentryunlockrule") end,
+      fn ->
+        load_client_table(
+          :archive_unlock_rules,
+          "ArchiveEntryUnlockRule.json",
+          "archiveentryunlockrule"
+        )
+      end,
       fn -> load_client_table(:archive_links, "ArchiveLink.json", "archivelink") end,
       fn -> load_client_table(:archive_categories, "ArchiveCategory.json", "archivecategory") end,
       fn -> load_client_table(:tutorials, "Tutorial.json", "tutorial") end,
       fn -> load_client_table(:tutorial_pages, "TutorialPage.json", "tutorialpage") end,
       fn -> load_client_table(:zone_tutorials, "zone_tutorials.json", "zone_tutorials") end,
       fn -> load_client_table(:map_zones, "MapZone.json", "mapzone") end,
-      fn -> load_client_table(:map_zone_world_joins, "MapZoneWorldJoin.json", "mapzoneworldjoin") end,
-      fn -> load_client_table(:map_zone_hex_groups, "MapZoneHexGroup.json", "mapzonehexgroup") end,
-      fn -> load_client_table(:map_zone_hex_group_entries, "MapZoneHexGroupEntry.json", "mapzonehexgroupentry") end,
+      fn ->
+        load_client_table(:map_zone_world_joins, "MapZoneWorldJoin.json", "mapzoneworldjoin")
+      end,
+      fn ->
+        load_client_table(:map_zone_hex_groups, "MapZoneHexGroup.json", "mapzonehexgroup")
+      end,
+      fn ->
+        load_client_table(
+          :map_zone_hex_group_entries,
+          "MapZoneHexGroupEntry.json",
+          "mapzonehexgroupentry"
+        )
+      end,
       # Challenge data
       fn -> load_client_table(:challenges, "challenges.json", "challenge") end,
       fn -> load_client_table(:challenge_tiers, "challenge_tiers.json", "challengetier") end,
@@ -2801,16 +3141,26 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:prerequisites, "prerequisites.json", "prerequisite") end,
       # Harvest node loot
       # Character creation templates
-      fn -> load_client_table(:character_creations, "CharacterCreation.json", "charactercreation") end,
+      fn ->
+        load_client_table(:character_creations, "CharacterCreation.json", "charactercreation")
+      end,
       fn -> load_client_table(:classes, "Class.json", "class") end,
       fn -> load_client_table(:spell_levels, "SpellLevel.json", "spelllevel") end,
       fn -> load_client_table(:spell4_bases, "Spell4Base.json", "spell4base") end,
       fn ->
-        load_client_table(:spell4_target_mechanics, "Spell4TargetMechanics.json", "spell4targetmechanics")
+        load_client_table(
+          :spell4_target_mechanics,
+          "Spell4TargetMechanics.json",
+          "spell4targetmechanics"
+        )
       end,
       fn -> load_client_table(:spell4_missiles, "Spell4Missile.json", "spell4missile") end,
       fn ->
-        load_client_table(:spell4_client_missiles, "Spell4ClientMissile.json", "spell4clientmissile")
+        load_client_table(
+          :spell4_client_missiles,
+          "Spell4ClientMissile.json",
+          "spell4clientmissile"
+        )
       end,
       fn -> load_client_table(:model_hits, "ModelEvents.json", "modelhits") end,
       fn -> load_client_table(:display_models, "ModelEvents.json", "displaymodels") end,
@@ -2826,10 +3176,18 @@ defmodule BezgelorData.Store do
         )
       end,
       fn ->
-        load_client_table(:cc_state_additional_data, "CCStateAdditionalData.json", "ccstateadditionaldata")
+        load_client_table(
+          :cc_state_additional_data,
+          "CCStateAdditionalData.json",
+          "ccstateadditionaldata"
+        )
       end,
       fn ->
-        load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
+        load_client_table(
+          :client_side_interactions,
+          "ClientSideInteraction.json",
+          "clientsideinteraction"
+        )
       end,
       fn -> load_client_table(:emotes, "Emotes.json", "emotes") end,
       fn -> load_client_table(:unit_vehicles, "UnitVehicle.json", "unitvehicle") end,
@@ -2837,35 +3195,76 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,
       fn -> load_client_table(:spell4_telegraphs, "Spell4Telegraph.json", "spell4telegraph") end,
       fn -> load_client_table(:telegraph_damage, "TelegraphDamage.json", "telegraphdamage") end,
-      fn -> load_client_table(:spell4_thresholds, "Spell4Thresholds.json", "spell4thresholds") end,
+      fn ->
+        load_client_table(:spell4_thresholds, "Spell4Thresholds.json", "spell4thresholds")
+      end,
       fn -> load_client_table(:spell4_casting, "Spell4Casting.json", "spell4casting") end,
       fn -> load_client_table(:spell_phases, "SpellPhase.json", "spellphase") end,
       fn -> load_client_table(:spell4_auras, "Spell4Aura.json", "spell4aura") end,
-      fn -> load_client_table(:spell4_stack_groups, "Spell4StackGroup.json", "spell4stackgroup") end,
+      fn ->
+        load_client_table(:spell4_stack_groups, "Spell4StackGroup.json", "spell4stackgroup")
+      end,
       fn -> load_client_table(:spell4_group_lists, "Spell4GroupList.json", "spell4grouplist") end,
       fn -> load_client_table(:game_formulas, "GameFormula.json", "gameformula") end,
       fn -> load_client_table(:unit_properties, "UnitProperty2.json", "unitproperty2") end,
       fn -> load_client_table(:factions2, "Faction2.json", "faction2") end,
       fn ->
-        load_client_table(:faction_relationships, "Faction2Relationship.json", "faction2relationship")
-      end,
-      fn -> load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo") end,
-      fn ->
-        load_client_table(:creature_display_groups, "Creature2DisplayGroupEntry.json", "creature2displaygroupentry")
-      end,
-      fn ->
-        load_client_table(:creature_outfit_groups, "Creature2OutfitGroupEntry.json", "creature2outfitgroupentry")
+        load_client_table(
+          :faction_relationships,
+          "Faction2Relationship.json",
+          "faction2relationship"
+        )
       end,
       fn ->
-        load_client_table(:creature_auto_attacks, "creature_auto_attacks.json", "creature_auto_attacks")
+        load_client_table(:creature_model_infos, "Creature2ModelInfo.json", "creature2modelinfo")
+      end,
+      fn ->
+        load_client_table(
+          :creature_display_infos,
+          "Creature2DisplayInfo.json",
+          "creature2displayinfo"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :creature_display_groups,
+          "Creature2DisplayGroupEntry.json",
+          "creature2displaygroupentry"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :creature_outfit_groups,
+          "Creature2OutfitGroupEntry.json",
+          "creature2outfitgroupentry"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :creature_auto_attacks,
+          "creature_auto_attacks.json",
+          "creature_auto_attacks"
+        )
       end,
       fn -> load_client_table(:mount_creatures, "mount_creatures.json", "mount_creatures") end,
       fn -> load_client_table(:creature_levels, "CreatureLevel.json", "creaturelevel") end,
-      fn -> load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype") end,
-      fn -> load_client_table(:creature_difficulties, "Creature2Difficulty.json", "creature2difficulty") end,
+      fn ->
+        load_client_table(:creature_archetypes, "Creature2ArcheType.json", "creature2archetype")
+      end,
+      fn ->
+        load_client_table(
+          :creature_difficulties,
+          "Creature2Difficulty.json",
+          "creature2difficulty"
+        )
+      end,
       fn -> load_client_table(:creature_tiers, "Creature2Tier.json", "creature2tier") end,
       fn ->
-        load_client_table(:creature_overrides, "Creature2OverrideProperties.json", "creature2overrideproperties")
+        load_client_table(
+          :creature_overrides,
+          "Creature2OverrideProperties.json",
+          "creature2overrideproperties"
+        )
       end,
       fn -> load_client_table(:item_families, "Item2Family.json", "item2family") end,
       fn -> load_client_table(:item_specials, "ItemSpecial.json", "itemspecial") end,
@@ -2874,21 +3273,53 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:item_slots, "ItemSlot.json", "itemslot") end,
       fn -> load_client_table(:item_budgets, "ItemBudget.json", "itembudget") end,
       fn -> load_client_table(:item_stats, "ItemStat.json", "itemstat") end,
-      fn -> load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower") end,
+      fn ->
+        load_client_table(:item_support_power, "Item2SupportPower.json", "item2supportpower")
+      end,
       fn -> load_client_table(:salvage, "Salvage.json", "salvage") end,
-      fn -> load_client_table(:salvage_exceptions, "SalvageException.json", "salvageexception") end,
+      fn ->
+        load_client_table(:salvage_exceptions, "SalvageException.json", "salvageexception")
+      end,
       fn -> load_client_table(:item_qualities, "ItemQuality.json", "itemquality") end,
-      fn -> load_client_table(:item_rune_instances, "ItemRuneInstance.json", "itemruneinstance") end,
-      fn -> load_client_table(:item_rune_links, "Item2RuneInstance.json", "item2runeinstance") end,
-      fn -> load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice") end,
+      fn ->
+        load_client_table(:item_rune_instances, "ItemRuneInstance.json", "itemruneinstance")
+      end,
+      fn ->
+        load_client_table(:item_rune_links, "Item2RuneInstance.json", "item2runeinstance")
+      end,
+      fn ->
+        load_client_table(:item_vendor_prices, "Item2VendorPrice.json", "item2vendorprice")
+      end,
       fn -> load_client_table(:entity_vendors, "entity_vendors.json", "entity_vendors") end,
-      fn -> load_client_table(:account_currency_types, "AccountCurrencyType.json", "accountcurrencytype") end,
+      fn ->
+        load_client_table(
+          :account_currency_types,
+          "AccountCurrencyType.json",
+          "accountcurrencytype"
+        )
+      end,
       fn -> load_client_table(:account_items, "AccountItem.json", "accountitem") end,
       fn -> load_client_table(:entitlements, "Entitlement.json", "entitlement") end,
-      fn -> load_client_table(:generic_unlock_entries, "GenericUnlockEntry.json", "genericunlockentry") end,
-      fn -> load_client_table(:generic_unlock_sets, "GenericUnlockSet.json", "genericunlockset") end,
-      fn -> load_client_table(:item_generic_unlocks, "Item2GenericUnlock.json", "item2genericunlock") end,
-      fn -> load_client_table(:item_quest_activations, "Item2QuestActivation.json", "item2questactivation") end,
+      fn ->
+        load_client_table(
+          :generic_unlock_entries,
+          "GenericUnlockEntry.json",
+          "genericunlockentry"
+        )
+      end,
+      fn ->
+        load_client_table(:generic_unlock_sets, "GenericUnlockSet.json", "genericunlockset")
+      end,
+      fn ->
+        load_client_table(:item_generic_unlocks, "Item2GenericUnlock.json", "item2genericunlock")
+      end,
+      fn ->
+        load_client_table(
+          :item_quest_activations,
+          "Item2QuestActivation.json",
+          "item2questactivation"
+        )
+      end,
       fn -> load_client_table(:reward_properties, "RewardProperty.json", "rewardproperty") end,
       fn ->
         load_client_table(
@@ -2900,36 +3331,88 @@ defmodule BezgelorData.Store do
       fn -> load_client_table(:dye_color_ramps, "DyeColorRamp.json", "dyecolorramp") end,
       fn -> load_client_table(:item_display_dyes, "ItemDisplayDye.json", "itemdisplaydye") end,
       fn -> load_client_table(:pet_flairs, "PetFlair.json", "petflair") end,
-      fn -> load_client_table(:store_display_infos, "StoreDisplayInfo.json", "storedisplayinfo") end,
+      fn ->
+        load_client_table(:store_display_infos, "StoreDisplayInfo.json", "storedisplayinfo")
+      end,
       fn -> load_client_table(:store_links, "StoreLink.json", "storelink") end,
       fn -> load_client_table(:reward_tracks, "RewardTrack.json", "rewardtrack") end,
-      fn -> load_client_table(:reward_track_rewards, "RewardTrackRewards.json", "rewardtrackrewards") end,
-      fn -> load_client_table(:daily_login_rewards, "DailyLoginReward.json", "dailyloginreward") end,
-      fn -> load_client_table(:reward_rotation_essences, "RewardRotationEssence.json", "rewardrotationessence") end,
+      fn ->
+        load_client_table(:reward_track_rewards, "RewardTrackRewards.json", "rewardtrackrewards")
+      end,
+      fn ->
+        load_client_table(:daily_login_rewards, "DailyLoginReward.json", "dailyloginreward")
+      end,
+      fn ->
+        load_client_table(
+          :reward_rotation_essences,
+          "RewardRotationEssence.json",
+          "rewardrotationessence"
+        )
+      end,
       fn -> load_client_table(:instance_portals, "InstancePortal.json", "instanceportal") end,
       fn -> load_client_table(:matching_game_maps, "MatchingGameMap.json", "matchinggamemap") end,
-      fn -> load_client_table(:matching_game_types, "MatchingGameType.json", "matchinggametype") end,
-      fn -> load_client_table(:matching_random_rewards, "MatchingRandomReward.json", "matchingrandomreward") end,
+      fn ->
+        load_client_table(:matching_game_types, "MatchingGameType.json", "matchinggametype")
+      end,
+      fn ->
+        load_client_table(
+          :matching_random_rewards,
+          "MatchingRandomReward.json",
+          "matchingrandomreward"
+        )
+      end,
       fn -> load_client_table(:guild_perks, "GuildPerk.json", "guildperk") end,
       fn -> load_client_table(:guild_permissions, "GuildPermission.json", "guildpermission") end,
-      fn -> load_client_table(:guild_standard_parts, "GuildStandardPart.json", "guildstandardpart") end,
-      fn -> load_client_table(:vanity_pet_creatures, "vanity_pet_creatures.json", "vanity_pet_creatures") end,
+      fn ->
+        load_client_table(:guild_standard_parts, "GuildStandardPart.json", "guildstandardpart")
+      end,
+      fn ->
+        load_client_table(
+          :vanity_pet_creatures,
+          "vanity_pet_creatures.json",
+          "vanity_pet_creatures"
+        )
+      end,
       fn -> load_client_table(:xp_per_level, "XpPerLevel.json", "xpperlevel") end,
-      fn -> load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation") end,
       fn ->
-        load_client_table(:eldan_categories, "EldanAugmentationCategory.json", "eldanaugmentationcategory")
+        load_client_table(:eldan_augmentations, "EldanAugmentation.json", "eldanaugmentation")
       end,
       fn ->
-        load_client_table(:spell_tier_requirements, "Spell4TierRequirements.json", "spell4tierrequirements")
+        load_client_table(
+          :eldan_categories,
+          "EldanAugmentationCategory.json",
+          "eldanaugmentationcategory"
+        )
       end,
-      fn -> load_client_table(:action_slot_prereqs, "ActionSlotPrereq.json", "actionslotprereq") end,
+      fn ->
+        load_client_table(
+          :spell_tier_requirements,
+          "Spell4TierRequirements.json",
+          "spell4tierrequirements"
+        )
+      end,
+      fn ->
+        load_client_table(:action_slot_prereqs, "ActionSlotPrereq.json", "actionslotprereq")
+      end,
       fn -> load_client_table(:ability_tiers, "AbilityTiers.json", "abilitytiers") end,
-      fn -> load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty") end,
+      fn ->
+        load_client_table(:quest2_difficulties, "Quest2Difficulty.json", "quest2difficulty")
+      end,
       fn -> load_client_table(:target_groups, "TargetGroup.json", "targetgroup") end,
       fn -> load_client_table(:quest_directions, "QuestDirection.json", "questdirection") end,
-      fn -> load_client_table(:quest_direction_entries, "QuestDirectionEntry.json", "questdirectionentry") end,
       fn ->
-        load_client_table(:communicator_messages, "CommunicatorMessages.json", "communicatormessages")
+        load_client_table(
+          :quest_direction_entries,
+          "QuestDirectionEntry.json",
+          "questdirectionentry"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :communicator_messages,
+          "CommunicatorMessages.json",
+          "communicatormessages"
+        )
       end,
       # Character customization
       fn -> load_character_customizations() end,
@@ -3000,9 +3483,7 @@ defmodule BezgelorData.Store do
     :ets.delete_all_objects(table)
 
     supplied =
-      MapSet.new(
-        pushed_item_ids() ++ reward_item_ids() ++ collect_item_ids()
-      )
+      MapSet.new(pushed_item_ids() ++ reward_item_ids() ++ collect_item_ids())
 
     by_quest =
       for {item_id, activation} <- :ets.tab2list(table_name(:item_quest_activations)),
@@ -3014,7 +3495,9 @@ defmodule BezgelorData.Store do
         acc -> Map.update(acc, quest_id, [item_id], &[item_id | &1])
       end
 
-    tuples = for {quest_id, item_ids} <- by_quest, do: {quest_id, %{item_ids: Enum.sort(item_ids)}}
+    tuples =
+      for {quest_id, item_ids} <- by_quest, do: {quest_id, %{item_ids: Enum.sort(item_ids)}}
+
     :ets.insert(table, tuples)
     Logger.debug("Quest activation items for #{length(tuples)} quests")
   end
@@ -3022,7 +3505,8 @@ defmodule BezgelorData.Store do
   # Items a quest pushes into the bags on accept (Quest2 pushed_itemId0..05).
   defp pushed_item_ids do
     for {_id, quest} <- :ets.tab2list(table_name(:quests)),
-        key <- ~w(pushed_itemId0 pushed_itemId01 pushed_itemId02 pushed_itemId03 pushed_itemId04 pushed_itemId05)a,
+        key <-
+          ~w(pushed_itemId0 pushed_itemId01 pushed_itemId02 pushed_itemId03 pushed_itemId04 pushed_itemId05)a,
         item_id = Map.get(quest, key, 0),
         item_id != 0,
         do: item_id
@@ -3178,7 +3662,9 @@ defmodule BezgelorData.Store do
             )
 
           {:error, reason} ->
-            Logger.warning("Failed to load vendor inventories from #{json_path}: #{inspect(reason)}")
+            Logger.warning(
+              "Failed to load vendor inventories from #{json_path}: #{inspect(reason)}"
+            )
         end
     end
   end
@@ -3304,7 +3790,8 @@ defmodule BezgelorData.Store do
     etf_content = :erlang.term_to_binary(data, [:compressed])
     File.write(etf_path, etf_content)
   rescue
-    _ -> :ok  # Silently ignore cache write failures
+    # Silently ignore cache write failures
+    _ -> :ok
   end
 
   defp load_warplot_plugs do
@@ -3446,7 +3933,8 @@ defmodule BezgelorData.Store do
               quest_id = Map.get(entry, :quest_id),
               item_id = Map.get(entry, :item_id),
               reduce: %{} do
-            acc -> Map.update(acc, creature_id, [{quest_id, item_id}], &[{quest_id, item_id} | &1])
+            acc ->
+              Map.update(acc, creature_id, [{quest_id, item_id}], &[{quest_id, item_id} | &1])
           end
 
         tuples = for {creature_id, list} <- drops, do: {creature_id, %{drops: Enum.sort(list)}}
@@ -3498,7 +3986,9 @@ defmodule BezgelorData.Store do
     # Bulk insert all at once
     :ets.insert(table_name, results)
 
-    Logger.debug("Loaded #{length(results)} full creature records from #{length(part_files)} parts (parallel)")
+    Logger.debug(
+      "Loaded #{length(results)} full creature records from #{length(part_files)} parts (parallel)"
+    )
   end
 
   defp load_character_customizations do
@@ -3588,7 +4078,9 @@ defmodule BezgelorData.Store do
 
       {:error, _reason} ->
         # ItemDisplaySourceEntry.json is optional - many items don't use it
-        Logger.debug("ItemDisplaySourceEntry.json not found (optional - items will use direct display_id)")
+        Logger.debug(
+          "ItemDisplaySourceEntry.json not found (optional - items will use direct display_id)"
+        )
     end
   end
 
@@ -3616,7 +4108,11 @@ defmodule BezgelorData.Store do
 
     # Try loading from pre-enriched ETF cache first
     enriched_etf_path = Path.join(compiled_directory(), "creature_spawns_enriched.etf")
-    Logger.info("Creature spawns: checking ETF at #{enriched_etf_path}, exists? #{File.exists?(enriched_etf_path)}")
+
+    Logger.info(
+      "Creature spawns: checking ETF at #{enriched_etf_path}, exists? #{File.exists?(enriched_etf_path)}"
+    )
+
     is_fresh = enriched_etf_cache_fresh?(enriched_etf_path)
     Logger.info("Creature spawns: enriched ETF fresh? #{is_fresh}")
 
@@ -3656,20 +4152,23 @@ defmodule BezgelorData.Store do
            true <- file_not_newer?(spline2_path, etf_stat.mtime),
            true <- Enum.all?(spline2_nodes_paths, &file_not_newer?(&1, etf_stat.mtime)) do
         true
-    else
-      {:error, :enoent} ->
-        Logger.debug("Enriched ETF cache check: file not found (#{etf_path})")
-        false
-      {:error, reason} ->
-        Logger.debug("Enriched ETF cache check failed: #{inspect(reason)}")
-        false
-      false ->
-        Logger.debug("Enriched ETF cache check: source file newer than ETF")
-        false
-      other ->
-        Logger.debug("Enriched ETF cache check failed: #{inspect(other)}")
-        false
-    end
+      else
+        {:error, :enoent} ->
+          Logger.debug("Enriched ETF cache check: file not found (#{etf_path})")
+          false
+
+        {:error, reason} ->
+          Logger.debug("Enriched ETF cache check failed: #{inspect(reason)}")
+          false
+
+        false ->
+          Logger.debug("Enriched ETF cache check: source file newer than ETF")
+          false
+
+        other ->
+          Logger.debug("Enriched ETF cache check failed: #{inspect(other)}")
+          false
+      end
 
     Logger.debug("Enriched ETF cache fresh? #{result}")
     result
@@ -3696,10 +4195,14 @@ defmodule BezgelorData.Store do
           end
 
           total_creatures =
-            Enum.reduce(zone_data_list, 0, fn {_wid, z}, acc -> acc + length(z.creature_spawns) end)
+            Enum.reduce(zone_data_list, 0, fn {_wid, z}, acc ->
+              acc + length(z.creature_spawns)
+            end)
 
           total_resources =
-            Enum.reduce(zone_data_list, 0, fn {_wid, z}, acc -> acc + length(z.resource_spawns) end)
+            Enum.reduce(zone_data_list, 0, fn {_wid, z}, acc ->
+              acc + length(z.resource_spawns)
+            end)
 
           total_objects =
             Enum.reduce(zone_data_list, 0, fn {_wid, z}, acc -> acc + length(z.object_spawns) end)
@@ -3712,7 +4215,7 @@ defmodule BezgelorData.Store do
 
           Logger.info(
             "Loaded #{length(zone_data_list)} zones from enriched cache " <>
-            "(#{total_creatures} creatures, #{total_enriched} enriched with patrol, #{total_resources} resources, #{total_objects} objects)"
+              "(#{total_creatures} creatures, #{total_enriched} enriched with patrol, #{total_resources} resources, #{total_objects} objects)"
           )
 
           :from_cache
@@ -3739,7 +4242,10 @@ defmodule BezgelorData.Store do
 
         for zone_data <- zone_spawns do
           # Gathering nodes are HarvestUnit (5) object spawns (BezgelorWorld.Zone.Harvest).
-          :ets.insert(table_name, {zone_data.world_id, Map.put_new(zone_data, :resource_spawns, [])})
+          :ets.insert(
+            table_name,
+            {zone_data.world_id, Map.put_new(zone_data, :resource_spawns, [])}
+          )
         end
 
         total_creatures =
@@ -3819,7 +4325,8 @@ defmodule BezgelorData.Store do
                         Map.merge(spawn, %{
                           spline_config: spline_config,
                           patrol_waypoints: patrol_data.waypoints,
-                          patrol_speed: if(spline_config.speed < 0, do: 3.0, else: spline_config.speed),
+                          patrol_speed:
+                            if(spline_config.speed < 0, do: 3.0, else: spline_config.speed),
                           patrol_mode: spline_mode_to_atom(spline_config.mode)
                         })
 
@@ -4112,7 +4619,9 @@ defmodule BezgelorData.Store do
       fn -> build_index(:tradeskill_schematics, :schematics_by_tradeskill, :tradeSkillId) end,
       # Public event indexes
       fn -> build_index(:public_events, :public_events_by_world, :worldId) end,
-      fn -> build_index(:public_event_objectives, :public_event_objectives_by_event, :publicEventId) end,
+      fn ->
+        build_index(:public_event_objectives, :public_event_objectives_by_event, :publicEventId)
+      end,
       # Instance indexes
       # Quest indexes
       fn -> build_index(:quests, :quests_by_zone, :worldZoneId) end,
@@ -4128,7 +4637,9 @@ defmodule BezgelorData.Store do
       # Path indexes
       fn -> build_index(:path_missions, :path_missions_by_episode, :pathEpisodeId) end,
       fn -> build_index(:path_missions, :path_missions_by_type, :pathTypeEnum) end,
-      fn -> build_composite_index(:path_episodes, :path_episodes_by_zone, [:worldId, :worldZoneId]) end,
+      fn ->
+        build_composite_index(:path_episodes, :path_episodes_by_zone, [:worldId, :worldZoneId])
+      end,
       # Challenge indexes
       fn -> build_index(:challenges, :challenges_by_zone, :worldZoneId) end,
       # World location indexes
@@ -4141,7 +4652,9 @@ defmodule BezgelorData.Store do
       fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
       fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
       fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
-      fn -> build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0) end,
+      fn ->
+        build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0)
+      end,
       fn -> build_index(:spell4_thresholds, :spell4_thresholds_by_parent, :spell4IdParent) end,
       fn -> build_index(:spell_phases, :spell_phases_by_owner, :spell4IdOwner) end
     ]

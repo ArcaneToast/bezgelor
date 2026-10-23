@@ -673,6 +673,14 @@ TABLE_CONFIG = {
         'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'walkLand', 'runLand', 'runAir']) for r in records],
         'compact': True
     },
+    # The unit hit radius of a creature whose model info is 0 (the Combat Training Room pads, a
+    # display with no Creature2ModelInfo row): Creature2DisplayInfo.hitRadius x scale.
+    'Creature2DisplayInfo.tbl': {
+        'output': 'Creature2DisplayInfo.json',
+        'key': 'creature2displayinfo',
+        'transform': lambda records: [select_fields(r, ['ID', 'hitRadius', 'scale']) for r in records],
+        'compact': True
+    },
     # A creature's model and clothes: Creature2.creature2DisplayGroupId and
     # creature2OutfitGroupId name groups; the entity packet carries one
     # Creature2DisplayInfo / Creature2OutfitInfo id of the group (by weight).
