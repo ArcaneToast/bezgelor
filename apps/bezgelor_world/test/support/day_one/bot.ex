@@ -34,8 +34,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # slots kept, junk and unwanted gear sold at a vendor close by (items_sold, items_discarded,
   # bags_equipped, turn_in_room_made). 5: walks onto the training-room teleporters as a client
   # must (no ClientEntityInteract 0x24); first runs with creature auto-attacks that deal damage
-  # (130 models had hit for 0), so earlier runs underrate difficulty.
-  @revision 5
+  # (130 models had hit for 0), so earlier runs underrate difficulty. 6: follows escorts and
+  # rides tours to their end, runs and jumps through pass-through units at walkway height; first
+  # runs with hit timing, sight and reach, and area target limits on the server.
+  @revision 6
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
