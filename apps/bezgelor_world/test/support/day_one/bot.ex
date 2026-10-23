@@ -836,7 +836,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Damage and heal entries of the combat log (CombatLogDamage 3, CombatLogHeal 12) by spell,
-  # for what we dealt and what we took: where a class's damage and a creature's come from.
+  # for what we dealt and what we took: where a class's damage and a creature's come from. Our
+  # hits that show as immune (CombatLogImmune 18) are noted for the fight (hold_futile_clock/2).
   defp log_entry(s, data) do
     alias BezgelorProtocol.PacketReader, as: R
     r = R.new(data)
@@ -873,11 +874,22 @@ defmodule BezgelorWorld.DayOne.Bot do
                do: {:heal, caster, target, spell4, amount, result},
                else: (_ -> nil)
 
+        # CombatLogImmune: the hit showed as immune (cast data only).
+        18 ->
+          with {:ok, caster, r} <- R.read_uint32(r),
+               {:ok, target, _} <- R.read_uint32(r),
+               do: {:immune, caster, target},
+               else: (_ -> nil)
+
         _ ->
           nil
       end
 
     case parsed do
+      {:immune, caster, target} ->
+        if caster == s.guid, do: fight_seen(:immune, target)
+        s
+
       {kind, caster, target, spell4, amount, result} ->
         cond do
           caster == s.guid ->
@@ -3133,6 +3145,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     pre = fight_pre(s, c0)
     casts0 = Map.get(s.report.counters, :casts, 0)
     Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
+    Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
     secs = div(now_ms() - started, 1000)
     s = %{s | report: Report.count(s.report, :fight_seconds, secs)}
@@ -3190,6 +3203,36 @@ defmodule BezgelorWorld.DayOne.Bot do
       _ ->
         Process.put(:day_one_fight_hp, {health, now_ms()})
         false
+    end
+  end
+
+  # Our hits show as immune on a target that casts, and our interrupt is recharging: the clock
+  # above stands still until it is ready (bez-h1e7). A player reads the Sim-Turret's tooltip
+  # ("protected from damage unless it is interrupted while charging") and waits for the next
+  # charge with the interrupt ready; Kick recharges in 20 s, Crush in 35 s. Before, the second
+  # turret, fought while the interrupt spent on the first recharged, took nothing for ten seconds
+  # and was written off as a target that can't be hurt, and its objective with it.
+  defp hold_futile_clock(s, c) do
+    seen = Process.get(:day_one_fight_seen, %{})
+    now = now_ms()
+
+    recharging? =
+      Enum.any?(slotted(s), fn {i, kind} -> kind == :interrupt and Map.get(s.ready_at, i, now) > now end)
+
+    with %{guid: guid, immune: true, cast: true} <- seen,
+         true <- c.entity.guid == guid and recharging?,
+         {health, _} <- Process.get(:day_one_fight_hp) do
+      Process.put(:day_one_fight_hp, {health, now})
+    end
+
+    s
+  end
+
+  # What the fight's target has shown: our hits on it immune (CombatLogImmune), a cast of its own.
+  defp fight_seen(key, guid) do
+    case Process.get(:day_one_fight_seen) do
+      %{guid: ^guid} = seen -> Process.put(:day_one_fight_seen, Map.put(seen, key, true))
+      _ -> nil
     end
   end
 
@@ -3352,6 +3395,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp fight_loop(s, guid, deadline, n, until) do
     c = creature(s, guid)
     s = settle_world_change(s)
+    if casting?(c), do: fight_seen(:cast, guid)
+    s = if v2?(s) and c != nil, do: hold_futile_clock(s, c), else: s
 
     cond do
       not alive?(c) ->
@@ -3450,7 +3495,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # missed. A turn on the spot doesn't interrupt a cast (Caster.moved).
   defp face_target(s, target), do: move_to(s, s.position, target)
 
-  # What an ability does, from its Spell4Effects (proxies followed): :heal (Heal 10),
+  # What an ability does, from its Spell4Effects (proxies followed): :interrupt (a CCStateSet 4 of
+  # a state that stops a cast, `BezgelorWorld.Spell.InterruptArmor.interrupt?/1`: every class's
+  # first-level interrupt, Kick, Zap, Crush, Paralytic Surge, Stagger, Gate), :heal (Heal 10),
   # :shield (Absorption 29), else :damage (attacks and everything else).
   defp ability_kind(base) do
     key = {:day_one_kind, base}
@@ -3472,6 +3519,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         types = effect_types(spell4.id, 0)
 
         cond do
+          Enum.any?(types, &match?({:cc, _}, &1)) -> :interrupt
           Enum.any?(types, &(&1 in [8, 12, 33])) -> :damage
           10 in types -> :heal
           29 in types -> :shield
@@ -3516,6 +3564,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
             acc ++ if(sub, do: effect_types(sub, depth + 1), else: [])
 
+          # CCStateSet: its state (dataBits00; absent in the table when it is 0, Stun).
+          4 ->
+            cc = Map.get(ef, :dataBits00) || 0
+            acc ++ [4 | if(BezgelorWorld.Spell.InterruptArmor.interrupt?(cc), do: [{:cc, cc}], else: [])]
+
           type ->
             acc ++ [type]
         end
@@ -3529,13 +3582,24 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  defp rotation_cast_v2(s, guid, n) do
-    slotted =
-      for base <- s.las,
-          i = Enum.find_index(s.abilities, &(&1 == base)),
-          i != nil,
-          do: {i, ability_kind(base)}
+  # The slotted abilities as {bag index, kind}.
+  defp slotted(s) do
+    for base <- s.las,
+        i = Enum.find_index(s.abilities, &(&1 == base)),
+        i != nil,
+        do: {i, ability_kind(base)}
+  end
 
+  # The unit's cast bar is up (a cast of its own with a cast time).
+  defp casting?(%{casting_until: until}) when is_integer(until), do: until > now_ms()
+  defp casting?(_), do: false
+
+  # An interrupt is kept for the target's cast, as a player keeps it (its 20-35 s cooldown spent
+  # on a hit leaves nothing for the cast that matters), and pressed as soon as the cast bar is up
+  # (bez-h1e7: the Sim-Turrets of the New Player Experience can be hurt only once interrupted
+  # mid-charge).
+  defp rotation_cast_v2(s, guid, n) do
+    slotted = slotted(s)
     now = now_ms()
     ready = Enum.filter(slotted, fn {i, _} -> Map.get(s.ready_at, i, now) <= now end)
     busy? = is_integer(s.busy_until) and now < s.busy_until
@@ -3548,6 +3612,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       busy? ->
         s
+
+      of_kind.(:interrupt) != [] and casting?(creature(s, guid)) ->
+        s = cast(s, hd(of_kind.(:interrupt)), guid)
+        %{s | report: Report.count(s.report, :interrupts_cast)}
 
       hp < 0.5 and of_kind.(:heal) != [] ->
         s = cast(s, hd(of_kind.(:heal)), s.guid)
@@ -5020,4 +5088,13 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   @doc false
   def sweep_manage_bags(s), do: s |> equip_upgrades() |> manage_bags()
+
+  @doc false
+  # One step of the run on an accepted quest (its action set first, then `work_on`: the first
+  # open objective), for the scenario tests.
+  def sweep_work_on(s, quest_id) do
+    s = maybe_level_up(s)
+    log = quest_log(s)
+    work_on(s, Map.fetch!(log.quests, quest_id), log)
+  end
 end
