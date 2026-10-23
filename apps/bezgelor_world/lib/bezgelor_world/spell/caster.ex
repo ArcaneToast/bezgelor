@@ -2022,6 +2022,16 @@ defmodule BezgelorWorld.Spell.Caster do
   defp primary_target(_unit, %{activate_unit: unit_id}) when is_integer(unit_id) and unit_id > 0,
     do: unit_id
 
+  # A cast the server makes at a unit other than the caster (a proxy row's spell cast at each unit
+  # the proxy hit, a periodic proxy's tick on its holder) names that unit as its primary target. The
+  # client sends a spell's missiles of `originUnitEnum` 0 and `targetFlags` 0x2 from the caster to
+  # the primary target (0x140545760): with the caster named, Mending Probes' HoT (41334, missile
+  # 5333, a revolver) flew from the Medic to the Medic on every ally's cast, so the probes only
+  # circled the Medic. docs/research/2026-10-23-mending-probes.md.
+  defp primary_target(%{guid: guid}, %{user_initiated: false, target_id: target})
+       when is_integer(target) and target > 0 and target != guid,
+       do: target
+
   defp primary_target(unit, _request), do: unit.guid
 
   # The class mechanic's alternate spell (Spell4.spell4IdMechanicAlternateSpell):

@@ -474,6 +474,15 @@ Within each area the most gameplay-relevant entries come first.
   took is not in it. Where: `spell/aoe_targets.ex` (`choose/5`, `order/3`, `disposition/1`), called
   by `spell/caster.ex` `select_targets/4`. Status: designed (the count and the order's meaning
   derived; whom it counts, the ties and the origin a guess).
+- **A cast the server makes at another unit names that unit as its primary target** (bez-njow,
+  Mending Probes): the Proxy row of 41333 casts the HoT 41334 at the Medic and at each ally it took;
+  the HoT's missile (Spell4ClientMissile 5333, revolver, `originUnitEnum` 0, `targetFlags` 0x2) is
+  sent by the client from the caster to ServerSpellStart's PrimaryTargetId (0x140545760), which was
+  the caster for every ally's cast, so every probe circled the Medic. Now a server-made cast
+  (`user_initiated` false: proxies, periodic proxies) at a unit other than the caster names it; a
+  player's press keeps naming the caster (NexusForever). That retail named the ally is inferred from
+  the client's missile rule, not captured. Where: `spell/caster.ex` `primary_target/2`;
+  docs/research/2026-10-23-mending-probes.md. Status: derived (the client's rule) / inferred (retail's value).
 - **A cast placed at a point with no telegraph takes its telegraph targets by its AoE target
   constraints** (Spell4 spell4AoeTargetConstraintsId: Tether Mine's tether 38861, 1 unit in 0-5
   m; Eldan EMP's 34169, 3 units in 0-5 m): the units within the row's range of the point and
