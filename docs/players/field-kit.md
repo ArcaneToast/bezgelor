@@ -18,10 +18,14 @@ commands in chat ([typing commands](typing-commands.md)). It is just quicker.
 3. **Unzip** the download into that `Addons` folder. You should end up with
    `Addons\BezgelorFieldKit`, with a file called `toc.xml` inside it. (If you see
    `BezgelorFieldKit\BezgelorFieldKit`, move the inner folder up one level.)
-4. **Start the game.** On the character select screen, open **Addons** and check that
-   *BezgelorFieldKit* is ticked. If the game lists it as out of date, tick **Load out of date
-   addons**.
-5. **Log in** with a character.
+4. **Start the game and log in** with a character. That's all: the game loads add-ons in the
+   `Addons` folder by itself, so there is nothing to tick. Type `/fk` to check it's there.
+
+The **Addons** entry in the options menu before you log in (at the login and character screens)
+is greyed out. That's normal, on every server: the game only lets you open it once you are in the
+world. To see your add-ons, log in, press **Esc** and pick **Addons**; *BezgelorFieldKit* should be
+listed there. If it says the add-on is out of date, tick **Allow all out-of-date Addons to load**
+on that page and type `/reloadui`.
 
 To remove it, delete the `BezgelorFieldKit` folder.
 
@@ -140,7 +144,8 @@ Each of these is a command you can type too:
 
 ## Something wrong?
 
-- **The window doesn't open:** check that the add-on is ticked at character select, and that the
-  folder is `Addons\BezgelorFieldKit` with `toc.xml` in it.
+- **The window doesn't open:** check that the folder is `Addons\BezgelorFieldKit` with `toc.xml`
+  in it. Then, in the game, press **Esc** and pick **Addons**: *BezgelorFieldKit* should be listed
+  and not turned off or out of date.
 - **"Not connected":** press **Retry**, or type `/fk retry`. The server may be restarting.
 - **"Needs an update":** download the Field Kit again from this page.

@@ -134,7 +134,9 @@ and quick action panel for testers. Your server already speaks to it; there is n
 website serves it at `/downloads/field-kit.zip`, zipped from `addons/BezgelorFieldKit` when the portal is
 built, and the [Field Kit guide](/help/field-kit) tells players how to install it (unzip into
 `%APPDATA%\NCSOFT\WildStar\Addons`). To hand the zip out another way, `mix bezgelor.field_kit.zip --out dist/`
-writes it to a folder.
+writes it to a folder. The client loads it with no setting, and `/fk` opens it. Players may ask why the Addons
+entry of the options menu is greyed out at the login screen: the stock client enables it only in the world (Esc
+there), whatever the server.
 
 It talks to the server over the client's own add-on channels (ICComm), not chat, so nothing shows in anyone's
 chat tabs. It is optional: every request it sends stands for a `/c` command, needs that command's permission

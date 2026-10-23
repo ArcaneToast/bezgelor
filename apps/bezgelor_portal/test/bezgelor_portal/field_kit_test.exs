@@ -51,6 +51,11 @@ defmodule BezgelorPortal.FieldKitTest do
     # Apollo.GetAPIVersion() in the client returns 16 (docs/research/2026-10-22-addon-channel.md).
     assert toc =~ ~s(APIVersion="16")
 
+    # The client loads an addon it has no setting for unless its toc says NoDefaultLoad="1", and the
+    # Addons page is only open in the world, so the install steps have nothing to tick
+    # (docs/research/2026-10-22-addon-channel.md).
+    refute toc =~ "NoDefaultLoad"
+
     listed =
       for [_, kind, name] <- Regex.scan(~r/<(Script|Form) Name="([^"]+)"/, toc), do: {kind, name}
 
@@ -195,6 +200,13 @@ defmodule BezgelorPortal.FieldKitTest do
     assert guide =~ "/downloads/field-kit.zip"
     assert guide =~ "/c quest setup"
     assert guide =~ "%APPDATA%"
+
+    # The stock options screen enables Addons only in the world: neither page sends players to it
+    # before login, and both say why it is greyed out there.
+    for page <- [download, guide] do
+      refute page =~ ~r/character select[^.]*Addons/i
+      assert page =~ "greyed out"
+    end
   end
 
   defp xml(text) do

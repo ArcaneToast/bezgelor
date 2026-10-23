@@ -126,7 +126,9 @@ it, with the folder and the toc), `Json.lua`, `Link.lua` (the channel), `Tester.
 `Quests.lua` (the Quests page, Take me there), `Retest.lua` (fixes to check), `Tracker.lua` (the
 entries in the stock tracker and target menu, known issues), `FieldKit.lua` (the window, the tabs,
 the badge, opening, saved settings), `FieldKit.xml`, `FieldKitSprites.xml` and `FieldKitLogo.tga`
-(the badge). APIVersion 16, the client's own (`Apollo.GetAPIVersion`). Opened from the Interface
+(the badge). APIVersion 16, the client's own (`Apollo.GetAPIVersion`), and no `NoDefaultLoad`: the client
+loads an addon it has no setting for, so there is nothing to tick (the Addons entry of the options menu is
+greyed out until the player is in the world; docs/research/2026-10-22-addon-channel.md). Opened from the Interface
 Menu, `/fk` (`/fk bug`, `/fk quests`, `/fk why`, `/fk test`, `/fk retry`, `/fk key <letter>`) and
 Ctrl+Shift+F. The tabs are Tester (testers only), Quests and Report a bug.
 
@@ -292,8 +294,9 @@ the client calls the add-on back as the binary suggests. The checklist below is 
 
 As a Game Master account and a plain player account, on a server with this change:
 
-1. Install: download `/downloads/field-kit.zip`, unzip into `%APPDATA%\NCSOFT\WildStar\Addons`; at
-   character select, Addons lists BezgelorFieldKit, ticked, not out of date.
+1. Install: download `/downloads/field-kit.zip`, unzip into `%APPDATA%\NCSOFT\WildStar\Addons`; with no
+   other step, log in. In the world, Esc, Addons lists BezgelorFieldKit as running, not out of date. (Before
+   login the Addons entry is greyed out: the stock options screen enables it only in the world.)
 2. Log in. The Interface Menu has *Bezgelor Field Kit*; `/fk` and Ctrl+Shift+F open and close it. No
    Lua error window appears.
 3. The footer says *Connected as <name>* within a few seconds. Nothing appears in any chat tab, for you
