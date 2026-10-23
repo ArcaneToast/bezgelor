@@ -120,10 +120,10 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
-| 2 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
-| 3 | Engineer | not run yet | not run yet | — | — |
-| 4 | Esper | not run yet | not run yet | — | — |
-| 5 | Spellslinger | not run yet | not run yet | — | — |
+| 2 | Spellslinger | 15 in 2 h 52 min | not run yet | 21 | 189 |
+| 3 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
+| 4 | Engineer | not run yet | not run yet | — | — |
+| 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
@@ -133,7 +133,7 @@ The latest round of the current bot, class against class.
 * **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
 * **Quest machine:** Medic (Exile), 200 quests completed. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 333703 damage. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Healer of the round:** Medic (Exile), 36747 healing done. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Healer of the round:** Spellslinger (Exile), 73279 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md)
 * **Unluckiest:** Warrior (Exile), 22 deaths. [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
 
 ### Fun facts from the latest runs
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 3 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 740 quests completed, 1352 creatures killed, 11.5 h played.
+Across these runs: 929 quests completed, 1686 creatures killed, 14.4 h played.
 
 ## Levels 15–30
 
@@ -166,7 +166,7 @@ No runs yet: this band comes after the first release.
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
 
 <!-- levelling:generated:end -->
