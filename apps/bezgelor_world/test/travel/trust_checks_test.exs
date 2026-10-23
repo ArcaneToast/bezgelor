@@ -215,6 +215,12 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
   end
 
   describe "zone" do
+    # The walks here take no time; the movement check has its own tests above.
+    setup do
+      trust(movement: [mode: :off])
+      :ok
+    end
+
     test "the zone at world entry is the map's, and walking over a border changes it", %{
       state: state
     } do
@@ -262,7 +268,7 @@ defmodule BezgelorWorld.Travel.TrustChecksTest do
     end
 
     test "source :client trusts the report, as before", %{state: state} do
-      trust(zone: [source: :client])
+      trust(movement: [mode: :off], zone: [source: :client])
 
       capture_log(fn ->
         {:ok, state} = ZoneChangeHandler.handle(Wire.zone_change(@west, @unrelated), state)
