@@ -65,7 +65,7 @@ Within each area the most gameplay-relevant entries come first.
   has the hit queued); an interrupt after the Go stops nothing. The caster's
   animation event a missile waits for (modelEventIdDelayedBy) is added (next
   entry). Where: `spell/missile.ex`, `spell/hit_timing.ex`, `spell/caster.ex`
-  `on_impact/5`, `zone/instance.ex` `{:spell_impact, ...}`,
+  `on_impact/6`, `zone/instance.ex` `{:spell_impact, ...}`,
   `{:creature_spell_impact, ...}`. Status: derived (timing), designed (cancel
   rules).
 - **A swing's hit lands when the swing connects**: the same rows without flags
@@ -692,6 +692,23 @@ Within each area the most gameplay-relevant entries come first.
     lag, in view and in line of sight, at each execution. A player's cast
     doesn't land on a creature beyond its range either. Telegraphs are not
     changed.
+  - *Line of sight when a hit lands* (bez-iere; owner rule 2026-10-22: "in
+    range and not shielded by geometry, you're hit; out of range or fully
+    shielded, you're not"): a targeted hit the client times (a swing that
+    connects at its model's Hit, a missile in flight) is checked again when it
+    lands, from where the attacker and the target stand then, with the same
+    eyes, margin, sampling and cave rule. If the terrain covers the line, the
+    hit misses: no damage or heal, no combat log, no threat. A player whose
+    targeted hit misses this way, at execution or at landing, is sent
+    ServerSpellCastResult CastResult 0xA6 (`Caster_Needs_LoS`, Spell4CastResult
+    166, shown as "Your target must be within line of sight", text 484592;
+    the client shows it through its cast-failure display, 0x1405a5010 ->
+    0x1403a12a0), with no client cast id so no pending cast is dropped. A
+    creature's miss shows nothing (no combat-log type says "line of sight";
+    Deflect would be untrue). For a hit already listed in ServerSpellGo the
+    client may still show the number it queued (it times that itself,
+    0x1405d77a0), with no health change. The range is not checked again at
+    landing. Telegraph hits are not changed.
 
   Basis: the client knows only the units it was sent; the eye height, margins
   and lag allowance are ours (the client binary's strings include
@@ -699,7 +716,9 @@ Within each area the most gameplay-relevant entries come first.
   client tests a line was not read). Where: `BezgelorWorld.Sight`
   (`@eye_height`, `@terrain_margin`, `@under_terrain`, `@step`,
   `@reach_margin`), `Zone.CreatureCombat` (`@los_close_in`),
-  `Spell.Caster.primary_in_reach?/4`. Status: designed.
+  `Spell.Caster.primary_reach/4`, `Spell.Caster.targeted_hit?/2` and
+  `on_impact/6`, `Zone.Instance.impact_actions/5`. Status: designed (the
+  CastResult is the client's own; when it is shown is ours).
 - **A deflected attack starts the fight:** a creature that is idle,
   patrolling or wandering and deflects a player's attack enters combat
   with that player (threat 100, as a damaging opener). Before, only damage
