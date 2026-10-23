@@ -583,6 +583,33 @@ tests["tabs: Tester not allowed: the tab goes once the server says so"] = functi
 		"News is the first")
 end
 
+-- The padding of the tabs and pages (FieldKit.xml): each tab has a text margin, the pages start
+-- below the tabs with room, and a gutter at each side, and Settings rows have space between them.
+tests["layout: tabs have a text margin; the pages sit below them with a gutter; rows have space"] = function()
+	local main = forms().FieldKitForm
+	local tabBottom, tabs, pages = nil, 0, 0
+	local tTabNames = { TabQuests = true, TabTester = true, TabBug = true, TabNews = true, TabSettings = true }
+	for _, kid in ipairs(main.kids) do
+		local a = kid.attrs
+		if tTabNames[a.Name] then
+			tabs = tabs + 1
+			check(tonumber(a.ButtonTextXMargin) and tonumber(a.ButtonTextXMargin) >= 8, a.Name .. " has a text margin")
+			tabBottom = tonumber(a.BAnchorOffset)
+		end
+	end
+	check(tabs == 5 and tabBottom == 146, "five tabs, 46 px tall: " .. tostring(tabBottom))
+	for _, kid in ipairs(main.kids) do
+		local a = kid.attrs
+		if a.Name and a.Name:match("Page$") then
+			pages = pages + 1
+			check(tonumber(a.TAnchorOffset) - tabBottom >= 12, a.Name .. " starts 12 px or more below the tabs")
+			check(tonumber(a.LAnchorOffset) >= 30 and -tonumber(a.RAnchorOffset) >= 30, a.Name .. " has a 30 px gutter at each side")
+		end
+	end
+	check(pages == 5, "five pages: " .. pages)
+	check(forms().SettingRow.attrs.BAnchorOffset == "140", "a settings row is 140 px, with space under its 132 px content")
+end
+
 tests["tabs: every tab button has a tooltip at the cursor"] = function()
 	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
 	local nTabs = 0

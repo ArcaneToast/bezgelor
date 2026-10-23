@@ -354,7 +354,7 @@ function FieldKit:LayoutTabs(strAccess)
 	local wndWait = self.wndMain:FindChild("TabTesterWaiting")
 	for i, strName in ipairs(tTabs) do
 		local tPoints = { (i - 1) / nCount, 0, i / nCount, 0 }
-		local tOffsets = { i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 136 }
+		local tOffsets = { i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 146 } -- 46 px tall, as the pages below expect
 		local wndTab = self.wndMain:FindChild(strName)
 		wndTab:SetAnchorPoints(unpack(tPoints))
 		wndTab:SetAnchorOffsets(unpack(tOffsets))
