@@ -289,7 +289,9 @@ defmodule BezgelorWorld.Quest.QuestAbilityLinksTest do
 
           c
           |> Map.put(:entity, entity)
-          |> Map.put(:spawn_def, %{faction1: 171, faction2: 171, entity_type: 0})
+          # Their spawns' faction (1017): the Fetish takes foes, and 171 is friendly to the Exile
+          # caster (Spell.AoeTargets).
+          |> Map.put(:spawn_def, %{faction1: 1017, faction2: 1017, entity_type: 0})
         end)
 
       guid
