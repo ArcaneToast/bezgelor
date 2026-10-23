@@ -1651,6 +1651,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   or max(radius, **20**) when that is 0. Basis: the real trigger volumes are in
   map files we don't have. Where: `quest/objective_rules.ex` `@min_radius`,
   `@min_height`. Status: designed, ask for client feedback.
+- **An ActivateEntity objective whose `data` names no unit is a place, like EnterArea's trigger volume, when it has
+  no marker of its own: it is placed at its QuestDirection's first entry and done there** (bez-33ji, 2026-10-23). The
+  test (`ObjectiveRules.volume_data?/1`): type 5, no TargetGroup, `data` neither a Creature2 nor a TargetGroup of
+  units (types 1, 9, 10, 11). 23 rows of the table; the one placed is "Leave the Recombination Chamber" (Blinding
+  Light 6882, objective 12845: `data` 3989, a faction TargetGroup; QuestDirection 133, WorldLocation2 25605 in the
+  Bio-Mech AH47 Complex). Rows with a marker of their own are not read as places (the marker can be the unit a
+  script used, as the New Player Experience's mine step 21315). Basis: the same reading as the data-less rows
+  placed by direction; the retail trigger volume is a server table. Where: `quest/objective_rules.ex`,
+  `quest/info.ex` `put_direction/2`. Audit of the family: docs/design/quest-objective-coverage.md. Status: designed.
 - **A quest foe the player's own side cannot fight turns hostile while its kill objective is active**
   (bez-wcfo, 2026-10-23). While a player has a quest of one side (Quest2 `questPlayerFactionEnum` 0 or 1) whose
   kill objective (types 2, 8, 15, 16, 46) is active (Accepted, unfinished, no sequential step before it

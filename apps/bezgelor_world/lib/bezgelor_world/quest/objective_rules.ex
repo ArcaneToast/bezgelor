@@ -104,22 +104,31 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   @spec spell_less?(non_neg_integer()) :: boolean()
   def spell_less?(creature_id) do
     case Store.get_creature_full(creature_id) do
-      {:ok, creature} -> no_activate_spell?(creature) and (prompt?(creature) or datacube?(creature))
-      _ -> false
+      {:ok, creature} ->
+        no_activate_spell?(creature) and (prompt?(creature) or datacube?(creature))
+
+      _ ->
+        false
     end
   end
 
   defp no_activate_spell?(creature),
-    do: Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
+    do:
+      Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
 
   defp prompt?(creature), do: (Map.get(creature, :localizedTextIdActivateSpellText) || 0) != 0
 
   defp datacube?(creature),
-    do: (Map.get(creature, :datacubeId) || 0) != 0 or (Map.get(creature, :datacubeVolumeId) || 0) != 0
+    do:
+      (Map.get(creature, :datacubeId) || 0) != 0 or
+        (Map.get(creature, :datacubeVolumeId) || 0) != 0
 
   # A vehicle the client offers to board (BezgelorWorld.Zone.VehicleSeats): boarding uses it.
   defp boardable?(creature),
-    do: BezgelorWorld.Zone.VehicleSeats.vehicle(Map.get(creature, :ID) || Map.get(creature, :id) || 0) != nil
+    do:
+      BezgelorWorld.Zone.VehicleSeats.vehicle(
+        Map.get(creature, :ID) || Map.get(creature, :id) || 0
+      ) != nil
 
   defp creature?(id), do: match?({:ok, _}, Store.get_creature_full(id))
 
@@ -310,31 +319,69 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # ... and so does `data` when it names a TargetGroup rather than a creature (QuestObjective 8565,
     # "Into the Wild": ActivateEntity, data 2815 = a group of the A37 Augmentors, TargetGroup 0; 30
     # such rows). A creature id wins over a group id of the same number.
-    activate_names? = names_creature? or in_group?.(tg) or (in_group?.(data) and not creature?(data))
+    activate_names? =
+      names_creature? or in_group?.(tg) or (in_group?.(data) and not creature?(data))
 
     case {kind, objective.type} do
-      {:kill, t} when t in [@kill_creature, @kill_creature2] -> data == creature_id
-      {:kill, t} when t in [@kill_target_group, @kill_target_groups] -> in_group?.(data)
-      {:kill, @unknown15} -> data == creature_id or in_group?.(data) or in_group?.(tg)
-      {:kill, @virtual_collect} -> in_group?.(tg)
+      {:kill, t} when t in [@kill_creature, @kill_creature2] ->
+        data == creature_id
+
+      {:kill, t} when t in [@kill_target_group, @kill_target_groups] ->
+        in_group?.(data)
+
+      {:kill, @unknown15} ->
+        data == creature_id or in_group?.(data) or in_group?.(tg)
+
+      {:kill, @virtual_collect} ->
+        in_group?.(tg)
+
       # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
-      {:kill, @activate_entity} -> data != creature_id and activate_names?
-      {:kill, @gather_resource} -> data == creature_id
-      {:activate, @activate_entity} -> activate_names?
-      {:activate, t} when t in [@activate_entity2, @succeed_csi] -> names_creature?
-      {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] -> in_group?.(data)
-      {:activate, @unknown10} -> data == creature_id or in_group?.(data) or (data == 0 and in_group?.(tg))
-      {:kill, @unknown10} -> data == 0 and in_group?.(tg)
-      {:activate, @virtual_collect} -> in_group?.(tg)
-      {:activate, @gather_resource} -> data == creature_id
+      {:kill, @activate_entity} ->
+        data != creature_id and activate_names?
+
+      {:kill, @gather_resource} ->
+        data == creature_id
+
+      {:activate, @activate_entity} ->
+        activate_names?
+
+      {:activate, t} when t in [@activate_entity2, @succeed_csi] ->
+        names_creature?
+
+      {:activate, t} when t in [@activate_target_group, @activate_target_group_checklist] ->
+        in_group?.(data)
+
+      {:activate, @unknown10} ->
+        data == creature_id or in_group?.(data) or (data == 0 and in_group?.(tg))
+
+      {:kill, @unknown10} ->
+        data == 0 and in_group?.(tg)
+
+      {:activate, @virtual_collect} ->
+        in_group?.(tg)
+
+      {:activate, @gather_resource} ->
+        data == creature_id
+
       # SucceedCSI by group (28): see the moduledoc.
-      {:activate, @csi_objective} -> in_group?.(tg)
-      {:interact, @csi_objective} -> false
+      {:activate, @csi_objective} ->
+        in_group?.(tg)
+
+      {:interact, @csi_objective} ->
+        false
+
       # NexusForever ClientEntityInteractionHandler: ActivateEntity, TalkTo, TalkToTargetGroup.
-      {:interact, @activate_entity} -> activate_names?
-      {:interact, @talk_to} -> names_creature?
-      {:interact, @talk_to_target_group} -> in_group?.(data)
-      _ -> false
+      {:interact, @activate_entity} ->
+        activate_names?
+
+      {:interact, @talk_to} ->
+        names_creature?
+
+      {:interact, @talk_to_target_group} ->
+        in_group?.(data)
+
+      _ ->
+        false
     end
   end
 
@@ -373,8 +420,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # A text without its plural markup ("Oxian Oil{p:Oxian Oil}").
   defp plain_name(text_id) when is_integer(text_id) and text_id > 0 do
     case Store.get(:texts, text_id) do
-      {:ok, text} when is_binary(text) -> text |> String.replace(~r/\{p:[^}]*\}/, "") |> String.trim()
-      _ -> nil
+      {:ok, text} when is_binary(text) ->
+        text |> String.replace(~r/\{p:[^}]*\}/, "") |> String.trim()
+
+      _ ->
+        nil
     end
   end
 
@@ -405,13 +455,39 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   def location_objective?(objective) do
     # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
     # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
-    Map.get(objective, :locations, []) != [] and not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
+    Map.get(objective, :locations, []) != [] and
+      not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
       (objective.type == @enter_area or
          (objective.type == @enter_zone and destination_zone(objective) == nil) or
-         (objective.type == @activate_entity and objective.data == 0 and
+         (objective.type == @activate_entity and
+            (objective.data == 0 or Map.get(objective, :volume_area, false)) and
             Map.get(objective, :target_group, 0) == 0 and not reputation_objective?(objective)) or
          event_stand_in?(objective) or trail?(objective))
   end
+
+  @doc """
+  An ActivateEntity (5) whose `data` names no Creature2 and no TargetGroup of units, with no
+  TargetGroup of its own: nothing to use, so `data` is a trigger volume (TriggerVolume2, a server
+  table the client does not have), as EnterArea's `data` is. "Leave the Recombination Chamber"
+  (Blinding Light 6882, QuestObjective 12845): `data` 3989, which as a TargetGroup would be the
+  faction group of the Ravenous Mordesh (type 3), no unit to use; the objective has no map marker but
+  a QuestDirection (133) whose first entry is in the Bio-Mech AH47 Complex. Such an objective without
+  a marker is placed at that entry (`Quest.Info`) and done there, like a data-less ActivateEntity
+  (a designed reading, docs/design/designed-values.md, Quests). Of the 1,556 ActivateEntity rows, 23
+  have such `data`; 12845 is the one placed this way (the others have a marker of their own, which may be
+  the unit the quest's script used, or neither marker nor direction).
+  """
+  @spec volume_data?(map()) :: boolean()
+  def volume_data?(%{type: @activate_entity, data: data} = objective)
+      when is_integer(data) and data > 0 do
+    Map.get(objective, :target_group, 0) in [0, nil] and not creature?(data) and not unit_group?(data)
+  end
+
+  def volume_data?(_objective), do: false
+
+  # A TargetGroup of units, as `Quest.Relations` reads them: creature lists (types 1 and 9) and groups of
+  # groups (10 and 11).
+  defp unit_group?(id), do: match?({:ok, %{type: type}} when type in [1, 9, 10, 11], Store.get(:target_groups, id))
 
   @doc """
   The WorldZone an EnterZone (17) objective is done in: its `data` when that is a
@@ -428,7 +504,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   move of a player who is there already (`PlayerQuests.moved/3`).
   """
   @spec destination_zone(map()) :: non_neg_integer() | nil
-  def destination_zone(%{type: @enter_zone, data: zone_id}) when is_integer(zone_id) and zone_id > 0 do
+  def destination_zone(%{type: @enter_zone, data: zone_id})
+      when is_integer(zone_id) and zone_id > 0 do
     if match?({:ok, _}, Store.get(:zones, zone_id)), do: zone_id
   end
 
@@ -481,7 +558,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     case Store.get_creature_full(creature_id) do
       {:ok, creature} ->
         inert?(creature) and
-          (Store.get_creature_auto_attack(Map.get(creature, :creature2ModelInfoId) || 0) || 0) == 0
+          (Store.get_creature_auto_attack(Map.get(creature, :creature2ModelInfoId) || 0) || 0) ==
+            0
 
       _ ->
         false
@@ -658,9 +736,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   is the character's standing with `reputation_faction`
   (`BezgelorWorld.Zone.PlayerQuests.reputation_standing/3`), not a place.
   """
-  def reputation_objective?(objective), do: Map.get(objective, :reputation_faction, 0) not in [nil, 0]
+  def reputation_objective?(objective),
+    do: Map.get(objective, :reputation_faction, 0) not in [nil, 0]
 
-  defp event_defined?(event_id), do: Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), event_id)
+  defp event_defined?(event_id),
+    do: Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), event_id)
 
   # Whether the server runs the objective's event where the quest is done: it has a definition and either is
   # an open-world event or an instanced one whose world (PublicEvent.tbl worldId) is one of the quest's worlds
@@ -687,7 +767,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       case definition do
         %{scope: :instance} ->
           worlds = Map.get(objective, :quest_worlds, [])
-          worlds != [] and world not in worlds and below?(level, entry_level(BezgelorData.Instances.for_world(world)))
+
+          worlds != [] and world not in worlds and
+            below?(level, entry_level(BezgelorData.Instances.for_world(world)))
 
         _open_world ->
           below?(level, Map.get(template, :min_level))
@@ -701,7 +783,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   defp below?(_level, _min), do: false
 
   defp entry_level(%{"level" => %{"queue_min" => min}}) when is_integer(min), do: min
-  defp entry_level(%{"level" => %{"portal_level_range" => [min | _]}}) when is_integer(min), do: min
+
+  defp entry_level(%{"level" => %{"portal_level_range" => [min | _]}}) when is_integer(min),
+    do: min
+
   defp entry_level(_), do: nil
 
   defp event_runs_for_quest_in_reach?(objective) do

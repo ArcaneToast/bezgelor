@@ -102,8 +102,7 @@ defmodule BezgelorWorld.Quest.Info do
             # creatures the objective is about (when `data` doesn't name them).
             target_group: Map.get(o, :targetGroupIdRewardPane, 0),
             # worldLocationsIdIndicator00-03: WorldLocation2 map markers.
-            locations:
-              for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
+            locations: for(k <- @indicator_keys, l = Map.get(o, k, 0), l != 0, do: l)
           }
           |> put_direction(o)
           |> put_designed_area()
@@ -144,9 +143,30 @@ defmodule BezgelorWorld.Quest.Info do
     direction = Store.quest_direction_locations(Map.get(row, :questDirectionId, 0))
     o = Map.put(o, :direction, direction)
 
-    if o.locations == [] and direction != [] and place_by_direction?(o),
-      do: Map.put(o, :locations, direction |> Enum.take(1) |> Enum.map(&BezgelorWorld.Teleporters.beyond/1)),
-      else: o
+    cond do
+      o.locations != [] or direction == [] ->
+        o
+
+      place_by_direction?(o) ->
+        Map.put(
+          o,
+          :locations,
+          direction |> Enum.take(1) |> Enum.map(&BezgelorWorld.Teleporters.beyond/1)
+        )
+
+      # An ActivateEntity whose `data` is a trigger volume (`ObjectiveRules.volume_data?/1`) is placed
+      # the same way and done there (`volume_area`, read by `ObjectiveRules.location_objective?/1`).
+      BezgelorWorld.Quest.ObjectiveRules.volume_data?(o) ->
+        o
+        |> Map.put(
+          :locations,
+          direction |> Enum.take(1) |> Enum.map(&BezgelorWorld.Teleporters.beyond/1)
+        )
+        |> Map.put(:volume_area, true)
+
+      true ->
+        o
+    end
   end
 
   # An EnterArea still without a place gets the designed one (`Quest.DesignedAreas`, #400): map markers
@@ -169,7 +189,11 @@ defmodule BezgelorWorld.Quest.Info do
   # CompleteEvent objectives carry them as `quest_worlds` (see `ObjectiveRules.paired_event?/1`).
   defp put_quest_worlds(objectives, entry) do
     if Enum.any?(objectives, &(&1.type == 25)) do
-      receivers = for k <- [:WorldLocation2IdReceiver, :worldLocation2IdReceiver], l = Map.get(entry, k, 0), l != 0, do: l
+      receivers =
+        for k <- [:WorldLocation2IdReceiver, :worldLocation2IdReceiver],
+            l = Map.get(entry, k, 0),
+            l != 0,
+            do: l
 
       worlds =
         for l <- receivers ++ Enum.flat_map(objectives, & &1.locations),
@@ -178,8 +202,11 @@ defmodule BezgelorWorld.Quest.Info do
             do: world
 
       Enum.map(objectives, fn
-        %{type: 25} = o -> o |> Map.put(:quest_worlds, worlds) |> Map.put(:quest_level, Map.get(entry, :conLevel))
-        o -> o
+        %{type: 25} = o ->
+          o |> Map.put(:quest_worlds, worlds) |> Map.put(:quest_level, Map.get(entry, :conLevel))
+
+        o ->
+          o
       end)
     else
       objectives
@@ -194,7 +221,10 @@ defmodule BezgelorWorld.Quest.Info do
   @reputation_flag 0x0400
   @reputation_min_count 1000
 
-  defp put_reputation_faction(%{type: 5, data: 0, target_group: 0, count: count, flags: flags} = o, entry)
+  defp put_reputation_faction(
+         %{type: 5, data: 0, target_group: 0, count: count, flags: flags} = o,
+         entry
+       )
        when count >= @reputation_min_count and (flags &&& @reputation_flag) != 0 do
     case Map.get(entry, :faction2IdRewardReputation00, 0) do
       0 -> o
@@ -264,8 +294,11 @@ defmodule BezgelorWorld.Quest.Info do
   @spec starter_items(t()) :: [{non_neg_integer(), pos_integer()}]
   def starter_items(info) do
     case field(info, :preq_item) do
-      0 -> []
-      item -> if BezgelorData.Store.item_quest_activation(item) == info.id, do: [{item, 1}], else: []
+      0 ->
+        []
+
+      item ->
+        if BezgelorData.Store.item_quest_activation(item) == info.id, do: [{item, 1}], else: []
     end
   end
 
@@ -339,7 +372,8 @@ defmodule BezgelorWorld.Quest.Info do
           do: {faction, default_reputation(info, field(info, override_key))}
 
     from_rows =
-      for %{quest2RewardTypeId: 2, objectId: faction, objectAmount: amount} <- Map.values(info.rewards),
+      for %{quest2RewardTypeId: 2, objectId: faction, objectAmount: amount} <-
+            Map.values(info.rewards),
           faction != 0,
           do: {faction, amount}
 
@@ -356,7 +390,12 @@ defmodule BezgelorWorld.Quest.Info do
   defp default_reputation(info, _override) do
     with {:ok, difficulty} <- Store.get_quest2_difficulty(field(info, :quest2DifficultyId)),
          {:ok, xp} <- Store.get_xp_per_level(field(info, :conLevel)) do
-      trunc(f32(f32(Map.get(difficulty, :repRewardMultiplier, 0)) * Map.get(xp, :baseRepRewardPerLevel, 0)))
+      trunc(
+        f32(
+          f32(Map.get(difficulty, :repRewardMultiplier, 0)) *
+            Map.get(xp, :baseRepRewardPerLevel, 0)
+        )
+      )
     else
       _ -> 0
     end

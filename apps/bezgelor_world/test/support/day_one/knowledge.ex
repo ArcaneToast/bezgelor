@@ -466,8 +466,9 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       BezgelorWorld.Quest.ObjectiveRules.trail?(o) ->
         location_plan(o)
 
-      # ActivateEntity without data or group: a map marker ("Investigate ...").
-      type == 5 and data == 0 and tg == 0 ->
+      # ActivateEntity without data or group: a map marker ("Investigate ..."); or with a trigger volume
+      # for data, placed by its QuestDirection ("Leave the Recombination Chamber", ObjectiveRules.volume_data?/1).
+      type == 5 and tg == 0 and (data == 0 or Map.get(o, :volume_area, false)) ->
         location_plan(o)
 
       # ActivateEntity also counts its TargetGroup (as the client's marker matcher).
@@ -636,7 +637,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   """
   def covered_elsewhere(quest_id) do
     with %{} = info <- info(quest_id),
-         {:training_room, zone} <- Enum.find_value(info.objectives, fn o -> match?({:training_room, _}, plan(o)) && plan(o) end) do
+         {:training_room, zone} <-
+           Enum.find_value(info.objectives, fn o ->
+             match?({:training_room, _}, plan(o)) && plan(o)
+           end) do
       "Combat Training Room #{zone}: covered by training_room_session_test"
     else
       _ -> nil

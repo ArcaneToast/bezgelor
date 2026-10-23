@@ -19,6 +19,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - Quest items leave you when you abandon the quest, and starter items drop only for a character who can take that quest.
 - /c news shows the release notes and the fixes you helped with, for everyone.
 - In The Face of Justice, Pyrius Octavian turns on you once you confront him, so you can bring him to justice.
+- In Blinding Light, leaving the Recombination Chamber completes its step.
 
 ### Field Kit 1.1.9
 

@@ -6223,8 +6223,8 @@
       "handled": 1065,
       "routes": {
         "escort": 9,
-        "event": 549,
-        "location": 323,
+        "event": 548,
+        "location": 324,
         "reputation": 3,
         "ride": 9,
         "spell_effect": 100,
