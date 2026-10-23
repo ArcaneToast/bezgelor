@@ -2365,6 +2365,22 @@ tests["pacing: the pace line and the note about a long wait appear"] = function(
 end
 
 -----------------------------------------------------------------------------------------------
+tests["news: no intro line; the page starts with the release notes and a message line appears only with a message"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local hint = addon.wndNews:FindChild("NewsHint")
+	check(not hint.shown and hint.text == "", "no intro line above the news")
+	local _, loadTop = addon.wndNews:FindChild("NewsLoading"):GetAnchorOffsets()
+	local _, listTop = addon.wndNews:FindChild("NewsList"):GetAnchorOffsets()
+	check(loadTop == 4 and listTop == 30, "the loading line and the list start at the top: " .. tostring(loadTop) .. ", " .. tostring(listTop))
+	serverSays({ v = 1, re = lastOf("news").id, ok = false, error = { code = "failed", message = "The news is closed." } })
+	_, loadTop = addon.wndNews:FindChild("NewsLoading"):GetAnchorOffsets()
+	_, listTop = addon.wndNews:FindChild("NewsList"):GetAnchorOffsets()
+	check(hint.shown and hint.text:find("The news is closed.", 1, true), "a message shows on its own line")
+	check(loadTop == 34 and listTop == 60, "and the page makes room for it")
+end
+
 tests["loading lines are hidden until a request waits: not at load, not on any tab"] = function()
 	local addon = load()
 	local function lines()
@@ -2623,10 +2639,10 @@ tests["layout: a text window with no content-height call is sized by its line co
 	check(bare.offsets[4] - bare.offsets[2] == FieldKitCore.RowLineHeight, "an empty text is one line high")
 end
 
-tests["report rows: the version is 1.1.7"] = function()
-	check(FieldKitCore.Config.Version == "1.1.7", "Config.Version: " .. tostring(FieldKitCore.Config.Version))
+tests["the version in toc.xml is the version in Config"] = function()
+	local version = FieldKitCore.Config.Version
 	local toc = assert(io.open(root .. "/toc.xml")):read("*a")
-	check(toc:find('Version="1.1.7"', 1, true) ~= nil, "toc.xml names 1.1.7")
+	check(toc:find('Version="' .. version .. '"', 1, true) ~= nil, "toc.xml names " .. tostring(version))
 end
 
 -- The rows and the gaps of the report and news pages (FieldKit.xml): a control's bottom edge is its

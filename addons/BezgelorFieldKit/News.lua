@@ -14,7 +14,6 @@ require "Apollo"
 local FK = FieldKitCore
 local FieldKit = FK.Addon
 
-local kstrNewsHint = "Fixes to the problems you reported, and the latest release notes."
 
 -- A release note's text: at most kNoteLines lines of the body font (CRB_InterfaceSmall, the
 -- note row's NoteBody), word-wrapped to the list's width less the inset. A longer note is cut
@@ -71,14 +70,31 @@ end
 
 -- Ask the server again and draw the page (on opening the tab, and after a fix is answered).
 function FieldKit:NewsOpen()
+	self:NewsSetHint()
 	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), nil, "news", {}, function(tReply)
 		self:NewsDraw(tReply)
 	end)
 end
 
--- The page's first line: the last answer ("Thank you!") when there is one, else what it is for.
+-- The page's first line is the last answer ("Thank you!", or why the news could not load) and
+-- only while there is one. Without it the page starts at its top: the loading line and the list
+-- sit where the message line would have been (NewsHint 0-30, NewsLoading 34-56, NewsList from 60 in
+-- FieldKit.xml; here 4-26 and from 30).
+local knNewsTop, knNewsTopWithHint = 4, 34
+
 function FieldKit:NewsSetHint(strText)
-	self.wndNews:FindChild("NewsHint"):SetText(strText or self.strNewsMessage or kstrNewsHint)
+	local strShown = strText or self.strNewsMessage
+	local wndHint = self.wndNews:FindChild("NewsHint")
+	wndHint:SetText(strShown or "")
+	wndHint:Show(strShown ~= nil)
+
+	local nTop = strShown and knNewsTopWithHint or knNewsTop
+	local wndLoading = self.wndNews:FindChild("NewsLoading")
+	local nLeft, _, nRight = wndLoading:GetAnchorOffsets()
+	wndLoading:SetAnchorOffsets(nLeft, nTop, nRight, nTop + 22)
+	local wndList = self.wndNews:FindChild("NewsList")
+	local nListLeft, _, nListRight, nListBottom = wndList:GetAnchorOffsets()
+	wndList:SetAnchorOffsets(nListLeft, nTop + 26, nListRight, nListBottom)
 end
 
 -- A fix row's lines, top to bottom (NewsFixRow in FieldKit.xml): the words, the two answers, the

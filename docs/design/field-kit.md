@@ -610,8 +610,8 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     in that order, each in the stock tab art (left end, middle, right end); a Game Master sees *News, Tester* first, then the rest. The window opens on *News*.
     Hover each: a tooltip at the cursor (*News*: the fixes you helped with and the latest release notes;
     *Settings*: saved for this account on this computer).
-21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page's first line
-    is *Fixes to the problems you reported, and the latest release notes.*; the release notes come first, and under *Fixes you helped with* the
+21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page starts with the *Release notes* heading (there is no intro line; a line
+    appears at the top only for a message such as *Thank you!*); the release notes come first, and under *Fixes you helped with* the
     report's heading is its quest's title, then `Fixed, please check it` (hover it: *Report <n>*; in 1.1.7 its words are the lines of checklist 1.1.7) with *Works now* and *Still broken*. Press
     *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page's top line says
     *Thank you!*, and the *My reports* banner count drops. Chat `/c bug list` shows the report as confirmed.
