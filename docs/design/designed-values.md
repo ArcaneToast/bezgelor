@@ -5416,14 +5416,15 @@ the channel name, the protocol and every limit below are ours.
 - **The add-on asks for known issues when the channel opens and when the quest log changes, at
   most every 3 s.** Why: a burst of quest updates (a kill counting for several steps) asks once.
   Where: `addons/BezgelorFieldKit/Tracker.lua` (`OnQuestLogChanged`). Status: designed, to tune.
-- **The badge: the logo turned 30 degrees counter-clockwise, 256 x 256 with 14 px of room, a black
-  shadow 4 px right and 6 px down, a 3 px box blur three times, 45% opaque; shown 140 px wide from
-  64 px left and 60 px above the window's corner; on opening it fades in and eases from 115% to its
-  size in 7 steps of 0.03 s; under the mouse it turns 4 degrees each way in 0.38 s.** Why: the
-  owner asked for a sticker on the corner, about a third outside, readable, with a shadow and a
-  stamp; these numbers looked right in the preview (the lettering stays readable at 30 degrees).
-  Where: `tools/field_kit/logo.py`, `addons/BezgelorFieldKit/FieldKit.xml` (`Badge`),
-  `FieldKit.lua` (the badge), `FieldKitSprites.xml`. Status: designed, to check in game.
+- **The title logo: the logo upright, no shadow and no animation, in the top-left 256 x 170 of a
+  256 x 256 texture with 2 px clear around it; shown 124 x 82 px, centred, 10 px from the window's
+  top, with the window 40 px taller (620 x 800) and the tabs and pages 40 px lower.** Why: the
+  owner asked for the logo in place of the title words, upright and inside the window, in place of
+  the corner badge (which never showed); 82 px keeps the lettering readable, and a texture about
+  twice the shown size keeps it sharp at larger UI scales. Where: `tools/field_kit/logo.py`
+  (`REGION`, `PAD`), `addons/BezgelorFieldKit/FieldKit.xml` (`Logo`, `Title`, the tabs and pages),
+  `FieldKit.lua` (`LayoutTabs`, `LogoInit`), `FieldKitSprites.xml`. Status: designed, to check in
+  game.
 
 ## Login notices (character select and in game)
 

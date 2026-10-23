@@ -57,8 +57,8 @@ function FieldKit:OnLoad()
 	-- Heard from the start: the client fires CharacterCreated when ServerPlayerCreate arrives,
 	-- which can be before our form has loaded (OnDocLoaded), and only once.
 	Apollo.RegisterEventHandler("CharacterCreated", "OnCharacterCreated", self)
-	-- Our own sprites (the badge) before the form that names them.
-	self.bSprites = pcall(Apollo.LoadSprites, "FieldKitSprites.xml")
+	-- Our own sprite (the title's logo) before the form that names it.
+	self:LoadSprites()
 	self.xmlDoc = XmlDoc.CreateFromFile("FieldKit.xml")
 	self.xmlDoc:RegisterCallback("OnDocLoaded", self)
 end
@@ -102,7 +102,7 @@ function FieldKit:OnDocLoaded()
 	self:WizardInit()
 	self:QuestsInit()
 	self:TrackerInit()
-	self:BadgeInit()
+	self:LogoInit()
 	self:ShowPage("bug")
 	self:OnLinkStatus("connecting")
 	self:LinkStartWhenReady()
@@ -257,12 +257,8 @@ function FieldKit:Open(strPage)
 		-- Until the player picks a tab, testers start on the tester page, players on the wizard.
 		self:ShowPage(self:IsTester() and "tester" or "bug")
 	end
-	local bWasShown = self.wndMain:IsShown()
 	self.wndMain:Invoke()
 	self.wndMain:ToFront()
-	if not bWasShown then
-		self:BadgeStamp()
-	end
 end
 
 function FieldKit:OnClose()
@@ -302,7 +298,7 @@ function FieldKit:LayoutTabs(bTester)
 	for i, strName in ipairs(tTabs) do
 		local wndTab = self.wndMain:FindChild(strName)
 		wndTab:SetAnchorPoints((i - 1) / nCount, 0, i / nCount, 0)
-		wndTab:SetAnchorOffsets(i == 1 and 24 or 0, 60, i == nCount and -24 or 0, 96)
+		wndTab:SetAnchorOffsets(i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 136)
 	end
 	self.wndMain:FindChild("TabTester"):Show(bTester)
 end
@@ -427,78 +423,37 @@ function FieldKit:OnClearResults()
 end
 
 -----------------------------------------------------------------------------------------------
--- The badge: our logo slapped on the window's top-left corner (FieldKitSprites.xml). It lets
--- every click through (IgnoreMouse), so the title bar and the tabs under it work as before. On
--- opening it lands like a stamp (from 115% and see-through to its place); under the mouse it
--- wobbles once. Without our sprites it is simply hidden.
+-- The title: our logo (FieldKitSprites.xml) in place of the words, upright, inside the window.
+-- Apollo.DoesSpriteExist looks in this add-on's own sprites (0x14011b020) and says whether the
+-- sprite file was read; it does not wait for the texture. (Apollo.IsSpriteLoaded is true only once
+-- the texture has finished loading in the background (0x14011aeb0, 0x1400fe1f0), so asked as the
+-- form loads it is false: the old corner badge asked it and hid itself.) Without our sprite the
+-- title is the words, as before.
 -----------------------------------------------------------------------------------------------
 
-local knStampSteps = 7
-local knStampScale = 0.15
+local kstrLogoSprite = "BezgelorFieldKit_Logo"
 
-function FieldKit:BadgeInit()
-	self.wndBadge = self.wndMain:FindChild("Badge")
-	local bLoaded = self.bSprites and (not Apollo.IsSpriteLoaded or Apollo.IsSpriteLoaded("BezgelorFieldKit_Logo"))
-	self.wndBadge:Show(bLoaded and true or false)
-	if not bLoaded then
-		return
-	end
-	local l, t, r, b = self.wndBadge:GetAnchorOffsets()
-	self.tBadgeHome = { l = l, t = t, r = r, b = b }
-	self.bWobbleSprite = not Apollo.IsSpriteLoaded or Apollo.IsSpriteLoaded("BezgelorFieldKit_LogoWobble")
-end
-
--- The badge at `fScale` of its size about its own middle.
-function FieldKit:BadgeScale(fScale)
-	local h = self.tBadgeHome
-	local cx, cy = (h.l + h.r) / 2, (h.t + h.b) / 2
-	local hw, hh = (h.r - h.l) / 2 * fScale, (h.b - h.t) / 2 * fScale
-	self.wndBadge:SetAnchorOffsets(math.floor(cx - hw), math.floor(cy - hh), math.floor(cx + hw), math.floor(cy + hh))
-end
-
-function FieldKit:BadgeStamp()
-	if not self.tBadgeHome or not self.wndBadge:IsShown() then
-		return
-	end
-	self.nStampStep = 0
-	self:BadgeScale(1 + knStampScale)
-	self.wndBadge:SetOpacity(0, 0)
-	self.wndBadge:SetOpacity(1, 6)
-	self.timerStamp = ApolloTimer.Create(0.03, true, "OnBadgeStampTick", self)
-	if not self.timerHover then
-		self.timerHover = ApolloTimer.Create(0.1, true, "OnBadgeHoverTick", self)
+-- Read the sprite file: by its name in our folder, as the shipped NonCombatCastBar does (the client
+-- tries the name, then the add-on's folder and the name); failing that, from the Addons folder.
+function FieldKit:LoadSprites()
+	pcall(Apollo.LoadSprites, "FieldKitSprites.xml")
+	if not self:LogoSpriteExists() then
+		pcall(Apollo.LoadSprites, "BezgelorFieldKit\\FieldKitSprites.xml")
 	end
 end
 
-function FieldKit:OnBadgeStampTick()
-	self.nStampStep = (self.nStampStep or 0) + 1
-	local f = math.min(self.nStampStep / knStampSteps, 1)
-	-- Ease out: quick at first, settling into place.
-	self:BadgeScale(1 + knStampScale * (1 - f) * (1 - f))
-	if f >= 1 and self.timerStamp then
-		self.timerStamp:Stop()
-		self.timerStamp = nil
+function FieldKit:LogoSpriteExists()
+	if type(Apollo.DoesSpriteExist) ~= "function" then
+		return false
 	end
+	local bOk, bExists = pcall(Apollo.DoesSpriteExist, kstrLogoSprite)
+	return bOk and bExists == true
 end
 
--- The badge ignores the mouse, so hovering is read from the mouse position over its square.
-function FieldKit:OnBadgeHoverTick()
-	if not self.wndMain:IsShown() or not self.bWobbleSprite then
-		return
-	end
-	local tMouse = self.wndBadge:GetMouse()
-	local h = self.tBadgeHome
-	local bOver = tMouse ~= nil and tMouse.x >= 0 and tMouse.y >= 0 and tMouse.x <= (h.r - h.l) and tMouse.y <= (h.b - h.t)
-	if bOver and not self.bBadgeOver then
-		self.wndBadge:SetSprite("BezgelorFieldKit_LogoWobble")
-		self.timerWobble = ApolloTimer.Create(0.45, false, "OnBadgeWobbleDone", self)
-	end
-	self.bBadgeOver = bOver
-end
-
-function FieldKit:OnBadgeWobbleDone()
-	self.timerWobble = nil
-	self.wndBadge:SetSprite("BezgelorFieldKit_Logo")
+function FieldKit:LogoInit()
+	self.bLogo = self:LogoSpriteExists()
+	self.wndMain:FindChild("Logo"):Show(self.bLogo)
+	self.wndMain:FindChild("Title"):Show(not self.bLogo)
 end
 
 -----------------------------------------------------------------------------------------------

@@ -1,19 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Bezgelor Field Kit: the add-on's own sprites, loaded with Apollo.LoadSprites in FieldKit.lua.
-  FieldKitLogo.tga is made from our logo by tools/field_kit/logo.py (turned, shadowed, 256 x 256).
-  The wobble turns the badge a few degrees either way about its middle and back, once (the
-  orientation is interpolated linearly, as the shipped spinners turning 0 to 359 show, so it
-  goes 0, 4, -4, 2, 0).
+  Bezgelor Field Kit: the add-on's own sprite, the logo in the window's title (FieldKit.xml, Logo).
+  Loaded with Apollo.LoadSprites in FieldKit.lua's OnLoad, as the shipped NonCombatCastBar loads its
+  own, and declared in toc.xml (SpriteXMLFile).
+
+  The texture is named from the Addons folder, "<add-on folder>\<file>": the client resolves a
+  texture path that does not start with UI\, ui\ or Map\ and has no ":" against
+  %APPDATA%\NCSOFT\WildStar\Addons\ (0x1400fe2e0), the same folder it reads this add-on's toc.xml
+  from (0x140135ad0). FieldKitLogo.tga is made by tools/field_kit/logo.py: 256 x 256, the logo in its
+  top-left 256 x 170, which the frame shows (x4/x5, y4/y5) stretched to the window, the way the
+  shipped CarbineLogo_transwht_stretch does (UI\SpriteDocs\CarbineLogo.xml).
 -->
 <Sprites>
     <Sprite Name="BezgelorFieldKit_Logo" Cycle="1">
-        <Frame Texture="FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="256" y5="256" Stretchy="1" HotspotX="128" HotspotY="128" Duration="1.000" StartColor="white" EndColor="white"/>
-    </Sprite>
-    <Sprite Name="BezgelorFieldKit_LogoWobble" Cycle="0">
-        <Frame Texture="FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="256" y5="256" Stretchy="1" HotspotX="128" HotspotY="128" Duration="0.080" StartColor="white" EndColor="white" StartOrientation="0" EndOrientation="4"/>
-        <Frame Texture="FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="256" y5="256" Stretchy="1" HotspotX="128" HotspotY="128" Duration="0.120" StartColor="white" EndColor="white" StartOrientation="4" EndOrientation="-4"/>
-        <Frame Texture="FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="256" y5="256" Stretchy="1" HotspotX="128" HotspotY="128" Duration="0.100" StartColor="white" EndColor="white" StartOrientation="-4" EndOrientation="2"/>
-        <Frame Texture="FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="256" y5="256" Stretchy="1" HotspotX="128" HotspotY="128" Duration="0.080" StartColor="white" EndColor="white" StartOrientation="2" EndOrientation="0"/>
+        <Frame Texture="BezgelorFieldKit\FieldKitLogo.tga" x0="0" x1="0" x2="0" x3="0" x4="256" x5="256" y0="0" y1="0" y2="0" y3="0" y4="170" y5="170" Stretchy="1" HotspotX="0" HotspotY="0" Duration="1.000" StartColor="white" EndColor="white"/>
     </Sprite>
 </Sprites>

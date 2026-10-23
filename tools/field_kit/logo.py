@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
-"""The Field Kit's corner badge: the Bezgelor logo, turned, with a soft shadow, as the add-on's
-own texture (docs/design/field-kit.md, "The badge").
+"""The Field Kit's title logo: the Bezgelor logo, upright, as the add-on's own texture
+(docs/design/field-kit.md, "The title logo").
 
     python3 -I tools/field_kit/logo.py            # write addons/BezgelorFieldKit/FieldKitLogo.tga
     python3 -I tools/field_kit/logo.py --check    # fail when the committed texture is stale
     python3 -I tools/field_kit/logo.py --preview out.png   # also write a PNG to look at
 
 From apps/bezgelor_portal/priv/static/images/bezgelor_logotype_b_squash.png (our own art, 1024x1024
-RGBA): trimmed to the art, scaled down, turned ANGLE degrees counter-clockwise (the lettering rises
-to the right, a badge slapped on the window's top-left corner), given a soft drop shadow, and
-centred on a SIZE x SIZE canvas with room for the shadow. Written as an uncompressed 32-bit TGA
-with alpha, the format the client loads from an add-on's folder.
-
-Why the turn is baked in: the client can turn a window (Window:SetRotation, a form's Rotation)
-but no shipped add-on turns an image that way, so the look would rest on an unproven path; a
-pre-turned texture shows the same in any case. The in-game wobble only turns a few degrees
-either side of this, through the sprite's own frame orientation, which shipped sprites use.
+RGBA): trimmed to the art, scaled to fit REGION less PAD on each side, and placed at the top left
+of a SIZE x SIZE canvas. The sprite (FieldKitSprites.xml) shows the REGION part of the canvas, so
+its frame's x4/x5 and y4/y5 are REGION's width and height. Written as an uncompressed 32-bit TGA
+with alpha, bottom-left origin: the client reads an add-on's own image file through D3DX
+(D3DXCreateTextureFromFileInMemoryEx), which takes it as it is.
 
 Standard library only (zlib), so the output is the same on every machine: a PNG reader for the
-8-bit RGBA source, an area-average scale, a bilinear turn on premultiplied colour (supersampled
-2x), a box-blur shadow, a TGA writer.
+8-bit RGBA source, an area-average scale, a TGA writer.
 """
 import argparse
 import math
@@ -33,12 +28,8 @@ SOURCE = os.path.join(ROOT, "apps/bezgelor_portal/priv/static/images/bezgelor_lo
 OUTPUT = os.path.join(ROOT, "addons/BezgelorFieldKit/FieldKitLogo.tga")
 
 SIZE = 256  # the texture, a power of two
-ANGLE = 30.0  # degrees, counter-clockwise; the art already rises about 5 degrees
-PAD = 14  # room around the art for the shadow
-SHADOW_OFFSET = (4, 6)  # pixels right and down
-SHADOW_BLUR = 3  # box-blur radius, three passes (close to a Gaussian)
-SHADOW_OPACITY = 0.45
-SUPERSAMPLE = 2
+REGION = (256, 170)  # the part the sprite shows: about the art's own shape (1.51 : 1)
+PAD = 2  # clear pixels around the art, so the edges do not bleed when scaled
 
 
 # -- PNG ----------------------------------------------------------------------------------------
@@ -196,109 +187,28 @@ def scale(width, height, pixels, new_w, new_h):
     return out
 
 
-def rotate(width, height, pixels, degrees):
-    """Turn counter-clockwise by degrees about the centre, onto a canvas that holds it all;
-    bilinear sampling of the premultiplied colour. Returns (w, h, pixels)."""
-    t = math.radians(degrees)
-    c, s = math.cos(t), math.sin(t)
-    new_w = int(math.ceil(abs(width * c) + abs(height * s)))
-    new_h = int(math.ceil(abs(width * s) + abs(height * c)))
-    cx, cy = width / 2.0, height / 2.0
-    ncx, ncy = new_w / 2.0, new_h / 2.0
-    empty = (0.0, 0.0, 0.0, 0.0)
-    out = []
-    for y in range(new_h):
-        dy = y + 0.5 - ncy
-        for x in range(new_w):
-            dx = x + 0.5 - ncx
-            # Screen y grows downward: a counter-clockwise turn on screen maps back with +s.
-            sx = c * dx - s * dy + cx - 0.5
-            sy = s * dx + c * dy + cy - 0.5
-            x0, y0 = int(math.floor(sx)), int(math.floor(sy))
-            fx, fy = sx - x0, sy - y0
-            acc = [0.0, 0.0, 0.0, 0.0]
-            for (xx, yy, w) in ((x0, y0, (1 - fx) * (1 - fy)), (x0 + 1, y0, fx * (1 - fy)), (x0, y0 + 1, (1 - fx) * fy), (x0 + 1, y0 + 1, fx * fy)):
-                if w and 0 <= xx < width and 0 <= yy < height:
-                    p = pixels[yy * width + xx]
-                    acc[0] += p[0] * w
-                    acc[1] += p[1] * w
-                    acc[2] += p[2] * w
-                    acc[3] += p[3] * w
-            out.append(tuple(acc) if acc[3] > 0 else empty)
-    return new_w, new_h, out
+
+# -- the logo -----------------------------------------------------------------------------------
 
 
-def box_blur(width, height, values, radius):
-    """One horizontal and one vertical box blur of a flat list of floats."""
-    def blur_line(line):
-        n = len(line)
-        out = [0.0] * n
-        size = 2 * radius + 1
-        acc = sum(line[0 : min(n, radius + 1)])
-        for i in range(n):
-            out[i] = acc / size
-            right, left = i + radius + 1, i - radius
-            if right < n:
-                acc += line[right]
-            if left >= 0:
-                acc -= line[left]
-        return out
-
-    rows = [blur_line(values[y * width : (y + 1) * width]) for y in range(height)]
-    flat = [v for row in rows for v in row]
-    cols = [blur_line(flat[x::width]) for x in range(width)]
-    return [cols[x][y] for y in range(height) for x in range(width)]
-
-
-# -- the badge ----------------------------------------------------------------------------------
-
-
-def badge(source=SOURCE):
-    """The finished SIZE x SIZE badge: premultiplied (r, g, b, a) floats, row by row from the top."""
+def logo(source=SOURCE):
+    """The finished SIZE x SIZE canvas: premultiplied (r, g, b, a) floats, row by row from the top,
+    with the upright art centred in REGION (top left) and nothing outside it."""
     width, height, rows = read_png(source)
     pixels = premultiplied(width, height, rows)
     width, height, pixels = crop(width, pixels, trim(width, height, pixels))
 
-    # Scale so the turned box is SUPERSAMPLE times the canvas: the turn runs at that size.
-    t = math.radians(ANGLE)
-    turned_w = width * math.cos(t) + height * math.sin(t)
-    turned_h = width * math.sin(t) + height * math.cos(t)
-    fit = SIZE * SUPERSAMPLE / max(turned_w, turned_h)
-    work_w = max(1, int(round(width * fit)))
-    work_h = max(1, int(round(height * fit)))
-    pixels = scale(width, height, pixels, work_w, work_h)
-    width, height, pixels = rotate(work_w, work_h, pixels, ANGLE)
-    # Trimmed again (the turned box has empty corners), then down to fill the canvas less PAD.
-    width, height, pixels = crop(width, pixels, trim(width, height, pixels, 0.004))
-    fill = (SIZE - 2 * PAD) / max(width, height)
-    small_w = max(1, int(round(width * fill)))
-    small_h = max(1, int(round(height * fill)))
+    fit = min((REGION[0] - 2 * PAD) / width, (REGION[1] - 2 * PAD) / height)
+    small_w = max(1, int(round(width * fit)))
+    small_h = max(1, int(round(height * fit)))
     pixels = scale(width, height, pixels, small_w, small_h)
 
-    # Centre it on the canvas, nudged up-left by half the shadow's offset.
-    ox = (SIZE - small_w) // 2 - SHADOW_OFFSET[0] // 2
-    oy = (SIZE - small_h) // 2 - SHADOW_OFFSET[1] // 2
-    art = [(0.0, 0.0, 0.0, 0.0)] * (SIZE * SIZE)
+    ox = (REGION[0] - small_w) // 2
+    oy = (REGION[1] - small_h) // 2
+    out = [(0.0, 0.0, 0.0, 0.0)] * (SIZE * SIZE)
     for y in range(small_h):
         for x in range(small_w):
-            art[(oy + y) * SIZE + ox + x] = pixels[y * small_w + x]
-
-    alpha = [0.0] * (SIZE * SIZE)
-    sx, sy = SHADOW_OFFSET
-    for y in range(SIZE):
-        for x in range(SIZE):
-            fx, fy = x - sx, y - sy
-            if 0 <= fx < SIZE and 0 <= fy < SIZE:
-                alpha[y * SIZE + x] = art[fy * SIZE + fx][3]
-    for _ in range(3):
-        alpha = box_blur(SIZE, SIZE, alpha, SHADOW_BLUR)
-
-    # The art over its shadow (premultiplied "over": the shadow is black).
-    out = []
-    for i in range(SIZE * SIZE):
-        r, g, b, a = art[i]
-        shadow = alpha[i] * SHADOW_OPACITY * (1.0 - a)
-        out.append((r, g, b, a + shadow))
+            out[(oy + y) * SIZE + ox + x] = pixels[y * small_w + x]
     return out
 
 
@@ -323,11 +233,11 @@ def tga_bytes(pixels):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--check", action="store_true", help="fail when the committed texture is stale")
-    parser.add_argument("--preview", help="also write the badge as a PNG to this path")
+    parser.add_argument("--preview", help="also write the logo as a PNG to this path")
     parser.add_argument("--out", default=OUTPUT)
     args = parser.parse_args(argv)
 
-    pixels = badge()
+    pixels = logo()
     data = tga_bytes(pixels)
 
     if args.preview:

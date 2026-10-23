@@ -57,56 +57,108 @@ defmodule BezgelorPortal.FieldKitTest do
     refute toc =~ "NoDefaultLoad"
 
     listed =
-      for [_, kind, name] <- Regex.scan(~r/<(Script|Form) Name="([^"]+)"/, toc), do: {kind, name}
+      for [_, kind, name] <- Regex.scan(~r/<(Script|Form|SpriteXMLFile) Name="([^"]+)"/, toc),
+          do: {kind, name}
 
     assert length(listed) >= 2
 
     for {_kind, name} <- listed,
         do: assert(File.exists?(Path.join(@addon, name)), "#{name} is listed but missing")
 
-    # Besides the toc's scripts and forms: the sprite file the add-on loads itself
-    # (Apollo.LoadSprites, as the shipped add-ons do) and the textures it names.
-    sprites = sprite_files()
+    # Besides the toc's files: the textures the sprite file names.
     shipped = @addon |> File.ls!() |> Enum.reject(&(&1 == "toc.xml")) |> Enum.sort()
 
-    assert shipped == Enum.sort(Enum.map(listed, &elem(&1, 1)) ++ sprites),
+    assert shipped == Enum.sort(Enum.uniq(Enum.map(listed, &elem(&1, 1)) ++ textures())),
            "a file in the folder is not in the toc or the sprite file"
   end
 
-  # The sprite file Apollo.LoadSprites loads, and the textures its frames name.
-  defp sprite_files do
-    lua = file("FieldKit.lua")
-
-    case Regex.run(~r/Apollo\.LoadSprites, "([^"]+)"/, lua) do
-      [_, sheet] ->
-        textures =
-          for [_, t] <- Regex.scan(~r/Texture="([^"]+)"/, file(sheet)), uniq: true, do: t
-
-        [sheet | textures]
-
-      nil ->
-        []
+  # The textures the sprite file names, as files of this folder.
+  defp textures do
+    for [_, t] <- Regex.scan(~r/Texture="([^"]+)"/, file("FieldKitSprites.xml")), uniq: true do
+      String.replace_prefix(t, "BezgelorFieldKit\\", "")
     end
   end
 
-  test "the badge: its sprites are ours, defined, and their texture is a 32-bit TGA made by the tool" do
-    sheet = file("FieldKitSprites.xml")
-    assert {:ok, _} = xml(sheet)
-    defined = MapSet.new(Regex.scan(~r/<Sprite Name="([^"]+)"/, sheet), fn [_, n] -> n end)
+  # The checks on the add-on's own sprite (docs/design/field-kit.md, "The title logo"): each a
+  # reason the logo could fail to show that can be told without the client.
+  describe "the title logo" do
+    test "the sprite file is declared in the toc and loaded by the same name, and both ship" do
+      toc = file("toc.xml")
+      assert [_, sheet] = Regex.run(~r/<SpriteXMLFile Name="([^"]+)"\/>/, toc)
+      assert [_, ^sheet] = Regex.run(~r/Apollo\.LoadSprites, "([^"]+)"/, file("FieldKit.lua"))
+      # Exact case: the name as the folder lists it.
+      assert sheet in File.ls!(@addon)
 
-    used =
-      Regex.scan(~r/"(BezgelorFieldKit_\w+)"/, file("FieldKit.xml") <> file("FieldKit.lua"))
-      |> Enum.map(fn [_, n] -> n end)
+      {:ok, zip} = FieldKit.zip()
+      {:ok, entries} = :zip.unzip(zip, [:memory])
+      names = Enum.map(entries, fn {name, _} -> to_string(name) end)
+      assert "BezgelorFieldKit/#{sheet}" in names
 
-    assert used != []
+      for t <- textures(),
+          do: assert("BezgelorFieldKit/#{t}" in names, "#{t} is not in the zip")
+    end
 
-    for name <- used,
-        do: assert(MapSet.member?(defined, name), "#{name} is not in FieldKitSprites.xml")
+    test "every texture is named from the Addons folder, as <folder>\\<file>, and that file ships" do
+      sheet = file("FieldKitSprites.xml")
+      assert {:ok, _} = xml(sheet)
 
-    <<0, 0, 2, _::binary-size(9), w::little-16, h::little-16, 32, 8, _::binary>> =
-      File.read!(Path.join(@addon, "FieldKitLogo.tga"))
+      # The client resolves a path that has no UI\, ui\ or Map\ prefix and no ":" against the
+      # Addons folder (0x1400fe2e0); the add-on's folder is the toc's Name.
+      for [_, t] <- Regex.scan(~r/Texture="([^"]+)"/, sheet) do
+        assert [_, folder, name] = Regex.run(~r/^([^\\:]+)\\([^\\:]+)$/, t)
+        assert folder == FieldKit.name()
+        assert name in File.ls!(@addon), "#{t}: no #{name} in the folder (case matters)"
+      end
+    end
 
-    assert {w, h} == {256, 256}
+    test "every sprite of ours that the form or the Lua names is defined, and the form's others are stock" do
+      sheet = file("FieldKitSprites.xml")
+      forms = file("FieldKit.xml")
+      defined = MapSet.new(Regex.scan(~r/<Sprite Name="([^"]+)"/, sheet), fn [_, n] -> n end)
+
+      used =
+        Regex.scan(~r/"(BezgelorFieldKit_\w+)"/, forms <> file("FieldKit.lua"))
+        |> Enum.map(fn [_, n] -> n end)
+
+      assert "BezgelorFieldKit_Logo" in used
+
+      for name <- used,
+          do: assert(MapSet.member?(defined, name), "#{name} is not in FieldKitSprites.xml")
+
+      # Every other sprite the form names is a stock one, "Doc:Name".
+      for [_, name] <- Regex.scan(~r/\s(?:Sprite|Base)="([^"]+)"/, forms),
+          not MapSet.member?(defined, name),
+          do: assert(name =~ ":", "#{name} is neither ours nor a stock Doc:Name")
+    end
+
+    test "the texture is an uncompressed 32-bit TGA with alpha, a power of two, holding each frame" do
+      [t] = textures()
+      data = File.read!(Path.join(@addon, t))
+
+      <<0, 0, 2, _::binary-size(9), w::little-16, h::little-16, 32, descriptor, _::binary>> =
+        data
+
+      assert Bitwise.band(descriptor, 0x0F) == 8, "8 alpha bits"
+      assert Bitwise.band(w, w - 1) == 0 and Bitwise.band(h, h - 1) == 0, "#{w} x #{h}"
+      assert byte_size(data) == 18 + w * h * 4
+
+      for [frame] <- Regex.scan(~r/<Frame [^>]*\/>/, file("FieldKitSprites.xml")) do
+        attrs = Map.new(Regex.scan(~r/(\w+)="([^"]*)"/, frame), fn [_, k, v] -> {k, v} end)
+        assert String.to_integer(attrs["x5"]) <= w and String.to_integer(attrs["y5"]) <= h
+        assert attrs["Stretchy"] == "1"
+      end
+    end
+
+    test "the logo is a window of the title that lets the mouse through; the words stay as its fallback" do
+      forms = file("FieldKit.xml")
+      assert [logo] = Regex.run(~r/<Control [^>]*Name="Logo"[^>]*>/, forms)
+      assert logo =~ ~s(Sprite="BezgelorFieldKit_Logo")
+      assert logo =~ ~s(Picture="1")
+      assert logo =~ ~s(IgnoreMouse="1")
+      refute logo =~ "NoClip"
+      refute forms =~ ~s(Name="Badge")
+      assert forms =~ ~s(Name="Title")
+    end
   end
 
   test "every tooltip shows at the cursor, not at the NavText anchor over the chat window" do

@@ -132,8 +132,8 @@ its recent setups, the window position and its hotkey in the client's own saved 
 it, with the folder and the toc), `Json.lua`, `Link.lua` (the channel), `Tester.lua`, `Wizard.lua`,
 `Quests.lua` (the Quests page, Take me there), `Retest.lua` (fixes to check), `Tracker.lua` (the
 entries in the stock tracker and target menu, known issues), `FieldKit.lua` (the window, the tabs,
-the badge, opening, saved settings), `FieldKit.xml`, `FieldKitSprites.xml` and `FieldKitLogo.tga`
-(the badge). APIVersion 16, the client's own (`Apollo.GetAPIVersion`), and no `NoDefaultLoad`: the client
+the title logo, opening, saved settings), `FieldKit.xml`, `FieldKitSprites.xml` and `FieldKitLogo.tga`
+(the title logo). APIVersion 16, the client's own (`Apollo.GetAPIVersion`), and no `NoDefaultLoad`: the client
 loads an addon it has no setting for, so there is nothing to tick (the Addons entry of the options menu is
 greyed out until the player is in the world; docs/research/2026-10-22-addon-channel.md). Opened from the Interface
 Menu, `/fk` (`/fk bug`, `/fk quests`, `/fk why`, `/fk test`, `/fk retry`, `/fk key <letter>`) and
@@ -235,35 +235,57 @@ for the player's words, then `bug.reopen`); for testers also the retest beads wi
 (`tp.quest`). See docs/design/bug-reports.md ("The retest queue") for when a report counts as
 fixed.
 
-### The badge
+### The title logo
 
 Our logo (`apps/bezgelor_portal/priv/static/images/bezgelor_logotype_b_squash.png`, our own art)
-on the window's top-left corner like a sticker: turned 30 degrees counter-clockwise (the art
-already rises about 5), a third of it past the frame, with a soft shadow; it lands like a stamp
-when the window opens and wobbles once under the mouse. From the client's add-ons and binary
-(the shipped Carbine UI, `WildStar64.exe`):
+in place of the words *Bezgelor Field Kit* at the top of the window: upright, inside the frame,
+124 x 82 px between the close button and the tabs (the window is 40 px taller for it). The words
+stay in the form (`Title`) and show instead when our sprite is not there; the add-on's name is also
+the Interface Menu entry and the window-management name.
 
-* **An add-on's own texture** goes through a sprite file: `Apollo.LoadSprites("FieldKitSprites.xml")`
-  in `OnLoad`, before the form (as the shipped NonCombatCastBar, Dialog and FloatText do; no
-  shipped toc uses `SpriteXMLFile`). Its frame names `FieldKitLogo.tga`; textures in an add-on's
-  folder load as `.tga` or `.bmp` (the archive's own are `.tex`). There is no way to load an
-  image by path at run time.
-* **Drawing outside the parent:** a child with `NoClip="1"` draws past its parent's rectangle, the
-  way the shipped ChatLog, Contracts and Datachron frames hang decorations off an edge;
-  `IgnoreMouse="1"` lets every click and drag through to the window (the title bar, the tabs
-  under it; the close button is top-right). So the badge is a child of the main form, last, so
-  it draws on top: no second top-level window to keep in place.
-* **Rotation:** the client has `Window:SetRotation` and a form `Rotation` attribute, but no shipped
-  add-on turns an image with them (one `Rotation="90"` on a plain window). Rather than rest the
-  look on an unproven path, the turn is baked into the texture: `tools/field_kit/logo.py` trims the
-  art, turns it (supersampled), adds the shadow and writes the 256 x 256 32-bit TGA (standard
-  library only; `--check` fails on a stale texture; `--preview out.png` to look at it).
-* **The stamp:** `SetOpacity(0)` then `SetOpacity(1, rate)` (as the shipped ChatLog fades), and the
-  anchor offsets eased from 115% to 100% about the badge's middle on a 0.03 s `ApolloTimer` (the
-  pivot of `SetScale` is not known). **The wobble:** the sprite's own frames turn 4 degrees either
-  way and back (`StartOrientation`/`EndOrientation`, which the shipped spinners use); an
-  `IgnoreMouse` window gets no mouse events, so hovering is read from `GetMouse()` every 0.1 s.
-* Without our sprites (`Apollo.IsSpriteLoaded`), the badge is hidden and nothing else changes.
+It replaces a corner badge (turned 30 degrees, a third past the frame, a shadow, a stamp and a
+wobble) that never showed in the owner's first client test. Why, from the client
+(`WildStar64.exe` 1.7.8.16042, addresses are VAs) and the shipped UI:
+
+* **The badge hid itself.** `FieldKit:BadgeInit` showed it only if
+  `Apollo.IsSpriteLoaded("BezgelorFieldKit_Logo")` was true as the form loaded. That function
+  (0x14011aeb0) asks whether every frame's texture has finished loading (0x140100da0 per frame,
+  0x1400fe1f0: the first call creates the texture and asks the texture object whether it is
+  ready). An add-on's image file is read through D3DX on a background texture job (0x14029ab30
+  calls `D3DXGetImageInfoFromFileInMemory` and `D3DXCreateTextureFromFileInMemoryEx`, looked up at
+  0x14026956d and 0x140269495), so at that moment the answer is no and the badge was hidden for
+  good. No shipped add-on calls `IsSpriteLoaded`. `Apollo.DoesSpriteExist` (0x14011b020) is the
+  question that was meant: it looks the name up in the calling add-on's own sprites and says
+  whether the sprite file was read, without waiting for the texture. The logo uses it. (Verified
+  in the binary; that the first call is false is inferred from the background job, not seen.)
+* **Packaging:** the zip held `FieldKitSprites.xml` and `FieldKitLogo.tga` (the portal's zip is
+  built from the source folder and matched the repository byte for byte). Not a cause.
+* **The sprite file:** `Apollo.LoadSprites(file)` (0x14011c970) reads into the calling add-on's
+  sprites (0x140109290, 0x1401048d0). A name that is not found as given is tried as
+  `<asset folder>\<name>`, the same rule `XmlDoc.CreateFromFile` uses (0x14012d680), which finds
+  our `FieldKit.xml`: so `LoadSprites("FieldKitSprites.xml")` in `OnLoad` finds our file, as the
+  shipped NonCombatCastBar loads its own. The toc's `SpriteXMLFile` is read by the addon loader
+  (0x140135ad0 lists it with the add-on's files and watches its time stamp); it is declared now,
+  and the add-on still loads the file itself. If the bare name is not found, the add-on tries
+  `BezgelorFieldKit\FieldKitSprites.xml`.
+* **The texture path:** a frame's `Texture` is looked up as given and then as
+  `<asset folder>\<name>` (0x140108f00); a path without a `UI\`, `ui\` or `Map\` prefix and without
+  `:` is resolved against `%APPDATA%\NCSOFT\WildStar\Addons\` (0x1400fe2e0, the same folder and
+  format the addon loader reads our `toc.xml` from). The badge's bare `FieldKitLogo.tga` relied on
+  the asset folder at load time; the logo's `BezgelorFieldKit\FieldKitLogo.tga` does not. Shipped
+  sprite files name their textures by archive path (`UI\Dialog\...tga`, stored as `.tex`); an
+  existence check tries the name and then `.tex`.
+* **The format:** no shipped add-on ships a TGA (the archive's textures are `.tex`). The client
+  reads an add-on's image through D3DX, which takes an uncompressed 32-bit TGA with either origin.
+  `tools/field_kit/logo.py` writes one: type 2, 32 bits, 8 alpha bits, bottom-left origin (the TGA
+  default), 256 x 256, the logo upright in its top-left 256 x 170. The frame shows that part
+  stretched to the window, the way the shipped `CarbineLogo_transwht_stretch`
+  (`UI\SpriteDocs\CarbineLogo.xml`) shows its logo: `x0`..`x3` 0, `x4`/`x5` the width, the same for
+  `y`, `Stretchy="1"`; the window is `Picture="1"` and `IgnoreMouse="1"`, as the shipped credits'
+  logo windows are.
+* **The window:** the badge hung 64 px left and 60 px above the window's corner with `NoClip`, with
+  its fade and resize on timers. The logo is a plain child of the title area, inside the window,
+  with no animation. It ignores the mouse, so the window is still dragged by its title.
 
 ### Tooltips
 
@@ -300,13 +322,19 @@ page's own explanation stays where it was, the line under its title (`QuestsHint
   the deploy rule, confirm and reopen, the chat commands, the verdicts taken to a real `br`, the
   known-issue and retest beads read into `tracker_issues` with only their player text.
 * `apps/bezgelor_portal/test/bezgelor_portal/field_kit_test.exs`: the zip, the toc, the forms and Lua
-  agree (every `FindChild` name is in the XML, every event handler is a method), the sprite file and
-  its texture ship and every sprite name used is defined, and, with `lua5.1` installed,
-  `addons/test/field_kit_test.lua`: the add-on's logic against stand-ins for the client (the Quests
-  page, the hooks against stand-ins of QuestTracker and ContextMenuPlayer, the retest queue, the
-  badge).
-* `tools/field_kit/test_logo.py`: the badge texture (size, format, the lettering rising to the right,
-  the shadow below, the committed file current).
+  agree (every `FindChild` name is in the XML, every event handler is a method); the title logo's
+  causes that can be told without the client: the sprite file declared in the toc as `SpriteXMLFile`
+  and loaded by the same name (exact case), it and its texture in the zip, each texture named
+  `<add-on folder>\<file>` with that file in the folder, every sprite of ours that the form or Lua
+  names defined and every other one a stock `Doc:Name`, the TGA uncompressed 32-bit with 8 alpha
+  bits, a power of two and holding each frame; every tooltip `TooltipType="OnCursor"`, also those
+  the Lua sets; and, with `lua5.1` installed, `addons/test/field_kit_test.lua`: the add-on's logic
+  against stand-ins for the client (the Quests page, the hooks against stand-ins of QuestTracker and
+  ContextMenuPlayer, the retest queue, the link's start and join, the title logo shown while
+  `IsSpriteLoaded` is still false).
+* `tools/field_kit/test_logo.py`: the logo texture (TGA header, the art upright and filling its
+  region with nothing outside it, the sprite frames showing that region of this texture by its
+  Addons-folder path, the committed file current).
 
 What no test here can show is the add-on in the real client: that the window looks right and that
 the client calls the add-on back as the binary suggests. The checklist below is for that.
@@ -342,14 +370,16 @@ As a Game Master account and a plain player account, on a server with this chang
     Bug, and the server answers in chat with its number.
 11. With the server back, Retry connects. Typed `/c quest setup 3480 reset add go` does what step 5 did.
 
-The badge, the quest tracker, why, known issues and fixes to check:
+The title logo, tooltips, the quest tracker, why, known issues and fixes to check:
 
-12. **The badge.** Open the window: the logo sits on the top-left corner, turned, about a third of
-    it past the frame, with a soft shadow below and right, and lands with a quick fade and shrink.
-    Check: the lettering reads well; nothing is cut off at the frame; the window can still be
-    dragged by its title next to the badge and over it; the close button and the Tester tab under
-    it click. Move the mouse onto the badge: it wobbles once. (If it shows as a white or pink
-    square, or not at all, the TGA did not load: note it.)
+12. **The title logo.** Open the window: the Bezgelor logo sits upright at the top, centred,
+    inside the frame, where the words *Bezgelor Field Kit* were; the tabs are under it. Check: the
+    lettering reads well and is not blurred or squashed; the window can still be dragged by its
+    title, over the logo too; the close button clicks. What you see tells the cause if it is not
+    right: the words instead of the logo mean the client did not read `FieldKitSprites.xml`; an
+    empty space or a white or pink box means it read the sprite file but not the texture
+    (`FieldKitLogo.tga`); the logo upside down means it read the texture but not the TGA's origin.
+    Note which.
 12a. **Tooltips.** Hover a button on each page (the Quests tab, *Why? (my target)* and *Known
     issues* on Quests, *Pick in the world* on Report a bug, *Look up* on Tester, *Take me there* on a
     step) and the small status line in the footer: each tooltip opens at the mouse pointer, by the

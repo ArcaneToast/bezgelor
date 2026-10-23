@@ -9,7 +9,7 @@
 -- fallback to GameLib.ReportBug; the Quests page (why, step by step, Report a problem preloaded,
 -- Take me there, Teleport there only when the server offers it), the entries in the stock
 -- quest tracker's and target's menus (against stand-ins of those addons) and its section of
--- known issues, the retest queue in My reports, and the badge. Windows are stubs that
+-- known issues, the retest queue in My reports, and the title logo. Windows are stubs that
 -- remember what was set on them. What this
 -- cannot show is how the window looks or whether the client calls back as assumed; that is the
 -- owner's in-game checklist (docs/design/field-kit.md).
@@ -115,11 +115,18 @@ local function install()
 		StringLength = function(s) return #s end,
 		-- The stock addons the Field Kit hooks into (Tracker.lua), when a test puts them there.
 		GetAddon = function(name) return env.stock[name] end,
+		-- As in the client: a sprite file the client cannot find is skipped without an error; only
+		-- the path in env.spritesAt (default the bare name) is found. DoesSpriteExist says whether
+		-- the file was read (0x14011b020); IsSpriteLoaded whether the texture has finished loading
+		-- in the background (0x14011aeb0), which it has not while the form loads.
 		LoadSprites = function(file)
-			if env.noSprites then error("no such file") end
 			env.sprites[#env.sprites + 1] = file
+			if not env.noSprites and file == (env.spritesAt or "FieldKitSprites.xml") then
+				env.spritesRead = true
+			end
 		end,
-		IsSpriteLoaded = function(name) return not env.noSprites end,
+		DoesSpriteExist = function(name) return env.spritesRead == true and name == "BezgelorFieldKit_Logo" end,
+		IsSpriteLoaded = function(name) return false end,
 	}
 	_G.XmlDoc = {
 		CreateFromFile = function(file)
@@ -904,27 +911,22 @@ tests["retest: a tester gets Set it up (the server's plan) and Teleport there wh
 	check(lastRequest().op == "tp.quest" and lastRequest().args.quest_id == 5960, "tp.quest")
 end
 
-tests["badge: our sprites are loaded; it stamps in on opening and wobbles under the mouse"] = function()
+tests["title: the logo in place of the words once the sprite file is read, though its texture is still loading"] = function()
 	local addon = load()
-	check(env.sprites[1] == "FieldKitSprites.xml", "the sprites are loaded before the form")
-	local badge = addon.wndMain:FindChild("Badge")
-	check(badge.shown, "the badge shows")
+	check(env.sprites[1] == "FieldKitSprites.xml" and #env.sprites == 1, "the sprite file is loaded, by its name, before the form")
+	check(addon.wndMain:FindChild("Logo").shown, "the logo shows (IsSpriteLoaded is still false)")
+	check(not addon.wndMain:FindChild("Title").shown, "in place of the words")
 	addon:Open()
-	check(badge.opacity == 1 and badge.opacityRate and badge.opacityRate > 0, "it fades in")
-	local l, t, r, b = badge:GetAnchorOffsets()
-	check(r - l > 100, "it starts larger than its place")
-	for _ = 1, 10 do addon:OnBadgeStampTick() end
-	local l2, t2, r2, b2 = badge:GetAnchorOffsets()
-	check(r2 - l2 < r - l and r2 - l2 == 100, "and settles at its place")
+	check(addon.wndMain.shown and addon.wndMain:FindChild("Logo").shown, "and on opening")
 
-	env.mouse = { x = 50, y = 50 }
-	addon:OnBadgeHoverTick()
-	check(badge.sprite == "BezgelorFieldKit_LogoWobble", "the mouse over it: a wobble")
-	addon:OnBadgeWobbleDone()
-	check(badge.sprite == "BezgelorFieldKit_Logo", "then back")
+	local fromAddons = load(function() env.spritesAt = "BezgelorFieldKit\\FieldKitSprites.xml" end)
+	check(#env.sprites == 2 and env.sprites[2] == "BezgelorFieldKit\\FieldKitSprites.xml", "not found by its name: from the Addons folder")
+	check(fromAddons.wndMain:FindChild("Logo").shown, "and the logo shows")
 
 	local without = load(function() env.noSprites = true end)
-	check(not without.wndMain:FindChild("Badge").shown, "without our sprites there is no badge")
+	check(not without.wndMain:FindChild("Logo").shown, "without our sprite there is no logo")
+	local title = without.wndMain:FindChild("Title")
+	check(title.shown and title.text == "Bezgelor Field Kit", "the title is the words")
 	without:Open()
 	check(without.wndMain.shown, "and the window opens all the same")
 end

@@ -10,4 +10,5 @@
     <Script Name="Tracker.lua"/>
     <Script Name="FieldKit.lua"/>
     <Form Name="FieldKit.xml"/>
+    <SpriteXMLFile Name="FieldKitSprites.xml"/>
 </Addon>

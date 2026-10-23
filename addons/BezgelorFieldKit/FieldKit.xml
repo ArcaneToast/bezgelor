@@ -4,27 +4,30 @@
   The look comes from the client's own sprites, templates and fonts, named here.
 -->
 <Forms>
-    <Form Class="Window" Name="FieldKitForm" LAnchorPoint="0.5" LAnchorOffset="-310" TAnchorPoint="0.5" TAnchorOffset="-380" RAnchorPoint="0.5" RAnchorOffset="310" BAnchorPoint="0.5" BAnchorOffset="380" RelativeToClient="1" Font="Default" Text="" Template="HoloWindowSound" Border="0" Picture="0" SwallowMouseClicks="1" Moveable="1" Escapable="1" Overlapped="1" Visible="0" BGColor="white" TextColor="white">
+    <Form Class="Window" Name="FieldKitForm" LAnchorPoint="0.5" LAnchorOffset="-310" TAnchorPoint="0.5" TAnchorOffset="-400" RAnchorPoint="0.5" RAnchorOffset="310" BAnchorPoint="0.5" BAnchorOffset="400" RelativeToClient="1" Font="Default" Text="" Template="HoloWindowSound" Border="0" Picture="0" SwallowMouseClicks="1" Moveable="1" Escapable="1" Overlapped="1" Visible="0" BGColor="white" TextColor="white">
         <Event Name="WindowClosed" Function="OnWindowClosed"/>
         <Control Class="Window" Name="Frame" LAnchorPoint="0" LAnchorOffset="-20" TAnchorPoint="0" TAnchorOffset="-20" RAnchorPoint="1" RAnchorOffset="20" BAnchorPoint="1" BAnchorOffset="20" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_Framing_2" Picture="1" IgnoreMouse="1" NoClip="1" BGColor="white" TextColor="white"/>
-        <Control Class="Window" Name="Title" LAnchorPoint="0" LAnchorOffset="60" TAnchorPoint="0" TAnchorOffset="22" RAnchorPoint="1" RAnchorOffset="-60" BAnchorPoint="0" BAnchorOffset="52" RelativeToClient="1" Font="CRB_HeaderMedium" Text="" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <Control Class="Window" Name="Title" LAnchorPoint="0" LAnchorOffset="60" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-60" BAnchorPoint="0" BAnchorOffset="92" RelativeToClient="1" Font="CRB_HeaderMedium" Text="" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_CENTER="1" DT_VCENTER="1" IgnoreMouse="1"/>
+        <!-- The logo in the title (FieldKitSprites.xml, made by tools/field_kit/logo.py), upright, inside the
+             window. IgnoreMouse, so the window is still dragged by its title. -->
+        <Control Class="Window" Name="Logo" LAnchorPoint="0.5" LAnchorOffset="-62" TAnchorPoint="0" TAnchorOffset="10" RAnchorPoint="0.5" RAnchorOffset="62" BAnchorPoint="0" BAnchorOffset="92" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BezgelorFieldKit_Logo" Picture="1" IgnoreMouse="1" TooltipType="OnCursor" BGColor="white" TextColor="white" Visible="0"/>
         <Control Class="Button" Name="CloseBtn" Base="BK3:btnHolo_Close" ButtonType="PushButton" LAnchorPoint="1" LAnchorOffset="-62" TAnchorPoint="0" TAnchorOffset="12" RAnchorPoint="1" RAnchorOffset="-18" BAnchorPoint="0" BAnchorOffset="56" RelativeToClient="1" Font="Thick" Text="" WindowSoundTemplate="CloseWindowPhys" BGColor="white" TextColor="white">
             <Event Name="ButtonSignal" Function="OnClose"/>
         </Control>
 
         <!-- The pages: Tester (testers only), Quests, Report a bug. FieldKit.lua lays the tabs out. -->
-        <Control Class="Button" Name="TabQuests" Base="BK3:btnMetal_TabMainMid" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0.333" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="60" RAnchorPoint="0.666" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="96" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Quests" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02" TooltipType="OnCursor" Tooltip="Why isn't this working? Your quests, step by step, and known issues">
+        <Control Class="Button" Name="TabQuests" Base="BK3:btnMetal_TabMainMid" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0.333" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="100" RAnchorPoint="0.666" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="136" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Quests" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02" TooltipType="OnCursor" Tooltip="Why isn't this working? Your quests, step by step, and known issues">
             <Event Name="ButtonCheck" Function="OnTabQuests"/>
         </Control>
-        <Control Class="Button" Name="TabTester" Base="BK3:btnMetal_TabMainLeft" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="60" RAnchorPoint="0.5" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="96" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Tester" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02">
+        <Control Class="Button" Name="TabTester" Base="BK3:btnMetal_TabMainLeft" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="100" RAnchorPoint="0.5" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="136" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Tester" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02">
             <Event Name="ButtonCheck" Function="OnTabTester"/>
         </Control>
-        <Control Class="Button" Name="TabBug" Base="BK3:btnMetal_TabMainRight" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0.5" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="60" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="0" BAnchorOffset="96" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Report a bug" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02">
+        <Control Class="Button" Name="TabBug" Base="BK3:btnMetal_TabMainRight" ButtonType="Check" RadioGroup="FieldKitTabs" LAnchorPoint="0.5" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="100" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="0" BAnchorOffset="136" RelativeToClient="1" Font="CRB_ButtonHeader" Text="Report a bug" DT_CENTER="1" DT_VCENTER="1" BGColor="white" TextColor="white" NormalTextColor="ffd7d7d7" PressedTextColor="ffffffff" FlybyTextColor="ffffffff" PressedFlybyTextColor="ffffffff" DisabledTextColor="ff7f7f7f" WindowSoundTemplate="TogglePhys02">
             <Event Name="ButtonCheck" Function="OnTabBug"/>
         </Control>
 
         <!-- Tester page: quest setup, quick actions, results (Tester.lua) -->
-        <Control Class="Window" Name="TesterPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="TesterPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="146" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
             <Control Class="Window" Name="QuestLabel" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="56" BAnchorPoint="0" BAnchorOffset="32" RelativeToClient="1" Font="CRB_InterfaceMedium_B" Text="Quest" Template="Default" TextColor="UI_TextHoloTitle" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
             <Control Class="EditBox" Name="QuestId" LAnchorPoint="0" LAnchorOffset="60" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="0" RAnchorOffset="170" BAnchorPoint="0" BAnchorOffset="32" RelativeToClient="1" Font="CRB_InterfaceMedium" Text="" Template="Holo_InputBox" TextColor="UI_TextHoloBody" BGColor="white" DT_VCENTER="1" Border="1" UseTemplateBG="1" TooltipType="OnCursor" Tooltip="A quest id, for example 3480">
                 <Event Name="EditBoxReturn" Function="OnLookupQuest"/>
@@ -93,7 +96,7 @@
         </Control>
 
         <!-- Quests page: why isn't this working, step by step; known issues (Quests.lua) -->
-        <Control Class="Window" Name="QuestsPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" Visible="0" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="QuestsPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="146" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" Visible="0" BGColor="white" TextColor="white">
             <Control Class="Window" Name="QuestsTitle" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_HeaderSmall" Text="Why isn't this working?" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
             <Control Class="Window" Name="QuestsHint" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="32" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="70" RelativeToClient="1" Font="CRB_InterfaceMedium" Text="Pick one of your quests, or ask about your target. The same in chat: /c why quest, /c why, /c known." Template="Default" TextColor="UI_TextHoloBody" BGColor="white" DT_WORDBREAK="1" IgnoreMouse="1"/>
             <Control Class="Window" Name="QuestListFrame" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="74" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="234" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BK3:UI_BK3_Holo_InsetSimple" Picture="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
@@ -113,7 +116,7 @@
         </Control>
 
         <!-- Bug page: the wizard (Wizard.lua) -->
-        <Control Class="Window" Name="BugPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="106" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
+        <Control Class="Window" Name="BugPage" LAnchorPoint="0" LAnchorOffset="24" TAnchorPoint="0" TAnchorOffset="146" RAnchorPoint="1" RAnchorOffset="-24" BAnchorPoint="1" BAnchorOffset="-52" RelativeToClient="1" Font="Default" Text="" Template="Default" BGColor="white" TextColor="white">
             <Control Class="Window" Name="StepTitle" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="0" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="30" RelativeToClient="1" Font="CRB_HeaderSmall" Text="" Template="Default" TextColor="UI_WindowTitleYellow" BGColor="white" DT_VCENTER="1" IgnoreMouse="1"/>
             <Control Class="Window" Name="StepHint" LAnchorPoint="0" LAnchorOffset="0" TAnchorPoint="0" TAnchorOffset="32" RAnchorPoint="1" RAnchorOffset="0" BAnchorPoint="0" BAnchorOffset="70" RelativeToClient="1" Font="CRB_InterfaceMedium" Text="" Template="Default" TextColor="UI_TextHoloBody" BGColor="white" DT_WORDBREAK="1" IgnoreMouse="1"/>
 
@@ -182,10 +185,6 @@
             </Control>
         </Control>
 
-        <!-- The badge: our logo on the top-left corner, a third of it past the frame. Last, so it draws
-             on top; IgnoreMouse, so clicks and drags go through it to the window. The texture is
-             FieldKitLogo.tga (tools/field_kit/logo.py), its sprites FieldKitSprites.xml. -->
-        <Control Class="Window" Name="Badge" LAnchorPoint="0" LAnchorOffset="-64" TAnchorPoint="0" TAnchorOffset="-60" RAnchorPoint="0" RAnchorOffset="76" BAnchorPoint="0" BAnchorOffset="80" RelativeToClient="1" Font="Default" Text="" Template="Default" Sprite="BezgelorFieldKit_Logo" Picture="1" NoClip="1" IgnoreMouse="1" BGColor="white" TextColor="white"/>
     </Form>
 
     <!-- Under one step of a quest's answer (Quests.lua): report it, find it -->
