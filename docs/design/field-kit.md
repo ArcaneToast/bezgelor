@@ -74,7 +74,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | op | args | data | typed | permission |
 |---|---|---|---|---|
 | `hello` | `version`, `protocols` | `protocol`, `versions`, `character`, `gm`, `ops`, `bug`, `retest_waiting`, `limits` | (none) | anyone |
-| `client.error` | `message`, `where`?, `stack`?, `step`?, `version`?, `count`?, `debug`?, `restored`? | `report_id` | (none) | anyone |
+| `client.error` | `message`, `where`?, `stack`?, `step`?, `version`?, `count`?, `debug`?, `restored`?, `trimmed`? (ignored by the server) | `report_id` | (none) | anyone |
 | `bug.context` | | `quests`, `abilities`, `target` (what `/c bug` would offer) | `/c bug` | anyone |
 | `bug.submit` | `area`, `issue`?, `quest_id`?, `unit_id`?, `ability_id`?, `objective`?, `origin`?, `description` | `report_id`, `status`, `status_text` | `/c bug` | anyone |
 | `bug.status` | | `reports` (each with `quest_id` and `retest`) | `/c bug status` | anyone |
@@ -156,7 +156,23 @@ its recent setups, the window position and its hotkey in the client's own saved 
   3)*, *Connected as <name>*, ...); its tooltip lists the link's last eight steps (*Joining channel
   ...*, *Join sent*, *Join result 5 (Join)*, *Hello sent*, ...), for a report when it does not connect.
 * **Another protocol version:** `outdated`, with a note to update the add-on.
-* **Timeouts:** 12 seconds per request (45 for a setup); a timed-out request is answered locally.
+* **Timeouts:** 12 seconds per request (45 for a setup), counted from the moment the add-on hands the text to
+  the game; a request still waiting in the add-on's outbox fails the same way after 45 seconds. A timed-out
+  request is answered locally.
+* **Sending: the game's upload budget (1.1.4).** The game queues what `SendMessage` is given and releases it,
+  in order, only while the upload bucket of the channel type is above zero: 100 bytes, refilled by 100 a
+  second, a message costs its length, one that overdraws costs double, and a message it will not release holds
+  back every message behind it. The 1.1.3 hello (about 100 bytes) and a long error report (over 800 bytes) put
+  the bucket well over a thousand bytes in debt, so the next request waited longer than its timeout. The
+  add-on now keeps its own outbox (`Link:Pump`): it reads `ICCommLib.GetUploadCapacityByType` (a local model
+  of the bucket when the game does not answer), less what it handed over in the last quarter second, and
+  hands over the next message in order when the budget is at least the message's length or 96 bytes,
+  whichever is smaller. So a message of up to 96 bytes goes when it is paid for, and a longer one (a long
+  bug report) goes when the bucket is nearly full and takes the debt once, while later requests wait their
+  turn. The hello is under 96 bytes and the error report is trimmed (`trimmed = true`; the stack stays in the
+  footer tooltip) and sent as a background message: only when no other message waits and the bucket holds 90.
+  The footer tooltip shows `Send budget: N bytes, M waiting` and the last ten balances (read once a second for the
+  first minute after the hello); a message that waits over 3 seconds adds a note with the balance and its length.
 * **Sizes:** the client's text rule for SendMessage allows printable text and line breaks up to 50000
   characters; the message's length field carries 32767 bytes. The server reads 8 KiB at most and never
   sends more than 32767 bytes.
