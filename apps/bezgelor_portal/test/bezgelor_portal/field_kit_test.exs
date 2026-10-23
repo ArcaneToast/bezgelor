@@ -109,6 +109,42 @@ defmodule BezgelorPortal.FieldKitTest do
     assert {w, h} == {256, 256}
   end
 
+  test "every tooltip shows at the cursor, not at the NavText anchor over the chat window" do
+    # A window's tooltip type is NavText unless its form says otherwise, and the stock ToolTips
+    # add-on puts the NavText anchor above the chat window (docs/design/field-kit.md, "Tooltips").
+    forms = file("FieldKit.xml")
+
+    for [tag] <- Regex.scan(~r/<(?:Control|Form) [^>]*\sTooltip="[^"]*"[^>]*>/, forms) do
+      name = with [_, n] <- Regex.run(~r/\sName="([^"]+)"/, tag), do: n
+
+      assert tag =~ ~s(TooltipType="OnCursor"),
+             "#{inspect(name)} has a tooltip without TooltipType=\"OnCursor\""
+    end
+
+    lua =
+      Enum.map_join(
+        ~w(FieldKit.lua Tester.lua Wizard.lua Quests.lua Retest.lua Tracker.lua),
+        "\n",
+        &file/1
+      )
+
+    # Windows the Lua gives a tooltip: `local wndX = ...FindChild("Name")` then `wndX:SetTooltip`.
+    from_lua =
+      for [_, var, name] <- Regex.scan(~r/local (\w+) = [^\n]*FindChild\("(\w+)"\)\s*\n/, lua),
+          lua =~ "#{var}:SetTooltip(",
+          uniq: true,
+          do: name
+
+    assert "DetailText" in from_lua
+
+    for name <- from_lua do
+      assert [tag] = Regex.run(~r/<Control [^>]*Name="#{name}"[^>]*>/, forms)
+
+      assert tag =~ ~s(TooltipType="OnCursor"),
+             "#{name} gets a tooltip from the Lua but has no TooltipType"
+    end
+  end
+
   test "the forms are well-formed, and the Lua and the forms agree on names" do
     forms = file("FieldKit.xml")
     assert {:ok, _} = xml(forms)

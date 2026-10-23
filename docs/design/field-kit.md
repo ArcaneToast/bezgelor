@@ -265,6 +265,20 @@ when the window opens and wobbles once under the mouse. From the client's add-on
   `IgnoreMouse` window gets no mouse events, so hovering is read from `GetMouse()` every 0.1 s.
 * Without our sprites (`Apollo.IsSpriteLoaded`), the badge is hidden and nothing else changes.
 
+### Tooltips
+
+Every control's help in the Field Kit is its tooltip (`Tooltip="..."` in `FieldKit.xml`; the
+footer's details line sets its own). The owner saw them over the chat window instead of at the
+control. A window's tooltip type is NavText unless its form says otherwise: a window starts with
+type 1 (0x1400c5e2e), and the form's `TooltipType` picks from `OnCursor`, `NavText`, `UserDraw`,
+`DynamicFloater` (0x1400f77de, the table at 0x140a33380). NavText tooltips are drawn at the anchor
+`Apollo.SetNavTextAnchor` last set, and the stock ToolTips add-on sets it to 10 px from the left and
+332 px above the bottom of the screen for unit tooltips (`ToolTips.lua`, `UnitTooltipGen`), which is
+above the chat window. The shipped forms name `TooltipType="OnCursor"` 9501 times. Every control of
+ours with a tooltip now does too, on every page (Tester, Quests, Report a bug, the step and retest
+rows, the footer), so the help shows at the control, in the client's own tooltip style. The Quests
+page's own explanation stays where it was, the line under its title (`QuestsHint`).
+
 ## Tests
 
 * `apps/bezgelor_protocol/test/client_oracle/ic_comm_packets_test.exs`: every server ICComm message
@@ -336,6 +350,10 @@ The badge, the quest tracker, why, known issues and fixes to check:
     dragged by its title next to the badge and over it; the close button and the Tester tab under
     it click. Move the mouse onto the badge: it wobbles once. (If it shows as a white or pink
     square, or not at all, the TGA did not load: note it.)
+12a. **Tooltips.** Hover a button on each page (the Quests tab, *Why? (my target)* and *Known
+    issues* on Quests, *Pick in the world* on Report a bug, *Look up* on Tester, *Take me there* on a
+    step) and the small status line in the footer: each tooltip opens at the mouse pointer, by the
+    control, in the game's own tooltip style, not over the chat window.
 13. **The tabs.** A player sees Quests and Report a bug side by side; a Game Master sees Tester,
     Quests, Report a bug. (The left and right tab ends use the stock left/right art; note if the
     middle art looks wrong at either end.)
