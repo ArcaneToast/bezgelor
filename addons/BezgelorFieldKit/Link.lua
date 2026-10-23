@@ -36,6 +36,9 @@ function Link.New(owner)
 	self.hello = nil
 	self.notes = {}
 	self.startedAt = FK.Now()
+	self.outbox = {}
+	self.handed = {}
+	self.pace = { waiting = 0, history = {} }
 	return self
 end
 
@@ -137,6 +140,7 @@ function Link:Retry()
 	self.channel = nil
 	self.channelDead = nil
 	self.attempts = 0
+	self.pace.watchUntil = nil
 	self:SetState("connecting")
 	self:Join()
 end
@@ -275,7 +279,7 @@ function Link:OnJoinResult(channel, eResult)
 end
 
 function Link:SendHello()
-	self.helloId = self:Request("hello", { addon = Config.DisplayName, version = Config.Version, protocols = Config.Protocols }, function(reply)
+	self.helloId = self:Request("hello", { addon = Config.ShortName, version = Config.Version, protocols = Config.Protocols }, function(reply)
 		self.helloId = nil
 		if reply.ok then
 			self.hello = reply.data or {}
@@ -294,9 +298,184 @@ function Link:SendHello()
 	end
 end
 
+-----------------------------------------------------------------------------------------------
+-- Sending: the game's upload budget (docs/design/field-kit.md, docs/research/2026-10-22-addon-channel.md,
+-- addendum 4). The client queues what channel:SendMessage is given and releases it, in order,
+-- while the channel type's upload bucket is above 0: capacity 100, 100 more each second, a message
+-- costs its length in bytes, an overdraft costs double, and a message the bucket will not release
+-- blocks all behind it. So the addon keeps its own outbox and hands the client a message only
+-- when the bucket can pay for it; nothing then waits where the addon cannot see it.
+-----------------------------------------------------------------------------------------------
+
+local knBucketCapacity = 100 -- the client's Global upload bucket (GameFormula row 1058)
+local knBucketRate = 100 -- bytes per second
+local knMessageCap = 96 -- a message of up to this many bytes needs its whole length available
+local knBackgroundLevel = 90 -- a background message goes only when the bucket is nearly full
+local knRecentWindow = 250 -- ms: the client flushes once per world update, so a balance read is stale this long
+local knReadEvery = 200 -- ms: how long one read of the balance is reused
+local knQueueLimit = 45 -- seconds a message may wait in the outbox before it fails
+local knSlowAfter = 3000 -- ms: the head has waited long enough to say so
+local knSlowNoteEvery = 10000
+local knWatchFor = 60000 -- ms after the first hello: the balance is logged once a second
+local knHistory = 10
+
+local function UploadType()
+	if type(ICCommLib) == "table" and type(ICCommLib.CodeEnumICCommChannelType) == "table"
+		and ICCommLib.CodeEnumICCommChannelType.Global then
+		return ICCommLib.CodeEnumICCommChannelType.Global
+	end
+	return 1
+end
+
+-- The local model of the client's bucket, for a game that does not answer GetUploadCapacityByType.
+function Link:ModelBalance(now)
+	local model = self.model
+	if not model then
+		model = { tokens = knBucketCapacity, at = now }
+		self.model = model
+	end
+	if now > model.at then
+		model.tokens = math.min(knBucketCapacity, model.tokens + (now - model.at) * knBucketRate / 1000)
+		model.at = now
+	end
+	return model.tokens
+end
+
+-- How many bytes the client would send now. The client's own balance when it answers (read at most
+-- every knReadEvery ms, never per frame, unless bFresh), less what was handed over in the last
+-- knRecentWindow ms (the client has not flushed those yet, or the read is older than they are);
+-- else the local model, which charges as it hands over.
+function Link:Budget(now, bFresh)
+	local pace = self.pace
+	if not bFresh and pace.readAt and now - pace.readAt < knReadEvery and pace.source == "client" then
+		-- reuse the last read
+	else
+		local nBalance
+		if type(ICCommLib) == "table" and type(ICCommLib.GetUploadCapacityByType) == "function" then
+			local bOk, value = pcall(ICCommLib.GetUploadCapacityByType, UploadType())
+			if bOk and type(value) == "number" then
+				nBalance = value
+			end
+		end
+		if nBalance then
+			pace.source = "client"
+			pace.balance = nBalance
+			pace.readAt = now
+			pace.lastCapacityAt = now
+			self.model = nil
+		else
+			pace.source = "model"
+			pace.balance = nil
+		end
+	end
+
+	local nBudget
+	if pace.source == "client" then
+		local nRecent = 0
+		local tKeep = {}
+		for _, h in ipairs(self.handed) do
+			if now - h.at < knRecentWindow then
+				tKeep[#tKeep + 1] = h
+				nRecent = nRecent + h.bytes
+			end
+		end
+		self.handed = tKeep
+		nBudget = pace.balance - nRecent
+	else
+		nBudget = self:ModelBalance(now)
+		pace.lastCapacityAt = now
+	end
+	pace.capacity = nBudget
+	return nBudget
+end
+
+-- What the client's bucket charges for a message that goes: its length, twice if it overdraws.
+function Link:Charge(now, nBytes)
+	if self.pace.source == "model" then
+		local model = self.model
+		model.tokens = model.tokens - nBytes
+		if model.tokens < 0 then
+			model.tokens = model.tokens - nBytes
+		end
+	else
+		self.handed[#self.handed + 1] = { at = now, bytes = nBytes }
+	end
+end
+
+-- The next message to hand over: the first ordinary one, else (only then) the first background one.
+local function NextOut(outbox)
+	for i, entry in ipairs(outbox) do
+		if not entry.background then
+			return i, entry
+		end
+	end
+	if outbox[1] then
+		return 1, outbox[1]
+	end
+end
+
+-- Hand the client every waiting message the bucket can pay for, in order. Called by Request (so an
+-- idle link sends at once) and by the one-second tick; it reads the balance only when something waits.
+function Link:Pump()
+	if self.pumping then
+		return
+	end
+	self.pumping = true
+	local pace = self.pace
+	local now = FK.Now()
+	while self.channel and #self.outbox > 0 do
+		local i, entry = NextOut(self.outbox)
+		local nNeed = math.min(#entry.text, knMessageCap)
+		if entry.background then
+			nNeed = math.max(nNeed, knBackgroundLevel)
+		end
+		local nBudget = self:Budget(now)
+		if nBudget < nNeed then
+			break
+		end
+		table.remove(self.outbox, i)
+		local pending = self.pending[entry.id]
+		local bCalled, sent = self:ChannelCall("SendMessage", entry.text)
+		if not bCalled or not sent or sent == 0 then
+			self.pending[entry.id] = nil
+			self:Note("The game did not send " .. entry.op .. (bCalled and "." or " (the channel object failed)."))
+			if pending then
+				pending.failed = true
+				pending.callback({ ok = false, error = { code = "not_sent", message = "The game did not send it; try again." } })
+			end
+		else
+			self:Charge(now, #entry.text)
+			if pending then
+				pending.deadline = now + pending.timeout * 1000
+			end
+			if entry.op == "hello" and not pace.watchUntil then
+				pace.watchUntil = now + knWatchFor
+			end
+		end
+	end
+	self.pumping = false
+
+	-- What the pacer shows: how many wait and since when; one note when the head waits long.
+	pace.waiting = #self.outbox
+	local _, head = NextOut(self.outbox)
+	if head then
+		pace.since = head.queuedAt
+		if now - head.queuedAt > knSlowAfter and (not pace.slowNoteAt or now - pace.slowNoteAt >= knSlowNoteEvery) then
+			pace.slowNoteAt = now
+			self:Note(string.format("Waiting %d s to send %s (%d bytes): the budget is %d bytes.",
+				math.floor((now - head.queuedAt) / 1000), head.op, #head.text, math.floor(pace.capacity or 0)))
+		end
+	else
+		pace.since = nil
+	end
+end
+
 -- Send a request. callback(reply) gets the server's reply: { ok = true, data = ..., lines = ... }
 -- or { ok = false, error = { code = ..., message = ... } }, also for a timeout or when offline.
-function Link:Request(op, args, callback, timeoutSeconds, bHello)
+-- timeoutSeconds counts from the moment the text is handed to the game; before that the request
+-- waits in the outbox for the send budget, for at most knQueueLimit seconds. options.background:
+-- goes only when nothing else waits and the budget is nearly full (an error report must not delay a click).
+function Link:Request(op, args, callback, timeoutSeconds, bHello, options)
 	callback = callback or function() end
 	if not bHello and self.state ~= "online" then
 		callback({ ok = false, error = { code = "offline", message = "The server is not connected." } })
@@ -310,17 +489,19 @@ function Link:Request(op, args, callback, timeoutSeconds, bHello)
 	local id = self.nextId
 	self.nextId = self.nextId + 1
 	local text = Json.Encode({ v = Config.Protocols[1], id = id, op = op, args = args or {} })
+	local now = FK.Now()
 
-	self.pending[id] = {
+	local entry = { id = id, op = op, text = text, queuedAt = now, background = options ~= nil and options.background == true }
+	local pending = {
 		op = op,
 		callback = callback,
-		deadline = FK.Now() + (timeoutSeconds or Config.RequestTimeout) * 1000,
+		timeout = timeoutSeconds or Config.RequestTimeout,
+		queueDeadline = now + knQueueLimit * 1000,
 	}
-	local bCalled, sent = self:ChannelCall("SendMessage", text)
-	if not bCalled or not sent or sent == 0 then
-		self.pending[id] = nil
-		self:Note("The game did not send " .. op .. (bCalled and "." or " (the channel object failed)."))
-		callback({ ok = false, error = { code = "not_sent", message = "The game did not send it; try again." } })
+	self.pending[id] = pending
+	table.insert(self.outbox, entry)
+	self:Pump()
+	if pending.failed then
 		return nil
 	end
 	return id
@@ -347,8 +528,8 @@ function Link:OnMessage(channel, strMessage, strSender)
 	elseif id == nil and message.ok == false and message.error then
 		-- The server could not read a request at all; tell the oldest one waiting.
 		local oldest
-		for pendingId in pairs(self.pending) do
-			if not oldest or pendingId < oldest then
+		for pendingId, entry in pairs(self.pending) do
+			if entry.deadline and (not oldest or pendingId < oldest) then
 				oldest = pendingId
 			end
 		end
@@ -385,11 +566,23 @@ function Link:OnTick()
 		end
 	end
 
+	-- The send budget: log it once a second for the first minute, then hand over what it allows.
+	local pace = self.pace
+	if pace.watchUntil and now <= pace.watchUntil then
+		local nBalance = self:Budget(now, true)
+		table.insert(pace.history, math.floor(nBalance))
+		while #pace.history > knHistory do
+			table.remove(pace.history, 1)
+		end
+	end
+	self:Pump()
+
 	-- The requests past their time, collected first: a callback may send a new request, and a
-	-- table must not gain keys while pairs walks it.
+	-- table must not gain keys while pairs walks it. One handed to the game has its deadline; one
+	-- still in the outbox has the (longer) queue limit.
 	local tExpired = {}
 	for id, entry in pairs(self.pending) do
-		if now > entry.deadline then
+		if (entry.deadline and now > entry.deadline) or (not entry.deadline and now > entry.queueDeadline) then
 			tExpired[#tExpired + 1] = id
 		end
 	end
@@ -398,7 +591,17 @@ function Link:OnTick()
 		local entry = self.pending[id]
 		if entry then
 			self.pending[id] = nil
+			for i, queued in ipairs(self.outbox) do
+				if queued.id == id then
+					table.remove(self.outbox, i)
+					break
+				end
+			end
 			entry.callback({ ok = false, error = { code = "timeout", message = "The server did not answer in time." } })
 		end
+	end
+	pace.waiting = #self.outbox
+	if self.owner and self.owner.OnLinkPace then
+		self.owner:OnLinkPace(pace)
 	end
 end

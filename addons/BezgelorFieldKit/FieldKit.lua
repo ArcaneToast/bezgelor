@@ -484,6 +484,13 @@ function FieldKit:DrawStatusLine()
 		tTip[#tTip + 1] = ""
 		tTip[#tTip + 1] = "Connection: " .. strText
 	end
+	local tPace = self.link and self.link.pace
+	if tPace then
+		tTip[#tTip + 1] = string.format("Send budget: %d bytes, %d waiting", math.floor(tPace.capacity or 0), tPace.waiting or 0)
+		if tPace.history and #tPace.history > 0 then
+			tTip[#tTip + 1] = "Budget each second: " .. table.concat(tPace.history, ", ")
+		end
+	end
 	tTip[#tTip + 1] = "What the link did:"
 	for _, strNote in ipairs(self.tLinkNotes or {}) do
 		tTip[#tTip + 1] = strNote
@@ -504,6 +511,11 @@ function FieldKit:OnLinkNote(strText, tNotes)
 	self:DrawStatusLine()
 end
 
+-- Once a second, from the link's tick: the send budget line in the tooltip.
+function FieldKit:OnLinkPace(tPace)
+	self:DrawStatusLine()
+end
+
 -----------------------------------------------------------------------------------------------
 -- Errors (Errors.lua): shown on the status line, sent when online, else kept for the next hello
 -----------------------------------------------------------------------------------------------
@@ -519,17 +531,29 @@ function FieldKit:ErrorsSend(tRecord)
 		return false
 	end
 	tRecord.sending = true
-	local id = self.link:Request("client.error", {
+	-- A small record: a message over about 100 bytes overdraws the game's upload budget and holds
+	-- every later request back (Link.lua, "Sending"). The whole stack stays in the footer tooltip.
+	local function Cut(strText, nMax)
+		strText = tostring(strText or "")
+		if #strText > nMax then
+			strText = strText:sub(1, nMax - 3) .. "..."
+		end
+		return strText
+	end
+	local tArgs = {
 		version = tRecord.version,
-		message = tRecord.message,
-		where = tRecord.where,
-		stack = tRecord.stack,
-		step = tRecord.step,
+		message = Cut(tRecord.message, 100),
+		where = Cut(tRecord.where, 40),
+		step = Cut(tRecord.step, 30),
 		count = tRecord.count,
-		at = tRecord.at,
 		debug = tRecord.debug,
 		restored = tRecord.restored,
-	}, function(tReply)
+		trimmed = true,
+	}
+	while #FK.Json.Encode({ v = 1, id = 99999, op = "client.error", args = tArgs }) > 240 and #tArgs.message > 13 do
+		tArgs.message = Cut(tArgs.message, #tArgs.message - 10)
+	end
+	local id = self.link:Request("client.error", tArgs, function(tReply)
 		tRecord.sending = nil
 		if tReply.ok then
 			tRecord.sent = tReply.data and tReply.data.report_id or true
@@ -538,7 +562,7 @@ function FieldKit:ErrorsSend(tRecord)
 		if tRecord == self.tShownError then
 			self:DrawStatusLine()
 		end
-	end)
+	end, nil, false, { background = true })
 	return id ~= nil
 end
 

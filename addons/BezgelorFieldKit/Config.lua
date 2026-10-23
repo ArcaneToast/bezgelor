@@ -11,7 +11,9 @@ local FK = FieldKitCore
 
 FK.Config = {
 	DisplayName = "Bezgelor Field Kit",
-	Version = "1.1.3",
+	-- What the hello says (a hello must stay a small message: docs/design/field-kit.md, "Sending").
+	ShortName = "FieldKit",
+	Version = "1.1.4",
 
 	-- The ICComm channel the server answers on (BezgelorWorld.FieldKit.channel_name/0).
 	ChannelName = "BezgelorFieldKit",

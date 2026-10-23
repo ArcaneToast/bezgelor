@@ -179,6 +179,42 @@ local function passesRule27(text)
 	return type(text) == "string" and #text >= 1 and #text <= 50000 and not text:find("[%z\1-\9\11\12\14-\31\127]")
 end
 
+-- The client's upload bucket for the Global channel type and the queue in front of it (addendum 4
+-- of docs/research/2026-10-22-addon-channel.md; flush 0x140630580, refill 0x1407a00f0): capacity
+-- 100, starting full, 100 more per second, refilled whole bytes at a time. A queued message is
+-- released, in order, only while the balance is above 0 (not "at least its length"); it costs its
+-- length, and the cost is charged twice when the balance goes negative. A message that is not
+-- released blocks all behind it. env.sent gets the text when it leaves the queue; env.sentAt the time.
+local function refill()
+	local b = env.bucket
+	local dt = env.now - b.last
+	if dt > 0 then
+		local add = math.floor(b.capacity * dt / 1000)
+		if b.tokens + add >= b.capacity then
+			b.tokens = math.max(b.tokens, b.capacity)
+			b.last = env.now
+		elseif add > 0 then
+			b.tokens = b.tokens + add
+			b.last = b.last + add * 1000 / b.capacity
+		end
+	end
+	return b.tokens
+end
+
+-- The once-per-world-update flush.
+local function flush()
+	while #env.queue > 0 do
+		local b = env.bucket
+		refill()
+		if b.tokens <= 0 then break end
+		local text = table.remove(env.queue, 1)
+		b.tokens = b.tokens - #text
+		if b.tokens < 0 then b.tokens = b.tokens - #text end
+		table.insert(env.sent, text)
+		table.insert(env.sentAt, env.now)
+	end
+end
+
 -- A channel as the client keeps it, and the userdata the addon holds. SendMessage (0x1406a47d0)
 -- returns 0 when the text fails rule 27 or the channel is not ready yet, else the message id.
 local function newChannel(name, eType)
@@ -193,7 +229,10 @@ local function newChannel(name, eType)
 			return 0
 		end
 		channel.nextId = channel.nextId + 1
-		table.insert(env.sent, text)
+		table.insert(env.queue, text)
+		-- The flush runs once per world update; unless a test steps the frames itself, one comes
+		-- right after the call.
+		if not env.frameFlush then flush() end
 		return channel.nextId
 	end
 	-- As the client does (0x140764050): each JoinChannel call gives a new Lua object, and they all
@@ -224,7 +263,7 @@ local function newChannel(name, eType)
 end
 
 local function install()
-	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
+	env = { sent = {}, sentAt = {}, queue = {}, bucket = { capacity = 100, tokens = 100, last = 1000 }, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
 		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0,
 		luaErrors = {}, printed = {}, required = {} }
 
@@ -325,6 +364,10 @@ local function install()
 		CodeEnumICCommChannelType = { Global = 1, Group = 2, Guild = 3 },
 		CodeEnumICCommJoinResult = { TooManyChannels = 1, NoGuild = 2, NoGroup = 3, BadName = 4, Join = 5, Left = 6,
 			MissingEntitlement = 7 },
+		GetUploadCapacityByType = function(eType)
+			env.capacityCalls = (env.capacityCalls or 0) + 1
+			return refill()
+		end,
 		JoinChannel = function(name, eType)
 			env.joins = (env.joins or 0) + 1
 			if #name <= 4 then return nil end
@@ -426,8 +469,11 @@ end
 
 local Json -- set after the first load
 
+local settle -- below: lets time pass until the addon's outbox and the client's queue are empty
+
 -- The last request the addon sent, decoded.
 local function lastRequest()
+	settle()
 	return Json.Decode(env.sent[#env.sent])
 end
 
@@ -443,10 +489,21 @@ end
 
 local function tick(ms)
 	env.now = env.now + (ms or 1000)
+	flush()
 	for _, t in ipairs(env.timers) do
 		if not t.stopped then
 			clientCalls(t.obj, t.fn)
 		end
+	end
+end
+
+-- The tests below mostly do not care about the send budget: asking what was sent first lets the
+-- seconds pass that the game's bucket needs (the tests of the budget itself do not call this).
+function settle()
+	local link = env.addon and env.addon.link
+	for _ = 1, 200 do
+		if env.noSettle or not link or (#link.outbox == 0 and #env.queue == 0) then return end
+		tick(1000)
 	end
 end
 
@@ -468,6 +525,7 @@ end
 
 -- Every request the addon sent, decoded, oldest first.
 local function requests()
+	settle()
 	local t = {}
 	for i, text in ipairs(env.sent) do t[i] = Json.Decode(text) end
 	return t
@@ -707,6 +765,7 @@ tests["link: a request with no answer times out; the server never answering is o
 	local addon = load()
 	connect(addon, true)
 	local got
+	env.now = env.now + 3000 -- the bucket is full again, so the request goes at once
 	addon.link:Request("why", { about = "x" }, function(r) got = r end)
 	tick(5000)
 	check(got == nil, "still waiting after 5 s")
@@ -877,6 +936,7 @@ tests["link: a request on an object that died online: not sent, then joined agai
 	local first = addon.link.channel
 	invalidate(first)
 	local got
+	env.now = env.now + 3000
 	addon.link:Request("why", { quest = 1 }, function(reply) got = reply end)
 	check(got and got.error and got.error.code == "not_sent", "the request says it was not sent")
 	check(addon.link.channel == nil and addon.link.channelDead, "the object is dropped")
@@ -1561,7 +1621,9 @@ tests["errors: an error in a client callback is caught, shown on the status line
 	check(req ~= nil, "it is sent to the server")
 	check(req.args.version == FieldKitCore.Config.Version and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
 	check(req.args.where:find("^Tester%.lua:%d+$") and req.args.step == "OnQuestLogChanged", "where, and the step")
-	check(req.args.stack:find("TesterQuestsInLog") and req.args.debug == true, "and the stack")
+	check(req.args.stack == nil and req.args.debug == true and req.args.trimmed == true,
+		"a trimmed record: no stack (it stays in the tooltip), marked trimmed")
+	check(#env.sent[#env.sent] <= 240, "the whole message is at most 240 bytes: " .. #env.sent[#env.sent])
 	answer(req, { report_id = 77 })
 	check(wnd.tooltip:find("Sent to the server as report 77"), "the tooltip says it was filed")
 	local saved = addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account)
@@ -1606,14 +1668,22 @@ tests["errors: offline they are kept (the last five) in the saved settings and s
 	local addon2 = load()
 	addon2:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, saved)
 	connect(addon2, false)
-	local sent = {}
-	for _, r in ipairs(requests()) do
-		if r.op == "client.error" then sent[#sent + 1] = r end
+	-- Each error is a background message: it goes when the game's bucket is nearly full, so they leave
+	-- a few seconds apart, and the server answers each as it comes.
+	local sent, answered = {}, {}
+	env.noSettle = true
+	for _ = 1, 40 do
+		tick(1000)
+		for i, r in ipairs(requests()) do
+			if r.op == "client.error" and not answered[r.id] then
+				answered[r.id] = true
+				sent[#sent + 1] = r
+				answer(r, { report_id = 100 + #sent })
+			end
+		end
 	end
+	env.noSettle = nil
 	check(#sent == 5 and sent[1].args.message == "broken 3" and sent[1].args.restored == true, "all five are sent after the hello")
-	for i, r in ipairs(sent) do
-		answer(r, { report_id = 100 + i })
-	end
 	check(#addon2:OnSave(GameLib.CodeEnumAddonSaveLevel.Account).tErrors == 0, "and kept no longer once filed")
 end
 
@@ -1683,6 +1753,7 @@ tests["link: requests that time out together, one of them sending another, all g
 	local addon = load()
 	connect(addon, false)
 	local got = {}
+	env.now = env.now + 3000
 	addon.link:Request("why", {}, function(r)
 		got[#got + 1] = "first " .. r.error.code
 		addon.link:Request("why", {}, function(r2) got[#got + 1] = "third " .. r2.error.code end)
@@ -2068,6 +2139,197 @@ tests["news: a long release note is cut to three lines with ..., its whole text 
 	check(cutBody.text:sub(-3) == "...", "a cut is marked with ...")
 	check(cutBody.tooltip == long, "the whole text is the tooltip")
 	check(bodies[2].text == "Short body." and bodies[2].tooltip == "", "a short note is whole, no tooltip")
+end
+
+-----------------------------------------------------------------------------------------------
+-- Sending: the game's upload budget (Link.lua; docs/research/2026-10-22-addon-channel.md, addendum 4)
+-----------------------------------------------------------------------------------------------
+
+-- Frames of 50 ms with the client's flush in each, and the one-second timers between. After each
+-- second `each` runs (the server answering what arrived). The tests below do not settle: they
+-- watch the real pacing.
+local function advance(seconds, each)
+	for _ = 1, seconds do
+		for _ = 1, 20 do
+			env.now = env.now + 50
+			flush()
+		end
+		tick(0)
+		if each then each() end
+	end
+end
+
+-- A paced scenario: a connected link whose client queue is flushed by frames only.
+local function paced(setup)
+	local addon = load(setup)
+	connect(addon, false)
+	env.frameFlush = true
+	env.noSettle = true
+	return addon
+end
+
+-- Answer every request that arrived and was not answered yet (the server is quick); `order` gets
+-- the ops in the order they arrived.
+local function serverAnswersAll(answered, order)
+	for _, text in ipairs(env.sent) do
+		local req = Json.Decode(text)
+		if not answered[req.id] then
+			answered[req.id] = env.now
+			if order then order[#order + 1] = req.op end
+			if req.op ~= "hello" then answer(req, {}) end
+		end
+	end
+end
+
+tests["pacing: ten requests at once all arrive, in order, and none times out"] = function()
+	local addon = paced()
+	local replies = {}
+	for i = 1, 10 do
+		addon.link:Request("why", { quest = i }, function(r) replies[i] = r end)
+	end
+	local answered = {}
+	advance(60, function() serverAnswersAll(answered) end)
+	local quests = {}
+	for _, text in ipairs(env.sent) do
+		local req = Json.Decode(text)
+		if req.op == "why" then quests[#quests + 1] = req.args.quest end
+	end
+	check(#quests == 10, "all ten reached the server: " .. #quests)
+	local inOrder = true
+	for i = 1, #quests do if quests[i] ~= i then inOrder = false end end
+	check(inOrder, "in the order they were asked")
+	for i = 1, 10 do
+		check(replies[i] and replies[i].ok == true, "request " .. i .. " was answered, not timed out")
+	end
+	check((env.capacityCalls or 0) < 200, "the balance is not read per frame: " .. tostring(env.capacityCalls))
+end
+
+tests["pacing: a game without GetUploadCapacityByType gets the local model of the bucket"] = function()
+	local addon = paced(function() ICCommLib.GetUploadCapacityByType = nil end)
+	local replies = {}
+	for i = 1, 6 do
+		addon.link:Request("why", { quest = i }, function(r) replies[i] = r end)
+	end
+	local answered = {}
+	advance(40, function() serverAnswersAll(answered) end)
+	for i = 1, 6 do
+		check(replies[i] and replies[i].ok == true, "request " .. i .. " answered with the model pacing")
+	end
+	check(addon.link.pace.source == "model", "and the pace says it is the model")
+	check(env.bucket.tokens > 0, "the client's own bucket never went into debt")
+end
+
+tests["pacing: an 800 byte message does not time out an ordinary request behind it"] = function()
+	local addon = paced()
+	addon.link:Request("bug.submit", { description = string.rep("d", 760) }, function() end)
+	local news = {}
+	addon.link:Request("news", {}, function(r) news.reply = r news.at = env.now end)
+	news.askedAt = env.now
+	local order, answered = {}, {}
+	advance(50, function() serverAnswersAll(answered, order) end)
+	local bigLength = 0
+	for _, text in ipairs(env.sent) do
+		bigLength = math.max(bigLength, #text)
+	end
+	check(bigLength >= 780, "the big message went out whole: " .. bigLength)
+	check(news.reply and news.reply.ok == true, "the request behind it was answered, not timed out: "
+		.. tostring(news.reply and news.reply.error and news.reply.error.code))
+	check(news.at and news.at - news.askedAt < 45000, "within the queue limit: " .. tostring(news.at and news.at - news.askedAt))
+	check(order[2] == "bug.submit" and order[3] == "news", "in order: " .. table.concat(order, ","))
+	check(news.at - news.askedAt > 10000, "it did wait for the debt to be repaid")
+end
+
+tests["pacing: a client.error goes after a waiting click, and only once the bucket is nearly full"] = function()
+	expectErrors = true
+	local addon = paced()
+	addon.link:Request("bug.submit", { description = string.rep("d", 400) }, function() end)
+	local click = {}
+	addon.link:Request("why", { quest = 3 }, function(r) click.reply = r end)
+	FieldKitCore.Errors.Call("the test", function() error("a fault in the addon") end)
+	local order, answered = {}, {}
+	advance(60, function() serverAnswersAll(answered, order) end)
+	local iClick, iError
+	for i, op in ipairs(order) do
+		if op == "why" then iClick = i end
+		if op == "client.error" then iError = i end
+	end
+	check(iClick and iError and iClick < iError, "the error did not pass the click: " .. table.concat(order, ","))
+	check(click.reply and click.reply.ok, "the click was answered")
+	local errorAt, clickAt
+	for i, text in ipairs(env.sent) do
+		local op = Json.Decode(text).op
+		if op == "client.error" then errorAt = env.sentAt[i] end
+		if op == "why" then clickAt = env.sentAt[i] end
+	end
+	check(errorAt and clickAt and errorAt - clickAt >= 500,
+		"it left only when the bucket had refilled to 90: " .. tostring(errorAt and clickAt and errorAt - clickAt))
+end
+
+tests["pacing: the 1.1.3 sequence (hello, an 812 byte error, news) delivers the news within the queue limit"] = function()
+	local addon = paced()
+	local errReply, news = {}, {}
+	addon.link:Request("client.error", { message = string.rep("m", 500), stack = string.rep("s", 270), version = "1.1.3" },
+		function(r) errReply.r = r end)
+	addon.link:Request("news", {}, function(r) news.r = r news.at = env.now end)
+	local askedAt = env.now
+	local answered = {}
+	advance(50, function() serverAnswersAll(answered) end)
+	check(errReply.r and errReply.r.ok, "the long error was answered")
+	check(news.r and news.r.ok, "the news was answered: " .. tostring(news.r and news.r.error and news.r.error.code))
+	check(news.at - askedAt < 45000, "within the queue limit: " .. tostring(news.at - askedAt))
+end
+
+tests["pacing: a request still waiting after the queue limit fails with the timeout error"] = function()
+	-- A game whose balance never recovers.
+	local addon = paced()
+	ICCommLib.GetUploadCapacityByType = function() return -500 end
+	addon.link.pace.readAt = nil
+	local got
+	addon.link:Request("news", {}, function(r) got = r end)
+	advance(40)
+	check(got == nil, "still queued at 40 s")
+	check(#env.sent == 1, "nothing but the hello was handed over")
+	advance(10)
+	check(got and got.error and got.error.code == "timeout", "past 45 s it fails with the timeout error")
+	check(#addon.link.outbox == 0, "and leaves the outbox")
+end
+
+tests["pacing: the hello is at most 96 bytes of text"] = function()
+	local addon = load()
+	serverJoins(5)
+	check(#env.sent[1] <= 96, "hello text length " .. #env.sent[1] .. ": " .. env.sent[1])
+	check(Json.Decode(env.sent[1]).args.version == FieldKitCore.Config.Version, "and still names the version")
+end
+
+tests["pacing: a long error is trimmed to a small background message"] = function()
+	expectErrors = true
+	local addon = load()
+	connect(addon, false)
+	FieldKitCore.Errors.Call("a step with a long name that goes on and on", function() error(string.rep("long message ", 40)) end)
+	local req = lastOf("client.error")
+	check(req ~= nil, "it is sent")
+	check(#req.args.message <= 100 and #(req.args.where or "") <= 40 and #(req.args.step or "") <= 30, "fields are cut")
+	check(req.args.stack == nil and req.args.trimmed == true, "no stack, marked trimmed")
+	check(#env.sent[#env.sent] <= 240, "at most 240 bytes: " .. #env.sent[#env.sent])
+end
+
+tests["pacing: the pace line and the note about a long wait appear"] = function()
+	local addon = paced()
+	addon.link:Request("bug.submit", { description = string.rep("d", 760) }, function() end)
+	addon.link:Request("news", {}, function() end)
+	local answered = {}
+	advance(2, function() serverAnswersAll(answered) end)
+	check(addon.link.pace.waiting == 1, "one message waits behind the debt: " .. tostring(addon.link.pace.waiting))
+	advance(5, function() serverAnswersAll(answered) end)
+	local tip = statusLine(addon).tooltip
+	check(tip:find("Send budget: %-?%d+ bytes, 1 waiting"), "the tooltip has the pace line: " .. tip)
+	check(tip:find("Budget each second: [%-%d, ]+"), "and the balance each second")
+	local noted = 0
+	for _, note in ipairs(addon.link:Notes()) do
+		if note:find("Waiting %d+ s to send news %(%d+ bytes%): the budget is %-?%d+ bytes") then noted = noted + 1 end
+	end
+	check(noted == 1, "one note about the wait, with the balance and the length: " .. table.concat(addon.link:Notes(), " | "))
+	check(#addon.link.pace.history <= 10, "the history keeps ten values")
 end
 
 -----------------------------------------------------------------------------------------------
