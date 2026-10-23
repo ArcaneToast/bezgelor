@@ -120,6 +120,13 @@ through the same `Reports.file/3`, as source `field_kit`, and answers with the r
 a status change later reaches the window as a push. The add-on is optional: `!bug` (`/c bug`) does
 everything it does.
 
+The add-on also files the errors it catches in itself (`client.error`, `addons/BezgelorFieldKit/Errors.lua`):
+source `field_kit_error`, area `other`, the description *Field Kit error: <message> at <file:line>
+(while <step>)*, and in the context under `"addon_error"` the message, place, stack, step, the
+add-on's version and how many times it happened (`Reports.file_addon_error/2`, at most ten distinct
+ones per connection). They are not the player's: they do not count against the player's rate limit
+and are not in the player's own list or retest queue (`BezgelorDb.BugReports`).
+
 A report started from the add-on's quest tracker entries or its Quests page (`bug.submit` with
 `origin` `tracker` and `objective`) carries the step and the server's own "why" answer, computed
 when it is filed (never text from the add-on), in the context under `"tracker"`.

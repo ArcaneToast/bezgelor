@@ -5413,6 +5413,16 @@ the channel name, the protocol and every limit below are ours.
   `objective` is 0 to 31.** Why: a chat answer stays a few lines; a quest log holds fewer quests
   than 40; quests have at most six objectives. Where: `BezgelorWorld.Why.Objective`
   (`@max_units`), `FieldKit.Requests` (`@max_known_quests`, `step_index/1`). Status: designed.
+- **Add-on errors: the add-on keeps the last 5 it could not send, in the account's saved
+  settings, and sends the same error (message and place) once, counting the rest; the server files
+  at most 10 distinct ones per connection, outside the player's report limit, and the same one again
+  answers with the report already filed. A message is sent cut to 300 characters, a stack to 1500,
+  the step to 80; the server takes 500, 4000 and 200.** Why: an error in a one-second timer would
+  otherwise send sixty reports a minute; five cover a session's distinct faults, and a stack of
+  twenty frames fits in 1500 characters, well within the 8 KiB request. Where:
+  `addons/BezgelorFieldKit/Errors.lua` (`knKeep`, `knMessage`, `knStack`, `knStep`),
+  `BezgelorWorld.BugReport.Reports` (`@max_addon_errors`), `FieldKit.Requests` (`client.error`).
+  Status: designed.
 - **The add-on asks for known issues when the channel opens and when the quest log changes, at
   most every 3 s.** Why: a burst of quest updates (a kill counting for several steps) asks once.
   Where: `addons/BezgelorFieldKit/Tracker.lua` (`OnQuestLogChanged`). Status: designed, to tune.

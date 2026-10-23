@@ -9,6 +9,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | op | typed command | needs |
   |---|---|---|
   | `hello` | (none: what this server offers) | everyone |
+  | `client.error` | (none: an error the add-on caught, filed in `bug_reports`) | everyone |
   | `bug.context` | what `/c bug` offers to pick from | everyone |
   | `bug.submit` | `/c bug` | everyone |
   | `bug.status` | `/c bug status` | everyone |
@@ -57,6 +58,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   # The command words each op stands for, to check what a player may do (`hello`).
   @ops %{
     "hello" => [],
+    "client.error" => [],
     "bug.context" => ["bug"],
     "bug.submit" => ["bug"],
     "bug.status" => ["bug", "status"],
@@ -82,7 +84,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "target.kill" => ["loot", "pinata", "kill"]
   }
 
-  @player_ops ~w(hello bug.context bug.submit bug.status why why.target why.quest known.quests
+  @player_ops ~w(hello client.error bug.context bug.submit bug.status why why.target why.quest known.quests
                  quest.where bug.retest bug.confirm bug.reopen)
   @origins ~w(tracker wizard target why)
   @max_known_quests 40
@@ -149,6 +151,45 @@ defmodule BezgelorWorld.FieldKit.Requests do
     }
 
     {{:ok, data, []}, [], [], state}
+  end
+
+  # An error the add-on caught in itself (addons/BezgelorFieldKit/Errors.lua): filed as a report of
+  # its own kind, with the add-on's version, the stack and what it was doing, so a fault in the
+  # client is found without asking the player for a screenshot.
+  defp run("client.error", args, state) do
+    with {:ok, message} <- string(args, "message", nil, 500),
+         {:ok, where} <- optional_string(args, "where", 200),
+         {:ok, stack} <- optional_string(args, "stack", 4000),
+         {:ok, step} <- optional_string(args, "step", 200),
+         {:ok, version} <- optional_string(args, "version", 40),
+         {:ok, count} <- optional_int(args, "count"),
+         {:ok, debug?} <- bool(args, "debug"),
+         {:ok, restored?} <- bool(args, "restored") do
+      error = %{
+        message: message,
+        where: where,
+        stack: stack,
+        step: step,
+        version: version,
+        count: count || 1,
+        debug: debug?,
+        restored: restored?
+      }
+
+      case Reports.file_addon_error(state.session_data, error) do
+        {:ok, report_id, session} ->
+          {{:ok, %{report_id: report_id}, []}, [], [], %{state | session_data: session}}
+
+        {:error, :too_many} ->
+          {{:error, "rate_limited",
+            "Enough add-on errors from this session; the rest are logged.", %{}}, [], [], state}
+
+        {:error, reason} ->
+          {failed(["The report could not be stored."], %{reason: reason}), [], [], state}
+      end
+    else
+      error -> no_state(error, state)
+    end
   end
 
   defp run("bug.context", _args, state) do
@@ -799,6 +840,13 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
       _ ->
         bad_request("#{key} must be text.")
+    end
+  end
+
+  defp optional_string(args, key, max) do
+    case Map.get(args, key) do
+      nil -> {:ok, nil}
+      _ -> string(args, key, nil, max)
     end
   end
 

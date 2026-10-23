@@ -14,6 +14,10 @@ defmodule BezgelorDb.BugReports do
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{BugReport, TrackerIssue}
 
+  # Reports the player did not write: errors the Field Kit add-on caught in itself. They do not
+  # count against the player's rate limit and are not in the player's own list or retest queue.
+  @not_by_player ["field_kit_error"]
+
   @doc "Store a new report (status `received`)."
   @spec create(map()) :: {:ok, BugReport.t()} | {:error, Ecto.Changeset.t()}
   def create(attrs), do: %BugReport{} |> BugReport.changeset(attrs) |> Repo.insert()
@@ -28,7 +32,7 @@ defmodule BezgelorDb.BugReports do
   @spec list_for_account(integer(), pos_integer()) :: [BugReport.t()]
   def list_for_account(account_id, limit \\ 20) do
     BugReport
-    |> where([r], r.account_id == ^account_id)
+    |> where([r], r.account_id == ^account_id and r.source not in @not_by_player)
     |> order_by(desc: :inserted_at, desc: :id)
     |> limit(^limit)
     |> Repo.all()
@@ -62,19 +66,34 @@ defmodule BezgelorDb.BugReports do
   @doc "How many reports an account filed since `since` (the rate limit)."
   @spec count_since(integer(), DateTime.t()) :: non_neg_integer()
   def count_since(account_id, %DateTime{} = since) do
-    Repo.aggregate(from(r in BugReport, where: r.account_id == ^account_id and r.inserted_at >= ^since), :count)
+    Repo.aggregate(
+      from(r in BugReport,
+        where: r.account_id == ^account_id and r.inserted_at >= ^since and r.source not in @not_by_player
+      ),
+      :count
+    )
   end
 
   @doc "When an account filed its earliest report at or after `since`, or nil."
   @spec first_since(integer(), DateTime.t()) :: DateTime.t() | nil
   def first_since(account_id, %DateTime{} = since) do
-    Repo.one(from(r in BugReport, where: r.account_id == ^account_id and r.inserted_at >= ^since, select: min(r.inserted_at)))
+    Repo.one(
+      from(r in BugReport,
+        where: r.account_id == ^account_id and r.inserted_at >= ^since and r.source not in @not_by_player,
+        select: min(r.inserted_at)
+      )
+    )
   end
 
   @doc "When an account last filed a report, or nil."
   @spec last_filed_at(integer()) :: DateTime.t() | nil
   def last_filed_at(account_id) do
-    Repo.one(from(r in BugReport, where: r.account_id == ^account_id, select: max(r.inserted_at)))
+    Repo.one(
+      from(r in BugReport,
+        where: r.account_id == ^account_id and r.source not in @not_by_player,
+        select: max(r.inserted_at)
+      )
+    )
   end
 
   @doc "Reports with no bead yet, oldest first."
@@ -107,7 +126,7 @@ defmodule BezgelorDb.BugReports do
   @spec fixed_for_account(integer(), pos_integer()) :: [BugReport.t()]
   def fixed_for_account(account_id, limit \\ 20) do
     BugReport
-    |> where([r], r.account_id == ^account_id and r.status == "fixed")
+    |> where([r], r.account_id == ^account_id and r.status == "fixed" and r.source not in @not_by_player)
     |> order_by(desc: :id)
     |> limit(^limit)
     |> Repo.all()

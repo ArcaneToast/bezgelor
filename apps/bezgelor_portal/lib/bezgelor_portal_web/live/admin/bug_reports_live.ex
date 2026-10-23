@@ -229,6 +229,22 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLive do
         </div>
       </div>
 
+      <div :if={@ctx["addon_error"]} class="card bg-base-100 shadow lg:col-span-2">
+        <div class="card-body text-sm" id="ctx-addon-error">
+          <h2 class="card-title">Add-on error</h2>
+          <p>
+            {get_in(@ctx, ["addon_error", "message"])}
+            <span :if={get_in(@ctx, ["addon_error", "where"])}>at {get_in(@ctx, ["addon_error", "where"])}</span>
+          </p>
+          <p>
+            While {get_in(@ctx, ["addon_error", "step"]) || "?"}; Field Kit {get_in(@ctx, ["addon_error", "version"]) || "?"};
+            {get_in(@ctx, ["addon_error", "count"]) || 1} time(s)
+          </p>
+          <pre :if={get_in(@ctx, ["addon_error", "stack"])} class="overflow-x-auto text-xs"><code>{get_in(@ctx, ["addon_error", "stack"])}</code></pre>
+          <p :if={!get_in(@ctx, ["addon_error", "stack"])} class="text-base-content/50">No stack (the client had no debug.traceback)</p>
+        </div>
+      </div>
+
       <div class="card bg-base-100 shadow">
         <div class="card-body text-sm" id="ctx-casts">
           <h2 class="card-title">Recent casts</h2>

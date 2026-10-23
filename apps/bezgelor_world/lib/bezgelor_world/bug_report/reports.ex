@@ -119,6 +119,79 @@ defmodule BezgelorWorld.BugReport.Reports do
     end
   end
 
+  # Distinct add-on errors filed per connection (a designed value); the same error again answers
+  # with the report already filed.
+  @max_addon_errors 10
+
+  @doc """
+  File an error the Field Kit add-on caught in itself (its `client.error` request): source
+  `field_kit_error`, area `other`, a description naming the error, and in the context under
+  `"addon_error"` the message, where (file:line), the stack, the step, the add-on's version and
+  how many times it happened. The player's report limits do not apply; instead one connection
+  files at most #{@max_addon_errors} distinct errors, and the same message at the same place again
+  returns the report it already filed. The session remembers them (`:field_kit_errors`).
+
+  Returns `{:ok, report_id, session}` or `{:error, :too_many | :no_account | :invalid}`.
+  """
+  @spec file_addon_error(map(), map()) :: {:ok, integer(), map()} | {:error, atom()}
+  def file_addon_error(session, error) do
+    filed = session[:field_kit_errors] || %{}
+    key = {error[:where], error[:message]}
+
+    who = session[:character_name] || "?"
+    at = "#{error[:where] || "?"} (#{error[:step] || "?"}, #{error[:count] || 1}x)"
+
+    Logger.warning(
+      "[FieldKit] add-on #{error[:version] || "?"} error for #{who}: #{error[:message]} at #{at}"
+    )
+
+    cond do
+      Map.has_key?(filed, key) ->
+        {:ok, Map.fetch!(filed, key), session}
+
+      map_size(filed) >= @max_addon_errors ->
+        {:error, :too_many}
+
+      not is_integer(session[:account_id]) ->
+        {:error, :no_account}
+
+      true ->
+        context = Context.capture(session)
+
+        addon_error =
+          error
+          |> Map.take([:message, :where, :stack, :step, :version, :count, :debug, :restored])
+          |> Map.new(fn {k, v} -> {Atom.to_string(k), v} end)
+
+        where = if error[:where], do: " at #{error[:where]}", else: ""
+        step = if error[:step], do: " (while #{error[:step]})", else: ""
+
+        description =
+          "Field Kit error: #{error[:message]}#{where}#{step}"
+          |> String.slice(0, BugReport.max_description())
+
+        row = %{
+          account_id: session[:account_id],
+          character_id: session[:character_id],
+          character_name: session[:character_name],
+          source: "field_kit_error",
+          area: "other",
+          description: description,
+          world_id: session[:world_id],
+          zone_id: get_in(context, ["world", "zone_id"]) || session[:zone_id],
+          context: Map.put(context, "addon_error", addon_error)
+        }
+
+        case store_row(row, "field_kit_error", description) do
+          {:ok, report} ->
+            {:ok, report.id, Map.put(session, :field_kit_errors, Map.put(filed, key, report.id))}
+
+          {:error, _} = error ->
+            error
+        end
+    end
+  end
+
   defp check_account(account_id) when is_integer(account_id), do: :ok
   defp check_account(_), do: {:error, :no_account}
 

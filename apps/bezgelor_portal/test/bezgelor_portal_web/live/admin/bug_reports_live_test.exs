@@ -92,6 +92,31 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLiveTest do
     assert audit.target_type == "bug_report"
   end
 
+  test "an error the Field Kit caught in itself shows its message, place, step, version and stack", %{conn: conn, admin: admin} do
+    r =
+      report(admin.id, %{
+        source: "field_kit_error",
+        area: "other",
+        quest_id: nil,
+        description: "Field Kit error: attempt to call method 'GetState' (a nil value) at Tester.lua:109",
+        context: %{
+          "addon_error" => %{
+            "message" => "attempt to call method 'GetState' (a nil value)",
+            "where" => "Tester.lua:109",
+            "step" => "OnQuestLogChanged",
+            "version" => "1.0.1",
+            "count" => 3,
+            "stack" => "stack traceback:\n\tTester.lua:109: in function 'TesterQuestsInLog'"
+          }
+        }
+      })
+
+    {:ok, view, _} = live(conn, ~p"/admin/bug-reports/#{r.id}")
+    assert has_element?(view, "#ctx-addon-error", "at Tester.lua:109")
+    assert has_element?(view, "#ctx-addon-error", "While OnQuestLogChanged; Field Kit 1.0.1;")
+    assert has_element?(view, "#ctx-addon-error", "in function 'TesterQuestsInLog'")
+  end
+
   test "the list itself is not audited, a missing report goes back to the list", %{conn: conn, admin: admin} do
     report(admin.id)
     {:ok, _view, _} = live(conn, ~p"/admin/bug-reports")

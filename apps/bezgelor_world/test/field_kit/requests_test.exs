@@ -189,6 +189,88 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
     end
   end
 
+  describe "client.error" do
+    @error %{
+      "version" => "1.0.1",
+      "message" => "attempt to call method 'GetState' (a nil value)",
+      "where" => "Tester.lua:109",
+      "stack" =>
+        "stack traceback:\n\tTester.lua:109: in function 'TesterQuestsInLog'\n\tFieldKit.lua:12: in function <FieldKit.lua:10>",
+      "step" => "OnQuestLogChanged",
+      "count" => 3,
+      "debug" => true
+    }
+
+    test "every player may send one; the hello says so", %{state: state} do
+      %{"data" => data} = reply(state, "hello")
+      assert data["ops"]["client.error"] == true
+    end
+
+    test "an add-on error lands in bug_reports with the version, the stack and the step", %{
+      character: character,
+      state: state
+    } do
+      {%{"ok" => true, "data" => %{"report_id" => id}}, [], [], state} =
+        ask(state, "client.error", @error)
+
+      report = BugReports.get(id)
+      assert report.source == "field_kit_error" and report.area == "other"
+      assert report.character_id == character.id
+      assert report.description =~ "Field Kit error: attempt to call method 'GetState'"
+
+      assert report.description =~ "at Tester.lua:109" and
+               report.description =~ "OnQuestLogChanged"
+
+      assert %{
+               "version" => "1.0.1",
+               "where" => "Tester.lua:109",
+               "step" => "OnQuestLogChanged",
+               "count" => 3,
+               "debug" => true,
+               "stack" => "stack traceback:" <> _
+             } = report.context["addon_error"]
+
+      # The same error again (the add-on restarted and sends what it kept): the same report.
+      {%{"ok" => true, "data" => %{"report_id" => ^id}}, [], [], state} =
+        ask(state, "client.error", Map.put(@error, "restored", true))
+
+      # The player's report limit does not hold back an error, nor the other way round.
+      {%{"ok" => true, "data" => %{"report_id" => other}}, [], [], _} =
+        ask(state, "client.error", Map.put(@error, "where", "Link.lua:5"))
+
+      assert other != id
+
+      assert %{"ok" => true} =
+               reply(state, "bug.submit", %{"area" => "other", "description" => "Something else"})
+    end
+
+    test "one connection files at most ten distinct errors", %{state: state} do
+      state =
+        Enum.reduce(1..10, state, fn n, state ->
+          {%{"ok" => true}, [], [], state} =
+            ask(state, "client.error", Map.put(@error, "where", "Link.lua:#{n}"))
+
+          state
+        end)
+
+      assert {%{"ok" => false, "error" => %{"code" => "rate_limited"}}, [], [], _} =
+               ask(state, "client.error", Map.put(@error, "where", "Link.lua:99"))
+    end
+
+    test "a message is required; the rest is checked", %{state: state} do
+      assert %{"error" => %{"code" => "bad_request"}} = reply(state, "client.error", %{})
+
+      assert %{"error" => %{"code" => "too_long"}} =
+               reply(state, "client.error", %{
+                 "message" => "x",
+                 "stack" => String.duplicate("s", 4001)
+               })
+
+      assert %{"error" => %{"code" => "bad_request"}} =
+               reply(state, "client.error", %{"message" => "x", "count" => "many"})
+    end
+  end
+
   describe "bug reports" do
     test "a report is filed like /c bug's, with the field kit as its source", %{
       character: character,
