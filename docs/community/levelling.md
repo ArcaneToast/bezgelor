@@ -119,11 +119,11 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Spellslinger | 15 in 3 h 22 min | 15 in 3 h 3 min | 48 | 396 |
-| 2 | Medic | 15 in 1 h 30 min | not run yet | 5 | 196 |
-| 3 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
-| 4 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
-| 5 | Esper | stopped at 6 | 15 in 3 h 4 min | 32 | 218 |
+| 1 | Esper | 15 in 2 h 41 min | 15 in 3 h 4 min | 41 | 371 |
+| 2 | Spellslinger | 15 in 3 h 22 min | 15 in 3 h 3 min | 48 | 396 |
+| 3 | Medic | 15 in 1 h 30 min | not run yet | 5 | 196 |
+| 4 | Stalker | stopped at 6 | 15 in 1 h 57 min | 6 | 215 |
+| 5 | Engineer | stopped at 6 | 15 in 2 h 30 min | 13 | 217 |
 | 6 | Warrior | stopped at 14 | 15 in 3 h 13 min | 25 | 357 |
 
 ### Awards
@@ -141,10 +141,10 @@ The latest round of the current bot, class against class.
 The ability that hit the most times was Ignite, with 5462 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 816815 damage.
 The best critical-hit rate was Warrior, at 9% of 16651 hits.
-Skeech Scratcher won the most fights against the bots, 5 of them.
+Dominion Swordsman{p:Dominion Swordsmen} won the most fights against the bots, 6 of them.
 The quest that took longest was The Protectors of Celestion, at 16 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Dominion), from level 3 to 4 in 3 min.
-Across these runs: 1599 quests completed, 3231 creatures killed, 24.0 h played.
+Across these runs: 1752 quests completed, 3522 creatures killed, 26.1 h played.
 
 ## Levels 15–30
 
