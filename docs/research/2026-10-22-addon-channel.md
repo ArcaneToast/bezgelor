@@ -81,7 +81,20 @@ From the client's Lua registration tables (`tools/community/lua-api/data/trace.j
   4 characters (`cmp rax, 4; jbe` at 0x14076408d, else nothing is returned); `eType` defaults to
   1, Global (`ICCommLib.CodeEnumICCommChannelType`); a Guild channel (3) takes a `Game.Guild` as
   the third argument. It calls 0x140631010, which sends **ClientICCommChannelJoin** (0x0546,
-  `mov edx, 0x546` at 0x1406311a7), and returns a `Game.ICComm` object.
+  `mov edx, 0x546` at 0x1406311a7), and returns a `Game.ICComm` object. 0x140631010 keeps its
+  channels in a table keyed by name and type that outlives a `/reloadui`: the join is sent only
+  when the name and type are new (or, for a guild channel, the guild changed); a second call
+  returns the same channel without sending anything. `channel:IsReady()` (0x1406a4770) reads the
+  flag ServerICCommChannelJoin sets (`[channel+0x2c]`), so an addon that finds its channel ready
+  can send at once. Nothing else gates the send: the message goes through the ordinary sender
+  (0x1403f4740, packed into ClientPackedWorld 0x038C and ClientEncrypted 0x0244).
+* When to join: `GameLib.IsCharacterLoaded()` (0x1406f6800) is true only once the connection
+  state is 0x7f, after the loading screen, while `CharacterCreated` fires on ServerPlayerCreate,
+  earlier, and once. An addon that registers for `CharacterCreated` only when its form has
+  loaded can miss it and still see `IsCharacterLoaded()` false: the Field Kit's first client
+  test sat at "Connecting" with no ICComm message on the wire for this reason. It now listens
+  from `OnLoad`, also takes a player unit as the sign (as the shipped XPBar does), and otherwise
+  checks once a second until the character is in.
 * `channel:SetJoinResultFunction(strFunction, tHandler)`, `SetReceivedMessageFunction`,
   `SetSendMessageResultFunction`, `SetThrottledFunction` (0x1406a4a00 onwards) store a function
   name and a table on the channel object.

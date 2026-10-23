@@ -113,6 +113,13 @@ its recent setups, the window position and its hotkey in the client's own saved 
   the add-on says it is not connected and offers Retry. The bug wizard then sends the client's own
   ClientReportBug (`GameLib.ReportBug`), which the server files too (its area from the client
   subcategory, the issue and ability appended to the words); the tester page is off.
+* **When it joins:** once the character is in the world: on `CharacterCreated` (listened for from
+  `OnLoad`), when `GameLib.IsCharacterLoaded()` or a player unit says so, or on a one-second check
+  until then. After a `/reloadui` the client still has the channel open and sends no second join
+  (docs/research/2026-10-22-addon-channel.md), so a channel that `IsReady()` gets the hello at once.
+* **What the link did** shows under the status in the footer (*Joining channel ...*, *Join sent*,
+  *Join result 5 (Join)*, *Hello sent*, ...), the last eight steps in its tooltip, for a report
+  when it does not connect.
 * **Another protocol version:** `outdated`, with a note to update the add-on.
 * **Timeouts:** 12 seconds per request (45 for a setup); a timed-out request is answered locally.
 * **Sizes:** the client's text rule for SendMessage allows printable text and line breaks up to 50000
@@ -300,7 +307,10 @@ As a Game Master account and a plain player account, on a server with this chang
 2. Log in. The Interface Menu has *Bezgelor Field Kit*; `/fk` and Ctrl+Shift+F open and close it. No
    Lua error window appears.
 3. The footer says *Connected as <name>* within a few seconds. Nothing appears in any chat tab, for you
-   or a second character standing next to you.
+   or a second character standing next to you. The small line under the status says *The server
+   answered the hello.*; `/reloadui` and it connects again (*The channel was already open; saying
+   hello.*). If it does not connect, hover that line and note every step its tooltip lists, and
+   whether the server log has `Recv: ClientICCommChannelJoin`.
 4. Game Master: the Tester tab shows. Type 3480, Look up: the card shows Reporting for Duty, level 3.
    *From my log* lists your quests, tracked first; picking one fills the id.
 5. Tick Reset, Raise my level (empty), Give me the quest, Go to giver; Set it up. Each step appears in

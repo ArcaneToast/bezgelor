@@ -54,6 +54,9 @@ end
 -----------------------------------------------------------------------------------------------
 
 function FieldKit:OnLoad()
+	-- Heard from the start: the client fires CharacterCreated when ServerPlayerCreate arrives,
+	-- which can be before our form has loaded (OnDocLoaded), and only once.
+	Apollo.RegisterEventHandler("CharacterCreated", "OnCharacterCreated", self)
 	-- Our own sprites (the badge) before the form that names them.
 	self.bSprites = pcall(Apollo.LoadSprites, "FieldKitSprites.xml")
 	self.xmlDoc = XmlDoc.CreateFromFile("FieldKit.xml")
@@ -84,7 +87,6 @@ function FieldKit:OnDocLoaded()
 	Apollo.RegisterEventHandler("InterfaceMenuListHasLoaded", "OnInterfaceMenuListHasLoaded", self)
 	Apollo.RegisterEventHandler("SystemKeyDown", "OnSystemKeyDown", self)
 	Apollo.RegisterEventHandler("GameClickUnit", "OnGameClickUnit", self)
-	Apollo.RegisterEventHandler("CharacterCreated", "OnCharacterCreated", self)
 	Apollo.RegisterEventHandler("WindowManagementReady", "OnWindowManagementReady", self)
 	-- The quest log changes: known issues are asked for again (Tracker.lua).
 	Apollo.RegisterEventHandler("QuestInit", "OnQuestLogChanged", self)
@@ -103,14 +105,53 @@ function FieldKit:OnDocLoaded()
 	self:BadgeInit()
 	self:ShowPage("bug")
 	self:OnLinkStatus("connecting")
+	self:LinkStartWhenReady()
+end
 
-	if GameLib.IsCharacterLoaded() then
+-- Is the character in the world, so the channel can be joined? GameLib.IsCharacterLoaded() turns
+-- true only when loading has finished (0x1406f6800: the connection state is 0x7f), seconds after
+-- CharacterCreated; the shipped XPBar takes a player unit as the sign instead.
+function FieldKit:IsCharacterReady()
+	if self.bCharacterCreated then
+		return true
+	end
+	if GameLib.IsCharacterLoaded and GameLib.IsCharacterLoaded() then
+		return true
+	end
+	return GameLib.GetPlayerUnit ~= nil and GameLib.GetPlayerUnit() ~= nil
+end
+
+-- Start the link once the character is in: now, or on a one-second check until it is (so a
+-- CharacterCreated that came before we were listening cannot leave the link unstarted).
+function FieldKit:LinkStartWhenReady()
+	if self.bLinkStarted or not self.link then
+		return
+	end
+	if self:IsCharacterReady() then
+		self.bLinkStarted = true
+		if self.timerLinkWait then
+			self.timerLinkWait:Stop()
+			self.timerLinkWait = nil
+		end
 		self.link:Start()
+	elseif not self.timerLinkWait then
+		self.link:Note("Waiting for the character to enter the world.")
+		self.timerLinkWait = ApolloTimer.Create(1.0, true, "OnLinkWaitTick", self)
 	end
 end
 
+function FieldKit:OnLinkWaitTick()
+	self:LinkStartWhenReady()
+end
+
 function FieldKit:OnCharacterCreated()
-	if self.link and not self.link:IsOnline() then
+	self.bCharacterCreated = true
+	if not self.link then
+		return -- before OnDocLoaded: it starts the link
+	end
+	if not self.bLinkStarted then
+		self:LinkStartWhenReady()
+	elseif not self.link:IsOnline() then
 		self.link:Start()
 	end
 	-- The stock tracker and menus may have loaded after us.
@@ -209,6 +250,7 @@ function FieldKit:Toggle()
 end
 
 function FieldKit:Open(strPage)
+	self:LinkStartWhenReady()
 	if strPage then
 		self:ShowPage(strPage)
 	elseif not self.bPageChosen then
@@ -310,6 +352,16 @@ end
 
 function FieldKit:OnRetry()
 	self.link:Retry()
+end
+
+-- The link's last step under the status, all of them in its tooltip (Link:Note).
+function FieldKit:OnLinkNote(strText, tNotes)
+	if not self.wndMain then
+		return
+	end
+	local wndDetail = self.wndMain:FindChild("Footer"):FindChild("DetailText")
+	wndDetail:SetText(strText)
+	wndDetail:SetTooltip(table.concat(tNotes, "\n"))
 end
 
 function FieldKit:OnLinkPush(strEvent, tData)

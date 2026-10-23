@@ -27,7 +27,28 @@ function Link.New(owner)
 	self.pending = {}
 	self.attempts = 0
 	self.hello = nil
+	self.notes = {}
+	self.startedAt = FK.Now()
 	return self
+end
+
+-- What the link did, step by step, for the footer's details line and its tooltip: the join, its
+-- result, the hello and its answer. Kept in the addon only (the last few), never sent.
+local knNotes = 8
+
+function Link:Note(text)
+	local entry = string.format("%.1fs %s", (FK.Now() - self.startedAt) / 1000, text)
+	table.insert(self.notes, entry)
+	while #self.notes > knNotes do
+		table.remove(self.notes, 1)
+	end
+	if self.owner and self.owner.OnLinkNote then
+		self.owner:OnLinkNote(text, self.notes)
+	end
+end
+
+function Link:Notes()
+	return self.notes
 end
 
 function Link:IsOnline()
@@ -68,51 +89,106 @@ function Link:Retry()
 	self:Start()
 end
 
+-- The client's ICCommLib.JoinChannel (0x140764050) sends ClientICCommChannelJoin only the first
+-- time a name and type are joined in a session (0x140631010 keeps the channel and returns it
+-- again without sending), so after a /reloadui, or on a retry, the channel may already be open:
+-- channel:IsReady() says so (the flag ServerICCommChannelJoin sets), and the hello goes at once.
 function Link:Join()
 	self.attempts = self.attempts + 1
 	self.joinDeadline = FK.Now() + Config.JoinTimeout * 1000
 	self:SetState("connecting")
+
+	if type(ICCommLib) ~= "table" or type(ICCommLib.JoinChannel) ~= "function" then
+		self.joinDeadline = nil
+		self:Note("This game has no ICCommLib.JoinChannel.")
+		self:SetState("offline", "The game would not open the channel.")
+		return
+	end
 
 	local global = 1
 	if ICCommLib.CodeEnumICCommChannelType and ICCommLib.CodeEnumICCommChannelType.Global then
 		global = ICCommLib.CodeEnumICCommChannelType.Global
 	end
 
+	self:Note(string.format("Joining channel %s (type %s), attempt %d of %d.", Config.ChannelName, tostring(global),
+		self.attempts, Config.JoinAttempts))
 	local bOk, channel = pcall(ICCommLib.JoinChannel, Config.ChannelName, global)
-	self.channel = bOk and channel or nil
+	if not bOk then
+		self.channel = nil
+		self.joinDeadline = nil
+		self:Note("JoinChannel failed: " .. tostring(channel))
+		self:SetState("offline", "The game would not open the channel.")
+		return
+	end
+	self.channel = channel
 	if not self.channel then
+		self.joinDeadline = nil
+		self:Note("JoinChannel returned no channel.")
 		self:SetState("offline", "The game would not open the channel.")
 		return
 	end
 	self.channel:SetJoinResultFunction("OnJoinResult", self)
 	self.channel:SetReceivedMessageFunction("OnMessage", self)
+
+	if self:ChannelReady() then
+		self:Note("The channel was already open; saying hello.")
+		self.joinDeadline = nil
+		self:SendHello()
+	else
+		self:Note(string.format("Join sent; waiting %d s for the server.", Config.JoinTimeout))
+	end
+end
+
+function Link:ChannelReady()
+	if not self.channel or type(self.channel.IsReady) ~= "function" then
+		return false
+	end
+	local bOk, bReady = pcall(self.channel.IsReady, self.channel)
+	return bOk and bReady == true
 end
 
 function Link:OnJoinResult(channel, eResult)
 	local join = 5
-	if ICCommLib.CodeEnumICCommJoinResult and ICCommLib.CodeEnumICCommJoinResult.Join then
-		join = ICCommLib.CodeEnumICCommJoinResult.Join
+	local strName
+	if ICCommLib.CodeEnumICCommJoinResult then
+		join = ICCommLib.CodeEnumICCommJoinResult.Join or join
+		for strKey, nValue in pairs(ICCommLib.CodeEnumICCommJoinResult) do
+			if nValue == eResult then
+				strName = strKey
+			end
+		end
 	end
+	self:Note(string.format("Join result %s (%s).", tostring(eResult), strName or "?"))
 	if eResult ~= join then
 		self.joinDeadline = nil
 		self:SetState("offline", "This server does not offer the Field Kit.")
 		return
+	end
+	if self.joinDeadline == nil and self.helloId then
+		return -- the hello is already on its way (the channel was ready)
 	end
 	self.joinDeadline = nil
 	self:SendHello()
 end
 
 function Link:SendHello()
-	self:Request("hello", { addon = Config.DisplayName, version = Config.Version, protocols = Config.Protocols }, function(reply)
+	self.helloId = self:Request("hello", { addon = Config.DisplayName, version = Config.Version, protocols = Config.Protocols }, function(reply)
+		self.helloId = nil
 		if reply.ok then
 			self.hello = reply.data or {}
+			self:Note("The server answered the hello.")
 			self:SetState("online", self.hello.character)
 		elseif reply.error and reply.error.code == "unsupported_version" then
+			self:Note("The server speaks another protocol version.")
 			self:SetState("outdated", "This server speaks another version of the Field Kit. Update the addon.")
 		else
+			self:Note("Hello refused: " .. tostring(reply.error and (reply.error.code or reply.error.message)))
 			self:SetState("offline", reply.error and reply.error.message)
 		end
 	end, Config.RequestTimeout, true)
+	if self.helloId then
+		self:Note("Hello sent.")
+	end
 end
 
 -- Send a request. callback(reply) gets the server's reply: { ok = true, data = ..., lines = ... }
@@ -140,6 +216,7 @@ function Link:Request(op, args, callback, timeoutSeconds, bHello)
 	local sent = self.channel:SendMessage(text)
 	if not sent or sent == 0 then
 		self.pending[id] = nil
+		self:Note("The game did not send " .. op .. ".")
 		callback({ ok = false, error = { code = "not_sent", message = "The game did not send it; try again." } })
 		return nil
 	end
@@ -183,8 +260,16 @@ end
 function Link:OnTick()
 	local now = FK.Now()
 
+	-- The server opened the channel but no join result reached us: go on with the hello.
+	if self.joinDeadline and self:ChannelReady() then
+		self:Note("The channel is open (no join result came); saying hello.")
+		self.joinDeadline = nil
+		self:SendHello()
+	end
+
 	if self.joinDeadline and now > self.joinDeadline then
 		self.joinDeadline = nil
+		self:Note(string.format("No answer to the join in %d s.", Config.JoinTimeout))
 		if self.attempts < Config.JoinAttempts then
 			self:Join()
 		else

@@ -89,10 +89,12 @@ function Wnd:SetAnchorOffsets(l, t, r, b) self.offsets = { l, t, r, b } end
 function Wnd:SetAnchorPoints(l, t, r, b) self.points = { l, t, r, b } end
 function Wnd:GetMouse() return env.mouse end
 function Wnd:SetSprite(s) self.sprite = s end
+function Wnd:SetTooltip(s) self.tooltip = s end
 function Wnd:IsValid() return true end
 
 local function install()
-	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {} }
+	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
+		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true }
 
 	_G.FieldKitCore = nil
 	_G.require = function() end
@@ -139,7 +141,8 @@ local function install()
 	_G.Event_FireGenericEvent = function(name, ...) table.insert(env.events, { name = name, args = { ... } }) end
 	_G.GameLib = {
 		CodeEnumAddonSaveLevel = { Character = 3, Account = 2 },
-		IsCharacterLoaded = function() return true end,
+		IsCharacterLoaded = function() return env.characterLoaded end,
+		GetPlayerUnit = function() return env.playerUnit and { IsValid = function() return true end } or nil end,
 		GetTargetUnit = function() return env.target end,
 		ReportBug = function(sub, unit, quest, text)
 			table.insert(env.reports, { sub = sub, unit = unit, quest = quest, text = text })
@@ -155,22 +158,33 @@ local function install()
 		end,
 	}
 
-	-- The ICComm channel: records what the addon sends; the test answers as the server.
+	-- The ICComm channel: records what the addon sends; the test answers as the server. As in the
+	-- client (0x140764050, 0x140631010): a name of 4 characters or fewer gets nothing; the join is
+	-- sent (joinPackets) only the first time a name and type are joined in the session, later calls
+	-- return the same channel; IsReady is the flag the server's ServerICCommChannelJoin sets.
 	_G.ICCommLib = {
 		CodeEnumICCommChannelType = { Global = 1 },
 		CodeEnumICCommJoinResult = { Join = 5, BadName = 4 },
 		JoinChannel = function(name, eType)
-			local channel = { name = name, type = eType, nextId = 0 }
-			function channel:SetJoinResultFunction(fn, obj) self.joinFn, self.obj = fn, obj end
-			function channel:SetReceivedMessageFunction(fn, obj) self.recvFn = fn end
-			function channel:SendMessage(text)
-				if env.refuseSend then return 0 end
-				self.nextId = self.nextId + 1
-				table.insert(env.sent, text)
-				return self.nextId
+			env.joins = (env.joins or 0) + 1
+			if #name <= 4 then return nil end
+			local key = name .. "/" .. tostring(eType)
+			local channel = env.clientChannels[key]
+			if not channel then
+				channel = { name = name, type = eType, nextId = 0, ready = false }
+				function channel:SetJoinResultFunction(fn, obj) self.joinFn, self.obj = fn, obj end
+				function channel:SetReceivedMessageFunction(fn, obj) self.recvFn = fn end
+				function channel:IsReady() return self.ready end
+				function channel:SendMessage(text)
+					if env.refuseSend then return 0 end
+					self.nextId = self.nextId + 1
+					table.insert(env.sent, text)
+					return self.nextId
+				end
+				env.clientChannels[key] = channel
+				env.joinPackets = env.joinPackets + 1
 			end
 			env.channel = channel
-			env.joins = (env.joins or 0) + 1
 			return channel
 		end,
 	}
@@ -194,7 +208,8 @@ end
 
 -- Load the addon as the client does; `setup` runs after the stand-ins are installed (the stock
 -- addons present, our sprites missing).
-local function load(setup)
+-- `between` runs after OnLoad and before the form has loaded (OnDocLoaded).
+local function load(setup, between)
 	install()
 	if setup then setup() end
 	local toc = assert(io.open(root .. "/toc.xml")):read("*a")
@@ -204,8 +219,15 @@ local function load(setup)
 	end
 	local addon = env.addon
 	addon:OnLoad()
+	if between then between(addon) end
 	env.docLoaded()
 	return addon
+end
+
+-- The client fires an event: the handler the addon registered for it, if any.
+local function fire(addon, event, ...)
+	local fn = env.handlers[event]
+	if fn then addon[fn](addon, ...) end
 end
 
 local Json -- set after the first load
@@ -228,12 +250,15 @@ end
 local function tick(ms)
 	env.now = env.now + (ms or 1000)
 	for _, t in ipairs(env.timers) do
-		t.obj[t.fn](t.obj)
+		if not t.stopped then
+			t.obj[t.fn](t.obj)
+		end
 	end
 end
 
 local function connect(addon, gm, extra)
 	local ch = env.channel
+	ch.ready = true
 	ch.obj[ch.joinFn](ch.obj, ch, 5)
 	local hello = lastRequest()
 	check(hello.op == "hello" and hello.v == 1, "hello is the first request")
@@ -361,6 +386,78 @@ tests["link: a server without the channel answers BadName: offline at once"] = f
 	local ch = env.channel
 	ch.obj[ch.joinFn](ch.obj, ch, 4)
 	check(addon.link.state == "offline", "offline on BadName")
+end
+
+tests["link: started when CharacterCreated came before the form loaded and loading is not done"] = function()
+	-- The owner's first test: ServerPlayerCreate (CharacterCreated) arrived while our form was
+	-- still loading, and IsCharacterLoaded() stays false until the loading screen is gone.
+	local addon = load(function()
+		env.characterLoaded = false
+		env.playerUnit = false
+	end, function(a)
+		fire(a, "CharacterCreated")
+	end)
+	check(env.joinPackets == 1, "the join is sent")
+	check(addon.link.state == "connecting", "connecting")
+	local wndDetail = addon.wndMain:FindChild("Footer"):FindChild("DetailText")
+	check(wndDetail.text:find("Join sent"), "the footer's details say the join went")
+	connect(addon, false)
+	check(addon.link:IsOnline(), "and online after the hello")
+	local tip = wndDetail.tooltip or ""
+	check(tip:find("Joining channel BezgelorFieldKit") and tip:find("Join result 5 %(Join%)") and tip:find("Hello sent"),
+		"its tooltip lists the steps: " .. tip)
+end
+
+tests["link: a CharacterCreated missed entirely: the link starts once the character is in"] = function()
+	local addon = load(function()
+		env.characterLoaded = false
+		env.playerUnit = false
+	end)
+	check(env.joinPackets == 0, "nothing joined while loading")
+	check(addon.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("Waiting for the character"), "the details say why")
+	tick(1000)
+	check(env.joinPackets == 0, "still loading")
+	env.characterLoaded = true
+	tick(1000)
+	check(env.joinPackets == 1, "joined on the next check after loading")
+	connect(addon, false)
+	check(addon.link:IsOnline(), "online")
+	tick(1000)
+	check(env.joinPackets == 1 and env.joins == 1, "and joined once")
+end
+
+tests["link: after a /reloadui the channel is already open: hello at once, no second join"] = function()
+	local addon = load()
+	connect(addon, false)
+	local channels = env.clientChannels
+	-- The UI reloads; the client keeps its channels.
+	local addon2 = load(function()
+		env.clientChannels = channels
+	end)
+	check(env.joinPackets == 0, "the client sends no second join")
+	check(lastRequest() and lastRequest().op == "hello", "the hello goes at once on the open channel")
+	reply({ gm = false, protocol = 1, character = "Tester", ops = {} })
+	check(addon2.link:IsOnline(), "online")
+end
+
+tests["link: the channel opened but no join result came: the hello goes on the next tick"] = function()
+	load()
+	env.channel.ready = true
+	tick(1000)
+	check(lastRequest() and lastRequest().op == "hello", "hello sent")
+end
+
+tests["link: JoinChannel failing or missing says so in the details"] = function()
+	local addon = load(function()
+		ICCommLib.JoinChannel = function() error("bad argument") end
+	end)
+	check(addon.link.state == "offline", "offline")
+	check(addon.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("JoinChannel failed: .*bad argument"), "the error is shown")
+	local addon2 = load(function()
+		ICCommLib.JoinChannel = nil
+	end)
+	check(addon2.link.state == "offline", "offline without ICCommLib.JoinChannel")
+	check(addon2.wndMain:FindChild("Footer"):FindChild("DetailText").text:find("no ICCommLib.JoinChannel"), "and says so")
 end
 
 tests["tester: quest setup sends the plan, shows each step and remembers it"] = function()
