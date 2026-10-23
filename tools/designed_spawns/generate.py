@@ -10,7 +10,9 @@ where the quest says they are, from the client's own tables:
     one receiver per quest, as any of them takes the hand-in;
   * objective targets: the objective's map markers (QuestObjective
     worldLocationsIdIndicator00-03, WorldLocation2), one per marker, a ring of
-    them around a marker when it needs several; a kill target that hides in
+    them around a marker when it needs several (an objective whose text names a
+    vehicle to board, and the ride after it with the same TargetGroup: the
+    vehicle alone, not the tour's sights the group also holds); a kill target that hides in
     another unit (the objective's targetGroupIdRewardPane names that unit too)
     beside that unit's captured spawns within the markers, one per spawn;
   * givers: the receiver location of the quest it is given after (the chain
@@ -243,8 +245,16 @@ def main():
             # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets
             real = data in creatures and not (name(data) or '').startswith('[TEMPLATE]')
             return 'kill', list(dict.fromkeys(([data] if real else members(data)) + members(tg)))
+        if t == 5 and tg != 0 and (linked_vehicles(o) or tour_groups().get(tg)):
+            # Boarding the vehicle the text names is how it is done, and the ride objective after it
+            # with the same TargetGroup is done when the ride ends (escort_routes.json `ride`): the
+            # vehicle alone stands on the marker. The rest of the TargetGroup are a tour's sights,
+            # seen from the ride; no table places them, and a ring of them on the boarding marker
+            # hid the vehicle ("Hop on Aexa's Tour Hot Rod", 18912: nine holograms round the Hot
+            # Rod, the owner's retest 2026-10-22).
+            return 'activate', linked_vehicles(o) or tour_groups()[tg]
         if t == 5 and tg != 0:
-            return 'activate', list(dict.fromkeys(named(data, tg) + members(tg) + linked_vehicles(o)))
+            return 'activate', list(dict.fromkeys(named(data, tg) + members(tg)))
         if t in ACTIVATE and named(data, tg):
             return 'activate', named(data, tg)
         if t in ACTIVATE_GROUP:
@@ -274,6 +284,20 @@ def main():
         return [cid for cid in map(int, re.findall(r'\$\(creature=(\d+)\)', text))
                 if cid in creatures and creatures[cid].get('CreationTypeEnum') in (3, 9)
                 and creatures[cid].get('unitVehicleId')]
+
+    tour_group_cache = {}
+
+    def tour_groups():
+        """TargetGroup -> the vehicles of the ActivateEntity objectives with that group whose text names a
+        vehicle (`linked_vehicles`): a tour's boarding group, which its ride objective shares."""
+        if not tour_group_cache:
+            tour_group_cache[None] = []
+            for ob in objectives.values():
+                g = ob.get('targetGroupIdRewardPane', 0)
+                if ob['type'] == 5 and g and linked_vehicles(ob):
+                    tour_group_cache.setdefault(g, [])
+                    tour_group_cache[g] = list(dict.fromkeys(tour_group_cache[g] + linked_vehicles(ob)))
+        return tour_group_cache
 
     def has_activate(cid):
         c = creatures.get(cid)
