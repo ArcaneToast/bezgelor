@@ -73,6 +73,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | `bug.retest` | | `entries` (`kind` report or bead, `report_id`, `bead_id`, `quest_id`, `about`, `state`, `status_text`, `note`, `setup`, `setup_plan`), `tester`, `teleport` | `/c bug retest` | anyone; beads and setups: quests.modify |
 | `bug.confirm` | `report_id` | `report_id`, `retest` | `/c bug confirm <n>` | anyone, own reports |
 | `bug.reopen` | `report_id`, `note` | `report_id`, `retest` | `/c bug reopen <n> <words>` | anyone, own reports |
+| `news` | `/c news` | `data`: `fixes` (`report_id`, `about`, `quest_id`, `state` `check` or `works`, `status_text`, `note`), `notes` (`id`, `title`, `body`, `date`) | `/c news` (the same lines) | anyone |
 | `why` | `about` | | `/c why <about>` | anyone |
 | `why.target` | | `target`, `details` (testers) | `/c why` with a target | anyone |
 | `why.quest` | `quest_id`? (none: the tracked quest), `objective`?, `details`? | `quest_id`, `title`, `state`, `answer`, `quest_lines`, `objectives` (`index`, `text`, `progress`, `max`, `done`, `optional`, `counts`, `waiting`, `units`, `blocked`), `known`, `where`, `details` | `/c why quest [id] [step] [details]` | anyone; details: characters.view |
@@ -163,7 +164,7 @@ the title logo, opening, saved settings), `FieldKit.xml`, `FieldKitSprites.xml` 
 loads an addon it has no setting for, so there is nothing to tick (the Addons entry of the options menu is
 greyed out until the player is in the world; docs/research/2026-10-22-addon-channel.md). Opened from the Interface
 Menu, `/fk` (`/fk bug`, `/fk quests`, `/fk why`, `/fk test`, `/fk retry`, `/fk key <letter>`) and
-Ctrl+Shift+F. The tabs are Tester, Quests and Report a bug. Until the server has answered the hello
+Ctrl+Shift+F. The tabs are Tester (testers only), Quests, Report a bug, News and Settings. Until the server has answered the hello
 the Tester tab shows disabled, its tooltip saying *Waiting for the server: testers' quest setup
 appears here once connected.*; it is enabled for an account the hello says may use it and hidden for
 the others. Other things that need the server say so in their place while it has not answered: the
@@ -282,6 +283,47 @@ for the player's words, then `bug.reopen`); for testers also the retest beads wi
 (`tp.quest`). See docs/design/bug-reports.md ("The retest queue") for when a report counts as
 fixed.
 
+### News
+
+The News tab (`News.lua`, server: `BezgelorWorld.BugReport.News`, the `news` op and `/c news`) has two
+parts, both read when the tab opens:
+
+* **Fixes you helped with** (top): the account's own reports whose fix is in the running server, the
+  retest queue's states `check` (*fixed, please check it*: *Works now* and *Still broken* as in *My
+  reports*, the same `bug.confirm` and `bug.reopen`, with the same two presses for *Still broken*) and
+  `works` (*fixed, you confirmed it works*, no buttons). An open report, a reopened one and one whose
+  fix is not in the server yet are not listed.
+* **Release notes** (below): the newest published notices of kind `release_notes` (the portal's
+  notices, `BezgelorDb.Notices`), at most five, newest first, each with its date and text as written.
+  The notices cannot hold `<`, `>` or `&`, so the text is plain.
+
+A player without the add-on sees the same content with `/c news` (the fix lines name the commands that
+answer them). The chat line at login (`BezgelorWorld.Notices`, the retest line) is unchanged.
+
+### Settings
+
+The Settings tab (`Settings.lua`) holds the add-on's own settings, saved with the account
+(`OnSave`/`OnRestore` at the account level: every character of the account shares them) and kept on this
+computer. Nothing is sent to the server. A setting is an entry in `FK.Settings.Items` (title, help, default
+and choices, each with its tooltip); the page draws one row per entry, so the next setting adds an entry and,
+when it acts on the client, its check (`OnSettingChoice`).
+
+The first setting, **Welcome window**, chooses when the client's WelcomeWindow add-on opens its splash when a
+character is created: *Always*, *Only when a daily reward is waiting* (the default) or *Never*. The add-on
+does not replace WelcomeWindow. It wraps the instance's `OnCharacterCreated` (`Apollo.GetAddon`), as the
+quest tracker's menu is wrapped (Tracker.lua): when the setting says no, the wrapper does not call the
+original; the daily reward is asked through `AccountItemLib.GetDailyLoginRewardsAvailable` (the call
+WelcomeWindow's own Overview uses, read through `pcall`: a failure means no reward). CharacterCreated can
+come before this add-on has loaded, so the window is also closed when it is open and the setting says no
+(`WelcomeApply`, on load, on CharacterCreated and when the setting changes). When WelcomeWindow is absent,
+or its handler is not a function, nothing is hooked. When another add-on has replaced the handler since,
+the hook is left alone.
+
+What the code assumes and the client has not confirmed (see the checklist): the handler is looked up on the
+instance when the event fires (the same assumption the quest-tracker hooks make); the window is the
+instance's `wndMain`; `GetDailyLoginRewardsAvailable` returns a count; the reward count is already known
+when CharacterCreated fires.
+
 ### The title logo
 
 Our logo (`apps/bezgelor_portal/priv/static/images/bezgelor_logotype_b_squash.png`, our own art)
@@ -352,6 +394,15 @@ page's own explanation stays where it was, the line under its title (`QuestsHint
 
 * `apps/bezgelor_protocol/test/client_oracle/ic_comm_packets_test.exs`: every server ICComm message
   through the client's parser; `test/packets/world/ic_comm_packets_test.exs`: the readers.
+* `apps/bezgelor_world/test/field_kit/news_test.exs`: the News data (deployed fixes to check and confirmed;
+  open, reopened and not-yet-deployed ones left out; published release notes only, newest first, at most
+  five, a draft or a community notice left out), the chat lines, and the `news` op for a player and in
+  `hello`.
+* `addons/test/field_kit_test.lua` (run by the portal test with `lua5.1`): the settings (defaults, account
+  level, bad values), the Welcome window hook (absent, each setting, a reward waiting or not, already open,
+  a handler another add-on replaced, a reward check that fails), the News tab (the request, Works now,
+  Still broken with its words, a refused answer), the five tabs and the Settings page, `/fk news`
+  and `/fk settings`. These run against stand-ins: they show the add-on's own logic, not the client.
 * `apps/bezgelor_world/test/field_kit/`: the protocol, each request type, permission refusals and their
   audit entries, malformed input, the channel handler (join, other names, throttling, NotJoined) and
   pushes; `test/quest_setup_test.exs`: `/c quest setup` and `/c quest info`;
@@ -477,3 +528,53 @@ The title logo, tooltips, the quest tracker, why, known issues and fixes to chec
     sync. *My reports* lists it with its note, *Set it up* (the quest reset, given, you at its giver)
     and *Teleport there*. A player account does not see it. `/c bug retest` lists the same with the
     typed setup.
+
+## In-game checklist: Settings and News (add-on 1.1.0)
+
+Not yet run in the client. Each step says what should happen; a step that differs is a finding, with the
+client's own message if there is one. Items marked **(client)** are assumptions the client has not confirmed
+(see *Settings*); the server side of every item is tested (`news_test.exs`, `requests_test.exs`, the Lua
+tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
+
+20. **Tabs.** Open the window (Esc, Addons, or `/fk`). A player sees *Quests, Report a bug, News, Settings*
+    in that order, each in the stock tab art (left end, middle, right end); a Game Master sees *Tester* first.
+    Hover each: a tooltip at the cursor (*News*: the fixes you helped with and the latest release notes;
+    *Settings*: saved for this account on this computer).
+21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page's first line
+    is *Fixes to the problems you reported, and the latest release notes.*; under *Fixes you helped with* the
+    report reads `<n>. '<quest>': fixed, please check it` with *Works now* and *Still broken*. Press
+    *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page's top line says
+    *Thank you!*, and the *My reports* banner count drops. Chat `/c bug list` shows the report as confirmed.
+22. **News, still broken.** On another fixed report press *Still broken*: a box opens under the row, and the
+    button now reads *Send*. Press *Send* with the box empty: *Please add a few words about what still
+    happens.* Type words and press *Send*: the top line says *Reopened. Thank you.*, the row disappears,
+    and `/c bug list` shows it reopened with your words.
+23. **News, release notes.** In the portal (Notices), publish a notice of kind *Release notes* with a title,
+    a short plain body and a date: *News* lists it under *Release notes* with its date and text, newest first,
+    and a draft or a *Community* notice is not listed. `/c news` in chat shows the same notes as lines.
+24. **News, nothing to show.** A player with no fixed reports and no notes: *None are waiting.* and
+    *No release notes yet.* appear in place of the two lists.
+25. **Settings page.** Open *Settings*: one row, *Welcome window*, with its help line and three choices
+    (*Always*, *Only when a daily reward is waiting*, *Never*); the default is checked. Hover each choice:
+    its tooltip. Pick *Never*: the other two unchecked. Close and reopen the window: *Never* is still picked.
+    Log out and in on the same account: still *Never*; on another character of the same account: still
+    *Never*. (Saved on this computer only: a second computer shows the default.)
+26. **Welcome window, Always.** Pick *Always*. Log in to a character (or create one): the Welcome window
+    opens. **(client)** The window's name and the order of the hook are assumed; if it does not open, or
+    opens twice, note which.
+27. **Welcome window, daily (the default).** Pick *Only when a daily reward is waiting*. On an account with
+    a daily login reward to claim: the window opens at login. With none waiting: it does not open. **(client)**
+    Whether the reward count is known at the moment the character is created: a window that is shut although a
+    reward waits is the sign that it is not yet.
+28. **Welcome window, Never.** Pick *Never*, log in: the window does not open. Open it from the client's own
+    menu (the Welcome entry, if your client has one): it still opens by hand. **(client)**
+29. **Welcome window, already open.** With *Never*, log in on a character where the window opened before the
+    Field Kit loaded (a second character, or a slow load): it is closed by the time the world is shown.
+30. **Without WelcomeWindow.** Disable or remove WelcomeWindow (`%APPDATA%\NCSOFT\WildStar\Addons`, move its
+    folder out, log in): the Field Kit loads, the Settings page still works, and no error is shown.
+    Its error dialog or chat line means a finding.
+31. **Tooltips and layout.** Every control of the two new pages has a tooltip at the cursor. Check the layout
+    at the window's default size and after moving it: the release-note rows show their text whole (each
+    row is a fixed height: a long note that is cut off is a finding, with its length); the fix rows' box
+    and buttons do not overlap.
+

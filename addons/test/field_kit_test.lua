@@ -117,6 +117,7 @@ function Wnd:SetAnchorPoints(l, t, r, b) self.points = { l, t, r, b } end
 function Wnd:GetMouse() return env.mouse end
 function Wnd:SetSprite(s) self.sprite = s end
 function Wnd:SetTooltip(s) self.tooltip = s end
+function Wnd:ChangeArt(s) self.art = s end
 function Wnd:IsValid() return true end
 
 -- Our forms as FieldKit.xml defines them: each Form and its Controls, nested, with their attributes.
@@ -577,7 +578,7 @@ tests["tabs: every tab button has a tooltip at the cursor"] = function()
 			check(tag:find('TooltipType="OnCursor"') ~= nil, strName .. " shows it at the cursor")
 		end
 	end
-	check(nTabs == 3, "three tabs: " .. nTabs)
+	check(nTabs == 5, "five tabs: " .. nTabs)
 end
 
 tests["link: joins the channel, says hello, goes online; a player sees only the bug page"] = function()
@@ -1321,11 +1322,11 @@ tests["tabs: a player has Quests and Report a bug; a tester also Tester"] = func
 	local addon = load()
 	connect(addon, false)
 	local quests, bug = addon.wndMain:FindChild("TabQuests"), addon.wndMain:FindChild("TabBug")
-	check(quests.points[1] == 0 and quests.points[3] == 0.5 and bug.points[1] == 0.5, "two tabs, side by side")
+	check(quests.points[1] == 0 and quests.points[3] == 0.25 and bug.points[1] == 0.25, "four tabs side by side, Quests and Report a bug first")
 	local gm = load()
 	connect(gm, true)
 	local tester = gm.wndMain:FindChild("TabTester")
-	check(tester.shown and tester.points[3] > 0.3 and tester.points[3] < 0.34, "three tabs for a tester")
+	check(tester.shown and tester.points[3] == 0.2, "five tabs for a tester, Tester first")
 end
 
 -- A quest object the client could hand us that lacks a method: our code fails on it, in a file of
@@ -1354,7 +1355,7 @@ tests["errors: an error in a client callback is caught, shown on the status line
 	check(#caughtErrors == 1 and caughtErrors[1]:find("Tester%.lua:%d+"), "it is printed to the Debug channel")
 	local req = lastOf("client.error")
 	check(req ~= nil, "it is sent to the server")
-	check(req.args.version == "1.0.1" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
+	check(req.args.version == "1.1.0" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
 	check(req.args.where:find("^Tester%.lua:%d+$") and req.args.step == "OnQuestLogChanged", "where, and the step")
 	check(req.args.stack:find("TesterQuestsInLog") and req.args.debug == true, "and the stack")
 	answer(req, { report_id = 77 })
@@ -1503,6 +1504,222 @@ tests["stand-ins: FindChild finds what our form has, and nothing else"] = functi
 	check(addon.wndMain:FindChild("StatusText") ~= nil, "a window deep in the form")
 	check(addon.wndMain:FindChild("NoSuchWindow") == nil, "a name the form does not have is nil")
 	check(addon.wndQuests:FindChild("StatusText") == nil, "nor one outside the window searched")
+end
+
+-----------------------------------------------------------------------------------------------
+-- Settings, the Welcome window, the News tab and the five tabs (Settings.lua, News.lua)
+-----------------------------------------------------------------------------------------------
+
+tests["settings: the Welcome window is daily by default, saved for the account, and a bad value is ignored"] = function()
+	local addon = load()
+	check(addon:SettingGet("welcome") == "daily", "the default is only when a daily reward is waiting")
+	check(addon:SettingSet("welcome", "never") and addon:SettingGet("welcome") == "never", "a choice is kept")
+	check(not addon:SettingSet("welcome", "sometimes") and addon:SettingGet("welcome") == "never", "a value that is not a choice is refused")
+	check(not addon:SettingSet("no_such_setting", "x"), "an unknown setting is refused")
+	local saved = addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Account)
+	check(saved.tSettings and saved.tSettings.welcome == "never", "saved at the account level")
+	check(addon:OnSave(GameLib.CodeEnumAddonSaveLevel.Character).tSettings == nil, "not saved per character")
+
+	local addon2 = load()
+	addon2:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, saved)
+	check(addon2:SettingGet("welcome") == "never", "restored")
+	addon2:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, { tSettings = { welcome = "bogus" } })
+	check(addon2:SettingGet("welcome") == "never", "a bad saved value keeps the one there")
+	local addon3 = load()
+	addon3:OnRestore(GameLib.CodeEnumAddonSaveLevel.Account, { tSettings = { welcome = "bogus" } })
+	check(addon3:SettingGet("welcome") == "daily", "a bad saved value on a fresh load gives the default")
+end
+
+-- A stand-in for WelcomeWindow: its CharacterCreated handler opens its window (wndMain).
+local function stockWelcome()
+	local welcome = { wndMain = newWnd("WelcomeWindow", nil), opened = 0 }
+	welcome.wndMain:Show(false)
+	function welcome:OnCharacterCreated()
+		self.opened = self.opened + 1
+		self.wndMain:Show(true)
+	end
+	return welcome
+end
+
+tests["welcome window: no WelcomeWindow add-on, nothing is hooked and nothing fails"] = function()
+	local addon = load()
+	check(addon:WelcomeHook() == false, "no hook")
+	fire(addon, "CharacterCreated")
+	check(addon.tWelcomeWrapper == nil, "still nothing hooked")
+end
+
+tests["welcome window: the setting decides whether it opens when a character is created"] = function()
+	local welcome, rewards = stockWelcome(), 0
+	AccountItemLib = { GetDailyLoginRewardsAvailable = function() return rewards end }
+	local addon = load(function() env.stock.WelcomeWindow = welcome end)
+	fire(addon, "CharacterCreated")
+	check(addon.tWelcomeWrapper ~= nil and welcome.OnCharacterCreated == addon.tWelcomeWrapper, "hooked on the instance")
+
+	-- daily (the default): no reward, no window
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 0, "daily, no reward: not opened")
+	rewards = 2
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 1, "daily, a reward waiting: opened")
+
+	addon:SettingSet("welcome", "never")
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 1, "never: not opened")
+
+	addon:SettingSet("welcome", "always")
+	rewards = 0
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 2, "always: opened with no reward too")
+end
+
+tests["welcome window: already open when the setting says no, it is closed; a replaced hook is left alone"] = function()
+	local welcome = stockWelcome()
+	AccountItemLib = { GetDailyLoginRewardsAvailable = function() return 0 end }
+	welcome.wndMain:Show(true) -- opened before this add-on loaded (CharacterCreated came first)
+	local addon = load(function() env.stock.WelcomeWindow = welcome end)
+	addon:SettingSet("welcome", "never")
+	check(addon:WelcomeHook() == true, "hooked")
+	addon:WelcomeApply()
+	check(welcome.wndMain:IsShown() == false, "closed")
+
+	local other = 0
+	welcome.OnCharacterCreated = function() other = other + 1 end
+	check(addon:WelcomeHook() == false, "another add-on replaced the handler: not ours to hook again")
+	welcome.OnCharacterCreated(welcome)
+	check(other == 1, "their handler runs")
+end
+
+tests["welcome window: a broken daily-reward check means no reward, and nothing reaches the client"] = function()
+	local welcome = stockWelcome()
+	AccountItemLib = { GetDailyLoginRewardsAvailable = function() error("no such call") end }
+	local addon = load(function() env.stock.WelcomeWindow = welcome end)
+	addon:WelcomeHook()
+	welcome.OnCharacterCreated(welcome)
+	check(welcome.opened == 0, "treated as no reward")
+end
+
+tests["news: the tab asks for the news; fixes to check have Works now and Still broken; release notes follow"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local req = lastOf("news")
+	check(req and req.op == "news", "the news request was sent")
+	answer(req, {
+		fixes = {
+			{ report_id = 7, about = "'Reporting for Duty'", quest_id = 3480, state = "check", status_text = "fixed, please check it" },
+			{ report_id = 9, about = "a door", state = "works", status_text = "fixed, you confirmed it works" },
+		},
+		notes = { { id = 1, title = "Patch 1.1", body = "Shiny things.", date = "2026-10-20" } },
+	})
+	local list = addon.wndNews:FindChild("NewsList")
+	local rows = list.children
+	local fixRows = {}
+	for _, row in ipairs(rows) do
+		if row.name == "NewsFixRow" or (row.kids and row.kids.NewsFixHead) then fixRows[#fixRows + 1] = row end
+	end
+	check(#fixRows == 2, "a row per fix: " .. #fixRows)
+	check(fixRows[1]:FindChild("WorksBtn"):IsShown() and fixRows[1]:FindChild("BrokenBtn"):IsShown(), "a fix to check has both answers")
+	check(not fixRows[2]:FindChild("WorksBtn"):IsShown() and not fixRows[2]:FindChild("BrokenBtn"):IsShown(), "a confirmed one has none")
+	check(string.find(fixRows[1]:FindChild("NewsFixHead").text, "'Reporting for Duty'", 1, true), "the fix's name")
+	local noteText = table.concat((function()
+		local t = {}
+		for _, row in ipairs(rows) do
+			if row.kids and row.kids.NoteBody then t[#t + 1] = row:FindChild("NoteBody").text end
+		end
+		return t
+	end)(), "|")
+	check(noteText == "Shiny things.", "the release note's body: " .. noteText)
+	check(addon.nRetestWaiting == 1, "the banner count follows the fixes to check")
+end
+
+tests["news: Works now confirms the fix and draws the list again; Still broken asks for words first"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	answer(lastOf("news"), { fixes = { { report_id = 7, about = "x", state = "check", status_text = "fixed, please check it" } }, notes = {} })
+	local row
+	for _, r in ipairs(addon.wndNews:FindChild("NewsList").children) do
+		if r.kids and r.kids.NewsFixHead then row = r end
+	end
+	addon:OnNewsWorks(nil, row:FindChild("WorksBtn"))
+	local sent = lastOf("bug.confirm")
+	check(sent and sent.args and sent.args.report_id == 7, "bug.confirm for report 7")
+	answer(sent, {}, { "Thank you! Confirmed." })
+	local asked = 0
+	for _, r in ipairs(requests()) do
+		if r.op == "news" then asked = asked + 1 end
+	end
+	check(asked == 2, "the list is asked for again after the answer")
+	check(addon.strNewsMessage == "Thank you! Confirmed.", "the answer is kept for the page")
+
+	-- Still broken: the first press opens the box, the second needs words, then reopens with them
+	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
+	check(row:FindChild("NoteBox"):IsShown(), "the box opens")
+	local before = #requests()
+	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
+	check(lastOf("bug.reopen") == nil or #requests() == before, "no words, nothing sent")
+	row:FindChild("NoteBox"):SetText("it still loops")
+	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
+	local reopen = lastOf("bug.reopen")
+	check(reopen and reopen.args.report_id == 7 and reopen.args.note == "it still loops", "bug.reopen with the words")
+end
+
+tests["news: a refused answer is shown on the page"] = function()
+	local addon = load()
+	connect(addon, false)
+	addon:OnTabNews()
+	local req = lastOf("news")
+	serverSays({ v = 1, re = req.id, ok = false, error = { code = "failed", message = "The news is closed." } })
+	check(string.find(addon.wndNews:FindChild("NewsHint").text, "The news is closed.", 1, true), "the message is on the page")
+end
+
+tests["tabs: a tester sees five tabs, a player four; the Settings page shows the choice of the setting"] = function()
+	local addon = load()
+	connect(addon, true)
+	check(addon.wndMain:FindChild("TabTester"):IsShown(), "a tester sees the Tester tab")
+	check(addon.wndMain:FindChild("TabSettings").points[1] == 0.8 and addon.wndMain:FindChild("TabSettings").points[3] == 1,
+		"the fifth tab at the end")
+	check(addon.wndMain:FindChild("TabNews").points[1] == 0.6, "the News tab before it")
+
+	local player = load()
+	connect(player, false)
+	check(not player.wndMain:FindChild("TabTester"):IsShown(), "a player has no Tester tab")
+	check(player.wndMain:FindChild("TabSettings").points[1] == 0.75, "four tabs: Settings is the fourth")
+	player:ShowPage("settings")
+	check(player.wndSettings:IsShown() and not player.wndBug:IsShown(), "the Settings page shows")
+	local choices = {}
+	for _, row in ipairs(player.wndSettings:FindChild("SettingsList").children) do
+		for i = 1, 3 do
+			local c = row:FindChild("Choice" .. i)
+			if c:IsShown() then choices[#choices + 1] = c end
+		end
+	end
+	check(#choices == 3, "three choices")
+	local checked
+	for _, c in ipairs(choices) do
+		if c:IsChecked() then checked = c:GetData().value end
+	end
+	check(checked == "daily", "the default is checked: " .. tostring(checked))
+	player:OnSettingChoice(nil, choices[3])
+	check(player:SettingGet("welcome") == "never", "picked")
+	-- the page is drawn again: the new buttons show the new choice
+	local now = {}
+	for _, row in ipairs(player.wndSettings:FindChild("SettingsList").children) do
+		for i = 1, 3 do
+			local c = row:FindChild("Choice" .. i)
+			if c:IsShown() then now[#now + 1] = c end
+		end
+	end
+	check(now[3]:IsChecked() and not now[1]:IsChecked() and not now[2]:IsChecked(), "picking one unchecks the rest")
+end
+
+tests["slash: /fk news and /fk settings open their pages"] = function()
+	local addon = load()
+	connect(addon, false)
+	clientCalls(addon, "OnSlashCommand", "fk", "news")
+	check(addon.strPage == "news" and addon.wndNews:IsShown(), "news")
+	clientCalls(addon, "OnSlashCommand", "fk", "settings")
+	check(addon.strPage == "settings" and addon.wndSettings:IsShown(), "settings")
 end
 
 -----------------------------------------------------------------------------------------------

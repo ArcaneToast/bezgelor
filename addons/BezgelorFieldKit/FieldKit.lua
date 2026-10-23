@@ -78,6 +78,8 @@ function FieldKit:OnDocLoaded()
 	self.wndTester = self.wndMain:FindChild("TesterPage")
 	self.wndBug = self.wndMain:FindChild("BugPage")
 	self.wndQuests = self.wndMain:FindChild("QuestsPage")
+	self.wndNews = self.wndMain:FindChild("NewsPage")
+	self.wndSettings = self.wndMain:FindChild("SettingsPage")
 
 	for _, strCommand in ipairs(Config.SlashCommands) do
 		Apollo.RegisterSlashCommand(strCommand, "OnSlashCommand", self)
@@ -105,6 +107,10 @@ function FieldKit:OnDocLoaded()
 	Errors.Call("OnDocLoaded: WizardInit", self.WizardInit, self)
 	Errors.Call("OnDocLoaded: QuestsInit", self.QuestsInit, self)
 	Errors.Call("OnDocLoaded: TrackerInit", self.TrackerInit, self)
+	Errors.Call("OnDocLoaded: NewsInit", self.NewsInit, self)
+	Errors.Call("OnDocLoaded: SettingsInit", self.SettingsInit, self)
+	Errors.Call("OnDocLoaded: WelcomeWindow", self.WelcomeHook, self)
+	Errors.Call("OnDocLoaded: WelcomeWindow applied", self.WelcomeApply, self)
 	Errors.Call("OnDocLoaded: LogoInit", self.LogoInit, self)
 	Errors.Call("OnDocLoaded: ShowPage", self.ShowPage, self, "bug")
 	self:OnLinkStatus("connecting")
@@ -162,6 +168,9 @@ function FieldKit:OnCharacterCreated()
 	end
 	-- The stock tracker and menus may have loaded after us.
 	self:TrackerHook()
+	-- The Welcome window may be open already (it opens on this same event, possibly first).
+	FK.Errors.Call("OnCharacterCreated: WelcomeWindow", self.WelcomeHook, self)
+	FK.Errors.Call("OnCharacterCreated: WelcomeWindow applied", self.WelcomeApply, self)
 end
 
 function FieldKit:OnInterfaceMenuListHasLoaded()
@@ -184,7 +193,7 @@ function FieldKit:OnSave(eLevel)
 	elseif eLevel == GameLib.CodeEnumAddonSaveLevel.Account then
 		local tLocation = self.wndMain and self.wndMain:GetLocation():ToTable() or self.tLocation
 		-- Errors not yet sent (Errors.lua), for the next hello the server answers.
-		return { tLocation = tLocation, strHotkey = self.strHotkey, tErrors = FK.Errors.Save(), nVersion = 1 }
+		return { tLocation = tLocation, strHotkey = self.strHotkey, tErrors = FK.Errors.Save(), tSettings = self:SettingsSave(), nVersion = 1 }
 	end
 end
 
@@ -206,6 +215,10 @@ function FieldKit:OnRestore(eLevel, tData)
 			self.strHotkey = tData.strHotkey
 		end
 		FK.Errors.Restore(tData.tErrors)
+		self:SettingsRestore(tData.tSettings)
+		if self.wndSettings then
+			self:SettingsDraw()
+		end
 	end
 end
 
@@ -227,6 +240,10 @@ function FieldKit:OnSlashCommand(strCommand, strArgs)
 		self:QuestsWhyTarget()
 	elseif strWord == "test" or strWord == "tester" then
 		self:Open("tester")
+	elseif strWord == "news" then
+		self:Open("news")
+	elseif strWord == "settings" or strWord == "set" then
+		self:Open("settings")
 	elseif strWord == "retry" then
 		self.tShownError = nil
 		self.link:Retry()
@@ -301,29 +318,45 @@ function FieldKit:ShowPage(strPage)
 	self.wndTester:Show(strPage == "tester")
 	self.wndQuests:Show(strPage == "quests")
 	self.wndBug:Show(strPage == "bug")
+	self.wndNews:Show(strPage == "news")
+	self.wndSettings:Show(strPage == "settings")
 	self.wndMain:FindChild("TabTester"):SetCheck(strPage == "tester")
 	self.wndMain:FindChild("TabQuests"):SetCheck(strPage == "quests")
 	self.wndMain:FindChild("TabBug"):SetCheck(strPage == "bug")
+	self.wndMain:FindChild("TabNews"):SetCheck(strPage == "news")
+	self.wndMain:FindChild("TabSettings"):SetCheck(strPage == "settings")
 	if strPage == "quests" then
 		self:QuestsDrawList()
+	elseif strPage == "news" then
+		-- A fresh list each time the tab opens: a message from an earlier answer is not kept.
+		self.strNewsMessage = nil
+		self:NewsOpen()
 	end
 end
 
 local kstrTesterWaiting = "Waiting for the server: testers' quest setup appears here once connected."
 local kstrTesterTip = "Testers: set a quest up (reset, level, add, go to its giver) and the quick actions"
 
--- The tabs side by side: Tester, Quests, Report a bug. The Tester tab shows, disabled and saying
--- why, until the server has answered; it stays for testers and goes for everyone else.
+-- The tabs side by side: Tester, Quests, Report a bug, News, Settings. The Tester tab shows,
+-- disabled and saying why, until the server has answered; it stays for testers and goes for
+-- everyone else.
+local kstrTabArt = { first = "BK3:btnMetal_TabMainLeft", middle = "BK3:btnMetal_TabMainMid", last = "BK3:btnMetal_TabMainRight" }
+
 function FieldKit:LayoutTabs(strAccess)
 	local bTesterTab = strAccess ~= "denied"
-	local tTabs = bTesterTab and { "TabTester", "TabQuests", "TabBug" } or { "TabQuests", "TabBug" }
+	local tTabs = { "TabQuests", "TabBug", "TabNews", "TabSettings" }
+	if bTesterTab then
+		table.insert(tTabs, 1, "TabTester")
+	end
 	local nCount = #tTabs
 	local wndWait = self.wndMain:FindChild("TabTesterWaiting")
 	for i, strName in ipairs(tTabs) do
 		local tPoints = { (i - 1) / nCount, 0, i / nCount, 0 }
 		local tOffsets = { i == 1 and 24 or 0, 100, i == nCount and -24 or 0, 136 }
-		self.wndMain:FindChild(strName):SetAnchorPoints(unpack(tPoints))
-		self.wndMain:FindChild(strName):SetAnchorOffsets(unpack(tOffsets))
+		local wndTab = self.wndMain:FindChild(strName)
+		wndTab:SetAnchorPoints(unpack(tPoints))
+		wndTab:SetAnchorOffsets(unpack(tOffsets))
+		wndTab:ChangeArt(i == 1 and kstrTabArt.first or (i == nCount and kstrTabArt.last or kstrTabArt.middle))
 		if strName == "TabTester" then
 			-- Behind the tab: a disabled button may not show its own tooltip.
 			wndWait:SetAnchorPoints(unpack(tPoints))
@@ -345,6 +378,16 @@ end
 function FieldKit:OnTabBug()
 	self.bPageChosen = true
 	self:ShowPage("bug")
+end
+
+function FieldKit:OnTabNews()
+	self.bPageChosen = true
+	self:ShowPage("news")
+end
+
+function FieldKit:OnTabSettings()
+	self.bPageChosen = true
+	self:ShowPage("settings")
 end
 
 -----------------------------------------------------------------------------------------------
