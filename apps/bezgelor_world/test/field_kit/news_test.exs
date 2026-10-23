@@ -162,6 +162,102 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
            ]
   end
 
+  # A fixed report with the given fields, deployed (fixed a day ago).
+  defp fixed_with(account, character, attrs) do
+    {:ok, r} =
+      BugReports.create(
+        Map.merge(
+          %{
+            account_id: account.id,
+            character_id: character.id,
+            source: "field_kit",
+            area: "other",
+            description: "x",
+            context: %{}
+          },
+          attrs
+        )
+      )
+
+    {:ok, r} =
+      BugReports.update(r, %{
+        status: "fixed",
+        bead_id: "bz-f#{r.id}",
+        fixed_at: DateTime.add(DateTime.utc_now(), -86_400, :second)
+      })
+
+    r
+  end
+
+  test "the fix rows say what was written, what it was about and when it was filed", %{
+    account: account,
+    character: character,
+    state: state
+  } do
+    today = DateTime.to_date(DateTime.utc_now()) |> Date.to_iso8601()
+    long = String.duplicate("the Darkspur Smuggler did not count ", 12)
+
+    ability =
+      fixed_with(account, character, %{
+        area: "combat",
+        ability_id: 3,
+        description: "Martin Fury keeps hitting"
+      })
+
+    creature =
+      fixed_with(account, character, %{area: "npc", target_creature_id: 55, description: long})
+
+    quest =
+      fixed_with(account, character, %{
+        area: "quest",
+        quest_id: 3480,
+        context: %{"quest" => %{"title" => "Reporting for Duty"}},
+        description: "  "
+      })
+
+    {:ok, _} =
+      BugReports.update(creature, %{reply_note: "Fixed in the next update."})
+
+    entries = Map.new(News.data(state.session_data).fixes, &{&1.report_id, &1})
+
+    a = entries[ability.id]
+    assert a.target == "Martin Fury"
+    assert a.about == "'Martin Fury'"
+    assert a.category == "Combat or an ability"
+    assert a.description == "Martin Fury keeps hitting"
+    assert a.filed == today
+    assert a.note == nil
+
+    c = entries[creature.id]
+    assert c.target == "Darkspur Smuggler"
+    assert c.category == "A character in the world (NPC or creature)"
+    assert String.length(c.description) == 400
+    assert String.ends_with?(c.description, "...")
+    assert String.starts_with?(c.description, "the Darkspur Smuggler did not count")
+    assert c.note == "Fixed in the next update."
+
+    q = entries[quest.id]
+    assert q.target == "Reporting for Duty"
+    assert q.description == nil
+    assert q.category == "Quest"
+  end
+
+  test "the chat lines show the same facts, and say so when nothing was written", %{
+    account: account,
+    character: character,
+    state: state
+  } do
+    r = fixed_with(account, character, %{area: "npc", target_creature_id: 55, description: ""})
+    {:ok, _} = BugReports.update(r, %{reply_note: "Thanks, it is fixed."})
+
+    lines = News.chat_lines(state.session_data)
+    assert Enum.any?(lines, &(&1 =~ "#{r.id}. 'Darkspur Smuggler': fixed, please check it"))
+    assert "     Category: A character in the world (NPC or creature)" in lines
+    assert "     You wrote: (no description)" in lines
+    assert "     Filed #{DateTime.to_date(DateTime.utc_now()) |> Date.to_iso8601()}" in lines
+    assert "     We said: Thanks, it is fixed." in lines
+  end
+
   test "the news op answers the same as the chat command, for everyone, and is in hello", %{
     account: account,
     character: character,

@@ -222,6 +222,56 @@ defmodule BezgelorWorld.BugReport.RetestTest do
       assert "   Set up: /c quest setup 7 reset level add go" in tester
     end
 
+    test "/c bug list and Chat.recent: open and fixed reports carry what was written, the target and the date",
+         ctx do
+      today = DateTime.to_date(DateTime.utc_now()) |> Date.to_iso8601()
+
+      {:ok, ability} =
+        Reports.file(
+          ctx.session,
+          %{area: :combat, ability_id: 3, description: "Martin Fury hits twice"},
+          now: DateTime.add(DateTime.utc_now(), 10_000, :second)
+        )
+
+      {:ok, _} = BugReports.update(ability, %{status: "filed", bead_id: "bz-ab"})
+
+      {:ok, creature} =
+        BugReports.create(%{
+          account_id: ctx.account.id,
+          character_id: ctx.character.id,
+          source: "chat",
+          area: "npc",
+          target_creature_id: 55,
+          description: "The smuggler stands in the wall",
+          context: %{}
+        })
+
+      {:ok, creature} =
+        BugReports.update(creature, %{
+          status: "confirmed",
+          bead_id: "bz-cr",
+          reply_note: "We are looking at it."
+        })
+
+      by_id = Map.new(Chat.recent(ctx.session, 5, retest: deploy()), &{&1.id, &1})
+      a = by_id[ability.id]
+      assert a.target == "Martin Fury"
+      assert a.category == "Combat or an ability"
+      assert a.description == "Martin Fury hits twice"
+      assert a.filed == today
+      assert a.note == nil
+      c = by_id[creature.id]
+      assert c.target == "Darkspur Smuggler"
+      assert c.note == "We are looking at it."
+
+      {lines, _} = Chat.run("list", ctx.session, retest: deploy())
+      assert "#{ability.id}. Combat or an ability: with the developers" in lines
+      assert "   Category: Combat or an ability" in lines
+      assert "   You wrote: \"Martin Fury hits twice\"" in lines
+      assert "   We said: We are looking at it." in lines
+      assert "   You wrote: \"The smuggler stands in the wall\"" in lines
+    end
+
     test "nothing to retest says so", ctx do
       assert {["Nothing waits for a retest."], _} =
                Chat.run("retest", ctx.session, tester?: false)

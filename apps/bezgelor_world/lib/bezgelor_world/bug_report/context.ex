@@ -473,9 +473,11 @@ defmodule BezgelorWorld.BugReport.Context do
 
   defp distance_to(_player, _position), do: nil
 
-  defp creature_name(nil), do: nil
+  @doc "A creature's name from the client data (its localized name), or nil."
+  @spec creature_name(integer() | nil) :: String.t() | nil
+  def creature_name(nil), do: nil
 
-  defp creature_name(creature_id) do
+  def creature_name(creature_id) do
     with {:ok, creature} <- BezgelorData.get_creature(creature_id),
          id when is_integer(id) and id > 0 <-
            Map.get(creature, :localizedTextIdName) || Map.get(creature, :name_text_id),

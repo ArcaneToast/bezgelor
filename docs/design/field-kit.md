@@ -77,11 +77,11 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | `client.error` | `message`, `where`?, `stack`?, `step`?, `version`?, `count`?, `debug`?, `restored`?, `trimmed`? (ignored by the server) | `report_id` | (none) | anyone |
 | `bug.context` | | `quests`, `abilities`, `target` (what `/c bug` would offer) | `/c bug` | anyone |
 | `bug.submit` | `area`, `issue`?, `quest_id`?, `unit_id`?, `ability_id`?, `objective`?, `origin`?, `description` | `report_id`, `status`, `status_text` | `/c bug` | anyone |
-| `bug.status` | | `reports` (each with `quest_id` and `retest`) | `/c bug status` | anyone |
-| `bug.retest` | | `entries` (`kind` report or bead, `report_id`, `bead_id`, `quest_id`, `about`, `state`, `status_text`, `note`, `setup`, `setup_plan`), `tester`, `teleport` | `/c bug retest` | anyone; beads and setups: quests.modify |
+| `bug.status` | | `reports` (each with `id`, `summary`, `quest_id`, `status`, `status_text`, `retest`, `filed_at`, and the facts below) | `/c bug status` | anyone |
+| `bug.retest` | | `entries` (`kind` report or bead, `report_id`, `bead_id`, `quest_id`, `about`, `state`, `status_text`, `note`, `setup`, `setup_plan`; a report also has the facts below), `tester`, `teleport` | `/c bug retest` | anyone; beads and setups: quests.modify |
 | `bug.confirm` | `report_id` | `report_id`, `retest` | `/c bug confirm <n>` | anyone, own reports |
 | `bug.reopen` | `report_id`, `note` | `report_id`, `retest` | `/c bug reopen <n> <words>` | anyone, own reports |
-| `news` | `/c news` | `data`: `fixes` (`report_id`, `about`, `quest_id`, `state` `check` or `works`, `status_text`, `note`), `notes` (`id`, `title`, `body`, `date`) | `/c news` (the same lines) | anyone |
+| `news` | `/c news` | `data`: `fixes` (`report_id`, `about`, `quest_id`, `state` `check` or `works`, `status_text`, `note`, and the facts below), `notes` (`id`, `title`, `body`, `date`) | `/c news` (the same lines) | anyone |
 | `why` | `about` | | `/c why <about>` | anyone |
 | `why.target` | | `target`, `details` (testers) | `/c why` with a target | anyone |
 | `why.quest` | `quest_id`? (none: the tracked quest), `objective`?, `details`? | `quest_id`, `title`, `state`, `answer`, `quest_lines`, `objectives` (`index`, `text`, `progress`, `max`, `done`, `optional`, `counts`, `waiting`, `units`, `blocked`), `known`, `where`, `details` | `/c why quest [id] [step] [details]` | anyone; details: characters.view |
@@ -109,6 +109,23 @@ Pushes:
 `Quest:GetVisibleObjectiveData`, the server's objective index). `origin` (`tracker`, `wizard`,
 `target`, `why`) says where a report was started; with `tracker` or `why` the server files its
 own why answer for that quest and step in the report's context, never text from the add-on.
+
+The report rows (`bug.status`, `bug.retest`, `news`) carry the same facts as the chat lines, so a
+player can recall what they reported (`BezgelorWorld.BugReport.Chat.facts/1`, one map per report):
+
+* `target`: the quest title, else the creature's name (`target_creature_id`), else the ability's name
+  (`ability_id`), from the client data; nil when none is known. A quest report with no title of its own
+  is named by its quest.
+* `category`: the area's label (*A character in the world (NPC or creature)*), then the client
+  subcategory's and the problem's, joined with " - ".
+* `description`: the report's own text, trimmed, control characters as spaces, at most 400 characters
+  (cut to 397 and "..."); nil when the player wrote nothing.
+* `filed`: the date filed, ISO 8601 (`YYYY-MM-DD`).
+* `note`: the staff reply (`reply_note`, the bead's `Reply to player:`), nil until there is one.
+
+Only the account's own reports are ever returned. The same facts print as chat lines under each report
+(`You wrote:`, `Filed`, `We said:`, and `Category:` when a target names the report), in `/c bug list`,
+`/c bug retest` and `/c news`.
 
 "Teleport there" is never a new door: it is `tp.quest` or `tp.next` (`teleport_op`), behind
 characters.teleport like the typed command. `quest.where` only says whether to offer it; a

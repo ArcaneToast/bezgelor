@@ -103,9 +103,9 @@ defmodule BezgelorWorld.BugReport.Retest do
   @doc "What a report was about, for a player: `'Reporting for Duty'`, or the area."
   @spec about(BugReport.t()) :: String.t()
   def about(report) do
-    case get_in(report.context || %{}, ["quest", "title"]) do
+    case Chat.target(report) do
       nil -> Chat.summary(report)
-      title -> "'#{title}'"
+      target -> "'#{target}'"
     end
   end
 
@@ -217,7 +217,7 @@ defmodule BezgelorWorld.BugReport.Retest do
       for r <- BugReports.fixed_for_account(session[:account_id] || -1),
           state = state(r, opts),
           state in [:check, :awaiting_deploy] do
-        %{
+        Map.merge(Chat.facts(r), %{
           kind: "report",
           report_id: r.id,
           bead_id: nil,
@@ -227,7 +227,7 @@ defmodule BezgelorWorld.BugReport.Retest do
           status_text: status_text(r, opts),
           note: r.reply_note,
           setup: tester? && setup(r.quest_id)
-        }
+        })
       end
 
     beads =

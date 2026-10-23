@@ -105,6 +105,11 @@ to check it: a short line in chat when you log in (or straight away if you are p
   `/c bug reopen 12 the yetis still don't count`. The report goes back to the developers with
   your words.
 
+Each report in `/c bug list` shows what you wrote (`You wrote: "..."`, cut at 400 characters), what it
+was about (the quest, creature or ability, with its category when it names one), the date you filed it
+and any reply from the developers (`We said:`), so you can find the thing again and try it. The Field
+Kit's *My reports* and *News* show the same lines.
+
 You can only answer your own reports. A fix the developers have made but that is not on the
 server yet shows as **fixed, coming with the next server update**.
 

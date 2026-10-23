@@ -18,7 +18,7 @@ defmodule BezgelorWorld.BugReport.News do
 
   alias BezgelorDb.BugReports
   alias BezgelorDb.Notices
-  alias BezgelorWorld.BugReport.Retest
+  alias BezgelorWorld.BugReport.{Chat, Retest}
 
   @max_notes 5
   @max_fixes 20
@@ -48,14 +48,14 @@ defmodule BezgelorWorld.BugReport.News do
   def fixes(_session, _opts), do: []
 
   defp fix_entry(report, state, opts) do
-    %{
+    Map.merge(Chat.facts(report), %{
       report_id: report.id,
       about: Retest.about(report),
       quest_id: report.quest_id,
       state: state,
       status_text: Retest.status_text(report, opts),
       note: report.reply_note
-    }
+    })
   end
 
   @doc "The latest release notes published now, newest first."
@@ -93,13 +93,16 @@ defmodule BezgelorWorld.BugReport.News do
 
         _ ->
           ["Fixes you reported:"] ++
-            Enum.map(fixes, fn f ->
-              "  #{f.report_id}. #{f.about}: #{f.status_text}" <>
-                if(f.state == "check",
-                  do:
-                    " (/c bug confirm #{f.report_id}, or /c bug reopen #{f.report_id} <what happens>)",
-                  else: ""
-                )
+            Enum.flat_map(fixes, fn f ->
+              head =
+                "  #{f.report_id}. #{f.about}: #{f.status_text}" <>
+                  if(f.state == "check",
+                    do:
+                      " (/c bug confirm #{f.report_id}, or /c bug reopen #{f.report_id} <what happens>)",
+                    else: ""
+                  )
+
+              [head] ++ Chat.detail_lines(f, "     ")
             end)
       end
 

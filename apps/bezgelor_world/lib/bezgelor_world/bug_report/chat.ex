@@ -66,7 +66,9 @@ defmodule BezgelorWorld.BugReport.Chat do
       {id, ""} ->
         case Retest.confirm(session, id, Keyword.get(opts, :retest, [])) do
           {:ok, _} ->
-            ["Thank you for checking! Report #{id} is closed; we will send you a short thank-you mail."]
+            [
+              "Thank you for checking! Report #{id} is closed; we will send you a short thank-you mail."
+            ]
 
           {:error, reason} ->
             [Retest.refusal(reason)]
@@ -85,7 +87,9 @@ defmodule BezgelorWorld.BugReport.Chat do
       [_, id, note] ->
         case Retest.reopen(session, String.to_integer(id), note, Keyword.get(opts, :retest, [])) do
           {:ok, _} ->
-            ["Thank you. Report #{id} is reopened with your words; the developers will look at it again."]
+            [
+              "Thank you. Report #{id} is reopened with your words; the developers will look at it again."
+            ]
 
           {:error, reason} ->
             [Retest.refusal(reason)]
@@ -101,7 +105,9 @@ defmodule BezgelorWorld.BugReport.Chat do
     Keyword.get_lazy(opts, :tester?, fn ->
       match?(
         {granted, _} when granted in [:granted, :switch],
-        BezgelorWorld.Handler.ClientChatHandler.access(["quest", "setup"], %{session_data: session})
+        BezgelorWorld.Handler.ClientChatHandler.access(["quest", "setup"], %{
+          session_data: session
+        })
       )
     end)
   end
@@ -124,12 +130,19 @@ defmodule BezgelorWorld.BugReport.Chat do
                 do: "#{e.report_id}. #{e.about}: #{e.status_text}",
                 else: "#{e.about}: #{e.status_text}"
 
-            note = if e.note, do: ["   #{e.note}"], else: []
+            note =
+              cond do
+                e.kind == "report" -> detail_lines(e)
+                e.note -> ["   #{e.note}"]
+                true -> []
+              end
 
             hint =
               cond do
                 e.kind == "report" and e.state == "check" ->
-                  ["   /c bug confirm #{e.report_id}, or /c bug reopen #{e.report_id} <what happens>"]
+                  [
+                    "   /c bug confirm #{e.report_id}, or /c bug reopen #{e.report_id} <what happens>"
+                  ]
 
                 true ->
                   []
@@ -166,7 +179,6 @@ defmodule BezgelorWorld.BugReport.Chat do
   end
 
   defp talk(text, conv, session, opts, now) do
-
     {conv, lines, events} = Conversation.handle(conv, text, ctx(session, opts), now)
     session = put_conversation(session, conv)
 
@@ -181,15 +193,17 @@ defmodule BezgelorWorld.BugReport.Chat do
 
     case Reports.file(session, attrs, Keyword.get(opts, :report, [])) do
       {:ok, report} ->
-        {["Thank you! Your report (number #{report.id}) was sent to the developers.",
-          "We will send you a mail when we have looked at it. /c bug status shows where it stands."],
-         Map.delete(session, BezgelorWorld.Why.Chat.quest_key())}
+        {[
+           "Thank you! Your report (number #{report.id}) was sent to the developers.",
+           "We will send you a mail when we have looked at it. /c bug status shows where it stands."
+         ], Map.delete(session, BezgelorWorld.Why.Chat.quest_key())}
 
       {:error, reason} when reason in [:too_soon, :rate_limited] ->
         wait = wait_seconds(session, opts)
 
-        {["Your report is kept. You can send it #{in_time(wait)}: type /c bug yes then (/c bug cancel drops it)."],
-         Map.put(session, @pending, draft)}
+        {[
+           "Your report is kept. You can send it #{in_time(wait)}: type /c bug yes then (/c bug cancel drops it)."
+         ], Map.put(session, @pending, draft)}
 
       {:error, reason} ->
         {[refusal(reason)], session}
@@ -232,14 +246,22 @@ defmodule BezgelorWorld.BugReport.Chat do
   end
 
   def refusal(:empty), do: "Please write a few words about what happened, then send it again."
-  def refusal(:too_long), do: "That is too long. Please keep it under #{Conversation.max_description()} letters."
+
+  def refusal(:too_long),
+    do: "That is too long. Please keep it under #{Conversation.max_description()} letters."
+
   def refusal(_), do: "Sorry, your report could not be saved. Please try again in a moment."
 
   @doc "System chat packets (`{:server_chat, binary}`) for lines of text."
   @spec packets([String.t()]) :: [{atom(), binary()}]
   def packets(lines) do
     for line <- lines do
-      {:ok, writer} = BezgelorProtocol.Packets.World.Chat.ServerChat.write(BezgelorProtocol.Packets.World.Chat.ServerChat.system(line), BezgelorProtocol.PacketWriter.new())
+      {:ok, writer} =
+        BezgelorProtocol.Packets.World.Chat.ServerChat.write(
+          BezgelorProtocol.Packets.World.Chat.ServerChat.system(line),
+          BezgelorProtocol.PacketWriter.new()
+        )
+
       {:server_chat, BezgelorProtocol.PacketWriter.to_binary(writer)}
     end
   end
@@ -281,7 +303,9 @@ defmodule BezgelorWorld.BugReport.Chat do
     case Keyword.get(opts, :offers) do
       nil ->
         %{
-          quests: fn -> session[:character_id] |> Context.current_quests() |> with_why_quest(session) end,
+          quests: fn ->
+            session[:character_id] |> Context.current_quests() |> with_why_quest(session)
+          end,
           abilities: fn -> Context.recent_abilities(session[:character_id]) end,
           target: fn -> Context.current_target(session) end
         }
@@ -313,12 +337,14 @@ defmodule BezgelorWorld.BugReport.Chat do
               Enum.flat_map(reports, fn r ->
                 line = "#{r.id}. #{r.summary}: #{r.status_text}"
 
-                if r.retest == "check",
-                  do: [
-                    line,
-                    "   Works now? /c bug confirm #{r.id}. Still broken? /c bug reopen #{r.id} <what happens>"
-                  ],
-                  else: [line]
+                hint =
+                  if r.retest == "check",
+                    do: [
+                      "   Works now? /c bug confirm #{r.id}. Still broken? /c bug reopen #{r.id} <what happens>"
+                    ],
+                    else: []
+
+                [line] ++ detail_lines(r) ++ hint
               end)
         end
 
@@ -342,15 +368,16 @@ defmodule BezgelorWorld.BugReport.Chat do
         for r <- BugReports.list_for_account(id, limit) do
           state = Retest.state(r, retest)
 
-          %{
+          Map.merge(facts(r), %{
             id: r.id,
             summary: summary(r),
             quest_id: r.quest_id,
             status: r.status,
             status_text: Retest.status_text(r, retest),
             retest: state && Atom.to_string(state),
+            note: r.reply_note,
             filed_at: r.inserted_at
-          }
+          })
         end
 
       _ ->
@@ -367,4 +394,112 @@ defmodule BezgelorWorld.BugReport.Chat do
 
   @doc "A status in plain words."
   defdelegate status_text(status), to: BezgelorDb.Schema.BugReport
+
+  @description_max 400
+
+  @doc """
+  What a player needs to find a report again and recognise what they wrote. The Field Kit's rows
+  and `/c news`, `/c bug list` and `/c bug retest` show the same facts:
+
+  * `target`: the quest title, else the creature's name, else the ability's name (`target/1`), or nil;
+  * `category`: the area, then the client subcategory and the problem, joined with " - " (`category/1`);
+  * `description`: what the player typed, trimmed, at most #{@description_max} characters (cut with
+    "..."), or nil when they wrote nothing;
+  * `filed`: the date filed, ISO 8601 (`YYYY-MM-DD`), or nil.
+  """
+  @spec facts(BugReport.t() | map()) :: %{
+          target: String.t() | nil,
+          category: String.t(),
+          description: String.t() | nil,
+          filed: String.t() | nil
+        }
+  def facts(report) do
+    %{
+      target: target(report),
+      category: category(report),
+      description: description(report.description),
+      filed: filed(Map.get(report, :inserted_at))
+    }
+  end
+
+  @doc "The name of what a report is about: quest, creature or ability; nil when none is known."
+  @spec target(BugReport.t() | map()) :: String.t() | nil
+  def target(report) do
+    quest_title = get_in(report.context || %{}, ["quest", "title"])
+
+    candidates = [
+      quest_title,
+      is_integer(report.quest_id) && Context.quest_title(report.quest_id),
+      is_integer(report.target_creature_id) && Context.creature_name(report.target_creature_id),
+      is_integer(report.ability_id) && Context.ability_name(report.ability_id)
+    ]
+
+    Enum.find(candidates, &present?/1)
+  end
+
+  defp present?(text), do: is_binary(text) and text != ""
+
+  @doc "The labels of a report's area, client subcategory and problem, joined with \" - \"."
+  @spec category(BugReport.t() | map()) :: String.t()
+  def category(report) do
+    sub =
+      case report.subcategory_id && Categories.subcategory(report.subcategory_id) do
+        %{name: name} -> name
+        _ -> nil
+      end
+
+    [Categories.area_label(report.area), sub, issue_label(report.issue)]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join(" - ")
+  end
+
+  defp issue_label(nil), do: nil
+
+  defp issue_label(issue) do
+    Enum.find_value(Conversation.issues(), fn {key, label} ->
+      if Atom.to_string(key) == to_string(issue), do: label
+    end)
+  end
+
+  defp description(text) do
+    text = text |> to_string() |> String.replace(~r/[\x00-\x1F\x7F]+/u, " ") |> String.trim()
+
+    cond do
+      text == "" ->
+        nil
+
+      String.length(text) > @description_max ->
+        String.slice(text, 0, @description_max - 3) <> "..."
+
+      true ->
+        text
+    end
+  end
+
+  defp filed(%DateTime{} = at), do: at |> DateTime.to_date() |> Date.to_iso8601()
+  defp filed(_), do: nil
+
+  @doc """
+  The lines that say which report a row is, for `/c bug list`, `/c bug retest` and `/c news`: the
+  category when a target names the report, what the player wrote (or that they wrote nothing),
+  the filing date and the staff reply (`We said:`). `entry` is a map with `facts/1` keys and `note`.
+  """
+  @spec detail_lines(map(), String.t()) :: [String.t()]
+  def detail_lines(entry, indent \\ "   ") do
+    category =
+      if Map.get(entry, :target) && Map.get(entry, :category),
+        do: ["#{indent}Category: #{entry.category}"],
+        else: []
+
+    wrote =
+      case Map.get(entry, :description) do
+        nil -> "#{indent}You wrote: (no description)"
+        text -> "#{indent}You wrote: \"#{text}\""
+      end
+
+    filed = if Map.get(entry, :filed), do: ["#{indent}Filed #{entry.filed}"], else: []
+    note = if Map.get(entry, :note), do: ["#{indent}We said: #{entry.note}"], else: []
+
+    category ++ [wrote] ++ filed ++ note
+  end
 end
