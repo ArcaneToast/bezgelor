@@ -76,6 +76,8 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
       |> maybe_save_position(state.session_data[:character_id], updated_entity)
       |> maybe_sample_position(new_position, rotation)
       |> check_trigger_volumes(old_position, new_position)
+      # The zone the position is in, from the map (BezgelorProtocol.WorldZone).
+      |> BezgelorProtocol.WorldZone.moved(new_position)
     else
       state
     end

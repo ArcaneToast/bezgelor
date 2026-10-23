@@ -329,10 +329,12 @@ defmodule BezgelorProtocol.Teleport do
     # would put the player back where it came from (and on the pad it just left).
     hold_until = System.monotonic_time(:millisecond) + relocate_hold_ms()
 
+    # The location's zone first: applying the position then moves the player into the
+    # zone the map puts it in, where the server works zones out (WorldZone).
     state =
       state
-      |> MovementHandler.apply_movement(position, rotation)
       |> put_in([Access.key(:session_data), :zone_id], zone_id)
+      |> MovementHandler.apply_movement(position, rotation)
       |> put_in([Access.key(:session_data), :relocating], hold_until)
       |> CreatureView.maybe_sync()
 

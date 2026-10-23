@@ -143,6 +143,7 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
             zone_key: zone_key,
             # The movement check starts afresh; the new zone reports the speed properties.
             move_check: nil,
+            zone_probe: nil,
             move_speed_multiplier: nil,
             mount_speed_multiplier: nil,
             world_entered_at: if(login?, do: System.monotonic_time(:second), else: session[:world_entered_at])
@@ -210,6 +211,10 @@ defmodule BezgelorProtocol.Handler.WorldEntryHandler do
     # NexusForever Player.OnEnteredWorld: the teleport (if any) is complete.
     state =
       update_in(state.session_data, &Map.drop(&1, [:pending_teleport, :carried_cooldowns, :pending_communicator]))
+
+    # The zone the map puts the player in (a teleport to coordinates knows none): it
+    # enters it now that it is in the zone instance (BezgelorProtocol.WorldZone).
+    state = BezgelorProtocol.WorldZone.moved(state, spawn.position)
 
     # 5. Creatures near the player; registers this connection's visible set so
     # later movement updates and creature movement stay in sync (CreatureView).
