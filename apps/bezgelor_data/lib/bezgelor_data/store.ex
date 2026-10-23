@@ -251,6 +251,8 @@ defmodule BezgelorData.Store do
     :cc_state_additional_data,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
     :client_side_interactions,
+    # Emotes (the words that play them, `universalCommand00/01`), by Emotes id (ClientEmote)
+    :emotes,
     # Vehicles (UnitVehicle: pilot, passenger and gunner seats), by Creature2 unitVehicleId
     :unit_vehicles,
     :spell_cooldowns,
@@ -2829,6 +2831,7 @@ defmodule BezgelorData.Store do
       fn ->
         load_client_table(:client_side_interactions, "ClientSideInteraction.json", "clientsideinteraction")
       end,
+      fn -> load_client_table(:emotes, "Emotes.json", "emotes") end,
       fn -> load_client_table(:unit_vehicles, "UnitVehicle.json", "unitvehicle") end,
       fn -> load_client_table(:spell_cooldowns, "SpellCoolDown.json", "spellcooldown") end,
       fn -> load_client_table(:spell4_effects, "Spell4Effects.json", "spell4effects") end,

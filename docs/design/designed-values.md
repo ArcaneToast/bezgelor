@@ -5765,6 +5765,22 @@ progress system is `BezgelorWorld.Progress` (event feed, engine, tracker).
 - **Emote achievements read the emote id and the targeted creature** from
   ClientEmote. Where: `EmoteHandler`. Status: designed (alt = Emotes id, from
   the data).
+- **Quest objectives are credited by emotes** (bez-sm6l, player report 61: /shout at a Tempest
+  Refuge Citizen did nothing; bez-596). A ClientEmote aimed at a creature advances every
+  objective of an accepted quest whose text names that emote and that names the creature as an
+  activation would (`ObjectiveRules.emote_matches?/4`). The emote is read from the text: a
+  "/command" in the full or short text ("Perform a /kneel before the ...", "Bribe the ...
+  (/makeitrain)"), or a text that starts "<command> at|before|toward(s) ..." ("Shout at ...");
+  the command is an Emotes `universalCommand00/01` ("shout" is Emotes 237, which the client sent
+  in the report's log). The QuestObjective row says nothing of it (7562: ActivateEntity, `data`
+  28755 a Prerequisite, TargetGroup 7619 = the citizens 21039, 21041, 21053). This finds 17
+  objectives (quests 5207, 9689, 10640 and the Fate's Landing repeats), and no objective
+  without an emote in its text. A unit counts once per player and objective, as an activation
+  does. The unit is the one aimed at when it is within **20 m** of the player; with no target
+  the nearest creature within 20 m that the emote would count for. The 20 m and the
+  nearest-unit reading for an untargeted emote are ours: the client's range for an emote is not
+  in its tables. Where: `EmoteHandler`, `Zone.Instance` `entity_emote/4`, `Zone.PlayerQuests`
+  `emoted/5`. Status: designed.
 - **Item rewards:** none exist. Achievement.tbl has a title (`characterTitleId`)
   and points only; TradeskillAchievementReward gives schematics and talent
   points to tradeskill achievements (unreachable). Status: nothing to design.

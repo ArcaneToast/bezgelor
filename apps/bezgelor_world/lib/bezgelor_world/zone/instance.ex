@@ -619,6 +619,15 @@ defmodule BezgelorWorld.Zone.Instance do
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
 
+  @doc """
+  ClientEmote: the player `guid` played emote `emote_id` (an Emotes id), at unit `unit_id` when it
+  names one (0: none). Quest objectives that name the emote and the unit it was played at (or, with
+  no unit, the nearest one in reach that would count it) are advanced: `Quest.ObjectiveRules.emote_matches?/4`.
+  """
+  @spec entity_emote({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer(), non_neg_integer()) :: :ok
+  def entity_emote({zone_id, instance_id}, guid, unit_id, emote_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_emote, guid, unit_id, emote_id})
+
   @doc "Make the player's target creature attack with `spell4_id` (GM command; 0 restores it)."
   @spec set_creature_attack(
           {non_neg_integer(), instance_id()},
@@ -1701,6 +1710,26 @@ defmodule BezgelorWorld.Zone.Instance do
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)
      |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
+  end
+
+  # A played emote: objectives that name it and the unit it was aimed at (`emote_unit/4`).
+  def handle_cast({:entity_emote, guid, unit_id, emote_id}, state) do
+    {:noreply,
+     update_quests(state, guid, fn info, entity ->
+       case emote_unit(state, info, entity, unit_id, emote_id) do
+         nil ->
+           {info, []}
+
+         {unit_id, creature_id} ->
+           PlayerQuests.emoted(
+             info,
+             creature_id,
+             emote_id,
+             unit_key(state, unit_id, creature_id),
+             checklist_bit(state, unit_id)
+           )
+       end
+     end)}
   end
 
   @impl true
@@ -5179,6 +5208,46 @@ defmodule BezgelorWorld.Zone.Instance do
         o <- info.objectives,
         o.id in ids,
         do: o
+  end
+
+  # An emote is meant for a unit within this reach (m) of the player (designed: the client's own
+  # range for a targeted emote is not in its tables).
+  @emote_reach 20.0
+
+  # The unit an emote of the player is for, as `{unit_id, creature_id}`, or nil: the unit it was
+  # aimed at when it is in reach and in view; with none (the player had no target, or the target
+  # is no creature), the nearest creature in reach that it would be credited for.
+  defp emote_unit(state, info, %Entity{position: position}, target_id, emote_id) do
+    hidden = Map.get(info, :hidden_units) || MapSet.new()
+
+    candidates =
+      state.zone_creatures
+      |> Creatures.in_range(position, @emote_reach, false, now())
+      |> Enum.filter(fn %{entity: %Entity{guid: unit_id, creature_id: creature_id}} ->
+        is_integer(creature_id) and creature_id > 0 and not MapSet.member?(hidden, unit_id)
+      end)
+
+    targeted = Enum.find(candidates, &(&1.entity.guid == target_id))
+
+    cond do
+      targeted != nil ->
+        {targeted.entity.guid, targeted.entity.creature_id}
+
+      target_id != 0 and Creatures.get(state.zone_creatures, target_id, now()) != nil ->
+        # Aimed at a creature out of reach: the emote is not for the units around.
+        nil
+
+      true ->
+        candidates
+        |> Enum.filter(fn %{entity: %Entity{guid: unit_id, creature_id: creature_id}} ->
+          PlayerQuests.emote_credits?(info, creature_id, emote_id, unit_key(state, unit_id, creature_id))
+        end)
+        |> Enum.min_by(&distance(&1.entity.position, position), fn -> nil end)
+        |> case do
+          %{entity: %Entity{guid: unit_id, creature_id: creature_id}} -> {unit_id, creature_id}
+          nil -> nil
+        end
+    end
   end
 
   defp nearest_zone_ability_unit(state, guid, position, radius, objectives) do

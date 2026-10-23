@@ -36,6 +36,7 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
       )
 
       publish_emote(state, emote)
+      credit_quests(state, emote)
     else
       {:error, reason} -> Logger.warning("Failed to parse ClientEmote: #{inspect(reason)}")
       _ -> :ok
@@ -60,6 +61,18 @@ defmodule BezgelorProtocol.Handler.EmoteHandler do
   end
 
   defp publish_emote(_state, _emote), do: :ok
+
+  # Quests: "Shout at the citizens", "Perform a /kneel before the shrine". The zone finds the unit
+  # (the one aimed at, or with no target the nearest one the emote would count for) and the
+  # objectives that name this emote (`BezgelorWorld.Quest.ObjectiveRules.emote_matches?/4`).
+  defp credit_quests(state, emote) do
+    session = state.session_data
+    target = if emote.targeted, do: emote.target_unit_id, else: 0
+
+    ZoneInstance.entity_emote({session[:world_id], session[:instance_id] || 1}, session[:entity_guid], target, emote.emote_id)
+  catch
+    :exit, _ -> :ok
+  end
 
   @doc "Parse ClientEmote."
   @spec read(binary()) :: {:ok, map()} | {:error, term()}

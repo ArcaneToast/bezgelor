@@ -364,6 +364,42 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
+  The player played emote `emote_id` (ClientEmote, an Emotes id) at a visible creature, or near
+  one: every objective whose text names that emote and that names the creature
+  (`BezgelorWorld.Quest.ObjectiveRules.emote_matches?/4`) counts it, once per unit and player as
+  an activation does (`activated/4`, bez-n4e). "Shout at Tempest Refuge Citizens" (7562),
+  "Perform a /kneel before the Spectre of Despair" (18563), "Bribe the Kastwagen (/makeitrain)"
+  (21529): every emote objective, whatever its quest.
+  """
+  @spec emoted(map(), non_neg_integer(), non_neg_integer(), term(), non_neg_integer() | nil) ::
+          {map(), outbound()}
+  def emoted(info, creature_id, emote_id, unit_key \\ nil, checklist_bit \\ nil) do
+    groups = MapSet.new(Relations.target_groups(creature_id))
+    match? = fn _quest_id, o -> ObjectiveRules.emote_matches?(o, creature_id, emote_id, groups) end
+    credit_unit(info, :emote, creature_id, match?, unit_key, checklist_bit)
+  end
+
+  @doc """
+  Would emote `emote_id` at creature `creature_id` (the unit `unit_key`) advance an objective of
+  the player's quests that the unit has not been counted for yet? The zone uses it to pick, for
+  an emote with no target, the nearest unit that would be credited.
+  """
+  @spec emote_credits?(map(), non_neg_integer(), non_neg_integer(), term()) :: boolean()
+  def emote_credits?(info, creature_id, emote_id, unit_key) do
+    groups = MapSet.new(Relations.target_groups(creature_id))
+
+    Enum.any?(accepted_quests(log(info)), fn {quest, info_q} ->
+      info_q.objectives
+      |> Enum.with_index()
+      |> Enum.any?(fn {o, index} ->
+        Enum.at(quest.objectives, index, 0) < Info.max_progress(o) and
+          not QuestLog.unit_used?(quest, o.id, unit_key) and
+          ObjectiveRules.emote_matches?(o, creature_id, emote_id, groups)
+      end)
+    end)
+  end
+
+  @doc """
   The player bought Item2 `item_id` from vendor creature `vendor_creature_id`: VirtualCollect
   objectives whose TargetGroup holds the vendor and whose virtual item is the item's twin
   (`BezgelorWorld.Quest.ObjectiveRules.purchase_matches?/3`).
@@ -388,7 +424,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp creature_event(info, {kind, creature_id} = event, unit_key, checklist_bit \\ nil) do
     groups = MapSet.new(Relations.target_groups(creature_id))
     match? = fn _quest_id, o -> ObjectiveRules.matches?(o, event, groups) end
+    credit_unit(info, kind, creature_id, match?, unit_key, checklist_bit)
+  end
 
+  defp credit_unit(info, kind, creature_id, match?, unit_key, checklist_bit) do
     result =
       if unit_key == nil,
         do: QuestLog.objective_update_matching(log(info), match?, 1),

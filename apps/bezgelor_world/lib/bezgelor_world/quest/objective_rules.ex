@@ -140,6 +140,150 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def matches?(objective, event, groups), do: unit_matches?(objective, event, groups)
 
+  # -- emotes -----------------------------------------------------------------------
+
+  # Words that play an emote: `universalCommand00/01` of the Emotes table, which are the same in
+  # every language ("shout", "kneel", "makeitrain").
+  @emote_slash ~r/\/(\w+)/
+  # "Shout at ...", "Kneel before ...", "Bow toward ...": the objective's first word names the emote.
+  @emote_lead ~r/^\s*(\w+)\s+(?:at|before|toward|towards)\b/i
+
+  @doc """
+  Does the player's emote `emote_id` (ClientEmote, an Emotes id) aimed at creature `creature_id`
+  advance `objective`? True when the objective's text names that emote and the creature is one
+  the objective names (as an activation or a talk would: `matches?/3`).
+
+  What marks an emote objective: nothing in the QuestObjective row ("Shout at Tempest Refuge
+  Citizens", 7562: ActivateEntity, `data` a Prerequisite, TargetGroup 7619; "Perform a /kneel
+  before the Spectre of Despair", 18563: ActivateEntity, TargetGroup 10997) says which emote it
+  wants; the text does. `emote_ids/1` reads it: a "/command" in the full or short text, or a text
+  that starts "<command> at|before|toward ...". Of the 1,556 ActivateEntity rows this finds 17
+  objectives (the Tempest Refuge citizens, the Fate's Landing shrines, the Deadwind and
+  Whitevale /makeitrain, /threaten and /fear targets), every one of them an emote by its text.
+  An objective with neither `data` nor a TargetGroup names its unit only in its text
+  (`$(creature=65412)`): that creature counts.
+  Designed reading: docs/design/designed-values.md, Quests.
+  """
+  @spec emote_matches?(
+          map(),
+          non_neg_integer(),
+          non_neg_integer(),
+          [non_neg_integer()] | MapSet.t()
+        ) ::
+          boolean()
+  def emote_matches?(objective, creature_id, emote_id, groups) do
+    MapSet.member?(emote_ids(objective), emote_id) and
+      (unit_matches?(objective, {:activate, creature_id}, groups) or
+         unit_matches?(objective, {:interact, creature_id}, groups) or
+         text_names?(objective, creature_id))
+  end
+
+  # An objective with neither `data` nor a TargetGroup names its unit only in its text
+  # ("Perform a /drink before the $(creature=65412) ...", 18573, a repeat of 18564 with the
+  # group dropped): the creature in the text is the target.
+  defp text_names?(%{id: objective_id} = objective, creature_id) do
+    Map.get(objective, :data, 0) in [0, nil] and Map.get(objective, :target_group, 0) in [0, nil] and
+      case Store.get_quest_objective(objective_id) do
+        {:ok, row} ->
+          Enum.any?([:localizedTextIdFull, :localizedTextIdShort], fn key ->
+            case BezgelorData.get_text(Map.get(row, key) || 0) do
+              {:ok, text} when is_binary(text) ->
+                Enum.any?(Regex.scan(~r/\$[mp]?\(creature=(\d+)\)/, text), fn [_, id] ->
+                  String.to_integer(id) == creature_id
+                end)
+
+              _ ->
+                false
+            end
+          end)
+
+        _ ->
+          false
+      end
+  end
+
+  @doc "Is `objective` one that an emote credits (its text names an emote, `emote_matches?/4`)?"
+  @spec emote_objective?(map()) :: boolean()
+  def emote_objective?(objective), do: MapSet.size(emote_ids(objective)) > 0
+
+  @doc """
+  The Emotes ids that credit `objective` (see `emote_matches?/4`): empty for any objective whose
+  text names no emote.
+  """
+  @spec emote_ids(map()) :: MapSet.t()
+  def emote_ids(%{id: objective_id}) when is_integer(objective_id) do
+    key = {__MODULE__, :emote_ids, objective_id}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        commands = emote_commands()
+        ids = objective_emote_ids(objective_id, commands)
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if map_size(commands) > 0, do: :persistent_term.put(key, ids)
+        ids
+
+      ids ->
+        ids
+    end
+  end
+
+  def emote_ids(_objective), do: MapSet.new()
+
+  defp objective_emote_ids(objective_id, commands) when map_size(commands) > 0 do
+    case Store.get_quest_objective(objective_id) do
+      {:ok, row} ->
+        [:localizedTextIdFull, :localizedTextIdShort]
+        |> Enum.flat_map(fn key ->
+          case BezgelorData.get_text(Map.get(row, key) || 0) do
+            {:ok, text} when is_binary(text) -> emote_words(text)
+            _ -> []
+          end
+        end)
+        |> Enum.flat_map(&Map.get(commands, &1, []))
+        |> MapSet.new()
+
+      _ ->
+        MapSet.new()
+    end
+  end
+
+  defp objective_emote_ids(_objective_id, _commands), do: MapSet.new()
+
+  defp emote_words(text) do
+    slashed = for [_, word] <- Regex.scan(@emote_slash, text), do: String.downcase(word)
+
+    lead =
+      case Regex.run(@emote_lead, text) do
+        [_, word] -> [String.downcase(word)]
+        _ -> []
+      end
+
+    slashed ++ lead
+  end
+
+  # Command word => the Emotes ids it plays, from the Emotes table.
+  defp emote_commands do
+    case :persistent_term.get({__MODULE__, :emote_commands}, nil) do
+      nil ->
+        rows = Store.list(:emotes)
+
+        commands =
+          for row <- rows,
+              key <- [:universalCommand00, :universalCommand01],
+              word = Map.get(row, key),
+              is_binary(word) and word != "",
+              reduce: %{} do
+            acc -> Map.update(acc, String.downcase(word), [row.id], &[row.id | &1])
+          end
+
+        if rows != [], do: :persistent_term.put({__MODULE__, :emote_commands}, commands)
+        commands
+
+      commands ->
+        commands
+    end
+  end
+
   # Boarding a quest vehicle (an activation of it, BezgelorWorld.Zone.VehicleSeats) counts the
   # objective its route belongs to (vehicle_routes.json `objective_id`), whatever the objective's
   # TargetGroup holds: "Hop on $(creature=69791) for a tour of Illium" (18912) names Aexa's Tour Hot

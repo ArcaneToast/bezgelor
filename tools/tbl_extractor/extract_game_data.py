@@ -800,6 +800,17 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # The emotes (/shout, /kneel, ...): the words that play them (`universalCommand00/01`, the
+    # same in every language). A ClientEmote carries the Emotes id; a quest objective whose text
+    # names an emote command ("Shout at ...", "Perform a /kneel before ...") is credited by it.
+    'Emotes.tbl': {
+        'output': 'Emotes.json',
+        'key': 'emotes',
+        'transform': lambda records: [
+            select_fields(r, ['ID', 'universalCommand00', 'universalCommand01']) for r in records
+        ],
+        'compact': True
+    },
     # The vehicles (Creature2 unitVehicleId): how many pilot, passenger and gunner seats a unit
     # has. The client offers to board a vehicle unit while one of its seats is free.
     'UnitVehicle.tbl': {
