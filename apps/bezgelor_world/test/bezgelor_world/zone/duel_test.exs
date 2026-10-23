@@ -80,6 +80,10 @@ defmodule BezgelorWorld.Zone.DuelTest do
       max_health: 600
     }
 
+    # No deflect (rating 33, base chance 101): a player's base 5% made one of the two punches the
+    # duel needs to land miss in about one run in ten (bez-krj).
+    entity = Map.put(entity, :properties, %{33 => 0.0, 101 => 0.0})
+
     character =
       Map.merge(
         %{
@@ -185,10 +189,11 @@ defmodule BezgelorWorld.Zone.DuelTest do
     # Duellists are in combat (no out-of-combat regeneration).
     assert_receive {:sent, @c, :server_unit_entered_combat, _}, 1_000
 
-    # A's punches hurt B now.
+    # A's punches hurt B now. The blow lands at the swing's Hit, 467 ms after the Go for this
+    # Human Warrior's punch (Spell.HitTiming), which a loaded run can push past punch/3's wait.
     punch(zone, @a, @b)
+    BezgelorWorld.TestHelpers.wait_until(fn -> health(zone, @b) < 600 end, 3_000)
     hurt = health(zone, @b)
-    assert hurt < 600
 
     # Outsiders still can't hurt either duellist.
     punch(zone, @c, @a)
