@@ -1680,7 +1680,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           quest: quest_id,
           quest_title: title,
           detail:
-            "ServerGenericError ItemInventoryFull: the rewards take #{room.needed} slots, #{room.free} free after making room",
+            "ServerGenericError ItemInventoryFull: the rewards take #{room.needed} slots, #{room.free} free after making room; bags: #{bag_dump(s)}",
           logs: LogCapture.problems(mark)
         )
         |> give_up({:turn_in, quest_id})
@@ -1763,6 +1763,25 @@ defmodule BezgelorWorld.DayOne.Bot do
         {s, %{needed: needed, free: free_slots(s)}}
       end
     end
+  end
+
+  # What is in the bags, for a refused turn-in's blocker: `item x quantity / Item2Family /
+  # quality / P when `Bags.protected?/2` keeps it, - when it may go`.
+  defp bag_dump(s) do
+    items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id) end) || []
+    needed = s |> quest_log() |> QuestLog.active() |> Enum.map(&Knowledge.info(&1.id)) |> Bags.needed_items()
+
+    for i <- items, i.container_type == :bag do
+      {family, quality} =
+        case BezgelorData.Store.get(:items, i.item_id) do
+          {:ok, d} -> {d.family_id, d.quality_id}
+          _ -> {nil, nil}
+        end
+
+      keep = if Bags.protected?(i.item_id, needed), do: "P", else: "-"
+      "#{i.item_id}x#{i.quantity}/f#{family}/q#{quality}/#{keep}"
+    end
+    |> Enum.join(" ")
   end
 
   defp report_quest(s, quest_id, event),
