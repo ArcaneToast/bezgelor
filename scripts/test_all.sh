@@ -147,6 +147,19 @@ fi
 declare -a r_app r_tests r_fail r_extra r_time r_status
 failed_any=0
 
+# The publish tool is not in the public repository; where it is, no client table may be missing from its
+# drop list (tools/publish/README.md, "The data guard").
+if [ -z "$only" ] && [ -f tools/publish/publish.py ]; then
+  printf '==> publish check-data ... '
+  if python3 -I tools/publish/publish.py check-data >"$LOG_DIR/publish-check-data.log" 2>&1; then
+    echo ok
+  else
+    echo FAIL
+    cat "$LOG_DIR/publish-check-data.log"
+    failed_any=1
+  fi
+fi
+
 for app in "${apps[@]}"; do
   app="${app#bezgelor_}"
   dir="apps/bezgelor_$app"
