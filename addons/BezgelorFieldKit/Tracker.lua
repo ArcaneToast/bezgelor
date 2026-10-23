@@ -72,7 +72,7 @@ function FK.FitText(strFont, nWidth, tLabels)
 end
 
 function FieldKit:TrackerInit()
-	self.tKnown = {} -- quest id -> { issues }
+	self.tKnown = self.tKnown or {} -- quest id -> { issues }
 	self:TrackerHook()
 end
 
@@ -137,7 +137,7 @@ function FieldKit:TrackerMenuEntries(queQuest)
 			end
 		end
 	end
-	for _, tIssue in ipairs(self.tKnown[nQuestId] or {}) do
+	for _, tIssue in ipairs(self:TrackerKnown(nQuestId)) do
 		local strKnown = "Known issue: " .. (tIssue.summary or "")
 		tEntries[#tEntries + 1] = { text = strKnown, labels = { strKnown }, action = "known", quest_id = nQuestId, title = strTitle }
 		break
@@ -255,12 +255,19 @@ end
 -- Known issues: a cache per quest, the tracker section
 -----------------------------------------------------------------------------------------------
 
+-- The known issues of a quest. Safe before TrackerInit: the Quests page and the quest events can
+-- draw before it runs.
+function FieldKit:TrackerKnown(nQuestId)
+	return (self.tKnown or {})[nQuestId] or {}
+end
+
 function FieldKit:TrackerKnownCount(nQuestId)
-	return #(self.tKnown[nQuestId] or {})
+	return #self:TrackerKnown(nQuestId)
 end
 
 -- Remember the server's answer for the quests asked about (none known clears them).
 function FieldKit:TrackerRememberKnown(tQuestIds, tIssues)
+	self.tKnown = self.tKnown or {}
 	for _, nId in ipairs(tQuestIds) do
 		self.tKnown[nId] = {}
 	end
@@ -320,7 +327,7 @@ function FieldKit:TrackerDrawSection()
 	local nLines = 0
 	for _, tQuest in ipairs(self:TesterQuestsInLog()) do
 		if tQuest.tracked then
-			for _, tIssue in ipairs(self.tKnown[tQuest.id] or {}) do
+			for _, tIssue in ipairs(self:TrackerKnown(tQuest.id)) do
 				local wndLine = Apollo.LoadForm(self.xmlDoc, "ResultLine", wndLines, self)
 				local strText = (tQuest.title or "?") .. ": " .. (tIssue.summary or "")
 				if tIssue.workaround then

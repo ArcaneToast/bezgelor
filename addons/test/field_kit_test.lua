@@ -610,6 +610,28 @@ tests["layout: tabs have a text margin; the pages sit below them with a gutter; 
 	check(forms().SettingRow.attrs.BAnchorOffset == "140", "a settings row is 140 px, with space under its 132 px content")
 end
 
+tests["tooltips: every window shows its tooltip at the cursor, also one set from Lua"] = function()
+	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
+	local nWindows = 0
+	for tag in forms:gmatch("<[CF][oo][nr][^>]*>") do
+		if tag:match("^<Control ") or tag:match("^<Form ") then
+			nWindows = nWindows + 1
+			local strName = tag:match(' Name="([^"]+)"') or "?"
+			check(tag:find('TooltipType="OnCursor"') ~= nil, strName .. " shows its tooltip at the cursor")
+		end
+	end
+	check(nWindows > 100, "every window checked: " .. nWindows)
+end
+
+tests["quests: the log already has quests when the form loads: the Quests page draws, no error"] = function()
+	local addon = load(function()
+		env.log = { quest(3480, "Reporting for Duty", true), quest(12, "Other Quest", false) }
+	end)
+	check(addon:TrackerKnownCount(3480) == 0, "no known issues yet")
+	addon:Open("quests")
+	check(#addon.wndQuests:FindChild("QuestList").children >= 2, "both quests listed")
+end
+
 tests["tabs: every tab button has a tooltip at the cursor"] = function()
 	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
 	local nTabs = 0
