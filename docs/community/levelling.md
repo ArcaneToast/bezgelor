@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Esper | 15 in 2 h 40 min | 15 in 2 h 59 min | 26 | 379 |
 | 3 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
 | 4 | Engineer | stopped at 13 | 15 in 2 h 18 min | 44 | 354 |
-| 5 | Stalker | 15 in 3 h 43 min | not run yet | 22 | 195 |
+| 5 | Stalker | 15 in 3 h 43 min | stopped at 14 | 37 | 367 |
 | 6 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
 
 ### Awards
@@ -144,7 +144,7 @@ The best critical-hit rate was Warrior, at 9% of 12936 hits.
 Skeech Hag won the most fights against the bots, 5 of them.
 The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
 The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 2043 quests completed, 3801 creatures killed, 33.5 h played.
+Across these runs: 2215 quests completed, 4173 creatures killed, 37.5 h played.
 
 ## Levels 15–30
 
