@@ -33,7 +33,9 @@ defmodule BezgelorPortalWeb.PlayerDocs do
     {"getting-around", "getting-around.md",
      "Sprint with Shift, dash by double-tapping a movement key, set a recall point at a Transmat Terminal, recall home, and leave your house from the pad at your plot."},
     {"dying", "dying.md",
-     "What happens when you die: the countdown, Wake Here, the Holo-Crypt, leaving an instance, and being brought back by a friend."}
+     "What happens when you die: the countdown, Wake Here, the Holo-Crypt, leaving an instance, and being brought back by a friend."},
+    {"release-notes", "release-notes.md",
+     "What changed in the server and the Field Kit add-on, release by release, newest first: the same notes the Field Kit's News tab shows."}
   ]
 
   for {_, file, _} <- @pages do

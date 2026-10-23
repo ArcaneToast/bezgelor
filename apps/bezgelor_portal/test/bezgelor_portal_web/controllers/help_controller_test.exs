@@ -70,6 +70,15 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     end
   end
 
+  test "the release notes page renders its releases", %{conn: conn} do
+    html = conn |> get("/help/release-notes") |> html_response(200)
+    assert title(html) == "Release notes · Help · Bezgelor"
+    assert html =~ "doc-prose"
+    refute html =~ "Generated from apps/"
+    assert html =~ "<h3"
+    assert html =~ "Field Kit "
+  end
+
   test "an unknown guide is a styled 404", %{conn: conn} do
     html = conn |> get("/help/nope") |> html_response(404)
     assert html =~ "Page not found"

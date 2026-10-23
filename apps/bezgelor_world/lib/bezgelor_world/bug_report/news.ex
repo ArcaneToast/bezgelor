@@ -8,9 +8,11 @@ defmodule BezgelorWorld.BugReport.News do
     (`BezgelorWorld.BugReport.Retest.state/2` is `:check`, waiting for the player's check, or
     `:works`, confirmed). Nothing is stored here; the retest queue decides, so a report reads the
     same on the News tab, in `/c bug list` and in the login line.
-  * **Release notes**: the published notices of kind `release_notes` (`BezgelorDb.Notices.active/1`),
-    which staff write in the portal. Their text is plain (notices cannot hold markup), newest
-    first, at most `@max_notes`.
+  * **Release notes**: the entries of `priv/release_notes.json` (`BezgelorWorld.BugReport.ReleaseNotes`,
+    written with every release, see AGENTS.md) merged with the published notices of kind
+    `release_notes` (`BezgelorDb.Notices.active/1`), which staff can still write in the portal. Newest
+    first, at most `@max_notes` in all. A file entry has its `server` and `field_kit` lists; a notice
+    has its text only (notices cannot hold markup).
 
   `data/2` is what the add-on's `news` request answers; `chat_lines/2` is the same content as
   chat lines for a player without the add-on.
@@ -18,9 +20,9 @@ defmodule BezgelorWorld.BugReport.News do
 
   alias BezgelorDb.BugReports
   alias BezgelorDb.Notices
-  alias BezgelorWorld.BugReport.{Chat, Retest}
+  alias BezgelorWorld.BugReport.{Chat, ReleaseNotes, Retest}
 
-  @max_notes 5
+  @max_notes 8
   @max_fixes 20
 
   @doc "The News tab's data: `%{fixes: [...], notes: [...]}`, plain lists of maps."
@@ -58,17 +60,54 @@ defmodule BezgelorWorld.BugReport.News do
     })
   end
 
-  @doc "The latest release notes published now, newest first."
+  @doc "The latest release notes now: the shipped entries and the published notices, newest first."
   @spec notes(keyword()) :: [map()]
   def notes(opts \\ []) do
     now = Keyword.get(opts, :now, DateTime.utc_now())
 
-    now
-    |> Notices.active()
-    |> Enum.filter(&(&1.kind == "release_notes"))
-    |> Enum.sort_by(fn n -> {unix(n), n.id} end, :desc)
-    |> Enum.take(@max_notes)
-    |> Enum.map(fn n -> %{id: n.id, title: n.title, body: n.body || "", date: date(n)} end)
+    db =
+      now
+      |> Notices.active()
+      |> Enum.filter(&(&1.kind == "release_notes"))
+      |> Enum.sort_by(fn n -> {unix(n), n.id} end, :desc)
+      |> Enum.take(@max_notes)
+      |> Enum.map(fn n -> %{id: n.id, title: n.title, body: n.body || "", date: date(n)} end)
+
+    merge(db, Keyword.get(opts, :shipped, ReleaseNotes.entries()), @max_notes)
+  end
+
+  @doc """
+  Merges notices (`%{id, title, body, date}`) with shipped entries, newest first, at most `max` in
+  all. On the same date a shipped entry comes before a notice, and a newer notice before an older one.
+  A shipped entry becomes `%{id, title, body, date, server, field_kit, field_kit_version}`, its body
+  composed by `ReleaseNotes.body/1`; a notice gets empty `server` and `field_kit` lists and no version.
+  """
+  @spec merge([map()], [ReleaseNotes.entry()], pos_integer()) :: [map()]
+  def merge(notices, entries, max) do
+    shipped =
+      Enum.map(entries, fn e ->
+        %{
+          id: "release-#{e.date}",
+          title: e.title,
+          body: ReleaseNotes.body(e),
+          date: e.date,
+          server: e.server,
+          field_kit: e.field_kit,
+          field_kit_version: e.field_kit_version,
+          rank: 1,
+          sub: 0
+        }
+      end)
+
+    from_notices =
+      Enum.map(notices, fn n ->
+        Map.merge(n, %{server: [], field_kit: [], field_kit_version: nil, rank: 0, sub: n.id})
+      end)
+
+    (shipped ++ from_notices)
+    |> Enum.sort_by(fn n -> {n.date || "", n.rank, n.sub} end, :desc)
+    |> Enum.take(max)
+    |> Enum.map(&Map.drop(&1, [:rank, :sub]))
   end
 
   # Chronological order (DateTime structs do not compare as terms).
@@ -109,14 +148,20 @@ defmodule BezgelorWorld.BugReport.News do
     note_lines =
       case notes do
         [] -> ["No release notes yet."]
-        _ -> ["Release notes:"] ++ Enum.map(notes, &note_line/1)
+        _ -> ["Release notes:"] ++ Enum.flat_map(notes, &note_lines/1)
       end
 
     fix_lines ++ note_lines
   end
 
-  defp note_line(%{title: title, body: body, date: date}) do
+  # A one-line body follows the title; a body of sections (a shipped entry) goes under it, indented.
+  defp note_lines(%{title: title, body: body, date: date}) do
     head = if date, do: "  #{date} #{title}", else: "  #{title}"
-    if body == "", do: head, else: head <> ": " <> body
+
+    case String.split(body, "\n", trim: true) do
+      [] -> [head]
+      [one] -> [head <> ": " <> one]
+      lines -> [head | Enum.map(lines, &("    " <> &1))]
+    end
   end
 end

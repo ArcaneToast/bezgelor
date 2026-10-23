@@ -90,7 +90,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
     assert entry.about == "'Reporting for Duty'"
   end
 
-  test "release notes: published release notes only, newest first, at most five", %{state: state} do
+  test "release notes: published notices only, newest first, at most eight", %{state: state} do
     now = DateTime.utc_now()
     ago = fn days -> DateTime.add(now, -days * 86_400, :second) end
 
@@ -115,7 +115,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
         starts_at: ago.(9)
       })
 
-    for n <- 1..5 do
+    for n <- 1..9 do
       {:ok, _} =
         Notices.create(%{
           title: "Patch #{n}",
@@ -126,10 +126,29 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
         })
     end
 
-    titles = News.data(state.session_data).notes |> Enum.map(& &1.title)
-    assert titles == ["Patch 1", "Patch 2", "Patch 3", "Patch 4", "Patch 5"]
-    assert %{notes: [%{body: "Changes 1.", date: date}]} = %{notes: Enum.take(News.notes(), 1)}
+    # shipped: [] leaves the file's entries out, so only the notices are counted
+    titles = News.data(state.session_data, shipped: []).notes |> Enum.map(& &1.title)
+    assert titles == Enum.map(1..8, &"Patch #{&1}")
+
+    assert %{notes: [%{body: "Changes 1.", date: date}]} = %{
+             notes: Enum.take(News.notes(shipped: []), 1)
+           }
+
     assert is_binary(date)
+  end
+
+  test "the shipped entries are on the page, newest first, with their parts", %{state: state} do
+    notes = News.data(state.session_data).notes
+    shipped = BezgelorWorld.BugReport.ReleaseNotes.entries()
+    assert Enum.map(notes, & &1.date) == shipped |> Enum.map(& &1.date) |> Enum.take(8)
+
+    first = hd(notes)
+    assert first.server == hd(shipped).server
+    assert first.field_kit_version == hd(shipped).field_kit_version
+
+    lines = News.chat_lines(state.session_data)
+    assert "  #{hd(shipped).date} #{hd(shipped).title}" in lines
+    assert "    Server:" in lines
   end
 
   test "the chat lines say what to answer and show the notes", %{
@@ -147,7 +166,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
         status: "published"
       })
 
-    lines = News.chat_lines(state.session_data)
+    lines = News.chat_lines(state.session_data, shipped: [])
     assert "Fixes you reported:" in lines
     assert Enum.any?(lines, &(&1 =~ "#{r.id}. 'Reporting for Duty': fixed, please check it"))
     assert Enum.any?(lines, &(&1 =~ "/c bug confirm #{r.id}"))
@@ -156,7 +175,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
   end
 
   test "nothing to report: both parts say so", %{state: state} do
-    assert News.chat_lines(state.session_data) == [
+    assert News.chat_lines(state.session_data, shipped: []) == [
              "No fixes you reported are waiting for a check.",
              "No release notes yet."
            ]

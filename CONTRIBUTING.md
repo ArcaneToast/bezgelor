@@ -51,6 +51,11 @@ The README's *Quick Start* and *Running the Server* sections explain how to run 
 * **Generated documents.** The pages under [docs/community](docs/community/README.md) are partly generated.
   Change the generator in `tools/` and regenerate (for example `python3 -I tools/provenance/report.py`); each
   generator has a `--check` mode that fails when its output is stale; run it before you commit.
+* **Release notes.** A change a player or tester would notice adds a line to
+  `apps/bezgelor_world/priv/release_notes.json` in the commit or merge that ships it: plain sentences for players,
+  one line per change, no issue ids, commit hashes or code names. Then run `python3 -I tools/release_notes.py`
+  to refresh [docs/players/release-notes.md](docs/players/release-notes.md) and commit it too. The steps are in
+  [AGENTS.md](AGENTS.md).
 * **Test reports are published.** Runs of the headless clients and the encounter simulator are synthetic (test
   characters on a test server). They go in [docs/community/test-reports](docs/community/test-reports/README.md)
   as JSON plus Markdown, with the command that reproduces them.
