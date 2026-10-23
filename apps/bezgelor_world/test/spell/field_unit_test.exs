@@ -73,7 +73,13 @@ defmodule BezgelorWorld.Spell.FieldUnitTest do
   defp world(units) do
     %{
       units_near: fn _position, _radius -> units end,
-      unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end
+      unit: fn guid -> Enum.find(units, &(&1.guid == guid)) end,
+      # No dice: a hit is never deflected (every unit has a base avoid chance) nor a crit or glance.
+      random: fn
+        95, 103 -> 100
+        1, 10_000 -> 9_999
+        low, _high -> low
+      end
     }
   end
 
