@@ -28,7 +28,6 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - Settings has a Welcome window choice: always, only when a daily reward is waiting, or never.
 - A request shows a loading line while it waits. A long wait for the game's send budget says how long.
 - Report rows say what you wrote, the target or category, the date filed, and the report number in the tooltip.
-- Tooltips appear at the cursor, and a right-click on a quest on the Quests page offers the tracker's entries.
 
 ## 2026-10-22: Escorts and tours, combat fixes, and the Field Kit
 
