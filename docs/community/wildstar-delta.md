@@ -13,7 +13,7 @@ Of the **22,308** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,493 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,831 | 44.1% |
 
-Besides the data, 1,706 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 493 of them are guesses or still to be tuned.
+Besides the data, 1,719 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 498 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -106,8 +106,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 299 / 607 |
-| **All** | 984 | 11,493 | 9,831 | 44.1% | 493 / 1,706 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 304 / 620 |
+| **All** | 984 | 11,493 | 9,831 | 44.1% | 498 / 1,719 |
 
 ## Combat and classes
 
@@ -7107,7 +7107,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-607 entries in the [designed-values register](../design/designed-values.md): 299 guess or to tune, 269 designed with a stated basis, 2 deviations from NexusForever, 37 taken from the client.
+620 entries in the [designed-values register](../design/designed-values.md): 304 guess or to tune, 276 designed with a stated basis, 2 deviations from NexusForever, 38 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7123,7 +7123,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Initialization Core Y-83 (raid, Levels 1-3) | 18 | 13 | 5 | 0 | 0 |
 | Logging, testing and tooling | 2 | 0 | 2 | 0 | 0 |
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
-| Network and session | 8 | 2 | 6 | 0 | 0 |
+| Network and session | 8 | 1 | 7 | 0 | 0 |
 | Observability (F9) | 8 | 0 | 8 | 0 | 0 |
 | Persistence: the client first, the database after (bez-7pn) | 10 | 2 | 7 | 1 | 0 |
 | Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
@@ -7141,6 +7141,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | The Hycrest Insurrection (adventure, Level 1 and 2) | 25 | 11 | 13 | 0 | 1 |
 | The Malgrave Trail (adventure, Level 1 and 2) | 27 | 18 | 8 | 0 | 1 |
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | 26 | 19 | 2 | 0 | 5 |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | 13 | 6 | 6 | 0 | 1 |
 | Ultimate Protogames (dungeon, Level 1 and 2) | 18 | 15 | 3 | 0 | 0 |
 | War of the Wilds (adventure, Level 1 and 2) | 26 | 22 | 0 | 0 | 4 |
 | World bosses: Kraggar (Level 3) | 10 | 4 | 5 | 0 | 1 |
@@ -7223,7 +7224,6 @@ The guesses and the values still to tune:
 | Login notices (character select and in game) | Character select shows the titles of the first 3 active notices | guess, to tune in the client test |
 | Login notices (character select and in game) | In game they arrive 5 s after the login world entry | guess, to tune in the client test |
 | Network and session | Creature visibility: send at 200 units, forget at 220 | designed, to tune (retail's view range isn't known) |
-| Network and session | Speed anti-cheat | basis unknown (checked against no client data) |
 | Persistence: the client first, the database after (bez-7pn) | One transaction per batch: up to 50 jobs or 250 ms of work. | designed, to tune (bez-jio) |
 | Persistence: the client first, the database after (bez-7pn) | A failed write is retried 5 times | designed, to tune |
 | Player bug reports (`!bug`, the client windows, the br tracker) | Rate limit per account | designed, to tune |
@@ -7361,6 +7361,12 @@ The guesses and the values still to tune:
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | The debriefing is a chain: talk to Kit Brinny (Lieutenant Feraakh), report to the commander at the generator, listen for 34 s. | guess |
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | If the generator falls the group crosses the bridge (83 / 84, all members in the volume, with a barrage), the troopers keep their classes, the interrupted di... | guess (#297) |
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | Expected completion 35 minutes. | guess |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | Modes `:off` / `:log` / `:reject`, default `:log` everywhere for now. | designed, to tune; `:reject` waits for real-client sessions in `:log` with no violations |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | Movement: a distance budget per player | designed, to tune from `:log` data |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | Allowed speed: `run_speed` 10 m/s times MoveSpeedMultiplier | guess (base), reference (sprint) |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | Mounted: also times `mount_factor` 2 and MountSpeedMultiplier | guess, to tune |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | A ClientDash allows `dash_m` 15 m beyond the budget. | guess |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | Message rates per connection and family `{per second, burst}`: movement {40, 80}, cast {30, 60}, chat {5, 20}, interaction {15, 40}, other {30, 100}. | designed from measurement, to tune |
 | Ultimate Protogames (dungeon, Level 1 and 2) | Boss health (one difficulty): Hut-Hut 2,400,000; Bev-O-Rage 2,538,856; Slimy Feast 2,500,014; Elemental Master 1,302,657; Warden 830,314; Mondo's Monstrosity... | reference / guess (untuned: Level 3, #250) |
 | Ultimate Protogames (dungeon, Level 1 and 2) | Soft enrage after 10 minutes (damage scale x3) on every boss. | guess |
 | Ultimate Protogames (dungeon, Level 1 and 2) | The run: rooms 2, 4, 6 are Bev-O-Rage, Slimy Feast and Hut-Hut; rooms 1, 3, 5 are three distinct draws from the seven built event rooms; Proto-Plunge is not ... | guess |
