@@ -3608,9 +3608,9 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
 - **Player position saved at most every 5 s.** Where:
   `handler/movement_handler.ex` `@position_save_interval_ms`. Status:
   designed.
-- **Speed anti-cheat:** mounted limit 25, absolute 35 units/s, flag after 3
-  violations in 60 s. Where: `handler/movement_speed_update_handler.ex`.
-  Status: basis unknown (checked against no client data).
+- **Movement speed, zone and message-rate checks:** see "Trust checks" below
+  (the old speed limits of `movement_speed_update_handler.ex` checked a field
+  that was never a speed and are gone).
 - **Character creation limits:** names 3-24 characters, letters first, up to
   100 customisations, 200 bones in [-10, 10]. Where:
   `handler/character_create_handler.ex`. Status: designed (name rules are not
@@ -3626,6 +3626,80 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   `@tutorial_worlds`. Status: designed.
 - **One instance per zone** for the open world, instance 1. Where:
   `bezgelor_protocol/handler/world_entry_handler.ex`. Status: designed.
+
+## Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy)
+
+Every limit and tolerance lives in one module, `bezgelor_protocol/trust_checks.ex`
+(`BezgelorProtocol.TrustChecks`, defaults overridable per key with `config
+:bezgelor_protocol, :trust_checks, movement: [...], rate_limit: [...], zone: [...]`).
+The client is open and bots speak its messages, so the server checks what a client
+claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
+
+- **Modes `:off` / `:log` / `:reject`, default `:log` everywhere for now.** `:log`
+  records violations and changes nothing (the limits are designed, not measured
+  against retail, and the day-one bot moves and sends far faster than a client);
+  `:reject` refuses. Where: `TrustChecks` `mode`. Status: designed, to tune; `:reject`
+  waits for real-client sessions in `:log` with no violations.
+- **Movement: a distance budget per player** that fills at the allowed speed and
+  drains by each move's distance (horizontal plus rise; a fall is free), capped at
+  `burst_s` 2 s of movement plus `slack_m` 5 m, with `tolerance` 1.25 on the speed.
+  Basis: designed; the budget is measured in server time so a lag stall of up to
+  2 s costs nothing, and the cap keeps a standing player from banking a teleport.
+  Where: `BezgelorCore.MovementBudget`, `BezgelorProtocol.MovementCheck`. Status:
+  designed, to tune from `:log` data.
+- **Allowed speed: `run_speed` 10 m/s times MoveSpeedMultiplier** (property 100, from
+  the zone's aura-modified value: sprint +50% or +65%, speed pads); multipliers below
+  `min_speed_multiplier` 1.0 count as 1 (slows are not enforced). Basis: the player's
+  base run speed is not in the extracted tables; 10 is Creature2ModelInfo's common
+  `runLand` (4,082 of 4,328 models) and a running player is about 7 m/s (guess, see
+  the escort entries); sprint's multipliers are Spell4Effects 1316 / 80529 (+0.5,
+  +0.65). Status: guess (base), reference (sprint).
+- **Mounted: also times `mount_factor` 2 and MountSpeedMultiplier** (property 191:
+  the riding spells, 80530 x1.5); **a ghost: times `ghost_factor` 2.** Basis: guess
+  (no mount or ghost base speed traced). Status: guess, to tune.
+- **A ClientDash allows `dash_m` 15 m beyond the budget.** Basis: guess (the dash
+  spells' distances aren't in the extracted Spell4Effects columns). Status: guess.
+- **After a change of the controlled unit (death, resurrection, mount) the next
+  position within `reanchor_ms` 5 s is taken as is.** Basis: designed (the client
+  jumps between the body and the ghost). Status: designed.
+- **What the server moves is not checked:** in-world teleports, taxi and vehicle
+  routes, world entry and the zone's forced moves (Gate, knockbacks) move the
+  connection's copy of the position, which is the check's anchor. Status: designed.
+- **`:reject` puts the player back with the in-world teleport's ending**
+  (ServerMovementControlRemove, a server entity command with the last good position,
+  ServerMovementControl) and ignores its packets until it acknowledges the control
+  (0x0635, sent by WildStar64.exe 0x14057a630 before it hands the unit back), at most
+  `relocate_hold_ms`. Basis: the client sequence `Teleport.relocate/2` uses (report
+  45). Status: designed (not yet tried with the real client for a correction).
+- **Violations are logged as the first of a session with its details, then one summary
+  per `summary_every_ms` 10 s, and a session total at logout.** Basis: designed; the
+  day-one bot breaks the check on nearly every packet. Status: designed.
+- **Zone: the map's WorldZone at the position** (`BezgelorData.ZoneMap`,
+  NexusForever MapFileCell.GetWorldZoneId on the client's .area files), looked up again
+  after the player moves 2 m. Checked against the captured spawns' `area_id`: Eastern
+  88.5% in their zone and 6.4% in its parent or child, Western 89.6% and 4.9%,
+  NewCentral 91.2% and 5.2% (`tools/terrain/check_zones.py`); and seven points where a real
+  client stood, with the zone the log gives for each (stored, reported by the client, or
+  a teleport's), all match. Where: `BezgelorProtocol.WorldZone`
+  `@probe_distance`. Status: reference (map), designed (2 m).
+- **A client report of a child of the map's zone (parentZoneId, any depth) is taken**
+  and kept while the player stays within the parent; any other disagreeing report is
+  logged and ignored. Basis: the map knows only the terrain's zones, the client also
+  knows interiors (designed compromise: a client can claim only a subzone of where it
+  is). Without a zone map for the world, or `zone: [source: :client]`, the client's
+  report is used. Status: designed.
+- **Message rates per connection and family `{per second, burst}`: movement {40, 80},
+  cast {30, 60}, chat {5, 20}, interaction {15, 40}, other {30, 100}.** Basis: one real
+  client's traffic in `logs/dev.log` (2026-10-17 and 2026-10-22, about 7,400 messages):
+  the busiest 1 s and 10 s were movement 29 and 79 (ClientEntityCommand about 8 a second
+  while moving), cast 11 and 84 (ClientCastSpellContinuous while a key is held),
+  interaction 11 and 12, other 16 and 26 (statistics, reward rotations), chat 1 (only
+  emotes; the chat limit is designed, the channel throttles in "Social" stay). Limits are
+  2-5 times the busiest second. Where: `TrustChecks` `families`,
+  `BezgelorProtocol.RateLimit`. Status: designed from measurement, to tune.
+- **`:reject`: 200 messages over a limit within 10 s disconnect** (`flood_drops`,
+  `flood_window_ms`; disconnect reason `packet_flood`). Basis: designed. Status:
+  designed.
 
 ## Persistence: the client first, the database after (bez-7pn)
 

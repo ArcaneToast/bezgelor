@@ -3,7 +3,8 @@ defmodule BezgelorData.ZoneMapTest do
   WorldZones from a `.bzz` file (`BezgelorData.ZoneMap`): the layout
   `tools/terrain/extract_terrain.py` writes, a cell with one zone and a cell a
   zone border crosses, and `:none` / `:unknown` where there is nothing to read.
-  With the generated maps present, also points whose zone a real client reported.
+  With the generated maps present, also points where a real client stood, with the
+  zone the log gives for each.
   """
   use ExUnit.Case, async: false
 
@@ -111,8 +112,9 @@ defmodule BezgelorData.ZoneMapTest do
       :ok
     end
 
-    # Where a real client stood and the zone it reported (logs/dev.log, 2026-10-22).
-    test "points whose zone the client reported" do
+    # Where a real client stood and the zone the log gives for it (logs/dev.log, 2026-10-22:
+    # stored with the character, reported by the client, or a teleport's WorldLocation2).
+    test "points where a real client stood" do
       for {world, {x, z}, zone} <- [
             {51, {1473.65, -2189.92}, 1571},
             {51, {5176.74, -2305.92}, 1101},
