@@ -420,6 +420,13 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["why" | args] ->
         why(Enum.join(args, " "), state)
 
+      # The fixes you helped with and the release notes (everyone; BezgelorWorld.BugReport.News).
+      ["news" | _] ->
+        {Enum.flat_map(
+           BezgelorWorld.BugReport.News.chat_lines(state.session_data),
+           &system/1
+         ), state}
+
       # Known issues in your quests (everyone; BezgelorWorld.BugReport.KnownIssues).
       ["known" | args] ->
         gm? = match?({g, _} when g in [:granted, :switch], access(["quest", "complete"], state))
@@ -575,7 +582,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["help" | _] ->
         reply(
           state,
-          "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c known | /c progress. " <>
+          "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c known | /c news | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
             "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next [id or title] | " <>
             "/c quest add|prep|complete|finish|reset|info <id or title> | /c quest list | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next] | " <>

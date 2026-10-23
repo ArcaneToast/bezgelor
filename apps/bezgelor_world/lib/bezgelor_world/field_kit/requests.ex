@@ -21,6 +21,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `bug.retest` | `/c bug retest` | everyone (retest beads and setups: quests.modify) |
   | `bug.confirm` | `/c bug confirm <n>` | everyone, own reports |
   | `bug.reopen` | `/c bug reopen <n> <words>` | everyone, own reports |
+  | `news` | `/c news` | everyone (the fixes you helped with, and the release notes; BezgelorWorld.BugReport.News) |
   | `quest.info` | `/c quest info <id>` | characters.view |
   | `quest.list` | `/c quest list` | characters.view |
   | `quest.action` | `/c quest add\\|prep\\|complete\\|finish\\|reset <id>` | quests.modify |
@@ -40,6 +41,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     Context,
     Conversation,
     KnownIssues,
+    News,
     Reports,
     Retest
   }
@@ -70,6 +72,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "bug.retest" => ["bug", "retest"],
     "bug.confirm" => ["bug", "confirm"],
     "bug.reopen" => ["bug", "reopen"],
+    "news" => [],
     "quest.info" => ["quest", "info"],
     "quest.list" => ["quest", "list"],
     "quest.action" => ["quest", "add"],
@@ -85,7 +88,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   }
 
   @player_ops ~w(hello client.error bug.context bug.submit bug.status why why.target why.quest known.quests
-                 quest.where bug.retest bug.confirm bug.reopen)
+                 quest.where bug.retest bug.confirm bug.reopen news)
   @origins ~w(tracker wizard target why)
   @max_known_quests 40
   @quest_actions Map.keys(QuestShortcuts.verbs())
@@ -347,6 +350,15 @@ defmodule BezgelorWorld.FieldKit.Requests do
         %{entries: entries, tester: tester?, teleport: allowed?(["teleport", "quest"], state)},
         BugChat.retest_lines(session, tester?)}, [], [], state}
     end)
+  end
+
+  # The News tab and `/c news`: the fixes this account helped with (confirm or reopen them as
+  # the retest queue does) and the latest release notes (BezgelorWorld.BugReport.News).
+  defp run("news", _args, state) do
+    session = state.session_data
+    data = News.data(session)
+
+    {{:ok, data, News.chat_lines(session)}, [], [], state}
   end
 
   defp run("bug.confirm", args, state) do

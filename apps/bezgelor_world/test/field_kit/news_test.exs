@@ -1,0 +1,180 @@
+defmodule BezgelorWorld.FieldKit.NewsTest do
+  @moduledoc """
+  The News tab and `/c news` (BezgelorWorld.BugReport.News, the `news` request of the Field Kit):
+  the fixes an account helped with (deployed, to check or confirmed; never the open or reopened
+  ones) and the latest published release notes, as data and as chat lines.
+  """
+  use BezgelorDb.DataCase, async: false
+  @moduletag no_client_data: :database
+
+  alias BezgelorDb.Authorization.Sync
+  alias BezgelorDb.{BugReports, Notices, Repo}
+  alias BezgelorDb.Schema.Notice
+  alias BezgelorWorld.BugReport.News
+  alias BezgelorWorld.FieldKit.Requests
+
+  setup do
+    ExUnit.CaptureIO.capture_io(fn -> Sync.run() end)
+    {account, character} = account_with_character()
+
+    state = %{
+      session_data: %{
+        account_id: account.id,
+        character_id: character.id,
+        character_name: character.name
+      }
+    }
+
+    Repo.delete_all(Notice)
+    {:ok, account: account, character: character, state: state}
+  end
+
+  defp ask(state, op, args \\ %{}) do
+    {messages, _packets, state} = Requests.handle(%{v: 1, id: 21, op: op, args: args}, state)
+    {messages |> List.last() |> Jason.decode!(), state}
+  end
+
+  # A report of the account whose bead was closed a day ago: fixed, and the fix is in this server.
+  defp fixed_report(account, character) do
+    {:ok, r} =
+      BugReports.create(%{
+        account_id: account.id,
+        character_id: character.id,
+        source: "field_kit",
+        area: "quest",
+        quest_id: 3480,
+        description: "x",
+        context: %{"quest" => %{"title" => "Reporting for Duty"}}
+      })
+
+    {:ok, r} =
+      BugReports.update(r, %{
+        status: "fixed",
+        bead_id: "bz-n#{r.id}",
+        fixed_at: DateTime.add(DateTime.utc_now(), -86_400, :second)
+      })
+
+    r
+  end
+
+  defp states(data), do: Enum.map(data.fixes, &{&1.report_id, &1.state})
+
+  test "the fixes: to check (deployed) and confirmed; open, reopened and not yet deployed are left out",
+       %{
+         account: account,
+         character: character,
+         state: state
+       } do
+    check = fixed_report(account, character)
+    confirmed = fixed_report(account, character)
+    reopened = fixed_report(account, character)
+    {:ok, open} = BugReports.update(fixed_report(account, character), %{status: "filed"})
+
+    not_deployed =
+      fixed_report(account, character)
+      |> then(
+        &BugReports.update(&1, %{fixed_at: DateTime.add(DateTime.utc_now(), 3600, :second)})
+      )
+      |> elem(1)
+
+    {%{"ok" => true}, state} = ask(state, "bug.confirm", %{"report_id" => confirmed.id})
+
+    {%{"ok" => true}, state} =
+      ask(state, "bug.reopen", %{"report_id" => reopened.id, "note" => "still"})
+
+    data = News.data(state.session_data)
+    assert states(data) == [{confirmed.id, "works"}, {check.id, "check"}]
+    refute Enum.any?(data.fixes, &(&1.report_id in [open.id, reopened.id, not_deployed.id]))
+
+    [entry | _] = data.fixes
+    assert entry.about == "'Reporting for Duty'"
+  end
+
+  test "release notes: published release notes only, newest first, at most five", %{state: state} do
+    now = DateTime.utc_now()
+    ago = fn days -> DateTime.add(now, -days * 86_400, :second) end
+
+    {:ok, _} =
+      Notices.create(%{title: "Draft", body: "x", kind: "release_notes", status: "draft"})
+
+    {:ok, _} =
+      Notices.create(%{
+        title: "Community day",
+        body: "x",
+        kind: "community",
+        status: "published",
+        starts_at: ago.(1)
+      })
+
+    {:ok, _} =
+      Notices.create(%{
+        title: "Old",
+        body: "Plain text.",
+        kind: "release_notes",
+        status: "published",
+        starts_at: ago.(9)
+      })
+
+    for n <- 1..5 do
+      {:ok, _} =
+        Notices.create(%{
+          title: "Patch #{n}",
+          body: "Changes #{n}.",
+          kind: "release_notes",
+          status: "published",
+          starts_at: ago.(n)
+        })
+    end
+
+    titles = News.data(state.session_data).notes |> Enum.map(& &1.title)
+    assert titles == ["Patch 1", "Patch 2", "Patch 3", "Patch 4", "Patch 5"]
+    assert %{notes: [%{body: "Changes 1.", date: date}]} = %{notes: Enum.take(News.notes(), 1)}
+    assert is_binary(date)
+  end
+
+  test "the chat lines say what to answer and show the notes", %{
+    account: account,
+    character: character,
+    state: state
+  } do
+    r = fixed_report(account, character)
+
+    {:ok, _} =
+      Notices.create(%{
+        title: "Patch 1.1",
+        body: "Shiny things.",
+        kind: "release_notes",
+        status: "published"
+      })
+
+    lines = News.chat_lines(state.session_data)
+    assert "Fixes you reported:" in lines
+    assert Enum.any?(lines, &(&1 =~ "#{r.id}. 'Reporting for Duty': fixed, please check it"))
+    assert Enum.any?(lines, &(&1 =~ "/c bug confirm #{r.id}"))
+    assert "Release notes:" in lines
+    assert Enum.any?(lines, &(&1 =~ "Patch 1.1: Shiny things."))
+  end
+
+  test "nothing to report: both parts say so", %{state: state} do
+    assert News.chat_lines(state.session_data) == [
+             "No fixes you reported are waiting for a check.",
+             "No release notes yet."
+           ]
+  end
+
+  test "the news op answers the same as the chat command, for everyone, and is in hello", %{
+    account: account,
+    character: character,
+    state: state
+  } do
+    fixed_report(account, character)
+
+    {%{"ok" => true, "data" => data, "lines" => lines}, _} = ask(state, "news")
+    assert [%{"state" => "check", "about" => "'Reporting for Duty'"}] = data["fixes"]
+    assert lines == News.chat_lines(state.session_data)
+
+    {%{"data" => hello}, _} = ask(state, "hello")
+    assert Map.has_key?(hello["ops"], "news")
+    assert hello["ops"]["news"] == true
+  end
+end
