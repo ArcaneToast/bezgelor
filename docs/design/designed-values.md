@@ -1579,7 +1579,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   quest in the log, a Completed quest counting as in the log unless it repeats. Where:
   `zone/player_quests.ex` `quest_drops/2`, `starter_drops/2`; `quest/quest_log.ex` `check_starter/2` accepts
   such a quest while its starter item is held (`ctx.holds_item?`); `BezgelorData.Store.quest_starter_drops/1`.
-  Status: designed (to tune: whether retail made every trophy a guaranteed drop the first time).
+  Status: designed (to tune: whether retail made every trophy a guaranteed drop the first time). The item drops
+  only for a character who can take the quest: its faction, race and class (a Dominion character gets no Exile
+  trophy), so a trophy of a quest nobody of that character's kind can take never fills a bag slot for good (bez-f9c).
+
+- **Abandoning a quest takes its quest items back, as completing it does.** The items a quest pushed on accept, the
+  ones its CollectItem objectives gathered, its starter item and a supplied activation item leave the bags when the
+  quest is abandoned (or was botched and is abandoned), through the same `take_item` events a turn-in uses. Before,
+  they stayed in the bags: quest items are never sold or discarded by a careful player while their quest might still
+  need them, so an abandoned quest cost bag slots for good, and a full bag now refuses turn-ins (bez-f9c). Basis:
+  NexusForever reclaims pushed items on completion only; that nothing is left of a quest that is gone is ours, and
+  the audit row C14 ("a quest abandoned or completed removes its pushed and collected items") already said so.
+  Where: `quest/quest_log.ex` `abandon/2`. Status: designed.
 
 - **An account currency quest reward (Quest2Reward type 7) is added to the account's balance when the quest is
   turned in, inside the turn-in's database transaction, and told to the client by ServerAccountCurrencyGrant**
