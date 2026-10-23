@@ -1451,7 +1451,7 @@ tests["errors: an error in a client callback is caught, shown on the status line
 	check(#caughtErrors == 1 and caughtErrors[1]:find("Tester%.lua:%d+"), "it is printed to the Debug channel")
 	local req = lastOf("client.error")
 	check(req ~= nil, "it is sent to the server")
-	check(req.args.version == "1.1.0" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
+	check(req.args.version == "1.1.1" and req.args.message == "attempt to call method 'GetState' (a nil value)", "with the version and message")
 	check(req.args.where:find("^Tester%.lua:%d+$") and req.args.step == "OnQuestLogChanged", "where, and the step")
 	check(req.args.stack:find("TesterQuestsInLog") and req.args.debug == true, "and the stack")
 	answer(req, { report_id = 77 })

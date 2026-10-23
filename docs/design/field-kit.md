@@ -35,6 +35,12 @@ registered function and nothing else: no chat tab, no event. A player without th
 is never sent anything. Other channel names are refused (`BadName`): the server relays nothing between
 players.
 
+The add-on keeps the channel object the client gave it, and every call on it is guarded (1.1.1). In 1.1.0 the
+owner's client raised `attempt to index field 'channel' (a userdata value)` at Link.lua:158, one tick after the join, and
+no hello was sent. A dead object is now dropped and the add-on joins again, within its attempts; the cause on the
+client's side is not established (research: 2026-10-22-addon-channel.md, addendum of 2026-10-23). The server's join
+replies were checked field by field against the client's handlers and are not the cause.
+
 The connection is registered in `BezgelorWorld.FieldKit` (a `Registry` in the world's supervision tree,
 by character id) for pushes; the entry goes with the connection.
 
@@ -499,7 +505,7 @@ The title logo, tooltips, the quest tracker, why, known issues and fixes to chec
     issues* on Quests, *Pick in the world* on Report a bug, *Look up* on Tester, *Take me there* on a
     step) and the small status line in the footer: each tooltip opens at the mouse pointer, by the
     control, in the game's own tooltip style, not over the chat window.
-13. **The tabs.** A player sees Quests and Report a bug side by side; a Game Master sees Tester,
+13. **The tabs.** (1.1.0 order; 1.1.1 moved News first, see the 1.1.1 checklist.) A player sees Quests and Report a bug side by side; a Game Master sees Tester,
     Quests, Report a bug. (The left and right tab ends use the stock left/right art; note if the
     middle art looks wrong at either end.)
 14. **The tracker menu.** Track Reporting for Duty (3480), add it with `/c quest add 3480`. Right-click
@@ -543,8 +549,8 @@ client's own message if there is one. Items marked **(client)** are assumptions 
 (see *Settings*); the server side of every item is tested (`news_test.exs`, `requests_test.exs`, the Lua
 tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
 
-20. **Tabs.** Open the window (Esc, Addons, or `/fk`). A player sees *Quests, Report a bug, News, Settings*
-    in that order, each in the stock tab art (left end, middle, right end); a Game Master sees *Tester* first.
+20. **Tabs.** Open the window (Esc, Addons, or `/fk`). A player sees *News, Quests, Report a bug, Settings*
+    in that order, each in the stock tab art (left end, middle, right end); a Game Master sees *News, Tester* first, then the rest. The window opens on *News*.
     Hover each: a tooltip at the cursor (*News*: the fixes you helped with and the latest release notes;
     *Settings*: saved for this account on this computer).
 21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page's first line
@@ -585,3 +591,50 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
     `...`, and hovering it shows the whole text (a cut with no tooltip, or a line that runs past the row, is a
     finding); the fix rows' box and buttons do not overlap.
 
+
+## In-game checklist: 1.1.1 (the connection, tabs, padding, Welcome choices)
+
+Not yet run in the client. bez-9l2w stays open until steps 1 to 4 pass on a real client. Install 1.1.1 (the zip
+replaces the folder; log out and in, or `/reloadui` after unpacking). Report each step as it reads, with the
+footer's text and its tooltip's notes (hover the footer; the last eight lines of notes are kept).
+
+**Connection** (the 1.1.0 failure was the channel object becoming unusable one tick after the join)
+
+1. Open the window (`/fk`). Within a few seconds the footer reads exactly:
+   `Connecting to the server... (attempt 1 of 3)`
+2. Then exactly: `Connected as <your character's name>`. The tooltip's notes end with `Hello sent.` and
+   `The server answered the hello.` (or, if the channel was already open, `The channel was already open; saying hello.`).
+3. If the footer goes back to `Connecting to the server... (attempt 2 of 3)` at any point, the notes show why. A line
+   `The channel object is gone (<call>: <error>); joining again.` is the recovery working; the footer should then
+   reach step 2. Copy that line and the error text as they are.
+4. No error dialog (`An error has occurred in Addon`) and no line in the Debug chat channel at any point. The
+   1.1.0 text was `attempt to index field 'channel' (a userdata value) at Link.lua:158`; it must not appear.
+5. If the footer stops at `Not connected: The server did not answer. Bug reports go through the game's own report instead.`
+   after three attempts, send the notes and, from the server log, the lines for your character id:
+   `channel open for character <id> (<channel id>)` and the join it answers.
+6. Log out and in, and `/reloadui`: the footer reaches `Connected as ...` again, and the notes show `The channel was
+   already open; saying hello.` (no second join is sent: the server log shows no new join for that connection).
+
+**Tabs** (News is first; the window opens on it)
+
+7. Open the window: it opens on *News*. A player sees the tabs *News, Quests, Report a bug, Settings*, in that order.
+   A tester sees *News, Tester, Quests, Report a bug, Settings*.
+
+**Padding** (1.1.1 tabs are 46 px tall, the pages sit 12 px below them, with a 30 px gutter at each side, and the
+Settings rows have space between them)
+
+8. Each tab label has clear space on both sides; no label touches the tab's end art. The page content starts below the
+   tabs with space, has space at each side, and the Settings rows do not touch. Compare with a Carbine window (the
+   Character or Achievements window). If a label still looks crowded, give the window's size and a screenshot.
+   The Quests, Tester and retest list rows keep their 1.1.0 spacing (they are fixed-height stock rows; a finding there
+   is a request, not a bug).
+
+**Welcome window choices** (one radio group)
+
+9. Settings: exactly one of *Always*, *Only when a daily reward is waiting*, *Never* is checked, and it is the saved
+   one. Click another: only that one is checked. Close and reopen, then log out and in: still exactly one checked, the
+   one you picked.
+
+Evidence: steps 1 to 6 test what the server and the add-on do; the client's behaviour is in the research note
+(2026-10-22-addon-channel.md, the addendum of 2026-10-23). What the client does to the channel object after a join,
+and why its metatable is gone, is not established; step 3's notes are the evidence that will settle it.
