@@ -10,6 +10,13 @@
 -- States: "connecting", "online", "offline" (no answer), "outdated" (no protocol in common).
 -----------------------------------------------------------------------------------------------
 
+-- The game gives the channel object its methods only once the ICComm module is loaded: the
+-- object ICCommLib.JoinChannel returns takes the metatable "Game.ICComm", and that is made by the
+-- module's opener, registered as package.preload["ICComm"] (0x14050a3c0, opener 0x1406a4500).
+-- Without the require, the join is sent but every call on the object fails with "attempt to index
+-- ... (a userdata value)" (the owner's reports from 1.1.0 on; docs/research/2026-10-22-addon-channel.md).
+local bModule, strModuleError = pcall(require, "ICComm")
+
 local FK = FieldKitCore
 local Json = FK.Json
 local Config = FK.Config
@@ -155,6 +162,9 @@ function Link:Join()
 		global = ICCommLib.CodeEnumICCommChannelType.Global
 	end
 
+	if not bModule then
+		self:Note("The ICComm module did not load: " .. tostring(strModuleError))
+	end
 	self:Note(string.format("Joining channel %s (type %s), attempt %d of %d.", Config.ChannelName, tostring(global),
 		self.attempts, Config.JoinAttempts))
 	local bOk, channel = pcall(ICCommLib.JoinChannel, Config.ChannelName, global)

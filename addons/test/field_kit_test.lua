@@ -203,7 +203,10 @@ local function newChannel(name, eType)
 	function channel:NewProxy()
 		local proxy = newproxy(true)
 		local mt = getmetatable(proxy)
-		mt.__index = function(_, key)
+		-- The client (0x140764050, 0x14005e8e0): the userdata takes registry["Game.ICComm"], which only
+		-- the ICComm module's opener makes (package.preload["ICComm"], 0x14050a3c0). No require, no
+		-- __index: the owner's "attempt to index ... (a userdata value)" on the first call.
+		local function index(_, key)
 			local fn = methods[key]
 			if not fn then return nil end
 			return function(selfArg, ...)
@@ -211,6 +214,7 @@ local function newChannel(name, eType)
 				return fn(selfArg, ...)
 			end
 		end
+		if env.required.ICComm then mt.__index = index end
 		mt.__newindex = function() error("attempt to index a userdata value") end
 		self.proxies[proxy] = true
 		return proxy
@@ -222,10 +226,13 @@ end
 local function install()
 	env = { sent = {}, events = {}, reports = {}, now = 1000, timers = {}, handlers = {}, slash = {}, stock = {}, sprites = {},
 		clientChannels = {}, joinPackets = 0, characterLoaded = true, playerUnit = true, owned = {}, lostCallbacks = 0,
-		luaErrors = {}, printed = {} }
+		luaErrors = {}, printed = {}, required = {} }
 
 	_G.FieldKitCore = nil
-	_G.require = function() end
+	_G.require = function(name)
+		if env.requireFails and name == "ICComm" then error("module '" .. name .. "' not found") end
+		env.required[name] = true
+	end
 	_G.os.time = function() return math.floor(env.now / 1000) end
 
 	_G.Apollo = {
@@ -680,6 +687,20 @@ tests["link: joins the channel, says hello, goes online; a player sees only the 
 	addon:Open("tester")
 	check(addon.strPage == "bug", "a player cannot open the tester page")
 	check(addon.wndMain:FindChild("Footer"):FindChild("StatusText").text:find("Connected as Tester"), "the footer says connected")
+end
+
+tests["link: the ICComm module is required before the first join; without it the game's object has no methods"] = function()
+	local addon = load()
+	check(env.required.ICComm, "Link.lua requires ICComm")
+	check(addon.link.channel and not addon.link.channelDead, "the channel object works: " .. tostring(addon.link.channelDead))
+	check(serverJoins(5) and lastRequest() and lastRequest().op == "hello", "and the hello goes out")
+end
+
+tests["link: when the ICComm module will not load, the details say so"] = function()
+	local addon = load(function() env.requireFails = true end)
+	local text = addon.wndMain:FindChild("Footer"):FindChild("StatusText").tooltip
+	check(text:find("ICComm module did not load"), "the module error is in the details: " .. tostring(text))
+	check(addon.link.channelDead and addon.link.channelDead:find("attempt to index"), "the dead object is what the notes report")
 end
 
 tests["link: a request with no answer times out; the server never answering is offline"] = function()
