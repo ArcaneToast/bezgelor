@@ -411,3 +411,226 @@ cause is not the reply and the repeats will be visible in the server log (debug 
 * **Read, not traced:** `FUN_14018b280(1)` (if it returned 0 the registration would be skipped; not expected); `FUN_140538fd0` (the caller of the library-set constructor, the session setup); the `+0xb09` flag (in the callback helper 0x1400f3040, off the metatable path).
 * **Inferred:** that the owner's session never loads the `ICComm` module, because no code path does and the symptom matches exactly. Lua 5.1 `require` checking `package.preload` before the file loaders is standard, and the Field Kit's other `require` lines rely on it.
 * **Not run:** the Unicorn oracle was not used. The metatable question needs a full Lua state (session, registry, preload table) under emulation, which the oracle does not build. A live client test confirms it: add `require "ICComm"` before the join and check the join completes, or `pcall(require, "ICComm")` and then check the channel's methods.
+
+## Addendum 2026-10-23 (4): the send queue and its token bucket (bez-9l2w)
+
+**Question.** After the Field Kit connected, the owner's client (WildStar64.exe 1.7.8.16042) put exactly two
+messages on the wire, the hello (113 bytes of packet, about 98 characters of text) and a `client.error`
+request (812 bytes of packet, about 797 characters), 130 ms apart. Every later request (op `news`, about 40
+characters) never arrived, although `SendMessage` returned a non-zero id. What holds the third message back?
+
+Labels: **[run]** proven by running code, **[read]** read from the decompile or the disassembly (addresses are
+VAs; the exported functions are in the RE workspace's `decomp/`), **[inferred]** follows from the code but was
+not observed. Nothing in this section was run in a live client.
+
+### The send path, in the order a message takes
+
+1. `channel:SendMessage` (0x1406a47d0) **[read]** checks the text (rule 27) and the ready flag, then calls
+   0x140631240 with the channel id (+0x18), the channel type (+0x28) and the text. It returns the new message
+   id (a counter, DAT_140c65c14 + 1, made in 0x14062fcb0).
+2. 0x140631240 **[read]** appends a 0x20-byte record (message id, channel id, narrow text, recipient) to a
+   deque. There is **one deque per channel type** (a map at manager+0xa8 keyed by the type, found by
+   0x140631600), not one per channel. The record keeps the text and its length (a ref-counted narrow string,
+   length at text-8).
+3. The flush, 0x140630580 **[read]**, is called once per world update from 0x14053a990 (the call at 0x53ac90;
+   that update skips it only on a frame where its +0x7328 flag is set). It walks the deques. For each
+   non-empty deque it takes the type's **upload bucket** (map at manager+0x50, found by type) and sends records
+   from the front, **in order**, while both buckets allow it. The send is `FUN_1403f4740(session, 0x54B, record)`
+   at 0x140630726 (ClientICCommMessage). When a gate says no, the loop `break`s and the record stays at the
+   front: nothing is dropped, and nothing behind it can pass (head-of-line blocking per type).
+
+### Q1. The buckets: capacity, rate, unit, source
+
+There are two kinds of bucket, both refilled by the same routine, 0x1407a00f0.
+
+**The refill routine (0x1407a00f0) [read, disassembly 0x7a00f0 to 0x7a017e].** The bucket is a struct with
+`max_message` at +8, `capacity` at +0xc, `tokens` at +0x10 and `last` at +0x14 (a millisecond stamp). The clock,
+DAT_140c636a8, is written only by 0x18cd50: a performance-counter reading divided by the ticks per millisecond
+(the divisor is set in 0x18ccf0 as (frequency + 500) / 1000), so it is **milliseconds** (read; the unit of the
+divisor is inferred from that expression). The routine:
+
+* `dt = now - last`; `add = (int64)( (float)capacity * ((float)dt * 0.001f) )` (the float constant at
+  0xb79d04 is 0.001; the 9.22e18 at 0xb7a1e8 is only the unsigned-conversion bias). So the nominal rate is
+  **capacity per second**.
+* If `tokens <= capacity`, `dt >= 0` and `dt * 0.001 <= (capacity - tokens) / capacity`: `tokens += add` and
+  `last = now`. The increment is **truncated to a whole number and `last` is moved to now even when the
+  increment is 0** (0x7a0164 to 0x7a0173 store `last` unconditionally).
+* Otherwise (more time has passed than the deficit needs, or `tokens > capacity`): `tokens = capacity`,
+  `last = now`. That is the only full refill.
+
+**Consequence [inferred from the above]:** called every frame, the bucket gains `floor(capacity * frame_ms /
+1000)` per frame. For a capacity of 100 that is `floor(0.1 * frame_ms)`: 1 per frame at 10 to 19 ms frames (about
+60 per second at 60 fps, 100 at 100 fps), 3 per frame at 33 ms (90 per second), and **0 per frame below 10 ms,
+that is above 100 fps, forever**, because every call advances `last` and a fraction is never carried over.
+
+**The per-type upload bucket.** Built in the manager constructor 0x14062fdc0 **[read]**, values from
+GameFormula rows through 0x140200220 (`+4` is `dataint0`, `+8` is `dataint01`; the rows below are from the
+extracted `GameFormula.tbl`, read with `tools/tbl_extractor`, 1217 records):
+
+| Type | Upload capacity | Source | Download capacity | Source |
+|---|---|---|---|---|
+| 1 Global (our channel) | **100**, starts at 100 | row 1058 (0x422) `dataint0` = 100 | 1000 | row 1058 `dataint01` = 1000 |
+| 2 Group | 4000 divided by the group size | row 1211 (0x4bb) = 4000; the flush divides it by the member count | none made | |
+| 3 Guild | 1000 | row 1212 (0x4bc) `dataint0` = 1000 | 1000 | row 1212 `dataint01` = 1000 |
+
+`max_message` is row 1213 (0x4bd) = 50000 for every bucket (the same row as text rule 27). Each constant has a
+fallback in the code when the row is missing (100, 1000, 4000, 1000, 500000).
+
+**The unit is characters of the narrow text, which is bytes for our JSON** **[read]**: the flush
+(0x1406306c0 to 0x630712) takes the record's text length (the field at text-8), clamps it to a signed int, and
+that is the cost. The conditions, in order, are:
+
+1. the **global count bucket** has a token (see below);
+2. after a refill, the type bucket's `tokens > 0` (`jle` at 0x6306ff), **not** `tokens >= cost`;
+3. `max_message >= cost` (`jb` at 0x630709);
+4. then `tokens -= cost`, and **if the result is negative the cost is subtracted a second time**
+   (`sub eax, r11d; jns; sub eax, r11d` at 0x63070f to 0x63071b; the decompile shows the same).
+
+So the bucket is a debt bucket: any message goes while the balance is positive, and one that overdraws costs
+**twice** what it weighs. The next message waits until the balance is above zero again.
+
+**The global count bucket** is the same structure at manager+0x90 **[read]**: capacity row 1218 (0x4c2) = 25,
+`tokens` starting at **0**, and one token per message. Its first refill after an idle period finds a huge `dt`,
+takes the full-refill branch and gives 25. It then drains by 1 per message and refills by
+`floor(25 * frame_ms / 1000)` per frame, which is 0 below 40 ms frames. It is **not** what stopped the third
+message (about 23 tokens were left), but it means a sustained stream of more than about 25 messages without a
+pause of a second or more with an empty queue also stops at normal frame rates. Both buckets are refilled only
+while their queue is non-empty (the refill calls sit inside the loop's non-empty test) and by
+`GetUploadCapacityByType`, see below.
+
+**Where the numbers come from [read]:** constants in the client's own `GameFormula.tbl` (rows 1058, 1211, 1212,
+1213, 1218) read once when the manager is made. The writers of the bucket fields I found are the constructor, the
+refill routine, the spend in the flush and the group divisor in the flush. **No network handler writes them**; I
+did not search every store in the executable, so "the server cannot raise it" is read, not proven. There is no
+ICComm message that sets a capacity among the nine, and ServerICCommChannelJoin carries only the type, id and name.
+
+**GetUploadCapacityByType / GetDownloadCapacityByType (0x1407641f0 / 0x140764260; table 0x140b76210) [read].**
+They take an optional channel type (default 1, Global) and return the **current token balance** of that type's
+upload (0x1406304a0) or download (0x140630510) bucket as a number, after running the refill routine on it
+(0x630503 to 0x630508). The balance can be negative. 0 is returned when the type has no bucket. The download
+variant returns 0 when its first argument is a number (0x764292 to 0x7642a0), so only the upload one is useful;
+for an addon it answers: *how many bytes can I send now*. Calling it runs the refill, so calling it **every
+frame** would do to the bucket what the flush does (truncate, move `last`); once a second is safe (a 1000 ms `dt`
+adds exactly 100).
+
+**What the two messages spent [inferred; the text lengths are estimated from the packet sizes: the packet carries
+8 + 4 bytes of ids, the length prefix and the empty recipient, so about 14 bytes more than the text]:**
+
+| Step | Balance before | Cost | After |
+|---|---|---|---|
+| Start | 100 | | 100 |
+| hello, about 98 characters | 100 | 98 | 2 (not negative, no doubling) |
+| 130 ms later (about 8 frames at 60 fps) | 2 | refill about +8 | about 10 |
+| `client.error`, about 797 characters | 10 (above 0, so it goes) | 797, overdraws, so 797 twice | **10 - 797 - 797 = about -1584** |
+
+This reproduces the observation: the second message passes only because the balance is above 0 (not because it
+fits), which is why the pair went out 130 ms apart. A hello of 100 or more characters would already have put the
+error report behind a wait.
+
+**How long until a 40 character message can go [inferred; depends on the frame rate, which I do not know for the
+owner]:** it needs the balance above 0, that is +1585.
+
+| Frame rate while the message waits | Gain per second | Wait |
+|---|---|---|
+| ideal (no truncation) | 100 | about 16 s |
+| 30 fps (33 ms frames, 3 per frame) | 90 | about 18 s |
+| 60 fps (16.7 ms frames, 1 per frame) | 60 | about 26 s |
+| above 100 fps (frames under 10 ms) | **0** | **never** while the queue stays non-empty |
+
+There is one other way out: no refill call at all for longer than `(capacity - balance) / capacity` seconds, here
+(100 + 1584) / 100 = **16.8 s**; the next refill then takes the full-refill branch. While a message is queued the
+flush calls the refill every frame, so this cannot happen to a message that is already waiting; it happens to a
+request that is first sent after 17 s of silence (it goes out at once).
+
+### Q2. What ServerICCommMessageResult (0x140630e50) does [read, whole function]
+
+It reads the packet struct (channel id uint64 at +0, message id uint32 at +8, result at +0xc), hashes the channel
+id and looks it up in the manager's **channel-by-id hash map** (the map the join handler 0x140630930 fills: key =
+the id from ServerICCommChannelJoin, value = the channel record). If the id is **not** in the map it sends
+ClientICCommChannelNotJoined (0x0549) and returns. If it is, it walks the channel's wrapper list (+0x30, next
++0x78) and calls the Lua send-result function of each with the format `Lii` (0x9f6324). The callback receives
+`(self, channel, result, messageId)` (the order the handler pushes: result from +0xc, then message id from +8;
+read from the push order, not called). That is all:
+
+* It does **not** release in-flight state, refill tokens, advance a queue or touch a bucket. The flush has no
+  "waiting for ack" state: a record leaves the deque when it is sent (0x630769 to 0x6307b2), not when it is
+  acknowledged.
+* There is **no limit on messages awaiting an ack**, because nothing counts them.
+* The lookup is by **channel id only**; the message id is passed to Lua and not looked up. Our ack (channel id
+  from the join, message id echoed, result 1) matches what the handler needs, because `FieldKitHandler` uses the
+  same id for the join and the ack. A wrong channel id would make the client answer with
+  ClientICCommChannelNotJoined, which the server log would show. The ack cannot be the reason a later message is
+  held back.
+
+### Q3. Other gates on the flush [read]
+
+* A **per-type FIFO**, so a head that cannot go blocks the messages behind it, but not other types.
+* The **global count bucket**, then the **type bucket** (above). Nothing else is tested between the deque and the
+  send: no ready-flag test (it is tested in `SendMessage`, once, when the text is queued), no timer, no check that
+  the world was entered (the world update runs the flush on every frame except one with the +0x7328 flag), and no
+  wait for the Lua send-result callback or for an ack.
+* `SetThrottledFunction` (0x1406a4a00) stores a function name like the other setters. **No call to a throttled
+  callback appears in the flush, in `SendMessage` or in the result handler.** I did not search the whole
+  executable for the slot's reader, so whether it ever fires is not established (it does not fire from the code
+  that holds the queue).
+* The disconnect routine (0x140630340) clears the ready flags and answers NotJoined. Whether the buckets are
+  rebuilt for a new world session was not traced; the constructor 0x14062fdc0 builds them, so a relog would start
+  at 100 again **[inferred]**.
+
+### Q4. The most likely reason, and what to change
+
+**Most likely [code read; the owner's numbers inferred]:** the third message is not lost, it is queued behind a
+token bucket that the 812-byte `client.error` request drove about 1580 bytes into debt. The client's upload
+bucket for the Global channel type holds 100 and refills at 100 per second **in whole tokens per frame**, a send
+needs only a balance above zero, and an overdraft costs double. At 60 fps the debt takes about 26 s to repay, and
+above 100 fps the per-frame increment truncates to 0, so it is never repaid while the message waits. That fits "no
+message in two minutes" only if the owner's frame rate was above 100 (or the waits stacked); at 60 fps the message
+should have arrived after about half a minute and the server log would show it. **This is the weakest link: the
+frame rate and the real text lengths are not known, and nothing was run live.** The check that decides it costs
+one line in the addon (below).
+
+**Still unproven:** (a) that the owner's frame rate makes the increment 0; (b) the exact lengths of the hello and
+the error text; (c) that the type key of our channel is 1 (stored by the constructor 0x14062fb50, whose argument
+I did not trace; Global is 1 in the enum); (d) that no other writer changes the bucket fields; (e) whether the
+buckets survive `/reloadui` (channels do; the buckets were not traced); (f) all of it in a live client.
+
+**The server does not need to change to unblock the client.** The ack is not part of the flush, the capacities
+are client constants, and no server message sets them. Small things the server can do:
+
+* Keep the ack (the callback and the not-joined check use it); do not add retries for it.
+* Answer `hello` with the budget (for example `"maxBytes": 96`) so the addon does not hard-code it, and accept a
+  request in several parts (`"part": n, "of": m`) if the addon splits error reports.
+* Log the arrival time and size of each ClientICCommMessage at debug level, so a stall can be told from a drop.
+
+**What the addon must do differently** (capacity 100, 100 per second, cost = text length, a send needs a balance
+above 0, an overdraft costs twice):
+
+1. **Make every message at most 96 bytes** of text, including the hello. A message over 100 bytes can never fit
+   the bucket and always overdraws. Shorten the hello (move the display name and protocol list to a second small
+   message, or leave them to the server) to 80 bytes or less.
+2. **Never send `client.error` as one message.** Truncate the error text so the whole message is at most 96 bytes
+   (about 60 characters of text plus the op and a counter), or split it into parts of at most 96 bytes, one per
+   second. One 797 character message costs 1594 and a 16 to 26 s lockout; eight parts of 96 cost 768 and about
+   8 s, and a request sent in between is not behind a debt.
+3. **Pace the sends with the bucket, not with the ack.** Keep the addon's own outgoing queue. Once a second (an
+   ApolloTimer, not per frame) read `ICCommLib.GetUploadCapacityByType(ICCommLib.CodeEnumICCommChannelType.Global)`
+   and send the next message only when that number is **at least the message's length**. The balance then never
+   goes negative, nothing is doubled, the client's own queue stays empty (so the flush stops calling the refill
+   every frame and the once-a-second call gives the exact 100 per second whatever the frame rate), and a message
+   is never held where the addon cannot see it. The sustained rate is about one 96-byte message per second, or two
+   to three of about 40.
+4. **Do not call `GetUploadCapacityByType` per frame**, and do not wait for `SetSendMessageResultFunction` before
+   the next send: the ack is not a gate. Use the callback only to match a reply to its request.
+5. **Add the diagnostic in the same change:** write the capacity to the link's notes once a second for the first
+   60 seconds after the join, and the length of every send. The owner's next test then shows the case: a number
+   that climbs by about 60 to 100 per second (the debt theory at 60 fps or less); a negative number that does not
+   move (the zero-increment case, a frame rate above 100; lowering the frame limit in the options would free the
+   queue, and the paced design would not have created the debt); or a positive number with the message still
+   missing (the theory is wrong and the cause is elsewhere).
+6. **Treat an unanswered request as queued, not lost:** the 12 s request timeout (`Config.RequestTimeout`) is
+   shorter than the 16 to 26 s the debt takes to repay, so the addon reported failure for messages the client
+   would still send later. With the pacing above the timeout can stay at 12 s.
+
+**Recovery for the current stuck session:** the queue cannot be flushed from Lua. A relog is the only reset I can
+name, and only if the world session builds a new manager **[inferred]**. Waiting 17 s does not help while a
+message is already queued.
