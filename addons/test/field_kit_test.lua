@@ -2335,6 +2335,28 @@ tests["pacing: the pace line and the note about a long wait appear"] = function(
 end
 
 -----------------------------------------------------------------------------------------------
+tests["loading lines are hidden until a request waits: not at load, not on any tab"] = function()
+	local addon = load()
+	local function lines()
+		return {
+			{ "news", addon.wndNews:FindChild("NewsLoading") },
+			{ "quests", addon.wndQuests:FindChild("AnswerLoading") },
+			{ "tester", addon.wndTester:FindChild("ResultsLoading") },
+			{ "bug report list", addon.wndBug:FindChild("ReportLoading") },
+			{ "bug send", addon.wndBug:FindChild("SendLine") },
+		}
+	end
+	for _, entry in ipairs(lines()) do
+		check(entry[2] and not entry[2].shown, "the " .. entry[1] .. " loading line is hidden at load")
+	end
+	for _, strPage in ipairs({ "news", "quests", "tester", "bug", "settings" }) do
+		addon:ShowPage(strPage)
+		for _, entry in ipairs(lines()) do
+			check(not entry[2].shown or addon.tLoads and #addon.tLoads > 0, "no spinner on " .. strPage .. " with nothing pending: " .. entry[1])
+		end
+	end
+end
+
 -- Loading lines (FieldKit.lua, RequestLoading), the news order, the report numbers, the row sizes
 -----------------------------------------------------------------------------------------------
 
