@@ -197,6 +197,42 @@ defmodule BezgelorWorld.Handler.FieldKitHandlerTest do
     assert {_, %{"re" => 3, "error" => %{"code" => "throttled"}}, _} = read_directed(reply)
   end
 
+  test "closing and reopening the channel does not start the throttle afresh", %{state: state} do
+    # The review's proof: 29 requests, ClientICCommChannelNotJoined, again; the channel comes back
+    # by a join (a new id) or by the next message (the old id, taken up again), and was never
+    # throttled.
+    request = ~s({"v":1,"id":3,"op":"hello"})
+
+    {results, _} =
+      Enum.reduce(1..4, {[], open(state)}, fn cycle, {results, {channel_id, state}} ->
+        {results, state} =
+          Enum.reduce(1..29, {results, state}, fn _, {results, state} ->
+            {:reply_multi_world_encrypted, [{:server_ic_comm_message_result, ack} | _], state} =
+              FieldKitHandler.message(message_payload(channel_id, request), state)
+
+            {_, _, result} = read_result(ack)
+            {[result | results], state}
+          end)
+
+        not_joined =
+          PacketWriter.new()
+          |> PacketWriter.write_bits(channel_id, 64)
+          |> PacketWriter.to_binary()
+
+        {:ok, state} = FieldKitHandler.not_joined(not_joined, state)
+        refute Map.has_key?(state.session_data, :field_kit)
+
+        # Odd cycles reopen with a join; even ones send the next message with no join.
+        next = if rem(cycle, 2) == 1, do: open(state), else: {channel_id, state}
+        {results, next}
+      end)
+
+    sent = ICComm.message_result(:sent)
+    throttled = ICComm.message_result(:throttled)
+    assert Enum.count(results, &(&1 == sent)) == 30
+    assert Enum.count(results, &(&1 == throttled)) == 4 * 29 - 30
+  end
+
   test "ClientICCommChannelNotJoined for the player's channel closes it", %{state: state} do
     {channel_id, state} = open(state)
 

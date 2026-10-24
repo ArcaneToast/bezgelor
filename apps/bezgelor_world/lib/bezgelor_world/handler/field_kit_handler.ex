@@ -19,7 +19,10 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
     * `FieldKitHandler.NotJoined` - ClientICCommChannelNotJoined: the client no longer has the
       channel (the addon was turned off and the UI reloaded): the session forgets it.
 
-  A player may send at most 30 requests in 10 seconds; more are answered `throttled`.
+  A player may send at most 30 requests in 10 seconds; more are answered `throttled`. The window
+  is kept per connection in a session key of its own (`:field_kit_limits`), which a join, a channel
+  taken up again and ClientICCommChannelNotJoined leave alone, so closing and reopening the channel
+  does not start it afresh.
   """
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
@@ -40,6 +43,11 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
   require Logger
 
   @key :field_kit
+  # The request window (bez-vxk1). Not in `@key`: a join, an adoption and NotJoined replace or drop
+  # that map, and a window kept there started afresh with each of them (29 requests, NotJoined,
+  # repeat: never throttled). Per connection like the rest of the session: a character switch on the
+  # same connection keeps it, which costs the next character at most the rest of one window.
+  @limits_key :field_kit_limits
   @window_ms 10_000
   @max_per_window 30
   # The channel ids the server hands out: "FK" in the top bytes, so they are easy to spot in a log.
@@ -116,7 +124,7 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
           end
 
         open =
-          (state.session_data[@key] || %{window: nil})
+          (state.session_data[@key] || %{})
           |> Map.delete(:spoken)
           |> Map.merge(%{channel_id: channel_id, opened_at: System.system_time(:second)})
 
@@ -197,11 +205,16 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
     case state.session_data[@key] do
       %{channel_id: ^channel_id} = open ->
         now = System.monotonic_time(:millisecond)
+        limits = state.session_data[@limits_key] || %{}
 
-        case allow(open.window, now) do
+        case allow(limits[:requests], now) do
           {:ok, window} ->
-            state =
-              put_in(state.session_data[@key], Map.merge(open, %{window: window, spoken: true}))
+            session =
+              state.session_data
+              |> Map.put(@key, Map.put(open, :spoken, true))
+              |> Map.put(@limits_key, Map.put(limits, :requests, window))
+
+            state = %{state | session_data: session}
 
             answer(message, state)
 
@@ -296,8 +309,7 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
 
       put_in(state.session_data[@key], %{
         channel_id: channel_id,
-        opened_at: System.system_time(:second),
-        window: nil
+        opened_at: System.system_time(:second)
       })
     else
       state
