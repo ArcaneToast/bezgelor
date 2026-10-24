@@ -5513,8 +5513,15 @@ docs/design/roles-and-permissions.md.
 - **GM command audit:** every privileged command, run or refused, goes to the
   admin audit log (`gm_command.<verb>`, the command line, the permission, the
   outcome), readable by `read` holders; commands let through only by the
-  development switch are not audited. Where:
-  `BezgelorDb.Authorization.log_gm_command/2`. Status: designed.
+  development switch are not audited. Refusals of one verb for one account
+  within 60 s of its last refusal row add to that row (a count, the time and
+  the last command line) instead of writing new rows, so a player repeating a
+  request they may not make writes at most one row per verb a minute; the
+  first refusal of each verb is always its own row. Why: every refused request
+  from an ordinary player (typed or from the Field Kit) was a row of its own
+  and could bury the staff entries. Where:
+  `BezgelorDb.Authorization.log_gm_command/2` (`@denied_collapse_s`). Status:
+  designed.
 
 ## Player bug reports (`!bug`, the client windows, the br tracker)
 

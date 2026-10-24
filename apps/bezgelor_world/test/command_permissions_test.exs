@@ -7,6 +7,8 @@ defmodule BezgelorWorld.CommandPermissionsTest do
   use BezgelorDb.DataCase, async: false
   @moduletag no_client_data: :database
 
+  import Ecto.Query, only: [from: 2]
+
   alias BezgelorDb.{Accounts, Authorization}
   alias BezgelorDb.Authorization.{Registry, Sync}
   alias BezgelorWorld.CommandPermissions
@@ -344,6 +346,61 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       assert length(entries) == 2
       denied = Enum.find(entries, &(&1.action == "gm_command.currency"))
       assert %{"outcome" => "denied", "permission" => "economy.grant_currency"} = denied.details
+    end
+
+    test "repeated refusals of one verb collapse to one row a minute, typed or from the Field Kit" do
+      {:ok, account} =
+        Accounts.create_account(
+          "audit#{System.unique_integer([:positive])}@test.local",
+          "password"
+        )
+
+      state = %{
+        session_data: %{account_id: account.id, character_id: 4243, character_name: "Pest"}
+      }
+
+      # An ordinary player asks for a teleport 40 times, typed and through the Field Kit.
+      for n <- 1..20 do
+        ClientChatHandler.command("tp npc #{n}", state)
+
+        BezgelorWorld.FieldKit.Requests.handle(
+          %{v: 1, id: n, op: "tp.npc", args: %{"creature_id" => n}},
+          state
+        )
+      end
+
+      # And once for another verb: the first refusal of each verb is kept.
+      ClientChatHandler.command("currency character add credits 100", state)
+
+      entries = Authorization.list_audit_log(admin_id: account.id)
+      assert length(entries) == 2
+      teleport = Enum.find(entries, &(&1.action == "gm_command.teleport"))
+      # The first refusal as it was typed; the count, and the last one (the Field Kit's).
+      assert %{"outcome" => "denied", "command" => "tp npc 1", "count" => 40} = teleport.details
+      assert teleport.details["last_command"] == "teleport npc 20"
+      currency = Enum.find(entries, &(&1.action == "gm_command.currency"))
+      assert %{"outcome" => "denied"} = currency.details
+      refute Map.has_key?(currency.details, "count")
+
+      # A minute after the last row, the next refusal is a row of its own.
+      BezgelorDb.Repo.update_all(
+        from(l in BezgelorDb.Schema.AdminAuditLog, where: l.id == ^teleport.id),
+        set: [inserted_at: DateTime.utc_now() |> DateTime.add(-61) |> DateTime.truncate(:second)]
+      )
+
+      ClientChatHandler.command("tp npc 99", state)
+      assert length(Authorization.list_audit_log(admin_id: account.id)) == 3
+
+      # A command that ran is never collapsed.
+      {:ok, _} = Authorization.assign_role(account, Authorization.get_role_by_name("Game Master"))
+      ClientChatHandler.command("events status", state)
+      ClientChatHandler.command("events status", state)
+
+      ran =
+        Authorization.list_audit_log(admin_id: account.id)
+        |> Enum.filter(&(&1.details["outcome"] == "ran"))
+
+      assert length(ran) == 2
     end
 
     test "public commands are not audited" do

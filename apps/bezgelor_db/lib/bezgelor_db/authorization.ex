@@ -39,6 +39,10 @@ defmodule BezgelorDb.Authorization do
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{Account, Permission, Role, RolePermission, AccountRole, AdminAuditLog}
 
+  # Refusals of one verb for one account within this many seconds of its last refusal row add to
+  # that row instead of writing a new one (`log_gm_command/2`; a designed value).
+  @denied_collapse_s 60
+
   # ============================================================================
   # Permission Functions
   # ============================================================================
@@ -526,6 +530,11 @@ defmodule BezgelorDb.Authorization do
   the action is `gm_command.<verb>`, the target the character that typed it, and `details` holds
   the command line, its arguments, the permission it needs and the outcome (`"ran"`, `"denied"`
   or `"failed"`). Does nothing for an account that does not exist; never raises.
+
+  Refusals are collapsed: the first refusal of a verb for an account is a row of its own, and
+  further refusals of that verb for that account within #{@denied_collapse_s} seconds of it add to
+  that row (`"count"`, `"last_at"`, `"last_command"`) instead of writing new ones. A player who
+  keeps asking for a command they may not run writes at most one row per verb a minute.
   """
   @spec log_gm_command(integer() | nil, map()) :: {:ok, AdminAuditLog.t()} | :skipped
   def log_gm_command(account_id, %{verb: verb} = details) when is_integer(account_id) do
@@ -533,7 +542,10 @@ defmodule BezgelorDb.Authorization do
       details = Map.new(details, fn {k, v} -> {to_string(k), v} end)
       action = "gm_command.#{verb}"
 
-      case log_action(%{id: account_id}, action, "character", details["character_id"], details) do
+      collapsed = if details["outcome"] == "denied", do: add_refusal(account_id, action, details)
+
+      case collapsed ||
+             log_action(%{id: account_id}, action, "character", details["character_id"], details) do
         {:ok, entry} -> {:ok, entry}
         {:error, _} -> :skipped
       end
@@ -547,6 +559,53 @@ defmodule BezgelorDb.Authorization do
   end
 
   def log_gm_command(_account_id, _details), do: :skipped
+
+  # The refusal row of `action` for this account written in the last @denied_collapse_s seconds on
+  # this realm, its count raised by one: `{:ok, entry}`, or nil when there is none (bez-vxk1: every
+  # refused privileged request from an ordinary player was a row of its own, so repeating one
+  # could bury the staff entries). Two refusals at the same instant may both write a row; the
+  # bound is per minute, not exact.
+  defp add_refusal(account_id, action, details) do
+    since = DateTime.add(DateTime.utc_now(), -@denied_collapse_s, :second)
+    realm_id = BezgelorCore.Realm.id()
+
+    latest =
+      from(l in AdminAuditLog,
+        where:
+          l.admin_account_id == ^account_id and l.action == ^action and l.realm_id == ^realm_id and
+            l.inserted_at >= ^since and fragment("?->>'outcome'", l.details) == "denied",
+        order_by: [desc: l.id],
+        limit: 1,
+        select: l.id
+      )
+      |> Repo.one()
+
+    if latest do
+      now = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+      command = to_string(details["command"] || "")
+
+      {1, [entry]} =
+        from(l in AdminAuditLog,
+          where: l.id == ^latest,
+          select: l,
+          update: [
+            set: [
+              details:
+                fragment(
+                  "coalesce(?, '{}'::jsonb) || jsonb_build_object('count', coalesce((?->>'count')::int, 1) + 1, 'last_at', ?::text, 'last_command', ?::text)",
+                  l.details,
+                  l.details,
+                  ^now,
+                  ^command
+                )
+            ]
+          ]
+        )
+        |> Repo.update_all([])
+
+      {:ok, entry}
+    end
+  end
 
   @doc """
   Query audit log entries with filters.

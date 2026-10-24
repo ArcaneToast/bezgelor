@@ -132,8 +132,10 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
                  reply(state, op, args)
       end
 
+      # Seven refusals of five verbs: a second refusal of a verb within a minute adds to its row.
       entries = Authorization.list_audit_log(admin_id: account.id)
-      assert length(entries) == 7
+      assert length(entries) == 5
+      assert entries |> Enum.map(&(&1.details["count"] || 1)) |> Enum.sum() == 7
 
       assert Enum.all?(
                entries,

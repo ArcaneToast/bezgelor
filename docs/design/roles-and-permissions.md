@@ -151,6 +151,11 @@ portal's own actions already use) by `BezgelorDb.Authorization.log_gm_command/2`
 * `details`: the command line, its arguments, the character's name, the permission it needs, how it came
   (`chat` or `slash`) and the outcome: `ran`, `denied` or `failed` (it raised).
 
+Refusals are collapsed so a player cannot bury the staff entries by repeating a request they may not make
+(typed or from the Field Kit, which share this code): the first refusal of a verb for an account is a row of its
+own, and further refusals of that verb for that account within 60 seconds of it add to that row (`details` gains
+`count`, `last_at` and `last_command`) instead of writing new ones.
+
 The Audit Log page (`/admin/audit-log`, filter `gm_command.*`) shows them to anyone with
 `admin.view_audit_log`, which is `read`: moderators and game masters can see what the staff did. Exporting needs
 `admin.export_audit_log` (`admin`). Commands let through only by the development switch are not audited (everyone
