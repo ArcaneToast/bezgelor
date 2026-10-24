@@ -1,5 +1,5 @@
 [Unit]
-Description=Bezgelor health check every minute
+Description=Bezgelor %i health check every minute
 
 [Timer]
 OnBootSec=3min

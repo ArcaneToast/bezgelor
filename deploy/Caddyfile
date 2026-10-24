@@ -1,27 +1,10 @@
-# /etc/caddy/Caddyfile for Bezgelor, rendered by deploy/provision.sh (@DOMAIN@ and the email
-# line are filled in there). Caddy gets and renews the TLS certificates itself (Let's Encrypt)
-# once the domain's A/AAAA records point at this server and ports 80 and 443 are open.
+# /etc/caddy/Caddyfile for Bezgelor, rendered by deploy/provision.sh (the email line is filled in
+# there). The web host names live one per instance in /etc/caddy/sites/<instance>.caddy, written
+# by bezgelor-instance from deploy/caddy-site.tmpl. Caddy gets and renews the TLS certificates
+# itself (Let's Encrypt) once a host name's A/AAAA records point at this server and ports 80 and
+# 443 are open.
 {
 	@ACME_EMAIL_LINE@
 }
 
-# The website: the portal on loopback (PHX_IP=127.0.0.1, PORT=4000). Caddy passes
-# X-Forwarded-Proto, which the portal's force_ssl reads (it also sets HSTS), and proxies the
-# LiveView websockets. The portal sets its own security headers.
-@DOMAIN@ {
-	encode zstd gzip
-	reverse_proxy 127.0.0.1:4000
-
-	log {
-		output file /var/log/caddy/@DOMAIN@.log {
-			roll_size 50MiB
-			roll_keep 10
-			roll_keep_for 720h
-		}
-	}
-}
-
-# www redirects to the bare domain (the portal checks LiveView origins against PHX_HOST).
-www.@DOMAIN@ {
-	redir https://@DOMAIN@{uri} permanent
-}
+import /etc/caddy/sites/*.caddy

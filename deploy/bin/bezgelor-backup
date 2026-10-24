@@ -1,71 +1,140 @@
 #!/usr/bin/env bash
-# Bezgelor database backups (installed to /usr/local/sbin by deploy/provision.sh; run as root).
+# Bezgelor database backups, per instance (installed to /usr/local/sbin by deploy/provision.sh;
+# run as root). The timer bezgelor-backup@<instance>.timer runs `dump` every night.
 #
-#   bezgelor-backup dump              dump the database now (the nightly timer runs this)
-#   bezgelor-backup list              the dumps on this server, newest last
-#   bezgelor-backup verify [FILE]     restore a dump (default: the newest) into a scratch
-#                                     database, check it, drop it: a tested restore
-#   bezgelor-backup restore FILE --yes
-#                                     replace the live database with FILE. Stop the
-#                                     release first: systemctl stop bezgelor
+#   bezgelor-backup [--instance NAME] [--dry-run] COMMAND
 #
-# Settings: /etc/bezgelor/backup.env (optional, KEY=value lines):
+#   dump              dump the instance's database now, then delete the dumps older than the
+#                     retention
+#   list              the instance's dumps on this server, newest last
+#   verify [FILE]     restore a dump (default: the newest) into a scratch database, check it,
+#                     drop it: a tested restore
+#   restore FILE --yes
+#                     replace the instance's live database with FILE. Stop the instance first:
+#                     systemctl stop bezgelor@NAME
+#
+# The database is the one in DATABASE_URL of /etc/bezgelor/NAME.env. Dumps are pg_dump's custom
+# format (pg_restore reads them), in BACKUP_DIR/NAME/NAME-<UTC time>.dump.
+#
+# Settings: /etc/bezgelor/backup.env for every instance, then /etc/bezgelor/NAME.backup.env for
+# one (optional, KEY=value lines):
 #   BACKUP_DIR           where dumps go (default /var/backups/bezgelor)
 #   BACKUP_KEEP_DAYS     dumps older than this are deleted after a good dump (default 14)
+#   BACKUP_KEEP_MIN      but at least this many dumps are always kept (default 3), so a stopped
+#                        instance does not lose its last backups to the clock
 #   BACKUP_COPY_COMMAND  run after each good dump with the dump's path as its argument, to copy
 #                        it off this server (TODO for the operator: a Hetzner Storage Box
 #                        over rsync/ssh, or an object store with rclone). Until it is set the
 #                        only copies are on this server's own disk.
-#
-# Dumps are pg_dump's custom format (pg_restore reads them); the database is "bezgelor".
 set -euo pipefail
 
-DB=bezgelor
-DB_OWNER=bezgelor
-SETTINGS=/etc/bezgelor/backup.env
-if [ -f "$SETTINGS" ]; then
-  # shellcheck disable=SC1090
-  . "$SETTINGS"
-fi
-BACKUP_DIR="${BACKUP_DIR:-/var/backups/bezgelor}"
-BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
-BACKUP_COPY_COMMAND="${BACKUP_COPY_COMMAND:-}"
+INSTANCE="${BEZGELOR_INSTANCE:-production}"
+DRY_RUN="${DRY_RUN:-0}"
+CONF_DIR="${CONF_DIR:-/etc/bezgelor}"
+SYSTEMCTL="${SYSTEMCTL:-systemctl}"
 
-as_postgres() { runuser -u postgres -- "$@"; }
 die() {
   echo "bezgelor-backup: $*" >&2
   exit 1
 }
 
+usage() {
+  sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --instance)
+      INSTANCE="${2:-}"
+      shift 2
+      ;;
+    --dry-run | -n)
+      DRY_RUN=1
+      shift
+      ;;
+    -h | --help) usage ;;
+    -*) usage ;;
+    *) break ;;
+  esac
+done
+[[ "$INSTANCE" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die "invalid instance name: ${INSTANCE:-<none>}"
+
+ENV_FILE="${ENV_FILE:-$CONF_DIR/$INSTANCE.env}"
+for settings in "$CONF_DIR/backup.env" "$CONF_DIR/$INSTANCE.backup.env"; do
+  if [ -f "$settings" ]; then
+    # shellcheck disable=SC1090
+    . "$settings"
+  fi
+done
+BACKUP_ROOT="${BACKUP_DIR:-/var/backups/bezgelor}"
+BACKUP_DIR="$BACKUP_ROOT/$INSTANCE"
+BACKUP_KEEP_DAYS="${BACKUP_KEEP_DAYS:-14}"
+BACKUP_KEEP_MIN="${BACKUP_KEEP_MIN:-3}"
+BACKUP_COPY_COMMAND="${BACKUP_COPY_COMMAND:-}"
+
+# The database and its owner, from DATABASE_URL=ecto://user:password@host:port/name[?options].
+DB_URL="$(sed -n 's/^DATABASE_URL=//p' "$ENV_FILE" 2>/dev/null | tail -n1)"
+[ -n "$DB_URL" ] || die "no DATABASE_URL in $ENV_FILE (is there an instance $INSTANCE?)"
+DB="$(printf '%s' "$DB_URL" | sed -n 's|^[a-z]*://[^/]*/\([^?]*\).*|\1|p')"
+DB_OWNER="$(printf '%s' "$DB_URL" | sed -n 's|^[a-z]*://\([^:@]*\)[:@].*|\1|p')"
+[[ "$DB" =~ ^[A-Za-z0-9_]+$ ]] || die "cannot read the database name from DATABASE_URL in $ENV_FILE"
+[[ "$DB_OWNER" =~ ^[A-Za-z0-9_]+$ ]] || die "cannot read the database user from DATABASE_URL in $ENV_FILE"
+
+act() {
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '[dry-run] %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+as_postgres() { act runuser -u postgres -- "$@"; }
+
 newest() {
-  find "$BACKUP_DIR" -maxdepth 1 -name "$DB-*.dump" -type f | sort | tail -n1
+  find "$BACKUP_DIR" -maxdepth 1 -name "$INSTANCE-*.dump" -type f 2>/dev/null | sort | tail -n1
 }
 
 dump() {
-  install -d -o postgres -g postgres -m 0750 "$BACKUP_DIR"
   local stamp file
   stamp="$(date -u +%Y%m%dT%H%M%SZ)"
-  file="$BACKUP_DIR/$DB-$stamp.dump"
-  echo "dumping $DB to $file"
+  file="$BACKUP_DIR/$INSTANCE-$stamp.dump"
+  act install -d -o postgres -g postgres -m 0750 "$BACKUP_DIR"
+  echo "dumping $DB (instance $INSTANCE) to $file"
   as_postgres pg_dump --format=custom --compress=6 --file="$file.partial" "$DB"
   # A dump whose table of contents cannot be read is not a backup.
-  as_postgres pg_restore --list "$file.partial" >/dev/null
-  mv "$file.partial" "$file"
-  echo "dump ok: $(du -h "$file" | cut -f1)"
-
-  find "$BACKUP_DIR" -maxdepth 1 -name "$DB-*.dump" -type f -mtime +"$BACKUP_KEEP_DAYS" -print -delete
-  find "$BACKUP_DIR" -maxdepth 1 -name "$DB-*.dump.partial" -type f -mtime +1 -delete
+  if [ "$DRY_RUN" = 1 ]; then
+    echo "[dry-run] pg_restore --list $file.partial"
+  else
+    as_postgres pg_restore --list "$file.partial" >/dev/null
+  fi
+  act mv "$file.partial" "$file"
+  [ "$DRY_RUN" = 1 ] || echo "dump ok: $(du -h "$file" | cut -f1)"
+  prune
 
   if [ -n "$BACKUP_COPY_COMMAND" ]; then
     echo "copying off the server: $BACKUP_COPY_COMMAND"
-    $BACKUP_COPY_COMMAND "$file"
+    # shellcheck disable=SC2086 # a command line with arguments, from the settings file
+    act $BACKUP_COPY_COMMAND "$file"
   else
     echo "warning: BACKUP_COPY_COMMAND is not set; this dump exists only on this server" >&2
   fi
 }
 
+# Delete dumps older than the retention, always keeping the newest BACKUP_KEEP_MIN.
+prune() {
+  local file
+  find "$BACKUP_DIR" -maxdepth 1 -name "$INSTANCE-*.dump" -type f 2>/dev/null | sort |
+    head -n "-$BACKUP_KEEP_MIN" | while read -r file; do
+    if [ -n "$(find "$file" -maxdepth 0 -mtime +"$BACKUP_KEEP_DAYS")" ]; then
+      echo "retention: deleting $file"
+      act rm -f "$file"
+    fi
+  done || true
+  find "$BACKUP_DIR" -maxdepth 1 -name "$INSTANCE-*.dump.partial" -type f -mtime +1 -delete 2>/dev/null || true
+}
+
 list() {
-  find "$BACKUP_DIR" -maxdepth 1 -name "$DB-*.dump" -type f -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' | sort
+  find "$BACKUP_DIR" -maxdepth 1 -name "$INSTANCE-*.dump" -type f -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' 2>/dev/null | sort
 }
 
 verify() {
@@ -86,10 +155,10 @@ verify() {
 
 restore() {
   local file="${1:-}" confirm="${2:-}"
-  [ -n "$file" ] && [ -f "$file" ] || die "usage: bezgelor-backup restore FILE --yes"
-  [ "$confirm" = --yes ] || die "this replaces the live database $DB; add --yes"
-  if systemctl is-active --quiet bezgelor; then
-    die "the release is running; systemctl stop bezgelor first"
+  [ -n "$file" ] && [ -f "$file" ] || die "usage: bezgelor-backup --instance $INSTANCE restore FILE --yes"
+  [ "$confirm" = --yes ] || die "this replaces the live database $DB of instance $INSTANCE; add --yes"
+  if "$SYSTEMCTL" is-active --quiet "bezgelor@$INSTANCE"; then
+    die "bezgelor@$INSTANCE is running; systemctl stop bezgelor@$INSTANCE first"
   fi
   echo "keeping a dump of the current database first"
   dump
@@ -97,18 +166,17 @@ restore() {
   as_postgres dropdb --if-exists "$DB"
   as_postgres createdb --owner="$DB_OWNER" --encoding=UTF8 --template=template0 "$DB"
   as_postgres pg_restore --exit-on-error --dbname="$DB" "$file"
-  echo "restored. Start the release: systemctl start bezgelor"
+  echo "restored. Start the instance: systemctl start bezgelor@$INSTANCE"
 }
 
-[ "$(id -u)" -eq 0 ] || die "run as root"
+if [ "$(id -u)" -ne 0 ] && [ "$DRY_RUN" != 1 ] && [ "${1:-}" != list ]; then
+  die "run as root"
+fi
 
 case "${1:-}" in
   dump) dump ;;
   list) list ;;
   verify) verify "${2:-}" ;;
   restore) restore "${2:-}" "${3:-}" ;;
-  *)
-    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
-    exit 2
-    ;;
+  *) usage ;;
 esac

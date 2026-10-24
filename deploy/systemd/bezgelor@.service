@@ -1,25 +1,30 @@
-# The Bezgelor release: the website (portal), the auth, realm and world servers and the health
-# API, in one Erlang VM. Installed by deploy/provision.sh; the release under
-# /opt/bezgelor/current is switched by bezgelor-release (docs/deploy/README.md).
+# One Bezgelor instance: the website (portal), the auth, realm and world servers and the health
+# API, in one Erlang VM. `systemctl start bezgelor@<instance>` runs the release under
+# /opt/bezgelor/<instance>/current with the settings in /etc/bezgelor/<instance>.env. Installed by
+# deploy/provision.sh; instances are created by bezgelor-instance and their releases switched by
+# bezgelor-release (docs/deploy/README.md).
+#
+# CPU and memory limits per instance go in a drop-in (bezgelor-instance add --cpu-weight N
+# --memory-max SIZE writes /etc/systemd/system/bezgelor@<instance>.service.d/limits.conf).
 [Unit]
-Description=Bezgelor (website, auth, realm and world servers)
+Description=Bezgelor %i (website, auth, realm and world servers)
 Documentation=https://github.com/jrimmer/bezgelor/blob/main/docs/deploy/README.md
 Wants=network-online.target postgresql.service
 After=network-online.target postgresql.service
 # Give up after 5 failed starts in 10 minutes (a broken release, a bad env file) instead of
-# looping; `systemctl reset-failed bezgelor` and start it again after the fix.
+# looping; `systemctl reset-failed bezgelor@<instance>` and start it again after the fix.
 StartLimitIntervalSec=600
 StartLimitBurst=5
-ConditionPathExists=/opt/bezgelor/current/bin/bezgelor
+ConditionPathExists=/opt/bezgelor/%i/current/bin/bezgelor
 
 [Service]
 Type=exec
 User=bezgelor
 Group=bezgelor
-WorkingDirectory=/var/lib/bezgelor
-EnvironmentFile=/etc/bezgelor/env
+WorkingDirectory=/var/lib/bezgelor/%i
+EnvironmentFile=/etc/bezgelor/%i.env
 Environment=LANG=C.UTF-8
-ExecStart=/opt/bezgelor/current/bin/bezgelor start
+ExecStart=/opt/bezgelor/%i/current/bin/bezgelor start
 # The VM shuts down cleanly on SIGTERM: players are told and logged out, listeners close, and
 # every queued write of player progress is written before the database connection closes. A
 # stop usually takes a few seconds; TimeoutStopSec covers the worst case of every step
@@ -32,10 +37,10 @@ RestartSec=5
 LimitNOFILE=65536
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=bezgelor
+SyslogIdentifier=bezgelor-%i
 
 # Hardening: the release and the system are read-only to the service; it writes only its
-# home (/var/lib/bezgelor: RELEASE_TMP, data directories).
+# home (/var/lib/bezgelor/<instance>: RELEASE_TMP, data directories).
 NoNewPrivileges=true
 PrivateTmp=true
 PrivateDevices=true
@@ -44,7 +49,7 @@ ProtectHome=true
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
-ReadWritePaths=/var/lib/bezgelor
+ReadWritePaths=/var/lib/bezgelor/%i
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
 LockPersonality=true
 

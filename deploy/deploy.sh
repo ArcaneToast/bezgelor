@@ -3,30 +3,44 @@
 # machine, from a checkout of this repository, and talks to the server as root over SSH;
 # the server side is bezgelor-release (deploy/bin/). docs/deploy/README.md has the procedure.
 #
-#   deploy/deploy.sh --host HOST provision     copy deploy/ to the server and run provision.sh
-#                                              (passes DOMAIN, ACME_EMAIL and SWAP_SIZE on)
-#   deploy/deploy.sh --host HOST deploy [REF]  build REF (default HEAD) and make it current
-#   deploy/deploy.sh --host HOST rollback      switch back to the previous release
-#   deploy/deploy.sh --host HOST status        releases, service state and /health
+#   deploy/deploy.sh --host HOST provision                 copy deploy/ to the server and run
+#                                                          provision.sh (passes DOMAIN, INSTANCE,
+#                                                          ACME_EMAIL and SWAP_SIZE on)
+#   deploy/deploy.sh --host HOST [--instance NAME] deploy [REF]
+#                                                          build REF (a tag, a commit; default
+#                                                          HEAD) and make it the instance's current
+#   deploy/deploy.sh --host HOST [--instance NAME] rollback   switch back to the previous release
+#   deploy/deploy.sh --host HOST [--instance NAME] status     releases, service state and /health
+#   deploy/deploy.sh --host HOST add-instance NAME [bezgelor-instance add options]
+#                                                          create another instance on the server
 #
 # Options:
-#   --host HOST   the server (or BEZGELOR_HOST); SSH as root unless --user says otherwise
-#   --user USER   the SSH user (default root)
-#   --local       build the release on this machine and upload it, instead of building on the
-#                 server. Only for a build machine whose OS matches the server (Ubuntu 24.04):
-#                 a release carries its Erlang runtime, linked against the build machine's glibc.
+#   --host HOST       the server (or BEZGELOR_HOST); SSH as root unless --user says otherwise
+#   --user USER       the SSH user (default root)
+#   --instance NAME   the instance (default: BEZGELOR_INSTANCE, else production)
+#   --local           build the release on this machine and upload it, instead of building on the
+#                     server. Only for a build machine whose OS matches the server (Ubuntu 24.04):
+#                     a release carries its Erlang runtime, linked against the build machine's glibc.
+#   --dry-run, -n     print the commands that would run on the server and send nothing (it does not
+#                     even connect); the commit and the release id are still worked out here.
+#                     On the server itself, `bezgelor-release --instance NAME --dry-run activate ID`
+#                     shows what the release tool would change.
 #
 # The release is built from the committed tree at REF (`git archive`), never from uncommitted
-# changes. The server keeps the last 5 releases (bezgelor-release prune).
+# changes, and carries release_info.json (its tag, commit and the commits it contains), made here
+# because the archive has no git history. The server keeps the last 5 releases of each instance
+# (bezgelor-release prune).
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 host="${BEZGELOR_HOST:-}"
 user=root
+instance="${BEZGELOR_INSTANCE:-production}"
 local_build=0
+dry_run=0
 
 usage() {
-  sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -40,8 +54,16 @@ while [ $# -gt 0 ]; do
       user="${2:-}"
       shift 2
       ;;
+    --instance)
+      instance="${2:-}"
+      shift 2
+      ;;
     --local)
       local_build=1
+      shift
+      ;;
+    --dry-run | -n)
+      dry_run=1
       shift
       ;;
     -h | --help) usage ;;
@@ -57,12 +79,22 @@ shift
   echo "deploy: no server; pass --host HOST or set BEZGELOR_HOST" >&2
   exit 2
 }
+[[ "$instance" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || {
+  echo "deploy: invalid instance name: $instance" >&2
+  exit 2
+}
 
 target="$user@$host"
 ssh_opts=(-o BatchMode=yes -o ServerAliveInterval=30)
 # The remote command is built here on purpose (ids and settings expand locally).
 # shellcheck disable=SC2029
-remote() { ssh "${ssh_opts[@]}" "$target" "$@"; }
+remote() {
+  if [ "$dry_run" = 1 ]; then
+    printf '[dry-run] on %s: %s\n' "$host" "$*"
+  else
+    ssh "${ssh_opts[@]}" "$target" "$@"
+  fi
+}
 
 if [ "$user" = root ]; then
   sudo_prefix=""
@@ -70,52 +102,96 @@ else
   sudo_prefix="sudo "
 fi
 
+# bezgelor-release with the instance (and --dry-run, to see the server's side of it).
+release_tool="${sudo_prefix}bezgelor-release --instance $instance"
+
 provision() {
   echo "==> copying deploy/ to $host:/root/bezgelor-deploy and provisioning"
+  if [ "$dry_run" = 1 ]; then
+    echo "[dry-run] would copy deploy/ and run provision.sh (DOMAIN=${DOMAIN:-bezgelor.com} INSTANCE=${INSTANCE:-production})"
+    return 0
+  fi
   tar -C "$repo/deploy" -cf - . |
     remote "${sudo_prefix}rm -rf /root/bezgelor-deploy && ${sudo_prefix}mkdir -p /root/bezgelor-deploy && ${sudo_prefix}tar -x -C /root/bezgelor-deploy"
-  remote "${sudo_prefix}env DOMAIN='${DOMAIN:-bezgelor.com}' ACME_EMAIL='${ACME_EMAIL:-}' SWAP_SIZE='${SWAP_SIZE:-4G}' /root/bezgelor-deploy/provision.sh"
+  remote "${sudo_prefix}env DOMAIN='${DOMAIN:-bezgelor.com}' INSTANCE='${INSTANCE:-production}' ACME_EMAIL='${ACME_EMAIL:-}' SWAP_SIZE='${SWAP_SIZE:-4G}' /root/bezgelor-deploy/provision.sh"
+}
+
+add_instance() {
+  local name="${1:-}"
+  [ -n "$name" ] || usage
+  shift
+  remote "${sudo_prefix}bezgelor-instance add $name $(printf '%q ' "$@")"
+}
+
+# The release id: UTC time, then the tag on the commit (else the short commit), so ids sort by
+# time and say what they are.
+release_id() { # sha
+  local tag
+  tag="$(git -C "$repo" tag --points-at "$1" --sort=-version:refname | head -n1)"
+  printf '%s-%s' "$(date -u +%Y%m%dT%H%M%SZ)" "${tag:-${1:0:10}}"
 }
 
 deploy() {
-  local ref="${1:-HEAD}" sha id
+  local ref="${1:-HEAD}" sha id info
   sha="$(git -C "$repo" rev-parse --verify "$ref^{commit}")"
-  id="$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:10}"
+  id="$(release_id "$sha")"
   if [ "$ref" = HEAD ] && [ -n "$(git -C "$repo" status --porcelain --untracked-files=no)" ]; then
     echo "deploy: note: uncommitted changes are not deployed (building $sha)" >&2
   fi
 
-  # The server-side tool from this checkout, so it matches the release being deployed.
+  # What the release is built from, shipped inside the archive: the server has no history.
+  info="$(mktemp -d)"
+  trap "rm -rf '$info'" EXIT
+  "$repo/deploy/release-info.sh" --commit "$sha" --out "$info/release_info.json"
+  echo "==> deploying $sha as $id to instance $instance: $(jq -r '"tag \(.tag // "none"), \(.commits | length) commits listed, previous tag \(.previous_tag // "none")"' "$info/release_info.json")"
+
+  # The server-side tools from this checkout, so they match the release being deployed.
   echo "==> updating bezgelor-release on $host"
   remote "${sudo_prefix}tee /usr/local/sbin/bezgelor-release >/dev/null && ${sudo_prefix}chmod 0755 /usr/local/sbin/bezgelor-release" \
     <"$repo/deploy/bin/bezgelor-release"
 
+  if [ "$dry_run" = 1 ]; then
+    if [ "$local_build" = 1 ]; then
+      echo "[dry-run] would build $sha here (release_info.json from the archive's commit) and upload it"
+      remote "$release_tool receive-tarball $id"
+    else
+      echo "[dry-run] would send the source of $sha with release_info.json (git archive)"
+      remote "$release_tool receive-source $id"
+      remote "$release_tool build $id"
+    fi
+    remote "$release_tool activate $id"
+    remote "$release_tool prune"
+    return 0
+  fi
+
   if [ "$local_build" = 1 ]; then
     local tmp tarball
     tmp="$(mktemp -d)"
-    trap 'rm -rf "$tmp"' EXIT
+    trap "rm -rf '$tmp' '$info'" EXIT
     echo "==> building $sha locally in $tmp"
-    git -C "$repo" archive --format=tar "$sha" | tar -x -C "$tmp"
+    git -C "$repo" archive --format=tar --add-file="$info/release_info.json" "$sha" | tar -x -C "$tmp"
     tarball="$("$tmp/deploy/build-release.sh" | tail -n1)"
     echo "==> uploading $(du -h "$tarball" | cut -f1) release as $id"
-    remote "${sudo_prefix}bezgelor-release receive-tarball $id" <"$tarball"
+    remote "$release_tool receive-tarball $id" <"$tarball"
   else
     echo "==> sending source $sha to $host as $id"
-    git -C "$repo" archive --format=tar "$sha" | remote "${sudo_prefix}bezgelor-release receive-source $id"
+    git -C "$repo" archive --format=tar --add-file="$info/release_info.json" "$sha" |
+      remote "$release_tool receive-source $id"
     echo "==> building on $host"
-    remote "${sudo_prefix}bezgelor-release build $id"
+    remote "$release_tool build $id"
   fi
 
   echo "==> activating $id"
-  remote "${sudo_prefix}bezgelor-release activate $id"
-  remote "${sudo_prefix}bezgelor-release prune" || true
-  echo "==> deployed $id"
+  remote "$release_tool activate $id"
+  remote "$release_tool prune" || true
+  echo "==> deployed $id to $instance"
 }
 
 case "$command" in
   provision) provision ;;
+  add-instance) add_instance "$@" ;;
   deploy) deploy "${1:-HEAD}" ;;
-  rollback) remote "${sudo_prefix}bezgelor-release rollback" ;;
-  status) remote "${sudo_prefix}bezgelor-release status" ;;
+  rollback) remote "$release_tool rollback" ;;
+  status) remote "$release_tool status" ;;
   *) usage ;;
 esac

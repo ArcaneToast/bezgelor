@@ -1,0 +1,388 @@
+#!/usr/bin/env bash
+# Create and list Bezgelor instances on this server (installed to /usr/local/sbin by
+# deploy/provision.sh; run as root). An instance is one release of the server (website, game
+# servers, health API) with its own database, settings, ports, releases, backups and web host
+# name. docs/deploy/README.md, "Add an instance".
+#
+#   bezgelor-instance [--dry-run] add NAME --host HOST [options]
+#   bezgelor-instance list
+#
+# add: lay out and wire up instance NAME. Safe to run again: an existing settings file and
+# database are kept, the rest is brought up to date. It creates
+#   /etc/bezgelor/NAME.env          the settings, with fresh secrets (from env.example)
+#   /opt/bezgelor/NAME/releases/    where bezgelor-release installs releases
+#   /var/lib/bezgelor/NAME/         the service's home (scratch, data, terrain)
+#   a Postgres role and database    named bezgelor_NAME (dashes become underscores)
+#   /etc/caddy/sites/NAME.caddy     the web host name, with automatic TLS
+#   the units bezgelor@NAME, bezgelor-backup@NAME.timer and bezgelor-health@NAME.timer
+#   firewall rules for the instance's game ports
+# and prints what to do next (set RESEND_API_KEY, deploy a release).
+#
+# Options for add (anything left out is chosen: the next free port, realm id and so on):
+#   --host HOST            the website's public host name (PHX_HOST, the Caddy site); required
+#   --www                  also redirect www.HOST to HOST
+#   --public-address IP    the IPv4 address clients reach the world server on (default: the
+#                          address of the interface the default route uses)
+#   --realm-name NAME      the realm's name in the client's list (default: Bezgelor, then NAME)
+#   --realm-id N           the realm row's id (default: one more than the highest used here)
+#   --portal-port N        the website on loopback (default: 4000, 4010, ...)
+#   --api-port N           the health API on loopback (default: 4002, 4012, ...)
+#   --world-port N         the world server (default: 24000, 24001, ...)
+#   --auth                 this instance runs the login and realm servers (ports 6600, 23115,
+#                          or --auth-port and --realm-port). Only one instance per port pair.
+#   --db-name NAME         the database and role (default: bezgelor_NAME)
+#   --cpu-weight N         CPUWeight= for the unit (systemd default 100), a drop-in file
+#   --memory-max SIZE      MemoryMax= for the unit (for example 3G), a drop-in file
+#   --no-caddy             do not write a Caddy site (a host name served some other way)
+#   --no-firewall          do not touch ufw
+#   --dry-run, -n          print what would be done and change nothing
+#
+# Where things go can be moved with the variables below, which is how the tests run it.
+set -euo pipefail
+
+DRY_RUN="${DRY_RUN:-0}"
+INSTALL_ROOT="${INSTALL_ROOT:-/opt/bezgelor}"
+CONF_DIR="${CONF_DIR:-/etc/bezgelor}"
+APP_USER="${APP_USER:-bezgelor}"
+APP_HOME_BASE="${APP_HOME_BASE:-/var/lib/bezgelor}"
+TEMPLATE_DIR="${TEMPLATE_DIR:-/usr/local/share/bezgelor}"
+CADDY_SITES_DIR="${CADDY_SITES_DIR:-/etc/caddy/sites}"
+SYSTEMD_DIR="${SYSTEMD_DIR:-/etc/systemd/system}"
+SYSTEMCTL="${SYSTEMCTL:-systemctl}"
+SET_OWNERS="${SET_OWNERS:-1}" # 0: do not chown (tests run as an ordinary user)
+
+die() {
+  echo "bezgelor-instance: $*" >&2
+  exit 1
+}
+log() { printf '==> %s\n' "$*"; }
+
+usage() {
+  sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+}
+
+# Run a changing command, or print it in a dry run.
+act() {
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '[dry-run] %s\n' "$*"
+  else
+    "$@"
+  fi
+}
+
+valid_instance() {
+  [[ "$1" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die "invalid instance name: ${1:-<none>} (lower case, digits, -)"
+}
+
+valid_port() { # name value
+  [[ "$2" =~ ^[0-9]+$ ]] && [ "$2" -ge 1 ] && [ "$2" -le 65535 ] || die "$1 is not a port number: $2"
+}
+
+owner_args() { # owner group: the install(1) flags, or none in a test
+  if [ "$SET_OWNERS" = 1 ]; then printf -- '-o\n%s\n-g\n%s\n' "$1" "$2"; fi
+}
+
+make_dir() { # mode owner group path
+  local mode="$1" owner="$2" group="$3" path="$4" args=()
+  while IFS= read -r a; do args+=("$a"); done < <(owner_args "$owner" "$group")
+  act install -d -m "$mode" "${args[@]}" "$path"
+}
+
+# --- Values read from the instances that exist ----------------------------------------------
+
+# All values of KEY across the other instances' settings files.
+used_values() { # key
+  local f
+  for f in "$CONF_DIR"/*.env; do
+    [ -f "$f" ] || continue
+    [ "$f" = "$ENV_FILE" ] && continue
+    sed -n "s/^$1=//p" "$f" | tail -n1
+  done
+}
+
+# The values of KEY (AUTH_PORT or REALM_PORT) of the other instances that run the login servers.
+login_ports() { # key
+  local f
+  for f in "$CONF_DIR"/*.env; do
+    [ -f "$f" ] || continue
+    [ "$f" = "$ENV_FILE" ] && continue
+    grep -qx 'START_AUTH=on' "$f" || continue
+    sed -n "s/^$1=//p" "$f" | tail -n1
+  done
+}
+
+next_free() { # key base step: the first base+k*step no other instance uses
+  local key="$1" n="$2" step="$3" used
+  used="$(used_values "$key")"
+  while printf '%s\n' "$used" | grep -qx "$n"; do n=$((n + step)); done
+  echo "$n"
+}
+
+next_realm_id() {
+  local max=0 v
+  while read -r v; do
+    [ -n "$v" ] && [ "$v" -gt "$max" ] && max="$v"
+  done < <(used_values REALM_ID)
+  echo $((max + 1))
+}
+
+public_ipv4() {
+  ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1
+}
+
+run_psql() { # psql as the postgres user (PSQL_CMD replaces it in tests)
+  if [ -n "${PSQL_CMD:-}" ]; then "$PSQL_CMD" "$@"; else runuser -u postgres -- psql "$@"; fi
+}
+
+random_hex() { openssl rand -hex "$1"; }
+random_b64() { openssl rand -base64 "$1" | tr -d '\n'; }
+
+# --- add ------------------------------------------------------------------------------------
+
+cmd_add() {
+  local name="${1:-}"
+  [ -n "$name" ] || usage
+  shift
+  valid_instance "$name"
+  local host="" www=0 public_address="" realm_name="" realm_id="" portal_port="" api_port="" \
+    world_port="" auth=0 auth_port=6600 realm_port=23115 db_name="" cpu_weight="" memory_max="" \
+    caddy=1 firewall=1
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --host) host="${2:-}"; shift 2 ;;
+      --www) www=1; shift ;;
+      --public-address) public_address="${2:-}"; shift 2 ;;
+      --realm-name) realm_name="${2:-}"; shift 2 ;;
+      --realm-id) realm_id="${2:-}"; shift 2 ;;
+      --portal-port) portal_port="${2:-}"; shift 2 ;;
+      --api-port) api_port="${2:-}"; shift 2 ;;
+      --world-port) world_port="${2:-}"; shift 2 ;;
+      --auth) auth=1; shift ;;
+      --auth-port) auth_port="${2:-}"; shift 2 ;;
+      --realm-port) realm_port="${2:-}"; shift 2 ;;
+      --db-name) db_name="${2:-}"; shift 2 ;;
+      --cpu-weight) cpu_weight="${2:-}"; shift 2 ;;
+      --memory-max) memory_max="${2:-}"; shift 2 ;;
+      --no-caddy) caddy=0; shift ;;
+      --no-firewall) firewall=0; shift ;;
+      --dry-run | -n) DRY_RUN=1; shift ;;
+      *) die "unknown option: $1" ;;
+    esac
+  done
+
+  ENV_FILE="$CONF_DIR/$name.env"
+  local app_home="$APP_HOME_BASE/$name"
+  [[ "$host" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]] || die "--host needs a host name (got: ${host:-nothing})"
+  [ -n "$realm_name" ] || realm_name="$([ "$name" = production ] && echo Bezgelor || echo "Bezgelor $name")"
+  [[ "$realm_name" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]*$ ]] || die "--realm-name may hold letters, digits, space, . _ - only"
+  [ -n "$realm_id" ] || realm_id="$(next_realm_id)"
+  [[ "$realm_id" =~ ^[0-9]+$ ]] || die "--realm-id is not a number: $realm_id"
+  [ -n "$portal_port" ] || portal_port="$(next_free PORT 4000 10)"
+  [ -n "$api_port" ] || api_port="$(next_free API_PORT 4002 10)"
+  [ -n "$world_port" ] || world_port="$(next_free WORLD_PORT 24000 1)"
+  valid_port --portal-port "$portal_port"
+  valid_port --api-port "$api_port"
+  valid_port --world-port "$world_port"
+  valid_port --auth-port "$auth_port"
+  valid_port --realm-port "$realm_port"
+  if [ -z "$db_name" ]; then db_name="bezgelor_${name//-/_}"; fi
+  [[ "$db_name" =~ ^[a-z][a-z0-9_]{0,40}$ ]] || die "--db-name may hold lower-case letters, digits and _ only"
+  if [ -z "$public_address" ]; then public_address="$(public_ipv4 || true)"; fi
+  [ -n "$public_address" ] || public_address=REPLACE_ME
+  if [ "$public_address" != REPLACE_ME ] && [[ ! "$public_address" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+    die "--public-address must be an IPv4 address: $public_address"
+  fi
+  # No two instances on one port.
+  local key value other
+  for key in PORT:"$portal_port" API_PORT:"$api_port" WORLD_PORT:"$world_port"; do
+    other="$(used_values "${key%%:*}" | grep -x "${key##*:}" || true)"
+    [ -z "$other" ] || die "${key%%:*}=${key##*:} is already used by another instance"
+  done
+  if [ "$auth" = 1 ]; then
+    # Only the instances that run the login servers hold those ports.
+    for key in AUTH_PORT:"$auth_port" REALM_PORT:"$realm_port"; do
+      other="$(login_ports "${key%%:*}" | grep -x "${key##*:}" || true)"
+      [ -z "$other" ] || die "${key%%:*}=${key##*:} is already used by another instance's login servers (give this one --auth-port and --realm-port)"
+    done
+  fi
+
+  log "instance $name: host $host, website port $portal_port, health port $api_port, world port $world_port, realm $realm_id \"$realm_name\", database $db_name$([ "$auth" = 1 ] && echo ", login servers $auth_port/$realm_port")"
+
+  # Directories.
+  make_dir 0755 root root "$INSTALL_ROOT/$name"
+  make_dir 0755 root root "$INSTALL_ROOT/$name/releases"
+  make_dir 0750 "$APP_USER" "$APP_USER" "$app_home"
+  make_dir 0750 "$APP_USER" "$APP_USER" "$app_home/tmp"
+  make_dir 0750 "$APP_USER" "$APP_USER" "$app_home/data"
+  make_dir 0750 "$APP_USER" "$APP_USER" "$app_home/terrain"
+  make_dir 0750 root "$APP_USER" "$CONF_DIR"
+
+  # The settings file, once.
+  local db_password db_user="$db_name"
+  if [ -f "$ENV_FILE" ]; then
+    log "$ENV_FILE exists; left as it is"
+    db_password="$(sed -n 's|^DATABASE_URL=ecto://[^:]*:\([^@]*\)@.*|\1|p' "$ENV_FILE" | tail -n1)"
+    [ -n "$db_password" ] || die "DATABASE_URL in $ENV_FILE has no password; fix it and run again"
+  else
+    log "writing $ENV_FILE (fresh secrets)"
+    [ -f "$TEMPLATE_DIR/env.example" ] || die "no template $TEMPLATE_DIR/env.example"
+    if [ "$DRY_RUN" = 1 ]; then
+      db_password="<generated>"
+      printf '[dry-run] write %s from %s/env.example with these values:\n' "$ENV_FILE" "$TEMPLATE_DIR"
+      printf '[dry-run]   INSTANCE=%s PHX_HOST=%s PORT=%s API_PORT=%s WORLD_PORT=%s REALM_ID=%s REALM_NAME="%s"\n' \
+        "$name" "$host" "$portal_port" "$api_port" "$world_port" "$realm_id" "$realm_name"
+      printf '[dry-run]   RELEASE_NODE=bezgelor_%s START_AUTH/START_REALM=%s WORLD_PUBLIC_ADDRESS=%s\n' \
+        "${name//-/_}" "$([ "$auth" = 1 ] && echo on || echo off)" "$public_address"
+      printf '[dry-run]   DATABASE_URL=ecto://%s:<generated>@127.0.0.1:5432/%s SECRET_KEY_BASE, CLOAK_KEY <generated>\n' "$db_user" "$db_name"
+    else
+      db_password="$(random_hex 24)"
+      local on_off="off"
+      [ "$auth" = 1 ] && on_off=on
+      umask 027
+      sed -e "s|@INSTANCE@|$name|g" \
+        -e "s|@DB_USER@|$db_user|g" \
+        -e "s|@DB_PASSWORD@|$db_password|g" \
+        -e "s|@DB_NAME@|$db_name|g" \
+        -e "s|@SECRET_KEY_BASE@|$(random_b64 48)|g" \
+        -e "s|@CLOAK_KEY@|$(random_b64 32)|g" \
+        -e "s|@HOST@|$host|g" \
+        -e "s|@PUBLIC_IPV4@|$public_address|g" \
+        -e "s|@PORTAL_PORT@|$portal_port|g" \
+        -e "s|@API_PORT@|$api_port|g" \
+        -e "s|@WORLD_PORT@|$world_port|g" \
+        -e "s|@AUTH_PORT@|$auth_port|g" \
+        -e "s|@REALM_PORT@|$realm_port|g" \
+        -e "s|@REALM_ID@|$realm_id|g" \
+        -e "s|@REALM_NAME@|$realm_name|g" \
+        -e "s|@RELEASE_NODE@|bezgelor_${name//-/_}|g" \
+        -e "s|@START_LOGIN@|$on_off|g" \
+        -e "s|@APP_HOME@|$app_home|g" \
+        "$TEMPLATE_DIR/env.example" >"$ENV_FILE.new"
+      umask 022
+      if [ "$SET_OWNERS" = 1 ]; then chown root:"$APP_USER" "$ENV_FILE.new"; fi
+      chmod 0640 "$ENV_FILE.new"
+      mv "$ENV_FILE.new" "$ENV_FILE"
+    fi
+  fi
+
+  # The database role and database, with the password the settings file names.
+  log "database role and database $db_name"
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '[dry-run] create role %s and database %s in Postgres (as the postgres user)\n' "$db_user" "$db_name"
+  else
+    run_psql -v ON_ERROR_STOP=1 -q -v pw="$db_password" -v role="$db_user" -v db="$db_name" <<'SQL'
+SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'role', :'pw')
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'role') \gexec
+SELECT format('ALTER ROLE %I LOGIN PASSWORD %L', :'role', :'pw') \gexec
+SELECT format('CREATE DATABASE %I OWNER %I ENCODING ''UTF8'' TEMPLATE template0', :'db', :'role')
+WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = :'db') \gexec
+SQL
+  fi
+
+  # The web host name.
+  if [ "$caddy" = 1 ]; then
+    log "Caddy site $host"
+    [ -f "$TEMPLATE_DIR/caddy-site.tmpl" ] || die "no template $TEMPLATE_DIR/caddy-site.tmpl"
+    local site="$CADDY_SITES_DIR/$name.caddy"
+    if [ "$DRY_RUN" = 1 ]; then
+      printf '[dry-run] write %s: %s -> 127.0.0.1:%s%s\n' "$site" "$host" "$portal_port" "$([ "$www" = 1 ] && echo ", www.$host redirects")"
+      printf '[dry-run] caddy validate, then systemctl reload caddy\n'
+    else
+      install -d -m 0755 "$CADDY_SITES_DIR"
+      render_caddy "$name" "$host" "$portal_port" "$www" >"$site.new"
+      mv "$site.new" "$site"
+      if command -v caddy >/dev/null 2>&1 && [ -f /etc/caddy/Caddyfile ]; then
+        runuser -u caddy -- caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile >/dev/null
+        "$SYSTEMCTL" reload-or-restart caddy
+      fi
+    fi
+  fi
+
+  # systemd.
+  log "units bezgelor@$name, backup and health timers"
+  if [ -n "$cpu_weight" ] || [ -n "$memory_max" ]; then
+    local dropin="$SYSTEMD_DIR/bezgelor@$name.service.d"
+    if [ "$DRY_RUN" = 1 ]; then
+      printf '[dry-run] write %s/limits.conf (CPUWeight=%s MemoryMax=%s)\n' "$dropin" "${cpu_weight:--}" "${memory_max:--}"
+    else
+      install -d -m 0755 "$dropin"
+      {
+        echo "[Service]"
+        if [ -n "$cpu_weight" ]; then echo "CPUWeight=$cpu_weight"; fi
+        if [ -n "$memory_max" ]; then echo "MemoryMax=$memory_max"; fi
+      } >"$dropin/limits.conf"
+    fi
+  fi
+  act "$SYSTEMCTL" daemon-reload
+  # The instance starts on its first deploy (bezgelor-release activate); enabled here so it comes
+  # back after a reboot.
+  act "$SYSTEMCTL" enable "bezgelor@$name.service"
+  act "$SYSTEMCTL" enable --now "bezgelor-backup@$name.timer" "bezgelor-health@$name.timer"
+
+  # Firewall.
+  if [ "$firewall" = 1 ]; then
+    log "ufw: world port $world_port$([ "$auth" = 1 ] && echo ", $auth_port, $realm_port")"
+    act ufw allow "$world_port/tcp"
+    if [ "$auth" = 1 ]; then
+      act ufw allow "$auth_port/tcp"
+      act ufw allow "$realm_port/tcp"
+    fi
+  fi
+
+  cat <<EOF
+
+Instance $name is set up. Next:
+  1. Edit $ENV_FILE: set RESEND_API_KEY, check WORLD_PUBLIC_ADDRESS ($public_address).
+  2. DNS: $host (A, and AAAA if the server has IPv6) must point at this server$([ "$www" = 1 ] && echo "; so must www.$host").
+  3. Deploy a release: deploy/deploy.sh --host <server> --instance $name deploy <tag>
+EOF
+}
+
+# The Caddy site for an instance from the template: the www block only with --www.
+render_caddy() { # name host port www
+  local name="$1" host="$2" port="$3" www="$4" keep='/^# BEGIN www$/,/^# END www$/d'
+  if [ "$www" = 1 ]; then keep='/^# \(BEGIN\|END\) www$/d'; fi
+  sed -e "$keep" -e "s|@INSTANCE@|$name|g" -e "s|@HOST@|$host|g" -e "s|@PORTAL_PORT@|$port|g" \
+    "$TEMPLATE_DIR/caddy-site.tmpl"
+}
+
+# --- list -----------------------------------------------------------------------------------
+
+cmd_list() {
+  local f name host state current port
+  printf '%-14s %-28s %-6s %-6s %-6s %-9s %s\n' INSTANCE HOST WEB API WORLD STATE CURRENT
+  for f in "$CONF_DIR"/*.env; do
+    [ -f "$f" ] || continue
+    name="$(basename "$f" .env)"
+    ENV_FILE="$f"
+    host="$(sed -n 's/^PHX_HOST=//p' "$f" | tail -n1)"
+    state="$("$SYSTEMCTL" is-active "bezgelor@$name" 2>/dev/null || true)"
+    current=""
+    if [ -L "$INSTALL_ROOT/$name/current" ]; then current="$(basename "$(readlink "$INSTALL_ROOT/$name/current")")"; fi
+    port="$(sed -n 's/^WORLD_PORT=//p' "$f" | tail -n1)"
+    printf '%-14s %-28s %-6s %-6s %-6s %-9s %s\n' "$name" "${host:--}" \
+      "$(sed -n 's/^PORT=//p' "$f" | tail -n1)" "$(sed -n 's/^API_PORT=//p' "$f" | tail -n1)" \
+      "${port:--}" "${state:--}" "${current:--}"
+  done
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run | -n)
+      DRY_RUN=1
+      shift
+      ;;
+    -h | --help) usage ;;
+    -*) usage ;;
+    *) break ;;
+  esac
+done
+
+command="${1:-}"
+shift || true
+case "$command" in
+  add) cmd_add "$@" ;;
+  list) cmd_list ;;
+  *) usage ;;
+esac

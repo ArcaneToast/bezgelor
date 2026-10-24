@@ -1,9 +1,10 @@
 [Unit]
-Description=Nightly Bezgelor database backup
+Description=Nightly Bezgelor %i database backup
 
 [Timer]
-# 03:30 server time (UTC on a fresh Hetzner image), within 15 minutes; a run missed while the
-# server was off happens at the next boot.
+# 03:30 server time (UTC on a fresh Hetzner image), within 15 minutes, so the instances' dumps
+# do not all start together; a run missed while the server was off happens at the next boot.
+# Another time for one instance: a drop-in with OnCalendar= (empty) and a new OnCalendar=.
 OnCalendar=*-*-* 03:30:00
 RandomizedDelaySec=15min
 Persistent=true

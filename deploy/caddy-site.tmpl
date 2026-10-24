@@ -1,0 +1,27 @@
+# /etc/caddy/sites/@INSTANCE@.caddy: the website of the Bezgelor instance "@INSTANCE@", written by
+# bezgelor-instance (template: deploy/caddy-site.tmpl). Caddy gets and renews the TLS certificate
+# itself (Let's Encrypt) once @HOST@'s A/AAAA records point at this server and ports 80 and 443
+# are open.
+#
+# The portal listens on loopback (PHX_IP=127.0.0.1, PORT in /etc/bezgelor/@INSTANCE@.env). Caddy
+# passes X-Forwarded-Proto, which the portal's force_ssl reads (it also sets HSTS), and proxies the
+# LiveView websockets. The portal sets its own security headers.
+@HOST@ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:@PORTAL_PORT@
+
+	log {
+		output file /var/log/caddy/@HOST@.log {
+			roll_size 50MiB
+			roll_keep 10
+			roll_keep_for 720h
+		}
+	}
+}
+# BEGIN www
+
+# www redirects to the bare host name (the portal checks LiveView origins against PHX_HOST).
+www.@HOST@ {
+	redir https://@HOST@{uri} permanent
+}
+# END www

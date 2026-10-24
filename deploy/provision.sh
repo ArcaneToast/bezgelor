@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Provision an Ubuntu 24.04 server for Bezgelor (docs/deploy/README.md). Run as root, from a
 # copy of this deploy/ directory on the server; `deploy/deploy.sh --host HOST provision` copies
-# it there and runs it. Safe to run again: every step checks before it changes anything, and
-# /etc/bezgelor/env is written only when it does not exist.
+# it there and runs it. Safe to run again: every step checks before it changes anything, and an
+# instance's settings file is written only when it does not exist.
 #
 #   DOMAIN=bezgelor.com ACME_EMAIL=you@example.com ./provision.sh
 #
 # Settings (environment):
-#   DOMAIN       the website's domain (default bezgelor.com); www.DOMAIN redirects to it
+#   DOMAIN       the website's host name (default bezgelor.com), for the first instance;
+#                www.DOMAIN redirects to it
+#   INSTANCE     the first instance's name (default production); INSTANCE=none provisions the
+#                server only, and instances are added later with `bezgelor-instance add`
 #   ACME_EMAIL   contact address for the Let's Encrypt account Caddy registers (optional)
 #   SWAP_SIZE    swap file to create when the server has none (default 4G; 0 for none). The
 #                release is built on the server, and compiling the world app needs memory.
@@ -15,13 +18,15 @@
 # What it does: a service user (bezgelor) and a build user (bezbuild); Postgres 16 and Caddy
 # from their official apt repositories; mise and the compilers for the pinned Erlang and Elixir
 # (installed by the first `bezgelor-release build`, from the repository's mise.toml); ufw allowing
-# only 22, 80, 443 and the game ports 6600, 23115 and 24000; the systemd units for the
-# release, the nightly backup and the health check; the Caddyfile; journald retention; and
-# /etc/bezgelor/env with fresh secrets.
+# only 22, 80 and 443; the systemd template units (one instance each: the server, its nightly
+# backup and its health check); the Caddyfile; journald retention; the server-side tools; and the
+# first instance (settings with fresh secrets, database, web host name, game ports in the
+# firewall).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOMAIN="${DOMAIN:-bezgelor.com}"
+INSTANCE="${INSTANCE:-production}"
 ACME_EMAIL="${ACME_EMAIL:-}"
 SWAP_SIZE="${SWAP_SIZE:-4G}"
 
@@ -31,7 +36,6 @@ APP_HOME=/var/lib/bezgelor
 BUILD_HOME=/var/lib/bezbuild
 RELEASES_ROOT=/opt/bezgelor
 CONF_DIR=/etc/bezgelor
-ENV_FILE="$CONF_DIR/env"
 BACKUP_DIR=/var/backups/bezgelor
 
 log() { printf '==> %s\n' "$*"; }
@@ -108,19 +112,23 @@ id "$APP_USER" >/dev/null 2>&1 ||
 id "$BUILD_USER" >/dev/null 2>&1 ||
   useradd --system --home-dir "$BUILD_HOME" --create-home --shell /bin/bash "$BUILD_USER"
 
-install -d -o "$APP_USER" -g "$APP_USER" -m 0750 "$APP_HOME" "$APP_HOME/tmp" "$APP_HOME/data" \
-  "$APP_HOME/terrain"
+# Per-instance directories (/opt/bezgelor/<instance>, /var/lib/bezgelor/<instance>) are made by
+# `bezgelor-instance add`.
+install -d -o "$APP_USER" -g "$APP_USER" -m 0750 "$APP_HOME"
 install -d -o "$BUILD_USER" -g "$BUILD_USER" -m 0755 "$BUILD_HOME"
-install -d -o root -g root -m 0755 "$RELEASES_ROOT" "$RELEASES_ROOT/releases"
+install -d -o root -g root -m 0755 "$RELEASES_ROOT"
 install -d -o root -g "$APP_USER" -m 0750 "$CONF_DIR"
 install -d -o postgres -g postgres -m 0750 "$BACKUP_DIR"
 
 # --- Server-side tools and units -------------------------------------------------------------
 
-log "bezgelor-release, bezgelor-backup, bezgelor-health"
-install -m 0755 "$here/bin/bezgelor-release" /usr/local/sbin/bezgelor-release
-install -m 0755 "$here/bin/bezgelor-backup" /usr/local/sbin/bezgelor-backup
-install -m 0755 "$here/bin/bezgelor-health" /usr/local/sbin/bezgelor-health
+log "bezgelor-release, bezgelor-instance, bezgelor-backup, bezgelor-health"
+for tool in bezgelor-release bezgelor-instance bezgelor-backup bezgelor-health; do
+  install -m 0755 "$here/bin/$tool" "/usr/local/sbin/$tool"
+done
+# The templates bezgelor-instance renders: the settings file and the Caddy site.
+install -d -m 0755 /usr/local/share/bezgelor
+install -m 0644 "$here/env.example" "$here/caddy-site.tmpl" /usr/local/share/bezgelor/
 
 log "systemd units"
 for unit in "$here"/systemd/*.service "$here"/systemd/*.timer; do
@@ -130,66 +138,23 @@ install -d -m 0755 /etc/systemd/journald.conf.d
 install -m 0644 "$here/journald-bezgelor.conf" /etc/systemd/journald.conf.d/bezgelor.conf
 systemctl daemon-reload
 systemctl restart systemd-journald
-# The release starts on its first deploy (bezgelor-release activate); enabled here so it comes
-# back after a reboot.
-systemctl enable bezgelor.service >/dev/null
-systemctl enable --now bezgelor-backup.timer bezgelor-health.timer >/dev/null
 
 # --- Postgres ---------------------------------------------------------------------------------
 
 log "postgres 16"
 systemctl enable --now postgresql >/dev/null
 
-# --- The environment file ---------------------------------------------------------------------
-
-if [ ! -f "$ENV_FILE" ]; then
-  log "writing $ENV_FILE (fresh secrets)"
-  public_ipv4="$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n1)"
-  db_password="$(openssl rand -hex 24)"
-  secret_key_base="$(openssl rand -base64 48 | tr -d '\n')"
-  cloak_key="$(openssl rand -base64 32 | tr -d '\n')"
-  umask 027
-  sed -e "s|@DB_PASSWORD@|$db_password|" \
-    -e "s|@SECRET_KEY_BASE@|$secret_key_base|" \
-    -e "s|@CLOAK_KEY@|$cloak_key|" \
-    -e "s|@DOMAIN@|$DOMAIN|" \
-    -e "s|@PUBLIC_IPV4@|${public_ipv4:-REPLACE_ME}|" \
-    "$here/env.example" >"$ENV_FILE.new"
-  umask 022
-  chown root:"$APP_USER" "$ENV_FILE.new"
-  chmod 0640 "$ENV_FILE.new"
-  mv "$ENV_FILE.new" "$ENV_FILE"
-else
-  log "$ENV_FILE exists; left as it is"
-fi
-
-# The database role and database, with the password the environment file names (so this step
-# also repairs a role whose password drifted).
-db_url="$(sed -n 's/^DATABASE_URL=//p' "$ENV_FILE" | tail -n1)"
-db_password="$(printf '%s' "$db_url" | sed -n 's|^ecto://[^:]*:\([^@]*\)@.*|\1|p')"
-if [ -z "$db_password" ]; then
-  echo "provision: DATABASE_URL in $ENV_FILE has no password; fix it and run again" >&2
-  exit 1
-fi
-log "database role and database bezgelor"
-runuser -u postgres -- psql -v ON_ERROR_STOP=1 -q -v pw="$db_password" <<'SQL'
-SELECT format('CREATE ROLE bezgelor LOGIN PASSWORD %L', :'pw')
-WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'bezgelor') \gexec
-SELECT format('ALTER ROLE bezgelor LOGIN PASSWORD %L', :'pw') \gexec
-SELECT 'CREATE DATABASE bezgelor OWNER bezgelor ENCODING ''UTF8'' TEMPLATE template0'
-WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'bezgelor') \gexec
-SQL
-
 # --- Caddy ------------------------------------------------------------------------------------
 
-log "Caddyfile for $DOMAIN"
+log "Caddyfile (each instance's host name is a file in /etc/caddy/sites)"
 if [ -n "$ACME_EMAIL" ]; then
   acme_line="email $ACME_EMAIL"
 else
   acme_line="# email (set ACME_EMAIL when provisioning)"
 fi
 install -d -o caddy -g caddy -m 0755 /var/log/caddy
-sed -e "s|@DOMAIN@|$DOMAIN|g" -e "s|@ACME_EMAIL_LINE@|$acme_line|" "$here/Caddyfile" >/etc/caddy/Caddyfile.new
+install -d -m 0755 /etc/caddy/sites
+sed -e "s|@ACME_EMAIL_LINE@|$acme_line|" "$here/Caddyfile" >/etc/caddy/Caddyfile.new
 # Validated as the caddy user, so a log file it opens belongs to caddy.
 runuser -u caddy -- caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new >/dev/null
 mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
@@ -198,16 +163,23 @@ systemctl reload-or-restart caddy
 
 # --- Firewall ---------------------------------------------------------------------------------
 
-log "ufw: 22, 80, 443 and the game ports"
+log "ufw: 22, 80, 443 (each instance opens its own game ports)"
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw limit 22/tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw allow 443/udp >/dev/null # HTTP/3
-for port in 6600 23115 24000; do
-  ufw allow "$port/tcp" >/dev/null
-done
 ufw --force enable >/dev/null
 
-log "done. Next: edit $ENV_FILE (RESEND_API_KEY, check WORLD_PUBLIC_ADDRESS), then deploy (docs/deploy/README.md)"
+# --- The first instance -----------------------------------------------------------------------
+
+if [ "$INSTANCE" = none ]; then
+  log "done. No instance created; add one with: bezgelor-instance add NAME --host HOST (docs/deploy/README.md)"
+  exit 0
+fi
+
+log "first instance: $INSTANCE ($DOMAIN)"
+/usr/local/sbin/bezgelor-instance add "$INSTANCE" --host "$DOMAIN" --www --auth
+
+log "done. Next: edit /etc/bezgelor/$INSTANCE.env (RESEND_API_KEY, check WORLD_PUBLIC_ADDRESS), then deploy (docs/deploy/README.md)"

@@ -1,28 +1,51 @@
 #!/usr/bin/env bash
-# One health check of the Bezgelor release, run every minute by bezgelor-health.timer
+# One health check of one Bezgelor instance, run every minute by bezgelor-health@<instance>.timer
 # (installed to /usr/local/sbin by deploy/provision.sh).
 #
-# Checks GET /health on the health API (BezgelorApi.Health: the auth, realm and world
+#   bezgelor-health [--instance NAME]     (default: BEZGELOR_INSTANCE, else "production")
+#
+# Checks GET /health on the instance's health API (BezgelorApi.Health: the auth, realm and world
 # listeners, the database, zone ticks, saving player progress and the active alert rules) and
-# the website's front page on the portal. Every result goes to the journal
-# (journalctl -u bezgelor-health); a change of state (ok, degraded, down) is logged as a warning
-# or error and handed to the notifier. A dropped write or a lag in saving player progress is an
-# alert, so it shows as "degraded" (a warning) with the queue and the dropped count.
+# the website's front page on its portal. Every result goes to the journal
+# (journalctl -u bezgelor-health@NAME); a change of state (ok, degraded, down) is logged as a
+# warning or error and handed to the notifier. A dropped write or a lag in saving player progress
+# is an alert, so it shows as "degraded" (a warning) with the queue and the dropped count.
 #
 # A failure counts as "down" only on the second check in a row, so a deploy's restart does not
-# page anyone. While the release is stopped on purpose (systemctl stop bezgelor) nothing is
+# page anyone. While the instance is stopped on purpose (systemctl stop bezgelor@NAME) nothing is
 # reported.
 #
-# Settings: /etc/bezgelor/env (API_PORT, PORT) and the optional /etc/bezgelor/alert.env:
+# Settings: /etc/bezgelor/NAME.env (API_PORT, PORT) and the optional /etc/bezgelor/alert.env,
+# then /etc/bezgelor/NAME.alert.env for one instance:
 #   ALERT_COMMAND   TODO for the operator: the notifier. Run on every change of state with three
 #                   arguments: the new state (ok, degraded, down), the previous state and a
 #                   one-line summary. For example a script that posts to a Discord webhook,
 #                   ntfy.sh, or mails through Resend's API. Unset: the journal is the only record.
 set -uo pipefail
 
-ENV_FILE="${ENV_FILE:-/etc/bezgelor/env}"
-ALERT_FILE="${ALERT_FILE:-/etc/bezgelor/alert.env}"
-STATE_DIR="${STATE_DIRECTORY:-/var/lib/bezgelor-health}"
+INSTANCE="${BEZGELOR_INSTANCE:-production}"
+CONF_DIR="${CONF_DIR:-/etc/bezgelor}"
+SYSTEMCTL="${SYSTEMCTL:-systemctl}"
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --instance)
+      INSTANCE="${2:-}"
+      shift 2
+      ;;
+    *)
+      sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+      exit 2
+      ;;
+  esac
+done
+if ! [[ "$INSTANCE" =~ ^[a-z][a-z0-9-]{0,30}$ ]]; then
+  echo "bezgelor-health: invalid instance name: ${INSTANCE:-<none>}" >&2
+  exit 2
+fi
+ENV_FILE="${ENV_FILE:-$CONF_DIR/$INSTANCE.env}"
+ALERT_FILE="${ALERT_FILE:-$CONF_DIR/alert.env}"
+INSTANCE_ALERT_FILE="${INSTANCE_ALERT_FILE:-$CONF_DIR/$INSTANCE.alert.env}"
+STATE_DIR="${STATE_DIRECTORY:-/var/lib/bezgelor-health/$INSTANCE}"
 ALERT_COMMAND="${ALERT_COMMAND:-}"
 
 setting() { # name default: a value from the env file without sourcing all of it
@@ -31,10 +54,12 @@ setting() { # name default: a value from the env file without sourcing all of it
   printf '%s' "${value:-$2}"
 }
 
-if [ -f "$ALERT_FILE" ]; then
-  # shellcheck disable=SC1090
-  . "$ALERT_FILE"
-fi
+for alert_settings in "$ALERT_FILE" "$INSTANCE_ALERT_FILE"; do
+  if [ -f "$alert_settings" ]; then
+    # shellcheck disable=SC1090
+    . "$alert_settings"
+  fi
+done
 
 api_port="$(setting API_PORT 4002)"
 portal_port="$(setting PORT 4000)"
@@ -44,11 +69,11 @@ fails_file="$STATE_DIR/consecutive_failures"
 previous="$(cat "$state_file" 2>/dev/null || echo unknown)"
 fails="$(cat "$fails_file" 2>/dev/null || echo 0)"
 
-case "$(systemctl show -p ActiveState --value bezgelor)" in
+case "$("$SYSTEMCTL" show -p ActiveState --value "bezgelor@$INSTANCE")" in
   inactive | deactivating)
     # Stopped by an operator (or never started), or stopping (writing what is queued can take a
     # while): not an outage to report. A crash loop shows as activating or failed, and is checked.
-    echo "bezgelor is stopped or stopping; skipping"
+    echo "bezgelor@$INSTANCE is stopped or stopping; skipping"
     exit 0
     ;;
 esac
@@ -95,7 +120,7 @@ else
 fi
 
 echo "$status" >"$state_file"
-line="bezgelor health: $status${summary:+ ($summary)}"
+line="bezgelor health ($INSTANCE): $status${summary:+ ($summary)}"
 
 if [ "$status" = "$previous" ]; then
   echo "$line"
@@ -109,6 +134,6 @@ case "$status" in
 esac
 
 if [ -n "$ALERT_COMMAND" ] && ! { [ "$previous" = unknown ] && [ "$status" = ok ]; }; then
-  $ALERT_COMMAND "$status" "$previous" "$line" || echo "<4>bezgelor health: ALERT_COMMAND failed"
+  $ALERT_COMMAND "$status" "$previous" "$line" || echo "<4>bezgelor health ($INSTANCE): ALERT_COMMAND failed"
 fi
 exit 0

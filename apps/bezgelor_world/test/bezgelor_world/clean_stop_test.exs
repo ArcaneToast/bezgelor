@@ -11,7 +11,7 @@ defmodule BezgelorWorld.CleanStopTest do
 
   alias BezgelorWorld.Application, as: WorldApplication
 
-  @unit Path.expand("../../../../deploy/systemd/bezgelor.service", __DIR__)
+  @unit Path.expand("../../../../deploy/systemd/bezgelor@.service", __DIR__)
 
   # TimeoutStopSec in ms: "90", "90s", "3min", "2min 30s".
   defp timeout_stop_ms(unit) do
@@ -32,7 +32,7 @@ defmodule BezgelorWorld.CleanStopTest do
     timeout = timeout_stop_ms(File.read!(@unit))
 
     assert timeout >= needed,
-           "TimeoutStopSec in deploy/systemd/bezgelor.service (#{timeout} ms) is below the " <>
+           "TimeoutStopSec in deploy/systemd/bezgelor@.service (#{timeout} ms) is below the " <>
              "worst case of a clean stop (#{needed} ms: #{inspect(budget)})"
   end
 

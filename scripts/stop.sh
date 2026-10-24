@@ -8,7 +8,7 @@ echo "==> Stopping Bezgelor servers..."
 
 # How long to wait for a clean stop before killing (seconds). A clean stop logs players out and
 # saves the queued player progress (BezgelorDb.WriteBehind) before the database connection closes;
-# it usually takes a few seconds, and deploy/systemd/bezgelor.service allows 180.
+# it usually takes a few seconds, and deploy/systemd/bezgelor@.service allows 180.
 STOP_TIMEOUT="${STOP_TIMEOUT:-180}"
 
 # Find the server by its ports (not by a name pattern, which would also match other programs).

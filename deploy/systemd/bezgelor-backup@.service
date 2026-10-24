@@ -1,12 +1,13 @@
-# Nightly database dump (bezgelor-backup.timer). docs/deploy/README.md, "Backups".
+# Database backup of one instance (bezgelor-backup@<instance>.timer). docs/deploy/README.md,
+# "Backups".
 [Unit]
-Description=Bezgelor database backup (pg_dump)
+Description=Bezgelor %i database backup (pg_dump)
 Requires=postgresql.service
 After=postgresql.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/sbin/bezgelor-backup dump
+ExecStart=/usr/local/sbin/bezgelor-backup --instance %i dump
 Nice=10
 IOSchedulingClass=idle
-SyslogIdentifier=bezgelor-backup
+SyslogIdentifier=bezgelor-backup-%i
