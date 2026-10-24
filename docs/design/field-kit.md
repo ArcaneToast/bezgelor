@@ -164,7 +164,9 @@ its recent setups, the window position and its hotkey in the client's own saved 
   server answers. The same error again counts up instead of being sent again. A part of loading that
   fails is reported and the others, and the link, still start. Our hooks in the stock quest tracker
   and target menus run guarded too, so an error there is ours, not the stock addon's. The server files
-  at most ten distinct add-on errors per connection, outside the player's own report limit.
+  at most ten distinct add-on errors per connection and 30 new ones per account in any hour, outside
+  the player's own report limit, and an error at the same place in the same add-on version as an open
+  report joins that report instead of filing another (docs/design/bug-reports.md).
 * **A channel from an earlier connection:** a message on a Field Kit channel id the server handed out
   before (its tag), on a connection that sent no join, opens that channel again for the character:
   the client keeps a channel it joined (it outlives a `/reloadui`, and may outlive a character

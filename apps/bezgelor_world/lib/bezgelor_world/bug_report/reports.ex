@@ -123,15 +123,39 @@ defmodule BezgelorWorld.BugReport.Reports do
   # with the report already filed.
   @max_addon_errors 10
 
+  # New add-on error reports per account in any hour (a designed value; bez-aj2k). Counted from the
+  # stored reports, so relogging or switching characters does not reset it, as the per-connection
+  # limit above does. An error that joins a report already open (`file_addon_error/2`) adds no
+  # report and does not count. `config :bezgelor_world, :bug_reports, max_addon_errors_per_hour:`.
+  @default_max_addon_errors_per_hour 30
+
+  @doc "New add-on error reports an account may file in any hour."
+  @spec max_addon_errors_per_hour() :: pos_integer()
+  def max_addon_errors_per_hour do
+    :bezgelor_world
+    |> Application.get_env(:bug_reports, [])
+    |> Keyword.get(:max_addon_errors_per_hour, @default_max_addon_errors_per_hour)
+  end
+
   @doc """
   File an error the Field Kit add-on caught in itself (its `client.error` request): source
   `field_kit_error`, area `other`, a description naming the error, and in the context under
   `"addon_error"` the message, where (file:line), the stack, the step, the add-on's version and
-  how many times it happened. The player's report limits do not apply; instead one connection
-  files at most #{@max_addon_errors} distinct errors, and the same message at the same place again
-  returns the report it already filed. The session remembers them (`:field_kit_errors`).
+  how many times it happened.
 
-  Returns `{:ok, report_id, session}` or `{:error, :too_many | :no_account | :invalid}`.
+  One fault is one report, so one bead: an error at the same place in the same add-on version as
+  a report still open (`BezgelorDb.BugReports.open_addon_error/3`; with no place, the same
+  message) joins that report, whoever sent it, which counts it (`"reports"`) and keeps its message
+  among a few distinct ones (`"messages"`, `BezgelorDb.BugReports.add_addon_error/2`), instead of
+  filing another.
+
+  The player's report limits do not apply. Instead one connection files at most
+  #{@max_addon_errors} distinct errors, the same message at the same place again returns the report
+  it already filed (the session remembers them, `:field_kit_errors`), and one account files at most
+  `max_addon_errors_per_hour/0` new reports in any hour.
+
+  Returns `{:ok, report_id, session}` or
+  `{:error, :too_many | :rate_limited | :no_account | :invalid}`.
   """
   @spec file_addon_error(map(), map()) :: {:ok, integer(), map()} | {:error, atom()}
   def file_addon_error(session, error) do
@@ -156,40 +180,68 @@ defmodule BezgelorWorld.BugReport.Reports do
         {:error, :no_account}
 
       true ->
-        context = Context.capture(session)
+        join_or_file_addon_error(session, error, filed, key)
+    end
+  end
 
-        addon_error =
-          error
-          |> Map.take([:message, :where, :stack, :step, :version, :count, :debug, :restored])
-          |> Map.new(fn {k, v} -> {Atom.to_string(k), v} end)
+  defp join_or_file_addon_error(session, error, filed, key) do
+    remember = fn id -> {:ok, id, Map.put(session, :field_kit_errors, Map.put(filed, key, id))} end
+    hour_ago = DateTime.add(DateTime.utc_now(), -3600, :second)
 
-        where = if error[:where], do: " at #{error[:where]}", else: ""
-        step = if error[:step], do: " (while #{error[:step]})", else: ""
+    case BugReports.open_addon_error(error[:where], error[:version], error[:message]) do
+      %BugReport{} = report ->
+        case BugReports.add_addon_error(report, error[:message]) do
+          {:ok, report} -> remember.(report.id)
+          {:error, _} -> {:error, :invalid}
+        end
 
-        description =
-          "Field Kit error: #{error[:message]}#{where}#{step}"
-          |> String.slice(0, BugReport.max_description())
+      nil ->
+        if BugReports.count_addon_errors_since(session[:account_id], hour_ago) >=
+             max_addon_errors_per_hour() do
+          Logger.warning(
+            "[FieldKit] add-on error not filed: account #{session[:account_id]} filed " <>
+              "#{max_addon_errors_per_hour()} in the last hour"
+          )
 
-        row = %{
-          account_id: session[:account_id],
-          character_id: session[:character_id],
-          character_name: session[:character_name],
-          source: "field_kit_error",
-          area: "other",
-          description: description,
-          world_id: session[:world_id],
-          zone_id: get_in(context, ["world", "zone_id"]) || session[:zone_id],
-          context: Map.put(context, "addon_error", addon_error)
-        }
-
-        case store_row(row, "field_kit_error", description) do
-          {:ok, report} ->
-            {:ok, report.id, Map.put(session, :field_kit_errors, Map.put(filed, key, report.id))}
-
-          {:error, _} = error ->
-            error
+          {:error, :rate_limited}
+        else
+          case file_new_addon_error(session, error) do
+            {:ok, report} -> remember.(report.id)
+            {:error, _} = error -> error
+          end
         end
     end
+  end
+
+  defp file_new_addon_error(session, error) do
+    context = Context.capture(session)
+
+    addon_error =
+      error
+      |> Map.take([:message, :where, :stack, :step, :version, :count, :debug, :restored])
+      |> Map.new(fn {k, v} -> {Atom.to_string(k), v} end)
+      |> Map.put("reports", 1)
+
+    where = if error[:where], do: " at #{error[:where]}", else: ""
+    step = if error[:step], do: " (while #{error[:step]})", else: ""
+
+    description =
+      "Field Kit error: #{error[:message]}#{where}#{step}"
+      |> String.slice(0, BugReport.max_description())
+
+    row = %{
+      account_id: session[:account_id],
+      character_id: session[:character_id],
+      character_name: session[:character_name],
+      source: "field_kit_error",
+      area: "other",
+      description: description,
+      world_id: session[:world_id],
+      zone_id: get_in(context, ["world", "zone_id"]) || session[:zone_id],
+      context: Map.put(context, "addon_error", addon_error)
+    }
+
+    store_row(row, "field_kit_error", description)
   end
 
   defp check_account(account_id) when is_integer(account_id), do: :ok

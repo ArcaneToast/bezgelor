@@ -302,6 +302,85 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
                ask(state, "client.error", Map.put(@error, "where", "Link.lua:99"))
     end
 
+    test "one fault in one version is one report, whoever sends it and whatever its message", %{
+      state: state
+    } do
+      {%{"data" => %{"report_id" => id}}, [], [], _} = ask(state, "client.error", @error)
+
+      # Another player, the same place and version, another message (a nil that is a different
+      # field each time): the same report, counted, the message kept.
+      {other_account, other} = account_with_character()
+
+      other_state = %{
+        session_data: %{
+          account_id: other_account.id,
+          character_id: other.id,
+          character_name: other.name
+        }
+      }
+
+      other_message = "attempt to index field 'tQuest' (a nil value)"
+
+      {%{"ok" => true, "data" => %{"report_id" => ^id}}, [], [], _} =
+        ask(other_state, "client.error", Map.put(@error, "message", other_message))
+
+      {%{"ok" => true, "data" => %{"report_id" => ^id}}, [], [], _} =
+        ask(other_state, "client.error", Map.put(@error, "message", other_message <> "!"))
+
+      addon_error = BugReports.get(id).context["addon_error"]
+      assert addon_error["reports"] == 3
+      assert addon_error["messages"] == [other_message, other_message <> "!"]
+
+      # Another version, or another place, is another report.
+      {%{"data" => %{"report_id" => newer}}, [], [], _} =
+        ask(state, "client.error", Map.put(@error, "version", "1.0.2"))
+
+      assert newer != id
+
+      # A report staff closed is not joined: the same fault again files a new one.
+      {:ok, _} = BugReports.update(BugReports.get(id), %{status: "fixed"})
+
+      {%{"data" => %{"report_id" => again}}, [], [], _} =
+        ask(
+          other_state |> put_in([:session_data, :field_kit_errors], %{}),
+          "client.error",
+          @error
+        )
+
+      assert again not in [id, newer]
+    end
+
+    test "an account files at most so many new add-on error reports an hour, across connections",
+         %{state: state} do
+      Application.put_env(
+        :bezgelor_world,
+        :bug_reports,
+        Keyword.put(
+          Application.get_env(:bezgelor_world, :bug_reports),
+          :max_addon_errors_per_hour,
+          3
+        )
+      )
+
+      # Each from a new connection (a relog), which used to start the count afresh.
+      for n <- 1..3 do
+        assert %{"ok" => true} =
+                 reply(state, "client.error", Map.put(@error, "where", "Link.lua:#{n}"))
+      end
+
+      assert %{"ok" => false, "error" => %{"code" => "rate_limited"}} =
+               reply(state, "client.error", Map.put(@error, "where", "Link.lua:4"))
+
+      # Joining a report already open is still answered, and files nothing.
+      assert %{"ok" => true} =
+               reply(state, "client.error", %{@error | "where" => "Link.lua:1", "message" => "x"})
+
+      assert BugReports.count_addon_errors_since(
+               state.session_data.account_id,
+               DateTime.add(DateTime.utc_now(), -3600)
+             ) == 3
+    end
+
     test "a message is required; the rest is checked", %{state: state} do
       assert %{"error" => %{"code" => "bad_request"}} = reply(state, "client.error", %{})
 

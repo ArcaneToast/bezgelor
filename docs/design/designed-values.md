@@ -5645,14 +5645,22 @@ the channel name, the protocol and every limit below are ours.
   (`@max_units`), `FieldKit.Requests` (`@max_known_quests`, `step_index/1`). Status: designed.
 - **Add-on errors: the add-on keeps the last 5 it could not send, in the account's saved
   settings, and sends the same error (message and place) once, counting the rest; the server files
-  at most 10 distinct ones per connection, outside the player's report limit, and the same one again
-  answers with the report already filed. A message is sent cut to 300 characters, a stack to 1500,
-  the step to 80; the server takes 500, 4000 and 200.** Why: an error in a one-second timer would
-  otherwise send sixty reports a minute; five cover a session's distinct faults, and a stack of
-  twenty frames fits in 1500 characters, well within the 8 KiB request. Where:
+  at most 10 distinct ones per connection and 30 new reports per account in any hour (counted from
+  the stored reports), outside the player's report limit, and the same one again answers with the
+  report already filed. An error at the same place in the same add-on version as an open report
+  (received, filed, confirmed) joins it, from any player, keeping up to 10 distinct messages. A
+  message is sent cut to 300 characters, a stack to 1500, the step to 80; the server takes 500,
+  4000 and 200.** Why: an error in a one-second timer would otherwise send sixty reports a minute;
+  five cover a session's distinct faults, and a stack of twenty frames fits in 1500 characters, well
+  within the 8 KiB request. Each report becomes a bead at the next sync, so the per-connection limit
+  alone let a relogging client file without end, and one fault hit by many players (each a little
+  different message) filed one bead each; 30 an hour is well above a real add-on's faults in a
+  session, and the place and version name the fault better than its message. Where:
   `addons/BezgelorFieldKit/Errors.lua` (`knKeep`, `knMessage`, `knStack`, `knStep`),
-  `BezgelorWorld.BugReport.Reports` (`@max_addon_errors`), `FieldKit.Requests` (`client.error`).
-  Status: designed.
+  `BezgelorWorld.BugReport.Reports` (`@max_addon_errors`, `@default_max_addon_errors_per_hour`,
+  `config :bezgelor_world, :bug_reports, max_addon_errors_per_hour:`), `BezgelorDb.BugReports`
+  (`open_addon_error/3`, `@max_addon_error_messages`), `FieldKit.Requests` (`client.error`).
+  Status: designed, to tune.
 - **The add-on asks for known issues when the channel opens and when the quest log changes, at
   most every 3 s.** Why: a burst of quest updates (a kill counting for several steps) asks once.
   Where: `addons/BezgelorFieldKit/Tracker.lua` (`OnQuestLogChanged`). Status: designed, to tune.

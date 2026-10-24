@@ -193,6 +193,11 @@ defmodule BezgelorWorld.FieldKit.Requests do
           {{:error, "rate_limited",
             "Enough add-on errors from this session; the rest are logged.", %{}}, [], [], state}
 
+        {:error, :rate_limited} ->
+          {{:error, "rate_limited",
+            "Enough add-on errors from this account for now; the rest are logged.", %{}}, [], [],
+           state}
+
         {:error, reason} ->
           {failed(["The report could not be stored."], %{reason: reason}), [], [], state}
       end

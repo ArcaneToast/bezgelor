@@ -70,6 +70,25 @@ defmodule BezgelorWorld.BugReport.SyncTest do
     assert length(beads) == 1
   end
 
+  test "one add-on fault sent by several players with several messages is one bead", ctx do
+    error = %{message: "attempt to call a nil value", where: "Tracker.lua:40", version: "1.0.1"}
+    {:ok, id, _} = Reports.file_addon_error(ctx.session, error)
+
+    {other_account, other} = account_with_character()
+
+    for n <- 1..3 do
+      assert {:ok, ^id, _} =
+               Reports.file_addon_error(session(other_account, other), %{error | message: "nil #{n}"})
+    end
+
+    assert {:ok, %{filed: 1}} = Sync.run(ctx.opts)
+    assert {:ok, [_one]} = Br.list_reports(ctx.opts)
+
+    # Once it has its bead, more of the same still join it, and the next run files nothing.
+    assert {:ok, ^id, _} = Reports.file_addon_error(session(other_account, other), error)
+    assert {:ok, %{filed: 0}} = Sync.run(ctx.opts)
+  end
+
   test "a bead made before a crash is adopted, not duplicated", ctx do
     report = file_report(ctx)
     {:ok, id} = Br.create(Bead.build(report), ctx.opts)

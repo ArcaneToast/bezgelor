@@ -74,6 +74,83 @@ defmodule BezgelorDb.BugReports do
     )
   end
 
+  # -- add-on errors (source field_kit_error) -------------------------------------------------
+
+  # The statuses of a report still open: an add-on error joins such a report rather than filing
+  # another; once staff closed it (fixed, won't fix, ...) the same error files a new one.
+  @open_statuses ~w(received filed confirmed)
+  # Distinct messages kept on a report that several errors joined.
+  @max_addon_error_messages 10
+
+  @doc "How many distinct messages a joined add-on error report keeps."
+  def max_addon_error_messages, do: @max_addon_error_messages
+
+  @doc """
+  How many add-on error reports an account filed since `since` (their limit, which is not the
+  player's report limit: `count_since/2` leaves them out).
+  """
+  @spec count_addon_errors_since(integer(), DateTime.t()) :: non_neg_integer()
+  def count_addon_errors_since(account_id, %DateTime{} = since) do
+    Repo.aggregate(
+      from(r in BugReport,
+        where: r.account_id == ^account_id and r.inserted_at >= ^since and r.source in @not_by_player
+      ),
+      :count
+    )
+  end
+
+  @doc """
+  The open add-on error report on this realm for an error at `where` in add-on `version` (with no
+  `where`, one with the same `message` and no place), newest first, or nil: one fault in one
+  version is one report, and so one bead, however many players or messages hit it (bez-aj2k).
+  """
+  @spec open_addon_error(String.t() | nil, String.t() | nil, String.t() | nil) :: BugReport.t() | nil
+  def open_addon_error(where, version, message) do
+    query =
+      from(r in BugReport,
+        where:
+          r.source in @not_by_player and r.status in @open_statuses and
+            r.realm_id == ^BezgelorCore.Realm.id() and
+            fragment("(?->'addon_error'->>'where') IS NOT DISTINCT FROM ?::text", r.context, ^where) and
+            fragment("(?->'addon_error'->>'version') IS NOT DISTINCT FROM ?::text", r.context, ^version),
+        order_by: [desc: r.id],
+        limit: 1
+      )
+
+    query =
+      if where,
+        do: query,
+        else: where(query, [r], fragment("(?->'addon_error'->>'message') = ?::text", r.context, ^message))
+
+    Repo.one(query)
+  end
+
+  @doc """
+  Count one more add-on error on a report it joined (`open_addon_error/3`): `"reports"` in the
+  context's `"addon_error"` goes up by one, and `message`, when it is not the report's own, is kept
+  in `"messages"` (at most `max_addon_error_messages/0` distinct ones).
+  """
+  @spec add_addon_error(BugReport.t(), String.t() | nil) :: {:ok, BugReport.t()} | {:error, Ecto.Changeset.t()}
+  def add_addon_error(%BugReport{context: context} = report, message) do
+    addon_error = Map.get(context || %{}, "addon_error", %{})
+    messages = List.wrap(addon_error["messages"])
+
+    messages =
+      if message in [nil, addon_error["message"]] or message in messages or
+           length(messages) >= @max_addon_error_messages,
+         do: messages,
+         else: messages ++ [message]
+
+    addon_error =
+      addon_error
+      |> Map.put("reports", (addon_error["reports"] || 1) + 1)
+      |> Map.put("messages", messages)
+
+    report
+    |> Ecto.Changeset.change(context: Map.put(context || %{}, "addon_error", addon_error))
+    |> Repo.update()
+  end
+
   @doc "When an account filed its earliest report at or after `since`, or nil."
   @spec first_since(integer(), DateTime.t()) :: DateTime.t() | nil
   def first_since(account_id, %DateTime{} = since) do

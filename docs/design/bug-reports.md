@@ -124,8 +124,13 @@ The add-on also files the errors it catches in itself (`client.error`, `addons/B
 source `field_kit_error`, area `other`, the description *Field Kit error: <message> at <file:line>
 (while <step>)*, and in the context under `"addon_error"` the message, place, stack, step, the
 add-on's version and how many times it happened (`Reports.file_addon_error/2`, at most ten distinct
-ones per connection). They are not the player's: they do not count against the player's rate limit
-and are not in the player's own list or retest queue (`BezgelorDb.BugReports`).
+ones per connection and 30 new reports per account in any hour, counted from the stored reports so a
+relog does not reset it). One fault is one report, and so one bead: an error at the same place in the
+same add-on version as a report still open (received, filed or confirmed) joins it, whichever player
+sends it and whatever its message, adding to its `"reports"` count and keeping up to ten distinct
+messages in `"messages"`; once staff closed that report, the same error files a new one. They are not
+the player's: they do not count against the player's rate limit and are not in the player's own list
+or retest queue (`BezgelorDb.BugReports`).
 
 A report started from the add-on's quest tracker entries or its Quests page (`bug.submit` with
 `origin` `tracker` and `objective`) carries the step and the server's own "why" answer, computed
