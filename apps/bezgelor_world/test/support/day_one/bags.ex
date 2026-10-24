@@ -130,56 +130,87 @@ defmodule BezgelorWorld.DayOne.Bags do
     end
   end
 
-  @doc "Is an item one that must never be discarded or sold (see the moduledoc)?"
-  @spec protected?(non_neg_integer(), MapSet.t()) :: boolean()
-  def protected?(item_id, needed) do
-    MapSet.member?(needed, item_id) or
+  @doc """
+  Is an item one that must never be discarded or sold (see the moduledoc)? `active` are the ids of
+  the player's active quests: an item whose only quests are finished may go once no active quest
+  needs it (revision 7).
+  """
+  @spec protected?(non_neg_integer(), MapSet.t(), MapSet.t()) :: boolean()
+  def protected?(item_id, needed, active \\ MapSet.new()) do
+    if MapSet.member?(needed, item_id) do
+      true
+    else
       case Store.get(:items, item_id) do
         {:ok, item} ->
-          item.family_id == @quest_family or Store.item_quest_activation(item_id) != 0 or
-            Store.item_quest_activation_required(item_id) != 0
+          quests = activation_quests(item_id)
+
+          cond do
+            quests != [] -> Enum.any?(quests, &MapSet.member?(active, &1))
+            item.family_id == @quest_family -> true
+            true -> false
+          end
 
         # An item we know nothing about is not ours to throw away.
         :error ->
           true
       end
+    end
+  end
+
+  # The quests an item's activation belongs to (Item2 quest2IdActivation / ...Required).
+  defp activation_quests(item_id) do
+    [Store.item_quest_activation(item_id), Store.item_quest_activation_required(item_id)]
+    |> Enum.reject(&(&1 in [0, nil]))
+  end
+
+  # An item a quest no longer active hands out (revision 7): worth less than gear, more than
+  # nothing, and never an active quest's.
+  defp finished_quest_item?(item_id, ctx) do
+    quests = activation_quests(item_id)
+
+    quests != [] and not Enum.any?(quests, &MapSet.member?(ctx.active, &1)) and
+      not MapSet.member?(ctx.needed, item_id)
   end
 
   @doc """
-  What may go to make room, in order, as `[{tier, item}]`: tier 1 junk (quality 1); tier 2 gear
-  the character can't use or that is no better than what it wears (and bags no bigger than any it
-  wears when no bag slot is free); tier 3 common items (quality 2), cheapest first. Within tiers 1
-  and 2 the cheapest go first too. `ctx`: `:class`, `:level`, `:needed` (`needed_items/1`).
-  `equipped` are the equipped items.
+  What may go to make room, in order, as `[{tier, item}]`: tier 1 junk (quality 1); tier 2 quality
+  3+ non-gear the quests don't use, then gear the character can't use or that is no better than
+  what it wears (and bags no bigger than any it wears when no bag slot is free); tier 3 items of
+  finished quests nothing active needs, then common items (quality 2), cheapest first. Within a
+  tier the cheapest go first too. `ctx`: `:class`, `:level`, `:needed` (`needed_items/1`),
+  `:active` (the active quest ids). `equipped` are the equipped items.
   """
   @spec candidates([map()], [map()], map()) :: [{1 | 2 | 3, map()}]
   def candidates(bag_items, equipped_items, ctx) do
     worn = for i <- equipped_items, into: %{}, do: {i.slot, i}
 
     bag_items
-    |> Enum.reject(&protected?(&1.item_id, ctx.needed))
+    |> Enum.reject(&protected?(&1.item_id, ctx.needed, Map.get(ctx, :active, MapSet.new())))
     |> Enum.flat_map(fn item ->
       case Store.get(:items, item.item_id) do
         {:ok, data} ->
           case tier(item, data, worn, ctx) do
             nil -> []
-            tier -> [{tier, item}]
+            {tier, rank} -> [{tier, rank, item}]
           end
 
         :error ->
           []
       end
     end)
-    |> Enum.sort_by(fn {tier, item} -> {tier, value(item), item.slot} end)
+    |> Enum.sort_by(fn {tier, rank, item} -> {tier, rank, value(item), item.slot} end)
+    |> Enum.map(fn {tier, _rank, item} -> {tier, item} end)
   end
 
   # A bag goes only when it is a spare (whatever its quality): a bigger one waits for room to swap.
   defp tier(item, data, worn, ctx) do
     cond do
-      BezgelorWorld.Inventory.item_info(item.item_id).bag? -> if spare_bag?(item, worn), do: 2
-      data.quality_id <= @junk_quality -> 1
-      unwanted_gear?(data, worn, ctx) -> 2
-      data.quality_id <= @common_quality and not upgrade?(data, worn, ctx) -> 3
+      BezgelorWorld.Inventory.item_info(item.item_id).bag? -> if spare_bag?(item, worn), do: {2, 1}
+      data.quality_id <= @junk_quality -> {1, 0}
+      finished_quest_item?(item.item_id, ctx) -> {3, 0}
+      data.quality_id >= 3 and worn_slots(data) == [] -> {2, 0}
+      unwanted_gear?(data, worn, ctx) -> {2, 1}
+      data.quality_id <= @common_quality and not upgrade?(data, worn, ctx) -> {3, 1}
       true -> nil
     end
   end
@@ -292,15 +323,22 @@ defmodule BezgelorWorld.DayOne.Bags do
   @doc "What an item stack sells to a vendor for (credits, all units), the measure of the cheapest."
   @spec value(map()) :: non_neg_integer()
   def value(%{item_id: item_id} = item) do
-    unit =
-      try do
-        BezgelorWorld.Vendor.sell_price(item_id)
-        |> Enum.map(fn {_type, amount} -> amount end)
-        |> Enum.sum()
-      rescue
-        _ -> 0
-      end
+    item_unit_value(item_id) * max(Map.get(item, :quantity) || 1, 1)
+  end
 
-    unit * max(Map.get(item, :quantity) || 1, 1)
+  @doc "The vendor value of `count` of `item_id`, to compare a quest's reward choices."
+  @spec reward_value(non_neg_integer(), non_neg_integer()) :: non_neg_integer()
+  def reward_value(item_id, count) do
+    item_unit_value(item_id) * max(count, 1)
+  end
+
+  defp item_unit_value(item_id) do
+    try do
+      BezgelorWorld.Vendor.sell_price(item_id)
+      |> Enum.map(fn {_type, amount} -> amount end)
+      |> Enum.sum()
+    rescue
+      _ -> 0
+    end
   end
 end

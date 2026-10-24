@@ -41,7 +41,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   # given up while the interrupt recharges (bez-h1e7); first runs with Gate's stun on its path.
   # 8: walks in steps at a legal run speed and goes on from the server's position after a correction
   # (bez-xrl9), so the movement check finds nothing; runs take longer (walking is real time).
-  @revision 8
+  # 9: the owner's revision-7 list for the 1-15 milestone: spell objectives keyed on
+  # Abilities.tracked_spell/1; zone abilities cast, never activated; Support Training dummies
+  # engaged and re-engaged 2.5 s after the last hit, healing dummies healed, no F press; a
+  # healer's tier-1 heal first on the bar from level 6; bags give up quality 3+ non-gear, then
+  # non-upgrade gear, then finished-quest items, and a refused turn-in retried once; holdout rests
+  # between waves.
+  @revision 9
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -84,6 +90,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             level: 1,
             # Quests given up on (blocked), and objectives that didn't move.
             given_up: MapSet.new(),
+            # Turn-ins already retried once after an ItemInventoryFull refusal (revision 7).
+            retried_turn_ins: MapSet.new(),
             attempts: %{},
             # LAS: the Spell4Base ids slotted, and the zone's ability list (bag index order).
             las: [],
@@ -1555,6 +1563,12 @@ defmodule BezgelorWorld.DayOne.Bot do
         |> give_up({:accept, quest_id})
 
       unit ->
+        # Room for the items the quest pushes on accept (revision 7).
+        s =
+          if free_slots(s) < @bag_margin,
+            do: s |> equip_bags() |> make_room(@bag_margin - free_slots(s)),
+            else: s
+
         s = move_to(s, near(unit.entity.position, s.position, 3.0), unit.entity.position)
         s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid))
         {s, dialog} = await(s, &match?({:server_dialog_start, _}, &1), 12_000)
@@ -1676,14 +1690,28 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     case await(s, &(quest_state?(&1, quest_id, [@completed]) or inventory_full?(&1)), 15_000) do
       {s, {:server_generic_error, _}} ->
-        blocker(s, :turn_in_refused,
-          quest: quest_id,
-          quest_title: title,
-          detail:
-            "ServerGenericError ItemInventoryFull: the rewards take #{room.needed} slots, #{room.free} free after making room; bags: #{bag_dump(s)}",
-          logs: LogCapture.problems(mark)
-        )
-        |> give_up({:turn_in, quest_id})
+        if MapSet.member?(s.retried_turn_ins, quest_id) do
+          blocker(s, :turn_in_refused,
+            quest: quest_id,
+            quest_title: title,
+            detail:
+              "ServerGenericError ItemInventoryFull again after making room: the rewards take #{room.needed} slots, #{room.free} free; bags: #{bag_dump(s)}",
+            logs: LogCapture.problems(mark)
+          )
+          |> give_up({:turn_in, quest_id})
+        else
+          # Revision 7: a refused turn-in is retried once after giving up items in the order of
+          # `Bags.candidates/3` (the blocker note carries the bag list for the first refusal).
+          s = %{s | retried_turn_ins: MapSet.put(s.retried_turn_ins, quest_id)}
+          note(s, "turn-in #{quest_id} refused (full): making room; bags: #{bag_dump(s)}")
+
+          s =
+            s
+            |> equip_bags()
+            |> make_room(max(room.needed + 2 - free_slots(s), 1))
+
+          complete(s, quest_id, title, communicator, mark)
+        end
 
       {s, {_, _}} ->
         s = %{
@@ -1707,7 +1735,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  # A reward the class can use, when the quest offers a choice.
+  # The best reward the class can use when the quest offers a choice: the highest vendor value
+  # of its items, the lower id breaking a tie; the best reward of all when none is usable
+  # (revision 7: a player picks the best, not the lowest id).
   defp choose_reward(s, quest_id) do
     case Knowledge.info(quest_id) do
       nil ->
@@ -1718,14 +1748,23 @@ defmodule BezgelorWorld.DayOne.Bot do
           info.rewards
           |> Map.values()
           |> Enum.filter(&(Map.get(&1, :flags, 0) != 0))
-          |> Enum.sort_by(& &1.id)
 
-        usable =
-          Enum.find(choices, fn r ->
-            Map.get(r, :quest2RewardTypeId) == 1 and usable_item?(s, r.objectId)
+        best = fn rewards ->
+          rewards
+          |> Enum.sort_by(fn r ->
+            worth =
+              if Map.get(r, :quest2RewardTypeId) == 1,
+                do: Bags.reward_value(r.objectId, Map.get(r, :objectAmount, 1) || 1),
+                else: 0
+
+            {-worth, r.id}
           end)
+          |> List.first()
+        end
 
-        case usable || List.first(choices) do
+        usable = Enum.filter(choices, &(Map.get(&1, :quest2RewardTypeId) == 1 and usable_item?(s, &1.objectId)))
+
+        case best.(usable) || best.(choices) do
           nil -> 0
           r -> r.id
         end
@@ -1769,7 +1808,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # quality / P when `Bags.protected?/2` keeps it, - when it may go`.
   defp bag_dump(s) do
     items = safe(fn -> BezgelorDb.Inventory.get_items(s.character_id) end) || []
-    needed = s |> quest_log() |> QuestLog.active() |> Enum.map(&Knowledge.info(&1.id)) |> Bags.needed_items()
+    active = s |> quest_log() |> QuestLog.active()
+    needed = active |> Enum.map(&Knowledge.info(&1.id)) |> Bags.needed_items()
+    active_ids = MapSet.new(active, & &1.id)
 
     for i <- items, i.container_type == :bag do
       {family, quality} =
@@ -1778,7 +1819,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           _ -> {nil, nil}
         end
 
-      keep = if Bags.protected?(i.item_id, needed), do: "P", else: "-"
+      keep = if Bags.protected?(i.item_id, needed, active_ids), do: "P", else: "-"
       "#{i.item_id}x#{i.quantity}/f#{family}/q#{quality}/#{keep}"
     end
     |> Enum.join(" ")
@@ -2079,6 +2120,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, quest, _objective, _index, {:training_room, zone_id}),
     do: enter_training_room(s, quest, zone_id)
 
+  # Support Training inside the room: engage the taunt dummies and heal the healing ones; no F
+  # press (revision 7).
+  defp do_objective(s, quest, objective, index, {:support, _room, ids}) do
+    budget = now_ms() + objective_budget(s)
+    needed = BezgelorWorld.Quest.Info.max_progress(objective)
+    support_loop(s, quest, objective, index, ids, needed, budget)
+  end
+
   # EnterZone: walk to a place inside the zone and report the zone the client would, the innermost one there.
   defp do_objective(s, quest, objective, index, {:zone, zone_id}) do
     case zone_place(s, quest, objective, index, zone_id) do
@@ -2100,8 +2149,13 @@ defmodule BezgelorWorld.DayOne.Bot do
   # server put the spell on the tracker for this objective; a class ability of
   # the action set otherwise (the Spell4 may be one of the player's own).
   defp do_objective(s, quest, objective, index, {:spell, spell4_id, ids}) do
-    base = spell_base(spell4_id)
-    key = {spell4_id, objective.id}
+    # The tracker keys a quest ability by the spell the player actually casts
+    # (`BezgelorWorld.Quest.Abilities.tracked_spell/1`: the Proxy parent when the objective's
+    # spell is the child's), so the check and the cast use that, not the raw Spell4 (revision 7:
+    # 6667, 6975, 6904).
+    tracked = BezgelorWorld.Quest.Abilities.tracked_spell(spell4_id)
+    base = spell_base(tracked)
+    key = {tracked, objective.id}
 
     # The quest log is read from the store, the tracker from packets: a step the server credited
     # after the last pump (a ClientSideInteraction cast is credited once the bot's answer, sent
@@ -2128,20 +2182,25 @@ defmodule BezgelorWorld.DayOne.Bot do
           quest: quest.id,
           objective: objective.id,
           detail:
-            "SpellSuccess needs Spell4 #{spell4_id} (base #{inspect(base)}): not on the quest tracker, not in the ability list"
+            "SpellSuccess needs Spell4 #{spell4_id} (tracked #{tracked}, base #{inspect(base)}): not on the quest tracker, not in the ability list"
         )
+
+      # A zone ability (BezgelorWorld.Quest.ZoneAbilities): the cast is the player's own, at
+      # no target; the script takes the nearest unit of the objective in reach (revision 9).
+      zone?(s, objective, tracked) ->
+        spell_loop(s, quest, objective, index, ids, {caster, tracked}, BezgelorWorld.Quest.Info.max_progress(objective), now_ms() + objective_budget(s), 0)
 
       # No targets the spawn list knows of (a spell cast on oneself or the ground, or at a
       # creature of another source): one cast at whatever is near.
       spawns == [] ->
         case nearest_live(s, ids, 400.0) do
           nil ->
-            cast_objective_spell(s, caster, spell4_id, 0)
+            cast_objective_spell(s, caster, tracked, 0)
 
           c ->
             s
-            |> approach(c, spell_reach(spell4_id))
-            |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+            |> approach(c, spell_reach(tracked))
+            |> cast_objective_spell(caster, tracked, c.entity.guid)
         end
 
       # Each target counts once ("Use the Glop Gun on tar pit creatures" 3651: the glopped
@@ -2150,7 +2209,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       true ->
         budget = now_ms() + objective_budget(s)
         needed = BezgelorWorld.Quest.Info.max_progress(objective)
-        spell_loop(s, quest, objective, index, ids, {caster, spell4_id}, needed, budget, 0)
+        spell_loop(s, quest, objective, index, ids, {caster, tracked}, needed, budget, 0)
     end
   end
 
@@ -2220,11 +2279,12 @@ defmodule BezgelorWorld.DayOne.Bot do
 
           {:ok, s, c} ->
             before = progress_of(s, quest.id, index)
+            zone? = zone?(s, objective, spell4_id)
 
             s =
               s
-              |> approach(c, spell_reach(spell4_id))
-              |> cast_objective_spell(caster, spell4_id, c.entity.guid)
+              |> approach(c, if(zone?, do: BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id), else: spell_reach(spell4_id)))
+              |> cast_objective_spell(caster, spell4_id, if(zone?, do: 0, else: c.entity.guid))
 
             s =
               trace(
@@ -2236,6 +2296,12 @@ defmodule BezgelorWorld.DayOne.Bot do
             spell_loop(s, quest, objective, index, ids, spell, needed, budget, casts + 1)
         end
     end
+  end
+
+  # Is the objective done with a zone ability (BezgelorWorld.Quest.ZoneAbilities): cast at the
+  # player, never at the unit (revision 9).
+  defp zone?(_s, objective, spell4_id) do
+    BezgelorWorld.Quest.ZoneAbilities.spell_for(objective.id) == spell4_id
   end
 
   # Pump until the quest ability `key` ({spell4_id, objective_id}) is on the tracker, for at most `ms`.
@@ -3166,6 +3232,61 @@ defmodule BezgelorWorld.DayOne.Bot do
     if c.entity.creature_id in @healing_dummies,
       do: Clock.within(:combat, fn -> heal_target(s, c, until) end),
       else: fight(s, c, until)
+  end
+
+  # Support Training: the healing dummies are healed to full; the taunt dummies are engaged with the
+  # class's abilities (a hit or threat is a taunt), and re-engaged 2.5 s after the last hit if the
+  # objective did not move (revision 7). A dummy is never pressed: no F.
+  defp support_loop(s, quest, objective, index, ids, needed, budget) do
+    cond do
+      progress_of(s, quest.id, index) >= needed ->
+        s
+
+      now_ms() > budget or dead?(s) ->
+        s
+
+      true ->
+        case nearest_live(s, ids, 60.0) do
+          nil ->
+            {s, _} = pump(s, 500)
+            support_loop(s, quest, objective, index, ids, needed, budget)
+
+          c ->
+            progress = progress_of(s, quest.id, index)
+
+            s =
+              if c.entity.creature_id in @healing_dummies,
+                do: Clock.within(:combat, fn -> heal_to_full(s, c) end),
+                else: engage_dummy(s, quest, index, c, progress)
+
+            support_loop(s, quest, objective, index, ids, needed, budget)
+        end
+    end
+  end
+
+  # Hit or threaten a taunt dummy until the objective moves; if it did not, wait 2.5 s and try
+  # again (the server counts the taunt on a fresh engagement).
+  defp engage_dummy(s, quest, index, c, progress) do
+    until = fn s -> progress_of(s, quest.id, index) > progress end
+    s = if alive?(c), do: fight(s, c, until), else: s
+
+    if until.(s) do
+      s
+    else
+      {s, _} = pump(s, 2_500)
+      s
+    end
+  end
+
+  defp heal_to_full(s, c) do
+    full = fn s ->
+      case creature(s, c.entity.guid) do
+        %{entity: %{health: h, max_health: m}} when is_integer(h) and is_integer(m) -> h >= m
+        _ -> true
+      end
+    end
+
+    heal_target(s, c, full)
   end
 
   # Bag indexes of the slotted abilities that heal (Spell4Effects Heal, type 10).
@@ -4268,7 +4389,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     Bags.candidates(bag, equipped, %{
       class: s.config.class,
       level: s.level,
-      needed: Bags.needed_items(active)
+      needed: Bags.needed_items(active),
+      active: MapSet.new(s |> quest_log() |> QuestLog.active(), & &1.id)
     })
   end
 
@@ -4396,6 +4518,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp update_action_set(s) do
     level = s.level
     known = class_abilities(s)
+    known = if s.config.class in @healer_classes and level >= 6, do: heal_first(known), else: known
     open = Enum.count(0..7, &BezgelorData.Abilities.slot_unlocked?(&1, level))
     current = Enum.filter(s.las, &(&1 in known))
     las = Enum.take(current ++ (known -- current), open)
@@ -4459,6 +4582,28 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Class abilities (SpellLevel, by level learned) the character knows.
+  # A healer's tier-1 heal goes first, so it is on the bar as soon as the level-6 slots open
+  # (revision 7).
+  defp heal_first(known) do
+    case Enum.find(known, &heal_ability?/1) do
+      nil -> known
+      heal -> [heal | List.delete(known, heal)]
+    end
+  end
+
+  defp heal_ability?(base) do
+    case BezgelorData.Store.get_spell4_for_tier(base, 1) do
+      {:ok, spell4} ->
+        Enum.any?(
+          BezgelorData.Store.get_spell4_effects(spell4.id),
+          &(Map.get(&1, :effectType) == 10)
+        )
+
+      _ ->
+        false
+    end
+  end
+
   defp class_abilities(s) do
     for entry <- BezgelorData.Store.get_class_spell_levels(s.config.class),
         entry.characterLevel <= s.level,
@@ -5096,10 +5241,24 @@ defmodule BezgelorWorld.DayOne.Bot do
         )
 
       true ->
+        # Heal up between waves (revision 7: fewer deaths in a holdout).
+        s = holdout_rest(s)
+
         case nearest_live(%{s | position: pos}, attackers, 60.0) do
           nil -> holdout_loop(s, pos, attackers, deadline, since)
           c -> holdout_loop(fight(s, c), pos, attackers, deadline, since)
         end
+    end
+  end
+
+  # A Soldier between waves: back to strength before the next one (the strict bot dies less).
+  defp holdout_rest(s) do
+    case me(s) do
+      %{entity: %{health: h, max_health: m}} when is_integer(h) and is_integer(m) and m > 0 and h < m * 0.6 ->
+        rest_up(s)
+
+      _ ->
+        s
     end
   end
 

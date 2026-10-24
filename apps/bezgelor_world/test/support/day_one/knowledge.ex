@@ -377,6 +377,25 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end
   end
 
+  # The room of the quest an objective belongs to (plan/2).
+  defp support_room_of(o) do
+    case Map.get(o, :quest_id) do
+      quest_id when is_integer(quest_id) -> support_room(quest_id)
+      _ -> nil
+    end
+  end
+
+  # The zone ability linked to an objective (BezgelorWorld.Quest.ZoneAbilities), or nil.
+  defp zone_ability(o) do
+    case Map.get(o, :id) do
+      objective_id when is_integer(objective_id) ->
+        BezgelorWorld.Quest.ZoneAbilities.spell_for(objective_id)
+
+      _ ->
+        nil
+    end
+  end
+
   defp real_creature?(id) do
     creature(id) != nil and not String.starts_with?(creature_name(id) || "", "[TEMPLATE]")
   end
@@ -445,6 +464,12 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # Aexa's Tour Hot Rod" (18912), whose TargetGroup holds only the tour's sights.
       (vehicle = boarding_vehicle(o)) != nil ->
         {:activate, [vehicle]}
+
+      # A zone ability (BezgelorWorld.Quest.ZoneAbilities, e.g. "Call a Greenbough Guardian",
+      # QuestObjective 10392 of 6672): the objective is done by casting the linked spell at the
+      # objective's units - never by pressing F on them (revision 7).
+      (ability = zone_ability(o)) != nil ->
+        {:spell, ability, Enum.uniq(named ++ group_members(tg))}
 
       type in @kill_types ->
         {:kill, [data]}
@@ -523,6 +548,12 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # The Combat Training Room's rooms are entered through a teleporter (an instance portal).
       type == 17 and data in @training_zones ->
         {:training_room, data}
+
+      # Support Training (10037, 10069-10074) inside the room: no F press - the taunt dummies
+      # are engaged with the class's abilities and the healing dummies healed to full
+      # (`Bot.support_loop/6`, revision 7).
+      (room = support_room_of(o)) != nil ->
+        {:support, room, Enum.uniq(named ++ group_members(tg))}
 
       # The tutorial's projectors: "Right-click the X Projector to continue" is an EnterZone the
       # server credits when the projector is used (BezgelorWorld.Tutorial.activated/5).
