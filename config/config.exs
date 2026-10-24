@@ -105,6 +105,8 @@ config :bezgelor_realm,
   # Realm info sent to clients
   realm_id: String.to_integer(System.get_env("REALM_ID", "1")),
   realm_name: System.get_env("REALM_NAME", "Bezgelor"),
+  # REALM_LABEL_IN_NAME=0 shows the bare name in the realm list (no " - Testing")
+  label_in_name: System.get_env("REALM_LABEL_IN_NAME", "1") not in ["0", "false"],
   realm_type: :pve,  # :pve or :pvp
   realm_flags: 0,
   realm_note_text_id: 0
