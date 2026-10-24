@@ -46,3 +46,6 @@ __pycache__/
 
 # Machine-local mise configuration
 mise.local.toml
+
+# Written by deploy/release-info.sh at build time
+/release_info.json

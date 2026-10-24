@@ -1,0 +1,15 @@
+{
+  "version": "0.1.0",
+  "tag": "v1.0.1",
+  "commit": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "build_time": "2026-10-23T09:30:00Z",
+  "previous_tag": "v1.0.0",
+  "commits_since_previous_tag": 3,
+  "truncated": false,
+  "commits": [
+    "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+    "0f9e8d7c6b5a49382716f5e4d3c2b1a098765432",
+    "1111111222222233333334444444555555566666",
+    "7777777888888899999990000000aaaaaaabbbbb"
+  ]
+}

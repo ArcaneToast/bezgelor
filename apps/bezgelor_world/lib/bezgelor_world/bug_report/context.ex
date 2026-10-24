@@ -250,7 +250,8 @@ defmodule BezgelorWorld.BugReport.Context do
   defp commit, do: server_commit()
 
   @doc """
-  The git commit the server runs from (short form), read once (nil in a release without git).
+  The commit the server runs from (short form), read once: from the release's own record
+  (`BezgelorWorld.ReleaseInfo`) when it has one, else from git (nil with neither).
   `BezgelorWorld.BugReport.Deploy` reads it at start, so it names the code that is running even
   when the checkout moves on later.
   """
@@ -260,15 +261,7 @@ defmodule BezgelorWorld.BugReport.Context do
 
     case :persistent_term.get(key, :unset) do
       :unset ->
-        value =
-          try do
-            case System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) do
-              {out, 0} -> String.trim(out)
-              _ -> nil
-            end
-          rescue
-            _ -> nil
-          end
+        value = BezgelorWorld.ReleaseInfo.short_commit() || git_commit()
 
         :persistent_term.put(key, value)
         value
@@ -276,6 +269,15 @@ defmodule BezgelorWorld.BugReport.Context do
       value ->
         value
     end
+  end
+
+  defp git_commit do
+    case System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) do
+      {out, 0} -> String.trim(out)
+      _ -> nil
+    end
+  rescue
+    _ -> nil
   end
 
   @doc "A quest's state and objectives for a character, or nil when the character has no row for it."

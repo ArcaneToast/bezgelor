@@ -7,12 +7,15 @@ defmodule BezgelorWorld.BugReport.Deploy do
   The rule, in order:
 
   1. **The fixing commit.** When the bead's close reason names a commit (`Fixed: ... 4f2a9c1`,
-     mirrored into `bug_reports.fix_commit` by the sync job) and the server knows the commit it
-     runs from (`BezgelorWorld.BugReport.Context.server_commit/0`, read at start), git decides:
-     `git merge-base --is-ancestor <fix> <running>`. Yes or no is the answer.
-  2. **Closed, then restarted.** Otherwise (no commit named, a release without git, a commit git
-     does not know): the fix counts as deployed when the server started after the bead was
-     closed (`fixed_at`).
+     mirrored into `bug_reports.fix_commit` by the sync job) and the server knows what it runs
+     from, that decides, yes or no:
+     * a release carries the commits it contains (`BezgelorWorld.ReleaseInfo`, written at build
+       time), so the server needs no git checkout;
+     * in development, git decides: `git merge-base --is-ancestor <fix> <running>`, with the
+       commit the server runs from read at start (`BezgelorWorld.BugReport.Context.server_commit/0`).
+  2. **Closed, then restarted.** Otherwise (no commit named, no release information and no git, a
+     commit older than the release's recorded window or one git does not know): the fix counts
+     as deployed when the server started after the bead was closed (`fixed_at`).
 
   Answers of git are cached per commit for the life of the node.
 
@@ -31,6 +34,11 @@ defmodule BezgelorWorld.BugReport.Deploy do
   def warm do
     _ = boot_at()
     _ = Context.server_commit()
+
+    Logger.info(
+      "[BugReport] running #{BezgelorWorld.ReleaseInfo.describe(BezgelorWorld.ReleaseInfo.get())}"
+    )
+
     :ok
   end
 
@@ -89,6 +97,13 @@ defmodule BezgelorWorld.BugReport.Deploy do
   """
   @spec includes?(String.t()) :: boolean() | :unknown
   def includes?(commit) do
+    case BezgelorWorld.ReleaseInfo.includes?(commit) do
+      :unavailable -> includes_by_git?(commit)
+      answer -> answer
+    end
+  end
+
+  defp includes_by_git?(commit) do
     with running when is_binary(running) <- Context.server_commit(),
          true <- Regex.match?(~r/^[0-9a-f]{7,40}$/, commit) do
       key = {__MODULE__, :includes, commit}

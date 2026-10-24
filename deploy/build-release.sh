@@ -22,6 +22,20 @@ done
 
 export MIX_ENV=prod
 
+# What the release is built from, for the server's "is this fix in me" check. deploy/deploy.sh
+# ships the file inside the source archive; from a checkout it is made here. The build time is
+# stamped now.
+if [ -e .git ] || [ ! -f release_info.json ]; then
+  # In a checkout git is the authority (a file left by an earlier build is stale).
+  deploy/release-info.sh --out release_info.json
+fi
+tmp="$(mktemp)"
+jq --arg built "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '.build_time = $built' release_info.json >"$tmp"
+mv "$tmp" release_info.json
+if [ "$(jq -r '.commit // empty' release_info.json)" = "" ]; then
+  echo "build-release: warning: no commit recorded (not a git checkout, and no release_info.json in the source)" >&2
+fi
+
 mix local.hex --if-missing --force >/dev/null
 mix local.rebar --if-missing --force >/dev/null
 mix deps.get --only prod

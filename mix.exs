@@ -35,9 +35,29 @@ defmodule Bezgelor.MixProject do
           bezgelor_portal: :permanent
         ],
         include_executables_for: [:unix],
-        steps: [:assemble, :tar]
+        steps: [:assemble, &copy_release_info/1, :tar]
       ]
     ]
+  end
+
+  # release_info.json (version, tag, commit, build time and the commits the release contains) is
+  # made by deploy/release-info.sh and deploy/build-release.sh before the release is built; it
+  # goes into the release's releases/<version>/ directory (the tarball step packs that one, not
+  # the release root), where BezgelorWorld.ReleaseInfo reads it. A bare `mix release` without the
+  # file still builds; the server then has no release information.
+  defp copy_release_info(release) do
+    source = Path.join(File.cwd!(), "release_info.json")
+
+    if File.regular?(source) do
+      File.cp!(
+        source,
+        Path.join([release.path, "releases", release.version, "release_info.json"])
+      )
+    else
+      Mix.shell().info("release_info.json not found; the release will not know its commit")
+    end
+
+    release
   end
 
   # Dependencies listed here are available only for this
