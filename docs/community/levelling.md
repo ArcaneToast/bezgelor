@@ -120,28 +120,29 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Stalker | not run yet | stopped at 12 | 8 | 126 |
-| 2 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
-| 3 | Engineer | not run yet | not run yet | — | — |
-| 4 | Esper | not run yet | not run yet | — | — |
-| 5 | Medic | not run yet | not run yet | — | — |
+| 2 | Medic | stopped at 12 | not run yet | 22 | 138 |
+| 3 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
+| 4 | Engineer | not run yet | not run yet | — | — |
+| 5 | Esper | not run yet | not run yet | — | — |
 | 6 | Spellslinger | not run yet | not run yet | — | — |
 
 ### Awards
 
 * **Most kills:** Stalker (Dominion), 291 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
-* **Quest machine:** Stalker (Dominion), 126 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Quest machine:** Medic (Exile), 138 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 158262 damage. [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Healer of the round:** Medic (Exile), 13089 healing done. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Unluckiest:** Warrior (Exile), 22 deaths. [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md)
 
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 2364 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 295012 damage.
-The best critical-hit rate was Warrior, at 6% of 7275 hits.
+The best critical-hit rate was Medic, at 8% of 3626 hits.
 Malfunctioning Security Construct won the most fights against the bots, 2 of them.
 The quest that took longest was The Protectors of Celestion, at 32 min (Warrior, Exile).
-The fastest level-up was Warrior (Exile), from level 3 to 4 in 13 min.
-Across these runs: 346 quests completed, 637 creatures killed, 12.0 h played.
+The fastest level-up was Medic (Exile), from level 3 to 4 in 10 min.
+Across these runs: 484 quests completed, 855 creatures killed, 16.0 h played.
 
 ## Levels 15–30
 
@@ -162,7 +163,7 @@ No runs yet: this band comes after the first release.
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
-| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
+| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md) |
 

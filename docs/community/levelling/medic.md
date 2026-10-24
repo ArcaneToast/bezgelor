@@ -6,34 +6,34 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 1 h 41 min | 4 | 200 | 346 | 1.7 h |
-| Dominion | 1 | 1 | 1 h 44 min | 3 | 187 | 400 | 1.7 h |
+| Exile | 1 | 0 | — | 22 | 138 | 218 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 8 s |
-| 4 | 5 min | 3 min |
-| 5 | 10 min | 10 min |
-| 6 | 18 min | 19 min |
-| 7 | 22 min | 21 min |
-| 8 | 28 min | 25 min |
-| 9 | 35 min | 32 min |
-| 10 | 46 min | 40 min |
-| 11 | 51 min | 46 min |
-| 12 | 59 min | 55 min |
-| 13 | 1 h 9 min | 1 h 7 min |
-| 14 | 1 h 26 min | 1 h 18 min |
-| 15 | 1 h 41 min | 1 h 44 min |
+| 3 | 7 s | 8 s |
+| 4 | 11 min | 3 min |
+| 5 | 31 min | 10 min |
+| 6 | 51 min | 19 min |
+| 7 | 1 h 7 min | 21 min |
+| 8 | 1 h 37 min | 25 min |
+| 9 | 2 h 14 min | 32 min |
+| 10 | 2 h 35 min | 40 min |
+| 11 | 2 h 58 min | 46 min |
+| 12 | 3 h 35 min | 55 min |
+| 13 | — | 1 h 7 min |
+| 14 | — | 1 h 18 min |
+| 15 | — | 1 h 44 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 9 times (Support Training: Healing, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). No heal to hand: 8 times. A quest item never arrived: 6 times (quest 4982, quest 4944). Turn in refused: 5 times (Stone Compatriot Rescue, Shields Up, Expedition: Outpost M-13). Accept refused: 1 time (Mining Opportunity). A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** No heal to hand: 8 times. An objective would not count: 7 times (Shellshock!, Support Training: Healing, Predators and Prey). No live target: 3 times (quest 3770). Turn in refused: 3 times (Fiery Distraction, Captives of the Dominion, The War On Slush). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). A path mission would not finish: 1 time.
 
 **Dominion.** Turn in refused: 14 times (The Guardian of the Grove, What Must Be Done, The Root of Treachery). No heal to hand: 4 times. An objective would not count: 4 times (Support Training: Healing, The Face of Justice, Sobering Up). A kind of objective the bot can't do yet: 2 times (Blinding Light, quest 3645).
 
@@ -43,24 +43,23 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1266 | 4% | 170942 |
-| Atomize | damage | 476 | 4% | 93570 |
-| Discharge | damage | 1244 | 5% | 69005 |
-| Devastator Probes - T. Detonate | damage | 337 | 5% | 67577 |
-| Gamma Rays - Right Line | damage | 480 | 5% | 64900 |
-| Gamma Rays - Left Line | damage | 485 | 4% | 64686 |
-| Devastator Probes - T. Detonate | damage | 294 | 4% | 60198 |
-| Devastator Probes - T. Detonate | damage | 248 | 6% | 52265 |
-| Devastator Probes - T. Detonate | damage | 202 | 5% | 43674 |
-| Fissure - Proxy | damage | 392 | 5% | 41671 |
-| Devastator Probes - T. Detonate | damage | 176 | 5% | 37974 |
-| Discharge | damage | 1111 | 5% | 30999 |
-| Paralytic Surge | damage | 260 | 6% | 22569 |
-| Mending Probes - HoT | heal | 468 | 5% | 18807 |
-| Crisis Wave | heal | 50 | 0% | 12513 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 40 | 10% | 12310 |
-| Emission | heal | 125 | 6% | 5427 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 31 | 3% | 4783 |
+| Gamma Rays | damage | 566 | 6% | 59409 |
+| Atomize | damage | 287 | 9% | 53656 |
+| Devastator Probes - T. Detonate | damage | 241 | 5% | 47318 |
+| Devastator Probes - T. Detonate | damage | 203 | 8% | 41332 |
+| Devastator Probes - T. Detonate | damage | 176 | 5% | 36580 |
+| Devastator Probes - T. Detonate | damage | 155 | 15% | 34678 |
+| Devastator Probes - T. Detonate | damage | 128 | 6% | 27597 |
+| Fissure - Proxy | damage | 267 | 7% | 27446 |
+| Gamma Rays - Left Line | damage | 236 | 8% | 24378 |
+| Gamma Rays - Right Line | damage | 226 | 7% | 23082 |
+| Discharge | damage | 766 | 7% | 20360 |
+| Discharge | damage | 277 | 8% | 14646 |
+| Crisis Wave | heal | 35 | 14% | 8589 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 64 | 8% | 7820 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 15% | 5755 |
+| Mending Probes - HoT | heal | 102 | 9% | 2514 |
+| Emission | heal | 92 | 5% | 1986 |
 
 **Dominion**
 
@@ -87,6 +86,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 12 | 12 | 22 | 138 | 15 | [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 1 h 41 min | 15 | 4 | 200 | 24 | [report](../test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 1 h 44 min | 15 | 3 | 187 | 21 | [report](../test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | reached 15 in 1 h 30 min | 15 | 5 | 196 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
@@ -104,15 +104,11 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Medic (Exile) on 2026-10-23, in 1 h 41 min. [report](../test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Best level when it never reached 15:** every run of the current bot reached it.
+* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best level when it never reached 15:** 12 (Exile) on 2026-10-24. [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Support Training: Healing | 2 |
-| turn in refused | Expedition: Outpost M-13 | 2 |
-| turn in refused | Housing of the Future | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
