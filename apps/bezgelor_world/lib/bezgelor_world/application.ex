@@ -36,6 +36,8 @@ defmodule BezgelorWorld.Application do
     BezgelorWorld.GmGuard.enforce!()
     # Nor production with default roles that make every account a tester or staff.
     BezgelorWorld.InstanceGuard.enforce!()
+    # The testing server's joke store section: say whether it is on (production refuses it).
+    BezgelorWorld.Storefront.Jokes.announce()
     # Register world handlers with packet registry before starting supervision tree
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()

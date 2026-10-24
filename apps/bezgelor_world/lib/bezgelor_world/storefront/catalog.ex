@@ -23,10 +23,14 @@ defmodule BezgelorWorld.Storefront.Catalog do
   The result is built once and kept in `:persistent_term` (a few thousand small maps);
   `reload/0` rebuilds it. Staff changes (`store_offer_settings`) are applied on top by
   `Storefront.catalog/0`, not here, so this module is pure.
+
+  On the testing server the joke "Play to Win" section (`Storefront.Jokes`) is added by
+  `categories/0`, `offer/1` and `offers/0` while its switch is on; it is not part of the built
+  catalog, so the switch takes effect without a rebuild.
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Storefront.Pricing
+  alias BezgelorWorld.Storefront.{Jokes, Pricing}
 
   @key {__MODULE__, :catalog}
 
@@ -147,21 +151,35 @@ defmodule BezgelorWorld.Storefront.Catalog do
   @spec featured_category_id() :: pos_integer()
   def featured_category_id, do: @featured_category
 
-  @doc "The category tree, `[%{id, parent_id, name, description, index}]`."
+  @doc """
+  The category tree, `[%{id, parent_id, name, description, index}]`, with the joke category
+  last when `Storefront.Jokes` is on.
+  """
   @spec categories() :: [map()]
-  def categories, do: get().categories
+  def categories do
+    base = get().categories
+    if Jokes.enabled?(), do: base ++ [Jokes.category(length(base) + 1)], else: base
+  end
 
-  @doc "One offer by id (the AccountItem id), or nil."
+  @doc "One offer by id (the AccountItem id, or a joke id while the jokes are on), or nil."
   @spec offer(integer()) :: offer() | nil
-  def offer(id), do: Map.get(get().offers, id)
+  def offer(id) do
+    case Map.get(get().offers, id) do
+      nil -> if Jokes.enabled?(), do: Jokes.offer(id)
+      offer -> offer
+    end
+  end
 
-  @doc "Every offer, sorted by id."
+  @doc "Every offer, sorted by id (the jokes, while on, last: their ids are above the rest)."
   @spec offers() :: [offer()]
-  def offers, do: get().offers |> Map.values() |> Enum.sort_by(& &1.id)
+  def offers do
+    base = get().offers |> Map.values() |> Enum.sort_by(& &1.id)
+    if Jokes.enabled?(), do: base ++ Jokes.offers(), else: base
+  end
 
   @doc "The category ids a category contains (itself and its children), for browsing."
   @spec descendants(integer()) :: [integer()]
-  def descendants(id), do: [id | for({cid, parent, _, _} <- @categories, parent == id, do: cid)]
+  def descendants(id), do: [id | for(c <- categories(), c.parent_id == id, do: c.id)]
 
   @doc "AccountItem ids that only a reward track or the daily login hands out."
   @spec reward_only() :: MapSet.t()
@@ -276,6 +294,41 @@ defmodule BezgelorWorld.Storefront.Catalog do
   end
 
   defp offer_for(_entry, _display), do: nil
+
+  @doc false
+  # What an AccountItem row grants, in the words the catalog uses for it ("Common Dye Bag",
+  # "30 x Service Token", an entitlement's name), or "" when the tables don't say.
+  @spec grant_name(map()) :: String.t()
+  def grant_name(%{item2Id: item_id}) when item_id not in [0, nil] do
+    case Store.get(:items, item_id) do
+      {:ok, item} -> text(item.name_text_id)
+      _ -> ""
+    end
+  end
+
+  def grant_name(%{entitlementId: ent_id} = entry) when ent_id not in [0, nil] do
+    with {:ok, ent} <- Store.get_entitlement(ent_id),
+         name when name != "" <- text(Map.get(ent, :localizedTextIdName, 0)) do
+      counted(name, Map.get(entry, :entitlementCount, 1))
+    else
+      _ -> ""
+    end
+  end
+
+  def grant_name(%{accountCurrencyEnum: currency, accountCurrencyAmount: amount})
+      when currency not in [0, nil] and amount > 0 do
+    with {:ok, type} <- Store.get_account_currency_type(currency),
+         name when name != "" <- text(Map.get(type, :localizedTextId, 0)) do
+      counted(name, amount)
+    else
+      _ -> ""
+    end
+  end
+
+  def grant_name(_entry), do: ""
+
+  defp counted(name, n) when n in [0, 1, nil], do: name
+  defp counted(name, n), do: "#{n} x #{name}"
 
   defp build_offer(entry, attrs) do
     %{

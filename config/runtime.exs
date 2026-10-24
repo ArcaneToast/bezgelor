@@ -51,6 +51,13 @@ case System.get_env("STOREFRONT_MODE") do
   _ -> :ok
 end
 
+# The joke "Play to Win" store section for the testing server: STOREFRONT_JOKES=1 shows it. It
+# never shows on production (INSTANCE_NAME=production, or a release without one), whatever this
+# says (BezgelorWorld.Storefront.Jokes).
+if System.get_env("STOREFRONT_JOKES") in ~w(1 true on yes) do
+  config :bezgelor_world, storefront_jokes: true
+end
+
 # The server instance this node runs (docs/design/instances.md). INSTANCE_NAME labels it
 # (production, testing) in the realm list, the admin portal, bug reports and their mail; a release
 # without it is production. INSTANCE_DEFAULT_ROLES names the roles every account holds on this

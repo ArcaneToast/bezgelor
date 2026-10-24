@@ -84,6 +84,23 @@ defmodule BezgelorWorld.Storefront.Pricing do
     13 => 25.0
   }
 
+  # The joke "Play to Win" offers of the testing server (`Storefront.Jokes`), in premium coins:
+  # ludicrous on purpose. Every price stays below 2^24 so the float32 on the wire carries it exactly.
+  @joke %{
+    unfair_advantage: 1_499_999,
+    never_die: 2_999_999,
+    raid_as_one: 3_999_999,
+    pay_to_skip: 499_999,
+    bigger_numbers: 999_999,
+    loot_magnet: 749_999,
+    instant_gratification: 4_999_999,
+    whale_pass: 9_999_999,
+    win_button: 7_777_777,
+    cooldown_remover: 2_500_000,
+    premium_oxygen: 1_234_567,
+    skill_issue_fix: 666_666
+  }
+
   @omnibits_per_premium 100
 
   @doc "Omnibits one premium coin is worth in the store (designed)."
@@ -122,6 +139,14 @@ defmodule BezgelorWorld.Storefront.Pricing do
   def currency_bundle(currency_id, amount) do
     max(ceil(Map.get(@currency_unit, currency_id, 1.0) * amount), 1)
   end
+
+  @doc "The joke offers' keys (`Storefront.Jokes`)."
+  @spec jokes() :: [atom()]
+  def jokes, do: Map.keys(@joke)
+
+  @doc "Premium price of a joke offer (testing only, `Storefront.Jokes`)."
+  @spec joke(atom()) :: pos_integer()
+  def joke(key), do: Map.fetch!(@joke, key)
 
   @doc "The Omnibit price for a premium price."
   @spec alternative(non_neg_integer()) :: non_neg_integer()
