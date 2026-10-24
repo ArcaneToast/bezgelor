@@ -1,36 +1,130 @@
 # Deploying Bezgelor
 
-How bezgelor.com (the website and the game servers) is deployed: one server, rebuilt from scripts, with
-nothing done by hand that is not written down here. The files are in [`deploy/`](../../deploy).
+How bezgelor.com (the website and the game servers) and any other Bezgelor server are deployed: one or more
+**instances** on a server that is rebuilt from scripts, with nothing done by hand that is not written down here.
+The files are in [`deploy/`](../../deploy).
+
+An **instance** is one running copy of the server with its own name, release, settings, database, ports, backups
+and web host name. Production, a testing server and a league season are all just instances; adding one is
+`bezgelor-instance add` and a deploy.
 
 | Piece | What |
 |---|---|
-| The release | `mix release` of the whole umbrella (root `mix.exs`, `releases:`): the website (portal), the auth server (6600), the realm server (23115), the world server (24000) and the health API, in one Erlang VM |
+| The release | `mix release` of the whole umbrella (root `mix.exs`, `releases:`): the website (portal), the auth server (6600), the realm server (23115), the world server (24000 and up) and the health API, in one Erlang VM. Built from a git tag (or any commit) and carrying `release_info.json` (see [What a release knows about itself](#what-a-release-knows-about-itself)) |
 | Server | Ubuntu 24.04 (a Hetzner cloud server), provisioned by [`deploy/provision.sh`](../../deploy/provision.sh) |
-| Web | Caddy in front of the portal, with automatic TLS for bezgelor.com; www.bezgelor.com redirects to it |
-| Database | Postgres 16 on the same server, dumped nightly |
+| Web | Caddy in front of each instance's portal, automatic TLS, one file per instance in `/etc/caddy/sites` |
+| Database | Postgres 16 on the same server, one database per instance, dumped nightly |
 | Mail | Resend, through Swoosh (`Swoosh.Adapters.Resend`) |
-| Settings | `/etc/bezgelor/env`, from [`deploy/env.example`](../../deploy/env.example); nothing secret is in the repository |
+| Settings | `/etc/bezgelor/<instance>.env`, from [`deploy/env.example`](../../deploy/env.example); nothing secret is in the repository |
 
-On the server:
+On the server (`<i>` is the instance name, for example `production` or `testing`):
 
 | Path | What |
 |---|---|
-| `/opt/bezgelor/releases/<id>/` | installed releases, `<id>` = UTC build time and commit, e.g. `20261019T120000Z-1a2b3c4d5e`; owned by root, read-only to the service |
-| `/opt/bezgelor/current`, `/opt/bezgelor/previous` | symlinks to the running release and the one before it |
-| `/etc/bezgelor/env` | the release's settings and secrets (root:bezgelor, 0640) |
-| `/var/lib/bezgelor/` | the service user's home: `tmp/` (the release's scratch directory), `data/` and `terrain/` (see [Game data](#game-data)) |
-| `/var/lib/bezbuild/` | the build user's home: the toolchain and the working tree releases are built in |
-| `/var/backups/bezgelor/` | database dumps |
-| `/usr/local/sbin/bezgelor-{release,backup,health}` | the server-side tools ([`deploy/bin/`](../../deploy/bin)) |
-| units | `bezgelor.service`, `bezgelor-backup.timer`, `bezgelor-health.timer` ([`deploy/systemd/`](../../deploy/systemd)) |
+| `/opt/bezgelor/<i>/releases/<id>/` | installed releases, `<id>` = UTC build time and tag or commit, e.g. `20261019T120000Z-v1.0.0`; owned by root, read-only to the service |
+| `/opt/bezgelor/<i>/current`, `/opt/bezgelor/<i>/previous` | symlinks to the running release and the one before it |
+| `/etc/bezgelor/<i>.env` | the instance's settings and secrets (root:bezgelor, 0640) |
+| `/var/lib/bezgelor/<i>/` | the service user's home for the instance: `tmp/` (the release's scratch directory), `data/` and `terrain/` (see [Game data](#game-data)) |
+| `/var/lib/bezbuild/` | the build user's home: the toolchain, the working tree releases are built in, `tarballs/` (kept builds) |
+| `/var/backups/bezgelor/<i>/` | the instance's database dumps |
+| `/etc/caddy/sites/<i>.caddy` | the instance's web host name |
+| `/usr/local/sbin/bezgelor-{release,instance,backup,health}` | the server-side tools ([`deploy/bin/`](../../deploy/bin)); each takes `--instance NAME` (or `BEZGELOR_INSTANCE`; the default is `production`) and `--dry-run` where it changes things |
+| units | `bezgelor@<i>.service`, `bezgelor-backup@<i>.timer`, `bezgelor-health@<i>.timer` (templates in [`deploy/systemd/`](../../deploy/systemd)) |
+
+## Runbooks
+
+The four things you do most, in the order they are needed. Each is explained in the sections that follow.
+
+### Deploy a tag to an instance
+
+Cut the tag on the commit to ship (`git tag v1.0.1 && git push origin v1.0.1`), then, from a checkout:
+
+```bash
+deploy/deploy.sh --host <server> --instance production --dry-run deploy v1.0.1   # the commands, nothing sent
+deploy/deploy.sh --host <server> --instance production deploy v1.0.1
+```
+
+This builds the tag on the server, installs it as `/opt/bezgelor/production/releases/<time>-v1.0.1`, migrates the
+instance's database with the new release, switches `current`, restarts `bezgelor@production` and waits up to five
+minutes for `/health`. If the new release is not healthy, `bezgelor-release` points `current` back at the release
+that was running, restarts it and exits with an error (the database migrations are not undone: see
+[Roll back](#roll-back)). The same build can be installed on another instance without building it again:
+`bezgelor-release --instance testing install <id>`, then `activate <id>`.
+
+Check afterwards: `deploy/deploy.sh --host <server> --instance production status` lists the releases with their tag
+and commit and shows the health report.
+
+### Roll back
+
+```bash
+deploy/deploy.sh --host <server> --instance production rollback
+```
+
+makes `previous` current again and restarts; run it again to go forward. It does not undo migrations. When the
+newer release added a migration the older one cannot live with, undo it with the newer release *before* rolling back:
+
+```bash
+ssh root@<server> bezgelor-release --instance production eval 'BezgelorDb.Release.rollback(BezgelorDb.Repo, <version to return to>)'
+deploy/deploy.sh --host <server> --instance production rollback
+```
+
+If that is not possible, restore the dump taken before the deploy (next runbook). Write migrations so the old
+release can run on the new schema (add columns before using them, drop them a release later); then a rollback is
+only a link switch.
+
+### Restore a backup
+
+```bash
+ssh root@<server>
+bezgelor-backup --instance production list
+bezgelor-backup --instance production verify                       # prove the newest dump restores (scratch database)
+systemctl stop bezgelor@production
+bezgelor-backup --instance production restore /var/backups/bezgelor/production/production-20261019T033012Z.dump --yes
+systemctl start bezgelor@production
+```
+
+`restore` first takes a dump of the current database, then drops and recreates the instance's database and loads the
+dump. It refuses to run while the instance is up. Restoring onto a new server: provision it, `bezgelor-instance add`
+the same instance name, copy the dump over, restore as above. The 2-Step Verification secrets in the dump are
+encrypted with the old server's `CLOAK_KEY`: put that key in the new env file to read them, and rotate it as
+described in [portal_production_checklist.md](../portal_production_checklist.md). A new `SECRET_KEY_BASE` signs
+everyone out, which is intended.
+
+### Add an instance
+
+On the server (or `deploy/deploy.sh --host <server> add-instance NAME ...`):
+
+```bash
+bezgelor-instance --dry-run add testing --host test.example.org --cpu-weight 300 --memory-max 3G   # look first
+bezgelor-instance add testing --host test.example.org --cpu-weight 300 --memory-max 3G
+```
+
+It chooses the next free website, health and world ports (4010, 4012, 24001 for the second instance), the next realm
+id, a database `bezgelor_testing` with a fresh password and fresh secrets, writes `/etc/bezgelor/testing.env`, the
+Caddy site, the unit and timers, and opens the world port in the firewall. Then: edit `/etc/bezgelor/testing.env`
+(set `RESEND_API_KEY`), point `test.example.org` at the server in DNS, and `deploy/deploy.sh --host <server>
+--instance testing deploy <tag or branch head>`. `bezgelor-instance list` shows what exists; `--help` lists the options
+(`--realm-name`, `--public-address`, `--world-port` and so on).
+
+Things to know about several instances on one host:
+
+* **One instance runs the login servers.** The auth (6600) and realm (23115) servers are on for the instance created
+  with `--auth` (the first one, by `provision.sh`) and off (`START_AUTH=off`, `START_REALM=off`) for the others.
+  Each instance has its own database, so its accounts and its realm list are its own: a client that logs in through
+  the production login servers sees production's realms. Reaching another instance with a stock client needs that
+  instance on its own host or its own login ports (`--auth --auth-port N --realm-port N`, and a client that can be
+  pointed at them); sharing one account database between instances is not built yet.
+* **Limits.** `--cpu-weight` and `--memory-max` write a systemd drop-in so a busy instance cannot starve the others.
+  Builds run under `nice` for the same reason. The release uses about 1.8 GB idle (measured 2026-10-19) per instance.
+* **Node names.** Each instance's Erlang node is `bezgelor_<name>` (`RELEASE_NODE`), so `bezgelor-release remote`
+  reaches the right one.
 
 ## 1. Provision the server
 
 You need: a fresh Ubuntu 24.04 server you can reach as root over SSH with a key, and its public IPv4
 (and IPv6) address. The release uses about 1.8 GB of memory idle, with the open-world zones started
-(measured 2026-10-19); players and dungeon instances add to that, so take 8 GB or more. Building on the
-server compiles the umbrella (and Erlang, the first time), so provisioning adds a 4 GB swap file when the
+(measured 2026-10-19); players and dungeon instances add to that, so take 8 GB or more for one instance. Building
+on the server compiles the umbrella (and Erlang, the first time), so provisioning adds a 4 GB swap file when the
 server has none.
 
 From a checkout of this repository:
@@ -39,38 +133,42 @@ From a checkout of this repository:
 DOMAIN=bezgelor.com ACME_EMAIL=you@example.com deploy/deploy.sh --host <server address> provision
 ```
 
-This copies `deploy/` to `/root/bezgelor-deploy` and runs `provision.sh` there. Running it again is safe:
-each step checks before it changes anything. It:
+This copies `deploy/` to `/root/bezgelor-deploy` and runs `provision.sh` there (`INSTANCE=name` names the first
+instance, default `production`; `INSTANCE=none` provisions the server only). Running it again is safe: each step
+checks before it changes anything. It:
 
 * installs Postgres 16 (from apt.postgresql.org), Caddy (from Caddy's repository) and mise (for the Erlang
   and Elixir versions pinned in `mise.toml`), plus the compilers Erlang needs;
-* creates the users `bezgelor` (runs the release, no login shell) and `bezbuild` (builds releases);
-* turns on ufw with only 22 (rate-limited), 80, 443 (TCP, and UDP for HTTP/3), 6600, 23115 and 24000 open.
-  The portal (4000), the health API (4002), Postgres and Erlang distribution listen on loopback only;
-* installs the systemd units and enables `bezgelor.service` (it starts on the first deploy), the nightly
-  backup timer and the health-check timer;
+* creates the users `bezgelor` (runs the releases, no login shell) and `bezbuild` (builds releases);
+* turns on ufw with only 22 (rate-limited), 80 and 443 (TCP, and UDP for HTTP/3) open; each instance opens its own
+  game ports. The portals, the health APIs, Postgres and Erlang distribution listen on loopback only;
+* installs the tools and the systemd template units;
 * keeps journald logs on disk for 30 days, at most 4 GB (log lines can carry players' IP addresses);
-* renders `/etc/caddy/Caddyfile` for `DOMAIN` and reloads Caddy;
-* creates the Postgres role and database `bezgelor`;
-* the first time only, writes `/etc/bezgelor/env` with a fresh database password, `SECRET_KEY_BASE` and
-  `CLOAK_KEY`, `PHX_HOST=DOMAIN`, and `WORLD_PUBLIC_ADDRESS` set to the address of the interface the
-  default route uses.
+* writes `/etc/caddy/Caddyfile` (the global options and `import /etc/caddy/sites/*.caddy`) and reloads Caddy;
+* creates the first instance with `bezgelor-instance add` (see above): settings with fresh secrets and
+  `WORLD_PUBLIC_ADDRESS` set to the address of the interface the default route uses, the database, the web host
+  name `DOMAIN` (with `www.DOMAIN` redirecting to it) and ports 6600, 23115 and 24000.
 
-Then, on the server, edit `/etc/bezgelor/env`:
+Then, on the server, edit `/etc/bezgelor/production.env`:
 
 * set `RESEND_API_KEY` (the release refuses to start without it);
 * check `WORLD_PUBLIC_ADDRESS` is the server's public IPv4 address;
 * optionally set `DISCORD_INVITE_URL` and the others listed in `env.example`.
 
+Other systemd distributions: the four tools need bash, systemd, curl, jq, rsync, tar and the Postgres client
+tools, and nothing Ubuntu-specific; `provision.sh` itself checks for Ubuntu 24.04 (`FORCE=1` skips the check, and
+its apt repositories and package names are then your problem; this has not been tried).
+
 ## 2. DNS
 
-At the domain's DNS provider:
+At the domain's DNS provider, for each instance's host name:
 
 | Name | Type | Value |
 |---|---|---|
 | `bezgelor.com` | A | the server's IPv4 address |
 | `bezgelor.com` | AAAA | the server's IPv6 address (optional; the game itself is IPv4 only) |
 | `www.bezgelor.com` | A / AAAA | the same addresses (or a CNAME to `bezgelor.com`) |
+| `test.bezgelor.com` | A / AAAA | the same, for an instance with its own host name |
 | Resend's records | TXT / MX / CNAME | in Resend's dashboard (Domains, bezgelor.com): the DKIM key, the SPF and MX records of the `send` subdomain used as the return path, and optionally DMARC. Copy them exactly as Resend shows them, then press Verify there |
 
 Caddy obtains the certificates by itself once the A/AAAA records point at the server; until then it
@@ -78,44 +176,68 @@ retries, and the website is not reachable over HTTPS. Mail is sent from `noreply
 (`BezgelorPortal.Notifier`), so the domain must be verified in Resend before sign-up emails go out.
 
 The game client reaches the login server by name (`bezgelor.com`, port 6600) and is then sent to the world
-server by address (`WORLD_PUBLIC_ADDRESS`, port 24000), so the A record and that variable must agree.
+server by address (`WORLD_PUBLIC_ADDRESS`, the instance's world port), so the A record and that variable must agree.
 
 ## 3. Deploy
 
 ```bash
-deploy/deploy.sh --host <server address> deploy          # the current commit (HEAD)
-deploy/deploy.sh --host <server address> deploy v0.2.0   # or any ref
+deploy/deploy.sh --host <server address> deploy                      # HEAD, to production
+deploy/deploy.sh --host <server address> --instance testing deploy   # HEAD, to the instance "testing"
+deploy/deploy.sh --host <server address> deploy v0.2.0               # a tag, or any ref
 ```
 
 What happens:
 
-1. The committed tree at the ref is sent to the server (`git archive`; uncommitted changes are never
-   deployed), along with the current `bezgelor-release`.
+1. `release_info.json` is made from the ref (see below) and the committed tree at the ref is sent to the server
+   (`git archive`, with that file added; uncommitted changes are never deployed), along with the current
+   `bezgelor-release`.
 2. `bezgelor-release build` copies it into the build user's working tree (dependencies and `_build` are
    kept between deploys, so only what changed compiles again), installs Erlang and Elixir with mise if
    needed (the first time takes a while: Erlang is compiled), and runs
-   [`deploy/build-release.sh`](../../deploy/build-release.sh): prod dependencies, the portal's minified and
-   digested assets, and the release. The release is unpacked into `/opt/bezgelor/releases/<id>`.
-   The build's output is kept in `/var/lib/bezbuild/build-<id>.log`.
-3. `bezgelor-release activate` runs the new release's migrations (`BezgelorDb.Release.migrate/0`) and seeds
-   (`BezgelorDb.Release.seed/0`: permissions, roles and this server's realm row from `WORLD_PUBLIC_ADDRESS`,
-   `WORLD_PORT`, `REALM_ID` and `REALM_NAME`), points `current` at it and `previous` at the old one,
-   restarts `bezgelor.service` and waits up to five minutes for `/health` to answer.
+   [`deploy/build-release.sh`](../../deploy/build-release.sh) at low priority: prod dependencies, the portal's
+   minified and digested assets, and the release. The release is unpacked into
+   `/opt/bezgelor/<i>/releases/<id>`, and its tarball is kept in `/var/lib/bezbuild/tarballs` so another instance
+   can install it (`bezgelor-release --instance <other> install <id>`) without a second build. The build's output is
+   kept in `/var/lib/bezbuild/build-<id>.log`.
+3. `bezgelor-release activate` checks the settings (a `REPLACE_ME` stops it), runs the new release's migrations
+   (`BezgelorDb.Release.migrate/0`) and seeds (`BezgelorDb.Release.seed/0`: permissions, roles and this instance's
+   realm row from `WORLD_PUBLIC_ADDRESS`, `WORLD_PORT`, `REALM_ID` and `REALM_NAME`), points `current` at it and
+   `previous` at the old one, restarts `bezgelor@<i>.service` and waits up to five minutes for `/health` to
+   answer. When it does not (or the unit fails), `current` and `previous` are put back, the old release is
+   restarted, and the command fails with the reason; the database is as the new release's migrations left it.
 4. All but the five newest releases are deleted (never `current` or `previous`).
 
-The website and the game are down for the restart, and players are disconnected. Migrations run while the old release is still serving, so write them to be safe for the old code
-(add columns before using them, drop them a release later).
+The instance's website and game are down for the restart, and its players are disconnected. Migrations run while
+the old release is still serving, so write them to be safe for the old code.
+
+`--dry-run` on `deploy.sh` prints the commands it would run on the server and sends nothing (it does not connect).
+On the server, `bezgelor-release --instance <i> --dry-run activate <id>` prints the migrations, link switches and
+restart it would make.
 
 `--local` builds on your own machine and uploads the release instead. Use it only from a machine running
 the same OS as the server: a release contains an Erlang runtime linked against the build machine's
 system libraries, so a release built on another distribution may not start on Ubuntu 24.04.
+
+### What a release knows about itself
+
+`deploy/release-info.sh` writes `release_info.json` into the release: its version, the tag on the commit (or none),
+the full commit, the build time, the closest earlier tag and how many commits lie between, and the hashes of the
+commit and its ancestors (the newest 2000; `truncated` says when the history is longer). `deploy.sh` makes it where
+git is (the archive sent to the server has no history); `build-release.sh` makes it in a checkout. The server reads
+it through `BezgelorWorld.ReleaseInfo`.
+
+This is what answers "is the fix for this bug report in the running server?" (the retest queue,
+[bug-reports.md](../design/bug-reports.md)) with no git on the server: `BezgelorWorld.BugReport.Deploy` looks the
+bug's `fix_commit` up in the release's list. A commit older than the list, or a release without the file, falls
+back to "the server started after the bug was closed"; in development, with no file, git is asked as before.
+`bezgelor-release status` shows each release's tag, commit and build time.
 
 ### The first deploy
 
 After the first deploy, sign up on the website, then make your account an administrator:
 
 ```bash
-ssh root@<server> bezgelor-release eval 'BezgelorDb.Release.grant_role("you@example.com", "Super Admin")'
+ssh root@<server> bezgelor-release --instance production eval 'BezgelorDb.Release.grant_role("you@example.com", "Super Admin")'
 ```
 
 ### Game data
@@ -126,42 +248,37 @@ repository; when the build checkout lacks them, copy your extracted tables to th
 heights if you have them:
 
 ```bash
-rsync -a --chown=bezgelor:bezgelor <your data dir>/ root@<server>:/var/lib/bezgelor/data/
-rsync -a --chown=bezgelor:bezgelor <your terrain dir>/ root@<server>:/var/lib/bezgelor/terrain/
-ssh root@<server> systemctl restart bezgelor
+rsync -a --chown=bezgelor:bezgelor <your data dir>/ root@<server>:/var/lib/bezgelor/production/data/
+rsync -a --chown=bezgelor:bezgelor <your terrain dir>/ root@<server>:/var/lib/bezgelor/production/terrain/
+ssh root@<server> systemctl restart bezgelor@production
 ```
 
 (`BEZGELOR_DATA_DIR` and `BEZGELOR_TERRAIN_DIR` in the env file point there.) These files and the releases
 built with them stay on the server; they are never published or offered for download.
 
-## 4. Update, status and rollback
+## 4. Operate
 
-* **Update:** `deploy/deploy.sh --host <server> deploy` again.
-* **Status:** `deploy/deploy.sh --host <server> status` lists the releases (current and previous marked),
-  the service state and the health report.
-* **Settings only:** edit `/etc/bezgelor/env`, then `systemctl restart bezgelor`.
-* **Stop and restart** only with `systemctl stop|restart bezgelor`, never `kill -9`: a clean stop logs players
+* **Update:** deploy again (section 3).
+* **Status:** `deploy/deploy.sh --host <server> --instance <i> status` lists the releases (current and previous
+  marked, with tag and commit), the service state and the health report; `bezgelor-instance list` shows every
+  instance.
+* **Settings only:** edit `/etc/bezgelor/<i>.env`, then `systemctl restart bezgelor@<i>`.
+* **Stop and restart** only with `systemctl stop|restart bezgelor@<i>`, never `kill -9`: a clean stop logs players
   out and saves the queued player progress first, and can take up to the unit's `TimeoutStopSec` (three
   minutes) on a slow disk. What a crash costs, and the settings:
   [Stopping the server](../community/self-hosting/README.md#stopping-the-server-and-what-a-crash-costs).
-* **Logs:** `journalctl -u bezgelor -f` (Caddy's access log: `/var/log/caddy/`).
-* **A shell in the running server:** `bezgelor-release remote` (on the server; IEx attached to the node).
-* **Rollback:** `deploy/deploy.sh --host <server> rollback` makes `previous` current again and restarts.
-  It does not undo migrations. When the newer release added a migration the older one cannot live with,
-  undo it with the newer release *before* rolling back, then roll back:
+* **Logs:** `journalctl -u bezgelor@<i> -f` (Caddy's access log: `/var/log/caddy/`).
+* **A shell in the running server:** `bezgelor-release --instance <i> remote` (on the server; IEx attached to the node).
+* **Roll back:** see the runbook above.
 
-  ```bash
-  ssh root@<server> bezgelor-release eval 'BezgelorDb.Release.rollback(BezgelorDb.Repo, <version to return to>)'
-  deploy/deploy.sh --host <server> rollback
-  ```
+## 5. Backups
 
-  If that is not possible, restore the dump taken before the deploy (below).
-
-## 5. Backups and restore
-
-`bezgelor-backup.timer` runs `bezgelor-backup dump` every night at about 03:30: a `pg_dump` in custom
-format to `/var/backups/bezgelor/bezgelor-<time>.dump`, checked by reading its table of contents. After a
-good dump, dumps older than 14 days are deleted (`BACKUP_KEEP_DAYS`).
+`bezgelor-backup@<i>.timer` runs `bezgelor-backup --instance <i> dump` every night at about 03:30 (within 15 minutes,
+so instances do not all start together): a `pg_dump` in custom format of the instance's database (the one named by its
+`DATABASE_URL`) to `/var/backups/bezgelor/<i>/<i>-<time>.dump`, checked by reading its table of contents. After a good
+dump, dumps older than 14 days are deleted (`BACKUP_KEEP_DAYS`), but the newest three are always kept
+(`BACKUP_KEEP_MIN`). Retention, the backup directory and the copy command can be set for every instance in
+`/etc/bezgelor/backup.env` and overridden for one in `/etc/bezgelor/<i>.backup.env`.
 
 **Off-server copies are not set up yet.** A dump on the server's own disk does not survive losing the
 server. Set `BACKUP_COPY_COMMAND` in `/etc/bezgelor/backup.env` to a command that copies the file it is
@@ -169,43 +286,31 @@ given somewhere else (a Hetzner Storage Box over rsync/SSH, or an object store w
 every good dump. Turning on Hetzner's own server backups as well costs little.
 
 ```bash
-bezgelor-backup dump                 # a dump now (also: before anything risky)
-bezgelor-backup list
-bezgelor-backup verify               # restore the newest dump into a scratch database, count rows, drop it
-bezgelor-backup verify /var/backups/bezgelor/bezgelor-20261019T033012Z.dump
+bezgelor-backup --instance <i> dump                 # a dump now (also: before anything risky)
+bezgelor-backup --instance <i> list
+bezgelor-backup --instance <i> verify               # restore the newest dump into a scratch database, count rows, drop it
+bezgelor-backup --instance <i> --dry-run dump       # what it would do
 ```
 
-Run `verify` after setting the server up and from time to time, so the backups are known to restore.
-
-**Restore** (replaces the live database; a dump of the current one is taken first):
-
-```bash
-systemctl stop bezgelor
-bezgelor-backup restore /var/backups/bezgelor/bezgelor-20261019T033012Z.dump --yes
-systemctl start bezgelor
-```
-
-Restoring onto a new server: provision it, copy the dump over, and restore it as above. The 2-Step
-Verification secrets in the dump are encrypted with the old server's `CLOAK_KEY`: put that key in the new
-env file to read them, and rotate it as described in
-[portal_production_checklist.md](../portal_production_checklist.md). A new `SECRET_KEY_BASE` signs everyone
-out, which is intended.
+Run `verify` after setting an instance up and from time to time, so the backups are known to restore. Restoring is
+in the runbook above.
 
 ## 6. Health and alerts
 
-The health API answers `GET http://127.0.0.1:4002/health` on the server ([observability.md](../observability.md#health)):
-the auth, realm and world listeners, the database, zone ticks, saving player progress (`write_behind`) and
-the active alert rules; HTTP 503 when down. It is not exposed to the internet. A lag in saving player progress
-or a dropped save is an alert, so the report is "degraded".
+The health API answers `GET http://127.0.0.1:<API_PORT>/health` on the server ([observability.md](../observability.md#health)):
+the auth, realm and world listeners (a server switched off reads "disabled", not down), the database, zone ticks,
+saving player progress (`write_behind`) and the active alert rules; HTTP 503 when down. It is not exposed to the internet.
+A lag in saving player progress or a dropped save is an alert, so the report is "degraded".
 
-`bezgelor-health.timer` runs `bezgelor-health` every minute. It checks `/health` and the website's front
-page, writes the result to the journal (`journalctl -u bezgelor-health`), and on a change of state (ok,
+`bezgelor-health@<i>.timer` runs `bezgelor-health --instance <i>` every minute. It checks `/health` and the website's
+front page, writes the result to the journal (`journalctl -u bezgelor-health@<i>`), and on a change of state (ok,
 degraded, down) logs a warning or error. A failure counts as down only when the next check fails too, so a
-deploy's restart is not reported, and nothing is reported while the service is stopped or stopping on purpose.
+deploy's restart is not reported, and nothing is reported while the instance is stopped or stopping on purpose.
 Crashes are restarted by systemd (`Restart=on-failure`); after five failed starts in ten minutes it stops
-trying (`systemctl reset-failed bezgelor` after the fix).
+trying (`systemctl reset-failed bezgelor@<i>` after the fix).
 
-**Where alerts go: not set up yet.** Put the notifier in `/etc/bezgelor/alert.env`:
+**Where alerts go: not set up yet.** Put the notifier in `/etc/bezgelor/alert.env` (every instance) or
+`/etc/bezgelor/<i>.alert.env` (one):
 
 ```bash
 ALERT_COMMAND=/usr/local/sbin/bezgelor-notify   # called as: bezgelor-notify <state> <previous state> <summary>
@@ -226,14 +331,16 @@ WildStar64.exe /auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelo
 [`tools/Wildstar - Bezgelor.bat`](../../tools/Wildstar%20-%20Bezgelor.bat), linked from the website's
 Get Started page, does exactly this for a client in the default folder. They log in with the email and
 password of the account they made on the website and pick the realm (`REALM_NAME`). The firewall must let
-them reach 6600, 23115 and 24000 over TCP.
+them reach 6600, 23115 and the world port over TCP.
 
 ## Environment variables
 
 [`deploy/env.example`](../../deploy/env.example) lists every variable the release reads at runtime
 (`config/runtime.exs` and the apps), with what each does. Required: `DATABASE_URL`, `SECRET_KEY_BASE`,
 `CLOAK_KEY`, `PHX_HOST`, `WORLD_PUBLIC_ADDRESS` (an IPv4 address) and `RESEND_API_KEY`; the release refuses
-to start without them.
+to start without them. The per-instance ones, filled in by `bezgelor-instance add`: `PORT`, `API_PORT`, `WORLD_PORT`,
+`AUTH_PORT`, `REALM_PORT`, `START_AUTH` and `START_REALM` (`off` leaves the login and realm servers to another
+instance), `REALM_ID`, `REALM_NAME` and `RELEASE_NODE`.
 
 ## Building and running a release elsewhere
 
@@ -244,3 +351,12 @@ set -a; . ./my.env; set +a                    # the variables above
 /tmp/bez/bin/bezgelor eval "BezgelorDb.Release.migrate()"
 /tmp/bez/bin/bezgelor start                   # PHX_SERVER=true starts the website too
 ```
+
+## Tests of the tools
+
+`deploy/test/run.sh` runs the release, instance, backup, health and release-info scripts against a scratch directory
+with stand-ins for systemctl, curl, psql and ufw: argument handling, dry runs, the activate/roll-back/prune flow,
+port and realm-id allocation, the rendered settings and Caddy site, backup retention. It installs nothing and needs
+bash, git, jq and tar. It does not run real systemd, Postgres or Caddy; the first deploy of a new server is the real
+test of those. The release-info reader and the fix-deployed check have ExUnit tests
+(`apps/bezgelor_world/test/bug_report/release_info_test.exs`).

@@ -3844,7 +3844,7 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   enabled: false`, or `WRITE_BEHIND=off` in a release): every write is then
   made at once, in the caller, as before. Status: designed.
 - **A clean stop may take up to 180 s** (`TimeoutStopSec` in
-  `deploy/systemd/bezgelor.service`): the sum of the worst case of each step
+  `deploy/systemd/bezgelor@.service`): the sum of the worst case of each step
   (`BezgelorWorld.Application.stop_budget/0`, about 150 s; the write-behind
   drain is 30 s of it, `Writer.shutdown_ms/0`), so systemd never kills the VM
   while it writes the queue. A test keeps the unit file above the budget.

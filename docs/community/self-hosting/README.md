@@ -169,7 +169,7 @@ Loot, experience, credits and quest progress reach the player first and are save
 later, by one writer per character: a slow disk then slows the saving, not the game. Until a change is saved it
 waits in a queue in the server's memory. A clean stop saves the whole queue; killing the program loses it.
 
-**Stop it properly.** With our deployment scripts, `systemctl stop bezgelor` (or `restart`). For a release you
+**Stop it properly.** With our deployment scripts, `systemctl stop bezgelor@<instance>` (or `restart`). For a release you
 run yourself, `bin/bezgelor stop`. In development, `./scripts/stop.sh`, or `System.stop()` in the server's
 shell. Each of these logs every player out and saves everything queued before the database connection closes.
 It usually takes a few seconds; with a slow disk it can take longer, and systemd waits up to three minutes
@@ -198,7 +198,7 @@ The log line starts with `[WriteBehind]` and says what it was, for which charact
 database was unreachable or the disk full). Fix the cause; if it matters to the player, give the item or
 progress back with an admin command.
 
-**Settings** (in `/etc/bezgelor/env`, or the environment):
+**Settings** (in `/etc/bezgelor/<instance>.env`, or the environment):
 
 | Variable | Default | What |
 |---|---|---|
@@ -208,5 +208,5 @@ progress back with an admin command.
 ## When something goes wrong
 
 Type `/c bug` in the game, or open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and
-what happened. The server's log (`logs/dev.log` in development, `journalctl -u bezgelor` for our deployment
+what happened. The server's log (`logs/dev.log` in development, `journalctl -u bezgelor@<instance>` for our deployment
 scripts) usually says why a client was turned away.
