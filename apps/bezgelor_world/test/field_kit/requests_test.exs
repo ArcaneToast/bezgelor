@@ -112,6 +112,30 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
 
       assert data["ops"]["quest.setup"] and data["ops"]["tp.quest"]
     end
+
+    test "store.coins: a tester's own premium coins on testing, refused on production", %{
+      account: account,
+      state: state
+    } do
+      Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: [:tester])
+
+      assert {%{"ok" => true, "data" => %{"amount" => 250}}, [], [_grant], _} =
+               ask(state, "store.coins", %{"amount" => 250})
+
+      assert BezgelorDb.AccountCurrencies.balance(account.id, 11) == 250
+
+      assert %{"ok" => false, "error" => %{"code" => "bad_request"}} =
+               reply(state, "store.coins", %{"amount" => 10_000_001})
+
+      Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "")
+      role(account, "Tester")
+
+      assert %{"ok" => false, "error" => %{"code" => "failed", "message" => message}} =
+               reply(state, "store.coins", %{"amount" => 250})
+
+      assert message =~ "only for the testing server"
+      assert BezgelorDb.AccountCurrencies.balance(account.id, 11) == 250
+    end
   end
 
   describe "permission refusals" do

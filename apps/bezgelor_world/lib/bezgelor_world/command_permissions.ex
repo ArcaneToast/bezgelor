@@ -18,7 +18,8 @@ defmodule BezgelorWorld.CommandPermissions do
 
   **Tester forms.** The forms in `tester_forms/0` are the Field Kit's tester tools
   (`BezgelorWorld.FieldKit.Requests`): each acts on the tester's own character, or on the creature
-  it targets (the target kill hits creatures only), and nothing else. An account that holds `tester.tools` (the Tester role, every account
+  it targets (the target kill hits creatures only), or on the tester's own account (`store coins`,
+  testing server only), and nothing else. An account that holds `tester.tools` (the Tester role, every account
   on the testing realm) may run them without the form's own key. The key is restricted and not
   staff (`BezgelorDb.Authorization.Registry.staff_keys/0`), so a tester gets no admin page and no
   other command.
@@ -144,7 +145,12 @@ defmodule BezgelorWorld.CommandPermissions do
        {["entitlement"], "accounts.grant_entitlements"}
      ]},
     {"store", "store.manage",
-     [{["mode", :end], "store.view"}, {["list"], "store.view"}, {["info"], "store.view"}]},
+     [
+       {["mode", :end], "store.view"},
+       {["list"], "store.view"},
+       {["info"], "store.view"},
+       {["coins"], "economy.grant_currency"}
+     ]},
     {"rewardtrack", "economy.grant_rewards", [{["list"], "store.view"}]},
     {"dailylogin", "economy.grant_rewards", [{[:end], "store.view"}]},
 
@@ -173,7 +179,8 @@ defmodule BezgelorWorld.CommandPermissions do
 
   # The tester tools: each form acts on the typing character only, or on the creature it targets
   # (`loot pinata kill`, creatures only: testers need it for loot and kill objectives). Exactly the
-  # Field Kit's tester ops and the steps of a quest setup.
+  # Field Kit's tester ops and the steps of a quest setup, and `store coins` (premium coins for the
+  # tester's own account; the command itself answers only on the testing server).
   @tester_key "tester.tools"
   @tester_forms [
     ["quest", "info"],
@@ -191,7 +198,8 @@ defmodule BezgelorWorld.CommandPermissions do
     ["character", "xp"],
     ["death", "revive"],
     ["death", "kill"],
-    ["loot", "pinata", "kill"]
+    ["loot", "pinata", "kill"],
+    ["store", "coins"]
   ]
 
   Registry.fetch!(@tester_key)

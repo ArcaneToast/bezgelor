@@ -599,7 +599,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c achievement grant|revoke|progress|info|list | /c title add|revoke|set|clear|all|none|list | " <>
             "/c reputation add|set|reset|list | " <>
             "/c account currency|item|entitlement ... | /c currency account add|remove|set <currency> <amount> | " <>
-            "/c store mode|list|info|on|off|price|reset|buy ... | /c rewardtrack list|points|reset | /c dailylogin [set|claim|reset] | " <>
+            "/c store mode|list|info|on|off|price|reset|buy ... | /c store coins [amount] (testing server) | /c rewardtrack list|points|reset | /c dailylogin [set|claim|reset] | " <>
             "/c costume unlock|forget|list|wear|clear | /c dye unlock|list | /c pet flair|vanity|summon|dismiss|list | " <>
             "/c script list|errors|reload|signal <name>|cinematic <name>|damage <percent> | " <>
             "/c loot pinata [nodisplay|unit|notify|faction] [copper]|pinata kill|pinatas [on|off] | " <>

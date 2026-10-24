@@ -2,16 +2,20 @@ defmodule BezgelorWorld.Storefront.JokesTest do
   @moduledoc """
   The testing server's joke "Play to Win" store section (`Storefront.Jokes`): absent by default
   and on production, present with the switch; its offers buy and grant the real account item
-  their text names, at their ludicrous price, through the normal purchase and price check.
+  their text names, at their ludicrous price, through the normal purchase and price check; and
+  the tester command `/c store coins` that pays for them (own account, capped, testers only, never
+  on production).
   """
   use BezgelorDb.DataCase, async: false
 
   alias BezgelorData.Store
-  alias BezgelorDb.{AccountItems, Storefront}
+  alias BezgelorDb.{AccountItems, Accounts, Authorization, Storefront}
+  alias BezgelorDb.Authorization.Sync
   alias BezgelorProtocol.Packets.World
   alias BezgelorWorld.Account.Currencies
+  alias BezgelorWorld.Handler.ClientChatHandler
   alias BezgelorWorld.Storefront, as: Shop
-  alias BezgelorWorld.Storefront.{Catalog, Jokes, Mode, Pricing}
+  alias BezgelorWorld.Storefront.{Catalog, Commands, Jokes, Mode, Pricing}
 
   @protobucks 11
   @omnibits 6
@@ -258,6 +262,102 @@ defmodule BezgelorWorld.Storefront.JokesTest do
       Application.put_env(:bezgelor_world, :storefront_jokes, false)
       {packets, _} = Shop.purchase(ctx, request(offer, %{price: 0.0}))
       assert %{success: false, reason: 2} = result(packets)
+    end
+  end
+
+  describe "/c store coins" do
+    test "adds Protobucks to the caller's own account, capped per call", %{ctx: ctx} do
+      assert {text, [%World.ServerAccountCurrencyGrant{type: @protobucks, new_amount: 500}], []} =
+               Commands.run("store", ["coins", "500"], ctx)
+
+      assert text =~ "500"
+
+      assert {capped, [%World.ServerAccountCurrencyGrant{new_amount: 10_000_500}], []} =
+               Commands.run("store", ["coins", "50000000"], ctx)
+
+      assert capped =~ "at most 10000000"
+
+      # left out: the cap
+      assert {_, [%World.ServerAccountCurrencyGrant{new_amount: 20_000_500}], []} =
+               Commands.run("store", ["coins"], ctx)
+
+      assert {"Usage:" <> _, [], []} = Commands.run("store", ["coins", "0"], ctx)
+      assert {"Usage:" <> _, [], []} = Commands.run("store", ["coins", "lots"], ctx)
+      assert {"Usage:" <> _, [], []} = Commands.run("store", ["coins", "-5"], ctx)
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 20_000_500
+    end
+
+    test "is refused on a production label", %{ctx: ctx} do
+      production()
+
+      assert {"/c store coins is only for the testing server.", [], []} =
+               Commands.run("store", ["coins", "500"], ctx)
+
+      assert Currencies.balances(ctx.account_id) == %{}
+    end
+
+    test "needs tester.tools: refused for a player, run for a tester, both audited" do
+      ExUnit.CaptureIO.capture_io(fn -> Sync.run() end)
+
+      [player, tester] =
+        for role <- ["Player", "Tester"] do
+          {:ok, account} =
+            Accounts.create_account(
+              "coins#{System.unique_integer([:positive])}@test.local",
+              "password"
+            )
+
+          if role == "Tester",
+            do:
+              {:ok, _} =
+                Authorization.assign_role(account, Authorization.get_role_by_name("Tester"))
+
+          character = create_character!(account.id)
+
+          %{
+            account: account,
+            state: %{
+              session_data: %{
+                account_id: account.id,
+                character_id: character.id,
+                character_name: character.name
+              }
+            }
+          }
+        end
+
+      assert {:denied, "economy.grant_currency"} =
+               ClientChatHandler.access(~w(store coins 100), player.state)
+
+      ClientChatHandler.command("store coins 100", player.state)
+      assert Currencies.balances(player.account.id) == %{}
+
+      assert [%{details: %{"outcome" => "denied"}}] =
+               Authorization.list_audit_log(admin_id: player.account.id)
+
+      assert {:granted, "tester.tools"} =
+               ClientChatHandler.access(~w(store coins 100), tester.state)
+
+      ClientChatHandler.command("store coins 100", tester.state)
+      assert Currencies.balances(tester.account.id)[@protobucks] == 100
+
+      assert [
+               %{
+                 details: %{
+                   "outcome" => "ran",
+                   "permission" => "tester.tools",
+                   "command" => "store coins 100"
+                 }
+               }
+             ] =
+               Authorization.list_audit_log(admin_id: tester.account.id)
+
+      # the coins never go to another account: there is no target argument
+      assert {"Usage:" <> _, [], []} =
+               Commands.run("store", ["coins", "100", "Someone"], %{
+                 account_id: tester.account.id,
+                 character_id: nil
+               })
     end
   end
 end

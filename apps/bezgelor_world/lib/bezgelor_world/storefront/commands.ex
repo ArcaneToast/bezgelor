@@ -8,6 +8,7 @@ defmodule BezgelorWorld.Storefront.Commands do
       /c store list [<text>] | info <offerId> | on|off <offerId>
       /c store price <offerId> <premium> [<omnibits>] | reset <offerId>
       /c store buy <offerId> [premium|omnibits]
+      /c store coins [<amount>]          (testers, testing server only)
       /c rewardtrack list | points <trackId> <n> | reset <trackId>
       /c dailylogin | set <days> | claim | reset
 
@@ -20,6 +21,13 @@ defmodule BezgelorWorld.Storefront.Commands do
 
   `<currency>` is an AccountCurrencyType id or a name: protobucks, ncoins, omnibits, servicetoken,
   loyalty (Cosmic Reward Points), ...
+
+  `/c store coins [<amount>]` is a tester form (`tester.tools`, `BezgelorWorld.CommandPermissions`):
+  it adds the store's first premium currency (Protobucks) to the typing player's **own** account,
+  at most 10,000,000 per call (also the default), so a tester can try the paid store and its joke
+  section (`Storefront.Jokes`). It answers only on a node that is not production
+  (`Storefront.Jokes.testing_instance?/0`). The chat handler writes it to the admin audit log like
+  any tester command; the currency trail names the character.
   """
 
   alias BezgelorData.Store
@@ -28,7 +36,10 @@ defmodule BezgelorWorld.Storefront.Commands do
   alias BezgelorWorld.Appearance.Commands, as: AppearanceCommands
   alias BezgelorWorld.Rewards.{DailyLogin, TrackRules, Tracks}
   alias BezgelorWorld.Storefront, as: Shop
-  alias BezgelorWorld.Storefront.Mode
+  alias BezgelorWorld.Storefront.{Jokes, Mode}
+
+  # Most premium coins one `/c store coins` adds.
+  @max_tester_coins 10_000_000
 
   @spec run(String.t(), [String.t()], map()) :: {String.t(), [struct()], [atom()]}
   def run(category, args, ctx) do
@@ -82,6 +93,20 @@ defmodule BezgelorWorld.Storefront.Commands do
     do: {"Usage: /c currency account add|remove|set <currency id or name> <amount> [<character name>] | /c currency character add credits <amount>", [], []}
 
   # -- /c store -----------------------------------------------------------------------------------------
+
+  # A tester's own premium coins, on the testing server only.
+  defp do_run("store", ["coins" | rest], ctx) do
+    case coin_amount(rest) do
+      {:ok, n} ->
+        case tester_coins(ctx, n) do
+          {:ok, text, packets} -> {text, packets, []}
+          {:error, text} -> {text, [], []}
+        end
+
+      :error ->
+        {"Usage: /c store coins [<amount>] (1 to #{@max_tester_coins}, the default)", [], []}
+    end
+  end
 
   defp do_run("store", ["mode"], _ctx), do: {"Storefront mode: #{Mode.current()} (#{Shop.active_count()} offers on sale).", [], []}
 
@@ -176,7 +201,7 @@ defmodule BezgelorWorld.Storefront.Commands do
   end
 
   defp do_run("store", _args, _ctx),
-    do: {"Usage: /c store mode [paid|free] | list [text] | info <id> | on|off <id> | price <id> <premium> [<omnibits>] | reset <id> | buy <id>", [], []}
+    do: {"Usage: /c store mode [paid|free] | list [text] | info <id> | on|off <id> | price <id> <premium> [<omnibits>] | reset <id> | buy <id> | coins [amount]", [], []}
 
   # -- /c rewardtrack -------------------------------------------------------------------------------------
 
@@ -258,6 +283,46 @@ defmodule BezgelorWorld.Storefront.Commands do
   defp do_run("dailylogin", _args, _ctx), do: {"Usage: /c dailylogin [set <days> | claim | reset]", [], []}
 
   # -- helpers ----------------------------------------------------------------------------------------------
+
+  @doc """
+  `/c store coins` (and the Field Kit's `store.coins`): add `amount` premium coins (the store's
+  first premium currency, Protobucks) to the caller's own account, capped at
+  `max_tester_coins/0`, on a node that is not production. The caller's permission (`tester.tools`)
+  is checked, and audited, by the chat handler. Returns `{:ok, text, packets}` or `{:error, text}`.
+  """
+  @spec tester_coins(map(), pos_integer()) :: {:ok, String.t(), [struct()]} | {:error, String.t()}
+  def tester_coins(ctx, amount) when is_integer(amount) and amount > 0 do
+    n = min(amount, @max_tester_coins)
+    currency = hd(Shop.premium_currencies())
+
+    with {:instance, true} <- {:instance, Jokes.testing_instance?()},
+         {:ok, balance, packets} <-
+           Currencies.grant(ctx.account_id, currency, n, "tester",
+             actor: "tester character #{ctx[:character_id]}",
+             details: %{command: "store coins"}
+           ) do
+      note = if n < amount, do: " (at most #{@max_tester_coins} at a time)", else: ""
+      {:ok, "Added #{n} #{name_of(currency)} to your account#{note}; you have #{balance}. Testing server only.", packets}
+    else
+      {:instance, false} -> {:error, "/c store coins is only for the testing server."}
+      {:error, reason} -> {:error, "Refused: #{reason}."}
+    end
+  end
+
+  @doc "Most premium coins one `/c store coins` adds."
+  def max_tester_coins, do: @max_tester_coins
+
+  # The amount of `/c store coins`: the cap when left out.
+  defp coin_amount([]), do: {:ok, @max_tester_coins}
+
+  defp coin_amount([amount]) do
+    case Integer.parse(String.replace(amount, ",", "")) do
+      {n, ""} when n > 0 -> {:ok, n}
+      _ -> :error
+    end
+  end
+
+  defp coin_amount(_), do: :error
 
   defp alt([]), do: {nil, ""}
   defp alt([a]), do: Integer.parse(a)

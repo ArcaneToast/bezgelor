@@ -30,6 +30,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `character.level`, `character.xp` | `/c character level <n>`, `/c character xp <n>` | characters.modify_level |
   | `death.revive`, `death.kill` | `/c death revive`, `/c death kill` | characters.revive, characters.kill |
   | `target.kill` | `/c loot pinata kill` | loot.pinata |
+  | `store.coins` | `/c store coins [<amount>]` (testing server only) | economy.grant_currency |
 
   `handle/2` returns `{messages, packets, state}`: the JSON messages for the addon in order (step
   pushes first, the reply last) and any other packets (a teleport), to send after them.
@@ -53,6 +54,9 @@ defmodule BezgelorWorld.FieldKit.Requests do
   alias BezgelorWorld.FieldKit.Protocol
   alias BezgelorWorld.Handler.{BugReportHandler, ClientChatHandler}
   alias BezgelorWorld.Loot.Commands, as: LootCommands
+  alias BezgelorWorld.Storefront.Commands, as: StoreCommands
+  alias BezgelorWorld.Account.Delivery
+  alias BezgelorWorld.Appearance.Session
   alias BezgelorWorld.{GmActions, QuestSetup, QuestShortcuts, TeleportShortcuts}
 
   require Logger
@@ -84,7 +88,8 @@ defmodule BezgelorWorld.FieldKit.Requests do
     "character.xp" => ["character", "xp"],
     "death.revive" => ["death", "revive"],
     "death.kill" => ["death", "kill"],
-    "target.kill" => ["loot", "pinata", "kill"]
+    "target.kill" => ["loot", "pinata", "kill"],
+    "store.coins" => ["store", "coins"]
   }
 
   @player_ops ~w(hello client.error bug.context bug.submit bug.status why why.target why.quest known.quests
@@ -590,6 +595,25 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
       {outcome, [], [], state}
     end)
+  end
+
+  # Premium coins for the tester's own account (`/c store coins`; refused on production).
+  defp run("store.coins", args, state) do
+    max = StoreCommands.max_tester_coins()
+
+    with {:ok, amount} <- int(Map.put_new(args, "amount", max), "amount", 1, max) do
+      guarded(["store", "coins", "#{amount}"], state, fn ->
+        case StoreCommands.tester_coins(Session.ctx(state), amount) do
+          {:ok, text, packets} ->
+            {{:ok, %{amount: amount}, [text]}, [], Enum.map(packets, &Delivery.encode/1), state}
+
+          {:error, text} ->
+            {failed([text], %{}), [], [], state}
+        end
+      end)
+    else
+      error -> no_state(error, state)
+    end
   end
 
   defp run(op, _args, state),
