@@ -5616,8 +5616,14 @@ the channel name, the protocol and every limit below are ours.
   with `BadName`; nothing is relayed between players. Why: the channel is a private line to the
   server, not a chat. Where: `BezgelorWorld.FieldKit`, `Handler.FieldKitHandler`. Status: designed.
 - **Requests: at most 30 in 10 seconds per player**, the rest answered `throttled`. Why: a
-  window's clicks never come near it; a script looping on a teleport does. Where:
+  window's clicks never come near it; a script looping on a teleport does. The window is per
+  connection and survives the channel being closed and reopened. Where:
   `Handler.FieldKitHandler` (`@max_per_window`, `@window_ms`). Status: designed, to tune.
+- **Channel joins: at most 5 in 10 seconds per connection**, the rest ignored; the join reply's
+  resends (after 1, 3 and 8 s) are scheduled once per channel while they are pending, not once per
+  join. Why: the client joins once per session (a few times with `/reloadui` and a character
+  switch); each join started three timers and processes, so a looping client could pile them up.
+  Where: `Handler.FieldKitHandler` (`@max_joins_per_window`, `@resend_after_ms`). Status: designed.
 - **A request is at most 8 KiB.** Why: the longest real request (a bug report of 500 characters
   with its fields) is under 1 KiB; the client could send 50000 characters. Where:
   `FieldKit.Protocol` (`@max_request_bytes`). Status: designed.

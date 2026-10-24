@@ -13,7 +13,7 @@ Of the **22,308** pieces of generated data on this page, **984** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,493 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,831 | 44.1% |
 
-Besides the data, 1,729 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 500 of them are guesses or still to be tuned.
+Besides the data, 1,730 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 500 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -106,8 +106,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 305 / 621 |
-| **All** | 984 | 11,493 | 9,831 | 44.1% | 500 / 1,729 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 305 / 622 |
+| **All** | 984 | 11,493 | 9,831 | 44.1% | 500 / 1,730 |
 
 ## Combat and classes
 
@@ -7108,7 +7108,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-621 entries in the [designed-values register](../design/designed-values.md): 305 guess or to tune, 276 designed with a stated basis, 2 deviations from NexusForever, 38 taken from the client.
+622 entries in the [designed-values register](../design/designed-values.md): 305 guess or to tune, 277 designed with a stated basis, 2 deviations from NexusForever, 38 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7138,7 +7138,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Skullcano (dungeon, Level 1 and 2) | 17 | 1 | 16 | 0 | 0 |
 | Speed pads | 11 | 0 | 9 | 0 | 2 |
 | The Bay of Betrayal (adventure, Level 1 and 2) | 28 | 27 | 0 | 0 | 1 |
-| The Field Kit addon (ICComm requests) | 11 | 4 | 7 | 0 | 0 |
+| The Field Kit addon (ICComm requests) | 12 | 4 | 8 | 0 | 0 |
 | The Hycrest Insurrection (adventure, Level 1 and 2) | 25 | 11 | 13 | 0 | 1 |
 | The Malgrave Trail (adventure, Level 1 and 2) | 27 | 18 | 8 | 0 | 1 |
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | 26 | 19 | 2 | 0 | 5 |

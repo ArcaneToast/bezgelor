@@ -233,6 +233,57 @@ defmodule BezgelorWorld.Handler.FieldKitHandlerTest do
     assert Enum.count(results, &(&1 == throttled)) == 4 * 29 - 30
   end
 
+  # The resends of the join reply arrive here as {:run, ...} (the test process is the connection).
+  defp resends_within(ms, count \\ 0) do
+    receive do
+      {:run, _from, _ref, fun} when is_function(fun, 1) -> resends_within(ms, count + 1)
+    after
+      ms -> count
+    end
+  end
+
+  test "joins again while the resends are pending schedule no more of them", %{state: state} do
+    {channel_id, state} = open(state)
+
+    state =
+      Enum.reduce(1..4, state, fn _, state ->
+        {:reply_world_encrypted, :server_ic_comm_channel_join, payload, state} =
+          FieldKitHandler.join(join_payload(FieldKit.channel_name()), state)
+
+        assert {_, ^channel_id, _} = read_join(payload)
+        state
+      end)
+
+    # One set for the channel: the first resend (after 1 s) once, not once per join.
+    assert resends_within(1_500) == 1
+    assert {^channel_id, _until} = state.session_data.field_kit_limits.resends
+  end
+
+  test "more than 5 joins in 10 seconds are ignored", %{state: state} do
+    # Each join after ClientICCommChannelNotJoined is a new channel, with its own resends.
+    {replies, _state} =
+      Enum.reduce(1..12, {0, state}, fn _, {replies, state} ->
+        case FieldKitHandler.join(join_payload(FieldKit.channel_name()), state) do
+          {:reply_world_encrypted, :server_ic_comm_channel_join, payload, state} ->
+            {_, channel_id, _} = read_join(payload)
+
+            closed =
+              PacketWriter.new()
+              |> PacketWriter.write_bits(channel_id, 64)
+              |> PacketWriter.to_binary()
+
+            {:ok, state} = FieldKitHandler.not_joined(closed, state)
+            {replies + 1, state}
+
+          {:ok, state} ->
+            {replies, state}
+        end
+      end)
+
+    assert replies == 5
+    assert resends_within(1_500) == 5
+  end
+
   test "ClientICCommChannelNotJoined for the player's channel closes it", %{state: state} do
     {channel_id, state} = open(state)
 

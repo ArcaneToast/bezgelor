@@ -22,7 +22,8 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
   A player may send at most 30 requests in 10 seconds; more are answered `throttled`. The window
   is kept per connection in a session key of its own (`:field_kit_limits`), which a join, a channel
   taken up again and ClientICCommChannelNotJoined leave alone, so closing and reopening the channel
-  does not start it afresh.
+  does not start it afresh. Joins of the Field Kit's channel are limited too, to 5 in 10 seconds
+  (more are ignored), and the join reply's resends are scheduled once per channel, not once per join.
   """
 
   alias BezgelorProtocol.{PacketReader, PacketWriter}
@@ -50,6 +51,10 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
   @limits_key :field_kit_limits
   @window_ms 10_000
   @max_per_window 30
+  # Joins of the Field Kit's channel per @window_ms. The client sends one per session (two or three
+  # with /reloadui and a character switch); each schedules the reply's resends, so a client sending
+  # joins in a loop would otherwise start three timers and processes for every one.
+  @max_joins_per_window 5
   # The channel ids the server hands out: "FK" in the top bytes, so they are easy to spot in a log.
   @id_tag 0x464B_0000_0000_0000
 
@@ -117,26 +122,41 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
         {:ok, state}
 
       true ->
-        channel_id =
-          case state.session_data[@key] do
-            %{channel_id: id} -> id
-            _ -> new_channel_id()
-          end
+        now = System.monotonic_time(:millisecond)
+        limits = state.session_data[@limits_key] || %{}
 
-        open =
-          (state.session_data[@key] || %{})
-          |> Map.delete(:spoken)
-          |> Map.merge(%{channel_id: channel_id, opened_at: System.system_time(:second)})
+        case allow(limits[:joins], now, @max_joins_per_window) do
+          {:ok, window} ->
+            state = put_limits(state, Map.put(limits, :joins, window))
+            open_channel(state, global, name, character_id, now)
 
-        state = put_in(state.session_data[@key], open)
-        FieldKit.register(character_id)
-        Logger.debug("[FieldKit] channel open for character #{character_id} (#{channel_id})")
-
-        joined = %ServerChannelJoin{type: global, channel_id: channel_id, name: name}
-        payload = encode(joined)
-        schedule_resends(channel_id, payload)
-        {:reply_world_encrypted, :server_ic_comm_channel_join, payload, state}
+          :throttled ->
+            Logger.debug("[FieldKit] join ignored for character #{character_id}: too many joins")
+            {:ok, state}
+        end
     end
+  end
+
+  defp open_channel(state, global, name, character_id, now) do
+    channel_id =
+      case state.session_data[@key] do
+        %{channel_id: id} -> id
+        _ -> new_channel_id()
+      end
+
+    open =
+      (state.session_data[@key] || %{})
+      |> Map.delete(:spoken)
+      |> Map.merge(%{channel_id: channel_id, opened_at: System.system_time(:second)})
+
+    state = put_in(state.session_data[@key], open)
+    FieldKit.register(character_id)
+    Logger.debug("[FieldKit] channel open for character #{character_id} (#{channel_id})")
+
+    joined = %ServerChannelJoin{type: global, channel_id: channel_id, name: name}
+    payload = encode(joined)
+    state = schedule_resends(state, channel_id, payload, now)
+    {:reply_world_encrypted, :server_ic_comm_channel_join, payload, state}
   end
 
   # The client sends the join once per session (0x140631010), so the reply is the only chance. The
@@ -148,15 +168,32 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
   # its way. Whether any reply was ever lost is not established; see bez-9l2w.)
   @resend_after_ms [1_000, 3_000, 8_000]
 
-  defp schedule_resends(channel_id, payload) do
-    connection = self()
+  # Only when none are pending for this channel: a rejoin while they are (the same id) has them
+  # already, and each would add three timers and processes. The session keeps which channel has
+  # resends pending and until when (`:field_kit_limits`, `:resends`).
+  defp schedule_resends(state, channel_id, payload, now) do
+    limits = state.session_data[@limits_key] || %{}
 
-    Enum.each(@resend_after_ms, fn delay ->
-      # Runs in the connection's own process (Connection `:run`), serialised with its messages.
-      fun = fn state -> {:ok, resend(state, channel_id, payload), state} end
-      Process.send_after(connection, {:run, spawn(fn -> :ok end), make_ref(), fun}, delay)
-    end)
+    case limits[:resends] do
+      {^channel_id, until} when until > now ->
+        state
+
+      _ ->
+        connection = self()
+
+        Enum.each(@resend_after_ms, fn delay ->
+          # Runs in the connection's own process (Connection `:run`), serialised with its messages.
+          fun = fn state -> {:ok, resend(state, channel_id, payload), state} end
+          Process.send_after(connection, {:run, spawn(fn -> :ok end), make_ref(), fun}, delay)
+        end)
+
+        until = now + Enum.max(@resend_after_ms)
+        put_limits(state, Map.put(limits, :resends, {channel_id, until}))
+    end
   end
+
+  defp put_limits(state, limits),
+    do: %{state | session_data: Map.put(state.session_data, @limits_key, limits)}
 
   @doc false
   # The packets to send again: the join reply, while this connection's channel is open and the
@@ -207,7 +244,7 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
         now = System.monotonic_time(:millisecond)
         limits = state.session_data[@limits_key] || %{}
 
-        case allow(limits[:requests], now) do
+        case allow(limits[:requests], now, @max_per_window) do
           {:ok, window} ->
             session =
               state.session_data
@@ -316,11 +353,11 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
     end
   end
 
-  # A fixed window: at most @max_per_window requests per @window_ms.
-  defp allow(nil, now), do: {:ok, {now, 1}}
-  defp allow({start, _count}, now) when now - start >= @window_ms, do: {:ok, {now, 1}}
-  defp allow({start, count}, _now) when count < @max_per_window, do: {:ok, {start, count + 1}}
-  defp allow(_window, _now), do: :throttled
+  # A fixed window: at most `max` per @window_ms.
+  defp allow(nil, now, _max), do: {:ok, {now, 1}}
+  defp allow({start, _count}, now, _max) when now - start >= @window_ms, do: {:ok, {now, 1}}
+  defp allow({start, count}, _now, max) when count < max, do: {:ok, {start, count + 1}}
+  defp allow(_window, _now, _max), do: :throttled
 
   # -- not joined -----------------------------------------------------------------------------
 
