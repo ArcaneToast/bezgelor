@@ -9,7 +9,8 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
 
   Using the item on a shack (ClientItemUse with the unit as the target) credits the objective; the
   same shack doesn't count twice; three shacks achieve the quest. A second accept doesn't stack a
-  second grenade.
+  second grenade. A quest Accepted without its grenade (taken with the bags full) gets it at the next
+  bag change that leaves room, or the next zone change.
   """
   use BezgelorDb.DataCase
 
@@ -309,6 +310,89 @@ defmodule BezgelorWorld.Quest.ActivationItemsTest do
 
     assert item_count(character.id, @item) == 0
     refute MemoryStore.dump(character.id) |> get_in([:quests, @quest])
+  end
+
+  # Takes `count` of `item_id` out of the bags behind the zone's back (no items_changed).
+  defp take_from_bags(character_id, item_id, count) do
+    model = Inventory.load(character_id)
+    {:ok, _} = model |> Inventory.remove_count(item_id, count, :quest) |> Inventory.commit()
+  end
+
+  defp quest_state(character_id), do: get_in(MemoryStore.dump(character_id), [:quests, @quest, :state])
+
+  test "a quest taken without its supplied item gets it once the bags have room, and at a zone change", %{
+    character: character,
+    zone: zone,
+    guid: guid
+  } do
+    # The state the 2026-10-17 Exile spellslinger run left "Fiery Vengeance" in: Accepted with the
+    # bags full, so the grenade was never given (the tester command takes the quest without the
+    # accept's bag check, as accepts did before it).
+    fill_bags(character.id)
+    assert {:ok, {:added, @quest, _}} = Instance.quest_command(zone, guid, {:add, @quest})
+    wait_until(fn -> quest_state(character.id) == 1 end)
+    assert item_count(character.id, @item) == 0
+
+    # A bag change while the bags are still full gives nothing and says nothing.
+    Process.sleep(200)
+    flush_sent()
+    Instance.items_changed(zone, guid, :all)
+    Process.sleep(300)
+    assert item_count(character.id, @item) == 0
+    refute_received {:sent, :server_item_error, _}
+
+    # A slot freed (an item sold or destroyed): the grenade arrives.
+    take_from_bags(character.id, @filler, 1)
+    Instance.items_changed(zone, guid, :all)
+    wait_until(fn -> item_count(character.id, @item) == 1 end)
+    assert item_count(character.id, @item) == 1
+
+    # Only one, however often the bags change.
+    Instance.items_changed(zone, guid, :all)
+    Process.sleep(300)
+    assert item_count(character.id, @item) == 1
+
+    # Gone without a bag message (a log loaded without it): the next zone change gives it again.
+    take_from_bags(character.id, @item, 1)
+    assert item_count(character.id, @item) == 0
+    Instance.zone_entered(zone, guid, 455)
+    wait_until(fn -> item_count(character.id, @item) == 1 end)
+    assert item_count(character.id, @item) == 1
+
+    # Abandoned, the quest takes it back and nothing gives it again.
+    Instance.quest_abandon(zone, guid, @quest)
+    wait_until(fn -> item_count(character.id, @item) == 0 end)
+    Instance.items_changed(zone, guid, :all)
+    Instance.zone_entered(zone, guid, 455)
+    Process.sleep(300)
+    assert item_count(character.id, @item) == 0
+  end
+
+  defp flush_sent do
+    receive do
+      {:sent, _, _} -> flush_sent()
+    after
+      0 -> :ok
+    end
+  end
+
+  test "every item the Exile day-one runs found missing is one the accept supplies" do
+    # The quest_item_missing blockers of the Exile runs (2026-10-17 to 2026-10-23): none of these
+    # quests pushes an item (Quest2 pushed_itemId*), no creature drops one, and each item is a
+    # quest-gated clicky the accept supplies, so a quest left without it was one accepted with the
+    # bags full, which `items_changed/2` and a zone change now mend.
+    for {quest, items} <- [
+          {4951, [12_635]},
+          {3769, [6938, 12_639]},
+          {4771, [12_452]},
+          {4743, [12_444]},
+          {4982, [12_689]},
+          {4944, [12_573]}
+        ] do
+      {:ok, info} = Info.get(quest)
+      assert Info.pushed_items(info) == [], "quest #{quest} pushes an item"
+      assert Info.activation_items(info) == items, "quest #{quest}"
+    end
   end
 
   test "an item the quest pushes or a CollectItem objective asks for is not supplied" do

@@ -1766,6 +1766,21 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest_activation_items/1` (the set is computed once at load), `quest/quest_log.ex`
   `add/2` (`{:supply_item, ...}`) and `complete/5`, `quest/item_rewards.ex`
   `handle/4`. Status: designed.
+- **A supplied quest item an Accepted quest is missing is given again once it fits** (designed):
+  when the player's bags change (an inventory message, mail, an item used up) and at every
+  zone change, each quest-gated item above that an Accepted quest needs and the bags do not
+  hold is given, one, if the bags have room; with the bags still full nothing is given and no
+  error is sent. Basis: the accept is refused when the item does not fit, but quests taken
+  before that refusal, added by a tester command or a script with the bags full, or whose item
+  was destroyed had no way to get it, and their objectives could never move: the Exile
+  day-one runs of 2026-10-17 to 2026-10-23 found the items of "Weapons of War" (4951, item
+  12635), "Up, Up, and Away" (3769, 6938), "Automated Demolition" (4771, 12452), "Fiery
+  Vengeance" (4743, 12444), "Following Orders" (4982, 12689) and "Unlikely Heroes" (4944,
+  12573) absent after the accept (14 quest_item_missing blockers in the 2026-10-17
+  spellslinger run alone), and 3769, 4743, 4982 and 4944 stayed Accepted to the end. None of these quests pushes an item and nothing drops one; the
+  items are reusable clickies the quest takes back on completion or abandon, so giving one
+  again gives nothing extra. Retail's behaviour for a lost quest item is not known. Where:
+  `zone/player_quests.ex` `items_changed/2`, `zone_entered/4`, `resupply/1`. Status: designed.
 - **Turn-in takes the collected items** (NF doesn't). Where:
   `quest/quest_log.ex` `complete/5`. Status: NF deviation.
 - **CollectItem progress is the bag count** and can fall while the quest is

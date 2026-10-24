@@ -616,8 +616,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   Items in the player's bags changed outside the zone (vendor, item commands,
-  inventory handlers): CollectItem objectives recount `item_ids`, and objectives
-  that ask to equip an item look at the equipment (`PlayerQuests.equipment_changed/1`).
+  inventory handlers): CollectItem objectives recount `item_ids`, objectives that ask to equip
+  an item look at the equipment (`PlayerQuests.equipment_changed/1`), and a supplied quest item an
+  Accepted quest is missing is given if it now fits (`PlayerQuests.items_changed/2`).
   """
   def items_changed({zone_id, instance_id}, guid, item_ids),
     do:

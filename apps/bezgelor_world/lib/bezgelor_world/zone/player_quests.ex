@@ -631,12 +631,67 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   end
 
   @doc """
-  Items in the player's bags changed (`item_ids`, or `:all`): CollectItem objectives for
-  them track how many the player has (they go down again if items are lost
-  before the quest is Achieved).
+  Items in the player's bags changed (`item_ids`, or `:all`) outside a quest change (an inventory
+  message, mail, an item used up, a command): CollectItem objectives for them track how many the
+  player has (they go down again if items are lost before the quest is Achieved), and a supplied
+  quest item an Accepted quest is missing is given now if the bags have room (`resupply/1`).
   """
   @spec items_changed(map(), [non_neg_integer()] | :all) :: {map(), outbound()}
   def items_changed(info, item_ids) do
+    {info, out} = collected_changed(info, item_ids)
+    {info, more} = resupply(info)
+    {info, out ++ more}
+  end
+
+  # A quest-gated item the server supplies on accept (`QuestLog.add/2`, `{:supply_item, ...}`) that an
+  # Accepted quest needs and the bags do not hold, given again once it fits (a design,
+  # docs/design/designed-values.md, Quests). The accept is refused when the item does not fit
+  # (`accept_run/3`), but a quest taken before that refusal existed, one a tester command or a script
+  # added with the bags full, or one whose item was destroyed has no other way to get it: the quest
+  # could never progress (bez-d1b: "Up, Up, and Away" 3769 and "Fiery Vengeance" 4743 were left
+  # Accepted without items 6938 and 12444). Checked when the bags change and on a zone change; with
+  # the bags still full nothing is given and nothing is sent, so a full bag does not repeat an error.
+  # Supplied items are reusable clickies the quest takes back on completion or abandon, so giving one
+  # again gives nothing extra.
+  defp resupply(info) do
+    wanted =
+      for {_quest, info_q} <- accepted_quests(log(info)),
+          item_id <- Info.activation_items(info_q),
+          uniq: true,
+          do: item_id
+
+    with [_ | _] <- wanted,
+         id when is_integer(id) <- character_id(info) do
+      {_model, events} =
+        Enum.reduce(wanted, {Inventory.load(id), []}, fn item_id, {model, events} ->
+          if Inventory.item_count(model, item_id) > 0 do
+            {model, events}
+          else
+            case Inventory.create(model, item_id, 1, :quest) do
+              {:ok, model} -> {model, events ++ [{:supply_item, item_id, 1}]}
+              {:error, _reason} -> {model, events}
+            end
+          end
+        end)
+
+      if events == [] do
+        {info, []}
+      else
+        items = for {_, item_id, _} <- events, do: item_id
+        Logger.info("[Quest] Character #{id} given the supplied quest items it was missing: #{inspect(items)}")
+        run(info, :resupply, id, {:ok, log(info), events})
+      end
+    else
+      _ -> {info, []}
+    end
+  rescue
+    error ->
+      Logger.warning("[Quest] supplying missing quest items failed: #{Exception.message(error)}")
+      {info, []}
+  end
+
+  # CollectItem objectives recount `item_ids` (or `:all`) from the bags.
+  defp collected_changed(info, item_ids) do
     wanted =
       for {_quest, info_q} <- accepted_quests(log(info)),
           o <- info_q.objectives,
@@ -740,7 +795,9 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       parent too (NexusForever `Player.OnZoneUpdate` sends only the map grid's
       zone);
     * server-started communicator calls for those zones
-      (`BezgelorWorld.Quest.Communicator.server_calls/3`): ServerCommunicatorMessage.
+      (`BezgelorWorld.Quest.Communicator.server_calls/3`): ServerCommunicatorMessage;
+    * a supplied quest item an Accepted quest is missing, if the bags have room
+      (`items_changed/2`), so a log loaded without one mends at the next zone change.
 
   `ctx` may carry `:unit` (Prerequisite.tbl checks).
   """
@@ -752,6 +809,8 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       (o.type == @enter_zone and o.data in zone_set) or ObjectiveRules.zone_area?(o, zone_set)
     end
     {info, out} = run(info, :enter_zone, zone_id, QuestLog.objective_update_matching(log(info), match?, 1))
+    {info, supplied} = resupply(info)
+    out = out ++ supplied
     emit(info, :zone_entered, %{world_id: world_id, world_zone_id: zone_id, parents: Enum.drop(zones, 1)})
     player = communicator_player(info, Map.get(ctx, :unit, %{}))
 
@@ -984,7 +1043,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     case Info.get(quest_id) do
       {:ok, info_q} ->
         items = for o <- info_q.objectives, item = Info.collect_item(o), item != nil, do: item
-        {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
+        {info, out} = if items == [], do: {info, []}, else: collected_changed(info, items)
 
         # "Equip the $(item=...)" objectives are done at once when the item is equipped already.
         {info, equipped} =
@@ -1367,7 +1426,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   defp perform(info, {kind, item_id, count})
        when kind in [:item, :push_item, :take_item, :quest_drop, :supply_item] do
     packets = BezgelorWorld.Quest.ItemRewards.handle(kind, character_id(info), item_id, count)
-    {info, more} = items_changed(info, [item_id])
+    {info, more} = collected_changed(info, [item_id])
     {info, Enum.map(packets, &player/1) ++ more}
   end
 
