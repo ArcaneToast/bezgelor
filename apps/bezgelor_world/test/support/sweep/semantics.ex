@@ -70,6 +70,14 @@ defmodule BezgelorWorld.Sweep.Semantics do
       Info.undriven?(o) ->
         :undriven
 
+      # Designed stand-ins (docs/design/quest-objective-coverage.md): a `follow_up` step completes with the
+      # one before it; a `store` objective when its item is taken from the account inventory.
+      ObjectiveRules.follow_up_stand_in?(o) ->
+        :follows_previous
+
+      ObjectiveRules.store_stand_in?(o) ->
+        :redeem
+
       MapSet.member?(ctx.effects, o.id) ->
         :spell_effect
 

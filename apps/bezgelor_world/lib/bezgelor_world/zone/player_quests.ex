@@ -434,6 +434,19 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     run(info, :purchase, vendor_creature_id, QuestLog.objective_update_matching(log(info), match?, 1))
   end
 
+  @doc """
+  The player took Item2 `item_id` from the account inventory into the character (ClientAccountItemTake,
+  `BezgelorWorld.Account.Items.take/2`): the objectives that send the player to the In-Game Store for that
+  item (`Purchase "Title: Smart Shopper" ... and redeem it to your character inventory`, Learning to Shop
+  10510; `BezgelorWorld.Quest.ObjectiveRules.redeem_matches?/2`). A designed stand-in, not retail evidence
+  (bez-5n9o).
+  """
+  @spec redeemed(map(), non_neg_integer()) :: {map(), outbound()}
+  def redeemed(info, item_id) do
+    match? = fn _quest_id, o -> ObjectiveRules.redeem_matches?(o, item_id) end
+    run(info, :redeem, item_id, QuestLog.objective_update_matching(log(info), match?, 1))
+  end
+
   # An activation or interaction counts a unit once per player and objective
   # (bez-n4e; every objective type since the unit-use rework: VirtualCollect,
   # the target-group checklists and GatherResource could all be completed by

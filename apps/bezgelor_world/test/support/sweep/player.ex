@@ -604,7 +604,7 @@ defmodule BezgelorWorld.Sweep.Player do
         skipped(p, entry, "optional objective")
 
       Info.undriven?(o) ->
-        skipped(p, entry, "undriven hidden objective: completes with the quest")
+        skipped(p, entry, "undriven objective: completes with the quest")
 
       done?(p, idx, max) ->
         skipped(p, entry, "already complete (credited by an earlier step)")
@@ -848,6 +848,7 @@ defmodule BezgelorWorld.Sweep.Player do
   defp skip_reason({:event, id}), do: "public event #{id}: the sweep does not run events (covered by the event sessions)"
   defp skip_reason({:reputation, f}), do: "reputation threshold with faction #{f}: needs standing, not an action"
   defp skip_reason({:quest, q}), do: "CompleteQuest #{q}: credited when that quest completes"
+  defp skip_reason({:follows_previous, 0}), do: "completes with the step before it (designed stand-in)"
   defp skip_reason({:follows_previous, e}), do: "event #{e} completes with the step before it"
   defp skip_reason({:training_room, z}), do: "Combat Training Room #{z}: covered by training_room_session_test"
   defp skip_reason({:unsupported, why}), do: "no generic action: #{why}"

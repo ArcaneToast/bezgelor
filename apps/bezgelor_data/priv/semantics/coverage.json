@@ -6220,18 +6220,20 @@
     },
     "5": {
       "errors": [],
-      "handled": 1065,
+      "handled": 1068,
       "routes": {
         "escort": 9,
         "event": 548,
+        "follows_previous": 1,
         "location": 324,
+        "redeem": 1,
         "reputation": 3,
         "ride": 9,
         "spell_effect": 100,
-        "undriven": 72
+        "undriven": 73
       },
       "rows": 1556,
-      "unhandled_count": 491,
+      "unhandled_count": 488,
       "unhandled_sample": [
         1962,
         1978,

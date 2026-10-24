@@ -756,6 +756,9 @@ defmodule BezgelorWorld.Quest.QuestLog do
     {quest, events} = complete_optional_objectives(quest, info, events)
     {quest, events} = complete_paired_events(quest, info, events)
 
+    # A step that followed the one before may leave only optional or undriven ones ("The New Plague" 5618).
+    {quest, events} = complete_optional_objectives(quest, info, events)
+
     {quest, events} =
       if all_complete?(quest, info) do
         quest = %{quest | state: @achieved}
@@ -830,7 +833,10 @@ defmodule BezgelorWorld.Quest.QuestLog do
   # ("Defend the Primal Siphon against Torine", Primal Extraction 6995) follows
   # the objective before it: the step that starts the defence ("signal the
   # extraction crew") completes it too (a designed stand-in, see
-  # `BezgelorWorld.Quest.ObjectiveRules.paired_event?/1`).
+  # `BezgelorWorld.Quest.ObjectiveRules.paired_event?/1`). So does the designed
+  # stand-in of audit class `follow_up` ("The cure worked!" after "Use I.V. units
+  # to cure prisoners", The New Plague 5618; `ObjectiveRules.follow_up_stand_in?/1`,
+  # our design, not retail evidence; bez-83i0), once its sequential wait is over.
   defp complete_paired_events(quest, info, events) do
     info.objectives
     |> Enum.with_index()
@@ -838,7 +844,11 @@ defmodule BezgelorWorld.Quest.QuestLog do
       previous_done? =
         i > 0 and complete?(Enum.at(info.objectives, i - 1), Enum.at(quest.objectives, i - 1))
 
-      if previous_done? and ObjectiveRules.paired_event?(o) and not complete?(o, Enum.at(quest.objectives, i)) do
+      follows? =
+        ObjectiveRules.paired_event?(o) or
+          (ObjectiveRules.follow_up_stand_in?(o) and can_update?(quest, info, o, i))
+
+      if previous_done? and follows? and not complete?(o, Enum.at(quest.objectives, i)) do
         max = Info.max_progress(o)
         quest = %{quest | objectives: List.replace_at(quest.objectives, i, max)}
         {quest, events ++ [objective_packet(quest, o, i)]}

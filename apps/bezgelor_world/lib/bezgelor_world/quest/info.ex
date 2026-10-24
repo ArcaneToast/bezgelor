@@ -417,14 +417,20 @@ defmodule BezgelorWorld.Quest.Info do
   end
 
   @doc """
-  A hidden objective with nothing to drive it: no data, no target group and no
-  map marker (e.g. QuestObjective 13391 in "Contact with Thayd"). Carbine's
-  server scripts completed these; here they complete with the quest's other
-  objectives, like optional ones.
+  An objective with nothing to drive it, which completes with the quest's other
+  objectives, like optional ones (and on accept when it is the only one):
+
+    * a hidden objective with no data, no target group and no map marker (e.g.
+      QuestObjective 13391 in "Contact with Thayd"). Carbine's server scripts
+      completed these;
+    * the designed stand-in of audit class `sole_step` (`ObjectiveRules.sole_step_stand_in?/1`:
+      "Look to the sky", They're Back! 3766, the quest's only objective). Our design,
+      not retail evidence (bez-8fzv).
   """
   def undriven?(objective) do
-    hidden?(objective) and objective.data == 0 and Map.get(objective, :target_group, 0) == 0 and
-      Map.get(objective, :locations, []) == []
+    (hidden?(objective) and objective.data == 0 and Map.get(objective, :target_group, 0) == 0 and
+       Map.get(objective, :locations, []) == []) or
+      BezgelorWorld.Quest.ObjectiveRules.sole_step_stand_in?(objective)
   end
 
   # QuestObjectiveType: CollectItem (data = item), ObtainSchematic (data = a tradeskill

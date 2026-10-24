@@ -739,6 +739,117 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   def reputation_objective?(objective),
     do: Map.get(objective, :reputation_faction, 0) not in [nil, 0]
 
+  # -- designed stand-ins: type 5 objectives no event completes ----------------------------
+  #
+  # The audit of the ActivateEntity objectives that name nothing to use (docs/design/quest-objective-coverage.md,
+  # `tools/research/type5_objectives.py`) sorts them into classes. For `sole_step`, `follow_up` and `store`
+  # nothing in the client data says what completed the row: retail's server script did. The rules below are our
+  # design choice, not retail evidence (docs/design/designed-values.md, Quests). Each tests the class's shape;
+  # where the class holds rows the stand-in would hand over for nothing, it is limited to the audited rows.
+
+  # `sole_step`: "Look to the sky" (They're Back! 3766). The class's other 13 rows of levels 1 to 15 are a
+  # puzzle (3156), a taxi ride (7543), gift components (9793, 9820-9827) and a five-player watch party
+  # (10638, 10639), which accepting the quest must not complete. Re-evaluate: bez-8fzv.
+  @sole_step_stand_ins [4855]
+
+  # `follow_up`: "The cure worked!" (The New Plague 5618). The class's other rows of levels 1 to 15 wait for
+  # steps nothing completes (Frontal Siege 3132, Combat Training 9879) or are holiday content left for
+  # evidence (To the Lofty Outlet 9829, 9830); at every level the shape holds 129 rows, among them "Use the
+  # Content Finder to complete a Prime Expedition", which the step before must not complete. Re-evaluate:
+  # bez-83i0.
+  @follow_up_stand_ins [13_062]
+
+  # Nothing to use: an ActivateEntity with no `data`, no TargetGroup, no place (marker or direction) and no
+  # reputation threshold.
+  defp nothing_to_use?(objective) do
+    Map.get(objective, :type) == @activate_entity and Map.get(objective, :data, 0) == 0 and
+      Map.get(objective, :target_group, 0) in [0, nil] and
+      Map.get(objective, :locations, []) == [] and
+      not reputation_objective?(objective)
+  end
+
+  defp flag?(objective, flag), do: Bitwise.band(Map.get(objective, :flags, 0), flag) != 0
+
+  @doc """
+  A designed stand-in of class `sole_step`: the quest's only required objective, visible, with nothing to use
+  ("Look to the sky", They're Back! 3766, objective 4855; the ship's arrival was a scripted scene). It is
+  done when the quest is accepted, like a hidden objective nothing drives (`BezgelorWorld.Quest.Info.undriven?/1`).
+  Limited to the audited row (see `@sole_step_stand_ins`). Our design, not retail evidence; bez-8fzv.
+  """
+  @spec sole_step_stand_in?(map()) :: boolean()
+  def sole_step_stand_in?(%{id: id} = objective) when id in @sole_step_stand_ins,
+    do: nothing_to_use?(objective) and not flag?(objective, 0x08) and not flag?(objective, 0x20)
+
+  def sole_step_stand_in?(_objective), do: false
+
+  @doc """
+  A designed stand-in of class `follow_up`: a visible, required, sequential step with nothing to use after
+  another required step ("The cure worked!", The New Plague 5618, objective 13062, after "Use I.V. units to
+  cure prisoners"). It completes together with the step before it (`BezgelorWorld.Quest.QuestLog`), as a
+  CompleteEvent with no event does (`paired_event?/1`). Limited to the audited row (see
+  `@follow_up_stand_ins`). Our design, not retail evidence; bez-83i0.
+  """
+  @spec follow_up_stand_in?(map()) :: boolean()
+  def follow_up_stand_in?(%{id: id} = objective) when id in @follow_up_stand_ins do
+    nothing_to_use?(objective) and flag?(objective, 0x02) and not flag?(objective, 0x08) and
+      not flag?(objective, 0x20)
+  end
+
+  def follow_up_stand_in?(_objective), do: false
+
+  @doc """
+  A designed stand-in of class `store`: an objective with nothing to use whose text sends the player to the
+  In-Game Store for an item it names in quotes (`Purchase "Title: Smart Shopper" ... from the Beginner
+  Basics section of the In-Game Store and redeem it to your character inventory`, Learning to Shop 10510,
+  objective 21267). Taking that item from the account inventory into the character
+  (`BezgelorWorld.Account.Items.take/2`, Item2 `item_id`) completes it. The rule reads the text, so it holds
+  for every such row, not a list; the two other rows with that text (the optional 21371 and 21375 of Lots in
+  Store! 10540 and 10541) have a map marker and are done there. Our design, not retail evidence; bez-5n9o.
+  """
+  @spec redeem_matches?(map(), non_neg_integer()) :: boolean()
+  def redeem_matches?(objective, item_id) do
+    nothing_to_use?(objective) and
+      plain_name(item_name_id(item_id)) in store_item_names(objective)
+  end
+
+  @doc "Is `objective` one that redeeming a store item completes (`redeem_matches?/2` for the item it names)?"
+  @spec store_stand_in?(map()) :: boolean()
+  def store_stand_in?(objective),
+    do: nothing_to_use?(objective) and store_item_names(objective) != []
+
+  @doc "The item names a `store` objective's text quotes (see `redeem_matches?/2`); [] for any other objective."
+  @spec store_item_names(map()) :: [String.t()]
+  def store_item_names(%{id: objective_id}) when is_integer(objective_id) do
+    case Store.get_quest_objective(objective_id) do
+      {:ok, row} ->
+        [:localizedTextIdFull, :localizedTextIdShort]
+        |> Enum.flat_map(fn key ->
+          case BezgelorData.get_text(Map.get(row, key) || 0) do
+            {:ok, text} when is_binary(text) ->
+              if String.contains?(text, "In-Game Store"),
+                do: for([_, name] <- Regex.scan(~r/"([^"]+)"/, text), do: name),
+                else: []
+
+            _ ->
+              []
+          end
+        end)
+        |> Enum.uniq()
+
+      _ ->
+        []
+    end
+  end
+
+  def store_item_names(_objective), do: []
+
+  defp item_name_id(item_id) do
+    case Store.get(:items, item_id) do
+      {:ok, item} -> Map.get(item, :name_text_id)
+      _ -> nil
+    end
+  end
+
   defp event_defined?(event_id),
     do: Map.has_key?(BezgelorWorld.PublicEvent.Definitions.all(), event_id)
 

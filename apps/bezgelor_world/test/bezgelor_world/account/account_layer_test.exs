@@ -172,7 +172,7 @@ defmodule BezgelorWorld.Account.AccountLayerTest do
       assert id == row.id
       assert List.last(rest) == %ServerAccountOperationResult{operation: 3, result: 0}
       assert Enum.any?(rest, &(&1.__struct__ == BezgelorProtocol.Packets.World.ServerItemAdd))
-      assert effects == [:items_changed]
+      assert effects == [:items_changed, {:redeemed, item_id}]
       assert AccountItems.list(account.id) == []
       assert Inventory.item_count(Inventory.load(ctx.character_id), item_id) == 1
     end

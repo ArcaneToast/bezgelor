@@ -6,6 +6,14 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-10-24: Three quests you could not finish
+
+### Server
+
+- They're Back! is ready to hand in as soon as you take it, and Finish Him! follows. If you already have it, it finishes with your next quest step.
+- In The New Plague, curing the last prisoner completes the quest, and Taking Ehlsa Alive follows.
+- In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest.
+
 ## 2026-10-23: Field Kit connects, release notes on the News tab
 
 ### Server

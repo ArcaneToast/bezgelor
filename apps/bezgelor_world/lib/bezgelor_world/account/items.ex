@@ -33,7 +33,9 @@ defmodule BezgelorWorld.Account.Items do
 
   Every function takes a context `%{account_id, character_id, character}` and
   returns `{packets, effects}`: the structs to send in order, and what the
-  caller does besides (`:items_changed`).
+  caller does besides (`:items_changed`; `{:redeemed, item_id}` when an item
+  went to the character's bags, for the quest objectives that ask the player
+  to redeem a store item, `BezgelorWorld.Zone.PlayerQuests.redeemed/2`).
   """
 
   alias BezgelorData.Store
@@ -124,7 +126,7 @@ defmodule BezgelorWorld.Account.Items do
   # -- take --------------------------------------------------------------------------
 
   @doc "Take an account inventory row into the character (see the module doc)."
-  @spec take(map(), integer()) :: {[struct()], [atom()]}
+  @spec take(map(), integer()) :: {[struct()], [atom() | {:redeemed, integer()}]}
   def take(ctx, user_inventory_id) do
     with {:ok, row} <- row(ctx, user_inventory_id),
          {:ok, entry} <- entry(row),
@@ -136,7 +138,7 @@ defmodule BezgelorWorld.Account.Items do
       :telemetry.execute([:bezgelor, :account, :item_taken], %{count: 1}, %{account_item_id: row.account_item_id})
 
       {[%ServerAccountItemRemove{id: row.id}] ++ grants.packets ++ [result(@op_take_item, @ok)],
-       if(grants.items_changed?, do: [:items_changed], else: [])}
+       if(grants.items_changed?, do: [:items_changed, {:redeemed, entry.item2Id}], else: [])}
     else
       {:error, code} ->
         Logger.warning("[AccountItem] take #{user_inventory_id} refused: #{inspect(code)}",

@@ -636,6 +636,17 @@ defmodule BezgelorWorld.Zone.Instance do
         {:quest_event, guid, {:vendor_purchase, unit_id, item_id}}
       )
 
+  @doc """
+  The player took Item2 `item_id` from the account inventory into the character (ClientAccountItemTake): the
+  In-Game Store objectives that ask for it (`PlayerQuests.redeemed/2`).
+  """
+  def account_item_taken({zone_id, instance_id}, guid, item_id),
+    do:
+      GenServer.cast(
+        via_tuple(zone_id, instance_id),
+        {:quest_event, guid, {:account_item_taken, item_id}}
+      )
+
   @doc "ClientEntityInteract: quest objectives for interacting with unit `unit_id`."
   def entity_interact({zone_id, instance_id}, guid, unit_id),
     do: GenServer.cast(via_tuple(zone_id, instance_id), {:entity_interact, guid, unit_id})
@@ -5001,6 +5012,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp quest_event(state, guid, {:items_changed, item_ids}),
     do: update_quests(state, guid, &PlayerQuests.items_changed(&1, item_ids))
+
+  defp quest_event(state, guid, {:account_item_taken, item_id}),
+    do: update_quests(state, guid, &PlayerQuests.redeemed(&1, item_id))
 
   # The player bought `item_id` from the vendor unit it has open (VirtualCollect "Buy a bottle of ...").
   defp quest_event(state, guid, {:vendor_purchase, unit_id, item_id}) do

@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Appearance.Session do
   which returns `{packets, effects}`; reply with the packets and carry out the
   effects. `label` tags the log lines.
   """
-  @spec run(atom(), module(), binary(), map(), (map(), map() -> {[struct()], [atom()]})) :: tuple()
+  @spec run(atom(), module(), binary(), map(), (map(), map() -> {[struct()], [atom() | tuple()]})) ::
+          tuple()
   def run(opcode, reader, payload, state, fun) do
     session = state.session_data
 
@@ -64,14 +65,14 @@ defmodule BezgelorWorld.Appearance.Session do
   end
 
   @doc "Reply with `packets` and do what `effects` ask."
-  @spec finish(map(), [struct()], [atom()]) :: tuple()
+  @spec finish(map(), [struct()], [atom() | tuple()]) :: tuple()
   def finish(state, packets, effects) do
     Enum.each(effects, &effect(&1, state.session_data))
     InventoryHandler.reply(packets, state)
   end
 
   @doc "Carry out one effect an operation asked for."
-  @spec effect(atom(), map()) :: any()
+  @spec effect(atom() | tuple(), map()) :: any()
   def effect(:visuals_changed, session) do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
@@ -83,6 +84,15 @@ defmodule BezgelorWorld.Appearance.Session do
     with world_id when not is_nil(world_id) <- session[:world_id],
          guid when not is_nil(guid) <- session[:entity_guid] do
       ZoneInstance.items_changed({world_id, session[:instance_id] || 1}, guid, :all)
+    end
+  end
+
+  # An item taken from the account inventory into the bags (`Account.Items.take/2`): the store
+  # objectives that ask for it (a designed stand-in, bez-5n9o).
+  def effect({:redeemed, item_id}, session) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      ZoneInstance.account_item_taken({world_id, session[:instance_id] || 1}, guid, item_id)
     end
   end
 

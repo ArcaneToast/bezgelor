@@ -18,7 +18,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     * `{:location, [{world, position}]}` - go there (EnterArea, marker objectives)
     * `{:zone, world_zone_id}` - enter a WorldZone (EnterZone)
     * `{:training_room, world_zone_id}` - enter a Combat Training Room through its teleporter
-    * `{:follows_previous, event_id}` - a CompleteEvent that completes with the step before it
+    * `{:follows_previous, event_id}` - a CompleteEvent that completes with the step before it (event 0: the
+      designed `follow_up` stand-in, `ObjectiveRules.follow_up_stand_in?/1`)
     * `{:buy, [{vendor_creature_id, vendor_index, item_id}]}` - buy the objective's item from a vendor
       (VirtualCollect whose TargetGroup is a vendor: "Buy a bottle of Oxian Oil")
     * `{:spell, spell4_id, creature_ids}` - cast a spell (SpellSuccess)
@@ -465,6 +466,11 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # A trail ("Follow the mist trail"): a unit nothing can use; go to its marker.
       BezgelorWorld.Quest.ObjectiveRules.trail?(o) ->
         location_plan(o)
+
+      # The designed stand-in of audit class `follow_up` ("The cure worked!", 5618) completes with the step
+      # before it (QuestLog, bez-83i0).
+      BezgelorWorld.Quest.ObjectiveRules.follow_up_stand_in?(o) ->
+        {:follows_previous, 0}
 
       # ActivateEntity without data or group: a map marker ("Investigate ..."); or with a trigger volume
       # for data, placed by its QuestDirection ("Leave the Recombination Chamber", ObjectiveRules.volume_data?/1).
