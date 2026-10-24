@@ -10,11 +10,11 @@ defmodule BezgelorCore.Realm do
 
   Configuration:
 
-      config :bezgelor_realm, realm_id: 2, realm_name: "Bezgelor"
+      config :bezgelor_realm, realm_id: 2, realm_name: "Bezgelor", label_in_name: true
       config :bezgelor_world, :instance, name: "testing", default_roles: [:tester]
 
-  Releases read `REALM_ID`, `REALM_NAME`, `INSTANCE_NAME` and `INSTANCE_DEFAULT_ROLES` (comma
-  separated role names) in `config/runtime.exs`. The literal default id below is the only one the
+  Releases read `REALM_ID`, `REALM_NAME`, `REALM_LABEL_IN_NAME` (`0` shows the bare name),
+  `INSTANCE_NAME` and `INSTANCE_DEFAULT_ROLES` (comma separated role names) in `config/runtime.exs`. The literal default id below is the only one the
   library code may hold.
   """
 
@@ -45,10 +45,15 @@ defmodule BezgelorCore.Realm do
   @doc """
   The name shown in the realm list and at login: the configured name, then a dash and the instance
   label, unless the instance is production, has no label, or the name already says
-  it (`"Bezgelor - Testing"`).
+  it (`"Bezgelor - Testing"`). With `label_in_name: false` (`REALM_LABEL_IN_NAME=0`) the name is
+  shown bare ("Arboria"); the label still governs the instance's behaviour.
   """
   @spec display_name() :: String.t()
-  def display_name, do: display_name(name(), label())
+  def display_name do
+    if Application.get_env(:bezgelor_realm, :label_in_name, true),
+      do: display_name(name(), label()),
+      else: name()
+  end
 
   @doc false
   @spec display_name(String.t(), String.t() | nil) :: String.t()

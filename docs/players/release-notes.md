@@ -15,6 +15,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest.
 - On the testing server the store has a Play to Win section of joke offers at silly prices, and testers can give themselves coins with /c store coins.
 - The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.
+- The testing server is now called Arboria in the server list.
 
 ### Field Kit 1.1.12
 

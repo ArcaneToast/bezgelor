@@ -5,11 +5,11 @@ defmodule BezgelorCore.RealmTest do
   alias BezgelorCore.Realm
 
   setup do
-    realm = Application.get_all_env(:bezgelor_realm) |> Keyword.take([:realm_id, :realm_name])
+    realm = Application.get_all_env(:bezgelor_realm) |> Keyword.take([:realm_id, :realm_name, :label_in_name])
     instance = Application.get_env(:bezgelor_world, :instance)
 
     on_exit(fn ->
-      for key <- [:realm_id, :realm_name] do
+      for key <- [:realm_id, :realm_name, :label_in_name] do
         case Keyword.fetch(realm, key) do
           {:ok, value} -> Application.put_env(:bezgelor_realm, key, value)
           :error -> Application.delete_env(:bezgelor_realm, key)
@@ -50,6 +50,16 @@ defmodule BezgelorCore.RealmTest do
     assert Realm.display_name("Bezgelor", "production") == "Bezgelor"
     assert Realm.display_name("Bezgelor", "testing") == "Bezgelor - Testing"
     assert Realm.display_name("Bezgelor Testing", "testing") == "Bezgelor Testing"
+  end
+
+  test "label_in_name: false shows the bare name" do
+    Application.put_env(:bezgelor_world, :instance, name: "testing")
+    Application.put_env(:bezgelor_realm, :realm_name, "Arboria")
+    Application.put_env(:bezgelor_realm, :label_in_name, true)
+    assert Realm.display_name() == "Arboria - Testing"
+    Application.put_env(:bezgelor_realm, :label_in_name, false)
+    assert Realm.display_name() == "Arboria"
+    assert Realm.label() == "testing"
   end
 
   test "describe/1 names this realm by its label and any other by its id" do

@@ -242,7 +242,8 @@ if config_env() == :prod do
     host: System.get_env("REALM_HOST", "0.0.0.0"),
     port: port.("REALM_PORT", 23115),
     realm_id: String.to_integer(System.get_env("REALM_ID", "1")),
-    realm_name: System.get_env("REALM_NAME", "Bezgelor")
+    realm_name: System.get_env("REALM_NAME", "Bezgelor"),
+    label_in_name: System.get_env("REALM_LABEL_IN_NAME", "1") not in ["0", "false"]
 
   # WORLD_PUBLIC_ADDRESS: the IPv4 address the realm server hands to clients for the world
   # server (the protocol carries it as four bytes, so it must be an IPv4 address, not a name).

@@ -98,7 +98,8 @@ database: that is later work, not part of this layout.
 | `INSTANCE_NAME` | `production` (the default) | `testing` |
 | `INSTANCE_DEFAULT_ROLES` | unset (nobody is a tester) | unset (everyone is a tester), or `Tester` |
 | `REALM_ID` | `1` | `2` |
-| `REALM_NAME` | `Bezgelor` | `Bezgelor` (shown as `Bezgelor - Testing`) |
+| `REALM_NAME` | `Bezgelor` | `Bezgelor` (shown as `Bezgelor - Testing`; `Arboria` on the live testing server) |
+| `REALM_LABEL_IN_NAME` | `1` | `1`; `0` shows the bare name, with no ` - Testing` |
 | `DATABASE_URL` | `.../bezgelor` | `.../bezgelor_testing` |
 | `AUTH_PORT`, `REALM_PORT` | `6600`, `23115` | `6600`, `23115` on its own address (below) |
 | `WORLD_PORT` | `24000` | `24001` (any free port: the realm server tells the client) |
