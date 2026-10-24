@@ -56,6 +56,9 @@ defmodule BezgelorWorld.Storefront do
   # How many of an offer one purchase may buy.
   @max_quantity 10
 
+  # The client's offer timer is (expiry - now) / 10,000 ms in 32 bits: 24.8 days is the most it holds.
+  @max_offer_lifetime_days 24
+
   @type ctx :: %{required(:account_id) => integer(), optional(:character_id) => integer() | nil, optional(any()) => any()}
 
   # -- configuration ---------------------------------------------------------------------
@@ -160,6 +163,7 @@ defmodule BezgelorWorld.Storefront do
       }
 
     index = category_indexes(active)
+    expires_at = offer_expiry()
 
     groups =
       for offer <- active do
@@ -169,7 +173,7 @@ defmodule BezgelorWorld.Storefront do
           description: offer.description,
           display_flags: offer.display_flags,
           display_info_override: offer.display_info_id,
-          offers: [wire_offer(offer)],
+          offers: [wire_offer(offer, expires_at)],
           categories: [{offer.category_id, Map.fetch!(index, offer.id)}]
         }
       end
@@ -177,6 +181,30 @@ defmodule BezgelorWorld.Storefront do
     # Many packets, not one: the client drops a message over its size limit (see
     # `World.ServerStoreOffers.split/1`), and the whole list is 560 KB.
     [categories_packet | World.ServerStoreOffers.split(groups)] ++ [%World.ServerStoreFinalise{}]
+  end
+
+  @doc """
+  What a catalog costs on the wire: `%{packets, offer_packets, groups, bytes, largest}` (payload
+  bytes without the 16-bit opcode and the encryption envelope). Logged when a catalog is sent, to
+  compare with what the client reports (it drops a message over 131,070 bytes without a word).
+  """
+  @spec catalog_stats([struct()]) :: map()
+  def catalog_stats(packets) do
+    sizes =
+      for %module{} = packet <- packets do
+        {:ok, writer} = module.write(packet, BezgelorProtocol.PacketWriter.new())
+        byte_size(BezgelorProtocol.PacketWriter.to_binary(writer))
+      end
+
+    offer_packets = for %World.ServerStoreOffers{} = p <- packets, do: p
+
+    %{
+      packets: length(packets),
+      offer_packets: length(offer_packets),
+      groups: offer_packets |> Enum.map(&length(&1.offer_groups)) |> Enum.sum(),
+      bytes: Enum.sum(sizes),
+      largest: Enum.max(sizes, fn -> 0 end)
+    }
   end
 
   # 1-based position of each offer in its category (sorted by name).
@@ -189,13 +217,46 @@ defmodule BezgelorWorld.Storefront do
     |> Map.new()
   end
 
-  defp wire_offer(offer) do
+  @doc """
+  The FILETIME the client treats as the end of this catalog's offers (see
+  `World.ServerStoreOffers`: after the finalise the client erases every offer whose time is not
+  in the future, so 0 empties the store). `config :bezgelor_world, :storefront_offer_lifetime_days`
+  (env `STOREFRONT_OFFER_LIFETIME_DAYS`) sets the lifetime: the default is
+  `World.ServerStoreOffers.default_lifetime_days/0`; it is cut to 24 days, the longest the client's
+  32-bit timer holds; **0 sends 0, the old behaviour**, to reproduce an empty store.
+  """
+  @spec offer_expiry(DateTime.t()) :: non_neg_integer()
+  def offer_expiry(now \\ DateTime.utc_now()) do
+    days =
+      Application.get_env(
+        :bezgelor_world,
+        :storefront_offer_lifetime_days,
+        World.ServerStoreOffers.default_lifetime_days()
+      )
+
+    cond do
+      days <= 0 -> 0
+      days > @max_offer_lifetime_days -> World.ServerStoreOffers.filetime_in_days(@max_offer_lifetime_days, now)
+      true -> World.ServerStoreOffers.filetime_in_days(days, now)
+    end
+  end
+
+  @doc "`offer_expiry/0` for a log line: an ISO time, or `never (0: the client empties the store)`."
+  @spec offer_expiry_label() :: String.t()
+  def offer_expiry_label do
+    case offer_expiry() do
+      0 -> "at FILETIME 0 (the client empties the store)"
+      ft -> (div(ft, 10_000_000) - 11_644_473_600) |> DateTime.from_unix!() |> DateTime.to_iso8601()
+    end
+  end
+
+  defp wire_offer(offer, expires_at) do
     premium = shown(offer.premium_price)
     alternative = shown(offer.alternative_price)
 
     currency_data =
-      for(c <- premium_currencies(), do: %{currency_id: c, price: premium / 1}) ++
-        [%{currency_id: @omnibits, price: alternative / 1}]
+      for(c <- premium_currencies(), do: %{currency_id: c, price: premium / 1, ends_at: expires_at}) ++
+        [%{currency_id: @omnibits, price: alternative / 1, ends_at: expires_at}]
 
     %{
       id: offer.id,
@@ -206,6 +267,7 @@ defmodule BezgelorWorld.Storefront do
       price_premium: premium / 1,
       price_alternative: alternative / 1,
       display_flags: offer.display_flags,
+      expires_at: expires_at,
       currency_data: currency_data,
       items: offer.items
     }

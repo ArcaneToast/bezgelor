@@ -325,4 +325,56 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
     for c <- categories, c.parent_category_id != 26, do: assert(c.parent_category_id in ids)
     refute 26 in ids
   end
+
+  # Bug report 4, second cause: the client's catalog sweep (0x14044e0d0, armed by the finalise) erases
+  # every offer whose expiry, or whose every currency entry's end time, is not in the future. We sent 0
+  # for both, so one frame after the finalise every group was gone (see World.ServerStoreOffers).
+  describe "offer times" do
+    @filetime_unix_epoch 116_444_736_000_000_000
+    @day 864_000_000_000
+
+    defp now_filetime, do: @filetime_unix_epoch + System.os_time(:second) * 10_000_000
+
+    setup do
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :storefront_offer_lifetime_days) end)
+    end
+
+    test "every offer and every currency entry ends in the future, the same moment for the whole catalog" do
+      groups = catalog_groups()
+      wires = for group <- groups, wire <- group.offers, do: wire
+
+      assert length(wires) == Shop.active_count()
+      expiries = wires |> Enum.map(& &1.expires_at) |> Enum.uniq()
+      assert [expiry] = expiries
+      assert expiry > now_filetime() + 13 * @day and expiry < now_filetime() + 15 * @day
+
+      for wire <- wires do
+        assert wire.currency_data != []
+        assert Enum.all?(wire.currency_data, &(&1.ends_at == expiry))
+      end
+    end
+
+    test "the lifetime is configurable, cut to what the client's 32-bit timer holds, and 0 sends 0" do
+      Application.put_env(:bezgelor_world, :storefront_offer_lifetime_days, 3)
+      assert_in_delta Shop.offer_expiry(), now_filetime() + 3 * @day, 2 * @day / 100
+
+      Application.put_env(:bezgelor_world, :storefront_offer_lifetime_days, 400)
+      assert_in_delta Shop.offer_expiry(), now_filetime() + 24 * @day, 2 * @day / 100
+
+      Application.put_env(:bezgelor_world, :storefront_offer_lifetime_days, 0)
+      assert Shop.offer_expiry() == 0
+      [wire] = Enum.find(catalog_groups(), &(&1.id == hd(Catalog.offers()).id)).offers
+      assert wire.expires_at == 0 and Enum.all?(wire.currency_data, &(&1.ends_at == 0))
+    end
+
+    test "the catalog's stats count the packets and bytes that go out" do
+      packets = Shop.catalog_packets()
+      stats = Shop.catalog_stats(packets)
+
+      assert stats.packets == length(packets)
+      assert stats.offer_packets == length(packets) - 2
+      assert stats.groups == Shop.active_count()
+      assert stats.largest < stats.bytes and stats.bytes > 500_000
+    end
+  end
 end

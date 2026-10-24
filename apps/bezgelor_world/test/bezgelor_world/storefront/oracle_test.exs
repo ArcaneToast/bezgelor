@@ -44,4 +44,60 @@ defmodule BezgelorWorld.Storefront.OracleTest do
 
     BezgelorWorld.Storefront.Mode.put(:paid)
   end
+
+  # The client's catalog sweep (0x14044e0d0, run a frame after the finalise) on the times our
+  # catalog carries: `tools/community/oracle/store_sweep_probe.py` executes the client's own
+  # instructions on a store holding two groups with these values.
+  describe "the client's catalog sweep" do
+    @probe Path.expand("../../../../../tools/community/oracle/store_sweep_probe.py", __DIR__)
+    @filetime_unix_epoch 116_444_736_000_000_000
+
+    defp sweep(expiry, ends_at, currencies) do
+      now = @filetime_unix_epoch + System.os_time(:second) * 10_000_000
+
+      args = [
+        "-I",
+        @probe,
+        ClientOracle.exe_path(),
+        "--expiry",
+        "#{expiry}",
+        "--end",
+        "#{ends_at}",
+        "--currencies",
+        "#{currencies}",
+        "--now",
+        "#{now}"
+      ]
+
+      {out, 0} = System.cmd(ClientOracle.python(), args, stderr_to_stdout: false)
+      out |> String.split("\n", trim: true) |> List.last() |> Jason.decode!()
+    end
+
+    setup do
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :storefront_offer_lifetime_days) end)
+    end
+
+    defp first_wire do
+      [%{offers: [wire]} | _] =
+        for %ServerStoreOffers{offer_groups: groups} <- Storefront.catalog_packets(), group <- groups, do: group
+
+      wire
+    end
+
+    test "keeps every offer of the catalog we send" do
+      wire = first_wire()
+      kept = sweep(wire.expires_at, hd(wire.currency_data).ends_at, length(wire.currency_data))
+
+      assert %{"groups_kept" => 2, "offers_kept" => 2, "per_category" => [2, 1, 0]} = kept
+    end
+
+    test "erased every offer when the times were 0 (the empty store of the live client)" do
+      Application.put_env(:bezgelor_world, :storefront_offer_lifetime_days, 0)
+      wire = first_wire()
+      assert {wire.expires_at, hd(wire.currency_data).ends_at} == {0, 0}
+
+      swept = sweep(wire.expires_at, hd(wire.currency_data).ends_at, length(wire.currency_data))
+      assert %{"groups_kept" => 0, "offers_kept" => 0, "per_category" => [0, 0, 0]} = swept
+    end
+  end
 end

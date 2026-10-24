@@ -13,11 +13,11 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
                category_count u32, category_ids u32 * n, category_indexes u32 * n
   Offer:       id u32, name wstring, description wstring,
                price_premium f32, price_alternative f32, display_flags u32,
-               unknown u64, unknown u8,
+               expires_at u64 (a FILETIME), tier u8,
                currency_count u32, OfferCurrencyData * n,
                item_count u32, OfferItem * n
   OfferCurrencyData: currency_id u5, price f32, discount_type u2,
-               discount_value f32, discount_time_remaining u64, time_since_expiry u64
+               discount_value f32, starts_at u64, ends_at u64   (FILETIMEs)
   OfferItem:   type u32, then by type: 0 account_item_id u15,
                1 two u32, 2 one u32 (the client's union is 64 bits for type 1),
                then amount u32
@@ -25,6 +25,28 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
 
   NexusForever writes the amount inside the type 0 case; the client reads it
   after the union for every type, which is the same bits for type 0.
+
+  ## The timestamps (the client deletes an offer whose time has passed)
+
+  NexusForever calls the offer's u64 `Unknown6` and the currency entry's two u64s
+  `DiscountTimeRemaining` and `TimeSinceExpiry`. They are Windows FILETIMEs (100 ns ticks since
+  1601), compared with the client's clock. Right after the finalise the client arms a timer
+  (`0x14044da90`) whose callback, `0x14044e0d0`, sweeps the catalog and **erases every offer unless
+  `expires_at` is in the future and at least one of its currency entries has `ends_at` in the
+  future** (a group left without offers goes from the store and from every category). Zeros, which
+  is what this writer used to send, empty the whole store one frame after it is filled: every
+  category shows and none lists an offer. `tools/community/oracle/store_sweep_probe.py` runs that
+  sweep on the client's own code.
+
+    * `expires_at` (offer map; default: now plus `default_lifetime_days/0`)
+    * `ends_at` (currency map; `time_since_expiry` is the old name); same default
+    * `starts_at` (currency map; `discount_time_remaining` is the old name); default 0. A discount
+      (`discount_type` other than 0) is on while `starts_at <= now <= ends_at` (`0x14044fa30`).
+
+  The timer's delay is `(earliest expires_at - now) / 10,000` ms cut to 32 bits: a lifetime over
+  24.8 days wraps to a negative number and the sweep then runs on every tick, so keep it under that
+  (the default is 14 days, which leaves room for a client clock that is some days off). When the
+  timer fires after the lifetime the offers are gone until the next catalog request.
   """
 
   @behaviour BezgelorProtocol.Packet.Writable
@@ -38,6 +60,8 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
           required(:price) => number(),
           optional(:discount_type) => non_neg_integer(),
           optional(:discount_value) => number(),
+          optional(:starts_at) => non_neg_integer(),
+          optional(:ends_at) => non_neg_integer(),
           optional(:discount_time_remaining) => non_neg_integer(),
           optional(:time_since_expiry) => non_neg_integer()
         }
@@ -49,6 +73,8 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
           optional(:price_premium) => number(),
           optional(:price_alternative) => number(),
           optional(:display_flags) => non_neg_integer(),
+          optional(:expires_at) => non_neg_integer(),
+          optional(:tier) => non_neg_integer(),
           optional(:currency_data) => [currency_data()],
           optional(:items) => [%{account_item_id: non_neg_integer(), amount: non_neg_integer()}]
         }
@@ -76,6 +102,24 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
   # About a third of the client's limit, which keeps the decoded data (about 1.7 times the wire
   # size) far under the 2 x limit the client allows for it.
   @max_packet_bytes 48_000
+
+  # 100 ns ticks between 1601-01-01 (FILETIME) and 1970-01-01 (Unix)
+  @filetime_unix_epoch 116_444_736_000_000_000
+  @ticks_per_second 10_000_000
+  @default_lifetime_days 14
+
+  @doc "Days an offer lives on the client when the packet doesn't say (see the moduledoc)."
+  @spec default_lifetime_days() :: pos_integer()
+  def default_lifetime_days, do: @default_lifetime_days
+
+  @doc """
+  A FILETIME `days` days from now (`days` may be fractional). The client compares it with its own
+  clock to decide whether an offer is still on sale.
+  """
+  @spec filetime_in_days(number(), DateTime.t()) :: non_neg_integer()
+  def filetime_in_days(days, now \\ DateTime.utc_now()) do
+    @filetime_unix_epoch + (DateTime.to_unix(now) + round(days * 86_400)) * @ticks_per_second
+  end
 
   @doc "Groups per packet (Live's number) and bytes per packet that `split/1` stays within."
   @spec limits() :: %{groups: pos_integer(), bytes: pos_integer()}
@@ -167,8 +211,8 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
     |> PacketWriter.write_float32(Map.get(offer, :price_premium, 0) / 1)
     |> PacketWriter.write_float32(Map.get(offer, :price_alternative, 0) / 1)
     |> PacketWriter.write_uint32(Map.get(offer, :display_flags, 0))
-    |> PacketWriter.write_bits(0, 64)
-    |> PacketWriter.write_bits(0, 8)
+    |> PacketWriter.write_bits(Map.get_lazy(offer, :expires_at, &default_expiry/0), 64)
+    |> PacketWriter.write_bits(Map.get(offer, :tier, 0), 8)
     |> PacketWriter.write_uint32(length(currency))
     |> then(fn w -> Enum.reduce(currency, w, &write_currency/2) end)
     |> PacketWriter.write_uint32(length(items))
@@ -181,9 +225,16 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
     |> PacketWriter.write_float32(c.price / 1)
     |> PacketWriter.write_bits(Map.get(c, :discount_type, 0), 2)
     |> PacketWriter.write_float32(Map.get(c, :discount_value, 0) / 1)
-    |> PacketWriter.write_bits(max(Map.get(c, :discount_time_remaining, 0), 0), 64)
-    |> PacketWriter.write_bits(max(Map.get(c, :time_since_expiry, 0), 0), 64)
+    |> PacketWriter.write_bits(starts_at(c), 64)
+    |> PacketWriter.write_bits(ends_at(c), 64)
   end
+
+  defp starts_at(c), do: max(c[:starts_at] || Map.get(c, :discount_time_remaining, 0), 0)
+
+  defp ends_at(c),
+    do: max(c[:ends_at] || Map.get_lazy(c, :time_since_expiry, &default_expiry/0), 0)
+
+  defp default_expiry, do: filetime_in_days(@default_lifetime_days)
 
   # Type 0: an AccountItem row (15 bits) and how many.
   defp write_item(item, writer) do

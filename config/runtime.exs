@@ -51,6 +51,14 @@ case System.get_env("STOREFRONT_MODE") do
   _ -> :ok
 end
 
+# Days the client keeps the store's offers after a catalog (the client erases an offer whose end time
+# has passed; BezgelorProtocol.Packets.World.ServerStoreOffers). Default 14, at most 24 (a longer one
+# overflows the client's timer). 0 sends an end time of 0, which empties the store: only to reproduce that.
+case System.get_env("STOREFRONT_OFFER_LIFETIME_DAYS") do
+  nil -> :ok
+  days -> config :bezgelor_world, storefront_offer_lifetime_days: String.to_integer(days)
+end
+
 # The joke "Play to Win" store section for the testing server: STOREFRONT_JOKES=1 shows it. It
 # never shows on production (INSTANCE_NAME=production, or a release without one), whatever this
 # says (BezgelorWorld.Storefront.Jokes).

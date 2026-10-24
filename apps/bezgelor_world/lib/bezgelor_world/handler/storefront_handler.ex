@@ -58,7 +58,15 @@ defmodule BezgelorWorld.Handler.StorefrontHandler do
     @impl true
     def handle(payload, state) do
       StorefrontHandler.run(:client_storefront_request_catalog, payload, state, fn ctx, _request ->
-        Logger.debug("[Store] catalog sent (#{Storefront.active_count()} offers, mode #{Mode.current()})")
+        packets = Storefront.catalog_packets()
+        stats = Storefront.catalog_stats(packets)
+
+        Logger.info(
+          "[Store] catalog sent: #{stats.groups} offers in #{stats.offer_packets} offer packets " <>
+            "(#{stats.packets} packets, #{stats.bytes} bytes, largest #{stats.largest}), " <>
+            "mode #{Mode.current()}, offers end #{Storefront.offer_expiry_label()}"
+        )
+
         :telemetry.execute([:bezgelor, :store, :catalog_requested], %{count: 1}, %{mode: Mode.current()})
 
         Bezgelor.Events.emit(:store_catalog_opened, %{
@@ -67,7 +75,7 @@ defmodule BezgelorWorld.Handler.StorefrontHandler do
           mode: Mode.current()
         })
 
-        {Storefront.catalog_packets(), []}
+        {packets, []}
       end)
     end
   end
