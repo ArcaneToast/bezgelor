@@ -6226,6 +6226,40 @@ rules**; everything below is ours.
 - **Purchase history: the last 100 purchases.** Status: designed.
 - **Staff changes** (offer off, prices, flags) are rows in `store_offer_settings`;
   GM `!store ...` commands and the portal write them and the audit log. Status: designed.
+- **The price check compares the float32 the client saw.** Prices travel as float32
+  (`ServerStoreOffers`), so above 2^24 (16,777,216) the client sends back a rounded
+  number; the check accepts the price as sent or as float32. Only the joke offers'
+  Omnibit prices are that large. Where: `Storefront.purchase/2`. Status: designed.
+
+**Joke store (testing only)**
+
+- **A top-level category "Play to Win" of 12 joke offers**, shown only when
+  `config :bezgelor_world, :storefront_jokes` is true (env `STOREFRONT_JOKES=1`;
+  default off) **and** the node is not production (instance label `production`, or no
+  label in a release build: the switch is refused with one warning). Names and flavour
+  text are ours and obviously jokes (Unfair Advantage, Never Die, Raid as One, Pay to
+  Skip, Bigger Numbers, Loot Magnet, Instant Gratification, Whale Pass, Win Button,
+  Cooldown Remover, Premium Oxygen, Skill Issue Fix); the client shows the names as we
+  send them (literal wide strings in `ServerStoreCategories` and `ServerStoreOffers`,
+  Storefront.lua shows `strName` and `strVariantDescription` as received). Where:
+  `Storefront.Jokes`. Status: joke, testing only.
+- **Each grants one real, harmless AccountItem through the normal purchase**: a dye bag,
+  three titles, two toys, a rename token, a boost token, a banking terminal, service
+  tokens or Fortune Coins. Every description ends "Includes: <the real item's name>."
+  No new game effect. Not giftable; no Cosmic Reward Points (2 per coin of a joke price
+  would fill every Cosmic Rewards tier). Status: joke, testing only.
+- **Prices 499,999 to 9,999,999 premium coins** (Omnibits 100 times that), the same
+  mechanism as the designed prices (`Pricing.joke/1`), so staff can override them on the
+  portal and free mode shows them as 0. All below 2^24, exact in float32. Where:
+  `Storefront.Pricing` (`@joke`). Status: joke, testing only.
+- **Ids**: offers 900,001 to 900,999 are reserved for jokes (real offers carry their
+  AccountItem id, at most 32,767); the category is 900 (a purchase sends its category in
+  14 bits). Where: `Storefront.Jokes`. Status: designed.
+- **`/c store coins [amount]`** adds the store's first premium currency (Protobucks) to
+  the caller's own account, 10,000,000 at most per call (the default); a tester form
+  (`tester.tools`), audited like the others, also the Field Kit op `store.coins`. It
+  answers only on a node that is not production. Where: `Storefront.Commands`. Status:
+  designed, testing only.
 
 **Reward tracks**
 

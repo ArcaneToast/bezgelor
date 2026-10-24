@@ -88,6 +88,39 @@ read once and multiplies kill, quest and event XP (not GM grants).
 **Fix on the way**: `NetworkItem` had no ItemUpdateReason for `:account_item`, so taking an account item
 that holds an Item2 into the bags crashed the connection; it is mapped now (and `:reward`).
 
+## The joke store (testing only, 2026-10-24)
+
+A "Play to Win" category of joke offers for the testing server (`Storefront.Jokes`; designed values,
+"Joke store (testing only)"). Two questions decided how it could be built.
+
+**Can an offer or a category carry a name the client has no text for?** Yes: names are literal strings.
+
+| Evidence | Source | Label |
+|---|---|---|
+| `ServerStoreCategories` writes each category's name and description as wide strings (length-prefixed UTF-16), then the ids; there is no text id field. | `ServerStoreCategories.write_category/2`; NexusForever's `ServerStoreCategories` | reference (layout) |
+| `ServerStoreOffers` writes the offer group's name and description, and each offer's name and description, as wide strings; the only id-like field near them is the 14-bit display info override (a preview model). | `ServerStoreOffers` (decompiled `0x1400a1400`, `0x1400a0fa0`) | reference |
+| The store window shows them as received: the navigation button is `tCategory.strName` with `strDescription` as tooltip (`BuildNavigation`, lines 961-988; subcategories in `OnNavPrimaryCheck`, 2138-2140); an offer tile is `tOffer.strName` from `GetOfferGroupInfo` (1147-1151); the item tooltip is the group's `strName` and `strDescription` (2276-2278); the purchase window is the offer's `strVariantName` and `strVariantDescription` (1468, 1490-1494). | Lua `Storefront.lua` | reference |
+| The real catalog already sends names it looked up in the client's text table (`Catalog.text/1`), as strings, and they display. | `Storefront.Catalog` | reference |
+| `strVariantName` / `strVariantDescription` are the offer's own name and description (not the group's). | the field order of the offer and the Lua's use of variants | derived |
+| The bundle list in the purchase window names what the offer grants from the client's own data (`item:GetName()`, `monCurrency:GetTypeString()`, `entitlement.name`, 1789-1794), so the real item shows next to the joke name whatever we write. | Lua `Storefront.lua` | reference |
+
+So new names need no client text. Ids: a purchase sends the offer id in 32 bits and the category in 14
+(`ClientStorefrontPurchase*`), so joke offers take 900,001 to 900,999 (above every AccountItem id, which the wire
+carries in 15 bits) and the category 900.
+
+**How does a purchase become a grant?** `Storefront.purchase/2` checks the offer, quantity, price and recipient, then
+`BezgelorDb.Storefront.purchase/2` runs one transaction: the premium (or Omnibit) balance is charged, one
+`account_items` row is added per AccountItem id of the offer's item list (`offer.items`, repeated per quantity; a gift
+goes to the recipient's pending items), Cosmic Reward Points are added and the purchase row is written. The client gets
+`ServerAccountItemAdd`, the currency grants and the success result. The player then takes the item from the account
+inventory (`Account.Items.take/2`), which grants whatever the AccountItem row holds: an Item2 into the bags, an
+entitlement, an account currency, a generic unlock set. Nothing ties an offer's id to the AccountItem it grants (the
+item list carries it; `ServerStoreOffers` sends it as the offer item's 15-bit `account_item_id`), so a joke offer is a
+normal offer with its own id that grants an existing, harmless AccountItem: Common Dye Bag (212), Title: The Living
+Legend (178), Snowball Launcher (2785), Character Rename Token (31), Title: The Magnificent (903), 3 Fortune Coins
+(433), Character Boost Token (2186), Title: Smart Shopper (875), Love Launcher (2818), Personal Banking Terminal (207),
+30 Service Tokens (249), a Fortune Coin (432). No new grant path and no new game effect.
+
 ## Admin portal
 
 - **`/admin/store`** (`store.view`; changes need `store.manage`, both seeded for the admin roles):

@@ -98,6 +98,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | `character.level`, `character.xp` | `level`, `amount` | | `/c character level\|xp` | characters.modify_level |
 | `death.revive`, `death.kill` | | | `/c death revive\|kill` | characters.revive, characters.kill |
 | `target.kill` | | | `/c loot pinata kill` | loot.pinata |
+| `store.coins` | `amount`? (1 to 10,000,000, the default) | `amount` | `/c store coins [<amount>]` (refused on production) | economy.grant_currency |
 
 Pushes:
 

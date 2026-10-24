@@ -89,9 +89,10 @@ everything except manage roles and the few super-admin switches.
 A tester checks quests on their own character: sets a quest up, teleports to it, raises their level, revives. The
 **Tester** role holds one restricted key, `tester.tools`, and `BezgelorWorld.CommandPermissions.tester_forms/0` lists
 the command forms it opens: `/c quest info|list|add|prep|complete|finish|reset|setup`, `/c teleport quest|next|npc`,
-`/c character level|xp`, `/c death revive|kill` and `/c loot pinata kill`, the Field Kit's tester requests and
-the steps of a quest setup. Each acts on the typing character only, or on the creature it targets (the target
-kill hits creatures only, for testing loot and kill objectives). `ClientChatHandler.access/2` grants a tester form to an account that
+`/c character level|xp`, `/c death revive|kill`, `/c loot pinata kill` and `/c store coins`, the Field Kit's tester
+requests and the steps of a quest setup. Each acts on the typing character only, or on the creature it targets (the target
+kill hits creatures only, for testing loot and kill objectives), or on the tester's own account (`store coins`: capped
+premium coins, refused on production). `ClientChatHandler.access/2` grants a tester form to an account that
 lacks the form's own key but holds `tester.tools`, and the audit log records `tester.tools` as the permission
 used. The target kill's own key stays `loot.pinata` (`world`): a Game Master still does not hold it; only the
 Tester role's form opens it to testers.

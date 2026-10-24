@@ -52,7 +52,8 @@ A record without a `realm_id` reads as this node's (`BugReport.realm_id/1`).
 On the testing instance every account holds the **Tester** role without an assignment; on production nobody does
 unless a Super Admin assigns it. The role holds one key, `tester.tools`, which opens the tester forms of the chat
 commands and the Field Kit (quest info, list, setup and shortcuts, teleport to a quest, its next step or a creature,
-level, experience, revive, die, kill the targeted creature) on the tester's own character, and nothing else. It is not a staff key: a tester
+level, experience, revive, die, kill the targeted creature) on the tester's own character, and premium coins for
+the tester's own account (`/c store coins`, answered only off production), and nothing else. It is not a staff key: a tester
 gets no admin panel and no other command. [Roles and permissions](roles-and-permissions.md#testers) has the
 details.
 
@@ -104,6 +105,7 @@ database: that is later work, not part of this layout.
 | `PORT`, `API_PORT` (loopback) | `4000`, `4002` | `4010`, `4012` |
 | `PHX_HOST` | the production site | the testing site |
 | `RELEASE_NODE` | `bezgelor_production` | `bezgelor_testing` |
+| `STOREFRONT_JOKES` | unset (refused here anyway) | `1`: the joke "Play to Win" store section ([designed values](designed-values.md), "Joke store") |
 
 The client is given only an address for the login server, so as far as we know it always uses port 6600 (not
 verified against the client): two instances on one host need two IPv4 addresses (`AUTH_HOST`, `REALM_HOST`,
