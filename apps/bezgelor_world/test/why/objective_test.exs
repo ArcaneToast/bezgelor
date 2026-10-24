@@ -156,6 +156,13 @@ defmodule BezgelorWorld.Why.ObjectiveTest do
       assert {:error, :no_step} = Objective.explain(id, 9, snap(), opts(1, []))
       assert :error = Objective.explain(999_999_999, nil, snap(), opts(1, []))
     end
+
+    test "an equip step says which item to equip (Celestion Mining Expedition 9031, \"Equip the $(item=12631)\")" do
+      {:ok, r} = Objective.explain(9031, 1, snap(%{log: in_progress(9031)}), opts(1, []))
+      step = first_step(r)
+      assert step.counts =~ "It counts when you equip"
+      refute step.unknown
+    end
   end
 
   describe "the quest around the steps" do

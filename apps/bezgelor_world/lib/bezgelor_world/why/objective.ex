@@ -273,6 +273,9 @@ defmodule BezgelorWorld.Why.Objective do
       item = Info.collect_item(o) ->
         {"It counts #{Item.name(item) || "an item"} in your bags.", false}
 
+      item = ObjectiveRules.equip_item(o) ->
+        {"It counts when you equip #{Item.name(item) || "the item it names"}.", false}
+
       zone = ObjectiveRules.destination_zone(o) ->
         {"It counts when you arrive in #{zone_name(zone)}.", false}
 
