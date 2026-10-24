@@ -5052,24 +5052,27 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp path_mission(s, m), do: Clock.within(:side, fn -> path_mission_untimed(s, m) end)
 
   defp path_mission_untimed(s, m) do
-    s = give_up(s, {:path, m.id})
     type = m.pathMissionTypeEnum
     before = path_completed?(s, m.id)
     s = %{s | report: Report.count(s.report, :path_missions_tried)}
 
     s =
       case type do
+        # A holdout is retried (holdout_attempts/2): a FailDeath leaves its mission open, so
+        # give_up waits for the last attempt.
         0 ->
-          holdout(s, m)
+          holdout_attempts(s, m)
 
         t when t in [4, 7] ->
-          path_kill(s, m)
+          s |> give_up({:path, m.id}) |> path_kill(m)
 
         t when t in [5, 6, 17] ->
-          path_activate(s, m)
+          s |> give_up({:path, m.id}) |> path_activate(m)
 
         _ ->
-          blocker(s, :path_mission_unsupported,
+          s
+          |> give_up({:path, m.id})
+          |> blocker(:path_mission_unsupported,
             detail: "path mission #{m.id} type #{type}: the bot doesn't drive this type"
           )
       end
@@ -5079,12 +5082,52 @@ defmodule BezgelorWorld.DayOne.Bot do
         %{s | report: Report.count(s.report, :path_missions_completed)}
 
       type in [0, 4, 5, 6, 7, 17] ->
-        blocker(s, :path_mission_stuck,
+        s
+        |> give_up({:path, m.id})
+        |> blocker(:path_mission_stuck,
           detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed"
         )
 
       true ->
         s
+    end
+  end
+
+  # A Soldier holdout gets three attempts (1261, 1356, 1361 Dominion; 33, 34, 156 Exile): its
+  # result code is read (PlayerPathSoldierResult 9 Success; anything else is a failure the beacon
+  # can be pressed for again while the mission is open). Before each retry the bot wakes, rests and
+  # walks back to the beacon; every attempt is noted.
+  @holdout_attempts 3
+
+  defp holdout_attempts(s, m) do
+    Enum.reduce_while(1..@holdout_attempts, s, fn attempt, s ->
+      cond do
+        path_completed?(s, m.id) ->
+          {:halt, s}
+
+        true ->
+          s = if attempt == 1, do: s, else: prepare_holdout_retry(s, m)
+          {s, result} = holdout(s, m)
+          s = note(s, "holdout #{m.id} attempt #{attempt}: #{holdout_result(result)}")
+
+          if holdout_result(result) in [:success, :completed] or path_completed?(s, m.id),
+            do: {:halt, s},
+            else: {:cont, s}
+      end
+    end)
+  end
+
+  defp holdout_result(:success), do: :success
+  defp holdout_result({:failed, reason}), do: {:failed, reason}
+  defp holdout_result(other), do: other
+
+  # Before another attempt: wake, rest up, and walk back to the mission's start.
+  defp prepare_holdout_retry(s, m) do
+    s = s |> await_alive() |> rest_up()
+
+    case BezgelorData.Paths.holdout(m.id) do
+      %{location: %{position: pos}} -> travel(s, s.world, pos)
+      _ -> s
     end
   end
 
@@ -5154,6 +5197,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Soldier holdout: activate its beacon, fight the waves until it ends.
+  # Returns `{s, result}`: `:success` when the server ends the holdout with
+  # PlayerPathSoldierResult 9, `{:failed, reason}` for any other result, and
+  # `:no_beacon` / `:not_started` / `:no_data` when it could not run.
   defp holdout(s, m) do
     case BezgelorData.Paths.holdout(m.id) do
       %{beacons: beacons, location: %{position: pos}} = h ->
@@ -5161,10 +5207,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
         case nearest_any(s, beacons, 80.0) do
           nil ->
-            blocker(s, :no_spawn,
+            {blocker(s, :no_spawn,
               detail:
                 "holdout #{m.id}: no beacon #{inspect(beacons)} near #{inspect(round_pos(pos))}"
-            )
+            ), :no_beacon}
 
           beacon ->
             # Heal first, as a person would: the first wave comes seconds after the press,
@@ -5177,10 +5223,10 @@ defmodule BezgelorWorld.DayOne.Bot do
               await_since(s, since, &match?({:server_path_soldier_holdout_status, _}, &1), 15_000)
 
             if status == nil do
-              blocker(s, :holdout_not_started,
-                detail:
-                  "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus"
-              )
+              {blocker(s, :holdout_not_started,
+                 detail:
+                   "holdout #{m.id}: activating beacon #{beacon.entity.creature_id} sent no ServerPathSoldierHoldoutStatus"
+               ), :not_started}
             else
               attackers =
                 Enum.uniq(
@@ -5199,7 +5245,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         end
 
       _ ->
-        blocker(s, :path_mission_unsupported, detail: "holdout #{m.id}: no holdout data")
+        {blocker(s, :path_mission_unsupported, detail: "holdout #{m.id}: no holdout data"), :no_data}
     end
   end
 
@@ -5237,15 +5283,19 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = %{s | report: Report.count(s.report, :holdouts_ended)}
 
         # PlayerPathSoldierResult: Success 9; 1 FailTimeOut, 2 FailDefenceDeath, 5 FailLeaveArea, 6 FailDeath ...
-        note(
-          s,
-          "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths"
-        )
+        s =
+          note(
+            s,
+            "holdout at #{inspect(round_pos(pos))} ended: PlayerPathSoldierResult #{reason} after #{waves} waves, #{deaths} participant deaths"
+          )
+
+        # The result decides a retry (holdout_attempts/2): only Success 9 is done with it.
+        {s, if(reason == 9, do: :success, else: {:failed, reason})}
 
       now_ms() > deadline ->
-        blocker(s, :holdout_not_finished,
-          detail: "holdout at #{inspect(round_pos(pos))} didn't end"
-        )
+        {blocker(s, :holdout_not_finished,
+           detail: "holdout at #{inspect(round_pos(pos))} didn't end"
+         ), :timed_out}
 
       true ->
         # Heal up between waves (revision 7: fewer deaths in a holdout).
