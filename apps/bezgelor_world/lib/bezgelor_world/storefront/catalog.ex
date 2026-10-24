@@ -61,7 +61,10 @@ defmodule BezgelorWorld.Storefront.Catalog do
     {60, 0, "Account", "Upgrades that apply to your whole account."},
     {61, 60, "Account Upgrades", "Slots, unlocks and conveniences."},
     {62, 60, "Services and Tokens", "Service tokens, renames, transfers and boosts."},
-    {70, 0, "Fun and Utility", "Toys, bags and other helpful things."}
+    {70, 0, "Fun and Utility", "Toys, bags and other helpful things."},
+    # The home page (`Storefront.Featured`). Parent 0 on the wire too (see wire_parent_id/1):
+    # the client lists no navigation entry for it.
+    {@featured_category, 0, "Featured Items", "A few of the best-value offers in the store."}
   ]
 
   # Item2 type_id => {kind, category id}. The type ids are the client's (the survey of the
@@ -146,6 +149,18 @@ defmodule BezgelorWorld.Storefront.Catalog do
   @spec root_category_id() :: pos_integer()
   def root_category_id,
     do: Application.get_env(:bezgelor_world, :storefront_root_category, @root_category)
+
+  @doc """
+  The parent id a category carries on the wire. A top-level category is under the client's root
+  (`root_category_id/0`, 26). The featured category keeps 0: the client's navigation tree
+  (`GetCategoryTree`) lists only categories under the root and the children of those, so a
+  category under 0 never becomes a second tab next to the client's own Featured button. It is
+  still a category the client knows, which is what the groups' `categories` need.
+  """
+  @spec wire_parent_id(map()) :: non_neg_integer()
+  def wire_parent_id(%{id: @featured_category}), do: 0
+  def wire_parent_id(%{parent_id: 0}), do: root_category_id()
+  def wire_parent_id(%{parent_id: parent}), do: parent
 
   @doc "The client's featured category (the store's home page grid): 76 (77 on a PTR client)."
   @spec featured_category_id() :: pos_integer()

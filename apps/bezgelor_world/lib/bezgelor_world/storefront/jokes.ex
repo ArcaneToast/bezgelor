@@ -171,7 +171,7 @@ defmodule BezgelorWorld.Storefront.Jokes do
         category_id: @category_id,
         quality: nil,
         premium_price: premium,
-        alternative_price: Pricing.alternative(premium),
+        alternative_price: Pricing.joke_alternative(premium),
         display_info_id: 0,
         display_flags: 0,
         items: [%{account_item_id: grant, amount: 1}]

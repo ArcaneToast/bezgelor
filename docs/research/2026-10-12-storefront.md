@@ -300,3 +300,28 @@ Account (your purchases).
 
 Report: missing or stuck windows, "Unhandled network message" lines in the client log, server log lines starting
 `[Store]`, `[RewardTrack]`, `[DailyLogin]`, `[TwoStep]`.
+
+## Featured Items: what the client does with category 76 (2026-10-24)
+
+The live client showed every category with offers, and the store's "Featured Items" page empty. The home page
+is not a category tree entry: the client's own Featured button (`wndNavPrimaryHome`) calls `ShowFeatured`, and the
+page's groups come from one call. Sources: the client's Lua (`Storefront.lua`, from the owner's `wildstar-re`
+extract of the add-on) and the decompiled client (`re/ghidra/decomp`, names as Ghidra gives them).
+
+| Question | Answer | Where | Label |
+|---|---|---|---|
+| Which call fills the page | `SetupFeatured` (Lua 1328-1414) calls `StorefrontLib.GetOfferGroupsForCategory(StorefrontLib.GetFeaturedCategoryId(), {}, 0)` and passes the list to `SetupItemGrid` (Lua 1137). The banners come from `GetBanners` and are separate. | `Storefront.lua` 1410-1411 | reference |
+| Where the id 76 comes from | `GetFeaturedCategoryId` is a C++ wrapper over a GameFormula value (`0x1404f1a30`, formula 1320, 77 on a PTR). Taken from the 2026-10-12 notes; this session did not re-run that lookup. | `0x1404f1a30` | reference (earlier note), not re-derived |
+| Is the category needed in the categories message | Yes. `GetOfferGroupsForCategory` binary-searches the categories by id (`0x1404ebe50`, the `DAT_140c65908` category array); an id that is not there gives an empty list. The offers handler attaches a group to a category only when the id is in the categories message, and skips the id silently otherwise. | `0x1404ebe50`, `0x14044b750` (second loop) | reference |
+| Parent id and the duplicate tab | The navigation (`GetCategoryTree`, `0x1404eae60`) lists categories whose parent is 26 (51 on PTR, `0x33`), and their children. Children are built only for those top-level categories (`0x14044cff0`), two levels deep. A category under parent 0 is in no list, so it never becomes a second tab. Our wire parent for 76 is 0 (not the root), set in `Catalog.wire_parent_id/1`. The `visible` bit only matters to the navigation (`bDisplayable`, Lua 959). | `0x1404eae60`, `0x14044cff0`, `Storefront.lua` 949-988, 2456 | reference |
+| Size limit or ordering | No size limit on the page (it lists whatever the category holds). Order: the page sorts with a comparator chosen by the Lua sort table. With an empty table (`{}`) the comparator is `0x140450ad0`, which compares the group's index in the sort category; with that key 0 it returns "equal", so the page keeps the order the groups arrived in (ours: ascending group id). Derived from the comparator, not run. | `0x1404ebe50` (sort at the end), `0x1404f4660`, `0x140450ad0` | derived |
+| Display-flag filter | The mask comes from the add-on's saved filter (`FUN_1400f26a0(addon+0x180, 3, 0xf)`), default 0xf, which is no filter (`0x140450000` runs only when the mask is not 0xf). So the Lua flag argument (0) is not what filters, and the page is not filtered by Recommended / Popular / New by default. A player who set a flag filter on a category page may see it on Featured too (not checked). | `0x1404ebe50` (around 0x1404ec4cd), `0x140450000` | derived; the saved-filter interaction not checked |
+| Tier filter | Applies only when the premium system (`game+0x1708`) is 1: a group whose offers are all above the account tier is dropped. We send tier 0. | `0x1404ebe50` | reference |
+
+**What we attach (Storefront.Featured, designed).** One cheapest active offer of each of ten kinds (mount, pet, dye bag, costume kit, toy, title, mount flair, boost, costume piece, dye), plus the two lowest-id jokes while the joke switch is on. Each page offer names `{76, position}` after its own `{category, index}`; the category 76 is sent in the categories message with parent 0. The client's sort then keeps this order (derived above).
+
+**What the code proves here.** The tests check the selection (one per kind, stable, bounded, jokes only when on), the wire (the category is sent, parent 0 and not a top-level entry, the page's groups name 76 at positions 1..n), and that the client's own reader (`ClientOracle`, unicorn) accepts the categories and every offer packet, with two categories in a group. The client's attach loop and the group lookup were not emulated: that needs a harness like `store_sweep_probe.py` for the offers handler (malloc, vector insert, std::map insert, the binary search), which this change did not build.
+
+**Not verified without a live client.** That the Featured page now shows the offers in the owner's client. Whether the saved display-flag filter applies to the page. The client's premium system value and tier. The client's order for the page (derived, not run).
+
+**One-line experiment for the owner (if the page is still empty).** Open the store, go to Featured Items, and send `/c store info <offer id>` for any page offer (or check the categories the catalog sent: the categories message should list 76 "Featured Items" with parent 0). If 76 is listed and the page is still empty, the next suspect is the saved display-flag filter: clear any Recommended / Popular / New filter on another category page and reopen the store.

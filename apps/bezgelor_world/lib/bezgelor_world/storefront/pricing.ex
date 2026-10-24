@@ -85,23 +85,27 @@ defmodule BezgelorWorld.Storefront.Pricing do
   }
 
   # The joke "Play to Win" offers of the testing server (`Storefront.Jokes`), in premium coins:
-  # ludicrous on purpose. Every price stays below 2^24 so the float32 on the wire carries it exactly.
+  # ludicrous on purpose, but short enough for the store's text area (at most 5 digits). Every
+  # price stays below 2^24 so the float32 on the wire carries it exactly.
   @joke %{
-    unfair_advantage: 1_499_999,
-    never_die: 2_999_999,
-    raid_as_one: 3_999_999,
-    pay_to_skip: 499_999,
-    bigger_numbers: 999_999,
-    loot_magnet: 749_999,
-    instant_gratification: 4_999_999,
-    whale_pass: 9_999_999,
-    win_button: 7_777_777,
-    cooldown_remover: 2_500_000,
-    premium_oxygen: 1_234_567,
-    skill_issue_fix: 666_666
+    unfair_advantage: 14_999,
+    never_die: 29_999,
+    raid_as_one: 39_999,
+    pay_to_skip: 4_999,
+    bigger_numbers: 9_999,
+    loot_magnet: 7_499,
+    instant_gratification: 49_999,
+    whale_pass: 99_999,
+    win_button: 77_777,
+    cooldown_remover: 25_000,
+    premium_oxygen: 12_345,
+    skill_issue_fix: 6_666
   }
 
   @omnibits_per_premium 100
+
+  # A joke's Omnibit price is its premium price times this (not 100): the largest is 999,990.
+  @joke_omnibits_per_premium 10
 
   @doc "Omnibits one premium coin is worth in the store (designed)."
   def omnibits_per_premium, do: @omnibits_per_premium
@@ -151,6 +155,10 @@ defmodule BezgelorWorld.Storefront.Pricing do
   @doc "The Omnibit price for a premium price."
   @spec alternative(non_neg_integer()) :: non_neg_integer()
   def alternative(premium), do: premium * @omnibits_per_premium
+
+  @doc "Omnibit price of a joke offer: its premium price times 10 (joke only, six digits at most)."
+  @spec joke_alternative(non_neg_integer()) :: non_neg_integer()
+  def joke_alternative(premium), do: premium * @joke_omnibits_per_premium
 
   defp quality_factor(q) when q in [nil, 0, 1, 2, 3], do: 1.0
   defp quality_factor(4), do: 1.5

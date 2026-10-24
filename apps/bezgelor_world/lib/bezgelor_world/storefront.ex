@@ -39,7 +39,7 @@ defmodule BezgelorWorld.Storefront do
   alias BezgelorProtocol.Packets.World
   alias BezgelorWorld.Account.{Currencies, Delivery}
   alias BezgelorWorld.Rewards
-  alias BezgelorWorld.Storefront.{Catalog, Mode}
+  alias BezgelorWorld.Storefront.{Catalog, Featured, Mode}
 
   require Logger
 
@@ -139,7 +139,15 @@ defmodule BezgelorWorld.Storefront do
   def catalog_packets do
     %{categories: categories, offers: offers} = catalog()
     active = Enum.filter(offers, & &1.active)
-    used = MapSet.new(active, & &1.category_id)
+    # The Featured Items page: its offers also name the featured category (the client attaches a
+    # group to a category only when that category is in the categories message).
+    featured = Featured.select(active)
+    featured_index = featured |> Enum.with_index(1) |> Map.new(fn {o, i} -> {o.id, i} end)
+
+    used =
+      if featured == [],
+        do: MapSet.new(active, & &1.category_id),
+        else: MapSet.new([Catalog.featured_category_id() | Enum.map(active, & &1.category_id)])
 
     visible_parents =
       for c <- categories, c.parent_id != 0, c.id in used, into: MapSet.new(), do: c.parent_id
@@ -152,8 +160,7 @@ defmodule BezgelorWorld.Storefront do
               name: c.name,
               description: c.description,
               category_id: c.id,
-              parent_category_id:
-                if(c.parent_id == 0, do: Catalog.root_category_id(), else: c.parent_id),
+              parent_category_id: Catalog.wire_parent_id(c),
               index: c.index,
               visible: c.id in used or c.id in visible_parents
             }
@@ -174,7 +181,12 @@ defmodule BezgelorWorld.Storefront do
           display_flags: offer.display_flags,
           display_info_override: offer.display_info_id,
           offers: [wire_offer(offer, expires_at)],
-          categories: [{offer.category_id, Map.fetch!(index, offer.id)}]
+          categories:
+            [{offer.category_id, Map.fetch!(index, offer.id)}] ++
+              case Map.fetch(featured_index, offer.id) do
+                {:ok, position} -> [{Catalog.featured_category_id(), position}]
+                :error -> []
+              end
         }
       end
 

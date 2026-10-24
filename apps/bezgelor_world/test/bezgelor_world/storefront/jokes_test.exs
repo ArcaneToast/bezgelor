@@ -79,6 +79,27 @@ defmodule BezgelorWorld.Storefront.JokesTest do
     MapSet.new(catalog_groups(), & &1.id)
   end
 
+  # The joke offers on the Featured Items page (category 76), in packet order.
+  defp featured_jokes do
+    featured = BezgelorWorld.Storefront.Catalog.featured_category_id()
+
+    for %BezgelorProtocol.Packets.World.ServerStoreOffers{offer_groups: groups} <- Shop.catalog_packets(),
+        group <- groups,
+        {^featured, _} <- group.categories,
+        group.id in Jokes.ids(),
+        do: group.id
+  end
+
+  describe "the Featured Items page" do
+    test "the two lowest-id jokes are on the page only while the switch is on" do
+      Application.delete_env(:bezgelor_world, :storefront_jokes)
+      assert featured_jokes() == []
+
+      jokes_on()
+      assert featured_jokes() == [900_001, 900_002]
+    end
+  end
+
   describe "the switch" do
     test "is off by default: no joke category, no joke offer, a joke id is unknown" do
       Application.delete_env(:bezgelor_world, :storefront_jokes)
@@ -111,9 +132,11 @@ defmodule BezgelorWorld.Storefront.JokesTest do
         # no AccountItem has a joke's id (the real offers carry theirs, 15 bits at most)
         assert Store.get_account_item(o.id) == :error
         assert o.category_id == Jokes.category_id()
-        # ludicrous, and exact in the wire's float32
-        assert o.premium_price >= 100_000 and o.premium_price < 16_777_216
-        assert o.alternative_price == Pricing.alternative(o.premium_price)
+        # ludicrous, but at most five digits, so the store's text area fits them; the Omnibit price
+        # (10 times the premium, not 100) at most six digits; both exact in the wire's float32
+        assert o.premium_price >= 4_000 and o.premium_price <= 99_999
+        assert o.alternative_price == Pricing.joke_alternative(o.premium_price)
+        assert o.alternative_price <= 999_999
         # the text names the real thing it grants
         assert [%{account_item_id: grant, amount: 1}] = o.items
         {:ok, entry} = Store.get_account_item(grant)
@@ -132,7 +155,8 @@ defmodule BezgelorWorld.Storefront.JokesTest do
       assert root == Catalog.root_category_id()
 
       whale = Enum.find(groups, &(&1.name == "Whale Pass"))
-      assert [%{name: "Whale Pass", description: text, price_premium: 9_999_999.0}] = whale.offers
+      assert [%{name: "Whale Pass", description: text, price_premium: 99_999.0, price_alternative: 999_990.0}] =
+               whale.offers
       assert text =~ "Includes:"
     end
 
@@ -220,7 +244,18 @@ defmodule BezgelorWorld.Storefront.JokesTest do
     end
 
     test "an Omnibit price above 2^24 passes as the float32 the client saw", %{ctx: ctx} do
+      # Joke Omnibit prices are 10 times the premium price (at most 999,990), under 2^24, so a
+      # staff price sets one above it.
       offer = Enum.find(jokes(), &(&1.name == "Whale Pass"))
+
+      {:ok, _} =
+        Storefront.put_setting(
+          offer.id,
+          %{premium_price: offer.premium_price, alternative_price: 33_554_433},
+          "test"
+        )
+
+      offer = Shop.offer(offer.id)
       assert offer.alternative_price > 16_777_216
       {:ok, _, _} = Currencies.grant(ctx.account_id, @omnibits, offer.alternative_price, "gm")
 

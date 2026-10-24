@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
   alias BezgelorProtocol.Packets.World
   alias BezgelorWorld.Account.Currencies
   alias BezgelorWorld.Storefront, as: Shop
-  alias BezgelorWorld.Storefront.{Catalog, Mode}
+  alias BezgelorWorld.Storefront.{Catalog, Featured, Mode}
 
   @protobucks 11
   @omnibits 6
@@ -265,7 +265,9 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
       refute Enum.any?(groups, &(&1.id == offer.id))
       assert length(groups) == Shop.active_count()
       assert Enum.any?(categories, &(&1.category_id == 31 and &1.visible))
-      assert Enum.all?(groups, fn g -> match?([{_cat, i}] when i > 0, g.categories) end)
+      # its own category, and the featured one only for the page's offers
+      assert Enum.all?(groups, fn g -> match?([{_cat, i} | _] when i > 0, g.categories) end)
+      assert Enum.all?(groups, &(length(&1.categories) <= 2))
     end
 
     test "the purchase history lists the account's purchases", %{ctx: ctx, offer: offer} do
@@ -320,10 +322,47 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
            ]
 
     assert Enum.any?(top, & &1.visible)
-    refute Enum.any?(categories, &(&1.parent_category_id == 0))
+    # The featured category is the one exception: parent 0, so no tab (see Catalog.wire_parent_id/1).
+    assert Enum.map(Enum.filter(categories, &(&1.parent_category_id == 0)), & &1.category_id) ==
+             [Catalog.featured_category_id()]
+
     # Every other category's parent is a category we send.
-    for c <- categories, c.parent_category_id != 26, do: assert(c.parent_category_id in ids)
+    for c <- categories, c.parent_category_id not in [0, 26], do: assert(c.parent_category_id in ids)
     refute 26 in ids
+  end
+
+  describe "the Featured Items page (category 76)" do
+    test "the category is sent, named for the page, and kept out of the navigation" do
+      [%World.ServerStoreCategories{categories: categories} | _] = Shop.catalog_packets()
+      [featured] = Enum.filter(categories, &(&1.category_id == Catalog.featured_category_id()))
+
+      assert featured.name == "Featured Items"
+      assert featured.parent_category_id == 0
+      assert featured.visible
+    end
+
+    test "the page's offers also name the featured category, at 1-based positions in page order" do
+      featured_id = Catalog.featured_category_id()
+      groups = for %World.ServerStoreOffers{offer_groups: gs} <- Shop.catalog_packets(), group <- gs, do: group
+
+      page = for g <- groups, {^featured_id, pos} <- g.categories, do: {g.id, pos}
+      assert length(page) in 8..12
+      assert Enum.sort(Enum.map(page, &elem(&1, 1))) == Enum.to_list(1..length(page))
+
+      # the page is Featured.select over the active offers, in its order
+      expected = Featured.select(Enum.filter(Shop.catalog().offers, & &1.active))
+      assert Enum.map(Enum.sort_by(page, &elem(&1, 1)), &elem(&1, 0)) == Enum.map(expected, & &1.id)
+
+      # every group keeps its own category first; the featured one is added only to the page's offers
+      page_ids = Enum.map(page, &elem(&1, 0))
+
+      for g <- groups do
+        assert [{_own, own_index} | rest] = g.categories
+        assert own_index > 0
+        assert Enum.all?(rest, &match?({^featured_id, _}, &1))
+        assert length(rest) == if(g.id in page_ids, do: 1, else: 0)
+      end
+    end
   end
 
   # Bug report 4, second cause: the client's catalog sweep (0x14044e0d0, armed by the finalise) erases

@@ -6171,7 +6171,8 @@ rules**; everything below is ours.
   parent is 26 (51 when the client runs as a PTR, `GetIsPTR`), and the store window
   shows "catalog unavailable" when that list is empty (`0x1404eae60`; Storefront.lua
   `BuildNavigation`). Category 26 itself is not sent. The featured page reads category
-  76 (77 on a PTR; GameFormula 1320), which has no offers yet (#134). Why: bug report 3,
+  76 (77 on a PTR; GameFormula 1320), which now lists the Featured Items offers (see
+  "Featured Items" below; #134). Why: bug report 3,
   the store opened with that error. Where: `Storefront.catalog_packets/0`,
   `Storefront.Catalog.root_category_id/0`, config `storefront_root_category` (51 for a
   PTR client). Status: client rule (decoded); the live client assumed.
@@ -6180,6 +6181,22 @@ rules**; everything below is ours.
   Costume Kits 42, Titles 43, Disguises 44, Housing 50-53, Account 60-62, Fun and
   Utility 70); an offer's kind comes from its Item2 type id. Where:
   `Storefront.Catalog` (`@categories`, `@type_kinds`). Status: designed.
+- **Featured Items (category 76, the client's home page): one cheapest active offer of each
+  of ten kinds** (mount, pet, dye bag, costume kit, toy, title, mount flair, boost, costume
+  piece, dye, in that page order; the lowest premium price, then the lowest id), plus on the
+  testing server the two lowest-id joke offers while the joke switch is on. At most twelve.
+  The client reads the page with `GetOfferGroupsForCategory(76, {}, 0)`, so the category is
+  sent in the categories message (the client attaches a group to a category only when the
+  category is there) and each page offer names `{76, position}` next to its own category.
+  The category keeps parent 0 on the wire, not the root 26, so the navigation tree never lists
+  it as a second tab. Why: the page showed nothing (its category had no offers; the client's
+  own Featured button shows the home page). Where: `Storefront.Featured`,
+  `Storefront.catalog_packets/0`, `Storefront.Catalog.wire_parent_id/1`. Status: designed
+  (selection); client rule decoded (`docs/research/2026-10-12-storefront.md`, "Featured
+  Items"); live client not yet checked.
+- **Featured Items selection: cheapest by the current premium price**, so a staff price
+  change can move an offer on or off the page; an offer switched off is never on it.
+  Status: designed.
 - **Base premium price by kind**: mount 18, mount flair 4, pet 8, costume piece 3,
   weapon 4, costume kit 9, dye 2, dye bag 5, title 4, house 30, remodel 6, FABkit 8,
   decor 2, decor bag 6, disguise 5, toy 6, boost 10, bag 5, lockbox key 2, other 4.
@@ -6256,15 +6273,23 @@ rules**; everything below is ours.
   tokens or Fortune Coins. Every description ends "Includes: <the real item's name>."
   No new game effect. Not giftable; no Cosmic Reward Points (2 per coin of a joke price
   would fill every Cosmic Rewards tier). Status: joke, testing only.
-- **Prices 499,999 to 9,999,999 premium coins** (Omnibits 100 times that), the same
-  mechanism as the designed prices (`Pricing.joke/1`), so staff can override them on the
-  portal and free mode shows them as 0. All below 2^24, exact in float32. Where:
-  `Storefront.Pricing` (`@joke`). Status: joke, testing only.
+- **Prices 4,999 to 99,999 premium coins**, at most five digits so they fit the store's text
+  area (Unfair Advantage 14,999; Never Die 29,999; Raid as One 39,999; Pay to Skip 4,999;
+  Bigger Numbers 9,999; Loot Magnet 7,499; Instant Gratification 49,999; Whale Pass 99,999;
+  Win Button 77,777; Cooldown Remover 25,000; Premium Oxygen 12,345; Skill Issue Fix 6,666).
+  **Omnibits 10 times the premium price** (`Pricing.joke_alternative/1`; the real offers keep
+  100 times), so the largest is 999,990 (six digits). Same mechanism as the designed prices
+  (`Pricing.joke/1`): staff can override them on the portal, and free mode shows them as 0.
+  All below 2^24, exact in float32. Where: `Storefront.Pricing` (`@joke`). Status: joke, testing
+  only.
+- **`/c store coins` default** (10,000,000 Protobucks when no amount is given; the limit is
+  unchanged) buys the dearest joke, Whale Pass at 99,999, 100 times over. The Omnibit prices are
+  not topped up by this command. Status: designed, testing only.
 - **Ids**: offers 900,001 to 900,999 are reserved for jokes (real offers carry their
   AccountItem id, at most 32,767); the category is 900 (a purchase sends its category in
   14 bits). Where: `Storefront.Jokes`. Status: designed.
 - **`/c store coins [amount]`** adds the store's first premium currency (Protobucks) to
-  the caller's own account, 10,000,000 at most per call (the default); a tester form
+  the caller's own account, 10,000,000 at most per call (the default; see the joke prices above); a tester form
   (`tester.tools`), audited like the others, also the Field Kit op `store.coins`. It
   answers only on a node that is not production. Where: `Storefront.Commands`. Status:
   designed, testing only.

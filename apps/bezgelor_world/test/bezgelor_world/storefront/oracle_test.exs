@@ -26,6 +26,26 @@ defmodule BezgelorWorld.Storefront.OracleTest do
              )
   end
 
+  # The Featured Items page: the client attaches a group to a category only when the category is
+  # in the categories message (0x14044b750), so the categories packet names 76 and the page's groups
+  # carry a second {76, position} entry. The client's reader must take both shapes.
+  test "the featured category and the groups that name it are read by the client" do
+    featured = Storefront.Catalog.featured_category_id()
+    [%ServerStoreCategories{categories: cats} = categories | rest] = Storefront.catalog_packets()
+
+    assert [%{parent_category_id: 0, visible: true}] = Enum.filter(cats, &(&1.category_id == featured))
+    assert :ok = ClientOracle.accepts?(:server_store_categories, ClientOracle.encode(ServerStoreCategories, categories))
+
+    groups = for %ServerStoreOffers{offer_groups: gs} <- rest, group <- gs, do: group
+    page = Enum.filter(groups, &Enum.any?(&1.categories, fn {cat, _} -> cat == featured end))
+    assert length(page) in 8..12
+    assert Enum.any?(page, &(length(&1.categories) == 2))
+
+    for %ServerStoreOffers{} = packet <- rest do
+      assert :ok = ClientOracle.accepts?(:server_store_offers, ClientOracle.encode(ServerStoreOffers, packet))
+    end
+  end
+
   test "every packet of the offer list, in paid and in free mode" do
     for mode <- [:paid, :free] do
       BezgelorWorld.Storefront.Mode.put(mode)

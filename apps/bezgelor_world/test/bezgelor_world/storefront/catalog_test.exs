@@ -58,11 +58,12 @@ defmodule BezgelorWorld.Storefront.CatalogTest do
     assert Pricing.currency_bundle(9, 140) == 14
   end
 
-  test "joke prices (testing only) are ludicrous and exact in the wire's float32" do
+  test "joke prices (testing only) are ludicrous, at most five digits, and exact in the wire's float32" do
     prices = Enum.map(Pricing.jokes(), &Pricing.joke/1)
     assert length(prices) in 8..12
-    assert Enum.all?(prices, &(&1 >= 100_000 and &1 < 16_777_216))
+    assert Enum.all?(prices, &(&1 >= 4_000 and &1 <= 99_999))
     assert Pricing.joke(:whale_pass) == Enum.max(prices)
+    assert Enum.all?(Pricing.jokes(), &(Pricing.joke_alternative(Pricing.joke(&1)) <= 999_999))
   end
 
   test "text markup of the client is removed from names" do
