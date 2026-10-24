@@ -139,17 +139,21 @@ defmodule BezgelorWorld.E2E.StoreSessionTest do
     Catalog.offers() |> Enum.filter(&(&1.kind == :dye)) |> Enum.min_by(&{&1.premium_price, &1.id})
   end
 
-  test "the catalog is sent at the character list", ctx do
-    # The whole offer list is too long for the oracle's instruction budget (10M); a real
-    # slice of it is oracle-checked in Storefront.OracleTest.
-    client = ctx |> log_in() |> TestClient.skip_oracle([:server_store_offers])
+  test "the catalog is sent at the character list, the offers in packets the client accepts", ctx do
+    # The client drops a message over 131,070 bytes (the default limit of a message without an entry
+    # in its size table; ServerStoreOffers has none) and the catalog is 560 KB, so it comes in
+    # packets of at most 20 groups. The oracle checks every one of them.
+    client = log_in(ctx)
     client = TestClient.send_packet(client, :client_storefront_request_catalog, <<0::16>>)
     {client, categories} = TestClient.expect(client, :server_store_categories)
-    {client, offers} = TestClient.expect(client, :server_store_offers)
     {client, _} = TestClient.expect(client, :server_store_finalise)
+    {client, inbox} = TestClient.collect(client, 0)
+    offers = for {:server_store_offers, payload} <- inbox, do: payload
 
     assert byte_size(categories) > 100
-    assert byte_size(offers) > 50_000
+    assert length(offers) > 50
+    assert Enum.all?(offers, &(byte_size(&1) <= 60_000))
+    assert offers |> Enum.map(&byte_size/1) |> Enum.sum() > 50_000
     TestClient.close(client)
   end
 

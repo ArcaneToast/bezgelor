@@ -65,6 +65,62 @@ defmodule BezgelorProtocol.Packets.World.ServerStoreOffers do
 
   @type t :: %__MODULE__{offer_groups: [group()]}
 
+  # The client drops a message whose size is over its per-message limit. The limit comes from a
+  # table in the client (`0x140335ec0`, table at `0x140c1f210`); a message without an entry gets
+  # 0x1FFFE bytes, and ServerStoreOffers and ServerRealmEncrypted (the envelope every world
+  # message travels in) have none. The receive path (`0x140331990`) logs the message and skips it,
+  # so a catalog in one packet (560 KB) never reaches the store. Live sends 20 groups per packet
+  # (NexusForever's `GlobalStorefrontManager.SendStoreOffers` says so); the client appends the
+  # groups of every ServerStoreOffers it gets between the categories and the finalise.
+  @max_groups_per_packet 20
+  # About a third of the client's limit, which keeps the decoded data (about 1.7 times the wire
+  # size) far under the 2 x limit the client allows for it.
+  @max_packet_bytes 48_000
+
+  @doc "Groups per packet (Live's number) and bytes per packet that `split/1` stays within."
+  @spec limits() :: %{groups: pos_integer(), bytes: pos_integer()}
+  def limits, do: %{groups: @max_groups_per_packet, bytes: @max_packet_bytes}
+
+  @doc """
+  Split offer groups into packets the client accepts: at most 20 groups and `limits().bytes`
+  bytes each (a group over the byte limit by itself gets a packet of its own). An empty list
+  gives one empty packet. Send the packets in order, between the categories and the finalise.
+  """
+  @spec split([group()]) :: [t()]
+  def split([]), do: [%__MODULE__{offer_groups: []}]
+
+  def split(groups) do
+    groups
+    |> Enum.chunk_while(
+      {[], 0},
+      fn group, {acc, bytes} ->
+        size = group_size(group)
+
+        cond do
+          acc == [] ->
+            {:cont, {[group], size}}
+
+          length(acc) >= @max_groups_per_packet or bytes + size > @max_packet_bytes ->
+            {:cont, Enum.reverse(acc), {[group], size}}
+
+          true ->
+            {:cont, {[group | acc], bytes + size}}
+        end
+      end,
+      fn
+        {[], _} -> {:cont, []}
+        {acc, _} -> {:cont, Enum.reverse(acc), []}
+      end
+    )
+    |> Enum.map(&%__MODULE__{offer_groups: &1})
+  end
+
+  # Encoded size of one group in bytes (the format is bit-packed, so a packet is the 32-bit
+  # count plus its groups' bits; rounding each group up makes this a slight overestimate).
+  defp group_size(group) do
+    group |> write_group(PacketWriter.new()) |> PacketWriter.to_binary() |> byte_size()
+  end
+
   @impl true
   def opcode, do: :server_store_offers
 

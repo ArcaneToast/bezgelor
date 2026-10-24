@@ -54,6 +54,8 @@ defmodule BezgelorProtocol.Connection do
   @auth_message 0x97998A0
   @connection_type_world 11
   @connection_type_auth 3
+  # What the client accepts of a message that has no entry in its size table (most have none)
+  @client_default_message_limit 131_070
 
   defstruct [
     :socket,
@@ -571,6 +573,16 @@ defmodule BezgelorProtocol.Connection do
        ) do
     opcode_int = opcode
     stats_started = PacketStats.sent_start()
+
+    # The client skips a message over its size limit and says nothing to the player (the
+    # store showed no offers for this). Most messages have the default, 0x1FFFE bytes, and
+    # the envelope this goes out in is one of them (client 0x140335ec0, 0x140331990).
+    if byte_size(payload) > @client_default_message_limit * 0.75 do
+      Logger.warning(
+        "[#{server_name(conn_type)}] #{Opcode.name(opcode_int)} is #{byte_size(payload)} bytes; " <>
+          "the client drops a message over #{@client_default_message_limit} bytes: split it"
+      )
+    end
 
     # Build inner packet: opcode (16 bits) + payload
     inner =

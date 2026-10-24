@@ -27,6 +27,10 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
     {:ok, account: account, character: character, ctx: ctx, offer: offer}
   end
 
+  defp catalog_groups do
+    for %World.ServerStoreOffers{offer_groups: groups} <- Shop.catalog_packets(), group <- groups, do: group
+  end
+
   defp request(offer, overrides \\ %{}) do
     Map.merge(
       %{
@@ -158,8 +162,7 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
     test "prices show as 0, nothing is charged and the purchase is granted", %{ctx: ctx, offer: offer} do
       Mode.put(:free)
 
-      [_, %World.ServerStoreOffers{offer_groups: groups}, _] = Shop.catalog_packets()
-      group = Enum.find(groups, &(&1.id == offer.id))
+      group = Enum.find(catalog_groups(), &(&1.id == offer.id))
       [wire] = group.offers
       assert wire.price_premium == 0.0 and wire.price_alternative == 0.0
       assert Enum.all?(wire.currency_data, &(&1.price == 0.0))
@@ -254,8 +257,10 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
     test "categories, offers and finalise; switched off offers are left out", %{offer: offer} do
       {:ok, _} = Storefront.put_setting(offer.id, %{active: false}, "test")
 
-      [%World.ServerStoreCategories{categories: categories}, %World.ServerStoreOffers{offer_groups: groups}, %World.ServerStoreFinalise{}] =
-        Shop.catalog_packets()
+      [%World.ServerStoreCategories{categories: categories} | rest] = Shop.catalog_packets()
+      assert [%World.ServerStoreFinalise{} | offer_packets] = Enum.reverse(rest)
+      assert Enum.all?(offer_packets, &match?(%World.ServerStoreOffers{}, &1))
+      groups = Enum.flat_map(offer_packets, & &1.offer_groups)
 
       refute Enum.any?(groups, &(&1.id == offer.id))
       assert length(groups) == Shop.active_count()
@@ -272,6 +277,28 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
 
       assert name == offer.name
     end
+  end
+
+  # Bug report 4: every category showed and none had an offer. The client drops a message over
+  # its size limit; ServerStoreOffers (and the ServerRealmEncrypted envelope it travels in) has no
+  # entry in the client's size table, so the limit is the default 0x1FFFE = 131,070 bytes
+  # (0x140335ec0, used by the receive path 0x140331990). The whole list was one 560 KB packet.
+  test "the offers come in packets far under the client's per-message limit of 131,070 bytes" do
+    packets = for %World.ServerStoreOffers{} = p <- Shop.catalog_packets(), do: p
+
+    assert length(packets) > 50
+    assert Enum.sum(Enum.map(packets, &length(&1.offer_groups))) == Shop.active_count()
+
+    for packet <- packets do
+      {:ok, writer} = World.ServerStoreOffers.write(packet, BezgelorProtocol.PacketWriter.new())
+      size = writer |> BezgelorProtocol.PacketWriter.to_binary() |> byte_size()
+      assert length(packet.offer_groups) <= 20
+      assert size < 65_535
+    end
+
+    # categories first, finalise last, the offers between
+    assert [%World.ServerStoreCategories{} | rest] = Shop.catalog_packets()
+    assert %World.ServerStoreFinalise{} = List.last(rest)
   end
 
   # Bug report 3: the store window said the catalog was unavailable. The client's

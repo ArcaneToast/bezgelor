@@ -71,11 +71,12 @@ defmodule BezgelorWorld.Storefront.JokesTest do
   defp result(packets),
     do: Enum.find(packets, &match?(%World.ServerStorePurchaseOfferResult{}, &1))
 
-  defp packet_group_ids do
-    [_categories, %World.ServerStoreOffers{offer_groups: groups}, _finalise] =
-      Shop.catalog_packets()
+  defp catalog_groups do
+    for %World.ServerStoreOffers{offer_groups: groups} <- Shop.catalog_packets(), group <- groups, do: group
+  end
 
-    MapSet.new(groups, & &1.id)
+  defp packet_group_ids do
+    MapSet.new(catalog_groups(), & &1.id)
   end
 
   describe "the switch" do
@@ -122,11 +123,8 @@ defmodule BezgelorWorld.Storefront.JokesTest do
       assert offers |> Enum.map(& &1.name) |> Enum.uniq() |> length() == length(offers)
       assert Enum.all?(offers, &(&1.id in packet_group_ids()))
 
-      [
-        %World.ServerStoreCategories{categories: cats},
-        %World.ServerStoreOffers{offer_groups: groups},
-        _
-      ] = Shop.catalog_packets()
+      [%World.ServerStoreCategories{categories: cats} | _] = Shop.catalog_packets()
+      groups = catalog_groups()
 
       assert %{visible: true, parent_category_id: root} =
                Enum.find(cats, &(&1.category_id == Jokes.category_id()))

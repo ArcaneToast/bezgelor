@@ -33,8 +33,8 @@ from the 2,219 AccountItems: decor 544, mount flair 347, mounts 287, costume pie
 16, disguises 15, toys 15, FABkits 11, and a few others. Not sold: the 100 items only a reward track or
 the daily login hands out, the premium currencies, CREDD, tester and internal entitlements. Premium
 prices run 1 to 80 (median 5), Omnibits 100 times that. 997 offers have a preview model
-(`StoreDisplayInfo` with the same name). The whole offer list is 616 KB on the wire (one packet;
-`ServerStoreOffers`), sent at the character list and when the store opens.
+(`StoreDisplayInfo` with the same name). The whole offer list is 560 KB on the wire, in packets of at most 20 groups
+(`ServerStoreOffers.split/1`; see "Why the store showed no offers"), sent at the character list and when the store opens.
 
 **Modes** (`Storefront.Mode`). `:paid` (default): the premium currencies (Protobucks 11 and NCoin 7, offered
 at the same price because the client's C++ decides which is "premium") and service tokens exist only by
@@ -87,6 +87,33 @@ read once and multiplies kill, quest and event XP (not GM grants).
 
 **Fix on the way**: `NetworkItem` had no ItemUpdateReason for `:account_item`, so taking an account item
 that holds an Item2 into the bags crashed the connection; it is mapped now (and `:reward`).
+
+## Why the store showed no offers (2026-10-24)
+
+A live client showed every category and no offer in any of them. The server had built and sent the catalog
+(categories, one 560 KB `ServerStoreOffers`, finalise).
+
+**Cause (reference: the decompiled client).** The client skips a message that is longer than its per-message
+limit and goes on with the next one; the player sees nothing.
+
+| Fact | Where | Label |
+|---|---|---|
+| The receive path reads the message size and id, then compares the size with `maxSize(id)`; over it, it logs and skips the message (returns 8, moves the reader past it). | `0x140331990` | reference |
+| `maxSize(id)` is the first int of a 16-byte entry in a static table (`0x140c1f210`, 3,375 entries); an entry of 0 means `0x1FFFE` = 131,070 bytes. 208 entries have a value (500,000; 512,000; 1,048,576; 2,097,152; 3,000,000). Neither `ServerStoreOffers` (0x98B) nor `ServerRealmEncrypted` (0x3DC), the envelope every world message travels in, has one. | `0x140335ec0`, table bytes | reference |
+| The arena the message is decoded into is limited to twice that size. Our whole list decodes to about 930 KB. | `0x140331990`, `0x1403374e0` | reference |
+| Categories (1.7 KB) and finalise are small, so they arrive: the store knows every category and has no groups. | `0x14044b630` (message switch), `0x14044c170`, `0x14044b750` | reference |
+| Live splits the offers into packets of 20 groups; the client's handler appends the groups of every `ServerStoreOffers` it gets after the categories (the categories message clears the tables and arms the offers handler; finalise ends it). | NexusForever `GlobalStorefrontManager.SendStoreOffers`; handler `0x14044b750` | reference |
+| The client's own reader (the oracle) accepts the complete 560 KB payload: 2,073 groups, every bit consumed. So the layout was never the problem; only the size. The oracle does not check the size limit. | oracle run over the whole list | reference |
+
+**Fix.** `ServerStoreOffers.split/1` cuts the groups into packets of at most 20 groups and 48,000 bytes (a third
+of the limit; the decoded size is about 1.7 times the wire size, the client allows 2 times the limit);
+`Storefront.catalog_packets/0` sends categories, the offer packets in order, finalise. Every packet is checked by the
+client's reader in `Storefront.OracleTest`. The connection logs a warning for any message over 75 % of the default
+limit, because the client says nothing.
+
+**Not verified without a client:** that the store now shows the offers (the decompile and the emulated reader say it
+should); how the client treats about 105 packets in a row; whether the outer envelope or the inner message is the one
+checked (both are under the limit now either way).
 
 ## The joke store (testing only, 2026-10-24)
 
@@ -155,8 +182,8 @@ oracle for that one packet and `oracle_test` checks 15-group slices of the real 
 
 ## Open questions (need the client)
 
-1. Does the store open at all, and does the **616 KB offer list** load without a visible pause at the character
-   list? (If it does, the catalog can be split by category.)
+1. Does the store open at all, and does the offer list (about 105 packets) load without a visible pause at the
+   character list? (The single 560 KB packet this question was about is gone: the client dropped it.)
 2. Which currency is "premium" in the UI (Protobucks or NCoin)? Both are priced; the wallet shows the one the
    client picks, and the GM must grant that one.
 3. Is **0x098C** really the purchase result, **0x098A** the error, **0x082E** the history request and **0x098E**

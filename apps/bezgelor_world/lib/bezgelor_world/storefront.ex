@@ -128,8 +128,9 @@ defmodule BezgelorWorld.Storefront do
   # -- packets -----------------------------------------------------------------------------
 
   @doc """
-  The packets of a catalog request: categories, offers, finalise. Only active offers are
-  sent; a category that has no active offer in it or its children isn't visible.
+  The packets of a catalog request: categories, the offers (in packets of at most 20 groups),
+  finalise. Only active offers are sent; a category that has no active offer in it or its
+  children isn't visible.
   """
   @spec catalog_packets() :: [struct()]
   def catalog_packets do
@@ -173,7 +174,9 @@ defmodule BezgelorWorld.Storefront do
         }
       end
 
-    [categories_packet, %World.ServerStoreOffers{offer_groups: groups}, %World.ServerStoreFinalise{}]
+    # Many packets, not one: the client drops a message over its size limit (see
+    # `World.ServerStoreOffers.split/1`), and the whole list is 560 KB.
+    [categories_packet | World.ServerStoreOffers.split(groups)] ++ [%World.ServerStoreFinalise{}]
   end
 
   # 1-based position of each offer in its category (sorted by name).
