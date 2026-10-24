@@ -6198,6 +6198,14 @@ rules**; everything below is ours.
 - **Preview model**: an offer's `StoreDisplayInfo` is the row whose name text equals
   the item's name (about 990 of the offers match). Where: `Catalog.display_infos/0`.
   Status: derived.
+- **Offers end 14 days after the catalog is sent.** The client erases an offer whose
+  end time (the offer's u64 and a currency entry's last u64) is not in the future, so
+  0 empties the store; the timer that does it holds at most 24.8 days. One value for
+  the whole catalog. Where: `Storefront.offer_expiry/0`, config
+  `storefront_offer_lifetime_days` (env `STOREFRONT_OFFER_LIFETIME_DAYS`, cut to 24;
+  0 sends 0 to reproduce the empty store). Status: designed (the client's rule is
+  decoded; 14 is our choice, an offer list is gone from a client that stays up longer
+  until the next catalog request).
 - **New offers carry no display flags** (New, Recommended, Popular, Limited time);
   staff can set them per offer. Status: designed.
 

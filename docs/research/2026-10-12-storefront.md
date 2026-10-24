@@ -93,7 +93,7 @@ that holds an Item2 into the bags crashed the connection; it is mapped now (and 
 A live client showed every category and no offer in any of them. The server had built and sent the catalog
 (categories, one 560 KB `ServerStoreOffers`, finalise).
 
-**Cause (reference: the decompiled client).** The client skips a message that is longer than its per-message
+**First cause (reference: the decompiled client; the live client showed it was not the only one, see "second cause").** The client skips a message that is longer than its per-message
 limit and goes on with the next one; the player sees nothing.
 
 | Fact | Where | Label |
@@ -103,7 +103,7 @@ limit and goes on with the next one; the player sees nothing.
 | The arena the message is decoded into is limited to twice that size. Our whole list decodes to about 930 KB. | `0x140331990`, `0x1403374e0` | reference |
 | Categories (1.7 KB) and finalise are small, so they arrive: the store knows every category and has no groups. | `0x14044b630` (message switch), `0x14044c170`, `0x14044b750` | reference |
 | Live splits the offers into packets of 20 groups; the client's handler appends the groups of every `ServerStoreOffers` it gets after the categories (the categories message clears the tables and arms the offers handler; finalise ends it). | NexusForever `GlobalStorefrontManager.SendStoreOffers`; handler `0x14044b750` | reference |
-| The client's own reader (the oracle) accepts the complete 560 KB payload: 2,073 groups, every bit consumed. So the layout was never the problem; only the size. The oracle does not check the size limit. | oracle run over the whole list | reference |
+| The client's own reader (the oracle) accepts the complete 560 KB payload: 2,073 groups, every bit consumed. So the layout was never the problem. The oracle does not check the size limit. | oracle run over the whole list | reference |
 
 **Fix.** `ServerStoreOffers.split/1` cuts the groups into packets of at most 20 groups and 48,000 bytes (a third
 of the limit; the decoded size is about 1.7 times the wire size, the client allows 2 times the limit);
@@ -114,6 +114,49 @@ limit, because the client says nothing.
 **Not verified without a client:** that the store now shows the offers (the decompile and the emulated reader say it
 should); how the client treats about 105 packets in a row; whether the outer envelope or the inner message is the one
 checked (both are under the limit now either way).
+
+## Why the store still showed no offers (second cause, 2026-10-24)
+
+A live client, after the packets were split (about 105 packets, each far under the limit), still showed every
+category and no offer in any of them. The split was needed but was not the only cause.
+
+**Cause (reference: the decompiled client, and its own code run under the emulator).** Two u64 fields of
+`ServerStoreOffers` that NexusForever calls `Unknown6` (after the offer's display flags) and, in each currency entry,
+`DiscountTimeRemaining` and `TimeSinceExpiry` are Windows FILETIMEs. We wrote 0 for all of them. The finalise handler
+(`0x14044b630`, case 0x987) arms a timer (`0x14044da90`); its callback `0x14044e0d0` sweeps the catalog.
+
+| Fact | Where | Label |
+|---|---|---|
+| The offers handler stores each offer's u64 at offer+0x38 and puts it into a set; each currency entry keeps its first u64 at +0x10 and its last at +0x18. | `0x14044b750`; wire reader `0x1400a0dc0`, `0x1400a0d20` | reference |
+| After the finalise `0x14044da90` starts a timer with delay `(smallest u64 in the set - now) / 10,000` ms (0 when that time has passed) and the callback `0x14044e0d0`. | `0x14044da90`, `0x140195960` | reference |
+| The callback walks every group's offers and **erases an offer unless offer+0x38 > now and at least one currency entry has +0x18 > now** (`cmp [rax+0x38], r12 ; jbe erase`, `cmp [rax], r12 ; ja keep`, with `r12` = the clock). A group left with no offers is removed from the store and from every category's group list. Afterwards it fires `StoreCatalogReady` again. | `0x14044e0d0` (disassembled `0x44e130`-`0x44e17e`, `0x44e186`-`0x44e2d2`) | reference |
+| A currency entry's discount is on while `+0x10 <= now <= +0x18` and the discount type is not 0. So the two u64s of a currency entry are a start and an end; the offer's is an end. | `0x14044fa30` | reference |
+| With 0 in all three, the first tick after the finalise deletes every offer. The category list (`GetCategoryTree`) comes from the categories message and is untouched, which is exactly "every category, none with an offer". | the three rows above | derived |
+| `store_sweep_probe.py` runs `0x14044e0d0` (the client's instructions; vector erase, free and the clock are stubbed) on a store of two groups: with expiry 0 and end 0, or with only one of them in the future, or with no currency entry, 0 of 2 groups survive; with both 14 days ahead, or one tick ahead, or 2^64-1, both survive; one tick in the past, none. | `tools/community/oracle/store_sweep_probe.py`; `oracle_test.exs` runs it on our catalog's values | reference (the code), derived (the hand-built store) |
+| NexusForever sends `-1995405795` (a huge unsigned number) as the end, which is why Live never lost its offers. | NexusForever `OfferItemPrice.Build` | reference |
+
+**Fix.** `Storefront.catalog_packets/0` sets each offer's `expires_at` and each currency entry's `ends_at` to now plus
+14 days (one value for the whole catalog); the writer's default is the same. Not a far-future value: the timer's delay is
+`(time - now) / 10,000` cut to 32 bits, so more than 24.8 days wraps to a negative number and the sweep runs on every
+tick (a negative delay runs at once; `0x140195960` treats it as 0). Config `storefront_offer_lifetime_days` (env
+`STOREFRONT_OFFER_LIFETIME_DAYS`; capped at 24; **0 sends 0, the old behaviour**, to reproduce the empty store). The
+timer fires after the lifetime and the offers are gone until the next catalog request; a client that stays up 14 days
+reopens an empty store (a restart or the character list brings the catalog back).
+
+**Everything else that decides whether an offer shows (checked, none of it removes ours).**
+
+| Condition | Where | Ours |
+|---|---|---|
+| The offers handler returns without storing anything unless the categories message armed it (`store+8 = 1`; the finalise clears it). Every categories message empties categories, groups and offers first (`0x14044dcc0`), so a second catalog request replaces the first catalog whole. | `0x14044b750`, `0x14044c170`, `0x14044dcc0` | categories, offers, finalise, in that order |
+| A group is added to a category only if the category id is in the categories message (binary search by id). | `0x14044b750` | no mismatches |
+| `GetCategoryTree` lists categories whose parent is 26 (51 on a PTR client); a category is displayable when its `visible` bit is set. Children are built from the parent ids at the finalise (`0x14044cff0`), two levels deep. | `0x1404eae60`, `0x14044cff0` | parents 26; visible set when the category or a child has an offer |
+| `GetOfferGroupsForCategory(id, sorting, flags)` finds the category, copies its groups, filters by the display-flag mask when it is not 0 (the addon passes 0 for a category page), and, only when the premium system (`game+0x1708`) is 1, drops a group none of whose offers has tier byte (offer+0x40) <= the account's tier (`+0x208`). Then sorts. It returns group ids. | `0x1404ebe50`, `Storefront.lua` 1118 | tier byte 0 |
+| `GetOfferGroupInfo(id)` finds the group by id (`0x14044f8c0`); nil gives a Lua error in the item grid. `GetOfferInfo(id, n)` takes offer n-1 of the group; with premium system 1 it returns nil when the account tier is below the offer's. Prices appear only when the float price is not 0 (so in free mode there is no price section), with currency 11 premium and 6 alternative (premium system 0), or 11 and 8 (system 1). Items: type 0 is looked up as an AccountItem (`0x1401e8c20`); a missing row skips the item. | `0x1404ecf40`, `0x1404ed920`, `0x1404ed2d0` | group id = offer id; account item rows exist |
+| The premium currency the client prices in is 11 (Protobucks) and the alternative 6 (Omnibits) when the premium system is 0; 11 and 8 when it is 1. NCoin (7) counts as premium only for the sweep's price check. The client never filters a group by the player's currency. | `0x14044e0d0`, `0x1404ed920` | we send 11, 7 and 6 |
+
+**Not verified without a client:** that this is the whole cause (the sweep is verified on the client's code and a
+hand-built store, not on the live client's catalog); the client's value of the premium system (`game+0x1708`) and the
+tier it reports; that 14 days is a good choice for a long-running client.
 
 ## The joke store (testing only, 2026-10-24)
 
