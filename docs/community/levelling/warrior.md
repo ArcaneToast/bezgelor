@@ -6,33 +6,33 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 22 | 189 | 272 | 4.0 h |
-| Dominion | 1 | 0 | — | 15 | 164 | 334 | 4.0 h |
+| Exile | 1 | 0 | — | 22 | 121 | 171 | 4.0 h |
+| Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 7 s |
-| 4 | 9 min | 4 min |
-| 5 | 16 min | 26 min |
-| 6 | 24 min | 34 min |
-| 7 | 30 min | 38 min |
-| 8 | 36 min | 42 min |
-| 9 | 45 min | 50 min |
-| 10 | 58 min | 1 h |
-| 11 | 1 h 6 min | 1 h 11 min |
-| 12 | 1 h 24 min | 1 h 26 min |
-| 13 | 2 h 24 min | 1 h 53 min |
-| 14 | 3 h 13 min | 3 h 27 min |
+| 3 | 7 s | 7 s |
+| 4 | 13 min | 4 min |
+| 5 | 41 min | 26 min |
+| 6 | 1 h 14 min | 34 min |
+| 7 | 1 h 31 min | 38 min |
+| 8 | 1 h 57 min | 42 min |
+| 9 | 2 h 26 min | 50 min |
+| 10 | 3 h 8 min | 1 h |
+| 11 | 3 h 35 min | 1 h 11 min |
+| 12 | — | 1 h 26 min |
+| 13 | — | 1 h 53 min |
+| 14 | — | 3 h 27 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 11 times (Support Training: Tanking, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 9 times (quest 6667, quest 6975, quest 6904). Turn in refused: 7 times (Shoot for the Stars, Invasive Intelligence, Research and Development). A quest item never arrived: 6 times (quest 4982, quest 4944). Accept refused: 1 time (Mining Opportunity). No spawn: 1 time (This Little Land of Mines). A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** An objective would not count: 4 times (Shellshock!, Support Training: Tanking, Finish Him!). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 1 time (Mining Opportunity).
 
 **Dominion.** An objective would not count: 3 times (The Face of Justice, Wildwood Terraformer, Planned Fallout). Turn in refused: 3 times (Knock Knock, The Root of Treachery, Up in Flames). A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light).
 
@@ -42,22 +42,20 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 1887 | 10% | 333703 |
-| Shield Burst | damage | 315 | 10% | 57254 |
-| Menacing Strike | damage | 939 | 10% | 52323 |
-| Rampage - Wound L2R | damage | 233 | 12% | 44434 |
-| Relentless Strikes - Damage 1 | damage | 292 | 9% | 41570 |
-| Relentless Strikes - Damage 2 | damage | 183 | 10% | 26057 |
-| Relentless Strikes - Damage 1 | damage | 455 | 8% | 25898 |
-| Relentless Strikes - Damage 2 | damage | 417 | 9% | 23018 |
-| Leap - AE Damage | damage | 176 | 5% | 19057 |
-| Relentless Strikes - Damage 2 | damage | 338 | 9% | 17113 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 39 | 3% | 11603 |
-| Kick | damage | 208 | 12% | 10819 |
-| Relentless Strikes - Damage 2 | damage | 59 | 12% | 7918 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 11% | 6944 |
-| Atomic Surge | damage | 96 | 12% | 3262 |
-| Atomic Surge | damage | 227 | 10% | 1932 |
+| Whirlwind - Damage Proxy - Norm | damage | 1146 | 6% | 136750 |
+| Relentless Strikes - Damage 1 | damage | 542 | 6% | 28658 |
+| Relentless Strikes - Damage 2 | damage | 473 | 6% | 23791 |
+| Shield Burst | damage | 167 | 5% | 23191 |
+| Rampage - Wound L2R | damage | 153 | 8% | 17727 |
+| Relentless Strikes - Damage 2 | damage | 375 | 7% | 17484 |
+| Menacing Strike | damage | 329 | 6% | 14467 |
+| Relentless Strikes - Damage 1 | damage | 63 | 10% | 6351 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 30 | 10% | 4811 |
+| Relentless Strikes - Damage 2 | damage | 40 | 10% | 4031 |
+| Atomic Surge | damage | 32 | 6% | 854 |
+| Leap - AE Damage | damage | 10 | 10% | 785 |
+| Atomic Surge | damage | 84 | 8% | 553 |
+| Relentless Strikes - Damage 2 | damage | 6 | 0% | 546 |
 
 **Dominion**
 
@@ -82,6 +80,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 22 | 121 | 9 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 22 | 189 | 27 | [report](../test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 15 | 164 | 8 | [report](../test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 12 | 180 | 10 | [report](../test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
@@ -110,7 +109,7 @@ Totals across 2 runs of the current bot.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-23. [report](../test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md)
+* **Best level when it never reached 15:** 11 (Exile) on 2026-10-24. [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md)
 
 ## What keeps coming back
 
