@@ -351,9 +351,9 @@ parts, both read when the tab opens:
   fix is not in the server yet are not listed.
   Each row is a list of labelled lines in plain language (`FK.ReportRowText`, shared by News, *My reports*
   and the retest queue): the heading (the target, the quest, creature or ability; else the category), then
-  `You wrote: "<description>"` (at most three lines, the last cut with `...`; `(no description)` when the
+  `You wrote: "<description>"` (whole; the row's window wraps it at word breaks; `(no description)` when the
   player wrote nothing), `Filed <date>`, the status (*Fixed, please check it* / *You confirmed it works*),
-  and `We said: <note>` when staff replied (at most three lines). The tooltip has the whole text and the
+  and `We said: <note>` when staff replied (whole, wrapped by the window). The tooltip has the whole text and the
   report's number (*Report 63*). The words and the buttons under them are laid out by `FK.LayoutRow`: the
   words' height is the client's own (`SetHeightToContentHeight`, as the stock addons size a text;
   `FK.SetRowText`, with an estimate of 18 px a line only when that call is missing), each line sits

@@ -2561,22 +2561,23 @@ tests["report: a fixed report in My reports is as tall as its buttons and gap, a
 	check(row.kids.NoteBox.shown and row.offsets[4] == 2 + 54 + 6 + 50 + 6 + 32 + 6, "the note box open adds its own height and a gap: " .. row.offsets[4])
 end
 
-tests["report rows: the words are labelled lines (heading, wrote, filed, status, reply), capped, and the tooltip has the whole text"] = function()
+tests["report rows: the words are labelled paragraphs (heading, wrote, filed, status, reply), whole, and the tooltip has the report number"] = function()
 	local tLong = string.rep("the Darkspur Smuggler did not count ", 12)
 	local tEntry = { report_id = 12, target = "Darkspur Smuggler", category = "A character in the world (NPC or creature)",
 		description = tLong, filed = "2026-10-20", status_text = "fixed, please check it", note = "We are looking at it." }
-	local tLines, strTip = FieldKitCore.ReportRowText(tEntry, 408)
-	-- heading (1 line), what was written (3 lines, the last cut), filed, status, the reply (1 line)
-	check(#tLines == 7, "seven lines: " .. #tLines .. " " .. table.concat(tLines, "|"))
+	local tLines, strTip = FieldKitCore.ReportRowText(tEntry)
+	-- heading, what was written, filed, status, the reply: one paragraph each, none broken by the addon
+	check(#tLines == 5, "five paragraphs: " .. #tLines .. " " .. table.concat(tLines, "|"))
 	check(tLines[1] == "Darkspur Smuggler", "the heading is the target: " .. tostring(tLines[1]))
-	check(tLines[2]:sub(1, 12) == 'You wrote: "' and tLines[4]:sub(-3) == "...", "what was written is cut on its third line: " .. tLines[4])
-	check(tLines[5] == "Filed 2026-10-20" and tLines[6] == "Fixed, please check it", "the date, then the status: " .. tLines[5] .. " / " .. tLines[6])
-	check(tLines[7] == "We said: We are looking at it.", "the staff reply: " .. tostring(tLines[7]))
+	check(tLines[2] == 'You wrote: "' .. tLong .. '"', "what was written is whole, with no line break of ours: " .. tLines[2])
+	check(not table.concat(tLines):find("\n", 1, true), "no paragraph has a line break")
+	check(tLines[3] == "Filed 2026-10-20" and tLines[4] == "Fixed, please check it", "the date, then the status: " .. tLines[3] .. " / " .. tLines[4])
+	check(tLines[5] == "We said: We are looking at it.", "the staff reply: " .. tostring(tLines[5]))
 	check(strTip:find("^Report 12\n") ~= nil and strTip:find(tLong, 1, true) ~= nil, "the tooltip has the report number and the whole text")
 	check(strTip:find("We said: We are looking at it.", 1, true) ~= nil, "and the whole reply")
 
 	-- No description: said, not left blank; a category stands in for a target that is missing.
-	local tNone, strNoneTip = FieldKitCore.ReportRowText({ report_id = 13, category = "Quest", status_text = "with the developers" }, 408)
+	local tNone, strNoneTip = FieldKitCore.ReportRowText({ report_id = 13, category = "Quest", status_text = "with the developers" })
 	check(tNone[1] == "Quest" and tNone[2] == "You wrote: (no description)", "a report with no words says so: " .. table.concat(tNone, "|"))
 	check(strNoneTip == "Report 13", "the tooltip is only the number: " .. strNoneTip)
 
@@ -2637,10 +2638,10 @@ tests["layout: a report row is as tall as its words and buttons, the gap to the 
 	check(nButtons == 50, "the buttons keep their 50 px: " .. tostring(nButtons))
 	check(heightOf(rShort) == 2 + nWords + 6 + nButtons + 6, "the row: pad, words, gap, buttons, gap: " .. heightOf(rShort))
 	check(rShort.offsets[4] - rShort.kids.WorksBtn.offsets[4] == 6, "the gap to the next row is 6 px")
-	-- the long one: heading (1), what was written (3, the last cut), filed (1), status (1): six lines
-	check(heightOf(rLong.kids.RetestHead) == 6 * 18, "the long report's words are capped at three lines of its text: " .. heightOf(rLong.kids.RetestHead))
+	-- the long one: its words are whole and the window wraps them, so the row is taller
+	check(heightOf(rLong.kids.RetestHead) > nWords, "the long report's words wrap in the window: " .. heightOf(rLong.kids.RetestHead))
 	check(rLong.offsets[4] > rShort.offsets[4], "a longer report is a taller row: " .. rLong.offsets[4] .. " > " .. rShort.offsets[4])
-	check(table.concat(paragraphs(rLong.kids.RetestHead), "\n"):find("...", 1, true), "and it is marked as cut")
+	check(table.concat(paragraphs(rLong.kids.RetestHead), "\n"):find(string.rep("the door stays shut ", 20):sub(1, -2), 1, true), "and nothing of it is cut")
 end
 
 tests["layout: a text window with no content-height call is sized by its line count"] = function()

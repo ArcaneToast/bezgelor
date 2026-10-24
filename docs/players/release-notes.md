@@ -14,8 +14,9 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - In The New Plague, curing the last prisoner completes the quest, and Taking Ehlsa Alive follows.
 - In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest.
 
-### Field Kit 1.1.11
+### Field Kit 1.1.12
 
+- Report rows show what you wrote in full, wrapped at word breaks, instead of cut into lines of the wrong length.
 - The News tab shows only the release notes. The fixes you helped with are checked in My reports, under Report a bug.
 - News release notes and the report rows no longer fail with a Config.lua error when they draw.
 

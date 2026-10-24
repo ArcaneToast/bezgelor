@@ -514,23 +514,19 @@ end
 -- Your reports and their news
 -----------------------------------------------------------------------------------------------
 
--- The words of a report row, in plain language, one line each, so the player can recall what they
--- reported: the heading (the target: quest, creature or ability; else the category), what they
--- wrote, the filing date, the status and the staff reply. What they wrote is at most 3 lines and
--- the staff reply at most 3, each cut with "..."; the whole text is in the row's tooltip, with the
--- report number ("Report 63"). A bead (a tester's retest item) has no description or date: its
--- heading is its name and its note is labelled. Returns the lines and the tooltip.
-local kHeadLines, kTextLines = 2, 3
-
-function FK.ReportRowText(tEntry, nWidth)
+-- The words of a report row, in plain language, one paragraph each, so the player can recall what
+-- they reported: the heading (the target: quest, creature or ability; else the category), what they
+-- wrote, the filing date, the status and the staff reply. The words are whole: the row's text window
+-- wraps each paragraph to its own width (a text wrapped here by a measured width breaks in the wrong
+-- place when the window is narrower than measured). The tooltip has the report number and the
+-- longer words. A bead (a tester's retest item) has no description or date: its heading is its name
+-- and its note is labelled. Returns the paragraphs and the tooltip.
+function FK.ReportRowText(tEntry)
 	local tLines, tTip = {}, {}
 	local bBead = tEntry.kind == "bead"
 
-	local function add(strText, nMax)
-		local tWrapped = FK.WrapLines(strText, nWidth, nMax, FK.NoteTextWidth)
-		for _, strLine in ipairs(tWrapped) do
-			tLines[#tLines + 1] = strLine
-		end
+	local function add(strText)
+		tLines[#tLines + 1] = strText
 	end
 
 	if tEntry.report_id then
@@ -538,30 +534,30 @@ function FK.ReportRowText(tEntry, nWidth)
 	end
 	local strHead = bBead and tEntry.about or (tEntry.target or tEntry.category or tEntry.about)
 	if strHead and strHead:match("%S") then
-		add(strHead, kHeadLines)
+		add(strHead)
 	else
-		add("Report " .. tostring(tEntry.report_id or "?"), kHeadLines)
+		add("Report " .. tostring(tEntry.report_id or "?"))
 	end
 
 	if not bBead then
 		local strWrote = tEntry.description and ('You wrote: "' .. tEntry.description .. '"') or "You wrote: (no description)"
-		add(strWrote, kTextLines)
+		add(strWrote)
 		if tEntry.description then
 			tTip[#tTip + 1] = strWrote
 		end
 		if tEntry.filed and tEntry.filed:match("%S") then
-			add("Filed " .. tEntry.filed, 1)
+			add("Filed " .. tEntry.filed)
 		end
 	end
 
 	local strStatus = tEntry.status_text or ""
 	if strStatus:match("%S") then
-		add(strStatus:sub(1, 1):upper() .. strStatus:sub(2), 2)
+		add(strStatus:sub(1, 1):upper() .. strStatus:sub(2))
 	end
 
 	if tEntry.note and tEntry.note:match("%S") then
 		local strLabel = bBead and "Note: " or "We said: "
-		add(strLabel .. tEntry.note, kTextLines)
+		add(strLabel .. tEntry.note)
 		tTip[#tTip + 1] = strLabel .. tEntry.note
 	end
 	return tLines, table.concat(tTip, "\n")
@@ -581,7 +577,7 @@ end
 -- Fills a row's text window with a report's words (FK.ReportRowText) and the row's tooltip. The
 -- caller lays the row out (FK.LayoutRow), since the buttons under the words differ by form.
 function FK.FillReportRow(wndRow, wndText, tEntry, nWidth)
-	local tLines, strTip = FK.ReportRowText(tEntry, nWidth)
+	local tLines, strTip = FK.ReportRowText(tEntry)
 	FK.SetRowText(wndText, tLines)
 	wndRow:SetTooltip(strTip)
 end
