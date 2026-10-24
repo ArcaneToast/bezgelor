@@ -373,18 +373,24 @@ defmodule BezgelorWorld.Zone.Creatures do
         {{:error, :invulnerable}, cs}
 
       creature_state ->
-        # Threat and combat for creatures that fight (not objects).
+        # Threat and combat for creatures that fight (not objects). A hit is an exchange
+        # with the attacker, and with the owner of an attacking pet (the threat timeout,
+        # CreatureCombat.touch/3).
         creature_state =
           cond do
-            not CreatureCombat.combatant?(creature_state) ->
+            not fights?(creature_state) ->
               creature_state
 
             AI.in_combat?(creature_state.ai) ->
               %{creature_state | ai: AI.add_threat(creature_state.ai, attacker_guid, amount)}
+              |> CreatureCombat.touch(attacker_guid, now)
+              |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
 
             true ->
               ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
+
               enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
+              |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
           end
 
         entity = creature_state.entity
@@ -418,11 +424,27 @@ defmodule BezgelorWorld.Zone.Creatures do
   @spec enter_combat(t(), non_neg_integer(), non_neg_integer(), integer()) :: t()
   def enter_combat(%__MODULE__{} = cs, guid, target_guid, now) do
     case Map.get(cs.creatures, guid) do
-      nil -> cs
-      %{ai: %{state: :dead}} -> cs
-      creature_state -> put(cs, enter_combat_state(creature_state, target_guid, now))
+      nil ->
+        cs
+
+      %{ai: %{state: :dead}} ->
+        cs
+
+      creature_state ->
+        # (A scripted unit fights as its script says, whatever its model.)
+        if fights?(creature_state) or
+             (Map.has_key?(creature_state, :script_flags) and not plain_object?(creature_state)),
+           do: put(cs, enter_combat_state(creature_state, target_guid, now)),
+           else: cs
     end
   end
+
+  # Does a hit put it in combat? Not an object spawned as a creature (CreatureCombat.combatant?/1)
+  # and not a plain world object (mailbox, bind point, portal, harvest node), which has no AI
+  # tick: one put in combat (a hit, a deflected hit) stayed in combat for good, and so did every
+  # player on its threat list, with no out-of-combat regeneration.
+  defp fights?(creature_state),
+    do: CreatureCombat.combatant?(creature_state) and not plain_object?(creature_state)
 
   @doc """
   The respawn timer of a dead creature fired: back to life at its spawn point,
@@ -592,6 +614,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       creature_state
       |> then(&%{&1 | entity: %{&1.entity | position: position}})
       |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil, auras: %{}})
+      |> Map.delete(:threat_seen)
 
     broadcast_to_viewers(guid, death_state(guid, true, 0))
 
@@ -1028,6 +1051,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       | ai: AI.enter_combat(creature_state.ai, target_guid),
         entity: %{creature_state.entity | position: position}
     }
+    |> CreatureCombat.touch(target_guid, now)
     |> CreatureCombat.entered_combat(position)
   end
 

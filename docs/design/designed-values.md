@@ -880,6 +880,25 @@ Within each area the most gameplay-relevant entries come first.
   designed (packet).
 - **Leash: 40 units** from where combat started; on leash the creature drops
   threat, runs home and heals to full. Where: `@leash_range`. Status: to tune.
+- **Threat timeout: 10 s.** A creature drops a player from its threat list once
+  nothing has passed between them for 10 s: no swing of its own at the player
+  (or scripted cast phase while the player is its target), no hit of its landing
+  on the player, and no damage, deflected attack, heal threat or threat aura from
+  the player (or the player's pet). With no one left on the list it evades as on
+  leash. A crowd-controlled creature keeps the same list (players gone, dead, out
+  of view or past the timeout drop off) instead of freezing it. Plain world
+  objects (mailboxes, bind points, portals, harvest nodes) and objects spawned as
+  creatures never enter combat. Basis: the client's UnitEvaded event gives the
+  evade reasons Timeout (2), FailedToPath (5) and StealthWanderTimeout (6)
+  (LuaDocData), so retail creatures gave up a fight that went nowhere; the length
+  is ours. Before, a creature that could not reach its target (a player on a ledge
+  more than 3 m above a melee creature, a creature with no attack, one held by a
+  crowd control that never ended) or a plain object put in combat kept the player
+  in combat, with no out-of-combat regeneration, for as long as the player stayed
+  within the 200 m view range: the levelling bots' 90 s rests gained nothing, for
+  hours (warrior and spellslinger Dominion, Exile warrior, 2026-10-24). Where:
+  `zone/creature_combat.ex` `@threat_timeout_ms`, `touch/3`, `held_tick/3`;
+  `zone/creatures.ex` `fights?/1`. Status: designed, to tune.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
   "#2" is found by description). Basis: at the auto-attack's 1.5 s global
   cooldown, swings went missing in the client (2026-10-10 test). Where:
@@ -1091,7 +1110,9 @@ Within each area the most gameplay-relevant entries come first.
   (0.5% per tick, about 2% per second), only while out of combat.** NF's
   `UnitEntity.HandleStatUpdate` heals the same amount but in combat too; we
   stop it in combat because a level 3 Warrior would out-heal a same-level
-  creature. Creatures heal fully when they evade instead. Where:
+  creature. Creatures heal fully when they evade instead. "In combat" is being
+  on a creature's threat list, which lasts while blows pass between them (the
+  threat timeout, Combat: creatures). Where:
   `zone/instance.ex` `regenerate_players/1`. Status: NF deviation (rate from
   NF, in-combat suppression ours). *Corrected from the seed: the 2% is NF's
   formula, not our own, and the combat gate was missing.*

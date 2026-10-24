@@ -4077,8 +4077,12 @@ defmodule BezgelorWorld.Zone.Instance do
       | zone_creatures:
           Creatures.update(state.zone_creatures, creature, fn c ->
             case Map.fetch(c.ai.threat_table, attacker) do
-              {:ok, current} -> put_in(c.ai.threat_table[attacker], max(current + amount, 1))
-              :error -> c
+              {:ok, current} ->
+                put_in(c.ai.threat_table[attacker], max(current + amount, 1))
+                |> BezgelorWorld.Zone.CreatureCombat.touch(attacker, now())
+
+              :error ->
+                c
             end
           end)
     }
@@ -4116,12 +4120,21 @@ defmodule BezgelorWorld.Zone.Instance do
   defp aura_action(state, _guid, {:avoided, victim, attacker}) do
     state =
       with true <- Map.has_key?(state.player_info, attacker),
-           %{ai: %{state: ai_state}} when ai_state in [:idle, :patrol, :wandering] <-
+           %{ai: %{state: ai_state}} when ai_state in [:idle, :patrol, :wandering, :combat] <-
              Creatures.get(state.zone_creatures, victim, now()) do
-        %{
-          state
-          | zone_creatures: Creatures.enter_combat(state.zone_creatures, victim, attacker, now())
-        }
+        # In combat already, the deflected attack is still an exchange with the attacker
+        # (the threat timeout, CreatureCombat.touch/3).
+        zone_creatures =
+          if ai_state == :combat,
+            do:
+              Creatures.update(
+                state.zone_creatures,
+                victim,
+                &BezgelorWorld.Zone.CreatureCombat.touch(&1, attacker, now())
+              ),
+            else: Creatures.enter_combat(state.zone_creatures, victim, attacker, now())
+
+        %{state | zone_creatures: zone_creatures}
       else
         _ -> state
       end
@@ -4332,6 +4345,10 @@ defmodule BezgelorWorld.Zone.Instance do
           {outcome, health} ->
             state = dismount_player(state, guid, dismounted_by_damage: true)
             state = put_in(state.entities[guid], %{entity | health: health})
+            # A creature's hit (its swing, a boss's area attack) is an exchange with the player
+            # it hit: the player stays on its threat list and in combat (the threat timeout,
+            # CreatureCombat.touch/3).
+            state = creature_hit_player(state, attacker, guid)
             state = ServiceHooks.took_hit(state, guid)
             state = if health < entity.health, do: CommandHooks.damaged(state, guid), else: state
 
@@ -4361,6 +4378,24 @@ defmodule BezgelorWorld.Zone.Instance do
               true -> state
             end
         end
+
+      _ ->
+        state
+    end
+  end
+
+  defp creature_hit_player(state, attacker, guid) do
+    case state.zone_creatures.creatures do
+      %{^attacker => %{ai: %{state: :combat}}} ->
+        %{
+          state
+          | zone_creatures:
+              Creatures.update(
+                state.zone_creatures,
+                attacker,
+                &BezgelorWorld.Zone.CreatureCombat.touch(&1, guid, now())
+              )
+        }
 
       _ ->
         state

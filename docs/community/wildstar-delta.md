@@ -13,7 +13,7 @@ Of the **22,309** pieces of generated data on this page, **985** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,493 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,831 | 44.1% |
 
-Besides the data, 1,743 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 501 of them are guesses or still to be tuned.
+Besides the data, 1,744 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 502 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -97,7 +97,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 41 / 186 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 187 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 161 | 191 | 285 | 44.7% | 26 / 158 |
 | [New player experience](#new-player-experience) | 1 | 63 | 103 | 61.7% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 584 | 112 | 15.9% | 17 / 100 |
@@ -108,7 +108,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 305 / 622 |
-| **All** | 985 | 11,493 | 9,831 | 44.1% | 501 / 1,743 |
+| **All** | 985 | 11,493 | 9,831 | 44.1% | 502 / 1,744 |
 
 ## Combat and classes
 
@@ -116,13 +116,13 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-186 entries in the [designed-values register](../design/designed-values.md): 41 guess or to tune, 108 designed with a stated basis, 17 deviations from NexusForever, 20 taken from the client.
+187 entries in the [designed-values register](../design/designed-values.md): 42 guess or to tune, 108 designed with a stated basis, 17 deviations from NexusForever, 20 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 8 | 3 | 5 | 0 | 0 |
-| Combat: creatures | 35 | 8 | 23 | 0 | 4 |
+| Combat: creatures | 36 | 9 | 23 | 0 | 4 |
 | Combat: player | 29 | 2 | 13 | 8 | 6 |
 | Death, corpses, respawn | 14 | 5 | 5 | 3 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
@@ -146,6 +146,7 @@ The guesses and the values still to tune:
 | Combat: creatures | Scene props are not combatants and keep their captured height. | derived (rule), guess (that retail made them untargetable; the client's other uiFlags bits are not traced) |
 | Combat: creatures | A creature that stands where it was put turns back to its captured facing | guess, client test (docs/research/2026-10-14-creature-facing-skywatch.md) |
 | Combat: creatures | Leash: 40 units | to tune |
+| Combat: creatures | Threat timeout: 10 s. | designed, to tune |
 | Combat: creatures | Idle behaviour | designed, to tune |
 | Combat: creatures | A neutral service NPC can't be fought by players. | designed, guess |
 | Combat: player | Without a hidden row, rows of identical geometry are one target | guess (stop-gap), to confirm in the client |

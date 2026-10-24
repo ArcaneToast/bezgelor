@@ -99,10 +99,11 @@ defmodule BezgelorWorld.Zone.HealThreat do
   defp add_share(cs, guid, healer, share) do
     present? = Map.has_key?(cs.creatures[guid].ai.threat_table, healer)
 
+    # Heal threat is an exchange with the healer (CreatureCombat.touch/3, the threat timeout).
     cs =
       Creatures.update(cs, guid, fn c ->
         ai = %{c.ai | threat_table: Map.update(c.ai.threat_table, healer, share, &(&1 + share))}
-        %{c | ai: ai}
+        BezgelorWorld.Zone.CreatureCombat.touch(%{c | ai: ai}, healer, System.monotonic_time(:millisecond))
       end)
 
     {not present?, cs}

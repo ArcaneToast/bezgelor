@@ -284,11 +284,76 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @doc "One combat or evade tick. Returns the new state and the casts to run."
   @spec tick(map(), players(), integer()) :: {map(), [cast()]}
   def tick(%{ai: %{state: :combat}} = c, players, now) do
-    if under?(cc_states(c, now), @cc_incapacitate), do: {c, []}, else: fight(c, players, now)
+    if under?(cc_states(c, now), @cc_incapacitate), do: held_tick(c, players, now), else: fight(c, players, now)
   end
 
   def tick(%{ai: %{state: :evade}} = c, _players, now), do: {evade(c, now), []}
   def tick(c, _players, _now), do: {c, []}
+
+  # Threat timeout (designed, docs/design/designed-values.md, Combat: creatures). Retail creatures
+  # also gave up a fight that went nowhere: the client's UnitEvaded event names the reasons Timeout
+  # (2) and FailedToPath (5) beside the stealth timeout, with the "Evade" floater. Here a creature
+  # forgets a player it has exchanged nothing with for this long: no swing or cast of its own at
+  # them, and no damage, heal threat or threat from them. With no one left it evades. Without it a
+  # creature that could not reach its target (a player on a ledge above it, a creature with no
+  # attack, one held where it stood) kept the player in combat, with no out-of-combat
+  # regeneration, for as long as the player stayed within the 200 m view range, and so did a
+  # player who once tagged a creature that went on fighting someone else (bot rests of 90 s that
+  # gained nothing, levelling lanes of 2026-10-24).
+  @threat_timeout_ms 10_000
+
+  @doc "How long a creature keeps a player it exchanges nothing with on its threat list (ms)."
+  @spec threat_timeout_ms() :: pos_integer()
+  def threat_timeout_ms, do: @threat_timeout_ms
+
+  @doc """
+  Note an exchange between creature `c` and the player `guid` at `now` (a hit, threat, a swing
+  or cast at them): it keeps `guid` on the creature's threat list for another
+  `threat_timeout_ms/0` (`:threat_seen`, guid => last exchange).
+  """
+  @spec touch(map(), non_neg_integer() | nil, integer()) :: map()
+  def touch(c, nil, _now), do: c
+  def touch(c, guid, now), do: Map.update(c, :threat_seen, %{guid => now}, &Map.put(&1, guid, now))
+
+  # Crowd-controlled (stunned, asleep, held): it doesn't act, but its threat list is kept as in a
+  # fight (players gone, dead or out of view drop off, and so do those it has exchanged nothing
+  # with for the threat timeout), and with no one left it evades. A creature held by a long or
+  # permanent crowd control kept every player it ever had on its list in combat, even through
+  # their death (a dead player drops off only in `fight/3`).
+  defp held_tick(c, players, now) do
+    position = current_position(c, now)
+    live = live_players(c, players, position)
+    threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
+    c = fresh_threat(c, threat, [], now)
+
+    if c.ai.threat_table == %{},
+      do: {start_evade(c, position, now), [cancel_casts(c)]},
+      else: {c, []}
+  end
+
+  # The players a creature can fight: alive, not stealthed, and shown it.
+  defp live_players(c, players, position) do
+    for {guid, %{alive?: true} = p} <- players,
+        not Map.get(p, :stealthed?, false),
+        Sight.in_view?(p, guid(c), position),
+        into: MapSet.new(),
+        do: guid
+  end
+
+  # Keep the threat entries with an exchange within the threat timeout (and those in `keep`, a
+  # taunter or a scripted fixate); an entry with no exchange noted yet (threat put on the list
+  # by other means) starts its clock now.
+  defp fresh_threat(c, threat, keep, now) do
+    seen = Map.get(c, :threat_seen, %{})
+    seen = Map.new(threat, fn {guid, _} -> {guid, Map.get(seen, guid, now)} end)
+
+    threat =
+      Map.filter(threat, fn {guid, _} -> guid in keep or now - Map.fetch!(seen, guid) <= @threat_timeout_ms end)
+
+    c
+    |> put_in([Access.key(:ai), Access.key(:threat_table)], threat)
+    |> Map.put(:threat_seen, Map.take(seen, Map.keys(threat)))
+  end
 
   defp fight(c, players, now) do
     position = current_position(c, now)
@@ -296,12 +361,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     # Stalker's Tactical Retreat also drops its threat explicitly). So do players
     # whose client is no longer shown it (BezgelorWorld.Sight): out of view range,
     # or kept from them.
-    live =
-      for {guid, %{alive?: true} = p} <- players,
-          not Map.get(p, :stealthed?, false),
-          Sight.in_view?(p, guid(c), position),
-          into: MapSet.new(),
-          do: guid
+    live = live_players(c, players, position)
 
     flags = Map.get(c, :script_flags, %{})
     # An AI turret (EntityType 13) is fixed where it stands (designed).
@@ -310,7 +370,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     # A creature that never moves gives up a target beyond what it can cast at.
     threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags), else: threat
-    c = put_in(c.ai.threat_table, threat)
+    # And every creature gives up a player it has exchanged nothing with for the threat timeout.
+    c = fresh_threat(c, threat, [taunter(c, live, now), fixated(c, live, now)], now)
+    threat = c.ai.threat_table
     leash = Map.get(c, :leash_position) || position
 
     cond do
@@ -336,7 +398,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # A script's cast in progress (a boss ability): stand, face the
           # target, no swings, no chase (NF: NPCs stand still to cast).
           casting?(c, now) ->
-            {stop(c, position, target_guid), []}
+            {c |> stop(position, target_guid) |> touch(target_guid, now), []}
 
           not in_reach? ->
             if under?(cc, @cc_root) or Map.get(flags, :stationary, false),
@@ -625,7 +687,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           _ -> c
         end
 
-      {c |> Map.put(:next_attack_at, now + max(profile.interval, cast_time(spell4_id))) |> Map.put(:swing, swing + 1),
+      # A swing at the target is an exchange with it (the threat timeout).
+      {c
+       |> Map.put(:next_attack_at, now + max(profile.interval, cast_time(spell4_id)))
+       |> Map.put(:swing, swing + 1)
+       |> touch(target_guid, now),
        [{guid(c), %{spell4_id: spell4_id, target_id: target_guid, user_initiated: false}}]}
     else
       {c, []}
@@ -666,7 +732,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     combat_stance(c, false)
 
     ai = %{AI.start_evade(c.ai) | threat_table: %{}, combat_participants: MapSet.new()}
-    c = %{c | ai: ai} |> Map.put(:announced_target, nil) |> Map.put(:next_attack_at, nil) |> Map.put(:casting_until, nil)
+    c =
+      %{c | ai: ai}
+      |> Map.put(:announced_target, nil)
+      |> Map.put(:next_attack_at, nil)
+      |> Map.put(:casting_until, nil)
+      |> Map.delete(:threat_seen)
     home = Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,

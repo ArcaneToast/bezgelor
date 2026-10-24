@@ -21,6 +21,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.
 - The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.
 - In By Leaps and Bounds, Shoveljaw Boulderbacks and Crushers drop Pure Loftite Fragments too, as well as the loftite crystals you jump through.
+- Health comes back out of combat again near creatures that cannot reach you: a creature that has neither hit you nor been hit by you for 10 seconds gives up and goes home, and you leave combat.
 
 ### Field Kit 1.1.12
 
