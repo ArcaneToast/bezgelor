@@ -294,6 +294,30 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
     end
 
+    test "a lost Fray in the Fog can be pressed again: the retry runs fresh and its win completes the mission" do
+      {zone, guid} = start_fray(9_101_053)
+      beacon = spawn_beacon(zone, @fray_beacon, @fray_place, 10)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+
+      assert {:ok, :killed} = Instance.death_admin(zone, guid, :kill)
+      assert ending_reason(await_packet(:server_path_soldier_holdout_end, 30_000)) == {183, 6}
+      assert eventually(fn -> script(zone, "PathHoldout") == nil end, 2_000)
+      refute Map.get(MemoryStore.dump(9_101_053).missions, @fray_in_the_fog, %{completed: false}).completed
+
+      # What a person does after a loss: wake, heal, press F on the same beacon.
+      assert {:ok, _} = Instance.death_admin(zone, guid, :revive)
+      Instance.activate_unit(zone, guid, beacon, :plain)
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      _ = await_packet(:server_path_soldier_hold_out_next_wave, 30_000)
+
+      {ending, _hit} =
+        fight(zone, guid, @fray_place, System.monotonic_time(:millisecond) + 120_000)
+
+      assert ending_reason(ending) == {183, 9}
+      assert %{completed: true} = await_mission(@fray_in_the_fog)
+    end
+
     test "a unit spawned without a Level stat takes its Creature2 level" do
       {zone, _guid} = start_fray(9_101_052)
       [%{id: spawner}] = for s <- script_list(zone), s.name == "PathTestSpawner", do: s
