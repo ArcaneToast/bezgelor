@@ -485,6 +485,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   XpMultiplier rounded (a Superior 2, a Prime 3), never more than the
   objective still needs.
 
+  The same goes for the creatures an archived page saw dropping the objective's
+  quest item beyond its TargetGroup (`BezgelorData.Store.collect_drops/1`: the
+  Shoveljaw Boulderbacks and Crushers for the Pure Loftite Fragments of "By Leaps
+  and Bounds", a designed value, docs/design/designed-values.md, "Collect item
+  drops").
+
   A kill also drops a quest's starter item when the creature is one of its
   droppers (`BezgelorData.Store.quest_starter_drops/1`): the item that starts a
   quest with no giver is a trophy the creature carries (a designed value,
@@ -495,11 +501,15 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spec quest_drops(map(), non_neg_integer()) :: [{non_neg_integer(), pos_integer()}]
   def quest_drops(info, creature_id) do
     groups = Relations.target_groups(creature_id)
+    designed =
+      MapSet.new(BezgelorData.Store.collect_drops(creature_id), &{&1.quest_id, &1.objective_id})
 
     collect =
       for {quest, info_q} <- accepted_quests(log(info)),
           {o, index} <- Enum.with_index(info_q.objectives),
-          o.type == @collect_item and o.target_group != 0 and o.target_group in groups,
+          o.type == @collect_item,
+          (o.target_group != 0 and o.target_group in groups) or
+            MapSet.member?(designed, {info_q.id, o.id}),
           Enum.at(quest.objectives, index, 0) < o.count,
           uniq: true,
           do: {o.data, min(drop_count(creature_id), o.count - Enum.at(quest.objectives, index, 0))}

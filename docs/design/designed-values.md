@@ -1717,6 +1717,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "By Leaps and Bounds", faction 219, collected "by jumping through" them;
   activation added after the day-one run). Where: `zone/player_quests.ex`
   `quest_drops/2`, `activated/2`. Status: designed.
+- **Collect item drops: a CollectItem objective's quest item also drops from the creatures an archived page
+  saw dropping it** (2026-10-24, bez-0pdf). The TargetGroup is not the whole story: the Pure Loftite Fragment
+  (6998) of "By Leaps and Bounds" (3777, objective 4859, TargetGroup 7534 = the Loftite Crystal 13120) is 5674
+  of the 11551 drops recorded on the archived Jabbithole page of the Shoveljaw Boulderback (2409) and 777 of
+  2126 on the Shoveljaw Crusher's (61554). `tools/quest_collect_drops.py` writes
+  `apps/bezgelor_data/priv/data/designed_collect_drops.json`: for every CollectItem objective, all levels, whose
+  item is a quest item (Item2Family 24; a quest item drops only for its quest, so a recorded drop is that
+  quest's), the creatures whose archived NPC page lists the item, or the item page's Dropped-by rows, minus the
+  objective's own TargetGroup (provenance `reference`, the page and the share in `basis`). A kill of a listed
+  creature gives the item while the objective is short, as a TargetGroup member's does (the rank's count, never
+  more than the objective still needs, `drop_count/1`). Today the rule finds one objective, 4859. Basis: the
+  pages record shares of player loot, not per-kill rates, so "every kill while short" is our choice, the same
+  as for TargetGroup sources. Where: `zone/player_quests.ex` `quest_drops/2`;
+  `BezgelorData.Store.collect_drops/1`, `collect_drops_of_quest/1`. Status: designed (to tune: a drop chance
+  from the recorded shares; client check: kill a Shoveljaw Boulderback in Tremor Ridge with "By Leaps and
+  Bounds" accepted).
 - **A quest-gated item nothing supplies is given on accept** (designed): an Item2 whose
   `quest2IdActivationRequired` names a quest, whose ItemSpecial casts a spell when the
   item is used (`spell4IdOnActivate`), and which no table hands the player any other way

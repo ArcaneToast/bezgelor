@@ -66,6 +66,12 @@
     "drops"
    ]
   },
+  "designed_collect_drops.json": {
+   "area": "Quests: Collect item drops",
+   "sections": [
+    "drops"
+   ]
+  },
   "quest_zone_abilities.json": {
    "area": "Quests: Quest abilities",
    "sections": [

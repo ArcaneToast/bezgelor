@@ -11,7 +11,7 @@ A quest that fails either is on our list below. Passing both shows that the serv
 
 ## In numbers
 
-* **804 quests** in the release zones; the data check finds everything needed for **744** of them.
+* **804 quests** in the release zones; the data check finds everything needed for **757** of them.
 * 13 more quests are left out: the game itself stopped offering them to characters of these levels.
 * **464 path missions**; the data check finds everything needed for **464** of them.
 * The play-through covered **817** quests: **660** played to the end, 37 stopped part way and 120 were not tried (the data check had already found a gap, or another test plays them, as for the tutorial).
@@ -24,23 +24,23 @@ A quest that fails either is on our list below. Passing both shows that the serv
 | Northern Wilds | Exile | 30 | 29 | 26 | 1 | 9 | [2026-10-17](test-reports/coverage-sweep-northern_wilds-2026-10-17.md) |
 | Everstar Grove | Exile | 31 | 30 | 23 | 1 | 12 | [2026-10-17](test-reports/coverage-sweep-everstar_grove-2026-10-17.md) |
 | Crimson Isle | Dominion | 36 | 32 | 28 | 0 | 9 | [2026-10-17](test-reports/coverage-sweep-crimson_isle-2026-10-17.md) |
-| Levian Bay | Dominion | 35 | 29 | 24 | 4 | 8 | [2026-10-17](test-reports/coverage-sweep-levian_bay-2026-10-17.md) |
-| Algoroc | Exile | 119 | 112 | 104 | 4 | 11 | [2026-10-17](test-reports/coverage-sweep-algoroc-2026-10-17.md) |
-| Celestion | Exile | 129 | 122 | 113 | 3 | 13 | [2026-10-17](test-reports/coverage-sweep-celestion-2026-10-17.md) |
-| Deradune | Dominion | 153 | 139 | 124 | 9 | 20 | [2026-10-17](test-reports/coverage-sweep-deradune-2026-10-17.md) |
-| Ellevar | Dominion | 116 | 107 | 97 | 10 | 9 | [2026-10-17](test-reports/coverage-sweep-ellevar-2026-10-17.md) |
+| Levian Bay | Dominion | 35 | 30 | 24 | 4 | 8 | [2026-10-17](test-reports/coverage-sweep-levian_bay-2026-10-17.md) |
+| Algoroc | Exile | 119 | 115 | 104 | 4 | 11 | [2026-10-17](test-reports/coverage-sweep-algoroc-2026-10-17.md) |
+| Celestion | Exile | 129 | 124 | 113 | 3 | 13 | [2026-10-17](test-reports/coverage-sweep-celestion-2026-10-17.md) |
+| Deradune | Dominion | 153 | 142 | 124 | 9 | 20 | [2026-10-17](test-reports/coverage-sweep-deradune-2026-10-17.md) |
+| Ellevar | Dominion | 116 | 109 | 97 | 10 | 9 | [2026-10-17](test-reports/coverage-sweep-ellevar-2026-10-17.md) |
 | Galeras (to level 15) | Exile | 56 | 55 | 50 | 2 | 4 | [2026-10-17](test-reports/coverage-sweep-galeras-2026-10-17.md) |
-| Auroria (to level 15) | Dominion | 48 | 44 | 41 | 2 | 5 | [2026-10-17](test-reports/coverage-sweep-auroria-2026-10-17.md) |
+| Auroria (to level 15) | Dominion | 48 | 45 | 41 | 2 | 5 | [2026-10-17](test-reports/coverage-sweep-auroria-2026-10-17.md) |
 | Thayd | Exile | 23 | 19 | 16 | 1 | 6 | [2026-10-17](test-reports/coverage-sweep-thayd-2026-10-17.md) |
-| Illium | Dominion | 18 | 16 | 14 | 0 | 4 | [2026-10-17](test-reports/coverage-sweep-illium-2026-10-17.md) |
+| Illium | Dominion | 18 | 17 | 14 | 0 | 4 | [2026-10-17](test-reports/coverage-sweep-illium-2026-10-17.md) |
 
 ## What is not done yet
 
 What the data check found, by kind. A quest can be in more than one line.
 
 * Someone or something the quest needs is not placed in the world yet: 32 quests.
-* An objective of a kind the server does not understand yet: 8 quests.
-* Too few of the creatures or objects to use, so it can take a while: 15 quests.
+* An objective of a kind the server does not understand yet: 5 quests.
+* Too few of the creatures or objects to use, so it can take a while: 4 quests.
 * A spell effect the quest relies on that the server does not run yet: 7 quests.
 
 Where the play-through stopped:
@@ -57,4 +57,4 @@ Each zone report lists the quests one by one, with what the test character did a
 
 The tests only find what they know to look for. If something in the game does not work as you remember it, or as the quest text says, please open an issue on [GitHub](https://github.com/jrimmer/bezgelor/issues): where you were, what you did and what happened. Every report helps.
 
-All published reports: [test reports](test-reports/README.md). Data check of 2026-10-17: [report](test-reports/coverage-audit-2026-10-17.md).
+All published reports: [test reports](test-reports/README.md). Data check of 2026-10-24: [report](test-reports/coverage-audit-2026-10-24.md).

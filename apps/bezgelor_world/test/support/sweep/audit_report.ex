@@ -41,13 +41,46 @@ defmodule BezgelorWorld.Sweep.AuditReport do
       items_at_risk: count(audit.items, "at_risk"),
       items_blocked: count(audit.items, "blocked"),
       per_zone: per_zone,
-      reasons: reasons(audit)
+      reasons: reasons(audit),
+      collect: collect_summary(quests)
     }
 
     Map.put(audit, :summary, summary)
   end
 
   defp count(rows, status), do: Enum.count(rows, &(&1.status == status))
+
+  # The collect objectives (CollectItem, VirtualCollect) and their sources (`Audit.collect_sources/2`).
+  defp collect_summary(quests) do
+    rows = for q <- quests, o <- q.objectives, o.sources != nil, do: {q, o}
+    gaps = BezgelorWorld.Sweep.Audit.collect_gaps()
+
+    no_source =
+      for {q, o} <- rows, r = Enum.find(o.reasons, &(&1.code == "collect_no_source")) do
+        %{
+          quest: q.id,
+          title: q.title,
+          level: q.level,
+          zone: q.zone,
+          objective: o.id,
+          type: o.type_name,
+          item: o.data,
+          detail: r.detail,
+          gap: Map.get(gaps, o.id)
+        }
+      end
+
+    %{
+      objectives: length(rows),
+      quests: rows |> Enum.map(&elem(&1, 0).id) |> Enum.uniq() |> length(),
+      by_source:
+        rows
+        |> Enum.flat_map(fn {_q, o} -> Map.keys(o.sources) end)
+        |> Enum.frequencies()
+        |> Enum.sort_by(fn {k, n} -> {-n, k} end),
+      no_source: no_source
+    }
+  end
 
   # The reason key: the code, refined by what it is about (objective type, effect type, target kind).
   defp key(%{code: code} = r) do
@@ -167,6 +200,18 @@ defmodule BezgelorWorld.Sweep.AuditReport do
     |---|---|---|---|---|---|---|
     #{mission_rows(audit)}
 
+    ## Collect objectives
+
+    Every collect objective (CollectItem 4, VirtualCollect 32) needs a source, `BezgelorWorld.Sweep.Audit.collect_sources/2`:
+    a spawned TargetGroup member the quest's players can kill, use or pass through, a designed collect drop, an item
+    pushed on accept, a spawned vendor, or another quest's item reward. #{s.collect.objectives} collect objectives in
+    #{s.collect.quests} quests; sources (an objective can have several): #{Enum.map_join(s.collect.by_source, ", ", fn {k, n} -> "#{k} #{n}" end)}.
+    With no source: #{length(s.collect.no_source)}.
+
+    | Quest | Title | Level | Zone | Objective | Type | Item | Left on purpose | Why |
+    |---|---|---|---|---|---|---|---|---|
+    #{collect_rows(s.collect.no_source)}
+
     ## Quest items
 
     | Item | Name | Quests | Use spell | Status | Reasons |
@@ -194,6 +239,12 @@ defmodule BezgelorWorld.Sweep.AuditReport do
     |> Enum.reject(&(&1.status == "ok"))
     |> Enum.map_join("\n", fn m ->
       "| #{m.id} | #{cell(m.name || "")} | #{m.zone} | #{m.path} | #{m.type_name} | #{m.status} | #{cell(Enum.map_join(m.reasons, "; ", & &1.detail))} |"
+    end)
+  end
+
+  defp collect_rows(rows) do
+    Enum.map_join(rows, "\n", fn r ->
+      "| #{r.quest} | #{cell(r.title || "")} | #{r.level} | #{r.zone} | #{r.objective} | #{r.type} | #{r.item} | #{if r.gap, do: "yes", else: "no"} | #{String.replace(r.gap || r.detail, "|", "/")} |"
     end)
   end
 

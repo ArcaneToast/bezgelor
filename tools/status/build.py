@@ -28,7 +28,7 @@ FACTION = {'exile': 'Exile', 'dominion': 'Dominion'}
 # A code missing here falls into "other" (the --check run says which).
 CHECK_GROUPS = [
     ('missing', 'Someone or something the quest needs is not placed in the world yet',
-     ('giver_no_spawn', 'receiver_no_spawn', 'target_no_spawn', 'no_giver')),
+     ('giver_no_spawn', 'receiver_no_spawn', 'target_no_spawn', 'no_giver', 'collect_no_source')),
     ('rule', 'An objective of a kind the server does not understand yet', ('no_rule',)),
     ('few', 'Too few of the creatures or objects to use, so it can take a while', ('target_too_few_spawns',)),
     ('effect', 'A spell effect the quest relies on that the server does not run yet',

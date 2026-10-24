@@ -134,6 +134,8 @@ defmodule BezgelorData.Store do
     :quest_activation_items,
     # The creature that drops a quest's starter item, by creature (designed)
     :quest_starter_drops,
+    # The creatures that drop a CollectItem objective's item beyond its TargetGroup, by creature (designed)
+    :collect_drops,
     # NPC/Vendor data
     :npc_vendors,
     :vendor_inventories,
@@ -717,6 +719,35 @@ defmodule BezgelorData.Store do
       {:ok, %{drops: drops}} -> drops
       _ -> []
     end
+  end
+
+  @doc """
+  The CollectItem objectives whose item creature `creature_id` drops besides their TargetGroup's members, as
+  `[%{quest_id, objective_id, item_id}]`; `[]` when it drops none. A designed set
+  (`priv/data/designed_collect_drops.json`, `tools/quest_collect_drops.py`; docs/design/designed-values.md,
+  "Collect item drops").
+  """
+  @spec collect_drops(non_neg_integer()) :: [map()]
+  def collect_drops(creature_id) do
+    case get(:collect_drops, creature_id) do
+      {:ok, %{drops: drops}} -> drops
+      _ -> []
+    end
+  end
+
+  @doc "The designed collect drops of quest `quest_id`, as `[%{objective_id, item_id, creature_ids}]` (`collect_drops/1`)."
+  @spec collect_drops_of_quest(non_neg_integer()) :: [map()]
+  def collect_drops_of_quest(quest_id) do
+    for {creature_id, %{drops: drops}} <- :ets.tab2list(table_name(:collect_drops)),
+        %{quest_id: ^quest_id} = d <- drops,
+        reduce: %{} do
+      acc ->
+        Map.update(acc, {d.objective_id, d.item_id}, [creature_id], &[creature_id | &1])
+    end
+    |> Enum.map(fn {{objective_id, item_id}, ids} ->
+      %{objective_id: objective_id, item_id: item_id, creature_ids: Enum.sort(ids)}
+    end)
+    |> Enum.sort_by(& &1.objective_id)
   end
 
   @doc """
@@ -2896,6 +2927,8 @@ defmodule BezgelorData.Store do
       fn -> load_spell_effect_overrides() end,
       # The creature that drops a quest's starter item (designed)
       fn -> load_quest_starter_drops() end,
+      # The creatures that drop a CollectItem objective's item (designed)
+      fn -> load_collect_drops() end,
       # Spawn data
       fn -> load_creature_spawns() end,
       # Quest data
@@ -3943,6 +3976,34 @@ defmodule BezgelorData.Store do
 
       {:error, reason} ->
         Logger.warning("Failed to load quest starter drops: #{inspect(reason)}")
+    end
+  end
+
+  # Collect item drops (designed): creature id -> [%{quest_id, objective_id, item_id}].
+  defp load_collect_drops do
+    table_name = table_name(:collect_drops)
+    :ets.delete_all_objects(table_name)
+
+    case load_json_raw(DataDir.resolve("designed_collect_drops.json")) do
+      {:ok, data} ->
+        drops =
+          for entry <- Map.get(data, :drops, []),
+              creature_id <- Map.get(entry, :creature_ids, []),
+              drop = %{
+                quest_id: entry.quest_id,
+                objective_id: entry.objective_id,
+                item_id: entry.item_id
+              },
+              reduce: %{} do
+            acc -> Map.update(acc, creature_id, [drop], &[drop | &1])
+          end
+
+        tuples = for {creature_id, list} <- drops, do: {creature_id, %{drops: Enum.sort(list)}}
+        :ets.insert(table_name, tuples)
+        Logger.debug("Loaded collect item drops for #{length(tuples)} creatures")
+
+      {:error, reason} ->
+        Logger.warning("Failed to load collect item drops: #{inspect(reason)}")
     end
   end
 

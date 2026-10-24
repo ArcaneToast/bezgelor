@@ -18,6 +18,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The testing server is now called Arboria in the server list.
 - The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.
 - The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.
+- In By Leaps and Bounds, Shoveljaw Boulderbacks and Crushers drop Pure Loftite Fragments too, as well as the loftite crystals you jump through.
 
 ### Field Kit 1.1.12
 

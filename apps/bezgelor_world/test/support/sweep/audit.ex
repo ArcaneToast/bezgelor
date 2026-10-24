@@ -32,7 +32,8 @@ defmodule BezgelorWorld.Sweep.Audit do
   alias BezgelorData.Store
   alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Path.Missions
-  alias BezgelorWorld.Quest.{Info, Relations}
+  alias BezgelorWorld.Faction
+  alias BezgelorWorld.Quest.{Info, ObjectiveRules, Relations}
   alias BezgelorWorld.Spell.{EffectCoverage, Prerequisite}
   alias BezgelorWorld.Sweep.{Scope, Semantics}
 
@@ -42,6 +43,22 @@ defmodule BezgelorWorld.Sweep.Audit do
   # on nearly all object spells) and that the day-one runs complete quests without: not reported as a gap.
   # The registry calls its meaning unknown (status "unknown"); the unit activation credit does not wait for it.
   @benign_effects [0x07]
+
+  # Collect objectives: CollectItem (4) and VirtualCollect (32). Each needs a source (`collect_sources/2`).
+  @collect_types [4, 32]
+
+  # Collect objectives of the scope with no source, left so on purpose: objective id => why. Each is checked
+  # by `BezgelorWorld.Sweep.CollectSourcesTest` (an objective that gains a source must leave this list).
+  @collect_gaps %{
+    4652 => "quest 3626 has no title or objective text and needs quest 3647 first, which nothing gives (no giver, " <>
+              "no call, no starter item, and its title text is missing too): cut content no player can take. " <>
+              "Its three Equipment Crates (11898-11900, \"Q3626 - Quest Object\") have no spawn anywhere",
+    4653 => "quest 3626 (see 4652)",
+    4654 => "quest 3626 (see 4652)"
+  }
+
+  @doc "Collect objectives of the scope that have no source on purpose: `%{objective_id => why}`."
+  def collect_gaps, do: @collect_gaps
 
   def schema, do: @schema
 
@@ -103,7 +120,7 @@ defmodule BezgelorWorld.Sweep.Audit do
         pushed_item_reasons(info)
       ])
 
-    objectives = Enum.map(info.objectives, &audit_objective(&1, ctx))
+    objectives = Enum.map(info.objectives, &audit_objective(&1, q, ctx))
 
     required = Enum.reject(objectives, & &1.optional)
     reasons = quest_reasons ++ Enum.flat_map(objectives, & &1.reasons)
@@ -231,16 +248,23 @@ defmodule BezgelorWorld.Sweep.Audit do
 
   # -- objectives ----------------------------------------------------------------------
 
-  defp audit_objective(o, ctx) do
+  defp audit_objective(o, q, ctx) do
     optional = Info.optional?(o) or Info.hidden?(o)
     type_name = Map.get(ctx.types, o.type, "Unknown#{o.type}")
     route = Semantics.route(o, ctx.sem)
     plan = Knowledge.plan(o)
+    sources = if o.type in @collect_types, do: collect_sources(o, q), else: nil
 
     reasons =
       cond do
         route == nil ->
           [reason("no_rule", "blocked", no_rule_detail(o, type_name, plan), type: o.type, labels: [type_name])]
+
+        sources == [] ->
+          [reason("collect_no_source", "blocked", collect_detail(o, type_name), item: o.data, labels: [type_name])]
+
+        sources != nil and not Keyword.has_key?(sources, :target_group) ->
+          []
 
         true ->
           target_reasons(o, plan, ctx)
@@ -257,6 +281,7 @@ defmodule BezgelorWorld.Sweep.Audit do
       optional: optional,
       route: if(route, do: Atom.to_string(route)),
       plan: plan_label(plan),
+      sources: source_labels(sources),
       reasons: reasons,
       status: if(optional and reasons != [], do: "optional", else: status(reasons))
     }
@@ -379,6 +404,132 @@ defmodule BezgelorWorld.Sweep.Audit do
   defp reason(code, severity, detail, extra \\ []) do
     Map.merge(%{code: code, severity: severity, detail: detail}, Map.new(extra))
   end
+
+  # -- collect objectives ----------------------------------------------------------------
+
+  @doc """
+  Where a player gets the item of a collect objective (CollectItem 4, VirtualCollect 32), as a keyword
+  list of `{kind, ids}`; `[]` when nothing gives it. The kinds are the server's ways to hand it out:
+
+    * `:target_group` - a spawned member of the objective's TargetGroup that the player can kill, use
+      or pass through (`PlayerQuests.quest_drops/2` for CollectItem, the VirtualCollect kill and
+      activation rules of `ObjectiveRules`);
+    * `:designed_drop` - a spawned creature of the designed collect drops
+      (`BezgelorData.Store.collect_drops/1`, docs/design/designed-values.md, "Collect item drops");
+    * `:pushed` - the quest puts the item in the bags on accept (Quest2 `pushed_itemId*`);
+    * `:vendor` - a spawned vendor sells it (for VirtualCollect: a vendor of the TargetGroup sells its
+      twin, `ObjectiveRules.purchase_matches?/3`);
+    * `:quest_reward` - another quest pays it out (Quest2Reward type 1).
+
+  A spell effect that gives an item (GiveItemToPlayer 0x2B) is no source: the server does not run it.
+  """
+  def collect_sources(%{type: 4, data: item} = o, %{info: info} = q) do
+    Enum.reject(
+      [
+        target_group: creditable_members(o.target_group, q.factions),
+        designed_drop: Enum.filter(designed_droppers(o), &Scope.spawned?/1),
+        pushed: if(Enum.any?(Info.pushed_items(info), &(elem(&1, 0) == item)), do: [info.id], else: []),
+        vendor: Map.get(vendor_items(), item, []),
+        quest_reward: Enum.reject(Map.get(reward_items(), item, []), &(&1 == info.id))
+      ],
+      fn {_kind, ids} -> ids == [] end
+    )
+  end
+
+  def collect_sources(%{type: 32} = o, q) do
+    buys =
+      case Knowledge.plan(o) do
+        {:buy, buys} -> buys |> Enum.map(&elem(&1, 0)) |> Enum.filter(&Scope.spawned?/1) |> Enum.uniq()
+        _ -> []
+      end
+
+    Enum.reject([target_group: creditable_members(o.target_group, q.factions), vendor: buys], fn {_k, ids} -> ids == [] end)
+  end
+
+  # The TargetGroup's spawned members a player of the quest's factions can earn the item from: used (an
+  # activate spell or prompt), passed through, or fought (`Faction.units_hostile?/2`, with the Creature2
+  # row's faction: a spawn's own faction may differ).
+  defp creditable_members(0, _factions), do: []
+
+  defp creditable_members(tg, factions) do
+    tg
+    |> Knowledge.group_members()
+    |> Enum.uniq()
+    |> Enum.filter(&(Scope.spawned?(&1) and creditable?(&1, factions)))
+  end
+
+  defp creditable?(cid, factions) do
+    Knowledge.usable?(cid) or ObjectiveRules.pass_through_unit?(cid) or
+      Enum.any?(factions, &fightable?(cid, Scope.faction_id(&1)))
+  end
+
+  defp fightable?(cid, player_faction) do
+    creature = %{type: :creature, creature_id: cid, faction: Map.get(Knowledge.creature(cid) || %{}, :factionId, 0)}
+    Faction.units_hostile?(%{type: :player, faction: player_faction, reputation: %{}}, creature)
+  end
+
+  defp designed_droppers(%{quest_id: quest_id, id: objective_id}) do
+    for %{objective_id: ^objective_id, creature_ids: ids} <- Store.collect_drops_of_quest(quest_id), id <- ids, do: id
+  end
+
+  defp designed_droppers(_o), do: []
+
+  # Item2 id => spawned vendors that sell it (a captured vendor window or a vendor stock list).
+  defp vendor_items do
+    cached(:vendor_items, fn ->
+      for cid <- Map.keys(Scope.spawn_places()),
+          {:ok, %{items: items}} <- [vendor_stock(cid)],
+          item <- items,
+          reduce: %{} do
+        acc -> Map.update(acc, item.item_id, [cid], &Enum.uniq([cid | &1]))
+      end
+    end)
+  end
+
+  defp vendor_stock(cid) do
+    with :error <- Store.get_entity_vendor(cid), do: BezgelorWorld.Vendor.stock(cid)
+  end
+
+  # Item2 id => quests whose Quest2Reward of type Item (1) pays it out.
+  defp reward_items do
+    cached(:reward_items, fn ->
+      for r <- Store.list(:quest_rewards),
+          Map.get(r, :quest2RewardTypeId) == 1,
+          item = Map.get(r, :objectId, 0),
+          item != 0,
+          reduce: %{} do
+        acc -> Map.update(acc, item, [Map.get(r, :quest2Id)], &Enum.uniq([Map.get(r, :quest2Id) | &1]))
+      end
+    end)
+  end
+
+  defp cached(key, fun) do
+    k = {__MODULE__, key}
+
+    case :persistent_term.get(k, :none) do
+      :none -> fun.() |> tap(&:persistent_term.put(k, &1))
+      v -> v
+    end
+  end
+
+  defp collect_detail(o, type_name) do
+    members = Knowledge.group_members(o.target_group) |> Enum.uniq()
+
+    group =
+      cond do
+        o.target_group == 0 -> "no TargetGroup"
+        members == [] -> "TargetGroup #{o.target_group} is empty"
+        not Scope.spawned_any?(members) -> "TargetGroup #{o.target_group} members #{names(members)} have no spawn"
+        true -> "TargetGroup #{o.target_group} members #{names(members)} can be neither used, passed through nor fought by its players"
+      end
+
+    what = if o.type == 4, do: "item #{o.data} (#{item_name(o.data)})", else: "virtual item #{o.data}"
+
+    "nothing gives #{type_name} #{what}: #{group}; no designed drop, no item pushed on accept, no vendor, no quest reward"
+  end
+
+  defp source_labels(nil), do: nil
+  defp source_labels(sources), do: for({kind, ids} <- sources, into: %{}, do: {Atom.to_string(kind), ids})
 
   # -- items ---------------------------------------------------------------------------
 
