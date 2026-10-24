@@ -122,7 +122,7 @@ The latest round of the current bot, class against class.
 | 1 | Stalker | not run yet | stopped at 12 | 8 | 126 |
 | 2 | Medic | stopped at 12 | stopped at 12 | 25 | 269 |
 | 3 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
-| 4 | Spellslinger | stopped at 10 | not run yet | 48 | 103 |
+| 4 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
 | 5 | Engineer | not run yet | not run yet | — | — |
 | 6 | Esper | not run yet | not run yet | — | — |
 
@@ -136,13 +136,13 @@ The latest round of the current bot, class against class.
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 2364 hits.
+The ability that hit the most times was Quick Draw - Impact Right, with 4316 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 295012 damage.
 The best critical-hit rate was Medic, at 6% of 8569 hits.
-Dominion Scout won the most fights against the bots, 4 of them.
+Malfunctioning Security Construct won the most fights against the bots, 4 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 3 to 4 in 10 min.
-Across these runs: 718 quests completed, 1284 creatures killed, 24.1 h played.
+Across these runs: 811 quests completed, 1453 creatures killed, 28.1 h played.
 
 ## Levels 15–30
 
