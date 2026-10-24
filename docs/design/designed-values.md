@@ -5522,6 +5522,14 @@ docs/design/roles-and-permissions.md.
   and could bury the staff entries. Where:
   `BezgelorDb.Authorization.log_gm_command/2` (`@denied_collapse_s`). Status:
   designed.
+- **Default roles may grant tester or staff permissions only on an instance
+  labelled `testing` or `staging`.** An allow-list, so every other label
+  (`production`, none, `prod`, `live`, a typo) is treated as production and a
+  mistake fails closed. Checked at boot (the world server refuses to start)
+  and again when a default role's name, rule or permissions change (the change
+  is refused). Where: `BezgelorDb.Authorization.DefaultRoles`
+  (`@allowed_labels`), `BezgelorWorld.InstanceGuard`, `BezgelorDb.Authorization`.
+  Status: designed.
 
 ## Player bug reports (`!bug`, the client windows, the br tracker)
 
@@ -8743,8 +8751,3 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   error naming the setting. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test server and logs a warning
   at every boot; dev logs one warning, so a server started with the dev config by mistake shows it. Where:
   `BezgelorWorld.GmGuard`, called from `BezgelorWorld.Application`. Status: designed.
-- **Default roles may grant tester or staff permissions only on an instance labelled `testing` or `staging`.**
-  An allow-list, so every other label (`production`, none, `prod`, `live`, a typo) is treated as production and
-  a mistake fails closed. Checked at boot (the world server refuses to start) and again when a default role's
-  name, rule or permissions change (the change is refused). Where: `BezgelorDb.Authorization.DefaultRoles`
-  (`@allowed_labels`), `BezgelorWorld.InstanceGuard`, `BezgelorDb.Authorization`. Status: designed.

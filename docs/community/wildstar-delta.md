@@ -7132,11 +7132,11 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Protogames Academy (dungeon, Level 1 and 2) | 21 | 13 | 7 | 0 | 1 |
 | Provenance and the WildStar delta | 4 | 0 | 4 | 0 | 0 |
 | Redmoon Terror (raid, Levels 1-3) | 31 | 18 | 13 | 0 | 0 |
-| Roles and permissions | 7 | 0 | 7 | 0 | 0 |
+| Roles and permissions | 8 | 0 | 8 | 0 | 0 |
 | Sanctuary of the Swordmaiden (dungeon, Level 1 and 2) | 17 | 2 | 14 | 0 | 1 |
 | Shiphands (Fragment Zero, Infestation, Rage Logic, Space Madness, Deep Space Exploration, The Gauntlet: Level 1; Space Madness 1+; Fragment Zero and Infestation: Level 2) | 17 | 15 | 1 | 0 | 1 |
 | Skullcano (dungeon, Level 1 and 2) | 17 | 1 | 16 | 0 | 0 |
-| Speed pads | 11 | 0 | 9 | 0 | 2 |
+| Speed pads | 10 | 0 | 8 | 0 | 2 |
 | The Bay of Betrayal (adventure, Level 1 and 2) | 28 | 27 | 0 | 0 | 1 |
 | The Field Kit addon (ICComm requests) | 12 | 4 | 8 | 0 | 0 |
 | The Hycrest Insurrection (adventure, Level 1 and 2) | 25 | 11 | 13 | 0 | 1 |
