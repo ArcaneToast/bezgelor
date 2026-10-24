@@ -86,7 +86,8 @@ defmodule BezgelorWorld.BugReport.StatusAndBeadTest do
 
     test "labels, external reference and title" do
       bead = Bead.build(report())
-      assert bead.labels == ["player-report", "area-quest", "source-chat", "quest-3480"]
+      realm = "realm-#{BezgelorCore.Realm.id()}"
+      assert bead.labels == ["player-report", "area-quest", "source-chat", realm, "quest-3480"]
       assert bead.external_ref == "bugreport:12"
       assert bead.title == "[report 12] Quest Hunting Nex: an objective did not count"
       assert Bead.report_id("bugreport:12") == 12
@@ -149,5 +150,84 @@ defmodule BezgelorWorld.BugReport.StatusAndBeadTest do
       refute body =~ "You wrote"
       assert body =~ "October. Another player"
     end
+  end
+end
+
+defmodule BezgelorWorld.BugReport.InstanceLabelTest do
+  @moduledoc """
+  A report says which server instance it was filed on (docs/design/instances.md): its bead's first
+  line and labels, and the reply and retest mail the player gets.
+  """
+  # Changes the realm configuration in application env: not async.
+  use ExUnit.Case, async: false
+  @moduletag :no_client_data
+
+  alias BezgelorDb.Schema.BugReport
+  alias BezgelorWorld.BugReport.{Bead, Replies}
+
+  setup do
+    instance = Application.get_env(:bezgelor_world, :instance)
+    realm_id = Application.get_env(:bezgelor_realm, :realm_id)
+    Application.put_env(:bezgelor_world, :instance, name: "testing")
+    Application.put_env(:bezgelor_realm, :realm_id, 2)
+
+    on_exit(fn ->
+      if instance,
+        do: Application.put_env(:bezgelor_world, :instance, instance),
+        else: Application.delete_env(:bezgelor_world, :instance)
+
+      if realm_id,
+        do: Application.put_env(:bezgelor_realm, :realm_id, realm_id),
+        else: Application.delete_env(:bezgelor_realm, :realm_id)
+    end)
+  end
+
+  defp report(realm_id) do
+    %BugReport{
+      id: 7,
+      realm_id: realm_id,
+      account_id: 1,
+      character_id: 9,
+      source: "field_kit",
+      area: "quest",
+      issue: "didnt_count",
+      quest_id: 3480,
+      description: "it says 0 of 10",
+      inserted_at: ~U[2026-10-23 10:00:00.000000Z],
+      context: %{"quest" => %{"title" => "Hunting Nex"}}
+    }
+  end
+
+  test "the bead names the testing server in its first line and its labels" do
+    bead = Bead.build(report(2))
+
+    assert bead.description =~
+             ~r/\APlayer report #7 \(field_kit, [^)]+\) on Testing \(realm 2\)\./
+
+    assert "realm-2" in bead.labels
+    assert "instance-testing" in bead.labels
+  end
+
+  test "a report from before reports had a realm is this server's" do
+    assert BugReport.realm_id(report(nil)) == 2
+    assert "instance-testing" in Bead.labels(report(nil))
+  end
+
+  test "a report of another realm is labelled by its id only" do
+    labels = Bead.labels(report(1))
+    assert "realm-1" in labels
+    refute Enum.any?(labels, &String.starts_with?(&1, "instance-"))
+    assert Bead.realm_text(report(1)) == "Realm 1"
+  end
+
+  test "the reply and the retest thanks say which server the report was about" do
+    for status <- ~w(confirmed fixed verified) do
+      {_subject, body} = Replies.text(report(2), status)
+      assert body =~ "of 23 October on the Testing server", status
+    end
+  end
+
+  test "a reply is mailed only by the realm the report was filed on" do
+    assert Replies.send(report(1), "fixed", nil) == {:error, :other_realm}
   end
 end

@@ -10,6 +10,8 @@ defmodule BezgelorDb.Schema.AccountRole do
   - `role_id` - The role being assigned
   - `assigned_by` - Account ID of the admin who assigned (nullable)
   - `assigned_at` - When the role was assigned
+  - `realm_id` - The server instance (realm) the role is held on; nil: every realm
+    (docs/design/instances.md)
   """
 
   use Ecto.Schema
@@ -19,7 +21,8 @@ defmodule BezgelorDb.Schema.AccountRole do
           account_id: integer() | nil,
           role_id: integer() | nil,
           assigned_by: integer() | nil,
-          assigned_at: DateTime.t() | nil
+          assigned_at: DateTime.t() | nil,
+          realm_id: integer() | nil
         }
 
   @primary_key false
@@ -29,6 +32,7 @@ defmodule BezgelorDb.Schema.AccountRole do
     belongs_to :assigner, BezgelorDb.Schema.Account, foreign_key: :assigned_by
 
     field :assigned_at, :utc_datetime
+    field :realm_id, :integer
   end
 
   @doc """
@@ -37,7 +41,7 @@ defmodule BezgelorDb.Schema.AccountRole do
   @spec changeset(t(), map()) :: Ecto.Changeset.t()
   def changeset(account_role, attrs) do
     account_role
-    |> cast(attrs, [:account_id, :role_id, :assigned_by, :assigned_at])
+    |> cast(attrs, [:account_id, :role_id, :assigned_by, :assigned_at, :realm_id])
     |> validate_required([:account_id, :role_id, :assigned_at])
     |> unique_constraint([:account_id, :role_id])
   end

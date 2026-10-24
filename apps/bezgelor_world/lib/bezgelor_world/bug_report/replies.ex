@@ -6,8 +6,12 @@ defmodule BezgelorWorld.BugReport.Replies do
   sender "Game Master", no attachments, `source: "bug_report"` in the mail log). The text is
   short and plain; staff can add a sentence of their own with a bead comment that starts with
   `Reply to player:` (`BezgelorWorld.BugReport.Status.reply_note/1`).
+
+  The mail names the server the report was filed on ("on the Testing server") when the server has
+  an instance label (docs/design/instances.md), and is only sent for this realm's reports.
   """
 
+  alias BezgelorCore.Realm
   alias BezgelorDb.Schema.BugReport
   alias BezgelorWorld.BugReport.Categories
 
@@ -17,7 +21,8 @@ defmodule BezgelorWorld.BugReport.Replies do
   @spec text(BugReport.t(), String.t(), String.t() | nil) :: {String.t(), String.t()}
   def text(%BugReport{} = report, status, note \\ nil) do
     thanks =
-      "Thank you for your report about #{about(report)}#{sent_on(report)}." <> quoted(report)
+      "Thank you for your report about #{about(report)}#{sent_on(report)}#{on_server(report)}." <>
+        quoted(report)
 
     {subject, body} =
       case status do
@@ -42,7 +47,7 @@ defmodule BezgelorWorld.BugReport.Replies do
         # The player checked the fix and said it works (`BezgelorWorld.BugReport.Retest`).
         "verified" ->
           {"Thank you for checking",
-           "Thank you for checking our fix for #{about(report)}#{sent_on(report)}. " <>
+           "Thank you for checking our fix for #{about(report)}#{sent_on(report)}#{on_server(report)}. " <>
              "We are glad it works for you now, so we closed your report. " <>
              "Players like you make the game better."}
 
@@ -73,6 +78,18 @@ defmodule BezgelorWorld.BugReport.Replies do
     do: " of #{day} #{Calendar.strftime(at, "%B")}"
 
   defp sent_on(_report), do: ""
+
+  # " on the Testing server": which server instance the report concerns; nothing on a server
+  # without an instance label (the development server).
+  defp on_server(%BugReport{} = report) do
+    realm_id = BugReport.realm_id(report)
+
+    cond do
+      realm_id != Realm.id() -> " on realm #{realm_id}"
+      label = Realm.label() -> " on the #{String.capitalize(label)} server"
+      true -> ""
+    end
+  end
 
   # The player's own words (up to @quote_length characters), then a paragraph break before the decision.
   @quote_length 160
@@ -110,6 +127,13 @@ defmodule BezgelorWorld.BugReport.Replies do
   def send(%BugReport{character_id: nil}, _status, _note), do: {:error, :no_character}
 
   def send(%BugReport{} = report, status, note) do
+    # Each realm mails the replies of its own reports: a character id means nothing on another realm.
+    if BugReport.realm_id(report) == Realm.id(),
+      do: mail(report, status, note),
+      else: {:error, :other_realm}
+  end
+
+  defp mail(report, status, note) do
     {subject, message} = text(report, status, note)
 
     BezgelorWorld.Mail.send_system(report.character_id,

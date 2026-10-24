@@ -20,6 +20,8 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - /c news shows the release notes and the fixes you helped with, for everyone.
 - In The Face of Justice, Pyrius Octavian turns on you once you confront him, so you can bring him to justice.
 - In Blinding Light, leaving the Recombination Chamber completes its step.
+- The realm list and /c help say which server you are on, for example Bezgelor (Testing), and mail about your bug report names the server you reported it on.
+- On the testing server every player has the tester tools for their own character: quest setup, teleport to a quest, level and revive.
 
 ### Field Kit 1.1.9
 

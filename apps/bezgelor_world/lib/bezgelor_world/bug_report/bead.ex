@@ -7,11 +7,14 @@ defmodule BezgelorWorld.BugReport.Bead do
   level 3" and the report number. Staff open the report number in the portal for the rest.
   The player's own words are kept (the `/c bug` intro tells the player the developers read them).
 
-  Labels: `player-report`, `area-<area>`, `source-<chat|client_window|field_kit>`, and `quest-<id>` when the
-  report names a quest. The external reference `bugreport:<id>` links the bead to the report and
+  Labels: `player-report`, `area-<area>`, `source-<chat|client_window|field_kit>`, `realm-<id>` (the
+  server instance it was filed on, docs/design/instances.md), `instance-<label>` when that is this
+  node's realm and it has a label (`instance-testing`), and `quest-<id>` when the report names a quest.
+  The description's first line names the server too. The external reference `bugreport:<id>` links the bead to the report and
   lets the sync job find a bead it created before a crash.
   """
 
+  alias BezgelorCore.Realm
   alias BezgelorDb.Schema.BugReport
   alias BezgelorWorld.BugReport.Categories
 
@@ -53,7 +56,26 @@ defmodule BezgelorWorld.BugReport.Bead do
   @doc "The labels of a report's bead."
   def labels(%BugReport{} = r) do
     ["player-report", "area-#{r.area}", "source-#{String.replace(r.source, "_", "-")}"] ++
+      realm_labels(r) ++
       if(r.quest_id, do: ["quest-#{r.quest_id}"], else: [])
+  end
+
+  defp realm_labels(r) do
+    realm_id = BugReport.realm_id(r)
+    label = if realm_id == Realm.id(), do: Realm.label()
+
+    ["realm-#{realm_id}" | if(label, do: ["instance-#{label}"], else: [])]
+  end
+
+  @doc "Which server a report was filed on, for people: `Testing (realm 2)`, or `Realm 1`."
+  @spec realm_text(BugReport.t()) :: String.t()
+  def realm_text(%BugReport{} = r) do
+    realm_id = BugReport.realm_id(r)
+
+    case Realm.describe(realm_id) do
+      "Realm " <> _ = text -> text
+      text -> "#{text} (realm #{realm_id})"
+    end
   end
 
   @doc "The bead title: what and where, in one line."
@@ -88,7 +110,7 @@ defmodule BezgelorWorld.BugReport.Bead do
     name = get_in(ctx, ["character", "name"]) || r.character_name
 
     [
-      "Player report ##{r.id} (#{r.source}, #{DateTime.to_iso8601(r.inserted_at)}).",
+      "Player report ##{r.id} (#{r.source}, #{DateTime.to_iso8601(r.inserted_at)}) on #{realm_text(r)}.",
       "Area: #{Categories.area_label(r.area)}" <> if(r.issue, do: ". Problem: #{Map.get(@issue_text, r.issue, r.issue)}.", else: "."),
       client_category(r),
       "",

@@ -209,7 +209,9 @@ account and character ids (no foreign keys, the report outlives a deleted charac
 area, issue, client subcategory, quest, target creature, ability, description, world and zone,
 the context, `status`, `bead_id`, `bead_status`, `reply_note`, `notified_status`, timestamps; for
 the retest queue `fixed_at`, `fix_commit` (from the bead) and `player_verdict`, `player_note`,
-`verdict_at`, `verdict_synced_at` (the player's check of a fix). `tracker_issues` holds the beads
+`verdict_at`, `verdict_synced_at` (the player's check of a fix); `realm_id`, the server instance it
+was filed on ([Server instances](instances.md)), which the bead, the reply mail and the retest queue
+use. `tracker_issues` holds the beads
 marked `known-issue` or `retest` (below).
 
 Status, in the player's words (`BezgelorDb.Schema.BugReport.status_text/1`): `received` (stored),
@@ -240,7 +242,8 @@ at once). One run:
 1. `br list --label player-report` once (open and closed).
 2. **File**: a report without a bead gets one (`br create`, title like
    `[report 12] Quest Reporting for Duty: an objective did not count`, the context summary as the
-   description, labels `player-report`, `area-quest`, `source-chat`, `quest-3480`, external
+   description, labels `player-report`, `area-quest`, `source-chat`, `realm-1` (with
+   `instance-<label>` on a labelled server, [Server instances](instances.md)), `quest-3480`, external
    reference `bugreport:12`). A bead that already has the reference (a run died between
    `br create` and the database write) is adopted, never duplicated.
 3. **Mirror**: the report's status follows the bead (table below).

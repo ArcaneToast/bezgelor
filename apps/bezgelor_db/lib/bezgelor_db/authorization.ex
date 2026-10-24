@@ -17,7 +17,8 @@ defmodule BezgelorDb.Authorization do
   An account holds the roles assigned to it and, on this realm, the instance's default roles
   (`BezgelorCore.Realm.default_roles/0`; "Tester" on the testing realm, none on production). The
   permission checks (`has_permission?/2`, `has_any_permission?/2`, `get_account_permissions/1`)
-  count both; `get_account_roles/1` lists only the stored assignments.
+  count both; `get_account_roles/1` lists only the stored assignments. An assignment can be limited
+  to one realm (`account_roles.realm_id`; nil is every realm): it counts only on that realm.
 
   ## Usage
 
@@ -269,7 +270,8 @@ defmodule BezgelorDb.Authorization do
   # ============================================================================
 
   @doc """
-  Get all roles assigned to an account.
+  Get the roles assigned to an account that hold on this realm (assignments for every realm and for
+  this one; not the instance's default roles).
 
   ## Parameters
 
@@ -284,9 +286,8 @@ defmodule BezgelorDb.Authorization do
 
   def get_account_roles(account_id) when is_integer(account_id) do
     from(r in Role,
-      join: ar in AccountRole,
+      join: ar in subquery(assignments(account_id)),
       on: ar.role_id == r.id,
-      where: ar.account_id == ^account_id,
       preload: :permissions
     )
     |> Repo.all()
@@ -325,6 +326,8 @@ defmodule BezgelorDb.Authorization do
   - `account` - The account receiving the role
   - `role` - The role to assign
   - `assigner` - The admin account assigning the role (optional)
+  - `opts` - `realm_id:` holds the role on that server instance only (docs/design/instances.md);
+    without it the role holds on every realm
 
   ## Returns
 
@@ -332,14 +335,15 @@ defmodule BezgelorDb.Authorization do
   - `{:error, :already_assigned}` if role already assigned
   - `{:error, changeset}` on other failure
   """
-  @spec assign_role(Account.t(), Role.t(), Account.t() | nil) ::
+  @spec assign_role(Account.t(), Role.t(), Account.t() | nil, keyword()) ::
           {:ok, AccountRole.t()} | {:error, :already_assigned | Ecto.Changeset.t()}
-  def assign_role(account, role, assigner \\ nil) do
+  def assign_role(account, role, assigner \\ nil, opts \\ []) do
     attrs = %{
       account_id: account.id,
       role_id: role.id,
       assigned_by: if(assigner, do: assigner.id),
-      assigned_at: DateTime.utc_now() |> DateTime.truncate(:second)
+      assigned_at: DateTime.utc_now() |> DateTime.truncate(:second),
+      realm_id: Keyword.get(opts, :realm_id)
     }
 
     case %AccountRole{} |> AccountRole.changeset(attrs) |> Repo.insert() do
@@ -441,7 +445,7 @@ defmodule BezgelorDb.Authorization do
   defp held_role_ids(account_id) do
     names = default_role_names()
 
-    assigned = from(ar in AccountRole, where: ar.account_id == ^account_id, select: ar.role_id)
+    assigned = from(ar in assignments(account_id), select: ar.role_id)
 
     case names do
       [] ->
@@ -453,6 +457,16 @@ defmodule BezgelorDb.Authorization do
           select: r.id
         )
     end
+  end
+
+  # An account's role assignments that hold on this realm: those for every realm (realm_id nil) and
+  # those for this one.
+  defp assignments(account_id) do
+    realm_id = BezgelorCore.Realm.id()
+
+    from(ar in AccountRole,
+      where: ar.account_id == ^account_id and (is_nil(ar.realm_id) or ar.realm_id == ^realm_id)
+    )
   end
 
   defp default_role_names, do: Enum.map(BezgelorCore.Realm.default_roles(), &String.downcase/1)

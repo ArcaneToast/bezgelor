@@ -30,11 +30,17 @@ defmodule BezgelorDb.Notices do
   @spec change(Notice.t(), map()) :: Ecto.Changeset.t()
   def change(%Notice{} = notice, attrs \\ %{}), do: Notice.changeset(notice, attrs)
 
-  @doc "The notices shown at `now`: published and inside their dates, in display order."
+  @doc """
+  The notices shown at `now`: published, inside their dates and for this realm (or every realm), in
+  display order.
+  """
   @spec active(DateTime.t()) :: [Notice.t()]
   def active(%DateTime{} = now \\ DateTime.utc_now()) do
+    realm_id = BezgelorCore.Realm.id()
+
     Notice
     |> where([n], n.status == "published")
+    |> where([n], is_nil(n.realm_id) or n.realm_id == ^realm_id)
     |> where([n], is_nil(n.starts_at) or n.starts_at <= ^now)
     |> where([n], is_nil(n.ends_at) or n.ends_at > ^now)
     |> order_by(asc: :position, asc: :id)

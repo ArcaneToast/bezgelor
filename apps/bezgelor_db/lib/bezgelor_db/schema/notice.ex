@@ -38,6 +38,8 @@ defmodule BezgelorDb.Schema.Notice do
     field :ends_at, :utc_datetime_usec
     field :version, :integer, default: 1
     field :updated_by_account_id, :integer
+    # The server instance (realm) the notice is for; nil: every realm (docs/design/instances.md).
+    field :realm_id, :integer
 
     timestamps(type: :utc_datetime_usec)
   end
@@ -45,7 +47,7 @@ defmodule BezgelorDb.Schema.Notice do
   @type t :: %__MODULE__{}
 
   @fields ~w(title body link kind status delivery show_at_character_select position starts_at
-             ends_at updated_by_account_id)a
+             ends_at updated_by_account_id realm_id)a
   @text_fields ~w(title body link)a
 
   def kinds, do: @kinds

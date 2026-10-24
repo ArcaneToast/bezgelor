@@ -31,6 +31,22 @@ development server) shows nothing extra.
 | The admin pages | a badge above every page: the label, the realm id and the name players see; production red, testing amber, no label grey |
 | `GET /health` | `realm: {id, name, instance}` |
 
+## Records that name their instance
+
+Each instance keeps its own database, but some records travel: a bug report becomes a bead in the one tracker, an
+audit entry may be read next to another instance's. So these carry a `realm_id` (migrations
+`20261027090000_add_realm_id_to_bug_reports_and_audit_log` and `20261027090100_add_realm_scope_to_notices_and_account_roles`;
+nullable, so an older build keeps working):
+
+| Table | `realm_id` | Effect |
+|---|---|---|
+| `bug_reports` | this node's realm, set when a report is filed; rows from before are backfilled with it | The bead's first line says `on Testing (realm 2)` and it gets the labels `realm-2` and `instance-testing`; the reply and retest mail say `on the Testing server`; the retest queue holds this realm's fixed reports; a realm mails only its own reports' replies; the admin report page shows it |
+| `admin_audit_log` | this node's realm, set on every entry; rows from before are backfilled | an entry says where the action was taken |
+| `notices` | nil (every realm) or one realm | a notice for one realm shows only there (`Notices.active/1`) |
+| `account_roles` | nil (every realm) or one realm (`Authorization.assign_role/4`, `realm_id:`) | an assignment for one realm counts only there |
+
+A record without a `realm_id` reads as this node's (`BugReport.realm_id/1`).
+
 ## Testers and default roles
 
 On the testing instance every account holds the **Tester** role without an assignment; on production nobody does

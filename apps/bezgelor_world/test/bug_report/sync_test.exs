@@ -54,7 +54,8 @@ defmodule BezgelorWorld.BugReport.SyncTest do
 
     bead = bead(ctx, report.bead_id)
     assert bead["external_ref"] == "bugreport:#{report.id}"
-    assert Enum.sort(bead["labels"]) == ["area-quest", "player-report", "quest-7", "source-chat"]
+    assert Enum.sort(bead["labels"]) ==
+             Enum.sort(["area-quest", "player-report", "quest-7", "realm-#{BezgelorCore.Realm.id()}", "source-chat"])
     assert bead["title"] =~ "Hunting Nex"
     assert bead["description"] =~ "does not count"
     refute bead["description"] =~ ctx.character.name

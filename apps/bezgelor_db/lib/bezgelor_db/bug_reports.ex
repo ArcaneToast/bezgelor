@@ -122,11 +122,17 @@ defmodule BezgelorDb.BugReports do
 
   # -- the retest queue -----------------------------------------------------------------------
 
-  @doc "An account's reports with the status `fixed`, newest first (the retest queue reads these)."
+  @doc """
+  An account's reports with the status `fixed` filed on this realm (or before reports had one),
+  newest first (the retest queue reads these, so a fix is checked on the server it was reported on).
+  """
   @spec fixed_for_account(integer(), pos_integer()) :: [BugReport.t()]
   def fixed_for_account(account_id, limit \\ 20) do
+    realm_id = BezgelorCore.Realm.id()
+
     BugReport
     |> where([r], r.account_id == ^account_id and r.status == "fixed" and r.source not in @not_by_player)
+    |> where([r], is_nil(r.realm_id) or r.realm_id == ^realm_id)
     |> order_by(desc: :id)
     |> limit(^limit)
     |> Repo.all()

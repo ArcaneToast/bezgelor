@@ -107,7 +107,7 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLive do
         <span :if={@report.bead_id} class="badge badge-outline font-mono" id="bead-id">{@report.bead_id}</span>
       </div>
       <p class="text-base-content/70 text-sm">
-        {Categories.area_label(@report.area)} &middot; {@report.source} &middot; {Calendar.strftime(@report.inserted_at, "%Y-%m-%d %H:%M UTC")}
+        {Categories.area_label(@report.area)} &middot; {@report.source} &middot; {Calendar.strftime(@report.inserted_at, "%Y-%m-%d %H:%M UTC")} &middot; <span id="report-server">{BezgelorWorld.BugReport.Bead.realm_text(@report)}</span>
         &middot;
         <a :if={@report.character_id} href={"/admin/characters/#{@report.character_id}"} class="link">{@report.character_name}</a>
       </p>

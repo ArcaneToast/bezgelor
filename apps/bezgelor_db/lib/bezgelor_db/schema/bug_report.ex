@@ -7,6 +7,9 @@ defmodule BezgelorDb.Schema.BugReport do
 
   `status` is the player-facing state: `received` (stored, not yet in the tracker), `filed` (a
   bead exists), then what staff decided: `confirmed`, `fixed`, `wont_fix`, `duplicate`, `closed`.
+
+  `realm_id` is the server instance it was filed on (docs/design/instances.md), set to this node's
+  realm when a report is created; reports from before the column read as this node's (`realm_id/1`).
   """
   use Ecto.Schema
   import Ecto.Changeset
@@ -17,6 +20,7 @@ defmodule BezgelorDb.Schema.BugReport do
   @max_description 500
 
   schema "bug_reports" do
+    field :realm_id, :integer
     field :account_id, :integer
     field :character_id, :integer
     field :character_name, :string
@@ -50,7 +54,7 @@ defmodule BezgelorDb.Schema.BugReport do
 
   @type t :: %__MODULE__{}
 
-  @create ~w(account_id character_id character_name source area issue subcategory_id quest_id
+  @create ~w(realm_id account_id character_id character_name source area issue subcategory_id quest_id
              target_creature_id ability_id description world_id zone_id context)a
   @update ~w(status bead_id bead_status reply_note notified_status notified_at synced_at fixed_at
              fix_commit verdict_synced_at)a
@@ -78,10 +82,22 @@ defmodule BezgelorDb.Schema.BugReport do
   def changeset(report, attrs) do
     report
     |> cast(attrs, @create)
-    |> validate_required([:account_id, :source, :area])
+    |> put_realm()
+    |> validate_required([:realm_id, :account_id, :source, :area])
     |> validate_inclusion(:source, @sources)
     |> validate_length(:description, max: @max_description)
   end
+
+  defp put_realm(changeset) do
+    if get_field(changeset, :realm_id),
+      do: changeset,
+      else: put_change(changeset, :realm_id, BezgelorCore.Realm.id())
+  end
+
+  @doc "The realm a report was filed on; a report from before the column is this node's."
+  @spec realm_id(t()) :: pos_integer()
+  def realm_id(%__MODULE__{realm_id: id}) when is_integer(id), do: id
+  def realm_id(%__MODULE__{}), do: BezgelorCore.Realm.id()
 
   def update_changeset(report, attrs) do
     report
