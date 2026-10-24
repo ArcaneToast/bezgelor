@@ -25,7 +25,7 @@ development server) shows nothing extra.
 
 | Where | What |
 |---|---|
-| Realm list and login | `Realm.display_name/0`: the configured name with the label after it, `Bezgelor (Testing)`, unless the instance is production or the name already says it. The release seed (`bezgelor-release activate`) writes it to the instance's `realms` row; the realm server sends it at login (`ServerRealmInfo`). The realm note is a client text id, so it cannot carry the label |
+| Realm list and login | `Realm.display_name/0`: the configured name with the label after it, `Bezgelor - Testing`, unless the instance is production or the name already says it. The release seed (`bezgelor-release activate`) writes it to the instance's `realms` row; the realm server sends it at login (`ServerRealmInfo`). The realm note is a client text id, so it cannot carry the label |
 | `/c help` | starts with `Server: Testing (realm 2).` |
 | The Field Kit | `hello` answers `realm: {id, name, instance}` |
 | The admin pages | a badge above every page: the label, the realm id and the name players see; production red, testing amber, no label grey |
@@ -84,7 +84,7 @@ database: that is later work, not part of this layout.
 | `INSTANCE_NAME` | `production` (the default) | `testing` |
 | `INSTANCE_DEFAULT_ROLES` | unset (nobody is a tester) | unset (everyone is a tester), or `Tester` |
 | `REALM_ID` | `1` | `2` |
-| `REALM_NAME` | `Bezgelor` | `Bezgelor` (shown as `Bezgelor (Testing)`) |
+| `REALM_NAME` | `Bezgelor` | `Bezgelor` (shown as `Bezgelor - Testing`) |
 | `DATABASE_URL` | `.../bezgelor` | `.../bezgelor_testing` |
 | `AUTH_PORT`, `REALM_PORT` | `6600`, `23115` | `6600`, `23115` on its own address (below) |
 | `WORLD_PORT` | `24000` | `24001` (any free port: the realm server tells the client) |

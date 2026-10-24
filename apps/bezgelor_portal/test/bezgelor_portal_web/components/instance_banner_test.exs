@@ -34,7 +34,7 @@ defmodule BezgelorPortalWeb.InstanceBannerTest do
     assert html =~ ~s(id="admin-instance")
     assert html =~ "Testing"
     assert html =~ "realm 2"
-    assert html =~ "#{BezgelorCore.Realm.name()} (Testing)"
+    assert html =~ "#{BezgelorCore.Realm.name()} - Testing"
     assert html =~ "badge-warning"
   end
 

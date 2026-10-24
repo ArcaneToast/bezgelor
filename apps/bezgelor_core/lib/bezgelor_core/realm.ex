@@ -43,9 +43,9 @@ defmodule BezgelorCore.Realm do
   end
 
   @doc """
-  The name shown in the realm list and at login: the configured name, followed by the instance
-  label in parentheses unless the instance is production, has no label, or the name already says
-  it (`"Bezgelor (Testing)"`).
+  The name shown in the realm list and at login: the configured name, then a dash and the instance
+  label, unless the instance is production, has no label, or the name already says
+  it (`"Bezgelor - Testing"`).
   """
   @spec display_name() :: String.t()
   def display_name, do: display_name(name(), label())
@@ -57,7 +57,7 @@ defmodule BezgelorCore.Realm do
   def display_name(name, label) do
     if String.contains?(String.downcase(name), label),
       do: name,
-      else: "#{name} (#{String.capitalize(label)})"
+      else: "#{name} - #{String.capitalize(label)}"
   end
 
   @doc """

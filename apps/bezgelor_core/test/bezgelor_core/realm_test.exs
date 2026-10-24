@@ -48,7 +48,7 @@ defmodule BezgelorCore.RealmTest do
   test "the display name adds the label, except for production or when the name says it" do
     assert Realm.display_name("Bezgelor", nil) == "Bezgelor"
     assert Realm.display_name("Bezgelor", "production") == "Bezgelor"
-    assert Realm.display_name("Bezgelor", "testing") == "Bezgelor (Testing)"
+    assert Realm.display_name("Bezgelor", "testing") == "Bezgelor - Testing"
     assert Realm.display_name("Bezgelor Testing", "testing") == "Bezgelor Testing"
   end
 
