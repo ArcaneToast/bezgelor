@@ -1,12 +1,9 @@
 -----------------------------------------------------------------------------------------------
 -- Bezgelor Field Kit: the News tab.
 --
--- Two parts, both from the server's `news` request (BezgelorWorld.BugReport.News, also `/c news`),
--- the release notes first:
---   * the latest release notes, in plain language, newest first;
---   * the fixes you helped with: your bug reports whose fix is in the server now. Works now
---     confirms it (bug.confirm); Still broken reopens it with your words (bug.reopen), the same
---     requests and the same two presses as the retest queue in My reports (Retest.lua).
+-- The latest release notes, in plain language, newest first, from the server's `news` request
+-- (BezgelorWorld.BugReport.News, also `/c news`). The fixes a player helped with are not here: they
+-- are checked in My reports (Retest.lua).
 -----------------------------------------------------------------------------------------------
 
 require "Apollo"
@@ -134,17 +131,7 @@ function FieldKit:NewsSetHint(strText)
 	wndList:SetAnchorOffsets(nListLeft, nTop + 26, nListRight, nListBottom)
 end
 
--- A fix row's lines, top to bottom (NewsFixRow in FieldKit.xml): the words, the two answers, the
--- note box (shown only while Still broken is being answered).
-local function newsRowLines(wndRow)
-	return {
-		{ wnds = { wndRow:FindChild("NewsFixHead") } },
-		{ wnds = { wndRow:FindChild("WorksBtn"), wndRow:FindChild("BrokenBtn") } },
-		{ wnds = { wndRow:FindChild("NoteBox") } },
-	}
-end
-
--- The page: the release notes first, then the fixes you helped with.
+-- The page: the release notes.
 function FieldKit:NewsDraw(tReply)
 	local wndList = self.wndNews:FindChild("NewsList")
 	wndList:DestroyChildren()
@@ -171,28 +158,6 @@ function FieldKit:NewsDraw(tReply)
 	if #(tData.notes or {}) == 0 then
 		self:NewsAddLine("No release notes yet.")
 	end
-
-	self:NewsAddHeading("Fixes you helped with")
-	local nChecks = 0
-	for _, tFix in ipairs(tData.fixes or {}) do
-		local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsFixRow", wndList, self)
-		FK.FillReportRow(wndRow, wndRow:FindChild("NewsFixHead"), tFix, FK.RowTextWidth(wndList))
-		local bCheck = tFix.state == "check"
-		for _, strName in ipairs({ "WorksBtn", "BrokenBtn" }) do
-			local wndBtn = wndRow:FindChild(strName)
-			wndBtn:SetData(tFix)
-			wndBtn:Show(bCheck)
-		end
-		wndRow:FindChild("NoteBox"):Show(false)
-		FK.LayoutRow(wndRow, newsRowLines(wndRow))
-		if bCheck then
-			nChecks = nChecks + 1
-		end
-	end
-	if #(tData.fixes or {}) == 0 then
-		self:NewsAddLine("None are waiting. A problem you reported appears here once its fix is in the server.")
-	end
-	self:RetestSetWaiting(nChecks)
 	wndList:ArrangeChildrenVert(0)
 end
 
@@ -204,47 +169,4 @@ end
 function FieldKit:NewsAddLine(strText)
 	local wndRow = Apollo.LoadForm(self.xmlDoc, "NewsLine", self.wndNews:FindChild("NewsList"), self)
 	wndRow:SetText(strText)
-end
-
--- Works now: the fix is confirmed; the list is drawn again from the server.
-function FieldKit:OnNewsWorks(wndHandler, wndControl)
-	local tFix = wndControl:GetData() or {}
-	wndControl:Enable(false)
-	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), "Saving your answer", "bug.confirm", { report_id = tFix.report_id }, function(tReply)
-		if tReply.ok then
-			self.strNewsMessage = (tReply.lines and tReply.lines[1]) or "Thank you!"
-		else
-			self.strNewsMessage = (tReply.error and tReply.error.message) or "That could not be saved."
-			wndControl:Enable(true)
-		end
-		self:NewsOpen()
-	end)
-end
-
--- Still broken: the first press opens the box for your words, the second sends them.
-function FieldKit:OnNewsBroken(wndHandler, wndControl)
-	local tFix = wndControl:GetData() or {}
-	local wndNote = wndControl:GetParent():FindChild("NoteBox")
-	if not wndNote:IsShown() then
-		wndNote:Show(true)
-		FK.LayoutRow(wndControl:GetParent(), newsRowLines(wndControl:GetParent()))
-		wndNote:SetFocus()
-		wndControl:SetText("Send")
-		return
-	end
-	local strNote = wndNote:GetText() or ""
-	if not strNote:match("%S") then
-		self:NewsSetHint("Please add a few words about what still happens.")
-		return
-	end
-	wndControl:Enable(false)
-	self:RequestLoading(self.wndNews:FindChild("NewsLoading"), "Saving your answer", "bug.reopen", { report_id = tFix.report_id, note = strNote }, function(tReply)
-		if tReply.ok then
-			self.strNewsMessage = (tReply.lines and tReply.lines[1]) or "Reopened. Thank you."
-		else
-			self.strNewsMessage = (tReply.error and tReply.error.message) or "That could not be saved."
-			wndControl:Enable(true)
-		end
-		self:NewsOpen()
-	end)
 end

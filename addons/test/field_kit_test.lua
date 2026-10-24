@@ -593,7 +593,7 @@ end
 
 -- A report row's words, one line per paragraph, joined with "\n".
 local function rowLines(row)
-	local wnd = row.kids.RetestHead or row.kids.NewsFixHead
+	local wnd = row.kids.RetestHead
 	return table.concat(paragraphs(wnd), "\n")
 end
 
@@ -1954,7 +1954,7 @@ tests["welcome window: the reward data arriving closes a window still open only 
 	check(welcome.wndMain:IsShown(), "always: never closed by the data")
 end
 
-tests["news: the tab asks for the news; fixes to check have Works now and Still broken; release notes follow"] = function()
+tests["news: the tab asks for the news and shows the release notes, with no fixes to check"] = function()
 	local addon = load()
 	connect(addon, false)
 	addon:OnTabNews()
@@ -1963,20 +1963,15 @@ tests["news: the tab asks for the news; fixes to check have Works now and Still 
 	answer(req, {
 		fixes = {
 			{ report_id = 7, about = "'Reporting for Duty'", quest_id = 3480, state = "check", status_text = "fixed, please check it" },
-			{ report_id = 9, about = "a door", state = "works", status_text = "fixed, you confirmed it works" },
 		},
 		notes = { { id = 1, title = "Patch 1.1", body = "Shiny things.", date = "2026-10-20" } },
 	})
 	local list = addon.wndNews:FindChild("NewsList")
 	local rows = list.children
-	local fixRows = {}
 	for _, row in ipairs(rows) do
-		if row.name == "NewsFixRow" or (row.kids and row.kids.NewsFixHead) then fixRows[#fixRows + 1] = row end
+		check(row.name ~= "NewsFixRow" and not (row.kids and row.kids.NewsFixHead), "no row for a fix")
+		check(row.text ~= "Fixes you helped with", "no heading for the fixes")
 	end
-	check(#fixRows == 2, "a row per fix: " .. #fixRows)
-	check(fixRows[1]:FindChild("WorksBtn"):IsShown() and fixRows[1]:FindChild("BrokenBtn"):IsShown(), "a fix to check has both answers")
-	check(not fixRows[2]:FindChild("WorksBtn"):IsShown() and not fixRows[2]:FindChild("BrokenBtn"):IsShown(), "a confirmed one has none")
-	check(string.find(fixRows[1]:FindChild("NewsFixHead").text, "'Reporting for Duty'", 1, true), "the fix's name")
 	local noteText = table.concat((function()
 		local t = {}
 		for _, row in ipairs(rows) do
@@ -1985,39 +1980,7 @@ tests["news: the tab asks for the news; fixes to check have Works now and Still 
 		return t
 	end)(), "|")
 	check(noteText == "Shiny things.", "the release note's body: " .. noteText)
-	check(addon.nRetestWaiting == 1, "the banner count follows the fixes to check")
-end
-
-tests["news: Works now confirms the fix and draws the list again; Still broken asks for words first"] = function()
-	local addon = load()
-	connect(addon, false)
-	addon:OnTabNews()
-	answer(lastOf("news"), { fixes = { { report_id = 7, about = "x", state = "check", status_text = "fixed, please check it" } }, notes = {} })
-	local row
-	for _, r in ipairs(addon.wndNews:FindChild("NewsList").children) do
-		if r.kids and r.kids.NewsFixHead then row = r end
-	end
-	addon:OnNewsWorks(nil, row:FindChild("WorksBtn"))
-	local sent = lastOf("bug.confirm")
-	check(sent and sent.args and sent.args.report_id == 7, "bug.confirm for report 7")
-	answer(sent, {}, { "Thank you! Confirmed." })
-	local asked = 0
-	for _, r in ipairs(requests()) do
-		if r.op == "news" then asked = asked + 1 end
-	end
-	check(asked == 2, "the list is asked for again after the answer")
-	check(addon.strNewsMessage == "Thank you! Confirmed.", "the answer is kept for the page")
-
-	-- Still broken: the first press opens the box, the second needs words, then reopens with them
-	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
-	check(row:FindChild("NoteBox"):IsShown(), "the box opens")
-	local before = #requests()
-	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
-	check(lastOf("bug.reopen") == nil or #requests() == before, "no words, nothing sent")
-	row:FindChild("NoteBox"):SetText("it still loops")
-	addon:OnNewsBroken(nil, row:FindChild("BrokenBtn"))
-	local reopen = lastOf("bug.reopen")
-	check(reopen and reopen.args.report_id == 7 and reopen.args.note == "it still loops", "bug.reopen with the words")
+	check(not addon.wndNews:FindChild("NewsList"):FindChild("WorksBtn"), "no answer buttons on the page")
 end
 
 tests["news: a refused answer is shown on the page"] = function()
@@ -2572,7 +2535,7 @@ tests["report: the send shows Sending your report until the reply; the confirmat
 	check(addon.wndBug:FindChild("DoneText").text:find("was sent. Its number is 5", 1, true), "the confirmation says it was sent")
 end
 
-tests["news: the release notes come first, a fix shows its words first and its number in the tooltip, the row grows with its box"] = function()
+tests["news: the page starts with the Release notes heading"] = function()
 	local addon = load()
 	connect(addon, false)
 	addon:OnTabNews()
@@ -2581,19 +2544,7 @@ tests["news: the release notes come first, a fix shows its words first and its n
 		notes = { { id = 1, title = "Patch 1.1", body = "Shiny things.", date = "2026-10-20" } },
 	})
 	local list = addon.wndNews:FindChild("NewsList")
-	local iNotes, iFixes
-	for i, w in ipairs(list.children) do
-		if w.text == "Release notes" then iNotes = i end
-		if w.text == "Fixes you helped with" then iFixes = i end
-	end
-	check(iNotes and iFixes and iNotes < iFixes, "release notes before the fixes: " .. tostring(iNotes) .. ", " .. tostring(iFixes))
-	local row = rows(list, "NewsFixRow")[1]
-	check(row and rowLines(row) == "a door\nYou wrote: (no description)\nFixed, please check it", "the row starts with the words, not the number: " .. tostring(row and rowLines(row)))
-	check(row.tooltip == "Report 7", "the number is in the tooltip: " .. tostring(row.tooltip))
-	-- the words (three lines), then the buttons, each with its gap
-	check(row.offsets[4] == 2 + 54 + 6 + 50 + 6, "the row is as tall as its words, buttons and the gap: " .. row.offsets[4])
-	addon:OnNewsBroken(nil, row.kids.BrokenBtn)
-	check(row.kids.NoteBox.shown and row.offsets[4] == 2 + 54 + 6 + 50 + 6 + 32 + 6, "with the note box open the row grows by the box and a gap: " .. row.offsets[4])
+	check(list.children[1].text == "Release notes", "the first line is the Release notes heading: " .. tostring(list.children[1].text))
 end
 
 tests["report: a fixed report in My reports is as tall as its buttons and gap, and grows only for its open box"] = function()
@@ -2666,29 +2617,30 @@ end
 
 tests["layout: a report row is as tall as its words and buttons, the gap to the next row is 6 px, and it grows with the text"] = function()
 	local addon = load()
-	connect(addon, false)
-	addon:OnTabNews()
-	local short = { report_id = 31, about = "a door", state = "check", status_text = "fixed, please check it", description = "Door" }
-	local long = { report_id = 32, about = "a door", state = "check", status_text = "fixed, please check it",
+	connect(addon, false, { retest_waiting = 2 })
+	addon:OnMyReports()
+	answer(lastOf("bug.status"), { reports = {} })
+	local short = { kind = "report", report_id = 31, about = "a door", state = "check", status_text = "fixed, please check it", description = "Door" }
+	local long = { kind = "report", report_id = 32, about = "a door", state = "check", status_text = "fixed, please check it",
 		description = string.rep("the door stays shut ", 20), filed = "2026-10-20" }
-	answer(lastOf("news"), { fixes = { short, long }, notes = {} })
-	local list = addon.wndNews:FindChild("NewsList")
+	answer(lastOf("bug.retest"), { tester = false, teleport = false, entries = { short, long } })
+	local list = addon.wndBug:FindChild("ReportList")
 	local rShort, rLong
-	for _, row in ipairs(rows(list, "NewsFixRow")) do
+	for _, row in ipairs(rows(list, "RetestActions")) do
 		if rowReport(row) == 31 then rShort = row end
 		if rowReport(row) == 32 then rLong = row end
 	end
 	-- the short one's words: the heading, what was written and the status, three lines of 18 px; the buttons 50 px
-	local nWords = heightOf(rShort.kids.NewsFixHead)
+	local nWords = heightOf(rShort.kids.RetestHead)
 	check(nWords == 3 * 18, "the words are three lines of 18 px: " .. tostring(nWords))
 	local nButtons = heightOf(rShort.kids.WorksBtn)
 	check(nButtons == 50, "the buttons keep their 50 px: " .. tostring(nButtons))
 	check(heightOf(rShort) == 2 + nWords + 6 + nButtons + 6, "the row: pad, words, gap, buttons, gap: " .. heightOf(rShort))
 	check(rShort.offsets[4] - rShort.kids.WorksBtn.offsets[4] == 6, "the gap to the next row is 6 px")
 	-- the long one: heading (1), what was written (3, the last cut), filed (1), status (1): six lines
-	check(heightOf(rLong.kids.NewsFixHead) == 6 * 18, "the long report's words are capped at three lines of its text: " .. heightOf(rLong.kids.NewsFixHead))
+	check(heightOf(rLong.kids.RetestHead) == 6 * 18, "the long report's words are capped at three lines of its text: " .. heightOf(rLong.kids.RetestHead))
 	check(rLong.offsets[4] > rShort.offsets[4], "a longer report is a taller row: " .. rLong.offsets[4] .. " > " .. rShort.offsets[4])
-	check(table.concat(paragraphs(rLong.kids.NewsFixHead), "\n"):find("...", 1, true), "and it is marked as cut")
+	check(table.concat(paragraphs(rLong.kids.RetestHead), "\n"):find("...", 1, true), "and it is marked as cut")
 end
 
 tests["layout: a text window with no content-height call is sized by its line count"] = function()
@@ -2728,16 +2680,10 @@ local function topOf(a) return tonumber(a.TAnchorOffset) end
 tests["layout: a list row is its content plus one gap, and the gap is small"] = function()
 	local gap = FieldKitCore.RowGap
 	check(gap >= 4 and gap <= 8, "the row gap is small: " .. tostring(gap))
-	-- NewsFixRow closed: the head (2 to 36), the buttons (40 to 90) and the gap. The head holds two lines of CRB_InterfaceSmall.
-	local nFix = formControl("NewsFixRow/NewsFixRow")
-	check(bottomOf(formControl("NewsFixRow/WorksBtn")) - topOf(formControl("NewsFixRow/WorksBtn")) == 50, "the buttons are 50 px (the stock minimum)")
-	check(bottomOf(nFix) <= 96 + 2 and bottomOf(nFix) - bottomOf(formControl("NewsFixRow/WorksBtn")) == gap, "NewsFixRow: the buttons, then one gap")
-	check(bottomOf(formControl("NewsFixRow/NewsFixHead")) <= 40, "NewsFixRow: the head ends before the buttons")
 	local nRetest = formControl("RetestActions/RetestActions")
 	check(bottomOf(nRetest) - bottomOf(formControl("RetestActions/TakeBtn")) == gap, "RetestActions: the buttons, then one gap")
 	check(bottomOf(nRetest) <= 60, "RetestActions is at most the buttons, the gap and a little: " .. bottomOf(nRetest))
 	-- the boxes open below the buttons, and the row grows by its own box plus the gap
-	check(topOf(formControl("NewsFixRow/NoteBox")) >= bottomOf(formControl("NewsFixRow/BrokenBtn")) - 1, "the news note box sits below its buttons")
 	check(bottomOf(formControl("RetestActions/NoteBox")) - bottomOf(formControl("RetestActions/TakeBtn")) <= 40, "the retest note box is at most 40 px below the buttons")
 end
 

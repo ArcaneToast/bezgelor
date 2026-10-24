@@ -8,8 +8,9 @@
       "In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest."
     ],
     "field_kit": {
-      "version": "1.1.10",
+      "version": "1.1.11",
       "items": [
+        "The News tab shows only the release notes. The fixes you helped with are checked in My reports, under Report a bug.",
         "News release notes and the report rows no longer fail with a Config.lua error when they draw."
       ]
     }

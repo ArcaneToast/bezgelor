@@ -344,7 +344,7 @@ parts, both read when the tab opens:
   (`FK.WrapLines`), a longer one ending with `...` and its whole text as the body's tooltip. Nothing is cut
   silently. The notices cannot hold `<`, `>` or `&`, so their text is plain. The wrap uses
   `Apollo.GetTextWidth`, so the line count is the client's measure, not an estimate.
-* **Fixes you helped with** (below): the account's own reports whose fix is in the running server, the
+* **Fixes you helped with** (from 1.1.11 not on the News tab, which shows only the release notes; the rows are in *My reports* (Retest.lua) and `/c news` still prints them): the account's own reports whose fix is in the running server, the
   retest queue's states `check` (*fixed, please check it*: *Works now* and *Still broken* as in *My
   reports*, the same `bug.confirm` and `bug.reopen`, with the same two presses for *Still broken*) and
   `works` (*fixed, you confirmed it works*, no buttons). An open report, a reopened one and one whose
@@ -614,14 +614,13 @@ tests). Install 1.1.0 first (the zip replaces the old folder; log out and in).
 
 20. **Tabs.** Open the window (Esc, Addons, or `/fk`). A player sees *News, Quests, Report a bug, Settings*
     in that order, each in the stock tab art (left end, middle, right end); a Game Master sees *News, Tester* first, then the rest. The window opens on *News*.
-    Hover each: a tooltip at the cursor (*News*: the fixes you helped with and the latest release notes;
+    Hover each: a tooltip at the cursor (*News*: the latest release notes;
     *Settings*: saved for this account on this computer).
-21. **News, with fixes.** Have a fixed bug report to check (item 18). Open *News*: the page starts with the *Release notes* heading (there is no intro line; a line
-    appears at the top only for a message such as *Thank you!*); the release notes come first, and under *Fixes you helped with* the
+21. **Fixes to check, in My reports.** Have a fixed bug report to check (item 18). Open *News*: the page starts with the *Release notes* heading (there is no intro line) and holds only the release notes. Open *Report a bug*, *My reports*: the
     report's heading is its quest's title, then `Fixed, please check it` (hover it: *Report <n>*; in 1.1.7 its words are the lines of checklist 1.1.7) with *Works now* and *Still broken*. Press
-    *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page's top line says
+    *Works now*: the line becomes *fixed, you confirmed it works* (no buttons), the page says
     *Thank you!*, and the *My reports* banner count drops. Chat `/c bug list` shows the report as confirmed.
-22. **News, still broken.** On another fixed report press *Still broken*: a box opens under the row, and the
+22. **My reports, still broken.** On another fixed report press *Still broken*: a box opens under the row, and the
     button now reads *Send*. Press *Send* with the box empty: *Please add a few words about what still
     happens.* Type words and press *Send*: the top line says *Reopened. Thank you.*, the row disappears,
     and `/c bug list` shows it reopened with your words.
@@ -718,7 +717,7 @@ rows must read as the player wrote them, so a tester can recall the report witho
    gap of one row's spacing (about 6 px) between the buttons and the next row. Press *Still broken*: the box
    opens and the row grows by the box and one gap, and nothing else moves.
 5. **A staff reply.** A report the developers answered shows `We said: <reply>` after its status.
-6. **News.** The same rows under *Fixes you helped with*; `/c news` and `/c bug list` print the same facts.
+6. **News.** Release notes only (1.1.11); the fix rows are in *My reports*, and `/c news` and `/c bug list` print the same facts.
 7. **Sizing.** Rows with one, two and three lines of words are as tall as their words (no empty band between the
    words and the buttons, and no clipped line). If a row's words are clipped or leave a band, report the row and
    its line count: that is the one place the client's own sizing is in question (`FK.SetRowText`).
