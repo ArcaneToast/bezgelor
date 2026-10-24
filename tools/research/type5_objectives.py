@@ -12,6 +12,10 @@ put in the first class whose test it passes (CLASSES below, in order); the tests
 rules (`BezgelorWorld.Quest.Info.undriven?/1`, `ObjectiveRules.location_objective?/1` and
 `volume_data?/1`, the QuestAdvanceObjective spell effect, `QuestLog`'s optional objectives).
 
+Three classes have designed stand-ins, our design choice and not retail evidence (`ObjectiveRules`
+`sole_step_stand_in?/1`, `follow_up_stand_in?/1`, `store_stand_in?/1`): STAND_INS mirrors the server's
+id lists of the first two, and a `store` row is one when its text quotes an Item2's name.
+
 "Levelling scope" is the set of quests the static coverage audit plays (the newest
 docs/community/test-reports/coverage-audit-*.json, `BezgelorWorld.Sweep.Scope`). Reads the tables in
 BEZGELOR_DATA_DIR (default ~/.local/share/bezgelor/data), then apps/bezgelor_data/priv/data. Standard
@@ -69,13 +73,16 @@ CLASSES = [
     ('instance_result', 'The text asks for an adventure, dungeon, expedition, battleground, warplot or challenge result',
      'no rule: which result counts is in the text only (needs retail evidence of the counting)'),
     ('store', 'The text asks for an In-Game Store action',
-     'no rule: the store exists (`BezgelorWorld.Storefront`), nothing links a purchase to the objective'),
+     'stand-in (our design choice, not retail evidence): done when the item the text quotes is taken from the '
+     'account inventory into the character (`ObjectiveRules.redeem_matches?/2`, bez-5n9o)'),
     ('reputation', 'The text asks for a reputation standing',
      'no rule: no faction in the row'),
     ('follow_up', 'A visible sequential step after another required one, no data ("The cure worked!")',
-     'needs retail evidence: reads as the result of the step before; retail\'s script completed it'),
+     'stand-in for 13062 only (our design choice, not retail evidence): done with the step before it '
+     '(`ObjectiveRules.follow_up_stand_in?/1`, bez-83i0); the others need retail evidence'),
     ('sole_step', 'The quest\'s only required objective, visible, no data ("Look to the sky")',
-     'needs retail evidence: a scripted scene with no event in the data'),
+     'stand-in for 4855 only (our design choice, not retail evidence): done when the quest is accepted '
+     '(`ObjectiveRules.sole_step_stand_in?/1`, bez-8fzv); the others need retail evidence'),
     ('other', 'Anything else',
      'needs retail evidence'),
 ]
@@ -89,6 +96,11 @@ INSTANCE = re.compile(r'adventure|dungeon|Expedition|battleground|Warplot|Challe
 STORE = re.compile(r'In-Game Store')
 REPUTATION = re.compile(r'Become \w+ with .* reputation|reputation', re.I)
 QUEST_LABEL = re.compile(r'^[Qq](\d{3,5})\b')
+QUOTED = re.compile(r'"([^"]+)"')
+# The designed stand-ins limited to audited rows, as `ObjectiveRules` `@sole_step_stand_ins` and
+# `@follow_up_stand_ins`: objective id -> (class, tracker issue).
+STAND_INS = {4855: ('sole_step', 'bez-8fzv'), 13062: ('follow_up', 'bez-83i0')}
+STORE_ISSUE = 'bez-5n9o'
 
 
 def data_dir():
@@ -144,6 +156,8 @@ def audit():
                if e.get('effectType') == QUEST_ADVANCE_OBJECTIVE and e.get('dataBits00')}
     scope, scope_source = scope_quests()
     scripted = scripted_objectives()
+    item_names = {re.sub(r'\{p:[^}]*\}', '', text(i['name_text_id'])).strip() for i in load('items.json')
+                  if i.get('name_text_id')}
     entries = {e['ID']: e for e in load('QuestDirectionEntry.json')}
     directed = {d['ID'] for d in load('QuestDirection.json')
                 if any(entries.get(d['questDirectionEntryId%02d' % i], {}).get('worldLocation2Id')
@@ -216,9 +230,23 @@ def audit():
                 key = 'sole_step'
             else:
                 key = 'other'
+            if key == 'store' and any(n in item_names for n in QUOTED.findall(words)):
+                stand_in = STORE_ISSUE
+            elif STAND_INS.get(o['ID'], (None,))[0] == key:
+                stand_in = STAND_INS[o['ID']][1]
+            else:
+                stand_in = None
             rows.append({'quest': qid, 'title': title, 'level': q['conLevel'], 'objective': o['ID'], 'index': index,
-                         'flags': flags, 'data': data, 'text': words, 'class': key, 'scope': qid in scope})
+                         'flags': flags, 'data': data, 'text': words, 'class': key, 'scope': qid in scope,
+                         'stand_in': stand_in})
     return rows, scope_source
+
+
+STAND_IN_RULES = {
+    'sole_step': 'done when the quest is accepted',
+    'follow_up': 'done with the step before it',
+    'store': 'done when the quoted item is redeemed to the character',
+}
 
 
 def ids(values):
@@ -244,15 +272,22 @@ def table(rows, scope_source):
         lines.append(f'| `{key}` | {label} | {verdict} | {len(rs)} | {len({r["quest"] for r in rs})} | '
                      f'{ids(r["quest"] for r in rs if r["scope"])} |')
     lines += ['', 'The quest ids of the classes with no completing event (levels 1 to 15, all of them, not only the '
-              'levelling scope):', '']
+              'levelling scope; rows with a designed stand-in left out):', '']
     for key, label, verdict in CLASSES:
-        rs = [r for r in rows if r['class'] == key]
+        rs = [r for r in rows if r['class'] == key and not r['stand_in']]
         if rs and key not in HANDLED | {'untitled', 'internal'}:
             lines.append(f'* `{key}` ({len(rs)} {"objective" if len(rs) == 1 else "objectives"}): {ids(r["quest"] for r in rs)}')
+    lines += ['', 'Objectives completed by a designed stand-in (our design choice, not retail evidence; the tracker '
+              'issue re-evaluates it):', '',
+              '| Quest | Level | Objective | Class | Stand-in | Issue | Text |', '|---|---:|---:|---|---|---|---|']
+    for r in rows:
+        if r['stand_in']:
+            lines.append(f'| {r["quest"]} {r["title"]} | {r["level"]} | {r["objective"]} | `{r["class"]}` | '
+                         f'{STAND_IN_RULES[r["class"]]} | {r["stand_in"]} | {r["text"].replace("|", "/")[:90]} |')
     lines += ['', 'Levelling-scope objectives with no completing event, one by one:', '',
               '| Quest | Level | Objective | Class | Text |', '|---|---:|---:|---|---|']
     for r in rows:
-        if r['scope'] and r['class'] not in HANDLED:
+        if r['scope'] and r['class'] not in HANDLED and not r['stand_in']:
             lines.append(f'| {r["quest"]} {r["title"]} | {r["level"]} | {r["objective"]} | `{r["class"]}` | '
                          f'{r["text"].replace("|", "/")[:90] or "(no text)"} |')
     lines += ['', END]
@@ -268,7 +303,8 @@ def main():
     if args.list:
         for r in rows:
             print(r['quest'], r['level'], 'IN' if r['scope'] else '--', r['objective'], hex(r['flags']), r['data'],
-                  r['class'], '|', r['title'][:30], '|', r['text'][:80])
+                  r['class'] + (' (stand-in ' + r['stand_in'] + ')' if r['stand_in'] else ''), '|', r['title'][:30], '|',
+                  r['text'][:80])
         return
     with open(DOC, encoding='utf-8') as f:
         doc = f.read()

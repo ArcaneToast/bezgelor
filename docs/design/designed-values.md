@@ -1660,6 +1660,21 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   script used, as the New Player Experience's mine step 21315). Basis: the same reading as the data-less rows
   placed by direction; the retail trigger volume is a server table. Where: `quest/objective_rules.ex`,
   `quest/info.ex` `put_direction/2`. Audit of the family: docs/design/quest-objective-coverage.md. Status: designed.
+- **Stand-ins for three ActivateEntity objectives nothing completes, one per audit class** (2026-10-23). Our design
+  choice, not retail evidence: retail's server script completed these rows and nothing in the client data says how.
+  (1) `sole_step`, "Look to the sky" (They're Back! 3766, objective 4855, the quest's only objective): done when the
+  quest is accepted, as a hidden objective nothing drives (bez-8fzv). (2) `follow_up`, "The cure worked!" (The New
+  Plague 5618, objective 13062, sequential after "Use I.V. units to cure prisoners"): completes with the step before
+  it, as a CompleteEvent with no event does (bez-83i0). Both are limited to the audited row, because the rest of each
+  class holds steps the stand-in would hand over for nothing (a puzzle, a taxi ride, a five-player watch party, "Use
+  the Content Finder to complete a Prime Expedition"). (3) `store`, "Purchase "Title: Smart Shopper" ... and redeem it
+  to your character inventory" (Learning to Shop 10510, objective 21267): taking the item the text quotes from the
+  account inventory into the character completes it; the rule reads the text, so it is the whole class (bez-5n9o).
+  Basis: the objective texts; the chains need the steps done (3766 opens 3770, 5618 opens 5620). Where:
+  `quest/objective_rules.ex` `sole_step_stand_in?/1`, `follow_up_stand_in?/1`, `redeem_matches?/2`; `quest/info.ex`
+  `undriven?/1`; `quest/quest_log.ex` `complete_paired_events/3`; `account/items.ex` `take/2`, `zone/player_quests.ex`
+  `redeemed/2`. Audit: docs/design/quest-objective-coverage.md. Status: designed stand-in; client check: each quest
+  completes in game and the next one is offered.
 - **A quest foe the player's own side cannot fight turns hostile while its kill objective is active**
   (bez-wcfo, 2026-10-23). While a player has a quest of one side (Quest2 `questPlayerFactionEnum` 0 or 1) whose
   kill objective (types 2, 8, 15, 16, 46) is active (Accepted, unfinished, no sequential step before it
