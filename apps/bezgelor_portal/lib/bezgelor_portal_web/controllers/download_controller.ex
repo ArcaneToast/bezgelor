@@ -2,20 +2,27 @@ defmodule BezgelorPortalWeb.DownloadController do
   @moduledoc """
   Files players download from the portal. `/downloads/field-kit.zip`: the Bezgelor Field Kit addon
   (`BezgelorPortal.FieldKit`), zipped from the source the portal was built with. The install steps
-  are on `/download` and in the Help guide `/help/field-kit`.
+  are on `/download` and in the Help guide `/help/field-kit`. The zip is built once and kept
+  (`BezgelorPortal.FieldKit.zip/0`); its SHA-256 goes with it as `Repr-Digest` (RFC 9530) and, in
+  hex as on the download page, `X-Checksum-Sha256`.
   """
   use BezgelorPortalWeb, :controller
 
   alias BezgelorPortal.FieldKit
 
   def field_kit(conn, _params) do
-    case FieldKit.zip() do
-      {:ok, zip} ->
-        send_download(conn, {:binary, zip},
-          filename: FieldKit.file_name(),
-          content_type: "application/zip"
-        )
-
+    with {:ok, zip} <- FieldKit.zip(), {:ok, sha256} <- FieldKit.sha256() do
+      conn
+      |> put_resp_header(
+        "repr-digest",
+        "sha-256=:#{sha256 |> Base.decode16!(case: :lower) |> Base.encode64()}:"
+      )
+      |> put_resp_header("x-checksum-sha256", sha256)
+      |> send_download({:binary, zip},
+        filename: FieldKit.file_name(),
+        content_type: "application/zip"
+      )
+    else
       {:error, _reason} ->
         conn
         |> put_status(:not_found)

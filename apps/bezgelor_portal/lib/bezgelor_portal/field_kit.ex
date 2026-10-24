@@ -9,6 +9,13 @@ defmodule BezgelorPortal.FieldKit do
 
   The zip holds one folder, named as the addon (`toc.xml`'s `Name`), which the player unpacks into
   `%APPDATA%\\NCSOFT\\WildStar\\Addons\\`.
+
+  The zip is built once per node and kept (`:persistent_term`, keyed by a hash of the addon's
+  files, so a deploy that changes the addon builds the new one), instead of being compressed again
+  on every download (the route needs no login). Its entries carry the newest modification time of
+  the addon's files at compile time, so one build of the portal serves the same bytes on every node
+  and after a restart, and its SHA-256 (`sha256/0`) can be published: the download sends it as a
+  header and the download page shows it.
   """
 
   @root Path.expand("../../../../addons/BezgelorFieldKit", __DIR__)
@@ -36,6 +43,16 @@ defmodule BezgelorPortal.FieldKit do
            [_, name] -> name
            _ -> nil
          end)
+
+  # The cache key: a deploy whose addon files differ recompiles this module with another hash.
+  @content_hash :crypto.hash(:sha256, :erlang.term_to_binary(@files))
+                |> Base.encode16(case: :lower)
+
+  # The time on every zip entry: the newest addon file's, local time, as the files had when compiled.
+  @mtime (case @paths do
+            [] -> {{2026, 1, 1}, {0, 0, 0}}
+            paths -> paths |> Enum.map(&File.stat!(&1, time: :local).mtime) |> Enum.max()
+          end)
 
   @version (case Regex.run(~r/<Addon[^>]*\sVersion="([^"]+)"/, @toc) do
               [_, version] -> version
@@ -78,12 +95,45 @@ defmodule BezgelorPortal.FieldKit do
   @spec files() :: [{String.t(), binary()}]
   def files, do: @files
 
-  @doc "The zip, in memory: `{:ok, binary}` or `{:error, reason}`."
+  @doc "The zip, in memory, built on the first call and kept: `{:ok, binary}` or `{:error, reason}`."
   @spec zip() :: {:ok, binary()} | {:error, term()}
   def zip do
+    with {:ok, %{zip: zip}} <- cached(), do: {:ok, zip}
+  end
+
+  @doc "The zip's SHA-256, lowercase hex: `{:ok, hex}` or `{:error, reason}`."
+  @spec sha256() :: {:ok, String.t()} | {:error, term()}
+  def sha256 do
+    with {:ok, %{sha256: sha256}} <- cached(), do: {:ok, sha256}
+  end
+
+  @doc false
+  # Forget the built zip (tests).
+  def clear_cache, do: :persistent_term.erase(cache_key())
+
+  defp cache_key, do: {__MODULE__, :zip, @content_hash}
+
+  defp cached do
+    case :persistent_term.get(cache_key(), nil) do
+      nil ->
+        with {:ok, zip} <- build() do
+          entry = %{zip: zip, sha256: :crypto.hash(:sha256, zip) |> Base.encode16(case: :lower)}
+          :persistent_term.put(cache_key(), entry)
+          {:ok, entry}
+        end
+
+      entry ->
+        {:ok, entry}
+    end
+  end
+
+  defp build do
     if available?() do
       entries =
-        for {path, contents} <- @files, do: {String.to_charlist(Path.join(@name, path)), contents}
+        for {path, contents} <- @files,
+            do: {String.to_charlist(Path.join(@name, path)), contents, file_info(contents)}
+
+      :telemetry.execute([:bezgelor_portal, :field_kit, :zip_built], %{count: 1}, %{})
 
       case :zip.create(~c"#{file_name()}", entries, [:memory]) do
         {:ok, {_name, binary}} -> {:ok, binary}
@@ -92,5 +142,24 @@ defmodule BezgelorPortal.FieldKit do
     else
       {:error, :not_built}
     end
+  end
+
+  defp file_info(contents) do
+    %File.Stat{
+      size: byte_size(contents),
+      type: :regular,
+      access: :read_write,
+      atime: @mtime,
+      mtime: @mtime,
+      ctime: @mtime,
+      mode: 0o100644,
+      links: 1,
+      major_device: 0,
+      minor_device: 0,
+      inode: 0,
+      uid: 0,
+      gid: 0
+    }
+    |> File.Stat.to_record()
   end
 end

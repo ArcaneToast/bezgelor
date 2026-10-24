@@ -35,7 +35,13 @@ defmodule BezgelorPortalWeb.ContentController do
       conn,
       :download,
       "Download",
-      "What you need to connect to Bezgelor: your own WildStar client, an account and the launcher."
+      "What you need to connect to Bezgelor: your own WildStar client, an account and the launcher.",
+      field_kit_version: BezgelorPortal.FieldKit.version(),
+      field_kit_sha256:
+        case BezgelorPortal.FieldKit.sha256() do
+          {:ok, sha256} -> sha256
+          {:error, _} -> nil
+        end
     )
   end
 

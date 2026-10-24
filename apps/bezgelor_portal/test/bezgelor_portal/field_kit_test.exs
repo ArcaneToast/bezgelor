@@ -315,6 +315,44 @@ defmodule BezgelorPortal.FieldKitTest do
     end
   end
 
+  test "the zip is built once and kept: the same bytes, its SHA-256 on the download and the page",
+       %{conn: conn} do
+    FieldKit.clear_cache()
+    me = self()
+    handler = "field-kit-zip-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      handler,
+      [:bezgelor_portal, :field_kit, :zip_built],
+      fn _event, _measurements, _meta, _ -> send(me, :zip_built) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    first = get(conn, "/downloads/field-kit.zip")
+    second = get(build_conn(), "/downloads/field-kit.zip")
+    assert first.status == 200 and second.status == 200
+
+    # Built for the first request only.
+    assert_received :zip_built
+    refute_received :zip_built
+    assert first.resp_body == second.resp_body
+
+    digest = :crypto.hash(:sha256, first.resp_body)
+    hex = Base.encode16(digest, case: :lower)
+    assert FieldKit.sha256() == {:ok, hex}
+    assert get_resp_header(first, "x-checksum-sha256") == [hex]
+    assert get_resp_header(first, "repr-digest") == ["sha-256=:#{Base.encode64(digest)}:"]
+
+    download = build_conn() |> get("/download") |> html_response(200)
+    assert download =~ hex
+
+    # Built again (a restart, another node), it is the same bytes.
+    FieldKit.clear_cache()
+    assert FieldKit.zip() == {:ok, first.resp_body}
+  end
+
   defp xml(text) do
     {doc, _} = text |> String.to_charlist() |> :xmerl_scan.string(quiet: true)
     {:ok, doc}

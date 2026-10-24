@@ -6,7 +6,10 @@ the stock quest tracker and target menus; the known issues of your quests; fixes
 check ("reported, fixed, confirmed"); and a quest setup and quick action panel for testers. Our own Lua and XML
 (`addons/BezgelorFieldKit/`); it uses the client's sprites, templates and fonts by name and copies no
 shipped add-on. Players install it from the portal (`/downloads/field-kit.zip`, guide in
-[docs/players/field-kit.md](../players/field-kit.md)).
+[docs/players/field-kit.md](../players/field-kit.md)). The portal builds the zip once per node and keeps it
+(`BezgelorPortal.FieldKit`, keyed by a hash of the add-on's files, so a deploy that changes them builds a new one);
+its entries carry a fixed time, so one build serves the same bytes everywhere, and its SHA-256 is sent with the
+download (`Repr-Digest`, `X-Checksum-Sha256`) and shown on the download page.
 
 ## Two doors, one set of actions
 

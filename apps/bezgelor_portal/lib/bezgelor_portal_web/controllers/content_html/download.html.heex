@@ -178,6 +178,10 @@
              class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-4">
             <span aria-hidden="true">📥</span> Download the Field Kit
           </a>
+          <p :if={@field_kit_sha256} class="text-white/50 text-sm mb-4 break-all">
+            Version {@field_kit_version}. SHA-256 of the zip:
+            <code id="field-kit-sha256" class="text-[var(--gaming-cyan)]">{@field_kit_sha256}</code>
+          </p>
           <ol class="list-decimal list-inside text-white/70 space-y-2 mb-3">
             <li>
               Press Windows+R, type <code class="text-[var(--gaming-cyan)]">%APPDATA%\NCSOFT\WildStar</code>
