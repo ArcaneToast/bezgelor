@@ -71,6 +71,49 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
     end
   end
 
+  describe "hello for testers" do
+    setup do
+      previous = Application.get_env(:bezgelor_world, :instance)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:bezgelor_world, :instance, previous),
+          else: Application.delete_env(:bezgelor_world, :instance)
+      end)
+    end
+
+    test "on the testing realm a player is offered the tester tools, not the target kill", %{
+      state: state
+    } do
+      Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: [:tester])
+      %{"data" => data} = reply(state, "hello")
+
+      assert data["gm"] == true
+
+      for op <- ~w(quest.info quest.list quest.action quest.setup tp.quest tp.next tp.npc
+                   character.level character.xp death.revive death.kill),
+          do: assert(data["ops"][op], op)
+
+      refute data["ops"]["target.kill"]
+    end
+
+    test "on production the same player is offered the bug tools only", %{state: state} do
+      Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "")
+      %{"data" => data} = reply(state, "hello")
+
+      assert data["gm"] == false
+      refute data["ops"]["quest.setup"] or data["ops"]["tp.quest"]
+    end
+
+    test "an assigned Tester role works on production", %{account: account, state: state} do
+      Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "")
+      role(account, "Tester")
+      %{"data" => data} = reply(state, "hello")
+
+      assert data["ops"]["quest.setup"] and data["ops"]["tp.quest"]
+    end
+  end
+
   describe "permission refusals" do
     test "a player may not run tester requests; each refusal is audited as a typed one", %{
       account: account,

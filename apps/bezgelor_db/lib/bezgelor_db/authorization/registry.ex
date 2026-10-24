@@ -21,6 +21,9 @@ defmodule BezgelorDb.Authorization.Registry do
 
     * `:super_admin`: role management and the server's most dangerous switches
     * `:entitlement`: not a staff power but an account feature (`account.signature`)
+    * `:tester`: not a staff power: the tester tools on your own character (`tester.tools`), held
+      through the Tester role (given to every account on the testing realm by its configuration,
+      `BezgelorCore.Realm.default_roles/0`)
 
   Chat commands name their key in `BezgelorWorld.CommandPermissions`, admin pages in
   `BezgelorPortalWeb.AdminPages`; both are checked against this list by their tests.
@@ -36,7 +39,7 @@ defmodule BezgelorDb.Authorization.Registry do
           domain: String.t(),
           tier: String.t(),
           description: String.t(),
-          restricted: nil | :super_admin | :entitlement
+          restricted: nil | :super_admin | :entitlement | :tester
         }
 
   # {key, domain, tier, description} or {key, domain, tier, description, restricted}
@@ -98,6 +101,9 @@ defmodule BezgelorDb.Authorization.Registry do
     # -- quests ----------------------------------------------------------------
     {"quests.modify", "quests", "character",
      "Give, prepare, complete, hand in and reset a character's quests"},
+    {"tester.tools", "quests", "character",
+     "Tester tools on your own character only: quest setup and shortcuts, teleport to a quest, level, XP, revive (the Field Kit's tester forms)",
+     :tester},
 
     # -- items -----------------------------------------------------------------
     {"characters.modify_items", "items", "economy", "Add/remove items from inventory"},
@@ -289,11 +295,13 @@ defmodule BezgelorDb.Authorization.Registry do
   def declared?(key), do: Map.has_key?(@by_key, key)
 
   @doc """
-  The keys that make an account staff: every key that is not an entitlement. Holding any of them
-  opens the admin panel (its pages each check their own key, `BezgelorPortalWeb.AdminPages`).
+  The keys that make an account staff: every key that is not an entitlement or the tester tools.
+  Holding any of them opens the admin panel (its pages each check their own key,
+  `BezgelorPortalWeb.AdminPages`). A tester is not staff.
   """
   @spec staff_keys() :: [String.t()]
-  def staff_keys, do: for(%{restricted: r, key: k} <- @list, r != :entitlement, do: k)
+  def staff_keys,
+    do: for(%{restricted: r, key: k} <- @list, r not in [:entitlement, :tester], do: k)
 
   @doc "The number of declared permissions in each tier."
   @spec count_by_tier() :: %{String.t() => non_neg_integer()}

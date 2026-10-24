@@ -113,7 +113,15 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       ExUnit.CaptureIO.capture_io(fn -> Sync.run() end)
 
       accounts =
-        for role <- ["Player", "Moderator", "Game Master", "Senior GM", "Admin", "Super Admin"],
+        for role <- [
+              "Player",
+              "Tester",
+              "Moderator",
+              "Game Master",
+              "Senior GM",
+              "Admin",
+              "Super Admin"
+            ],
             into: %{} do
           {:ok, account} =
             Accounts.create_account(
@@ -209,6 +217,79 @@ defmodule BezgelorWorld.CommandPermissionsTest do
           ] do
         assert may?(account, line), line
       end
+    end
+
+    test "a Tester runs exactly the tester forms, on its own character", %{accounts: a} do
+      tester = a["Tester"]
+
+      for line <- [
+            "quest info 5960",
+            "quest list",
+            "quest add 5960",
+            "quest prep 5960",
+            "quest complete 5960",
+            "quest finish 5960",
+            "quest reset 5960",
+            "quest setup 5960 reset level prep go",
+            "tp quest 5960",
+            "teleport next",
+            "tp npc 1234",
+            "character level 10",
+            "character xp 500",
+            "death revive",
+            "death kill"
+          ] do
+        assert may?(tester, line), line
+
+        assert {:granted, "tester.tools"} =
+                 ClientChatHandler.access(String.split(line), %{
+                   session_data: %{account_id: tester.id}
+                 }),
+               line
+      end
+
+      for line <- [
+            "teleport location 100",
+            "teleport coordinates 1 2 3 4",
+            "character resource 1 100",
+            "death mode retail",
+            "death cooldown",
+            "currency character add credits 100",
+            "item add 1",
+            "event start 1",
+            "loot pinatas on",
+            "loot pinata kill",
+            "house visit Someone",
+            "account currency list",
+            "achievement list"
+          ] do
+        refute may?(tester, line), line
+      end
+
+      # Every form the Field Kit's tester ops stand for is a tester form.
+      for form <- CommandPermissions.tester_forms() do
+        assert CommandPermissions.tester_form?(form), inspect(form)
+      end
+    end
+
+    test "on the testing realm every account is a tester; on production nobody", %{accounts: a} do
+      previous = Application.get_env(:bezgelor_world, :instance)
+
+      on_exit(fn ->
+        if previous,
+          do: Application.put_env(:bezgelor_world, :instance, previous),
+          else: Application.delete_env(:bezgelor_world, :instance)
+      end)
+
+      Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "")
+      refute may?(a["Player"], "quest setup 5960")
+
+      Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: "Tester")
+      assert may?(a["Player"], "quest setup 5960")
+      assert may?(a["Player"], "tp quest 5960")
+      refute may?(a["Player"], "teleport location 100")
+      refute may?(a["Player"], "event start 1")
+      refute may?(a["Player"], "item add 1")
     end
 
     test "the development switch lets everything through", %{accounts: a} do

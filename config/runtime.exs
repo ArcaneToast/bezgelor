@@ -51,6 +51,25 @@ case System.get_env("STOREFRONT_MODE") do
   _ -> :ok
 end
 
+# The server instance this node runs (docs/design/instances.md). INSTANCE_NAME labels it
+# (production, testing) in the realm list, the admin portal, bug reports and their mail; a release
+# without it is production. INSTANCE_DEFAULT_ROLES names the roles every account holds on this
+# instance without an assignment, comma separated (BezgelorCore.Realm.default_roles/0); unset, the
+# testing instance gives everyone Tester and every other instance gives nothing. REALM_ID (below,
+# and in config/config.exs) is the instance's row in the realm list.
+instance_name =
+  case System.get_env("INSTANCE_NAME", "") |> String.trim() |> String.downcase() do
+    "" -> if config_env() == :prod, do: "production"
+    name -> name
+  end
+
+instance_roles =
+  System.get_env("INSTANCE_DEFAULT_ROLES") || if(instance_name == "testing", do: "Tester")
+
+if instance_name || instance_roles do
+  config :bezgelor_world, :instance, name: instance_name, default_roles: instance_roles || ""
+end
+
 # Saving player progress (BezgelorDb.WriteBehind; docs/architecture.md, "Saving Player Progress").
 # WRITE_BEHIND=off writes loot, experience and quest progress before the player is told (nothing
 # is queued, but a slow disk slows the game); WRITE_BEHIND_ASYNC_COMMIT=off makes those writes wait

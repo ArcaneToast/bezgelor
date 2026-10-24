@@ -31,6 +31,12 @@ defmodule BezgelorDb.Authorization.Rules do
       rule: %{"include" => ["account.signature"]}
     },
     %{
+      name: "Tester",
+      description:
+        "The tester tools on your own character (quest setup, teleport to a quest, level, revive); not staff. Every account on the testing realm holds it",
+      rule: %{"include" => ["tester.tools"]}
+    },
+    %{
       name: "Moderator",
       description:
         "Looks at everything; handles chat, mutes, kicks, bans and player reports (the social domain)",

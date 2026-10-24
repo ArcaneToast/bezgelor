@@ -33,8 +33,10 @@ everything, or one that names the key in its include list, does:
   impersonation, rolling back transactions, system mail to everyone, maintenance mode and zone restarts.
 * `entitlement`: `account.signature`, the Signature tier account features. It is not a staff power; every account
   has it through the Player role.
+* `tester`: `tester.tools`, the tester tools on your own character (see "Testers" below). It is not a staff power
+  either; the Tester role holds it.
 
-In all there are 105 permissions: 24 `read`, 9 `assist`, 24 `character`, 14 `economy`, 12 `world` and 22 `admin`.
+In all there are 106 permissions: 24 `read`, 9 `assist`, 25 `character`, 14 `economy`, 12 `world` and 22 `admin`.
 
 ## Roles are rules
 
@@ -50,17 +52,18 @@ A role is a rule, stored on the role (`roles.rule`, a JSON map) and evaluated by
 A key is in the role's effective set when its tier or its domain is in the rule (and it is not restricted), or it
 is included, and it is not excluded.
 
-The server seeds six roles. They are protected (they cannot be deleted, and the portal shows their rule without
+The server seeds seven roles. They are protected (they cannot be deleted, and the portal shows their rule without
 editing it):
 
 | Role | Rule | Permissions |
 |---|---|---|
 | Player | include `account.signature` | 1 |
+| Tester | include `tester.tools` | 1 |
 | Moderator | tier `read`, domain `social` | 34 |
 | Game Master | tiers `read`, `assist`, `character` | 57 |
 | Senior GM | tiers `read`, `assist`, `character`, `economy`, `world` | 80 |
 | Admin | all six tiers | 94 |
-| Super Admin | all | 105 |
+| Super Admin | all | 106 |
 
 So a Moderator can look at everything and do everything in the social domain (mute, kick, ban, chat logs,
 announcements, bug reports and player memories), but cannot teleport. A Game Master can teleport, revive, set
@@ -77,9 +80,33 @@ everything except manage roles and the few super-admin switches.
   new role works at once.
 * **Admin pages.** `BezgelorPortalWeb.AdminPages` names the key each route under `/admin` needs (a page with tabs
   can take any of several keys); the `:require_admin_page` hook enforces it. Any staff permission (every key but
-  the entitlement) opens the panel itself. The pages check their finer actions (a teleport button,
+  the entitlement and the tester tools, `Registry.staff_keys/0`) opens the panel itself. The pages check their finer actions (a teleport button,
   `characters.teleport`) against the same keys.
 * Both tables name keys from the registry; a key that is not declared fails the compile.
+
+## Testers
+
+A tester checks quests on their own character: sets a quest up, teleports to it, raises their level, revives. The
+**Tester** role holds one restricted key, `tester.tools`, and `BezgelorWorld.CommandPermissions.tester_forms/0` lists
+the command forms it opens: `/c quest info|list|add|prep|complete|finish|reset|setup`, `/c teleport quest|next|npc`,
+`/c character level|xp` and `/c death revive|kill`, the Field Kit's tester requests and the steps of a quest
+setup. Each acts on the typing character only. `ClientChatHandler.access/2` grants a tester form to an account that
+lacks the form's own key but holds `tester.tools`, and the audit log records `tester.tools` as the permission
+used. The Field Kit's target kill (`/c loot pinata kill`) stays out: it is a `world` power that a Game Master does
+not hold either.
+
+The tester key is not staff: `Registry.staff_keys/0` leaves it out, so a tester gets no admin panel, no admin page
+and no other command. Nothing in moderation or chat reads it (the chat `gm` flag is never set from roles).
+
+**Default roles per instance.** An instance's configuration names roles every account holds there without an
+assignment (`config :bezgelor_world, :instance, default_roles: [:tester]`, or `INSTANCE_DEFAULT_ROLES=Tester`;
+read by `BezgelorCore.Realm.default_roles/0`). `BezgelorDb.Authorization` counts them in `has_permission?/2`,
+`has_any_permission?/2` and `get_account_permissions/1`; nothing is written to `account_roles`, so a reset or a
+change of configuration leaves nothing to clean up. The testing instance gives everyone Tester; production gives
+nothing, and a Super Admin can still assign the Tester role to one account there. See
+[Server instances](instances.md).
+
+## The development switch
 
 The development switch `config :bezgelor_world, gm_commands_for_all: true` still lets every account run every
 command, in development only; a release refuses to start with it on (`BezgelorWorld.GmGuard`).

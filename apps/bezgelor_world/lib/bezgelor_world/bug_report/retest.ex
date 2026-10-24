@@ -20,8 +20,9 @@ defmodule BezgelorWorld.BugReport.Retest do
   A verdict counts only for the fix it answered (`verdict_at` after `fixed_at`): a bead reopened
   by a player and fixed again asks the player again.
 
-  Testers (accounts that may run `/c quest setup`, quests.modify) also see the beads marked
-  `retest` (`BezgelorDb.Schema.TrackerIssue`) with the quest setup that gets them there.
+  Testers (accounts that may run `/c quest setup`: quests.modify, or tester.tools through the
+  Tester role) also see the beads marked `retest` (`BezgelorDb.Schema.TrackerIssue`) with the quest
+  setup that gets them there.
 
   `opts` everywhere: `:deploy` (options for `Deploy.deployed?/2`), `:now`.
   """

@@ -15,6 +15,13 @@ defmodule BezgelorWorld.CommandPermissions do
   `:public` marks a command or form anyone may use: the player commands
   (`BezgelorWorld.PlayerCommands`, `help`) and the service forms that only show your own state or
   stand in for a purchase (`BezgelorWorld.Services.Commands.public?/2`).
+
+  **Tester forms.** The forms in `tester_forms/0` are the Field Kit's tester tools
+  (`BezgelorWorld.FieldKit.Requests`) but the target kill: each acts on the tester's own character
+  and nothing else. An account that holds `tester.tools` (the Tester role, every account
+  on the testing realm) may run them without the form's own key. The key is restricted and not
+  staff (`BezgelorDb.Authorization.Registry.staff_keys/0`), so a tester gets no admin page and no
+  other command.
   """
 
   alias BezgelorDb.Authorization.Registry
@@ -164,6 +171,30 @@ defmodule BezgelorWorld.CommandPermissions do
 
   @aliases %{"port" => "teleport", "tele" => "teleport", "tp" => "teleport"}
 
+  # The tester tools: each form acts on the typing character only. The Field Kit's tester ops and
+  # the steps of a quest setup, except `loot pinata kill` (target.kill): killing a creature for its
+  # loot is a world-tier power that not even a Game Master holds.
+  @tester_key "tester.tools"
+  @tester_forms [
+    ["quest", "info"],
+    ["quest", "list"],
+    ["quest", "add"],
+    ["quest", "prep"],
+    ["quest", "complete"],
+    ["quest", "finish"],
+    ["quest", "reset"],
+    ["quest", "setup"],
+    ["teleport", "quest"],
+    ["teleport", "next"],
+    ["teleport", "npc"],
+    ["character", "level"],
+    ["character", "xp"],
+    ["death", "revive"],
+    ["death", "kill"]
+  ]
+
+  Registry.fetch!(@tester_key)
+
   for {verb, default, forms} <- @commands,
       key <- [default | Enum.map(forms, &elem(&1, 1))],
       key != :public do
@@ -210,6 +241,26 @@ defmodule BezgelorWorld.CommandPermissions do
   defp form_matches?([:end], args), do: args == []
   defp form_matches?([word | rest], [word | args]), do: form_matches?(rest, args)
   defp form_matches?(_, _), do: false
+
+  @doc "The key that lets a tester run the tester forms (`tester_forms/0`) on its own character."
+  @spec tester_key() :: String.t()
+  def tester_key, do: @tester_key
+
+  @doc "The command forms (their first words) the Tester role may run on its own character."
+  @spec tester_forms() :: [[String.t()]]
+  def tester_forms, do: @tester_forms
+
+  @doc """
+  Whether a command line (split into words) is one of the tester forms. Aliases count (`tp quest`
+  is `teleport quest`); the words after the form are its arguments.
+  """
+  @spec tester_form?([String.t()]) :: boolean()
+  def tester_form?([]), do: false
+
+  def tester_form?([verb | args]) do
+    parts = [canonical(verb) | args]
+    Enum.any?(@tester_forms, &List.starts_with?(parts, &1))
+  end
 
   @doc "Every key a chat command can need."
   @spec keys() :: [String.t()]

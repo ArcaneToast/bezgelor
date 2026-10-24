@@ -12,6 +12,13 @@ defmodule BezgelorDb.Authorization do
   - Checking permissions for accounts
   - Audit logging for admin actions
 
+  ## Instance default roles
+
+  An account holds the roles assigned to it and, on this realm, the instance's default roles
+  (`BezgelorCore.Realm.default_roles/0`; "Tester" on the testing realm, none on production). The
+  permission checks (`has_permission?/2`, `has_any_permission?/2`, `get_account_permissions/1`)
+  count both; `get_account_roles/1` lists only the stored assignments.
+
   ## Usage
 
       # Check if account has permission
@@ -303,9 +310,7 @@ defmodule BezgelorDb.Authorization do
     from(p in Permission,
       join: rp in RolePermission,
       on: rp.permission_id == p.id,
-      join: ar in AccountRole,
-      on: ar.role_id == rp.role_id,
-      where: ar.account_id == ^account_id,
+      where: rp.role_id in subquery(held_role_ids(account_id)),
       distinct: true,
       order_by: [p.category, p.key]
     )
@@ -389,17 +394,7 @@ defmodule BezgelorDb.Authorization do
   def has_permission?(%Account{id: id}, permission_key), do: has_permission?(id, permission_key)
 
   def has_permission?(account_id, permission_key) when is_integer(account_id) and is_binary(permission_key) do
-    query =
-      from(p in Permission,
-        join: rp in RolePermission,
-        on: rp.permission_id == p.id,
-        join: ar in AccountRole,
-        on: ar.role_id == rp.role_id,
-        where: ar.account_id == ^account_id and p.key == ^permission_key,
-        select: count(p.id)
-      )
-
-    Repo.one(query) > 0
+    has_any_permission?(account_id, [permission_key])
   end
 
   @doc """
@@ -422,14 +417,45 @@ defmodule BezgelorDb.Authorization do
       from(p in Permission,
         join: rp in RolePermission,
         on: rp.permission_id == p.id,
-        join: ar in AccountRole,
-        on: ar.role_id == rp.role_id,
-        where: ar.account_id == ^account_id and p.key in ^permission_keys,
+        where: rp.role_id in subquery(held_role_ids(account_id)) and p.key in ^permission_keys,
         select: count(p.id)
       )
 
     Repo.one(query) > 0
   end
+
+  @doc """
+  The instance's default roles that exist in the database (`BezgelorCore.Realm.default_roles/0`,
+  matched by name ignoring case): the roles every account holds on this realm.
+  """
+  @spec instance_default_roles() :: [Role.t()]
+  def instance_default_roles do
+    case default_role_names() do
+      [] -> []
+      names ->
+        Repo.all(from(r in Role, where: fragment("lower(?)", r.name) in ^names, order_by: r.id))
+    end
+  end
+
+  # The ids of the roles an account holds: its own assignments and the instance's default roles.
+  defp held_role_ids(account_id) do
+    names = default_role_names()
+
+    assigned = from(ar in AccountRole, where: ar.account_id == ^account_id, select: ar.role_id)
+
+    case names do
+      [] ->
+        assigned
+
+      names ->
+        from(r in Role,
+          where: r.id in subquery(assigned) or fragment("lower(?)", r.name) in ^names,
+          select: r.id
+        )
+    end
+  end
+
+  defp default_role_names, do: Enum.map(BezgelorCore.Realm.default_roles(), &String.downcase/1)
 
   # ============================================================================
   # Audit Log Functions

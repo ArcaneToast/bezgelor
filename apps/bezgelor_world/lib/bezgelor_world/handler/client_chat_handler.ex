@@ -50,6 +50,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   alias BezgelorProtocol.Packets.World.Chat.{ClientChat, ServerChat, ServerChatAccept}
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.BindPoint
+  alias BezgelorWorld.CommandPermissions
   alias BezgelorWorld.GmActions
   alias BezgelorWorld.Social
   alias BezgelorWorld.QuestSetup
@@ -320,7 +321,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   use and unknown verbs, `{:granted, key}` or `{:denied, key}` by the account's roles, `{:switch, key}`
   when the development switch `gm_commands_for_all` lets everything through without looking at the
   account. Each form's key is in `BezgelorWorld.CommandPermissions` (declared in
-  `BezgelorDb.Authorization.Registry`).
+  `BezgelorDb.Authorization.Registry`). A tester form run by an account without the form's key but
+  with `tester.tools` (the Tester role) is `{:granted, "tester.tools"}`, so the audit log names it.
   """
   @spec access([String.t()], map()) ::
           :public | {:granted | :denied | :switch, String.t()}
@@ -333,6 +335,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
         cond do
           gm_switch?() -> {:switch, key}
           has_permission?(state.session_data[:account_id], key) -> {:granted, key}
+          tester?(parts, state) -> {:granted, CommandPermissions.tester_key()}
           true -> {:denied, key}
         end
     end
@@ -1134,6 +1137,11 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   defp has_permission?(_, _), do: false
+
+  defp tester?(parts, state) do
+    CommandPermissions.tester_form?(parts) and
+      has_permission?(state.session_data[:account_id], CommandPermissions.tester_key())
+  end
 
   defp reply(state, text), do: {system(text), state}
 

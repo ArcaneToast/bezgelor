@@ -15,7 +15,7 @@ defmodule BezgelorDb.Authorization.RulesTest do
     for p <- Registry.all() do
       assert p.domain in Registry.domains(), p.key
       assert p.tier in Registry.tiers(), p.key
-      assert p.restricted in [nil, :super_admin, :entitlement], p.key
+      assert p.restricted in [nil, :super_admin, :entitlement, :tester], p.key
       assert p.description != "", p.key
     end
 
@@ -60,6 +60,20 @@ defmodule BezgelorDb.Authorization.RulesTest do
     for {low, high} <- [{gm, senior}, {senior, admin}, {admin, super_admin}, {moderator, admin}] do
       assert low -- high == []
     end
+  end
+
+  test "the Tester role holds only the tester tools, and they do not make an account staff" do
+    assert effective("Tester") == ["tester.tools"]
+    assert Registry.get("tester.tools").restricted == :tester
+    refute "tester.tools" in Registry.staff_keys()
+    refute "account.signature" in Registry.staff_keys()
+    assert "quests.modify" in Registry.staff_keys()
+
+    # No tier or domain rule reaches it: only Super Admin's "all" and the Tester role's include.
+    for name <- ["Player", "Moderator", "Game Master", "Senior GM", "Admin"],
+        do: refute("tester.tools" in effective(name), name)
+
+    assert "tester.tools" in effective("Super Admin")
   end
 
   test "include adds keys, restricted ones included; exclude takes keys away and beats everything" do
