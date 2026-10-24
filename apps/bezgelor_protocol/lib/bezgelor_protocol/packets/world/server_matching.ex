@@ -134,7 +134,7 @@ defmodule BezgelorProtocol.Packets.World.ServerMatchingGroupMemberRoleSelection 
   @behaviour BezgelorProtocol.Packet.Writable
   alias BezgelorProtocol.PacketWriter
 
-  defstruct realm_id: 1, character_id: 0, role: 0
+  defstruct realm_id: nil, character_id: 0, role: 0
 
   @impl true
   def opcode, do: :server_matching_group_member_role_selection
@@ -143,7 +143,7 @@ defmodule BezgelorProtocol.Packets.World.ServerMatchingGroupMemberRoleSelection 
   def write(%__MODULE__{} = p, writer) do
     {:ok,
      writer
-     |> PacketWriter.write_bits(p.realm_id, 14)
+     |> PacketWriter.write_bits(p.realm_id || BezgelorCore.Realm.id(), 14)
      |> PacketWriter.write_uint64_bits(p.character_id)
      |> PacketWriter.write_bits(p.role, 32)
      |> PacketWriter.flush_bits()}
@@ -429,7 +429,7 @@ defmodule BezgelorProtocol.Packets.World.ServerMatchingListPlayersQueuedForMap d
 
     w =
       w
-      |> PacketWriter.write_bits(Map.get(pl, :realm_id, 1), 14)
+      |> PacketWriter.write_bits(Map.get(pl, :realm_id) || BezgelorCore.Realm.id(), 14)
       |> PacketWriter.write_uint64_bits(pl.character_id)
       |> PacketWriter.write_wide_string(pl.name)
       |> PacketWriter.write_bits(pl.faction, 14)
@@ -465,7 +465,7 @@ defmodule BezgelorProtocol.Packets.World.ServerMatchingMatchVoteKickBegin do
   @behaviour BezgelorProtocol.Packet.Writable
   alias BezgelorProtocol.PacketWriter
 
-  defstruct initiator_realm_id: 1, initiator_id: 0, target_realm_id: 1, target_id: 0
+  defstruct initiator_realm_id: nil, initiator_id: 0, target_realm_id: nil, target_id: 0
 
   @impl true
   def opcode, do: :server_matching_match_vote_kick_begin
@@ -474,9 +474,9 @@ defmodule BezgelorProtocol.Packets.World.ServerMatchingMatchVoteKickBegin do
   def write(%__MODULE__{} = p, writer) do
     {:ok,
      writer
-     |> PacketWriter.write_bits(p.initiator_realm_id, 14)
+     |> PacketWriter.write_bits(p.initiator_realm_id || BezgelorCore.Realm.id(), 14)
      |> PacketWriter.write_uint64_bits(p.initiator_id)
-     |> PacketWriter.write_bits(p.target_realm_id, 14)
+     |> PacketWriter.write_bits(p.target_realm_id || BezgelorCore.Realm.id(), 14)
      |> PacketWriter.write_uint64_bits(p.target_id)
      |> PacketWriter.flush_bits()}
   end

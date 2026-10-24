@@ -142,7 +142,7 @@ defmodule BezgelorWorld.Housing.Commands do
       Housing.zone_request(state.session_data, {
         :plug,
         %{
-          residence: {1, r.id},
+          residence: {BezgelorCore.Realm.id(), r.id},
           plot_info_id: plot_info_id,
           plug_item_id: plug_id,
           plug_facing: facing,
@@ -166,7 +166,7 @@ defmodule BezgelorWorld.Housing.Commands do
       Housing.zone_request(state.session_data, {
         :plug,
         %{
-          residence: {1, r.id},
+          residence: {BezgelorCore.Realm.id(), r.id},
           plot_info_id: plot_info_id,
           plug_item_id: 0,
           plug_facing: 4,

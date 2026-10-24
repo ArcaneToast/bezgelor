@@ -50,7 +50,6 @@ defmodule BezgelorProtocol.Connection do
 
   # ServerHello packet protocol constants (WildStar specific)
   @auth_version 16042
-  @default_realm_id 1
   @default_realm_group_id 21
   @auth_message 0x97998A0
   @connection_type_world 11
@@ -472,7 +471,7 @@ defmodule BezgelorProtocol.Connection do
     writer =
       PacketWriter.new()
       |> PacketWriter.write_bits(@auth_version, 32)
-      |> PacketWriter.write_bits(@default_realm_id, 32)
+      |> PacketWriter.write_bits(BezgelorCore.Realm.id(), 32)
       |> PacketWriter.write_bits(@default_realm_group_id, 32)
       # RealmGroupEnum (unused)
       |> PacketWriter.write_bits(0, 32)

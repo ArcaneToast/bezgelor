@@ -12,6 +12,7 @@ defmodule BezgelorWorld.Matching.Messages do
   6 MatchJoined (cancels the role check), 10-15 cause a MatchLeft event.
   """
 
+  alias BezgelorCore.Realm
   alias BezgelorProtocol.Packets.World, as: W
 
   @not_in_queue 0
@@ -65,7 +66,7 @@ defmodule BezgelorWorld.Matching.Messages do
 
   def role_check_started(roles_required?), do: %W.ServerMatchingRoleCheckStarted{roles_required: roles_required?}
 
-  def role_selection(cid, roles), do: %W.ServerMatchingGroupMemberRoleSelection{realm_id: 1, character_id: cid, role: roles}
+  def role_selection(cid, roles), do: %W.ServerMatchingGroupMemberRoleSelection{realm_id: Realm.id(), character_id: cid, role: roles}
 
   def match_ready(match_type, pending_allies, pending_enemies \\ 0),
     do: %W.ServerMatchingMatchReady{match_type: match_type, pending_allies: pending_allies, pending_enemies: pending_enemies}
@@ -89,9 +90,9 @@ defmodule BezgelorWorld.Matching.Messages do
 
   def vote_kick_begin(initiator, target),
     do: %W.ServerMatchingMatchVoteKickBegin{
-      initiator_realm_id: 1,
+      initiator_realm_id: Realm.id(),
       initiator_id: initiator,
-      target_realm_id: 1,
+      target_realm_id: Realm.id(),
       target_id: target
     }
 

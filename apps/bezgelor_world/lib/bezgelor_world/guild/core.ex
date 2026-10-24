@@ -505,7 +505,7 @@ defmodule BezgelorWorld.Guild.Core do
         {:guild, gid,
          %P.MemberRemove{
            id: gid,
-           member: {1, cid},
+           member: {BezgelorWorld.Social.realm_id(), cid},
            member_count: map_size(guild.members),
            online_count: View.online_count(guild, state.online)
          }},

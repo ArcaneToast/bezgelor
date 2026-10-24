@@ -43,7 +43,7 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
   end
 
   defp handle_realm_select(realm_id, state) do
-    current_realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    current_realm_id = BezgelorCore.Realm.id()
 
     if realm_id == current_realm_id do
       # Same realm selected (or clicked back) - ignore per NexusForever:

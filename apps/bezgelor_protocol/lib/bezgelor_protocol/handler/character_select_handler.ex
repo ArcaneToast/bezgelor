@@ -54,7 +54,7 @@ defmodule BezgelorProtocol.Handler.CharacterSelectHandler do
     # A quick relog: the last session's queued writes land first (BezgelorDb.WriteBehind).
     if is_integer(character_id), do: BezgelorDb.WriteBehind.flush(character_id)
 
-    this_realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    this_realm_id = BezgelorCore.Realm.id()
 
     case Characters.get_character(account_id, character_id) do
       nil ->

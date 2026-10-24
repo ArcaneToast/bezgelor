@@ -76,7 +76,6 @@ defmodule BezgelorWorld.Zone.Loot do
 
   require Logger
 
-  @realm_id 1
   @currency_credits 1
 
   defstruct drops: %{}, tags: %{}, round_robin: %{}
@@ -539,7 +538,7 @@ defmodule BezgelorWorld.Zone.Loot do
     }
   end
 
-  defp identity(guid), do: {@realm_id, character_id(guid)}
+  defp identity(guid), do: {BezgelorCore.Realm.id(), character_id(guid)}
 
   # A player's unit id is 0x2000_0000 + its character id (BezgelorCore.EntityId).
   defp character_id(guid), do: if(EntityId.player?(guid), do: guid - EntityId.player(1) + 1, else: 0)
@@ -590,7 +589,7 @@ defmodule BezgelorWorld.Zone.Loot do
       state = put_drop(state, entry)
       broadcast(state, entry.members, %ServerLootRoll{
         loot_unit_id: entry.id,
-        realm_id: @realm_id,
+        realm_id: BezgelorCore.Realm.id(),
         character_id: character_id(guid),
         item_id: entry.drop.item_id,
         action: taken
@@ -617,7 +616,7 @@ defmodule BezgelorWorld.Zone.Loot do
 
       broadcast(state, entry.members, %ServerLootWinner{
         loot_unit_id: entry.id,
-        winner: {@realm_id, target_character_id, ServerLootWinner.no_roll()},
+        winner: {BezgelorCore.Realm.id(), target_character_id, ServerLootWinner.no_roll()},
         item_id: entry.drop.item_id,
         other_rolls: []
       })
@@ -886,7 +885,7 @@ defmodule BezgelorWorld.Zone.Loot do
 
     encoded = fn {guid, action, value} ->
       v = if action == :pass, do: 0, else: ServerLootWinner.roll_value(action, value)
-      {@realm_id, character_id(guid), v}
+      {BezgelorCore.Realm.id(), character_id(guid), v}
     end
 
     case winner do

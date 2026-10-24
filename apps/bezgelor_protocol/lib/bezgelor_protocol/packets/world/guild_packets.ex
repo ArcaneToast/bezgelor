@@ -37,7 +37,7 @@ defmodule BezgelorProtocol.Packets.World.Guild do
 
   Shared shapes, as maps:
 
-    * identity `{realm_id, id}` (14 + 64 bits); a guild's is `{1, guild_id}`
+    * identity `{realm_id, id}` (14 + 64 bits); a guild's is `{realm_id, guild_id}` with this node's realm
     * rank: `%{name, permissions, bank_permissions, money_limit, repair_limit}`
       (`nil` writes an empty placeholder: a guild always sends ten ranks)
     * standard: `%{background: part, foreground: part, scan_lines: part}` with
@@ -53,21 +53,20 @@ defmodule BezgelorProtocol.Packets.World.Guild do
     * bank item: an `Item` as `BezgelorProtocol.Packets.World.NetworkItem` writes it
 
   Guild types: 1 guild, 2 circle, 3 war party, 4-6 arena teams (2v2, 3v3, 5v5),
-  7 community. Realm id is always 1 here.
+  7 community. The realm id is this node's (`BezgelorCore.Realm.id/0`).
   """
 
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.NetworkItem
 
-  @realm_id 1
   @ranks 10
   @tabs 10
 
   @doc "The realm id every identity carries."
-  def realm_id, do: @realm_id
+  def realm_id, do: BezgelorCore.Realm.id()
 
   @doc "A guild identity from its id."
-  def guild_identity(id), do: {@realm_id, id}
+  def guild_identity(id), do: {realm_id(), id}
 
   @doc false
   def identity(writer, {realm_id, id}) do
@@ -75,7 +74,7 @@ defmodule BezgelorProtocol.Packets.World.Guild do
   end
 
   @doc false
-  def guild(writer, id), do: identity(writer, {@realm_id, id})
+  def guild(writer, id), do: identity(writer, {realm_id(), id})
 
   @doc false
   def rank(writer, nil),

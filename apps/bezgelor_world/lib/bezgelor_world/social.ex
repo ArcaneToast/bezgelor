@@ -17,14 +17,11 @@ defmodule BezgelorWorld.Social do
 
   alias BezgelorProtocol.{Connection, PacketWriter}
 
-  # One realm, as everywhere in this server (see Group.Core).
-  @realm_id 1
-
-  @doc "The realm id used in identities."
-  def realm_id, do: @realm_id
+  @doc "The realm id used in identities: this node's realm (`BezgelorCore.Realm.id/0`)."
+  def realm_id, do: BezgelorCore.Realm.id()
 
   @doc "A character's identity in packets: `{realm_id, character_id}`."
-  def identity(character_id), do: {@realm_id, character_id}
+  def identity(character_id), do: {realm_id(), character_id}
 
   # ChatChannelType (NexusForever Game.Static/Chat/ChatChannelType.cs)
   @channel_types %{

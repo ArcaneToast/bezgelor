@@ -99,7 +99,7 @@ defmodule BezgelorDb.Release do
     alias BezgelorDb.Schema.Realm
 
     world = Application.get_all_env(:bezgelor_world)
-    id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    id = BezgelorCore.Realm.id()
 
     attrs = %{
       name: Application.get_env(:bezgelor_realm, :realm_name, "Bezgelor"),

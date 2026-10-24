@@ -68,7 +68,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
             characters: [],
             enabled_character_creation_ids: [],
             disabled_character_creation_ids: [],
-            realm_id: 1,
+            realm_id: nil,
             char_remove_identity: nil,
             char_remove_time: 0,
             char_reservation_count: 0,
@@ -93,7 +93,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
       gear: [],
       world_id: 0,
       world_zone_id: 0,
-      realm_id: 1,
+      realm_id: nil,
       position: {0.0, 0.0, 0.0},
       yaw: 0.0,
       pitch: 0.0,
@@ -209,7 +209,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
       end)
 
     # Realm ID (14 bits)
-    writer = PacketWriter.write_bits(writer, packet.realm_id, 14)
+    writer = PacketWriter.write_bits(writer, packet.realm_id || BezgelorCore.Realm.id(), 14)
 
     # Character remove identity
     identity = packet.char_remove_identity || %Identity{}
@@ -265,7 +265,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
     # World ID (15 bits), World Zone ID (15 bits), Realm ID (14 bits)
     writer = PacketWriter.write_bits(writer, char.world_id || 0, 15)
     writer = PacketWriter.write_bits(writer, char.world_zone_id || 0, 15)
-    writer = PacketWriter.write_bits(writer, char.realm_id || 1, 14)
+    writer = PacketWriter.write_bits(writer, char.realm_id || BezgelorCore.Realm.id(), 14)
 
     # Position (3 floats) + Yaw + Pitch
     # Use write_float32_bits to maintain continuous bit stream
@@ -398,7 +398,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
           gear: gear_items,
           world_id: char.world_id || 0,
           world_zone_id: char.world_zone_id || 0,
-          realm_id: 1,
+          realm_id: Map.get(char, :realm_id) || BezgelorCore.Realm.id(),
           position: {x, y, z},
           # Use rotation_z as yaw (horizontal rotation)
           yaw: Map.get(char, :rotation_z, 0.0) || 0.0,
@@ -423,7 +423,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCharacterList do
       characters: entries,
       enabled_character_creation_ids: [],
       disabled_character_creation_ids: [],
-      realm_id: 1,
+      realm_id: BezgelorCore.Realm.id(),
       char_remove_identity: %Identity{realm_id: 0, id: 0},
       char_remove_time: 0,
       char_reservation_count: 0,

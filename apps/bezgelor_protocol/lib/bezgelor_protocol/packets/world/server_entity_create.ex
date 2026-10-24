@@ -235,7 +235,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
             entity_type: @entity_type_player,
             # Player entity model fields (type = 20)
             character_id: 0,
-            realm_id: 1,
+            realm_id: nil,
             name: "",
             race: 1,
             class: 1,
@@ -532,7 +532,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     # Id (uint64) - character ID
     |> PacketWriter.write_bits(packet.character_id, 64)
     # RealmId (14 bits)
-    |> PacketWriter.write_bits(packet.realm_id, 14)
+    |> PacketWriter.write_bits(packet.realm_id || BezgelorCore.Realm.id(), 14)
     # Name (wide string)
     |> PacketWriter.write_wide_string(packet.name)
     # Race (5 bits)
@@ -565,7 +565,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   defp write_ghost_entity_model(writer, packet) do
     writer
     |> PacketWriter.write_bits(packet.character_id, 64)
-    |> PacketWriter.write_bits(packet.realm_id, 14)
+    |> PacketWriter.write_bits(packet.realm_id || BezgelorCore.Realm.id(), 14)
     |> PacketWriter.write_wide_string(packet.name)
     |> PacketWriter.write_bits(packet.race, 5)
     |> PacketWriter.write_bits(packet.class, 5)
@@ -831,7 +831,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       guid: player_guid,
       entity_type: @entity_type_player,
       character_id: character.id,
-      realm_id: 1,
+      realm_id: BezgelorCore.Realm.id(),
       name: character.name,
       race: character.race || 1,
       class: character.class || 1,
@@ -1085,7 +1085,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       guid: entity.guid,
       entity_type: @entity_type_player,
       character_id: entity.account_id || 0,
-      realm_id: 1,
+      realm_id: BezgelorCore.Realm.id(),
       name: entity.name || "",
       race: 1,
       class: 1,

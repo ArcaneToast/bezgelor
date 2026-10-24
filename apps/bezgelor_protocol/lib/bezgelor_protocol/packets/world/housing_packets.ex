@@ -32,7 +32,7 @@ defmodule BezgelorProtocol.Packets.World.Housing do
 
   Shared shapes, as maps:
 
-    * identity `{realm_id, id}` (14 + 64 bits): a residence's is `{1, residence_id}`
+    * identity `{realm_id, id}` (14 + 64 bits): a residence's is `{realm_id, residence_id}` with this node's realm
     * residence (ServerHousingResidences): `%{id, neighbourhood_id, owner_id,
       guild_owner_id, type, tile_id, name, property_info_id, residence_info_id,
       wallpaper, entryway, roof, door, sky, music, ground, flags, harvest_split,
@@ -52,13 +52,12 @@ defmodule BezgelorProtocol.Packets.World.Housing do
 
   alias BezgelorProtocol.PacketWriter
 
-  @realm_id 1
   # ServerHousingResidenceDecor: the client chokes on more than 100 decor per
   # message (NexusForever ResidenceMapInstance.SendResidenceDecor).
   @max_decor_per_message 100
 
   @doc "The realm id every identity carries."
-  def realm_id, do: @realm_id
+  def realm_id, do: BezgelorCore.Realm.id()
 
   @doc "Decor per ServerHousingResidenceDecor message (100)."
   def max_decor_per_message, do: @max_decor_per_message
@@ -67,7 +66,7 @@ defmodule BezgelorProtocol.Packets.World.Housing do
   def identity(writer, {realm_id, id}),
     do: writer |> PacketWriter.write_bits(realm_id, 14) |> PacketWriter.write_bits(id, 64)
 
-  def identity(writer, id) when is_integer(id), do: identity(writer, {@realm_id, id})
+  def identity(writer, id) when is_integer(id), do: identity(writer, {realm_id(), id})
 
   @doc false
   def u32(writer, value), do: PacketWriter.write_bits(writer, trunc(value || 0), 32)

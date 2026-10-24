@@ -171,7 +171,7 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     level = CreationStart.level_for_xp(total_xp)
 
     # Get current realm ID
-    realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    realm_id = BezgelorCore.Realm.id()
 
     Logger.debug(
       "Creating character from template: race=#{race}, class=#{class}, sex=#{sex}, " <>

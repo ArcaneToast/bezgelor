@@ -30,7 +30,7 @@ defmodule BezgelorProtocol.Handler.RealmListHandler do
 
   defp send_realm_list(state) do
     account_id = get_in(state.session_data, [:account_id])
-    current_realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    current_realm_id = BezgelorCore.Realm.id()
 
     # Get all realms from database
     realms = Realms.list_realms()

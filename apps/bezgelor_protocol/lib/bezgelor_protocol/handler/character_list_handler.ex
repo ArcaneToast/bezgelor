@@ -52,7 +52,7 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   defp send_character_list(state) do
     # Get account_id from session data (set by WorldAuthHandler)
     account_id = get_in(state.session_data, [:account_id])
-    realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
+    realm_id = BezgelorCore.Realm.id()
 
     if is_nil(account_id) do
       Logger.warning("CharacterListHandler: No account_id in session")

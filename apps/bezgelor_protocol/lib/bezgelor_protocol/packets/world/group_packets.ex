@@ -75,7 +75,7 @@ defmodule BezgelorProtocol.Packets.World.Group do
       end)
 
     writer
-    |> PacketWriter.write_bits(Map.get(c, :realm_id, 1), 14)
+    |> PacketWriter.write_bits(Map.get(c, :realm_id) || BezgelorCore.Realm.id(), 14)
     |> PacketWriter.write_bits(Map.get(c, :world_zone_id, 0), 15)
     |> PacketWriter.write_uint32(Map.get(c, :world_id, 0))
     # PhaseId
@@ -122,7 +122,7 @@ defmodule BezgelorProtocol.Packets.World.Group do
     writer =
       writer
       |> write_identity(g.leader)
-      |> PacketWriter.write_bits(Map.get(g, :realm_id, 1), 14)
+      |> PacketWriter.write_bits(Map.get(g, :realm_id) || BezgelorCore.Realm.id(), 14)
       |> PacketWriter.write_uint32(length(Map.get(g, :markers, [])))
 
     Enum.reduce(Map.get(g, :markers, []), writer, fn {marker, unit_id}, w ->
@@ -413,7 +413,7 @@ defmodule BezgelorProtocol.Packets.World.ServerGroupUpdatePlayerRealm do
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.Group
 
-  defstruct group_id: 0, target: {1, 0}, realm_id: 1, world_zone_id: 0, world_id: 0
+  defstruct group_id: 0, target: nil, realm_id: nil, world_zone_id: 0, world_id: 0
 
   @impl true
   def opcode, do: :server_group_update_player_realm
@@ -423,8 +423,8 @@ defmodule BezgelorProtocol.Packets.World.ServerGroupUpdatePlayerRealm do
     {:ok,
      writer
      |> PacketWriter.write_uint64(p.group_id)
-     |> Group.write_identity(p.target)
-     |> PacketWriter.write_bits(p.realm_id, 14)
+     |> Group.write_identity(p.target || {BezgelorCore.Realm.id(), 0})
+     |> PacketWriter.write_bits(p.realm_id || BezgelorCore.Realm.id(), 14)
      |> PacketWriter.write_bits(p.world_zone_id, 15)
      |> PacketWriter.write_uint32(p.world_id)
      |> PacketWriter.write_uint32(1)

@@ -44,7 +44,7 @@ defmodule BezgelorWorld.Guild.View do
     c = Map.get(chars, cid, %{})
 
     %{
-      identity: {1, cid},
+      identity: {BezgelorWorld.Social.realm_id(), cid},
       rank: m.rank,
       name: Map.get(c, :name, "Unknown"),
       sex: Map.get(c, :sex, 0),

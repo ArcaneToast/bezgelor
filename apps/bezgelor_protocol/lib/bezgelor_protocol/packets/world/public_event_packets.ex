@@ -191,7 +191,7 @@ defmodule BezgelorProtocol.Packets.World.PublicEventData do
     writer
     |> PacketWriter.write_bits(p.team, 14)
     |> PacketWriter.write_bits(p.unit_id, 32)
-    |> PacketWriter.write_bits(Map.get(p, :realm_id, 1), 14)
+    |> PacketWriter.write_bits(Map.get(p, :realm_id) || BezgelorCore.Realm.id(), 14)
     |> PacketWriter.write_uint64(p.character_id)
     |> PacketWriter.write_bits(Map.get(p, :class, 0), 32)
     |> PacketWriter.write_bits(Map.get(p, :path, 0), 32)

@@ -81,7 +81,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
     @moduledoc """
     Information about a single realm.
     """
-    defstruct realm_id: 1,
+    defstruct realm_id: nil,
               realm_name: "Bezgelor",
               note_string_id: 0,
               flags: 0,
@@ -118,7 +118,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
     @moduledoc """
     Account-specific data for a realm.
     """
-    defstruct realm_id: 1,
+    defstruct realm_id: nil,
               character_count: 0,
               last_played_character: "",
               last_played_time: 0
@@ -178,7 +178,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
     account_data = realm.account_realm_data || %AccountRealmData{realm_id: realm.realm_id}
 
     # RealmId (uint32)
-    writer = PacketWriter.write_uint32_bits(writer, realm.realm_id)
+    writer = PacketWriter.write_uint32_bits(writer, realm.realm_id || BezgelorCore.Realm.id())
 
     # RealmName (wide string)
     writer = PacketWriter.write_wide_string(writer, realm.realm_name || "")
@@ -217,7 +217,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
   # Write AccountRealmData
   defp write_account_realm_data(data, writer) do
     # RealmId (14 bits)
-    writer = PacketWriter.write_bits(writer, data.realm_id, 14)
+    writer = PacketWriter.write_bits(writer, data.realm_id || BezgelorCore.Realm.id(), 14)
 
     # CharacterCount (uint32)
     writer = PacketWriter.write_uint32_bits(writer, data.character_count)
@@ -331,8 +331,8 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
   @spec single_realm(keyword()) :: t()
   def single_realm(opts \\ []) do
     # Read from bezgelor_realm config
-    realm_id = Application.get_env(:bezgelor_realm, :realm_id, 1)
-    realm_name = Application.get_env(:bezgelor_realm, :realm_name, "Bezgelor")
+    realm_id = BezgelorCore.Realm.id()
+    realm_name = BezgelorCore.Realm.display_name()
     realm_type = Application.get_env(:bezgelor_realm, :realm_type, :pve)
     realm_flags = Application.get_env(:bezgelor_realm, :realm_flags, 0)
     note_string_id = Application.get_env(:bezgelor_realm, :realm_note_text_id, 0)
@@ -385,7 +385,7 @@ defmodule BezgelorProtocol.Packets.World.ServerRealmList do
   end
 
   defp build_realm_from_config(config, opts) do
-    realm_id = Keyword.get(config, :id, 1)
+    realm_id = Keyword.get_lazy(config, :id, &BezgelorCore.Realm.id/0)
 
     %RealmInfo{
       realm_id: realm_id,

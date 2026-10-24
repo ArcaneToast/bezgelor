@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Group.Core do
     * `{:zone, {world_id, instance_id}, packet}` - a packet for a whole zone instance
 
   Characters are known by id; on the wire they are identities
-  `{realm_id, character_id}` (realm 1, as everywhere in this server).
+  `{realm_id, character_id}`, the realm being this node's (`BezgelorCore.Realm.id/0`).
 
   ## Differences from NexusForever (designed)
 
@@ -51,7 +51,6 @@ defmodule BezgelorWorld.Group.Core do
     ServerGroupUpdatePlayerRealm
   }
 
-  @realm_id 1
   @invite_seconds 30
 
   # GroupFlags
@@ -198,7 +197,7 @@ defmodule BezgelorWorld.Group.Core do
           realm = %ServerGroupUpdatePlayerRealm{
             group_id: group_id,
             target: identity(cid),
-            realm_id: @realm_id,
+            realm_id: BezgelorCore.Realm.id(),
             world_zone_id: player[:world_zone_id] || 0,
             world_id: player[:world_id] || 0
           }
@@ -967,7 +966,7 @@ defmodule BezgelorWorld.Group.Core do
         line = %ServerChat{
           channel_type: 7,
           chat_id: 0,
-          from_realm_id: @realm_id,
+          from_realm_id: BezgelorCore.Realm.id(),
           from_id: cid,
           from_name: name,
           text: text,
@@ -1380,7 +1379,7 @@ defmodule BezgelorWorld.Group.Core do
       loot_threshold: group.loot_threshold,
       harvest_rule: group.harvest_rule,
       leader: identity(group.leader),
-      realm_id: @realm_id,
+      realm_id: BezgelorCore.Realm.id(),
       markers: Enum.sort(group.markers)
     }
   end
@@ -1412,13 +1411,13 @@ defmodule BezgelorWorld.Group.Core do
       group_member_id: 0,
       health: p[:health] || 0,
       health_max: p[:health_max] || 0,
-      realm_id: @realm_id,
+      realm_id: BezgelorCore.Realm.id(),
       world_zone_id: p[:world_zone_id] || 0,
       world_id: p[:world_id] || 0
     }
   end
 
-  defp identity(cid), do: {@realm_id, cid}
+  defp identity(cid), do: {BezgelorCore.Realm.id(), cid}
 
   defp online?(state, cid), do: match?(%{online: true}, state.players[cid])
   defp faction(state, cid), do: get_in(state.players, [cid, :faction])

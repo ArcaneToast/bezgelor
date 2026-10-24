@@ -69,7 +69,7 @@ defmodule BezgelorWorld.RealmMonitor do
   """
   @spec current_realm_id() :: integer()
   def current_realm_id do
-    Application.get_env(:bezgelor_realm, :realm_id, 1)
+    BezgelorCore.Realm.id()
   end
 
   # Server Callbacks

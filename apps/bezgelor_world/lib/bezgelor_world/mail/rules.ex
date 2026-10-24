@@ -29,9 +29,6 @@ defmodule BezgelorWorld.Mail.Rules do
   # NexusForever CurrencyType.Credits
   @credits 1
 
-  # One realm, as everywhere in this server (see Group.Core).
-  @realm_id 1
-
   # GM mail's sender identity: this plus the mail_senders row id. Far above any
   # character id.
   @system_identity_base 0x4000_0000_0000_0000
@@ -46,7 +43,7 @@ defmodule BezgelorWorld.Mail.Rules do
   @send_limit {10, 60_000}
 
   @doc "Realm id used in mail identities."
-  def realm_id, do: @realm_id
+  def realm_id, do: BezgelorCore.Realm.id()
   @doc "First id of the synthetic identities of system senders."
   def system_identity_base, do: @system_identity_base
   @doc "Attachments per mail (the client's `GetAttachmentMaxCount`; GameFormula 864)."
@@ -362,7 +359,7 @@ defmodule BezgelorWorld.Mail.Rules do
       cost_on_delivery_amount: if(unpaid_cod?(m), do: m.currency_amount, else: 0),
       expiry_days: expiry_days_left(m, now),
       flags: wire_flags(m),
-      sender: {if(player?, do: @realm_id, else: 0), if(player?, do: m.sender_id, else: 0)},
+      sender: {if(player?, do: realm_id(), else: 0), if(player?, do: m.sender_id, else: 0)},
       attachments: Enum.map(m.attachments, &attachment_wire/1)
     }
   end
