@@ -76,7 +76,13 @@ function Wnd:FindChild(name)
 end
 function Wnd:SetText(t) self.text = t end
 function Wnd:GetText() return self.text end
-function Wnd:SetAML(t) self.text = t end
+function Wnd:SetAML(t)
+	-- Only an MLWindow has SetAML in the client; a plain Window's call is "attempt to call method 'SetAML' (a nil value)".
+	if self.class and self.class ~= "MLWindow" then
+		error("attempt to call method 'SetAML' (a nil value): " .. tostring(self.name) .. " is a " .. tostring(self.class))
+	end
+	self.text = t
+end
 function Wnd:Show(b) self.shown = b and true or false end
 function Wnd:IsShown() return self.shown end
 function Wnd:Invoke() self.shown = true end
