@@ -116,6 +116,10 @@ defmodule BezgelorWorld.DayOne.Bot do
             futile: MapSet.new(),
             visited_worlds: [],
             last_progress_ms: 0,
+            # When the last level-up happened (elapsed seconds), and when the live progress file
+            # was last written (monotonic ms).
+            last_level_s: 0.0,
+            progress_written_ms: 0,
             # Every packet received, numbered (newest first, the last 4000), so
             # a wait can look back past packets a nested pump already took.
             pkt_seq: 0,
@@ -783,12 +787,14 @@ defmodule BezgelorWorld.DayOne.Bot do
     s =
       if s.death_counted,
         do: s,
-        else: %{
-          s
-          | deaths: s.deaths + 1,
-            death_counted: true,
-            report: Report.count(s.report, :deaths)
-        }
+        else:
+          (%{
+             s
+             | deaths: s.deaths + 1,
+               death_counted: true,
+               report: Report.count(s.report, :deaths)
+           }
+           |> progress())
 
     cond do
       not v2?(s) -> send_msg(s, :client_resurrect_accept, Wire.resurrect_accept(s.guid, 1))
@@ -4502,10 +4508,11 @@ defmodule BezgelorWorld.DayOne.Bot do
           s
           | level: level,
             report: Report.level(s.report, level, elapsed_s(s)),
-            las_dirty: true
+            las_dirty: true,
+            last_level_s: elapsed_s(s)
         }
 
-        refresh_abilities(s)
+        refresh_abilities(s) |> progress()
       else
         s
       end
@@ -5283,7 +5290,60 @@ defmodule BezgelorWorld.DayOne.Bot do
       |> Keyword.put_new(:world, s.world)
       |> Keyword.put_new(:at_s, Float.round(elapsed_s(s), 1))
 
-    %{s | report: Report.blocker(s.report, kind, attrs)}
+    %{s | report: Report.blocker(s.report, kind, attrs)} |> progress()
+  end
+
+  # A live progress file for long runs (revision 9's runner asks for it): the level, the seconds
+  # since the last level-up, the deaths and every blocker so far, written on each level-up, death
+  # and blocker so a run in progress can be read without waiting for its report. Throttled to one
+  # write per 10 s. `config[:progress_file]` is nil when the caller did not ask for one.
+  defp progress(s) do
+    path = Map.get(s.config, :progress_file)
+
+    if path do
+      now = now_ms()
+
+      if now - Map.get(s, :progress_written_ms, 0) >= 10_000 do
+        blockers =
+          for b <- s.report.blockers do
+            %{
+              kind: b.kind,
+              quest: Map.get(b, :quest),
+              objective: Map.get(b, :objective),
+              count: Map.get(b, :count, 1),
+              at_s: Map.get(b, :at_s),
+              detail: Map.get(b, :detail)
+            }
+          end
+
+        data = %{
+          class: s.config[:class_name],
+          faction: s.config[:faction_name],
+          level: s.level,
+          elapsed_s: Float.round(elapsed_s(s), 1),
+          last_level_at_s: s.last_level_s,
+          minutes_since_level: Float.round((elapsed_s(s) - s.last_level_s) / 60.0, 1),
+          deaths: s.deaths,
+          blockers: blockers,
+          notes: Enum.take(s.report.notes, 10),
+          updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+        }
+
+        try do
+          File.mkdir_p!(Path.dirname(path))
+          File.write!(path, Jason.encode_to_iodata!(data, pretty: true))
+        rescue
+          _ -> :ok
+        end
+
+        Process.put(:day_one_progress_written_ms, now)
+        %{s | progress_written_ms: now}
+      else
+        s
+      end
+    else
+      s
+    end
   end
 
   defp note(s, text),

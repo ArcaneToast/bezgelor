@@ -182,7 +182,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           target_level: target,
           time_budget_s: budget,
           worlds: worlds,
-          oracle: oracle
+          oracle: oracle,
+          progress_file: Path.join(dir, "#{class_name}-#{mode}.progress.json")
         }
 
         # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
