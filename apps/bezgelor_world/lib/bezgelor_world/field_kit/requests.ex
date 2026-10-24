@@ -90,6 +90,13 @@ defmodule BezgelorWorld.FieldKit.Requests do
   @player_ops ~w(hello client.error bug.context bug.submit bug.status why why.target why.quest known.quests
                  quest.where bug.retest bug.confirm bug.reopen news)
   @origins ~w(tracker wizard target why)
+  # The bounds of the whole numbers a request may carry. A quest id is a Quest2 id (24 bits). A
+  # number that is stored (an ability id, the add-on's error count) fits the int4 columns. A unit
+  # id is the client's 32-bit unit id (BezgelorCore.EntityId; a corpse's is 0x8000_0000 and up):
+  # it is only looked up, and the creature it names is what is stored.
+  @max_quest_id 0xFFFFFF
+  @max_int4 0x7FFFFFFF
+  @max_unit_id 0xFFFFFFFF
   @max_known_quests 40
   @quest_actions Map.keys(QuestShortcuts.verbs())
   @travel %{"none" => :none, "giver" => :giver, "next" => :next}
@@ -171,7 +178,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
          {:ok, stack} <- optional_string(args, "stack", 4000),
          {:ok, step} <- optional_string(args, "step", 200),
          {:ok, version} <- optional_string(args, "version", 40),
-         {:ok, count} <- optional_int(args, "count"),
+         {:ok, count} <- optional_int(args, "count", @max_int4),
          {:ok, debug?} <- bool(args, "debug"),
          {:ok, restored?} <- bool(args, "restored") do
       error = %{
@@ -267,7 +274,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
   # "Why isn't this working?" on a quest or one of its steps (`/c why quest [id] [step]`).
   defp run("why.quest", args, state) do
-    with {:ok, quest_id} <- optional_int(args, "quest_id"),
+    with {:ok, quest_id} <- optional_int(args, "quest_id", @max_quest_id),
          {:ok, index} <- step_index(args),
          {:ok, details?} <- bool(args, "details") do
       guarded(["why", "quest"], state, fn ->
@@ -373,7 +380,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("bug.confirm", args, state) do
-    with {:ok, id} <- int(args, "report_id", 1, 0x7FFFFFFF) do
+    with {:ok, id} <- int(args, "report_id", 1, @max_int4) do
       guarded(["bug", "confirm"], state, fn ->
         case Retest.confirm(state.session_data, id) do
           {:ok, report} ->
@@ -392,7 +399,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("bug.reopen", args, state) do
-    with {:ok, id} <- int(args, "report_id", 1, 0x7FFFFFFF),
+    with {:ok, id} <- int(args, "report_id", 1, @max_int4),
          {:ok, note} <- string(args, "note", "", BezgelorDb.Schema.BugReport.max_note()) do
       guarded(["bug", "reopen"], state, fn ->
         case Retest.reopen(state.session_data, id, note) do
@@ -484,7 +491,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   end
 
   defp run("tp.next", args, state) do
-    with {:ok, id} <- optional_int(args, "quest_id") do
+    with {:ok, id} <- optional_int(args, "quest_id", @max_quest_id) do
       guarded(["teleport", "next" | if(id, do: ["#{id}"], else: [])], state, fn ->
         travel(TeleportShortcuts.to_next(id, state.session_data), state)
       end)
@@ -595,9 +602,9 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
     with {:ok, area} <- one_of(args, "area", areas),
          {:ok, issue} <- optional_one_of(args, "issue", issues),
-         {:ok, quest_id} <- optional_int(args, "quest_id"),
-         {:ok, unit_id} <- optional_int(args, "unit_id"),
-         {:ok, ability_id} <- optional_int(args, "ability_id"),
+         {:ok, quest_id} <- optional_int(args, "quest_id", @max_quest_id),
+         {:ok, unit_id} <- optional_int(args, "unit_id", @max_unit_id),
+         {:ok, ability_id} <- optional_int(args, "ability_id", @max_int4),
          {:ok, objective} <- step_index(args),
          {:ok, origin} <- optional_one_of(args, "origin", @origins),
          {:ok, description} <- string(args, "description", "", Conversation.max_description()) do
@@ -804,7 +811,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
   defp failed([], extra), do: {:error, "failed", "That did not work.", extra}
 
-  defp quest_id(args), do: int(args, "quest_id", 1, 0xFFFFFF)
+  defp quest_id(args), do: int(args, "quest_id", 1, @max_quest_id)
 
   defp int(args, key, min, max) do
     case args[key] do
@@ -813,12 +820,15 @@ defmodule BezgelorWorld.FieldKit.Requests do
     end
   end
 
-  defp optional_int(args, key) do
+  # A whole number from 1 to `max`, or left out (nil or 0). Every caller names its own bound
+  # (bez-5590): it was 2^64 for all of them, and a quest_id or ability_id above the int4 columns of
+  # bug_reports made Postgrex raise when the report was stored.
+  defp optional_int(args, key, max) do
     case args[key] do
       nil -> {:ok, nil}
       0 -> {:ok, nil}
-      n when is_integer(n) and n > 0 and n <= 0xFFFFFFFFFFFFFFFF -> {:ok, n}
-      _ -> bad_request("#{key} must be a whole number, or left out.")
+      n when is_integer(n) and n > 0 and n <= max -> {:ok, n}
+      _ -> bad_request("#{key} must be a whole number from 1 to #{max}, or left out.")
     end
   end
 

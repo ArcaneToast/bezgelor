@@ -226,6 +226,48 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       assert [] = Authorization.list_audit_log(admin_id: account.id)
     end
 
+    test "an id beyond what it can be is refused, not stored", %{account: account, state: state} do
+      # The review's request: a 64-bit quest id made Postgrex raise on the int4 column.
+      {:ok, request} =
+        Protocol.decode(
+          ~s({"v":1,"id":7,"op":"bug.submit","args":{"area":"quest","quest_id":18446744073709551615,"description":"x"}})
+        )
+
+      {[answer], [], _} = Requests.handle(request, state)
+
+      assert %{"ok" => false, "re" => 7, "error" => %{"code" => "bad_request", "message" => msg}} =
+               Jason.decode!(answer)
+
+      assert msg =~ "quest_id must be a whole number from 1 to 16777215"
+
+      for {op, args} <- [
+            {"bug.submit", %{"area" => "quest", "quest_id" => 0x1000000, "description" => "x"}},
+            {"bug.submit",
+             %{"area" => "combat", "ability_id" => 0x80000000, "description" => "x"}},
+            {"bug.submit", %{"area" => "npc", "unit_id" => 0x100000000, "description" => "x"}},
+            {"why.quest", %{"quest_id" => 0x1000000}},
+            {"tp.next", %{"quest_id" => 0x1000000}},
+            {"client.error", %{"message" => "x", "count" => 0x80000000}}
+          ] do
+        assert %{"ok" => false, "error" => %{"code" => "bad_request"}} = reply(state, op, args),
+               "#{op} #{inspect(args)}"
+      end
+
+      assert BugReports.list_for_account(account.id) == []
+
+      # The largest of each is taken: a corpse's unit id is above int4, and only looked up.
+      assert %{"ok" => true, "data" => %{"report_id" => id}} =
+               reply(state, "bug.submit", %{
+                 "area" => "quest",
+                 "quest_id" => 0xFFFFFF,
+                 "ability_id" => 0x7FFFFFFF,
+                 "unit_id" => 0x80000001,
+                 "description" => "x"
+               })
+
+      assert %{quest_id: 0xFFFFFF, ability_id: 0x7FFFFFFF} = BugReports.get(id)
+    end
+
     test "an unknown op lists the ops this server answers", %{state: state} do
       assert %{"ok" => false, "error" => %{"code" => "unknown_op", "ops" => ops}} =
                reply(state, "make.coffee")
