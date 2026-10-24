@@ -323,7 +323,7 @@ defmodule BezgelorPortal.FieldKitTest do
 
     :telemetry.attach(
       handler,
-      [:bezgelor_portal, :field_kit, :zip_built],
+      [:bezgelor, :field_kit, :zip_built],
       fn _event, _measurements, _meta, _ -> send(me, :zip_built) end,
       nil
     )

@@ -133,7 +133,7 @@ defmodule BezgelorPortal.FieldKit do
         for {path, contents} <- @files,
             do: {String.to_charlist(Path.join(@name, path)), contents, file_info(contents)}
 
-      :telemetry.execute([:bezgelor_portal, :field_kit, :zip_built], %{count: 1}, %{})
+      :telemetry.execute([:bezgelor, :field_kit, :zip_built], %{count: 1}, %{})
 
       case :zip.create(~c"#{file_name()}", entries, [:memory]) do
         {:ok, {_name, binary}} -> {:ok, binary}
