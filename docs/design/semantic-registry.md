@@ -131,7 +131,7 @@ evaluator says what each suffix does to the raw bits).
 * **coverage** numbers are not written by hand: they come from `coverage.json`
   (below). The optional `coverage` text says what "handled" means for the value.
 * **special_cases** list per-id code paths with the issue that tracks
-  replacing them. Every finding of the lint in the subsystem's `lint.files`
+  replacing them (`#N`, or a tracker id `bez-...`). Every finding of the lint in the subsystem's `lint.files`
   must match one (same file, `match` contained in the line).
 
 ## Coverage and the generalisation test

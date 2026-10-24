@@ -70,8 +70,8 @@ def validate(sub, reg):
         if e.get("status") in ("established", "probable") and not e.get("evidence"):
             problems.append("%s: %s without evidence" % (where, e.get("status")))
         for sc in e.get("special_cases", []):
-            if not re.match(r"^#\d+$", str(sc.get("issue", ""))):
-                problems.append("%s: special case in %s without an issue (#N)" % (where, sc.get("where")))
+            if not re.match(r"^(#\d+|bez-[0-9a-z]+)$", str(sc.get("issue", ""))):
+                problems.append("%s: special case in %s without an issue (#N or bez-...)" % (where, sc.get("where")))
             if not sc.get("where") or not sc.get("match"):
                 problems.append("%s: special case needs `where` (file) and `match` (text)" % where)
     for a in reg.get("lint", {}).get("allow", []):
