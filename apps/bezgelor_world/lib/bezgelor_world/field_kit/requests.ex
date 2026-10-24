@@ -113,7 +113,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
     end
   rescue
     error ->
-      Logger.warning("[FieldKit] #{op} failed: #{Exception.message(error)}")
+      Logger.warning("[FieldKit] #{inspect(op)} failed: #{Exception.message(error)}")
 
       {[Protocol.error(id, "failed", "The server could not do that. It has been logged.")], [],
        state}

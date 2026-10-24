@@ -381,6 +381,26 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
              ) == 3
     end
 
+    test "the add-on's text cannot forge a log line", %{state: state} do
+      forged = "boom\n2026-10-24 00:00:00.000 [error] [Admin] forged line\r\e[31m"
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          reply(state, "client.error", %{
+            @error
+            | "message" => forged,
+              "where" => "x\ny",
+              "step" => "a\rb",
+              "version" => "1\n2"
+          })
+        end)
+
+      refute log =~ ~r/^2026-10-24 00:00:00.000/m
+      refute log =~ "\e[31m"
+      assert log =~ ~S(boom\n2026-10-24)
+      assert log =~ ~S("x\ny") and log =~ ~S("a\rb") and log =~ ~S("1\n2")
+    end
+
     test "a message is required; the rest is checked", %{state: state} do
       assert %{"error" => %{"code" => "bad_request"}} = reply(state, "client.error", %{})
 

@@ -130,7 +130,8 @@ same add-on version as a report still open (received, filed or confirmed) joins 
 sends it and whatever its message, adding to its `"reports"` count and keeping up to ten distinct
 messages in `"messages"`; once staff closed that report, the same error files a new one. They are not
 the player's: they do not count against the player's rate limit and are not in the player's own list
-or retest queue (`BezgelorDb.BugReports`).
+or retest queue (`BezgelorDb.BugReports`). The add-on's text is inspected in the server log, so it
+cannot start a log line of its own.
 
 A report started from the add-on's quest tracker entries or its Quests page (`bug.submit` with
 `origin` `tracker` and `objective`) carries the step and the server's own "why" answer, computed

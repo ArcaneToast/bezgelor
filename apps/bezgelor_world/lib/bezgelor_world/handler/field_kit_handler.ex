@@ -238,7 +238,7 @@ defmodule BezgelorWorld.Handler.FieldKitHandler do
       case Protocol.decode(message.message) do
         {:ok, request} ->
           Logger.debug(
-            "[FieldKit] #{request.op} (#{request.id}) from character #{state.session_data[:character_id]}"
+            "[FieldKit] #{inspect(request.op)} (#{request.id}) from character #{state.session_data[:character_id]}"
           )
 
           Requests.handle(request, state)

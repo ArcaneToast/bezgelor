@@ -163,10 +163,12 @@ defmodule BezgelorWorld.BugReport.Reports do
     key = {error[:where], error[:message]}
 
     who = session[:character_name] || "?"
-    at = "#{error[:where] || "?"} (#{error[:step] || "?"}, #{error[:count] || 1}x)"
 
+    # Every field but the name comes from the add-on: inspected, so a newline in it cannot start a
+    # line of its own in the log.
     Logger.warning(
-      "[FieldKit] add-on #{error[:version] || "?"} error for #{who}: #{error[:message]} at #{at}"
+      "[FieldKit] add-on #{log_text(error[:version])} error for #{who}: #{log_text(error[:message])} " <>
+        "at #{log_text(error[:where])} (#{log_text(error[:step])}, #{log_text(error[:count] || 1)}x)"
     )
 
     cond do
@@ -212,6 +214,12 @@ defmodule BezgelorWorld.BugReport.Reports do
         end
     end
   end
+
+  # A value from the add-on for a log line: text inspected (quotes, \n and the other escapes),
+  # anything else as it is; "?" when it was left out.
+  defp log_text(nil), do: "?"
+  defp log_text(text) when is_binary(text), do: inspect(text, printable_limit: 500)
+  defp log_text(value), do: inspect(value)
 
   defp file_new_addon_error(session, error) do
     context = Context.capture(session)
