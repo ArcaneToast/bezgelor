@@ -97,12 +97,49 @@ defmodule BezgelorWorld.BugReport.Br do
   @doc """
   Create a bead: `%{title, description, labels, priority, external_ref, type}`. Returns its id.
   The description goes through a temporary file (`--description-file`), so quoting is not an issue.
+  The file is in a directory of its own under the temporary directory, with a random name, made
+  with mode 0700 and removed afterwards; the file is opened exclusively, so nothing that was there
+  before, a symlink among them, is written through.
   """
   @spec create(map(), opts()) :: {:ok, String.t()} | {:error, term()}
   def create(bead, opts \\ []) do
-    file = Path.join(System.tmp_dir!(), "bezgelor-bead-#{System.unique_integer([:positive])}.txt")
-    File.write!(file, bead.description)
+    with {:ok, dir} <- private_dir() do
+      try do
+        file = Path.join(dir, "description.txt")
 
+        case File.write(file, bead.description, [:exclusive]) do
+          :ok -> create_with(bead, file, opts)
+          {:error, reason} -> {:error, {:description_file, reason}}
+        end
+      after
+        File.rm_rf(dir)
+      end
+    end
+  end
+
+  # A new directory only this user can enter, at a name nobody can guess (128 random bits), so the
+  # description of a player's report cannot be read or redirected through a symlink by another
+  # local user. The old name was System.tmp_dir/bezgelor-bead-<small number>.txt, written with
+  # File.write!, which follows a symlink planted at that name.
+  defp private_dir do
+    dir =
+      Path.join(
+        System.tmp_dir!(),
+        "bezgelor-bead-" <> Base.encode16(:crypto.strong_rand_bytes(16), case: :lower)
+      )
+
+    # mkdir fails on anything already there (a symlink included) instead of following it.
+    with :ok <- File.mkdir(dir),
+         :ok <- File.chmod(dir, 0o700) do
+      {:ok, dir}
+    else
+      {:error, reason} ->
+        File.rmdir(dir)
+        {:error, {:description_file, reason}}
+    end
+  end
+
+  defp create_with(bead, file, opts) do
     args =
       [
         "create",
@@ -120,11 +157,7 @@ defmodule BezgelorWorld.BugReport.Br do
         "--silent"
       ]
 
-    try do
-      with {:ok, out} <- run(args, opts, json: false), do: {:ok, String.trim(out)}
-    after
-      File.rm(file)
-    end
+    with {:ok, out} <- run(args, opts, json: false), do: {:ok, String.trim(out)}
   end
 
   @doc "Run `br` with `args` (JSON output unless `json: false`)."
