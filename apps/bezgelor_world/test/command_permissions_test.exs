@@ -159,6 +159,8 @@ defmodule BezgelorWorld.CommandPermissionsTest do
 
     test "a Game Master can teleport and set a level but not grant currency", %{accounts: a} do
       gm = a["Game Master"]
+      # The target kill stays a world power for staff; only the Tester role's form opens it.
+      refute may?(gm, "loot pinata kill")
       assert may?(gm, "tp next")
       assert may?(gm, "teleport location 100")
       assert may?(gm, "character level 10")
@@ -237,7 +239,8 @@ defmodule BezgelorWorld.CommandPermissionsTest do
             "character level 10",
             "character xp 500",
             "death revive",
-            "death kill"
+            "death kill",
+            "loot pinata kill"
           ] do
         assert may?(tester, line), line
 
@@ -258,7 +261,6 @@ defmodule BezgelorWorld.CommandPermissionsTest do
             "item add 1",
             "event start 1",
             "loot pinatas on",
-            "loot pinata kill",
             "house visit Someone",
             "account currency list",
             "achievement list"

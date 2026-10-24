@@ -34,6 +34,8 @@ defmodule BezgelorWorld.Application do
   def start(_type, _args) do
     # A public server must not run with every account an administrator.
     BezgelorWorld.GmGuard.enforce!()
+    # Nor production with default roles that make every account a tester or staff.
+    BezgelorWorld.InstanceGuard.enforce!()
     # Register world handlers with packet registry before starting supervision tree
     # This breaks the compile-time dependency from protocol to world layer
     BezgelorWorld.HandlerRegistration.register_all()

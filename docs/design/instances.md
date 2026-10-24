@@ -52,7 +52,7 @@ A record without a `realm_id` reads as this node's (`BugReport.realm_id/1`).
 On the testing instance every account holds the **Tester** role without an assignment; on production nobody does
 unless a Super Admin assigns it. The role holds one key, `tester.tools`, which opens the tester forms of the chat
 commands and the Field Kit (quest info, list, setup and shortcuts, teleport to a quest, its next step or a creature,
-level, experience, revive, die) on the tester's own character, and nothing else. It is not a staff key: a tester
+level, experience, revive, die, kill the targeted creature) on the tester's own character, and nothing else. It is not a staff key: a tester
 gets no admin panel and no other command. [Roles and permissions](roles-and-permissions.md#testers) has the
 details.
 
@@ -61,6 +61,13 @@ The default roles are counted by the permission checks (`BezgelorDb.Authorizatio
 clean up. When `INSTANCE_DEFAULT_ROLES` is unset, the testing instance (`INSTANCE_NAME=testing`) gives everyone
 Tester and every other instance gives nothing. The development switch `gm_commands_for_all` (on in development,
 refused by releases) still lets every account run every command.
+
+**Production refuses tester and staff default roles.** At boot, `BezgelorWorld.InstanceGuard` (next to
+`BezgelorWorld.GmGuard`) checks the default roles of an instance named `production`, or of one with no name: if any
+of them grants `tester.tools` or a staff key (`Registry.staff_keys/0`), the world server refuses to start and says
+why. A role that is not built in is read from the database, and counts as privileged when it cannot be read. There is
+no escape hatch: a server meant for testers sets `INSTANCE_NAME=testing`. In development the check only logs; in
+tests it is off. A role with only account features (Player) is allowed anywhere.
 
 ## Running two instances
 

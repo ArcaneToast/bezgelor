@@ -82,7 +82,7 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       end)
     end
 
-    test "on the testing realm a player is offered the tester tools, not the target kill", %{
+    test "on the testing realm a player is offered the tester tools, the target kill too", %{
       state: state
     } do
       Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: [:tester])
@@ -93,10 +93,8 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       assert data["realm"]["id"] == BezgelorCore.Realm.id()
 
       for op <- ~w(quest.info quest.list quest.action quest.setup tp.quest tp.next tp.npc
-                   character.level character.xp death.revive death.kill),
+                   character.level character.xp death.revive death.kill target.kill),
           do: assert(data["ops"][op], op)
-
-      refute data["ops"]["target.kill"]
     end
 
     test "on production the same player is offered the bug tools only", %{state: state} do
@@ -104,7 +102,7 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       %{"data" => data} = reply(state, "hello")
 
       assert data["gm"] == false
-      refute data["ops"]["quest.setup"] or data["ops"]["tp.quest"]
+      refute data["ops"]["quest.setup"] or data["ops"]["tp.quest"] or data["ops"]["target.kill"]
     end
 
     test "an assigned Tester role works on production", %{account: account, state: state} do

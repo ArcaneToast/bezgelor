@@ -17,8 +17,8 @@ defmodule BezgelorWorld.CommandPermissions do
   stand in for a purchase (`BezgelorWorld.Services.Commands.public?/2`).
 
   **Tester forms.** The forms in `tester_forms/0` are the Field Kit's tester tools
-  (`BezgelorWorld.FieldKit.Requests`) but the target kill: each acts on the tester's own character
-  and nothing else. An account that holds `tester.tools` (the Tester role, every account
+  (`BezgelorWorld.FieldKit.Requests`): each acts on the tester's own character, or on the creature
+  it targets (the target kill hits creatures only), and nothing else. An account that holds `tester.tools` (the Tester role, every account
   on the testing realm) may run them without the form's own key. The key is restricted and not
   staff (`BezgelorDb.Authorization.Registry.staff_keys/0`), so a tester gets no admin page and no
   other command.
@@ -171,9 +171,9 @@ defmodule BezgelorWorld.CommandPermissions do
 
   @aliases %{"port" => "teleport", "tele" => "teleport", "tp" => "teleport"}
 
-  # The tester tools: each form acts on the typing character only. The Field Kit's tester ops and
-  # the steps of a quest setup, except `loot pinata kill` (target.kill): killing a creature for its
-  # loot is a world-tier power that not even a Game Master holds.
+  # The tester tools: each form acts on the typing character only, or on the creature it targets
+  # (`loot pinata kill`, creatures only: testers need it for loot and kill objectives). Exactly the
+  # Field Kit's tester ops and the steps of a quest setup.
   @tester_key "tester.tools"
   @tester_forms [
     ["quest", "info"],
@@ -190,7 +190,8 @@ defmodule BezgelorWorld.CommandPermissions do
     ["character", "level"],
     ["character", "xp"],
     ["death", "revive"],
-    ["death", "kill"]
+    ["death", "kill"],
+    ["loot", "pinata", "kill"]
   ]
 
   Registry.fetch!(@tester_key)

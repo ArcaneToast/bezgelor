@@ -102,7 +102,7 @@ defmodule BezgelorDb.Authorization.Registry do
     {"quests.modify", "quests", "character",
      "Give, prepare, complete, hand in and reset a character's quests"},
     {"tester.tools", "quests", "character",
-     "Tester tools on your own character only: quest setup and shortcuts, teleport to a quest, level, XP, revive (the Field Kit's tester forms)",
+     "Tester tools on your own character only: quest setup and shortcuts, teleport to a quest, level, XP, revive, kill your target creature (the Field Kit's tester forms)",
      :tester},
 
     # -- items -----------------------------------------------------------------
