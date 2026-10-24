@@ -19,8 +19,9 @@ defmodule BezgelorWorld.InstanceGuardTest do
     end
   end
 
-  test "production, or no name, refuses Tester and staff roles as defaults" do
-    for label <- ["production", nil], role <- ["Tester", "tester", "Game Master", "Moderator"] do
+  test "production, no name, or any label not on the allow-list refuses Tester and staff roles" do
+    for label <- ["production", nil, "prod", "live", "tesitng", "Testing!"],
+        role <- ["Tester", "tester", "Game Master", "Moderator"] do
       assert {:error, msg} = InstanceGuard.check(:prod, label, [role], &keys/1),
              "#{label} #{role}"
 
@@ -38,6 +39,8 @@ defmodule BezgelorWorld.InstanceGuardTest do
     assert :ok = InstanceGuard.check(:prod, "production", [], &keys/1)
     assert :ok = InstanceGuard.check(:prod, nil, ["Player"], &keys/1)
     assert :ok = InstanceGuard.check(:prod, "testing", ["Tester"], &keys/1)
+    assert :ok = InstanceGuard.check(:prod, "staging", ["Tester"], &keys/1)
+    assert :ok = InstanceGuard.check(:prod, "prod", ["Player"], &keys/1)
   end
 
   test "dev only logs; test does nothing" do
@@ -66,6 +69,10 @@ defmodule BezgelorWorld.InstanceGuardTest do
       Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "Tester")
       assert_raise RuntimeError, ~r/refusing to start/, fn -> InstanceGuard.enforce!() end
 
+      # Nor one whose name is not on the allow-list.
+      Application.put_env(:bezgelor_world, :instance, name: "live", default_roles: "Tester")
+      assert_raise RuntimeError, ~r/refusing to start.*"live"/, fn -> InstanceGuard.enforce!() end
+
       Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: "Tester")
       assert :ok = InstanceGuard.enforce!()
     end
@@ -75,7 +82,7 @@ defmodule BezgelorWorld.InstanceGuardTest do
       Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
       Application.delete_env(:bezgelor_world, :instance)
       assert :ok = InstanceGuard.enforce!()
-      assert {:info, _} = BezgelorWorld.GmGuard.check(:dev, true, false)
+      assert {:warn, _} = BezgelorWorld.GmGuard.check(:dev, true, false)
     end
   end
 

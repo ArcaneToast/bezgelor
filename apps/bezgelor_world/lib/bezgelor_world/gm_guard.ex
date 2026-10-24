@@ -7,7 +7,7 @@ defmodule BezgelorWorld.GmGuard do
   Outside dev and test (`config :bezgelor_world, :config_env`, set from `config_env()` in
   `config/config.exs`) the world server refuses to start with it on, so a public server cannot run with
   everyone an administrator by accident. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test
-  server and logs a warning at boot. In dev the check logs one info line.
+  server and logs a warning at boot. In dev the check logs one warning at boot.
   """
   require Logger
 
@@ -22,7 +22,6 @@ defmodule BezgelorWorld.GmGuard do
 
     case check(env, flag, allow) do
       :ok -> :ok
-      {:info, msg} -> Logger.info(msg)
       {:warn, msg} -> Logger.warning(msg)
       {:error, msg} -> raise msg
     end
@@ -32,14 +31,18 @@ defmodule BezgelorWorld.GmGuard do
 
   @doc "Decides what the boot does for an environment, the switch and the escape hatch."
   @spec check(atom(), boolean(), boolean()) ::
-          :ok | {:info, String.t()} | {:warn, String.t()} | {:error, String.t()}
+          :ok | {:warn, String.t()} | {:error, String.t()}
   def check(_env, false, _allow), do: :ok
   def check(:test, true, _allow), do: :ok
 
+  # Development keeps the switch (config/dev.exs), but says so as a warning, once at boot, so a
+  # server started with the dev config by mistake is noticed in its log.
   def check(:dev, true, _allow),
     do:
-      {:info,
-       "gm_commands_for_all is on: every account can run every admin command (development setup)"}
+      {:warn,
+       "gm_commands_for_all is on: every account can run every admin command, unchecked and " <>
+         "unaudited. This is the development setup only (config/dev.exs); a release refuses to " <>
+         "start with it."}
 
   def check(env, true, true),
     do:

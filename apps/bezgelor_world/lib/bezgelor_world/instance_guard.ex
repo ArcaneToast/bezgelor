@@ -4,20 +4,24 @@ defmodule BezgelorWorld.InstanceGuard do
   `BezgelorWorld.GmGuard`.
 
   Default roles (`config :bezgelor_world, :instance, default_roles`, `INSTANCE_DEFAULT_ROLES`) are held
-  by every account. On production (the instance name `production`, or none) the world server refuses
-  to start when one of them grants anything beyond the account features: the Tester role's
-  `tester.tools` or any staff key (`BezgelorDb.Authorization.Registry.staff_keys/0`). A role that is
-  not built in is looked up in the database; when it cannot be read, it counts as granting
-  everything (the check fails closed). There is no escape hatch: a server that wants everyone to be a
-  tester names itself `testing` (`INSTANCE_NAME=testing`). In dev the check logs one info line; in
-  test it does nothing.
+  by every account. Only an instance whose label is on the allow-list (`testing`, `staging`;
+  `BezgelorDb.Authorization.DefaultRoles`) may give them anything beyond the account features: the
+  Tester role's `tester.tools` or any staff key (`BezgelorDb.Authorization.Registry.staff_keys/0`). On
+  any other label (`production`, none, or one nobody thought of: `prod`, `live`, a typo) the world
+  server refuses to start when one of them does. A role that is not built in is looked up in the
+  database; when it cannot be read, it counts as granting everything (the check fails closed). There
+  is no escape hatch: a server that wants everyone to be a tester names itself `testing`
+  (`INSTANCE_NAME=testing`). In dev the check logs one info line; in test it does nothing.
+
+  The same rule holds after boot: a change to a default role's name, rule or permissions that would
+  break it is refused (`BezgelorDb.Authorization.DefaultRoles.check_change/2`).
   """
   require Logger
 
   import Ecto.Query
 
   alias BezgelorCore.Realm
-  alias BezgelorDb.Authorization.{Registry, Rules}
+  alias BezgelorDb.Authorization.{DefaultRoles, Rules}
 
   @doc "Runs the check from the application config; raises when the server must not start."
   @spec enforce!() :: :ok
@@ -39,33 +43,16 @@ defmodule BezgelorWorld.InstanceGuard do
   """
   @spec check(atom(), String.t() | nil, [String.t()], (String.t() -> [String.t()] | :unknown)) ::
           :ok | {:info, String.t()} | {:error, String.t()}
-  def check(:test, _label, _roles, _keys), do: :ok
-  def check(_env, label, _roles, _keys) when label not in [nil, "production"], do: :ok
-
   def check(env, label, roles, keys) do
-    case Enum.filter(roles, &privileged?(keys.(&1))) do
-      [] ->
-        :ok
-
-      bad when env == :dev ->
-        {:info,
-         "every account holds #{Enum.join(bad, ", ")} on this development server (default roles)"}
-
-      bad ->
+    case DefaultRoles.check(env, label, roles, keys) do
+      {:error, msg} ->
         {:error,
-         "refusing to start: the default roles #{inspect(bad)} would give every account on " <>
-           "#{label || "this unnamed (production)"} server tester or staff permissions. Remove them from " <>
-           "INSTANCE_DEFAULT_ROLES (config :bezgelor_world, :instance, default_roles), or set " <>
-           "INSTANCE_NAME=testing on a testing server."}
+         "refusing to start: #{msg} Remove them from INSTANCE_DEFAULT_ROLES (config :bezgelor_world, " <>
+           ":instance, default_roles), or set INSTANCE_NAME=testing on a testing server."}
+
+      other ->
+        other
     end
-  end
-
-  # Anything beyond the account features (the entitlement keys) is privileged.
-  defp privileged?(:unknown), do: true
-
-  defp privileged?(keys) do
-    privileged = MapSet.new([Registry.get("tester.tools").key | Registry.staff_keys()])
-    Enum.any?(keys, &MapSet.member?(privileged, &1))
   end
 
   @doc false

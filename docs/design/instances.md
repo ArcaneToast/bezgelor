@@ -62,12 +62,25 @@ clean up. When `INSTANCE_DEFAULT_ROLES` is unset, the testing instance (`INSTANC
 Tester and every other instance gives nothing. The development switch `gm_commands_for_all` (on in development,
 refused by releases) still lets every account run every command.
 
-**Production refuses tester and staff default roles.** At boot, `BezgelorWorld.InstanceGuard` (next to
-`BezgelorWorld.GmGuard`) checks the default roles of an instance named `production`, or of one with no name: if any
-of them grants `tester.tools` or a staff key (`Registry.staff_keys/0`), the world server refuses to start and says
-why. A role that is not built in is read from the database, and counts as privileged when it cannot be read. There is
-no escape hatch: a server meant for testers sets `INSTANCE_NAME=testing`. In development the check only logs; in
-tests it is off. A role with only account features (Player) is allowed anywhere.
+**Only testing and staging may give tester or staff default roles.** Default roles may grant `tester.tools` or a
+staff key (`Registry.staff_keys/0`) only on an instance whose label is on an allow-list, `testing` or `staging`
+(`BezgelorDb.Authorization.DefaultRoles`). Every other label counts as production: `production`, no name, and any
+name nobody planned for (`prod`, `live`, a typo), so a mistake fails closed instead of making everyone a tester.
+At boot, `BezgelorWorld.InstanceGuard` (next to `BezgelorWorld.GmGuard`) checks the default roles: if any of them
+grants those on such an instance, the world server refuses to start and says why. A role that is not built in is
+read from the database, and counts as privileged when it cannot be read. There is no escape hatch: a server meant
+for testers sets `INSTANCE_NAME=testing`. A role with only account features (Player) is allowed anywhere.
+
+The same rule holds after boot. A change to a role's name, rule or permissions (`Authorization.create_role/1`,
+`update_role/2`, `set_role_permissions/2`, which the admin role pages use) is refused when the role is one of the
+instance's default roles, or would become one by its new name, and the change would give it those permissions; the
+refusal is logged as an error. The built-in roles are protected (only their description can be edited), so this
+matters for a role made in the admin pages and named in `INSTANCE_DEFAULT_ROLES`. In development both checks only
+log; in tests they are off.
+
+The development switch `gm_commands_for_all` (`config/dev.exs`) is development only: it skips every permission check
+and the audit log. In development the boot logs one warning that it is on; a release refuses to start with it
+(`BezgelorWorld.GmGuard`).
 
 ## Running two instances
 

@@ -119,6 +119,9 @@ config :bezgelor_db, BezgelorDb.Repo,
 
 # GM chat commands (!teleport ...) for every account in development; otherwise
 # the account needs the characters.teleport permission (BezgelorWorld.Handler.ClientChatHandler).
+# Development only: it skips every permission check and the audit log, which is what a developer's
+# own server wants (no roles to seed) and what no shared server may have. A release refuses to
+# start with it (BezgelorWorld.GmGuard), and in dev the boot logs a warning saying it is on.
 config :bezgelor_world, gm_commands_for_all: true
 
 # Player bug reports: file new reports as beads in the repository's `.beads` tracker and mirror

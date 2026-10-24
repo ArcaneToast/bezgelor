@@ -17,8 +17,9 @@ defmodule BezgelorWorld.GmGuardTest do
       assert msg =~ "BEZGELOR_ALLOW_GM_FOR_ALL"
     end
 
-    test "dev logs an info line, test and a switch that is off say nothing" do
-      assert {:info, _} = GmGuard.check(:dev, true, false)
+    test "dev warns that it is the development setup, test and a switch that is off say nothing" do
+      assert {:warn, msg} = GmGuard.check(:dev, true, false)
+      assert msg =~ "development setup only"
       assert :ok = GmGuard.check(:test, true, false)
       assert :ok = GmGuard.check(:prod, false, false)
     end
@@ -54,14 +55,12 @@ defmodule BezgelorWorld.GmGuardTest do
       assert log =~ "every account can run every admin command"
     end
 
-    test "dev starts and logs" do
+    test "dev starts, as before, and logs one warning" do
       Application.put_env(:bezgelor_world, :config_env, :dev)
       Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
-      old_level = Logger.level()
-      Logger.configure(level: :info)
-      on_exit(fn -> Logger.configure(level: old_level) end)
-      log = capture_log([level: :info], fn -> assert :ok = GmGuard.enforce!() end)
+      log = capture_log([level: :warning], fn -> assert :ok = GmGuard.enforce!() end)
       assert log =~ "gm_commands_for_all is on"
+      assert length(Regex.scan(~r/\[warning\]/, log)) == 1
     end
   end
 end

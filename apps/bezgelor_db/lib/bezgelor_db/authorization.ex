@@ -36,6 +36,9 @@ defmodule BezgelorDb.Authorization do
 
   import Ecto.Query
 
+  require Logger
+
+  alias BezgelorDb.Authorization.{DefaultRoles, Rules}
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{Account, Permission, Role, RolePermission, AccountRole, AdminAuditLog}
 
@@ -185,9 +188,11 @@ defmodule BezgelorDb.Authorization do
   """
   @spec create_role(map()) :: {:ok, Role.t()} | {:error, Ecto.Changeset.t()}
   def create_role(attrs) do
-    %Role{}
-    |> Role.changeset(attrs)
-    |> Repo.insert()
+    changeset = Role.changeset(%Role{}, attrs)
+
+    with :ok <- check_default_role(changeset, []) do
+      Repo.insert(changeset)
+    end
   end
 
   @doc """
@@ -207,10 +212,61 @@ defmodule BezgelorDb.Authorization do
   """
   @spec update_role(Role.t(), map()) :: {:ok, Role.t()} | {:error, Ecto.Changeset.t()}
   def update_role(role, attrs) do
-    role
-    |> Role.changeset(attrs)
-    |> Repo.update()
+    changeset = Role.changeset(role, attrs)
+
+    if changed?(changeset, :name) or changed?(changeset, :rule) do
+      with :ok <- check_default_role(changeset, stored_keys(role)), do: Repo.update(changeset)
+    else
+      Repo.update(changeset)
+    end
   end
+
+  # A role that is (or would become, by its name) one of this instance's default roles may not be
+  # given tester or staff permissions where default roles may not hold them
+  # (`BezgelorDb.Authorization.DefaultRoles`): the boot check alone would let an edit after boot
+  # give every account those. `keys` are the role's permissions when it has no rule.
+  defp check_default_role(changeset, keys) do
+    keys =
+      case Ecto.Changeset.get_field(changeset, :rule) do
+        nil -> keys
+        rule -> Rules.effective(rule)
+      end
+
+    case default_role_change(Ecto.Changeset.get_field(changeset, :name), keys) do
+      :ok -> :ok
+      {:error, msg} -> {:error, Ecto.Changeset.add_error(changeset, :name, msg)}
+    end
+  end
+
+  defp default_role_change(name, keys) do
+    case DefaultRoles.check_change(name, keys) do
+      :ok ->
+        :ok
+
+      {:info, msg} ->
+        Logger.info(msg)
+        :ok
+
+      {:error, msg} ->
+        Logger.error("role #{inspect(name)} not changed: #{msg}")
+        {:error, msg}
+    end
+  end
+
+  defp stored_keys(%Role{id: nil}), do: []
+
+  defp stored_keys(%Role{id: id}) do
+    Repo.all(
+      from(p in Permission,
+        join: rp in RolePermission,
+        on: rp.permission_id == p.id,
+        where: rp.role_id == ^id,
+        select: p.key
+      )
+    )
+  end
+
+  defp changed?(changeset, field), do: Map.has_key?(changeset.changes, field)
 
   @doc """
   Delete a role.
@@ -249,6 +305,14 @@ defmodule BezgelorDb.Authorization do
   """
   @spec set_role_permissions(Role.t(), [integer()]) :: {:ok, Role.t()} | {:error, any()}
   def set_role_permissions(role, permission_ids) when is_list(permission_ids) do
+    keys = Repo.all(from(p in Permission, where: p.id in ^permission_ids, select: p.key))
+
+    with :ok <- default_role_change(role.name, keys) do
+      replace_role_permissions(role, permission_ids)
+    end
+  end
+
+  defp replace_role_permissions(role, permission_ids) do
     Repo.transaction(fn ->
       # Delete existing role permissions
       from(rp in RolePermission, where: rp.role_id == ^role.id)

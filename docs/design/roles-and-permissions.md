@@ -104,9 +104,10 @@ assignment (`config :bezgelor_world, :instance, default_roles: [:tester]`, or `I
 read by `BezgelorCore.Realm.default_roles/0`). `BezgelorDb.Authorization` counts them in `has_permission?/2`,
 `has_any_permission?/2` and `get_account_permissions/1`; nothing is written to `account_roles`, so a reset or a
 change of configuration leaves nothing to clean up. The testing instance gives everyone Tester; production gives
-nothing, and a Super Admin can still assign the Tester role to one account there. A production node whose default
-roles grant tester or staff permissions refuses to start (`BezgelorWorld.InstanceGuard`). See
-[Server instances](instances.md).
+nothing, and a Super Admin can still assign the Tester role to one account there. Default roles may grant tester
+or staff permissions only on an instance labelled `testing` or `staging`; on any other a node whose default roles
+grant them refuses to start (`BezgelorWorld.InstanceGuard`), and a change that would make a default role grant them
+is refused (`BezgelorDb.Authorization.DefaultRoles`). See [Server instances](instances.md).
 
 ## The development switch
 
