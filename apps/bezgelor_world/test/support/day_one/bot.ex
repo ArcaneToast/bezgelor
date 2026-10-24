@@ -3872,10 +3872,59 @@ defmodule BezgelorWorld.DayOne.Bot do
       started = now_ms()
       {s, why} = Clock.within(:recover, fn -> rest_loop(s, hp0, 0) end)
       secs = div(now_ms() - started, 1000)
-      note(s, "rest #{pct(hp0)} to #{pct(hp_fraction(s))} in #{secs} s, stopped: #{why}")
+      s = note(s, "rest #{pct(hp0)} to #{pct(hp_fraction(s))} in #{secs} s, stopped: #{why}")
+
+      # A long rest that gained nothing: say why the zone keeps us from regenerating.
+      if why == :cap_90_s and hp_fraction(s) - hp0 < 0.01,
+        do: note(s, "rest stalled: " <> regen_diagnosis(s)),
+        else: s
     else
       s
     end
+  end
+
+  # What stops out-of-combat regeneration, read from the zone: the combat set, the
+  # ghost, the health values, and every creature holding us on its threat list.
+  defp regen_diagnosis(s) do
+    case safe(fn -> :sys.get_state(Instance.via_tuple(s.world, s.instance), 5_000) end) do
+      %{players_in_combat: in_combat, zone_creatures: zc, entities: entities, player_info: infos} ->
+        me = Map.get(entities, s.guid)
+        info = Map.get(infos, s.guid) || %{}
+        my_pos = me && me.position
+
+        holders =
+          for {guid, c} <- zc.creatures,
+              is_map_key(c.ai.threat_table, s.guid),
+              do: describe_holder(guid, c, my_pos)
+
+        "in combat set #{MapSet.member?(in_combat, s.guid)}, ghost #{Map.get(info, :ghost) != nil}, " <>
+          "health #{inspect(me && me.health)}/#{inspect(me && me.max_health)}, " <>
+          "#{length(holders)} holding threat on us" <>
+          if(holders == [], do: "", else: ": " <> Enum.join(Enum.take(holders, 4), "; "))
+
+      _ ->
+        "zone state not readable"
+    end
+  end
+
+  defp describe_holder(guid, c, my_pos) do
+    pos = c.entity.position
+    leash = Map.get(c, :leash_position)
+
+    cc =
+      for {_, a} <- Map.get(c, :auras, %{}),
+          a[:cc_state] != nil,
+          do: {a[:cc_state], a[:expires_at]}
+
+    "#{c.entity.creature_id} \"#{Knowledge.creature_name(c.entity.creature_id)}\" guid #{guid} " <>
+      "ai #{inspect(c.ai.state)} target #{inspect(c.ai.target_guid)} " <>
+      "distance #{if my_pos, do: round(Knowledge.distance(pos, my_pos)), else: "?"} " <>
+      "dy #{if my_pos, do: round(elem(pos, 1) - elem(my_pos, 1)), else: "?"} " <>
+      "from leash #{if leash, do: round(Knowledge.distance(pos, leash)), else: "nil"} " <>
+      "moving #{Map.get(c, :move) != nil} type #{inspect(get_in(c, [Access.key(:spawn_def, %{}), :entity_type]))} " <>
+      "flags #{inspect(Map.get(c, :script_flags))} cc #{inspect(cc)} " <>
+      "attack #{inspect(get_in(c, [Access.key(:profile, %{}), :spell4_id]))} " <>
+      "range #{inspect(get_in(c, [Access.key(:profile, %{}), :range]))}"
   end
 
   defp rest_loop(s, last, n) do
