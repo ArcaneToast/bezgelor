@@ -19,7 +19,8 @@ defmodule BezgelorPortal.RuntimeConfigTest do
     "RESEND_API_KEY" => "re_test"
   }
 
-  @optional ~w(PHX_IP API_IP API_PORT AUTH_PORT REALM_PORT WORLD_PORT REALM_NAME REALM_ID)
+  @optional ~w(PHX_IP API_IP API_PORT AUTH_PORT REALM_PORT WORLD_PORT REALM_NAME REALM_ID
+               START_AUTH START_REALM)
 
   setup do
     names = Map.keys(@base) ++ @optional
@@ -65,6 +66,22 @@ defmodule BezgelorPortal.RuntimeConfigTest do
     assert config[:bezgelor_api][:port] == 4002
     assert config[:bezgelor_portal][BezgelorPortalWeb.Endpoint][:http][:ip] == {127, 0, 0, 1}
     assert config[:bezgelor_portal][BezgelorPortal.Mailer][:api_key] == "re_test"
+  end
+
+  test "an instance can leave the login and realm servers to another one" do
+    on = read(@base)
+    assert on[:bezgelor_auth][:start_server] == true
+    assert on[:bezgelor_realm][:start_server] == true
+
+    off = read(Map.merge(@base, %{"START_AUTH" => "off", "START_REALM" => "false"}))
+    assert off[:bezgelor_auth][:start_server] == false
+    assert off[:bezgelor_realm][:start_server] == false
+    # The world server is not switched by these.
+    refute Keyword.has_key?(off[:bezgelor_world], :start_server)
+
+    half = read(Map.merge(@base, %{"START_AUTH" => "on", "START_REALM" => "0"}))
+    assert half[:bezgelor_auth][:start_server] == true
+    assert half[:bezgelor_realm][:start_server] == false
   end
 
   test "production refuses to start without a usable world address or mail key" do

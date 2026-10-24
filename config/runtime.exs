@@ -199,11 +199,20 @@ if config_env() == :prod do
     end
   end
 
+  # START_AUTH=off / START_REALM=off: an instance that shares a host with another one leaves
+  # the login and realm servers to it (one account login for every instance) and runs only
+  # its world server, portal and health API.
+  start? = fn name ->
+    String.downcase(String.trim(System.get_env(name, ""))) not in ["off", "false", "0", "no"]
+  end
+
   config :bezgelor_auth,
+    start_server: start?.("START_AUTH"),
     host: System.get_env("AUTH_HOST", "0.0.0.0"),
     port: port.("AUTH_PORT", 6600)
 
   config :bezgelor_realm,
+    start_server: start?.("START_REALM"),
     host: System.get_env("REALM_HOST", "0.0.0.0"),
     port: port.("REALM_PORT", 23115),
     realm_id: String.to_integer(System.get_env("REALM_ID", "1")),
