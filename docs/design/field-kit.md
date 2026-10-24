@@ -73,7 +73,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 
 | op | args | data | typed | permission |
 |---|---|---|---|---|
-| `hello` | `version`, `protocols` | `protocol`, `versions`, `character`, `gm`, `ops`, `bug`, `retest_waiting`, `limits` | (none) | anyone |
+| `hello` | `version`, `protocols` | `protocol`, `versions`, `character`, `realm` (`id`, `name`, `instance`), `gm`, `ops`, `bug`, `retest_waiting`, `limits` | (none) | anyone |
 | `client.error` | `message`, `where`?, `stack`?, `step`?, `version`?, `count`?, `debug`?, `restored`?, `trimmed`? (ignored by the server) | `report_id` | (none) | anyone |
 | `bug.context` | | `quests`, `abilities`, `target` (what `/c bug` would offer) | `/c bug` | anyone |
 | `bug.submit` | `area`, `issue`?, `quest_id`?, `unit_id`?, `ability_id`?, `objective`?, `origin`?, `description` | `report_id`, `status`, `status_text` | `/c bug` | anyone |

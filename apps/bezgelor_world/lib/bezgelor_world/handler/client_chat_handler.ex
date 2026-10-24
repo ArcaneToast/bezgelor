@@ -585,7 +585,8 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["help" | _] ->
         reply(
           state,
-          "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c known | /c news | /c progress. " <>
+          server_line() <>
+            "For everyone (each answers help): /c bug | /c remember | /c stuck | /c why | /c known | /c news | /c progress. " <>
             "Commands: /c teleport coordinates <x> <y> <z> [world] | /c teleport location <id> | " <>
             "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next [id or title] | " <>
             "/c quest add|prep|complete|finish|reset|info <id or title> | /c quest list | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next] | " <>
@@ -1127,6 +1128,15 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   end
 
   # -- helpers -----------------------------------------------------------------
+
+  # Which server instance answers, before the help text: "Server: Testing (realm 2). " (none on a
+  # server without an instance label, the development server).
+  defp server_line do
+    case BezgelorCore.Realm.label() do
+      nil -> ""
+      _ -> "Server: #{BezgelorCore.Realm.describe()} (realm #{BezgelorCore.Realm.id()}). "
+    end
+  end
 
   defp gm_switch?, do: Application.get_env(:bezgelor_world, :gm_commands_for_all, false) == true
 

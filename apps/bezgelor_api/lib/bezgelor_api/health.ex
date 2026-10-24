@@ -18,6 +18,7 @@ defmodule BezgelorApi.Health do
     threshold or a recent dropped write is an alert (`:write_behind_lag`,
     `:write_behind_dropped`), so the report is `"degraded"`.
   - **alerts**: the active alert rules (`BezgelorWorld.Telemetry.Alerts`).
+  - **realm**: which server instance answers (`BezgelorCore.Realm`): id, name and instance label.
 
   Status: `"down"` when the database or an enabled listener is down (HTTP 503),
   `"degraded"` when an alert is active or a zone is stalled (HTTP 200), else
@@ -37,6 +38,14 @@ defmodule BezgelorApi.Health do
 
   @type report :: %{status: String.t(), http_status: 200 | 503}
 
+  defp realm do
+    %{
+      id: BezgelorCore.Realm.id(),
+      name: BezgelorCore.Realm.display_name(),
+      instance: BezgelorCore.Realm.label()
+    }
+  end
+
   @doc "Run the checks; the map is what `/health` returns as JSON (`http_status` is not part of the body)."
   @spec report() :: map()
   def report do
@@ -50,6 +59,7 @@ defmodule BezgelorApi.Health do
 
     %{
       status: status,
+      realm: realm(),
       uptime_seconds: div(elem(:erlang.statistics(:wall_clock), 0), 1000),
       listeners: listeners,
       database: database,

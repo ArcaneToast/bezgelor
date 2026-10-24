@@ -137,6 +137,12 @@ defmodule BezgelorWorld.FieldKit.Requests do
 
     data = %{
       server: "Bezgelor",
+      # Which server instance answers (production, testing): its realm id, name and label.
+      realm: %{
+        id: BezgelorCore.Realm.id(),
+        name: BezgelorCore.Realm.display_name(),
+        instance: BezgelorCore.Realm.label()
+      },
       protocol: hd(Protocol.versions()),
       versions: Protocol.versions(),
       character: state.session_data[:character_name],

@@ -86,6 +86,7 @@ defmodule BezgelorPortalWeb.Layouts do
 
         <main class="flex-1 px-4 py-8 sm:px-6 lg:px-8 bg-base-200/50">
           <div class="mx-auto max-w-7xl">
+            <.instance_banner />
             <nav :if={@page_title} class="breadcrumbs text-sm mb-4" aria-label="Breadcrumb">
               <ul>
                 <li><a href="/admin">Admin</a></li>
@@ -103,6 +104,36 @@ defmodule BezgelorPortalWeb.Layouts do
     </div>
 
     <.flash_group flash={@flash} />
+    """
+  end
+
+  @doc """
+  Which server instance the admin pages act on (docs/design/instances.md): its label, realm id and
+  the name players see, coloured so staff never act on the wrong server (production red, testing
+  amber, a server without a label grey).
+  """
+  def instance_banner(assigns) do
+    label = BezgelorCore.Realm.label()
+
+    assigns =
+      assign(assigns,
+        label: label,
+        title: BezgelorCore.Realm.describe(),
+        realm_id: BezgelorCore.Realm.id(),
+        name: BezgelorCore.Realm.display_name(),
+        class:
+          case label do
+            "production" -> "badge-error"
+            nil -> "badge-ghost"
+            _ -> "badge-warning"
+          end
+      )
+
+    ~H"""
+    <div id="admin-instance" class="flex flex-wrap items-center gap-2 text-sm mb-3">
+      <span class={["badge font-semibold", @class]}>{@title}</span>
+      <span class="text-base-content/70">realm {@realm_id}, shown to players as {@name}</span>
+    </div>
     """
   end
 

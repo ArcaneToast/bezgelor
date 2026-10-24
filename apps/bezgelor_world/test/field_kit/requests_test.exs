@@ -89,6 +89,8 @@ defmodule BezgelorWorld.FieldKit.RequestsTest do
       %{"data" => data} = reply(state, "hello")
 
       assert data["gm"] == true
+      assert data["realm"]["instance"] == "testing"
+      assert data["realm"]["id"] == BezgelorCore.Realm.id()
 
       for op <- ~w(quest.info quest.list quest.action quest.setup tp.quest tp.next tp.npc
                    character.level character.xp death.revive death.kill),

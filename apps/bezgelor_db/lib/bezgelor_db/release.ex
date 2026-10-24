@@ -102,7 +102,8 @@ defmodule BezgelorDb.Release do
     id = BezgelorCore.Realm.id()
 
     attrs = %{
-      name: Application.get_env(:bezgelor_realm, :realm_name, "Bezgelor"),
+      # The realm list shows the instance label after the name ("Bezgelor (Testing)").
+      name: BezgelorCore.Realm.display_name(),
       address: Keyword.get(world, :public_address, "127.0.0.1"),
       port: Keyword.get(world, :port, 24000),
       type: Application.get_env(:bezgelor_realm, :realm_type, :pve),

@@ -38,6 +38,10 @@ defmodule BezgelorApi.HealthTest do
 
     assert body["zones"]["count"] == 0
     assert body["zones"]["stalled"] == []
+
+    # Which server instance answers (docs/design/instances.md).
+    assert body["realm"]["id"] == BezgelorCore.Realm.id()
+    assert body["realm"]["name"] == BezgelorCore.Realm.display_name()
     assert body["alerts"] == []
   end
 

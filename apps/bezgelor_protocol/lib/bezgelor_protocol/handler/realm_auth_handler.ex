@@ -144,7 +144,8 @@ defmodule BezgelorProtocol.Handler.RealmAuthHandler do
     world_config = Application.get_all_env(:bezgelor_world)
 
     realm = %{
-      name: Application.get_env(:bezgelor_realm, :realm_name, "Bezgelor"),
+      # The configured name with the instance label ("Bezgelor (Testing)"), as in the realm list.
+      name: BezgelorCore.Realm.display_name(),
       address: Keyword.get(world_config, :public_address, "127.0.0.1"),
       port: Keyword.get(world_config, :port, 24000),
       type: Application.get_env(:bezgelor_realm, :realm_type, :pve),
