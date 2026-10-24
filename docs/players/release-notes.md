@@ -13,6 +13,8 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - They're Back! is ready to hand in as soon as you take it, and Finish Him! follows. If you already have it, it finishes with your next quest step.
 - In The New Plague, curing the last prisoner completes the quest, and Taking Ehlsa Alive follows.
 - In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest.
+- On the testing server the store has a Play to Win section of joke offers at silly prices, and testers can give themselves coins with /c store coins.
+- The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.
 
 ### Field Kit 1.1.12
 
