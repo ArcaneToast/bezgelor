@@ -297,7 +297,7 @@ br update <id> --add-label known-issue --add-label quest-3480          # the que
 br update <id> --add-label objective-767                               # optional: one step (QuestObjective id)
 br comments add <id> "Known issue: The yetis in the cave may not count for you."
 br comments add <id> "Workaround: Leave the cave and come back, then kill them again."
-br comments add <id> "GM workaround: /c quest complete 3480"            # shown only to accounts that may change quests
+br comments add <id> "GM workaround: /c quest complete 3480"            # shown only to staff with quests.modify and to testers (tester.tools)
 ```
 
 * Shown while the bead is open (open, in progress, deferred); closing it takes it away.

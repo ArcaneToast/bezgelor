@@ -430,7 +430,9 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
            &system/1
          ), state}
 
-      # Known issues in your quests (everyone; BezgelorWorld.BugReport.KnownIssues).
+      # Known issues in your quests (everyone; BezgelorWorld.BugReport.KnownIssues). The GM
+      # workarounds for those who may run `/c quest complete`: quests.modify, or the tester tools
+      # key (tester.tools, a tester form), so testers see them too.
       ["known" | args] ->
         gm? = match?({g, _} when g in [:granted, :switch], access(["quest", "complete"], state))
 

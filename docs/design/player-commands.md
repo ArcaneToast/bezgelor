@@ -188,7 +188,8 @@ the next `!bug` offers that quest first and files the step and answer with the r
 
 `!known` lists the known issues of the player's active quests, `!known 3480` of one quest: the
 `Known issue:` and `Workaround:` text staff wrote on the bead, the `GM workaround:` only for
-accounts that may change quests (quests.modify). See docs/design/bug-reports.md ("Known issues").
+accounts that may complete a quest by command: quests.modify, or the tester tools key (tester.tools),
+so testers see it too. See docs/design/bug-reports.md ("Known issues").
 
 ## `!progress`: how far along is this?
 

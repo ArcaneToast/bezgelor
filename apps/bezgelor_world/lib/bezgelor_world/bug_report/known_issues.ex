@@ -6,7 +6,8 @@ defmodule BezgelorWorld.BugReport.KnownIssues do
   in `/c why quest`.
 
   The text is only what staff wrote for players on the bead (`Known issue:` and `Workaround:`
-  comments; `GM workaround:` only to accounts that may change quests), read by the sync job
+  comments; `GM workaround:` only to accounts that may complete a quest by command, quests.modify
+  or the tester tools key tester.tools), read by the sync job
   into `tracker_issues`. A bead without a `Known issue:` comment is shown with a plain standard
   sentence, never with its own title or description.
 

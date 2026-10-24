@@ -85,7 +85,7 @@ Error codes: `bad_request` (not JSON, a field missing or of the wrong type), `to
 | `why` | `about` | | `/c why <about>` | anyone |
 | `why.target` | | `target`, `details` (testers) | `/c why` with a target | anyone |
 | `why.quest` | `quest_id`? (none: the tracked quest), `objective`?, `details`? | `quest_id`, `title`, `state`, `answer`, `quest_lines`, `objectives` (`index`, `text`, `progress`, `max`, `done`, `optional`, `counts`, `waiting`, `units`, `blocked`), `known`, `where`, `details` | `/c why quest [id] [step] [details]` | anyone; details: characters.view |
-| `known.quests` | `quest_ids` (at most 40) | `issues` (`quest_id`, `objectives`, `summary`, `workaround`, `gm_workaround`) | `/c known [id]` | anyone; GM workaround: quests.modify |
+| `known.quests` | `quest_ids` (at most 40) | `issues` (`quest_id`, `objectives`, `summary`, `workaround`, `gm_workaround`) | `/c known [id]` | anyone; GM workaround: quests.modify or tester.tools (testers see it) |
 | `quest.where` | `quest_id`, `objective`? | `kind` (giver or objective), `index`, `world_id`, `zone_id`, `map_zone_id`, `position`, `label`, `here`, `teleport`, `teleport_op` | the "Where to go" line of `/c why quest` | anyone; `teleport` true only with characters.teleport |
 | `quest.info` | `quest_id` | `id`, `title`, `level`, `min_level`, `zone`, `world`, `world_id`, `givers`, `state` | `/c quest info <id>` | characters.view |
 | `quest.list` | | `quests` | `/c quest list` | characters.view |
@@ -489,7 +489,7 @@ page's own explanation stays where it was, the line under its title (`QuestsHint
   with the server's why answer, with nothing in chat; a player gets why and the giver's place, no
   teleport offer, and a refused teleport).
 * `requests_test.exs` also: why.target, why.quest and quest.where outside the world, known issues
-  without bead ids and with the GM workaround only for quests.modify, the retest queue for a player
+  without bead ids and with the GM workaround only for quests.modify or tester.tools, the retest queue for a player
   and a tester (setup plan, teleport flag), confirm and reopen on the player's own reports only,
   the teleport behind *Take me there* refused to a player.
 * `test/why/objective_test.exs` and `test/why/quest_chat_test.exs`: the per-step answer (counts,

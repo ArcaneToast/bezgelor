@@ -16,7 +16,7 @@ defmodule BezgelorWorld.FieldKit.Requests do
   | `why` | `/c why [text]` | everyone |
   | `why.target` | `/c why` with a target | everyone |
   | `why.quest` | `/c why quest [id] [step] [details]` | everyone (details: characters.view) |
-  | `known.quests` | `/c known [id]` | everyone (GM workarounds: quests.modify) |
+  | `known.quests` | `/c known [id]` | everyone (GM workarounds: quests.modify or tester.tools) |
   | `quest.where` | the "Where to go" line of `/c why quest` | everyone (teleport offer: characters.teleport) |
   | `bug.retest` | `/c bug retest` | everyone (retest beads and setups: quests.modify) |
   | `bug.confirm` | `/c bug confirm <n>` | everyone, own reports |
@@ -304,6 +304,8 @@ defmodule BezgelorWorld.FieldKit.Requests do
   defp run("known.quests", args, state) do
     with {:ok, ids} <- int_list(args, "quest_ids", @max_known_quests) do
       guarded(["known"], state, fn ->
+        # GM workarounds for those who may complete a quest by command: quests.modify, or the
+        # Tester role's tester.tools (`/c quest complete` is a tester form), as testers should.
         issues = KnownIssues.for_quests(ids, allowed?(["quest", "complete"], state))
         lines = if issues == [], do: [], else: KnownIssues.lines(issues)
         {{:ok, %{issues: Enum.map(issues, &Map.drop(&1, [:bead_id]))}, lines}, [], [], state}

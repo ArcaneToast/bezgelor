@@ -141,7 +141,8 @@ defmodule BezgelorWorld.Why.Chat do
   defp explained(:error), do: {:error, :unknown_quest}
   defp explained({:error, reason}), do: {:error, reason}
 
-  # Testers (who may look up quests, characters.view) see the details and GM workarounds.
+  # Testers (who may look up quests: characters.view, or the tester tools key tester.tools, as
+  # `/c quest info` is a tester form) see the details and GM workarounds.
   defp tester?(session, opts) do
     Keyword.get_lazy(opts, :tester?, fn ->
       match?(
