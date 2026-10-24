@@ -616,7 +616,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @doc """
   Items in the player's bags changed outside the zone (vendor, item commands,
-  inventory handlers): CollectItem objectives recount `item_ids`.
+  inventory handlers): CollectItem objectives recount `item_ids`, and objectives
+  that ask to equip an item look at the equipment (`PlayerQuests.equipment_changed/1`).
   """
   def items_changed({zone_id, instance_id}, guid, item_ids),
     do:
@@ -5010,8 +5011,14 @@ defmodule BezgelorWorld.Zone.Instance do
   defp quest_event(state, guid, {:communicator, quest_id, engaged}),
     do: update_quests(state, guid, &PlayerQuests.communicator_action(&1, quest_id, engaged))
 
-  defp quest_event(state, guid, {:items_changed, item_ids}),
-    do: update_quests(state, guid, &PlayerQuests.items_changed(&1, item_ids))
+  # An inventory operation may also have equipped an item an objective asks for ("Equip the $(item=...)").
+  defp quest_event(state, guid, {:items_changed, item_ids}) do
+    update_quests(state, guid, fn info ->
+      {info, out} = PlayerQuests.items_changed(info, item_ids)
+      {info, equipped} = PlayerQuests.equipment_changed(info)
+      {info, out ++ equipped}
+    end)
+  end
 
   defp quest_event(state, guid, {:account_item_taken, item_id}),
     do: update_quests(state, guid, &PlayerQuests.redeemed(&1, item_id))

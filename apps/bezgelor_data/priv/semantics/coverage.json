@@ -6220,8 +6220,9 @@
     },
     "5": {
       "errors": [],
-      "handled": 1068,
+      "handled": 1080,
       "routes": {
+        "equip": 12,
         "escort": 9,
         "event": 548,
         "follows_previous": 1,
@@ -6233,7 +6234,7 @@
         "undriven": 73
       },
       "rows": 1556,
-      "unhandled_count": 488,
+      "unhandled_count": 476,
       "unhandled_sample": [
         1962,
         1978,

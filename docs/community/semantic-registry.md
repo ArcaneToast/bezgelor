@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7741 of 10031 (77%) | 3 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7753 of 10031 (77%) | 3 |
 | Prerequisites | 273 | 30 | 12 | 181 | 50 | 35876 of 49184 (73%) | 0 |
 | Spell effects | 151 | 15 | 34 | 17 | 85 | 118577 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -29,8 +29,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/quest_objectives.json`](../../apps
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **7741 of 10031** (77%);
-* rows of established or probable values: **7659 of 9648** (79%);
+* all rows: **7753 of 10031** (77%);
+* rows of established or probable values: **7671 of 9648** (80%);
 * special cases: **3** registered; the lint finds 3 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -40,7 +40,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 2 | KillCreature | established | 598 | 96% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Zone.PlayerQuests.creature_killed/4` +1 |
 | 3 | TalkTo | established | 350 | 97% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Zone.PlayerQuests.interacted/3` |
 | 4 | CollectItem | probable | 327 | 72% | `BezgelorWorld.Quest.Info.collect_item/1`, `BezgelorWorld.Zone.PlayerQuests.items_changed/2` +1 |
-| 5 | ActivateEntity | probable | 1556 | 69% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info` +5 |
+| 5 | ActivateEntity | probable | 1556 | 69% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info` +7 |
 | 8 | KillTargetGroups | established | 498 | 95% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3`, `BezgelorWorld.Quest.Info.dynamic?/1` |
 | 9 | ActivateEntity2 | probable | 18 | 94% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
 | 10 | Unknown10 | hypothesis | 52 | 63% | `BezgelorWorld.Quest.ObjectiveRules.matches?/3` |
@@ -85,7 +85,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | 2 | KillCreature | 26 of 598 | 0 | 4772, 5294, 5322, 6231, 6235, 6239, 6243, 6246 |
 | 3 | TalkTo | 9 of 350 | 0 | 3908, 4062, 6206, 6207, 6213, 6214, 6215, 6216 |
 | 4 | CollectItem | 90 of 327 | 0 | 1277, 1278, 1279, 1280, 1957, 1959, 1960, 2337 |
-| 5 | ActivateEntity | 488 of 1556 | 0 | 1962, 1978, 2932, 2933, 3095, 3096, 3097, 3098 |
+| 5 | ActivateEntity | 476 of 1556 | 0 | 1962, 1978, 2932, 2933, 3095, 3096, 3097, 3098 |
 | 8 | KillTargetGroups | 27 of 498 | 0 | 1891, 4112, 4183, 4187, 4189, 4191, 4220, 7656 |
 | 9 | ActivateEntity2 | 1 of 18 | 0 | 2365 |
 | 11 | SpellSuccess | 4 of 128 | 0 | 9882, 15816, 16525, 16577 |

@@ -581,6 +581,16 @@
      ]
     },
     {
+     "statement": "data 0, no TargetGroup, text \"Equip the $(item=N)\" (the Tradeskill Hub missions' second step, 9031 Celestion Mining Expedition; 10500 Attuning the Key): done when Item2 N is equipped (derived from the objective's own text)",
+     "confidence": "medium",
+     "evidence": [
+      "14 rows of the table, every one with that text; the missions' quest text and completion text (\"You got a shiny new Novice's Laser Pickaxe and used it\"), docs/research/2026-10-12-gathering-tools.md"
+     ],
+     "counter_evidence": [
+      "the item is named only in the text; nothing in the row says what retail's script listened for"
+     ]
+    },
+    {
      "statement": "Sequential steps at one marker are credited together when the player stands in it (designed)",
      "confidence": "low",
      "evidence": [
@@ -621,7 +631,9 @@
     "BezgelorWorld.Zone.PlayerQuests.moved/3",
     "BezgelorWorld.Quest.ObjectiveRules.sole_step_stand_in?/1",
     "BezgelorWorld.Quest.ObjectiveRules.follow_up_stand_in?/1",
-    "BezgelorWorld.Quest.ObjectiveRules.redeem_matches?/2"
+    "BezgelorWorld.Quest.ObjectiveRules.redeem_matches?/2",
+    "BezgelorWorld.Quest.ObjectiveRules.equip_item/1",
+    "BezgelorWorld.Zone.PlayerQuests.equipped/2"
    ],
    "tests": [
     "apps/bezgelor_world/test/quest/objective_types_test.exs",
@@ -629,7 +641,8 @@
     "apps/bezgelor_world/test/quest/audit_fixes_test.exs",
     "apps/bezgelor_world/test/semantics/generalisation_test.exs",
     "apps/bezgelor_world/test/quest/levelling_blockers_test.exs",
-    "apps/bezgelor_world/test/quest/objective_stand_ins_test.exs"
+    "apps/bezgelor_world/test/quest/objective_stand_ins_test.exs",
+    "apps/bezgelor_world/test/quest/objective_equip_test.exs"
    ],
    "special_cases": [
     {
@@ -666,7 +679,7 @@
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
-   "coverage": "a :kill/:activate/:interact of data or of a TargetGroup member matches, or a map marker exists, or it is a reputation objective"
+   "coverage": "a :kill/:activate/:interact of data or of a TargetGroup member matches, or a map marker exists, or it is a reputation objective, or its text names an item to equip"
   },
   "8": {
    "name": "KillTargetGroups",

@@ -1675,6 +1675,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `undriven?/1`; `quest/quest_log.ex` `complete_paired_events/3`; `account/items.ex` `take/2`, `zone/player_quests.ex`
   `redeemed/2`. Audit: docs/design/quest-objective-coverage.md. Status: designed stand-in; client check: each quest
   completes in game and the next one is offered.
+- **An ActivateEntity objective whose text says "Equip the $(item=N)" is done when Item2 N is equipped** (bez-33ji,
+  2026-10-24). The test (`ObjectiveRules.equip_item/1`): type 5, `data` 0, no TargetGroup, full or short text
+  starting `Equip the $(item=N)`. 14 rows of the table: the second step of the twelve Tradeskill Hub missions
+  ("Talk to <hub NPC> to get your Novice's Laser Pickaxe", "Equip the $(item=12631)", "Collect 5 iron chunks";
+  Celestion Mining Expedition 9031) and "Equip the Genesis Key" of Attuning the Key (10500, 10501). The equipment is
+  read after every inventory operation and when such a quest is accepted (`PlayerQuests.equipment_changed/1`), so a
+  tool equipped before the quest counts; once done, the step stays done if the item is taken off. Basis: the
+  objective's own text names the item (its only link to it) and the missions' texts say the player equips the tool
+  (docs/research/2026-10-12-gathering-tools.md); what retail's script listened for is not in the client data. Where:
+  `quest/objective_rules.ex` `equip_item/1`, `zone/player_quests.ex` `equipped/2`, `equipment_changed/1`,
+  `zone/instance.ex` (`items_changed`). Audit: docs/design/quest-objective-coverage.md (class `equip`). Status:
+  derived from the text; client check: equip the Novice's Laser Pickaxe with Celestion Mining Expedition (9031)
+  taken and see the step tick.
 - **A quest foe the player's own side cannot fight turns hostile while its kill objective is active**
   (bez-wcfo, 2026-10-23). While a player has a quest of one side (Quest2 `questPlayerFactionEnum` 0 or 1) whose
   kill objective (types 2, 8, 15, 16, 46) is active (Accepted, unfinished, no sequential step before it

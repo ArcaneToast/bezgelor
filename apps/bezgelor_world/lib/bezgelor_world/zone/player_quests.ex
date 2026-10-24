@@ -447,6 +447,43 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     run(info, :redeem, item_id, QuestLog.objective_update_matching(log(info), match?, 1))
   end
 
+  @doc """
+  The player has Item2 `item_ids` equipped: the objectives whose text asks to equip one of them ("Equip the
+  $(item=12631)", the Novice's Laser Pickaxe of Celestion Mining Expedition 9031;
+  `BezgelorWorld.Quest.ObjectiveRules.equip_item/1`) are done. Pure; `equipment_changed/1` reads the equipment.
+  """
+  @spec equipped(map(), [non_neg_integer()]) :: {map(), outbound()}
+  def equipped(info, item_ids) do
+    match? = fn _quest_id, o ->
+      case ObjectiveRules.equip_item(o) do
+        nil -> false
+        item_id -> item_id in item_ids
+      end
+    end
+
+    run(info, :equip, 0, QuestLog.objective_update_matching(log(info), match?, 1))
+  end
+
+  @doc """
+  The player's equipment may have changed (an inventory operation, a quest accepted): `equipped/2` with what the
+  character has equipped. The equipment is read only when an accepted quest asks to equip an item.
+  """
+  @spec equipment_changed(map()) :: {map(), outbound()}
+  def equipment_changed(info) do
+    wanted? =
+      Enum.any?(accepted_quests(log(info)), fn {_quest, info_q} ->
+        Enum.any?(info_q.objectives, &ObjectiveRules.equip_item/1)
+      end)
+
+    case {wanted?, character_id(info)} do
+      {true, id} when is_integer(id) ->
+        equipped(info, Enum.map(PlayerProperties.equipped_items(%{id: id}), & &1.item_id))
+
+      _ ->
+        {info, []}
+    end
+  end
+
   # An activation or interaction counts a unit once per player and objective
   # (bez-n4e; every objective type since the unit-use rework: VirtualCollect,
   # the target-group checklists and GatherResource could all be completed by
@@ -948,6 +985,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       {:ok, info_q} ->
         items = for o <- info_q.objectives, item = Info.collect_item(o), item != nil, do: item
         {info, out} = if items == [], do: {info, []}, else: items_changed(info, items)
+
+        # "Equip the $(item=...)" objectives are done at once when the item is equipped already.
+        {info, equipped} =
+          if Enum.any?(info_q.objectives, &ObjectiveRules.equip_item/1),
+            do: equipment_changed(info),
+            else: {info, []}
+
+        out = out ++ equipped
 
         # Reputation objectives start at the standing the player already has:
         # BezgelorWorld.Progress answers with the zone's reputation_standing.

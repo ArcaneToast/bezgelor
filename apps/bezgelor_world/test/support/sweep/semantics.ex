@@ -100,6 +100,10 @@ defmodule BezgelorWorld.Sweep.Semantics do
       ObjectiveRules.location_objective?(o) and Enum.any?(o.locations, &exists?(:world_locations, &1)) ->
         :location
 
+      # "Equip the $(item=12631)": done when the item its text names is equipped (ObjectiveRules.equip_item/1).
+      (item = ObjectiveRules.equip_item(o)) && exists?(:items, item) ->
+        :equip
+
       o.type == 22 and Enum.any?(Map.get(o, :zones, []), &exists?(:zones, &1)) ->
         :zone_area
 

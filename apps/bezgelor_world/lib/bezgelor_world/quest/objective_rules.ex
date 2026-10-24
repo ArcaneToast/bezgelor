@@ -843,6 +843,44 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def store_item_names(_objective), do: []
 
+  # -- equip: the objective's own text names the item to equip -------------------------------
+
+  @equip_text ~r/^\s*Equip the \$\(item=(\d+)\)/
+
+  @doc """
+  The Item2 an ActivateEntity objective asks the player to equip, or nil. The row names nothing to use (`data` 0,
+  no TargetGroup) and its text starts `Equip the $(item=N)`: the second step of the tradeskill missions of the
+  Tradeskill Hub ("Talk to <hub NPC> to get your Novice's Laser Pickaxe", "Equip the $(item=12631)", "Collect 5
+  iron chunks"; Celestion Mining Expedition 9031 and its eleven siblings, docs/research/2026-10-12-gathering-tools.md)
+  and "Equip the $(item=42223) from your inventory" (Attuning the Key 10500, 10501). Equipping that item completes it
+  (`BezgelorWorld.Zone.PlayerQuests.equipped/2`). The item link is the objective's own text, the only place the
+  row names it; the rule reads it for the whole family, not a list (audit class `equip`,
+  docs/design/quest-objective-coverage.md; docs/design/designed-values.md, Quests). Two of the rows also have a map
+  marker (16311, 16379), which keeps completing them too.
+  """
+  @spec equip_item(map()) :: non_neg_integer() | nil
+  def equip_item(%{id: objective_id, type: @activate_entity, data: 0} = objective)
+      when is_integer(objective_id) do
+    if Map.get(objective, :target_group, 0) in [0, nil], do: equip_text_item(objective_id)
+  end
+
+  def equip_item(_objective), do: nil
+
+  defp equip_text_item(objective_id) do
+    with {:ok, row} <- Store.get_quest_objective(objective_id) do
+      Enum.find_value([:localizedTextIdFull, :localizedTextIdShort], fn key ->
+        with {:ok, text} when is_binary(text) <- BezgelorData.get_text(Map.get(row, key) || 0),
+             [_, id] <- Regex.run(@equip_text, text) do
+          String.to_integer(id)
+        else
+          _ -> nil
+        end
+      end)
+    else
+      _ -> nil
+    end
+  end
+
   defp item_name_id(item_id) do
     case Store.get(:items, item_id) do
       {:ok, item} -> Map.get(item, :name_text_id)
