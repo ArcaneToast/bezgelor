@@ -119,32 +119,29 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | 15 in 1 h 41 min | 15 in 1 h 44 min | 7 | 387 |
-| 2 | Esper | 15 in 2 h 40 min | 15 in 2 h 59 min | 26 | 379 |
-| 3 | Spellslinger | 15 in 2 h 52 min | 15 in 3 h 23 min | 60 | 375 |
-| 4 | Engineer | stopped at 13 | 15 in 2 h 18 min | 44 | 354 |
-| 5 | Stalker | 15 in 3 h 43 min | stopped at 14 | 37 | 367 |
-| 6 | Warrior | stopped at 14 | stopped at 14 | 37 | 353 |
+| 1 | Stalker | not run yet | stopped at 12 | 8 | 126 |
+| 2 | Engineer | not run yet | not run yet | — | — |
+| 3 | Esper | not run yet | not run yet | — | — |
+| 4 | Medic | not run yet | not run yet | — | — |
+| 5 | Spellslinger | not run yet | not run yet | — | — |
+| 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Medic (Exile), in 1 h 41 min. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Most kills:** Esper (Dominion), 402 kills. [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md)
-* **Fewest deaths (on a run that reached 15):** Medic (Dominion), 3 deaths. [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md)
-* **Quest machine:** Medic (Exile), 200 quests completed. [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 387066 damage. [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md)
-* **Healer of the round:** Esper (Exile), 85530 healing done. [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md)
-* **Unluckiest:** Spellslinger (Dominion), 39 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md)
+* **Most kills:** Stalker (Dominion), 291 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Quest machine:** Stalker (Dominion), 126 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Hardest hitter:** Stalker (Dominion), Frenzy - Damage Proxy, 93441 damage. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Unluckiest:** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 6113 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 654390 damage.
-The best critical-hit rate was Warrior, at 9% of 12936 hits.
-Skeech Hag won the most fights against the bots, 5 of them.
-The quest that took longest was Keep Them Separated, at 18 min (Warrior, Dominion).
-The fastest level-up was Medic (Dominion), from level 6 to 7 in 2 min.
-Across these runs: 2215 quests completed, 4173 creatures killed, 37.5 h played.
+The ability that hit the most times was Whiplash - Slash 1 - Proxy, with 1340 hits.
+The ability that did the most damage in total was Frenzy - Damage Proxy, with 93441 damage.
+The best critical-hit rate was Stalker, at 6% of 7089 hits.
+Exile Soldier won the most fights against the bots, 1 of them.
+The quest that took longest was Lightreach Mission, at 7 min (Stalker, Dominion).
+The fastest level-up was Stalker (Dominion), from level 3 to 4 in 14 min.
+Across these runs: 126 quests completed, 291 creatures killed, 4.0 h played.
 
 ## Levels 15–30
 
@@ -167,6 +164,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md) |
 
 <!-- levelling:generated:end -->

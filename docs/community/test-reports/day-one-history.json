@@ -2487,6 +2487,26 @@
       "blockers": 9,
       "issues": [],
       "report": "day-one-stalker-strict-2026-10-23-dominion-human-4h-bot6.json"
+    },
+    {
+      "date": "2026-10-24",
+      "commit": "973098ef",
+      "class": "stalker",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14411.0,
+      "result": "stopped",
+      "final_level": 12,
+      "deaths": 8,
+      "quests_completed": 126,
+      "quests_attempted": 129,
+      "blockers": 5,
+      "issues": [],
+      "report": "day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.json"
     }
   ]
 }
