@@ -16,6 +16,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The WildStar client now runs on Linux through Proton, with a written recipe and a launch script: log in, play, with working video and sound.
 - The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.
 - The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.
+- The download page now has install steps for Windows, Linux, Steam Deck and Mac, with plain labels for what has and has not been tested.
 
 ## 2026-10-24: Three quests you could not finish
 
