@@ -203,6 +203,17 @@ defmodule BezgelorWorld.Quest.ChecklistProgressTest do
       assert length(idx) == 12
       assert Enum.sort(idx) == Enum.to_list(0..11)
     end
+
+    # "Sabotage Exile Drop Pod Landing Beacons" (5865 objective 8995, a checklist over TargetGroup
+    # 2858 = creature 26417): the three beacons read 0 in creature_spawns.json; the zone must give
+    # them three distinct bits, or the first beacon lit shows the other two as done.
+    test "Levian Bay's three drop pod beacons (26417, quest 5865) are numbered 0 to 2" do
+      {:ok, zone_data} = BezgelorData.Store.get_creature_spawns(1387)
+      assert for(%{creature_id: 26_417} = d <- zone_data.creature_spawns, do: d.quest_checklist_idx) == [0, 0, 0]
+
+      {:ok, defs, _designed} = BezgelorWorld.Zone.Creatures.world_spawn_defs(1387)
+      assert Enum.sort(for %{creature_id: 26_417} = d <- defs, do: d.quest_checklist_idx) == [0, 1, 2]
+    end
   end
 
   describe "in the zone" do
