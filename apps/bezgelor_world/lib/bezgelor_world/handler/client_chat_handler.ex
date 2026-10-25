@@ -593,7 +593,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
             "/c teleport transmat <name> | /c tp npc <name or id> | /c tp quest <id or title> | /c tp next [id or title] | " <>
             "/c quest add|prep|complete|finish|reset|info <id or title> | /c quest list | /c quest setup <id or title> [reset] [level [n]] [prep|add] [go|next] | " <>
             "/c character xp <amount> | /c character level <level> | " <>
-            "/c character resource <vital> <amount> | /c item add <id> [quantity] | " <>
+            "/c character resource <vital> <amount> | /c item add <id> [quantity] | /c item fill [free] | /c item clear-filler | " <>
             "/c currency character add credits <amount> | /c path [xp <n> | mission complete|reset <id> | holdout <id> | scanbot | " <>
             "activate <path> | unlock <path>] | /c mount unlock|summon <spell4Id> | /c mount dismount | " <>
             "/c achievement grant|revoke|progress|info|list | /c title add|revoke|set|clear|all|none|list | " <>
@@ -697,7 +697,78 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
     _ -> reply(state, "Unknown item.")
   end
 
-  defp item(_args, state), do: reply(state, "Usage: /c item add <itemId> [quantity]")
+  # The tester's bag filler: Failed Craft (Item2 81889), what a failed tradeskill craft leaves. It does
+  # not stack (MaxStackCount 1), has no level, class or faction requirement, never binds, starts and
+  # finishes no quest and nothing uses it up, and a vendor takes it for 10 copper. `item fill` puts it
+  # in every free bag slot but `free`; `item clear-filler` takes every one of them out again and
+  # nothing else. For the checks that need full bags (docs/testing/owner-retest.md).
+  @filler_item 81_889
+  @filler_name "Failed Craft"
+  # InventoryLocation Inventory (the bags).
+  @inventory_location 1
+  @item_usage "Usage: /c item add <itemId> [quantity] | /c item fill [free] | /c item clear-filler"
+
+  defp item(["fill" | rest], state) do
+    with [] <- Enum.drop(rest, 1),
+         {free, ""} <- Integer.parse(List.first(rest) || "0"),
+         true <- free >= 0,
+         character_id when is_integer(character_id) <- state.session_data[:character_id] do
+      model = BezgelorWorld.Inventory.load(character_id)
+      empty = BezgelorWorld.Inventory.free_slots(model, @inventory_location)
+      count = empty - free
+
+      if count <= 0 do
+        reply(state, "Nothing to fill. Free bag slots: #{empty}. Slots to leave free: #{free}.")
+      else
+        {:ok, model} =
+          BezgelorWorld.Inventory.create(model, @filler_item, count, :player_requested)
+
+        {:ok, packets} = BezgelorWorld.Inventory.commit(model, reason: :gm)
+        zone_cast(state, &Instance.items_changed(&1, &2, [@filler_item]))
+
+        {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++
+           system(
+             "Filled #{count} bag slots with #{@filler_name} (item #{@filler_item}). " <>
+               "Free bag slots: #{free}. /c item clear-filler takes them out again."
+           ), state}
+      end
+    else
+      _ ->
+        reply(
+          state,
+          "Usage: /c item fill [free] (free: the bag slots to leave empty, 0 if left out)"
+        )
+    end
+  end
+
+  defp item(["clear-filler"], state) do
+    case state.session_data[:character_id] do
+      character_id when is_integer(character_id) ->
+        model = BezgelorWorld.Inventory.load(character_id)
+        count = BezgelorWorld.Inventory.item_count(model, @filler_item)
+
+        if count == 0 do
+          reply(state, "No #{@filler_name} (item #{@filler_item}) in your bags.")
+        else
+          model =
+            BezgelorWorld.Inventory.remove_count(model, @filler_item, count, :player_requested)
+
+          {:ok, packets} = BezgelorWorld.Inventory.commit(model, reason: :gm)
+          zone_cast(state, &Instance.items_changed(&1, &2, [@filler_item]))
+
+          {Enum.map(packets, &{&1.__struct__.opcode(), encode(&1)}) ++
+             system(
+               "Removed #{count} #{@filler_name} (item #{@filler_item}). " <>
+                 "Free bag slots: #{BezgelorWorld.Inventory.free_slots(model, @inventory_location)}."
+             ), state}
+        end
+
+      _ ->
+        reply(state, "You can only do this in the world.")
+    end
+  end
+
+  defp item(_args, state), do: reply(state, @item_usage)
 
   defp quest(args, state) do
     {:say, lines, session} = QuestShortcuts.run(args, state.session_data)

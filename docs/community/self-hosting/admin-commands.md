@@ -261,6 +261,8 @@ From NexusForever's item and currency commands (the first two lines).
 | Command | Permission | What it does |
 |---|---|---|
 | `/c item add <itemId> [quantity]` | `characters.modify_items` | Put items in your bags |
+| `/c item fill [free]` | `characters.modify_items` | Fill your bags with Failed Craft (item 81889), an item that does not stack, binds, expires or starts a quest, leaving `free` bag slots empty (0 if left out). For testing full bags |
+| `/c item clear-filler` | `characters.modify_items` | Take every Failed Craft out of your bags again, and nothing else |
 | `/c currency character add credits <amount>` | `economy.grant_currency` | Add credits (gold) to your character |
 | `/c bank slots <0-8>` | `characters.manage_bank` | Set the number of bank bag slots bought |
 | `/c bank give <itemId> [quantity]` | `characters.manage_bank` | Put items straight into your bank |

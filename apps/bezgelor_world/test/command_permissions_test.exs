@@ -76,6 +76,10 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       assert CommandPermissions.required(~w(death revive)) == "characters.revive"
       assert CommandPermissions.required(~w(death mode retail)) == "world.death_rules"
       assert CommandPermissions.required(~w(death whatever)) == "world.death_rules"
+      assert CommandPermissions.required(~w(item add 5)) == "characters.modify_items"
+      assert CommandPermissions.required(~w(item fill)) == "characters.modify_items"
+      assert CommandPermissions.required(~w(item fill 2)) == "characters.modify_items"
+      assert CommandPermissions.required(~w(item clear-filler)) == "characters.modify_items"
       assert CommandPermissions.required(~w(account item list)) == "users.view"
       assert CommandPermissions.required(~w(account item add 5)) == "economy.grant_items"
       assert CommandPermissions.required(~w(store mode)) == "store.view"
@@ -171,6 +175,9 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       refute may?(gm, "currency character add credits 100")
       refute may?(gm, "currency account add omnibits 100")
       refute may?(gm, "item add 1")
+      refute may?(gm, "item fill")
+      refute may?(gm, "item fill 2")
+      refute may?(gm, "item clear-filler")
       refute may?(gm, "event start 1")
     end
 
@@ -180,6 +187,9 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       sgm = a["Senior GM"]
       assert may?(sgm, "currency character add credits 100")
       assert may?(sgm, "item add 1")
+      assert may?(sgm, "item fill")
+      assert may?(sgm, "item fill 2")
+      assert may?(sgm, "item clear-filler")
       assert may?(sgm, "event start 1")
       assert may?(sgm, "death mode retail")
       refute may?(sgm, "events debug global on")
@@ -261,6 +271,9 @@ defmodule BezgelorWorld.CommandPermissionsTest do
             "death cooldown",
             "currency character add credits 100",
             "item add 1",
+            "item fill",
+            "item fill 2",
+            "item clear-filler",
             "event start 1",
             "loot pinatas on",
             "house visit Someone",
@@ -294,6 +307,8 @@ defmodule BezgelorWorld.CommandPermissionsTest do
       refute may?(a["Player"], "teleport location 100")
       refute may?(a["Player"], "event start 1")
       refute may?(a["Player"], "item add 1")
+      refute may?(a["Player"], "item fill")
+      refute may?(a["Player"], "item clear-filler")
     end
 
     test "the development switch lets everything through", %{accounts: a} do
