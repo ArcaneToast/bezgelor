@@ -5,10 +5,10 @@ Direct3D 11 graphics, and the Bezgelor launch script, `tools/macos/wildstar-wine
 Bezgelor. The steps below use this open-source route. CrossOver, a commercial product built on Wine, is an
 alternative the project also helps with; Apple's Game Porting Toolkit is a third option (see
 [Routes compared](#routes-compared)). The approach is the one used by the Linux launch script, which has been
-tested on Arch Linux with Intel graphics ([Linux client guide](linux-client.md)). This configuration has not yet
-been tested. If you have a Mac, please follow the steps below and report the results with the
-[Tester checklist](#tester-checklist). Details that are most likely to need correction are marked
-**(unverified)**.
+tested on Arch Linux with Intel graphics ([Linux client guide](linux-client.md)).
+This configuration has not yet been tested. If you have a Mac, please follow the steps below and report the
+results with the [Tester checklist](#tester-checklist). Details that are most likely to need correction are
+marked **(unverified)**.
 
 You need your own, installed WildStar client (the folder that contains `Client64/WildStar64.exe`). Bezgelor does not
 distribute it, and nothing on this page downloads it.

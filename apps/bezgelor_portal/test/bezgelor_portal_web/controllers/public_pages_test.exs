@@ -254,7 +254,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "server name should appear"
       refute html =~ "legal gray area"
       assert html =~ "build 16042"
-      assert html =~ "from a copy you own"
+      assert html =~ "Install your own copy of the WildStar client"
       assert html =~ "-ExecutionPolicy Bypass"
       assert html =~ "https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
       assert html =~ "will be updated when the public realm opens"
