@@ -121,28 +121,28 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Medic | stopped at 12 | stopped at 12 | 24 | 273 |
 | 2 | Stalker | stopped at 11 | stopped at 12 | 31 | 240 |
-| 3 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
-| 4 | Engineer | stopped at 11 | stopped at 12 | 43 | 224 |
+| 3 | Engineer | stopped at 11 | stopped at 12 | 39 | 233 |
+| 4 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
 | 5 | Warrior | stopped at 10 | stopped at 11 | 65 | 206 |
 | 6 | Spellslinger | stopped at 9 | stopped at 10 | 92 | 174 |
 
 ### Awards
 
-* **Most kills:** Stalker (Dominion), 292 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9b.md)
+* **Most kills:** Engineer (Dominion), 311 kills. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md)
 * **Quest machine:** Medic (Exile), 139 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md)
-* **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 182024 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 186772 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md)
 * **Healer of the round:** Esper (Exile), 36639 healing done. [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Unluckiest:** Spellslinger (Exile), 56 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 5325 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 336694 damage.
+The ability that hit the most times was Pulse Blast - Damage, with 5320 hits.
+The ability that did the most damage in total was Pulse Blast - Damage, with 341442 damage.
 The best critical-hit rate was Stalker, at 8% of 11704 hits.
 Skeech Shaman won the most fights against the bots, 7 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 34 min (Spellslinger, Exile).
 The fastest level-up was Engineer (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1343 quests completed, 2585 creatures killed, 48.1 h played.
+Across these runs: 1352 quests completed, 2632 creatures killed, 48.1 h played.
 
 ## Levels 15–30
 

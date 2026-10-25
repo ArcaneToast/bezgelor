@@ -46,7 +46,7 @@ Time budget 4 h per lane, regression check.
 | Warrior | Exile | stopped at level 10 | — | 21 | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | Warrior | Dominion | stopped at level 11 | — | 7 | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | Engineer | Exile | stopped at level 11 | — | 14 | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Engineer | Dominion | stopped at level 12 | — | 8 | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| Engineer | Dominion | stopped at level 12 | — | 7 | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | Esper | Exile | stopped at level 11 | — | 24 | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Esper | Dominion | stopped at level 12 | — | 11 | [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | Medic | Exile | stopped at level 12 | — | 22 | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |

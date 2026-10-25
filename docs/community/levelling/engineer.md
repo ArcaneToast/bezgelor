@@ -6,33 +6,33 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 0 | — | 60 | 212 | 342 | 8.0 h |
-| Dominion | 1 | 0 | — | 15 | 110 | 264 | 4.0 h |
+| Dominion | 2 | 0 | — | 26 | 229 | 575 | 8.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 8 s | 7 s |
+| 3 | 8 s | 9 s |
 | 4 | 10 min | 15 min |
 | 5 | 37 min | 46 min |
-| 6 | 1 h 13 min | 1 h 11 min |
-| 7 | 1 h 35 min | 1 h 25 min |
+| 6 | 1 h 13 min | 1 h 12 min |
+| 7 | 1 h 35 min | 1 h 31 min |
 | 8 | 2 h 16 min | 1 h 50 min |
 | 9 | 2 h 48 min | 2 h 20 min |
-| 10 | 3 h 20 min | 2 h 40 min |
-| 11 | 3 h 48 min | 3 h 4 min |
-| 12 | — | 4 h |
+| 10 | 3 h 20 min | 2 h 50 min |
+| 11 | 3 h 48 min | 3 h 11 min |
+| 12 | — | 3 h 57 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 5 times (Shellshock!, Support Training: Tanking, Tremor Ridge Kidnappings). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Turn in refused: 2 times (Fiery Distraction, A Fiery Escape). Accept refused: 1 time (Mining Opportunity).
 
-**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, The Face of Justice). Equip refused: 1 time. Event not started: 1 time. Turn in refused: 1 time (Tamolo's Necromojo).
+**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, Unfortunate Force). Equip refused: 1 time. Event not started: 1 time.
 
 ## Abilities
 
@@ -52,12 +52,13 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2764 | 6% | 182024 |
-| Pulse Blast - Damage | damage | 877 | 5% | 87210 |
-| Electrocute | damage | 1069 | 6% | 68445 |
-| Particle Ejector | damage | 652 | 5% | 42545 |
-| Flak Cannon - Damage | damage | 632 | 5% | 21628 |
-| Hyper Wave | damage | 77 | 1% | 4902 |
+| Pulse Blast - Damage | damage | 2759 | 6% | 186772 |
+| Pulse Blast - Damage | damage | 687 | 5% | 85910 |
+| Electrocute | damage | 983 | 6% | 66567 |
+| Particle Ejector | damage | 555 | 4% | 35801 |
+| Flak Cannon - Damage | damage | 510 | 6% | 18028 |
+| Hyper Wave | damage | 79 | 6% | 5149 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 6% | 0 |
 
 ## History
 
@@ -65,6 +66,7 @@ Totals across 3 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 11 | 11 | 28 | 114 | 12 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 32 | 98 | 16 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 2026-10-24 | bot 9 | fd69f22f | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 11 | 119 | 7 | [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 15 | 110 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 32 | 169 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 2 h 18 min | 15 | 12 | 185 | 5 | [report](../test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
@@ -88,7 +90,7 @@ Totals across 3 runs of the current bot.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 12 (Dominion) on 2026-10-24. [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Best level when it never reached 15:** 12 (Dominion) on 2026-10-24. [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md)
 
 ## What keeps coming back
 
@@ -97,6 +99,7 @@ Totals across 3 runs of the current bot.
 | accept refused | Mining Opportunity | 2 |
 | no live target | quest 3770 | 2 |
 | an objective would not count | Finish Him! | 2 |
+| an objective would not count | Lost in the Fog | 2 |
 | an objective would not count | Moodoo Voodoo | 2 |
 | an objective would not count | Shellshock! | 2 |
 | an objective would not count | Support Training: Tanking | 2 |
