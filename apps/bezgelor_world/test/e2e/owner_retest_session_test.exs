@@ -111,7 +111,21 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     %{account: account, email: email, session_key: session_key, character: character}
   end
 
-  defp enter(port, p) do
+  # Entering the world. A connection the server drops while the zone of the previous test is still
+  # winding down is made again once (seen in 2 of 6 runs, on the first entry into a world).
+  defp enter(port, p, tries \\ 2) do
+    enter_once(port, p)
+  rescue
+    error in ExUnit.AssertionError ->
+      if tries > 1 do
+        Process.sleep(1_500)
+        enter(port, p, tries - 1)
+      else
+        reraise error, __STACKTRACE__
+      end
+  end
+
+  defp enter_once(port, p) do
     client =
       port
       |> TestClient.connect()
