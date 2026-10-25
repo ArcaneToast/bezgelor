@@ -69,7 +69,7 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
     assert length(verbs) > 30
 
     for verb <- verbs do
-      assert html =~ "<code class=\"inline\">/c #{verb}" or html =~ "/c #{verb} ",
+      assert html =~ ~r{<code class="inline( game-command)?"[^>]*>/c #{verb}} or html =~ "/c #{verb} ",
              "the admin command reference does not mention /c #{verb}"
     end
   end
@@ -84,7 +84,8 @@ defmodule BezgelorPortalWeb.SelfHostingDocsTest do
           {"bindpoint", []}
         ] do
       assert BezgelorWorld.Services.Commands.public?(category, args)
-      assert html =~ ~s(<code class="inline">#{Enum.join(["/c", category | args], " ")}</code>)
+      command = Enum.join(["/c", category | args], " ")
+      assert html =~ ~r{<code class="inline game-command"[^>]*>#{Regex.escape(command)}</code>}
     end
 
     refute BezgelorWorld.Services.Commands.public?("recall", ["reset"])
