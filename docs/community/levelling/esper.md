@@ -6,11 +6,11 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 0 | — | 26 | 112 | 186 | 4.0 h |
 | Dominion | 1 | 0 | — | 16 | 114 | 232 | 4.0 h |
 
 ## Time to each level
@@ -18,22 +18,19 @@ Totals across 1 run of the current bot.
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 6 s | 9 s |
-| 4 | 10 min | 16 min |
-| 5 | 19 min | 48 min |
-| 6 | 30 min | 1 h 4 min |
-| 7 | 37 min | 1 h 21 min |
-| 8 | 46 min | 1 h 44 min |
-| 9 | 57 min | 2 h 16 min |
-| 10 | 1 h 11 min | 2 h 43 min |
-| 11 | 1 h 19 min | 3 h 3 min |
-| 12 | 1 h 34 min | 3 h 56 min |
-| 13 | 1 h 58 min | — |
-| 14 | 2 h 20 min | — |
-| 15 | 2 h 40 min | — |
+| 4 | 14 min | 16 min |
+| 5 | 40 min | 48 min |
+| 6 | 1 h 7 min | 1 h 4 min |
+| 7 | 1 h 22 min | 1 h 21 min |
+| 8 | 2 h | 1 h 44 min |
+| 9 | 2 h 30 min | 2 h 16 min |
+| 10 | 3 h 5 min | 2 h 43 min |
+| 11 | 3 h 52 min | 3 h 3 min |
+| 12 | — | 3 h 56 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 6 times (Support Training: Healing, Greenbough Guardian, Moodoo Voodoo). A quest ability was missing: 6 times (quest 6667, quest 6975). No heal to hand: 4 times. A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (They're Back!).
+**Exile.** No heal to hand: 8 times. An objective would not count: 7 times (Shellshock!, Support Training: Healing, Tremor Ridge Kidnappings). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 2 times (Vegging Out, Mining Opportunity). Turn in refused: 1 time (Fiery Distraction).
 
 **Dominion.** No heal to hand: 4 times. An objective would not count: 3 times (Seizing Control, Support Training: Healing, Unfortunate Force). A path mission would not finish: 3 times. Server alert: 1 time.
 
@@ -43,14 +40,12 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 646 | 4% | 263302 |
-| Telekinetic Strike | damage | 1183 | 5% | 257675 |
-| Telekinetic Strike | damage | 990 | 6% | 103137 |
-| Mind Over Body | heal | 342 | 6% | 85530 |
-| Reap | damage | 295 | 5% | 84320 |
-| Concentrated Blade Proxy | damage | 383 | 7% | 75230 |
-| Crush - Proxy | damage | 146 | 7% | 13229 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 3% | 6731 |
+| Telekinetic Strike | damage | 1208 | 7% | 137854 |
+| Mind Burst | damage | 219 | 10% | 89867 |
+| Mind Over Body | heal | 215 | 10% | 36639 |
+| Concentrated Blade Proxy | damage | 205 | 5% | 31376 |
+| Reap | damage | 125 | 7% | 26618 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 3% | 5503 |
 
 **Dominion**
 
@@ -68,6 +63,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 26 | 112 | 15 | [report](../test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 16 | 114 | 8 | [report](../test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 2 h 40 min | 15 | 13 | 195 | 13 | [report](../test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 2 h 59 min | 15 | 13 | 184 | 26 | [report](../test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
@@ -102,6 +98,8 @@ Totals across 1 run of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Support Training: Healing | 2 |
 
 [All classes and their leaderboards](../levelling.md)
