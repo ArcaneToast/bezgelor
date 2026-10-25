@@ -5786,13 +5786,15 @@ defmodule BezgelorWorld.Zone.Instance do
       get_in(creature, [:spawn_def, :respawn_time_ms]) ||
         Map.get(Map.get(creature, :template, %{}), :respawn_time)
 
-    if is_integer(ms) and ms > 0, do: ms, else: @unit_life_ms
+    if is_integer(ms) and ms > 0,
+      do: BezgelorCore.TimeScale.scale_ms(:respawn, ms),
+      else: BezgelorCore.TimeScale.scale_ms(:respawn, @unit_life_ms)
   end
 
   defp ms_to_next_life(state, unit_id) do
     case Creatures.get(state.zone_creatures, unit_id, now()) do
       %{} = creature -> life_ms(creature)
-      nil -> @unit_life_ms
+      nil -> BezgelorCore.TimeScale.scale_ms(:respawn, @unit_life_ms)
     end
   end
 

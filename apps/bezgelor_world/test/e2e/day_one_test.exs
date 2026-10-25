@@ -49,6 +49,12 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
     * `DAY_ONE_BOT` - `basic` for the first bot (every slotted ability in turn, no
       resting between fights, no repairs); default: the bot that rests, heals and repairs
+    * `DAY_ONE_TIME_SCALE` - `n` (default 1, off) runs the waits that exist only to pass time n
+      times faster: creature respawns and the period a used quest unit stays used, so `10` gives
+      10x respawns (a 300 s respawn is 30 s). Cast times, combat, cooldowns and regeneration are
+      never scaled. TEST BUILDS ONLY (`BezgelorCore.TimeScale`; dev and release builds ignore it).
+      For drills and bug-hunting only: a scaled run is never a confirming release run and never
+      goes on the levelling pages. The report's config records the factor as `time_scale`.
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
@@ -56,6 +62,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   use ExUnit.Case, async: false
   import BezgelorDb.DataCase, only: [ensure_realm: 0]
 
+  alias BezgelorCore.TimeScale
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorProtocol.TcpListener
   alias BezgelorWorld.DayOne.{Bot, LogCapture, Report}
@@ -110,6 +117,17 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
     previous_level = LogCapture.attach()
 
+    # DAY_ONE_TIME_SCALE: the test-only time scale for this run (1 is off), restored after it.
+    previous_scale = TimeScale.factor()
+
+    scale =
+      case TimeScale.parse(System.get_env("DAY_ONE_TIME_SCALE", "1")) do
+        {:ok, n} -> n
+        :error -> raise ArgumentError, "DAY_ONE_TIME_SCALE must be a number of at least 1"
+      end
+
+    TimeScale.put_factor!(scale)
+
     # Characters are created in the configured realm (CharacterCreateHandler).
     realm = ensure_realm()
     saved_realm = Application.fetch_env(:bezgelor_realm, :realm_id)
@@ -117,6 +135,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
     on_exit(fn ->
       LogCapture.detach(previous_level)
+      TimeScale.put_factor!(previous_scale)
 
       case saved_realm do
         {:ok, v} -> Application.put_env(:bezgelor_realm, :realm_id, v)
@@ -191,6 +210,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
         config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
         config = Map.put(config, :bot_revision, BezgelorWorld.DayOne.Bot.revision())
+        config = Map.put(config, :time_scale, TimeScale.factor())
         config = Map.merge(config, scenario())
         # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
         config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config

@@ -528,9 +528,12 @@ defmodule BezgelorWorld.Zone.Creatures do
       if creature_state.respawn_timer, do: Process.cancel_timer(creature_state.respawn_timer)
 
       respawn_ms =
-        BezgelorWorld.Zone.Respawn.delay(
-          spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
-          creature_difficulty(creature_state)
+        BezgelorCore.TimeScale.scale_ms(
+          :respawn,
+          BezgelorWorld.Zone.Respawn.delay(
+            spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
+            creature_difficulty(creature_state)
+          )
         )
 
       timer =
@@ -627,9 +630,12 @@ defmodule BezgelorWorld.Zone.Creatures do
     spawn_def = Map.get(creature_state, :spawn_def) || %{}
     # The importer's 300 s placeholder becomes a random time by rank (Zone.Respawn).
     respawn_ms =
-      BezgelorWorld.Zone.Respawn.delay(
-        spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
-        creature_difficulty(creature_state)
+      BezgelorCore.TimeScale.scale_ms(
+        :respawn,
+        BezgelorWorld.Zone.Respawn.delay(
+          spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
+          creature_difficulty(creature_state)
+        )
       )
 
     timer =
@@ -948,10 +954,14 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # How long a corpse stays: 30 s, or half the respawn time if that's shorter.
   @corpse_ms 30_000
+  # The corpse's time follows the respawn's: the scaled one (BezgelorCore.TimeScale), so it
+  # still goes well before the respawn.
   defp corpse_ms(respawn_ms) when is_integer(respawn_ms) and respawn_ms > 0,
-    do: min(@corpse_ms, div(respawn_ms, 2))
+    do: min(corpse_budget(), div(respawn_ms, 2))
 
-  defp corpse_ms(_respawn_ms), do: @corpse_ms
+  defp corpse_ms(_respawn_ms), do: corpse_budget()
+
+  defp corpse_budget, do: BezgelorCore.TimeScale.scale_ms(:respawn, @corpse_ms)
 
   @doc """
   A corpse's time is up: it leaves its viewers' clients (ServerEntityDestroy)

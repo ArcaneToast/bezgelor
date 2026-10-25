@@ -50,6 +50,10 @@ config :bezgelor_db, BezgelorDb.Repo,
   queue_target: 60_000,
   queue_interval: 60_000
 
+# The test-only time scale (BezgelorCore.TimeScale): 1 is off. Only a test build reads this key,
+# and config/runtime.exs never does. The day-one e2e test turns it on from DAY_ONE_TIME_SCALE.
+config :bezgelor_core, :time_scale, 1
+
 # Don't start servers during tests
 config :bezgelor_auth, start_server: false
 config :bezgelor_realm, start_server: false

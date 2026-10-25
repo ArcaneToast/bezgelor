@@ -2994,7 +2994,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     window = Knowledge.respawn_window(s.world, ids)
 
     if window > 0 do
-      Enum.reduce_while(1..div(window, 5_000), s, fn _, s ->
+      # At least one step: a scaled window can be shorter than 5 s, and 1..0 would take two.
+      Enum.reduce_while(1..max(div(window, 5_000), 1), s, fn _, s ->
         case nearest_live(s, ids, 150.0) do
           nil ->
             {s, _} = pump(s, 5_000)

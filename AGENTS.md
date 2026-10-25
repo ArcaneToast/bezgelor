@@ -91,6 +91,12 @@ mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:170   # one test
   on one database block each other's sandbox transactions.
 * **Timing.** Every app except `bezgelor_world` finishes in about a minute. The world suite takes minutes (many
   more with the oracle); give it time and do not fix a timeout by sleeping.
+* **Test-only time scale.** `BezgelorCore.TimeScale.scale_ms(:respawn, ms)` shortens creature respawn delays (and
+  the period a used quest unit stays used, and a harvest node's respawn) by a factor. It is off by default, it can
+  only be above 1 in a `MIX_ENV=test` build, and nothing else is scaled: cast times, combat, cooldowns and
+  regeneration never are. The day-one drills set it with `DAY_ONE_TIME_SCALE=<n>` (see the header of
+  `apps/bezgelor_world/test/e2e/day_one_test.exs`). A scaled run is for drills and bug-hunting only, never for a
+  confirming release run or the levelling pages.
 
 ### Machine-local configuration
 

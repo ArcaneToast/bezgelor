@@ -211,23 +211,32 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   out its 360 s top), else its own `respawn_time_ms` capped at 90 s. 0 when
   none of them respawns on a timer.
   """
-  def respawn_window(world_id, creature_ids) do
-    spawns_of(world_id, creature_ids)
-    |> Enum.map(fn {_cid, sp} ->
-      placeholder = BezgelorWorld.Zone.Respawn.placeholder_ms()
+  def respawn_window(world_id, creature_ids), do: window_of(spawns_of(world_id, creature_ids))
 
-      cond do
-        sp.respawn_ms in [0, placeholder] and sp.difficulty_id != nil ->
-          # The placeholder's rank range: wait out its top (Superior 150 s,
-          # Prime 360 s); shorter ranges stay quick.
-          sp.difficulty_id |> BezgelorWorld.Zone.Respawn.range() |> elem(1)
-
-        true ->
-          # A spawn's own timer: a caller waiting out a kill waits no longer than 90 s of it.
-          min(sp.respawn_ms, 90_000)
-      end
-    end)
+  @doc """
+  The respawn window of spawn records `[{creature_id, spawn}]` (`respawn_window/2`), in
+  the time scale's units: the server's respawn delays are scaled (`BezgelorCore.TimeScale`),
+  so the window is too, and a scaled run does not wait the unscaled time.
+  """
+  def window_of(spawns) do
+    spawns
+    |> Enum.map(fn {_cid, sp} -> BezgelorCore.TimeScale.scale_ms(:respawn, raw_window(sp)) end)
     |> Enum.max(fn -> 0 end)
+  end
+
+  defp raw_window(sp) do
+    placeholder = BezgelorWorld.Zone.Respawn.placeholder_ms()
+
+    cond do
+      sp.respawn_ms in [0, placeholder] and sp.difficulty_id != nil ->
+        # The placeholder's rank range: wait out its top (Superior 150 s,
+        # Prime 360 s); shorter ranges stay quick.
+        sp.difficulty_id |> BezgelorWorld.Zone.Respawn.range() |> elem(1)
+
+      true ->
+        # A spawn's own timer: a caller waiting out a kill waits no longer than 90 s of it.
+        min(sp.respawn_ms, 90_000)
+    end
   end
 
   @doc """
@@ -280,15 +289,21 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   `Zone.Instance.hide_spent_unit`), a designed 5 minutes when the spawn has no
   timer. `0` when the creature has no spawn here (nothing to wait for).
   """
-  def unit_reuse_window(world_id, creature_id) do
-    case Enum.map(spawns_of(world_id, [creature_id]), &unit_record_ms/1) do
+  def unit_reuse_window(world_id, creature_id), do: reuse_window_of(spawns_of(world_id, [creature_id]))
+
+  @doc "The reuse window of spawn records `[{creature_id, spawn}]` (`unit_reuse_window/2`); 0 for none."
+  def reuse_window_of(spawns) do
+    case Enum.map(spawns, &unit_record_ms/1) do
       [] -> 0
       windows -> Enum.max(windows)
     end
   end
 
+  # The server keeps a used unit's record for its respawn period, scaled as the respawn is
+  # (Instance.life_ms/1 scales it the same way).
   defp unit_record_ms({_cid, sp}) do
-    if is_integer(sp.respawn_ms) and sp.respawn_ms > 0, do: sp.respawn_ms, else: 300_000
+    ms = if is_integer(sp.respawn_ms) and sp.respawn_ms > 0, do: sp.respawn_ms, else: 300_000
+    BezgelorCore.TimeScale.scale_ms(:respawn, ms)
   end
 
   defp first_activate_spell(creature) do

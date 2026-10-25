@@ -173,4 +173,49 @@ defmodule BezgelorWorld.Zone.CreaturesTest do
       assert {0, ^cs} = Creatures.load_spawns(cs)
     end
   end
+
+  describe "respawn time scale (BezgelorCore.TimeScale)" do
+    # A killing blow on template 1, which has no spawn timer of its own: its template respawn time
+    # is the delay. The timer's remaining time is read back from the creature's record.
+    defp killed do
+      delay = BezgelorCore.CreatureTemplate.get(1).respawn_time
+      {guid, cs} = spawned(1, {6300.0, 6000.0, 6000.0})
+      {{:ok, :killed, _}, cs} = Creatures.damage(cs, guid, 0x2000_0001, 1_000_000, now())
+      {guid, Creatures.get(cs, guid, now()).respawn_timer, delay}
+    end
+
+    setup do
+      on_exit(fn -> BezgelorCore.TimeScale.put_factor!(1) end)
+      :ok
+    end
+
+    test "off: the respawn timer runs for the full delay" do
+      {_guid, timer, delay} = killed()
+      remaining = Process.read_timer(timer)
+      assert remaining <= delay and remaining > delay - 1_000
+      Process.cancel_timer(timer)
+    end
+
+    test "on (factor 10): the respawn timer runs for a tenth of the delay, and the creature respawns then" do
+      BezgelorCore.TimeScale.put_factor!(10)
+      {guid, timer, delay} = killed()
+      remaining = Process.read_timer(timer)
+      assert remaining <= div(delay, 10) and remaining > div(delay, 10) - 1_000
+      assert_receive {:respawn_creature, ^guid}, div(delay, 10) + 1_000
+    end
+
+    test "on: the corpse goes before the scaled respawn, as before" do
+      BezgelorCore.TimeScale.put_factor!(10)
+      {guid, timer, delay} = killed()
+      # min(30 s, half the respawn) unscaled; min(3 s, half the scaled respawn) on.
+      assert_receive {:despawn_corpse, ^guid}, div(delay, 20) + 1_000
+      Process.cancel_timer(timer)
+    end
+
+    test "a harvest node's respawn is scaled the same way" do
+      assert BezgelorWorld.Path.Settler.node_respawn_ms() == 60_000
+      BezgelorCore.TimeScale.put_factor!(10)
+      assert BezgelorWorld.Path.Settler.node_respawn_ms() == 6_000
+    end
+  end
 end

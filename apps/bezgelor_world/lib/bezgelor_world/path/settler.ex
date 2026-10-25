@@ -61,7 +61,7 @@ defmodule BezgelorWorld.Path.Settler do
   def infrastructure_type, do: @infrastructure
   def mayor_type, do: @mayor
   def sheriff_type, do: @sheriff
-  def node_respawn_ms, do: @node_respawn_ms
+  def node_respawn_ms, do: BezgelorCore.TimeScale.scale_ms(:respawn, @node_respawn_ms)
   def buff_range, do: @buff_range
   def buff_pulse_ms, do: @buff_pulse_ms
   def result_ok, do: @ok
