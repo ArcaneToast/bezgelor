@@ -53,7 +53,8 @@ defmodule BezgelorWorld.DayOne.WalkMetresTest do
 
   test "a waypoint with no straight-line distance has no ratio" do
     r = Report.new(%{}) |> Report.walk(7, 2, 3.0, 0.0)
-    assert [%{"ratio" => nil, "straight_m" => 0.0}] = Report.to_map(r)["walk"]["quests"]
+    assert [%{"ratio" => nil, "straight_m" => straight}] = Report.to_map(r)["walk"]["quests"]
+    assert straight == 0.0
   end
 
   test "the markdown reports the walk and the ratio" do

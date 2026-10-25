@@ -44,6 +44,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       prompts opened by using a unit) unanswered, as the bots before 2026-10-14 did; default:
       the bot answers success
     * `DAY_ONE_TRACE` - `1` to note our spell traffic (start, go, finish, interrupts, refusals) with times
+    * `DAY_ONE_TAXI` - `0` to travel on foot only; by default the bot rides a flight-path taxi when it saves
+      time over walking (its route is bought from a vendor, as a player does)
     * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
     * `DAY_ONE_BOT` - `basic` for the first bot (every slotted ability in turn, no
       resting between fights, no repairs); default: the bot that rests, heals and repairs
@@ -193,6 +195,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
         config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
         config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
+        # DAY_ONE_TAXI=0: travel on foot only (no flight-path taxis; the bot takes them by default).
+        config = Map.put(config, :taxis, System.get_env("DAY_ONE_TAXI") != "0")
         config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
         report =

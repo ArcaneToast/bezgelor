@@ -987,24 +987,35 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   side of the door, with the target on the floor of its other end (within 60 units in height of it, 50 or more away
   from the pad's own height, and within 500 sideways of the other end): a lab under the hillside is behind its door
   even when the straight line is short, and a place elsewhere on the surface is not. `tried` are the pads already
-  stepped on in this journey.
+  stepped on in this journey. A pad is taken only when its far end is nearer the target than the bot is
+  (`door_candidates/5`): a door that leads away from the target is never a way to it.
   """
   def door(world_id, from, to, tried \\ MapSet.new()) do
-    {_, ty, _} = to
+    world_id
+    |> BezgelorWorld.Teleporters.for_world()
+    |> door_candidates(world_id, from, to, tried)
+    |> Enum.min_by(&distance(from, &1.position), fn -> nil end)
+  end
 
-    BezgelorWorld.Teleporters.for_world(world_id)
-    |> Enum.filter(fn t ->
+  @doc """
+  The pads of `pads` (Eldan Teleporter records: `id`, `position`, `to.position`, `to.world_id`) that
+  `door/4` may take from `from` towards `to`, with `tried` pads excluded. Pure, so it can be tested
+  without the client tables.
+  """
+  def door_candidates(pads, world_id, from, to, tried \\ MapSet.new()) do
+    {tx, ty, tz} = to
+
+    Enum.filter(pads, fn t ->
       {ox, oy, oz} = t.to.position
       {_, py, _} = t.position
-      {tx, _, tz} = to
 
       t.to.world_id == world_id and not MapSet.member?(tried, t.id) and
+        distance(t.to.position, to) < distance(from, to) and
         distance(from, t.position) < distance(from, t.to.position) and
         distance(from, t.position) < distance(from, to) + 150 and
         abs(ty - oy) <= 60 and abs(ty - py) >= 50 and
         :math.sqrt((tx - ox) ** 2 + (tz - oz) ** 2) <= 500
     end)
-    |> Enum.min_by(&distance(from, &1.position), fn -> nil end)
   end
 
   @doc "Distance between two points."

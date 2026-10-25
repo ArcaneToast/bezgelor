@@ -33,7 +33,10 @@ defmodule BezgelorWorld.DayOne.Wire do
   def vendor_purchase(index, quantity),
     do: PacketWriter.new() |> PacketWriter.write_uint32(index) |> PacketWriter.write_uint32(quantity) |> PacketWriter.to_binary()
 
-  @doc "ClientEntityInteract: UnitId u32, InteractionType 7 bits (TalkTo 0x25, Vendor 0x31)."
+  @doc "ClientPurchaseFlightPath: count u32, then the TaxiRoute ids in travel order (u32 each)."
+  def flight_path(route_ids), do: bits([{length(route_ids), 32} | Enum.map(route_ids, &{&1, 32})])
+
+  @doc "ClientEntityInteract: UnitId u32, InteractionType 7 bits (TalkTo 0x25, Vendor 0x31, FlightPath 0x30)."
   def interact(unit, type \\ 0x25),
     do: PacketWriter.new() |> PacketWriter.write_uint32(unit) |> PacketWriter.write_bits(type, 7) |> PacketWriter.to_binary()
 

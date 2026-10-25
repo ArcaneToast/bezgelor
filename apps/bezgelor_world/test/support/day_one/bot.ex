@@ -48,15 +48,20 @@ defmodule BezgelorWorld.DayOne.Bot do
   # non-upgrade gear, then finished-quest items, and a refused turn-in retried once; holdout rests
   # between waves.
   # 10: metres walked, per quest and per level, with the straight-line distance of each waypoint
-  # (metres_walked, metres_straight, walk in the report); the play is revision 9's.
-  @revision 10
+  # (metres_walked, metres_straight, walk in the report); the play is revision 9's. 11: less walking,
+  # as a player walks. Flight-path taxis when a flight saves time over walking (taxi_flights, taxi_s,
+  # taxi_refused; DAY_ONE_TAXI=0 turns them off); a door is taken only when its far end is nearer the
+  # target, and not again in one journey (door_candidates); open objectives of a quest are worked
+  # nearest first, and quests of one level nearest first (nearest_first); no walk to a point the bot
+  # already stands within reach of (near).
+  @revision 11
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Knowledge, LogCapture, Report, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Knowledge, LogCapture, Report, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -88,6 +93,10 @@ defmodule BezgelorWorld.DayOne.Bot do
             step_due_ms: nil,
             # The quest the bot is working on in this step (its walks count towards it), or nil.
             walk_quest: nil,
+            # Flight-path taxis are not tried before this (monotonic ms): a refused or failed one walks instead.
+            taxi_off_until: 0,
+            # The walk to a point in progress: {world, point, the door pads stepped on in it} (`travel`).
+            journey: nil,
             seq: 1,
             started_ms: 0,
             deadline_ms: 0,
@@ -1126,8 +1135,96 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # Travel to a point, in this world or another (GM teleport for other worlds
   # and long distances; travel isn't content).
-  defp travel(s, world, position),
-    do: Clock.within(:travel, fn -> travel_untimed(s, world, position) end)
+  defp travel(s, world, position) do
+    Clock.within(:travel, fn ->
+      s = maybe_fly(s, world, position)
+      s = travel_untimed(s, world, position, journey_tried(s, world, position))
+      # Arrived: the journey is over. Otherwise its pads stay tried for the next leg (`through_door`).
+      if Knowledge.distance(s.position, position) <= 6.0, do: %{s | journey: nil}, else: s
+    end)
+  end
+
+  # The pads a journey to this point has stepped on already (`journey`: the world, the point and the pads).
+  # A journey is the walk to one point; a leg to a point near it (within 30 units) is the same journey.
+  defp journey_tried(s, world, position) do
+    case s.journey do
+      {^world, target, tried} -> if Knowledge.distance(target, position) <= 30.0, do: tried, else: MapSet.new()
+      _ -> MapSet.new()
+    end
+  end
+
+  # A flight-path taxi, when a flight saves time over walking (`Taxis.trip/6`; config `taxis`, on in the
+  # day-one test): the bot buys the route from the nearest vendor and rides it, as a player does, and
+  # walks on from where it lands. One flight per travel.
+  @taxi_retry_ms 300_000
+  defp maybe_fly(s, world, position) do
+    faction = Map.get(s.config, :faction)
+
+    cond do
+      not Map.get(s.config, :taxis, false) or faction == nil or world != s.world or s.world == 3460 -> s
+      now_ms() < s.taxi_off_until -> s
+      true ->
+        case Taxis.trip(s.world, current_level(s), faction, s.position, position) do
+          nil -> s
+          plan -> fly(s, world, position, plan)
+        end
+    end
+  end
+
+  # The walk to the vendor, the route bought, and the wait for the landing: the server runs the flight
+  # (ServerVehiclePassengerAdd as the taxi takes the player up, ServerMovementControl once it is down).
+  defp fly(s, world, target, plan) do
+    s =
+      note(
+        s,
+        "taxi: vendor #{plan.vendor_creature} of node #{plan.origin} to node #{plan.destination} by routes #{inspect(plan.route_ids)} " <>
+          "from #{inspect(round_pos(s.position))} to #{inspect(round_pos(target))}: walking #{round(plan.direct_s)} s, " <>
+          "a flight estimated at #{round(plan.est_s)} s (walk #{round(plan.walk_s)} s, flight #{round(plan.flight_s)} s)"
+      )
+
+    s = travel_untimed(s, world, near(plan.vendor_position, s.position, 4.0))
+
+    case find_unit(s, plan.vendor_creature, plan.vendor_position, 12.0) do
+      nil ->
+        refuse_taxi(s, "no vendor #{plan.vendor_creature} within reach")
+
+      unit ->
+        # ClientEntityInteract FlightPath (0x30): the taxi map opens and names the vendor (as the client does).
+        s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x30))
+        {s, _} = pump(s, 300)
+        s = send_msg(s, :client_purchase_flight_path, Wire.flight_path(plan.route_ids))
+        started = now_ms()
+
+        case await(s, &match?({op, _} when op in [:server_vehicle_passenger_add, :server_generic_error], &1), 8_000) do
+          {s, {:server_vehicle_passenger_add, _}} ->
+            timeout = round(plan.flight_s * 2_000) + 60_000
+
+            case await(s, &match?({:server_movement_control, _}, &1), timeout) do
+              {s, {:server_movement_control, _}} ->
+                s = zone_check(adopt_server_position(s, 0.0))
+                secs = round((now_ms() - started) / 1000)
+                s = %{s | report: s.report |> Report.count(:taxi_flights) |> Report.count(:taxi_s, secs)}
+                note(s, "taxi: landed at node #{plan.destination} after #{secs} s")
+
+              {s, nil} ->
+                s
+                |> blocker(:taxi_stuck, detail: "no landing within #{timeout} ms of the purchase of routes #{inspect(plan.route_ids)}")
+                |> then(&%{&1 | taxi_off_until: now_ms() + @taxi_retry_ms})
+            end
+
+          {s, {:server_generic_error, _}} ->
+            refuse_taxi(s, "the purchase was refused (routes #{inspect(plan.route_ids)})")
+
+          {s, nil} ->
+            refuse_taxi(s, "no answer to the purchase (routes #{inspect(plan.route_ids)})")
+        end
+    end
+  end
+
+  defp refuse_taxi(s, reason) do
+    s = %{s | taxi_off_until: now_ms() + @taxi_retry_ms, report: Report.count(s.report, :taxi_refused)}
+    note(s, "taxi: #{reason}; walking for the next #{div(@taxi_retry_ms, 1000)} s")
+  end
 
   defp travel_untimed(s, world, position, tried \\ MapSet.new()) do
     s = settle_world_change(s)
@@ -1177,8 +1274,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = step_towards(s, door.position)
     {s, _} = pump(s, 800)
     s = settle_world_change(s)
-    s = %{s | report: Report.count(s.report, :doors)}
-    travel_untimed(s, world, position, MapSet.put(tried, door.id))
+    tried = MapSet.put(tried, door.id)
+    s = %{s | report: Report.count(s.report, :doors), journey: {world, position, tried}}
+    travel_untimed(s, world, position, tried)
   end
 
   # The client reports the WorldZone it walks into (ClientZoneChange): path
@@ -1410,8 +1508,28 @@ defmodule BezgelorWorld.DayOne.Bot do
     # idled from ~2400 s to the budget on exactly this loop). It is skipped
     # here, not given up: it completes when its sub-quests do.
     |> Enum.reject(&quiet_only?(s, &1))
-    |> Enum.sort_by(fn q -> {quest_level_of(q.id), q.id} end)
+    # Among the quests of one level (independent of each other), the one with the nearest pending
+    # objective first; the lower level still goes first.
+    |> Enum.sort_by(fn q -> {quest_level_of(q.id), quest_distance(s, q), q.id} end)
     |> List.first()
+  end
+
+  # The distance to the nearest open objective of the quest in this world (nil when none is nearby).
+  defp quest_distance(s, quest) do
+    info = Knowledge.info(quest.id)
+
+    info.objectives
+    |> Enum.with_index()
+    |> Enum.reject(fn {o, i} ->
+      done?(o, Enum.at(quest.objectives, i, 0)) or optional?(o) or
+        MapSet.member?(s.given_up, {quest.id, i})
+    end)
+    |> Enum.map(fn {o, _i} -> objective_distance(s, o) end)
+    |> Enum.reject(&is_nil/1)
+    |> case do
+      [] -> nil
+      distances -> Enum.min(distances)
+    end
   end
 
   # Whether every objective the quest still needs has a quiet plan (see
@@ -1856,6 +1974,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       |> Enum.with_index()
       |> Enum.reject(fn {o, i} -> done?(o, Enum.at(quest.objectives, i, 0)) end)
       |> Enum.reject(fn {o, i} -> MapSet.member?(s.given_up, {quest.id, i}) or optional?(o) end)
+      |> nearest_first(s, info, quest)
 
     case open do
       [] ->
@@ -1908,6 +2027,64 @@ defmodule BezgelorWorld.DayOne.Bot do
           nil ->
             attempt(s, quest, info, title, objective, index)
         end
+    end
+  end
+
+  # The open objectives in the order the bot works them: the leading run of objectives that wait on
+  # no earlier one (sequential ones behind an open objective are never in it, so sequencing holds),
+  # nearest first by the spawns or markers each objective leads to in this world (objectives with
+  # none keep their list order after those). The rest keep the list order.
+  @doc false
+  def nearest_first(open, s, info, quest) do
+    order_nearest(
+      open,
+      fn {_o, i} -> Knowledge.waits_on(info, quest.objectives, i) != nil end,
+      fn {o, _i} -> objective_distance(s, o) end
+    )
+  end
+
+  @doc false
+  # The pure part of `nearest_first/4`: `open` is `[{objective, index}]` in list order, `waits?` tells
+  # whether an entry waits on an earlier one, `distance` gives its distance (nil when unknown).
+  def order_nearest(open, waits?, distance) do
+    {run, rest} = Enum.split_while(open, &(not waits?.(&1)))
+
+    ranked =
+      run
+      |> Enum.map(fn {_o, i} = item -> {{distance.(item), i}, item} end)
+      |> Enum.sort_by(fn {key, _} -> key end)
+      |> Enum.map(fn {_, item} -> item end)
+
+    ranked ++ rest
+  end
+
+  # The distance from the bot to the nearest point its objective leads to in its world (a spawn of
+  # the creatures it needs, a marker of its location), or nil when there is none in this world.
+  defp objective_distance(s, objective) do
+    points =
+      case Knowledge.plan(objective) do
+        {:location, places} ->
+          for {world, p} <- places, world == s.world, do: p
+
+        {:ride, vehicle} ->
+          for {_cid, sp} <- Knowledge.spawns_of(s.world, [vehicle]), do: sp.position
+
+        {kind, ids} when kind in [:kill, :activate, :talk] and is_list(ids) ->
+          for {_cid, sp} <- Knowledge.spawns_of(s.world, ids), do: sp.position
+
+        {:use_item, _item, ids} ->
+          for {_cid, sp} <- Knowledge.spawns_of(s.world, ids), do: sp.position
+
+        {:spell, _spell, ids} ->
+          for {_cid, sp} <- Knowledge.spawns_of(s.world, ids), do: sp.position
+
+        _ ->
+          []
+      end
+
+    case points do
+      [] -> nil
+      _ -> points |> Enum.map(&Knowledge.distance(s.position, &1)) |> Enum.min()
     end
   end
 
@@ -5414,14 +5591,20 @@ defmodule BezgelorWorld.DayOne.Bot do
     }
 
   # A point `d` units from `target` towards `from`.
-  defp near({tx, ty, tz} = target, {fx, _fy, fz}, d) do
+  # The point `d` from the target on the bot's side, or the bot's own point when it already stands
+  # within `d` of the target (no walk to a point it is in reach of).
+  defp near({tx, ty, tz}, {fx, _fy, fz} = from, d) do
     dist = :math.sqrt((fx - tx) ** 2 + (fz - tz) ** 2)
 
-    if dist < 0.01 do
-      {tx + d, ty, tz}
-    else
-      _ = target
-      {tx + (fx - tx) / dist * d, ty, tz + (fz - tz) / dist * d}
+    cond do
+      dist <= d and dist >= 0.01 ->
+        from
+
+      dist < 0.01 ->
+        {tx + d, ty, tz}
+
+      true ->
+        {tx + (fx - tx) / dist * d, ty, tz + (fz - tz) / dist * d}
     end
   end
 
