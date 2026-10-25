@@ -21,7 +21,8 @@ defmodule BezgelorPortalWeb.SiteComponents do
     ~H"""
     <div id="server-status" class={["flex items-center justify-center gap-4 text-sm", @class]}>
       <div class="flex items-center gap-2">
-        <span class="w-3 h-3 rounded-full bg-[var(--gaming-green)] animate-pulse" aria-hidden="true"></span>
+        <span class="w-3 h-3 rounded-full bg-[var(--gaming-green)] animate-pulse" aria-hidden="true">
+        </span>
         <span class="text-white/70">Server online</span>
       </div>
       <span class="text-white/30" aria-hidden="true">|</span>
@@ -94,7 +95,10 @@ defmodule BezgelorPortalWeb.SiteComponents do
   `BezgelorPortalWeb.Community`.
   """
   attr :class, :string, default: "underline"
-  attr :bug, :boolean, default: true, doc: "mention the in-game /c bug command when there is no Discord"
+
+  attr :bug, :boolean,
+    default: true,
+    doc: "mention the in-game /c bug command when there is no Discord"
 
   def contact_links(assigns) do
     ~H"""
@@ -102,7 +106,10 @@ defmodule BezgelorPortalWeb.SiteComponents do
       <a href={url} class={@class} target="_blank" rel="noopener">Discord</a>
       or a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a>
     <% else %>
-      a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a><%= if @bug do %>, or <code>/c bug</code> in the game<% end %>
+      a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a>
+      <%= if @bug do %>
+        , or <code>/c bug</code> in the game
+      <% end %>
     <% end %>
     """
   end
@@ -123,7 +130,9 @@ defmodule BezgelorPortalWeb.SiteComponents do
         platform_badge_class(@status)
       ]}
       data-status={@status}
-    >{@label}</span>
+    >
+      {@label}
+    </span>
     """
   end
 
@@ -133,8 +142,12 @@ defmodule BezgelorPortalWeb.SiteComponents do
   def platform_badge_label(:draft), do: "Draft, untested"
 
   defp platform_badge_class(:works), do: "bg-[var(--gaming-green)]/20 text-[var(--gaming-green)]"
-  defp platform_badge_class(:community), do: "bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]"
-  defp platform_badge_class(:draft), do: "bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)]"
+
+  defp platform_badge_class(:community),
+    do: "bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]"
+
+  defp platform_badge_class(:draft),
+    do: "bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)]"
 
   @doc """
   The banner on the privacy policy and terms: both are drafts until they have
@@ -142,7 +155,11 @@ defmodule BezgelorPortalWeb.SiteComponents do
   """
   def draft_banner(assigns) do
     ~H"""
-    <div id="draft-banner" class="card-gaming p-4 mb-6 border border-[var(--gaming-orange)]/60" role="note">
+    <div
+      id="draft-banner"
+      class="card-gaming p-4 mb-6 border border-[var(--gaming-orange)]/60"
+      role="note"
+    >
       <p class="text-[var(--gaming-orange)] font-bold">Draft, pending legal review</p>
       <p class="text-white/70 text-sm mt-1">
         This text describes what the server does today, in plain words. It has not been reviewed by a

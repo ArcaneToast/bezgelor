@@ -32,7 +32,8 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       file: "architecture/1-logging-in.md",
       group: :built,
       series: :architecture,
-      summary: "Part 1 of the walkthrough: the login server, the realm server and character select."
+      summary:
+        "Part 1 of the walkthrough: the login server, the realm server and character select."
     },
     %{
       slug: "architecture-the-wire",
@@ -101,7 +102,8 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       file: "wildstar-delta.md",
       group: :fidelity,
       nav: "Where we differ",
-      summary: "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."
+      summary:
+        "Where Bezgelor differs from retail WildStar, and how sure we are of each piece of data."
     },
     %{
       slug: "ground-truth",
@@ -164,28 +166,32 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       file: "levelling/warrior.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the warrior: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the warrior: its latest results, its abilities and what stops it."
     },
     %{
       slug: "levelling-engineer",
       file: "levelling/engineer.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the engineer: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the engineer: its latest results, its abilities and what stops it."
     },
     %{
       slug: "levelling-esper",
       file: "levelling/esper.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the esper: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the esper: its latest results, its abilities and what stops it."
     },
     %{
       slug: "levelling-medic",
       file: "levelling/medic.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the medic: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the medic: its latest results, its abilities and what stops it."
     },
     %{
       slug: "levelling-spellslinger",

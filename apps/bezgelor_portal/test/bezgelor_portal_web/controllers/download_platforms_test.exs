@@ -19,7 +19,9 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
       assert html =~ ~s(data-platform="#{platform}"), "no card for #{platform}"
       assert html =~ ~s(href="#platform-#{platform}"), "no link to the #{platform} guide"
       assert html =~ ~s(id="platform-#{platform}"), "no #{platform} guide"
-      assert html =~ ~s(data-platform-guide="#{platform}"), "the #{platform} guide is not picker-aware"
+
+      assert html =~ ~s(data-platform-guide="#{platform}"),
+             "the #{platform} guide is not picker-aware"
     end
 
     for name <- ["Windows", "Linux", "Steam Deck", "Mac"] do
@@ -72,7 +74,9 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     assert index =~ ~s(href="/community/docs/linux-client")
   end
 
-  test "the Linux steps name the launch script, the 32-bit libraries and the client folder", %{conn: conn} do
+  test "the Linux steps name the launch script, the 32-bit libraries and the client folder", %{
+    conn: conn
+  } do
     html = conn |> get("/download") |> html_response(200)
     linux = guide_html(html, "linux")
 
@@ -92,7 +96,9 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     assert windows =~ ~s(href="/downloads/field-kit.zip")
   end
 
-  test "the Steam Deck and Mac guides say they are untested and link to their draft pages", %{conn: conn} do
+  test "the Steam Deck and Mac guides say they are untested and link to their draft pages", %{
+    conn: conn
+  } do
     html = conn |> get("/download") |> html_response(200)
 
     for {platform, slug, title} <- [
@@ -115,7 +121,13 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
 
   test "a tell-us line points at the in-game bug report and the issue channel", %{conn: conn} do
     html = conn |> get("/download") |> html_response(200)
-    tell = html |> String.split(~s(id="tell-us"), parts: 2) |> Enum.at(1, "") |> String.split("</div>") |> hd()
+
+    tell =
+      html
+      |> String.split(~s(id="tell-us"), parts: 2)
+      |> Enum.at(1, "")
+      |> String.split("</div>")
+      |> hd()
 
     assert tell =~ "Tell us how it went"
     assert tell =~ "/c bug"
