@@ -195,9 +195,9 @@ expect "the testing label may give tester roles (positive control)" \
   rel_run INSTANCE_NAME=testing INSTANCE_DEFAULT_ROLES=Tester -- bin/bezgelor eval "BezgelorWorld.InstanceGuard.enforce!()"
 
 joke_on="$(rel_run STOREFRONT_JOKES=1 -- bin/bezgelor eval "IO.write(BezgelorWorld.Storefront.Jokes.enabled?())" 2>>"$LOG")"
-if [ "$joke_on" = false ]; then ok "the joke store is refused on production (STOREFRONT_JOKES=1)"; else bad "the joke store shows on production: '$joke_on'"; fi
+if [ "${joke_on%%[!a-z]*}" = false ]; then ok "the joke store is refused on production (STOREFRONT_JOKES=1)"; else bad "the joke store shows on production: '$joke_on'"; fi
 joke_test="$(rel_run STOREFRONT_JOKES=1 INSTANCE_NAME=testing -- bin/bezgelor eval "IO.write(BezgelorWorld.Storefront.Jokes.enabled?())" 2>>"$LOG")"
-if [ "$joke_test" = true ]; then ok "the joke store shows on testing (positive control)"; else bad "the joke store does not show on testing: '$joke_test'"; fi
+if [ "${joke_test%%[!a-z]*}" = true ]; then ok "the joke store shows on testing (positive control)"; else bad "the joke store does not show on testing: '$joke_test'"; fi
 
 # --- Database: migrations and seeding ----------------------------------------------------------
 
@@ -213,13 +213,36 @@ roles="$(psql "$DB_PG" -Atc "SELECT count(*) FROM roles" 2>>"$LOG")"
 # --- Start -------------------------------------------------------------------------------------
 
 section "start"
+# The server runs in the foreground of its own process, as systemd runs it; `exec` makes the
+# process the Erlang VM itself, so its pid is the one SIGTERM goes to.
 start_server() {
   (
     set -a
     . "$ENV_FILE"
     set +a
-    cd "$REL" && nohup bin/bezgelor start </dev/null >>"$WORK/server.log" 2>&1 &
-  )
+    cd "$REL" && exec bin/bezgelor start </dev/null >>"$WORK/server.log" 2>&1
+  ) &
+  echo $! >"$WORK/server.pid"
+}
+# Stop the way systemd does (KillSignal=SIGTERM, deploy/systemd/bezgelor@.service), and wait for exit.
+stop_server() {
+  local pid i t0
+  pid="$(cat "$WORK/server.pid" 2>/dev/null)"
+  t0=$(date +%s)
+  if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+    bad "no running server to stop"
+    return
+  fi
+  kill -TERM "$pid"
+  for i in $(seq 1 180); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    bad "the server did not exit within 180 s of SIGTERM"
+  else
+    ok "SIGTERM stops the server in $(( $(date +%s) - t0 )) s (as the unit does)"
+  fi
 }
 wait_health() {
   local i body
@@ -259,7 +282,7 @@ installer_host="$(curl -s --max-time 30 "http://127.0.0.1:$PORTAL_PORT/downloads
 
 section "smoke test"
 expect "smoke-test.sh: a smoke account is created (database, no e-mail)" \
-  rel_run -- bin/bezgelor eval "{:ok, _} = BezgelorDb.Accounts.create_account(\"$SMOKE_EMAIL\", \"$SMOKE_PASSWORD\")"
+  rel_run -- bin/bezgelor eval "{:ok, {:ok, _}, _} = Ecto.Migrator.with_repo(BezgelorDb.Repo, fn _ -> BezgelorDb.Accounts.create_account(\"$SMOKE_EMAIL\", \"$SMOKE_PASSWORD\") end)"
 smoke_out="$(SMOKE_EMAIL="$SMOKE_EMAIL" SMOKE_PASSWORD="$SMOKE_PASSWORD" SMOKE_CLOSED_PORTS="" \
   "$repo/deploy/production/smoke-test.sh" --url "http://127.0.0.1:$PORTAL_PORT" --host 127.0.0.1 \
   --game-host 127.0.0.1 2>&1)"
@@ -294,17 +317,11 @@ fi
 # --- Stop and start again ---------------------------------------------------------------------
 
 section "stop and start"
-t0=$(date +%s)
-expect "bin/bezgelor stop (a clean stop)" rel_run -- bin/bezgelor stop
-for _ in $(seq 1 90); do
-  curl -s --max-time 1 "http://127.0.0.1:$API_PORT/health" >/dev/null 2>&1 || break
-  sleep 1
-done
-say "note  stopped in $(( $(date +%s) - t0 )) s"
+stop_server
 if curl -s --max-time 2 "http://127.0.0.1:$API_PORT/health" >/dev/null 2>&1; then bad "/health still answers after stop"; else ok "/health is gone after stop"; fi
 start_server
 if wait_health; then ok "the release starts again on the same database"; else bad "the second start does not answer /health"; fi
-expect "bin/bezgelor stop again" rel_run -- bin/bezgelor stop
+stop_server
 
 say ""
 if [ "$failures" -eq 0 ]; then
