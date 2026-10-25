@@ -6,36 +6,33 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 0 | — | 32 | 98 | 152 | 4.0 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 0 | — | 15 | 110 | 264 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 6 s | 7 s |
-| 4 | 11 min | 3 min |
-| 5 | 59 min | 21 min |
-| 6 | 1 h 27 min | 31 min |
-| 7 | 1 h 50 min | 36 min |
-| 8 | 2 h 23 min | 41 min |
-| 9 | 2 h 59 min | 49 min |
-| 10 | 3 h 40 min | 1 h 1 min |
-| 11 | — | 1 h 11 min |
-| 12 | — | 1 h 26 min |
-| 13 | — | 1 h 44 min |
-| 14 | — | 2 h |
-| 15 | — | 2 h 18 min |
+| 4 | 11 min | 15 min |
+| 5 | 59 min | 46 min |
+| 6 | 1 h 27 min | 1 h 11 min |
+| 7 | 1 h 50 min | 1 h 25 min |
+| 8 | 2 h 23 min | 1 h 50 min |
+| 9 | 2 h 59 min | 2 h 20 min |
+| 10 | 3 h 40 min | 2 h 40 min |
+| 11 | — | 3 h 4 min |
+| 12 | — | 4 h |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 6 times (Shellshock!, Support Training: Tanking, Preyfinder's Demise). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Turn in refused: 2 times (Fiery Distraction, A Fiery Escape). Accept refused: 1 time (Mining Opportunity). Event not finished: 1 time. Holdout not started: 1 time. No spawn: 1 time.
 
-**Dominion.** A path mission would not finish: 2 times. A kind of objective the bot can't do yet: 2 times (quest 3645, Blinding Light). An objective would not count: 1 time (The Face of Justice).
+**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, The Face of Justice). Equip refused: 1 time. Event not started: 1 time. Turn in refused: 1 time (Tamolo's Necromojo).
 
 ## Abilities
 
@@ -53,19 +50,19 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 3155 | 6% | 387066 |
-| Pulse Blast - Damage | damage | 2288 | 9% | 155613 |
-| Electrocute | damage | 1253 | 7% | 95813 |
-| Particle Ejector | damage | 923 | 7% | 86550 |
-| Flak Cannon - Damage | damage | 967 | 5% | 45110 |
-| Zap | damage | 165 | 7% | 17400 |
-| Hyper Wave | damage | 196 | 4% | 16834 |
+| Pulse Blast - Damage | damage | 2764 | 6% | 182024 |
+| Pulse Blast - Damage | damage | 877 | 5% | 87210 |
+| Electrocute | damage | 1069 | 6% | 68445 |
+| Particle Ejector | damage | 652 | 5% | 42545 |
+| Flak Cannon - Damage | damage | 632 | 5% | 21628 |
+| Hyper Wave | damage | 77 | 1% | 4902 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 32 | 98 | 16 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 15 | 110 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 32 | 169 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 2 h 18 min | 15 | 12 | 185 | 5 | [report](../test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
 | 2026-10-22 | bot 5 | 827d6e66 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 25 | 183 | 24 | [report](../test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
@@ -88,7 +85,7 @@ Totals across 1 run of the current bot.
 ## Records
 
 * **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 10 (Exile) on 2026-10-24. [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md)
+* **Best level when it never reached 15:** 12 (Dominion) on 2026-10-24. [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md)
 
 ## What keeps coming back
 
