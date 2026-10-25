@@ -93,7 +93,7 @@ defmodule BezgelorPortal.LinuxInstaller do
   @doc "Whether `url` is a plain http(s) address (no quotes, spaces or shell characters)."
   @spec valid_url?(term()) :: boolean()
   def valid_url?(url) when is_binary(url),
-    do: Regex.match?(~r{\Ahttps?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?/[A-Za-z0-9._/-]*\z}, url)
+    do: Regex.match?(~r|\Ahttps?://[A-Za-z0-9][A-Za-z0-9.-]*(:[0-9]{1,5})?/[A-Za-z0-9._/-]*\z|, url)
 
   def valid_url?(_), do: false
 
