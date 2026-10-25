@@ -7,14 +7,14 @@
       "The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.",
       "The testing server is now called Arboria in the server list.",
       "The WildStar client runs on Linux through Proton. An installer script sets it up and a doctor command checks the setup. Linux is in testing: it has been tested on Arch Linux with Intel graphics.",
-      "The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.",
-      "The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.",
+      "The in-game store lists its offers again, including the Featured Items page: they were sent in one message too big for the game client, so every category showed empty.",
       "The download page has install steps for Windows, Linux, Steam Deck and Mac, each labelled Supported, In testing or Untested.",
       "The Steam Deck and Mac guides open with numbered setup steps, followed by troubleshooting and a checklist for test reports.",
       "A bag can be swapped for one with fewer slots in its bag slot as long as the items in the bags still fit in the remaining slots.",
       "In the Combat Training Room the Holo-Assailant dummies can be hit and taunted by players of both factions, so the Support Training tanking objectives can be finished from either side.",
       "The community section has a Testing status page: what has and has not been tested for release 1.0, the state of each platform, and how to help test.",
-      "After the confrontation in The Face of Justice, Pyrius Octavian stays in view of Dominion players, so they can fight him and finish the quest."
+      "After the confrontation in The Face of Justice, Pyrius Octavian stays in view of Dominion players, so they can fight him and finish the quest.",
+      "The game now tells you why a quest cannot be accepted or handed in, and what is still left to do."
     ]
   },
   {
