@@ -174,7 +174,7 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
       PacketWriter.new() |> PacketWriter.write_wide_string(text) |> PacketWriter.to_binary()
 
     client = TestClient.send_packet(client, :client_cheat, payload)
-    {client, packets} = TestClient.collect(client, wait_ms)
+    {client, packets} = collect_chat(client, wait_ms)
 
     {client, packets} =
       if Enum.any?(packets, &match?({:server_change_world, _}, &1)) do
@@ -185,6 +185,23 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
       end
 
     {TestClient.clear(client), chat_lines(packets), packets}
+  end
+
+  # Everything the server sent until a chat line has come and the reply has settled, or `max_ms`
+  # have passed (a busy machine answers a command late, and a reply of no lines waits it out).
+  defp collect_chat(client, max_ms) do
+    deadline = System.monotonic_time(:millisecond) + max_ms
+    collect_until_chat(client, deadline)
+  end
+
+  defp collect_until_chat(client, deadline) do
+    {client, packets} = TestClient.collect(client, 300)
+
+    cond do
+      Enum.any?(packets, &match?({:server_chat, _}, &1)) -> TestClient.collect(client, 400)
+      System.monotonic_time(:millisecond) >= deadline -> {client, packets}
+      true -> collect_until_chat(client, deadline)
+    end
   end
 
   defp ops(packets), do: Enum.map(packets, &elem(&1, 0))
@@ -210,7 +227,7 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
   defp accept(client, quest_id, wait_ms \\ 1_500) do
     client = TestClient.send_packet(client, :client_quest_accept, Wire.quest_accept(quest_id))
-    {client, packets} = TestClient.collect(client, wait_ms)
+    {client, packets} = collect_chat(client, wait_ms)
     {TestClient.clear(client), chat_lines(packets), packets}
   end
 
