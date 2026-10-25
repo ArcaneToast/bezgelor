@@ -57,7 +57,15 @@ defmodule BezgelorWorld.DayOne.Bot do
   # 12: every taxi decision is counted by its reason (taxi_no_<reason>) and the trips of 50 m or more
   # are noted with the reason and its numbers (taxi_notes, at most 80); every travel is counted
   # (travel_calls) with the gate that kept it from a flight search (taxi_gate_<gate>); the play is revision 11's.
-  @revision 12
+  # 13: a unit whose use or spell cast moved nothing is tried again after 15 s, twice, instead of
+  # being taken for used until its respawn (units_credited, units_missed); something attacking the bot
+  # is fought before a unit is used or a quest spell cast (attackers_cleared); a spell cast waits out
+  # its cast time and channel and reads the progress for 2.5 s more before the next target; each
+  # SpellSuccess cast is noted with its target and the units the spell hit (spell_cast_notes); a fight
+  # that did no damage bans its creature only when the bot stood in reach and cast at least three times,
+  # and only after a second such fight (fights_unproven: the unit alone is left for two minutes);
+  # creatures with no spawn in this world are looked for in the run's world where they spawn.
+  @revision 13
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -128,8 +136,13 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Quest abilities on the tracker (ServerQuestSpellShortcut): %{{spell4_id, objective_id} => true}.
             quest_spells: MapSet.new(),
             deaths: 0,
-            # Creatures (Creature2 ids) that took no damage for a whole futile fight: not fought again.
+            # Creatures (Creature2 ids) not fought again: two fights in reach that did them no damage
+            # (`futile_fights` counts those), or two deaths to them (`avoid_killer`).
             futile: MapSet.new(),
+            futile_fights: %{},
+            # Units (guids) left alone for a while after a fight that did them no damage: the next
+            # target is another unit of the same kind (`avoid_unit/2`), %{guid => until monotonic ms}.
+            avoid_units: %{},
             visited_worlds: [],
             last_progress_ms: 0,
             # When the last level-up happened (elapsed seconds), and when the live progress file
@@ -165,9 +178,10 @@ defmodule BezgelorWorld.DayOne.Bot do
             # Group quests (Quest2 groupSize 2 or more) passed over: a lone player doesn't take them.
             group_skipped: MapSet.new(),
             # Units already used (activated, talked to, given an item, cast at) for an objective:
-            # %{{quest_id, objective_id} => %{guid => {used_at_ms, creature_id}}}, kept across its
-            # attempts (such an objective counts each unit once until its respawn period has run)
-            # and dropped when the quest completes.
+            # %{{quest_id, objective_id} => %{guid => {used_at_ms, creature_id, misses}}}, kept across
+            # its attempts (such an objective counts each unit once until its respawn period has run)
+            # and dropped when the quest completes. `misses` counts the uses that moved nothing in a
+            # row (`used_entry/4`): such a unit is tried again soon, not after its respawn period.
             used_units: %{},
             # When each activate spell (Spell4 id) may be cast again: its cooldown from the last cast.
             activate_ready: %{},
@@ -2411,7 +2425,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       # A zone ability (BezgelorWorld.Quest.ZoneAbilities): the cast is the player's own, at
       # no target; the script takes the nearest unit of the objective in reach (revision 9).
       zone?(s, objective, tracked) ->
-        spell_loop(s, quest, objective, index, ids, {caster, tracked}, BezgelorWorld.Quest.Info.max_progress(objective), now_ms() + objective_budget(s), 0)
+        spell_loop(s, quest, objective, index, ids, {caster, tracked, spell4_id}, BezgelorWorld.Quest.Info.max_progress(objective), now_ms() + objective_budget(s), 0)
 
       # No targets the spawn list knows of (a spell cast on oneself or the ground, or at a
       # creature of another source): one cast at whatever is near.
@@ -2432,7 +2446,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       true ->
         budget = now_ms() + objective_budget(s)
         needed = BezgelorWorld.Quest.Info.max_progress(objective)
-        spell_loop(s, quest, objective, index, ids, {caster, tracked}, needed, budget, 0)
+        spell_loop(s, quest, objective, index, ids, {caster, tracked, spell4_id}, needed, budget, 0)
     end
   end
 
@@ -2475,14 +2489,24 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp do_objective(s, _quest, _objective, _index, {:unsupported, _}), do: s
 
   # Cast the objective's spell at live targets of `ids` not cast at before (`used_units`), nearest
-  # first, until the objective is full, its budget is spent or no unused target is left.
+  # first, until the objective is full, its budget is spent or no unused target is left. `spell` is
+  # {caster, the Spell4 cast (`tracked_spell`), the objective's own Spell4}. Something attacking us is
+  # fought first (but not a target of the objective: those are cast at). After each cast the bot
+  # stands until the spell has run (its cast time and channel: the Fear Fetish of "Moodoo Voodoo" 6667
+  # channels 5 s) and reads the progress until it moves or `@spell_credit_ms` pass: a credit can land
+  # after the cast ends (Cast of the Guardian 6672: the smash lands about 1.5 s after the 2 s cast,
+  # and the bot pressed a fourth Flingatron after the objective was done). Each cast is noted with
+  # its target and what the spell hit (`note_spell_cast/7`); a target the cast did not credit is
+  # tried again later (`used_entry/4`).
+  @spell_credit_ms 2_500
+
   defp spell_loop(
          s,
          quest,
          objective,
          index,
          ids,
-         {caster, spell4_id} = spell,
+         {caster, spell4_id, raw} = spell,
          needed,
          budget,
          casts
@@ -2501,22 +2525,156 @@ defmodule BezgelorWorld.DayOne.Bot do
             s
 
           {:ok, s, c} ->
+            s = clear_attackers(s, ids)
             before = progress_of(s, quest.id, index)
             zone? = zone?(s, objective, spell4_id)
-
-            s =
-              s
-              |> approach(c, if(zone?, do: BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id), else: spell_reach(spell4_id)))
-              |> cast_objective_spell(caster, spell4_id, if(zone?, do: 0, else: c.entity.guid))
-
-            s =
-              trace(
-                s,
-                "spell #{spell4_id} at #{c.entity.creature_id} guid #{c.entity.guid}: progress #{before} -> #{progress_of(s, quest.id, index)}"
-              )
-
-            s = mark_used(s, quest, objective, c)
+            reach = if zone?, do: BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id), else: spell_reach(spell4_id)
+            s = approach(s, c, reach)
+            {mark, client_cast_id, started} = {s.pkt_seq, s.seq, now_ms()}
+            s = cast_objective_spell(s, caster, spell4_id, if(zone?, do: 0, else: c.entity.guid))
+            s = pump_steps(s, started + spell_run_ms([spell4_id, raw]) + 500 - now_ms())
+            s = await_credit(s, quest.id, index, before, @spell_credit_ms)
+            after_progress = progress_of(s, quest.id, index)
+            s = note_spell_cast(s, quest, objective, spell, c, {mark, client_cast_id}, {before, after_progress})
+            s = mark_used(s, quest, objective, c, after_progress > before)
             spell_loop(s, quest, objective, index, ids, spell, needed, budget, casts + 1)
+        end
+    end
+  end
+
+  # How long a cast of these spells runs: the longest cast time plus channel among them (at most 10 s).
+  defp spell_run_ms(spell4_ids) do
+    spell4_ids
+    |> Enum.uniq()
+    |> Enum.map(fn id ->
+      case BezgelorData.Store.get(:spells, id) do
+        {:ok, sp} -> (Map.get(sp, :cast_time) || 0) + (Map.get(sp, :channel_max_time) || 0)
+        _ -> 0
+      end
+    end)
+    |> Enum.max(fn -> 0 end)
+    |> min(10_000)
+  end
+
+  # Pump until the objective's progress is above `before` (or the quest left Accepted), at most `ms`.
+  defp await_credit(s, quest_id, index, before, ms) do
+    deadline = now_ms() + ms
+
+    Stream.repeatedly(fn -> nil end)
+    |> Enum.reduce_while(s, fn _, s ->
+      if progress_of(s, quest_id, index) > before or now_ms() >= deadline do
+        {:halt, s}
+      else
+        {s, _} = pump(s, 250)
+        {:cont, s}
+      end
+    end)
+  end
+
+  # One note per SpellSuccess cast (at most 150 in a run): the objective, the spell, the target unit
+  # and its distance, our spells the server started, its refusals and the units those spells hit
+  # (ServerSpellGo), with the progress before and after. It shows whether a cast reaches a creature
+  # of the objective's target group ("Moodoo Voodoo" 6667, 6624, 6975, 6904 stuck short of their count).
+  defp note_spell_cast(s, quest, objective, {caster, spell4_id, raw}, c, {mark, client_cast_id}, {before, after_progress}) do
+    if Map.get(s.report.counters, :spell_cast_notes, 0) < 150 do
+      packets =
+        s.recent
+        |> Enum.filter(fn {n, _op, _data} -> n > mark end)
+        |> Enum.reverse()
+        |> Enum.map(fn {_n, op, data} -> {op, data} end)
+
+      t = cast_trace_of(packets, s.guid, client_cast_id)
+
+      hits =
+        Enum.map_join(t.hits, " ", fn guid ->
+          case creature(s, guid) do
+            %{entity: %{creature_id: cid}} -> "#{guid}/#{cid}"
+            _ -> if guid == s.guid, do: "#{guid}/self", else: "#{guid}/?"
+          end
+        end)
+
+      how = if caster == :quest_ability, do: "quest ability", else: "ability"
+      refused = Enum.map(t.refused, &("0x" <> Integer.to_string(&1, 16)))
+      distance = round(Knowledge.distance(s.position, c.entity.position))
+      s = %{s | report: Report.count(s.report, :spell_cast_notes)}
+
+      note(
+        s,
+        "spell cast q#{quest.id} o#{objective.id}: #{how} #{spell4_id} (objective spell #{raw}) at #{c.entity.creature_id} guid #{c.entity.guid}, #{distance} m; " <>
+          "started #{inspect(t.spells)}, refused #{inspect(refused)}, hits [#{hits}]; progress #{before} -> #{after_progress}"
+      )
+    else
+      s
+    end
+  end
+
+  @doc false
+  # What a cast did, from the packets after it (oldest first): `spells`, the Spell4 ids of our
+  # ServerSpellStarts (the cast and the spells it casts, a Proxy's child among them); `hits`, the
+  # units in the ServerSpellGo of those casts and of the one the server confirmed for `client_cast_id`
+  # (ServerSpellConfirmCast); `refused`, the CastResults for `client_cast_id`. Public for its tests.
+  def cast_trace_of(packets, guid, client_cast_id) do
+    acc = %{ids: MapSet.new(), spells: [], hits: [], refused: []}
+    t = Enum.reduce(packets, acc, fn {op, data}, acc -> trace_step(acc, op, data, guid, client_cast_id) end)
+
+    %{
+      spells: Enum.reverse(t.spells),
+      hits: t.hits |> Enum.reverse() |> Enum.uniq(),
+      refused: Enum.reverse(t.refused)
+    }
+  end
+
+  defp trace_step(acc, :server_spell_start, data, guid, _client_cast_id) do
+    r = BezgelorProtocol.PacketReader.new(data)
+
+    with {:ok, server_id, r} <- BezgelorProtocol.PacketReader.read_uint32(r),
+         {:ok, spell, r} <- BezgelorProtocol.PacketReader.read_bits(r, 18),
+         {:ok, _root_and_parent, r} <- BezgelorProtocol.PacketReader.read_bits(r, 36),
+         {:ok, ^guid, _} <- BezgelorProtocol.PacketReader.read_uint32(r) do
+      %{acc | ids: MapSet.put(acc.ids, server_id), spells: [spell | acc.spells]}
+    else
+      _ -> acc
+    end
+  end
+
+  defp trace_step(acc, :server_spell_confirm_cast, <<id::little-32, server_id::little-32, _::binary>>, _guid, cast_id)
+       when id == cast_id,
+       do: %{acc | ids: MapSet.put(acc.ids, server_id)}
+
+  defp trace_step(acc, :server_spell_go, data, _guid, _client_cast_id) do
+    {server_id, units} = Wire.spell_go(data)
+
+    if MapSet.member?(acc.ids, server_id),
+      do: %{acc | hits: Enum.reverse(units) ++ acc.hits},
+      else: acc
+  end
+
+  defp trace_step(acc, :server_spell_cast_result, <<id::little-32, _::bits>> = data, _guid, cast_id)
+       when id == cast_id,
+       do: %{acc | refused: [cast_result_code(data) | acc.refused]}
+
+  defp trace_step(acc, _op, _data, _guid, _client_cast_id), do: acc
+
+  # Something fighting us (`attacker_of_mine/1`) is fought before a unit is used or a spell cast, up
+  # to three in turn, as a player clears what hits them before a cast or a channel. `spare` are
+  # creature ids not fought (the objective's own targets of a spell), and a creature the bot no longer
+  # fights (`futile`) is left to the fight that follows. By the Dominion cannons of "Shellshock!" (3487)
+  # guards stand beside the cannons, and a warrior died there 16 times in one run.
+  defp clear_attackers(s, spare, n \\ 0)
+
+  defp clear_attackers(s, _spare, n) when n >= 3, do: s
+
+  defp clear_attackers(s, spare, n) do
+    case attacker_of_mine(s) do
+      nil ->
+        s
+
+      c ->
+        if c.entity.creature_id in spare or MapSet.member?(s.futile, c.entity.creature_id) or dead?(s) do
+          s
+        else
+          s = %{s | report: Report.count(s.report, :attackers_cleared)}
+          s |> fight(c) |> clear_attackers(spare, n + 1)
         end
     end
   end
@@ -2717,11 +2875,19 @@ defmodule BezgelorWorld.DayOne.Bot do
         # leads to (Deadstar Annihilation 3780 is offered in the Northern
         # Wilds but its Deadstar packs live in Algoroc's Deadstar Ravine):
         # go where the objective's markers are, and look there.
+        # The same when the creatures have no spawn here at all but do in a world played, whatever
+        # this world's markers say: "Finish Him!" (3770) points into world 930, where its 13147 has no
+        # spawn, and its stand-in spawns in world 51; the bot searched the marker in 930 and gave up.
+        elsewhere = if all_spawns == [], do: objective_world(s, objective, ids) || spawn_world(s, ids)
+
         cond do
-          all_spawns == [] and markers == [] and objective_world(s, objective, ids) != nil ->
-            {w, p} = objective_world(s, objective, ids)
+          elsewhere != nil ->
+            {w, p} = elsewhere
             s = travel(s, w, p)
-            target_for_ids(s, quest, objective, ids)
+
+            if s.world == w,
+              do: target_for_ids(s, quest, objective, ids),
+              else: {:error, blocker(s, :no_spawn, quest: quest.id, objective: objective.id, detail: "no spawn of #{inspect(Enum.take(ids, 8))} in world #{s.world}; the travel to world #{w} did not arrive")}
 
           all_spawns != [] and spawns == [] ->
             {:error, not_spawned(s, quest, objective, all_spawns)}
@@ -2765,6 +2931,17 @@ defmodule BezgelorWorld.DayOne.Bot do
       {w, p} -> {w, p}
       nil -> nil
     end
+  end
+
+  # A world of the run (`config.worlds`) other than this one where creatures of `ids` have live
+  # spawns, with the position of the first: {world, position}, or nil.
+  defp spawn_world(s, ids) do
+    s.config
+    |> Map.get(:worlds, [])
+    |> Enum.filter(&(is_integer(&1) and &1 != s.world))
+    |> Enum.find_value(fn w ->
+      Enum.find_value(Knowledge.spawns_of(w, ids), fn {_c, sp} -> if sp.live, do: {w, sp.position} end)
+    end)
   end
 
   defp not_spawned(s, quest, objective, all_spawns) do
@@ -2835,7 +3012,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp nearest_live(s, ids, range) do
     set = MapSet.new(ids)
     all = creatures_near(s, s.position, range)
-    live = Enum.filter(all, &(MapSet.member?(set, &1.entity.creature_id) and alive?(&1)))
+
+    live =
+      Enum.filter(all, &(MapSet.member?(set, &1.entity.creature_id) and alive?(&1) and not avoided?(s, &1.entity.guid)))
 
     if v2?(s),
       do: s |> pull_order(all, live) |> List.first(),
@@ -2866,29 +3045,66 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp used_units(s, quest, objective),
     do: Map.get(s.used_units, {quest.id, objective.id}, %{})
 
-  defp mark_used(s, quest, objective, c),
-    do: %{
+  # Record a use of `c` for the objective; `credited?` says whether the objective moved with it.
+  defp mark_used(s, quest, objective, c, credited?) do
+    key = {quest.id, objective.id}
+    units = Map.get(s.used_units, key, %{})
+    entry = used_entry(Map.get(units, c.entity.guid), c.entity.creature_id, credited?, now_ms())
+    counter = if credited?, do: :units_credited, else: :units_missed
+
+    %{
       s
-      | used_units:
-          Map.update(
-            s.used_units,
-            {quest.id, objective.id},
-            %{c.entity.guid => {now_ms(), c.entity.creature_id}},
-            &Map.put(&1, c.entity.guid, {now_ms(), c.entity.creature_id})
-          )
+      | used_units: Map.put(s.used_units, key, Map.put(units, c.entity.guid, entry)),
+        report: Report.count(s.report, counter)
     }
+  end
+
+  # A use that moved nothing is tried again after this long, up to `@unit_misses` uses in a row; then
+  # the unit waits out its respawn period as a credited one does. The server records a unit as used
+  # for an objective only when it credits it (`QuestLog.objective_update_by_unit/5`), so a press that
+  # was interrupted, refused or answered nothing leaves the unit usable. Taken for used, one failed
+  # press on each of the four Dominion cannons of "Shellshock!" (3487, 3/4), the single Grim Slave Pen
+  # Generator of "Breakout" (4741, 0/1) and the three beacons of "Lost in the Fog" (5865, 0/3 and 1/3)
+  # left nothing to press: the second and third attempts ended in 0 s (round of 2026-10-25).
+  @unit_retry_ms 15_000
+  @unit_misses 2
+
+  @doc false
+  # The used-unit record after a use (`previous`: the unit's record or nil): `{at, creature_id,
+  # misses}`, misses 0 after a credited use, else one more than the record's.
+  def used_entry(previous, creature_id, credited?, now) do
+    misses =
+      case {credited?, previous} do
+        {true, _} -> 0
+        {false, {_at, _cid, n}} -> n + 1
+        {false, _} -> 1
+      end
+
+    {now, creature_id, misses}
+  end
+
+  @doc false
+  # How long after its use the record keeps the unit from being used again: `reuse` (its respawn
+  # period, ms or :infinity) after a credited use or the last miss allowed, `@unit_retry_ms` before.
+  def used_window({_at, _cid, misses}, _reuse) when misses > 0 and misses < @unit_misses,
+    do: @unit_retry_ms
+
+  def used_window(_entry, reuse), do: reuse
 
   # A used unit counts again for the objective once its respawn period has run since the use, as
   # the server keeps the record (`QuestLog.unit_used?/3`, `Knowledge.unit_reuse_window/2`): the five
   # designed Skeech Burrows of "Collapse $m(creature=26640)" (Skeech Incursion 5960) are exactly the
   # count, so one press that failed left the objective short for good. A unit with no spawn to
-  # take a period from stays used.
+  # take a period from stays used. A use that moved nothing holds it only briefly (`used_window/2`).
   defp spent?(s, used, c) do
     case Map.get(used, c.entity.guid) do
       nil -> false
-      {at, creature_id} -> now_ms() - at < reuse_window(s, creature_id)
+      {at, creature_id, _} = entry -> held?(used_window(entry, reuse_window(s, creature_id)), now_ms() - at)
     end
   end
+
+  defp held?(:infinity, _since), do: true
+  defp held?(window, since), do: since < window
 
   defp reuse_window(s, creature_id) do
     case Knowledge.unit_reuse_window(s.world, creature_id) do
@@ -2902,9 +3118,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     set = MapSet.new(ids)
 
     used
-    |> Enum.filter(fn {_guid, {_at, cid}} -> MapSet.member?(set, cid) end)
-    |> Enum.map(fn {_guid, {at, cid}} ->
-      case reuse_window(s, cid) do
+    |> Enum.filter(fn {_guid, {_at, cid, _}} -> MapSet.member?(set, cid) end)
+    |> Enum.map(fn {_guid, {at, cid, _} = entry} ->
+      case used_window(entry, reuse_window(s, cid)) do
         :infinity -> nil
         window -> max(at + window - now_ms(), 0)
       end
@@ -2942,11 +3158,18 @@ defmodule BezgelorWorld.DayOne.Bot do
     pump_steps(s, ms - 5_000)
   end
 
+  # How long after a use the progress is read again before the use counts as one that moved nothing.
+  @use_credit_ms 1_000
+
   defp use_loop(s, quest, objective, index, ids, how, needed, budget, uses) do
     progress = progress_of(s, quest.id, index)
 
     cond do
       progress >= needed or now_ms() > budget or uses >= 25 ->
+        s
+
+      # A dead player uses nothing (the step after recovers).
+      dead?(s) ->
         s
 
       # Without the quest's item no unit can be used with it ("Weapons of War" 4951, item 12635):
@@ -2967,6 +3190,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             end
 
           {:ok, s, c} ->
+            s = clear_attackers(s, [])
+            progress = progress_of(s, quest.id, index)
+
             pass_through? =
               how == :activate and ObjectiveRules.pass_through_unit?(c.entity.creature_id)
 
@@ -2985,13 +3211,16 @@ defmodule BezgelorWorld.DayOne.Bot do
                    support_or_fight(s, c, fn s -> progress_of(s, quest.id, index) >= needed end),
                  else: s
 
+            s = await_credit(s, quest.id, index, progress, @use_credit_ms)
+            after_progress = progress_of(s, quest.id, index)
+
             s =
               trace(
                 s,
-                "use #{inspect(how)} #{c.entity.creature_id} guid #{c.entity.guid} at #{inspect(round_pos(c.entity.position))}: progress #{progress} -> #{progress_of(s, quest.id, index)}"
+                "use #{inspect(how)} #{c.entity.creature_id} guid #{c.entity.guid} at #{inspect(round_pos(c.entity.position))}: progress #{progress} -> #{after_progress}"
               )
 
-            s = mark_used(s, quest, objective, c)
+            s = mark_used(s, quest, objective, c, after_progress > progress)
             use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
         end
     end
@@ -3590,6 +3819,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     pre = fight_pre(s, c0)
     casts0 = Map.get(s.report.counters, :casts, 0)
     Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
+    # The last time the target stood out of reach (`fight_outcome/4`): out until the loop sees it near.
+    Process.put(:day_one_fight_out_at, now_ms())
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
     secs = div(now_ms() - started, 1000)
@@ -3649,6 +3880,58 @@ defmodule BezgelorWorld.DayOne.Bot do
         Process.put(:day_one_fight_hp, {health, now_ms()})
         false
     end
+  end
+
+  # A fight ended by `futile?/1` proves the target can't be hurt only when the bot stood within
+  # `@fight_reach` of it for (nearly) the whole `@futile_ms` and pressed at least `@futile_casts`
+  # abilities; otherwise the fight is `:unproven`. Before, one such fight put the creature in `futile`
+  # for the rest of the run: a Vulcarrion 47 m off on its patrol after 2 casts ("Roan Killers" 3912), a
+  # Site 14 Augmentor beside the bot after 1 cast ("Spawned Out" 4987) and the summoned Moodie right
+  # after the bot's death ("Relic Calling" 6663) were all killable (killed in other fights of the same
+  # runs), and the objectives that needed them ended in 0 s (round of 2026-10-25).
+  @fight_reach 5.0
+  @futile_casts 3
+
+  @doc false
+  # `:futile` or `:unproven` for a fight ended by `futile?/1`: `casts` pressed in the fight, the target
+  # within reach for the last `in_reach_ms`.
+  def futile_verdict(casts, in_reach_ms) do
+    if casts >= @futile_casts and in_reach_ms >= @futile_ms - 1_000, do: :futile, else: :unproven
+  end
+
+  # How a fight ended: `:killed`, `:died`, `:goal` (`until` met), `:futile` or `:unproven` (no damage
+  # for `@futile_ms`, see `futile_verdict/2`), `:timeout`.
+  defp fight_outcome(s, c1, casts, until) do
+    cond do
+      not alive?(c1) -> :killed
+      dead?(s) -> :died
+      is_function(until, 1) and until.(s) -> :goal
+      futile?(c1) -> futile_verdict(casts, now_ms() - Process.get(:day_one_fight_out_at, now_ms()))
+      true -> :timeout
+    end
+  end
+
+  # A unit to leave alone for a while after a fight that did it no damage: the next target is another
+  # unit of its kind, and this one is fought again once the time has run.
+  @avoid_unit_ms 120_000
+
+  defp avoid_unit(s, guid),
+    do: %{s | avoid_units: Map.put(s.avoid_units, guid, now_ms() + @avoid_unit_ms)}
+
+  defp avoided?(s, guid) do
+    case Map.get(s.avoid_units, guid) do
+      nil -> false
+      until -> until > now_ms()
+    end
+  end
+
+  # A fight in reach that did the target no damage: the unit is left alone for a while, and its kind
+  # is not fought again after the second such fight (an object's crystal that can't be hurt).
+  defp futile_fight(s, c) do
+    id = c.entity.creature_id
+    n = Map.get(s.futile_fights, id, 0) + 1
+    s = %{avoid_unit(s, c.entity.guid) | futile_fights: Map.put(s.futile_fights, id, n)}
+    if n >= 2, do: %{s | futile: MapSet.put(s.futile, id)}, else: s
   end
 
   # Our hits show as immune on a target that casts, and our interrupt is recharging: the clock
@@ -3718,15 +4001,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     if c0 == nil do
       s
     else
-      outcome =
-        cond do
-          not alive?(c1) -> :killed
-          dead?(s) -> :died
-          is_function(until, 1) and until.(s) -> :goal
-          futile?(c1) -> :futile
-          true -> :timeout
-        end
-
+      outcome = fight_outcome(s, c1, casts, until)
       me = me(s)
       hp0 = c0.entity.health
       hp1 = if c1, do: c1.entity.health, else: 0
@@ -3788,14 +4063,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Why fights end as they do (#129): counted by outcome with their seconds, and the
   # first unfinished ones described (creature, its health, ours, casts, seconds).
   defp fight_diagnosis(s, c0, c1, secs, casts, until) do
-    outcome =
-      cond do
-        not alive?(c1) -> :killed
-        dead?(s) -> :died
-        is_function(until, 1) and until.(s) -> :goal
-        futile?(c1) -> :futile
-        true -> :timeout
-      end
+    outcome = fight_outcome(s, c1, casts, until)
 
     s = %{
       s
@@ -3806,14 +4074,24 @@ defmodule BezgelorWorld.DayOne.Bot do
     }
 
     # Not hurt at all in the whole fight: a target that can't be (an object's crystal,
-    # an unattackable quest target). The first runs fought the same crystal 40 times.
-    s =
-      if outcome == :futile and c0 != nil and c1 != nil and c0.entity.health == c1.entity.health and
-           c0.entity.creature_id not in BezgelorWorld.Scripts.CombatTrainingRoom.dummies(),
-         do: %{s | futile: MapSet.put(s.futile, c0.entity.creature_id)},
-         else: s
+    # an unattackable quest target). The first runs fought the same crystal 40 times. The unit is
+    # left alone for a while, its kind for good after a second such fight (`futile_fight/2`); after
+    # an unproven one (out of reach, hardly a cast) only the unit, for a while.
+    dummy? = c0 != nil and c0.entity.creature_id in BezgelorWorld.Scripts.CombatTrainingRoom.dummies()
 
-    if outcome in [:timeout, :died, :futile] and Map.get(s.report.counters, :fight_notes, 0) < 40 and
+    s =
+      cond do
+        outcome == :futile and c0 != nil and c1 != nil and c0.entity.health == c1.entity.health and not dummy? ->
+          futile_fight(s, c0)
+
+        outcome == :unproven and c0 != nil and not dummy? ->
+          avoid_unit(s, c0.entity.guid)
+
+        true ->
+          s
+      end
+
+    if outcome in [:timeout, :died, :futile, :unproven] and Map.get(s.report.counters, :fight_notes, 0) < 40 and
          c0 != nil do
       hp = fn c -> if c, do: "#{c.entity.health}/#{c.entity.max_health}", else: "gone" end
       me = me(s)
@@ -3866,6 +4144,9 @@ defmodule BezgelorWorld.DayOne.Bot do
           if Knowledge.distance(s.position, target) > 4.5,
             do: move_to(s, near(target, s.position, 2.5), target),
             else: s
+
+        if Knowledge.distance(s.position, target) > @fight_reach,
+          do: Process.put(:day_one_fight_out_at, now_ms())
 
         s = if v2?(s), do: face_target(s, target), else: s
         s = rotation_cast(s, guid, n)

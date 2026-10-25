@@ -275,6 +275,63 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ServerCastResult / ServerSpellStart client cast id (u32 first)."
   def cast_id(<<id::little-32, _::bits>>), do: id
 
+  @doc """
+  ServerSpellGo -> {server cast id, the unit ids it hit}: server_unique_id u32, ignore_cooldown 1,
+  primary destination (3 floats), then count(8) TargetInfo (`BezgelorProtocol.Packets.World.SpellTargetInfo`:
+  unit u32, ndx 8, flags 8, instance count 16, combat result 4, count(8) EffectInfo of spell effect 19,
+  unique id u32, delay u32, time remaining u32, info type 2, then a SpellEffectResult when the type is 1,
+  else one bit). Units after an effect result with additional results (the server writes none) are not
+  read: the list holds the units up to there.
+  """
+  def spell_go(data) do
+    with {:ok, server_id, r} <- PacketReader.read_uint32(PacketReader.new(data)),
+         {:ok, _cooldown_and_destination, r} <- PacketReader.read_bits(r, 1 + 96),
+         {:ok, count, r} <- PacketReader.read_bits(r, 8) do
+      {server_id, read_targets(r, count, [])}
+    else
+      _ -> {nil, []}
+    end
+  end
+
+  defp read_targets(_r, 0, acc), do: Enum.reverse(acc)
+
+  defp read_targets(r, n, acc) do
+    with {:ok, unit, r} <- PacketReader.read_uint32(r),
+         {:ok, _ndx_flags_instances_result, r} <- PacketReader.read_bits(r, 8 + 8 + 16 + 4),
+         {:ok, effects, r} <- PacketReader.read_bits(r, 8) do
+      case skip_effects(r, effects) do
+        {:ok, r} -> read_targets(r, n - 1, [unit | acc])
+        _ -> Enum.reverse([unit | acc])
+      end
+    else
+      _ -> Enum.reverse(acc)
+    end
+  end
+
+  defp skip_effects(r, 0), do: {:ok, r}
+
+  defp skip_effects(r, n) do
+    with {:ok, _ids_and_times, r} <- PacketReader.read_bits(r, 19 + 32 + 32 + 32),
+         {:ok, info_type, r} <- PacketReader.read_bits(r, 2),
+         {:ok, r} <- skip_effect_info(r, info_type) do
+      skip_effects(r, n - 1)
+    end
+  end
+
+  # SpellEffectResult: seven u32 amounts, killed 1, combat result 4, damage type 3, count(8) more.
+  defp skip_effect_info(r, 1) do
+    with {:ok, _amounts, r} <- PacketReader.read_bits(r, 7 * 32 + 1 + 4 + 3),
+         {:ok, 0, r} <- PacketReader.read_bits(r, 8) do
+      {:ok, r}
+    else
+      _ -> :error
+    end
+  end
+
+  defp skip_effect_info(r, _type) do
+    with {:ok, _bit, r} <- PacketReader.read_bits(r, 1), do: {:ok, r}
+  end
+
   @doc "ServerActionSet: Spec 3, Unlocked 2, Result 6, count 6, slots (Type 4, Location 9, Index u32, Object u32); abilities are Type 4."
   def action_set(data) do
     r = PacketReader.new(data)
