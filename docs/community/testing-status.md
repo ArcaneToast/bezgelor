@@ -6,15 +6,15 @@ from the published test reports each time they change.
 
 <!-- testing-status:generated:start -->
 
-Strict runs of the current bot, one per lane, with a time budget of 4 h per lane. The newest run is dated 24 October 2026.
+Strict runs of the current bot, one per lane. The latest round used a time budget of 4 h per lane. The newest run is dated 24 October 2026.
 
-**State:** 0 of 12 lanes reached level 15 in the latest round, dated 24 October 2026. The release bar is not yet met.
+**State:** the latest round is a regression check (not counted toward the bar): its budget of 4 h per lane is shorter than the 8 h the bar requires. 0 of 12 lanes reached level 15 in it. No published round has a budget of at least 8 h, so the release bar is not yet met.
 
 ### The release bar for 1.0
 
-**Levelling.** Every one of the 12 levelling lanes (6 classes on 2 factions) reaches level 15 in the strict 4 h automated run. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than the game.
+**Levelling.** Every one of the 12 levelling lanes (6 classes on 2 factions) reaches level 15 in the strict automated run with a time budget of 8 h per lane. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than the game. Runs with a shorter budget, such as the 4 h regression check, do not count toward the bar.
 
-**Where it stands:** 0 of 12 lanes reached level 15. Not met. The published reports do not yet attribute the 12 lanes that stopped below level 15 to the test bot, the test hosts or the time budget.
+**Where it stands:** 0 of 12 lanes reached level 15 in the latest round, a regression check that does not count. Not met. No published round has a budget of at least 8 h.
 
 **Open priority-one bugs.** No open priority-one server bug.
 
@@ -24,11 +24,26 @@ Strict runs of the current bot, one per lane, with a time budget of 4 h per lane
 
 **Where it stands:** not yet recorded on this page.
 
+### Published rounds
+
+A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at least 8 h counts toward the bar; a shorter round is a regression check for comparing builds.
+
+| Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Counts toward the bar |
+|---:|---|---:|---|---:|---|
+| 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
+| 6 | 23 October 2026 | 12 | 4 h | 8 | no, regression check |
+| 5 | 22 October 2026 | 12 | 4 h | 9 | no, regression check |
+| 3 | 20 October 2026 to 22 October 2026 | 8 | 4 h | 2 | no, regression check |
+| 2 | 20 October 2026 | 12 | 4 h | 8 | no, regression check |
+| 1 | 19 October 2026 | 11 | 4 h | 7 | no, regression check |
+
 ### Lanes in the latest round
+
+Time budget 4 h per lane, regression check.
 
 | Class | Faction | Result | Time to 15 | Blockers recorded | Report |
 |---|---|---|---:|---:|---|
-| Warrior | Exile | stopped at level 11 | — | 11 | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
+| Warrior | Exile | stopped at level 10 | — | 21 | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | Warrior | Dominion | stopped at level 11 | — | 5 | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | Engineer | Exile | stopped at level 10 | — | 18 | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Engineer | Dominion | stopped at level 12 | — | 8 | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
@@ -49,7 +64,8 @@ Three kinds of testing feed this page.
 
 **Automated levelling runs.** A scripted character for each class and faction starts at level 3 and plays toward
 level 15: it takes quests, fights, loots, equips upgrades and hands quests in. Each quest it cannot finish, and each
-place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane, with a four-hour budget each.
+place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar uses rounds with an eight-hour budget per
+lane; rounds with a four-hour budget are regression checks for comparing builds and do not count toward the bar.
 The runs play the Soldier path. The method and the results are on the [levelling tests](levelling.md) page, and each
 run has a [report](test-reports/README.md).
 

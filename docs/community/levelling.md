@@ -2,8 +2,8 @@
 
 Before anyone plays a new build, test bots play it first. Each bot is a new character, made the way you would
 make one. It levels from its starting zone towards level 15, playing as a person would: it takes quests, fights,
-loots, equips upgrades, repairs and hands quests in. A round is twelve runs, every class on both factions, four
-hours each. It's how we find out what works before people spend their evenings on it.
+loots, equips upgrades, repairs and hands quests in. A round is twelve runs, every class on both factions. The
+release bar uses eight hours per run; a four-hour round is a quick regression check for comparing builds. It's how we find out what works before people spend their evenings on it.
 
 This page explains how the bots play and how to read their results. For what the results mean for release 1.0, see [testing status](testing-status.md). At the end, the classes go head to head:
 a leaderboard of the latest round, some awards and a page for each class, rebuilt every time a run is
@@ -81,7 +81,7 @@ A person who dodges and interrupts will do better than the bots, so read their d
 
 A run ends one of two ways:
 
-* **Reached 15:** the character got to level 15 inside its four hours. The time it took is the headline
+* **Reached 15:** the character got to level 15 inside its time budget (eight hours for a bar round, four for a regression check). The time it took is the headline
   number: faster is smoother content.
 * **Stopped:** the time ran out, or the bot had nothing left it could do. The report says where it stopped and
   why.

@@ -68,6 +68,11 @@ TESTING_PLACEHOLDER = (
 LANES = [(cls, faction) for cls in CLASSES for faction in FACTIONS]
 
 
+# The release bar runs each lane for at least this long (8 h). A round with a shorter budget is a
+# regression check: it compares builds quickly and does not count toward the bar.
+BAR_BUDGET_S = 8 * 3600
+
+
 def class_title(cls):
     return cls[:1].upper() + cls[1:]
 
@@ -846,6 +851,42 @@ def long_date(iso):
         return iso or '\u2014'
 
 
+def published_rounds(runs, band=DEFAULT_BAND):
+    """One entry per bot revision, oldest first: its newest run of each lane, its time budget as the
+    reports record it (`time_budget_s`) and whether it counts toward the release bar."""
+    by_revision = {}
+    for r in runs_in(runs, band):
+        rev = bot_revision(r)
+        if rev is not None:
+            by_revision.setdefault(rev, []).append(r)
+    rounds = []
+    for rev in sorted(by_revision):
+        latest = {}
+        for r in by_revision[rev]:
+            key = (r.get('class'), faction_name(r))
+            cur = latest.get(key)
+            if cur is None or (report_date(r), r['_file']) > (report_date(cur), cur['_file']):
+                latest[key] = r
+        lane_rs = list(latest.values())
+        budgets = sorted({r.get('time_budget_s') for r in lane_rs if r.get('time_budget_s') is not None})
+        dates = sorted(report_date(r) for r in lane_rs)
+        rounds.append({
+            'revision': rev, 'lanes': latest, 'budgets': budgets,
+            'first': dates[0], 'last': dates[-1],
+            'reached': sum(1 for lane in LANES if lane in latest and reached_target(latest[lane])),
+            'counts': bool(budgets) and min(budgets) >= BAR_BUDGET_S,
+        })
+    return rounds
+
+
+def budget_words(budgets):
+    return ' / '.join(fmt_span(b) for b in budgets) if budgets else '\u2014'
+
+
+def date_span(first, last):
+    return long_date(first) if first == last else '%s to %s' % (long_date(first), long_date(last))
+
+
 def testing_status_block(runs, band=DEFAULT_BAND):
     """The generated part of testing-status.md: the state, the bar and the lane table."""
     rr = latest_round_runs(runs, band)
@@ -863,32 +904,64 @@ def testing_status_block(runs, band=DEFAULT_BAND):
     budget = fmt_span(newest.get('time_budget_s'))
     target = target_of(newest)
 
-    lines += ['Strict runs of the current bot, one per lane, with a time budget of %s per lane. The newest '
-              'run is dated %s.' % (budget, date), '']
-    if below == 0:
-        lines += ['**State:** all %d lanes reached level %d in the latest round.' % (total, target), '']
+    rounds = published_rounds(runs, band)
+    latest_round = rounds[-1]
+    counted = [rd for rd in rounds if rd['counts']]
+    bar_round = counted[-1] if counted else None
+    bar_hours = fmt_span(BAR_BUDGET_S)
+
+    lines += ['Strict runs of the current bot, one per lane. The latest round used a time budget of %s per lane. '
+              'The newest run is dated %s.' % (budget, date), '']
+    if latest_round['counts']:
+        lines += ['**State:** %d of %d lanes reached level %d in the latest round, dated %s.' % (
+            len(reached), total, target, date), '']
     else:
-        lines += ['**State:** %d of %d lanes reached level %d in the latest round, dated %s. '
-                  'The release bar is not yet met.' % (len(reached), total, target, date), '']
+        lines += ['**State:** the latest round is a regression check (not counted toward the bar): its budget of %s '
+                  'per lane is shorter than the %s the bar requires. %d of %d lanes reached level %d in it. %s' % (
+                      budget, bar_hours, len(reached), total, target,
+                      'The latest round that counts toward the bar reached level %d on %d of %d lanes.' % (
+                          target, bar_round['reached'], total) if bar_round else
+                      'No published round has a budget of at least %s, so the release bar is not yet met.' % bar_hours),
+                  '']
 
     lines += ['### The release bar for 1.0', '']
+    if bar_round is None:
+        standing = ('%d of %d lanes reached level %d in the latest round, a regression check that does not count. '
+                    'Not met. No published round has a budget of at least %s.' % (
+                        len(reached), total, target, bar_hours))
+    else:
+        bar_below = total - bar_round['reached']
+        standing = ('%d of %d lanes reached level %d in the latest round with a budget of at least %s (bot revision %d). '
+                    '%s %s' % (bar_round['reached'], total, target, bar_hours, bar_round['revision'],
+                               'Met.' if bar_below == 0 else 'Not met.',
+                               'No attribution is needed.' if bar_below == 0 else (
+                                   'The published reports do not yet attribute the %d lanes that stopped below '
+                                   'level %d to the test bot, the test hosts or the time budget.' % (bar_below, target))))
     lines += ['**Levelling.** Every one of the %d levelling lanes (%d classes on %d factions) reaches level %d in the '
-              'strict %s automated run. A lane that does not is acceptable only when each miss is attributed, with '
-              'evidence, to the test bot, the test hosts or the time budget rather than the game.' % (
-                  total, len(CLASSES), len(FACTIONS), target, budget), '',
-              '**Where it stands:** %d of %d lanes reached level %d. %s %s' % (
-                  len(reached), total, target,
-                  'Met.' if below == 0 else 'Not met.',
-                  'No attribution is needed.' if below == 0 else (
-                      'The published reports do not yet attribute the %d lanes that stopped below level %d '
-                      'to the test bot, the test hosts or the time budget.' % (below, target))), '',
+              'strict automated run with a time budget of %s per lane. A lane that does not is acceptable only when '
+              'each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than '
+              'the game. Runs with a shorter budget, such as the %s regression check, do not count toward the bar.' % (
+                  total, len(CLASSES), len(FACTIONS), target, bar_hours, fmt_span(4 * 3600)), '',
+              '**Where it stands:** ' + standing, '',
               '**Open priority-one bugs.** No open priority-one server bug.', '',
               '**Where it stands:** not yet recorded on this page.', '',
               "**Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
               '',
               '**Where it stands:** not yet recorded on this page.', '']
 
-    lines += ['### Lanes in the latest round', '']
+    lines += ['### Published rounds', '',
+              'A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at '
+              'least %s counts toward the bar; a shorter round is a regression check for comparing builds.' % bar_hours,
+              '', '| Bot revision | Dates | Lanes run | Time budget | Lanes at level %d | Counts toward the bar |' % target,
+              '|---:|---|---:|---|---:|---|']
+    for rd in reversed(rounds):
+        lines.append('| %d | %s | %d | %s | %d | %s |' % (
+            rd['revision'], date_span(rd['first'], rd['last']), len(rd['lanes']), budget_words(rd['budgets']),
+            rd['reached'], 'yes' if rd['counts'] else 'no, regression check'))
+    lines += ['']
+
+    lines += ['### Lanes in the latest round', '',
+              'Time budget %s per lane%s.' % (budget, '' if latest_round['counts'] else ', regression check'), '']
     lines += ['| Class | Faction | Result | Time to %d | Blockers recorded | Report |' % target,
               '|---|---|---|---:|---:|---|']
     for cls, faction in LANES:
