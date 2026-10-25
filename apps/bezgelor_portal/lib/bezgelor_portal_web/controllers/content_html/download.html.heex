@@ -14,12 +14,12 @@
       </p>
     </div>
   </section>
-
-  <!-- Download Section -->
+  
+<!-- Download Section -->
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto">
-
-      <!-- What you need -->
+      
+<!-- What you need -->
       <div id="client" class="grid gap-6 md:grid-cols-2 mb-12 animate-on-scroll">
         <div class="card-gaming p-8 text-center">
           <div class="text-6xl mb-4" aria-hidden="true">💿</div>
@@ -34,28 +34,37 @@
         </div>
         <div class="card-gaming p-8 text-center">
           <div class="text-6xl mb-4" aria-hidden="true">🧰</div>
-          <h2 class="text-2xl font-bold text-white mb-2">2. The Bezgelor Field Kit <span class="ml-2 align-middle text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]">Optional</span></h2>
+          <h2 class="text-2xl font-bold text-white mb-2">
+            2. The Bezgelor Field Kit
+            <span class="ml-2 align-middle text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]">
+              Optional
+            </span>
+          </h2>
           <p class="text-white/70 mb-4">
             Help make Bezgelor better. Report a problem from the game in a few clicks, see when it's
             fixed, and find out why a quest step isn't working. Free, small, optional, and recommended for everyone.
           </p>
-          <a href={~p"/downloads/field-kit.zip"}
-             class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-2">
+          <a
+            href={~p"/downloads/field-kit.zip"}
+            class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-2"
+          >
             <span aria-hidden="true">📥</span> Download the Field Kit
           </a>
           <p class="text-white/50 text-sm">
-            <a href="#field-kit" class="text-[var(--gaming-cyan)] hover:underline">How to install it</a>
+            <a href="#field-kit" class="text-[var(--gaming-cyan)] hover:underline">
+              How to install it
+            </a>
           </p>
         </div>
       </div>
-
-      <!-- Setup Guide -->
+      
+<!-- Setup Guide -->
       <div id="setup" class="mb-12">
         <h2 class="text-3xl font-bold text-white mb-8 text-center animate-on-scroll">
           <span class="text-glow-cyan">Setup Guide</span>
         </h2>
-
-        <!-- Choose your platform. Without JavaScript every guide below is shown; with it, the guide for
+        
+<!-- Choose your platform. Without JavaScript every guide below is shown; with it, the guide for
              the visitor's system is shown first and the others are hidden until a card is chosen. -->
         <div id="platforms" class="mb-10" data-platform-picker>
           <h3 class="text-2xl font-bold text-white mb-2 text-center">Choose your platform</h3>
@@ -64,106 +73,156 @@
           </p>
           <ul class="grid gap-4 md:grid-cols-2">
             <li>
-              <a href="#platform-windows" data-platform="windows" class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]">
+              <a
+                href="#platform-windows"
+                data-platform="windows"
+                class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
+              >
                 <span class="text-lg font-bold text-white">Windows</span>
                 <SiteComponents.platform_badge status={:works} />
-                <span class="block text-white/70 text-sm mt-2">The original route: a launcher file that starts the client.</span>
+                <span class="block text-white/70 text-sm mt-2">
+                  The original route: a launcher file that starts the client.
+                </span>
               </a>
             </li>
             <li>
-              <a href="#platform-linux" data-platform="linux" class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]">
+              <a
+                href="#platform-linux"
+                data-platform="linux"
+                class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
+              >
                 <span class="text-lg font-bold text-white">Linux</span>
                 <SiteComponents.platform_badge status={:works} />
-                <span class="block text-white/70 text-sm mt-2">Runs through Proton with a launch script. Tested on one Arch Linux computer.</span>
+                <span class="block text-white/70 text-sm mt-2">
+                  Runs through Proton with a launch script. Tested on one Arch Linux computer.
+                </span>
               </a>
             </li>
             <li>
-              <a href="#platform-steam-deck" data-platform="steam-deck" class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]">
+              <a
+                href="#platform-steam-deck"
+                data-platform="steam-deck"
+                class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
+              >
                 <span class="text-lg font-bold text-white">Steam Deck</span>
                 <SiteComponents.platform_badge status={:draft} />
-                <span class="block text-white/70 text-sm mt-2">Our best guess, from the Linux steps. Nobody has run it yet.</span>
+                <span class="block text-white/70 text-sm mt-2">
+                  Our best guess, from the Linux steps. Nobody has run it yet.
+                </span>
               </a>
             </li>
             <li>
-              <a href="#platform-mac" data-platform="mac" class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]">
+              <a
+                href="#platform-mac"
+                data-platform="mac"
+                class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
+              >
                 <span class="text-lg font-bold text-white">Mac</span>
                 <SiteComponents.platform_badge status={:draft} />
-                <span class="block text-white/70 text-sm mt-2">A starting point for a Wine setup. Nobody has run it yet.</span>
+                <span class="block text-white/70 text-sm mt-2">
+                  A starting point for a Wine setup. Nobody has run it yet.
+                </span>
               </a>
             </li>
           </ul>
           <p class="text-white/50 text-sm mt-6 text-center">
-            <span class="text-white/70">Works</span>: we have run it ourselves.
-            <span class="text-white/70">Works, community-tested</span>: other players have run it too (none yet).
-            <span class="text-white/70">Draft, untested</span>: written down, but nobody has run it yet. Expect
+            <span class="text-white/70">Works</span>: we have run it ourselves. <span class="text-white/70">Works, community-tested</span>: other players have run it too (none yet). <span class="text-white/70">Draft, untested</span>: written down, but nobody has run it yet. Expect
             gaps, and tell us where it breaks.
           </p>
         </div>
-
-        <!-- Windows -->
+        
+<!-- Windows -->
         <div id="platform-windows" data-platform-guide="windows" class="mb-12 scroll-mt-24">
-          <h3 class="text-2xl font-bold text-white mb-2">Windows <SiteComponents.platform_badge status={:works} /></h3>
-          <p class="text-white/70 mb-6">The original route. The launcher, the Field Kit and the guide below are written for Windows.</p>
+          <h3 class="text-2xl font-bold text-white mb-2">
+            Windows <SiteComponents.platform_badge status={:works} />
+          </h3>
+          <p class="text-white/70 mb-6">
+            The original route. The launcher, the Field Kit and the guide below are written for Windows.
+          </p>
 
           <ol class="space-y-6 stagger-children">
             <!-- Step 1 -->
             <li class="card-gaming p-6">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-cyan)] shrink-0" aria-hidden="true">
+                <div
+                  class="w-12 h-12 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-cyan)] shrink-0"
+                  aria-hidden="true"
+                >
                   1
                 </div>
                 <div>
                   <h4 class="text-xl font-bold text-white mb-2">Install the client</h4>
                   <p class="text-white/70">
                     Install the WildStar client, build 16042, from a copy you own. The launcher below expects the
-                    default folder,
-                    <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar\Client64</code>.
+                    default folder, <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar\Client64</code>.
                   </p>
                 </div>
               </div>
             </li>
-
-            <!-- Step 2: the Field Kit -->
+            
+<!-- Step 2: the Field Kit -->
             <li class="card-gaming p-6">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-cyan)] shrink-0" aria-hidden="true">
+                <div
+                  class="w-12 h-12 rounded-full bg-[var(--gaming-cyan)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-cyan)] shrink-0"
+                  aria-hidden="true"
+                >
                   2
                 </div>
                 <div>
-                  <h4 class="text-xl font-bold text-white mb-2">Install the Field Kit <span class="ml-2 align-middle text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]">Optional</span></h4>
+                  <h4 class="text-xl font-bold text-white mb-2">
+                    Install the Field Kit
+                    <span class="ml-2 align-middle text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]">
+                      Optional
+                    </span>
+                  </h4>
                   <p class="text-white/70 mb-3">
-                    Optional, but recommended: you can play without it. The <strong class="text-white">Bezgelor Field Kit</strong> add-on lets you report a
-                    problem from the game and tells you when it's fixed, so every player helps make Bezgelor better.
-                    <a href="#field-kit" class="text-[var(--gaming-cyan)] hover:underline">Install steps below</a>.
+                    Optional, but recommended: you can play without it. The
+                    <strong class="text-white">Bezgelor Field Kit</strong>
+                    add-on lets you report a
+                    problem from the game and tells you when it's fixed, so every player helps make Bezgelor better. <a
+                      href="#field-kit"
+                      class="text-[var(--gaming-cyan)] hover:underline"
+                    >Install steps below</a>.
                   </p>
-                  <a href={~p"/downloads/field-kit.zip"}
-                     class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2">
+                  <a
+                    href={~p"/downloads/field-kit.zip"}
+                    class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2"
+                  >
                     <span aria-hidden="true">📥</span> Download the Field Kit
                   </a>
                 </div>
               </div>
             </li>
-
-            <!-- Step 3 -->
+            
+<!-- Step 3 -->
             <li class="card-gaming p-6">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--gaming-magenta)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-magenta)] shrink-0" aria-hidden="true">
+                <div
+                  class="w-12 h-12 rounded-full bg-[var(--gaming-magenta)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-magenta)] shrink-0"
+                  aria-hidden="true"
+                >
                   3
                 </div>
                 <div>
                   <h4 class="text-xl font-bold text-white mb-2">Create an account</h4>
                   <p class="text-white/70 mb-2">
-                    <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">Register for a free account</a>
+                    <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
+                      Register for a free account
+                    </a>
                     on this website. You use the same credentials to log into the game.
                   </p>
                 </div>
               </div>
             </li>
-
-            <!-- Step 4 -->
+            
+<!-- Step 4 -->
             <li class="card-gaming p-6">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--gaming-orange)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-orange)] shrink-0" aria-hidden="true">
+                <div
+                  class="w-12 h-12 rounded-full bg-[var(--gaming-orange)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-orange)] shrink-0"
+                  aria-hidden="true"
+                >
                   4
                 </div>
                 <div>
@@ -171,21 +230,29 @@
                   <p class="text-white/70 mb-3">
                     Download the <strong class="text-white">Bezgelor launcher</strong>, a small Windows batch file:
                   </p>
-                  <a href="https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
-                     download="Wildstar - Bezgelor.bat"
-                     class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-3">
+                  <a
+                    href="https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
+                    download="Wildstar - Bezgelor.bat"
+                    class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-3"
+                  >
                     <span aria-hidden="true">📥</span> Download Launcher
                   </a>
                   <p class="text-white/70 mb-2">
-                    Save it anywhere. It starts <code class="text-[var(--gaming-cyan)]">WildStar64.exe</code> through
-                    PowerShell, with <code class="text-[var(--gaming-cyan)]">-ExecutionPolicy Bypass</code> for that one
+                    Save it anywhere. It starts
+                    <code class="text-[var(--gaming-cyan)]">WildStar64.exe</code>
+                    through
+                    PowerShell, with
+                    <code class="text-[var(--gaming-cyan)]">-ExecutionPolicy Bypass</code>
+                    for that one
                     command, and points the client at the Bezgelor servers. You can open it in a text editor to read
                     exactly what it does.
                   </p>
                   <p class="text-white/70 mb-2">
                     If you installed the client somewhere else, change the
-                    <code class="text-[var(--gaming-cyan)]">cd /d</code> line at the top to your
-                    <code class="text-[var(--gaming-cyan)]">Client64</code> folder.
+                    <code class="text-[var(--gaming-cyan)]">cd /d</code>
+                    line at the top to your
+                    <code class="text-[var(--gaming-cyan)]">Client64</code>
+                    folder.
                   </p>
                   <p class="text-white/50 text-sm">
                     The server address is set in the file and will be updated when the public realm opens.
@@ -193,11 +260,14 @@
                 </div>
               </div>
             </li>
-
-            <!-- Step 5 -->
+            
+<!-- Step 5 -->
             <li class="card-gaming p-6">
               <div class="flex items-start gap-4">
-                <div class="w-12 h-12 rounded-full bg-[var(--gaming-green)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-green)] shrink-0" aria-hidden="true">
+                <div
+                  class="w-12 h-12 rounded-full bg-[var(--gaming-green)]/20 flex items-center justify-center text-xl font-bold text-[var(--gaming-green)] shrink-0"
+                  aria-hidden="true"
+                >
                   5
                 </div>
                 <div>
@@ -210,23 +280,29 @@
             </li>
           </ol>
         </div>
-
-        <!-- Linux -->
+        
+<!-- Linux -->
         <div id="platform-linux" data-platform-guide="linux" class="mb-12 scroll-mt-24">
-          <h3 class="text-2xl font-bold text-white mb-2">Linux <SiteComponents.platform_badge status={:works} /></h3>
+          <h3 class="text-2xl font-bold text-white mb-2">
+            Linux <SiteComponents.platform_badge status={:works} />
+          </h3>
           <p class="text-white/70 mb-6">
             The Windows client runs on Linux through Proton, a compatibility layer, and a launch script
             starts it against Bezgelor. We ran this on one Arch Linux computer with an Intel graphics card:
             log in, play, with working video and sound. Other computers and graphics cards are not tested yet.
-            The full recipe, with the commands for each part and what to do when something goes wrong, is in the
-            <a href={~p"/community/docs/linux-client"} class="text-[var(--gaming-cyan)] underline">Linux client guide</a>.
+            The full recipe, with the commands for each part and what to do when something goes wrong, is in the <a
+              href={~p"/community/docs/linux-client"}
+              class="text-[var(--gaming-cyan)] underline"
+            >Linux client guide</a>.
           </p>
 
           <ol class="space-y-6">
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">1. Create an account</h4>
               <p class="text-white/70">
-                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">Register for a free account</a>
+                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
+                  Register for a free account
+                </a>
                 on this website. You use the same credentials to log into the game.
               </p>
             </li>
@@ -234,12 +310,14 @@
               <h4 class="text-xl font-bold text-white mb-2">2. Have your own client</h4>
               <p class="text-white/70">
                 Use a copy of the WildStar client, build 16042, that you own. You need the folder that holds
-                <code class="text-[var(--gaming-cyan)]">Client64</code> (the Windows folder is
-                <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar</code>). Copy it to this computer.
+                <code class="text-[var(--gaming-cyan)]">Client64</code>
+                (the Windows folder is <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar</code>). Copy it to this computer.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">3. Install umu-launcher and the 32-bit graphics libraries</h4>
+              <h4 class="text-xl font-bold text-white mb-2">
+                3. Install umu-launcher and the 32-bit graphics libraries
+              </h4>
               <p class="text-white/70">
                 umu-launcher starts Proton for you. The game is a 32-bit program, so your system needs its 32-bit
                 graphics libraries too. Without them the game closes right after the user agreement. The guide
@@ -250,15 +328,24 @@
               <h4 class="text-xl font-bold text-white mb-2">4. Get the launch script</h4>
               <p class="text-white/70 mb-2">
                 Download the project from
-                <a href="https://github.com/jrimmer/bezgelor" class="text-[var(--gaming-cyan)] hover:underline" rel="noopener">GitHub</a>
-                (the Code button, Download ZIP) and open its <code class="text-[var(--gaming-cyan)]">tools/linux</code> folder.
+                <a
+                  href="https://github.com/jrimmer/bezgelor"
+                  class="text-[var(--gaming-cyan)] hover:underline"
+                  rel="noopener"
+                >
+                  GitHub
+                </a>
+                (the Code button, Download ZIP) and open its
+                <code class="text-[var(--gaming-cyan)]">tools/linux</code>
+                folder.
                 Keep the two files there together: the script and <code class="text-[var(--gaming-cyan)]">mkstart.py</code>.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">5. Start the game</h4>
               <p class="text-white/70 mb-3">
-                In a terminal, in the <code class="text-[var(--gaming-cyan)]">tools/linux</code> folder, type this, with
+                In a terminal, in the <code class="text-[var(--gaming-cyan)]">tools/linux</code>
+                folder, type this, with
                 the folder of your client in place of the example path:
               </p>
               <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
@@ -274,13 +361,18 @@
             </li>
           </ol>
         </div>
-
-        <!-- Steam Deck -->
+        
+<!-- Steam Deck -->
         <div id="platform-steam-deck" data-platform-guide="steam-deck" class="mb-12 scroll-mt-24">
-          <h3 class="text-2xl font-bold text-white mb-2">Steam Deck <SiteComponents.platform_badge status={:draft} /></h3>
+          <h3 class="text-2xl font-bold text-white mb-2">
+            Steam Deck <SiteComponents.platform_badge status={:draft} />
+          </h3>
           <p class="text-white/70 mb-6">
             A draft. Nobody has run Bezgelor on a Steam Deck yet. These steps are our best guess from the Linux
-            steps above; the <a href={~p"/community/docs/steam-deck"} class="text-[var(--gaming-cyan)] underline">Steam Deck guide</a>
+            steps above; the
+            <a href={~p"/community/docs/steam-deck"} class="text-[var(--gaming-cyan)] underline">
+              Steam Deck guide
+            </a>
             has the reasoning and a test sheet. Expect changes, and tell us where it breaks.
           </p>
 
@@ -288,19 +380,25 @@
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">1. Create an account</h4>
               <p class="text-white/70">
-                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">Register for a free account</a>
+                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
+                  Register for a free account
+                </a>
                 on this website.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">2. Put your client on the Deck</h4>
               <p class="text-white/70">
-                Copy your own WildStar client folder (the one with <code class="text-[var(--gaming-cyan)]">Client64</code> in it)
+                Copy your own WildStar client folder (the one with
+                <code class="text-[var(--gaming-cyan)]">Client64</code>
+                in it)
                 to the Deck, into a folder you can find again in Desktop Mode, such as your home folder.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">3. Open the terminal in Desktop Mode</h4>
+              <h4 class="text-xl font-bold text-white mb-2">
+                3. Open the terminal in Desktop Mode
+              </h4>
               <p class="text-white/70">
                 Press the Steam button, choose Power, then Switch to Desktop, and open Konsole. SteamOS keeps its
                 system files read-only, so nothing is installed into the system; the guide explains the launcher
@@ -308,9 +406,12 @@
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">4. Get the launch script and start the game</h4>
+              <h4 class="text-xl font-bold text-white mb-2">
+                4. Get the launch script and start the game
+              </h4>
               <p class="text-white/70 mb-3">
-                Get the <code class="text-[var(--gaming-cyan)]">tools/linux</code> folder from GitHub, as in the Linux steps,
+                Get the <code class="text-[var(--gaming-cyan)]">tools/linux</code>
+                folder from GitHub, as in the Linux steps,
                 then type the same command there, with your client folder in place of the example:
               </p>
               <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
@@ -324,13 +425,18 @@
             </li>
           </ol>
         </div>
-
-        <!-- Mac -->
+        
+<!-- Mac -->
         <div id="platform-mac" data-platform-guide="mac" class="mb-12 scroll-mt-24">
-          <h3 class="text-2xl font-bold text-white mb-2">Mac <SiteComponents.platform_badge status={:draft} /></h3>
+          <h3 class="text-2xl font-bold text-white mb-2">
+            Mac <SiteComponents.platform_badge status={:draft} />
+          </h3>
           <p class="text-white/70 mb-6">
             A draft. Nobody has run WildStar on a Mac with Bezgelor yet. The Linux script uses Proton, which is for
-            Linux, so a Mac runs the client in Wine instead. The <a href={~p"/community/docs/macos"} class="text-[var(--gaming-cyan)] underline">Mac guide</a>
+            Linux, so a Mac runs the client in Wine instead. The
+            <a href={~p"/community/docs/macos"} class="text-[var(--gaming-cyan)] underline">
+              Mac guide
+            </a>
             compares three paths, says which are open source, and has a test sheet.
           </p>
 
@@ -338,15 +444,21 @@
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">1. Create an account</h4>
               <p class="text-white/70">
-                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">Register for a free account</a>
+                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
+                  Register for a free account
+                </a>
                 on this website.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">2. Check your Mac and put your client in place</h4>
+              <h4 class="text-xl font-bold text-white mb-2">
+                2. Check your Mac and put your client in place
+              </h4>
               <p class="text-white/70">
                 Your chip (Apple or Intel) and your macOS version decide which path in the guide suits you. Copy your
-                WildStar client folder (the one with <code class="text-[var(--gaming-cyan)]">Client64</code> in it) to a
+                WildStar client folder (the one with
+                <code class="text-[var(--gaming-cyan)]">Client64</code>
+                in it) to a
                 folder such as <code class="text-[var(--gaming-cyan)]">~/WildStarClient</code>, not one that iCloud syncs.
               </p>
             </li>
@@ -361,7 +473,9 @@
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">4. Start the game with the script</h4>
               <p class="text-white/70 mb-3">
-                From a copy of the project's <code class="text-[var(--gaming-cyan)]">tools/macos</code> folder, run the script
+                From a copy of the project's
+                <code class="text-[var(--gaming-cyan)]">tools/macos</code>
+                folder, run the script
                 with the Wine you set up and your client folder, as the guide shows. The script makes sure the first word of
                 the command line is <code class="text-[var(--gaming-cyan)]">/auth</code>, which the Linux guide explains.
               </p>
@@ -369,42 +483,50 @@
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">5. Play, and tell us how it went</h4>
-              <p class="text-white/70">Log in with your Bezgelor account. The guide's test sheet lists what to try and what to report.</p>
+              <p class="text-white/70">
+                Log in with your Bezgelor account. The guide's test sheet lists what to try and what to report.
+              </p>
             </li>
           </ol>
         </div>
-
-        <!-- Tell us how it went -->
+        
+<!-- Tell us how it went -->
         <div id="tell-us" class="card-gaming p-6 text-center">
           <h3 class="text-xl font-bold text-white mb-2">Tell us how it went</h3>
           <p class="text-white/70">
             Did it work on your system, or did it break? In the game, use the Field Kit's Report a problem or type
-            <code class="text-[var(--gaming-cyan)]">/c bug</code> in chat. Or tell us on
+            <code class="text-[var(--gaming-cyan)]">/c bug</code>
+            in chat. Or tell us on
             <SiteComponents.contact_links class="text-[var(--gaming-cyan)] underline" bug={false} />.
           </p>
         </div>
       </div>
-
-      <!-- The Field Kit add-on (optional) -->
+      
+<!-- The Field Kit add-on (optional) -->
       <div id="field-kit" class="mb-12 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-8 text-center">
           <span class="text-glow-cyan">The Field Kit: help make Bezgelor better</span>
         </h2>
         <div class="card-gaming p-6">
           <p class="text-white/70 mb-3">
-            The <strong class="text-white">Bezgelor Field Kit</strong> is a small add-on for every player. Report a
+            The <strong class="text-white">Bezgelor Field Kit</strong>
+            is a small add-on for every player. Report a
             problem from a window in the game in a few clicks, prefilled with your quest and target. Ask why a quest
             step isn't working, see known issues for your quest, and get told when something you reported is fixed,
             so you can check it. Testers also get a panel to set up quests. It's optional: everything it does can be
             typed in chat too.
           </p>
-          <a href={~p"/downloads/field-kit.zip"}
-             class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-4">
+          <a
+            href={~p"/downloads/field-kit.zip"}
+            class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-4"
+          >
             <span aria-hidden="true">📥</span> Download the Field Kit
           </a>
           <p :if={@field_kit_sha256} class="text-white/50 text-sm mb-4 break-all">
             Version {@field_kit_version}. SHA-256 of the zip:
-            <code id="field-kit-sha256" class="text-[var(--gaming-cyan)]">{@field_kit_sha256}</code>
+            <code id="field-kit-sha256" class="text-[var(--gaming-cyan)]">
+              {@field_kit_sha256}
+            </code>
           </p>
           <p class="text-white/70 mb-3">
             The steps below are for Windows. The add-on is not tested on Linux, Steam Deck or Mac yet; there it
@@ -412,28 +534,36 @@
           </p>
           <ol class="list-decimal list-inside text-white/70 space-y-2 mb-3">
             <li>
-              Press Windows+R, type <code class="text-[var(--gaming-cyan)]">%APPDATA%\NCSOFT\WildStar</code>
-              and press Enter. Make a folder called <code class="text-[var(--gaming-cyan)]">Addons</code> there
+              Press Windows+R, type
+              <code class="text-[var(--gaming-cyan)]">%APPDATA%\NCSOFT\WildStar</code>
+              and press Enter. Make a folder called
+              <code class="text-[var(--gaming-cyan)]">Addons</code>
+              there
               if there isn't one.
             </li>
             <li>
-              Unzip the download into <code class="text-[var(--gaming-cyan)]">Addons</code>, so you have
-              <code class="text-[var(--gaming-cyan)]">Addons\BezgelorFieldKit\toc.xml</code>.
+              Unzip the download into <code class="text-[var(--gaming-cyan)]">Addons</code>, so you have <code class="text-[var(--gaming-cyan)]">Addons\BezgelorFieldKit\toc.xml</code>.
             </li>
             <li>Log in. The game loads it by itself; there is nothing to tick.</li>
-            <li>In the game, open it from the Interface Menu, with <code class="text-[var(--gaming-cyan)]">/fk</code>, or with Ctrl+Shift+F.</li>
+            <li>
+              In the game, open it from the Interface Menu, with <code class="text-[var(--gaming-cyan)]">/fk</code>, or with Ctrl+Shift+F.
+            </li>
           </ol>
           <p class="text-white/50 text-sm mb-2">
-            The <strong class="text-white/70">Addons</strong> entry in the options menu before you log in is greyed out on
+            The <strong class="text-white/70">Addons</strong>
+            entry in the options menu before you log in is greyed out on
             every server: the game only opens it once you are in the world (press Esc there).
           </p>
           <p class="text-white/50 text-sm">
-            More in the <a href={~p"/help/field-kit"} class="text-[var(--gaming-cyan)] hover:underline">Field Kit guide</a>.
+            More in the <a
+              href={~p"/help/field-kit"}
+              class="text-[var(--gaming-cyan)] hover:underline"
+            >Field Kit guide</a>.
           </p>
         </div>
       </div>
-
-      <!-- System Requirements -->
+      
+<!-- System Requirements -->
       <div id="requirements" class="mb-12 animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-8 text-center">
           <span class="text-glow-magenta">System Requirements</span>
@@ -445,8 +575,8 @@
           </p>
         </div>
       </div>
-
-      <!-- FAQ -->
+      
+<!-- FAQ -->
       <div id="faq" class="animate-on-scroll">
         <h2 class="text-3xl font-bold text-white mb-8 text-center">
           <span class="text-gradient-fire">FAQ</span>
@@ -471,7 +601,9 @@
           </div>
 
           <div class="card-gaming p-6">
-            <h3 class="text-lg font-bold text-white mb-2">Will my old characters be available?</h3>
+            <h3 class="text-lg font-bold text-white mb-2">
+              Will my old characters be available?
+            </h3>
             <p class="text-white/70">
               No, characters from the original WildStar servers cannot be transferred. You'll
               start fresh on Bezgelor.
@@ -482,7 +614,9 @@
             <h3 class="text-lg font-bold text-white mb-2">What content is available?</h3>
             <p class="text-white/70">
               The server is under active development. The
-              <a href="/community/docs/fidelity-map" class="text-[var(--gaming-cyan)] underline">fidelity map</a>
+              <a href="/community/docs/fidelity-map" class="text-[var(--gaming-cyan)] underline">
+                fidelity map
+              </a>
               rates every game system and zone and says what has been tested, and the
               <a href="/features" class="text-[var(--gaming-cyan)] underline">features</a>
               pages say what is built.
@@ -495,17 +629,32 @@
               Make sure you start the game with the Bezgelor launcher for your system (on Windows the launcher file,
               elsewhere the steps for your platform above), not WildStar64.exe directly, and that your firewall isn't
               blocking the game. For help, use
-              <SiteComponents.contact_links class="text-[var(--gaming-cyan)] underline" bug={false} />.
+              <SiteComponents.contact_links
+                class="text-[var(--gaming-cyan)] underline"
+                bug={false}
+              />.
             </p>
           </div>
 
           <div class="card-gaming p-6">
-            <h3 class="text-lg font-bold text-white mb-2">I found a bug. Where do I report it?</h3>
+            <h3 class="text-lg font-bold text-white mb-2">
+              I found a bug. Where do I report it?
+            </h3>
             <p class="text-white/70">
-              In the game, use the <a href="#field-kit" class="text-[var(--gaming-cyan)] underline">Field Kit</a>'s
-              Report a problem, or type <code class="text-[var(--gaming-cyan)]">/c bug</code> in chat and follow the
-              questions (<a href="/help/reporting-bugs" class="text-[var(--gaming-cyan)] underline">how it works</a>). Or open a
-              <a href="https://github.com/jrimmer/bezgelor/issues" class="text-[var(--gaming-cyan)] underline" rel="noopener">GitHub issue</a>.
+              In the game, use the <a
+                href="#field-kit"
+                class="text-[var(--gaming-cyan)] underline"
+              >Field Kit</a>'s
+              Report a problem, or type <code class="text-[var(--gaming-cyan)]">/c bug</code>
+              in chat and follow the
+              questions (<a
+                href="/help/reporting-bugs"
+                class="text-[var(--gaming-cyan)] underline"
+              >how it works</a>). Or open a <a
+                href="https://github.com/jrimmer/bezgelor/issues"
+                class="text-[var(--gaming-cyan)] underline"
+                rel="noopener"
+              >GitHub issue</a>.
             </p>
           </div>
 
@@ -513,7 +662,10 @@
             <h3 class="text-lg font-bold text-white mb-2">I forgot my password.</h3>
             <p class="text-white/70">
               There is no self-service reset yet. For now, ask via
-              <SiteComponents.contact_links class="text-[var(--gaming-cyan)] underline" bug={false} /> (never post your password).
+              <SiteComponents.contact_links
+                class="text-[var(--gaming-cyan)] underline"
+                bug={false}
+              /> (never post your password).
             </p>
           </div>
         </div>
