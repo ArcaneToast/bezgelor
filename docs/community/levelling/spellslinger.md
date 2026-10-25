@@ -6,29 +6,29 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 48 | 103 | 146 | 4.0 h |
+| Exile | 2 | 0 | — | 104 | 178 | 274 | 8.0 h |
 | Dominion | 1 | 0 | — | 28 | 93 | 169 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 8 s |
-| 4 | 14 min | 15 min |
-| 5 | 1 h 15 min | 48 min |
-| 6 | 1 h 32 min | 1 h 6 min |
-| 7 | 1 h 57 min | 1 h 23 min |
-| 8 | 2 h 37 min | 1 h 58 min |
-| 9 | 3 h 16 min | 2 h 34 min |
-| 10 | 3 h 36 min | 3 h 14 min |
+| 3 | 8 s | 8 s |
+| 4 | 11 min | 15 min |
+| 5 | 1 h 26 min | 48 min |
+| 6 | 1 h 42 min | 1 h 6 min |
+| 7 | 2 h 21 min | 1 h 23 min |
+| 8 | 3 h 10 min | 1 h 58 min |
+| 9 | 3 h 56 min | 2 h 34 min |
+| 10 | — | 3 h 14 min |
 
 ## What stopped it
 
-**Exile.** No heal to hand: 8 times. An objective would not count: 7 times (Shellshock!, Support Training: Healing, Moodoo Voodoo). A path mission would not finish: 3 times. Accept refused: 2 times (A Banner Day, Mining Opportunity). Turn in refused: 2 times (Fiery Distraction, A Fiery Escape). Event not finished: 1 time. No spawn: 1 time.
+**Exile.** An objective would not count: 7 times (Shellshock!, Support Training: Healing, Deadstar Annihilation). No live target: 4 times (quest 3487). A path mission would not finish: 3 times. Turn in refused: 3 times (Fiery Distraction, A Fiery Escape, Release the Hounds ). Accept refused: 1 time (Mining Opportunity). Event not finished: 1 time.
 
 **Dominion.** No heal to hand: 4 times. An objective would not count: 4 times (Seizing Control, Support Training: Healing, Unfortunate Force). No spawn: 3 times (quest 5698). A path mission would not finish: 3 times.
 
@@ -38,17 +38,16 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 2083 | 5% | 73061 |
-| Flame Burst | damage | 207 | 6% | 52283 |
-| Quick Draw - Impact Left | damage | 1198 | 6% | 39452 |
-| Charged Shot - C1 | damage | 310 | 7% | 28450 |
-| Ignite | damage | 1450 | 6% | 24944 |
-| Ignite - Final Tick | damage | 304 | 3% | 23573 |
-| Quick Draw - Impact Right | damage | 117 | 16% | 8848 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 3% | 5771 |
-| Quick Draw - Impact Left | damage | 61 | 10% | 4447 |
-| Charged Shot - C4 | damage | 2 | 0% | 852 |
-| Runic Healing | heal | 92 | 4% | 0 |
+| Quick Draw - Impact Right | damage | 1584 | 5% | 44834 |
+| Ignite - Final Tick | damage | 416 | 6% | 31832 |
+| Quick Draw - Impact Left | damage | 1029 | 5% | 29271 |
+| Ignite | damage | 1712 | 6% | 25505 |
+| Dual Fire - Attack | damage | 136 | 4% | 24851 |
+| Charged Shot - C1 | damage | 282 | 6% | 21692 |
+| Runic Healing | heal | 314 | 7% | 6329 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 6152 |
+| Flame Burst | damage | 12 | 8% | 1863 |
+| Dual Fire | heal | 33 | 9% | 152 |
 
 **Dominion**
 
@@ -68,6 +67,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 9 | 9 | 56 | 75 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 48 | 103 | 17 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 10 | 10 | 28 | 93 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 21 | 189 | 19 | [report](../test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
@@ -96,6 +96,12 @@ Totals across 2 runs of the current bot.
 
 | Blocker | Quest | Runs |
 |---|---|---:|
-| an objective would not count | Support Training: Healing | 2 |
+| an objective would not count | Support Training: Healing | 3 |
+| accept refused | Mining Opportunity | 2 |
+| an objective would not count | DRED Reckoning | 2 |
+| an objective would not count | He's the Brains | 2 |
+| an objective would not count | Shellshock! | 2 |
+| turn in refused | A Fiery Escape | 2 |
+| turn in refused | Fiery Distraction | 2 |
 
 [All classes and their leaderboards](../levelling.md)

@@ -2865,6 +2865,30 @@
       "blockers": 4,
       "issues": [],
       "report": "day-one-medic-strict-2026-10-24-dominion-human-4h-bot9b.json"
+    },
+    {
+      "date": "2026-10-24",
+      "commit": "fd69f22f",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14460.3,
+      "result": "stopped",
+      "final_level": 9,
+      "deaths": 56,
+      "quests_completed": 75,
+      "quests_attempted": 85,
+      "blockers": 16,
+      "issues": [
+        102,
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.json"
     }
   ]
 }

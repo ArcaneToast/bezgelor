@@ -124,7 +124,7 @@ The latest round of the current bot, class against class.
 | 3 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
 | 4 | Engineer | stopped at 10 | stopped at 12 | 47 | 208 |
 | 5 | Warrior | stopped at 10 | stopped at 11 | 65 | 206 |
-| 6 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
+| 6 | Spellslinger | stopped at 9 | stopped at 10 | 84 | 168 |
 
 ### Awards
 
@@ -132,7 +132,7 @@ The latest round of the current bot, class against class.
 * **Quest machine:** Medic (Exile), 139 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 182024 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md)
 * **Healer of the round:** Esper (Exile), 36639 healing done. [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md)
-* **Unluckiest:** Spellslinger (Exile), 48 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md)
+* **Unluckiest:** Spellslinger (Exile), 56 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md)
 
 ### Fun facts from the latest runs
 
@@ -140,9 +140,9 @@ The ability that hit the most times was Pulse Blast - Damage, with 5300 hits.
 The ability that did the most damage in total was Pulse Blast - Damage, with 348979 damage.
 The best critical-hit rate was Stalker, at 8% of 11704 hits.
 Eldan Protector won the most fights against the bots, 7 of them.
-The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
+The quest that took longest was The Protectors of Celestion, at 1 h 34 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1349 quests completed, 2540 creatures killed, 48.1 h played.
+Across these runs: 1321 quests completed, 2522 creatures killed, 48.1 h played.
 
 ## Levels 15–30
 
@@ -164,7 +164,7 @@ No runs yet: this band comes after the first release.
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
 
 <!-- levelling:generated:end -->
