@@ -3083,14 +3083,19 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # A use that moved nothing is tried again after this long, up to `@unit_misses` uses in a row; then
-  # the unit waits out its respawn period as a credited one does. The server records a unit as used
+  # the unit cools down (`@unit_cooldown_ms`) and is tried again, while the objective still needs
+  # units. The server records a unit as used
   # for an objective only when it credits it (`QuestLog.objective_update_by_unit/5`), so a press that
   # was interrupted, refused or answered nothing leaves the unit usable. Taken for used, one failed
   # press on each of the four Dominion cannons of "Shellshock!" (3487, 3/4), the single Grim Slave Pen
   # Generator of "Breakout" (4741, 0/1) and the three beacons of "Lost in the Fog" (5865, 0/3 and 1/3)
   # left nothing to press: the second and third attempts ended in 0 s (round of 2026-10-25).
   @unit_retry_ms 15_000
-  @unit_misses 2
+  @unit_misses 4
+  # After `@unit_misses` misses in a row a unit cools down for this long, not for its respawn
+  # period: a multi-unit objective ("Overload" 4489, four cannons) still needs the units that
+  # did credit to come round again, and a respawn period of minutes or hours strands it.
+  @unit_cooldown_ms 120_000
 
   @doc false
   # The used-unit record after a use (`previous`: the unit's record or nil): `{at, creature_id,
@@ -3108,9 +3113,13 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   @doc false
   # How long after its use the record keeps the unit from being used again: `reuse` (its respawn
-  # period, ms or :infinity) after a credited use or the last miss allowed, `@unit_retry_ms` before.
+  # period, ms or :infinity) after a credited use, `@unit_retry_ms` after a miss while the unit has
+  # attempts left, `@unit_cooldown_ms` once it has used them all.
   def used_window({_at, _cid, misses}, _reuse) when misses > 0 and misses < @unit_misses,
     do: @unit_retry_ms
+
+  def used_window({_at, _cid, misses}, _reuse) when misses >= @unit_misses,
+    do: @unit_cooldown_ms
 
   def used_window(_entry, reuse), do: reuse
 

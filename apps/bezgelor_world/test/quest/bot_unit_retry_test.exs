@@ -3,8 +3,8 @@ defmodule BezgelorWorld.DayOne.UnitRetryTest do
   The day-one bot's record of the units it used for an objective (`BezgelorWorld.DayOne.Bot.used_entry/4`
   and `used_window/2`): a credited use holds the unit for its respawn period, as the server's own record
   does; a use that moved nothing (an interrupted or refused press, a cast that hit nothing) holds it only
-  briefly, so the unit is tried again, and after the second miss in a row it waits out its respawn period
-  too. Also the verdict on a fight that did no damage (`futile_verdict/2`): only a fight in reach with
+  briefly, so the unit is tried again; after four misses in a row it cools down for two minutes, so a
+  multi-unit objective keeps the units that have not yet credited. Also the verdict on a fight that did no damage (`futile_verdict/2`): only a fight in reach with
   casts proves that the target can't be hurt.
   """
   use ExUnit.Case, async: true
@@ -28,12 +28,31 @@ defmodule BezgelorWorld.DayOne.UnitRetryTest do
       assert Bot.used_window(entry, @respawn) < 30_000
     end
 
-    test "a second miss in a row holds the unit for its respawn period" do
-      first = Bot.used_entry(nil, 26_417, false, 1_000)
-      second = Bot.used_entry(first, 26_417, false, 20_000)
+    # "Overload" (4489, four cannons): two of the four presses credited and two did not, so the
+    # old rule (wait out the respawn after the second miss) left the bot with nothing to press.
+    test "a unit keeps its attempts after a second and a third miss" do
+      second = Enum.reduce(1..2, nil, fn i, acc -> Bot.used_entry(acc, 11_251, false, i * 20_000) end)
+      third = Bot.used_entry(second, 11_251, false, 60_000)
 
-      assert second == {20_000, 26_417, 2}
-      assert Bot.used_window(second, @respawn) == @respawn
+      assert elem(third, 2) == 3
+      assert Bot.used_window(third, @respawn) == 15_000
+    end
+
+    test "after the fourth miss in a row a unit cools down for seconds, not its respawn period" do
+      fourth =
+        Enum.reduce(1..4, nil, fn i, acc -> Bot.used_entry(acc, 11_251, false, i * 20_000) end)
+
+      assert elem(fourth, 2) == 4
+      assert Bot.used_window(fourth, @respawn) == 120_000
+      assert Bot.used_window(fourth, :infinity) == 120_000
+    end
+
+    test "a unit that credits after a cool-down is held for its respawn period again" do
+      cooled = Enum.reduce(1..4, nil, fn i, acc -> Bot.used_entry(acc, 11_251, false, i * 20_000) end)
+      credited = Bot.used_entry(cooled, 11_251, true, 200_000)
+
+      assert credited == {200_000, 11_251, 0}
+      assert Bot.used_window(credited, @respawn) == @respawn
     end
 
     test "a credited use after a miss starts the count again" do
