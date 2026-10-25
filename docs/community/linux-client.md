@@ -5,10 +5,10 @@ This is a recipe for running your own, already installed WildStar client on Linu
 open-source pieces only (Proton-GE, Wine, DXVK, VKD3D). Nothing here ships or downloads the game: you need
 your own copy of the client files.
 
-Status: the client starts under Proton-GE and renders its first-run language and user agreement screen
-(checked on Arch with an Intel GPU, in a virtual display). Past that screen (login, character list, in
-world) is **not yet verified**; on a machine without the 32-bit libraries the client crashes right after
-the user agreement (see "The 32-bit libraries"); see "What is verified" below. Report what you find.
+Status: the client starts under Proton-GE, shows its first-run language and user agreement screen, and the
+game then starts with your server's address on its command line. The login screen, character list and
+world are **not yet verified**; see "What is verified" below. A machine without the 32-bit libraries
+crashes right after the user agreement (see "The 32-bit libraries"). Report what you find.
 
 ## What you need
 
@@ -51,8 +51,8 @@ language and shows the WildStar user agreement. That dialog is the game's own: r
 
 ### Without the script (Steam, Lutris, Heroic)
 
-Add `Client64/WildStar64.exe` as a non-Steam game, force a Proton-GE compatibility tool, and put the
-arguments above, with your server in place of `<server>`, in the launch options. Use a prefix of its own.
+Add `wildstar-start.exe` (see "Why the script does two unusual things") as a non-Steam game, force a
+Proton-GE compatibility tool, and use a prefix of its own with the install folder link described there.
 
 ## The 32-bit libraries
 
@@ -81,6 +81,37 @@ sudo pacman -S --needed lib32-glibc lib32-mesa lib32-vulkan-icd-loader lib32-vul
 Use `lib32-vulkan-radeon` for AMD, or `lib32-nvidia-utils` (matching your driver) for NVIDIA. Other
 distributions: the 32-bit ("i386", "multiarch") Mesa Vulkan driver package for your GPU. Check with
 `ls /lib/ld-linux.so.2`; the script refuses to start without it.
+
+## Why the script does two unusual things
+
+Both are needed because the client expects things Windows does and Wine does not. The symptoms below are
+what you get without them.
+
+**1. The client lives in `C:\Program Files (x86)\NCSOFT\WildStar`.** In the prefix, that folder is made a
+symlink to your real client folder (`$WILDSTAR_PREFIX/drive_c/Program Files (x86)/NCSOFT/WildStar`).
+`WildStar64.exe` is only a thin starter: if it does not find the client where Windows would, it starts the
+32-bit launcher, `Wildstar.exe`. That launcher copies the whole client (about 14 GB) into that folder, shows a
+news page that talks to the original service's servers (a black box under Wine) and never talks to yours.
+If you see a big copy or a launcher window with "Patching Complete" and a Play button, this is why. Delete
+a copied `Program Files (x86)/NCSOFT/WildStar` folder in the prefix and run the script again; it makes the link.
+
+**2. The command line has to start with `/auth`.** `WildStar64.exe` reads the first word of its command
+line as `/auth` (the retail launcher starts it with no program name in front). With the program name in
+front, which is what `start`, `cmd` and Wine's `start` all do, it starts the launcher again, and the
+launcher's own start of the game uses the original service's addresses. That game start then dies a second
+after "Auth: Using NCPlatform address 0.0.0.0:6600" with an access violation in `StsConnLib64.MT.dll`
+(in `Errors/WildStar64.*.txt`), because the original service's name does not resolve any more. So the
+script writes a tiny helper program, `wildstar-start.exe` (`tools/linux/mkstart.py`, no compiler needed), that
+calls CreateProcess with the command line exactly as given. The other command line pieces
+(`/authNc`, `/patcher`, ...) are as in the Windows connect file.
+
+If you add the client as a non-Steam game (below), you have to give it this same trick, for example by
+making `wildstar-start.exe` (run `python3 -I tools/linux/mkstart.py wildstar-start.exe
+'C:\Program Files (x86)\NCSOFT\WildStar\Client64\WildStar64.exe' '/auth <server> /authNc <server> /lang en
+/patcher <server> /SettingsKey WildStar /realmDataCenterId 9'`) the game to run.
+
+The graphics card the client log names ("AMD Radeon RX 6700 XT") is not your card: DXVK tells this game's
+Direct3D 9 layer a well-known card instead of yours. `vulkaninfo --summary` shows the real one.
 
 ## Known problems and fixes
 
@@ -114,9 +145,10 @@ Hyprland's headless backend did not work; Xvfb did.)
 
 * Verified: Proton-GE 11 under umu-launcher 1.4.4 starts `WildStar64.exe` with the arguments above, in a fresh
   prefix, and the client draws its first-run language and user agreement dialog.
-* Reproduced, with its cause found but the fix not yet confirmed: on the real machine and in a virtual
-  display the client dies right after "I accept" with the error above. The host had no 32-bit libraries
-  at all. Whether installing them gets the client to the login screen is still to be checked.
+* Verified with the 32-bit libraries installed: the launcher and the user agreement work, and the 64-bit game
+  starts with your server on its command line and creates its Direct3D 11 device through DXVK on an Intel
+  GPU (in a virtual display, where it then exits silently without drawing; a real display is still to be
+  checked).
 * Not verified: logging in, the character list, entering the world, movement, combat and telegraphs, the
   Lua UI, a long session, frame rate on a real GPU, Steam Deck, macOS (open-source Wine and DXVK over
   MoltenVK only).

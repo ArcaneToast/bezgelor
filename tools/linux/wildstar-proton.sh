@@ -51,6 +51,37 @@ export PROTONPATH=${PROTONPATH:-GE-Proton}
 export PROTON_LOG=${PROTON_LOG:-0} PROTON_LOG_DIR=$LOG_DIR
 [ -z "${DXVK_HUD:-}" ] || export DXVK_HUD
 
+# Two things the client needs that Windows gives it and Wine does not:
+#
+# 1. It runs from C:\Program Files (x86)\NCSOFT\WildStar. Started from any other folder it hands
+#    over to the 32-bit launcher (Wildstar.exe), which copies the whole client (about 14 GB) into
+#    that folder, shows a web view that talks to the original service, and starts the game with the
+#    original service's addresses instead of yours. So that folder is made a symlink to your client.
+# 2. Its command line must START with "/auth": the retail launcher starts it with no program name in
+#    front. Anything else as first word and WildStar64.exe starts the launcher instead (the same
+#    thing as in 1), and the launcher's own game start then dies at "Auth: Using NCPlatform address
+#    0.0.0.0:6600" because it cannot resolve the original service. Windows' start and Wine's start
+#    both put the program name first, so a tiny helper program (tools/linux/mkstart.py writes it, no
+#    compiler needed) calls CreateProcess with the exact command line.
+INSTALL_PARENT="$WINEPREFIX/drive_c/Program Files (x86)/NCSOFT"
+INSTALL_DIR="$INSTALL_PARENT/WildStar"
+REAL_CLIENT=$(cd "$CLIENT_DIR" && pwd -P)
+mkdir -p "$INSTALL_PARENT"
+if [ -L "$INSTALL_DIR" ]; then
+  [ "$(readlink -f "$INSTALL_DIR")" = "$REAL_CLIENT" ] || ln -sfn "$REAL_CLIENT" "$INSTALL_DIR"
+elif [ -e "$INSTALL_DIR" ]; then
+  echo "warning: $INSTALL_DIR is a real folder, not a link to your client; remove it (it is a copy)" >&2
+else
+  ln -s "$REAL_CLIENT" "$INSTALL_DIR"
+fi
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+STATE=${WILDSTAR_STATE_DIR:-$HOME/.local/share/bezgelor}
+mkdir -p "$STATE"
+CMDLINE="/auth $SERVER /authNc $SERVER /lang en /patcher $SERVER /SettingsKey WildStar /realmDataCenterId 9"
+[ $# -eq 0 ] || CMDLINE="$CMDLINE $*"
+python3 -I "$HERE/mkstart.py" "$STATE/wildstar-start.exe" \
+  'C:\Program Files (x86)\NCSOFT\WildStar\Client64\WildStar64.exe' "$CMDLINE"
+
 cd "$CLIENT_DIR/Client64"
-exec "$UMU" "$EXE" \
-  /auth "$SERVER" /authNc "$SERVER" /lang en /patcher "$SERVER" /SettingsKey WildStar /realmDataCenterId 9 "$@"
+exec "$UMU" "$STATE/wildstar-start.exe"
