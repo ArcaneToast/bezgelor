@@ -11,7 +11,7 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketReader
-  alias BezgelorWorld.{CreatureViewers, DesignedSpawns, Faction}
+  alias BezgelorWorld.{CombatCase, CreatureViewers, DesignedSpawns, Faction}
   alias BezgelorWorld.DayOne.Knowledge
   alias BezgelorWorld.Quest.{Foes, Info, MemoryStore, QuestLog}
   alias BezgelorWorld.Spell.Unit
@@ -246,6 +246,76 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
       assert {:ok, :killed, _} = Instance.damage_creature(zone, pyrius, guid, 1_000_000)
       assert objective_updated?(6591, 3)
     end
+
+    # bez-wcfo: the confrontation is an activation of Pyrius, which spends him for the activate
+    # objective; the kill that follows is still his, so the player keeps him in view and can hit him.
+    test "after the confrontation Pyrius stays in view, and a cast of the player's hits him", %{
+      zone: zone
+    } do
+      MemoryStore.save_quest(@character_id, %{
+        id: 6591,
+        state: 1,
+        flags: 2,
+        objectives: [1, 0, 0, 0],
+        reset: nil
+      })
+
+      [x, y, z] = pyrius_def().position
+      # A Dominion warrior three metres from him, facing him (Sword Strike, Spell4Base 35927).
+      player = %Entity{
+        guid: EntityId.player(@character_id),
+        type: :player,
+        name: "Tester",
+        level: 7,
+        position: {x + 3.0, y, z},
+        rotation: {yaw_toward({x + 3.0, y, z}, {x, y, z}), 0.0, 0.0},
+        health: 600,
+        max_health: 600
+      }
+
+      character = %{
+        id: @character_id,
+        class: 1,
+        race: 1,
+        level: 7,
+        total_xp: 8920,
+        faction_id: @dominion
+      }
+
+      conn = fake_connection()
+      :ok = Instance.enter(zone, player, character, conn)
+      guid = player.guid
+
+      [pyrius] =
+        for c <- Instance.creatures_in_range(zone, {x, y, z}, 5.0),
+            c.entity.creature_id == @pyrius,
+            do: c.entity.guid
+
+      CreatureViewers.add(pyrius, conn)
+
+      Instance.activate_unit(zone, guid, pyrius, :cast)
+      Process.sleep(Knowledge.activate_cast_time(@pyrius) + 300)
+
+      refute MapSet.member?(Instance.hidden_units(zone, guid), pyrius)
+      assert Instance.get_creature(zone, pyrius).entity.faction == Foes.turned_faction()
+
+      health = Instance.get_creature(zone, pyrius).entity.health
+
+      Instance.cast_spell(zone, guid, %{
+        spell4_base_id: 35_927,
+        target_id: pyrius,
+        client_cast_id: 1
+      })
+
+      CombatCase.eventually(
+        fn -> Instance.get_creature(zone, pyrius).entity.health < health end,
+        5_000,
+        "the cast did not hit Pyrius after the confrontation"
+      )
+    end
+
+    # Forward is (-sin yaw, -cos yaw) (Spell.Summons): the yaw that faces `to` from `from`.
+    defp yaw_toward({fx, _, fz}, {tx, _, tz}), do: :math.atan2(-(tx - fx), -(tz - fz))
 
     defp objective_updated?(quest_id, index) do
       receive do
