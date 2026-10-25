@@ -192,14 +192,16 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       file: "levelling/spellslinger.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the spellslinger: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the spellslinger: its latest results, its abilities and what stops it."
     },
     %{
       slug: "levelling-stalker",
       file: "levelling/stalker.md",
       group: :testing,
       series: :levelling,
-      summary: "Every day-one run of the stalker: its latest results, its abilities and what stops it."
+      summary:
+        "Every day-one run of the stalker: its latest results, its abilities and what stops it."
     },
     %{
       slug: "self-hosting",
