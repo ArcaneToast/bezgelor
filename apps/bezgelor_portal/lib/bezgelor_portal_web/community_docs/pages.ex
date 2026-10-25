@@ -27,6 +27,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
         "What has and has not been tested for release 1.0: the levelling lanes against the release bar, the open known issues, the status of each platform, and how to help test."
     },
     %{
+      slug: "coverage-matrix",
+      file: "coverage-matrix.md",
+      group: :testing,
+      nav: "Coverage matrix",
+      summary:
+        "Every quest on the 1 to 15 path against every class and faction: which test runs have completed it, which found a blocker, and which have not reached it."
+    },
+    %{
       slug: "architecture",
       file: "architecture/README.md",
       group: :built,
