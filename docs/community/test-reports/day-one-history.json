@@ -2642,6 +2642,30 @@
         158
       ],
       "report": "day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.json"
+    },
+    {
+      "date": "2026-10-24",
+      "commit": "973098ef",
+      "class": "engineer",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14407.0,
+      "result": "stopped",
+      "final_level": 10,
+      "deaths": 32,
+      "quests_completed": 98,
+      "quests_attempted": 107,
+      "blockers": 16,
+      "issues": [
+        102,
+        158,
+        178
+      ],
+      "report": "day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.json"
     }
   ]
 }

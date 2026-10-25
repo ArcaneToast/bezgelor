@@ -122,15 +122,15 @@ The latest round of the current bot, class against class.
 | 1 | Stalker | not run yet | stopped at 12 | 8 | 126 |
 | 2 | Medic | stopped at 12 | stopped at 12 | 25 | 269 |
 | 3 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
-| 4 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
-| 5 | Engineer | not run yet | not run yet | — | — |
+| 4 | Engineer | stopped at 10 | not run yet | 32 | 98 |
+| 5 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
 | 6 | Esper | not run yet | not run yet | — | — |
 
 ### Awards
 
 * **Most kills:** Stalker (Dominion), 291 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
 * **Quest machine:** Medic (Exile), 138 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
-* **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 158262 damage. [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Hardest hitter:** Engineer (Exile), Pulse Blast - Damage, 166955 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Healer of the round:** Medic (Exile), 13089 healing done. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Unluckiest:** Spellslinger (Exile), 48 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md)
 
@@ -139,10 +139,10 @@ The latest round of the current bot, class against class.
 The ability that hit the most times was Quick Draw - Impact Right, with 4316 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 295012 damage.
 The best critical-hit rate was Medic, at 6% of 8569 hits.
-Malfunctioning Security Construct won the most fights against the bots, 4 of them.
+Dominion Ultrabot won the most fights against the bots, 5 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 3 to 4 in 10 min.
-Across these runs: 811 quests completed, 1453 creatures killed, 28.1 h played.
+Across these runs: 909 quests completed, 1605 creatures killed, 32.1 h played.
 
 ## Levels 15–30
 
@@ -161,7 +161,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
