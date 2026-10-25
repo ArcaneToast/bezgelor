@@ -18,6 +18,8 @@ The first part of the release bar for 1.0 is "1 to 15, period": every class of b
 
 As a check on the derivation, 2942 of the 2963 quests the runs completed (counted once per class and faction) are on the path of their class and faction.
 
+**The gear.** A run is made with one of two gear modes, shown in the table of runs. A cell completed by a run with `levelling` gear (the character plays with the gear the game gives it) means the quest is doable at its level. A cell completed by a run with `overkill` gear (the character cannot be stopped by the creatures, and nothing the quest asks of the player is skipped) means only that the mechanic works; it says nothing about the level. Runs that predate the mode are `levelling`. The totals count both alike; the levelling pages count only `levelling` runs.
+
 **The evidence.** Only strict-mode runs count: a new character played from its starting zone through the real protocol. A completed quest is one the server reported as completed. Reports of drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot revision and date.
 
 ## Totals
@@ -57,111 +59,111 @@ By class and faction:
 
 Only runs that completed a quest of the path, or were blocked on one, are listed. A run that is not published yet is marked; its report will be published with the next round.
 
-| Run | Date | Commit | Bot revision | Class | Faction | Result | Report |
-|---:|---|---|---:|---|---|---|---|
-| 1 | 2026-10-13 | `316a4a4d` | - | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md) |
-| 2 | 2026-10-13 | `316a4a4d` | - | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-13-waveb-strict-2h.md) |
-| 3 | 2026-10-13 | `316a4a4d` | - | Medic | Exile | reached_target | [report](test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
-| 4 | 2026-10-13 | `316a4a4d` | - | Spellslinger | Exile | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-13-waveb-strict-2h.md) |
-| 5 | 2026-10-13 | `316a4a4d` | - | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-13-waveb-strict-2h.md) |
-| 6 | 2026-10-13 | `316a4a4d` | - | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-13-waveb-strict-2h.md) |
-| 7 | 2026-10-14 | `c6c33b79` | - | Engineer | Dominion | stopped | [report](test-reports/day-one-engineer-strict-2026-10-14-dominion-mechari-2h-npe-stalled.md) |
-| 8 | 2026-10-14 | `bf570185` | - | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-14-exile-rerun-2h.md) |
-| 9 | 2026-10-14 | `482a3a49` | - | Esper | Exile | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-aurin-2h-head.md) |
-| 10 | 2026-10-14 | `194fb8c8` | - | Esper | Exile | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-exile-aurin-50min.md) |
-| 11 | 2026-10-14 | `ace437ff` | - | Esper | Exile | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-exile-rerun-2h-main.md) |
-| 12 | 2026-10-14 | `11203e63` | - | Medic | Exile | stopped | [report](test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
-| 13 | 2026-10-14 | `194fb8c8` | - | Stalker | Dominion | stopped | [report](test-reports/day-one-stalker-strict-2026-10-14-dominion-draken-50min.md) |
-| 14 | 2026-10-14 | `11203e63` | - | Stalker | Exile | stopped | [report](test-reports/day-one-stalker-strict-2026-10-14-exile-rerun-2h-main.md) |
-| 15 | 2026-10-14 | `c6c33b79` | - | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-14-dominion-mechari-2h-npe-stalled.md) |
-| 16 | 2026-10-14 | `bf570185` | - | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-14-exile-rerun-2h.md) |
-| 17 | 2026-10-15 | `0246e730` | - | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-15-dominion-mechari-4h-main.md) |
-| 18 | 2026-10-16 | `001bed21` | - | Engineer | Dominion | stopped | [report](test-reports/day-one-engineer-strict-2026-10-16-dominion-mechari-4h-main.md) |
-| 19 | 2026-10-16 | `001bed21` | - | Engineer | Exile | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-16-exile-4h-main.md) |
-| 20 | 2026-10-17 | `ef304ed4` | - | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-17-dominion-mechari-4h-main.md) |
-| 21 | 2026-10-17 | `27912f63` | - | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-17-exile-4h-main.md) |
-| 22 | 2026-10-17 | `514d61e1` | - | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
-| 23 | 2026-10-17 | `4e15f7c8` | - | Stalker | Dominion | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-17-dominion-human-4h-main.md) |
-| 24 | 2026-10-19 | `cfbf50ec` | - | Engineer | Dominion | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
-| 25 | 2026-10-19 | `cfbf50ec` | 1 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
-| 26 | 2026-10-19 | `cfbf50ec` | 1 | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-main.md) |
-| 27 | 2026-10-19 | `cfbf50ec` | 1 | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
-| 28 | 2026-10-19 | `cfbf50ec` | 1 | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
-| 29 | 2026-10-19 | `cfbf50ec` | 1 | Medic | Exile | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
-| 30 | 2026-10-19 | `cfbf50ec` | 1 | Spellslinger | Dominion | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md) |
-| 31 | 2026-10-19 | `cfbf50ec` | 1 | Spellslinger | Exile | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
-| 32 | 2026-10-19 | `cfbf50ec` | 1 | Stalker | Dominion | stopped | [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md) |
-| 33 | 2026-10-19 | `cfbf50ec` | 1 | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md) |
-| 34 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
-| 35 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
-| 36 | 2026-10-19 | `eb46f339` | 2 | Engineer | Dominion | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 37 | 2026-10-19 | `eb46f339` | 2 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 38 | 2026-10-19 | `eb46f339` | 2 | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 39 | 2026-10-19 | `eb46f339` | 2 | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 40 | 2026-10-19 | `eb46f339` | 2 | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 41 | 2026-10-19 | `eb46f339` | 2 | Spellslinger | Dominion | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 42 | 2026-10-19 | `eb46f339` | 2 | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 43 | 2026-10-19 | `eb46f339` | 2 | Warrior | Exile | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 44 | 2026-10-20 | `9aae214e` | 2 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 45 | 2026-10-20 | `9aae214e` | 2 | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 46 | 2026-10-20 | `9aae214e` | 2 | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 47 | 2026-10-20 | `9aae214e` | 2 | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 48 | 2026-10-20 | `9aae214e` | 2 | Medic | Exile | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 49 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Dominion | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 50 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Exile | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 51 | 2026-10-20 | `c6d8bd51` | 2 | Spellslinger | Exile | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 52 | 2026-10-20 | `9aae214e` | 2 | Stalker | Dominion | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 53 | 2026-10-20 | `9aae214e` | 2 | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 54 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Dominion | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
-| 55 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 56 | 2026-10-20 | `c6d8bd51` | 3 | Spellslinger | Dominion | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
-| 57 | 2026-10-20 | `c6d8bd51` | 3 | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 58 | 2026-10-21 | `25273619` | 3 | Medic | Dominion | stopped | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
-| 59 | 2026-10-22 | `57a78aa2` | 5 | Engineer | Dominion | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 60 | 2026-10-22 | `827d6e66` | 5 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 61 | 2026-10-22 | `57a78aa2` | 5 | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 62 | 2026-10-22 | `827d6e66` | 5 | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 63 | 2026-10-22 | `827d6e66` | 5 | Medic | Exile | reached_target | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 64 | 2026-10-22 | `57a78aa2` | 5 | Spellslinger | Dominion | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 65 | 2026-10-22 | `827d6e66` | 5 | Spellslinger | Exile | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 66 | 2026-10-22 | `57a78aa2` | 5 | Stalker | Dominion | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 67 | 2026-10-22 | `827d6e66` | 5 | Stalker | Exile | stopped | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 68 | 2026-10-22 | `827d6e66` | 5 | Warrior | Dominion | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 69 | 2026-10-22 | `827d6e66` | 5 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 70 | 2026-10-23 | `33a035f8` | 6 | Engineer | Dominion | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 71 | 2026-10-23 | `33a035f8` | 6 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 72 | 2026-10-23 | `33a035f8` | 6 | Esper | Dominion | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 73 | 2026-10-23 | `33a035f8` | 6 | Esper | Exile | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 74 | 2026-10-23 | `33a035f8` | 6 | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 75 | 2026-10-23 | `33a035f8` | 6 | Medic | Exile | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 76 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Dominion | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 77 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Exile | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 78 | 2026-10-23 | `33a035f8` | 6 | Stalker | Dominion | stopped | [report](test-reports/day-one-stalker-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 79 | 2026-10-23 | `33a035f8` | 6 | Stalker | Exile | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 80 | 2026-10-23 | `33a035f8` | 6 | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 81 | 2026-10-23 | `33a035f8` | 6 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 82 | 2026-10-24 | `973098ef` | 9 | Engineer | Dominion | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 83 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Dominion | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| 84 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Exile | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 85 | 2026-10-24 | `973098ef` | 9 | Esper | Dominion | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 86 | 2026-10-24 | `973098ef` | 9 | Esper | Exile | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 87 | 2026-10-24 | `973098ef` | 9 | Medic | Exile | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 88 | 2026-10-24 | `fd69f22f` | 9 | Medic | Exile | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 89 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Dominion | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 90 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Dominion | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| 91 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Exile | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 92 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Exile | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 93 | 2026-10-24 | `973098ef` | 9 | Stalker | Exile | stopped | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 94 | 2026-10-24 | `973098ef` | 9 | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 95 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Dominion | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| 96 | 2026-10-24 | `973098ef` | 9 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 97 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Exile | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 98 | 2026-10-25 | `faa6bcee` | 11 | Medic | Dominion | reached_target | [report](test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md) |
-| 99 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Dominion | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md) |
-| 100 | 2026-10-25 | `faa6bcee` | 11 | Engineer | Exile | reached_target | not yet published |
-| 101 | 2026-10-25 | `faa6bcee` | 11 | Esper | Exile | reached_target | not yet published |
-| 102 | 2026-10-25 | `faa6bcee` | 11 | Medic | Exile | reached_target | not yet published |
-| 103 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Exile | reached_target | not yet published |
+| Run | Date | Commit | Bot revision | Class | Faction | Gear | Result | Report |
+|---:|---|---|---:|---|---|---|---|---|
+| 1 | 2026-10-13 | `316a4a4d` | - | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md) |
+| 2 | 2026-10-13 | `316a4a4d` | - | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-13-waveb-strict-2h.md) |
+| 3 | 2026-10-13 | `316a4a4d` | - | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
+| 4 | 2026-10-13 | `316a4a4d` | - | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-13-waveb-strict-2h.md) |
+| 5 | 2026-10-13 | `316a4a4d` | - | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-13-waveb-strict-2h.md) |
+| 6 | 2026-10-13 | `316a4a4d` | - | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-13-waveb-strict-2h.md) |
+| 7 | 2026-10-14 | `c6c33b79` | - | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-14-dominion-mechari-2h-npe-stalled.md) |
+| 8 | 2026-10-14 | `bf570185` | - | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-14-exile-rerun-2h.md) |
+| 9 | 2026-10-14 | `482a3a49` | - | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-aurin-2h-head.md) |
+| 10 | 2026-10-14 | `194fb8c8` | - | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-exile-aurin-50min.md) |
+| 11 | 2026-10-14 | `ace437ff` | - | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-14-exile-rerun-2h-main.md) |
+| 12 | 2026-10-14 | `11203e63` | - | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
+| 13 | 2026-10-14 | `194fb8c8` | - | Stalker | Dominion | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-14-dominion-draken-50min.md) |
+| 14 | 2026-10-14 | `11203e63` | - | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-14-exile-rerun-2h-main.md) |
+| 15 | 2026-10-14 | `c6c33b79` | - | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-14-dominion-mechari-2h-npe-stalled.md) |
+| 16 | 2026-10-14 | `bf570185` | - | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-14-exile-rerun-2h.md) |
+| 17 | 2026-10-15 | `0246e730` | - | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-15-dominion-mechari-4h-main.md) |
+| 18 | 2026-10-16 | `001bed21` | - | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-16-dominion-mechari-4h-main.md) |
+| 19 | 2026-10-16 | `001bed21` | - | Engineer | Exile | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-16-exile-4h-main.md) |
+| 20 | 2026-10-17 | `ef304ed4` | - | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-17-dominion-mechari-4h-main.md) |
+| 21 | 2026-10-17 | `27912f63` | - | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-17-exile-4h-main.md) |
+| 22 | 2026-10-17 | `514d61e1` | - | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-17-dominion-mechari-4h-main.md) |
+| 23 | 2026-10-17 | `4e15f7c8` | - | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-17-dominion-human-4h-main.md) |
+| 24 | 2026-10-19 | `cfbf50ec` | - | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-main.md) |
+| 25 | 2026-10-19 | `cfbf50ec` | 1 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-main.md) |
+| 26 | 2026-10-19 | `cfbf50ec` | 1 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-main.md) |
+| 27 | 2026-10-19 | `cfbf50ec` | 1 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-main.md) |
+| 28 | 2026-10-19 | `cfbf50ec` | 1 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-main.md) |
+| 29 | 2026-10-19 | `cfbf50ec` | 1 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-exile-human-4h-main.md) |
+| 30 | 2026-10-19 | `cfbf50ec` | 1 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-main.md) |
+| 31 | 2026-10-19 | `cfbf50ec` | 1 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-exile-human-4h-main.md) |
+| 32 | 2026-10-19 | `cfbf50ec` | 1 | Stalker | Dominion | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-19-dominion-human-4h-main.md) |
+| 33 | 2026-10-19 | `cfbf50ec` | 1 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-main.md) |
+| 34 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
+| 35 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
+| 36 | 2026-10-19 | `eb46f339` | 2 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 37 | 2026-10-19 | `eb46f339` | 2 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 38 | 2026-10-19 | `eb46f339` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 39 | 2026-10-19 | `eb46f339` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 40 | 2026-10-19 | `eb46f339` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 41 | 2026-10-19 | `eb46f339` | 2 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 42 | 2026-10-19 | `eb46f339` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 43 | 2026-10-19 | `eb46f339` | 2 | Warrior | Exile | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 44 | 2026-10-20 | `9aae214e` | 2 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 45 | 2026-10-20 | `9aae214e` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 46 | 2026-10-20 | `9aae214e` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 47 | 2026-10-20 | `9aae214e` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 48 | 2026-10-20 | `9aae214e` | 2 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 49 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 50 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 51 | 2026-10-20 | `c6d8bd51` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 52 | 2026-10-20 | `9aae214e` | 2 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 53 | 2026-10-20 | `9aae214e` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 54 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
+| 55 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 56 | 2026-10-20 | `c6d8bd51` | 3 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
+| 57 | 2026-10-20 | `c6d8bd51` | 3 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 58 | 2026-10-21 | `25273619` | 3 | Medic | Dominion | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
+| 59 | 2026-10-22 | `57a78aa2` | 5 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 60 | 2026-10-22 | `827d6e66` | 5 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 61 | 2026-10-22 | `57a78aa2` | 5 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 62 | 2026-10-22 | `827d6e66` | 5 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 63 | 2026-10-22 | `827d6e66` | 5 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 64 | 2026-10-22 | `57a78aa2` | 5 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 65 | 2026-10-22 | `827d6e66` | 5 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 66 | 2026-10-22 | `57a78aa2` | 5 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 67 | 2026-10-22 | `827d6e66` | 5 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 68 | 2026-10-22 | `827d6e66` | 5 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 69 | 2026-10-22 | `827d6e66` | 5 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 70 | 2026-10-23 | `33a035f8` | 6 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 71 | 2026-10-23 | `33a035f8` | 6 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 72 | 2026-10-23 | `33a035f8` | 6 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 73 | 2026-10-23 | `33a035f8` | 6 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 74 | 2026-10-23 | `33a035f8` | 6 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 75 | 2026-10-23 | `33a035f8` | 6 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 76 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 77 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 78 | 2026-10-23 | `33a035f8` | 6 | Stalker | Dominion | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 79 | 2026-10-23 | `33a035f8` | 6 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 80 | 2026-10-23 | `33a035f8` | 6 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 81 | 2026-10-23 | `33a035f8` | 6 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 82 | 2026-10-24 | `973098ef` | 9 | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 83 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| 84 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 85 | 2026-10-24 | `973098ef` | 9 | Esper | Dominion | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 86 | 2026-10-24 | `973098ef` | 9 | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 87 | 2026-10-24 | `973098ef` | 9 | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 88 | 2026-10-24 | `fd69f22f` | 9 | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 89 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 90 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| 91 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 92 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 93 | 2026-10-24 | `973098ef` | 9 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 94 | 2026-10-24 | `973098ef` | 9 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 95 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| 96 | 2026-10-24 | `973098ef` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 97 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 98 | 2026-10-25 | `faa6bcee` | 11 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md) |
+| 99 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md) |
+| 100 | 2026-10-25 | `faa6bcee` | 11 | Engineer | Exile | levelling | reached_target | not yet published |
+| 101 | 2026-10-25 | `faa6bcee` | 11 | Esper | Exile | levelling | reached_target | not yet published |
+| 102 | 2026-10-25 | `faa6bcee` | 11 | Medic | Exile | levelling | reached_target | not yet published |
+| 103 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Exile | levelling | reached_target | not yet published |
 
 ## What blocked the quests
 
