@@ -5,10 +5,10 @@ This is a recipe for running your own, already installed WildStar client on Linu
 open-source pieces only (Proton-GE, Wine, DXVK, VKD3D). Nothing here ships or downloads the game: you need
 your own copy of the client files.
 
-Status: the client starts under Proton-GE, shows its first-run language and user agreement screen, and the
-game then starts with your server's address on its command line. The login screen, character list and
-world are **not yet verified**; see "What is verified" below. A machine without the 32-bit libraries
-crashes right after the user agreement (see "The 32-bit libraries"). Report what you find.
+Status: **works.** On 2026-10-24 the client ran through this recipe on an Intel Iris Xe laptop (Arch/Omarchy,
+Hyprland, Proton-GE 11 through umu-launcher), logged in to a Bezgelor server and played with working video,
+sound and graphics. A machine without the 32-bit libraries crashes right after the user agreement (see "The 32-bit
+libraries"). See "What is verified" below for what has and has not been checked. Report what you find.
 
 ## What you need
 
@@ -149,6 +149,8 @@ Hyprland's headless backend did not work; Xvfb did.)
   starts with your server on its command line and creates its Direct3D 11 device through DXVK on an Intel
   GPU (in a virtual display, where it then exits silently without drawing; a real display is still to be
   checked).
-* Not verified: logging in, the character list, entering the world, movement, combat and telegraphs, the
-  Lua UI, a long session, frame rate on a real GPU, Steam Deck, macOS (open-source Wine and DXVK over
-  MoltenVK only).
+* Verified on a real display (Intel Iris Xe, Hyprland on Wayland through XWayland): the game starts with your
+  server on its command line, the login works, and play had working video, sound and graphics, with no
+  stutter noticed.
+* Not verified: a long session, measured frame rates, combat and telegraphs in detail, other GPUs (AMD, NVIDIA),
+  Steam Deck, macOS (open-source Wine and DXVK over MoltenVK only).

@@ -18,6 +18,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - On the testing server the store has a Play to Win section of joke offers at silly prices, and testers can give themselves coins with /c store coins.
 - The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.
 - The testing server is now called Arboria in the server list.
+- The WildStar client now runs on Linux through Proton, with a written recipe and a launch script: log in, play, with working video and sound.
 - The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.
 - The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.
 - In By Leaps and Bounds, Shoveljaw Boulderbacks and Crushers drop Pure Loftite Fragments too, as well as the loftite crystals you jump through.
