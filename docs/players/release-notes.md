@@ -28,7 +28,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - In the Tradeskill Hub's first gathering missions, equipping your new pickaxe, chainsaw or relic blaster now ticks off the Equip step, also if you equipped it before taking the mission, so the mission can be handed in.
 - A quest you took with full bags and never got its quest item for, such as the grenades of Fiery Vengeance or the railgun of Up, Up, and Away, now gives you that item as soon as you make room in your bags or move to another zone.
 - In By Leaps and Bounds, Shoveljaw Boulderbacks and Crushers drop Pure Loftite Fragments too, as well as the loftite crystals you jump through.
-- Health comes back out of combat again near creatures that cannot reach you: a creature that has neither hit you nor been hit by you for 10 seconds gives up and goes home, and you leave combat.
+- Health comes back out of combat again near creatures that cannot reach you: a creature that is stuck and cannot reach you lets go after 10 seconds and goes home. One that is chasing you keeps chasing.
 
 ### Field Kit 1.1.12
 

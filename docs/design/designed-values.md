@@ -884,7 +884,16 @@ Within each area the most gameplay-relevant entries come first.
   nothing has passed between them for 10 s: no swing of its own at the player
   (or scripted cast phase while the player is its target), no hit of its landing
   on the player, and no damage, deflected attack, heal threat or threat aura from
-  the player (or the player's pet). With no one left on the list it evades as on
+  the player (or the player's pet), and, for the player it is fighting, no progress
+  toward them: a creature that has run 1 m or more toward its target since it last
+  did (`progress/4`) is getting somewhere, and that counts as an exchange. So a
+  creature chasing a player who runs from it, or round it, keeps the player until the
+  leash (40 m from where the fight began) or another rule ends the chase, as retail
+  creatures chased until they leashed; one that stands on the spot (below a player on
+  a ledge more than 3 m above it, rooted, tethered, at its closest with the terrain
+  in the way, beside its target with no attack) gives the player up 10 s after the
+  last time it got anywhere. Only its target: a player who tagged it while it fights
+  someone else still drops off after 10 s. With no one left on the list it evades as on
   leash. A crowd-controlled creature keeps the same list (players gone, dead or
   out of view drop off) instead of freezing it; a timed crowd control stops the
   clock (a Moment of Opportunity's 15 s Disable is the players' window), one with
@@ -901,9 +910,13 @@ Within each area the most gameplay-relevant entries come first.
   Node, a harvest node whose model has an auto-attack, hit by a cleave) kept the player
   in combat, with no out-of-combat regeneration, for as long as the player stayed
   within the 200 m view range: the levelling bots' 90 s rests gained nothing, for
-  hours (warrior and spellslinger Dominion, Exile warrior, 2026-10-24). Where:
-  `zone/creature_combat.ex` `@threat_timeout_ms`, `touch/3`, `held_tick/3`;
-  `zone/creatures.ex` `fights?/1`. Status: designed, to tune.
+  hours (warrior and spellslinger Dominion, Exile warrior, 2026-10-24). The first
+  version (same day) counted only blows and casts, so a player who ran from a creature
+  that had not yet swung shook it off after 10 s, an easier escape than retail's;
+  progress toward the target was added for that. The 1 m step and the toward-the-target
+  test are ours. Where: `zone/creature_combat.ex` `@threat_timeout_ms`,
+  `@progress_step`, `touch/3`, `progress/4`, `held_tick/3`; `zone/creatures.ex`
+  `fights?/1`. Status: designed, to tune.
 - **Minimum attack interval: 2500 ms**, alternating attacks #1 and #2 (the
   "#2" is found by description). Basis: at the auto-attack's 1.5 s global
   cooldown, swings went missing in the client (2026-10-10 test). Where:

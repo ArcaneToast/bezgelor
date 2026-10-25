@@ -112,6 +112,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     creature_state
     |> Map.put(:leash_position, position)
+    |> Map.put(:progress_mark, position)
     |> Map.put(:announced_target, nil)
     |> Map.put(:profile, profile(creature_state))
   end
@@ -293,14 +294,21 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Threat timeout (designed, docs/design/designed-values.md, Combat: creatures). Retail creatures
   # also gave up a fight that went nowhere: the client's UnitEvaded event names the reasons Timeout
   # (2) and FailedToPath (5) beside the stealth timeout, with the "Evade" floater. Here a creature
-  # forgets a player it has exchanged nothing with for this long: no swing or cast of its own at
-  # them, and no damage, heal threat or threat from them. With no one left it evades. Without it a
+  # forgets a player it has exchanged nothing with for this long, unless it is getting somewhere:
+  # no swing or cast of its own at them, no damage, heal threat or threat from them, and, for its
+  # target, no running after them (`progress/4`). With no one left it evades. Without it a
   # creature that could not reach its target (a player on a ledge above it, a creature with no
   # attack, one held where it stood) kept the player in combat, with no out-of-combat
   # regeneration, for as long as the player stayed within the 200 m view range, and so did a
   # player who once tagged a creature that went on fighting someone else (bot rests of 90 s that
-  # gained nothing, levelling lanes of 2026-10-24).
+  # gained nothing, levelling lanes of 2026-10-24). A creature chasing its target is not stuck:
+  # it keeps the target until the leash ends the chase, as retail creatures did; with the
+  # exchanges alone, a player who ran from a creature that had not yet swung shook it off after
+  # 10 s.
   @threat_timeout_ms 10_000
+  # A creature that has run this far (m) toward its target since the last time it did is making
+  # progress: an exchange with the target for the threat timeout (designed).
+  @progress_step 1.0
 
   @doc "How long a creature keeps a player it exchanges nothing with on its threat list (ms)."
   @spec threat_timeout_ms() :: pos_integer()
@@ -314,6 +322,37 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec touch(map(), non_neg_integer() | nil, integer()) :: map()
   def touch(c, nil, _now), do: c
   def touch(c, guid, now), do: Map.update(c, :threat_seen, %{guid => now}, &Map.put(&1, guid, now))
+
+  # Progress toward the target: once the creature stands `@progress_step` or more from where it
+  # last made progress (`:progress_mark`, set on entering combat), and got there moving toward its
+  # target, that counts as an exchange with the target; the mark moves to where it is. A creature
+  # running after a fleeing player, round a kiting one, or into reach, keeps its target; one that
+  # stands on the spot (below a player on a ledge, rooted, tethered, out of line of sight at its
+  # closest, with no attack beside its target, held) does not, and its clock runs from the last
+  # progress. Only its target: players who tagged it while it chases someone else still drop off.
+  defp progress(c, position, players, now) do
+    case Map.get(c, :progress_mark) do
+      nil ->
+        Map.put(c, :progress_mark, position)
+
+      mark ->
+        if distance(position, mark) >= @progress_step do
+          target = c.ai.target_guid
+          c = Map.put(c, :progress_mark, position)
+
+          case Map.get(players, target) do
+            %{position: at} -> if toward?(mark, position, at), do: touch(c, target, now), else: c
+            _ -> c
+          end
+        else
+          c
+        end
+    end
+  end
+
+  # Did a move from `from` to `to` go toward `at` (any part of it)?
+  defp toward?({fx, fy, fz}, {tx, ty, tz}, {ax, ay, az}),
+    do: (tx - fx) * (ax - fx) + (ty - fy) * (ay - fy) + (tz - fz) * (az - fz) > 0
 
   # Crowd-controlled (stunned, asleep, held): it doesn't act, but its threat list is kept as in a
   # fight: players gone, dead or out of view drop off, and with no one left it evades. A timed
@@ -387,9 +426,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     # A creature that never moves gives up a target beyond what it can cast at.
     threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags), else: threat
-    # And every creature but a scripted one gives up a player it has exchanged nothing with for the threat timeout.
+    # And every creature but a scripted one gives up a player it has exchanged nothing with, and
+    # made no progress toward, for the threat timeout.
     keep = if timeless?(c), do: Map.keys(threat), else: [taunter(c, live, now), fixated(c, live, now)]
-    c = fresh_threat(c, threat, keep, now)
+    c = c |> progress(position, players, now) |> fresh_threat(threat, keep, now)
     threat = c.ai.threat_table
     leash = Map.get(c, :leash_position) || position
 
@@ -756,6 +796,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       |> Map.put(:next_attack_at, nil)
       |> Map.put(:casting_until, nil)
       |> Map.delete(:threat_seen)
+      |> Map.delete(:progress_mark)
     home = Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,
