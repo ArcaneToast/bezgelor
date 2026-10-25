@@ -885,8 +885,12 @@ Within each area the most gameplay-relevant entries come first.
   (or scripted cast phase while the player is its target), no hit of its landing
   on the player, and no damage, deflected attack, heal threat or threat aura from
   the player (or the player's pet). With no one left on the list it evades as on
-  leash. A crowd-controlled creature keeps the same list (players gone, dead, out
-  of view or past the timeout drop off) instead of freezing it. Plain world
+  leash. A crowd-controlled creature keeps the same list (players gone, dead or
+  out of view drop off) instead of freezing it; a timed crowd control stops the
+  clock (a Moment of Opportunity's 15 s Disable is the players' window), one with
+  no expiry does not. Scripted units (encounters, scripted turrets and adds) have
+  no timeout: their scripts run interludes longer than 10 s (a boss gone and
+  invulnerable for 14 s) and reset their own fights. Plain world
   objects (mailboxes, bind points, portals, harvest nodes) and objects spawned as
   creatures never enter combat. Basis: the client's UnitEvaded event gives the
   evade reasons Timeout (2), FailedToPath (5) and StealthWanderTimeout (6)

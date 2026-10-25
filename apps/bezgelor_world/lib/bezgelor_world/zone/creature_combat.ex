@@ -316,20 +316,37 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   def touch(c, guid, now), do: Map.update(c, :threat_seen, %{guid => now}, &Map.put(&1, guid, now))
 
   # Crowd-controlled (stunned, asleep, held): it doesn't act, but its threat list is kept as in a
-  # fight (players gone, dead or out of view drop off, and so do those it has exchanged nothing
-  # with for the threat timeout), and with no one left it evades. A creature held by a long or
-  # permanent crowd control kept every player it ever had on its list in combat, even through
-  # their death (a dead player drops off only in `fight/3`).
+  # fight: players gone, dead or out of view drop off, and with no one left it evades. A timed
+  # crowd control stops the threat clock (a Moment of Opportunity's 15 s Disable is the players'
+  # window, not a fight that went nowhere); under one that never ends (no expiry) the threat
+  # timeout runs. Before, a creature under crowd control kept every player it ever had on its
+  # list, even through their death (a dead player dropped off only in `fight/3`), so a permanent
+  # one kept them in combat for good.
   defp held_tick(c, players, now) do
     position = current_position(c, now)
     live = live_players(c, players, position)
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
-    c = fresh_threat(c, threat, [], now)
+
+    c =
+      if timeless?(c) or not held_for_good?(c, now),
+        do: threat |> Map.keys() |> Enum.reduce(put_in(c.ai.threat_table, threat), &touch(&2, &1, now)),
+        else: fresh_threat(c, threat, [], now)
 
     if c.ai.threat_table == %{},
       do: {start_evade(c, position, now), [cancel_casts(c)]},
       else: {c, []}
   end
+
+  # Under an incapacitating crowd control with no expiry.
+  defp held_for_good?(c, now) do
+    Enum.any?(Map.get(c, :auras, %{}), fn {_, a} ->
+      a[:cc_state] in @cc_incapacitate and a[:expires_at] == nil and not BezgelorWorld.Spell.Auras.expired?(a, now)
+    end)
+  end
+
+  # A scripted unit (an encounter, a scripted turret or add) has no threat timeout: its script runs
+  # the fight, interludes included (a boss gone for a 14 s phase change, invulnerable), and resets it.
+  defp timeless?(c), do: Map.has_key?(c, :script_flags)
 
   # The players a creature can fight: alive, not stealthed, and shown it.
   defp live_players(c, players, position) do
@@ -370,8 +387,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     # A creature that never moves gives up a target beyond what it can cast at.
     threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags), else: threat
-    # And every creature gives up a player it has exchanged nothing with for the threat timeout.
-    c = fresh_threat(c, threat, [taunter(c, live, now), fixated(c, live, now)], now)
+    # And every creature but a scripted one gives up a player it has exchanged nothing with for the threat timeout.
+    keep = if timeless?(c), do: Map.keys(threat), else: [taunter(c, live, now), fixated(c, live, now)]
+    c = fresh_threat(c, threat, keep, now)
     threat = c.ai.threat_table
     leash = Map.get(c, :leash_position) || position
 
