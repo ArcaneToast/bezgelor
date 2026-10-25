@@ -20,7 +20,7 @@ defmodule BezgelorPortal.RuntimeConfigTest do
   }
 
   @optional ~w(PHX_IP API_IP API_PORT AUTH_PORT REALM_PORT WORLD_PORT REALM_NAME REALM_ID
-               START_AUTH START_REALM)
+               START_AUTH START_REALM CHAT_LOG_RETENTION_DAYS)
 
   setup do
     names = Map.keys(@base) ++ @optional
@@ -97,8 +97,55 @@ defmodule BezgelorPortal.RuntimeConfigTest do
       read(Map.put(@base, "RESEND_API_KEY", nil))
     end
 
+    # An empty value is missing too: it would start a server whose mail fails without a word.
+    assert_raise RuntimeError, ~r/RESEND_API_KEY is missing/, fn ->
+      read(Map.put(@base, "RESEND_API_KEY", ""))
+    end
+
+    assert_raise RuntimeError, ~r/SECRET_KEY_BASE is missing/, fn ->
+      read(Map.put(@base, "SECRET_KEY_BASE", " "))
+    end
+
+    assert_raise RuntimeError, ~r/DATABASE_URL environment variable is missing/, fn ->
+      read(Map.put(@base, "DATABASE_URL", ""))
+    end
+
     assert_raise RuntimeError, ~r/WORLD_PORT is not a port number/, fn ->
       read(Map.put(@base, "WORLD_PORT", "70000"))
+    end
+  end
+
+  test "production refuses to start without a website host name" do
+    assert_raise RuntimeError, ~r/PHX_HOST is missing/, fn ->
+      read(Map.put(@base, "PHX_HOST", nil))
+    end
+
+    assert_raise RuntimeError, ~r/PHX_HOST is missing/, fn ->
+      read(Map.put(@base, "PHX_HOST", "   "))
+    end
+
+    config = read(Map.put(@base, "PHX_HOST", "bezgelor.com"))
+    assert config[:bezgelor_portal][BezgelorPortalWeb.Endpoint][:url][:host] == "bezgelor.com"
+  end
+
+  test "CHAT_LOG_RETENTION_DAYS from the environment, read when the release starts" do
+    # config/config.exs gives the default (7) at build time; the server's value wins here.
+    assert read(@base)[:bezgelor_world][:chat_log_retention_days] == nil
+
+    assert read(Map.put(@base, "CHAT_LOG_RETENTION_DAYS", "30"))[:bezgelor_world][
+             :chat_log_retention_days
+           ] == 30
+
+    assert read(Map.put(@base, "CHAT_LOG_RETENTION_DAYS", "0"))[:bezgelor_world][
+             :chat_log_retention_days
+           ] == 0
+
+    assert_raise RuntimeError, ~r/CHAT_LOG_RETENTION_DAYS is not a whole number/, fn ->
+      read(Map.put(@base, "CHAT_LOG_RETENTION_DAYS", "-1"))
+    end
+
+    assert_raise RuntimeError, ~r/CHAT_LOG_RETENTION_DAYS is not a whole number/, fn ->
+      read(Map.put(@base, "CHAT_LOG_RETENTION_DAYS", "a week"))
     end
   end
 end

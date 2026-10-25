@@ -40,11 +40,18 @@ mix local.hex --if-missing --force >/dev/null
 mix local.rebar --if-missing --force >/dev/null
 mix deps.get --only prod
 mix compile
-(
-  cd apps/bezgelor_portal
-  mix assets.setup
-  mix assets.deploy
-)
+# SKIP_ASSETS=1 leaves the portal's assets unbuilt. It exists for a rehearsal on a machine with no
+# network access (the tailwind and esbuild downloads fail there); a release for players must not
+# be built with it. deploy/test/rehearse-release.sh sets it, and says so.
+if [ "${SKIP_ASSETS:-0}" = 1 ]; then
+  echo "build-release: warning: SKIP_ASSETS=1, the portal's assets are not built; not for players" >&2
+else
+  (
+    cd apps/bezgelor_portal
+    mix assets.setup
+    mix assets.deploy
+  )
+fi
 mix release bezgelor --overwrite
 
 version="$(sed -n 's/^ *version: "\(.*\)",$/\1/p' mix.exs | head -n1)"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision an Ubuntu 24.04 server for Bezgelor (docs/deploy/README.md). Run as root, from a
+# Provision a Debian 12 or Ubuntu 24.04 server for Bezgelor (docs/deploy/README.md). Run as root, from a
 # copy of this deploy/ directory on the server; `deploy/deploy.sh --host HOST provision` copies
 # it there and runs it. Safe to run again: every step checks before it changes anything, and an
 # instance's settings file is written only when it does not exist.
@@ -18,10 +18,11 @@
 # What it does: a service user (bezgelor) and a build user (bezbuild); Postgres 16 and Caddy
 # from their official apt repositories; mise and the compilers for the pinned Erlang and Elixir
 # (installed by the first `bezgelor-release build`, from the repository's mise.toml); ufw allowing
-# only 22, 80 and 443; the systemd template units (one instance each: the server, its nightly
-# backup and its health check); the Caddyfile; journald retention; the server-side tools; and the
-# first instance (settings with fresh secrets, database, web host name, game ports in the
-# firewall).
+# only 22, 80 and 443 (each instance opens its game ports); security updates applied automatically
+# (no automatic reboot); the systemd template units (one instance each: the server, its nightly
+# backup and its health check); the Caddyfile; journald retention; the server-side tools, with
+# restic for the off-server copies (bezgelor-offsite); and the first instance (settings with fresh
+# secrets, database, web host name, game ports in the firewall).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,10 +46,13 @@ if [ "$(id -u)" -ne 0 ]; then
   exit 1
 fi
 . /etc/os-release
-if [ "${ID:-}" != ubuntu ] || [ "${VERSION_ID:-}" != 24.04 ]; then
-  echo "provision: written for Ubuntu 24.04, this is ${PRETTY_NAME:-unknown}" >&2
-  [ "${FORCE:-0}" = 1 ] || exit 1
-fi
+case "${ID:-}:${VERSION_ID:-}" in
+  debian:12 | ubuntu:24.04) ;;
+  *)
+    echo "provision: written for Debian 12 and Ubuntu 24.04, this is ${PRETTY_NAME:-unknown}" >&2
+    [ "${FORCE:-0}" = 1 ] || exit 1
+    ;;
+esac
 codename="${VERSION_CODENAME:-noble}"
 arch="$(dpkg --print-architecture)"
 
@@ -59,7 +63,21 @@ export DEBIAN_FRONTEND=noninteractive
 log "base packages"
 apt-get update -q
 apt-get install -y -q ca-certificates curl gnupg ufw rsync git jq openssl unzip \
-  build-essential autoconf m4 libncurses-dev libssl-dev zlib1g-dev locales
+  build-essential autoconf m4 libncurses-dev libssl-dev zlib1g-dev locales \
+  unattended-upgrades restic
+
+# Security updates install themselves. A reboot they need waits for an operator: no automatic
+# reboot, because a reboot stops the game (docs/deploy/production-go-live.md, "Day two").
+install -d -m 0755 /etc/apt/apt.conf.d
+if [ ! -f /etc/apt/apt.conf.d/20auto-upgrades ]; then
+  printf '%s\n' 'APT::Periodic::Update-Package-Lists "1";' 'APT::Periodic::Unattended-Upgrade "1";' \
+    'APT::Periodic::AutocleanInterval "7";' >/etc/apt/apt.conf.d/20auto-upgrades
+fi
+if [ ! -f /etc/apt/apt.conf.d/52bezgelor-unattended ]; then
+  printf '%s\n' 'Unattended-Upgrade::Automatic-Reboot "false";' \
+    'Unattended-Upgrade::Remove-Unused-Dependencies "true";' >/etc/apt/apt.conf.d/52bezgelor-unattended
+fi
+systemctl enable --now unattended-upgrades >/dev/null 2>&1 || true
 
 install -d -m 0755 /etc/apt/keyrings
 
@@ -122,8 +140,8 @@ install -d -o postgres -g postgres -m 0750 "$BACKUP_DIR"
 
 # --- Server-side tools and units -------------------------------------------------------------
 
-log "bezgelor-release, bezgelor-instance, bezgelor-backup, bezgelor-health"
-for tool in bezgelor-release bezgelor-instance bezgelor-backup bezgelor-health; do
+log "bezgelor-release, bezgelor-instance, bezgelor-backup, bezgelor-offsite, bezgelor-health"
+for tool in bezgelor-release bezgelor-instance bezgelor-backup bezgelor-offsite bezgelor-health; do
   install -m 0755 "$here/bin/$tool" "/usr/local/sbin/$tool"
 done
 # The templates bezgelor-instance renders: the settings file and the Caddy site.
@@ -167,9 +185,8 @@ log "ufw: 22, 80, 443 (each instance opens its own game ports)"
 ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw limit 22/tcp >/dev/null
-ufw allow 80/tcp >/dev/null
+ufw allow 80/tcp >/dev/null # Let's Encrypt's HTTP-01 challenge, and the redirect to HTTPS
 ufw allow 443/tcp >/dev/null
-ufw allow 443/udp >/dev/null # HTTP/3
 ufw --force enable >/dev/null
 
 # --- The first instance -----------------------------------------------------------------------

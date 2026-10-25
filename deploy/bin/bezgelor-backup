@@ -23,9 +23,10 @@
 #   BACKUP_KEEP_MIN      but at least this many dumps are always kept (default 3), so a stopped
 #                        instance does not lose its last backups to the clock
 #   BACKUP_COPY_COMMAND  run after each good dump with the dump's path as its argument, to copy
-#                        it off this server (TODO for the operator: a Hetzner Storage Box
-#                        over rsync/ssh, or an object store with rclone). Until it is set the
-#                        only copies are on this server's own disk.
+#                        it off this server. Production sets it to
+#                        "/usr/local/sbin/bezgelor-offsite put" (restic on an S3-compatible store,
+#                        bezgelor-offsite's header). Until it is set the only copies are on this
+#                        server's own disk.
 set -euo pipefail
 
 INSTANCE="${BEZGELOR_INSTANCE:-production}"

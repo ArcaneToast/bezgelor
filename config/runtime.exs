@@ -1,5 +1,14 @@
 import Config
 
+# A variable the production release cannot run without: unset and empty both count as missing (an
+# empty RESEND_API_KEY would otherwise start a server whose mail silently fails).
+required_env = fn name, message ->
+  case String.trim(System.get_env(name, "")) do
+    "" -> raise message
+    value -> value
+  end
+end
+
 # config/runtime.exs is executed for all environments, including
 # during releases. It is executed after compilation and before the
 # system starts, so it is typically used to load production configuration
@@ -57,6 +66,23 @@ end
 case System.get_env("STOREFRONT_OFFER_LIFETIME_DAYS") do
   nil -> :ok
   days -> config :bezgelor_world, storefront_offer_lifetime_days: String.to_integer(days)
+end
+
+# CHAT_LOG_RETENTION_DAYS: how many days chat moderation log lines are kept (0 keeps none). The
+# default is in config/config.exs, which a release evaluates when it is built, so the value from the
+# server's environment is read here, when the release starts.
+case String.trim(System.get_env("CHAT_LOG_RETENTION_DAYS", "")) do
+  "" ->
+    :ok
+
+  days ->
+    case Integer.parse(days) do
+      {n, ""} when n >= 0 ->
+        config :bezgelor_world, chat_log_retention_days: n
+
+      _ ->
+        raise "CHAT_LOG_RETENTION_DAYS is not a whole number of days: #{inspect(days)}"
+    end
 end
 
 # The joke "Play to Win" store section for the testing server: STOREFRONT_JOKES=1 shows it. It
@@ -117,13 +143,24 @@ if config_env() == :prod do
   # to check this value into version control, so we use an environment
   # variable instead.
   secret_key_base =
-    System.get_env("SECRET_KEY_BASE") ||
-      raise """
-      environment variable SECRET_KEY_BASE is missing.
-      You can generate one by calling: mix phx.gen.secret
-      """
+    required_env.("SECRET_KEY_BASE", """
+    environment variable SECRET_KEY_BASE is missing.
+    You can generate one by calling: mix phx.gen.secret
+    """)
 
-  host = System.get_env("PHX_HOST") || "example.com"
+  # PHX_HOST: the website's host name (links in mail, LiveView's origin check). There is no
+  # default: a production server that answers for "example.com" is a misconfiguration to refuse.
+  host =
+    case String.trim(System.get_env("PHX_HOST", "")) do
+      "" ->
+        raise """
+        environment variable PHX_HOST is missing: set it to the website's host name, for
+        example bezgelor.com (deploy/env.example).
+        """
+
+      host ->
+        host
+    end
 
   config :bezgelor_portal, :dns_cluster_query, System.get_env("DNS_CLUSTER_QUERY")
 
@@ -181,8 +218,7 @@ end
 
 if config_env() == :prod do
   database_url =
-    System.get_env("DATABASE_URL") ||
-      raise "DATABASE_URL environment variable is missing"
+    required_env.("DATABASE_URL", "DATABASE_URL environment variable is missing")
 
   config :bezgelor_db, BezgelorDb.Repo,
     url: database_url,
@@ -286,9 +322,8 @@ if config_env() == :prod do
   # from Resend's dashboard (docs/deploy/README.md).
   config :bezgelor_portal, BezgelorPortal.Mailer,
     api_key:
-      System.get_env("RESEND_API_KEY") ||
-        raise("""
-        environment variable RESEND_API_KEY is missing (the Resend API key the portal
-        sends its account emails with).
-        """)
+      required_env.("RESEND_API_KEY", """
+      environment variable RESEND_API_KEY is missing (the Resend API key the portal
+      sends its account emails with).
+      """)
 end

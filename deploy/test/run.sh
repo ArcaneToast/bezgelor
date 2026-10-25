@@ -306,6 +306,140 @@ assert_contains "restore replaces the instance's database" "$out" "createdb --ow
 out="$("$BK" --instance testing --dry-run verify "$dump20" 2>&1)"
 assert_contains "verify uses a scratch database" "$out" "bezgelor_testing_restore_check"
 
+# --- bezgelor-offsite ------------------------------------------------------------------------
+
+section "bezgelor-offsite"
+OS="$repo/deploy/bin/bezgelor-offsite"
+OSDIR="$T/offsite"
+mkdir -p "$OSDIR/conf" "$OSDIR/bin"
+cat >"$OSDIR/bin/restic" <<'EOF2'
+#!/bin/sh
+echo "restic $* repo=$RESTIC_REPOSITORY" >>"$FAKE_LOG"
+case "$1" in
+  cat) [ -f "$FAKE_DIR/restic-initialized" ] && exit 0 || exit 1 ;;
+  init) touch "$FAKE_DIR/restic-initialized" ;;
+  restore)
+    target=""
+    while [ $# -gt 0 ]; do
+      [ "$1" = --target ] && target="$2"
+      shift
+    done
+    mkdir -p "$target$OFFSITE_DUMP_DIR"
+    cp "$OFFSITE_DUMP_SRC" "$target$OFFSITE_DUMP_DIR/$OFFSITE_DUMP_NAME"
+    ;;
+esac
+exit 0
+EOF2
+cat >"$OSDIR/bin/bezgelor-backup" <<'EOF2'
+#!/bin/sh
+echo "bezgelor-backup $*" >>"$FAKE_LOG"
+EOF2
+chmod +x "$OSDIR/bin/restic" "$OSDIR/bin/bezgelor-backup"
+cat >"$OSDIR/conf/offsite.env" <<'EOF2'
+OFFSITE_S3_ENDPOINT=https://s3.example.invalid
+OFFSITE_S3_BUCKET=bezgelor-backups
+AWS_ACCESS_KEY_ID=AKIAEXAMPLE
+AWS_SECRET_ACCESS_KEY=secret
+EOF2
+echo "pw" >"$OSDIR/conf/restic.pass"
+echo "dump" >"$OSDIR/dump-src"
+export CONF_DIR="$OSDIR/conf" RESTIC="$OSDIR/bin/restic" BEZGELOR_BACKUP="$OSDIR/bin/bezgelor-backup"
+export OFFSITE_DUMP_DIR=/var/backups/bezgelor/production OFFSITE_DUMP_NAME=production-20261019T033012Z.dump OFFSITE_DUMP_SRC="$OSDIR/dump-src"
+: >"$FAKE_LOG"
+dump="$OSDIR/production-20261019T033012Z.dump"
+cp "$OSDIR/dump-src" "$dump"
+
+out="$("$OS" put "$dump" 2>&1)"
+assert_contains "put copies the dump" "$out" "copied production-20261019T033012Z.dump"
+assert_contains "put uses the S3 repository" "$(cat "$FAKE_LOG")" "repo=s3:https://s3.example.invalid/bezgelor-backups/bezgelor"
+assert_contains "put tags the instance" "$(cat "$FAKE_LOG")" "--tag instance-production"
+assert_fails "put refuses a file that is not a dump" "$OS" put "$OSDIR/notes.txt"
+assert_fails "put refuses a dump of an unknown name" "$OS" put "$OSDIR/x.dump"
+
+out="$("$OS" prune 2>&1)"
+assert_contains "prune keeps 7 daily and 4 weekly" "$(cat "$FAKE_LOG")" "--keep-daily 7 --keep-weekly 4 --prune"
+assert_contains "prune groups by host and tags" "$(cat "$FAKE_LOG")" "--group-by host,tags"
+
+: >"$FAKE_LOG"
+rm -f "$FAKE_DIR/restic-initialized"
+"$OS" init >/dev/null 2>&1
+"$OS" init >/dev/null 2>&1
+assert_contains "init creates the repository once" "$(grep -c '^restic init' "$FAKE_LOG")" "1"
+
+: >"$FAKE_LOG"
+out="$("$OS" verify production 2>&1)"
+assert_contains "verify restores the newest snapshot of the instance" "$(cat "$FAKE_LOG")" "restore latest --tag instance-production"
+assert_contains "verify runs the dump check" "$(cat "$FAKE_LOG")" "bezgelor-backup --instance production verify"
+assert_contains "verify names the fetched dump" "$out" "fetched production-20261019T033012Z.dump"
+assert_fails "verify refuses a bad instance name" "$OS" verify "No Good"
+: >"$FAKE_LOG"
+out="$("$OS" put "$dump" 2>&1)"
+assert_contains "put applies the retention after the copy" "$(cat "$FAKE_LOG")" "forget --group-by host,tags --keep-daily 7"
+restore_dir="$OSDIR/restore"
+out="$("$OS" fetch production "$restore_dir" 2>&1)"
+assert_eq "fetch prints the dump path" "$restore_dir$OFFSITE_DUMP_DIR/$OFFSITE_DUMP_NAME" "$out"
+assert_fails "fetch needs a directory" "$OS" fetch production
+
+# Settings: every required value, an https endpoint, a valid bucket, and a readable password file.
+for missing in OFFSITE_S3_ENDPOINT OFFSITE_S3_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+  cp "$OSDIR/conf/offsite.env" "$OSDIR/conf/offsite.env.bak"
+  grep -v "^$missing=" "$OSDIR/conf/offsite.env.bak" >"$OSDIR/conf/offsite.env"
+  assert_fails "a missing $missing is refused" "$OS" put "$dump"
+  mv "$OSDIR/conf/offsite.env.bak" "$OSDIR/conf/offsite.env"
+done
+sed -i 's|^OFFSITE_S3_ENDPOINT=.*|OFFSITE_S3_ENDPOINT=s3.example.invalid|' "$OSDIR/conf/offsite.env"
+assert_fails "an endpoint without a scheme is refused" "$OS" put "$dump"
+sed -i 's|^OFFSITE_S3_ENDPOINT=.*|OFFSITE_S3_ENDPOINT=https://s3.example.invalid|; s|^OFFSITE_S3_BUCKET=.*|OFFSITE_S3_BUCKET=Bad_Bucket|' "$OSDIR/conf/offsite.env"
+assert_fails "a bad bucket name is refused" "$OS" put "$dump"
+sed -i 's|^OFFSITE_S3_BUCKET=.*|OFFSITE_S3_BUCKET=bezgelor-backups|' "$OSDIR/conf/offsite.env"
+rm -f "$OSDIR/conf/restic.pass"
+assert_fails "a missing repository password file is refused" "$OS" put "$dump"
+echo "pw" >"$OSDIR/conf/restic.pass"
+assert_fails "an unknown command" "$OS" frobnicate
+
+# --- verify-dns.sh --------------------------------------------------------------------------
+
+section "verify-dns.sh"
+VD="$repo/deploy/production/verify-dns.sh"
+DNSDIR="$T/dns"
+mkdir -p "$DNSDIR/bin" "$DNSDIR/zone"
+# A dig stand-in: the answer for "NAME TYPE" is the file zone/NAME TYPE (absent: no answer).
+cat >"$DNSDIR/bin/dig" <<'EOF2'
+#!/bin/sh
+name=""; type=""
+for a in "$@"; do
+  case "$a" in
+    @*|+*) ;;
+    *) if [ -z "$name" ]; then name="$a"; else type="$a"; fi ;;
+  esac
+done
+f="$DNSDIR_ZONE/$name $type"
+[ -f "$f" ] && cat "$f"
+exit 0
+EOF2
+chmod +x "$DNSDIR/bin/dig"
+export DNSDIR_ZONE="$DNSDIR/zone"
+printf '203.0.113.7\n' >"$DNSDIR/zone/example.test A"
+printf '203.0.113.7\n' >"$DNSDIR/zone/www.example.test A"
+out="$(PATH="$DNSDIR/bin:$PATH" "$VD" --ipv4 203.0.113.7 --domain example.test 2>&1)"
+assert_contains "apex and www pass" "$out" "ok    www.example.test A 203.0.113.7"
+assert_contains "no AAAA passes" "$out" "example.test has no AAAA record"
+assert_contains "apex A passes" "$out" "ok    example.test A 203.0.113.7"
+assert_fails "a wrong address fails the check" \
+  env PATH="$DNSDIR/bin:$PATH" "$VD" --ipv4 198.51.100.1 --domain example.test
+printf '2001:db8::66\n' >"$DNSDIR/zone/example.test AAAA"
+out="$(PATH="$DNSDIR/bin:$PATH" "$VD" --ipv4 203.0.113.7 --domain example.test 2>&1)"
+assert_contains "a stale AAAA is reported" "$out" "still has AAAA"
+out="$(PATH="$DNSDIR/bin:$PATH" "$VD" --ipv4 203.0.113.7 --ipv6 2001:db8::66 --domain example.test 2>&1)"
+assert_contains "a matching AAAA passes" "$out" "ok    example.test AAAA 2001:db8::66"
+printf 'v=spf1 include:amazonses.example ~all\n' >"$DNSDIR/zone/send.example.test TXT"
+printf '10 feedback.example.test.\n' >"$DNSDIR/zone/send.example.test MX"
+out="$(PATH="$DNSDIR/bin:$PATH" "$VD" --ipv4 203.0.113.7 --domain example.test --return-path send.example.test --dkim resend._domainkey.example.test 2>&1)"
+assert_contains "return path TXT and MX pass" "$out" "ok    send.example.test MX present"
+assert_contains "a missing DKIM record fails" "$out" "resend._domainkey.example.test has no TXT record"
+assert_fails "an address that is not IPv4 is refused" "$VD" --ipv4 bezgelor.com
+assert_fails "--ipv4 is required" "$VD"
+
 # --- bezgelor-health -------------------------------------------------------------------------
 
 section "bezgelor-health"

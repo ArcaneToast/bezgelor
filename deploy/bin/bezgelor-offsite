@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Off-server copies of the Bezgelor database dumps, in a restic repository on an S3-compatible
+# object store (installed to /usr/local/sbin by deploy/provision.sh; run as root). The dumps are
+# made by bezgelor-backup; this tool copies them off the server. docs/deploy/README.md, "Backups".
+#
+#   bezgelor-offsite init              create the repository (once; safe to run again)
+#   bezgelor-offsite put FILE          copy one dump, then apply the retention (bezgelor-backup runs this
+#                                      after each good dump, through BACKUP_COPY_COMMAND)
+#   bezgelor-offsite prune             keep 7 daily and 4 weekly snapshots per instance, delete the rest
+#   bezgelor-offsite list              the snapshots, newest last
+#   bezgelor-offsite check             check the repository (reads a sample of the data)
+#   bezgelor-offsite fetch INSTANCE DIR  restore the newest dump of INSTANCE into DIR (mode 0700) and
+#                                      print its path, for bezgelor-backup restore
+#   bezgelor-offsite verify INSTANCE   fetch the newest dump into a scratch directory and restore it
+#                                      with bezgelor-backup verify: a tested restore
+#
+# Encryption and deduplication are restic's: the repository password is the only key, so keep a
+# copy of it outside the server (a password manager). Losing it loses every copy.
+#
+# Settings: /etc/bezgelor/offsite.env (root:root, 0600), KEY=value lines:
+#   OFFSITE_S3_ENDPOINT   the object store's S3 API address, e.g. https://s3.example.net (TODO: vaults3)
+#   OFFSITE_S3_BUCKET     the bucket (created by the operator in the store)
+#   OFFSITE_S3_PREFIX     optional path inside the bucket (default bezgelor)
+#   AWS_ACCESS_KEY_ID     the store's access key for this bucket (TODO: vaults3)
+#   AWS_SECRET_ACCESS_KEY the matching secret
+#   RESTIC_PASSWORD_FILE  the file with the repository password (default /etc/bezgelor/restic.pass)
+# The repository is s3:OFFSITE_S3_ENDPOINT/OFFSITE_S3_BUCKET/OFFSITE_S3_PREFIX.
+#
+# Snapshots are grouped by host and by the instance's tag, so the retention applies to each
+# instance's dumps separately.
+set -euo pipefail
+
+CONF_DIR="${CONF_DIR:-/etc/bezgelor}"
+RESTIC="${RESTIC:-restic}"
+KEEP_DAILY="${OFFSITE_KEEP_DAILY:-7}"
+KEEP_WEEKLY="${OFFSITE_KEEP_WEEKLY:-4}"
+BEZGELOR_BACKUP="${BEZGELOR_BACKUP:-/usr/local/sbin/bezgelor-backup}"
+HOST_TAG="$(hostname -s 2>/dev/null || echo bezgelor)"
+
+die() {
+  echo "bezgelor-offsite: $*" >&2
+  exit 1
+}
+
+usage() {
+  sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+}
+
+settings="$CONF_DIR/offsite.env"
+[ -f "$settings" ] || die "no $settings (see the header of this script and docs/deploy/production-go-live.md)"
+# shellcheck disable=SC1090
+. "$settings"
+
+: "${OFFSITE_S3_ENDPOINT:?set OFFSITE_S3_ENDPOINT in $settings}"
+: "${OFFSITE_S3_BUCKET:?set OFFSITE_S3_BUCKET in $settings}"
+: "${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID in $settings}"
+: "${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY in $settings}"
+OFFSITE_S3_PREFIX="${OFFSITE_S3_PREFIX:-bezgelor}"
+RESTIC_PASSWORD_FILE="${RESTIC_PASSWORD_FILE:-$CONF_DIR/restic.pass}"
+
+case "$OFFSITE_S3_ENDPOINT" in
+  https://* | http://*) ;;
+  *) die "OFFSITE_S3_ENDPOINT must start with https:// (or http:// for a store on this network only)" ;;
+esac
+[[ "$OFFSITE_S3_BUCKET" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || die "OFFSITE_S3_BUCKET is not a valid bucket name"
+[[ "$OFFSITE_S3_PREFIX" =~ ^[A-Za-z0-9_./-]+$ ]] || die "OFFSITE_S3_PREFIX has characters restic cannot use"
+[ -r "$RESTIC_PASSWORD_FILE" ] || die "cannot read the repository password file $RESTIC_PASSWORD_FILE"
+command -v "$RESTIC" >/dev/null 2>&1 || die "restic is not installed (apt-get install restic)"
+
+export RESTIC_REPOSITORY="s3:$OFFSITE_S3_ENDPOINT/$OFFSITE_S3_BUCKET/$OFFSITE_S3_PREFIX"
+export RESTIC_PASSWORD_FILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+
+# The instance a dump belongs to: NAME in NAME-<UTC time>.dump (bezgelor-backup's file names).
+instance_of() {
+  local base
+  base="$(basename "$1")"
+  [[ "$base" =~ ^([a-z][a-z0-9-]{0,30})-[0-9]{8}T[0-9]{6}Z\.dump$ ]] || die "not a Bezgelor dump name: $base"
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+
+cmd_init() {
+  if "$RESTIC" cat config >/dev/null 2>&1; then
+    echo "repository $RESTIC_REPOSITORY already exists"
+  else
+    "$RESTIC" init
+  fi
+}
+
+# Copy one dump, then apply the retention, so the repository never grows past it.
+cmd_put() {
+  local file="${1:-}" instance
+  [ -n "$file" ] && [ -f "$file" ] || die "usage: bezgelor-offsite put FILE"
+  instance="$(instance_of "$file")"
+  "$RESTIC" backup --host "$HOST_TAG" --tag bezgelor --tag "instance-$instance" "$file"
+  echo "copied $(basename "$file") off the server"
+  cmd_prune
+}
+
+# Restore the newest snapshot of INSTANCE into DIR; prints the path of the dump it holds.
+cmd_fetch() {
+  local instance="${1:-}" target="${2:-}" dump
+  [[ "$instance" =~ ^[a-z][a-z0-9-]{0,30}$ ]] && [ -n "$target" ] || die "usage: bezgelor-offsite fetch INSTANCE DIR"
+  install -d -m 0700 "$target"
+  # restic's progress goes to stderr: stdout carries only the path of the dump.
+  "$RESTIC" restore latest --tag "instance-$instance" --target "$target" >&2
+  dump="$(find "$target" -type f -name "$instance-*.dump" | sort | tail -n1)"
+  [ -n "$dump" ] || die "the newest snapshot of $instance holds no dump"
+  echo "$dump"
+}
+
+cmd_prune() {
+  "$RESTIC" forget --group-by host,tags --keep-daily "$KEEP_DAILY" --keep-weekly "$KEEP_WEEKLY" --prune
+}
+
+cmd_list() {
+  "$RESTIC" snapshots --tag bezgelor
+}
+
+cmd_check() {
+  "$RESTIC" check --read-data-subset=5%
+}
+
+# Restore the newest snapshot of INSTANCE and check the dump it holds.
+cmd_verify() {
+  local instance="${1:-}" dump
+  [[ "$instance" =~ ^[a-z][a-z0-9-]{0,30}$ ]] || die "usage: bezgelor-offsite verify INSTANCE"
+  # Global, so the EXIT trap (which runs after this function returns) still sees it.
+  VERIFY_SCRATCH="$(mktemp -d)"
+  trap 'rm -rf "${VERIFY_SCRATCH:-}"' EXIT
+  dump="$(cmd_fetch "$instance" "$VERIFY_SCRATCH")"
+  echo "fetched $(basename "$dump"); restoring it into a scratch database"
+  "$BEZGELOR_BACKUP" --instance "$instance" verify "$dump"
+}
+
+case "${1:-}" in
+  init) cmd_init ;;
+  put) cmd_put "${2:-}" ;;
+  prune) cmd_prune ;;
+  list) cmd_list ;;
+  check) cmd_check ;;
+  fetch) cmd_fetch "${2:-}" "${3:-}" ;;
+  verify) cmd_verify "${2:-}" ;;
+  *) usage ;;
+esac

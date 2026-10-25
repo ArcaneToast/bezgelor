@@ -1,0 +1,60 @@
+#cloud-config
+# First boot of the Bezgelor production server: a Hetzner Cloud server with the Debian 12 image.
+#
+# Paste this file into the "Cloud config" field when the server is created in the Hetzner console,
+# or pass it with `hcloud server create --user-data-from-file deploy/production/cloud-init.yaml`.
+# Nothing else is needed on the first boot. The rest of the server is built by
+# deploy/provision.sh, run by deploy/deploy.sh from the operator's machine (docs/deploy/production-go-live.md,
+# step 4). provision.sh is the one place that sets up Postgres, Caddy, the firewall and the units,
+# so this file sets only what must hold from the first boot on: the time zone, the security
+# updates, and the SSH settings.
+#
+# Set the operator's SSH key on the server in the console (it is installed for root). The key
+# is the only way in: password logins are off below.
+
+hostname: bezgelor-prod
+manage_etc_hosts: true
+timezone: UTC
+
+# Updated and upgraded on the first boot. The package list is short: provision.sh installs the rest.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - unattended-upgrades
+
+ssh_pwauth: false
+
+write_files:
+  # Security updates install themselves. A reboot that an update needs is left to the operator, who
+  # reboots in a quiet hour: a reboot stops the game (docs/deploy/production-go-live.md, "Day two").
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root:root
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+  - path: /etc/apt/apt.conf.d/52bezgelor-unattended
+    owner: root:root
+    permissions: "0644"
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "false";
+      Unattended-Upgrade::Remove-Unused-Dependencies "true";
+  # Key logins only, and no password logins at all. Root keeps its key: deploy/deploy.sh signs in as root.
+  - path: /etc/ssh/sshd_config.d/10-bezgelor.conf
+    owner: root:root
+    permissions: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+      MaxAuthTries 3
+      LoginGraceTime 30
+
+runcmd:
+  - [ systemctl, enable, --now, unattended-upgrades ]
+  - [ sh, -c, "systemctl restart ssh 2>/dev/null || systemctl restart sshd" ]
+
+final_message: "Bezgelor server ready for provisioning after $UPTIME seconds (see docs/deploy/production-go-live.md)."
