@@ -65,7 +65,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   alias BezgelorCore.TimeScale
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorProtocol.TcpListener
-  alias BezgelorWorld.DayOne.{Bot, LogCapture, Report}
+  alias BezgelorWorld.DayOne.{Bot, LogCapture, MemSampler, Report}
 
   @moduletag :day_one
   @moduletag :database
@@ -127,6 +127,16 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       end
 
     TimeScale.put_factor!(scale)
+
+    # DAY_ONE_MEMLOG=<file>: memory samples every 10 s (BezgelorWorld.DayOne.MemSampler).
+    case System.get_env("DAY_ONE_MEMLOG") do
+      nil ->
+        :ok
+
+      path ->
+        sampler = MemSampler.start(path)
+        on_exit(fn -> Process.exit(sampler, :kill) end)
+    end
 
     # Characters are created in the configured realm (CharacterCreateHandler).
     realm = ensure_realm()
