@@ -142,9 +142,9 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
 
     flush()
 
-    # Without the chain done, the giver does not offer it: the accept is refused and nothing is sent.
+    # Without the chain done, the giver does not offer it: the accept is refused, and the player is told why in one chat line.
     Instance.quest_accept(zone, guid, @quest)
-    assert flush() == []
+    assert [{:server_chat, _}] = flush()
     assert stored(@quest) == nil
 
     assert {:prepped, @quest, done, false, [], nil, @heard} = cmd(zone, guid, {:prep, @quest})

@@ -119,9 +119,9 @@ defmodule BezgelorWorld.Quest.AccountCurrencyRewardTest do
     {:ok, new_amount, _} = PacketReader.read_bits(reader, 64)
     assert {type, new_amount} == {@omnibits, 1}
 
-    # Turning in again changes nothing.
+    # Turning in again changes nothing; the player is told the quest is finished.
     {info, _} = result
-    assert {_, []} = PlayerQuests.finish(info, 10526)
+    assert {_, [{:player, :server_chat, _}]} = PlayerQuests.finish(info, 10526)
     assert AccountCurrencies.balance(account.id, @omnibits) == 1
   end
 

@@ -115,14 +115,14 @@ defmodule BezgelorWorld.Quest.TurnInAtomicTest do
     {info, _} = turn_in(info(c))
     done = snapshot(c.id)
 
-    # The same session again.
-    assert {_info, []} = turn_in(info)
+    # The same session again: refused, and the player is told so in one chat line.
+    assert {_info, [{:player, :server_chat, _}]} = turn_in(info)
     assert snapshot(c.id) == done
 
     # A fresh session: the log is read back from the database.
     relogged = info(Characters.get_character(c.id))
     assert QuestLog.quest_state(relogged.quests, @quest) == 3
-    assert {_info, []} = turn_in(relogged)
+    assert {_info, [{:player, :server_chat, _}]} = turn_in(relogged)
     assert snapshot(c.id) == done
   end
 
@@ -146,7 +146,7 @@ defmodule BezgelorWorld.Quest.TurnInAtomicTest do
       assert after_retry.gold == before.gold + @credits
 
       # And once more changes nothing.
-      assert {_, []} = turn_in(info(Characters.get_character(c.id)))
+      assert {_, [{:player, :server_chat, _}]} = turn_in(info(Characters.get_character(c.id)))
       assert snapshot(c.id) == after_retry
     end
   end
