@@ -86,8 +86,8 @@ Known issues are listed by kind. The counts for each kind are on the [where we s
 
 | Platform | Status | Guide | Last verified |
 |---|---|---|---|
-| Windows | Supported | [Download page](/download#platform-windows) | Not yet recorded |
-| Linux | In testing: tested on Arch Linux with Intel graphics | [Linux client guide](linux-client.md) | Not yet recorded |
+| Windows | Supported | [Download page](/download#platform-windows) | 24 October 2026 |
+| Linux | In testing: tested on Arch Linux with Intel graphics | [Linux client guide](linux-client.md) | 24 October 2026 |
 | Steam Deck | Untested | [Steam Deck guide](steam-deck.md) | Not yet run |
 | macOS | Untested | [macOS guide](macos.md) | Not yet run |
 
