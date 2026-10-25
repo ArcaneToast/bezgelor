@@ -2856,6 +2856,16 @@ script.
   for retail (the retail scripts are server side); the extra units stand a few
   units from the first, in the objective's WorldLocation2. Status: designed,
   provenance guess on every unit.
+- **The tanking dummies are Friendly To All (faction 219), whichever room they stand in.** The
+  Holo-Assailants were given their colour's NPC faction (170 or 171), and each of those is Beloved to one
+  player faction and hostile to the other (Faction2Relationship 685, 687, 770, 771: 166 -> 171 level 0,
+  167 -> 171 level 10). So the Dominion Holo-Assailant 70968 (quests 10037 and 10069, both-faction quests that
+  send Exile players to Deradune) could not be hit or taunted by an Exile, and the Algoroc ones 70975 and
+  71386 not by a Dominion player. Friendly To All is neutral to both players, and a unit some quest asks the
+  player to kill or use is fightable (`Faction.kill_target?/1`, the 2026-10-22 rule). The M.A.C. healing
+  targets keep their factions (a heal needs a friendly target). Where: `instances/combat-training-room.json`
+  (`faction1`/`faction2` of 70968, 70975, 71382, 71386), `BezgelorWorld.Faction.units_hostile?/2`. Status:
+  designed (the dummy's faction is ours; the client's view is the data's).
 - **The way out is the teleporter the player arrives on.** The room's own
   structure (`STR_Ship_ShipHand_CombatTraining_001`, its `.1.dgn`) carries the
   teleporter model `PRP_Quest_Teleporter_000.m3` (the display of 70970 and of the

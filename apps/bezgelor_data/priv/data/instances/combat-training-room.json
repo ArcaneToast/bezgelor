@@ -232,8 +232,8 @@
    "level": 50,
    "basis": "Creature2 70975, the tanking quests' TargetGroup 14054; WorldLocation2 50571 (centre -256.3/-243.5, radius 34) is the objective's place; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 25687,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -250,8 +250,8 @@
    "level": 50,
    "basis": "as above",
    "display_info": 25687,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -268,8 +268,8 @@
    "level": 50,
    "basis": "Creature2 71386, the tanking quests' TargetGroup 14085; WorldLocation2 50572 (centre -308.7/-243.0, radius 37)",
    "display_info": 30639,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -286,8 +286,8 @@
    "level": 50,
    "basis": "as above",
    "display_info": 30639,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -423,8 +423,8 @@
    "level": 50,
    "basis": "Creature2 70975, the tanking quests' TargetGroup 14054; WorldLocation2 50571 (WorldZone 4819) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 25687,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -441,8 +441,8 @@
    "level": 50,
    "basis": "Creature2 71386, the tanking quests' TargetGroup 14085; WorldLocation2 50572 (WorldZone 4819) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 30639,
-   "faction1": 170,
-   "faction2": 170,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -459,8 +459,8 @@
    "level": 50,
    "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 27174,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -477,8 +477,8 @@
    "level": 50,
    "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 27174,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -495,8 +495,8 @@
    "level": 50,
    "basis": "Creature2 70968, the Dominion tanking quests' TargetGroup 14052; WorldLocation2 50568 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 27174,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -513,8 +513,8 @@
    "level": 50,
    "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 30648,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -531,8 +531,8 @@
    "level": 50,
    "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 30648,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
@@ -549,8 +549,8 @@
    "level": 50,
    "basis": "Creature2 71382, the Dominion tanking quests' TargetGroup 14082; WorldLocation2 50569 (WorldZone 4820) is the objective's place; two stand 6 units either side of its centre, the third 8 units behind them away from the arrival, so that the objective's count of 3 has 3 units; level 50 so that it outlasts a level 6 player's hits",
    "display_info": 30648,
-   "faction1": 171,
-   "faction2": 171,
+   "faction1": 219,
+   "faction2": 219,
    "provenance": "guess"
   },
   {
