@@ -119,30 +119,32 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | stopped at 12 | stopped at 12 | 24 | 273 |
-| 2 | Stalker | stopped at 11 | stopped at 12 | 31 | 240 |
-| 3 | Engineer | stopped at 11 | stopped at 12 | 39 | 233 |
-| 4 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
-| 5 | Warrior | stopped at 10 | stopped at 11 | 65 | 206 |
-| 6 | Spellslinger | stopped at 9 | stopped at 10 | 92 | 174 |
+| 1 | Medic | 15 in 5 h 39 min | 15 in 5 h 31 min | 36 | 371 |
+| 2 | Stalker | 15 in 6 h 41 min | 15 in 5 h 51 min | 52 | 375 |
+| 3 | Engineer | 15 in 6 h 36 min | not run yet | 43 | 176 |
+| 4 | Esper | 15 in 7 h 58 min | not run yet | 70 | 181 |
+| 5 | Spellslinger | not run yet | not run yet | — | — |
+| 6 | Warrior | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Most kills:** Engineer (Dominion), 311 kills. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md)
-* **Quest machine:** Medic (Exile), 139 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md)
-* **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 186772 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md)
-* **Healer of the round:** Esper (Exile), 36639 healing done. [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md)
-* **Unluckiest:** Spellslinger (Exile), 56 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md)
+* **Fastest to 15:** Medic (Dominion), in 5 h 31 min. [report](test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Most kills:** Stalker (Dominion), 395 kills. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Quest machine:** Stalker (Dominion), 193 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Hardest hitter:** Esper (Exile), Telekinetic Strike, 441677 damage. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
+* **Healer of the round:** Esper (Exile), 115180 healing done. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
+* **Unluckiest:** Esper (Exile), 70 deaths. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 5320 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 341442 damage.
-The best critical-hit rate was Stalker, at 8% of 11704 hits.
-Skeech Shaman won the most fights against the bots, 7 of them.
-The quest that took longest was The Protectors of Celestion, at 1 h 34 min (Spellslinger, Exile).
-The fastest level-up was Engineer (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1352 quests completed, 2632 creatures killed, 48.1 h played.
+The ability that hit the most times was Whiplash - Slash 1 - Proxy, with 3896 hits.
+The ability that did the most damage in total was Telekinetic Strike, with 441677 damage.
+The best critical-hit rate was Medic, at 7% of 12592 hits.
+Skeech Scratcher won the most fights against the bots, 4 of them.
+The quest that took longest was The Protectors of Celestion, at 1 h 24 min (Esper, Exile).
+The fastest level-up was Engineer (Exile), from level 3 to 4 in 9 min.
+Across these runs: 1103 quests completed, 2045 creatures killed, 38.3 h played.
 
 ## Levels 15–30
 
@@ -161,10 +163,10 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
-| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.md) |
 
 <!-- levelling:generated:end -->

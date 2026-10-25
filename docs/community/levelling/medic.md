@@ -6,33 +6,36 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 0 | — | 39 | 277 | 443 | 8.0 h |
-| Dominion | 2 | 0 | — | 10 | 265 | 572 | 8.0 h |
+| Exile | 1 | 1 | 5 h 39 min | 27 | 178 | 315 | 5.7 h |
+| Dominion | 1 | 1 | 5 h 31 min | 9 | 193 | 369 | 5.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 12 s |
+| 3 | 10 s | 9 s |
 | 4 | 11 min | 15 min |
-| 5 | 37 min | 38 min |
-| 6 | 1 h 1 min | 57 min |
-| 7 | 1 h 18 min | 1 h 15 min |
-| 8 | 1 h 48 min | 1 h 33 min |
-| 9 | 2 h 8 min | 2 h |
-| 10 | 2 h 48 min | 2 h 25 min |
-| 11 | 3 h 13 min | 2 h 41 min |
-| 12 | 3 h 50 min | 3 h 21 min |
+| 5 | 26 min | 37 min |
+| 6 | 51 min | 55 min |
+| 7 | 1 h 19 min | 1 h 13 min |
+| 8 | 1 h 46 min | 1 h 30 min |
+| 9 | 2 h 30 min | 1 h 54 min |
+| 10 | 2 h 58 min | 2 h 26 min |
+| 11 | 3 h 29 min | 2 h 43 min |
+| 12 | 3 h 57 min | 3 h 18 min |
+| 13 | 4 h 29 min | 4 h 10 min |
+| 14 | 4 h 57 min | 4 h 49 min |
+| 15 | 5 h 39 min | 5 h 31 min |
 
 ## What stopped it
 
-**Exile.** No heal to hand: 8 times. An objective would not count: 5 times (Shellshock!, Support Training: Healing, Finish Him!). No live target: 3 times (quest 3770). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). A path mission would not finish: 2 times. Server alert: 1 time. Turn in refused: 1 time (Fiery Distraction).
+**Exile.** An objective would not count: 8 times (Support Training: Healing, Moodoo Voodoo, Finish Him!). No live target: 6 times (quest 3770, quest 4987). Turn in refused: 4 times (Fiery Distraction, Predators and Prey, Tools of the Trade). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). No spawn: 1 time (This Little Land of Mines).
 
-**Dominion.** An objective would not count: 2 times (Lost in the Fog, Unfortunate Force). Equip refused: 1 time. Event not started: 1 time.
+**Dominion.** An objective would not count: 6 times (Lost in the Fog, Unfortunate Force, Wildwood Terraformer). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -40,47 +43,52 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 596 | 5% | 53386 |
-| Atomize | damage | 316 | 6% | 45763 |
-| Devastator Probes - T. Detonate | damage | 245 | 6% | 37316 |
-| Devastator Probes - T. Detonate | damage | 221 | 5% | 34031 |
-| Devastator Probes - T. Detonate | damage | 192 | 5% | 30087 |
-| Devastator Probes - T. Detonate | damage | 169 | 3% | 26683 |
-| Gamma Rays - Left Line | damage | 276 | 5% | 24335 |
-| Devastator Probes - T. Detonate | damage | 146 | 5% | 23666 |
-| Gamma Rays - Right Line | damage | 248 | 6% | 22003 |
-| Fissure - Proxy | damage | 272 | 5% | 21762 |
-| Discharge | damage | 888 | 5% | 20704 |
-| Discharge | damage | 212 | 8% | 9482 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 87 | 2% | 8814 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 12% | 5681 |
-| Crisis Wave | heal | 7 | 0% | 2475 |
-| Mending Probes - HoT | heal | 6 | 17% | 254 |
+| Gamma Rays | damage | 1197 | 8% | 156335 |
+| Devastator Probes - T. Detonate | damage | 422 | 6% | 89166 |
+| Devastator Probes - T. Detonate | damage | 385 | 6% | 82841 |
+| Devastator Probes - T. Detonate | damage | 351 | 11% | 78232 |
+| Gamma Rays - Left Line | damage | 528 | 8% | 68937 |
+| Gamma Rays - Right Line | damage | 507 | 8% | 66222 |
+| Devastator Probes - T. Detonate | damage | 278 | 6% | 62711 |
+| Discharge | damage | 1572 | 7% | 58851 |
+| Devastator Probes - T. Detonate | damage | 230 | 7% | 53458 |
+| Fissure - Proxy | damage | 445 | 6% | 49447 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 0% | 11479 |
+| Crisis Wave | heal | 23 | 13% | 11204 |
+| Crisis Wave | heal | 54 | 11% | 9112 |
+| Atomize | damage | 72 | 12% | 7785 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 9% | 5281 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 11 | 0% | 3888 |
+| Emission | heal | 430 | 8% | 2989 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 996 | 5% | 141899 |
-| Gamma Rays - Left Line | damage | 442 | 5% | 63315 |
-| Devastator Probes - T. Detonate | damage | 287 | 7% | 61369 |
-| Gamma Rays - Right Line | damage | 415 | 4% | 59316 |
-| Discharge | damage | 1339 | 6% | 55618 |
-| Devastator Probes - T. Detonate | damage | 237 | 5% | 49575 |
-| Devastator Probes - T. Detonate | damage | 208 | 4% | 43938 |
-| Devastator Probes - T. Detonate | damage | 171 | 5% | 37477 |
-| Fissure - Proxy | damage | 320 | 4% | 34599 |
-| Devastator Probes - T. Detonate | damage | 132 | 5% | 29516 |
-| Crisis Wave | heal | 30 | 7% | 5366 |
-| Atomize | damage | 41 | 5% | 4017 |
-| Crisis Wave | heal | 12 | 8% | 2638 |
-| Emission | heal | 45 | 0% | 664 |
+| Gamma Rays | damage | 1439 | 5% | 194096 |
+| Devastator Probes - T. Detonate | damage | 425 | 5% | 83348 |
+| Gamma Rays - Left Line | damage | 612 | 7% | 83049 |
+| Gamma Rays - Right Line | damage | 600 | 5% | 80903 |
+| Devastator Probes - T. Detonate | damage | 376 | 5% | 75492 |
+| Discharge | damage | 1768 | 6% | 71016 |
+| Devastator Probes - T. Detonate | damage | 309 | 9% | 63628 |
+| Devastator Probes - T. Detonate | damage | 249 | 8% | 52481 |
+| Fissure - Proxy | damage | 471 | 5% | 49111 |
+| Devastator Probes - T. Detonate | damage | 213 | 6% | 44199 |
+| Crisis Wave | heal | 45 | 7% | 8638 |
+| Crisis Wave | heal | 36 | 11% | 6930 |
+| Atomize | damage | 59 | 15% | 6004 |
+| Emission | heal | 138 | 6% | 3530 |
+| Flash | heal | 2 | 50% | 482 |
+| Triage | heal | 2 | 0% | 0 |
 | Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 5 h 39 min | 15 | 27 | 178 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |
+| 2026-10-25 | bot 11 | faa6bcee | Dominion | human | strict | 8 h | reached 15 in 5 h 31 min | 15 | 9 | 193 | 7 | [report](../test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 12 | 12 | 17 | 139 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 12 | 12 | 22 | 138 | 15 | [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 7 | 134 | 4 | [report](../test-reports/day-one-medic-strict-2026-10-24-dominion-human-4h-bot9b.md) |
@@ -102,21 +110,11 @@ Totals across 4 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** no run of the current bot has reached it yet.
-* **Best level when it never reached 15:** 12 (Exile) on 2026-10-24. [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md)
+* **Best time to 15:** Medic (Dominion) on 2026-10-25, in 5 h 31 min. [report](../test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Support Training: Healing | 3 |
-| accept refused | A Freebot Puzzle | 2 |
-| accept refused | Mining Opportunity | 2 |
-| no live target | quest 3770 | 2 |
-| an objective would not count | Finish Him! | 2 |
-| an objective would not count | Lost in the Fog | 2 |
-| an objective would not count | Shellshock! | 2 |
-| an objective would not count | Unfortunate Force | 2 |
-| turn in refused | Fiery Distraction | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

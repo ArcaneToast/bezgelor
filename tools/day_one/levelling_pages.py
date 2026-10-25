@@ -938,13 +938,18 @@ def testing_status_block(runs, band=DEFAULT_BAND):
                     'Not met. No published round has a budget of at least %s.' % (
                         len(reached), total, target, bar_hours))
     else:
-        bar_below = total - bar_round['reached']
+        bar_run = len(bar_round['lanes'])
+        bar_below = bar_run - bar_round['reached']
+        bar_open = total - bar_run
         standing = ('%d of %d lanes reached level %d in the latest round with a budget of at least %s (bot revision %d). '
                     '%s %s' % (bar_round['reached'], total, target, bar_hours, bar_round['revision'],
-                               'Met.' if bar_below == 0 else 'Not met.',
-                               'No attribution is needed.' if bar_below == 0 else (
-                                   'The published reports do not yet attribute the %d lanes that stopped below '
-                                   'level %d to the test bot, the test hosts or the time budget.' % (bar_below, target))))
+                               'Met.' if bar_below == 0 and bar_open == 0 else 'Not met.',
+                               ' '.join(part for part in (
+                                   '%d lane(s) have no finished run in this round yet.' % bar_open if bar_open else '',
+                                   'The published reports do not yet attribute the %d lane(s) that stopped below '
+                                   'level %d to the test bot, the test hosts or the time budget.' % (bar_below, target)
+                                   if bar_below else '',
+                                   'No attribution is needed.' if bar_below == 0 and bar_open == 0 else '') if part)))
     lines += ['**Levelling.** Every one of the %d levelling lanes (%d classes on %d factions) reaches level %d in the '
               'strict automated run with a time budget of %s per lane. A lane that does not is acceptable only when '
               'each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than '

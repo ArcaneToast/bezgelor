@@ -6,15 +6,15 @@ from the published test reports each time they change.
 
 <!-- testing-status:generated:start -->
 
-Strict runs of the current bot, one per lane. The latest round used a time budget of 4 h per lane. The newest run is dated 24 October 2026.
+Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 25 October 2026.
 
-**State:** the latest round is a regression check (not counted toward the bar): its budget of 4 h per lane is shorter than the 8 h the bar requires. 0 of 12 lanes reached level 15 in it. No published round has a budget of at least 8 h, so the release bar is not yet met.
+**State:** 6 of 12 lanes reached level 15 in the latest round, dated 25 October 2026.
 
 ### The release bar for 1.0
 
 **Levelling.** Every one of the 12 levelling lanes (6 classes on 2 factions) reaches level 15 in the strict automated run with a time budget of 8 h per lane. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than the game. Runs with a shorter budget, such as the 4 h regression check, do not count toward the bar.
 
-**Where it stands:** 0 of 12 lanes reached level 15 in the latest round, a regression check that does not count. Not met. No published round has a budget of at least 8 h.
+**Where it stands:** 6 of 12 lanes reached level 15 in the latest round with a budget of at least 8 h (bot revision 11). Not met. 6 lane(s) have no finished run in this round yet.
 
 **Open priority-one bugs.** No open priority-one server bug.
 
@@ -30,6 +30,7 @@ A round is one bot revision, with its newest run of each lane. Only a round with
 
 | Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Counts toward the bar |
 |---:|---|---:|---|---:|---|
+| 11 | 25 October 2026 | 6 | 8 h | 6 | yes |
 | 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
 | 6 | 23 October 2026 | 12 | 4 h | 8 | no, regression check |
 | 5 | 22 October 2026 | 12 | 4 h | 9 | no, regression check |
@@ -39,22 +40,22 @@ A round is one bot revision, with its newest run of each lane. Only a round with
 
 ### Lanes in the latest round
 
-Time budget 4 h per lane, regression check.
+Time budget 8 h per lane.
 
 | Class | Faction | Result | Time to 15 | Blockers recorded | Report |
 |---|---|---|---:|---:|---|
-| Warrior | Exile | stopped at level 10 | — | 21 | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Warrior | Dominion | stopped at level 11 | — | 7 | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| Engineer | Exile | stopped at level 11 | — | 14 | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Engineer | Dominion | stopped at level 12 | — | 7 | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| Esper | Exile | stopped at level 11 | — | 24 | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
-| Esper | Dominion | stopped at level 12 | — | 11 | [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| Medic | Exile | stopped at level 12 | — | 22 | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Medic | Dominion | stopped at level 12 | — | 4 | [report](test-reports/day-one-medic-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| Spellslinger | Exile | stopped at level 9 | — | 19 | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Spellslinger | Dominion | stopped at level 10 | — | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| Stalker | Exile | stopped at level 11 | — | 17 | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
-| Stalker | Dominion | stopped at level 12 | — | 6 | [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| Warrior | Exile | not run in this round | — | — | — |
+| Warrior | Dominion | not run in this round | — | — | — |
+| Engineer | Exile | reached 15 in 6 h 36 min | 6 h 36 min | 25 | [report](test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Engineer | Dominion | not run in this round | — | — | — |
+| Esper | Exile | reached 15 in 7 h 58 min | 7 h 58 min | 32 | [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Esper | Dominion | not run in this round | — | — | — |
+| Medic | Exile | reached 15 in 5 h 39 min | 5 h 39 min | 21 | [report](test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Medic | Dominion | reached 15 in 5 h 31 min | 5 h 31 min | 7 | [report](test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md) |
+| Spellslinger | Exile | not run in this round | — | — | — |
+| Spellslinger | Dominion | not run in this round | — | — | — |
+| Stalker | Exile | reached 15 in 6 h 41 min | 6 h 41 min | 44 | [report](test-reports/day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Stalker | Dominion | reached 15 in 5 h 51 min | 5 h 51 min | 6 | [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md) |
 
 <!-- testing-status:generated:end -->
 
