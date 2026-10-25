@@ -174,7 +174,8 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
       assert html =~ ~s(href="##{anchor}"), anchor
     end
 
-    refute html =~ ~r/[c]laude|[a]nthropic|\bLLM\b|docs\/private|bez-[a-z0-9]+/i
+    source = File.read!(Path.expand("../../../../../docs/community/engineering-notes.md", __DIR__))
+    refute source =~ ~r/[c]laude|[a]nthropic|\bLLM\b|\bAI\b|docs\/private|docs\/plans|\bbez-[a-z0-9]+/i
 
     assert {"Engineering notes", "/community/docs/engineering-notes"} in
              Enum.flat_map(CommunityDocs.nav(), fn {_title, links} -> links end)
