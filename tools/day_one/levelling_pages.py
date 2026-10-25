@@ -28,6 +28,7 @@ DOCS = os.path.join(ROOT, 'docs', 'community')
 PAGE = os.path.join(DOCS, 'levelling.md')
 CLASS_DIR = os.path.join(DOCS, 'levelling')
 TESTING_PAGE = os.path.join(DOCS, 'testing-status.md')
+COVERAGE = os.path.join(ROOT, 'tools', 'day_one', 'coverage.json')
 TESTING_START = '<!-- testing-status:generated:start -->'
 TESTING_END = '<!-- testing-status:generated:end -->'
 
@@ -68,8 +69,8 @@ TESTING_PLACEHOLDER = (
 LANES = [(cls, faction) for cls in CLASSES for faction in FACTIONS]
 
 
-# The release bar runs each lane for at least this long (8 h). A round with a shorter budget is a
-# regression check: it compares builds quickly and does not count toward the bar.
+# The confirming run of a lane (part 2 of the release bar) has this budget (8 h). A round with a shorter budget
+# is a regression check: it compares builds quickly and is not a confirming run.
 BAR_BUDGET_S = 8 * 3600
 
 
@@ -887,6 +888,34 @@ def published_rounds(runs, band=DEFAULT_BAND):
     return rounds
 
 
+def load_coverage(path=COVERAGE):
+    """The coverage matrix data (tools/day_one/coverage.json), or None when it is not there."""
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf8') as f:
+        return json.load(f)
+
+
+def coverage_standing(coverage):
+    """The counts the release bar's part 1 reports, from the coverage matrix data: completed, stuck and total cells
+    (all, and per faction) and the lanes whose every cell is completed. None without data."""
+    if not coverage:
+        return None
+    totals = coverage['totals']
+    lane_cells = {}
+    for q in coverage['quests']:
+        for lane, v in q['lanes'].items():
+            if v['status'] != 'NOT-NEEDED':
+                lane_cells.setdefault(lane, []).append(v['status'])
+    done = sum(1 for sts in lane_cells.values() if all(st == 'COMPLETED' for st in sts))
+    return {
+        'completed': totals['all']['COMPLETED'], 'stuck': totals['all']['ATTEMPTED-STUCK'],
+        'total': totals['all']['total'],
+        'factions': [(f, totals['factions'][f]['COMPLETED'], totals['factions'][f]['total']) for f in FACTIONS],
+        'lanes_done': done, 'lanes': len(LANES),
+    }
+
+
 def budget_words(budgets):
     return ' / '.join(fmt_span(b) for b in budgets) if budgets else '\u2014'
 
@@ -895,8 +924,9 @@ def date_span(first, last):
     return long_date(first) if first == last else '%s to %s' % (long_date(first), long_date(last))
 
 
-def testing_status_block(runs, band=DEFAULT_BAND):
-    """The generated part of testing-status.md: the state, the bar and the lane table."""
+def testing_status_block(runs, band=DEFAULT_BAND, coverage=None):
+    """The generated part of testing-status.md: the state, the bar and the lane table. `coverage` is the
+    coverage matrix data (see load_coverage)."""
     rr = latest_round_runs(runs, band)
     lines = []
     if not rr:
@@ -907,7 +937,6 @@ def testing_status_block(runs, band=DEFAULT_BAND):
     lanes = lane_runs(runs, band)
     total = len(LANES)
     reached = [lane for lane in LANES if lane in lanes and reached_target(lanes[lane])]
-    below = total - len(reached)
     date = long_date(report_date(newest))
     budget = fmt_span(newest.get('time_budget_s'))
     target = target_of(newest)
@@ -918,54 +947,66 @@ def testing_status_block(runs, band=DEFAULT_BAND):
     bar_round = counted[-1] if counted else None
     bar_hours = fmt_span(BAR_BUDGET_S)
 
+    cov = coverage_standing(coverage)
+    confirmed = bar_round['reached'] if bar_round else 0
+    unrun = total - len(bar_round['lanes']) if bar_round else total
+    below = len(bar_round['lanes']) - bar_round['reached'] if bar_round else 0
+
     lines += ['Strict runs of the current bot, one per lane. The latest round used a time budget of %s per lane. '
               'The newest run is dated %s.' % (budget, date), '']
-    if latest_round['counts']:
-        lines += ['**State:** %d of %d lanes reached level %d in the latest round, dated %s.' % (
-            len(reached), total, target, date), '']
-    else:
-        lines += ['**State:** the latest round is a regression check (not counted toward the bar): its budget of %s '
-                  'per lane is shorter than the %s the bar requires. %d of %d lanes reached level %d in it. %s' % (
-                      budget, bar_hours, len(reached), total, target,
-                      'The latest round that counts toward the bar reached level %d on %d of %d lanes.' % (
-                          target, bar_round['reached'], total) if bar_round else
-                      'No published round has a budget of at least %s, so the release bar is not yet met.' % bar_hours),
-                  '']
+    state = []
+    if cov:
+        state.append('%d of %d quest-path cells are completed (stuck: %d)' % (
+            cov['completed'], cov['total'], cov['stuck']))
+    state.append('%d of %d lanes have a confirming run that reached level %d within %s' % (
+        confirmed, total, target, bar_hours))
+    lines += ['**State:** release 1.0 is not yet met. ' + '; '.join(state) + '.', '']
 
-    lines += ['### The release bar for 1.0', '']
-    if bar_round is None:
-        standing = ('%d of %d lanes reached level %d in the latest round, a regression check that does not count. '
-                    'Not met. No published round has a budget of at least %s.' % (
-                        len(reached), total, target, bar_hours))
+    lines += ['### The release bar for 1.0', '',
+              'Release 1.0 is met when each of the four parts below is true.', '']
+    # Part 1: coverage of the quest path.
+    lines += ['**1. Coverage.** Every class of both factions clears every stage of the quest path from level 1 to '
+              'level %d, in a full run or in a single-quest drill. The [coverage matrix](coverage-matrix.md) is the '
+              'evidence: each cell is completed, attempted and stuck, or not reached.' % target, '']
+    if cov:
+        per = '; '.join('%s %d of %d' % (f, c, t) for f, c, t in cov['factions'])
+        left = cov['total'] - cov['completed']
+        lines += ['**Where it stands:** %d of %d cells are completed (%s). Stuck cells: %d. Lanes with every cell '
+                  'completed: %d of %d. %s' % (
+                      cov['completed'], cov['total'], per, cov['stuck'], cov['lanes_done'], cov['lanes'],
+                      'Met.' if left == 0 else 'Not yet met; %d cell(s) remain to be completed.' % left), '']
     else:
-        bar_run = len(bar_round['lanes'])
-        bar_below = bar_run - bar_round['reached']
-        bar_open = total - bar_run
-        standing = ('%d of %d lanes reached level %d in the latest round with a budget of at least %s (bot revision %d). '
-                    '%s %s' % (bar_round['reached'], total, target, bar_hours, bar_round['revision'],
-                               'Met.' if bar_below == 0 and bar_open == 0 else 'Not met.',
-                               ' '.join(part for part in (
-                                   '%d lane(s) have no finished run in this round yet.' % bar_open if bar_open else '',
-                                   'The published reports do not yet attribute the %d lane(s) that stopped below '
-                                   'level %d to the test bot, the test hosts or the time budget.' % (bar_below, target)
-                                   if bar_below else '',
-                                   'No attribution is needed.' if bar_below == 0 and bar_open == 0 else '') if part)))
-    lines += ['**Levelling.** Every one of the %d levelling lanes (%d classes on %d factions) reaches level %d in the '
-              'strict automated run with a time budget of %s per lane. A lane that does not is acceptable only when '
-              'each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than '
-              'the game. Runs with a shorter budget, such as the %s regression check, do not count toward the bar.' % (
-                  total, len(CLASSES), len(FACTIONS), target, bar_hours, fmt_span(4 * 3600)), '',
-              '**Where it stands:** ' + standing, '',
-              '**Open priority-one bugs.** No open priority-one server bug.', '',
+        lines += ['**Where it stands:** the coverage matrix is not available to this page.', '']
+    # Part 2: the confirming runs.
+    lines += ['**2. Confirming runs.** Each of the %d levelling lanes (%d classes on %d factions) then has one full '
+              'run that reaches level %d within a time budget of %s, at the final release candidate. A lane that does '
+              'not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or '
+              'the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the '
+              '%s regression check, do not count toward this part.' % (
+                  total, len(CLASSES), len(FACTIONS), target, bar_hours, fmt_span(4 * 3600)), '']
+    if bar_round is None:
+        lines += ['**Where it stands:** 0 of %d lanes have a confirming run. No published round has a budget of at '
+                  'least %s. Not yet met.' % (total, bar_hours), '']
+    else:
+        met = confirmed == total
+        lines += ['**Where it stands:** %d of %d lanes have a confirming run that reached level %d (bot revision %d, '
+                  'budget of at least %s). %s%s%s' % (
+                      confirmed, total, target, bar_round['revision'], bar_hours,
+                      'Met.' if met else 'Not yet met.',
+                      ' %d lane(s) are not yet run.' % unrun if unrun else '',
+                      ' %d lane(s) stopped below level %d and are not yet attributed to the test bot, the test hosts '
+                      'or the time budget.' % (below, target) if below else ''), '']
+    lines += ['**3. Open priority-one bugs.** No open priority-one server bug.', '',
               '**Where it stands:** not yet recorded on this page.', '',
-              "**Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
+              "**4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
               '',
               '**Where it stands:** not yet recorded on this page.', '']
 
     lines += ['### Published rounds', '',
               'A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at '
-              'least %s counts toward the bar; a shorter round is a regression check for comparing builds.' % bar_hours,
-              '', '| Bot revision | Dates | Lanes run | Time budget | Lanes at level %d | Counts toward the bar |' % target,
+              'least %s counts as a confirming run (part 2); a shorter round is a regression check for comparing '
+              'builds.' % bar_hours,
+              '', '| Bot revision | Dates | Lanes run | Time budget | Lanes at level %d | Confirming run |' % target,
               '|---:|---|---:|---|---:|---|']
     for rd in reversed(rounds):
         lines.append('| %d | %s | %d | %s | %d | %s |' % (
@@ -1017,7 +1058,7 @@ def build(reports_dir=REPORTS):
     existing = open(PAGE, encoding='utf8').read() if os.path.exists(PAGE) else None
     out = {PAGE: render_levelling(existing, block)}
     testing = open(TESTING_PAGE, encoding='utf8').read() if os.path.exists(TESTING_PAGE) else None
-    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs)), TESTING_START, TESTING_END,
+    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs, coverage=load_coverage())), TESTING_START, TESTING_END,
                                      '# Testing status\n\n%s' % TESTING_PLACEHOLDER)
     for cls in CLASSES:
         out[os.path.join(CLASS_DIR, '%s.md' % cls)] = class_page(runs, cls)

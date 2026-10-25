@@ -8,27 +8,33 @@ from the published test reports each time they change.
 
 Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 25 October 2026.
 
-**State:** 6 of 12 lanes reached level 15 in the latest round, dated 25 October 2026.
+**State:** release 1.0 is not yet met. 2942 of 7082 quest-path cells are completed (stuck: 122); 6 of 12 lanes have a confirming run that reached level 15 within 8 h.
 
 ### The release bar for 1.0
 
-**Levelling.** Every one of the 12 levelling lanes (6 classes on 2 factions) reaches level 15 in the strict automated run with a time budget of 8 h per lane. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget rather than the game. Runs with a shorter budget, such as the 4 h regression check, do not count toward the bar.
+Release 1.0 is met when each of the four parts below is true.
 
-**Where it stands:** 6 of 12 lanes reached level 15 in the latest round with a budget of at least 8 h (bot revision 11). Not met. 6 lane(s) have no finished run in this round yet.
+**1. Coverage.** Every class of both factions clears every stage of the quest path from level 1 to level 15, in a full run or in a single-quest drill. The [coverage matrix](coverage-matrix.md) is the evidence: each cell is completed, attempted and stuck, or not reached.
 
-**Open priority-one bugs.** No open priority-one server bug.
+**Where it stands:** 2942 of 7082 cells are completed (Exile 1578 of 3550; Dominion 1364 of 3532). Stuck cells: 122. Lanes with every cell completed: 0 of 12. Not yet met; 4140 cell(s) remain to be completed.
+
+**2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
+
+**Where it stands:** 6 of 12 lanes have a confirming run that reached level 15 (bot revision 11, budget of at least 8 h). Not yet met. 6 lane(s) are not yet run.
+
+**3. Open priority-one bugs.** No open priority-one server bug.
 
 **Where it stands:** not yet recorded on this page.
 
-**Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.
+**4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.
 
 **Where it stands:** not yet recorded on this page.
 
 ### Published rounds
 
-A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at least 8 h counts toward the bar; a shorter round is a regression check for comparing builds.
+A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at least 8 h counts as a confirming run (part 2); a shorter round is a regression check for comparing builds.
 
-| Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Counts toward the bar |
+| Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Confirming run |
 |---:|---|---:|---|---:|---|
 | 11 | 25 October 2026 | 6 | 8 h | 6 | yes |
 | 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
@@ -65,8 +71,9 @@ Three kinds of testing feed this page.
 
 **Automated levelling runs.** A scripted character for each class and faction starts at level 3 and plays toward
 level 15: it takes quests, fights, loots, equips upgrades and hands quests in. Each quest it cannot finish, and each
-place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar uses rounds with an eight-hour budget per
-lane; rounds with a four-hour budget are regression checks for comparing builds and do not count toward the bar.
+place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar asks for coverage of every stage of the quest path (a full run or a
+single-quest drill) and then one confirming run per lane with an eight-hour budget; rounds with a four-hour budget are
+regression checks for comparing builds.
 The runs play the Soldier path. The method and the results are on the [levelling tests](levelling.md) page, and each
 run has a [report](test-reports/README.md).
 

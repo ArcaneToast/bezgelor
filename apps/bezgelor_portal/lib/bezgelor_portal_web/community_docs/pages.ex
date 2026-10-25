@@ -24,7 +24,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :testing,
       nav: "Testing status",
       summary:
-        "What has and has not been tested for release 1.0: the levelling lanes against the release bar, the open known issues, the status of each platform, and how to help test."
+        "What has and has not been tested for release 1.0: the quest-path coverage and the confirming levelling runs against the release bar, the open known issues, the status of each platform, and how to help test."
     },
     %{
       slug: "coverage-matrix",

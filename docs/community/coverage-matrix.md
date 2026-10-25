@@ -1,6 +1,6 @@
 # Coverage matrix: the 1 to 15 quest path
 
-The release bar for 1.0 is "1 to 15, period": every class of both factions clears every stage of the quest path from level 1 to level 15, in a test run or a drill. This page lists every quest on that path and shows, for each class and faction, whether a test run has completed it. It is rebuilt from the published run reports by `tools/day_one/coverage_matrix.py`, so it shows what the runs have found and nothing else.
+The first part of the release bar for 1.0 is "1 to 15, period": every class of both factions clears every stage of the quest path from level 1 to level 15, in a test run or a drill. This page lists every quest on that path and shows, for each class and faction, whether a test run has completed it. It is rebuilt from the published run reports by `tools/day_one/coverage_matrix.py`, so it shows what the runs have found and nothing else.
 
 ## How to read this page
 

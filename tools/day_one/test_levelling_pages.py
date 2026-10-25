@@ -392,20 +392,83 @@ class TestingStatus(Fixtures):
         self.write(*runs)
         return self.load()
 
+    def coverage(self, completed_lanes=(), stuck=1):
+        """Coverage matrix data for two quests: every lane completes quest 1, the lanes in `completed_lanes`
+        also complete quest 2 and one Exile warrior cell of quest 2 is stuck when `stuck`."""
+        quests = []
+        for qid in (1, 2):
+            lanes = {}
+            for cls, faction in gen.LANES:
+                done = qid == 1 or (cls, faction) in completed_lanes
+                status = 'COMPLETED' if done else 'NOT-REACHED'
+                if qid == 2 and stuck and (cls, faction) == ('warrior', 'Exile'):
+                    status = 'ATTEMPTED-STUCK'
+                lanes['%s/%s' % (faction, cls)] = {'status': status}
+            quests.append({'id': qid, 'lanes': lanes})
+        count = lambda st, fac=None: sum(
+            1 for q in quests for k, v in q['lanes'].items()
+            if v['status'] == st and (fac is None or k.startswith(fac)))
+        total = lambda fac=None: sum(1 for q in quests for k in q['lanes'] if fac is None or k.startswith(fac))
+        stat = lambda fac=None: {'COMPLETED': count('COMPLETED', fac), 'ATTEMPTED-STUCK': count('ATTEMPTED-STUCK', fac),
+                                 'NOT-REACHED': count('NOT-REACHED', fac), 'total': total(fac)}
+        return {'totals': {'all': stat(), 'factions': {f: stat(f) for f in gen.FACTIONS}}, 'quests': quests}
+
     def test_no_lane_reached_level_15(self):
-        text = '\n'.join(gen.testing_status_block(self.lanes(set())))
-        self.assertIn('**State:** 0 of 12 lanes reached level 15', text)
-        self.assertIn('0 of 12 lanes reached level 15. Not met.', text)
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage()))
+        self.assertIn('**State:** release 1.0 is not yet met.', text)
+        self.assertIn('0 of 12 lanes have a confirming run that reached level 15 within 8 h', text)
+        self.assertIn('0 of 12 lanes have a confirming run. No published round has a budget of at least 8 h. '
+                      'Not yet met.', text)
+        self.assertNotIn('Not met', text)
         self.assertIn('| Warrior | Exile | stopped at level 5 |', text)
-        self.assertIn('4 h automated run', text)
+        self.assertIn('time budget of 4 h per lane', text)
 
     def test_every_lane_reached_level_15(self):
         everyone = set(gen.LANES)
-        text = '\n'.join(gen.testing_status_block(self.lanes(everyone)))
-        self.assertIn('all 12 lanes reached level 15', text)
-        self.assertIn('12 of 12 lanes reached level 15. Met.', text)
-        self.assertIn('No attribution is needed.', text)
+        runs = []
+        for cls, faction in gen.LANES:
+            runs.append(run(cls, faction, '2026-10-25', reached_at=3000.0, bot_revision=5, time_budget_s=28800))
+        self.write(*runs)
+        text = '\n'.join(gen.testing_status_block(self.load(), coverage=self.coverage(everyone)))
+        self.assertIn('12 of 12 lanes have a confirming run that reached level 15 (bot revision 5, '
+                      'budget of at least 8 h). Met.', text)
         self.assertIn('| Medic | Dominion | reached 15 in 50 min |', text)
+
+    def test_confirming_runs_name_lanes_not_yet_run_and_not_yet_attributed(self):
+        runs = []
+        for cls, faction in gen.LANES[:4]:
+            runs.append(run(cls, faction, '2026-10-25', reached_at=3000.0 if cls == 'warrior' else None,
+                            bot_revision=5, time_budget_s=28800))
+        self.write(*runs)
+        text = '\n'.join(gen.testing_status_block(self.load(), coverage=self.coverage()))
+        self.assertIn('2 of 12 lanes have a confirming run that reached level 15 (bot revision 5', text)
+        self.assertIn('Not yet met. 8 lane(s) are not yet run. 2 lane(s) stopped below level 15 and are not yet '
+                      'attributed to the test bot, the test hosts or the time budget.', text)
+
+    def test_coverage_is_computed_from_the_matrix_data(self):
+        lanes = {('warrior', 'Exile'), ('engineer', 'Dominion')}
+        data = self.coverage(lanes)
+        standing = gen.coverage_standing(data)
+        self.assertEqual((standing['completed'], standing['stuck'], standing['total']), (13, 1, 24))
+        self.assertEqual(standing['lanes_done'], 1)
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=data))
+        self.assertIn('**Where it stands:** 13 of 24 cells are completed (Exile 6 of 12; Dominion 7 of 12). '
+                      'Stuck cells: 1. Lanes with every cell completed: 1 of 12. Not yet met; '
+                      '11 cell(s) remain to be completed.', text)
+        self.assertIn('[coverage matrix](coverage-matrix.md)', text)
+
+    def test_the_bar_lists_four_parts_and_no_private_names(self):
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage()))
+        for part in ('**1. Coverage.**', '**2. Confirming runs.**', '**3. Open priority-one bugs.**',
+                     '**4. Manual retest.**'):
+            self.assertIn(part, text)
+        self.assertEqual(text.count('**Where it stands:** not yet recorded on this page.'), 2)
+        for word in ('docs/' + 'private', 'beads', 'master-plan', 'Cl' + 'aude'):
+            self.assertNotIn(word, text)
+
+    def test_without_matrix_data_the_page_says_so(self):
+        text = '\n'.join(gen.testing_status_block(self.lanes(set())))
+        self.assertIn('the coverage matrix is not available to this page', text)
 
     def test_a_lane_missing_from_the_round_is_listed(self):
         runs = self.lanes(set())
