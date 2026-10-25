@@ -119,9 +119,9 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Stalker | not run yet | stopped at 12 | 8 | 126 |
-| 2 | Esper | not run yet | stopped at 12 | 16 | 114 |
-| 3 | Medic | stopped at 12 | stopped at 12 | 25 | 269 |
+| 1 | Esper | not run yet | stopped at 12 | 16 | 114 |
+| 2 | Medic | stopped at 12 | stopped at 12 | 25 | 269 |
+| 3 | Stalker | stopped at 11 | stopped at 12 | 32 | 242 |
 | 4 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
 | 5 | Engineer | stopped at 10 | stopped at 12 | 47 | 208 |
 | 6 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
@@ -141,8 +141,8 @@ The ability that did the most damage in total was Pulse Blast - Damage, with 348
 The best critical-hit rate was Esper, at 8% of 2242 hits.
 Eldan Protector won the most fights against the bots, 7 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
-The fastest level-up was Medic (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1133 quests completed, 2101 creatures killed, 40.1 h played.
+The fastest level-up was Stalker (Exile), from level 3 to 4 in 10 min.
+Across these runs: 1249 quests completed, 2292 creatures killed, 44.1 h played.
 
 ## Levels 15–30
 
@@ -165,6 +165,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
 
 <!-- levelling:generated:end -->
