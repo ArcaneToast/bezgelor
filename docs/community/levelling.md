@@ -123,7 +123,7 @@ The latest round of the current bot, class against class.
 | 2 | Stalker | stopped at 11 | stopped at 12 | 31 | 240 |
 | 3 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
 | 4 | Engineer | stopped at 10 | stopped at 12 | 47 | 208 |
-| 5 | Warrior | stopped at 10 | stopped at 11 | 59 | 196 |
+| 5 | Warrior | stopped at 10 | stopped at 11 | 65 | 206 |
 | 6 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
 
 ### Awards
@@ -142,7 +142,7 @@ The best critical-hit rate was Stalker, at 8% of 11704 hits.
 Eldan Protector won the most fights against the bots, 7 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1336 quests completed, 2456 creatures killed, 48.1 h played.
+Across these runs: 1346 quests completed, 2534 creatures killed, 48.1 h played.
 
 ## Levels 15–30
 

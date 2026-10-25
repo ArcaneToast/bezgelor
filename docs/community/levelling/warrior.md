@@ -6,32 +6,32 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 0 | — | 61 | 218 | 312 | 8.0 h |
-| Dominion | 1 | 0 | — | 20 | 99 | 175 | 4.0 h |
+| Dominion | 2 | 0 | — | 46 | 208 | 428 | 8.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 9 s |
+| 3 | 7 s | 8 s |
 | 4 | 14 min | 16 min |
-| 5 | 1 h 26 min | 52 min |
-| 6 | 1 h 45 min | 1 h 11 min |
-| 7 | 2 h 2 min | 1 h 28 min |
-| 8 | 2 h 44 min | 1 h 48 min |
-| 9 | 3 h 23 min | 2 h 21 min |
-| 10 | 3 h 49 min | 2 h 51 min |
-| 11 | — | 3 h 48 min |
+| 5 | 1 h 26 min | 1 h 17 min |
+| 6 | 1 h 45 min | 1 h 37 min |
+| 7 | 2 h 2 min | 1 h 55 min |
+| 8 | 2 h 44 min | 2 h 15 min |
+| 9 | 3 h 23 min | 2 h 47 min |
+| 10 | 3 h 49 min | 3 h 9 min |
+| 11 | — | 3 h 29 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 8 times (Shellshock!, Support Training: Tanking, Predators and Prey). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 2 times (A Banner Day, Mining Opportunity). Server alert: 2 times. Event not started: 1 time. Holdout not started: 1 time. Turn in refused: 1 time (Fiery Distraction).
 
-**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Seizing Control, Unfortunate Force).
+**Dominion.** An objective would not count: 3 times (Skeech Incursion , Lost in the Fog, The Face of Justice). A path mission would not finish: 2 times. Accept refused: 1 time (Unwelcome Guests). Equip refused: 1 time.
 
 ## Abilities
 
@@ -57,15 +57,19 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 1218 | 7% | 158262 |
-| Relentless Strikes - Damage 1 | damage | 763 | 6% | 44871 |
-| Relentless Strikes - Damage 2 | damage | 656 | 5% | 35682 |
-| Shield Burst | damage | 173 | 5% | 25565 |
-| Relentless Strikes - Damage 2 | damage | 499 | 7% | 23569 |
-| Rampage - Wound L2R | damage | 159 | 4% | 18634 |
-| Menacing Strike | damage | 334 | 4% | 14627 |
-| Leap - AE Damage | damage | 23 | 4% | 2135 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 2% | 0 |
+| Whirlwind - Damage Proxy - Norm | damage | 1388 | 5% | 178470 |
+| Relentless Strikes - Damage 1 | damage | 797 | 6% | 39672 |
+| Shield Burst | damage | 230 | 7% | 35445 |
+| Relentless Strikes - Damage 2 | damage | 714 | 4% | 33990 |
+| Relentless Strikes - Damage 2 | damage | 573 | 6% | 25271 |
+| Menacing Strike | damage | 485 | 6% | 23439 |
+| Rampage - Wound L2R | damage | 198 | 5% | 22830 |
+| Relentless Strikes - Damage 1 | damage | 142 | 8% | 17279 |
+| Relentless Strikes - Damage 2 | damage | 86 | 14% | 10569 |
+| Leap - AE Damage | damage | 35 | 9% | 2928 |
+| Relentless Strikes - Damage 2 | damage | 21 | 5% | 2444 |
+| Atomic Surge | damage | 52 | 10% | 1591 |
+| Atomic Surge | damage | 147 | 11% | 1106 |
 
 ## History
 
@@ -73,6 +77,7 @@ Totals across 3 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 10 | 10 | 39 | 97 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 22 | 121 | 9 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 2026-10-24 | bot 9 | fd69f22f | Dominion | human | strict | 4 h | stopped at level 11 | 11 | 26 | 109 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 11 | 11 | 20 | 99 | 5 | [report](../test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 22 | 189 | 27 | [report](../test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | stopped at level 14 | 14 | 15 | 164 | 8 | [report](../test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |

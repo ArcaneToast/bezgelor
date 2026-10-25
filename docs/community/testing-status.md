@@ -44,7 +44,7 @@ Time budget 4 h per lane, regression check.
 | Class | Faction | Result | Time to 15 | Blockers recorded | Report |
 |---|---|---|---:|---:|---|
 | Warrior | Exile | stopped at level 10 | — | 21 | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Warrior | Dominion | stopped at level 11 | — | 5 | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| Warrior | Dominion | stopped at level 11 | — | 7 | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | Engineer | Exile | stopped at level 10 | — | 18 | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Engineer | Dominion | stopped at level 12 | — | 8 | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | Esper | Exile | stopped at level 11 | — | 24 | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
