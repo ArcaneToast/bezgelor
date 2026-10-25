@@ -243,7 +243,12 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     # -- Blade-Wind: 59%, the barrier; a strike on each Channeler, then them, then him.
     [bw] = wait_alive(zone, [17_160])
+    {bx, by, bz} = bw.entity.position
     bw = bw.entity.guid
+    # The group walks to him first: the instance start is 167 m from him, and a stationary boss
+    # (cast range 100 m) drops a target beyond its reach and evades the moment the fight starts
+    # (docs/research/2026-10-25-stormtalon-blade-wind-stall.md).
+    [leader | members] = Enum.map([leader | members], &move(&1, {bx + 12.0, by, bz}))
     blade_wind = BezgelorWorld.Scripts.StormtalonsLair.BladeWind
     leader = damage(leader, bw, 41)
     until(fn -> state_of(zone, bw, blade_wind).phase == 2 end, "Blade-Wind's barrier phase")
