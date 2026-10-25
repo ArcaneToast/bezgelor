@@ -117,9 +117,9 @@ defmodule BezgelorWorld.DayOne.Bot do
             visited_worlds: [],
             last_progress_ms: 0,
             # When the last level-up happened (elapsed seconds), and when the live progress file
-            # was last written (monotonic ms).
+            # was last written (monotonic ms; nil = never).
             last_level_s: 0.0,
-            progress_written_ms: 0,
+            progress_written_ms: nil,
             # Every packet received, numbered (newest first, the last 4000), so
             # a wait can look back past packets a nested pump already took.
             pkt_seq: 0,
@@ -5352,8 +5352,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     if path do
       now = now_ms()
+      prev = Map.get(s, :progress_written_ms)
 
-      if now - Map.get(s, :progress_written_ms, 0) >= 10_000 do
+      # Monotonic time can be negative: compare against the previous write, defaulting to "never".
+      if prev == nil or now - prev >= 10_000 do
         blockers =
           for b <- s.report.blockers do
             %{
