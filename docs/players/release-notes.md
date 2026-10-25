@@ -11,6 +11,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 ### Server
 
 - On the website, commands you type in the game's chat, such as /c bug or /fk, now show with a chat icon and a dotted underline, so they are not mistaken for web addresses.
+- The community section of the website has a new Engineering notes page with short, dated results from the project's engineering and testing work.
 
 ## 2026-10-25: Store offers, a new server name, and the Linux client
 

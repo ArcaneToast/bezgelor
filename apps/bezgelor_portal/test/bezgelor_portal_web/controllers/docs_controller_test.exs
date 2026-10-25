@@ -156,6 +156,34 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
   end
 
+  test "the engineering notes page renders, is in the Community menu and the index, and its anchors work",
+       %{conn: conn} do
+    html = conn |> get("/community/docs/engineering-notes") |> html_response(200)
+    assert html =~ "doc-prose"
+    assert html =~ "Verdict: Adopted"
+    assert html =~ "Notes in progress"
+    assert html =~ ~s(href="/community/docs/testing-status")
+    assert html =~ ~s(href="/players/docs/release-notes")
+    assert html =~ ~s(class="game-command")  or html =~ "game-command"
+
+    for anchor <- ~w(what-the-automated-players-found-2026-10-25
+                     from-one-long-run-to-coverage-2026-10-25
+                     can-the-real-client-be-automated-for-testing-2026-10-25
+                     notes-in-progress) do
+      assert html =~ ~s(id="#{anchor}"), anchor
+      assert html =~ ~s(href="##{anchor}"), anchor
+    end
+
+    refute html =~ ~r/[c]laude|[a]nthropic|\bLLM\b|docs\/private|bez-[a-z0-9]+/i
+
+    assert {"Engineering notes", "/community/docs/engineering-notes"} in
+             Enum.flat_map(CommunityDocs.nav(), fn {_title, links} -> links end)
+
+    index = conn |> get("/community/docs") |> html_response(200)
+    assert index =~ ~s(href="/community/docs/engineering-notes")
+    assert conn |> get("/") |> html_response(200) =~ "Engineering notes"
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"

@@ -162,6 +162,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
         "How much of the first release works today, zone by zone, rebuilt from the published quest tests: what is ready, what stopped and what is not done yet."
     },
     %{
+      slug: "engineering-notes",
+      file: "engineering-notes.md",
+      group: :testing,
+      nav: "Engineering notes",
+      summary:
+        "Short, dated results from the project's engineering, testing and research work: what was tried, what was found, what it costs and what was decided."
+    },
+    %{
       slug: "instance-testing",
       file: "instance-testing.md",
       group: :testing,

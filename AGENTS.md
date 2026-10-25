@@ -181,6 +181,13 @@ notes and the README speak for the project. Write them as a project describing t
   Linux client guide."
 * No first-person singular, no issue ids, no commit hashes, no private host names, no mention of how the text
   was produced.
+* **Engineering notes** (`docs/community/engineering-notes.md`, the Engineering notes page in the Community menu):
+  add a result at the top, newest first, as a level-2 heading "Title (YYYY-MM-DD)" (the heading is the anchor), then
+  one line "**Verdict: Adopted / Not for 1.0 / Roadmap / Rejected.**" with a one-sentence summary, then the bold
+  lead-ins What we tried, What we found, What it costs, What we did not test and Next, in about 250 words. Add the
+  note to the list of links under the introduction. State results as facts of the software and its testing; no
+  internal tool, machine or task-system names, no plans that are not published, and use `/c bug` style inline
+  code for chat commands. Move a title out of "Notes in progress" when its note is written.
 
 ## Commits, issues and documents
 
