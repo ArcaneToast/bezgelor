@@ -252,3 +252,11 @@ DAY_ONE_CLASSES=engineer DAY_ONE_FACTION=exile DAY_ONE_MODES=strict DAY_ONE_TIME
 - xp_quest: 26834
 - xp_rest_bonus: 0
 - zone_changes: 234
+
+## Follow-up findings (bot revision 9 follow-up, commit 9)
+
+- Rests stopped at cap_90_s: 0; of them under 5% health gained: 0. "rest stalled:" notes: 0.
+- Quests watched for this batch: 3777 completed, 4982 not taken, 4944 not taken, 4743 not taken, 4951 completed, 3769 completed.
+- Holdouts (attempt results, in order): 33: {:failed, 6} / {:failed, 5} / {:failed, 6}; 34: {:failed, 6} / {:failed, 5} / {:failed, 6}; 156: {:failed, 6} / {:failed, 5} / {:failed, 6}.
+- Final level 11, deaths 28, time_recover_s 1384.
+- Blockers: turn_in_refused q3886 oNone; objective_stuck q3487 o4489; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; turn_in_refused q6671 oNone; objective_stuck q10037 o19138; objective_stuck q4520 o7381; objective_stuck q6667 o10488; accept_refused q5284 oNone; no_live_target q3770 o4869; objective_stuck q3770 o4869.

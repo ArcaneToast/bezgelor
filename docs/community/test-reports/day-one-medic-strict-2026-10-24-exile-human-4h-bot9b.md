@@ -277,3 +277,11 @@ DAY_ONE_CLASSES=medic DAY_ONE_FACTION=exile DAY_ONE_MODES=strict DAY_ONE_TIME_BU
 - xp_quest: 37000
 - xp_rest_bonus: 0
 - zone_changes: 286
+
+## Follow-up findings (bot revision 9 follow-up, commit 9)
+
+- Rests stopped at cap_90_s: 0; of them under 5% health gained: 0. "rest stalled:" notes: 0.
+- Quests watched for this batch: 3777 completed, 4982 not taken, 4944 not taken, 4743 not taken, 4951 completed, 3769 completed.
+- Holdouts (attempt results, in order): 33: {:failed, 6} / {:failed, 5} / {:failed, 6}; 34: :success; 156: {:failed, 6} / {:failed, 5} / {:failed, 6}.
+- Final level 12, deaths 17, time_recover_s 758.
+- Blockers: turn_in_refused q3886 oNone; objective_stuck q3487 o4489; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; no_heal qNone oNone; objective_stuck q10072 o19174; objective_stuck q10073 o19176; accept_refused q5284 oNone; no_live_target q3770 o4869; objective_stuck q3770 o4869; objective_stuck q3912 o7175; accept_refused q3915 oNone; server_alert qNone oNone.

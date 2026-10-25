@@ -215,3 +215,11 @@ DAY_ONE_CLASSES=spellslinger DAY_ONE_FACTION=exile DAY_ONE_MODES=strict DAY_ONE_
 - xp_quest: 13313
 - xp_rest_bonus: 0
 - zone_changes: 196
+
+## Follow-up findings (bot revision 9 follow-up, commit 9)
+
+- Rests stopped at cap_90_s: 0; of them under 5% health gained: 0. "rest stalled:" notes: 0.
+- Quests watched for this batch: 3777 completed, 4982 not taken, 4944 not taken, 4743 not taken, 4951 completed, 3769 completed.
+- Holdouts (attempt results, in order): 33: {:failed, 6} / {:failed, 6} / {:failed, 6}; 34: {:failed, 6} / {:failed, 5} / {:failed, 6}; 156: {:failed, 6} / {:failed, 5} / {:failed, 6}.
+- Final level 9, deaths 56, time_recover_s 2399.
+- Blockers: turn_in_refused q3886 oNone; objective_stuck q3487 o4489; no_live_target q3487 o4825; objective_stuck q3487 o4825; event_not_finished qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; turn_in_refused q6671 oNone; objective_stuck q10073 o19176; turn_in_refused q4948 oNone; objective_stuck q3780 o5072; objective_stuck q6626 o11490; accept_refused q5284 oNone; objective_stuck q4952 o7010; objective_stuck q3765 o5853.

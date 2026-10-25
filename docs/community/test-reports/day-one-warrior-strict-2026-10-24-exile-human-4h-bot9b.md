@@ -242,3 +242,11 @@ DAY_ONE_CLASSES=warrior DAY_ONE_FACTION=exile DAY_ONE_MODES=strict DAY_ONE_TIME_
 - xp_quest: 20545
 - xp_rest_bonus: 0
 - zone_changes: 209
+
+## Follow-up findings (bot revision 9 follow-up, commit 9)
+
+- Rests stopped at cap_90_s: 0; of them under 5% health gained: 0. "rest stalled:" notes: 0.
+- Quests watched for this batch: 3777 completed, 4982 not taken, 4944 not taken, 4743 not taken, 4951 completed, 3769 completed.
+- Holdouts (attempt results, in order): 33: :not_started / {:failed, 6} / {:failed, 6}; 34: {:failed, 6} / {:failed, 6} / {:failed, 5}; 156: {:failed, 6} / {:failed, 6} / {:failed, 6}.
+- Final level 10, deaths 39, time_recover_s 1772.
+- Blockers: turn_in_refused q3886 oNone; objective_stuck q3487 o4489; objective_stuck q3487 o4825; accept_refused q8962 oNone; event_not_started qNone oNone; holdout_not_started qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; objective_stuck q10037 o19138; objective_stuck q6620 o10292; objective_stuck q6624 o10297; objective_stuck q6667 o10488; accept_refused q5284 oNone; no_live_target q3770 o4869; objective_stuck q3770 o4869; objective_stuck q3912 o7175; server_alert qNone oNone; server_alert qNone oNone.

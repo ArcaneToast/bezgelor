@@ -244,3 +244,11 @@ DAY_ONE_CLASSES=engineer DAY_ONE_FACTION=dominion DAY_ONE_MODES=strict DAY_ONE_T
 - xp_quest: 31526
 - xp_rest_bonus: 0
 - zone_changes: 246
+
+## Follow-up findings (bot revision 9 follow-up, commit 9)
+
+- Rests stopped at cap_90_s: 0; of them under 5% health gained: 0. "rest stalled:" notes: 0.
+- Quests watched for this batch: 3777 not taken, 4982 not taken, 4944 not taken, 4743 not taken, 4951 not taken, 3769 not taken.
+- Holdouts (attempt results, in order): 1261: {:failed, 6} / {:failed, 5} / {:failed, 6}; 1356: {:failed, 6} / {:failed, 5} / {:failed, 6}; 1361: {:failed, 6} / {:failed, 5} / {:failed, 6}.
+- Final level 12, deaths 11, time_recover_s 642.
+- Blockers: objective_stuck q5865 o8995; event_not_started qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; path_mission_stuck qNone oNone; equip_refused qNone oNone; objective_stuck q6577 o10262.
