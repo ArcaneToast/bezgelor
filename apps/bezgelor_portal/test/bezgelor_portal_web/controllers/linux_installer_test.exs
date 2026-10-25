@@ -99,7 +99,7 @@ defmodule BezgelorPortalWeb.LinuxInstallerTest do
       steps = [
         "1. Have your WildStar client files",
         "2. Open a terminal",
-        "3. Download and run the installer",
+        "3. Run the installer",
         "4. Start the game",
         "5. Log in",
         "6. If anything goes wrong"
