@@ -893,7 +893,8 @@ Within each area the most gameplay-relevant entries come first.
   (LuaDocData), so retail creatures gave up a fight that went nowhere; the length
   is ours. Before, a creature that could not reach its target (a player on a ledge
   more than 3 m above a melee creature, a creature with no attack, one held by a
-  crowd control that never ended) or a plain object put in combat kept the player
+  crowd control that never ended) or a plain object put in combat (a Standard Relic
+  Node, a harvest node whose model has an auto-attack, hit by a cleave) kept the player
   in combat, with no out-of-combat regeneration, for as long as the player stayed
   within the 200 m view range: the levelling bots' 90 s rests gained nothing, for
   hours (warrior and spellslinger Dominion, Exile warrior, 2026-10-24). Where:

@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Combat.ThreatTimeoutTest do
       range, and the player never regenerated (the levelling bots' 90 s rests that gained
       nothing, 2026-10-24);
     * so does a creature held by a crowd control that never ends;
-    * a plain world object (a harvest node) never enters combat, hit or not;
+    * a plain world object (a relic node) never enters combat, hit or not;
     * the other way round: a creature that keeps hitting the player, or that the player keeps
       hitting, keeps the player in combat, with no regeneration, past the timeout.
   """
@@ -113,17 +113,31 @@ defmodule BezgelorWorld.Combat.ThreatTimeoutTest do
     assert creature(ctx.zone, creature).ai.threat_table == %{}
   end
 
-  test "a harvest node never enters combat, hit or not", ctx do
+  # A Standard Relic Node (Creature2 26369, a HarvestUnit, 167 of them in world 22 and 169 in world
+  # 51): its model has an auto-attack (Spikehorde), so a hit (a Warrior's cleave, a Spellslinger's
+  # telegraph) used to put it in combat, and plain objects get no AI tick, so it never left: the
+  # levelling bots "fought" relic nodes that had them on their threat list, taking no damage, and
+  # did not regenerate after.
+  test "a harvest node never enters combat, hit or not: the player keeps regenerating", ctx do
     player = enter_player(ctx.zone, 3, position: @pos)
-    node = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0), health: 5_000, entity_type: 5)
 
-    :ok = Instance.creature_enter_combat(ctx.zone, node, player)
+    node =
+      spawn_creature(ctx.world_id, ahead(@pos, 0.0, 3.0),
+        health: 5_000,
+        entity_type: 5,
+        creature_id: 26369
+      )
+
+    health = hurt(ctx.zone, player, 3)
+
     {:ok, :damaged, _} = CreatureManager.damage_creature(ctx.world_id, node, player, 100)
+    :ok = Instance.creature_enter_combat(ctx.zone, node, player)
 
     c = creature(ctx.zone, node)
     assert c.ai.state == :idle
     assert c.ai.threat_table == %{}
     refute in_combat?(ctx.zone, player)
+    eventually(fn -> player(ctx.zone, player).health > health end, 3_000, "no regeneration")
   end
 
   test "a creature that keeps hitting the player keeps it in combat past the timeout, with no regeneration",
