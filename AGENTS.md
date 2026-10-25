@@ -152,6 +152,28 @@ so, or skip.
 * **Secrets.** Never commit credentials or personal data. The development and test keys in `config/` are
   placeholders; production reads its secrets from the environment.
 
+## Writing for the site and the docs players read
+
+The portal pages, the player guides (`docs/players/`), the community guides (`docs/community/`), the release
+notes and the README speak for the project. Write them as a project describing the present state of its software.
+
+* **Professional, plain and factual.** Short sentences, active voice, no slang, no jokes, no exclamation marks, no
+  chatty asides. Say what is and what to do. Do not write like a chat message to a friend.
+* **State what has been tested as a fact about the software, not as an anecdote.** Write "This has been tested on
+  Arch Linux with Intel graphics." Never "We ran this on one computer", "it worked for us", "the owner tried it".
+  Name a platform's status with one of three labels: Supported (tested), Community-tested, Draft (not yet tested).
+* **Steps first, explanation later.** A guide opens with numbered, copy-paste steps a first-time user can follow
+  without understanding the internals. Troubleshooting follows. Technical background ("how it works") goes at the
+  bottom. Where a step needs several commands, ship a script that does them and make the step "run this script".
+* **One short paragraph per platform on the download page**, in this shape: what runs the game, what was tested,
+  a short invitation to help test, and a link to the full guide. Example (Linux): "Linux runs the Windows version
+  of the client via Proton, a compatibility layer, and a launch script starts it and connects it to Bezgelor. This
+  has been tested on Arch Linux with Intel graphics cards. Linux is a varied platform and while we would like to
+  support everyone we would love your help testing it." then "For other ways to install and to troubleshoot, see the
+  Linux client guide."
+* No first-person singular, no issue ids, no commit hashes, no private host names, no mention of how the text
+  was produced.
+
 ## Commits, issues and documents
 
 * Write commit messages in the repository's style: a short imperative-ish summary line (`git log --oneline` shows
