@@ -6,31 +6,31 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 2 | 0 | — | 104 | 178 | 274 | 8.0 h |
-| Dominion | 1 | 0 | — | 28 | 93 | 169 | 4.0 h |
+| Dominion | 2 | 0 | — | 64 | 192 | 363 | 8.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 8 s | 8 s |
+| 3 | 8 s | 10 s |
 | 4 | 11 min | 15 min |
-| 5 | 1 h 26 min | 48 min |
-| 6 | 1 h 42 min | 1 h 6 min |
-| 7 | 2 h 21 min | 1 h 23 min |
-| 8 | 3 h 10 min | 1 h 58 min |
-| 9 | 3 h 56 min | 2 h 34 min |
-| 10 | — | 3 h 14 min |
+| 5 | 1 h 26 min | 1 h 11 min |
+| 6 | 1 h 42 min | 1 h 34 min |
+| 7 | 2 h 21 min | 1 h 51 min |
+| 8 | 3 h 10 min | 2 h 14 min |
+| 9 | 3 h 56 min | 2 h 55 min |
+| 10 | — | 3 h 40 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 7 times (Shellshock!, Support Training: Healing, Deadstar Annihilation). No live target: 4 times (quest 3487). A path mission would not finish: 3 times. Turn in refused: 3 times (Fiery Distraction, A Fiery Escape, Release the Hounds ). Accept refused: 1 time (Mining Opportunity). Event not finished: 1 time.
 
-**Dominion.** No heal to hand: 4 times. An objective would not count: 4 times (Seizing Control, Support Training: Healing, Unfortunate Force). No spawn: 3 times (quest 5698). A path mission would not finish: 3 times.
+**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, Unfortunate Force). Accept refused: 1 time (Unwelcome Guests). Equip refused: 1 time. Event not finished: 1 time. Holdout not started: 1 time.
 
 ## Abilities
 
@@ -53,15 +53,17 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 2233 | 5% | 81806 |
-| Flame Burst | damage | 253 | 5% | 57551 |
-| Quick Draw - Impact Left | damage | 1203 | 7% | 42991 |
-| Ignite | damage | 1847 | 7% | 30858 |
-| Ignite - Final Tick | damage | 371 | 7% | 30681 |
-| Charged Shot - C1 | damage | 337 | 9% | 30549 |
-| Charged Shot - C4 | damage | 5 | 20% | 2685 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 11% | 0 |
-| Runic Healing | heal | 280 | 7% | 0 |
+| Quick Draw - Impact Right | damage | 2019 | 7% | 66941 |
+| Ignite - Final Tick | damage | 623 | 9% | 52287 |
+| Dual Fire - Attack | damage | 248 | 7% | 51712 |
+| Quick Draw - Impact Left | damage | 1272 | 7% | 43211 |
+| Ignite | damage | 2555 | 8% | 41193 |
+| Charged Shot - C1 | damage | 387 | 10% | 33678 |
+| Flame Burst | damage | 71 | 4% | 14389 |
+| Runic Healing | heal | 97 | 4% | 6346 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 2% | 0 |
+| Dual Fire | heal | 52 | 13% | 0 |
+| Runic Healing | heal | 1 | 0% | 0 |
 
 ## History
 
@@ -69,6 +71,7 @@ Totals across 3 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 9 | 9 | 56 | 75 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 48 | 103 | 17 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 2026-10-24 | bot 9 | fd69f22f | Dominion | human | strict | 4 h | stopped at level 10 | 10 | 36 | 99 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 10 | 10 | 28 | 93 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | reached 15 in 2 h 52 min | 15 | 21 | 189 | 19 | [report](../test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Dominion | human | strict | 4 h | reached 15 in 3 h 23 min | 15 | 39 | 186 | 23 | [report](../test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md) |
@@ -101,6 +104,7 @@ Totals across 3 runs of the current bot.
 | an objective would not count | DRED Reckoning | 2 |
 | an objective would not count | He's the Brains | 2 |
 | an objective would not count | Shellshock! | 2 |
+| an objective would not count | Unfortunate Force | 2 |
 | turn in refused | A Fiery Escape | 2 |
 | turn in refused | Fiery Distraction | 2 |
 
