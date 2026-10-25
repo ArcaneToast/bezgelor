@@ -161,7 +161,9 @@ notes and the README speak for the project. Write them as a project describing t
   chatty asides. Say what is and what to do. Do not write like a chat message to a friend.
 * **State what has been tested as a fact about the software, not as an anecdote.** Write "This has been tested on
   Arch Linux with Intel graphics." Never "We ran this on one computer", "it worked for us", "the owner tried it".
-  Name a platform's status with one of three labels: Supported (tested), Community-tested, Draft (not yet tested).
+  Name a platform's status with one of three labels, and no others: Supported (fully tested), In testing
+  (works on the configurations listed; more reports wanted), Untested (not yet run). Never use "Draft" or
+  "experimental" for a platform: they say nothing about the software.
 * **Steps first, explanation later.** A guide opens with numbered, copy-paste steps a first-time user can follow
   without understanding the internals. Troubleshooting follows. Technical background ("how it works") goes at the
   bottom. Where a step needs several commands, ship a script that does them and make the step "run this script".
