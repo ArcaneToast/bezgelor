@@ -12,17 +12,17 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 2. **Open a terminal.**
 
 3. **Run the installer.** Copy the command from the
-   download page of the server you play on (`/download#platform-linux`; it has a copy button) into the terminal and
-   press Enter. It has this form, where `<server>` is the address the download page shows:
+   [download page](https://bezgelor.com/download#platform-linux) (it has a copy button) into the terminal and
+   press Enter. It has this form:
 
    ```bash
-   curl -fsSL http://<server>/downloads/bezgelor-linux.sh | bash -s -- install
+   curl -fsSL https://bezgelor.com/downloads/bezgelor-linux.sh | bash -s -- install
    ```
 
    To read the script before running it, save it and run the saved file. The download page shows its SHA-256:
 
    ```bash
-   curl -fsSLo bezgelor-linux.sh http://<server>/downloads/bezgelor-linux.sh
+   curl -fsSLo bezgelor-linux.sh https://bezgelor.com/downloads/bezgelor-linux.sh
    less bezgelor-linux.sh
    bash bezgelor-linux.sh install
    ```
@@ -48,7 +48,7 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 
    The client asks for its display language and shows the WildStar user agreement. Read and accept it yourself.
 
-5. **Log in** with your Bezgelor account. Register on the server's website first if you have no account.
+5. **Log in** with your Bezgelor account. [Register](https://bezgelor.com/register) first if you have no account.
 
 6. **If anything goes wrong**, run:
 
@@ -87,7 +87,8 @@ download the zipapp from the
 `umu-run` in `~/.local/bin`. umu downloads Proton-GE and the Steam Linux Runtime by itself on first use.
 
 **3. The prefix, the install folder link and the starter.** With `<client>` the folder that holds `Client64`
-and `<server>` the Bezgelor server address, from a checkout of this repository:
+(the commands use the server `bezgelor.com`; to play on another server, put its address in its place), from a
+checkout of this repository:
 
 ```bash
 export WINEPREFIX=$HOME/.local/share/bezgelor/prefix GAMEID=umu-default PROTONPATH=GE-Proton
@@ -96,11 +97,11 @@ mkdir -p "$WINEPREFIX/drive_c/Program Files (x86)/NCSOFT"
 ln -s <client> "$WINEPREFIX/drive_c/Program Files (x86)/NCSOFT/WildStar"
 python3 -I tools/linux/mkstart.py ~/wildstar-start.exe \
   'C:\Program Files (x86)\NCSOFT\WildStar\Client64\WildStar64.exe' \
-  '/auth <server> /authNc <server> /lang en /patcher <server> /SettingsKey WildStar /realmDataCenterId 9'
+  '/auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelor.com /SettingsKey WildStar /realmDataCenterId 9'
 cd <client>/Client64 && umu-run ~/wildstar-start.exe
 ```
 
-`tools/linux/wildstar-proton.sh <server>` does the link, the starter and the start in one command, with
+`tools/linux/wildstar-proton.sh bezgelor.com` does the link, the starter and the start in one command, with
 `WILDSTAR_CLIENT_DIR=<client>` set. It is the same code as `bezgelor-wildstar play`.
 
 **Steam, Lutris or Heroic.** Add `wildstar-start.exe` as a non-Steam game, force a Proton-GE compatibility
@@ -224,7 +225,7 @@ no longer resolves. The installer therefore writes a small Windows program, `wil
 line exactly as given:
 
 ```
-WildStar64.exe /auth <server> /authNc <server> /lang en /patcher <server> /SettingsKey WildStar /realmDataCenterId 9
+WildStar64.exe /auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelor.com /SettingsKey WildStar /realmDataCenterId 9
 ```
 
 This is the command line of the Windows launcher file. `bezgelor-wildstar play` writes the starter again at
