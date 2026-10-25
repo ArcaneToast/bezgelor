@@ -1858,8 +1858,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   activation (not a conversation) the unit is destroyed in the player's view
   and the connection keeps it in a hidden set the creature view sync honours,
   only while nothing can use it: no unfinished objective in their log, no open
-  path mission target, no quest it gives that they have not taken. It is shown
-  again when that changes (accept, abandon, complete) or its next life begins.
+  path mission target, no quest it gives that they have not taken, and no active
+  kill objective that counts it (`Quest.Foes.targets/1`, bez-wcfo: the confrontation
+  of 6591 spends Pyrius Octavian 51440 by an activation, and his kill is the next
+  step, so he stays in view). It is shown again when that changes (accept, abandon,
+  complete) or its next life begins.
   Relog or a
   zone change shows it again until it is pressed. A unit whose checklist bit
   is set in the player's progress is not hidden: the client shows it done by
