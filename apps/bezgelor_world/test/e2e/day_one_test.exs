@@ -58,6 +58,13 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
+    * `DAY_ONE_PARALLEL` - `1` to run the bots of `DAY_ONE_LANES` (`faction/class/race[/mode]`,
+      comma list, e.g. `exile/warrior/human,dominion/engineer/human,exile/esper/aurin`) as
+      concurrent bots in this one test process, on one server. Each lane writes
+      `<faction>-<race>-<class>-<mode>` report and progress files. Off by default; the
+      sequential names and order are unchanged
+    * `DAY_ONE_MEMLOG` - a file to write memory samples to every 10 s (see
+      `BezgelorWorld.DayOne.MemSampler`)
   """
   use ExUnit.Case, async: false
   import BezgelorDb.DataCase, only: [ensure_realm: 0]
@@ -166,19 +173,34 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   test "day one: new characters level through their starting zones", ctx do
     classes = env_list("DAY_ONE_CLASSES", "warrior")
     modes = env_list("DAY_ONE_MODES", "fast")
-    faction = Map.fetch!(@factions, System.get_env("DAY_ONE_FACTION", "exile"))
+    faction_name = System.get_env("DAY_ONE_FACTION", "exile")
     race_name = System.get_env("DAY_ONE_RACE", "human")
-    wanted_race = Map.fetch!(@races, race_name)
     start = Map.fetch!(@starts, System.get_env("DAY_ONE_START", "veteran"))
     target = String.to_integer(System.get_env("DAY_ONE_TARGET_LEVEL", "15"))
     budget = String.to_integer(System.get_env("DAY_ONE_TIME_BUDGET", "2400"))
     dir = System.get_env("DAY_ONE_REPORT_DIR", Path.expand("../../../../tmp/day_one", __DIR__))
     oracle = System.get_env("DAY_ONE_ORACLE", "1") != "0"
+    # DAY_ONE_PARALLEL=1: every lane (faction, class, race, mode) is a bot in this test process,
+    # on the one server. Off, the lanes are the classes times the modes, one after another.
+    parallel? = System.get_env("DAY_ONE_PARALLEL") == "1"
 
-    reports =
-      for class_name <- classes, mode <- modes do
-        class = Map.fetch!(@classes, class_name)
-        {creation_id, race} = creation(class, faction, start, wanted_race)
+    lanes =
+      if parallel? do
+        parallel_lanes(modes)
+      else
+        for class_name <- classes, mode <- modes,
+            do: %{class_name: class_name, mode: mode, faction_name: faction_name, race_name: race_name}
+      end
+
+    run_lane = fn lane ->
+      %{class_name: class_name, mode: mode} = lane
+      faction = Map.fetch!(@factions, lane.faction_name)
+      race_name = lane.race_name
+      wanted_race = Map.fetch!(@races, race_name)
+      # Report and progress files: the sequential names are unchanged; a parallel lane adds its faction and race.
+      name = if parallel?, do: "#{lane.faction_name}-#{race_name}-#{class_name}-#{mode}", else: "#{class_name}-#{mode}"
+      class = Map.fetch!(@classes, class_name)
+      {creation_id, race} = creation(class, faction, start, wanted_race)
 
         worlds =
           case System.get_env("DAY_ONE_WORLDS") do
@@ -214,7 +236,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           time_budget_s: budget,
           worlds: worlds,
           oracle: oracle,
-          progress_file: Path.join(dir, "#{class_name}-#{mode}.progress.json")
+          progress_file: Path.join(dir, "#{name}.progress.json")
         }
 
         # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
@@ -235,9 +257,16 @@ defmodule BezgelorWorld.E2E.DayOneTest do
           rescue
             e -> IO.puts(Exception.format(:error, e, __STACKTRACE__)); reraise e, __STACKTRACE__
           end
-        {json, md} = Report.write(report, Path.join(dir, "#{class_name}-#{mode}"))
+        {json, md} = Report.write(report, Path.join(dir, name))
         IO.puts("\n[day one] #{class_name} #{mode}: level #{report.character[:level]}, #{map_size(report.quests)} quests seen, #{length(report.blockers)} blockers, #{report.runtime_s} s -> #{md}, #{json}")
         report
+      end
+
+    reports =
+      if parallel? do
+        lanes |> Enum.map(fn lane -> Task.async(fn -> run_lane.(lane) end) end) |> Task.await_many(:infinity)
+      else
+        for lane <- lanes, do: run_lane.(lane)
       end
 
     for report <- reports do
@@ -276,6 +305,19 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   end
 
   defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+
+  # DAY_ONE_LANES=faction/class/race[/mode],... with DAY_ONE_PARALLEL=1: one bot per lane.
+  defp parallel_lanes(modes) do
+    text = System.get_env("DAY_ONE_LANES") || flunk("DAY_ONE_PARALLEL=1 needs DAY_ONE_LANES (faction/class/race[/mode],...)")
+
+    for spec <- String.split(text, ",", trim: true) do
+      case spec |> String.trim() |> String.split("/") do
+        [f, c, r] -> %{faction_name: f, class_name: c, race_name: r, mode: hd(modes)}
+        [f, c, r, m] -> %{faction_name: f, class_name: c, race_name: r, mode: m}
+        _ -> flunk("bad DAY_ONE_LANES entry #{inspect(spec)}")
+      end
+    end
+  end
 
   # A CharacterCreation row for the class, faction and start (sex 0, a Human
   # where the faction has one).
