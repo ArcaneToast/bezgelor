@@ -203,7 +203,7 @@ defmodule BezgelorPortalWeb.Admin.StoreLive do
           Storefront mode:
           <span id="store-mode" class={"badge #{if @mode == :free, do: "badge-warning", else: "badge-info"}"}>{@mode}</span>
           <span :if={@mode == :paid}>
-            Premium currencies and service tokens exist only by grant (the account page, or <code>/c currency account add</code>).
+            Premium currencies and service tokens exist only by grant (the account page, or <SiteComponents.game_command>/c currency account add</SiteComponents.game_command>).
           </span>
           <span :if={@mode == :free}>Every price shows as 0 and purchases are granted.</span>
         </p>

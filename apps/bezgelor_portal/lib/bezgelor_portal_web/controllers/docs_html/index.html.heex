@@ -16,6 +16,7 @@
 
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto">
+      <SiteComponents.game_command_legend class="text-white/60 text-sm mb-8" />
       <section
         :for={{title, pages} <- @groups}
         id={CommunityDocs.group_anchor(title)}

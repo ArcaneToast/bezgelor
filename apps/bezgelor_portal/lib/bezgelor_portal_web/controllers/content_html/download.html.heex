@@ -501,10 +501,11 @@ WILDSTAR_CLIENT_DIR="$HOME/bezgelor/client" tools/linux/wildstar-proton.sh bezge
           <p class="text-white/70">
             Reports from every platform help, whether the game worked or not: say which system and graphics card
             you used and where it stopped. In the game, use the Field Kit's Report a problem or type
-            <code class="text-[var(--gaming-cyan)]">/c bug</code>
+            <SiteComponents.game_command>/c bug</SiteComponents.game_command>
             in chat. Outside the game, use
             <SiteComponents.contact_links class="text-[var(--gaming-cyan)] underline" bug={false} />.
           </p>
+          <SiteComponents.game_command_legend class="text-white/50 text-sm mt-3" />
         </div>
       </div>
       
@@ -552,7 +553,7 @@ WILDSTAR_CLIENT_DIR="$HOME/bezgelor/client" tools/linux/wildstar-proton.sh bezge
             </li>
             <li>Log in. The game loads it by itself; there is nothing to tick.</li>
             <li>
-              In the game, open it from the Interface Menu, with <code class="text-[var(--gaming-cyan)]">/fk</code>, or with Ctrl+Shift+F.
+              In the game, open it from the Interface Menu, with <SiteComponents.game_command>/fk</SiteComponents.game_command>, or with Ctrl+Shift+F.
             </li>
           </ol>
           <p class="text-white/50 text-sm mb-2">
@@ -651,7 +652,7 @@ WILDSTAR_CLIENT_DIR="$HOME/bezgelor/client" tools/linux/wildstar-proton.sh bezge
                 href="#field-kit"
                 class="text-[var(--gaming-cyan)] underline"
               >Field Kit</a>'s
-              Report a problem, or type <code class="text-[var(--gaming-cyan)]">/c bug</code>
+              Report a problem, or type <SiteComponents.game_command>/c bug</SiteComponents.game_command>
               in chat and follow the
               questions (<a
                 href="/help/reporting-bugs"

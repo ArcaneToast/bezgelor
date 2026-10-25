@@ -7,6 +7,7 @@ defmodule BezgelorPortalWeb.SiteComponents do
   use Phoenix.Component
 
   alias BezgelorPortalWeb.{Community, News, ServerStatus}
+  alias BezgelorPortalWeb.CommunityDocs.Markdown
 
   @doc """
   The server status line: what the world server reports, or "status
@@ -108,9 +109,41 @@ defmodule BezgelorPortalWeb.SiteComponents do
     <% else %>
       a <a href={Community.issues_url()} class={@class} rel="noopener">GitHub issue</a>
       <%= if @bug do %>
-        , or <code>/c bug</code> in the game
+        , or <.game_command>/c bug</.game_command> in the game
       <% end %>
     <% end %>
+    """
+  end
+
+  @doc """
+  A command typed in the game's chat box, inside a sentence: `<.game_command>/c bug</.game_command>`.
+  It shows as a code pill with a chat icon and a dotted underline (`code.game-command` in app.css),
+  so that it reads as something to type in the game, not a web path. The icon and the screen-reader
+  text ("type in game chat") are CSS, so copying the command copies just the command. The Markdown
+  documents get the same markup from `BezgelorPortalWeb.CommunityDocs.Markdown`.
+  """
+  slot :inner_block, required: true
+
+  def game_command(assigns) do
+    assigns = assign(assigns, :title, Markdown.game_command_title())
+
+    ~H"""
+    <code class="game-command" title={@title}>{render_slot(@inner_block)}</code>
+    """
+  end
+
+  @doc """
+  One line that explains the chat-command style: shown at the top of the pages where
+  `game_command/1` and the Markdown commands first appear.
+  """
+  attr :class, :string, default: "text-white/60 text-sm"
+
+  def game_command_legend(assigns) do
+    ~H"""
+    <p class={@class}>
+      Commands that start with / and carry the chat icon, such as
+      <.game_command>/c bug</.game_command>, are typed in the game's chat box.
+    </p>
     """
   end
 

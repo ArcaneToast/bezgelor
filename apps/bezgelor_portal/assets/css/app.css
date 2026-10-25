@@ -1608,3 +1608,66 @@
     display: none;
   }
 }
+
+/* ============================================
+   In-game chat commands
+   `code.game-command` marks a command typed in the game's chat box, inside a
+   sentence (the HEEx component SiteComponents.game_command/1 and the Markdown
+   renderer CommunityDocs.Markdown both emit it). A chat-bubble icon, a soft
+   tint and a dotted underline set it apart from a web path or a shell command.
+   The icon and the screen-reader text are generated content, so selecting and
+   copying the command gives just the command.
+   ============================================ */
+code.game-command,
+.doc-prose code.game-command {
+  --game-command: var(--gaming-cyan);
+  position: relative;
+  background: color-mix(in srgb, var(--game-command) 14%, transparent);
+  color: var(--game-command);
+  text-decoration: underline dotted color-mix(in srgb, var(--game-command) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  padding: 0.1rem 0.35rem 0.1rem 0.3rem;
+}
+
+/* Both light settings (explicit, or "system" with a light OS) need a darker accent. */
+[data-theme="light"] code.game-command,
+[data-theme="light"] .doc-prose code.game-command {
+  --game-command: #00717e;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) code.game-command,
+  :root:not([data-theme]) .doc-prose code.game-command {
+    --game-command: #00717e;
+  }
+}
+
+code.game-command::before {
+  content: "";
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.3em;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 14.5v-3H2a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8.5L5 14.5v-3H2a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Read by screen readers, invisible, and not part of a text selection. */
+code.game-command::after {
+  content: " (type in game chat)";
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A code block that happens to contain a command is not marked. */
+pre code.game-command::before,
+pre code.game-command::after {
+  content: none;
+}

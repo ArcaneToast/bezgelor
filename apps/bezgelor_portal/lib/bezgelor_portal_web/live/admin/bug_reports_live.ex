@@ -133,7 +133,7 @@ defmodule BezgelorPortalWeb.Admin.BugReportsLive do
         <div>
           <h1 class="text-2xl font-bold">Bug reports</h1>
           <p class="text-base-content/70">
-            Reports players filed with <code>/c bug</code> or the Report a Bug window. A sync job files a bead for each in the br tracker.
+            Reports players filed with <SiteComponents.game_command>/c bug</SiteComponents.game_command> or the Report a Bug window. A sync job files a bead for each in the br tracker.
           </p>
         </div>
         <button :if={@can_sync} phx-click="sync" class="btn btn-sm btn-primary" id="sync-now">Sync with tracker now</button>

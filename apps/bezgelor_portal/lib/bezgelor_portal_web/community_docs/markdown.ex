@@ -60,6 +60,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
       |> walk(base, slugs)
       |> List.flatten()
       |> add_heading_ids()
+      |> mark_game_commands()
       |> inline_diagrams(Path.dirname(file))
 
     nodes
@@ -67,6 +68,63 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
     |> tighten_image_links()
     |> put_diagrams(diagrams)
   end
+
+  # In-game chat commands. Inline code whose first word is one of the commands
+  # the game accepts (below) gets the `game-command` class and a tooltip, which
+  # the site's stylesheet (app.css) turns into a chat-icon pill, so that a reader
+  # can tell mid-sentence that it is typed in the game's chat and is not a web
+  # path or a shell command. Only the class and title are added: the code text
+  # is untouched, so copying it gives just the command; the icon and the
+  # screen-reader text come from CSS (`code.game-command::before` / `::after`).
+  # Code blocks (<pre>) and every other `/word` (`/download`, `/admin`,
+  # `/etc/...`, ...) stay as written.
+  #
+  # The allowlist is the first word of what players type in the chat box:
+  #   c            the client's own `/c` command, the server's chat commands
+  #                (BezgelorWorld.Handler.ClientChatHandler.run_command/3, slash form)
+  #   fk, fieldkit the Field Kit add-on (addons/BezgelorFieldKit/Config.lua, SlashCommands)
+  #   stuck, reloadui, raidinfo, resetinstances
+  #                stock WildStar client commands (docs/research/2026-10-14-slash-commands.md)
+  # `/news` and `/help` are not on it: they exist only as `/c news` and `/c help`.
+  @game_commands ~w(c fk fieldkit stuck reloadui raidinfo resetinstances)
+  @game_command_title "Type this in the game's chat"
+
+  @doc "Whether inline code text is an in-game chat command (its first word is on the allowlist)."
+  @spec game_command?(term()) :: boolean()
+  def game_command?(text) when is_binary(text) do
+    case Regex.run(~r{\A/([a-z]+)(?:\s|\z)}, text) do
+      [_, word] -> word in @game_commands
+      _ -> false
+    end
+  end
+
+  def game_command?(_), do: false
+
+  @doc "The tooltip of an in-game command (the `game_command/1` component uses it too)."
+  def game_command_title, do: @game_command_title
+
+  defp mark_game_commands(nodes) when is_list(nodes), do: Enum.map(nodes, &mark_game_commands/1)
+  defp mark_game_commands({"pre", _, _, _} = node), do: node
+
+  defp mark_game_commands({"code", attrs, [text], meta} = node) when is_binary(text) do
+    if game_command?(text) do
+      classes =
+        case List.keyfind(attrs, "class", 0) do
+          {"class", c} -> c <> " game-command"
+          nil -> "game-command"
+        end
+
+      attrs = List.keystore(attrs, "class", 0, {"class", classes})
+      {"code", attrs ++ [{"title", @game_command_title}], [text], meta}
+    else
+      node
+    end
+  end
+
+  defp mark_game_commands({tag, attrs, children, meta}),
+    do: {tag, attrs, mark_game_commands(children), meta}
+
+  defp mark_game_commands(other), do: other
 
   # Earmark's output indents an image inside a link and puts a newline after it,
   # so the link (and its underline) covers the whitespace around the image, and

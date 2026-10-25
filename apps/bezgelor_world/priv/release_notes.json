@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-10-26",
+    "title": "Chat commands stand out on the website",
+    "server": [
+      "On the website, commands you type in the game's chat, such as /c bug or /fk, now show with a chat icon and a dotted underline, so they are not mistaken for web addresses."
+    ]
+  },
+  {
     "date": "2026-10-25",
     "title": "Store offers, a new server name, and the Linux client",
     "server": [

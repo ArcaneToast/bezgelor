@@ -172,7 +172,7 @@ defmodule BezgelorPortalWeb.Admin.MemoriesLive do
       <div>
         <h1 class="text-2xl font-bold">Player memories</h1>
         <p class="text-base-content/70">
-          What players remember of the original game, recorded with <code>/c remember</code>. Leads for the ground-truth workflow;
+          What players remember of the original game, recorded with <SiteComponents.game_command>/c remember</SiteComponents.game_command>. Leads for the ground-truth workflow;
           <code>mix bezgelor.memories</code> lists them by creature, quest and zone and flags those that touch a labelled guess.
         </p>
       </div>

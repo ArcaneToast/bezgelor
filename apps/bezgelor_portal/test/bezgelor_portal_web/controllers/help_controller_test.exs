@@ -20,6 +20,17 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     end
   end
 
+  test "the index explains the chat-command style", %{conn: conn} do
+    html = conn |> get("/help") |> html_response(200)
+    assert html =~ "carry the chat icon"
+    assert html =~ ~s(class="game-command")
+  end
+
+  test "a chat command in a guide carries the chat-command style", %{conn: conn} do
+    html = conn |> get("/help/reporting-bugs") |> html_response(200)
+    assert html =~ ~r{<code[^>]*game-command[^>]*>/c bug</code>}
+  end
+
   test "the bug reporting guide renders with its title, anchors and code", %{conn: conn} do
     html = conn |> get("/help/reporting-bugs") |> html_response(200)
     assert title(html) == "Reporting a bug · Help · Bezgelor"
