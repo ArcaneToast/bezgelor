@@ -55,7 +55,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   # nearest first, and quests of one level nearest first (nearest_first); no walk to a point the bot
   # already stands within reach of (near).
   # 12: every taxi decision is counted by its reason (taxi_no_<reason>) and the trips of 50 m or more
-  # are noted with the reason and its numbers (taxi_notes, at most 80); the play is revision 11's.
+  # are noted with the reason and its numbers (taxi_notes, at most 80); every travel is counted
+  # (travel_calls) with the gate that kept it from a flight search (taxi_gate_<gate>); the play is revision 11's.
   @revision 12
 
   @doc "The bot's revision (see the comment above `@revision`)."
@@ -96,7 +97,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             # The quest the bot is working on in this step (its walks count towards it), or nil.
             walk_quest: nil,
             # Flight-path taxis are not tried before this (monotonic ms): a refused or failed one walks instead.
-            taxi_off_until: 0,
+            taxi_off_until: nil,
             # The walk to a point in progress: {world, point, the door pads stepped on in it} (`travel`).
             journey: nil,
             seq: 1,
@@ -1139,6 +1140,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # and long distances; travel isn't content).
   defp travel(s, world, position) do
     Clock.within(:travel, fn ->
+      s = %{s | report: Report.count(s.report, :travel_calls)}
       s = maybe_fly(s, world, position)
       s = travel_untimed(s, world, position, journey_tried(s, world, position))
       # Arrived: the journey is over. Otherwise its pads stay tried for the next leg (`through_door`).
@@ -1163,8 +1165,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     faction = Map.get(s.config, :faction)
 
     cond do
-      not Map.get(s.config, :taxis, false) or faction == nil or world != s.world or s.world == 3460 -> s
-      now_ms() < s.taxi_off_until -> s
+      not Map.get(s.config, :taxis, false) -> gate(s, :off)
+      faction == nil -> gate(s, :no_faction)
+      world != s.world -> gate(s, :other_world)
+      s.world == 3460 -> gate(s, :npe)
+      # Monotonic time can be negative, so the first state is nil, not 0.
+      s.taxi_off_until != nil and now_ms() < s.taxi_off_until -> gate(s, :retry_wait)
       true ->
         case Taxis.trip(s.world, current_level(s), faction, s.position, position) do
           {:flight, plan} -> fly(s, world, position, plan)
@@ -1172,6 +1178,9 @@ defmodule BezgelorWorld.DayOne.Bot do
         end
     end
   end
+
+  # A travel that does not look for a flight, by the gate that skipped it (taxi_gate_<gate>).
+  defp gate(s, name), do: %{s | report: Report.count(s.report, String.to_atom("taxi_gate_#{name}"))}
 
   # Why a flight was not taken counts as taxi_no_<reason>. The trips of 50 m or more are noted, the first
   # 80 of them (taxi_notes), with the reason and its numbers, so a run shows where a flight would have helped.
