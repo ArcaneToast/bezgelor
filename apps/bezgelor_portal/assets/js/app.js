@@ -324,9 +324,59 @@ const initPlatformPicker = () => {
   })
 }
 
+// Copy buttons: <button data-copy-target="#id"> copies the text of the element with that id.
+// Without JavaScript the button stays hidden (it carries the `hidden` attribute) and the text stays
+// selectable. The label "Copied" shows for two seconds after a copy.
+const copyText = async (text) => {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch (_error) {
+      // fall through to the textarea method
+    }
+  }
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  let copied = false
+  try {
+    copied = document.execCommand('copy')
+  } catch (_error) {
+    copied = false
+  }
+  document.body.removeChild(area)
+  return copied
+}
+
+const initCopyButtons = () => {
+  document.querySelectorAll('[data-copy-target]').forEach((button) => {
+    const source = document.querySelector(button.dataset.copyTarget)
+    if (!source) return
+    button.hidden = false
+    const feedback = button.querySelector('[data-copy-feedback]')
+    let timer = null
+    button.addEventListener('click', async () => {
+      const ok = await copyText(source.textContent.trim())
+      if (feedback) feedback.textContent = ok ? 'Copied' : 'Copy failed'
+      button.dataset.copied = ok ? 'true' : 'false'
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        if (feedback) feedback.textContent = ''
+        delete button.dataset.copied
+      }, 2000)
+    })
+  })
+}
+
 // Initialize all gaming animations on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
   initPlatformPicker()
+  initCopyButtons()
   initScrollAnimations()
   initNavbarScroll()
   initParallax()

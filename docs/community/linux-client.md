@@ -11,11 +11,20 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 
 2. **Open a terminal.**
 
-3. **Download and run the installer.** Download `bezgelor-linux.sh` from the
-   [download page](https://bezgelor.com/download#platform-linux) (its SHA-256 is shown next to the link), then run:
+3. **Run the installer.** Copy the command from the
+   [download page](https://bezgelor.com/download#platform-linux) (it has a copy button) into the terminal and
+   press Enter. It has this form:
 
    ```bash
-   cd ~/Downloads && bash bezgelor-linux.sh install
+   curl -fsSL https://bezgelor.com/downloads/bezgelor-linux.sh | bash -s -- install
+   ```
+
+   To read the script before running it, save it and run the saved file. The download page shows its SHA-256:
+
+   ```bash
+   curl -fsSLo bezgelor-linux.sh https://bezgelor.com/downloads/bezgelor-linux.sh
+   less bezgelor-linux.sh
+   bash bezgelor-linux.sh install
    ```
 
    The installer asks for the folder of your client and, once, for the administrator password. It prints one
@@ -25,7 +34,7 @@ copy of the WildStar client, build 16042; this project does not distribute the c
    | Option | Meaning |
    | --- | --- |
    | `--client-dir DIR` | The folder that holds `Client64`; asked for when omitted. |
-   | `--server HOST` | The Bezgelor server. The script downloaded from the portal already carries the portal's address. |
+   | `--server HOST` | The Bezgelor server. The script from the portal already carries the portal's address. |
    | `--yes` | Do not ask for confirmation. The commands are still printed. |
    | `--dry-run` | Print every command that would run and change nothing. |
    | `--no-packages` | Print the package commands but do not run them. |
@@ -117,7 +126,7 @@ Detected by: `FAIL  Install folder link`.
 
 The client was not found at `C:\Program Files (x86)\NCSOFT\WildStar` inside the prefix, so the 32-bit launcher
 started and copies the client. Stop it. If the doctor reports a real folder in place of the link, remove it
-(`rm -rf` on the path the doctor prints) and run `bash bezgelor-linux.sh install` again. See
+(`rm -rf` on the path the doctor prints) and run `bezgelor-wildstar install` again. See
 [Why the install folder is a link](#why-the-install-folder-is-a-link).
 
 ### A black window
@@ -147,7 +156,7 @@ Detected by: `FAIL  Server Auth port 6600`, `FAIL  Server Realm port 23115`, `FA
 The line names the port that did not answer within 3 seconds. Check the server address in
 `~/.config/bezgelor/linux.conf` (`SERVER=`), your network connection, and that no firewall or router blocks
 the port. `Server Portal port 4000` concerns the website only; the game does not use it. Running
-`bash bezgelor-linux.sh install --server HOST` again changes the address.
+`bezgelor-wildstar install --server HOST` again changes the address.
 
 ### No sound
 
@@ -235,6 +244,15 @@ The first window is the 64-bit `WildStar64.exe`, but the game (`Wildstar.exe`) i
 it in a container (pressure-vessel) that imports the host's 32-bit Vulkan driver. Without a 32-bit loader
 (`/lib/ld-linux.so.2`) the container cannot run its 32-bit helpers (`W: Cannot determine ld.so for
 i386-linux-gnu`), DXVK finds no Vulkan device, and the game stops after the user agreement.
+
+### The one-line command
+
+`curl ... | bash -s -- install` feeds the script to bash on standard input. The script consists of function
+definitions with a single call on its last line, so a download that breaks off part-way runs nothing. Its
+questions are read from the terminal (`/dev/tty`), not from the pipe, and the programs it starts get no
+standard input. A script that arrives through a pipe has no file to copy, so it downloads the launcher
+(`bezgelor-wildstar`) from the address it was served from, which the portal writes into it, and checks that
+the download is a complete copy of the same version before installing it.
 
 ### Files
 

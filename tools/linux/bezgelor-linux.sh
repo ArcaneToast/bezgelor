@@ -14,6 +14,9 @@ set -euo pipefail
 
 BEZGELOR_LINUX_VERSION="1"
 BAKED_SERVER=""
+# The address this script is served from; the portal fills it in. Used to install the launcher when the
+# script runs from a pipe (curl ... | bash) and so has no file to copy.
+BEZGELOR_INSTALLER_URL=""
 
 AUTH_PORT=6600
 REALM_PORT=23115
@@ -65,7 +68,7 @@ run() {
   if [[ $DRY_RUN -eq 1 ]]; then
     printf '      + %s\n' "$(quote_cmd "$@")"
   else
-    "$@"
+    "$@" </dev/null
   fi
 }
 
@@ -604,7 +607,7 @@ with_progress() {
     return 0
   fi
   mkdir -p "$(dirname "$log")"
-  "$@" >"$log" 2>&1 &
+  "$@" >"$log" 2>&1 </dev/null &
   pid=$!
   start=$SECONDS
   while kill -0 "$pid" 2>/dev/null; do
@@ -941,11 +944,73 @@ warm_prefix() {
     env WINEPREFIX="$PREFIX" GAMEID=umu-default PROTONPATH=GE-Proton "$umu" wineboot -u || problem "the Proton setup failed; see $LOG_DIR/prefix-setup.log. Check the network connection and run this installer again."
 }
 
+# fetch_launcher: no script file (the script came through a pipe): download the installer from the
+# address baked into it, check that it is this script, and install it as the launcher.
+fetch_launcher() {
+  local tmp
+  [[ -n $BEZGELOR_INSTALLER_URL ]] || {
+    problem "this script has no file and no download address; save it to a file and run it from there."
+    return 0
+  }
+  if [[ $DRY_RUN -eq 1 ]]; then
+    note "+ download $BEZGELOR_INSTALLER_URL to $LAUNCHER"
+    note "+ write $DESKTOP_FILE"
+    return 0
+  fi
+  have curl || {
+    problem "curl is needed to download the launcher."
+    return 0
+  }
+  mkdir -p "$BIN_DIR" "$(dirname "$DESKTOP_FILE")"
+  tmp=$(mktemp "${TMPDIR:-/tmp}/bezgelor-launcher.XXXXXX")
+  if ! curl -fsSL --retry 3 -o "$tmp" "$BEZGELOR_INSTALLER_URL" </dev/null; then
+    rm -f "$tmp"
+    problem "the launcher download from $BEZGELOR_INSTALLER_URL failed."
+    return 0
+  fi
+  if ! is_installer_script "$tmp"; then
+    rm -f "$tmp"
+    problem "$BEZGELOR_INSTALLER_URL did not return this installer (wrong version or incomplete download)."
+    return 0
+  fi
+  install -m 755 "$tmp" "$LAUNCHER"
+  rm -f "$tmp"
+  note "launcher downloaded: $LAUNCHER"
+  write_desktop_entry
+}
+
+# is_installer_script FILE: a complete bash script of this installer's version.
+is_installer_script() {
+  head -n 1 "$1" | grep -q '^#!/usr/bin/env bash' &&
+    grep -qx "BEZGELOR_LINUX_VERSION=\"$BEZGELOR_LINUX_VERSION\"" "$1" &&
+    [[ $(tail -n 1 "$1") == 'bezgelor_entry "$@"' ]] &&
+    bash -n "$1" 2>/dev/null
+}
+
+write_desktop_entry() {
+  local exec_path=$LAUNCHER
+  [[ $exec_path != *" "* ]] || exec_path="\"$exec_path\""
+  desktop_text "$exec_path" >"$DESKTOP_FILE"
+  have update-desktop-database && update-desktop-database "$(dirname "$DESKTOP_FILE")" >/dev/null 2>&1 || true
+  note "menu entry: Bezgelor WildStar ($DESKTOP_FILE)"
+  path_hint
+}
+
+path_hint() {
+  case ":$PATH:" in
+    *":$BIN_DIR:"*) ;;
+    *)
+      note "Warning: $BIN_DIR is not in your PATH, so 'bezgelor-wildstar' alone will not be found."
+      note "Add it with: echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.profile   (then log in again)"
+      ;;
+  esac
+}
+
 install_launcher() {
   local self dest_state="installed"
   self=$(readlink -f "${BASH_SOURCE[0]:-}" 2>/dev/null || true)
   if [[ -z $self || ! -f $self ]]; then
-    problem "this script was not started from a file; save it first (curl -O ...) and run it from there."
+    fetch_launcher
     return 0
   fi
   if [[ $DRY_RUN -eq 1 ]]; then
@@ -961,18 +1026,7 @@ install_launcher() {
   fi
   chmod 755 "$LAUNCHER"
   note "launcher $dest_state: $LAUNCHER"
-  local exec_path=$LAUNCHER
-  [[ $exec_path != *" "* ]] || exec_path="\"$exec_path\""
-  desktop_text "$exec_path" >"$DESKTOP_FILE"
-  have update-desktop-database && update-desktop-database "$(dirname "$DESKTOP_FILE")" >/dev/null 2>&1 || true
-  note "menu entry: Bezgelor WildStar ($DESKTOP_FILE)"
-  case ":$PATH:" in
-    *":$BIN_DIR:"*) ;;
-    *)
-      note "Warning: $BIN_DIR is not in your PATH, so 'bezgelor-wildstar' alone will not be found."
-      note "Add it with: echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.profile   (then log in again)"
-      ;;
-  esac
+  write_desktop_entry
 }
 
 desktop_text() {
@@ -1479,7 +1533,9 @@ main() {
   esac
 }
 
-# Run main unless the file is only sourced (the tests do that).
-if [[ -z ${BASH_SOURCE[0]:-} || ${BASH_SOURCE[0]} == "$0" ]]; then
-  main "$@"
-fi
+# Run main unless BEZGELOR_SOURCE_ONLY is set (the tests source the file). Everything above is function and
+# variable definitions, so a script cut short by a broken pipe never reaches this last call.
+bezgelor_entry() {
+  [[ -n ${BEZGELOR_SOURCE_ONLY:-} ]] || main "$@"
+}
+bezgelor_entry "$@"

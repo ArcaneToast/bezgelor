@@ -37,8 +37,10 @@ defmodule BezgelorPortalWeb.DownloadController do
   default server. The SHA-256 of the bytes sent is in `X-Checksum-Sha256` and shown on `/download`.
   """
   def linux_installer(conn, _params) do
-    with {:ok, script} <- LinuxInstaller.script(conn.host),
-         {:ok, sha256} <- LinuxInstaller.sha256(conn.host) do
+    url = LinuxInstaller.installer_url(conn)
+
+    with {:ok, script} <- LinuxInstaller.script(conn.host, url),
+         {:ok, sha256} <- LinuxInstaller.sha256(conn.host, url) do
       conn
       |> put_resp_header("x-checksum-sha256", sha256)
       |> send_download({:binary, script},

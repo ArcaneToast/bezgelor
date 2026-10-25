@@ -42,8 +42,12 @@ defmodule BezgelorPortalWeb.ContentController do
           {:ok, sha256} -> sha256
           {:error, _} -> nil
         end,
+      linux_installer_url: BezgelorPortal.LinuxInstaller.installer_url(conn),
       linux_installer_sha256:
-        case BezgelorPortal.LinuxInstaller.sha256(conn.host) do
+        case BezgelorPortal.LinuxInstaller.sha256(
+               conn.host,
+               BezgelorPortal.LinuxInstaller.installer_url(conn)
+             ) do
           {:ok, sha256} -> sha256
           {:error, _} -> nil
         end

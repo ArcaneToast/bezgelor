@@ -6,6 +6,8 @@
 # Every test runs in a temporary HOME; the real prefix and configuration are never touched. Fake
 # lspci / pacman / dpkg / rpm / dnf programs (written below) stand in for the system's.
 set -uo pipefail
+# The script runs main() when executed; the tests source it.
+export BEZGELOR_SOURCE_ONLY=1
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SCRIPT=$HERE/../bezgelor-linux.sh
@@ -49,6 +51,7 @@ for p in pacman dpkg-query rpm; do
 done
 printf '#!/bin/sh\nexit 0\n' >"$STUBS/dpkg"
 printf '#!/bin/sh\nexit 0\n' >"$STUBS/dnf"
+printf '#!/bin/sh\necho "umu-launcher version 9.9.9 (test)"\n' >"$STUBS/umu-run"
 chmod +x "$STUBS"/*
 export PATH="$STUBS:$PATH"
 
@@ -77,7 +80,7 @@ new_home() {
 run_fn() { # home os-release lspci -- code
   local home=$1 osr=$2 gpu=$3
   shift 4
-  env -i HOME="$home" PATH="$PATH" TMPDIR="$WORK" \
+  env -i HOME="$home" PATH="$PATH" TMPDIR="$WORK" BEZGELOR_SOURCE_ONLY=1 \
     BEZGELOR_OS_RELEASE="$FIX/os-release/$osr" FAKE_LSPCI="${gpu:+$FIX/lspci/$gpu}" \
     BEZGELOR_LIBDIRS32="$LIB32" BEZGELOR_LIBDIRS64="$LIB64" BEZGELOR_LD32="$LIB32/ld-linux.so.2" \
     BEZGELOR_PACMAN_CONF="$WORK/pacman.conf" \
@@ -215,6 +218,80 @@ run_fn "$H" arch "" -- "cmd_uninstall --yes" >/dev/null 2>&1
 assert_eq "uninstall removed the launcher" "no" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
 assert_eq "uninstall removed the configuration" "no" "$([[ -e $H/.config/bezgelor/linux.conf ]] && echo yes || echo no)"
 assert_eq "uninstall keeps the client folder" "yes" "$([[ -f $CLIENT/Client64/WildStar64.exe ]] && echo yes || echo no)"
+
+
+# ---- piped run: curl ... | bash -s -- install ---------------------------------------------------------
+# The script is fed on standard input, as the one-line command does. It has no file, so the launcher is
+# downloaded from the address baked into the script (a local web server stands in for the portal).
+SERVE=$WORK/serve
+mkdir -p "$SERVE/downloads"
+cp "$SCRIPT" "$SERVE/downloads/bezgelor-linux.sh"
+python3 -I - "$SERVE" "$WORK/port" >"$WORK/http.log" 2>&1 <<'PY' &
+import functools, http.server, sys
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=sys.argv[1])
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+open(sys.argv[2], "w").write(str(srv.server_address[1]))
+srv.serve_forever()
+PY
+HTTP_PID=$!
+trap 'kill "$HTTP_PID" 2>/dev/null; rm -rf "$WORK"' EXIT
+for _ in $(seq 1 50); do [[ -s $WORK/port ]] && break; sleep 0.1; done
+URL=http://127.0.0.1:$(cat "$WORK/port")/downloads/bezgelor-linux.sh
+BAKED=$WORK/baked.sh
+sed "s|^BEZGELOR_INSTALLER_URL=\"\"|BEZGELOR_INSTALLER_URL=\"$URL\"|; s|^BAKED_SERVER=\"\"|BAKED_SERVER=\"play.example\"|" "$SCRIPT" >"$BAKED"
+
+piped() { # home script args...: run the script from a pipe, in a clean environment
+  local home=$1 script=$2
+  shift 2
+  env -i HOME="$home" PATH="$PATH" TMPDIR="$WORK" BEZGELOR_OS_RELEASE="$FIX/os-release/arch" \
+    FAKE_LSPCI="$FIX/lspci/intel" BEZGELOR_PACMAN_CONF="$WORK/pacman.conf" \
+    BEZGELOR_LIBDIRS32="$LIB32" BEZGELOR_LIBDIRS64="$LIB64" BEZGELOR_LD32="$LIB32/ld-linux.so.2" \
+    bash -s -- "$@" <"$script" 2>&1
+}
+
+H=$(new_home)
+out=$(piped "$H" "$BAKED" install --dry-run --client-dir "$CLIENT")
+assert_has "piped dry run starts" "Bezgelor WildStar installer for Linux" "$out"
+assert_has "piped dry run uses the baked server" "Server:   play.example" "$out"
+assert_has "piped dry run downloads the launcher" "+ download $URL to $H/.local/bin/bezgelor-wildstar" "$out"
+assert_eq "piped dry run creates no files" "" "$(find "$H" -mindepth 1 | head -n 1)"
+
+: >"$LIB32/ld-linux.so.2"
+printf '\177ELF\001\001\001' >"$LIB32/libvulkan_intel.so"
+H=$(new_home)
+out=$(piped "$H" "$BAKED" install --yes --no-packages --no-warmup --client-dir "$CLIENT")
+assert_has "piped install downloads the launcher" "launcher downloaded: $H/.local/bin/bezgelor-wildstar" "$out"
+assert_eq "piped install: the launcher is executable" "yes" "$([[ -x $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+assert_eq "piped install: the launcher is the served script" "yes" \
+  "$(cmp -s "$H/.local/bin/bezgelor-wildstar" "$SERVE/downloads/bezgelor-linux.sh" && echo yes || echo no)"
+assert_has "piped install: menu entry" "Name=Bezgelor WildStar" "$(cat "$H/.local/share/applications/bezgelor-wildstar.desktop")"
+assert_has "piped install: config" 'SERVER="play.example"' "$(cat "$H/.config/bezgelor/linux.conf")"
+assert_has "piped install: doctor ran" "passed," "$out"
+rm -f "$LIB32/ld-linux.so.2"
+
+# the launcher download refuses something that is not this installer
+mkdir -p "$SERVE/other"
+printf '#!/usr/bin/env bash\necho hello\n' >"$SERVE/other/x.sh"
+H=$(new_home)
+out=$(run_fn "$H" arch "" -- "BEZGELOR_INSTALLER_URL=${URL%/downloads/*}/other/x.sh; fetch_launcher" 2>&1)
+assert_has "launcher download rejects another script" "did not return this installer" "$out"
+assert_eq "no launcher was installed" "no" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+out=$(run_fn "$(new_home)" arch "" -- "BEZGELOR_INSTALLER_URL=''; fetch_launcher" 2>&1)
+assert_has "no file and no address is reported" "no file and no download address" "$out"
+
+# ---- a script cut short never runs ---------------------------------------------------------------------
+total=$(wc -l <"$BAKED")
+H=$(new_home)
+head -n $((total - 1)) "$BAKED" >"$WORK/cut-last.sh" # everything except the final call
+out=$(piped "$H" "$WORK/cut-last.sh" install --yes --client-dir "$CLIENT")
+assert_eq "script without its final call does nothing" "" "$out"
+head -n $((total / 2)) "$BAKED" >"$WORK/cut-half.sh" # cut in the middle
+out=$(piped "$H" "$WORK/cut-half.sh" install --yes --client-dir "$CLIENT" || true)
+assert_lacks "script cut in the middle does not start" "Bezgelor WildStar installer for Linux" "$out"
+assert_eq "cut scripts create no files" "" "$(find "$H" -mindepth 1 | head -n 1)"
+head -n $((total / 2)) "$BAKED" >"$WORK/cut-half2.sh"
+if run_fn "$H" arch "" -- "is_installer_script '$WORK/cut-half2.sh'" >/dev/null 2>&1; then bad "a half script passes is_installer_script"; else ok; fi
+if run_fn "$H" arch "" -- "is_installer_script '$BAKED'" >/dev/null 2>&1; then ok; else bad "the complete script fails is_installer_script"; fi
 
 # ---- the embedded starter program is the one in mkstart.py ----------------------------------------
 if python3 -I "$HERE/../embed_mkstart.py" --check; then ok; else bad "bezgelor-linux.sh embeds a stale mkstart.py: run python3 -I tools/linux/embed_mkstart.py"; fi
