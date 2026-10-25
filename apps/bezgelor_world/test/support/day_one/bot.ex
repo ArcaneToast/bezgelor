@@ -5108,7 +5108,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         true ->
           s = if attempt == 1, do: s, else: prepare_holdout_retry(s, m)
           {s, result} = holdout(s, m)
-          s = note(s, "holdout #{m.id} attempt #{attempt}: #{holdout_result(result)}")
+          s = note(s, "holdout #{m.id} attempt #{attempt}: #{inspect(holdout_result(result))}")
 
           if holdout_result(result) in [:success, :completed] or path_completed?(s, m.id),
             do: {:halt, s},
