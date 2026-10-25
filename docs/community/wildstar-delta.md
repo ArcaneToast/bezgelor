@@ -13,7 +13,7 @@ Of the **22,309** pieces of generated data on this page, **985** (4.4%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,493 | 51.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,831 | 44.1% |
 
-Besides the data, 1,744 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 502 of them are guesses or still to be tuned.
+Besides the data, 1,745 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 502 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -101,14 +101,14 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Quests, paths and progression](#quests-paths-and-progression) | 161 | 191 | 285 | 44.7% | 26 / 158 |
 | [New player experience](#new-player-experience) | 1 | 63 | 103 | 61.7% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 584 | 112 | 15.9% | 17 / 100 |
-| [Instances and bosses](#instances-and-bosses) | 568 | 10,188 | 6,716 | 38.4% | 35 / 204 |
+| [Instances and bosses](#instances-and-bosses) | 568 | 10,188 | 6,716 | 38.4% | 35 / 205 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 21 / 181 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 12 / 70 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 305 / 622 |
-| **All** | 985 | 11,493 | 9,831 | 44.1% | 502 / 1,744 |
+| **All** | 985 | 11,493 | 9,831 | 44.1% | 502 / 1,745 |
 
 ## Combat and classes
 
@@ -5695,11 +5695,11 @@ The guesses, from `instances/world-bosses.json`:
 
 ### Instances and bosses: chosen in code
 
-204 entries in the [designed-values register](../design/designed-values.md): 35 guess or to tune, 139 designed with a stated basis, 13 deviations from NexusForever, 17 taken from the client.
+205 entries in the [designed-values register](../design/designed-values.md): 35 guess or to tune, 140 designed with a stated basis, 13 deviations from NexusForever, 17 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
-| Combat Training Room (#103) | 14 | 3 | 9 | 0 | 2 |
+| Combat Training Room (#103) | 15 | 3 | 10 | 0 | 2 |
 | Encounter simulator | 27 | 1 | 26 | 0 | 0 |
 | Instanced maps (F4) and world entry (F7) | 28 | 2 | 15 | 4 | 7 |
 | Instances, dungeons and raids | 33 | 14 | 13 | 0 | 6 |
