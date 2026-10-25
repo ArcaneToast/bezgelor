@@ -22,6 +22,8 @@ As a check on the derivation, 2928 of the 2949 quests the runs completed (counte
 
 ## Totals
 
+The share is how much of the path the test runs have completed so far. It is not a measure of how much of the game works: a cell stays empty until a run reaches that quest, a stuck cell stays marked until a later run completes it (including after the problem was fixed), and runs of earlier versions of the test player count. New runs and single-quest drills move the numbers.
+
 | | Completed | Stuck | Not reached | Cells | Completed share |
 |---|---:|---:|---:|---:|---:|
 | **All** | 2928 | 122 | 4032 | 7082 | 41.3% |
