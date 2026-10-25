@@ -302,6 +302,11 @@ def scaled(run):
     return isinstance(factor, (int, float)) and factor != 1
 
 
+def overkill(run):
+    """True for a run made with overkill gear (config.gear): a mechanic test, not a statement about the level."""
+    return (run.get('config') or {}).get('gear') == 'overkill'
+
+
 def load_runs(reports_dir=REPORTS):
     """Every bezgelor.day_one.v1 report in `reports_dir`, with its file name."""
     runs = []
@@ -313,6 +318,8 @@ def load_runs(reports_dir=REPORTS):
             continue
         if run.get('schema') != SCHEMA:
             continue
+        if overkill(run):
+            continue  # an overkill run (DAY_ONE_GEAR) shows that a mechanic works, not that it is doable at the level
         if scaled(run):
             continue  # a time-scaled run (DAY_ONE_TIME_SCALE) is a drill, never a levelling result
         run['_file'] = os.path.basename(path)

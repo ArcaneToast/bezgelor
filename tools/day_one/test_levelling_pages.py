@@ -519,3 +519,22 @@ class TimeScale(unittest.TestCase):
         self.assertFalse(gen.scaled({'config': {'time_scale': 1}}))
         self.assertFalse(gen.scaled({'config': {}}))
         self.assertFalse(gen.scaled({}))
+
+
+class Gear(unittest.TestCase):
+    """A run made with overkill gear is a mechanic test, never a statement that a quest is doable at its level."""
+
+    def test_overkill_is_recognised(self):
+        self.assertTrue(gen.overkill({'config': {'gear': 'overkill'}}))
+        self.assertFalse(gen.overkill({'config': {'gear': 'levelling'}}))
+        self.assertFalse(gen.overkill({'config': {}}))
+        self.assertFalse(gen.overkill({}))
+
+    def test_load_runs_leaves_out_overkill_runs(self):
+        import os
+        with tempfile.TemporaryDirectory() as d:
+            for name, cfg in (('day-one-a.json', {'gear': 'overkill'}), ('day-one-b.json', {'gear': 'levelling'}),
+                              ('day-one-c.json', {})):
+                with open(os.path.join(d, name), 'w') as f:
+                    json.dump({'schema': gen.SCHEMA, 'config': cfg}, f)
+            self.assertEqual([r['_file'] for r in gen.load_runs(d)], ['day-one-b.json', 'day-one-c.json'])

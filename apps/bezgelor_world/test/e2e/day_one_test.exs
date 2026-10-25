@@ -55,6 +55,13 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       never scaled. TEST BUILDS ONLY (`BezgelorCore.TimeScale`; dev and release builds ignore it).
       For drills and bug-hunting only: a scaled run is never a confirming release run and never
       goes on the levelling pages. The report's config records the factor as `time_scale`.
+    * `DAY_ONE_GEAR` - `levelling` (default) or `overkill`. Two different questions. `levelling`: the
+      character plays with the gear the game gives it; a death is a result, and only this mode says
+      whether a quest is doable at its level. `overkill`: for "can this quest or mechanic be done at
+      all": the character is made unkillable (BaseHealth and health 50 000 000) and strong (Assault and
+      Support Rating times 10) through the zone's state for the player (`BezgelorWorld.DayOne.Gear`),
+      and nothing the quest asks of the player is skipped or granted. An overkill run says nothing
+      about difficulty and never goes on the levelling pages. The report's config records it as `gear`.
     * `DAY_ONE_REPORT_DIR` (default `tmp/day_one` under the umbrella root)
     * `DAY_ONE_ORACLE` - `0` to skip the client parser (faster; default on
       when the client is installed)
@@ -72,7 +79,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   alias BezgelorCore.TimeScale
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorProtocol.TcpListener
-  alias BezgelorWorld.DayOne.{Bot, LogCapture, MemSampler, Report}
+  alias BezgelorWorld.DayOne.{Bot, Gear, LogCapture, MemSampler, Report}
 
   @moduletag :day_one
   @moduletag :database
@@ -184,6 +191,12 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     # on the one server. Off, the lanes are the classes times the modes, one after another.
     parallel? = System.get_env("DAY_ONE_PARALLEL") == "1"
 
+    gear =
+      case Gear.parse(System.get_env("DAY_ONE_GEAR")) do
+        {:ok, gear} -> gear
+        :error -> raise ArgumentError, "DAY_ONE_GEAR must be levelling or overkill"
+      end
+
     lanes =
       if parallel? do
         parallel_lanes(modes)
@@ -243,6 +256,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
         config = Map.put(config, :bot_revision, BezgelorWorld.DayOne.Bot.revision())
         config = Map.put(config, :time_scale, TimeScale.factor())
+        config = Map.put(config, :gear, gear)
         config = Map.merge(config, scenario())
         # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
         config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config

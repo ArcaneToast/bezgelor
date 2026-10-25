@@ -210,3 +210,19 @@ class TimeScale(unittest.TestCase):
         self.assertFalse(cm.time_scaled({'config': {'time_scale': 1}}))
         self.assertFalse(cm.time_scaled({'config': {}}))
         self.assertFalse(cm.time_scaled({}))
+
+
+class Gear(unittest.TestCase):
+    def test_gear_defaults_to_levelling(self):
+        self.assertEqual(cm.gear_of({'gear': 'overkill'}), 'overkill')
+        self.assertEqual(cm.gear_of({'gear': 'levelling'}), 'levelling')
+        self.assertEqual(cm.gear_of({}), 'levelling')
+        self.assertEqual(cm.gear_of(None), 'levelling')
+
+    def test_digests_carry_the_gear(self):
+        report = {'schema': cm.DAY_ONE_SCHEMA, 'mode': 'strict', 'quests': [], 'config': {'gear': 'overkill'}}
+        self.assertEqual(cm.digest_published(report, 'r')['gear'], 'overkill')
+        del report['config']['gear']
+        self.assertEqual(cm.digest_published(report, 'r')['gear'], 'levelling')
+        lane = {'config': {'mode': 'strict', 'gear': 'overkill'}, 'result': 'finished', 'quests': []}
+        self.assertEqual(cm.digest_lane(lane, {}, 'l')['gear'], 'overkill')

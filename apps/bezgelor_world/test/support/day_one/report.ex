@@ -191,6 +191,9 @@ defmodule BezgelorWorld.DayOne.Report do
   defp clean(tuple) when is_tuple(tuple), do: tuple |> Tuple.to_list() |> clean()
   defp clean(other), do: other
 
+  defp gear_note(:overkill), do: " (mechanic test: the character cannot be stopped by the creatures; not a verdict on the level)"
+  defp gear_note(_), do: ""
+
   @doc "The markdown summary."
   def markdown(report) do
     c = report.config
@@ -199,7 +202,7 @@ defmodule BezgelorWorld.DayOne.Report do
     final = report.character[:level]
 
     """
-    # Day one: #{c[:class_name]} (#{c[:faction_name]}), #{c[:mode]} mode
+    # Day one: #{c[:class_name]} (#{c[:faction_name]}), #{c[:mode]} mode, #{BezgelorWorld.DayOne.Gear.label(c[:gear])} gear#{gear_note(c[:gear])}
 
     - Result: **#{report.result}**; reached level **#{final}** (target #{c[:target_level]})
     - Runtime: #{report.runtime_s} s (#{Float.round(report.runtime_s / 60, 1)} min)

@@ -52,6 +52,11 @@ def lane_key(lane):
 # -- run digests ------------------------------------------------------------------------------------------------------
 
 
+def gear_of(config_or_run):
+    """'overkill' or 'levelling' (the default, also for reports made before the gear mode existed)."""
+    return 'overkill' if (config_or_run or {}).get('gear') == 'overkill' else 'levelling'
+
+
 def digest_published(report, run_id):
     """The digest of a published day-one report (None when it is no strict run of the schema)."""
     if report.get('schema') != DAY_ONE_SCHEMA or report.get('mode') != 'strict' or 'quests' not in report:
@@ -65,7 +70,7 @@ def digest_published(report, run_id):
     return {
         'id': run_id, 'date': report.get('date'), 'commit': (report.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': report.get('class'), 'faction': report.get('faction'),
-        'race': report.get('race'), 'result': report.get('result'), 'published': True,
+        'race': report.get('race'), 'result': report.get('result'), 'published': True, 'gear': gear_of(cfg),
         'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
 
@@ -83,7 +88,7 @@ def digest_lane(report, round_info, run_id):
     return {
         'id': run_id, 'date': (report.get('finished_at') or '')[:10], 'commit': (round_info.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': cfg.get('class_name'), 'faction': cfg.get('faction_name'),
-        'race': cfg.get('race_name'), 'result': report.get('result'), 'published': False,
+        'race': cfg.get('race_name'), 'result': report.get('result'), 'published': False, 'gear': gear_of(cfg),
         'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
 
@@ -279,6 +284,12 @@ def render(matrix, game_info):
         f'{game_info["completed_in_runs"]} quests the runs completed (counted once per class and faction) are on the path of '
         'their class and faction.',
         '',
+        '**The gear.** A run is made with one of two gear modes, shown in the table of runs. A cell completed by a run with '
+        '`levelling` gear (the character plays with the gear the game gives it) means the quest is doable at its level. A cell '
+        'completed by a run with `overkill` gear (the character cannot be stopped by the creatures, and nothing the quest asks '
+        'of the player is skipped) means only that the mechanic works; it says nothing about the level. Runs that predate the '
+        'mode are `levelling`. The totals count both alike; the levelling pages count only `levelling` runs.',
+        '',
         '**The evidence.** Only strict-mode runs count: a new character played from its starting zone through the real '
         'protocol. A completed quest is one the server reported as completed. Reports of drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot '
         'revision and date.',
@@ -310,12 +321,12 @@ def render(matrix, game_info):
     lines += ['## Runs behind the cells', '',
               'Only runs that completed a quest of the path, or were blocked on one, are listed. A run that is not published '
               'yet is marked; its report will be published with the next round.', '',
-              '| Run | Date | Commit | Bot revision | Class | Faction | Result | Report |', '|---:|---|---|---:|---|---|---|---|']
+              '| Run | Date | Commit | Bot revision | Class | Faction | Gear | Result | Report |', '|---:|---|---|---:|---|---|---|---|---|']
     for run in matrix['runs']:
         report = (f'[report](test-reports/{run["id"]}.md)' if run['published'] else 'not yet published')
         lines.append(f'| {matrix["numbers"][run["id"]]} | {run["date"]} | `{run["commit"] or "-"}` | '
                      f'{run["bot_revision"] if run["bot_revision"] is not None else "-"} | {class_title(run["class"] or "-")} | '
-                     f'{run["faction"]} | {run["result"]} | {report} |')
+                     f'{run["faction"]} | {run.get("gear", "levelling")} | {run["result"]} | {report} |')
     lines.append('')
 
     kinds = {}
@@ -353,7 +364,7 @@ def to_json(matrix, game_info):
                    'lanes': {lane_key(l): tally(matrix, {l}) for l in qp.LANES}},
         'runs': [{'number': matrix['numbers'][r['id']], 'id': r['id'], 'date': r['date'], 'commit': r['commit'],
                   'bot_revision': r['bot_revision'], 'class': r['class'], 'faction': r['faction'], 'result': r['result'],
-                  'published': r['published']} for r in matrix['runs']],
+                  'published': r['published'], 'gear': r.get('gear', 'levelling')} for r in matrix['runs']],
     }
     out = ['{']
     for key, value in head.items():

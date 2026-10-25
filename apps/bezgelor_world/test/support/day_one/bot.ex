@@ -72,7 +72,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Knowledge, LogCapture, Report, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, Report, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -200,6 +200,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     * `:class`, `:faction` - for the report and quest checks
     * `:path` - 0 Soldier, 1 Settler, 2 Scientist, 3 Explorer
     * `:mode` - `:strict` or `:fast`
+    * `:gear` - `:levelling` (default) or `:overkill` (`BezgelorWorld.DayOne.Gear`: the character cannot be stopped
+      by the creatures; for "can this be done at all", never a statement about the level)
     * `:target_level` (15), `:time_budget_s` (3600)
     * `:worlds` - the open worlds to play through, in order, after the start
   """
@@ -510,6 +512,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     Clock.pumped(ms)
     s = maybe_wake(s)
+    s = maybe_overkill(s)
     {client, packets} = TestClient.collect(s.client, ms)
     client = TestClient.clear(client)
     {client, failures} = TestClient.take_failures(client)
@@ -527,6 +530,25 @@ defmodule BezgelorWorld.DayOne.Bot do
     Process.put(:day_one_last, s)
     {s, packets}
   end
+
+  # DAY_ONE_GEAR=overkill (`Gear`): the character is kept unkillable and strong; a second is enough
+  # between two goes, and a level-up or a gear change (which recompute the properties) is caught by the next.
+  defp maybe_overkill(%{config: %{gear: :overkill}, world: world, instance: instance, guid: guid} = s)
+       when is_integer(world) and is_integer(guid) do
+    now = now_ms()
+
+    # (Monotonic time can be negative: no default of 0 to compare against.)
+    last = Process.get(:day_one_overkill_ms)
+
+    if last == nil or now - last >= 1_000 do
+      Process.put(:day_one_overkill_ms, now)
+      Gear.apply({world, instance}, guid)
+    end
+
+    s
+  end
+
+  defp maybe_overkill(s), do: s
 
   # DAY_ONE_TRACE=1: our spell traffic with times, as notes (what a fight really does).
   @traced [
