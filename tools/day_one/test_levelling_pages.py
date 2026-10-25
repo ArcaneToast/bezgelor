@@ -443,3 +443,16 @@ class Bands(Fixtures):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TimeScale(unittest.TestCase):
+    """A run made with the test-only time scale is a drill, never a levelling result."""
+
+    def test_a_scaled_run_is_recognised(self):
+        self.assertTrue(gen.scaled({'config': {'time_scale': 10}}))
+        self.assertTrue(gen.scaled({'config': {'time_scale': 2.5}}))
+
+    def test_an_unscaled_run_is_not(self):
+        self.assertFalse(gen.scaled({'config': {'time_scale': 1}}))
+        self.assertFalse(gen.scaled({'config': {}}))
+        self.assertFalse(gen.scaled({}))

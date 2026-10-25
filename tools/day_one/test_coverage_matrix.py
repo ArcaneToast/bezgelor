@@ -202,3 +202,11 @@ class RealDataTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TimeScale(unittest.TestCase):
+    def test_a_scaled_report_is_left_out(self):
+        self.assertTrue(cm.time_scaled({'config': {'time_scale': 10}}))
+        self.assertFalse(cm.time_scaled({'config': {'time_scale': 1}}))
+        self.assertFalse(cm.time_scaled({'config': {}}))
+        self.assertFalse(cm.time_scaled({}))

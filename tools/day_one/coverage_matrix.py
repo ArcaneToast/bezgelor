@@ -88,6 +88,12 @@ def digest_lane(report, round_info, run_id):
     }
 
 
+def time_scaled(report):
+    """True for a run made with the test-only time scale (config.time_scale above 1): a drill, not a result."""
+    factor = ((report or {}).get('config') or {}).get('time_scale', 1)
+    return isinstance(factor, (int, float)) and factor != 1
+
+
 def ingest(directory):
     """Digests of the finished lane reports below `directory` (<round>/<lane>/report.json), by run id."""
     out = {}
@@ -102,6 +108,8 @@ def ingest(directory):
         except (OSError, ValueError):
             continue
         run_id = 'lane-%s-%s' % (os.path.basename(round_dir), os.path.basename(lane_dir))
+        if time_scaled(report):
+            continue
         digest = digest_lane(report, round_info, run_id)
         if digest:
             out[run_id] = digest
@@ -132,7 +140,7 @@ def load_runs():
     for path in sorted(glob.glob(os.path.join(REPORTS, 'day-one-*.json'))):
         with open(path, encoding='utf-8') as f:
             report = json.load(f)
-        if not isinstance(report, dict):
+        if not isinstance(report, dict) or time_scaled(report):
             continue
         digest = digest_published(report, os.path.splitext(os.path.basename(path))[0])
         if digest:

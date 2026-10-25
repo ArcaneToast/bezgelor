@@ -295,6 +295,12 @@ def quest_name(qid, title):
 
 # ---------------------------------------------------------------- reports
 
+def scaled(run):
+    """True for a run made with the test-only time scale (config.time_scale above 1)."""
+    factor = (run.get('config') or {}).get('time_scale', 1)
+    return isinstance(factor, (int, float)) and factor != 1
+
+
 def load_runs(reports_dir=REPORTS):
     """Every bezgelor.day_one.v1 report in `reports_dir`, with its file name."""
     runs = []
@@ -306,6 +312,8 @@ def load_runs(reports_dir=REPORTS):
             continue
         if run.get('schema') != SCHEMA:
             continue
+        if scaled(run):
+            continue  # a time-scaled run (DAY_ONE_TIME_SCALE) is a drill, never a levelling result
         run['_file'] = os.path.basename(path)
         run.setdefault('date', report_date(run))
         runs.append(run)
