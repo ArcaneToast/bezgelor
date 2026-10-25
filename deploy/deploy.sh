@@ -19,7 +19,7 @@
 #   --user USER       the SSH user (default root)
 #   --instance NAME   the instance (default: BEZGELOR_INSTANCE, else production)
 #   --local           build the release on this machine and upload it, instead of building on the
-#                     server. Only for a build machine whose OS matches the server (Ubuntu 24.04):
+#                     server. Only for a build machine whose OS matches the server (Debian 12 or Ubuntu 24.04):
 #                     a release carries its Erlang runtime, linked against the build machine's glibc.
 #   --dry-run, -n     print the commands that would run on the server and send nothing (it does not
 #                     even connect); the commit and the release id are still worked out here.

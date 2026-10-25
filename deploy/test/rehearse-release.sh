@@ -16,6 +16,8 @@
 # Settings (environment):
 #   REHEARSAL_ADMIN_URL   a Postgres URL with the right to create databases, for example
 #                         ecto://bezgelor:bezgelor_dev@127.0.0.1:5432/postgres (required)
+#   HEX_HOME, HEX_OFFLINE on a machine without network access, point HEX_HOME at a writable copy of
+#                         the Hex home that holds the registry cache, and set HEX_OFFLINE=1
 #   SKIP_ASSETS           1 (default) builds without the portal's assets, which need the network
 #                         (tailwind, esbuild). The website then has no styling: say so when reporting.
 #                         0 builds them (needs the network).

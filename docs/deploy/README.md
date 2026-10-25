@@ -1,5 +1,8 @@
 # Deploying Bezgelor
 
+To take bezgelor.com live, follow [production-go-live.md](production-go-live.md): it gives the order of the work,
+the server, the DNS records, the checks and the go decision. This page describes the tools and the reference.
+
 How bezgelor.com (the website and the game servers) and any other Bezgelor server are deployed: one or more
 **instances** on a server that is rebuilt from scripts, with nothing done by hand that is not written down here.
 The files are in [`deploy/`](../../deploy).
@@ -11,7 +14,7 @@ and web host name. Production, a testing server and a league season are all just
 | Piece | What |
 |---|---|
 | The release | `mix release` of the whole umbrella (root `mix.exs`, `releases:`): the website (portal), the auth server (6600), the realm server (23115), the world server (24000 and up) and the health API, in one Erlang VM. Built from a git tag (or any commit) and carrying `release_info.json` (see [What a release knows about itself](#what-a-release-knows-about-itself)) |
-| Server | Ubuntu 24.04 (a Hetzner cloud server), provisioned by [`deploy/provision.sh`](../../deploy/provision.sh) |
+| Server | Debian 12 or Ubuntu 24.04 (a Hetzner cloud server), provisioned by [`deploy/provision.sh`](../../deploy/provision.sh) |
 | Web | Caddy in front of each instance's portal, automatic TLS, one file per instance in `/etc/caddy/sites` |
 | Database | Postgres 16 on the same server, one database per instance, dumped nightly |
 | Mail | Resend, through Swoosh (`Swoosh.Adapters.Resend`) |
@@ -121,7 +124,7 @@ Things to know about several instances on one host:
 
 ## 1. Provision the server
 
-You need: a fresh Ubuntu 24.04 server you can reach as root over SSH with a key, and its public IPv4
+You need: a fresh Debian 12 (or Ubuntu 24.04) server you can reach as root over SSH with a key, and its public IPv4
 (and IPv6) address. The release uses about 1.8 GB of memory idle, with the open-world zones started
 (measured 2026-10-19); players and dungeon instances add to that, so take 8 GB or more for one instance. Building
 on the server compiles the umbrella (and Erlang, the first time), so provisioning adds a 4 GB swap file when the
@@ -140,8 +143,8 @@ checks before it changes anything. It:
 * installs Postgres 16 (from apt.postgresql.org), Caddy (from Caddy's repository) and mise (for the Erlang
   and Elixir versions pinned in `mise.toml`), plus the compilers Erlang needs;
 * creates the users `bezgelor` (runs the releases, no login shell) and `bezbuild` (builds releases);
-* turns on ufw with only 22 (rate-limited), 80 and 443 (TCP, and UDP for HTTP/3) open; each instance opens its own
-  game ports. The portals, the health APIs, Postgres and Erlang distribution listen on loopback only;
+* turns on ufw with only 22 (rate-limited), 80 and 443 (TCP) open; each instance opens its own game ports, and the
+  security updates install themselves (no automatic reboot). The portals, the health APIs, Postgres and Erlang distribution listen on loopback only;
 * installs the tools and the systemd template units;
 * keeps journald logs on disk for 30 days, at most 4 GB (log lines can carry players' IP addresses);
 * writes `/etc/caddy/Caddyfile` (the global options and `import /etc/caddy/sites/*.caddy`) and reloads Caddy;
@@ -156,8 +159,9 @@ Then, on the server, edit `/etc/bezgelor/production.env`:
 * optionally set `DISCORD_INVITE_URL` and the others listed in `env.example`.
 
 Other systemd distributions: the four tools need bash, systemd, curl, jq, rsync, tar and the Postgres client
-tools, and nothing Ubuntu-specific; `provision.sh` itself checks for Ubuntu 24.04 (`FORCE=1` skips the check, and
-its apt repositories and package names are then your problem; this has not been tried).
+tools, and nothing distribution-specific beyond the apt repositories `provision.sh` adds. `provision.sh` checks for
+Debian 12 or Ubuntu 24.04 (`FORCE=1` skips the check, and the package names are then your problem; this has not been tried).
+The production go-live uses Debian 12, its cloud-init file is [`deploy/production/cloud-init.yaml`](../../deploy/production/cloud-init.yaml).
 
 ## 2. DNS
 
@@ -216,7 +220,7 @@ restart it would make.
 
 `--local` builds on your own machine and uploads the release instead. Use it only from a machine running
 the same OS as the server: a release contains an Erlang runtime linked against the build machine's
-system libraries, so a release built on another distribution may not start on Ubuntu 24.04.
+system libraries, so a release built on another distribution may not start on the server's distribution.
 
 ### What a release knows about itself
 
@@ -280,10 +284,13 @@ dump, dumps older than 14 days are deleted (`BACKUP_KEEP_DAYS`), but the newest 
 (`BACKUP_KEEP_MIN`). Retention, the backup directory and the copy command can be set for every instance in
 `/etc/bezgelor/backup.env` and overridden for one in `/etc/bezgelor/<i>.backup.env`.
 
-**Off-server copies are not set up yet.** A dump on the server's own disk does not survive losing the
-server. Set `BACKUP_COPY_COMMAND` in `/etc/bezgelor/backup.env` to a command that copies the file it is
-given somewhere else (a Hetzner Storage Box over rsync/SSH, or an object store with rclone); it runs after
-every good dump. Turning on Hetzner's own server backups as well costs little.
+**Off-server copies** are made by `bezgelor-offsite`: each good dump is encrypted by restic and copied to an
+S3-compatible store (`OFFSITE_S3_*` and the key pair in `/etc/bezgelor/offsite.env`), and the copies are kept
+7 daily and 4 weekly. `BACKUP_COPY_COMMAND=/usr/local/sbin/bezgelor-offsite put` in `/etc/bezgelor/backup.env` turns
+it on. `bezgelor-offsite init`, `list`, `check`, `fetch INSTANCE DIR` and `verify INSTANCE` are the other commands
+(the header of [`deploy/bin/bezgelor-offsite`](../../deploy/bin/bezgelor-offsite) lists them). The production
+setup is in [production-go-live.md](production-go-live.md), step 9. Turning on Hetzner's own server backups as well
+is optional.
 
 ```bash
 bezgelor-backup --instance <i> dump                 # a dump now (also: before anything risky)
@@ -354,9 +361,16 @@ set -a; . ./my.env; set +a                    # the variables above
 
 ## Tests of the tools
 
-`deploy/test/run.sh` runs the release, instance, backup, health and release-info scripts against a scratch directory
-with stand-ins for systemctl, curl, psql and ufw: argument handling, dry runs, the activate/roll-back/prune flow,
-port and realm-id allocation, the rendered settings and Caddy site, backup retention. It installs nothing and needs
-bash, git, jq and tar. It does not run real systemd, Postgres or Caddy; the first deploy of a new server is the real
-test of those. The release-info reader and the fix-deployed check have ExUnit tests
-(`apps/bezgelor_world/test/bug_report/release_info_test.exs`).
+`deploy/test/run.sh` runs the release, instance, backup, off-server copy, DNS check, health and release-info scripts
+against a scratch directory with stand-ins for systemctl, curl, psql, ufw, restic and dig: argument handling, dry runs,
+the activate/roll-back/prune flow, port and realm-id allocation, the rendered settings and Caddy site, backup
+retention, the copy and restore commands. It installs nothing and needs bash, git, jq and tar. It does not run real
+systemd, Postgres, Caddy or restic; the first deploy of a new server is the real test of those. The release-info
+reader and the fix-deployed check have ExUnit tests (`apps/bezgelor_world/test/bug_report/release_info_test.exs`).
+The runtime configuration of a production release (the refusals, the variables it reads at start) has ExUnit tests in
+`apps/bezgelor_portal/test/bezgelor_portal/runtime_config_test.exs`.
+
+`deploy/test/rehearse-release.sh` is the rehearsal of the production release on one machine, against a throwaway
+database (`REHEARSAL_ADMIN_URL` must be a Postgres URL that may create databases). It builds the release (or takes
+`--tarball`), runs it with production settings and fresh secrets, and checks what [production-go-live.md](production-go-live.md)
+says it checks. It never touches a server or a domain. Run it on a machine that is not the production server.
