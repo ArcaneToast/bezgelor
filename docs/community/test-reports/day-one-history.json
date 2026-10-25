@@ -2777,6 +2777,31 @@
         178
       ],
       "report": "day-one-esper-strict-2026-10-24-exile-human-4h-bot9.json"
+    },
+    {
+      "date": "2026-10-24",
+      "commit": "fd69f22f",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 14400,
+      "runtime_s": 14401.4,
+      "result": "stopped",
+      "final_level": 10,
+      "deaths": 39,
+      "quests_completed": 97,
+      "quests_attempted": 105,
+      "blockers": 19,
+      "issues": [
+        92,
+        93,
+        158,
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.json"
     }
   ]
 }

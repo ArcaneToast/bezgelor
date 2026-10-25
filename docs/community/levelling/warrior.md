@@ -6,11 +6,11 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 22 | 121 | 171 | 4.0 h |
+| Exile | 2 | 0 | — | 61 | 218 | 312 | 8.0 h |
 | Dominion | 1 | 0 | — | 20 | 99 | 175 | 4.0 h |
 
 ## Time to each level
@@ -18,18 +18,18 @@ Totals across 2 runs of the current bot.
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 7 s | 9 s |
-| 4 | 13 min | 16 min |
-| 5 | 41 min | 52 min |
-| 6 | 1 h 14 min | 1 h 11 min |
-| 7 | 1 h 31 min | 1 h 28 min |
-| 8 | 1 h 57 min | 1 h 48 min |
-| 9 | 2 h 26 min | 2 h 21 min |
-| 10 | 3 h 8 min | 2 h 51 min |
-| 11 | 3 h 35 min | 3 h 48 min |
+| 4 | 14 min | 16 min |
+| 5 | 1 h 26 min | 52 min |
+| 6 | 1 h 45 min | 1 h 11 min |
+| 7 | 2 h 2 min | 1 h 28 min |
+| 8 | 2 h 44 min | 1 h 48 min |
+| 9 | 3 h 23 min | 2 h 21 min |
+| 10 | 3 h 49 min | 2 h 51 min |
+| 11 | — | 3 h 48 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 4 times (Shellshock!, Support Training: Tanking, Finish Him!). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 1 time (Mining Opportunity).
+**Exile.** An objective would not count: 8 times (Shellshock!, Support Training: Tanking, Predators and Prey). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 2 times (A Banner Day, Mining Opportunity). Server alert: 2 times. Event not started: 1 time. Holdout not started: 1 time. Turn in refused: 1 time (Fiery Distraction).
 
 **Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Seizing Control, Unfortunate Force).
 
@@ -39,20 +39,19 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 1146 | 6% | 136750 |
-| Relentless Strikes - Damage 1 | damage | 542 | 6% | 28658 |
-| Relentless Strikes - Damage 2 | damage | 473 | 6% | 23791 |
-| Shield Burst | damage | 167 | 5% | 23191 |
-| Rampage - Wound L2R | damage | 153 | 8% | 17727 |
-| Relentless Strikes - Damage 2 | damage | 375 | 7% | 17484 |
-| Menacing Strike | damage | 329 | 6% | 14467 |
-| Relentless Strikes - Damage 1 | damage | 63 | 10% | 6351 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 30 | 10% | 4811 |
-| Relentless Strikes - Damage 2 | damage | 40 | 10% | 4031 |
-| Atomic Surge | damage | 32 | 6% | 854 |
-| Leap - AE Damage | damage | 10 | 10% | 785 |
-| Atomic Surge | damage | 84 | 8% | 553 |
-| Relentless Strikes - Damage 2 | damage | 6 | 0% | 546 |
+| Whirlwind - Damage Proxy - Norm | damage | 959 | 5% | 94525 |
+| Relentless Strikes - Damage 1 | damage | 713 | 4% | 29108 |
+| Relentless Strikes - Damage 2 | damage | 666 | 5% | 26684 |
+| Relentless Strikes - Damage 2 | damage | 580 | 7% | 22246 |
+| Shield Burst | damage | 151 | 1% | 16784 |
+| Rampage - Wound L2R | damage | 165 | 10% | 14079 |
+| Menacing Strike | damage | 199 | 2% | 7008 |
+| Leap - AE Damage | damage | 26 | 4% | 1430 |
+| Relentless Strikes - Damage 1 | damage | 3 | 33% | 261 |
+| Relentless Strikes - Damage 2 | damage | 3 | 33% | 260 |
+| Relentless Strikes - Damage 2 | damage | 1 | 0% | 73 |
+| Atomic Surge | damage | 1 | 0% | 20 |
+| Atomic Surge | damage | 4 | 0% | 18 |
 
 **Dominion**
 
@@ -72,6 +71,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 10 | 10 | 39 | 97 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 22 | 121 | 9 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 11 | 11 | 20 | 99 | 5 | [report](../test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 14 | 14 | 22 | 189 | 27 | [report](../test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
@@ -106,6 +106,13 @@ Totals across 2 runs of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | Mining Opportunity | 2 |
+| no live target | quest 3770 | 2 |
+| an objective would not count | Finish Him! | 2 |
+| an objective would not count | Roan Killers | 2 |
+| an objective would not count | Shellshock! | 2 |
+| an objective would not count | Support Training: Tanking | 2 |
 
 [All classes and their leaderboards](../levelling.md)
