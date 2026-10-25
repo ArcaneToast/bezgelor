@@ -236,14 +236,16 @@ defmodule BezgelorWorld.Inventory do
           nil
 
         dst ->
+          # The displaced item takes the dragged item's place, and the dragged bag's own slots come
+          # with it: the room the displaced bag needs is its slots less the slots the dragged bag adds.
           if stack_merge?(item, dst),
             do: nil,
-            else: can_move_one(model, dst, item.location, item.index)
+            else: can_move_one(model, dst, item.location, item.index, {item, index})
       end
     end
   end
 
-  defp can_move_one(model, item, location, index) do
+  defp can_move_one(model, item, location, index, incoming \\ nil) do
     bag = model.bags[location]
 
     cond do
@@ -261,9 +263,11 @@ defmodule BezgelorWorld.Inventory do
         :item_bag_must_be_empty
 
       location == @inventory ->
-        # Removing bag capacity must leave room for the items in the inventory.
+        # Removing bag capacity must leave room for the items in the inventory, net of the
+        # capacity a dragged bag brings into the slot it takes (NexusForever's ItemMove resizes by
+        # the difference: 16572, a 5-slot bag, over a 16-slot bag needs 11 free slots, not 16).
         if item.info.bag? and bag_slot?(item.location, item.index) and
-             slots_remaining(model, @inventory) < item.info.max_stack,
+             slots_remaining(model, @inventory) < item.info.max_stack - gained_slots(incoming),
            do: :item_bag_must_be_empty
 
       location == @equipped ->
@@ -277,6 +281,13 @@ defmodule BezgelorWorld.Inventory do
         nil
     end
   end
+
+  # The inventory slots a dragged bag adds when it takes the bag slot `index` (nil: nothing added).
+  defp gained_slots({%{info: %{bag?: true, max_stack: slots}}, index}) do
+    if bag_slot?(@equipped, index), do: slots, else: 0
+  end
+
+  defp gained_slots(_incoming), do: 0
 
   defp stack_merge?(item, dst), do: dst.info.stackable? and item.item_id == dst.item_id
 

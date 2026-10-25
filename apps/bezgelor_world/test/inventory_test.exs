@@ -194,6 +194,26 @@ defmodule BezgelorWorld.InventoryTest do
       assert {:ok, model} = move(model, {0, 17}, {1, 3})
       assert model.bags[1].slots == 20
     end
+
+    test "swapping an equipped bag for a smaller one needs room only for the difference" do
+      # 6 slots equipped (22 in all); the 4-slot bag in the inventory takes its place. The 17 items
+      # (with the bag) leave 5 free: the displaced 6 slots are not all needed, the 2 lost are.
+      items = for i <- 0..16, i != 3, do: stored(100 + i, @other_chest, :bag, i)
+      model = tester([stored(20, @bag6, :equipped, 17), stored(22, @bag4, :bag, 3) | items])
+      assert model.bags[1].slots == 22
+
+      assert {:ok, model} = move(model, {1, 3}, {0, 17})
+      assert model.bags[1].slots == 20
+    end
+
+    test "swapping an equipped bag for a smaller one is refused when the items would not fit" do
+      # 21 items fill the 22 slots: after the 4-slot bag takes the place of the 6, 20 slots remain.
+      items = for i <- 0..20, i != 3, do: stored(100 + i, @other_chest, :bag, i)
+      model = tester([stored(20, @bag6, :equipped, 17), stored(22, @bag4, :bag, 3) | items])
+
+      assert {:error, %{item_guid: 20, error_code: :item_bag_must_be_empty}} =
+               move(model, {1, 3}, {0, 17})
+    end
   end
 
   describe "ItemSplit" do
