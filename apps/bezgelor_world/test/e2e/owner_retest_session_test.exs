@@ -287,6 +287,24 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     assert ops(packets) == [:server_generic_error, :server_chat]
     refute Quests.has_completed?(c.id, 3915)
     assert Quests.get_quest(c.id, 3915) == nil
+
+    # A second click inside three seconds says nothing; one after them says it again.
+    {client, lines, _} = accept(client, 3915, 500)
+    assert lines == []
+    Process.sleep(3_200)
+    {client, lines, _} = accept(client, 3915)
+
+    assert lines == [
+             "Your bags are full. Free a slot for each item the quest gives, then try again."
+           ]
+
+    # Room made: the accept goes through and the quest's items are in the bags.
+    {client, lines, _} = slash(client, "item clear-filler")
+    assert lines == ["Removed 16 Failed Craft (item 81889). Free bag slots: 16."]
+    {client, lines, _} = accept(client, 3915)
+    assert lines == []
+    assert Quests.get_quest(c.id, 3915)
+    assert bag(c) != []
     TestClient.close(client)
   end
 
