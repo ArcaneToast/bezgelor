@@ -39,3 +39,5 @@ have not opened issues or pull requests anywhere ourselves.
   isolated branch, independent review and layered testing to a published result.
 - [self-hosting/](self-hosting/README.md): running a Bezgelor server of your own, and the
   [admin commands](self-hosting/admin-commands.md) its administrators can type in the game.
+- [linux-client.md](linux-client.md): running your own WildStar client on Linux through Proton-GE and
+  umu-launcher.

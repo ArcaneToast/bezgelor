@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Run the WildStar client under Proton (Proton-GE through umu-launcher) against a Bezgelor server.
+#
+#   tools/linux/wildstar-proton.sh <server> [extra client arguments]
+#
+# <server>  host name or address of the Bezgelor server (the auth, auth-NC and patcher
+#           addresses are all the same host).
+#
+# Environment (all optional):
+#   WILDSTAR_CLIENT_DIR  the folder that holds Client64/ (your own installed client)
+#                        default: $HOME/.local/share/bezgelor/client
+#   WILDSTAR_PREFIX      the Wine prefix (created on first run)
+#                        default: $HOME/.local/share/bezgelor/prefix
+#   PROTONPATH           the Proton to use; default GE-Proton (umu downloads and keeps the newest)
+#   UMU_RUN              path to umu-run; default: umu-run on PATH
+#   DXVK_HUD             set to "fps,devinfo" to show the frame rate; default off
+#   WILDSTAR_LOG_DIR     where the Proton log goes; default $HOME/.local/share/bezgelor/logs
+#
+# The client itself is not part of this repository and is not downloaded by this script.
+set -euo pipefail
+
+if [ $# -lt 1 ] || [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+  sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+SERVER=$1
+shift
+
+CLIENT_DIR=${WILDSTAR_CLIENT_DIR:-$HOME/.local/share/bezgelor/client}
+UMU=${UMU_RUN:-$(command -v umu-run || true)}
+[ -n "$UMU" ] || { echo "umu-run not found: install umu-launcher (see docs/community/linux-client.md)" >&2; exit 1; }
+EXE=$CLIENT_DIR/Client64/WildStar64.exe
+[ -f "$EXE" ] || { echo "not found: $EXE (set WILDSTAR_CLIENT_DIR to the folder that holds Client64/)" >&2; exit 1; }
+
+export WINEPREFIX=${WILDSTAR_PREFIX:-$HOME/.local/share/bezgelor/prefix}
+LOG_DIR=${WILDSTAR_LOG_DIR:-$HOME/.local/share/bezgelor/logs}
+mkdir -p "$WINEPREFIX" "$LOG_DIR"   # umu fills the prefix on first run
+
+export GAMEID=${GAMEID:-umu-default}
+export PROTONPATH=${PROTONPATH:-GE-Proton}
+export PROTON_LOG=1 PROTON_LOG_DIR=$LOG_DIR
+[ -z "${DXVK_HUD:-}" ] || export DXVK_HUD
+
+cd "$CLIENT_DIR/Client64"
+exec "$UMU" "$EXE" \
+  /auth "$SERVER" /authNc "$SERVER" /lang en /patcher "$SERVER" /SettingsKey WildStar /realmDataCenterId 9 "$@"
