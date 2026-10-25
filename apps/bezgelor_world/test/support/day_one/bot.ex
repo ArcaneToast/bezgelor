@@ -4525,10 +4525,17 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp update_action_set(s) do
     level = s.level
     known = class_abilities(s)
-    known = if s.config.class in @healer_classes and level >= 6, do: heal_first(known), else: known
     open = Enum.count(0..7, &BezgelorData.Abilities.slot_unlocked?(&1, level))
     current = Enum.filter(s.las, &(&1 in known))
-    las = Enum.take(current ++ (known -- current), open)
+
+    # A healer's puts its tier-1 heal in the first slot from level 6: the slots already taken
+    # come after it, so a full bar still makes room for the heal (revision 9).
+    heals =
+      if s.config.class in @healer_classes and level >= 6,
+        do: Enum.filter(known, &heal_ability?/1),
+        else: []
+
+    las = Enum.take(Enum.uniq(heals ++ current ++ known), open)
     tiers = spend_tiers(las, level, Map.take(s.tiers, las))
     amps = choose_amps(s, level)
     new_amps = amps -- s.amps
@@ -4589,15 +4596,6 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   # Class abilities (SpellLevel, by level learned) the character knows.
-  # A healer's tier-1 heal goes first, so it is on the bar as soon as the level-6 slots open
-  # (revision 7).
-  defp heal_first(known) do
-    case Enum.find(known, &heal_ability?/1) do
-      nil -> known
-      heal -> [heal | List.delete(known, heal)]
-    end
-  end
-
   defp heal_ability?(base) do
     case BezgelorData.Store.get_spell4_for_tier(base, 1) do
       {:ok, spell4} ->
@@ -5377,7 +5375,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           minutes_since_level: Float.round((elapsed_s(s) - s.last_level_s) / 60.0, 1),
           deaths: s.deaths,
           blockers: blockers,
-          notes: Enum.take(s.report.notes, 10),
+          notes: Enum.take(s.report.notes, -10),
           updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
         }
 
