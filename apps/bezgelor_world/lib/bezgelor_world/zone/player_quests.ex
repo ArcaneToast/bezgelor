@@ -22,9 +22,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     ServerQuestStateChange
   }
 
+  alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Inventory
   alias BezgelorWorld.Quest.{Abilities, Communicator, DesignedCalls, EarlyCalls, Experience, Foes, Info, ObjectiveRules, QuestLog, Relations, Store}
   alias BezgelorWorld.Spell.{PlayerProperties, Prerequisite, Unit}
+  alias BezgelorWorld.Why.QuestRefusal
 
   require Logger
 
@@ -35,6 +37,11 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spell_success_types [11, 13, 35, 36]
 
   @no_item 300
+
+  # The operations whose refusal the player is told about (`refusal/5`).
+  @told_ops [:accept, :complete, :finish]
+  # A refusal of the same quest is said in chat once in this many milliseconds (a double click, a bot).
+  @refusal_gap_ms 3_000
 
   @doc "ClientQuestAccept location meaning the quest wasn't started from an item."
   def no_item, do: @no_item
@@ -96,14 +103,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def accept(info, quest_id, location, ctx, bag_index \\ 0)
 
   def accept(info, quest_id, @no_item, ctx, _bag_index),
-    do: accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)))
+    do: accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check_ctx(info, ctx)), ctx)
 
   def accept(info, quest_id, location, ctx, bag_index) do
     case starter_item(info, location, bag_index) do
       %{item_id: item_id} ->
         item = %{item_id: item_id, quest2_id_activation: BezgelorData.Store.item_quest_activation(item_id)}
         check = info |> check_ctx(ctx) |> Map.put(:item, item)
-        accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check))
+        accept_run(info, quest_id, QuestLog.accept(log(info), quest_id, check), ctx)
 
       nil ->
         Logger.warning(
@@ -142,7 +149,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def finish(info, quest_id) do
     ctx = info |> check_ctx(%{}) |> Map.put(:scripted, true)
     result = QuestLog.complete(log(info), quest_id, 0, false, ctx)
-    turn_in(info, quest_id, :finish, result)
+    turn_in(info, quest_id, :finish, result, ctx)
   end
 
   @doc """
@@ -167,40 +174,40 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
           {map(), outbound()}
   def complete(info, quest_id, reward, communicator, ctx) do
     result = QuestLog.complete(log(info), quest_id, reward, communicator, check_ctx(info, ctx))
-    turn_in(info, quest_id, :complete, result)
+    turn_in(info, quest_id, :complete, result, ctx)
   end
 
   # The client never checks the bags before it sends ClientQuestComplete (its only check is a
   # tradeskill reward the character already has: WildStar64.exe 0x140557000), so the server refuses
   # a turn-in whose item rewards do not fit: ServerGenericError ItemInventoryFull, which the client
   # shows as "Your inventory is full". Nothing is given or taken and the quest stays Achieved.
-  defp turn_in(info, quest_id, op, {:ok, _log, events} = result) do
+  defp turn_in(info, quest_id, op, {:ok, _log, events} = result, ctx) do
     if rewards_fit?(info, events) do
       Process.put(:quest_turn_in, true)
 
       try do
-        atomically(info, quest_id, fn -> run(info, op, quest_id, result) end)
+        atomically(info, quest_id, fn -> run(info, op, quest_id, result, ctx) end)
       after
         Process.delete(:quest_turn_in)
       end
     else
-      refused_full(info, quest_id, op)
+      refused_full(info, quest_id, op, ctx)
     end
   end
 
-  defp turn_in(info, quest_id, op, result),
-    do: atomically(info, quest_id, fn -> run(info, op, quest_id, result) end)
+  defp turn_in(info, quest_id, op, result, ctx),
+    do: atomically(info, quest_id, fn -> run(info, op, quest_id, result, ctx) end)
 
   # The same for an accept: the items it pushes and supplies must fit (QuestLog.add cannot see the
   # bags). Refused, the quest is not taken; accepted anyway, the quest would be missing the item
   # its objectives need (bez-d1b: quest 4951 accepted with the bags full, item 12635 never given).
-  defp accept_run(info, quest_id, {:ok, _log, events} = result) do
+  defp accept_run(info, quest_id, {:ok, _log, events} = result, ctx) do
     if rewards_fit?(info, events),
-      do: run(info, :accept, quest_id, result),
-      else: refused_full(info, quest_id, :accept)
+      do: run(info, :accept, quest_id, result, ctx),
+      else: refused_full(info, quest_id, :accept, ctx)
   end
 
-  defp accept_run(info, quest_id, result), do: run(info, :accept, quest_id, result)
+  defp accept_run(info, quest_id, result, ctx), do: run(info, :accept, quest_id, result, ctx)
 
   # Whether the bags hold every item the turn-in gives: what it takes back (the pushed quest items)
   # leaves first, then each item reward goes in, stacking onto existing stacks before it takes a
@@ -249,16 +256,60 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
   defp item_event?(_event), do: false
 
-  defp refused_full(info, quest_id, op) do
-    Logger.info(
-      "[Quest] Character #{character_id(info)} #{op} #{quest_id} refused: the bags cannot hold the item rewards"
-    )
-
+  defp refused_full(info, quest_id, op, ctx) do
     :telemetry.execute([:bezgelor, :quest, :turn_in_refused], %{count: 1}, %{quest_id: quest_id})
     emit(info, :quest_turn_in_refused, %{quest_id: quest_id, reason: "inventory_full"})
+    {info, said} = refusal(info, op, quest_id, :inventory_full, ctx)
 
-    {info,
-     [player(%ServerGenericError{error: ServerGenericError.item_inventory_full()})]}
+    {info, [player(%ServerGenericError{error: ServerGenericError.item_inventory_full()}) | said]}
+  end
+
+  # Everything a refused accept or turn-in tells: the server log line (a warning, see `QuestRefusal.log_line/4`),
+  # the `quest.refused` event, and one System chat line naming the reason. The chat line is sent at most once
+  # per quest in `@refusal_gap_ms`, so a double click or a bot cannot flood it; the log line and the event are
+  # not limited. The line is written from `QuestRefusal.text/4` over the player's current log.
+  defp refusal(info, op, quest_id, reason, ctx) do
+    Logger.warning(QuestRefusal.log_line(op, quest_id, reason, character_id(info)))
+
+    emit(info, :quest_refused, %{
+      quest_id: quest_id,
+      op: QuestRefusal.op_name(op),
+      reason: QuestRefusal.reason_name(reason)
+    })
+
+    now = System.monotonic_time(:millisecond)
+    sent = Map.get(info, :quest_refusals_at, %{})
+
+    case Map.get(sent, quest_id) do
+      at when is_integer(at) and now - at < @refusal_gap_ms ->
+        {info, []}
+
+      _ ->
+        text = refusal_text(op, reason, quest_id, info, ctx)
+        info = Map.put(info, :quest_refusals_at, Map.put(sent, quest_id, now))
+        {info, [player(ServerChat.system(text))]}
+    end
+  end
+
+  # The words for a refusal. A failure in them must not take the zone down: the player gets the general line.
+  defp refusal_text(op, reason, quest_id, info, ctx) do
+    QuestRefusal.text(op, reason, quest_id, refusal_snap(info, ctx))
+  rescue
+    error ->
+      Logger.error("[Quest] refusal words for quest #{quest_id} failed: #{Exception.message(error)}")
+      "The game did not accept this. Type /c why quest #{quest_id} for details."
+  end
+
+  # What QuestRefusal reads: the log, the character, the level, the player as a spell unit and the creatures
+  # the player can see (`ctx`, as the accept or turn-in was given it).
+  defp refusal_snap(info, ctx) do
+    %{
+      log: log(info),
+      character: info.character,
+      level: Map.get(info.character, :level) || 1,
+      unit: quest_unit(info, Map.get(ctx, :unit, %{})),
+      visible: MapSet.new(Map.get(ctx, :visible_creatures, []))
+    }
   end
 
   # A turn-in is one unit: the completion record, the experience, the credits
@@ -1254,7 +1305,14 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     Map.put(player, :deliverable?, deliverable?)
   end
 
-  defp run(info, op, id, {:error, reason}) do
+  defp run(info, op, id, result), do: run(info, op, id, result, %{})
+
+  # A refused accept or turn-in: the server log names it (`[Quest] refused`, a warning, so the day-one bot
+  # reports it with its logs) and the player is told why in chat (`refusal/5`). A refusal of any other
+  # operation is an info line, and nothing is sent: NexusForever raises a QuestException for it.
+  defp run(info, op, id, {:error, reason}, ctx) when op in @told_ops, do: refusal(info, op, id, reason, ctx)
+
+  defp run(info, op, id, {:error, reason}, _ctx) do
     # NexusForever raises a QuestException: nothing is sent back.
     Logger.info(
       "[Quest] Character #{Map.get(info.character, :id)} #{op} #{id} refused: #{inspect(reason)}"
@@ -1263,7 +1321,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     {info, []}
   end
 
-  defp run(info, _op, _id, {:ok, log, events}) do
+  defp run(info, _op, _id, {:ok, log, events}, _ctx) do
     # The quest abilities the client has been told about (`Abilities`): what
     # the log called for before this change, unless an earlier change of this
     # player already recorded it.

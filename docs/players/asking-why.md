@@ -89,6 +89,12 @@ already know about a problem with the quest, the answer ends with it and what yo
 If you then type `/c bug`, that quest is the first one offered, and your report includes this
 answer.
 
+When the game refuses to start a quest or to hand one in, it says why in the System chat, in one
+line: for example, that the quest giver is not nearby, that a level or a quest before it is
+needed, that the quest is not finished yet (and which step is still to do), or that the bags are
+full. The same line is repeated no more than once every few seconds for the same quest. `/c why
+quest` gives the full answer for a quest.
+
 ## Problems we already know about
 
 `/c known` lists the problems we already know about in your current quests, with what you can do

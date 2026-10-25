@@ -65,7 +65,7 @@ defmodule BezgelorWorld.Quest.TurnInBagsTest do
 
     {info, out} = PlayerQuests.complete(info(c), @quest, @claws_choice, false, %{visible_creatures: [@giver]})
 
-    assert [{:player, :server_generic_error, payload}] = out
+    assert [{:player, :server_generic_error, payload}, {:player, :server_chat, _}] = out
     assert payload == <<ServerGenericError.item_inventory_full()>>
     assert QuestLog.quest_state(info.quests, @quest) == 2
     assert QuestLog.quest_state(info(Characters.get_character(c.id)).quests, @quest) == 2
