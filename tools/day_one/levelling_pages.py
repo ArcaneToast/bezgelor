@@ -15,6 +15,7 @@ round is the strict runs in that band with the highest revision present, and onl
 those runs are ranked, awarded or totalled. Older runs stay in the class histories.
 The same reports and the same files give the same bytes.
 """
+import datetime
 import glob
 import json
 import os
@@ -26,6 +27,9 @@ REPORTS = os.path.join(ROOT, 'docs', 'community', 'test-reports')
 DOCS = os.path.join(ROOT, 'docs', 'community')
 PAGE = os.path.join(DOCS, 'levelling.md')
 CLASS_DIR = os.path.join(DOCS, 'levelling')
+TESTING_PAGE = os.path.join(DOCS, 'testing-status.md')
+TESTING_START = '<!-- testing-status:generated:start -->'
+TESTING_END = '<!-- testing-status:generated:end -->'
 
 SCHEMA = 'bezgelor.day_one.v1'
 START = '<!-- levelling:generated:start -->'
@@ -54,6 +58,14 @@ PLACEHOLDER = (
     'This page is built from the published day-one run reports. The tables below are '
     'generated; the method above is written by hand.'
 )
+
+TESTING_PLACEHOLDER = (
+    'This page is built from the published day-one run reports. The block below is '
+    'generated; the text around it is written by hand.'
+)
+
+# The release bar's levelling lanes: every class on both factions.
+LANES = [(cls, faction) for cls in CLASSES for faction in FACTIONS]
 
 
 def class_title(cls):
@@ -819,17 +831,97 @@ def class_page(runs, cls, band=DEFAULT_BAND):
     return '\n'.join(lines)
 
 
+# ---------------------------------------------------------------- testing status
+
+def lane_runs(runs, band=DEFAULT_BAND):
+    """{(class, faction): the round's newest run} for each lane that ran in the round."""
+    return {(r.get('class'), faction_name(r)): r for r in round_latest_runs(runs, band)}
+
+
+def long_date(iso):
+    """'2026-10-24' as '24 October 2026'; the text as it is when it is not an ISO date."""
+    try:
+        return datetime.date.fromisoformat(iso).strftime('%d %B %Y').lstrip('0')
+    except (TypeError, ValueError):
+        return iso or '\u2014'
+
+
+def testing_status_block(runs, band=DEFAULT_BAND):
+    """The generated part of testing-status.md: the state, the bar and the lane table."""
+    rr = latest_round_runs(runs, band)
+    lines = []
+    if not rr:
+        lines += ['No round of the current bot has been published yet, so no lane has a result.', '']
+        return lines
+
+    newest = newest_run(rr)
+    lanes = lane_runs(runs, band)
+    total = len(LANES)
+    reached = [lane for lane in LANES if lane in lanes and reached_target(lanes[lane])]
+    below = total - len(reached)
+    date = long_date(report_date(newest))
+    budget = fmt_span(newest.get('time_budget_s'))
+    target = target_of(newest)
+
+    lines += ['Strict runs of the current bot, one per lane, with a time budget of %s per lane. The newest '
+              'run is dated %s.' % (budget, date), '']
+    if below == 0:
+        lines += ['**State:** all %d lanes reached level %d in the latest round.' % (total, target), '']
+    else:
+        lines += ['**State:** %d of %d lanes reached level %d in the latest round, dated %s. '
+                  'The release bar is not yet met.' % (len(reached), total, target, date), '']
+
+    lines += ['### The release bar for 1.0', '']
+    lines += ['**Levelling.** Every one of the %d levelling lanes (%d classes on %d factions) reaches level %d in the '
+              'strict %s automated run. A lane that does not is acceptable only when each miss is attributed, with '
+              'evidence, to the test bot, the test hosts or the time budget rather than the game.' % (
+                  total, len(CLASSES), len(FACTIONS), target, budget), '',
+              '**Where it stands:** %d of %d lanes reached level %d. %s %s' % (
+                  len(reached), total, target,
+                  'Met.' if below == 0 else 'Not met.',
+                  'No attribution is needed.' if below == 0 else (
+                      'The published reports do not yet attribute the %d lanes that stopped below level %d '
+                      'to the test bot, the test hosts or the time budget.' % (below, target))), '',
+              '**Open priority-one bugs.** No open priority-one server bug.', '',
+              '**Where it stands:** not yet recorded on this page.', '',
+              "**Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
+              '',
+              '**Where it stands:** not yet recorded on this page.', '']
+
+    lines += ['### Lanes in the latest round', '']
+    lines += ['| Class | Faction | Result | Time to %d | Blockers recorded | Report |' % target,
+              '|---|---|---|---:|---:|---|']
+    for cls, faction in LANES:
+        r = lanes.get((cls, faction))
+        if r is None:
+            lines.append('| %s | %s | not run in this round | \u2014 | \u2014 | \u2014 |' % (
+                class_title(cls), faction))
+            continue
+        at = target_at(r) if reached_target(r) else None
+        lines.append('| %s | %s | %s | %s | %d | %s |' % (
+            class_title(cls), faction, cell(result_words(r)), fmt_span(at) if at is not None else '\u2014',
+            sum(blocker_count(b) for b in r.get('blockers') or []), report_link(r, '')))
+    lines.append('')
+    return lines
+
+
 # ---------------------------------------------------------------- files
+
+def render_block(existing, block, start, end, default_text):
+    """`existing` with the text between `start` and `end` replaced by `block`."""
+    if existing is None:
+        existing = ('%s\n\n%s\n\n%s\n' % (default_text, start, end))
+    pattern = re.compile(r'(%s)(.*?)(%s)' % (re.escape(start), re.escape(end)), re.S)
+    if not pattern.search(existing):
+        existing = existing.rstrip('\n') + '\n\n' + start + '\n\n' + end + '\n'
+    replacement = start + '\n\n' + block.strip('\n') + '\n\n' + end
+    return pattern.sub(lambda _m: replacement, existing, count=1)
+
 
 def render_levelling(existing, block):
     """`existing` with the text between the markers replaced by `block`."""
-    if existing is None:
-        existing = ('# How we test levelling\n\n%s\n\n%s\n\n%s\n' % (PLACEHOLDER, START, END))
-    pattern = re.compile(r'(%s)(.*?)(%s)' % (re.escape(START), re.escape(END)), re.S)
-    if not pattern.search(existing):
-        existing = existing.rstrip('\n') + '\n\n' + START + '\n\n' + END + '\n'
-    replacement = START + '\n\n' + block.strip('\n') + '\n\n' + END
-    return pattern.sub(lambda _m: replacement, existing, count=1)
+    return render_block(existing, block, START, END,
+                        '# How we test levelling\n\n%s' % PLACEHOLDER)
 
 
 def build(reports_dir=REPORTS):
@@ -838,6 +930,9 @@ def build(reports_dir=REPORTS):
     block = generated_block(runs)
     existing = open(PAGE, encoding='utf8').read() if os.path.exists(PAGE) else None
     out = {PAGE: render_levelling(existing, block)}
+    testing = open(TESTING_PAGE, encoding='utf8').read() if os.path.exists(TESTING_PAGE) else None
+    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs)), TESTING_START, TESTING_END,
+                                     '# Testing status\n\n%s' % TESTING_PLACEHOLDER)
     for cls in CLASSES:
         out[os.path.join(CLASS_DIR, '%s.md' % cls)] = class_page(runs, cls)
     return out

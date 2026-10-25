@@ -5,7 +5,7 @@ make one. It levels from its starting zone towards level 15, playing as a person
 loots, equips upgrades, repairs and hands quests in. A round is twelve runs, every class on both factions, four
 hours each. It's how we find out what works before people spend their evenings on it.
 
-This page explains how the bots play and how to read their results. At the end, the classes go head to head:
+This page explains how the bots play and how to read their results. For what the results mean for release 1.0, see [testing status](testing-status.md). At the end, the classes go head to head:
 a leaderboard of the latest round, some awards and a page for each class, rebuilt every time a run is
 published.
 

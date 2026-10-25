@@ -11,13 +11,21 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
   # `series` get "previous / next" links in the order they are listed.
 
   @groups [
+    {:testing, "How we test"},
     {:built, "How Bezgelor works"},
     {:fidelity, "How close to WildStar"},
-    {:testing, "How we test"},
     {:hosting, "Run your own"}
   ]
 
   @pages [
+    %{
+      slug: "testing-status",
+      file: "testing-status.md",
+      group: :testing,
+      nav: "Testing status",
+      summary:
+        "What has and has not been tested for release 1.0: the levelling lanes against the release bar, the open known issues, the status of each platform, and how to help test."
+    },
     %{
       slug: "architecture",
       file: "architecture/README.md",

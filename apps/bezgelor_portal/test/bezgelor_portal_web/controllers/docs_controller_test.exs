@@ -101,6 +101,43 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
   end
 
+  test "the testing status page states the release bar, the platforms and how to help, and is current",
+       %{conn: conn} do
+    html = conn |> get("/community/docs/testing-status") |> html_response(200)
+    assert html =~ "doc-prose"
+    assert html =~ "The release bar for 1.0"
+    assert html =~ "Where it stands"
+    assert html =~ "<table"
+    assert html =~ "Platform status"
+    assert html =~ "Help us test"
+    assert html =~ "Untested"
+    assert html =~ ~s(href="/community/docs/levelling")
+    assert html =~ ~s(href="/community/docs/status")
+
+    index = conn |> get("/community/docs") |> html_response(200)
+    assert :binary.match(index, "/community/docs/testing-status") != :nomatch
+    assert elem(:binary.match(index, "/community/docs/testing-status"), 0) <
+             elem(:binary.match(index, "/community/docs/architecture"), 0)
+
+    assert conn |> get("/") |> html_response(200) =~ ~s(href="/community/docs/testing-status")
+    assert conn |> get("/download") |> html_response(200) =~ ~s(href="/community/docs/testing-status")
+
+    assert conn |> get("/help/how-complete-is-it") |> html_response(200) =~
+             ~s(href="/community/docs/testing-status")
+
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../../../..", __DIR__)
+
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(root, "tools/day_one/levelling_pages.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: root
+        )
+
+      assert status == 0, out
+    end
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"

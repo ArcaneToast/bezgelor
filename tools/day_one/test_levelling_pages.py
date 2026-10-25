@@ -380,6 +380,50 @@ class Block(Fixtures):
         self.assertEqual(gen.blocker_label('something_new'), 'something new')
 
 
+class TestingStatus(Fixtures):
+    """The generated block of docs/community/testing-status.md: the lanes and the release bar."""
+
+    def lanes(self, reached):
+        runs = []
+        for cls, faction in gen.LANES:
+            at = 3000.0 if (cls, faction) in reached else None
+            runs.append(run(cls, faction, '2026-10-19', reached_at=at, bot_revision=4,
+                            time_budget_s=14400))
+        self.write(*runs)
+        return self.load()
+
+    def test_no_lane_reached_level_15(self):
+        text = '\n'.join(gen.testing_status_block(self.lanes(set())))
+        self.assertIn('**State:** 0 of 12 lanes reached level 15', text)
+        self.assertIn('0 of 12 lanes reached level 15. Not met.', text)
+        self.assertIn('| Warrior | Exile | stopped at level 5 |', text)
+        self.assertIn('4 h automated run', text)
+
+    def test_every_lane_reached_level_15(self):
+        everyone = set(gen.LANES)
+        text = '\n'.join(gen.testing_status_block(self.lanes(everyone)))
+        self.assertIn('all 12 lanes reached level 15', text)
+        self.assertIn('12 of 12 lanes reached level 15. Met.', text)
+        self.assertIn('No attribution is needed.', text)
+        self.assertIn('| Medic | Dominion | reached 15 in 50 min |', text)
+
+    def test_a_lane_missing_from_the_round_is_listed(self):
+        runs = self.lanes(set())
+        runs = [r for r in runs if not (r['class'] == 'esper' and r['faction'] == 'Dominion')]
+        text = '\n'.join(gen.testing_status_block(runs))
+        self.assertIn('| Esper | Dominion | not run in this round |', text)
+
+    def test_the_page_block_is_replaced_and_the_text_around_it_kept(self):
+        block = '\n'.join(gen.testing_status_block(self.lanes(set())))
+        hand = '# Testing status\n\nHand-written.\n\n%s\nold\n%s\ntail\n' % (
+            gen.TESTING_START, gen.TESTING_END)
+        text = gen.render_block(hand, block, gen.TESTING_START, gen.TESTING_END, '# Testing status')
+        self.assertTrue(text.startswith('# Testing status\n\nHand-written.\n\n'))
+        self.assertIn('The release bar for 1.0', text)
+        self.assertNotIn('old', text.split(gen.TESTING_START)[1].split(gen.TESTING_END)[0])
+        self.assertTrue(text.rstrip().endswith('tail'))
+
+
 class Bands(Fixtures):
     def test_a_run_belongs_to_the_band_of_its_target(self):
         self.assertEqual(gen.band_of(run('warrior', 'Exile', '2026-10-19', target=15)), (1, 15))

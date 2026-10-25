@@ -20,6 +20,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The Steam Deck and Mac guides open with numbered setup steps, followed by troubleshooting and a checklist for test reports.
 - A bag can be swapped for one with fewer slots in its bag slot as long as the items in the bags still fit in the remaining slots.
 - In the Combat Training Room the Holo-Assailant dummies can be hit and taunted by players of both factions, so the Support Training tanking objectives can be finished from either side.
+- The community section has a Testing status page: what has and has not been tested for release 1.0, the state of each platform, and how to help test.
 
 ## 2026-10-24: Three quests you could not finish
 

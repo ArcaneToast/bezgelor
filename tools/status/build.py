@@ -193,6 +193,8 @@ def build():
       '[GitHub](https://github.com/jrimmer/bezgelor/issues): where you were, what you did and what happened. '
       'Every report helps.')
     w('')
+    w('For the release bar, the platforms and how to help test, see [testing status](testing-status.md).')
+    w('')
     w('All published reports: [test reports](test-reports/README.md). Data check of %s: '
       '[report](test-reports/%s.md).'
       % (audit_file and re.search(r'\d{4}-\d{2}-\d{2}', os.path.basename(audit_file)).group(0),

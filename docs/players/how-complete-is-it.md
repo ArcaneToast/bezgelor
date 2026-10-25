@@ -4,6 +4,8 @@ Bezgelor is rebuilt from what survives of WildStar, and some parts are closer to
 others. Type `/c progress` to see how far along the place you are standing in is, and what we had to
 guess about the creature you are looking at.
 
+For what has been tested, what has not, and how to help test, see the [testing status](../community/testing-status.md) page.
+
 ## What it tells you
 
 ```
