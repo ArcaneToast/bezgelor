@@ -11,6 +11,9 @@ commands in chat ([typing commands](typing-commands.md)). It is just quicker.
 
 ## Install it
 
+These steps are for Windows. The add-on is not tested on Linux, the Steam Deck or a Mac yet; there it goes in
+the same WildStar settings folder inside your Wine setup.
+
 1. **Download** the Field Kit: [BezgelorFieldKit.zip](/downloads/field-kit.zip).
 2. **Find your add-ons folder.** Press the Windows key and R together, type
    `%APPDATA%\NCSOFT\WildStar` and press Enter. A folder opens. If there is no folder called

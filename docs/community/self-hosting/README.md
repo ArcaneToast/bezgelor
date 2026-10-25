@@ -104,7 +104,10 @@ account verified by hand, run `UPDATE accounts SET email_verified_at = now() WHE
 ## 6. Point the client at your server
 
 On the machine with the client, from its `Client64` folder, with your server's address in place of `127.0.0.1`
-when it runs elsewhere:
+when it runs elsewhere. This is the Windows command. Players on Linux, Steam Deck or Mac start the same command
+line through Proton or Wine: see the [Linux client guide](../linux-client.md) (its script,
+`tools/linux/wildstar-proton.sh`, takes the server's address as its argument) and the platform steps on the
+download page.
 
 ```
 WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
@@ -132,8 +135,8 @@ how to give one to someone else, how to make your own, and the development switc
 The Bezgelor Field Kit is an add-on for the client: a bug report wizard for every player, and a quest setup
 and quick action panel for testers. Your server already speaks to it; there is nothing to configure. Your
 website serves it at `/downloads/field-kit.zip`, zipped from `addons/BezgelorFieldKit` when the portal is
-built, and the [Field Kit guide](/help/field-kit) tells players how to install it (unzip into
-`%APPDATA%\NCSOFT\WildStar\Addons`). To hand the zip out another way, `mix bezgelor.field_kit.zip --out dist/`
+built, and the [Field Kit guide](/help/field-kit) tells Windows players how to install it (unzip into
+`%APPDATA%\NCSOFT\WildStar\Addons`; the add-on is not tested on Linux, Steam Deck or Mac yet). To hand the zip out another way, `mix bezgelor.field_kit.zip --out dist/`
 writes it to a folder. The client loads it with no setting, and `/fk` opens it. Players may ask why the Addons
 entry of the options menu is greyed out at the login screen: the stock client enables it only in the world (Esc
 there), whatever the server.

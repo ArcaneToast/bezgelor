@@ -108,6 +108,35 @@ defmodule BezgelorPortalWeb.SiteComponents do
   end
 
   @doc """
+  The honest label on an install route: `:works` (we have run it), `:community`
+  (other players have run it too) or `:draft` (written, not run by anyone yet).
+  """
+  attr :status, :atom, required: true, values: [:works, :community, :draft]
+
+  def platform_badge(assigns) do
+    assigns = assign(assigns, :label, platform_badge_label(assigns.status))
+
+    ~H"""
+    <span
+      class={[
+        "ml-2 align-middle text-xs font-semibold uppercase tracking-wide px-2 py-1 rounded-full whitespace-nowrap",
+        platform_badge_class(@status)
+      ]}
+      data-status={@status}
+    >{@label}</span>
+    """
+  end
+
+  @doc "The words on a platform badge, for `platform_badge/1` and the legend."
+  def platform_badge_label(:works), do: "Works"
+  def platform_badge_label(:community), do: "Works, community-tested"
+  def platform_badge_label(:draft), do: "Draft, untested"
+
+  defp platform_badge_class(:works), do: "bg-[var(--gaming-green)]/20 text-[var(--gaming-green)]"
+  defp platform_badge_class(:community), do: "bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]"
+  defp platform_badge_class(:draft), do: "bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)]"
+
+  @doc """
   The banner on the privacy policy and terms: both are drafts until they have
   been reviewed.
   """

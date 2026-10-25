@@ -272,8 +272,61 @@ const initCardTilt = () => {
   // Disabled - keeping cards flat without 3D tilt
 }
 
+// Download page: show the install guide for the visitor's system first. Without JavaScript every guide
+// stays visible (the cards are plain links to them). A guide is hidden only when another one is chosen,
+// and a #platform-... link in the address picks that guide.
+const initPlatformPicker = () => {
+  const picker = document.querySelector('[data-platform-picker]')
+  if (!picker) return
+
+  const cards = Array.from(picker.querySelectorAll('[data-platform]'))
+  const guides = Array.from(document.querySelectorAll('[data-platform-guide]'))
+  const names = guides.map((guide) => guide.dataset.platformGuide)
+
+  const choose = (name) => {
+    guides.forEach((guide) => {
+      guide.hidden = guide.dataset.platformGuide !== name
+    })
+    cards.forEach((card) => {
+      const selected = card.dataset.platform === name
+      card.setAttribute('aria-current', selected ? 'true' : 'false')
+    })
+  }
+
+  // The system the visitor's browser reports. Android is not one of our systems, so it gets no guide.
+  const detect = () => {
+    const ua = navigator.userAgent || ''
+    if (/SteamDeck/i.test(ua)) return 'steam-deck'
+    if (/Macintosh|Mac OS X/i.test(ua)) return 'mac'
+    if (/Windows/i.test(ua)) return 'windows'
+    if (/Linux/i.test(ua) && !/Android/i.test(ua)) return 'linux'
+    return null
+  }
+
+  try {
+    const fromHash = window.location.hash.replace(/^#platform-/, '')
+    if (names.includes(fromHash)) {
+      choose(fromHash)
+    } else if (names.includes(detect())) {
+      choose(detect())
+    }
+  } catch (_error) {
+    // Keep every guide visible if the browser refuses to say what it is.
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('click', (event) => {
+      event.preventDefault()
+      choose(card.dataset.platform)
+      history.replaceState(null, '', `#platform-${card.dataset.platform}`)
+      document.getElementById(`platform-${card.dataset.platform}`)?.scrollIntoView({ block: 'start' })
+    })
+  })
+}
+
 // Initialize all gaming animations on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
+  initPlatformPicker()
   initScrollAnimations()
   initNavbarScroll()
   initParallax()

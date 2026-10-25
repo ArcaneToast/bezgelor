@@ -218,6 +218,13 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       nav: "Admin commands",
       summary:
         "Every in-game admin (GM) command, by area, with who may use them and how to give an account the rights."
+    },
+    %{
+      slug: "linux-client",
+      file: "linux-client.md",
+      group: :hosting,
+      summary:
+        "Running your own WildStar client on Linux through Proton and umu-launcher: the recipe, the 32-bit libraries, the launch script, and what has and has not been checked."
     }
   ]
 

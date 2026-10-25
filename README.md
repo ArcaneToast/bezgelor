@@ -91,7 +91,9 @@ Bezgelor is a work in progress: see [where it stands](docs/community/status.md) 
    ```
 
 5. **Point the client at your server.** On the machine with the client, from its `Client64` folder (replace
-   `127.0.0.1` with the server's address when it runs elsewhere):
+   `127.0.0.1` with the server's address when it runs elsewhere). On Windows, this is the command; on Linux, the
+   Steam Deck or a Mac, use the platform steps in the [Linux client guide](docs/community/linux-client.md) instead,
+   which start the same command line through Proton or Wine:
 
    ```
    WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
@@ -185,7 +187,10 @@ Application.started_applications()
 ### Connecting a Game Client
 
 See step 5 of the Quick Start. [`tools/Wildstar - Bezgelor.bat`](tools/Wildstar%20-%20Bezgelor.bat) launches a
-client installed in the default folder against `bezgelor.com` instead.
+client installed in the default folder against `bezgelor.com` instead (Windows). On Linux,
+[`tools/linux/wildstar-proton.sh`](tools/linux/wildstar-proton.sh) does the same through Proton; the
+[Linux client guide](docs/community/linux-client.md) has the recipe, and the download page lists the Steam Deck and
+Mac steps, which are drafts nobody has run yet.
 
 ## Configuration
 
