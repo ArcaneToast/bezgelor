@@ -158,7 +158,25 @@ defmodule BezgelorWorld.CombatTrainingRoomTest do
       defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(Data.for_world(3406), :normal)
       mac = Enum.find(defs, &(&1.creature_id == 70_967))
       assert mac.display_info == 37_571 and mac.faction1 == 171
-      assert Enum.find(defs, &(&1.creature_id == 71_386)).faction1 == 170
+      assert Enum.find(defs, &(&1.creature_id == 71_386)).faction1 == 219
+    end
+
+    # Support Training: Tanking (10037, 10069) sends Exile players into the Dominion room, and
+    # the Holo-Assailant there (70968) was Exile's Beloved faction 171 (Faction2Relationship 771:
+    # 167 -> 171 level 10), so no Exile could hit or taunt it (the bot's objective 19138 stuck at
+    # 0/3). The tanking dummies are Friendly To All (219) instead: neutral to both player factions,
+    # and fightable because a quest asks for them (Faction.kill_target?/1).
+    test "every Holo-Assailant can be hit by a player of either faction" do
+      defs = BezgelorWorld.Zone.InstanceHooks.spawn_defs(Data.for_world(3406), :normal)
+      holos = for d <- defs, d.creature_id in [70_968, 70_975, 71_382, 71_386], do: d
+      assert length(holos) == 12
+
+      for holo <- holos, faction <- [166, 167] do
+        creature = %{type: :creature, faction: holo.faction1, creature_id: holo.creature_id}
+
+        assert BezgelorWorld.Faction.units_hostile?(%{type: :player, faction: faction}, creature),
+               "#{holo.creature_id} (faction #{holo.faction1}) cannot be fought by faction #{faction}"
+      end
     end
   end
 
