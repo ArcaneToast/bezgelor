@@ -337,7 +337,7 @@ deploy in advance when players are on.
 | `SECRET_KEY_BASE` | `/etc/bezgelor/production.env` | Generate a new value (`openssl rand -base64 48`), set it, then `systemctl restart bezgelor@production`. Every signed-in user is signed out; that is intended |
 | `RESEND_API_KEY` | the same file | Create the new key in Resend, set it, restart. Then delete the old key in Resend |
 | `CLOAK_KEY` | the same file | Rotate it as [portal_production_checklist.md](../portal_production_checklist.md) describes (the new key becomes the default, the old one stays to read, then the 2-Step Verification secrets are re-encrypted). Do not change the value alone: the stored secrets can no longer be read |
-| The restic password | `/etc/bezgelor/restic.pass` | `restic key add` and then `restic key remove` for the old one (run with `RESTIC_PASSWORD_FILE` and the keys from `/etc/bezgelor/offsite.env` set). Update your password manager |
+| The restic password | `/etc/bezgelor/restic.pass` | `restic key add`, then `restic key remove` for the old one, both run in the environment of the snippet in section 6, "Restore a backup". Update your password manager |
 | The vaults3 key pair | `/etc/bezgelor/offsite.env` | Create a new key pair in vaults3, set it, run `bezgelor-offsite list`, then delete the old pair in vaults3 |
 
 ### Restore a backup
@@ -355,9 +355,17 @@ systemctl start bezgelor@production
 curl -s http://127.0.0.1:4002/health | head -c 300; echo
 ```
 
-To restore an older copy, list the snapshots with `bezgelor-offsite list`, and fetch the one you want with restic
-(`restic restore <snapshot id> --target /root/restore`, with the variables from `/etc/bezgelor/offsite.env`). Then
-restore the dump under `/root/restore` as above.
+To restore an older copy, list the snapshots with `bezgelor-offsite list`. To run restic by hand, load the repository
+settings first (the same variables `bezgelor-offsite` uses):
+
+```bash
+set -a; . /etc/bezgelor/offsite.env; set +a
+export RESTIC_REPOSITORY="s3:$OFFSITE_S3_ENDPOINT/$OFFSITE_S3_BUCKET/${OFFSITE_S3_PREFIX:-bezgelor}"
+export RESTIC_PASSWORD_FILE
+restic restore SNAPSHOT_ID --target /root/restore       # SNAPSHOT_ID from the list, or: latest
+```
+
+Then restore the dump under `/root/restore` as above (the path in the snapshot is the path of the dump on the server).
 
 Restoring a database from another server needs that server's `CLOAK_KEY` (section 6, "Rotate secrets").
 [README.md](README.md#5-backups) explains `bezgelor-backup` in more detail.
@@ -404,11 +412,27 @@ go day that this is acceptable.
 
 ## 8. Rehearsal record
 
-The artifacts in this runbook were rehearsed before this page was written, on a clean Linux machine with no network
-access and PostgreSQL 17. The rehearsal builds the release, runs migrations and seeds, starts the server with the
-production settings, and checks the refusals, the health report, the ports, the website, the downloads, the smoke
-test with a login through the bot kit, a dump and restore, and a clean stop and start. The command is
-`deploy/test/rehearse-release.sh`. Its result is in the report of the change that added this page.
+The release, the tools and the checks in this runbook were rehearsed on 2026-10-25 on a Linux machine with no
+network access, Debian 13 and PostgreSQL 17, using `deploy/test/rehearse-release.sh` with the commit that adds this
+page. The run built the release (the portal's assets were not built, because the build needs the network), and
+then passed all 38 checks:
+
+* the refusals at start: no `PHX_HOST`, no `RESEND_API_KEY`, no `WORLD_PUBLIC_ADDRESS`, a bad
+  `CHAT_LOG_RETENTION_DAYS`; tester roles on production (the world server refuses to start); the joke store on
+  production (refused), with a positive control on the testing label for each;
+* migrations, and the seeds twice (the second run changes nothing), with the realm row written;
+* the start with production settings: `/health` reports `ok` with the realm `Bezgelor` on `production`; ports 6600,
+  23115 and 24000 answer;
+* the website answers 200; the Field Kit zip and the Linux installer are served from the release, the installer
+  with the request's host;
+* `deploy/production/smoke-test.sh` passes, including one login through the bot kit, which reads the realm list;
+* a dump with `pg_dump`, a read of its table of contents, and a restore into a scratch database with the same
+  accounts;
+* a stop with SIGTERM, as the unit sends it: the server exits within 2 to 5 seconds, and it starts again on the same
+  database.
+
+The rehearsal does not replace the checks in the next table. Its database is PostgreSQL 17, not 16, and its operating
+system is not Debian 12: the server's versions are the ones `provision.sh` installs.
 
 Not rehearsed, and why:
 
@@ -464,6 +488,13 @@ These are known gaps. Each one has a stated effect.
 5. **The mail sender is fixed to `noreply@bezgelor.com`** in the portal's mailer and notifier. That is the domain
    of this go-live; a different domain needs a code change.
 6. **The first build is not timed on a Hetzner server.** Allow an hour for the Erlang compile, and record the time.
-7. **The Erlang cookie is generated into the release when it is built**, so a copy of the release carries it. It is
+7. **A dependency has a published advisory.** `earmark` 1.4.49 is retired, and the lock file lists the advisory
+   EEF-CVE-2026-48591 (stored XSS through attribute values). The portal uses it only at compile time, to render the
+   repository's own documentation, so no user input reaches it. Upgrade or replace it before the go-live if the
+   upgrade is quick, or schedule it as the first change after go-live.
+8. **Provisioning on Debian 12 has not been run.** `provision.sh` accepts Debian 12 and Ubuntu 24.04, and its
+   repositories are the same for both, but no Debian 12 server has been provisioned with it. The first provisioning
+   is the test; the step 4 checks show what it set up.
+9. **The Erlang cookie is generated into the release when it is built**, so a copy of the release carries it. It is
    used only for the loopback Erlang distribution (`bezgelor-release remote`). Keep `/opt/bezgelor` root-owned, as
    provisioning sets it.
