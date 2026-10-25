@@ -20,7 +20,8 @@ defmodule BezgelorWorld.Quest.QuestCommandTest do
   @quest 5960
   @caretaker 26071
   # The chain of 5960 (Quest.Chain): preq_quest fields and Prerequisite rows, earlier quests first.
-  @chain [5855, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
+  # 5856 accepts 5855 or 6780; 5855 is for Mechari only, so this Human gets 6780.
+  @chain [6780, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
   # The quests the calls of the chain's skipped steps deliver: 5867 (call 2678, while 5857 is in
   # progress) and 5960 (call 2624, while objective 0 of 5959 is done). Both have Quest2 flag 0x400.
   @heard [5867, 5960]
@@ -389,7 +390,7 @@ defmodule BezgelorWorld.Quest.QuestCommandPersistenceTest do
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @quest 5960
-  @chain [5855, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
+  @chain [6780, 5856, 5857, 5868, 6789, 5859, 5860, 5959]
   @heard [5867, 5960]
 
   setup do

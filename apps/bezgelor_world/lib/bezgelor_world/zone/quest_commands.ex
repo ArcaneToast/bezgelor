@@ -10,8 +10,10 @@ defmodule BezgelorWorld.Zone.QuestCommands do
     * `{:add, id}` - give the quest, whatever its prerequisites, level, faction or giver say
       (`QuestLog.force_accept/2`). The reply lists what was skipped, from `BezgelorWorld.Why.Quest`.
     * `{:prep, id}` - mark every quest of its chain done (`BezgelorWorld.Quest.Chain`, no rewards,
-      `QuestLog.mark_completed/3`); the quest itself is left for the giver. The communicator calls
-      that the chain's skipped steps would have rung are counted as heard
+      `QuestLog.mark_completed/3`); the quest itself is left for the giver. Where the chain may go
+      one of several ways, it goes the way the player's race, class, faction and path allow (the
+      snapshot's unit): a Cassian prepping "5856" gets 6780, not the Mechari 5855. The
+      communicator calls that the chain's skipped steps would have rung are counted as heard
       (`PlayerQuests.mention_missed_calls/3`): the quests they deliver are Mentioned, which a giver
       needs before it offers a quest with Quest2 flag 0x400 ("Skeech Incursion" 5960, from call 2624
       while objective 0 of 5959 is done).
@@ -58,7 +60,7 @@ defmodule BezgelorWorld.Zone.QuestCommands do
   end
 
   def run({:prep, id}, snap, info) do
-    case Chain.required(id) do
+    case Chain.required(id, snap.unit) do
       {:ok, chain, truncated?} ->
         {info, out, done, mentioned} =
           Enum.reduce(chain, {info, [], [], []}, fn quest_id, {info, out, done, mentioned} ->

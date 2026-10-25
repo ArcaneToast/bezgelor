@@ -25,9 +25,28 @@ defmodule BezgelorWorld.Quest.Chain do
   `/c quest prep`, not played, so only the quest's own units are read, not theirs.
 
   Only that chain is returned: the quest itself, quests it excludes (`questIdExclusionPreq0-2`) and
-  quests of the other faction are never in it. Where an entry offers alternatives (an "any" list, an
-  OR entry) the first one that leads to a quest is used. The order is the order to do them in:
-  earlier quests first. `required/2` stops after `@limit` quests and says so.
+  quests of the other faction are never in it. The order is the order to do them in: earlier quests
+  first. `required/2` stops after `@limit` quests and says so.
+
+  ## Alternatives
+
+  Where an entry offers alternatives (an "any" list, an OR entry), the one taken depends on the
+  character, given as a unit shaped like the prerequisite engine's (`BezgelorWorld.Spell.Unit`:
+  `:race`, `:class`, `:faction` (the faction id, 166 or 167), `:path`; the `unit` of
+  `CommandHooks.snapshot/3`):
+
+    * **with a unit**, the first alternative that suits it: every quest of it passes
+      `QuestLog.suits?/2` (faction, race, class) and the conditions of its Prerequisite entry on what
+      a character cannot change by playing (Race 2, Class 3, Path 52, Faction 243 and 250, nested
+      entries followed) hold for the unit (`Prerequisite.trace/2`). "5856" accepts 5855 or 6780, and
+      5855 is for Mechari only (its entry 16 is Race Equal 12, not its `preq_race` column): a
+      Mechari gets 5855, everyone else 6780. Level and quest state are not read, since the chain is
+      what makes them true. An OR entry one of whose conditions of that kind the unit already meets
+      asks for no quest at all. When no alternative suits the unit, the choice is made as below;
+    * **without a unit** (`nil`: the static audits), the alternative that suits the most characters
+      of the quest's faction (every CharacterCreation race and class, with each path), the first
+      listed among equals, and so the first listed when the creation table is absent. For "5856"
+      that is 6780, open to every Dominion race.
   """
 
   import Bitwise
@@ -59,12 +78,25 @@ defmodule BezgelorWorld.Quest.Chain do
   @achieved 2
   @completed 3
 
+  # The conditions on what a character cannot change by playing (the Alternatives section).
+  @type_race 2
+  @type_class 3
+  @type_path 52
+  @type_faction 243
+  @type_base_faction 250
+  @fixed_types [@type_race, @type_class, @type_path, @type_faction, @type_base_faction]
+  @paths 0..3
+  @dominion 166
+  @exile 167
+
   @doc """
-  The earlier quests of `quest_id`, in the order to do them: `{:ok, ids, truncated?}`, or `:error` for a
-  quest the game does not know.
+  The earlier quests of `quest_id`, in the order to do them, for the character `unit` (or `nil`; see
+  Alternatives in the moduledoc): `{:ok, ids, truncated?}`, or `:error` for a quest the game does not
+  know.
   """
-  @spec required(non_neg_integer()) :: {:ok, [non_neg_integer()], boolean()} | :error
-  def required(quest_id) do
+  @spec required(non_neg_integer(), map() | nil) ::
+          {:ok, [non_neg_integer()], boolean()} | :error
+  def required(quest_id, unit \\ nil) do
     with {:ok, info} <- Info.get(quest_id) do
       banned = MapSet.new([quest_id | exclusions(info)])
       faction = Info.field(info, :questPlayerFactionEnum)
@@ -74,6 +106,7 @@ defmodule BezgelorWorld.Quest.Chain do
         seen: MapSet.new([quest_id]),
         banned: banned,
         faction: faction,
+        who: %{unit: unit, faction: faction},
         truncated?: false
       }
 
@@ -83,16 +116,25 @@ defmodule BezgelorWorld.Quest.Chain do
     end
   end
 
-  @doc "The quests `info` needs done directly, from its quest fields and its Prerequisite entry."
-  @spec direct(Info.t()) :: [non_neg_integer()]
-  def direct(%Info{} = info) do
-    from_fields(info) ++ from_entry(Info.field(info, :prerequisiteId), 0)
+  @doc """
+  The quests `info` needs done directly, from its quest fields and its Prerequisite entry, for the
+  character `unit` (or `nil`; see Alternatives in the moduledoc).
+  """
+  @spec direct(Info.t(), map() | nil) :: [non_neg_integer()]
+  def direct(%Info{} = info, unit \\ nil) do
+    direct_for(info, %{unit: unit, faction: Info.field(info, :questPlayerFactionEnum)})
+  end
+
+  # `who`: the unit the alternatives are chosen for, and the faction of the quest the chain is for
+  # (Quest2 questPlayerFactionEnum), which the choice reads when there is no unit.
+  defp direct_for(info, who) do
+    from_fields(info, who) ++ from_entry(Info.field(info, :prerequisiteId), 0, who)
   end
 
   # -- walking ---------------------------------------------------------------------------
 
   defp visit_requirements(info, acc) do
-    Enum.reduce(direct(info), acc, &visit/2)
+    Enum.reduce(direct_for(info, acc.who), acc, &visit/2)
   end
 
   defp visit(id, acc) do
@@ -139,11 +181,11 @@ defmodule BezgelorWorld.Quest.Chain do
 
   # -- the quest fields --------------------------------------------------------------------
 
-  defp from_fields(%Info{prerequisite_quests: []}), do: []
+  defp from_fields(%Info{prerequisite_quests: []}, _who), do: []
 
-  defp from_fields(info) do
+  defp from_fields(info, who) do
     if (Info.field(info, :preq_flags) &&& 1) != 0,
-      do: usable(info.prerequisite_quests) |> Enum.take(1),
+      do: usable(info.prerequisite_quests) |> Enum.map(&[&1]) |> choose(who),
       else: info.prerequisite_quests
   end
 
@@ -152,36 +194,136 @@ defmodule BezgelorWorld.Quest.Chain do
 
   # -- the Prerequisite entry ----------------------------------------------------------------
 
-  defp from_entry(id, depth) when id in [0, nil] or depth > 3, do: []
+  defp from_entry(id, depth, _who) when id in [0, nil] or depth > 3, do: []
 
-  defp from_entry(id, depth) do
-    case Prerequisite.trace(id, %{}) do
+  defp from_entry(id, depth, who) do
+    case Prerequisite.trace(id, who.unit || %{}) do
       {:ok, flags, conditions} ->
-        lists = for {condition, _verdict} <- conditions, do: from_condition(condition, depth)
+        lists = for {condition, _verdict} <- conditions, do: from_condition(condition, depth, who)
 
-        if (flags &&& 1) != 0,
-          do: lists |> Enum.find([], &(&1 != [])),
-          else: Enum.concat(lists)
+        cond do
+          (flags &&& 1) == 0 -> Enum.concat(lists)
+          who.unit != nil and Enum.any?(conditions, &fixed_met?/1) -> []
+          true -> lists |> Enum.reject(&(&1 == [])) |> choose(who)
+        end
 
       :error ->
         []
     end
   end
 
-  defp from_condition({@type_quest_state, @equal, quest_id, @completed}, _depth), do: [quest_id]
-  defp from_condition({@type_quest_state, @not_equal, quest_id, 0}, _depth), do: [quest_id]
-  defp from_condition({@type_quest_objective, @equal, quest_id, _index}, _depth), do: [quest_id]
+  defp from_condition({@type_quest_state, @equal, quest_id, @completed}, _depth, _who),
+    do: [quest_id]
 
-  defp from_condition({type, comparison, quest_id, value}, _depth)
+  defp from_condition({@type_quest_state, @not_equal, quest_id, 0}, _depth, _who), do: [quest_id]
+
+  defp from_condition({@type_quest_objective, @equal, quest_id, _index}, _depth, _who),
+    do: [quest_id]
+
+  defp from_condition({type, comparison, quest_id, value}, _depth, _who)
        when type in @type_quest_objective_progress and
               comparison in [@equal, @greater, @greater_or_equal] and
               value > 0,
        do: [quest_id]
 
-  defp from_condition({@type_other_prerequisite, @equal, id, _value}, depth),
-    do: from_entry(id, depth + 1)
+  defp from_condition({@type_other_prerequisite, @equal, id, _value}, depth, who),
+    do: from_entry(id, depth + 1, who)
 
-  defp from_condition(_condition, _depth), do: []
+  defp from_condition(_condition, _depth, _who), do: []
+
+  # A condition on what a character cannot change, met by the unit.
+  defp fixed_met?({{type, _, _, _}, verdict}), do: type in @fixed_types and verdict == true
+
+  # -- choosing an alternative -----------------------------------------------------------------
+
+  # One of the alternatives (each a list of quests): the first that suits the unit, else the one
+  # that suits the most characters (the moduledoc's Alternatives).
+  defp choose([], _who), do: []
+  defp choose([only], _who), do: only
+
+  defp choose(alternatives, %{unit: unit} = who) when unit != nil do
+    Enum.find(alternatives, &Enum.all?(&1, fn id -> suits?(id, unit) end)) ||
+      choose(alternatives, %{who | unit: nil})
+  end
+
+  defp choose(alternatives, who) do
+    sample = sample(who.faction)
+
+    alternatives
+    |> Enum.with_index()
+    |> Enum.max_by(fn {ids, index} ->
+      {Enum.count(sample, fn unit -> Enum.all?(ids, &suits?(&1, unit)) end), -index}
+    end)
+    |> elem(0)
+  end
+
+  # Could the character `unit` have done quest `id`: its Quest2 faction, race and class
+  # (`QuestLog.suits?/2`, with the level left out) and the conditions of its Prerequisite entry on
+  # what a character cannot change.
+  defp suits?(id, unit) do
+    case Info.get(id) do
+      {:ok, info} ->
+        ctx = Map.put(unit, :level, Info.field(info, :preq_level) || 1)
+        QuestLog.suits?(info, ctx) and fixed_possible?(Info.field(info, :prerequisiteId), unit, 0)
+
+      :error ->
+        false
+    end
+  end
+
+  # Entry `id` can hold for `unit` once the chain is done: its conditions on what a character cannot
+  # change hold (nested entries followed); every other condition is taken to be reachable.
+  defp fixed_possible?(id, _unit, depth) when id in [0, nil] or depth > 3, do: true
+
+  defp fixed_possible?(id, unit, depth) do
+    case Prerequisite.trace(id, unit) do
+      {:ok, flags, conditions} ->
+        possible =
+          Enum.map(conditions, fn
+            {{type, _, _, _}, verdict} when type in @fixed_types ->
+              verdict == true
+
+            {{@type_other_prerequisite, @not_equal, _, _}, _} ->
+              true
+
+            {{@type_other_prerequisite, _, nested, _}, _} ->
+              fixed_possible?(nested, unit, depth + 1)
+
+            _ ->
+              true
+          end)
+
+        if (flags &&& 1) != 0, do: Enum.any?(possible), else: Enum.all?(possible)
+
+      :error ->
+        true
+    end
+  end
+
+  # The characters an alternative is counted against without a unit: every CharacterCreation race
+  # and class of the faction (of both for a quest of either), with each path.
+  defp sample(faction) do
+    factions =
+      case faction do
+        0 -> [@exile]
+        1 -> [@dominion]
+        _ -> [@exile, @dominion]
+      end
+
+    pairs =
+      for r <- Store.get_all_character_creations(),
+          faction_id = Map.get(r, :factionId),
+          faction_id in factions,
+          race = Map.get(r, :raceId),
+          class = Map.get(r, :classId),
+          is_integer(race) and is_integer(class),
+          uniq: true,
+          do: {race, class, faction_id}
+
+    for {race, class, faction_id} <- pairs,
+        path <- @paths,
+        do: %{race: race, class: class, faction: faction_id, path: path}
+  end
 
   # -- the units the quest needs ---------------------------------------------------------------
 
@@ -201,7 +343,7 @@ defmodule BezgelorWorld.Quest.Chain do
           gates
           |> Enum.uniq()
           |> Enum.find_value(acc, fn gate ->
-            case from_entry(gate, 0) do
+            case from_entry(gate, 0, acc.who) do
               [] ->
                 nil
 

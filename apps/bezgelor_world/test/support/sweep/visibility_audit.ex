@@ -13,7 +13,10 @@ defmodule BezgelorWorld.Sweep.VisibilityAudit do
   Givers are not needed for a quest a communicator call offers or a task the zone's list shows, nor
   receivers for one the communicator takes in (`QuestLog.accept/3`, `complete/5`). A role is met when
   one of its spawned units (`Scope.spawned?/1`) is shown at one of its moments; a unit without a gate
-  is always shown. Copies of one NPC for different stages are why a role has several units, so a
+  is always shown. The chain is the one for no particular character (`Chain.required/1`): where a
+  quest takes any one of several, the one open to the most characters of its faction; the gates
+  read only quest state, so a per-race pass would differ only by the quests of such a choice.
+  Copies of one NPC for different stages are why a role has several units, so a
   hidden copy beside a shown one is not a failure (it is counted, as `hidden_copies`).
 
   Each role is checked twice:
