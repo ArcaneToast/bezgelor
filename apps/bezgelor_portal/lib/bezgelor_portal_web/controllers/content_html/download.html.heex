@@ -279,8 +279,9 @@
         <div id="platform-steam-deck" data-platform-guide="steam-deck" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">Steam Deck <SiteComponents.platform_badge status={:draft} /></h3>
           <p class="text-white/70 mb-6">
-            A draft. Nobody has run Bezgelor on a Steam Deck yet, so these steps are our best guess from the
-            Linux steps above. Expect changes, and tell us where it breaks.
+            A draft. Nobody has run Bezgelor on a Steam Deck yet. These steps are our best guess from the Linux
+            steps above; the <a href={~p"/community/docs/steam-deck"} class="text-[var(--gaming-cyan)] underline">Steam Deck guide</a>
+            has the reasoning and a test sheet. Expect changes, and tell us where it breaks.
           </p>
 
           <ol class="space-y-6">
@@ -299,25 +300,26 @@
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">3. Install umu-launcher</h4>
+              <h4 class="text-xl font-bold text-white mb-2">3. Open the terminal in Desktop Mode</h4>
               <p class="text-white/70">
-                SteamOS keeps its system files read-only, so use the umu-launcher release zip rather than a package.
-                The Linux guide explains how. Open the terminal in Desktop Mode.
+                Press the Steam button, choose Power, then Switch to Desktop, and open Konsole. SteamOS keeps its
+                system files read-only, so nothing is installed into the system; the guide explains the launcher
+                that goes into your home folder.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">4. Get the launch script and start the game</h4>
-              <p class="text-white/70">
-                Get the <code class="text-[var(--gaming-cyan)]">tools/linux</code> folder as in the Linux steps, then type
-                the same command there, with your client folder in place of the example:
+              <p class="text-white/70 mb-3">
+                Get the <code class="text-[var(--gaming-cyan)]">tools/linux</code> folder from GitHub, as in the Linux steps,
+                then type the same command there, with your client folder in place of the example:
               </p>
-              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mt-3 mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">5. Play, and tell us how it went</h4>
               <p class="text-white/70">
-                Log in with your Bezgelor account. Controls with the Deck's controller and the on-screen keyboard
-                are not tested.
+                Log in with your Bezgelor account. Playing from Game Mode with the Deck's controls is covered in the
+                guide's draft and is not tested yet.
               </p>
             </li>
           </ol>
@@ -327,9 +329,9 @@
         <div id="platform-mac" data-platform-guide="mac" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">Mac <SiteComponents.platform_badge status={:draft} /></h3>
           <p class="text-white/70 mb-6">
-            A draft. The Linux script uses Proton, which is for Linux, so it does not run on a Mac. Nobody has
-            run WildStar on a Mac with Bezgelor yet. These steps only point the way: a Wine setup, which runs
-            Windows programs, on macOS.
+            A draft. Nobody has run WildStar on a Mac with Bezgelor yet. The Linux script uses Proton, which is for
+            Linux, so a Mac runs the client in Wine instead. The <a href={~p"/community/docs/macos"} class="text-[var(--gaming-cyan)] underline">Mac guide</a>
+            compares three paths, says which are open source, and has a test sheet.
           </p>
 
           <ol class="space-y-6">
@@ -341,31 +343,33 @@
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">2. Have your own client</h4>
+              <h4 class="text-xl font-bold text-white mb-2">2. Check your Mac and put your client in place</h4>
               <p class="text-white/70">
-                Copy your WildStar client folder (the one with <code class="text-[var(--gaming-cyan)]">Client64</code> in it) to
-                the Mac.
+                Your chip (Apple or Intel) and your macOS version decide which path in the guide suits you. Copy your
+                WildStar client folder (the one with <code class="text-[var(--gaming-cyan)]">Client64</code> in it) to a
+                folder such as <code class="text-[var(--gaming-cyan)]">~/WildStarClient</code>, not one that iCloud syncs.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">3. Set up Wine</h4>
               <p class="text-white/70">
-                Install a Wine build for macOS and a layer that turns the game's Direct3D graphics into Vulkan
-                (DXVK over MoltenVK). The names and steps depend on the build you choose, and the Linux guide's
-                notes on the 32-bit libraries and the command line still apply.
+                Wine runs Windows programs. The guide's first path is open source: a Wine build and DXVK over MoltenVK.
+                The other two paths are a paid app (CrossOver) and Apple's Game Porting Toolkit, whose graphics part is
+                not open source.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">4. Start WildStar64.exe with the connect arguments</h4>
+              <h4 class="text-xl font-bold text-white mb-2">4. Start the game with the script</h4>
               <p class="text-white/70 mb-3">
-                Start <code class="text-[var(--gaming-cyan)]">Client64/WildStar64.exe</code> with this command line. The
-                first word must be <code class="text-[var(--gaming-cyan)]">/auth</code>; the Linux guide explains why.
+                From a copy of the project's <code class="text-[var(--gaming-cyan)]">tools/macos</code> folder, run the script
+                with the Wine you set up and your client folder, as the guide shows. The script makes sure the first word of
+                the command line is <code class="text-[var(--gaming-cyan)]">/auth</code>, which the Linux guide explains.
               </p>
-              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>/auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelor.com /SettingsKey WildStar /realmDataCenterId 9</code></pre>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_WINE="/path/to/wine" WILDSTAR_PREFIX="$HOME/wildstar-wine" WILDSTAR_CLIENT_DIR="$HOME/WildStarClient" tools/macos/wildstar-wine.sh bezgelor.com</code></pre>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">5. Play, and tell us how it went</h4>
-              <p class="text-white/70">Log in with your Bezgelor account.</p>
+              <p class="text-white/70">Log in with your Bezgelor account. The guide's test sheet lists what to try and what to report.</p>
             </li>
           </ol>
         </div>

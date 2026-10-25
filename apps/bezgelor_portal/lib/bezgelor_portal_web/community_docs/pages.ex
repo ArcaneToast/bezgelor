@@ -225,6 +225,20 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :hosting,
       summary:
         "Running your own WildStar client on Linux through Proton and umu-launcher: the recipe, the 32-bit libraries, the launch script, and what has and has not been checked."
+    },
+    %{
+      slug: "steam-deck",
+      file: "steam-deck.md",
+      group: :hosting,
+      summary:
+        "An untested draft: running your own WildStar client on a Steam Deck, in Desktop Mode and in Game Mode, with a controller layout and a test sheet."
+    },
+    %{
+      slug: "macos",
+      file: "macos.md",
+      group: :hosting,
+      summary:
+        "An untested draft: running your own WildStar client on a Mac through Wine, open source first, with CrossOver and Apple's Game Porting Toolkit as the other paths, and a test sheet."
     }
   ]
 

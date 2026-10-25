@@ -92,15 +92,20 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     assert windows =~ ~s(href="/downloads/field-kit.zip")
   end
 
-  test "the Steam Deck and Mac guides say they are untested and name no missing page", %{conn: conn} do
+  test "the Steam Deck and Mac guides say they are untested and link to their draft pages", %{conn: conn} do
     html = conn |> get("/download") |> html_response(200)
 
-    for platform <- ~w(steam-deck mac) do
+    for {platform, slug, title} <- [
+          {"steam-deck", "steam-deck", "Running the WildStar client on a Steam Deck"},
+          {"mac", "macos", "Running the WildStar client on a Mac"}
+        ] do
       assert guide_html(html, platform) =~ "Nobody has run"
-    end
+      assert guide_html(html, platform) =~ ~s(href="/community/docs/#{slug}")
 
-    refute html =~ "steam-deck.md"
-    refute html =~ "macos.md"
+      page = conn |> get("/community/docs/#{slug}") |> html_response(200)
+      assert page =~ title
+      assert page =~ "UNTESTED"
+    end
   end
 
   test "the field kit install steps say they are for Windows", %{conn: conn} do
