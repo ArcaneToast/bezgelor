@@ -48,8 +48,8 @@ that time. The release bar now asks that every class and faction clears every st
 drill, plus one confirming full run per lane. The day-one test supports a single-quest scenario: a character is
 levelled and placed at a quest, and only that quest runs.
 
-**What we found.** A stuck quest can be run again in minutes. In the first release-bar round, four Exile lanes
-(engineer, esper, medic and stalker) reached level 15 within the 8-hour budget. See [Testing status](testing-status.md)
+**What we found.** A stuck quest can be run again in minutes. In the first release-bar round, six lanes
+(Exile engineer, esper, medic and stalker; Dominion medic and stalker) reached level 15 within the 8-hour budget. See [Testing status](testing-status.md)
 for the current table.
 
 **What it costs.** Coverage has to be recorded per stage, class and faction, not as one pass or fail.
