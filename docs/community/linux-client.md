@@ -49,6 +49,8 @@ The first start takes a few minutes (Proton download, prefix creation). The clie
 language and shows the WildStar user agreement. That dialog is the game's own: read it, and click
 "I accept" yourself.
 
+On a Steam Deck, see the [Steam Deck draft](steam-deck.md) (untested).
+
 ### Without the script (Steam, Lutris, Heroic)
 
 Add `wildstar-start.exe` (see "Why the script does two unusual things") as a non-Steam game, force a

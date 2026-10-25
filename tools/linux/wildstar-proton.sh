@@ -12,7 +12,8 @@
 #   WILDSTAR_PREFIX      the Wine prefix (created on first run)
 #                        default: $HOME/.local/share/bezgelor/prefix
 #   PROTONPATH           the Proton to use; default GE-Proton (umu downloads and keeps the newest)
-#   UMU_RUN              path to umu-run; default: umu-run on PATH
+#   UMU_RUN              path to umu-run; default: umu-run on PATH, else $HOME/.local/bin/umu-run
+#                        (where the umu-launcher zipapp goes on a Steam Deck, see docs/community/steam-deck.md)
 #   DXVK_HUD             set to "fps,devinfo" to show the frame rate; default off
 #   WILDSTAR_LOG_DIR     where the Proton log goes; default $HOME/.local/share/bezgelor/logs
 #
@@ -28,6 +29,7 @@ shift
 
 CLIENT_DIR=${WILDSTAR_CLIENT_DIR:-$HOME/.local/share/bezgelor/client}
 UMU=${UMU_RUN:-$(command -v umu-run || true)}
+if [ -z "$UMU" ] && [ -x "$HOME/.local/bin/umu-run" ]; then UMU=$HOME/.local/bin/umu-run; fi
 [ -n "$UMU" ] || { echo "umu-run not found: install umu-launcher (see docs/community/linux-client.md)" >&2; exit 1; }
 EXE=$CLIENT_DIR/Client64/WildStar64.exe
 [ -f "$EXE" ] || { echo "not found: $EXE (set WILDSTAR_CLIENT_DIR to the folder that holds Client64/)" >&2; exit 1; }

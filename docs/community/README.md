@@ -41,3 +41,5 @@ have not opened issues or pull requests anywhere ourselves.
   [admin commands](self-hosting/admin-commands.md) its administrators can type in the game.
 - [linux-client.md](linux-client.md): running your own WildStar client on Linux through Proton-GE and
   umu-launcher.
+- [steam-deck.md](steam-deck.md): an untested draft for the Steam Deck, with a controller layout and a test
+  sheet.
