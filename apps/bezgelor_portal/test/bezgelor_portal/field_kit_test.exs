@@ -5,7 +5,9 @@ defmodule BezgelorPortal.FieldKitTest do
   nothing in it carries a Carbine notice; and, where `lua5.1` is installed, the addon's
   logic passes its headless tests (addons/test/field_kit_test.lua). The download route serves the zip.
   """
-  use BezgelorPortalWeb.ConnCase, async: true
+  # Not async: the zip cache (`:persistent_term`) and the `:zip_built` telemetry event are global, and
+  # the async page tests that render /download build the zip too, which races "built once and kept".
+  use BezgelorPortalWeb.ConnCase, async: false
   @moduletag :no_client_data
 
   alias BezgelorPortal.FieldKit
