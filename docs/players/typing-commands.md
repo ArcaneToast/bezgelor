@@ -17,7 +17,7 @@ does not work, and more. You type them in the chat box, starting with `/c` and a
 
 The answer appears in your chat window. Other players do not see your command or the answer.
 
-If the chat box is already open, just type the whole line, `/c stuck`, and press Enter.
+If the chat box is already open, type the whole line, `/c stuck`, and press Enter.
 
 ## The commands
 

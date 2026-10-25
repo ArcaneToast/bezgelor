@@ -1,15 +1,16 @@
 [
   {
     "date": "2026-10-25",
-    "title": "The store works, a new name, and Linux play",
+    "title": "Store offers, a new server name, and the Linux client",
     "server": [
-      "On the testing server the store has a Play to Win section of joke offers at silly prices, and testers can give themselves coins with /c store coins.",
+      "On the testing server the store has a Play to Win section of novelty offers at nominal prices, and testers can give themselves coins with /c store coins.",
       "The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.",
       "The testing server is now called Arboria in the server list.",
-      "The WildStar client now runs on Linux through Proton, with a written recipe and a launch script: log in, play, with working video and sound.",
+      "The WildStar client runs on Linux through Proton, with a setup guide and a launch script. Linux is in testing: it has been tested on Arch Linux with Intel graphics.",
       "The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.",
       "The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.",
-      "The download page now has install steps for Windows, Linux, Steam Deck and Mac, with plain labels for what has and has not been tested."
+      "The download page has install steps for Windows, Linux, Steam Deck and Mac, each labelled Supported, In testing or Untested.",
+      "The Steam Deck and Mac guides open with numbered setup steps, followed by troubleshooting and a checklist for test reports."
     ]
   },
   {
@@ -19,7 +20,7 @@
       "They're Back! is ready to hand in as soon as you take it, and Finish Him! follows. If you already have it, it finishes with your next quest step.",
       "In The New Plague, curing the last prisoner completes the quest, and Taking Ehlsa Alive follows.",
       "In Learning to Shop, taking the Smart Shopper title from your account inventory to your character completes the quest.",
-      "In the Tradeskill Hub's first gathering missions, equipping your new pickaxe, chainsaw or relic blaster now ticks off the Equip step, also if you equipped it before taking the mission, so the mission can be handed in.",
+      "In the Tradeskill Hub's first gathering missions, equipping your new pickaxe, chainsaw or relic blaster now completes the Equip step, even if you equipped it before taking the mission, so the mission can be handed in.",
       "A quest you took with full bags and never got its quest item for, such as the grenades of Fiery Vengeance or the railgun of Up, Up, and Away, now gives you that item as soon as you make room in your bags or move to another zone.",
       "In By Leaps and Bounds, Shoveljaw Boulderbacks and Crushers drop Pure Loftite Fragments too, as well as the loftite crystals you jump through.",
       "Health comes back out of combat again near creatures that cannot reach you: a creature that is stuck and cannot reach you lets go after 10 seconds and goes home. One that is chasing you keeps chasing."

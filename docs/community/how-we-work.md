@@ -30,7 +30,7 @@ the development machine or a game anyone is playing.
 
 ![A circle of nine steps: play and reports, triage, a written spec, building on an isolated branch, testing with the suites and the client oracle, independent review, merge, automated checks, published reports, and back to play](diagrams/how-we-work-loop.svg)
 
-Everything starts with somebody playing. The owner and players test together in the real client, and anything that
+Everything starts with somebody playing. Maintainers and players test together in the real client, and anything that
 looks wrong is reported from inside the game, with `/c bug` or the Report a Bug window (see
 [reporting a bug](../players/reporting-bugs.md)). Those reports land in a tracker.
 

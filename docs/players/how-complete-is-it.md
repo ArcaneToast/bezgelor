@@ -31,7 +31,7 @@ Game: You are in Stormtalon's Lair: checked against the original game.
 | What it says | What it means |
 |---|---|
 | Not built yet | The place is not there yet |
-| Built, not yet played through | The creatures and quests are in, but nobody has played it through yet |
+| Built, not yet played through | The creatures and quests are in, but no character has played it through yet |
 | Playable from start to finish | A character can play it through, but we have not checked the details against the original |
 | Playable, and partly checked against the original | A character can play it through, and some of it agrees with the original game |
 | Faithful: every rule we could document is in | Every rule we could find is implemented, and the guesses are labelled |

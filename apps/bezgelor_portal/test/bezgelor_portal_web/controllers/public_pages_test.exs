@@ -49,7 +49,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     test "the home page says plainly that this is a work in progress; no status boxes elsewhere", %{conn: conn} do
       html = conn |> get("/") |> html_response(200)
       assert html =~ ~s(id="work-in-progress")
-      assert html =~ "still being built"
+      assert html =~ "in active development"
 
       for path <- ~w(/ /features /features/combat /features/classes /features/races /features/paths /features/housing /features/dungeons /download) do
         html = conn |> get(path) |> html_response(200)

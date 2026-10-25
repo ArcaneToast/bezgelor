@@ -239,14 +239,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       file: "steam-deck.md",
       group: :hosting,
       summary:
-        "An untested draft: running your own WildStar client on a Steam Deck, in Desktop Mode and in Game Mode, with a controller layout and a test sheet."
+        "Untested. Running your own WildStar client on a Steam Deck through Proton: setup steps for Desktop Mode and Game Mode, a controller layout, troubleshooting and a tester checklist."
     },
     %{
       slug: "macos",
       file: "macos.md",
       group: :hosting,
       summary:
-        "An untested draft: running your own WildStar client on a Mac through Wine, open source first, with CrossOver and Apple's Game Porting Toolkit as the other paths, and a test sheet."
+        "Untested. Running your own WildStar client on a Mac through Wine with DXVK: setup steps, CrossOver and Apple's Game Porting Toolkit as alternatives, troubleshooting and a tester checklist."
     }
   ]
 

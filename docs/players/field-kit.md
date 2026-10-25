@@ -7,12 +7,12 @@ you to check a fix when a problem you reported is fixed. Testers also get a pane
 quests for testing.
 
 You don't need it to play or to report bugs. Everything it does, you can also do by typing
-commands in chat ([typing commands](typing-commands.md)). It is just quicker.
+commands in chat ([typing commands](typing-commands.md)). The Field Kit is quicker.
 
 ## Install it
 
-These steps are for Windows. The add-on is not tested on Linux, the Steam Deck or a Mac yet; there it goes in
-the same WildStar settings folder inside your Wine setup.
+These steps are for Windows. The add-on has not yet been tested on Linux, Steam Deck or macOS. On those
+platforms it goes in the same WildStar settings folder inside the Wine prefix.
 
 1. **Download** the Field Kit: [BezgelorFieldKit.zip](/downloads/field-kit.zip).
 2. **Find your add-ons folder.** Press the Windows key and R together, type

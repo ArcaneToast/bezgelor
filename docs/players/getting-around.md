@@ -9,7 +9,7 @@ has a door out, too.
 Hold **Shift** while you move and you sprint.
 
 - **Out of combat it is free.** You run faster and nothing is used up. The game sprints for you
-  by default; this is just the extra burst when you want it.
+  by default; Shift adds an extra burst of speed.
 - **In combat it costs you.** The sprint meter beside your health drains while you hold Shift,
   from full to empty in about five seconds. It does not refill while you are sprinting.
 - **Let go and it refills**, taking about 45 seconds from empty. Then you can sprint again.

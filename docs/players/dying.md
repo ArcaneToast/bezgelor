@@ -50,7 +50,7 @@ one), you wake closer to where you fell.
 
 There is no Wake Here inside dungeons, adventures, expeditions and raids: you wake at the
 instance's Holo-Crypt, leave with **Exit Instance**, or wait for a friend to resurrect you. Some
-instances have a host who will comment on your death. Don't take it personally.
+instances have a host who comments on your death.
 
 ## Battlegrounds
 

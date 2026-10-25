@@ -29,29 +29,33 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     end
   end
 
-  test "every system carries an honest badge: Windows and Linux work, Steam Deck and Mac are drafts",
+  test "every system carries its status: Windows supported, Linux in testing, Steam Deck and Mac untested",
        %{conn: conn} do
     html = conn |> get("/download") |> html_response(200)
 
     # two badges per system (its card and its guide heading)
-    assert length(Regex.scan(~r/data-status="works"/, html)) == 4
-    assert length(Regex.scan(~r/data-status="draft"/, html)) == 4
-    refute html =~ ~s(data-status="community")
+    assert length(Regex.scan(~r/data-status="supported"/, html)) == 2
+    assert length(Regex.scan(~r/data-status="in_testing"/, html)) == 2
+    assert length(Regex.scan(~r/data-status="untested"/, html)) == 4
 
-    assert html =~ "Draft, untested"
-    assert html =~ "Works, community-tested"
-    assert html =~ "Works</span>: we have run it ourselves."
+    assert html =~ "Supported</span>: fully tested."
+    assert html =~ "In testing</span>: works on the configurations listed"
+    assert html =~ "Untested</span>: not yet run"
+    refute html =~ "Draft"
+    refute html =~ "community-tested"
 
-    for platform <- ~w(steam-deck mac) do
+    for {platform, status} <- [
+          {"windows", "supported"},
+          {"linux", "in_testing"},
+          {"steam-deck", "untested"},
+          {"mac", "untested"}
+        ] do
       guide = guide_html(html, platform)
-      assert guide =~ ~s(data-status="draft"), platform
-      refute guide =~ ~s(data-status="works"), platform
-    end
+      assert guide =~ ~s(data-status="#{status}"), platform
 
-    for platform <- ~w(windows linux) do
-      guide = guide_html(html, platform)
-      assert guide =~ ~s(data-status="works"), platform
-      refute guide =~ ~s(data-status="draft"), platform
+      for other <- ~w(supported in_testing untested) -- [status] do
+        refute guide =~ ~s(data-status="#{other}"), "#{platform} also shows #{other}"
+      end
     end
   end
 
@@ -96,7 +100,7 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     assert windows =~ ~s(href="/downloads/field-kit.zip")
   end
 
-  test "the Steam Deck and Mac guides say they are untested and link to their draft pages", %{
+  test "the Steam Deck and Mac guides say they are untested and link to their guide pages", %{
     conn: conn
   } do
     html = conn |> get("/download") |> html_response(200)
@@ -105,12 +109,18 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
           {"steam-deck", "steam-deck", "Running the WildStar client on a Steam Deck"},
           {"mac", "macos", "Running the WildStar client on a Mac"}
         ] do
-      assert guide_html(html, platform) =~ "Nobody has run"
-      assert guide_html(html, platform) =~ ~s(href="/community/docs/#{slug}")
+      guide = guide_html(html, platform)
+      assert guide =~ "This configuration has not yet been tested."
+      assert guide =~ "An installer script for this platform is planned."
+      assert guide =~ ~s(href="/community/docs/#{slug}")
 
       page = conn |> get("/community/docs/#{slug}") |> html_response(200)
       assert page =~ title
-      assert page =~ "UNTESTED"
+      assert page =~ "Untested"
+      assert page =~ "This configuration has not yet been tested."
+      assert page =~ "Tester checklist"
+      refute page =~ "UNTESTED"
+      refute page =~ "Draft"
     end
   end
 
@@ -142,17 +152,16 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
   end
 
   test "the platform badge renders its label and status" do
-    works = render_component(&SiteComponents.platform_badge/1, status: :works)
-    assert works =~ "Works"
-    assert works =~ ~s(data-status="works")
-
-    draft = render_component(&SiteComponents.platform_badge/1, status: :draft)
-    assert draft =~ "Draft, untested"
-    assert draft =~ ~s(data-status="draft")
-
-    community = render_component(&SiteComponents.platform_badge/1, status: :community)
-    assert community =~ "Works, community-tested"
-    assert SiteComponents.platform_badge_label(:community) == "Works, community-tested"
+    for {status, label} <- [
+          supported: "Supported",
+          in_testing: "In testing",
+          untested: "Untested"
+        ] do
+      badge = render_component(&SiteComponents.platform_badge/1, status: status)
+      assert badge =~ label
+      assert badge =~ ~s(data-status="#{status}")
+      assert SiteComponents.platform_badge_label(status) == label
+    end
   end
 
   # The HTML of one guide: from its opening tag to the next guide (or the Tell-us line).

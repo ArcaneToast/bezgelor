@@ -69,7 +69,7 @@
         <div id="platforms" class="mb-10" data-platform-picker>
           <h3 class="text-2xl font-bold text-white mb-2 text-center">Choose your platform</h3>
           <p class="text-white/70 text-center mb-6">
-            Pick the system you play on. Each one has its own steps below.
+            Select the system you play on to see its setup steps.
           </p>
           <ul class="grid gap-4 md:grid-cols-2">
             <li>
@@ -79,9 +79,9 @@
                 class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
               >
                 <span class="text-lg font-bold text-white">Windows</span>
-                <SiteComponents.platform_badge status={:works} />
+                <SiteComponents.platform_badge status={:supported} />
                 <span class="block text-white/70 text-sm mt-2">
-                  The original route: a launcher file that starts the client.
+                  The Bezgelor launcher starts the client directly.
                 </span>
               </a>
             </li>
@@ -92,7 +92,7 @@
                 class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
               >
                 <span class="text-lg font-bold text-white">Linux</span>
-                <SiteComponents.platform_badge status={:works} />
+                <SiteComponents.platform_badge status={:in_testing} />
                 <span class="block text-white/70 text-sm mt-2">
                   Runs through Proton with a launch script. Tested on one Arch Linux computer.
                 </span>
@@ -105,9 +105,9 @@
                 class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
               >
                 <span class="text-lg font-bold text-white">Steam Deck</span>
-                <SiteComponents.platform_badge status={:draft} />
+                <SiteComponents.platform_badge status={:untested} />
                 <span class="block text-white/70 text-sm mt-2">
-                  Our best guess, from the Linux steps. Nobody has run it yet.
+                  Proton with the Bezgelor launch script. Not yet tested.
                 </span>
               </a>
             </li>
@@ -118,26 +118,31 @@
                 class="card-gaming p-5 block h-full aria-[current=true]:ring-2 aria-[current=true]:ring-[var(--gaming-cyan)]"
               >
                 <span class="text-lg font-bold text-white">Mac</span>
-                <SiteComponents.platform_badge status={:draft} />
+                <SiteComponents.platform_badge status={:untested} />
                 <span class="block text-white/70 text-sm mt-2">
-                  A starting point for a Wine setup. Nobody has run it yet.
+                  Wine with DXVK, or CrossOver. Not yet tested.
                 </span>
               </a>
             </li>
           </ul>
           <p class="text-white/50 text-sm mt-6 text-center">
-            <span class="text-white/70">Works</span>: we have run it ourselves. <span class="text-white/70">Works, community-tested</span>: other players have run it too (none yet). <span class="text-white/70">Draft, untested</span>: written down, but nobody has run it yet. Expect
-            gaps, and tell us where it breaks.
+            <span class="text-white/70">Supported</span>: fully tested. <span class="text-white/70">In testing</span>: works on the configurations listed; more reports are wanted. <span class="text-white/70">Untested</span>: not yet run; reports are wanted.
           </p>
         </div>
         
 <!-- Windows -->
         <div id="platform-windows" data-platform-guide="windows" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">
-            Windows <SiteComponents.platform_badge status={:works} />
+            Windows <SiteComponents.platform_badge status={:supported} />
           </h3>
+          <p class="text-white/70 mb-2">
+            Windows runs the client directly, and the Bezgelor launcher, a small batch file, starts it and connects
+            it to Bezgelor. Windows is supported: the launcher, the Field Kit and these steps have been tested on it.
+          </p>
           <p class="text-white/70 mb-6">
-            The original route. The launcher, the Field Kit and the guide below are written for Windows.
+            For connection problems, see the
+            <a href="#faq" class="text-[var(--gaming-cyan)] underline">FAQ</a>
+            below.
           </p>
 
           <ol class="space-y-6 stagger-children">
@@ -153,8 +158,8 @@
                 <div>
                   <h4 class="text-xl font-bold text-white mb-2">Install the client</h4>
                   <p class="text-white/70">
-                    Install the WildStar client, build 16042, from a copy you own. The launcher below expects the
-                    default folder, <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar\Client64</code>.
+                    Install your own copy of the WildStar client, build 16042. The launcher expects the default
+                    folder, <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar\Client64</code>.
                   </p>
                 </div>
               </div>
@@ -177,10 +182,8 @@
                     </span>
                   </h4>
                   <p class="text-white/70 mb-3">
-                    Optional, but recommended: you can play without it. The
-                    <strong class="text-white">Bezgelor Field Kit</strong>
-                    add-on lets you report a
-                    problem from the game and tells you when it's fixed, so every player helps make Bezgelor better. <a
+                    The <strong class="text-white">Bezgelor Field Kit</strong>
+                    add-on reports a problem from the game and tells you when it is fixed. You can play without it. <a
                       href="#field-kit"
                       class="text-[var(--gaming-cyan)] hover:underline"
                     >Install steps below</a>.
@@ -210,7 +213,7 @@
                     <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
                       Register for a free account
                     </a>
-                    on this website. You use the same credentials to log into the game.
+                    on this website. The same email and password log you into the game.
                   </p>
                 </div>
               </div>
@@ -228,7 +231,8 @@
                 <div>
                   <h4 class="text-xl font-bold text-white mb-2">Get the launcher</h4>
                   <p class="text-white/70 mb-3">
-                    Download the <strong class="text-white">Bezgelor launcher</strong>, a small Windows batch file:
+                    Download the <strong class="text-white">Bezgelor launcher</strong>, a small Windows batch file, and
+                    save it anywhere.
                   </p>
                   <a
                     href="https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
@@ -238,19 +242,16 @@
                     <span aria-hidden="true">📥</span> Download Launcher
                   </a>
                   <p class="text-white/70 mb-2">
-                    Save it anywhere. It starts
-                    <code class="text-[var(--gaming-cyan)]">WildStar64.exe</code>
-                    through
-                    PowerShell, with
+                    It starts <code class="text-[var(--gaming-cyan)]">WildStar64.exe</code>
+                    through PowerShell, with
                     <code class="text-[var(--gaming-cyan)]">-ExecutionPolicy Bypass</code>
-                    for that one
-                    command, and points the client at the Bezgelor servers. You can open it in a text editor to read
-                    exactly what it does.
+                    for that one command, and points the client at the Bezgelor servers. Open it in a text editor to
+                    see exactly what it does.
                   </p>
                   <p class="text-white/70 mb-2">
-                    If you installed the client somewhere else, change the
+                    If the client is in another folder, change the
                     <code class="text-[var(--gaming-cyan)]">cd /d</code>
-                    line at the top to your
+                    line at the top of the file to your
                     <code class="text-[var(--gaming-cyan)]">Client64</code>
                     folder.
                   </p>
@@ -273,7 +274,7 @@
                 <div>
                   <h4 class="text-xl font-bold text-white mb-2">Play</h4>
                   <p class="text-white/70">
-                    Double-click the launcher and log in with your Bezgelor account. Welcome to Nexus!
+                    Double-click the launcher and log in with your Bezgelor account.
                   </p>
                 </div>
               </div>
@@ -284,7 +285,7 @@
 <!-- Linux -->
         <div id="platform-linux" data-platform-guide="linux" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">
-            Linux <SiteComponents.platform_badge status={:works} />
+            Linux <SiteComponents.platform_badge status={:in_testing} />
           </h3>
           <p class="text-white/70 mb-6">
             The Windows client runs on Linux through Proton, a compatibility layer, and a launch script
@@ -365,15 +366,18 @@
 <!-- Steam Deck -->
         <div id="platform-steam-deck" data-platform-guide="steam-deck" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">
-            Steam Deck <SiteComponents.platform_badge status={:draft} />
+            Steam Deck <SiteComponents.platform_badge status={:untested} />
           </h3>
+          <p class="text-white/70 mb-2">
+            SteamOS runs Windows games via Proton, a compatibility layer, and the Bezgelor launch script runs the
+            client through it and connects it to Bezgelor. This configuration has not yet been tested. If you have
+            a Steam Deck, we would welcome your help testing it.
+          </p>
           <p class="text-white/70 mb-6">
-            A draft. Nobody has run Bezgelor on a Steam Deck yet. These steps are our best guess from the Linux
-            steps above; the
-            <a href={~p"/community/docs/steam-deck"} class="text-[var(--gaming-cyan)] underline">
-              Steam Deck guide
-            </a>
-            has the reasoning and a test sheet. Expect changes, and tell us where it breaks.
+            For the full steps, the controller layout and troubleshooting, see the <a
+              href={~p"/community/docs/steam-deck"}
+              class="text-[var(--gaming-cyan)] underline"
+            >Steam Deck guide</a>.
           </p>
 
           <ol class="space-y-6">
@@ -387,57 +391,61 @@
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">2. Put your client on the Deck</h4>
+              <h4 class="text-xl font-bold text-white mb-2">2. Copy your client to the Deck</h4>
               <p class="text-white/70">
-                Copy your own WildStar client folder (the one with
-                <code class="text-[var(--gaming-cyan)]">Client64</code>
-                in it)
-                to the Deck, into a folder you can find again in Desktop Mode, such as your home folder.
+                Copy your own WildStar client folder (the one that contains <code class="text-[var(--gaming-cyan)]">Client64</code>) to
+                <code class="text-[var(--gaming-cyan)]">~/bezgelor/client</code>
+                on the Deck.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">
-                3. Open the terminal in Desktop Mode
+                3. Open a terminal in Desktop Mode
               </h4>
               <p class="text-white/70">
-                Press the Steam button, choose Power, then Switch to Desktop, and open Konsole. SteamOS keeps its
-                system files read-only, so nothing is installed into the system; the guide explains the launcher
-                that goes into your home folder.
+                Press the Steam button, choose Power, then Switch to Desktop, and open Konsole.
               </p>
             </li>
             <li class="card-gaming p-6">
               <h4 class="text-xl font-bold text-white mb-2">
-                4. Get the launch script and start the game
+                4. Install umu-launcher and the launch script
               </h4>
-              <p class="text-white/70 mb-3">
-                Get the <code class="text-[var(--gaming-cyan)]">tools/linux</code>
-                folder from GitHub, as in the Linux steps,
-                then type the same command there, with your client folder in place of the example:
+              <p class="text-white/70">
+                Follow steps 3 and 4 of the Steam Deck guide. They put umu-launcher and the Bezgelor tools in your
+                home folder. No system files are changed and no sudo password is needed.
               </p>
-              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">5. Play, and tell us how it went</h4>
+              <h4 class="text-xl font-bold text-white mb-2">5. Start the game</h4>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>cd ~/bezgelor/src
+WILDSTAR_CLIENT_DIR="$HOME/bezgelor/client" tools/linux/wildstar-proton.sh bezgelor.com</code></pre>
               <p class="text-white/70">
-                Log in with your Bezgelor account. Playing from Game Mode with the Deck's controls is covered in the
-                guide's draft and is not tested yet.
+                The first start downloads Proton and takes several minutes. Read the user agreement, accept it, and
+                log in with your Bezgelor account.
               </p>
             </li>
           </ol>
+          <p class="text-white/50 text-sm mt-4">
+            An installer script for this platform is planned.
+          </p>
         </div>
         
 <!-- Mac -->
         <div id="platform-mac" data-platform-guide="mac" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">
-            Mac <SiteComponents.platform_badge status={:draft} />
+            Mac <SiteComponents.platform_badge status={:untested} />
           </h3>
+          <p class="text-white/70 mb-2">
+            macOS runs the Windows client via Wine, a compatibility layer, with DXVK translating its graphics, and
+            the Bezgelor launch script starts it and connects it to Bezgelor. CrossOver, a commercial product built
+            on Wine, is an alternative the project also helps with. This configuration has not yet been tested. If
+            you have a Mac, we would welcome your help testing it.
+          </p>
           <p class="text-white/70 mb-6">
-            A draft. Nobody has run WildStar on a Mac with Bezgelor yet. The Linux script uses Proton, which is for
-            Linux, so a Mac runs the client in Wine instead. The
-            <a href={~p"/community/docs/macos"} class="text-[var(--gaming-cyan)] underline">
-              Mac guide
-            </a>
-            compares three paths, says which are open source, and has a test sheet.
+            For the full steps, the CrossOver route and troubleshooting, see the <a
+              href={~p"/community/docs/macos"}
+              class="text-[var(--gaming-cyan)] underline"
+            >Mac guide</a>.
           </p>
 
           <ol class="space-y-6">
@@ -451,52 +459,44 @@
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">
-                2. Check your Mac and put your client in place
-              </h4>
+              <h4 class="text-xl font-bold text-white mb-2">2. Copy your client to the Mac</h4>
               <p class="text-white/70">
-                Your chip (Apple or Intel) and your macOS version decide which path in the guide suits you. Copy your
-                WildStar client folder (the one with
-                <code class="text-[var(--gaming-cyan)]">Client64</code>
-                in it) to a
-                folder such as <code class="text-[var(--gaming-cyan)]">~/WildStarClient</code>, not one that iCloud syncs.
+                Copy your own WildStar client folder (the one that contains <code class="text-[var(--gaming-cyan)]">Client64</code>) to <code class="text-[var(--gaming-cyan)]">~/WildStarClient</code>. Do not use a folder that iCloud
+                syncs, such as Desktop or Documents.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">3. Set up Wine</h4>
+              <h4 class="text-xl font-bold text-white mb-2">3. Install Wine and DXVK</h4>
               <p class="text-white/70">
-                Wine runs Windows programs. The guide's first path is open source: a Wine build and DXVK over MoltenVK.
-                The other two paths are a paid app (CrossOver) and Apple's Game Porting Toolkit, whose graphics part is
-                not open source.
+                Follow steps 1 to 7 of the Mac guide. They install Rosetta 2 (on Apple silicon), Homebrew, Wine
+                and DXVK, get the Bezgelor project and create a Wine prefix.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">4. Start the game with the script</h4>
+              <h4 class="text-xl font-bold text-white mb-2">4. Start the game</h4>
               <p class="text-white/70 mb-3">
-                From a copy of the project's
-                <code class="text-[var(--gaming-cyan)]">tools/macos</code>
-                folder, run the script
-                with the Wine you set up and your client folder, as the guide shows. The script makes sure the first word of
-                the command line is <code class="text-[var(--gaming-cyan)]">/auth</code>, which the Linux guide explains.
+                In a terminal, in your copy of the Bezgelor project, with the path of your Wine in place of the
+                example:
               </p>
               <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_WINE="/path/to/wine" WILDSTAR_PREFIX="$HOME/wildstar-wine" WILDSTAR_CLIENT_DIR="$HOME/WildStarClient" tools/macos/wildstar-wine.sh bezgelor.com</code></pre>
-            </li>
-            <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">5. Play, and tell us how it went</h4>
               <p class="text-white/70">
-                Log in with your Bezgelor account. The guide's test sheet lists what to try and what to report.
+                Read the user agreement, accept it, and log in with your Bezgelor account.
               </p>
             </li>
           </ol>
+          <p class="text-white/50 text-sm mt-4">
+            An installer script for this platform is planned.
+          </p>
         </div>
         
 <!-- Tell us how it went -->
         <div id="tell-us" class="card-gaming p-6 text-center">
           <h3 class="text-xl font-bold text-white mb-2">Tell us how it went</h3>
           <p class="text-white/70">
-            Did it work on your system, or did it break? In the game, use the Field Kit's Report a problem or type
+            Reports from every platform help, whether the game worked or not: say which system and graphics card
+            you used and where it stopped. In the game, use the Field Kit's Report a problem or type
             <code class="text-[var(--gaming-cyan)]">/c bug</code>
-            in chat. Or tell us on
+            in chat. Outside the game, use
             <SiteComponents.contact_links class="text-[var(--gaming-cyan)] underline" bug={false} />.
           </p>
         </div>
@@ -529,8 +529,8 @@
             </code>
           </p>
           <p class="text-white/70 mb-3">
-            The steps below are for Windows. The add-on is not tested on Linux, Steam Deck or Mac yet; there it
-            goes into the same WildStar settings folder inside your Wine setup.
+            The steps below are for Windows. The add-on has not yet been tested on Linux, Steam Deck or macOS; on
+            those platforms it goes in the same WildStar settings folder inside the Wine prefix.
           </p>
           <ol class="list-decimal list-inside text-white/70 space-y-2 mb-3">
             <li>
@@ -624,7 +624,7 @@
           </div>
 
           <div class="card-gaming p-6">
-            <h3 class="text-lg font-bold text-white mb-2">I'm having connection issues!</h3>
+            <h3 class="text-lg font-bold text-white mb-2">I cannot connect.</h3>
             <p class="text-white/70">
               Make sure you start the game with the Bezgelor launcher for your system (on Windows the launcher file,
               elsewhere the steps for your platform above), not WildStar64.exe directly, and that your firewall isn't

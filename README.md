@@ -90,10 +90,11 @@ Bezgelor is a work in progress: see [where it stands](docs/community/status.md) 
    ./scripts/start.sh
    ```
 
-5. **Point the client at your server.** On the machine with the client, from its `Client64` folder (replace
-   `127.0.0.1` with the server's address when it runs elsewhere). On Windows, this is the command; on Linux, the
-   Steam Deck or a Mac, use the platform steps in the [Linux client guide](docs/community/linux-client.md) instead,
-   which start the same command line through Proton or Wine:
+5. **Point the client at your server.** On Windows, run this command on the machine with the client, from its
+   `Client64` folder (replace `127.0.0.1` with the server's address when it runs elsewhere). On Linux, Steam Deck
+   or macOS, follow the [Linux](docs/community/linux-client.md), [Steam Deck](docs/community/steam-deck.md) or
+   [macOS](docs/community/macos.md) client guide instead; each starts the same command line through Proton or
+   Wine:
 
    ```
    WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
@@ -101,8 +102,8 @@ Bezgelor is a work in progress: see [where it stands](docs/community/status.md) 
 
    Log in with the email and password of your account, pick the realm and create a character.
 
-Something wrong? Open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and what
-happened, or type `/c bug` in game.
+To report a problem, open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and what
+happened, or type `/c bug` in the game.
 
 ## Running the Server
 
@@ -127,7 +128,7 @@ When you start the server, the following services come online:
 | `./scripts/start-bg.sh` | Start all servers in background |
 | `./scripts/stop.sh` | Stop all services |
 | `./scripts/reset-db.sh` | Reset database (drop + create + migrate + seed) |
-| `./scripts/db-up.sh` | Start just the database |
+| `./scripts/db-up.sh` | Start only the database |
 
 ### Manual Start Commands
 
@@ -188,9 +189,9 @@ Application.started_applications()
 
 See step 5 of the Quick Start. [`tools/Wildstar - Bezgelor.bat`](tools/Wildstar%20-%20Bezgelor.bat) launches a
 client installed in the default folder against `bezgelor.com` instead (Windows). On Linux,
-[`tools/linux/wildstar-proton.sh`](tools/linux/wildstar-proton.sh) does the same through Proton; the
-[Linux client guide](docs/community/linux-client.md) has the recipe, and the download page lists the Steam Deck and
-Mac steps, which are drafts nobody has run yet.
+[`tools/linux/wildstar-proton.sh`](tools/linux/wildstar-proton.sh) does the same through Proton (see the
+[Linux client guide](docs/community/linux-client.md)). The [Steam Deck](docs/community/steam-deck.md) and
+[macOS](docs/community/macos.md) guides describe those platforms; neither configuration has been tested yet.
 
 ## Configuration
 

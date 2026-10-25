@@ -115,10 +115,10 @@ defmodule BezgelorPortalWeb.SiteComponents do
   end
 
   @doc """
-  The honest label on an install route: `:works` (we have run it), `:community`
-  (other players have run it too) or `:draft` (written, not run by anyone yet).
+  The status label on a client platform: `:supported` (fully tested), `:in_testing`
+  (works on the configurations listed; more reports wanted) or `:untested` (not yet run).
   """
-  attr :status, :atom, required: true, values: [:works, :community, :draft]
+  attr :status, :atom, required: true, values: [:supported, :in_testing, :untested]
 
   def platform_badge(assigns) do
     assigns = assign(assigns, :label, platform_badge_label(assigns.status))
@@ -137,16 +137,17 @@ defmodule BezgelorPortalWeb.SiteComponents do
   end
 
   @doc "The words on a platform badge, for `platform_badge/1` and the legend."
-  def platform_badge_label(:works), do: "Works"
-  def platform_badge_label(:community), do: "Works, community-tested"
-  def platform_badge_label(:draft), do: "Draft, untested"
+  def platform_badge_label(:supported), do: "Supported"
+  def platform_badge_label(:in_testing), do: "In testing"
+  def platform_badge_label(:untested), do: "Untested"
 
-  defp platform_badge_class(:works), do: "bg-[var(--gaming-green)]/20 text-[var(--gaming-green)]"
+  defp platform_badge_class(:supported),
+    do: "bg-[var(--gaming-green)]/20 text-[var(--gaming-green)]"
 
-  defp platform_badge_class(:community),
+  defp platform_badge_class(:in_testing),
     do: "bg-[var(--gaming-cyan)]/20 text-[var(--gaming-cyan)]"
 
-  defp platform_badge_class(:draft),
+  defp platform_badge_class(:untested),
     do: "bg-[var(--gaming-orange)]/20 text-[var(--gaming-orange)]"
 
   @doc """
