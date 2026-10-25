@@ -12,17 +12,17 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 2. **Open a terminal.**
 
 3. **Run the installer.** Copy the command from the
-   [download page](https://bezgelor.com/download#platform-linux) (it has a copy button) into the terminal and
-   press Enter. It has this form:
+   download page of the server you play on (`/download#platform-linux`; it has a copy button) into the terminal and
+   press Enter. It has this form, where `<server>` is the address the download page shows:
 
    ```bash
-   curl -fsSL https://bezgelor.com/downloads/bezgelor-linux.sh | bash -s -- install
+   curl -fsSL http://<server>/downloads/bezgelor-linux.sh | bash -s -- install
    ```
 
    To read the script before running it, save it and run the saved file. The download page shows its SHA-256:
 
    ```bash
-   curl -fsSLo bezgelor-linux.sh https://bezgelor.com/downloads/bezgelor-linux.sh
+   curl -fsSLo bezgelor-linux.sh http://<server>/downloads/bezgelor-linux.sh
    less bezgelor-linux.sh
    bash bezgelor-linux.sh install
    ```
@@ -48,7 +48,7 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 
    The client asks for its display language and shows the WildStar user agreement. Read and accept it yourself.
 
-5. **Log in** with your Bezgelor account. [Register](https://bezgelor.com/register) first if you have none.
+5. **Log in** with your Bezgelor account. Register on the server's website first if you have no account.
 
 6. **If anything goes wrong**, run:
 
