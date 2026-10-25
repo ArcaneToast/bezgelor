@@ -1,0 +1,231 @@
+#!/usr/bin/env bash
+# Tests for tools/linux/bezgelor-linux.sh. No test framework: plain bash, run with
+#
+#   tools/linux/test/run-tests.sh
+#
+# Every test runs in a temporary HOME; the real prefix and configuration are never touched. Fake
+# lspci / pacman / dpkg / rpm / dnf programs (written below) stand in for the system's.
+set -uo pipefail
+
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+SCRIPT=$HERE/../bezgelor-linux.sh
+FIX=$HERE/fixtures
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/bezgelor-linux-test.XXXXXX")
+trap 'rm -rf "$WORK"' EXIT
+
+PASSED=0
+FAILED=0
+
+ok() { PASSED=$((PASSED + 1)); }
+bad() {
+  FAILED=$((FAILED + 1))
+  printf 'FAIL: %s\n' "$1" >&2
+  [[ -z ${2:-} ]] || printf '%s\n' "$2" | sed 's/^/      /' >&2
+}
+assert_eq() { # name expected actual
+  if [[ $2 == "$3" ]]; then ok; else bad "$1" "expected: $2
+actual:   $3"; fi
+}
+assert_has() { # name needle haystack
+  if [[ $3 == *"$2"* ]]; then ok; else bad "$1" "missing: $2
+in:
+$3"; fi
+}
+assert_lacks() { # name needle haystack
+  if [[ $3 != *"$2"* ]]; then ok; else bad "$1" "unexpected: $2
+in:
+$3"; fi
+}
+
+# ---- fake system programs ---------------------------------------------------------------------
+STUBS=$WORK/stubs
+mkdir -p "$STUBS"
+cat >"$STUBS/lspci" <<'EOF'
+#!/bin/sh
+[ -n "$FAKE_LSPCI" ] && cat "$FAKE_LSPCI"
+EOF
+for p in pacman dpkg-query rpm; do
+  printf '#!/bin/sh\n[ "$1" = "-Si" ] && exit 0\nexit 1\n' >"$STUBS/$p"
+done
+printf '#!/bin/sh\nexit 0\n' >"$STUBS/dpkg"
+printf '#!/bin/sh\nexit 0\n' >"$STUBS/dnf"
+chmod +x "$STUBS"/*
+export PATH="$STUBS:$PATH"
+
+# A client folder with the files install and doctor look for.
+CLIENT=$WORK/WildStar
+mkdir -p "$CLIENT/Client64" "$CLIENT/Patch"
+: >"$CLIENT/Client64/WildStar64.exe"
+: >"$CLIENT/Patch/ClientData.archive"
+
+# A fake 32-bit and 64-bit library tree.
+LIB32=$WORK/lib32
+LIB64=$WORK/lib64
+mkdir -p "$LIB32" "$LIB64"
+printf '\177ELF\001\001\001' >"$LIB32/libvulkan.so.1"
+printf '\177ELF\001\001\001' >"$LIB32/libvulkan_intel.so"
+printf '\177ELF\002\001\001' >"$LIB64/libvulkan.so.1"
+printf '\177ELF\002\001\001' >"$LIB64/libvulkan_intel.so"
+
+new_home() {
+  local h
+  h=$(mktemp -d "$WORK/home.XXXXXX")
+  echo "$h"
+}
+
+# in_script HOME VARS... -- command: run a command with the script sourced, in a clean environment.
+run_fn() { # home os-release lspci -- code
+  local home=$1 osr=$2 gpu=$3
+  shift 4
+  env -i HOME="$home" PATH="$PATH" TMPDIR="$WORK" \
+    BEZGELOR_OS_RELEASE="$FIX/os-release/$osr" FAKE_LSPCI="${gpu:+$FIX/lspci/$gpu}" \
+    BEZGELOR_LIBDIRS32="$LIB32" BEZGELOR_LIBDIRS64="$LIB64" BEZGELOR_LD32="$LIB32/ld-linux.so.2" \
+    BEZGELOR_PACMAN_CONF="$WORK/pacman.conf" \
+    bash -c 'source "$1"; init_paths; set_colours; shift; eval "$@"' _ "$SCRIPT" "$@"
+}
+printf '[options]\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' >"$WORK/pacman.conf"
+
+# ---- distribution detection ---------------------------------------------------------------------
+detect() { run_fn "$(new_home)" "$1" "" -- "detect_family \"\$OS_RELEASE\""; }
+for pair in arch:arch omarchy:arch manjaro:arch endeavouros:arch steamos:steamos debian:debian ubuntu:debian \
+  mint:debian pop:debian fedora:fedora nobara:fedora opensuse:suse alpine:unknown; do
+  assert_eq "detect_family ${pair%%:*}" "${pair##*:}" "$(detect "${pair%%:*}")"
+done
+assert_eq "detect_family on a missing file" "unknown" "$(run_fn "$(new_home)" arch "" -- 'detect_family /nonexistent')"
+
+# ---- GPU detection and package mapping ----------------------------------------------------------
+gpus() { run_fn "$(new_home)" arch "$1" -- 'detect_gpus'; }
+assert_eq "gpu intel" "intel" "$(gpus intel)"
+assert_eq "gpu amd" "amd" "$(gpus amd)"
+assert_eq "gpu nvidia" "nvidia" "$(gpus nvidia)"
+assert_eq "gpu hybrid" "intel nvidia" "$(gpus hybrid)"
+
+pk() { run_fn "$(new_home)" "$1" "" -- "pkg_list $2 '$3'"; }
+assert_eq "arch intel packages" "lib32-glibc lib32-mesa lib32-vulkan-icd-loader vulkan-icd-loader lib32-vulkan-intel vulkan-intel" "$(pk arch arch intel)"
+assert_has "arch amd packages" "lib32-vulkan-radeon" "$(pk arch arch amd)"
+assert_has "arch nvidia packages" "lib32-nvidia-utils" "$(pk arch arch nvidia)"
+assert_eq "debian packages" "libc6:i386 libvulkan1:i386 mesa-vulkan-drivers:i386" "$(pk debian debian intel)"
+assert_eq "fedora packages" "glibc.i686 vulkan-loader.i686 mesa-vulkan-drivers.i686" "$(pk fedora fedora amd)"
+assert_has "suse intel packages" "libvulkan_intel-32bit" "$(pk opensuse suse intel)"
+assert_eq "unknown family has no packages" "" "$(pk alpine unknown intel)"
+
+# ---- configuration -------------------------------------------------------------------------------
+H=$(new_home)
+run_fn "$H" arch "" -- 'config_write play.example /games/WildStar /prefix/dir' >/dev/null
+assert_eq "config file text" 'SERVER="play.example"
+CLIENT_DIR="/games/WildStar"
+PREFIX="/prefix/dir"' "$(grep -v '^#' "$H/.config/bezgelor/linux.conf")"
+assert_eq "config_get" "/games/WildStar" "$(run_fn "$H" arch "" -- 'config_get "$CONF_FILE" CLIENT_DIR')"
+assert_eq "load_settings reads the file" "play.example|/games/WildStar|/prefix/dir" \
+  "$(run_fn "$H" arch "" -- 'SERVER="" CLIENT_DIR="" PREFIX=""; load_settings; echo "$SERVER|$CLIENT_DIR|$PREFIX"')"
+assert_eq "environment beats the file" "other.example" \
+  "$(env BEZGELOR_SERVER=other.example bash -c 'source "$1"; HOME="$2"; init_paths; SERVER=""; CLIENT_DIR=""; PREFIX=""; load_settings; echo "$SERVER"' _ "$SCRIPT" "$H")"
+assert_eq "valid host" "ok" "$(run_fn "$H" arch "" -- 'valid_host bezgelor.com && valid_host 192.0.2.10 && ! valid_host "a b" && ! valid_host "x;y" && echo ok')"
+
+# ---- doctor output ------------------------------------------------------------------------------
+out=$(run_fn "$H" arch "" -- 'result PASS "Label" "detail"; result FAIL "Bad thing" "broken" "do this"; result WARN "Odd" "hmm"; echo "$D_PASS $D_WARN $D_FAIL"')
+assert_has "result PASS line" "PASS  Label                  detail" "$out"
+assert_has "result FAIL line and fix" "FAIL  Bad thing              broken
+      Fix: do this" "$out"
+assert_has "result counters" "1 1 1" "$out"
+assert_lacks "result WARN without a fix has no Fix line" "Fix: hmm" "$out"
+
+# ---- the installer in dry-run, per distribution --------------------------------------------------
+dry() { # os-release gpu
+  run_fn "$(new_home)" "$1" "$2" -- "cmd_install --dry-run --server play.example --client-dir '$CLIENT'" 2>&1
+}
+arch_out=$(dry arch intel)
+assert_has "arch: pacman command" "sudo pacman -S --needed --noconfirm lib32-glibc lib32-mesa lib32-vulkan-icd-loader vulkan-icd-loader lib32-vulkan-intel vulkan-intel" "$arch_out"
+debian_out=$(dry ubuntu intel)
+assert_has "ubuntu: add the architecture" "sudo dpkg --add-architecture i386" "$debian_out"
+assert_has "ubuntu: apt command" "sudo apt-get install -y libc6:i386 libvulkan1:i386 mesa-vulkan-drivers:i386" "$debian_out"
+fedora_out=$(run_fn "$(new_home)" fedora amd -- "find_umu() { return 1; }; cmd_install --dry-run --server play.example --client-dir '$CLIENT'" 2>&1)
+assert_has "fedora: dnf command" "sudo dnf install -y glibc.i686 vulkan-loader.i686 mesa-vulkan-drivers.i686 umu-launcher" "$fedora_out"
+suse_out=$(dry opensuse intel)
+assert_has "suse: zypper command" "sudo zypper --non-interactive install glibc-32bit libvulkan1-32bit libvulkan_intel-32bit" "$suse_out"
+unknown_out=$(dry alpine intel)
+assert_has "unknown: prints what to install" "This distribution is not handled automatically" "$unknown_out"
+steam_out=$(dry steamos intel)
+assert_has "steamos: nothing to install" "Nothing to install" "$steam_out"
+assert_has "dry run changes nothing" "Dry run: nothing is changed" "$arch_out"
+assert_has "dry run asks no question and says so" "yes (dry run)" "$arch_out"
+assert_has "dry run writes the config text" 'SERVER="play.example"' "$arch_out"
+assert_has "dry run shows the desktop entry" "bezgelor-wildstar.desktop" "$arch_out"
+
+# a dry run leaves the home folder empty
+H=$(new_home)
+run_fn "$H" arch intel -- "cmd_install --dry-run --server play.example --client-dir '$CLIENT'" >/dev/null 2>&1
+assert_eq "dry run creates no files" "" "$(find "$H" -mindepth 1 | head -n 1)"
+
+# bad client folder
+bad_out=$(run_fn "$(new_home)" arch intel -- "cmd_install --dry-run --server play.example --client-dir '$WORK'" 2>&1 || true)
+assert_has "install rejects a folder without Client64" "is not a WildStar client folder" "$bad_out"
+bad_out=$(run_fn "$(new_home)" arch intel -- "cmd_install --dry-run --server 'a b' --client-dir '$CLIENT'" 2>&1 || true)
+assert_has "install rejects an invalid server" "not a valid server address" "$bad_out"
+
+# ---- play in dry-run -----------------------------------------------------------------------------
+H=$(new_home)
+mkdir -p "$H/bin"
+printf '#!/bin/sh\nexit 0\n' >"$H/bin/umu-run"
+chmod +x "$H/bin/umu-run"
+: >"$LIB32/ld-linux.so.2"
+play_out=$(run_fn "$H" arch intel -- "UMU_RUN='$H/bin/umu-run'; cmd_play --dry-run --server play.example --client-dir '$CLIENT' -- /extra" 2>&1)
+assert_has "play command line" "/auth play.example /authNc play.example /lang en /patcher play.example /SettingsKey WildStar /realmDataCenterId 9 /extra" "$play_out"
+assert_has "play links the install folder" "ln -s $CLIENT" "$play_out"
+rm -f "$LIB32/ld-linux.so.2"
+play_out=$(run_fn "$H" arch intel -- "UMU_RUN='$H/bin/umu-run'; cmd_play --dry-run --server play.example --client-dir '$CLIENT'" 2>&1 || true)
+assert_has "play refuses without the 32-bit loader" "no 32-bit loader" "$play_out"
+
+# ---- doctor in a prepared home -------------------------------------------------------------------
+H=$(new_home)
+mkdir -p "$H/.local/share/Steam/compatibilitytools.d/GE-Proton99-1" "$H/.local/share/bezgelor/prefix/drive_c/Program Files (x86)/NCSOFT"
+ln -s "$CLIENT" "$H/.local/share/bezgelor/prefix/drive_c/Program Files (x86)/NCSOFT/WildStar"
+: >"$H/.local/share/bezgelor/wildstar-start.exe"
+printf 'x' >"$H/.local/share/bezgelor/wildstar-start.exe"
+: >"$LIB32/ld-linux.so.2"
+doc_out=$(run_fn "$H" arch intel -- "SERVER=127.0.0.1; CLIENT_DIR='$CLIENT'; PREFIX=\"\$STATE_DIR/prefix\"; CONFIG_PRESENT=1; UMU_RUN='$H/bin/umu-run'; doctor_run" 2>&1 || true)
+assert_has "doctor: loader" "PASS  32-bit loader" "$doc_out"
+assert_has "doctor: 32-bit driver" "PASS  Vulkan driver (32) intel" "$doc_out"
+assert_has "doctor: proton" "PASS  GE-Proton              GE-Proton99-1" "$doc_out"
+assert_has "doctor: link" "PASS  Install folder link" "$doc_out"
+assert_has "doctor: server port names the failing port" "FAIL  Server Auth port 6600" "$doc_out"
+rm -f "$LIB32/ld-linux.so.2" "$LIB32/libvulkan_intel.so"
+doc_out=$(run_fn "$H" arch intel -- "SERVER=127.0.0.1; CLIENT_DIR='$CLIENT'; PREFIX=\"\$STATE_DIR/prefix\"; CONFIG_PRESENT=1; doctor_run" 2>&1 || true)
+assert_has "doctor: missing loader is a FAIL with the package command" "FAIL  32-bit loader" "$doc_out"
+assert_has "doctor: fix names the packages" "Fix: sudo pacman -S --needed --noconfirm lib32-glibc" "$doc_out"
+assert_has "doctor: missing 32-bit driver" "FAIL  Vulkan driver (32) intel" "$doc_out"
+# a copy instead of a link
+rm "$H/.local/share/bezgelor/prefix/drive_c/Program Files (x86)/NCSOFT/WildStar"
+mkdir "$H/.local/share/bezgelor/prefix/drive_c/Program Files (x86)/NCSOFT/WildStar"
+doc_out=$(run_fn "$H" arch intel -- "SERVER=127.0.0.1; CLIENT_DIR='$CLIENT'; PREFIX=\"\$STATE_DIR/prefix\"; CONFIG_PRESENT=1; doctor_run" 2>&1 || true)
+assert_has "doctor: a copied install folder is a FAIL" "FAIL  Install folder link" "$doc_out"
+
+# ---- the report removes what identifies the person -----------------------------------------------
+rep=$(HOME=/home/exampleuser USER=exampleuser bash -c 'source "$1"; SERVER=10.9.8.7; printf "%s\n" "/home/exampleuser/x user exampleuser connects 192.168.1.5 and 10.9.8.7 file WildStar64.16042.Error.00007FF.1.NEXUS-SIX.251213.120931.log" | report_filter' _ "$SCRIPT")
+assert_has "report: home folder" "~/x" "$rep"
+assert_lacks "report: user name" "exampleuser" "$rep"
+assert_has "report: other IPs hidden" "x.x.x.x" "$rep"
+assert_has "report: server kept" "10.9.8.7" "$rep"
+assert_lacks "report: computer name in a crash file" "NEXUS-SIX" "$rep"
+
+# ---- uninstall keeps the client ------------------------------------------------------------------
+H=$(new_home)
+run_fn "$H" arch "" -- "SERVER=''; CLIENT_DIR='$CLIENT'; config_write play.example '$CLIENT' \"\$STATE_DIR/prefix\"; mkdir -p \"\$BIN_DIR\"; : >\"\$LAUNCHER\"" >/dev/null
+run_fn "$H" arch "" -- "cmd_uninstall --yes" >/dev/null 2>&1
+assert_eq "uninstall removed the launcher" "no" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+assert_eq "uninstall removed the configuration" "no" "$([[ -e $H/.config/bezgelor/linux.conf ]] && echo yes || echo no)"
+assert_eq "uninstall keeps the client folder" "yes" "$([[ -f $CLIENT/Client64/WildStar64.exe ]] && echo yes || echo no)"
+
+# ---- the embedded starter program is the one in mkstart.py ----------------------------------------
+if python3 -I "$HERE/../embed_mkstart.py" --check; then ok; else bad "bezgelor-linux.sh embeds a stale mkstart.py: run python3 -I tools/linux/embed_mkstart.py"; fi
+
+# ---- static checks ---------------------------------------------------------------------------------
+if bash -n "$SCRIPT"; then ok; else bad "bash -n bezgelor-linux.sh"; fi
+if command -v shellcheck >/dev/null 2>&1; then
+  if shellcheck -x "$SCRIPT" "$0"; then ok; else bad "shellcheck"; fi
+else
+  echo "shellcheck is not installed: skipped (bash -n only)"
+fi
+
+printf '%s passed, %s failed\n' "$PASSED" "$FAILED"
+[[ $FAILED -eq 0 ]]

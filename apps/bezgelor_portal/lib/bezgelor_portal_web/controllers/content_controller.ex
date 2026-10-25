@@ -41,6 +41,11 @@ defmodule BezgelorPortalWeb.ContentController do
         case BezgelorPortal.FieldKit.sha256() do
           {:ok, sha256} -> sha256
           {:error, _} -> nil
+        end,
+      linux_installer_sha256:
+        case BezgelorPortal.LinuxInstaller.sha256(conn.host) do
+          {:ok, sha256} -> sha256
+          {:error, _} -> nil
         end
     )
   end

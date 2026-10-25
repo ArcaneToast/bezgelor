@@ -1,0 +1,4 @@
+NAME="SteamOS"
+PRETTY_NAME="SteamOS Holo"
+ID=steamos
+ID_LIKE=arch

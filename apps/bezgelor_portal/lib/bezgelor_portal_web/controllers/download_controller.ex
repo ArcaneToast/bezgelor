@@ -9,6 +9,7 @@ defmodule BezgelorPortalWeb.DownloadController do
   use BezgelorPortalWeb, :controller
 
   alias BezgelorPortal.FieldKit
+  alias BezgelorPortal.LinuxInstaller
 
   def field_kit(conn, _params) do
     with {:ok, zip} <- FieldKit.zip(), {:ok, sha256} <- FieldKit.sha256() do
@@ -21,6 +22,28 @@ defmodule BezgelorPortalWeb.DownloadController do
       |> send_download({:binary, zip},
         filename: FieldKit.file_name(),
         content_type: "application/zip"
+      )
+    else
+      {:error, _reason} ->
+        conn
+        |> put_status(:not_found)
+        |> put_view(html: BezgelorPortalWeb.ErrorHTML)
+        |> render("404.html")
+    end
+  end
+
+  @doc """
+  `/downloads/bezgelor-linux.sh`: the Linux installer with the host it was requested from as its
+  default server. The SHA-256 of the bytes sent is in `X-Checksum-Sha256` and shown on `/download`.
+  """
+  def linux_installer(conn, _params) do
+    with {:ok, script} <- LinuxInstaller.script(conn.host),
+         {:ok, sha256} <- LinuxInstaller.sha256(conn.host) do
+      conn
+      |> put_resp_header("x-checksum-sha256", sha256)
+      |> send_download({:binary, script},
+        filename: LinuxInstaller.file_name(),
+        content_type: "text/x-shellscript"
       )
     else
       {:error, _reason} ->

@@ -78,17 +78,7 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
     assert index =~ ~s(href="/community/docs/linux-client")
   end
 
-  test "the Linux steps name the launch script, the 32-bit libraries and the client folder", %{
-    conn: conn
-  } do
-    html = conn |> get("/download") |> html_response(200)
-    linux = guide_html(html, "linux")
-
-    assert linux =~ "tools/linux"
-    assert linux =~ "wildstar-proton.sh"
-    assert linux =~ "32-bit"
-    assert linux =~ "Client64"
-  end
+  # The Linux steps are tested in linux_installer_test.exs.
 
   test "the Windows steps keep the launcher, the client folder and the Field Kit", %{conn: conn} do
     html = conn |> get("/download") |> html_response(200)

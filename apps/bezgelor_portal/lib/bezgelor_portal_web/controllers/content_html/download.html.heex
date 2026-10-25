@@ -94,7 +94,7 @@
                 <span class="text-lg font-bold text-white">Linux</span>
                 <SiteComponents.platform_badge status={:in_testing} />
                 <span class="block text-white/70 text-sm mt-2">
-                  Runs through Proton with a launch script. Tested on one Arch Linux computer.
+                  Runs the Windows client via Proton with a launch script. Tested on Arch Linux with Intel graphics.
                 </span>
               </a>
             </li>
@@ -288,81 +288,82 @@
             Linux <SiteComponents.platform_badge status={:in_testing} />
           </h3>
           <p class="text-white/70 mb-6">
-            The Windows client runs on Linux through Proton, a compatibility layer, and a launch script
-            starts it against Bezgelor. We ran this on one Arch Linux computer with an Intel graphics card:
-            log in, play, with working video and sound. Other computers and graphics cards are not tested yet.
-            The full recipe, with the commands for each part and what to do when something goes wrong, is in the <a
-              href={~p"/community/docs/linux-client"}
-              class="text-[var(--gaming-cyan)] underline"
-            >Linux client guide</a>.
+            Linux runs the Windows version of the client via Proton, a compatibility layer, and a launch script
+            starts it and connects it to Bezgelor. This has been tested on Arch Linux with Intel graphics cards.
+            Linux is a varied platform and while we would like to support everyone we would love your help testing it.
           </p>
 
           <ol class="space-y-6">
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">1. Create an account</h4>
+              <h4 class="text-xl font-bold text-white mb-2">1. Have your WildStar client files</h4>
               <p class="text-white/70">
-                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">
-                  Register for a free account
-                </a>
-                on this website. You use the same credentials to log into the game.
-              </p>
-            </li>
-            <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">2. Have your own client</h4>
-              <p class="text-white/70">
-                Use a copy of the WildStar client, build 16042, that you own. You need the folder that holds
+                Use the WildStar client, build 16042, from a copy you own. You need the folder that holds
                 <code class="text-[var(--gaming-cyan)]">Client64</code>
-                (the Windows folder is <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar</code>). Copy it to this computer.
+                (on Windows it is <code class="text-[var(--gaming-cyan)]">C:\Program Files (x86)\NCSOFT\WildStar</code>). We do not distribute the client or any game files.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">
-                3. Install umu-launcher and the 32-bit graphics libraries
-              </h4>
+              <h4 class="text-xl font-bold text-white mb-2">2. Open a terminal</h4>
               <p class="text-white/70">
-                umu-launcher starts Proton for you. The game is a 32-bit program, so your system needs its 32-bit
-                graphics libraries too. Without them the game closes right after the user agreement. The guide
-                has the commands for Arch and other systems.
+                Open the Terminal, Konsole or Console program from your application menu.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">4. Get the launch script</h4>
-              <p class="text-white/70 mb-2">
-                Download the project from
-                <a
-                  href="https://github.com/jrimmer/bezgelor"
-                  class="text-[var(--gaming-cyan)] hover:underline"
-                  rel="noopener"
-                >
-                  GitHub
-                </a>
-                (the Code button, Download ZIP) and open its
-                <code class="text-[var(--gaming-cyan)]">tools/linux</code>
-                folder.
-                Keep the two files there together: the script and <code class="text-[var(--gaming-cyan)]">mkstart.py</code>.
+              <h4 class="text-xl font-bold text-white mb-2">3. Download and run the installer</h4>
+              <a
+                href={~p"/downloads/bezgelor-linux.sh"}
+                download="bezgelor-linux.sh"
+                class="btn-gaming btn-gaming-primary btn-shimmer inline-flex items-center gap-2 mb-3"
+              >
+                <span aria-hidden="true">📥</span> Download the Linux installer
+              </a>
+              <p :if={@linux_installer_sha256} class="text-white/50 text-sm mb-3">
+                SHA-256:
+                <code id="linux-installer-sha256" class="text-[var(--gaming-cyan)] break-all">{@linux_installer_sha256}</code>
+              </p>
+              <p class="text-white/70 mb-3">Then run it in the terminal:</p>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>cd ~/Downloads &amp;&amp; bash bezgelor-linux.sh install</code></pre>
+              <p class="text-white/70">
+                The installer asks for the folder of your WildStar client and, once, for the administrator
+                password to install the 32-bit system libraries. It then sets up Proton, a launcher command and an
+                entry in the application menu. You can read the script before you run it.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">5. Start the game</h4>
+              <h4 class="text-xl font-bold text-white mb-2">4. Start the game</h4>
               <p class="text-white/70 mb-3">
-                In a terminal, in the <code class="text-[var(--gaming-cyan)]">tools/linux</code>
-                folder, type this, with
-                the folder of your client in place of the example path:
+                Open <strong class="text-white">Bezgelor WildStar</strong>
+                from the application menu, or type this in a terminal:
               </p>
-              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>WILDSTAR_CLIENT_DIR="$HOME/WildStar" bash wildstar-proton.sh bezgelor.com</code></pre>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>bezgelor-wildstar play</code></pre>
               <p class="text-white/70">
-                The address is the one the Windows launcher uses. The first start takes a few minutes while Proton
-                downloads. The client then asks for its language and shows the user agreement: read it and click
-                accept yourself.
+                The first start downloads Proton (about 700 MB) if the installer has not, which takes a few
+                minutes. The client then asks for its language and shows the user agreement: read it and accept it
+                yourself.
               </p>
             </li>
             <li class="card-gaming p-6">
-              <h4 class="text-xl font-bold text-white mb-2">6. Play</h4>
-              <p class="text-white/70">Log in with your Bezgelor account. Welcome to Nexus!</p>
+              <h4 class="text-xl font-bold text-white mb-2">5. Log in</h4>
+              <p class="text-white/70">
+                Log in with your Bezgelor account. If you have none,
+                <a href="/register" class="text-[var(--gaming-cyan)] hover:underline">register for a free account</a>
+                on this website first.
+              </p>
+            </li>
+            <li class="card-gaming p-6">
+              <h4 class="text-xl font-bold text-white mb-2">6. If anything goes wrong</h4>
+              <p class="text-white/70 mb-3">Run the check in a terminal. It names what is missing and how to fix it:</p>
+              <pre class="overflow-x-auto rounded bg-black/40 p-3 text-sm text-[var(--gaming-cyan)] mb-3"><code>bezgelor-wildstar doctor</code></pre>
             </li>
           </ol>
+          <p class="text-white/70 mt-6">
+            For other ways to install and to troubleshoot, see the <a
+              href={~p"/community/docs/linux-client"}
+              class="text-[var(--gaming-cyan)] underline"
+            >Linux client guide</a>.
+          </p>
         </div>
-        
+
 <!-- Steam Deck -->
         <div id="platform-steam-deck" data-platform-guide="steam-deck" class="mb-12 scroll-mt-24">
           <h3 class="text-2xl font-bold text-white mb-2">

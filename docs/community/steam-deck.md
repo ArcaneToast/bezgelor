@@ -204,7 +204,7 @@ connection that sleeps and reconnects can also cause a lost connection without a
   it is the main open question of this setup. The alternative is a Proton shortcut (below).
 * **`umu-run not found`, or a Python error.** Repeat step 4 and run `~/.local/bin/umu-run --help`.
 * **The user agreement shows, then the window closes.** The 32-bit libraries are missing; see
-  [linux-client.md](linux-client.md#the-32-bit-libraries). SteamOS includes them, so please report this with the
+  [linux-client.md](linux-client.md#why-32-bit-libraries). SteamOS includes them, so please report this with the
   log.
 * **A 14 GB copy starts, or a launcher window with a Play button appears.** The install-folder link in the prefix
   is missing; see "Why the script does two unusual things" in [linux-client.md](linux-client.md).

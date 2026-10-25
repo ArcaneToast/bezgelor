@@ -6,7 +6,7 @@
       "On the testing server the store has a Play to Win section of novelty offers at nominal prices, and testers can give themselves coins with /c store coins.",
       "The Field Kit download page shows the add-on's checksum, and the server limits floods of requests and error reports from the add-on.",
       "The testing server is now called Arboria in the server list.",
-      "The WildStar client runs on Linux through Proton, with a setup guide and a launch script. Linux is in testing: it has been tested on Arch Linux with Intel graphics.",
+      "The WildStar client runs on Linux through Proton. An installer script sets it up and a doctor command checks the setup. Linux is in testing: it has been tested on Arch Linux with Intel graphics.",
       "The in-game store lists its offers again: they were sent in one message too big for the game client, so every category showed empty. They now arrive in small pieces.",
       "The store's Featured Items page shows offers again: a few of the cheapest, one each of a mount, a pet, a dye bag, a costume kit and more.",
       "The download page has install steps for Windows, Linux, Steam Deck and Mac, each labelled Supported, In testing or Untested.",
