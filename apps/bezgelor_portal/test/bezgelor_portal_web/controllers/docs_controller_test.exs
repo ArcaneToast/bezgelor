@@ -138,6 +138,24 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
   end
 
+  test "the coverage matrix page renders, and it and the objective lint are current", %{conn: conn} do
+    html = conn |> get("/community/docs/coverage-matrix") |> html_response(200)
+    assert html =~ "doc-prose"
+    assert html =~ "<table"
+    assert html =~ "COMPLETED"
+
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../../../..", __DIR__)
+
+      for tool <- ["tools/day_one/coverage_matrix.py", "tools/day_one/objective_lint.py"] do
+        {out, status} =
+          System.cmd(python, ["-I", Path.join(root, tool), "--check"], stderr_to_stdout: true, cd: root)
+
+        assert status == 0, out
+      end
+    end
+  end
+
   test "the semantic registry page has its tables, and on-fidelity links to it", %{conn: conn} do
     html = conn |> get("/community/docs/semantic-registry") |> html_response(200)
     assert html =~ "<table"
