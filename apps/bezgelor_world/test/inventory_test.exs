@@ -211,7 +211,8 @@ defmodule BezgelorWorld.InventoryTest do
       items = for i <- 0..20, i != 3, do: stored(100 + i, @other_chest, :bag, i)
       model = tester([stored(20, @bag6, :equipped, 17), stored(22, @bag4, :bag, 3) | items])
 
-      assert {:error, %{item_guid: 20, error_code: :item_bag_must_be_empty}} =
+      # the dragged bag (22) is the item the refusal names
+      assert {:error, %{item_guid: 22, error_code: :item_bag_must_be_empty}} =
                move(model, {1, 3}, {0, 17})
     end
   end
