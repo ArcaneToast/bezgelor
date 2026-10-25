@@ -32,13 +32,23 @@ UMU=${UMU_RUN:-$(command -v umu-run || true)}
 EXE=$CLIENT_DIR/Client64/WildStar64.exe
 [ -f "$EXE" ] || { echo "not found: $EXE (set WILDSTAR_CLIENT_DIR to the folder that holds Client64/)" >&2; exit 1; }
 
+# The game itself (Wildstar.exe) is a 32-bit program, so Proton needs the 32-bit system libraries
+# and a 32-bit Vulkan driver on the host. Without them the launcher window still draws, then the
+# client dies right after the user agreement ("Fatal error (6): Logging threads").
+if [ ! -e /lib/ld-linux.so.2 ] && [ ! -e /lib32/ld-linux.so.2 ] && [ -z "${WILDSTAR_SKIP_32BIT_CHECK:-}" ]; then
+  echo "warning: no 32-bit loader (ld-linux.so.2) on this system; the game is 32-bit and will crash" >&2
+  echo "after the user agreement. Install the 32-bit libraries and Vulkan driver (see" >&2
+  echo "docs/community/linux-client.md, 'The 32-bit libraries'). Set WILDSTAR_SKIP_32BIT_CHECK=1 to go on." >&2
+  exit 1
+fi
+
 export WINEPREFIX=${WILDSTAR_PREFIX:-$HOME/.local/share/bezgelor/prefix}
 LOG_DIR=${WILDSTAR_LOG_DIR:-$HOME/.local/share/bezgelor/logs}
 mkdir -p "$WINEPREFIX" "$LOG_DIR"   # umu fills the prefix on first run
 
 export GAMEID=${GAMEID:-umu-default}
 export PROTONPATH=${PROTONPATH:-GE-Proton}
-export PROTON_LOG=1 PROTON_LOG_DIR=$LOG_DIR
+export PROTON_LOG=${PROTON_LOG:-0} PROTON_LOG_DIR=$LOG_DIR
 [ -z "${DXVK_HUD:-}" ] || export DXVK_HUD
 
 cd "$CLIENT_DIR/Client64"
