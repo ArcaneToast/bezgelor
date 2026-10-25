@@ -31,6 +31,8 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
   @small_bag 12_046
   @large_bag 29_207
   @filler 81_889
+  # The Loftite Railgun, the item "Up, Up, and Away" (3769) supplies on accept.
+  @railgun 6938
 
   setup_all do
     {:ok, _} =
@@ -173,6 +175,11 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
   defp ops(packets), do: Enum.map(packets, &elem(&1, 0))
 
+  defp distance({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt(:math.pow(ax - bx, 2) + :math.pow(ay - by, 2) + :math.pow(az - bz, 2))
+
+  defp now, do: rem(System.monotonic_time(:millisecond), 0xFFFFFFFF)
+
   defp show(label, lines), do: IO.puts("RETEST #{label}: " <> inspect(lines, limit: :infinity))
 
   defp bag(character), do: Stored.get_items(character.id, :bag)
@@ -204,10 +211,9 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
     # Setup 1: both bags in the bags, then the large one into the first bag slot.
     {client, lines, _} = slash(client, "item add #{@large_bag}")
-    show("c add large", lines)
-    assert ["Added item #{@large_bag} x1."] == lines
+    assert lines == ["Added item #{@large_bag} x1."]
     {client, lines, _} = slash(client, "item add #{@small_bag}")
-    assert ["Added item #{@small_bag} x1."] == lines
+    assert lines == ["Added item #{@small_bag} x1."]
     assert capacity(c) == 16
 
     {client, packets} = move(client, {1, slot_of(c, @large_bag)}, {0, 17})
@@ -216,7 +222,7 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
     # Setup 2: 3 bag slots left free (the small bag is one of the full ones).
     {client, lines, _} = slash(client, "item fill 3")
-    show("c fill 3", lines)
+    assert lines == [filled(19, 3)]
     assert free(c) == 3
 
     # Outcome 2, does not fit: 7 - 3 = 4 slots would have to be free.
@@ -228,9 +234,9 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     # Outcome 1, fits: clear the filler, fill again leaving 4 free, put one item in the last
     # slot of the large bag (it has to move when the bag shrinks), swap.
     {client, lines, _} = slash(client, "item clear-filler")
-    show("c clear", lines)
+    assert lines == ["Removed 19 Failed Craft (item 81889). Free bag slots: 22."]
     {client, lines, _} = slash(client, "item fill 4")
-    show("c fill 4", lines)
+    assert lines == [filled(18, 4)]
     assert free(c) == 4
     last = capacity(c) - 1
     low = bag(c) |> Enum.find(&(&1.item_id == @filler)) |> Map.fetch!(:slot)
@@ -261,18 +267,24 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     client = enter(port, p)
 
     {client, lines, _} = slash(client, "quest setup 3915 reset level 10 go", 2_500)
-    show("a setup", lines)
+
+    assert lines == [
+             "You have no trace of 'A Freebot Puzzle' (quest 3915) to reset.",
+             "Raising your level to 10 (it is never lowered).",
+             "To Helix's Head (Algoroc, Gallow Fields), who gives 'A Freebot Puzzle'"
+           ]
+
     {client, lines, _} = slash(client, "item fill")
-    show("a fill", lines)
+    assert lines == [filled(16, 0)]
     assert free(c) == 0
 
     {client, lines, packets} = accept(client, 3915)
-    show("a accept", lines)
-    show("a accept ops", ops(packets))
 
-    assert "Your bags are full. Free a slot for each item the quest gives, then try again." in lines
+    assert lines == [
+             "Your bags are full. Free a slot for each item the quest gives, then try again."
+           ]
 
-    assert :server_generic_error in ops(packets)
+    assert ops(packets) == [:server_generic_error, :server_chat]
     refute Quests.has_completed?(c.id, 3915)
     assert Quests.get_quest(c.id, 3915) == nil
     TestClient.close(client)
@@ -286,15 +298,60 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     client = enter(port, p)
 
     {client, lines, _} = slash(client, "quest setup 5284 reset level 8 go", 2_500)
-    show("b setup", lines)
 
-    {client, lines, packets} = accept(client, 5284)
-    show("b accept", lines)
-    show("b accept ops", ops(packets))
+    assert lines == [
+             "You have no trace of 'Mining Opportunity' (quest 5284) to reset.",
+             "Raising your level to 8 (it is never lowered).",
+             "To \"Loftite\" Pike (Algoroc, Demonclaw Pass), who gives 'Mining Opportunity'"
+           ]
 
-    {client, lines2, _} = slash(client, "why quest 5284")
-    show("b why", lines2)
+    {client, lines, _packets} = accept(client, 5284)
+    assert lines == ["You cannot take this quest yet: not while a certain event is running."]
+
+    # The same words from /c why, which is how a tester sees what is left to do.
+    {client, lines, _} = slash(client, "why quest 5284")
+
+    assert lines == [
+             "You do not have 'Mining Opportunity', and you cannot take it yet because:",
+             "- not while a certain event is running",
+             "Where to go: \"Loftite\" Pike (Algoroc, Demonclaw Pass), who gives the quest.",
+             "Type /c bug to report a problem with it."
+           ]
+
+    # The quest has no prerequisite quest: its one prerequisite is a public event (49, Pikefall
+    # Expedition, in Algoroc).
+    {:ok, info} = BezgelorWorld.Quest.Info.get(5284)
+    assert info.prerequisite_quests == []
+    assert BezgelorWorld.Quest.Info.field(info, :prerequisiteId) == 7127
     assert Quests.get_quest(c.id, 5284) == nil
+    TestClient.close(client)
+  end
+
+  test "refusal for a missing quest: 4541 after 4609 handed in and then reset", %{port: port} do
+    p = player(level: 5)
+    c = p.character
+    client = enter(port, p)
+
+    {client, lines, _} = slash(client, "quest add 4609")
+    show("b2 add", lines)
+    {client, lines, _} = slash(client, "quest complete 4609")
+    show("b2 complete", lines)
+    {client, lines, _} = slash(client, "quest finish 4609")
+    show("b2 finish", lines)
+    assert Quests.has_completed?(c.id, 4609)
+    {client, lines, _} = slash(client, "quest reset 4609")
+    show("b2 reset", lines)
+    refute Quests.has_completed?(c.id, 4609)
+
+    {client, lines, _} = slash(client, "quest setup 4541 reset level go", 2_500)
+    show("b2 setup", lines)
+    {client, lines, _packets} = accept(client, 4541)
+    show("b2 accept", lines)
+
+    assert lines == [
+             "You cannot take this quest yet: finish 'The Loftite Hunt Begins' first."
+           ]
+
     TestClient.close(client)
   end
 
@@ -306,43 +363,81 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
     client = enter(port, p)
 
     {client, lines, _} = slash(client, "item fill")
+    assert lines == [filled(16, 0)]
     assert free(c) == 0
-    show("f fill", lines)
 
     {client, lines, _} = slash(client, "quest setup 3769 reset level 8 add go", 2_500)
-    show("f setup", lines)
+
+    assert lines == [
+             "You have no trace of 'Up, Up, and Away' (quest 3769) to reset.",
+             "Raising your level to 8 (it is never lowered).",
+             "Gave you 'Up, Up, and Away' (quest 3769).",
+             "To Mercenary Grimdred (Algoroc, The Crystal Shards), who gives 'Up, Up, and Away'"
+           ]
+
     assert Quests.get_quest(c.id, 3769)
-    assert count(c, 6938) == 0
+    assert count(c, @railgun) == 0
 
     {client, lines, _} = slash(client, "item clear-filler", 2_500)
-    show("f clear", lines)
+    assert lines == ["Removed 16 Failed Craft (item 81889). Free bag slots: 16."]
+    assert wait_until_count(c, @railgun, 1)
+    TestClient.close(client)
+  end
 
-    deadline = System.monotonic_time(:millisecond) + 5_000
+  test "supplied item: 3769 with full bags, room made by deleting one item", %{port: port} do
+    p = player([])
+    c = p.character
+    client = enter(port, p)
 
-    wait = fn wait ->
-      cond do
-        count(c, 6938) == 1 -> :ok
-        System.monotonic_time(:millisecond) > deadline -> :timeout
-        true -> Process.sleep(100) && wait.(wait)
-      end
-    end
+    {client, _lines, _} = slash(client, "item fill")
+    {client, _lines, _} = slash(client, "quest setup 3769 reset level 8 add", 2_000)
+    assert count(c, @railgun) == 0
 
-    assert wait.(wait) == :ok
+    # The player deletes the item in the first slot (ClientItemDelete).
+    client = TestClient.send_packet(client, :client_item_delete, Wire.item_delete({1, 0}))
+    assert wait_until_count(c, @railgun, 1)
+    assert free(c) == 0
     TestClient.close(client)
   end
 
   # -- (d) Support Training: Tanking, both factions --------------------------------------------
 
-  test "setup of the Tanking teleporter quests, Exile 10070 and Dominion 10037", %{port: port} do
+  test "Exile Tanking: 10070 set up, accepted from M.A.C., the Tremor Ridge teleporter takes the player in",
+       %{port: port} do
     p = player(class: 1)
     client = enter(port, p)
     {client, lines, _} = slash(client, "quest setup 10070 reset level 10 go", 2_500)
-    show("d exile setup", lines)
+
+    assert lines == [
+             "You have no trace of 'Support Training: Tanking' (quest 10070) to reset.",
+             "Raising your level to 10 (it is never lowered).",
+             "To M.A.C. (Algoroc, Tremor Ridge), who gives 'Support Training: Tanking'"
+           ]
+
     guid = BezgelorCore.EntityId.player(p.character.id)
     {:ok, entity} = Instance.get_entity({51, 1}, guid)
-    IO.puts("RETEST d exile position: #{inspect(entity.position)}")
-    TestClient.close(client)
+    pad = {3727.801, -1022.485, -4638.762}
+    assert distance(entity.position, pad) < 12
 
+    # M.A.C. gives the quest in view of the teleporters; stepping onto the Tanking one (71124)
+    # takes the player into the room (WorldZone 4819) and credits the first step.
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(0, 13))
+    client = TestClient.send_packet(client, :client_quest_accept, Wire.quest_accept(10_070))
+    {client, state} = TestClient.expect(client, :server_quest_state_change)
+    assert Wire.quest_state(state) == {10_070, 1}
+    client = TestClient.clear(client)
+    client = TestClient.send_packet(client, :client_entity_command, Wire.move(now(), pad))
+    {client, <<low, high, _::binary>>} = TestClient.expect(client, :server_change_world, 30_000)
+    assert Bitwise.band(low + high * 256, 0x7FFF) == 3406
+    client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 60_000)
+    client = TestClient.send_packet(client, :client_zone_change, Wire.zone_change(13, 4819))
+    {client, update} = TestClient.expect(client, :server_quest_objective_update, 10_000)
+    assert Wire.objective_update(update) == {10_070, 0, 1}
+    TestClient.close(client)
+  end
+
+  test "Dominion Tanking: 10037 set up beside the Deradune teleporter", %{port: port} do
     d =
       player(
         class: 1,
@@ -354,9 +449,15 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
     client = enter(port, d)
     {client, lines, _} = slash(client, "quest setup 10037 reset level 10 go", 2_500)
-    show("d dominion setup", lines)
+
+    assert lines == [
+             "You have no trace of 'Support Training: Tanking' (quest 10037) to reset.",
+             "Raising your level to 10 (it is never lowered).",
+             "To M.A.C. (Deradune, Bloodfire Village), who gives 'Support Training: Tanking'"
+           ]
+
     {:ok, entity} = Instance.get_entity({22, 1}, BezgelorCore.EntityId.player(d.character.id))
-    IO.puts("RETEST d dominion position: #{inspect(entity.position)}")
+    assert distance(entity.position, {-5629.34, -982.01, -870.08}) < 12
     TestClient.close(client)
   end
 
@@ -374,11 +475,37 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
 
     client = enter(port, p)
     {client, lines, _} = slash(client, "quest setup 6591 reset level 10 add go", 3_000)
-    show("e setup", lines)
+
+    assert lines == [
+             "You have no trace of 'The Face of Justice' (quest 6591) to reset.",
+             "Raising your level to 10 (it is never lowered).",
+             "Gave you 'The Face of Justice' (quest 6591). Skipped: finish 'The Cruel and the Credulous' first.",
+             "To Toric Antevian (Ellevar, Lightreach Mission), who gives 'The Face of Justice'"
+           ]
+
     {client, lines, _} = slash(client, "tp next", 3_000)
-    show("e tp next", lines)
+
+    assert lines == [
+             "To Ellevar for 'The Face of Justice': Find $(creature=30256) in the Larallen Highlands"
+           ]
+
     {client, lines, _} = slash(client, "tp npc 30256", 3_000)
-    show("e tp npc", lines)
+    assert lines == ["To Pyrius Octavian (Ellevar, Lightreach Mission)"]
     TestClient.close(client)
+  end
+
+  # -- helpers ---------------------------------------------------------------------------------
+
+  defp filled(count, free),
+    do:
+      "Filled #{count} bag slots with Failed Craft (item 81889). Free bag slots: #{free}. " <>
+        "/c item clear-filler takes them out again."
+
+  defp wait_until_count(character, item_id, count, tries \\ 50) do
+    cond do
+      count(character, item_id) == count -> true
+      tries == 0 -> false
+      true -> Process.sleep(100) && wait_until_count(character, item_id, count, tries - 1)
+    end
   end
 end
