@@ -155,4 +155,4 @@ Hyprland's headless backend did not work; Xvfb did.)
   server on its command line, the login works, and play had working video, sound and graphics, with no
   stutter noticed.
 * Not verified: a long session, measured frame rates, combat and telegraphs in detail, other GPUs (AMD, NVIDIA),
-  Steam Deck, macOS (open-source Wine and DXVK over MoltenVK only).
+  Steam Deck, macOS (see [macos.md](macos.md), an untested draft).

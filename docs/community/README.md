@@ -43,3 +43,5 @@ have not opened issues or pull requests anywhere ourselves.
   umu-launcher.
 - [steam-deck.md](steam-deck.md): an untested draft for the Steam Deck, with a controller layout and a test
   sheet.
+- [macos.md](macos.md): an untested draft for running your own WildStar client on a Mac (open-source Wine and
+  DXVK first, then CrossOver, then Game Porting Toolkit), with a test sheet.
