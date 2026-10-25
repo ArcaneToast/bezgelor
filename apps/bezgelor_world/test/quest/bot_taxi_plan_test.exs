@@ -46,6 +46,28 @@ defmodule BezgelorWorld.DayOne.TaxiPlanTest do
     assert nil == Taxis.plan(Enum.take(@nodes, 2), [hd(@routes)], @vendors, {10.0, 0.0, 0.0}, {2500.0, 0.0, 0.0})
   end
 
+  test "decide/6 says why it walks" do
+    from = {10.0, 0.0, 0.0}
+    far = {4000.0, 0.0, 10.0}
+
+    assert {:walk, :no_unlocked_nodes, _} = Taxis.decide([], @routes, @vendors, from, far)
+
+    assert {:walk, :no_vendor_in_reach, _} =
+             Taxis.decide(@nodes, @routes, [%{node: 1, creature: 5, position: {1000.0, 0.0, 0.0}}], from, far)
+
+    assert {:walk, :no_route, _} = Taxis.decide(@nodes, [], @vendors, from, far)
+
+    assert {:walk, :no_node_near_target, %{reachable: 1}} =
+             Taxis.decide(Enum.take(@nodes, 2), [hd(@routes)], @vendors, from, {2500.0, 0.0, 0.0})
+
+    # Node 2 is 300 units on: a 390 m flight (13 s, with the 12 s overhead) saves about 5 s over the walk.
+    short_nodes = [%{id: 1, position: {0.0, 0.0, 0.0}}, %{id: 2, position: {300.0, 0.0, 0.0}}]
+    near = {305.0, 0.0, 0.0}
+    assert {:walk, :margin, %{est_s: _, direct_s: _}} = Taxis.decide(short_nodes, [hd(@routes)], @vendors, from, near)
+
+    assert {:flight, %{destination: 3}} = Taxis.decide(@nodes, @routes, @vendors, from, far)
+  end
+
   test "routes are followed in one direction only" do
     # Routes 2 -> 1 and 3 -> 2 lead back from a vendor at node 1: none is used from there.
     routes = [%{id: 20, from: 2, to: 1}, %{id: 21, from: 3, to: 2}]

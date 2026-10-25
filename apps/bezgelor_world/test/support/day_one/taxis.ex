@@ -38,39 +38,82 @@ defmodule BezgelorWorld.DayOne.Taxis do
   Returns `%{origin, vendor_creature, vendor_position, route_ids, destination, walk_s, flight_s, est_s, direct_s}`.
   """
   def plan(nodes, routes, vendors, from, target, opts \\ []) do
+    case decide(nodes, routes, vendors, from, target, opts) do
+      {:flight, plan} -> plan
+      {:walk, _reason, _info} -> nil
+    end
+  end
+
+  @doc """
+  The decision for a trip from `from` to `target`: `{:flight, plan}` with the flight that saves the most
+  time, or `{:walk, reason, info}` with why there is none:
+
+    * `:no_unlocked_nodes` - no taxi node of the world is unlocked for the character;
+    * `:no_vendor_in_reach` - no vendor of an unlocked node within `@max_leg_m` of the start;
+    * `:no_route` - the vendors in reach have no route to another unlocked node;
+    * `:no_node_near_target` - the reachable nodes are all more than `@max_leg_m` from the target;
+    * `:margin` - the best flight saves less than `@margin_s` (`info` has its estimate and the walk).
+
+  `nodes` are the unlocked nodes of the world (`%{id, position}`), `routes` the TaxiRoute hops
+  (`%{id, from, to}`), `vendors` the spawned taxi vendors (`%{node, creature, position}`).
+  Options: `:walk_mps`, `:flight_mps`.
+  """
+  def decide(nodes, routes, vendors, from, target, opts \\ []) do
     walk = Keyword.get(opts, :walk_mps, @default_walk_mps)
     flight = Keyword.get(opts, :flight_mps, @default_flight_mps)
     by_id = Map.new(nodes, &{&1.id, &1})
     edges = routes |> Enum.filter(&(Map.has_key?(by_id, &1.from) and Map.has_key?(by_id, &1.to))) |> Enum.group_by(& &1.from)
     direct_s = distance(from, target) / walk
 
-    candidates =
-      vendors
-      |> Enum.filter(&(Map.has_key?(by_id, &1.node) and distance(from, &1.position) <= @max_leg_m))
-      |> Enum.flat_map(fn v ->
-        for {dest, {route_ids, flight_m}} <- reach(edges, by_id, v.node),
-            route_ids != [],
-            distance(by_id[dest].position, target) <= @max_leg_m do
-          walk_s = distance(from, v.position) / walk + distance(by_id[dest].position, target) / walk
-          flight_s = flight_m / flight
+    in_reach = Enum.filter(vendors, &(Map.has_key?(by_id, &1.node) and distance(from, &1.position) <= @max_leg_m))
 
-          %{
-            origin: v.node,
-            vendor_creature: v.creature,
-            vendor_position: v.position,
-            route_ids: route_ids,
-            destination: dest,
-            walk_s: walk_s,
-            flight_s: flight_s,
-            est_s: walk_s + @overhead_s + flight_s,
-            direct_s: direct_s
-          }
+    reached =
+      for v <- in_reach,
+          {dest, {route_ids, flight_m}} <- reach(edges, by_id, v.node),
+          route_ids != [],
+          do: {v, dest, route_ids, flight_m}
+
+    cond do
+      nodes == [] ->
+        {:walk, :no_unlocked_nodes, %{}}
+
+      in_reach == [] ->
+        {:walk, :no_vendor_in_reach, %{vendors: length(vendors)}}
+
+      reached == [] ->
+        {:walk, :no_route, %{vendors_in_reach: length(in_reach)}}
+
+      true ->
+        candidates =
+          for {v, dest, route_ids, flight_m} <- reached,
+              distance(by_id[dest].position, target) <= @max_leg_m do
+            walk_s = distance(from, v.position) / walk + distance(by_id[dest].position, target) / walk
+            flight_s = flight_m / flight
+
+            %{
+              origin: v.node,
+              vendor_creature: v.creature,
+              vendor_position: v.position,
+              route_ids: route_ids,
+              destination: dest,
+              walk_s: walk_s,
+              flight_s: flight_s,
+              est_s: walk_s + @overhead_s + flight_s,
+              direct_s: direct_s
+            }
+          end
+
+        case candidates do
+          [] ->
+            {:walk, :no_node_near_target, %{reachable: length(reached)}}
+
+          _ ->
+            best = Enum.min_by(candidates, & &1.est_s)
+
+            if direct_s - best.est_s >= @margin_s,
+              do: {:flight, best},
+              else: {:walk, :margin, %{est_s: round(best.est_s), direct_s: round(direct_s)}}
         end
-      end)
-
-    case Enum.min_by(candidates, & &1.est_s, fn -> nil end) do
-      %{est_s: est} = best when direct_s - est >= @margin_s -> best
-      _ -> nil
     end
   end
 
@@ -98,8 +141,8 @@ defmodule BezgelorWorld.DayOne.Taxis do
   end
 
   @doc """
-  The flight for a trip in `world_id` by a character of `level` and `faction` (see `plan/6`), read from
-  the tables, or nil.
+  The decision (see `decide/6`) for a trip in `world_id` by a character of `level` and `faction`, read
+  from the tables.
   """
   def trip(world_id, level, faction, from, target, opts \\ []) do
     static = static(world_id)
@@ -113,7 +156,7 @@ defmodule BezgelorWorld.DayOne.Taxis do
 
     unlocked = MapSet.new(nodes, & &1.id)
     vendors = Enum.filter(static.vendors, &MapSet.member?(unlocked, &1.node))
-    plan(nodes, static.routes, vendors, from, target, opts)
+    decide(nodes, static.routes, vendors, from, target, opts)
   end
 
   # The world's nodes, routes and vendors (the rows do not change within a run): cached.

@@ -54,7 +54,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # target, and not again in one journey (door_candidates); open objectives of a quest are worked
   # nearest first, and quests of one level nearest first (nearest_first); no walk to a point the bot
   # already stands within reach of (near).
-  @revision 11
+  # 12: every taxi decision is counted by its reason (taxi_no_<reason>) and the trips of 50 m or more
+  # are noted with the reason and its numbers (taxi_notes, at most 80); the play is revision 11's.
+  @revision 12
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -1165,9 +1167,27 @@ defmodule BezgelorWorld.DayOne.Bot do
       now_ms() < s.taxi_off_until -> s
       true ->
         case Taxis.trip(s.world, current_level(s), faction, s.position, position) do
-          nil -> s
-          plan -> fly(s, world, position, plan)
+          {:flight, plan} -> fly(s, world, position, plan)
+          {:walk, reason, info} -> taxi_declined(s, position, reason, info)
         end
+    end
+  end
+
+  # Why a flight was not taken counts as taxi_no_<reason>. The trips of 50 m or more are noted, the first
+  # 80 of them (taxi_notes), with the reason and its numbers, so a run shows where a flight would have helped.
+  defp taxi_declined(s, position, reason, info) do
+    s = %{s | report: Report.count(s.report, String.to_atom("taxi_no_#{reason}"))}
+    metres = Knowledge.distance(s.position, position)
+
+    if metres >= 50.0 and Map.get(s.report.counters, :taxi_notes, 0) < 80 do
+      s = %{s | report: Report.count(s.report, :taxi_notes)}
+
+      note(
+        s,
+        "taxi: walk (#{reason} #{inspect(info)}) #{round(metres)} m from #{inspect(round_pos(s.position))} to #{inspect(round_pos(position))}"
+      )
+    else
+      s
     end
   end
 
