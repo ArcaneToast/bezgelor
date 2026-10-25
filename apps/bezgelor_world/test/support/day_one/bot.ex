@@ -47,7 +47,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   # healer's tier-1 heal first on the bar from level 6; bags give up quality 3+ non-gear, then
   # non-upgrade gear, then finished-quest items, and a refused turn-in retried once; holdout rests
   # between waves.
-  @revision 9
+  # 10: metres walked, per quest and per level, with the straight-line distance of each waypoint
+  # (metres_walked, metres_straight, walk in the report); the play is revision 9's.
+  @revision 10
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -84,6 +86,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             position: {0.0, 0.0, 0.0},
             # When the last step sent is walked off (monotonic ms): the next waits for it (`pay_for_step`).
             step_due_ms: nil,
+            # The quest the bot is working on in this step (its walks count towards it), or nil.
+            walk_quest: nil,
             seq: 1,
             started_ms: 0,
             deadline_ms: 0,
@@ -1029,7 +1033,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp move_to(s, position, face \\ nil) do
     turning = position == s.position
     s = adopt_server_position(s)
-    walk(s, if(turning, do: s.position, else: position), face, 0)
+    target = if(turning, do: s.position, else: position)
+    # The waypoint's straight-line distance (the steps are counted in walk_steps).
+    s = %{s | report: Report.walk(s.report, s.walk_quest, s.level, 0.0, Knowledge.distance(s.position, target))}
+    walk(s, target, face, 0)
   end
 
   # Milliseconds between steps, and the share of the allowed run speed a step covers. The check fills
@@ -1065,7 +1072,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = pay_for_step(s, at)
     time = rem(now_ms() - s.started_ms, 4_000_000_000)
     s = send_msg(s, :client_entity_command, Wire.move(time, at, yaw))
-    s = %{s | position: at}
+    step_m = Knowledge.distance(s.position, at)
+    s = %{s | position: at, report: Report.walk(s.report, s.walk_quest, s.level, step_m, 0.0)}
 
     if i == n do
       s
@@ -1283,10 +1291,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = if s.config.mode == :fast, do: fast_catch_up(s, log), else: s
     s = skip_group_quests(s, log)
 
+    # The walks of this step count towards the quest it is about (Report.walk).
+    s = %{s | walk_quest: nil}
+
     cond do
-      (q = turn_in_candidate(s, log)) != nil -> {:ok, turn_in(s, q)}
-      (q = work_candidate(s, log)) != nil -> {:ok, work_on(s, q, log)}
-      (offer = accept_candidate(s, log)) != nil -> {:ok, accept(s, offer)}
+      (q = turn_in_candidate(s, log)) != nil -> {:ok, turn_in(%{s | walk_quest: q.id}, q)}
+      (q = work_candidate(s, log)) != nil -> {:ok, work_on(%{s | walk_quest: q.id}, q, log)}
+      (offer = accept_candidate(s, log)) != nil -> {:ok, accept(%{s | walk_quest: elem(offer, 0)}, offer)}
       true -> move_on(s, log)
     end
   end

@@ -19,6 +19,8 @@ defmodule BezgelorWorld.DayOne.Report do
             quests: %{},
             blockers: [],
             counters: %{},
+            # Walking, by quest (nil: none) and by level: %{key => {metres, straight_m}} (see `walk/5`).
+            walk: %{quests: %{}, levels: %{}},
             worlds: [],
             notes: [],
             content: [],
@@ -38,6 +40,27 @@ defmodule BezgelorWorld.DayOne.Report do
 
   @doc "Count something (kills, deaths, loot_items, ...)."
   def count(report, key, n \\ 1), do: update_in(report.counters, &Map.update(&1, key, n, fn v -> v + n end))
+
+  @doc """
+  Walking: `metres` the bot walked in steps, and `straight` the straight-line distance of the waypoint it was
+  walking to (both in metres). The totals go to the counters `metres_walked` and `metres_straight`; the
+  per-quest (`quest_id`, nil when none) and per-level figures go to `walk`, so the report shows the
+  route-length to straight-line ratio where the distance goes.
+  """
+  def walk(report, quest_id, level, metres, straight) do
+    report
+    |> count(:metres_walked, metres)
+    |> count(:metres_straight, straight)
+    |> then(fn r ->
+      walk = r.walk
+      walk = %{walk | quests: add_walk(walk.quests, quest_id, metres, straight)}
+      %{r | walk: %{walk | levels: add_walk(walk.levels, level, metres, straight)}}
+    end)
+  end
+
+  defp add_walk(map, key, metres, straight) do
+    Map.update(map, key, {metres, straight}, fn {m, st} -> {m + metres, st + straight} end)
+  end
 
   @doc "A fight record (see `Bot.fight_record`)."
   def fight(report, record), do: %{report | fights: [record | report.fights]}
@@ -134,6 +157,7 @@ defmodule BezgelorWorld.DayOne.Report do
       quests |> Map.values() |> Enum.sort_by(&(&1[:accepted_ms] || &1[:completed_ms] || 0)) |> Enum.map(&clean/1)
     end)
     |> Map.update!(:fights, &Enum.reverse/1)
+    |> Map.update!(:walk, &walk_out/1)
     |> Map.update!(:damage, fn m ->
       m
       |> Enum.map(fn {{dir, kind, spell4}, {n, total, crits}} ->
@@ -144,6 +168,22 @@ defmodule BezgelorWorld.DayOne.Report do
     |> Map.update!(:blockers, fn blockers -> Enum.map(blockers, &(&1 |> Map.delete(:key) |> clean())) end)
     |> clean()
   end
+
+  # Walking as lists, most metres first: %{metres, straight_m, ratio} per quest (`quest`, nil for none) and per level.
+  defp walk_out(%{quests: quests, levels: levels}) do
+    rows = fn map, key ->
+      map
+      |> Enum.map(fn {k, {m, st}} ->
+        %{key => k, metres: round1(m), straight_m: round1(st), ratio: ratio(m, st)}
+      end)
+      |> Enum.sort_by(&(-&1.metres))
+    end
+
+    %{quests: rows.(quests, :quest), levels: rows.(levels, :level)}
+  end
+
+  defp ratio(_m, st) when st <= 0, do: nil
+  defp ratio(m, st), do: Float.round(m / st, 2)
 
   defp clean(%{__struct__: _} = s), do: s |> Map.from_struct() |> clean()
   defp clean(map) when is_map(map), do: Map.new(map, fn {k, v} -> {to_string(k), clean(v)} end)
@@ -174,6 +214,10 @@ defmodule BezgelorWorld.DayOne.Report do
     |---|---|
     #{Enum.map_join(report.levels, "\n", &"| #{&1.level} | #{&1.at_s} |")}
 
+    ## Walking
+
+    #{walk_md(report)}
+
     ## Worlds
 
     #{Enum.map_join(report.worlds, "\n", &"- world #{&1.world_id} at #{&1.at_s} s (level #{&1.level})")}
@@ -203,6 +247,41 @@ defmodule BezgelorWorld.DayOne.Report do
     #{content_md(report.content)}
     """
   end
+
+  defp walk_md(report) do
+    m = report.counters[:metres_walked] || 0
+    st = report.counters[:metres_straight] || 0
+
+    levels =
+      Enum.map_join(report.walk.levels, "\n", fn {level, {lm, lst}} ->
+        "| #{level} | #{round1(lm)} | #{round1(lst)} | #{ratio_s(lm, lst)} |"
+      end)
+
+    quests =
+      report.walk.quests
+      |> Enum.sort_by(fn {_q, {qm, _}} -> -qm end)
+      |> Enum.take(25)
+      |> Enum.map_join("\n", fn {q, {qm, qst}} ->
+        "| #{q || "none"} | #{round1(qm)} | #{round1(qst)} | #{ratio_s(qm, qst)} |"
+      end)
+
+    """
+    Metres walked #{round1(m)}; straight-line distance between the waypoints #{round1(st)}; ratio #{ratio_s(m, st)}.
+
+    | Level | Metres walked | Straight-line (m) | Ratio |
+    |---|---|---|---|
+    #{levels}
+
+    Busiest quests (by metres walked; nil is no quest):
+
+    | Quest | Metres walked | Straight-line (m) | Ratio |
+    |---|---|---|---|
+    #{quests}
+    """
+  end
+
+  defp ratio_s(_m, st) when st <= 0, do: "-"
+  defp ratio_s(m, st), do: Float.round(m / st, 2) |> to_string()
 
   defp content_md([]), do: "(not computed)"
 
