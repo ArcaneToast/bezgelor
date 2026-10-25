@@ -121,14 +121,14 @@ The latest round of the current bot, class against class.
 |---:|---|---|---|---:|---:|
 | 1 | Esper | not run yet | stopped at 12 | 16 | 114 |
 | 2 | Medic | stopped at 12 | stopped at 12 | 25 | 269 |
-| 3 | Stalker | stopped at 11 | stopped at 12 | 32 | 242 |
+| 3 | Stalker | stopped at 11 | stopped at 12 | 31 | 240 |
 | 4 | Warrior | stopped at 11 | stopped at 11 | 42 | 220 |
 | 5 | Engineer | stopped at 10 | stopped at 12 | 47 | 208 |
 | 6 | Spellslinger | stopped at 10 | stopped at 10 | 76 | 196 |
 
 ### Awards
 
-* **Most kills:** Stalker (Dominion), 291 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9.md)
+* **Most kills:** Stalker (Dominion), 292 kills. [report](test-reports/day-one-stalker-strict-2026-10-24-dominion-human-4h-bot9b.md)
 * **Quest machine:** Medic (Exile), 138 quests completed. [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md)
 * **Hardest hitter:** Engineer (Dominion), Pulse Blast - Damage, 182024 damage. [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md)
 * **Healer of the round:** Esper (Dominion), 20611 healing done. [report](test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md)
@@ -142,7 +142,7 @@ The best critical-hit rate was Esper, at 8% of 2242 hits.
 Eldan Protector won the most fights against the bots, 7 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 19 min (Spellslinger, Exile).
 The fastest level-up was Stalker (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1249 quests completed, 2292 creatures killed, 44.1 h played.
+Across these runs: 1247 quests completed, 2293 creatures killed, 44.1 h played.
 
 ## Levels 15–30
 
