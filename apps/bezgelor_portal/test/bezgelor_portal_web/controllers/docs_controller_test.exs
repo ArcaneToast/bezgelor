@@ -164,7 +164,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "Notes in progress"
     assert html =~ ~s(href="/community/docs/testing-status")
     assert html =~ ~s(href="/help/release-notes")
-    assert html =~ ~s(class="game-command")  or html =~ "game-command"
+    assert html =~ "game-command"
 
     for anchor <- ~w(what-the-automated-players-found-2026-10-25
                      from-one-long-run-to-coverage-2026-10-25
