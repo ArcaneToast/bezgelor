@@ -6,31 +6,31 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 32 | 98 | 152 | 4.0 h |
+| Exile | 2 | 0 | — | 60 | 212 | 342 | 8.0 h |
 | Dominion | 1 | 0 | — | 15 | 110 | 264 | 4.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 7 s |
-| 4 | 11 min | 15 min |
-| 5 | 59 min | 46 min |
-| 6 | 1 h 27 min | 1 h 11 min |
-| 7 | 1 h 50 min | 1 h 25 min |
-| 8 | 2 h 23 min | 1 h 50 min |
-| 9 | 2 h 59 min | 2 h 20 min |
-| 10 | 3 h 40 min | 2 h 40 min |
-| 11 | — | 3 h 4 min |
+| 3 | 8 s | 7 s |
+| 4 | 10 min | 15 min |
+| 5 | 37 min | 46 min |
+| 6 | 1 h 13 min | 1 h 11 min |
+| 7 | 1 h 35 min | 1 h 25 min |
+| 8 | 2 h 16 min | 1 h 50 min |
+| 9 | 2 h 48 min | 2 h 20 min |
+| 10 | 3 h 20 min | 2 h 40 min |
+| 11 | 3 h 48 min | 3 h 4 min |
 | 12 | — | 4 h |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 6 times (Shellshock!, Support Training: Tanking, Preyfinder's Demise). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Turn in refused: 2 times (Fiery Distraction, A Fiery Escape). Accept refused: 1 time (Mining Opportunity). Event not finished: 1 time. Holdout not started: 1 time. No spawn: 1 time.
+**Exile.** An objective would not count: 5 times (Shellshock!, Support Training: Tanking, Tremor Ridge Kidnappings). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Turn in refused: 2 times (Fiery Distraction, A Fiery Escape). Accept refused: 1 time (Mining Opportunity).
 
 **Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, The Face of Justice). Equip refused: 1 time. Event not started: 1 time. Turn in refused: 1 time (Tamolo's Necromojo).
 
@@ -40,11 +40,13 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2536 | 5% | 166955 |
-| Electrocute | damage | 506 | 5% | 27811 |
-| Particle Ejector | damage | 191 | 4% | 9194 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 3% | 5424 |
-| Hyper Wave | damage | 2 | 0% | 81 |
+| Pulse Blast - Damage | damage | 2561 | 5% | 154670 |
+| Electrocute | damage | 724 | 6% | 42416 |
+| Pulse Blast - Damage | damage | 240 | 6% | 25465 |
+| Particle Ejector | damage | 403 | 6% | 23691 |
+| Flak Cannon - Damage | damage | 227 | 5% | 8230 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 3% | 4907 |
+| Hyper Wave | damage | 33 | 12% | 2284 |
 
 **Dominion**
 
@@ -61,6 +63,7 @@ Totals across 2 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 11 | 11 | 28 | 114 | 12 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 32 | 98 | 16 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 15 | 110 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9.md) |
 | 2026-10-23 | bot 6 | 33a035f8 | Exile | human | strict | 4 h | stopped at level 13 | 13 | 32 | 169 | 10 | [report](../test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
@@ -89,6 +92,15 @@ Totals across 2 runs of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | Mining Opportunity | 2 |
+| no live target | quest 3770 | 2 |
+| an objective would not count | Finish Him! | 2 |
+| an objective would not count | Moodoo Voodoo | 2 |
+| an objective would not count | Shellshock! | 2 |
+| an objective would not count | Support Training: Tanking | 2 |
+| turn in refused | A Fiery Escape | 2 |
+| turn in refused | Fiery Distraction | 2 |
 
 [All classes and their leaderboards](../levelling.md)

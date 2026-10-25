@@ -122,7 +122,7 @@ The latest round of the current bot, class against class.
 | 1 | Medic | stopped at 12 | stopped at 12 | 24 | 273 |
 | 2 | Stalker | stopped at 11 | stopped at 12 | 31 | 240 |
 | 3 | Esper | stopped at 11 | stopped at 12 | 42 | 226 |
-| 4 | Engineer | stopped at 10 | stopped at 12 | 47 | 208 |
+| 4 | Engineer | stopped at 11 | stopped at 12 | 43 | 224 |
 | 5 | Warrior | stopped at 10 | stopped at 11 | 65 | 206 |
 | 6 | Spellslinger | stopped at 9 | stopped at 10 | 92 | 174 |
 
@@ -136,13 +136,13 @@ The latest round of the current bot, class against class.
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Pulse Blast - Damage, with 5300 hits.
-The ability that did the most damage in total was Pulse Blast - Damage, with 348979 damage.
+The ability that hit the most times was Pulse Blast - Damage, with 5325 hits.
+The ability that did the most damage in total was Pulse Blast - Damage, with 336694 damage.
 The best critical-hit rate was Stalker, at 8% of 11704 hits.
 Skeech Shaman won the most fights against the bots, 7 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 34 min (Spellslinger, Exile).
-The fastest level-up was Stalker (Exile), from level 3 to 4 in 10 min.
-Across these runs: 1327 quests completed, 2547 creatures killed, 48.1 h played.
+The fastest level-up was Engineer (Exile), from level 3 to 4 in 10 min.
+Across these runs: 1343 quests completed, 2585 creatures killed, 48.1 h played.
 
 ## Levels 15–30
 
@@ -161,7 +161,7 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
