@@ -13,6 +13,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - On the website, commands you type in the game's chat, such as /c bug or /fk, now show with a chat icon and a dotted underline, so they are not mistaken for web addresses.
 - The community section of the website has a new Engineering notes page with short, dated results from the project's engineering and testing work.
 - The tester commands /c quest prep and /c quest setup with prep now complete only earlier quests your character's race, class and faction could have done, so a Cassian is no longer given a quest only Mechari can take.
+- A cone attack, such as a Stalker's Shred, now hits an enemy that stands against your character, as it hits one a step away.
 
 ## 2026-10-25: Store offers, a new server name, and the Linux client
 

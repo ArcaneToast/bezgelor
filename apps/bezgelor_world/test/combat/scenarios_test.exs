@@ -291,8 +291,10 @@ defmodule BezgelorWorld.Combat.ScenariosTest do
     inside = spawn_creature(ctx.world_id, ahead(@pos, yaw, 1.0), health: 100_000)
     hit_radius = Unit.from_creature(creature(ctx.zone, inside)).hit_radius
 
-    # Kick's cone (TelegraphDamage 168): radius 7; a unit counts with half its hit radius.
-    edge = 7.0 + hit_radius / 2
+    # Kick's cone (TelegraphDamage 168): radius 7, which reaches out by the caster's half hit radius
+    # (NexusForever Telegraph.casterHitRadius; a player's is 1.0); a unit counts with half its own.
+    caster_hit_radius = 1.0
+    edge = 7.0 + caster_hit_radius / 2 + hit_radius / 2
     :ok = Instance.update_creature(ctx.zone, inside, &put_in(&1.entity.position, ahead(@pos, yaw, edge - 0.05)))
     outside = spawn_creature(ctx.world_id, ahead(@pos, yaw + 0.3, edge + 0.3), health: 100_000)
 

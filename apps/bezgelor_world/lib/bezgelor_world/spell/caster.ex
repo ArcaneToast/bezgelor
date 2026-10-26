@@ -3379,12 +3379,16 @@ defmodule BezgelorWorld.Spell.Caster do
   """
   @spec telegraphs(map(), map()) :: [BezgelorCore.Telegraph.t()]
   def telegraphs(spell4, unit, target_position \\ nil) do
+    # The caster's own hit radius comes off a cone's start and goes onto its radius
+    # (NexusForever Telegraph.casterHitRadius): a unit against the caster's body is in the cone.
+    opts = [caster_hit_radius: Map.get(unit, :hit_radius) || 0.0]
+
     spell4.id
     |> Store.get_spell4_telegraphs()
     |> Enum.map(fn td ->
       if target_position != nil and Bitwise.band(Map.get(td, :targetTypeFlags) || 0, @telegraph_at_target) != 0,
-        do: BezgelorCore.Telegraph.new(td, target_position, yaw(unit)),
-        else: BezgelorCore.Telegraph.new(td, unit.position, yaw(unit))
+        do: BezgelorCore.Telegraph.new(td, target_position, yaw(unit), opts),
+        else: BezgelorCore.Telegraph.new(td, unit.position, yaw(unit), opts)
     end)
   end
 
