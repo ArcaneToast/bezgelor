@@ -17,6 +17,8 @@ defmodule BezgelorWorld.DayOne.MemSampler do
       their initial call (zone instances, player connections, ...): `{count, mb}`
     * `ets` - the eight largest ETS tables by memory (static game data is in
       these: `BezgelorData` stores, the knowledge caches)
+    * `db` - when `BezgelorWorld.DayOne.DbStats` is attached: queries so far, their total time
+      and the time they waited for the (shared) sandbox connection, in milliseconds
   """
 
   @interval_ms 10_000
@@ -51,7 +53,8 @@ defmodule BezgelorWorld.DayOne.MemSampler do
       beam_mb: Map.new(mem, fn {k, v} -> {k, mb(v)} end),
       procs: total_procs,
       by_module: groups,
-      ets: ets_top()
+      ets: ets_top(),
+      db: BezgelorWorld.DayOne.DbStats.snapshot()
     })
   end
 

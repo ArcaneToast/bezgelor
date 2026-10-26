@@ -1,0 +1,203 @@
+defmodule BezgelorWorld.DayOne.Lanes do
+  @moduledoc """
+  The lanes of a parallel day-one run (`DAY_ONE_PARALLEL=1`, `DAY_ONE_LANES`): reading the list,
+  picking each lane's CharacterCreation row, and running the bots so that no lane can stop another.
+
+  Each lane is prepared one after the other in the calling process (`prepare`: its creation row, its
+  account, its config; fast), then played as its own Task under a `Task.Supervisor` with
+  `Task.Supervisor.async_nolink/2`, so a bot that raises or exits ends that task only, never the test
+  process or the other bots. The playing tasks start `stagger_s` seconds apart (the n-th lane that was
+  prepared waits n times that), so the bots of one pack do not walk into the same first fights.
+
+  A lane that cannot be prepared (no veteran creation row for its class and race, say) or whose bot
+  crashes gets a failure report and progress file of its own, `<dir>/<name>.json`, `.md` and
+  `.progress.json`, with the reason; the launcher splits those files per lane.
+  """
+
+  alias BezgelorWorld.DayOne.Report
+
+  @doc """
+  `faction/class/race[/mode],...` into lane maps (`:faction_name`, `:class_name`, `:race_name`, `:mode`).
+  A lane without a mode takes `default_mode`. `{:error, message}` for an empty list or a malformed entry.
+  """
+  def parse(nil, _default_mode), do: {:error, "DAY_ONE_LANES (faction/class/race[/mode],...) is needed"}
+
+  def parse(text, default_mode) do
+    specs = text |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+
+    parsed =
+      Enum.map(specs, fn spec ->
+        case String.split(spec, "/") do
+          [f, c, r] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: default_mode}}
+          [f, c, r, m] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: m}}
+          _ -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)}"}
+        end
+      end)
+
+    cond do
+      parsed == [] -> {:error, "DAY_ONE_LANES has no lane"}
+      err = Enum.find(parsed, &match?({:error, _}, &1)) -> err
+      true -> {:ok, Enum.map(parsed, fn {:ok, lane} -> lane end)}
+    end
+  end
+
+  @doc "The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`."
+  def name(lane), do: "#{lane.faction_name}-#{lane.race_name}-#{lane.class_name}-#{lane.mode}"
+
+  @doc """
+  The CharacterCreation row for a class, faction and start (sex 0, enabled) of the wanted race, from the
+  table rows (maps with string or atom keys). `{:ok, {creation_id, race_id}}`, or `{:error, message}` when
+  the combination has no row (a Granok stalker has none, for example).
+  """
+  def pick_creation(rows, class, faction, start, wanted_race) do
+    field = fn r, key -> Map.get(r, key) || Map.get(r, String.to_atom(to_string(key))) end
+
+    matching =
+      rows
+      |> Enum.filter(fn r ->
+        field.(r, :classId) == class and field.(r, :factionId) == faction and
+          field.(r, :characterCreationStartEnum) == start and field.(r, :sex) == 0 and field.(r, :enabled) != false
+      end)
+      |> Enum.sort_by(&{field.(&1, :raceId) != wanted_race, field.(&1, :id) || field.(&1, :ID)})
+
+    case matching do
+      [r | _] ->
+        if field.(r, :raceId) == wanted_race do
+          {:ok, {field.(r, :id) || field.(r, :ID), field.(r, :raceId)}}
+        else
+          {:error, "no CharacterCreation row of race #{wanted_race} for class #{class}, faction #{faction}, start #{start}"}
+        end
+
+      [] ->
+        {:error, "no CharacterCreation row for class #{class}, faction #{faction}, start #{start}"}
+    end
+  end
+
+  @doc """
+  Run the lanes. `prepare.(lane)` returns the lane's bot config (or raises, or returns `{:error, message}`);
+  `play.(lane, config)` plays the bot and returns its report. Options: `:dir` (where failure files go),
+  `:stagger_s` (default 20). Returns one map per lane, in order: `%{lane, name, status: :ok | :error,
+  report, error}`.
+  """
+  def run_all(lanes, prepare, play, opts) do
+    dir = Keyword.fetch!(opts, :dir)
+    stagger_ms = round(Keyword.get(opts, :stagger_s, 20) * 1000)
+
+    prepared =
+      for lane <- lanes do
+        case safely(fn -> prepare.(lane) end) do
+          {:error, message} -> {lane, {:error, message}}
+          config when is_map(config) -> {lane, {:ok, config}}
+          other -> {lane, {:error, "prepare returned #{inspect(other)}"}}
+        end
+      end
+
+    {:ok, sup} = Task.Supervisor.start_link()
+
+    {started, _rank} =
+      Enum.map_reduce(prepared, 0, fn
+        {lane, {:ok, config}}, rank ->
+          task =
+            Task.Supervisor.async_nolink(sup, fn ->
+              if rank > 0, do: Process.sleep(rank * stagger_ms)
+              play.(lane, config)
+            end)
+
+          {{lane, config, task}, rank + 1}
+
+        {lane, {:error, message}}, rank ->
+          {{lane, {:error, message}, nil}, rank}
+      end)
+
+    tasks = for {_, _, %Task{} = t} <- started, do: t
+    done = tasks |> Task.yield_many(:infinity) |> Map.new(fn {t, res} -> {t.ref, res} end)
+
+    results =
+      for {lane, config_or_error, task} <- started do
+        name = name(lane)
+
+        case task && Map.get(done, task.ref) do
+          {:ok, report} ->
+            %{lane: lane, name: name, status: :ok, report: report, error: nil}
+
+          {:exit, reason} ->
+            fail(lane, name, dir, "the bot crashed: " <> Exception.format_exit(reason))
+
+          nil when is_nil(task) ->
+            {:error, message} = config_or_error
+            fail(lane, name, dir, message)
+
+          other ->
+            fail(lane, name, dir, "the bot did not finish: #{inspect(other)}")
+        end
+      end
+
+    Supervisor.stop(sup)
+    results
+  end
+
+  defp fail(lane, name, dir, message) do
+    write_failure(lane, Path.join(dir, name), message)
+    %{lane: lane, name: name, status: :error, report: nil, error: message}
+  end
+
+  defp safely(fun) do
+    fun.()
+  rescue
+    e -> {:error, Exception.message(e)}
+  catch
+    kind, reason -> {:error, "#{kind}: #{inspect(reason)}"}
+  end
+
+  @doc """
+  Write the failure files of a lane that could not run: `<base>.json` and `.md` (a report with result
+  `error` and one `lane_failed` blocker) and `<base>.progress.json` (state `error`, the message).
+  """
+  def write_failure(lane, base, message) do
+    config = %{
+      class_name: lane.class_name,
+      faction_name: String.capitalize(lane.faction_name),
+      race_name: lane.race_name,
+      mode: lane.mode,
+      target_level: nil
+    }
+
+    report =
+      Report.new(config)
+      |> Report.blocker(:lane_failed, detail: String.slice(message, 0, 500), logs: [])
+      |> Report.note("lane #{Path.basename(base)} did not run: #{String.slice(message, 0, 500)}")
+      |> Report.finish(:error, 0)
+
+    Report.write(report, base)
+
+    progress = %{
+      class: lane.class_name,
+      faction: config.faction_name,
+      state: "error",
+      error: message,
+      level: nil,
+      elapsed_s: 0,
+      minutes_since_level: 0,
+      deaths: 0,
+      blockers: [%{kind: "lane_failed", quest: nil, objective: nil, count: 1, at_s: 0, detail: String.slice(message, 0, 500)}],
+      notes: [],
+      updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
+    }
+
+    # A bot that crashed after it had written progress keeps its level and deaths; the failure is added to them.
+    path = base <> ".progress.json"
+
+    progress =
+      with {:ok, text} <- File.read(path),
+           {:ok, %{} = old} <- Jason.decode(text) do
+        old
+        |> Map.merge(%{"state" => "error", "error" => message, "updated_at" => progress.updated_at})
+        |> Map.update("blockers", progress.blockers, &(&1 ++ progress.blockers))
+      else
+        _ -> progress
+      end
+
+    File.write!(path, Jason.encode_to_iodata!(progress, pretty: true))
+    :ok
+  end
+end

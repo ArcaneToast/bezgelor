@@ -69,7 +69,14 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       comma list, e.g. `exile/warrior/human,dominion/engineer/human,exile/esper/aurin`) as
       concurrent bots in this one test process, on one server. Each lane writes
       `<faction>-<race>-<class>-<mode>` report and progress files. Off by default; the
-      sequential names and order are unchanged
+      sequential names and order are unchanged. The lanes are isolated
+      (`BezgelorWorld.DayOne.Lanes`): a lane that cannot be created (no veteran creation row for its class
+      and race) or whose bot crashes writes its own failure report and progress file (result `error`)
+      and the other bots go on; each bot's blockers carry only its own server log lines
+      (`BezgelorWorld.DayOne.LogCapture`). The test fails at the end if any lane failed
+    * `DAY_ONE_STAGGER` - with `DAY_ONE_PARALLEL=1`: seconds between the starts of the bots (the n-th lane
+      waits n times this; default 20), so bots that start in one zone do not share the first fights. Each
+      bot's time budget starts when it does
     * `DAY_ONE_MEMLOG` - a file to write memory samples to every 10 s (see
       `BezgelorWorld.DayOne.MemSampler`)
   """
@@ -79,7 +86,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   alias BezgelorCore.TimeScale
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorProtocol.TcpListener
-  alias BezgelorWorld.DayOne.{Bot, Gear, LogCapture, MemSampler, Report}
+  alias BezgelorWorld.DayOne.{Bot, DbStats, Gear, Lanes, LogCapture, MemSampler, Report}
 
   @moduletag :day_one
   @moduletag :database
@@ -148,8 +155,13 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         :ok
 
       path ->
+        DbStats.attach()
         sampler = MemSampler.start(path)
-        on_exit(fn -> Process.exit(sampler, :kill) end)
+
+        on_exit(fn ->
+          Process.exit(sampler, :kill)
+          DbStats.detach()
+        end)
     end
 
     # Characters are created in the configured realm (CharacterCreateHandler).
@@ -205,90 +217,115 @@ defmodule BezgelorWorld.E2E.DayOneTest do
             do: %{class_name: class_name, mode: mode, faction_name: faction_name, race_name: race_name}
       end
 
-    run_lane = fn lane ->
+    # Report and progress files: the sequential names are unchanged; a parallel lane adds its faction and race.
+    file_name = fn lane ->
+      if parallel?, do: Lanes.name(lane), else: "#{lane.class_name}-#{lane.mode}"
+    end
+
+    # prepare: the lane's creation row, account and bot config. It raises (or fails) for a lane that cannot be
+    # created, so a parallel run records that lane's failure and starts the others.
+    prepare = fn lane ->
       %{class_name: class_name, mode: mode} = lane
       faction = Map.fetch!(@factions, lane.faction_name)
       race_name = lane.race_name
       wanted_race = Map.fetch!(@races, race_name)
-      # Report and progress files: the sequential names are unchanged; a parallel lane adds its faction and race.
-      name = if parallel?, do: "#{lane.faction_name}-#{race_name}-#{class_name}-#{mode}", else: "#{class_name}-#{mode}"
+      name = file_name.(lane)
       class = Map.fetch!(@classes, class_name)
-      {creation_id, race} = creation(class, faction, start, wanted_race)
+      {creation_id, race} = creation!(class, faction, start, wanted_race)
 
-        worlds =
-          case System.get_env("DAY_ONE_WORLDS") do
-            nil ->
-              # The Novice start plays the New Player Experience (world 3460) first.
-              npe = if start == 4, do: [3460], else: []
-              Enum.uniq(npe ++ [BezgelorCore.Zone.veteran_start(faction, race).world_id, Map.fetch!(@levelling_worlds, faction)])
-            text -> text |> String.split(",", trim: true) |> Enum.map(&(&1 |> String.trim() |> String.to_integer()))
-          end
+      worlds =
+        case System.get_env("DAY_ONE_WORLDS") do
+          nil ->
+            # The Novice start plays the New Player Experience (world 3460) first.
+            npe = if start == 4, do: [3460], else: []
+            Enum.uniq(npe ++ [BezgelorCore.Zone.veteran_start(faction, race).world_id, Map.fetch!(@levelling_worlds, faction)])
+          text -> text |> String.split(",", trim: true) |> Enum.map(&(&1 |> String.trim() |> String.to_integer()))
+        end
 
-        email = "dayone#{System.unique_integer([:positive])}@test.com"
-        {:ok, account} = Accounts.create_account(email, "password123")
-        session_key = :crypto.strong_rand_bytes(16)
-        {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
-        _ = Repo
+      email = "dayone#{System.unique_integer([:positive])}@test.com"
+      {:ok, account} = Accounts.create_account(email, "password123")
+      session_key = :crypto.strong_rand_bytes(16)
+      {:ok, account} = Accounts.update_session_key(account, Base.encode16(session_key))
+      _ = Repo
 
-        config = %{
-          port: ctx.port,
-          account: account,
-          email: email,
-          session_key: session_key,
-          creation_id: creation_id,
-          class: class,
-          class_name: class_name,
-          race: race,
-          race_name: race_name,
-          faction: faction,
-          faction_name: if(faction == 167, do: "Exile", else: "Dominion"),
-          start: start,
-          path: 0,
-          mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
-          target_level: target,
-          time_budget_s: budget,
-          worlds: worlds,
-          oracle: oracle,
-          progress_file: Path.join(dir, "#{name}.progress.json")
-        }
+      config = %{
+        port: ctx.port,
+        account: account,
+        email: email,
+        session_key: session_key,
+        creation_id: creation_id,
+        class: class,
+        class_name: class_name,
+        race: race,
+        race_name: race_name,
+        faction: faction,
+        faction_name: if(faction == 167, do: "Exile", else: "Dominion"),
+        start: start,
+        path: 0,
+        mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
+        target_level: target,
+        time_budget_s: budget,
+        worlds: worlds,
+        oracle: oracle,
+        progress_file: Path.join(dir, "#{name}.progress.json")
+      }
 
-        # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
-        config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
-        config = Map.put(config, :bot_revision, BezgelorWorld.DayOne.Bot.revision())
-        config = Map.put(config, :time_scale, TimeScale.factor())
-        config = Map.put(config, :gear, gear)
-        config = Map.merge(config, scenario())
-        # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
-        config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
-        config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
-        # DAY_ONE_TAXI=0: travel on foot only (no flight-path taxis; the bot takes them by default).
-        config = Map.put(config, :taxis, System.get_env("DAY_ONE_TAXI") != "0")
-        config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
+      # DAY_ONE_BOT=basic: the first bot (every ability in turn, no resting or repairs).
+      config = Map.put(config, :bot, if(System.get_env("DAY_ONE_BOT") == "basic", do: :basic, else: :v2))
+      config = Map.put(config, :bot_revision, BezgelorWorld.DayOne.Bot.revision())
+      config = Map.put(config, :time_scale, TimeScale.factor())
+      config = Map.put(config, :gear, gear)
+      config = Map.merge(config, scenario())
+      # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
+      config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
+      config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
+      # DAY_ONE_TAXI=0: travel on foot only (no flight-path taxis; the bot takes them by default).
+      config = Map.put(config, :taxis, System.get_env("DAY_ONE_TAXI") != "0")
+      config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
-        report =
-          try do
-            Bot.run(config)
-          rescue
-            e -> IO.puts(Exception.format(:error, e, __STACKTRACE__)); reraise e, __STACKTRACE__
-          end
-        {json, md} = Report.write(report, Path.join(dir, name))
-        IO.puts("\n[day one] #{class_name} #{mode}: level #{report.character[:level]}, #{map_size(report.quests)} quests seen, #{length(report.blockers)} blockers, #{report.runtime_s} s -> #{md}, #{json}")
-        report
-      end
+      config
+    end
 
-    reports =
+    play = fn lane, config ->
+      %{class_name: class_name, mode: mode} = lane
+      name = file_name.(lane)
+
+      report =
+        try do
+          Bot.run(config)
+        rescue
+          e -> IO.puts(Exception.format(:error, e, __STACKTRACE__)); reraise e, __STACKTRACE__
+        end
+
+      {json, md} = Report.write(report, Path.join(dir, name))
+      IO.puts("\n[day one] #{class_name} #{mode}: level #{report.character[:level]}, #{map_size(report.quests)} quests seen, #{length(report.blockers)} blockers, #{report.runtime_s} s -> #{md}, #{json}")
+      report
+    end
+
+    # Parallel: every lane is isolated (BezgelorWorld.DayOne.Lanes): a lane that cannot be created or whose bot
+    # crashes writes its own failure report and the others go on. The bots start DAY_ONE_STAGGER seconds apart.
+    results =
       if parallel? do
-        lanes |> Enum.map(fn lane -> Task.async(fn -> run_lane.(lane) end) end) |> Task.await_many(:infinity)
+        {stagger, _} = Float.parse(System.get_env("DAY_ONE_STAGGER", "20"))
+        Lanes.run_all(lanes, prepare, play, dir: dir, stagger_s: stagger)
       else
-        for lane <- lanes, do: run_lane.(lane)
+        for lane <- lanes do
+          %{lane: lane, name: file_name.(lane), status: :ok, report: play.(lane, prepare.(lane)), error: nil}
+        end
       end
 
-    for report <- reports do
+    if snapshot = DbStats.snapshot(), do: IO.puts("[day one] database: #{inspect(snapshot)}")
+
+    failed = for %{status: :error} = r <- results, do: "#{r.name}: #{r.error}"
+    assert failed == [], "lanes that could not run (the others were played and reported):\n" <> Enum.join(failed, "\n")
+
+    for %{report: report} <- results do
       # The run itself must get going: a character, a world, a quest.
       assert report.character[:id], "no character was created"
       refute Enum.any?(report.blockers, &(&1.kind == :crash)), "the run crashed: #{inspect(Enum.find(report.blockers, &(&1.kind == :crash)))}"
     end
   end
+
 
   # DAY_ONE_START_AT, DAY_ONE_ONLY_QUESTS, DAY_ONE_STOP_AFTER: one mechanic under test.
   defp scenario do
@@ -322,34 +359,17 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
   # DAY_ONE_LANES=faction/class/race[/mode],... with DAY_ONE_PARALLEL=1: one bot per lane.
   defp parallel_lanes(modes) do
-    text = System.get_env("DAY_ONE_LANES") || flunk("DAY_ONE_PARALLEL=1 needs DAY_ONE_LANES (faction/class/race[/mode],...)")
-
-    for spec <- String.split(text, ",", trim: true) do
-      case spec |> String.trim() |> String.split("/") do
-        [f, c, r] -> %{faction_name: f, class_name: c, race_name: r, mode: hd(modes)}
-        [f, c, r, m] -> %{faction_name: f, class_name: c, race_name: r, mode: m}
-        _ -> flunk("bad DAY_ONE_LANES entry #{inspect(spec)}")
-      end
+    case Lanes.parse(System.get_env("DAY_ONE_LANES"), hd(modes)) do
+      {:ok, lanes} -> lanes
+      {:error, message} -> flunk(message)
     end
   end
 
-  # A CharacterCreation row for the class, faction and start (sex 0, a Human
-  # where the faction has one).
-  defp creation(class, faction, start, wanted_race) do
-    rows =
-      BezgelorData.Store.list(:character_creations)
-      |> Enum.filter(fn r ->
-        g = &(Map.get(r, &1) || Map.get(r, String.to_atom(to_string(&1))))
-        g.(:classId) == class and g.(:factionId) == faction and g.(:characterCreationStartEnum) == start and g.(:sex) == 0 and g.(:enabled) != false
-      end)
-      |> Enum.sort_by(&{Map.get(&1, :raceId) != wanted_race, Map.get(&1, :id) || Map.get(&1, :ID)})
-
-    case rows do
-      [r | _] ->
-        assert Map.get(r, :raceId) == wanted_race, "no CharacterCreation row of race #{wanted_race} for class #{class}, faction #{faction}, start #{start}"
-        {Map.get(r, :id) || Map.get(r, :ID), Map.get(r, :raceId)}
-
-      [] -> flunk("no CharacterCreation row for class #{class}, faction #{faction}, start #{start}")
+  # A CharacterCreation row for the class, faction and start (sex 0, the wanted race); raises when there is none.
+  defp creation!(class, faction, start, wanted_race) do
+    case Lanes.pick_creation(BezgelorData.Store.list(:character_creations), class, faction, start, wanted_race) do
+      {:ok, found} -> found
+      {:error, message} -> raise message
     end
   end
 end

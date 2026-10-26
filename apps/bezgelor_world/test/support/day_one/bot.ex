@@ -206,6 +206,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     * `:worlds` - the open worlds to play through, in order, after the start
   """
   def run(config) do
+    # Bots sharing a VM (DAY_ONE_PARALLEL) read only the server lines that are theirs (LogCapture).
+    LogCapture.unbind()
+    if config[:email], do: LogCapture.bind(account: config.email)
     mark = LogCapture.mark()
     now = now_ms()
 
@@ -363,6 +366,8 @@ defmodule BezgelorWorld.DayOne.Bot do
       {s, {_, data}} ->
         case Wire.character_created(data) do
           {id, world, 3} when id > 0 ->
+            LogCapture.bind(char: name, character_id: id)
+
             report =
               Report.note(
                 s.report,
