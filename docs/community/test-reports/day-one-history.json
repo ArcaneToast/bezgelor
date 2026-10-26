@@ -3255,6 +3255,29 @@
         342
       ],
       "report": "day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "28e69070",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28802.0,
+      "result": "stopped",
+      "final_level": 14,
+      "deaths": 87,
+      "quests_completed": 159,
+      "quests_attempted": 171,
+      "blockers": 16,
+      "issues": [
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.json"
     }
   ]
 }

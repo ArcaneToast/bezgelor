@@ -383,6 +383,15 @@ class Block(Fixtures):
 class TestingStatus(Fixtures):
     """The generated block of docs/community/testing-status.md: the lanes and the release bar."""
 
+    def setUp(self):
+        super().setUp()
+        self._min_revision = gen.BAR_MIN_REVISION
+        gen.BAR_MIN_REVISION = 0   # the fixtures use small revision numbers; the pooling test sets its own
+
+    def tearDown(self):
+        gen.BAR_MIN_REVISION = self._min_revision
+        super().tearDown()
+
     def lanes(self, reached):
         runs = []
         for cls, faction in gen.LANES:
@@ -444,6 +453,18 @@ class TestingStatus(Fixtures):
         self.assertIn('2 of 12 lanes have a confirming run that reached level 15 (bot revision 5', text)
         self.assertIn('Not yet met. 8 lane(s) are not yet run. 2 lane(s) stopped below level 15 and are not yet '
                       'attributed to the test bot, the test hosts or the time budget.', text)
+
+    def test_confirming_runs_pool_the_newest_full_run_of_each_lane_across_counted_revisions(self):
+        gen.BAR_MIN_REVISION = 13
+        runs = [run('warrior', 'Exile', '2026-10-25', reached_at=3000.0, bot_revision=13, time_budget_s=28800),
+                run('engineer', 'Exile', '2026-10-25', reached_at=3000.0, bot_revision=13, time_budget_s=28800),
+                run('esper', 'Exile', '2026-10-24', reached_at=3000.0, bot_revision=12, time_budget_s=28800),
+                run('engineer', 'Exile', '2026-10-26', bot_revision=14, time_budget_s=28800)]
+        self.write(*runs)
+        text = '\n'.join(gen.testing_status_block(self.load(), coverage=self.coverage()))
+        # warrior from revision 13 stays; the engineer's newest run (revision 14) stopped short, so it no longer
+        # counts; the esper's revision 12 run is before the first counted revision.
+        self.assertIn('1 of 12 lanes have a confirming run that reached level 15 (bot revisions 13 to 14', text)
 
     def test_coverage_is_computed_from_the_matrix_data(self):
         lanes = {('warrior', 'Exile'), ('engineer', 'Dominion')}

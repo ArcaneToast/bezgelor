@@ -77,6 +77,12 @@ TARGET_LEVEL = 15
 # The confirming run of a lane (part 2 of the release bar) has this budget (8 h). A round with a shorter budget
 # is a regression check: it compares builds quickly and is not a confirming run.
 BAR_BUDGET_S = 8 * 3600
+# Bot revisions from this one on are the same test player as far as the release bar goes: the revisions after it
+# changed only how the test player plays (its own bookkeeping, death handling, retreats), not what the server
+# does, so a full-length run on any of them still checks the release candidate. A change that touched the server
+# for players would raise this number and start the confirming runs again. Revision 13 is the first whose runs
+# were taken with no player-facing server change since.
+BAR_MIN_REVISION = 13
 
 
 def class_title(cls):
@@ -900,6 +906,26 @@ def published_rounds(runs, band=DEFAULT_BAND):
     return rounds
 
 
+def pooled_bar_round(counted):
+    """The confirming runs as one round: the newest full-length run of each lane across the counted bot revisions
+    (see BAR_MIN_REVISION). None when no round counts."""
+    if not counted:
+        return None
+    latest = {}
+    for rd in counted:
+        for lane, r in rd['lanes'].items():
+            cur = latest.get(lane)
+            if cur is None or (report_date(r), r['_file']) > (report_date(cur), cur['_file']):
+                latest[lane] = r
+    revs = sorted(rd['revision'] for rd in counted)
+    return {'revision': revs[-1], 'revisions': revs, 'lanes': latest,
+            'reached': sum(1 for lane in LANES if lane in latest and reached_target(latest[lane]))}
+
+
+def revisions_words(revs):
+    return ('bot revision %d' % revs[0]) if len(revs) == 1 else ('bot revisions %d to %d' % (revs[0], revs[-1]))
+
+
 def load_coverage(path=COVERAGE):
     """The coverage matrix data (tools/day_one/coverage.json), or None when it is not there."""
     if not os.path.exists(path):
@@ -1071,8 +1097,8 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
 
     rounds = published_rounds(runs, band)
     latest_round = rounds[-1]
-    counted = [rd for rd in rounds if rd['counts']]
-    bar_round = counted[-1] if counted else None
+    counted = [rd for rd in rounds if rd['counts'] and rd['revision'] >= BAR_MIN_REVISION]
+    bar_round = pooled_bar_round(counted)
     bar_hours = fmt_span(BAR_BUDGET_S)
 
     levelling = lane_levelling(runs if evidence is None else evidence)
@@ -1132,9 +1158,9 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
                   'least %s. Not yet met.' % (total, bar_hours), '']
     else:
         met = confirmed == total
-        lines += ['**Where it stands:** %d of %d lanes have a confirming run that reached level %d (bot revision %d, '
+        lines += ['**Where it stands:** %d of %d lanes have a confirming run that reached level %d (%s, '
                   'budget of at least %s). %s%s%s' % (
-                      confirmed, total, target, bar_round['revision'], bar_hours,
+                      confirmed, total, target, revisions_words(bar_round['revisions']), bar_hours,
                       'Met.' if met else 'Not yet met.',
                       ' %d lane(s) are not yet run.' % unrun if unrun else '',
                       ' %d lane(s) stopped below level %d and are not yet attributed to the test bot, the test hosts '

@@ -22,22 +22,22 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 | Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence | Latest evidence | Newest full climb | Lane |
 |---|---|---:|---:|---|---|---|---|---|
-| Warrior | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Warrior | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Engineer | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Engineer | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Esper | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Esper | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Medic | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Medic | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-23, bot 6 | clear |
-| Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Stalker | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
-| Stalker | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 13 | 2026-10-26, bot 13 | clear |
+| Warrior | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Warrior | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Engineer | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Engineer | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Esper | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Esper | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Medic | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Medic | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-23, bot 6 | clear |
+| Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Stalker | Exile | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
+| Stalker | Dominion | 3 | 15 | none | levelling | 2026-10-26, bot 14 | 2026-10-26, bot 13 | clear |
 
 **2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
 
-**Where it stands:** 11 of 12 lanes have a confirming run that reached level 15 (bot revision 13, budget of at least 8 h). Not yet met. 1 lane(s) stopped below level 15 and are not yet attributed to the test bot, the test hosts or the time budget.
+**Where it stands:** 11 of 12 lanes have a confirming run that reached level 15 (bot revisions 13 to 14, budget of at least 8 h). Not yet met. 1 lane(s) stopped below level 15 and are not yet attributed to the test bot, the test hosts or the time budget.
 
 **3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the only way forward in a level band. The second condition is covered by part 1, where it shows as a lane gap.
 
@@ -57,6 +57,7 @@ A round is one bot revision, with its newest run of each lane. Only a round with
 
 | Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Confirming run |
 |---:|---|---:|---|---:|---|
+| 14 | 26 October 2026 | 1 | 8 h | 0 | yes |
 | 13 | 26 October 2026 | 12 | 8 h | 11 | yes |
 | 11 | 25 October 2026 | 6 | 8 h | 6 | yes |
 | 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
@@ -72,18 +73,18 @@ Time budget 8 h per lane.
 
 | Class | Faction | Result | Time to 15 | Blockers recorded | Report |
 |---|---|---|---:|---:|---|
-| Warrior | Exile | reached 15 in 7 h 59 min | 7 h 59 min | 26 | [report](test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Warrior | Dominion | reached 15 in 6 h 42 min | 6 h 42 min | 7 | [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md) |
-| Engineer | Exile | reached 15 in 6 h 50 min | 6 h 50 min | 14 | [report](test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
-| Engineer | Dominion | reached 15 in 6 h 54 min | 6 h 54 min | 9 | [report](test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md) |
-| Esper | Exile | reached 15 in 7 h 38 min | 7 h 38 min | 33 | [report](test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
-| Esper | Dominion | reached 15 in 6 h 52 min | 6 h 52 min | 7 | [report](test-reports/day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.md) |
-| Medic | Exile | reached 15 in 5 h 33 min | 5 h 33 min | 15 | [report](test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
-| Medic | Dominion | reached 15 in 5 h 24 min | 5 h 24 min | 3 | [report](test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md) |
-| Spellslinger | Exile | stopped at level 11 | — | 32 | [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Spellslinger | Dominion | reached 15 in 7 h 45 min | 7 h 45 min | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-26-dominion-human-8h-bot13.md) |
-| Stalker | Exile | reached 15 in 6 h 57 min | 6 h 57 min | 35 | [report](test-reports/day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
-| Stalker | Dominion | reached 15 in 6 h 7 min | 6 h 7 min | 7 | [report](test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md) |
+| Warrior | Exile | not run in this round | — | — | — |
+| Warrior | Dominion | not run in this round | — | — | — |
+| Engineer | Exile | not run in this round | — | — | — |
+| Engineer | Dominion | not run in this round | — | — | — |
+| Esper | Exile | not run in this round | — | — | — |
+| Esper | Dominion | not run in this round | — | — | — |
+| Medic | Exile | not run in this round | — | — | — |
+| Medic | Dominion | not run in this round | — | — | — |
+| Spellslinger | Exile | stopped at level 14 | — | 16 | [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md) |
+| Spellslinger | Dominion | not run in this round | — | — | — |
+| Stalker | Exile | not run in this round | — | — | — |
+| Stalker | Dominion | not run in this round | — | — | — |
 
 <!-- testing-status:generated:end -->
 
