@@ -6,12 +6,12 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 5 h 39 min | 27 | 178 | 315 | 5.7 h |
-| Dominion | 1 | 1 | 5 h 31 min | 9 | 193 | 369 | 5.5 h |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 5 h 24 min | 4 | 180 | 442 | 5.4 h |
 
 ## Time to each level
 
@@ -19,23 +19,23 @@ Totals across 2 runs of the current bot.
 |---:|---:|---:|
 | 3 | 10 s | 9 s |
 | 4 | 11 min | 15 min |
-| 5 | 26 min | 37 min |
-| 6 | 51 min | 55 min |
-| 7 | 1 h 19 min | 1 h 13 min |
-| 8 | 1 h 46 min | 1 h 30 min |
-| 9 | 2 h 30 min | 1 h 54 min |
-| 10 | 2 h 58 min | 2 h 26 min |
-| 11 | 3 h 29 min | 2 h 43 min |
-| 12 | 3 h 57 min | 3 h 18 min |
-| 13 | 4 h 29 min | 4 h 10 min |
-| 14 | 4 h 57 min | 4 h 49 min |
-| 15 | 5 h 39 min | 5 h 31 min |
+| 5 | 26 min | 34 min |
+| 6 | 51 min | 53 min |
+| 7 | 1 h 19 min | 1 h 15 min |
+| 8 | 1 h 46 min | 1 h 31 min |
+| 9 | 2 h 30 min | 1 h 56 min |
+| 10 | 2 h 58 min | 2 h 28 min |
+| 11 | 3 h 29 min | 2 h 47 min |
+| 12 | 3 h 57 min | 3 h 17 min |
+| 13 | 4 h 29 min | 4 h 7 min |
+| 14 | 4 h 57 min | 4 h 43 min |
+| 15 | 5 h 39 min | 5 h 24 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 8 times (Support Training: Healing, Moodoo Voodoo, Finish Him!). No live target: 6 times (quest 3770, quest 4987). Turn in refused: 4 times (Fiery Distraction, Predators and Prey, Tools of the Trade). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). No spawn: 1 time (This Little Land of Mines).
 
-**Dominion.** An objective would not count: 6 times (Lost in the Fog, Unfortunate Force, Wildwood Terraformer). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -65,28 +65,27 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1439 | 5% | 194096 |
-| Devastator Probes - T. Detonate | damage | 425 | 5% | 83348 |
-| Gamma Rays - Left Line | damage | 612 | 7% | 83049 |
-| Gamma Rays - Right Line | damage | 600 | 5% | 80903 |
-| Devastator Probes - T. Detonate | damage | 376 | 5% | 75492 |
-| Discharge | damage | 1768 | 6% | 71016 |
-| Devastator Probes - T. Detonate | damage | 309 | 9% | 63628 |
-| Devastator Probes - T. Detonate | damage | 249 | 8% | 52481 |
-| Fissure - Proxy | damage | 471 | 5% | 49111 |
-| Devastator Probes - T. Detonate | damage | 213 | 6% | 44199 |
-| Crisis Wave | heal | 45 | 7% | 8638 |
-| Crisis Wave | heal | 36 | 11% | 6930 |
-| Atomize | damage | 59 | 15% | 6004 |
-| Emission | heal | 138 | 6% | 3530 |
-| Flash | heal | 2 | 50% | 482 |
-| Triage | heal | 2 | 0% | 0 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
+| Gamma Rays | damage | 1677 | 6% | 248630 |
+| Devastator Probes - T. Detonate | damage | 528 | 3% | 114410 |
+| Gamma Rays - Left Line | damage | 725 | 6% | 109572 |
+| Gamma Rays - Right Line | damage | 699 | 5% | 104542 |
+| Devastator Probes - T. Detonate | damage | 449 | 5% | 99508 |
+| Discharge | damage | 2069 | 6% | 92767 |
+| Devastator Probes - T. Detonate | damage | 383 | 4% | 85080 |
+| Devastator Probes - T. Detonate | damage | 329 | 6% | 74539 |
+| Fissure - Proxy | damage | 575 | 5% | 66039 |
+| Devastator Probes - T. Detonate | damage | 275 | 6% | 63572 |
+| Crisis Wave | heal | 42 | 2% | 12174 |
+| Emission | heal | 175 | 7% | 7759 |
+| Atomize | damage | 56 | 12% | 5618 |
+| Crisis Wave | heal | 20 | 0% | 5273 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 11% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-26 | bot 13 | 0efc6045 | Dominion | mechari | strict | 8 h | reached 15 in 5 h 24 min | 15 | 4 | 180 | 3 | [report](../test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 5 h 39 min | 15 | 27 | 178 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Dominion | human | strict | 8 h | reached 15 in 5 h 31 min | 15 | 9 | 193 | 7 | [report](../test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 12 | 12 | 17 | 139 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
@@ -110,7 +109,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Medic (Dominion) on 2026-10-25, in 5 h 31 min. [report](../test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Best time to 15:** Medic (Dominion) on 2026-10-26, in 5 h 24 min. [report](../test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

@@ -2975,6 +2975,50 @@
         342
       ],
       "report": "day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "8c8d6927",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24853.5,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 18,
+      "quests_completed": 178,
+      "quests_attempted": 183,
+      "blockers": 9,
+      "issues": [
+        342
+      ],
+      "report": "day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "0efc6045",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 19491.1,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 4,
+      "quests_completed": 180,
+      "quests_attempted": 183,
+      "blockers": 3,
+      "issues": [
+        342
+      ],
+      "report": "day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.json"
     }
   ]
 }

@@ -10,32 +10,32 @@ Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 6 h 36 min | 43 | 176 | 332 | 6.6 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 6 h 54 min | 18 | 178 | 500 | 6.9 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 9 s | 9 s |
+| 3 | 9 s | 13 s |
 | 4 | 10 min | 15 min |
-| 5 | 28 min | 46 min |
-| 6 | 1 h 4 min | 1 h 12 min |
-| 7 | 1 h 25 min | 1 h 31 min |
-| 8 | 1 h 58 min | 1 h 50 min |
-| 9 | 2 h 46 min | 2 h 20 min |
-| 10 | 3 h 8 min | 2 h 50 min |
-| 11 | 3 h 43 min | 3 h 11 min |
-| 12 | 4 h 23 min | 3 h 57 min |
-| 13 | 4 h 56 min | — |
-| 14 | 5 h 41 min | — |
-| 15 | 6 h 36 min | — |
+| 5 | 28 min | 1 h 5 min |
+| 6 | 1 h 4 min | 1 h 25 min |
+| 7 | 1 h 25 min | 1 h 48 min |
+| 8 | 1 h 58 min | 2 h 8 min |
+| 9 | 2 h 46 min | 2 h 38 min |
+| 10 | 3 h 8 min | 3 h 17 min |
+| 11 | 3 h 43 min | 3 h 39 min |
+| 12 | 4 h 23 min | 4 h 17 min |
+| 13 | 4 h 56 min | 5 h 13 min |
+| 14 | 5 h 41 min | 5 h 59 min |
+| 15 | 6 h 36 min | 6 h 54 min |
 
 ## What stopped it
 
 **Exile.** An objective would not count: 8 times (Shellshock!, Moodoo Voodoo, Relic Calling). No live target: 6 times (quest 3770, quest 4987). Turn in refused: 4 times (Fiery Distraction, A Fiery Escape, Tools of the Trade). A path mission would not finish: 3 times. Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). No receiver: 1 time (Support Training: Tanking). No spawn: 1 time (This Little Land of Mines).
 
-**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, Unfortunate Force). Equip refused: 1 time. Event not started: 1 time.
+**Dominion.** An objective would not count: 4 times (Skeech Incursion , Lost in the Fog, Unfortunate Force). A path mission would not finish: 3 times. Event not started: 1 time. A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -57,18 +57,19 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2759 | 6% | 186772 |
-| Pulse Blast - Damage | damage | 687 | 5% | 85910 |
-| Electrocute | damage | 983 | 6% | 66567 |
-| Particle Ejector | damage | 555 | 4% | 35801 |
-| Flak Cannon - Damage | damage | 510 | 6% | 18028 |
-| Hyper Wave | damage | 79 | 6% | 5149 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 6% | 0 |
+| Pulse Blast - Damage | damage | 2509 | 5% | 388944 |
+| Pulse Blast - Damage | damage | 3563 | 5% | 223411 |
+| Electrocute | damage | 1993 | 6% | 185388 |
+| Particle Ejector | damage | 1766 | 5% | 146182 |
+| Flak Cannon - Damage | damage | 1775 | 6% | 80115 |
+| Hyper Wave | damage | 238 | 6% | 19558 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 2% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-26 | bot 13 | 8c8d6927 | Dominion | human | strict | 8 h | reached 15 in 6 h 54 min | 15 | 18 | 178 | 9 | [report](../test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 6 h 36 min | 15 | 43 | 176 | 21 | [report](../test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 11 | 11 | 28 | 114 | 12 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 10 | 10 | 32 | 98 | 16 | [report](../test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9.md) |
@@ -95,7 +96,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** Engineer (Exile) on 2026-10-25, in 6 h 36 min. [report](../test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md)
+* **Best time to 15:** Engineer (Dominion) on 2026-10-26, in 6 h 54 min. [report](../test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
