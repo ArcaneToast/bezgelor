@@ -6,36 +6,36 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 7 h 38 min | 31 | 159 | 469 | 7.6 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 6 h 52 min | 19 | 175 | 439 | 6.9 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 9 s | 9 s |
+| 3 | 9 s | 5 s |
 | 4 | 27 min | 16 min |
-| 5 | 55 min | 48 min |
-| 6 | 1 h 15 min | 1 h 4 min |
-| 7 | 1 h 52 min | 1 h 21 min |
-| 8 | 2 h 31 min | 1 h 44 min |
-| 9 | 3 h 6 min | 2 h 16 min |
-| 10 | 3 h 41 min | 2 h 43 min |
-| 11 | 4 h 9 min | 3 h 3 min |
-| 12 | 4 h 41 min | 3 h 56 min |
-| 13 | 5 h 13 min | — |
-| 14 | 6 h 18 min | — |
-| 15 | 7 h 38 min | — |
+| 5 | 55 min | 1 h 7 min |
+| 6 | 1 h 15 min | 1 h 28 min |
+| 7 | 1 h 52 min | 1 h 49 min |
+| 8 | 2 h 31 min | 2 h 16 min |
+| 9 | 3 h 6 min | 2 h 50 min |
+| 10 | 3 h 41 min | 3 h 24 min |
+| 11 | 4 h 9 min | 3 h 44 min |
+| 12 | 4 h 41 min | 4 h 28 min |
+| 13 | 5 h 13 min | 5 h 18 min |
+| 14 | 6 h 18 min | 6 h 4 min |
+| 15 | 7 h 38 min | 6 h 52 min |
 
 ## What stopped it
 
 **Exile.** Turn in refused: 10 times (Predators and Prey, Expedition: Outpost M-13, Decontamination). An objective would not count: 9 times (The Arboretum, Support Training: Healing, Moodoo Voodoo). No live target: 6 times (quest 4987, quest 4802). Accept refused: 4 times (Mining Opportunity, A Freebot Puzzle, Following Orders). A path mission would not finish: 3 times. No spawn: 1 time (This Little Land of Mines).
 
-**Dominion.** No heal to hand: 4 times. An objective would not count: 3 times (Seizing Control, Support Training: Healing, Unfortunate Force). A path mission would not finish: 3 times. Server alert: 1 time.
+**Dominion.** An objective would not count: 3 times (Seizing Control, Unfortunate Force, Deciphering the Unknown). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -58,19 +58,20 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Mind Burst | damage | 306 | 10% | 139901 |
-| Telekinetic Strike | damage | 1076 | 8% | 119339 |
-| Telekinetic Strike | damage | 383 | 8% | 81558 |
-| Concentrated Blade Proxy | damage | 291 | 7% | 50040 |
-| Reap | damage | 186 | 6% | 44327 |
-| Mind Over Body | heal | 93 | 10% | 20611 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 9% | 0 |
+| Telekinetic Strike | damage | 3083 | 7% | 523397 |
+| Mind Burst | damage | 628 | 8% | 340155 |
+| Concentrated Blade Proxy | damage | 562 | 8% | 125731 |
+| Reap | damage | 326 | 6% | 100365 |
+| Mind Over Body | heal | 92 | 4% | 29778 |
+| Mind Over Body | heal | 99 | 6% | 14046 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 6% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-26 | bot 13 | 0efc6045 | Exile | aurin | strict | 8 h | reached 15 in 7 h 38 min | 15 | 31 | 159 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
+| 2026-10-26 | bot 13 | fff1e4c8 | Dominion | human | strict | 8 h | reached 15 in 6 h 52 min | 15 | 19 | 175 | 7 | [report](../test-reports/day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 7 h 58 min | 15 | 70 | 181 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 26 | 112 | 15 | [report](../test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 16 | 114 | 8 | [report](../test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
@@ -102,7 +103,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Exile) on 2026-10-26, in 7 h 38 min. [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md)
+* **Best time to 15:** Esper (Dominion) on 2026-10-26, in 6 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

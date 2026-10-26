@@ -6,12 +6,12 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 7 h 59 min | 61 | 165 | 402 | 8.0 h |
-| Dominion | 1 | 1 | 6 h 42 min | 18 | 178 | 477 | 6.7 h |
+| Dominion | 2 | 2 | 6 h 40 min | 34 | 355 | 952 | 13.3 h |
 
 ## Time to each level
 
@@ -85,6 +85,7 @@ Totals across 2 runs of the current bot.
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-26 | bot 13 | 8c8d6927 | Exile | human | strict | 8 h | reached 15 in 7 h 59 min | 15 | 61 | 165 | 26 | [report](../test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
 | 2026-10-26 | bot 13 | e7d733a4 | Dominion | human | strict | 8 h | reached 15 in 6 h 42 min | 15 | 18 | 178 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md) |
+| 2026-10-26 | bot 13 | fff1e4c8 | Dominion | chua | strict | 8 h | reached 15 in 6 h 38 min | 15 | 16 | 177 | 4 | [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-chua-8h-bot13.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 10 | 10 | 39 | 97 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 22 | 121 | 9 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Dominion | human | strict | 4 h | stopped at level 11 | 11 | 26 | 109 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9b.md) |
@@ -116,11 +117,15 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Warrior (Dominion) on 2026-10-26, in 6 h 42 min. [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Best time to 15:** Warrior (Dominion) on 2026-10-26, in 6 h 38 min. [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-chua-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| an objective would not count | Deciphering the Unknown | 2 |
+| an objective would not count | Unfortunate Force | 2 |
+| a kind of objective the bot can't do yet | quest 3645 | 2 |
 
 [All classes and their leaderboards](../levelling.md)

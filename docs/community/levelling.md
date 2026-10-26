@@ -120,10 +120,10 @@ The latest round of the current bot, class against class.
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
 | 1 | Medic | 15 in 5 h 33 min | 15 in 5 h 24 min | 16 | 351 |
-| 2 | Engineer | 15 in 6 h 50 min | 15 in 6 h 54 min | 45 | 332 |
-| 3 | Warrior | 15 in 7 h 59 min | 15 in 6 h 42 min | 79 | 343 |
-| 4 | Stalker | not run yet | 15 in 6 h 7 min | 13 | 178 |
-| 5 | Esper | 15 in 7 h 38 min | not run yet | 31 | 159 |
+| 2 | Stalker | 15 in 6 h 57 min | 15 in 6 h 7 min | 47 | 334 |
+| 3 | Engineer | 15 in 6 h 50 min | 15 in 6 h 54 min | 45 | 332 |
+| 4 | Esper | 15 in 7 h 38 min | 15 in 6 h 52 min | 50 | 334 |
+| 5 | Warrior | 15 in 7 h 59 min | 15 in 6 h 42 min | 79 | 343 |
 | 6 | Spellslinger | stopped at 11 | 15 in 7 h 45 min | 152 | 285 |
 
 ### Awards
@@ -139,12 +139,12 @@ The latest round of the current bot, class against class.
 ### Fun facts from the latest runs
 
 The ability that hit the most times was Ignite, with 8969 hits.
-The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 1125169 damage.
+The ability that did the most damage in total was Telekinetic Strike, with 1166996 damage.
 The best critical-hit rate was Spellslinger, at 8% of 25492 hits.
-Bonerazer Bloodspiller won the most fights against the bots, 10 of them.
+Bonerazer Bloodspiller won the most fights against the bots, 12 of them.
 The quest that took longest was The Protectors of Celestion, at 2 h 51 min (Spellslinger, Exile).
 The fastest level-up was Medic (Exile), from level 3 to 4 in 11 min.
-Across these runs: 1648 quests completed, 4396 creatures killed, 68.9 h played.
+Across these runs: 1979 quests completed, 5323 creatures killed, 82.8 h played.
 
 ## Levels 15–30
 
@@ -167,6 +167,6 @@ No runs yet: this band comes after the first release.
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
 
 <!-- levelling:generated:end -->

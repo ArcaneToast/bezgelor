@@ -3187,6 +3187,74 @@
         158
       ],
       "report": "day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "fff1e4c8",
+      "class": "stalker",
+      "faction": "Exile",
+      "race": "mordesh",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 25044.6,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 34,
+      "quests_completed": 156,
+      "quests_attempted": 179,
+      "blockers": 33,
+      "issues": [
+        96,
+        102,
+        158
+      ],
+      "report": "day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "fff1e4c8",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "chua",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 23896.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 16,
+      "quests_completed": 177,
+      "quests_attempted": 182,
+      "blockers": 4,
+      "issues": [
+        342
+      ],
+      "report": "day-one-warrior-strict-2026-10-26-dominion-chua-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "fff1e4c8",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24762.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 19,
+      "quests_completed": 175,
+      "quests_attempted": 179,
+      "blockers": 7,
+      "issues": [
+        342
+      ],
+      "report": "day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.json"
     }
   ]
 }

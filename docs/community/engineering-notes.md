@@ -22,7 +22,7 @@ Notes: [Many test players on one server](#many-test-players-on-one-server-2026-1
 
 ## Many test players on one server (2026-10-26)
 
-**Verdict: Adopted for short runs; long runs and other races not yet shown.** Several automated players can share one game server, at close to the memory cost of one.
+**Verdict: Adopted for short runs; one full-length pack held, one early stall still unexplained.** Several automated players can share one game server, at close to the memory cost of one.
 
 **What we tried.** Until now every automated player ran in its own copy of the game server. Most of a server's memory
 goes to game data and terrain that are loaded once, not to the players. We added a pack mode: a group of test players
@@ -41,7 +41,9 @@ only itself and kept its level in its report.
 **What it costs.** Memory per pack is about that of one ordinary run. The price is that a pack shares one server's
 clock and hardware, so a crash of the machine ends every player in it, and stopping one player stops the pack.
 
-**What we did not test.** A pack over a full 8 hour run: the first one (2026-10-26) had one player stop updating after four minutes, which has not been explained, and one Chua player that made no progress, which also happens when it plays alone, so it is not caused by the pack. Races other than human in a pack. Whether a player in a pack levels as fast as the same player alone under identical
+**What happened over a long run.** A pack of three (a Mordesh stalker, a Chua warrior and a human esper) ran for about 7 hours with no player stopping, and all three reached level 15: the warrior after 6 h 41 min, the esper after 6 h 55 min and the stalker after 6 h 59 min (34 deaths). A pack of one Granok medic also reached level 15. The first pack (2026-10-26) had one player stop updating after four minutes, which has not been explained; it is one sample and is still open. The Chua player that made no progress in that pack did level in the three-player pack.
+
+**What we did not test.** A full 8 hour pack of four or more players, or more than one full-length pack. Whether a player in a pack levels as fast as the same player alone under identical
 conditions: the comparison used older runs and is only indicative. Packs of more than seven players. How often players
 in the same zone get in each other's way.
 
