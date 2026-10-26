@@ -3138,6 +3138,55 @@
         158
       ],
       "report": "day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "0efc6045",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 27488.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 31,
+      "quests_completed": 159,
+      "quests_attempted": 180,
+      "blockers": 29,
+      "issues": [
+        102,
+        158,
+        178,
+        342
+      ],
+      "report": "day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "fff1e4c8",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "granok",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 19991.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 12,
+      "quests_completed": 171,
+      "quests_attempted": 180,
+      "blockers": 13,
+      "issues": [
+        96,
+        102,
+        158
+      ],
+      "report": "day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.json"
     }
   ]
 }

@@ -10,7 +10,7 @@ Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 7 h 58 min | 70 | 181 | 281 | 8.0 h |
+| Exile | 1 | 1 | 7 h 38 min | 31 | 159 | 469 | 7.6 h |
 | Dominion | 0 | — | — | — | — | — | — |
 
 ## Time to each level
@@ -18,22 +18,22 @@ Totals across 1 run of the current bot.
 | Level | Exile | Dominion |
 |---:|---:|---:|
 | 3 | 9 s | 9 s |
-| 4 | 13 min | 16 min |
-| 5 | 1 h 42 min | 48 min |
-| 6 | 1 h 56 min | 1 h 4 min |
-| 7 | 2 h 39 min | 1 h 21 min |
-| 8 | 3 h 20 min | 1 h 44 min |
-| 9 | 3 h 58 min | 2 h 16 min |
-| 10 | 4 h 16 min | 2 h 43 min |
-| 11 | 4 h 47 min | 3 h 3 min |
-| 12 | 5 h 25 min | 3 h 56 min |
-| 13 | 5 h 52 min | — |
-| 14 | 6 h 37 min | — |
-| 15 | 7 h 58 min | — |
+| 4 | 27 min | 16 min |
+| 5 | 55 min | 48 min |
+| 6 | 1 h 15 min | 1 h 4 min |
+| 7 | 1 h 52 min | 1 h 21 min |
+| 8 | 2 h 31 min | 1 h 44 min |
+| 9 | 3 h 6 min | 2 h 16 min |
+| 10 | 3 h 41 min | 2 h 43 min |
+| 11 | 4 h 9 min | 3 h 3 min |
+| 12 | 4 h 41 min | 3 h 56 min |
+| 13 | 5 h 13 min | — |
+| 14 | 6 h 18 min | — |
+| 15 | 7 h 38 min | — |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 14 times (Shellshock!, Support Training: Healing, Deadstar Annihilation). No live target: 4 times (quest 3487, quest 4987). Turn in refused: 4 times (Fiery Distraction, A Fiery Escape, Release the Hounds ). A path mission would not finish: 3 times. Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). Holdout not started: 2 times. Event not finished: 1 time. Holdout not finished: 1 time. No spawn: 1 time (This Little Land of Mines).
+**Exile.** Turn in refused: 10 times (Predators and Prey, Expedition: Outpost M-13, Decontamination). An objective would not count: 9 times (The Arboretum, Support Training: Healing, Moodoo Voodoo). No live target: 6 times (quest 4987, quest 4802). Accept refused: 4 times (Mining Opportunity, A Freebot Puzzle, Following Orders). A path mission would not finish: 3 times. No spawn: 1 time (This Little Land of Mines).
 
 **Dominion.** No heal to hand: 4 times. An objective would not count: 3 times (Seizing Control, Support Training: Healing, Unfortunate Force). A path mission would not finish: 3 times. Server alert: 1 time.
 
@@ -43,16 +43,16 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 2782 | 5% | 441677 |
-| Mind Burst | damage | 403 | 8% | 217024 |
-| Concentrated Blade Proxy | damage | 377 | 7% | 83888 |
-| Reap | damage | 232 | 6% | 75172 |
-| Mind Over Body | heal | 198 | 5% | 66545 |
-| Mind Over Body | heal | 568 | 7% | 47184 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 44 | 5% | 12859 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 12% | 7614 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 12 | 0% | 4267 |
-| Bolster | heal | 8 | 12% | 1451 |
+| Telekinetic Strike | damage | 3748 | 5% | 643599 |
+| Mind Burst | damage | 519 | 5% | 331187 |
+| Concentrated Blade Proxy | damage | 538 | 5% | 141058 |
+| Mind Over Body | heal | 406 | 7% | 113706 |
+| Reap | damage | 283 | 3% | 104486 |
+| Mind Over Body | heal | 625 | 5% | 51488 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 5% | 12132 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 5716 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 12 | 17% | 4944 |
+| Bolster | heal | 24 | 0% | 3860 |
 
 **Dominion**
 
@@ -70,6 +70,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-26 | bot 13 | 0efc6045 | Exile | aurin | strict | 8 h | reached 15 in 7 h 38 min | 15 | 31 | 159 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 7 h 58 min | 15 | 70 | 181 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 26 | 112 | 15 | [report](../test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
 | 2026-10-24 | bot 9 | 973098ef | Dominion | human | strict | 4 h | stopped at level 12 | 12 | 16 | 114 | 8 | [report](../test-reports/day-one-esper-strict-2026-10-24-dominion-human-4h-bot9.md) |
@@ -101,7 +102,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Exile) on 2026-10-25, in 7 h 58 min. [report](../test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
+* **Best time to 15:** Esper (Exile) on 2026-10-26, in 7 h 38 min. [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
