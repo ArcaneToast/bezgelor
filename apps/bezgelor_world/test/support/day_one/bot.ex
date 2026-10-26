@@ -3123,6 +3123,39 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   def used_window(_entry, reuse), do: reuse
 
+  # The server's answers to our casts so far: spell starts (and confirms) and refusals. A press
+  # the server never answered leaves this count where it was.
+  defp press_answers(s) do
+    Enum.reduce(s.report.counters, 0, fn
+      {:spells_started, n}, acc ->
+        acc + n
+
+      {key, n}, acc when is_atom(key) and is_integer(n) ->
+        if String.starts_with?(Atom.to_string(key), "cast_refused_"), do: acc + n, else: acc
+
+      _, acc ->
+        acc
+    end)
+  end
+
+  @doc false
+  # Did the server answer a press: the bot was alive for it and a cast of ours started or was
+  # refused since (`answers_before` and `answers_after`, `press_answers/1`). An answered press with
+  # no credit is a miss against the unit; an unanswered one is not.
+  def press_answered?(alive?, answers_before, answers_after),
+    do: alive? and answers_after > answers_before
+
+  @doc false
+  # The used-unit records of the misses in the `window` ms before a death taken back: a unit that
+  # missed while the bot was going down gets its attempts again once the bot is up. Credited
+  # records stay (they hold the unit for its respawn period, as before).
+  def forgive_recent_misses(used, now, window \\ 120_000) do
+    for {guid, {at, _cid, misses} = entry} <- used,
+        not (misses > 0 and now - at <= window),
+        into: %{},
+        do: {guid, entry}
+  end
+
   # A used unit counts again for the objective once its respawn period has run since the use, as
   # the server keeps the record (`QuestLog.unit_used?/3`, `Knowledge.unit_reuse_window/2`): the five
   # designed Skeech Burrows of "Collapse $m(creature=26640)" (Skeech Incursion 5960) are exactly the
@@ -3224,6 +3257,8 @@ defmodule BezgelorWorld.DayOne.Bot do
           {:ok, s, c} ->
             s = clear_attackers(s, [])
             progress = progress_of(s, quest.id, index)
+            was_alive? = not dead?(s)
+            answers_before = press_answers(s)
 
             pass_through? =
               how == :activate and ObjectiveRules.pass_through_unit?(c.entity.creature_id)
@@ -3252,7 +3287,21 @@ defmodule BezgelorWorld.DayOne.Bot do
                 "use #{inspect(how)} #{c.entity.creature_id} guid #{c.entity.guid} at #{inspect(round_pos(c.entity.position))}: progress #{progress} -> #{after_progress}"
               )
 
-            s = mark_used(s, quest, objective, c, after_progress > progress)
+            # A press counts against the unit only when the bot was alive for it and the server
+            # answered it (a cast started or was refused, or the objective moved). A press sent
+            # while dead, or one the server never answered, is not a miss: the unit stays usable.
+            credited? = after_progress > progress
+
+            s =
+              if credited? or
+                   press_answered?(
+                     was_alive? and not dead?(s),
+                     answers_before,
+                     press_answers(s)
+                   ),
+                 do: mark_used(s, quest, objective, c, credited?),
+                 else: s
+
             use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
         end
     end
@@ -4192,6 +4241,16 @@ defmodule BezgelorWorld.DayOne.Bot do
   # its next fights ending at once (30 in the same second in the first run).
   # Long enough for the Holo-Crypt: the bot waits up to @wake_wait_ms at the body first.
   defp await_alive(s, waited \\ 0) do
+    # The misses counted just before a death were the bot going down, not the units: they are
+    # taken back, so the units get their attempts again once the bot is up.
+    s =
+      if waited == 0 and dead?(s) do
+        now = now_ms()
+        %{s | used_units: Map.new(s.used_units, fn {k, units} -> {k, forgive_recent_misses(units, now)} end)}
+      else
+        s
+      end
+
     if dead?(s) and waited < 90_000 and now_ms() < s.deadline_ms + 60_000 do
       {s, _} = Clock.within(:recover, fn -> pump(s, 500) end)
       await_alive(s, waited + 500)

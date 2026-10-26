@@ -69,6 +69,38 @@ defmodule BezgelorWorld.DayOne.UnitRetryTest do
     end
   end
 
+  describe "a press counts against a unit only when the server answered it" do
+    test "a press the server answered while the bot was alive is a press" do
+      assert Bot.press_answered?(true, 10, 11)
+    end
+
+    test "a press with no answer from the server is not a miss" do
+      refute Bot.press_answered?(true, 10, 10)
+    end
+
+    test "a press sent while the bot was dead is not a miss, even when answered" do
+      refute Bot.press_answered?(false, 10, 11)
+    end
+  end
+
+  describe "a death takes back the misses just before it" do
+    test "recent misses are forgiven; credited records and old misses stay" do
+      used = %{
+        1 => {100_000, 11_251, 2},
+        2 => {100_000, 11_251, 0},
+        3 => {1_000, 11_251, 4},
+        4 => {150_000, 11_251, 1}
+      }
+
+      kept = Bot.forgive_recent_misses(used, 160_000)
+
+      refute Map.has_key?(kept, 1)
+      assert kept[2] == {100_000, 11_251, 0}
+      assert kept[3] == {1_000, 11_251, 4}
+      refute Map.has_key?(kept, 4)
+    end
+  end
+
   describe "a fight that did no damage" do
     test "in reach for the whole window with casts: the target can't be hurt" do
       assert Bot.futile_verdict(10, 10_000) == :futile
