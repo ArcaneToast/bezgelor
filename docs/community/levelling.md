@@ -119,17 +119,17 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Warrior | 15 in 7 h 59 min | 15 in 6 h 42 min | 79 | 343 |
-| 2 | Medic | not run yet | 15 in 5 h 24 min | 4 | 180 |
-| 3 | Engineer | not run yet | 15 in 6 h 54 min | 18 | 178 |
-| 4 | Spellslinger | stopped at 11 | 15 in 7 h 45 min | 152 | 285 |
-| 5 | Esper | not run yet | not run yet | — | — |
-| 6 | Stalker | not run yet | not run yet | — | — |
+| 1 | Engineer | 15 in 6 h 50 min | 15 in 6 h 54 min | 45 | 332 |
+| 2 | Warrior | 15 in 7 h 59 min | 15 in 6 h 42 min | 79 | 343 |
+| 3 | Medic | not run yet | 15 in 5 h 24 min | 4 | 180 |
+| 4 | Stalker | not run yet | 15 in 6 h 7 min | 13 | 178 |
+| 5 | Spellslinger | stopped at 11 | 15 in 7 h 45 min | 152 | 285 |
+| 6 | Esper | not run yet | not run yet | — | — |
 
 ### Awards
 
 * **Fastest to 15:** Medic (Dominion), in 5 h 24 min. [report](test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md)
-* **Most kills:** Engineer (Dominion), 500 kills. [report](test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Most kills:** Stalker (Dominion), 504 kills. [report](test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md)
 * **Fewest deaths (on a run that reached 15):** Medic (Dominion), 4 deaths. [report](test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md)
 * **Quest machine:** Medic (Dominion), 180 quests completed. [report](test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md)
 * **Hardest hitter:** Warrior (Exile), Whirlwind - Damage Proxy - Norm, 567575 damage. [report](test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md)
@@ -141,10 +141,10 @@ The latest round of the current bot, class against class.
 The ability that hit the most times was Ignite, with 8969 hits.
 The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 1125169 damage.
 The best critical-hit rate was Spellslinger, at 8% of 25492 hits.
-Bonerazer Bloodspiller won the most fights against the bots, 9 of them.
+Bonerazer Bloodspiller won the most fights against the bots, 10 of them.
 The quest that took longest was The Protectors of Celestion, at 2 h 51 min (Spellslinger, Exile).
 The fastest level-up was Warrior (Exile), from level 3 to 4 in 12 min.
-Across these runs: 986 quests completed, 2514 creatures killed, 42.8 h played.
+Across these runs: 1318 quests completed, 3500 creatures killed, 55.7 h played.
 
 ## Levels 15–30
 
@@ -163,10 +163,10 @@ No runs yet: this band comes after the first release.
 | Class | Page | Latest report |
 |---|---|---|
 | Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md) |
 | Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.md) |
+| Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md) |
 
 <!-- levelling:generated:end -->

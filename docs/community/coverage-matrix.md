@@ -16,7 +16,7 @@ This page is detailed, informational evidence. It is not the release bar. The ba
 | `alt` | NOT-NEEDED | The server lets a character take only one quest of an exclusive pair, and the other quest of the pair is completed. This cell does not count in the totals. |
 | (empty) | | The quest is not on the path of that faction. |
 
-As a check on the derivation, 2952 of the 2973 quests the runs completed (counted once per class and faction) are on the path of their class and faction.
+As a check on the derivation, 2960 of the 2981 quests the runs completed (counted once per class and faction) are on the path of their class and faction.
 
 **The gear.** A run is made with one of two gear modes, shown in the table of runs. A cell completed by a run with `levelling` gear (the character plays with the gear the game gives it) means the quest is doable at its level. A cell completed by a run with `overkill` gear (the character cannot be stopped by the creatures, and nothing the quest asks of the player is skipped) means only that the mechanic works; it says nothing about the level. Runs that predate the mode are `levelling`. The totals count both alike; the levelling pages count only `levelling` runs.
 
@@ -28,13 +28,13 @@ The share is how much of the path the test runs have completed so far. It is not
 
 | | Completed | Stuck | Not reached | Cells | Completed share |
 |---|---:|---:|---:|---:|---:|
-| **All** | 2952 | 120 | 4011 | 7083 | 41.7% |
-| **Exile** | 1581 | 49 | 1921 | 3551 | 44.5% |
+| **All** | 2960 | 118 | 4006 | 7084 | 41.8% |
+| **Exile** | 1589 | 47 | 1916 | 3552 | 44.7% |
 | **Dominion** | 1371 | 71 | 2090 | 3532 | 38.8% |
 | Warrior | 480 | 24 | 675 | 1179 | 40.7% |
-| Engineer | 492 | 24 | 662 | 1178 | 41.8% |
+| Engineer | 499 | 23 | 657 | 1179 | 42.3% |
 | Esper | 514 | 16 | 651 | 1181 | 43.5% |
-| Medic | 495 | 18 | 666 | 1179 | 42.0% |
+| Medic | 496 | 17 | 666 | 1179 | 42.1% |
 | Stalker | 496 | 16 | 670 | 1182 | 42.0% |
 | Spellslinger | 475 | 22 | 687 | 1184 | 40.1% |
 
@@ -43,9 +43,9 @@ By class and faction:
 | Faction | Class | Completed | Stuck | Not reached | Cells | Completed share |
 |---|---|---:|---:|---:|---:|---:|
 | Exile | Warrior | 250 | 7 | 335 | 592 | 42.2% |
-| Exile | Engineer | 268 | 8 | 315 | 591 | 45.3% |
+| Exile | Engineer | 275 | 7 | 310 | 592 | 46.5% |
 | Exile | Esper | 281 | 7 | 304 | 592 | 47.5% |
-| Exile | Medic | 264 | 8 | 319 | 591 | 44.7% |
+| Exile | Medic | 265 | 7 | 319 | 591 | 44.8% |
 | Exile | Stalker | 267 | 8 | 316 | 591 | 45.2% |
 | Exile | Spellslinger | 251 | 11 | 332 | 594 | 42.3% |
 | Dominion | Warrior | 230 | 17 | 340 | 587 | 39.2% |
@@ -61,7 +61,7 @@ The quests of the path that are ATTEMPTED-STUCK for a class and faction and that
 
 | Faction | Known broken quests |
 |---|---:|
-| Exile | 9 |
+| Exile | 8 |
 | Dominion | 12 |
 
 ### Exile
@@ -70,7 +70,6 @@ The quests of the path that are ATTEMPTED-STUCK for a class and faction and that
 |---:|---:|---|---|---|---|
 | 10037 | 6 | Deradune | Support Training: Tanking | Warrior, Engineer, Stalker | no_receiver |
 | 10073 | 6 | Deradune | Support Training: Healing | Esper, Medic, Spellslinger | objective_stuck |
-| 3770 | 8 | Western Algoroc | Finish Him! | Warrior, Engineer, Esper, Medic, Stalker | no_live_target, objective_stuck |
 | 9798 | 10 | - | [Dungeon] Academic Excellence | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck |
 | 6995 | 12 | Northeastern Celestion | Primal Extraction | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck, quest_not_achieved |
 | 4762 | 14 | Southwestern Galeras | This Little Land of Mines | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | no_spawn |
@@ -136,78 +135,78 @@ Only runs that completed a quest of the path, or were blocked on one, are listed
 | 33 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-dominion-human-4h-main.md) |
 | 34 | 2026-10-19 | `cfbf50ec` | 1 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-main.md) |
 | 35 | 2026-10-19 | `eb46f339` | 2 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 36 | 2026-10-19 | `eb46f339` | 2 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 37 | 2026-10-19 | `eb46f339` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 38 | 2026-10-19 | `eb46f339` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 39 | 2026-10-19 | `eb46f339` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 40 | 2026-10-19 | `eb46f339` | 2 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
-| 41 | 2026-10-19 | `eb46f339` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 42 | 2026-10-19 | `eb46f339` | 2 | Warrior | Exile | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
-| 43 | 2026-10-20 | `9aae214e` | 2 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 44 | 2026-10-20 | `9aae214e` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 45 | 2026-10-20 | `9aae214e` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 46 | 2026-10-20 | `9aae214e` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 47 | 2026-10-20 | `9aae214e` | 2 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 48 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 49 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 50 | 2026-10-20 | `c6d8bd51` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 51 | 2026-10-20 | `9aae214e` | 2 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md) |
-| 52 | 2026-10-20 | `9aae214e` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
-| 53 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
-| 54 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 55 | 2026-10-20 | `c6d8bd51` | 3 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
-| 56 | 2026-10-20 | `c6d8bd51` | 3 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
-| 57 | 2026-10-21 | `25273619` | 3 | Medic | Dominion | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
-| 58 | 2026-10-22 | `57a78aa2` | 5 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 59 | 2026-10-22 | `827d6e66` | 5 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 60 | 2026-10-22 | `57a78aa2` | 5 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 61 | 2026-10-22 | `827d6e66` | 5 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 62 | 2026-10-22 | `827d6e66` | 5 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 63 | 2026-10-22 | `57a78aa2` | 5 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 64 | 2026-10-22 | `827d6e66` | 5 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 65 | 2026-10-22 | `57a78aa2` | 5 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 66 | 2026-10-22 | `827d6e66` | 5 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 67 | 2026-10-22 | `827d6e66` | 5 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
-| 68 | 2026-10-22 | `827d6e66` | 5 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
-| 69 | 2026-10-23 | `33a035f8` | 6 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 70 | 2026-10-23 | `33a035f8` | 6 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 71 | 2026-10-23 | `33a035f8` | 6 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 72 | 2026-10-23 | `33a035f8` | 6 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 73 | 2026-10-23 | `33a035f8` | 6 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 74 | 2026-10-23 | `33a035f8` | 6 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 75 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 76 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 77 | 2026-10-23 | `33a035f8` | 6 | Stalker | Dominion | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 78 | 2026-10-23 | `33a035f8` | 6 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 79 | 2026-10-23 | `33a035f8` | 6 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
-| 80 | 2026-10-23 | `33a035f8` | 6 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
-| 81 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| 82 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 83 | 2026-10-24 | `973098ef` | 9 | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 84 | 2026-10-24 | `973098ef` | 9 | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 85 | 2026-10-24 | `fd69f22f` | 9 | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 86 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 87 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
-| 88 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 89 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 90 | 2026-10-24 | `973098ef` | 9 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 91 | 2026-10-24 | `973098ef` | 9 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
-| 92 | 2026-10-24 | `973098ef` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
-| 93 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
-| 94 | 2026-10-25 | `faa6bcee` | 11 | Engineer | Exile | levelling | reached_target | not yet published |
-| 95 | 2026-10-25 | `faa6bcee` | 11 | Esper | Exile | levelling | reached_target | not yet published |
-| 96 | 2026-10-25 | `faa6bcee` | 11 | Medic | Exile | levelling | reached_target | not yet published |
-| 97 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Exile | levelling | reached_target | not yet published |
-| 98 | 2026-10-25 | `faa6bcee` | 11 | Esper | Dominion | levelling | reached_target | not yet published |
-| 99 | 2026-10-25 | `faa6bcee` | 11 | Medic | Dominion | levelling | reached_target | not yet published |
-| 100 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Dominion | levelling | reached_target | not yet published |
-| 101 | 2026-10-26 | `e7d733a4` | 13 | Warrior | Dominion | levelling | reached_target | not yet published |
-| 102 | 2026-10-26 | `8c8d6927` | 13 | Engineer | Dominion | levelling | reached_target | not yet published |
-| 103 | 2026-10-26 | `8c8d6927` | 13 | Spellslinger | Dominion | levelling | reached_target | not yet published |
-| 104 | 2026-10-26 | `8c8d6927` | 13 | Spellslinger | Exile | levelling | stopped | not yet published |
-| 105 | 2026-10-26 | `8c8d6927` | 13 | Warrior | Exile | levelling | reached_target | not yet published |
-| 106 | 2026-10-26 | `0efc6045` | 13 | Stalker | Dominion | levelling | reached_target | not yet published |
-| 107 | 2026-10-26 | `0efc6045` | 13 | Medic | Dominion | levelling | reached_target | not yet published |
+| 36 | 2026-10-19 | `eb46f339` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 37 | 2026-10-19 | `eb46f339` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 38 | 2026-10-19 | `eb46f339` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 39 | 2026-10-19 | `eb46f339` | 2 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-19-dominion-human-4h-bot2.md) |
+| 40 | 2026-10-19 | `eb46f339` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 41 | 2026-10-19 | `eb46f339` | 2 | Warrior | Exile | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-19-exile-human-4h-bot2.md) |
+| 42 | 2026-10-20 | `9aae214e` | 2 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 43 | 2026-10-20 | `9aae214e` | 2 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 44 | 2026-10-20 | `9aae214e` | 2 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 45 | 2026-10-20 | `9aae214e` | 2 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 46 | 2026-10-20 | `9aae214e` | 2 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 47 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 48 | 2026-10-20 | `9aae214e` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 49 | 2026-10-20 | `c6d8bd51` | 2 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 50 | 2026-10-20 | `9aae214e` | 2 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-dominion-human-4h-bot2b.md) |
+| 51 | 2026-10-20 | `9aae214e` | 2 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2b.md) |
+| 52 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-20-dominion-human-4h-bot2c.md) |
+| 53 | 2026-10-20 | `c6d8bd51` | 2 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 54 | 2026-10-20 | `c6d8bd51` | 3 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-20-dominion-human-4h-bot2c.md) |
+| 55 | 2026-10-20 | `c6d8bd51` | 3 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-20-exile-human-4h-bot2c.md) |
+| 56 | 2026-10-21 | `25273619` | 3 | Medic | Dominion | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-21-dominion-human-4h-bot3.md) |
+| 57 | 2026-10-22 | `57a78aa2` | 5 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 58 | 2026-10-22 | `827d6e66` | 5 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 59 | 2026-10-22 | `57a78aa2` | 5 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 60 | 2026-10-22 | `827d6e66` | 5 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 61 | 2026-10-22 | `827d6e66` | 5 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 62 | 2026-10-22 | `57a78aa2` | 5 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 63 | 2026-10-22 | `827d6e66` | 5 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 64 | 2026-10-22 | `57a78aa2` | 5 | Stalker | Dominion | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 65 | 2026-10-22 | `827d6e66` | 5 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 66 | 2026-10-22 | `827d6e66` | 5 | Warrior | Dominion | levelling | reached_target | [report](test-reports/day-one-warrior-strict-2026-10-22-dominion-human-4h-bot5.md) |
+| 67 | 2026-10-22 | `827d6e66` | 5 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-22-exile-human-4h-bot5.md) |
+| 68 | 2026-10-23 | `33a035f8` | 6 | Engineer | Dominion | levelling | reached_target | [report](test-reports/day-one-engineer-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 69 | 2026-10-23 | `33a035f8` | 6 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 70 | 2026-10-23 | `33a035f8` | 6 | Esper | Dominion | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 71 | 2026-10-23 | `33a035f8` | 6 | Esper | Exile | levelling | reached_target | [report](test-reports/day-one-esper-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 72 | 2026-10-23 | `33a035f8` | 6 | Medic | Dominion | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 73 | 2026-10-23 | `33a035f8` | 6 | Medic | Exile | levelling | reached_target | [report](test-reports/day-one-medic-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 74 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Dominion | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 75 | 2026-10-23 | `33a035f8` | 6 | Spellslinger | Exile | levelling | reached_target | [report](test-reports/day-one-spellslinger-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 76 | 2026-10-23 | `33a035f8` | 6 | Stalker | Dominion | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 77 | 2026-10-23 | `33a035f8` | 6 | Stalker | Exile | levelling | reached_target | [report](test-reports/day-one-stalker-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 78 | 2026-10-23 | `33a035f8` | 6 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-dominion-human-4h-bot6.md) |
+| 79 | 2026-10-23 | `33a035f8` | 6 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-23-exile-human-4h-bot6.md) |
+| 80 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Dominion | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| 81 | 2026-10-24 | `fd69f22f` | 9 | Engineer | Exile | levelling | stopped | [report](test-reports/day-one-engineer-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 82 | 2026-10-24 | `973098ef` | 9 | Esper | Exile | levelling | stopped | [report](test-reports/day-one-esper-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 83 | 2026-10-24 | `fd69f22f` | 9 | Medic | Exile | levelling | stopped | [report](test-reports/day-one-medic-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 84 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 85 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Dominion | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-dominion-human-4h-bot9b.md) |
+| 86 | 2026-10-24 | `973098ef` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 87 | 2026-10-24 | `fd69f22f` | 9 | Spellslinger | Exile | levelling | stopped | [report](test-reports/day-one-spellslinger-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 88 | 2026-10-24 | `973098ef` | 9 | Stalker | Exile | levelling | stopped | [report](test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 89 | 2026-10-24 | `973098ef` | 9 | Warrior | Dominion | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-dominion-human-4h-bot9.md) |
+| 90 | 2026-10-24 | `973098ef` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |
+| 91 | 2026-10-24 | `fd69f22f` | 9 | Warrior | Exile | levelling | stopped | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| 92 | 2026-10-25 | `faa6bcee` | 11 | Engineer | Exile | levelling | reached_target | not yet published |
+| 93 | 2026-10-25 | `faa6bcee` | 11 | Esper | Exile | levelling | reached_target | not yet published |
+| 94 | 2026-10-25 | `faa6bcee` | 11 | Medic | Exile | levelling | reached_target | not yet published |
+| 95 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Exile | levelling | reached_target | not yet published |
+| 96 | 2026-10-25 | `faa6bcee` | 11 | Esper | Dominion | levelling | reached_target | not yet published |
+| 97 | 2026-10-25 | `faa6bcee` | 11 | Medic | Dominion | levelling | reached_target | not yet published |
+| 98 | 2026-10-25 | `faa6bcee` | 11 | Stalker | Dominion | levelling | reached_target | not yet published |
+| 99 | 2026-10-26 | `e7d733a4` | 13 | Warrior | Dominion | levelling | reached_target | not yet published |
+| 100 | 2026-10-26 | `8c8d6927` | 13 | Engineer | Dominion | levelling | reached_target | not yet published |
+| 101 | 2026-10-26 | `8c8d6927` | 13 | Spellslinger | Dominion | levelling | reached_target | not yet published |
+| 102 | 2026-10-26 | `8c8d6927` | 13 | Spellslinger | Exile | levelling | stopped | not yet published |
+| 103 | 2026-10-26 | `8c8d6927` | 13 | Warrior | Exile | levelling | reached_target | not yet published |
+| 104 | 2026-10-26 | `0efc6045` | 13 | Stalker | Dominion | levelling | reached_target | not yet published |
+| 105 | 2026-10-26 | `0efc6045` | 13 | Medic | Dominion | levelling | reached_target | not yet published |
+| 106 | 2026-10-26 | `0efc6045` | 13 | Engineer | Exile | levelling | reached_target | not yet published |
+| 107 | 2026-10-26 | `fff1e4c8` | 13 | Medic | Exile | levelling | reached_target | not yet published |
 
 ## What blocked the quests
 
@@ -396,12 +395,12 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 10520 | 2 | Nexus Virtuality | Deconstruct the Construct | - | - | - | - | - | - |
 | 10525 | 2 | Nexus Virtuality | A Claim to Stake | - | - | - | - | - | - |
 | 10540 | 2 | Nexus Virtuality | Lots in Store! | - | - | - | - | - | - |
-| 3480 | 3 | Northern Wilds | Reporting for Duty | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3486 | 3 | Northern Wilds | Empowered Tower | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3667 | 3 | Northern Wilds | The Tower | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3689 | 3 | Northern Wilds | Body in the Snow | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3480 | 3 | Northern Wilds | Reporting for Duty | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3486 | 3 | Northern Wilds | Empowered Tower | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3667 | 3 | Northern Wilds | The Tower | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3689 | 3 | Northern Wilds | Body in the Snow | C103 | C92 | C93 | C107 | C95 | C102 |
 | 3895 | 3 | - | Frozen Trophy | - | - | - | - | - | - |
-| 6296 | 3 | Everstar Grove | Nature's Uprising | - | - | C10 | - | - | - |
+| 6296 | 3 | Everstar Grove | Nature's Uprising | - | C106 | C10 | - | - | - |
 | 6298 | 3 | Everstar Grove | Living Batteries | - | - | C9 | - | - | - |
 | 6301 | 3 | Everstar Grove | Root Resuscitation | - | - | C9 | - | - | - |
 | 6302 | 3 | Everstar Grove | Waking Elderoot | - | - | C9 | - | - | - |
@@ -413,9 +412,9 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 8804 | 3 | Everstar Grove | The Arboretum | - | - | C9 | - | - | - |
 | 8820 | 3 | - | This Quest Has What Raiders Crave | - | - | - | - | - | - |
 | 8854 | 3 | - | Ready Your Character for The Siege of Tempest Refuge | - | - | - | - | - | - |
-| 8961 | 3 | Northern Wilds | Wreckage Refuge | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8970 | 3 | Everstar Grove | Perils of Alchemy | - | - | C10 | - | - | - |
-| 8978 | 3 | Everstar Grove | Trampled Under Hoof | - | - | C10 | - | - | - |
+| 8961 | 3 | Northern Wilds | Wreckage Refuge | C103 | C92 | C93 | C107 | C95 | C102 |
+| 8970 | 3 | Everstar Grove | Perils of Alchemy | - | C106 | C10 | - | - | - |
+| 8978 | 3 | Everstar Grove | Trampled Under Hoof | - | C106 | C10 | - | - | - |
 | 9112 | 3 | Northern Wilds | Welcome to Northern Wilds | - | - | - | - | - | - |
 | 9113 | 3 | Everstar Grove | Welcome to Everstar Grove | - | - | - | - | - | - |
 | 10065 | 3 | Northern Wilds | Explorers Union | - | - | - | - | - | - |
@@ -426,20 +425,20 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 10076 | 3 | Everstar Grove | Exile Academy of Science | - | - | - | - | - | - |
 | 10077 | 3 | Everstar Grove | The Pioneering League | - | - | - | - | - | - |
 | 10078 | 3 | Everstar Grove | Free Companies of Nexus | - | - | - | - | - | - |
-| 10137 | 3 | Everstar Grove | Crazy Experiments | - | - | C10 | - | - | - |
-| 10138 | 3 | Northern Wilds | Stormy Weather | C105 | C94 | C95 | C96 | C97 | C104 |
+| 10137 | 3 | Everstar Grove | Crazy Experiments | - | C106 | C10 | - | - | - |
+| 10138 | 3 | Northern Wilds | Stormy Weather | C103 | C92 | C93 | C107 | C95 | C102 |
 | 10510 | 3 | - | Learning to Shop | - | - | - | - | - | - |
 | 10528 | 3 | Nexus Virtuality | Bon Voyage | - | - | - | - | - | - |
 | 3521 | 4 | - | The Road Just Traveled | - | - | - | - | - | - |
-| 3668 | 4 | Northern Wilds | Indigenous Intelligence | C93 | C94 | C95 | C96 | C90 | C89 |
-| 3671 | 4 | Northern Wilds | Setting Up Camp | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3673 | 4 | Northern Wilds | Contact with Thayd | C92 | C70 | C72 | C74 | C97 | C76 |
-| 3712 | 4 | Northern Wilds | Final Farewell | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3741 | 4 | Northern Wilds | Scattered Supplies | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3668 | 4 | Northern Wilds | Indigenous Intelligence | C91 | C92 | C93 | C107 | C88 | C87 |
+| 3671 | 4 | Northern Wilds | Setting Up Camp | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3673 | 4 | Northern Wilds | Contact with Thayd | C90 | C69 | C71 | C73 | C95 | C75 |
+| 3712 | 4 | Northern Wilds | Final Farewell | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3741 | 4 | Northern Wilds | Scattered Supplies | C103 | C92 | C93 | C107 | C95 | C102 |
 | 3783 | 4 | Northern Wilds | Off with Her Head! | - | - | - | - | - | - |
-| 3797 | 4 | Northern Wilds | Securing the Area | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3886 | 4 | Northern Wilds | Fiery Distraction | C92 | C70 | C72 | C74 | C97 | C76 |
-| 4526 | 4 | Northern Wilds | Spatial Anomaly | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3797 | 4 | Northern Wilds | Securing the Area | C103 | C92 | C93 | C107 | C95 | C102 |
+| 3886 | 4 | Northern Wilds | Fiery Distraction | C90 | C69 | C71 | C73 | C95 | C75 |
+| 4526 | 4 | Northern Wilds | Spatial Anomaly | C103 | C92 | C93 | C107 | C95 | C102 |
 | 6303 | 4 | Everstar Grove | A Plagued Forest | - | - | C9 | - | - | - |
 | 6304 | 4 | Everstar Grove | Save the Keepers | - | - | C9 | - | - | - |
 | 6305 | 4 | Everstar Grove | Queen of the Blight | - | - | C9 | - | - | - |
@@ -448,17 +447,17 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 6309 | 4 | Everstar Grove | A Lurking Threat | - | - | - | - | - | - |
 | 7540 | 4 | Everstar Grove | Elderoot's Request | - | - | C9 | - | - | - |
 | 8784 | 4 | Everstar Grove | Everything You Ever Wanted to Know | - | - | C9 | - | - | - |
-| 8960 | 4 | Northern Wilds | Finding the Primal Disruptor | C105 | C94 | C95 | C96 | C97 | C104 |
-| 9153 | 4 | Thayd | A Widow's Closure | C105 | C94 | C95 | C96 | C97 | C104 |
+| 8960 | 4 | Northern Wilds | Finding the Primal Disruptor | C103 | C92 | C93 | C107 | C95 | C102 |
+| 9153 | 4 | Thayd | A Widow's Closure | C103 | C92 | C93 | C107 | C95 | C102 |
 | 9430 | 4 | Quest Test Island | [TEST] Quest Test Island | - | - | - | - | - | - |
 | 3121 | 5 | - | Soldier Background | - | - | - | - | - | - |
 | 3123 | 5 | - | Scientist Background | - | - | - | - | - | - |
 | 3124 | 5 | - | Explorer Background | - | - | - | - | - | - |
 | 3125 | 5 | - | Settler Background | - | - | - | - | - | - |
-| 3487 | 5 | Northern Wilds | Shellshock! | C80 | C70 | C72 | C96 | C78 | C76 |
-| 3670 | 5 | Northern Wilds | Calm Before the Storm | C92 | C70 | C72 | C74 | C97 | C76 |
-| 3781 | 5 | Northern Wilds | Captives of the Dominion | C93 | C94 | C95 | C96 | C97 | C89 |
-| 3963 | 5 | Northern Wilds | More Important Than Revenge | C80 | C70 | C72 | C96 | C78 | C76 |
+| 3487 | 5 | Northern Wilds | Shellshock! | C79 | C69 | C71 | C107 | C77 | C75 |
+| 3670 | 5 | Northern Wilds | Calm Before the Storm | C90 | C69 | C71 | C73 | C95 | C75 |
+| 3781 | 5 | Northern Wilds | Captives of the Dominion | C91 | C92 | C93 | C107 | C95 | C87 |
+| 3963 | 5 | Northern Wilds | More Important Than Revenge | C79 | C69 | C71 | C107 | C77 | C75 |
 | 4881 | 5 | - | Ravenok Rumble | - | - | - | - | - | - |
 | 4882 | 5 | - | A Royal Buzz | - | - | - | - | - | - |
 | 4892 | 5 | - | Medusa Combat | - | - | - | - | - | - |
@@ -475,34 +474,34 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 6312 | 5 | Everstar Grove | Dominion's Demise | - | - | C9 | - | - | - |
 | 6335 | 5 | Everstar Grove | Taking the Offensive | - | - | C9 | - | - | - |
 | 7539 | 5 | Everstar Grove | By the Throat | - | - | - | - | - | - |
-| 8962 | 5 | Northern Wilds | A Banner Day | C105 | C94 | C95 | C96 | C90 | C104 |
-| 8977 | 5 | Everstar Grove | For the Glory of the Dominion | - | - | C10 | - | - | - |
+| 8962 | 5 | Northern Wilds | A Banner Day | C103 | C92 | C93 | C107 | C88 | C102 |
+| 8977 | 5 | Everstar Grove | For the Glory of the Dominion | - | C106 | C10 | - | - | - |
 | 10162 | 5 | - | Rune Rundown | - | - | - | - | - | - |
 | 1177 | 6 | - | Home on the Range | - | - | - | - | - | - |
-| 3777 | 6 | Western Algoroc | By Leaps and Bounds | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3780 | 6 | Western Algoroc | Deadstar Annihilation | C105 | C94 | C83 | C96 | C97 | C104 |
-| 4520 | 6 | Western Algoroc | Tremor Ridge Kidnappings | C93 | C94 | C95 | C96 | C97 | C89 |
-| 4523 | 6 | Western Algoroc | Local Loftite Discoveries | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4541 | 6 | Western Algoroc | Troublesome Tremors | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4544 | 6 | Western Algoroc | Sweep and Clear | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4609 | 6 | Western Algoroc | The Loftite Hunt Begins | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4948 | 6 | Western Algoroc | Release the Hounds | C105 | C94 | C83 | C96 | C97 | C88 |
-| 4949 | 6 | Western Algoroc | Tree Hugger | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3777 | 6 | Western Algoroc | By Leaps and Bounds | C103 | C106 | C93 | C107 | C95 | C102 |
+| 3780 | 6 | Western Algoroc | Deadstar Annihilation | C103 | C106 | C82 | C107 | C95 | C102 |
+| 4520 | 6 | Western Algoroc | Tremor Ridge Kidnappings | C91 | C92 | C93 | C94 | C95 | C87 |
+| 4523 | 6 | Western Algoroc | Local Loftite Discoveries | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4541 | 6 | Western Algoroc | Troublesome Tremors | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4544 | 6 | Western Algoroc | Sweep and Clear | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4609 | 6 | Western Algoroc | The Loftite Hunt Begins | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4948 | 6 | Western Algoroc | Release the Hounds | C103 | C106 | C82 | C107 | C95 | C86 |
+| 4949 | 6 | Western Algoroc | Tree Hugger | C103 | C106 | C93 | C107 | C95 | C102 |
 | 4968 | 6 | Western Algoroc | A Heart of Stone | - | - | - | - | - | - |
 | 4969 | 6 | Western Algoroc | A Hidden Threat | - | - | - | - | - | - |
-| 5317 | 6 | Western Algoroc | An Eye for the Color | C105 | C94 | C95 | C96 | C97 | C104 |
-| 5410 | 6 | Western Algoroc | Serve and Protect | C93 | C94 | C83 | C85 | C97 | C88 |
-| 6670 | 6 | Western Celestion | Reclaiming Greenbough | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6671 | 6 | Western Celestion | A Fiery Escape | C93 | C70 | C83 | C96 | C97 | C76 |
-| 6672 | 6 | Western Celestion | Greenbough Guardian | C93 | C43 | C83 | C96 | C97 | C50 |
-| 6673 | 6 | Western Celestion | Firefighting | C93 | C43 | C83 | C96 | C97 | C50 |
-| 6674 | 6 | Western Celestion | Catch and Release | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6675 | 6 | Western Celestion | From the Ashes of Greenbough | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6677 | 6 | Western Celestion | Restoring the Balance | C105 | C94 | C95 | C96 | C97 | C89 |
-| 6678 | 6 | Western Celestion | Dear to My Heart | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6679 | 6 | Western Celestion | Flower Brigade | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6680 | 6 | Western Celestion | Nature's Nightlight | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6805 | 6 | Western Celestion | Journey to Woodhaven | C93 | C43 | C83 | C96 | C97 | C50 |
+| 5317 | 6 | Western Algoroc | An Eye for the Color | C103 | C106 | C93 | C107 | C95 | C102 |
+| 5410 | 6 | Western Algoroc | Serve and Protect | C91 | C106 | C82 | C83 | C95 | C86 |
+| 6670 | 6 | Western Celestion | Reclaiming Greenbough | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6671 | 6 | Western Celestion | A Fiery Escape | C91 | C106 | C82 | C107 | C95 | C75 |
+| 6672 | 6 | Western Celestion | Greenbough Guardian | C91 | C106 | C82 | C107 | C95 | C49 |
+| 6673 | 6 | Western Celestion | Firefighting | C91 | C106 | C82 | C107 | C95 | C49 |
+| 6674 | 6 | Western Celestion | Catch and Release | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6675 | 6 | Western Celestion | From the Ashes of Greenbough | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6677 | 6 | Western Celestion | Restoring the Balance | C103 | C106 | C93 | C107 | C95 | C87 |
+| 6678 | 6 | Western Celestion | Dear to My Heart | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6679 | 6 | Western Celestion | Flower Brigade | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6680 | 6 | Western Celestion | Nature's Nightlight | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6805 | 6 | Western Celestion | Journey to Woodhaven | C91 | C106 | C82 | C107 | C95 | C49 |
 | 6834 | 6 | Western Celestion | SETTLER: Project Tutorial- Woodhaven | - | - | - | - | - | - |
 | 6840 | 6 | Western Celestion | SETTLER: Pioneering League | - | - | - | - | - | - |
 | 6844 | 6 | Everstar Grove | The Path to Celestion | - | - | C9 | - | - | - |
@@ -510,145 +509,145 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 7115 | 6 | Housing | Landscaping the Sky | - | - | - | - | - | - |
 | 7361 | 6 | Western Algoroc | SETTLER: Building Infrastructure | - | - | - | - | - | - |
 | 7620 | 6 | Western Algoroc | The Soul of Gloomstone | - | - | - | - | - | - |
-| 8860 | 6 | Western Celestion | The Protectors of Celestion | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8953 | 6 | Western Algoroc | The Algoroc Accord | C105 | C94 | C95 | C96 | C97 | C104 |
-| 9087 | 6 | Western Celestion | Touring Woodhaven | C105 | C94 | C95 | C96 | C97 | C104 |
+| 8860 | 6 | Western Celestion | The Protectors of Celestion | C103 | C106 | C93 | C107 | C95 | C102 |
+| 8953 | 6 | Western Algoroc | The Algoroc Accord | C103 | C106 | C93 | C107 | C95 | C102 |
+| 9087 | 6 | Western Celestion | Touring Woodhaven | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9145 | 6 | Farside | Cryogenically Frozen Squirg | - | - | - | - | - | - |
 | 9147 | 6 | Grimvault | Genesis Prime Figurine | - | - | - | - | - | - |
-| 9164 | 6 | Algoroc | Touring Tremor Ridge | C105 | C94 | C95 | C96 | C97 | C104 |
+| 9164 | 6 | Algoroc | Touring Tremor Ridge | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9258 | 6 | - | The Old Ultrabot Violence | - | - | - | - | - | - |
 | 9260 | 6 | - | Warbot, What is it Good for? | - | - | - | - | - | - |
 | 9261 | 6 | - | Everstar Tank Police | - | - | - | - | - | - |
 | 9262 | 6 | - | Megatech Assault | - | - | - | - | - | - |
 | 9422 | 6 | Celestion | Venture into Celestion | alt | alt | alt | alt | alt | alt |
-| 9452 | 6 | Algoroc | Venture into Algoroc! | C105 | C94 | C95 | C96 | C97 | C104 |
+| 9452 | 6 | Algoroc | Venture into Algoroc! | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9838 | 6 | Algoroc | Expedition: Lost in the Ring | alt | alt | alt | alt | alt | alt |
 | 9873 | 6 | Celestion | Expedition: Lost in the Ring | alt | alt | alt | alt | alt | alt |
 | 9879 | 6 | - | Combat Training | - | - | - | - | - | - |
-| 10037 | 6 | Deradune | Support Training: Tanking | S105 | S94 |  |  | S97 |  |
-| 10043 | 6 | Algoroc | Support Training: Healing |  |  | alt | alt |  | C104 |
+| 10037 | 6 | Deradune | Support Training: Tanking | S103 | S106 |  |  | S95 |  |
+| 10043 | 6 | Algoroc | Support Training: Healing |  |  | alt | alt |  | C102 |
 | 10069 | 6 | Deradune | Support Training: Tanking | - | - |  |  | - |  |
-| 10070 | 6 | Algoroc | Support Training: Tanking | alt | alt |  |  | alt |  |
-| 10071 | 6 | Celestion | Support Training: Tanking | C105 | C94 |  |  | C97 |  |
-| 10072 | 6 | Celestion | Support Training: Healing |  |  | C95 | C96 |  | C89 |
-| 10073 | 6 | Deradune | Support Training: Healing |  |  | S95 | S96 |  | S104 |
+| 10070 | 6 | Algoroc | Support Training: Tanking | alt | C106 |  |  | alt |  |
+| 10071 | 6 | Celestion | Support Training: Tanking | C103 | C92 |  |  | C95 |  |
+| 10072 | 6 | Celestion | Support Training: Healing |  |  | C93 | C107 |  | C87 |
+| 10073 | 6 | Deradune | Support Training: Healing |  |  | S93 | S107 |  | S102 |
 | 10074 | 6 | Ellevar | Support Training: Healing |  |  | - | - |  | - |
-| 10126 | 6 | Fragment Zero | Expedition: They Came from Fragment Zero! | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3792 | 7 | Western Algoroc | Trapped | C93 | C94 | C95 | C96 | C97 | C104 |
-| 4519 | 7 | Western Algoroc | Protostar SOS | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4525 | 7 | Western Algoroc | Repairing the Core | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4527 | 7 | Western Algoroc | Irradiated Creatures | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4528 | 7 | Western Algoroc | Bots Can't Swim | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4530 | 7 | Western Algoroc | Protostar Pure Loftite Survey | C105 | C94 | C95 | C96 | C97 | C89 |
-| 4536 | 7 | Western Algoroc | Yeti Extermination | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4946 | 7 | Western Algoroc | Dragged Off.... | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4951 | 7 | Western Algoroc | Weapons of War | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6618 | 7 | Western Celestion | Sanctuary Enshrined | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6619 | 7 | Western Celestion | The Watcher's Way | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6620 | 7 | Western Celestion | Predators and Prey | C105 | C94 | C83 | C85 | C78 | C89 |
-| 6621 | 7 | Western Celestion | Tools of the Trade | C105 | C82 | C95 | C85 | C90 | C104 |
-| 6623 | 7 | Western Celestion | Stitched Together | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6624 | 7 | Western Celestion | Composing a Toxoid | C92 | C94 | C95 | C96 | C97 | C104 |
-| 6625 | 7 | Western Celestion | Flush the Ambush | C105 | C94 | C83 | C96 | C90 | C104 |
-| 6628 | 7 | Western Celestion | A Heralded Horn | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6629 | 7 | Western Celestion | Watcher's Warning | C105 | C94 | C95 | C96 | C97 | C104 |
+| 10126 | 6 | Fragment Zero | Expedition: They Came from Fragment Zero! | C103 | C106 | C93 | C107 | C95 | C102 |
+| 3792 | 7 | Western Algoroc | Trapped | C91 | C106 | C93 | C107 | C95 | C102 |
+| 4519 | 7 | Western Algoroc | Protostar SOS | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4525 | 7 | Western Algoroc | Repairing the Core | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4527 | 7 | Western Algoroc | Irradiated Creatures | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4528 | 7 | Western Algoroc | Bots Can't Swim | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4530 | 7 | Western Algoroc | Protostar Pure Loftite Survey | C103 | C106 | C93 | C107 | C95 | C87 |
+| 4536 | 7 | Western Algoroc | Yeti Extermination | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4946 | 7 | Western Algoroc | Dragged Off.... | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4951 | 7 | Western Algoroc | Weapons of War | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6618 | 7 | Western Celestion | Sanctuary Enshrined | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6619 | 7 | Western Celestion | The Watcher's Way | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6620 | 7 | Western Celestion | Predators and Prey | C103 | C92 | C82 | C107 | C77 | C87 |
+| 6621 | 7 | Western Celestion | Tools of the Trade | C103 | C106 | C93 | C107 | C88 | C102 |
+| 6623 | 7 | Western Celestion | Stitched Together | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6624 | 7 | Western Celestion | Composing a Toxoid | C90 | C106 | C93 | C107 | C95 | C102 |
+| 6625 | 7 | Western Celestion | Flush the Ambush | C103 | C106 | C82 | C107 | C88 | C102 |
+| 6628 | 7 | Western Celestion | A Heralded Horn | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6629 | 7 | Western Celestion | Watcher's Warning | C103 | C106 | C93 | C107 | C95 | C102 |
 | 6630 | 7 | Western Celestion | Doom's Sting | - | - | - | - | - | - |
 | 6676 | 7 | Western Celestion | A Failed Experiment | - | - | - | - | - | - |
 | 6819 | 7 | Western Celestion | Making Amends | - | - | - | - | - | - |
-| 9025 | 7 | Western Celestion | An Explorer's Delicacy | C105 | C94 | C95 | C96 | C97 | C104 |
+| 9025 | 7 | Western Celestion | An Explorer's Delicacy | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9155 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9156 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9157 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9158 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9272 | 7 | - | Highland Beef | - | - | - | - | - | - |
 | 9273 | 7 | - | Cowards! | - | - | - | - | - | - |
-| 3765 | 8 | Western Algoroc | He's the Brains | C105 | C94 | C83 | C96 | C97 | C76 |
-| 3766 | 8 | Western Algoroc | They're Back! | C105 | C94 | C83 | C96 | C97 | S76 |
-| 3769 | 8 | Western Algoroc | Up, Up, and Away | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3770 | 8 | Western Algoroc | Finish Him! | S105 | S94 | S83 | S96 | S97 | - |
-| 3771 | 8 | Western Algoroc | Disturbing Data | C105 | C94 | C83 | C96 | C97 | C89 |
-| 3782 | 8 | Western Algoroc | Dead Silence | C105 | C94 | C83 | C96 | C97 | C104 |
-| 3785 | 8 | Western Algoroc | Unwelcome Guests | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3786 | 8 | Western Algoroc | Technical Difficulties | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3765 | 8 | Western Algoroc | He's the Brains | C103 | C106 | C82 | C107 | C95 | C75 |
+| 3766 | 8 | Western Algoroc | They're Back! | C103 | C106 | C82 | C107 | C95 | S75 |
+| 3769 | 8 | Western Algoroc | Up, Up, and Away | C103 | C106 | C93 | C107 | C95 | C102 |
+| 3770 | 8 | Western Algoroc | Finish Him! | S103 | C106 | S82 | C107 | S95 | - |
+| 3771 | 8 | Western Algoroc | Disturbing Data | C103 | C106 | C82 | C107 | C95 | C87 |
+| 3782 | 8 | Western Algoroc | Dead Silence | C103 | C106 | C82 | C107 | C95 | C102 |
+| 3785 | 8 | Western Algoroc | Unwelcome Guests | C103 | C106 | C93 | C107 | C95 | C102 |
+| 3786 | 8 | Western Algoroc | Technical Difficulties | C103 | C106 | C93 | C107 | C95 | C102 |
 | 3889 | 8 | Western Algoroc | WANTED: Demonclaw [GROUP 2+] | C6 | C1 | C26 | C28 | C5 | C4 |
-| 4538 | 8 | Western Algoroc | Expensive Diet | C105 | C94 | C95 | C96 | C97 | C104 |
+| 4538 | 8 | Western Algoroc | Expensive Diet | C103 | C106 | C93 | C107 | C95 | C102 |
 | 4539 | 8 | Western Algoroc | Carcass Discovery | - | - | - | - | - | - |
 | 4540 | 8 | Western Algoroc | Trouble in Tremor Ridge | alt | alt | alt | alt | alt | alt |
-| 4952 | 8 | Western Algoroc | DRED Reckoning | C105 | C94 | C95 | C96 | C97 | C104 |
+| 4952 | 8 | Western Algoroc | DRED Reckoning | C103 | C106 | C93 | C107 | C95 | C102 |
 | 4970 | 8 | Western Algoroc | A Miner's Trophy | - | - | - | - | - | - |
-| 4971 | 8 | Western Algoroc | Marooned | C105 | C94 | C95 | C96 | C97 | C104 |
-| 5284 | 8 | Western Algoroc | Mining Opportunity | C68 | C70 | C72 | C62 | C66 | C50 |
-| 6622 | 8 | Western Celestion | Preyfinder's Demise | C105 | C82 | C83 | C85 | C78 | C88 |
-| 6626 | 8 | Western Celestion | End of the Elders | C105 | C82 | C83 | C85 | C78 | C88 |
+| 4971 | 8 | Western Algoroc | Marooned | C103 | C106 | C93 | C107 | C95 | C102 |
+| 5284 | 8 | Western Algoroc | Mining Opportunity | C67 | C69 | C71 | C61 | C65 | C49 |
+| 6622 | 8 | Western Celestion | Preyfinder's Demise | C103 | C81 | C82 | C107 | C77 | C86 |
+| 6626 | 8 | Western Celestion | End of the Elders | C103 | C81 | C82 | C107 | C77 | C86 |
 | 6627 | 8 | Western Celestion | Back to Woodhaven | - | - | - | - | - | - |
-| 6659 | 8 | Western Celestion | A Visit to the Doctor | C105 | C82 | C83 | C85 | C78 | C88 |
-| 6660 | 8 | Western Celestion | Information Extraction | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6661 | 8 | Western Celestion | Moodie Necropsy | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6662 | 8 | Western Celestion | Grave Robbery | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6663 | 8 | Western Celestion | Relic Calling | C105 | C82 | C95 | C96 | C97 | C104 |
-| 6665 | 8 | Western Celestion | Vegging Out | C105 | C82 | C95 | C96 | C97 | C104 |
-| 6666 | 8 | Western Celestion | Bad Vibes | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6667 | 8 | Western Celestion | Moodoo Voodoo | C92 | C18 | C83 | C85 | C97 | C89 |
-| 6668 | 8 | Western Celestion | Science Lesson | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6669 | 8 | Western Celestion | Dance, Moodie, Dance | C105 | C82 | C95 | C96 | C97 | C104 |
-| 6797 | 8 | Western Celestion | Tampered Signals | C105 | C82 | C83 | C85 | C78 | C89 |
+| 6659 | 8 | Western Celestion | A Visit to the Doctor | C103 | C81 | C82 | C107 | C77 | C86 |
+| 6660 | 8 | Western Celestion | Information Extraction | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6661 | 8 | Western Celestion | Moodie Necropsy | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6662 | 8 | Western Celestion | Grave Robbery | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6663 | 8 | Western Celestion | Relic Calling | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6665 | 8 | Western Celestion | Vegging Out | C103 | C106 | C93 | C94 | C95 | C102 |
+| 6666 | 8 | Western Celestion | Bad Vibes | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6667 | 8 | Western Celestion | Moodoo Voodoo | C90 | C106 | C82 | C107 | C95 | C87 |
+| 6668 | 8 | Western Celestion | Science Lesson | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6669 | 8 | Western Celestion | Dance, Moodie, Dance | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6797 | 8 | Western Celestion | Tampered Signals | C103 | C81 | C82 | C107 | C77 | C87 |
 | 7613 | 8 | Western Celestion | WANTED: Grevitch the Gruesome [GROUP 2+] | C6 | C1 | C26 | C28 | C5 | C4 |
 | 9263 | 8 | - | Boulder Got Back | - | - | - | - | - | - |
-| 3912 | 9 | Central Algoroc | Roan Killers | C105 | C82 | C72 | C84 | C78 | C88 |
-| 4023 | 9 | Central Algoroc | Gallow's Departed | C80 | C94 | C95 | C96 | C97 | C76 |
-| 4109 | 9 | Central Algoroc | Stop the Drilling | C105 | C94 | C95 | C96 | C97 | C104 |
+| 3912 | 9 | Central Algoroc | Roan Killers | C103 | C106 | C71 | C107 | C77 | C86 |
+| 4023 | 9 | Central Algoroc | Gallow's Departed | C79 | C92 | C93 | C94 | C95 | C75 |
+| 4109 | 9 | Central Algoroc | Stop the Drilling | C103 | C106 | C93 | C107 | C95 | C102 |
 | 4703 | 9 | Central Algoroc | Gallow's Strife | alt | alt | alt | alt | alt | alt |
-| 4705 | 9 | Central Algoroc | Vigilante Justice | C93 | C94 | C95 | C96 | C97 | C88 |
-| 4707 | 9 | Central Algoroc | An Emergency of Granok Proportions | C93 | C94 | C95 | C96 | C97 | C88 |
-| 4713 | 9 | Central Algoroc | Medical Mishap | C93 | C94 | C95 | C96 | C97 | C88 |
-| 4714 | 9 | Central Algoroc | Miner Savior | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4764 | 9 | Central Algoroc | A Noble Deed | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4780 | 9 | Central Algoroc | Sizing Up the Situation | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4784 | 9 | Central Algoroc | The Justice Assembly | C93 | C94 | C95 | C96 | C97 | C88 |
-| 4786 | 9 | Central Algoroc | An Explosive Disruption | C93 | C94 | C95 | C96 | C97 | C88 |
-| 4789 | 9 | Central Algoroc | The Next Steps | C93 | C94 | C95 | C96 | C97 | C88 |
-| 5021 | 9 | Central Algoroc | Fire and Forget | C93 | C94 | C95 | C96 | C97 | C88 |
-| 5024 | 9 | Central Algoroc | Rotten Roan | C105 | C94 | C95 | C96 | C97 | C104 |
-| 5234 | 9 | Central Algoroc | Alerting the Judge | C105 | C94 | C95 | C96 | C97 | C104 |
+| 4705 | 9 | Central Algoroc | Vigilante Justice | C91 | C92 | C93 | C94 | C95 | C86 |
+| 4707 | 9 | Central Algoroc | An Emergency of Granok Proportions | C91 | C92 | C93 | C94 | C95 | C86 |
+| 4713 | 9 | Central Algoroc | Medical Mishap | C91 | C92 | C93 | C94 | C95 | C86 |
+| 4714 | 9 | Central Algoroc | Miner Savior | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4764 | 9 | Central Algoroc | A Noble Deed | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4780 | 9 | Central Algoroc | Sizing Up the Situation | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4784 | 9 | Central Algoroc | The Justice Assembly | C91 | C92 | C93 | C94 | C95 | C86 |
+| 4786 | 9 | Central Algoroc | An Explosive Disruption | C91 | C92 | C93 | C94 | C95 | C86 |
+| 4789 | 9 | Central Algoroc | The Next Steps | C91 | C92 | C93 | C94 | C95 | C86 |
+| 5021 | 9 | Central Algoroc | Fire and Forget | C91 | C92 | C93 | C94 | C95 | C86 |
+| 5024 | 9 | Central Algoroc | Rotten Roan | C103 | C106 | C93 | C107 | C95 | C102 |
+| 5234 | 9 | Central Algoroc | Alerting the Judge | C103 | C106 | C93 | C107 | C95 | C102 |
 | 6997 | 9 | Central Celestion | Wayfarer's Passage | alt | alt | alt | alt | alt | alt |
-| 6998 | 9 | Central Celestion | Gargantuan Tale | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6999 | 9 | Central Celestion | Hijunga Defenses | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7000 | 9 | Central Celestion | Rowsdower at Stake | C105 | C94 | C95 | C96 | C97 | C104 |
+| 6998 | 9 | Central Celestion | Gargantuan Tale | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6999 | 9 | Central Celestion | Hijunga Defenses | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7000 | 9 | Central Celestion | Rowsdower at Stake | C103 | C106 | C93 | C107 | C95 | C102 |
 | 7001 | 9 | Central Celestion | WANTED: Gormash the Lopp-Crusher [GROUP 2+] | C6 | C1 | C11 | C28 | C5 | C4 |
-| 7002 | 9 | Central Celestion | Breaking Free | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7003 | 9 | Central Celestion | Swapping Troubles | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7004 | 9 | Central Celestion | Biting Back | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7005 | 9 | Central Celestion | Risky Riches | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7006 | 9 | Central Celestion | On to Sylvan Glade | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7022 | 9 | Central Celestion | Herbal Remedy | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7023 | 9 | Central Celestion | Sylvan Test of Spirit | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7024 | 9 | Central Celestion | Sylvan Test of Courage | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7025 | 9 | Central Celestion | Sylvan Test of Heart | C105 | C82 | C95 | C85 | C90 | C88 |
-| 7055 | 9 | Central Celestion | Wayfarer's Passage | C105 | C82 | C83 | C85 | C78 | C88 |
-| 7357 | 9 | Central Celestion | Trials of a Matria | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8759 | 9 | Central Celestion | Crowning Ceremony | C105 | C82 | C95 | C85 | C90 | C88 |
-| 3915 | 10 | Central Algoroc | A Freebot Puzzle | C68 | C70 | C72 | C74 | C78 | C76 |
-| 3925 | 10 | Central Algoroc | Slushed Away | C105 | C94 | C95 | C96 | C97 | C104 |
-| 3927 | 10 | Central Algoroc | The War On Slush | C105 | C94 | C72 | C96 | C97 | C104 |
-| 4711 | 10 | Central Algoroc | Prohibition | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4718 | 10 | Central Algoroc | Rummage for Clues | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4719 | 10 | Central Algoroc | Beyond the Realm of Medicine | C80 | C94 | C95 | C96 | C97 | C76 |
-| 4723 | 10 | Central Algoroc | Thieving Skeech | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4785 | 10 | Central Algoroc | Emergency Extraction | C80 | C94 | C95 | C96 | C97 | C76 |
-| 5034 | 10 | Central Algoroc | The Lurking Terror | C105 | C94 | C95 | C96 | C97 | C76 |
+| 7002 | 9 | Central Celestion | Breaking Free | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7003 | 9 | Central Celestion | Swapping Troubles | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7004 | 9 | Central Celestion | Biting Back | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7005 | 9 | Central Celestion | Risky Riches | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7006 | 9 | Central Celestion | On to Sylvan Glade | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7022 | 9 | Central Celestion | Herbal Remedy | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7023 | 9 | Central Celestion | Sylvan Test of Spirit | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7024 | 9 | Central Celestion | Sylvan Test of Courage | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7025 | 9 | Central Celestion | Sylvan Test of Heart | C103 | C106 | C93 | C107 | C88 | C86 |
+| 7055 | 9 | Central Celestion | Wayfarer's Passage | C103 | C81 | C82 | C107 | C77 | C86 |
+| 7357 | 9 | Central Celestion | Trials of a Matria | C103 | C106 | C93 | C107 | C95 | C102 |
+| 8759 | 9 | Central Celestion | Crowning Ceremony | C103 | C106 | C93 | C107 | C88 | C86 |
+| 3915 | 10 | Central Algoroc | A Freebot Puzzle | C67 | C69 | C71 | C73 | C77 | C75 |
+| 3925 | 10 | Central Algoroc | Slushed Away | C103 | C106 | C93 | C107 | C95 | C102 |
+| 3927 | 10 | Central Algoroc | The War On Slush | C103 | C106 | C71 | C107 | C95 | C102 |
+| 4711 | 10 | Central Algoroc | Prohibition | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4718 | 10 | Central Algoroc | Rummage for Clues | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4719 | 10 | Central Algoroc | Beyond the Realm of Medicine | C79 | C92 | C93 | C94 | C95 | C75 |
+| 4723 | 10 | Central Algoroc | Thieving Skeech | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4785 | 10 | Central Algoroc | Emergency Extraction | C79 | C92 | C93 | C94 | C95 | C75 |
+| 5034 | 10 | Central Algoroc | The Lurking Terror | C103 | C106 | C93 | C107 | C95 | C75 |
 | 5424 | 10 | Algoroc | Crafting for the Exiles in Algoroc | - | - | - | - | - | - |
-| 6968 | 10 | Central Celestion | Gather the Crew | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6969 | 10 | Central Celestion | Making Contact | C92 | C82 | C83 | C85 | C90 | C76 |
-| 6970 | 10 | Central Celestion | Follow the Data | C80 | C70 | C72 | C85 | C90 | C76 |
-| 6971 | 10 | Central Celestion | A Taste of Augmentation | C80 | C70 | C72 | C85 | C90 | C76 |
-| 6972 | 10 | Central Celestion | Caretaker Showdown | C80 | C70 | C72 | C85 | C90 | C76 |
-| 6973 | 10 | Central Celestion | Careful Pickings | C80 | C70 | C72 | C85 | C90 | C76 |
-| 6974 | 10 | Central Celestion | Of Augmentation and Aggression | C80 | C82 | C83 | C85 | C90 | C76 |
-| 6975 | 10 | Central Celestion | GOOPed! | C54 | C43 | C45 | C85 | C56 | C50 |
+| 6968 | 10 | Central Celestion | Gather the Crew | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6969 | 10 | Central Celestion | Making Contact | C90 | C81 | C82 | C83 | C88 | C75 |
+| 6970 | 10 | Central Celestion | Follow the Data | C79 | C69 | C71 | C83 | C88 | C75 |
+| 6971 | 10 | Central Celestion | A Taste of Augmentation | C79 | C69 | C71 | C83 | C88 | C75 |
+| 6972 | 10 | Central Celestion | Caretaker Showdown | C79 | C69 | C71 | C83 | C88 | C75 |
+| 6973 | 10 | Central Celestion | Careful Pickings | C79 | C69 | C71 | C83 | C88 | C75 |
+| 6974 | 10 | Central Celestion | Of Augmentation and Aggression | C79 | C81 | C82 | C83 | C88 | C75 |
+| 6975 | 10 | Central Celestion | GOOPed! | C53 | C42 | C44 | C83 | C55 | C49 |
 | 7502 | 10 | Celestion | Crafting for the Exiles in Celestion | - | - | - | - | - | - |
-| 7590 | 10 | Central Celestion | Meet the Explorers Union | C105 | C82 | C95 | C85 | C90 | C76 |
-| 8813 | 10 | Central Celestion | In Memory | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8857 | 10 | Central Algoroc | Crushing the Crowes | C105 | C94 | C95 | C96 | C97 | C104 |
+| 7590 | 10 | Central Celestion | Meet the Explorers Union | C103 | C106 | C93 | C107 | C88 | C75 |
+| 8813 | 10 | Central Celestion | In Memory | C103 | C106 | C93 | C107 | C95 | C102 |
+| 8857 | 10 | Central Algoroc | Crushing the Crowes | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9022 | 10 | Celestion | Learning Your Trades | - | - | - | - | - | - |
 | 9023 | 10 | Algoroc | Learning Your Trades | - | - | - | - | - | - |
 | 9036 | 10 | Celestion | A Salvageable Situation | - | - | - | - | - | - |
@@ -656,130 +655,130 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 9717 | 10 | Thayd | Pay Tribute! | - | - | - | - | - | - |
 | 9744 | 10 | Thayd | The Scattered Pyre | - | - | - | - | - | - |
 | 9760 | 10 | - | Jack Shade's Comin' | - | - | - | - | - | - |
-| 9763 | 10 | - | [Dungeon] Protogames Preparations | C105 | C94 | C95 | C96 | C97 | C104 |
+| 9763 | 10 | - | [Dungeon] Protogames Preparations | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9777 | 10 | - | Academy Award | - | - | - | - | - | - |
 | 9798 | 10 | - | [Dungeon] Academic Excellence | S34 | S24 | S26 | S28 | S32 | S30 |
 | 10457 | 10 | Thayd | Crafting for the Exiles in Thayd | - | - | - | - | - | - |
 | 3913 | 11 | Central Algoroc | WANTED: Blackpaw [GROUP 2+] | C6 | C1 | C26 | C28 | C5 | C4 |
-| 3918 | 11 | Central Algoroc | Too Many Girrok! | C80 | C94 | C95 | C96 | C97 | C76 |
-| 3930 | 11 | Central Algoroc | The Final Showdown | C80 | C94 | C95 | C96 | C97 | C64 |
-| 3939 | 11 | Central Algoroc | Alpha Strike | C80 | C94 | C95 | C96 | C97 | C64 |
-| 4029 | 11 | Central Algoroc | Choppin' Down Stumpkins | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4294 | 11 | Central Algoroc | A Call to Arm | C80 | C94 | C95 | C96 | C97 | C76 |
-| 4727 | 11 | Central Algoroc | Seeking Forster | C80 | C94 | C95 | C96 | C97 | C64 |
-| 4737 | 11 | Central Algoroc | Freedom at Any Cost | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4741 | 11 | Central Algoroc | Breakout | C105 | C94 | C72 | C74 | C78 | C104 |
-| 4743 | 11 | Central Algoroc | Fiery Vengeance | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4771 | 11 | Central Algoroc | Automated Demolition | C80 | C94 | C95 | C96 | C97 | C76 |
-| 5407 | 11 | Central Algoroc | Tracking the Trapper | C80 | C94 | C95 | C96 | C97 | C64 |
-| 5408 | 11 | Central Algoroc | A Grim Inquisition | C105 | C94 | C95 | C96 | C97 | C76 |
-| 5425 | 11 | Central Algoroc | Gallow's Savior | C80 | C94 | C95 | C96 | C97 | C64 |
-| 6981 | 11 | Central Celestion | Ghost Intel | C80 | C70 | C72 | C74 | C78 | C76 |
-| 6982 | 11 | Central Celestion | Reprogramming Interrogation | C80 | C70 | C72 | C74 | C78 | C76 |
-| 6983 | 11 | Central Celestion | Sum Zero Aggressor | C80 | C70 | C72 | C74 | C78 | C76 |
-| 6984 | 11 | Central Celestion | Divert Attention | C80 | C70 | C72 | C74 | C78 | C76 |
-| 6985 | 11 | Central Celestion | Going Out with a Blast | C80 | C70 | C72 | C74 | C52 | C76 |
-| 6986 | 11 | Central Celestion | Shoot for the Stars | C68 | C70 | C72 | C74 | C52 | C76 |
-| 6987 | 11 | Central Celestion | Invasive Intelligence | C68 | C70 | C72 | C74 | C78 | C76 |
-| 6989 | 11 | Central Celestion | Listen Like Shadows | C80 | C70 | C72 | C74 | C78 | C76 |
-| 6990 | 11 | Central Celestion | Research and Development | C68 | C70 | C72 | C74 | C78 | C76 |
-| 7051 | 11 | Central Celestion | Covert Communications | C80 | C70 | C72 | C74 | C78 | C76 |
+| 3918 | 11 | Central Algoroc | Too Many Girrok! | C79 | C92 | C93 | C94 | C95 | C75 |
+| 3930 | 11 | Central Algoroc | The Final Showdown | C79 | C92 | C93 | C94 | C95 | C63 |
+| 3939 | 11 | Central Algoroc | Alpha Strike | C79 | C92 | C93 | C94 | C95 | C63 |
+| 4029 | 11 | Central Algoroc | Choppin' Down Stumpkins | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4294 | 11 | Central Algoroc | A Call to Arm | C79 | C92 | C93 | C94 | C95 | C75 |
+| 4727 | 11 | Central Algoroc | Seeking Forster | C79 | C92 | C93 | C94 | C95 | C63 |
+| 4737 | 11 | Central Algoroc | Freedom at Any Cost | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4741 | 11 | Central Algoroc | Breakout | C103 | C106 | C71 | C107 | C77 | C102 |
+| 4743 | 11 | Central Algoroc | Fiery Vengeance | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4771 | 11 | Central Algoroc | Automated Demolition | C79 | C92 | C93 | C94 | C95 | C75 |
+| 5407 | 11 | Central Algoroc | Tracking the Trapper | C79 | C92 | C93 | C94 | C95 | C63 |
+| 5408 | 11 | Central Algoroc | A Grim Inquisition | C103 | C92 | C93 | C94 | C95 | C75 |
+| 5425 | 11 | Central Algoroc | Gallow's Savior | C79 | C92 | C93 | C94 | C95 | C63 |
+| 6981 | 11 | Central Celestion | Ghost Intel | C79 | C69 | C71 | C73 | C77 | C75 |
+| 6982 | 11 | Central Celestion | Reprogramming Interrogation | C79 | C69 | C71 | C73 | C77 | C75 |
+| 6983 | 11 | Central Celestion | Sum Zero Aggressor | C79 | C69 | C71 | C73 | C77 | C75 |
+| 6984 | 11 | Central Celestion | Divert Attention | C79 | C69 | C71 | C73 | C77 | C75 |
+| 6985 | 11 | Central Celestion | Going Out with a Blast | C79 | C69 | C71 | C73 | C51 | C75 |
+| 6986 | 11 | Central Celestion | Shoot for the Stars | C67 | C69 | C71 | C73 | C51 | C75 |
+| 6987 | 11 | Central Celestion | Invasive Intelligence | C67 | C69 | C71 | C73 | C77 | C75 |
+| 6989 | 11 | Central Celestion | Listen Like Shadows | C79 | C69 | C71 | C73 | C77 | C75 |
+| 6990 | 11 | Central Celestion | Research and Development | C67 | C69 | C71 | C73 | C77 | C75 |
+| 7051 | 11 | Central Celestion | Covert Communications | C79 | C69 | C71 | C73 | C77 | C75 |
 | 7108 | 11 | Central Celestion | WANTED: Darkbite [GROUP 2+] | C6 | C1 | C26 | C28 | C5 | C4 |
 | 7385 | 11 | Central Celestion | Mechanisms of War | - | - | - | - | - | - |
-| 7616 | 11 | Central Algoroc | Corrupted Reconnaissance | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7617 | 11 | Central Algoroc | Rockridge Rascals | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7618 | 11 | Central Algoroc | Small But Effective | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7627 | 11 | Central Algoroc | Cat Burglary | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8816 | 11 | Central Celestion | Unwinding Webs | C105 | C94 | C95 | C96 | C78 | C104 |
-| 8825 | 11 | Central Celestion | Popping Spiders | C105 | C94 | C95 | C96 | C97 | C104 |
-| 8842 | 11 | Central Celestion | Invading Arachnids | C105 | C94 | C95 | C96 | C78 | C104 |
-| 8853 | 11 | Central Celestion | Silk Prison | C105 | C94 | C95 | C96 | C97 | C104 |
+| 7616 | 11 | Central Algoroc | Corrupted Reconnaissance | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7617 | 11 | Central Algoroc | Rockridge Rascals | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7618 | 11 | Central Algoroc | Small But Effective | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7627 | 11 | Central Algoroc | Cat Burglary | C103 | C106 | C93 | C107 | C95 | C102 |
+| 8816 | 11 | Central Celestion | Unwinding Webs | C103 | C106 | C93 | C107 | C77 | C102 |
+| 8825 | 11 | Central Celestion | Popping Spiders | C103 | C106 | C93 | C107 | C95 | C102 |
+| 8842 | 11 | Central Celestion | Invading Arachnids | C103 | C106 | C93 | C107 | C77 | C102 |
+| 8853 | 11 | Central Celestion | Silk Prison | C103 | C106 | C93 | C107 | C95 | C102 |
 | 9035 | 11 | Celestion | Breaking it Down | - | - | - | - | - | - |
 | 9044 | 11 | Algoroc | Breaking It Down | - | - | - | - | - | - |
 | 9264 | 11 | - | Yes, Sir, That's My Yeti | - | - | - | - | - | - |
-| 4825 | 12 | Eastern Algoroc | Closing the Circuit | - | C36 | C45 | C47 | C78 | C49 |
-| 4826 | 12 | Eastern Algoroc | Power Struggle | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4830 | 12 | Eastern Algoroc | Dangerous Science | C80 | C94 | C95 | C96 | C97 | C64 |
+| 4825 | 12 | Eastern Algoroc | Closing the Circuit | - | C106 | C44 | C46 | C77 | C48 |
+| 4826 | 12 | Eastern Algoroc | Power Struggle | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4830 | 12 | Eastern Algoroc | Dangerous Science | C79 | C92 | C93 | C94 | C95 | C63 |
 | 4832 | 12 | Eastern Algoroc | Unconventional Technology | - | - | - | - | - | - |
-| 4842 | 12 | Eastern Algoroc | Power Surge | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4856 | 12 | Eastern Algoroc | The Best Offense | C105 | C94 | C95 | C96 | C97 | C76 |
+| 4842 | 12 | Eastern Algoroc | Power Surge | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4856 | 12 | Eastern Algoroc | The Best Offense | C103 | C106 | C93 | C107 | C95 | C75 |
 | 4973 | 12 | Eastern Algoroc | WANTED: The Dredger [GROUP 2+] | C6 | C1 | C20 | C3 | C5 | C4 |
-| 4978 | 12 | Eastern Algoroc | Coming in Hot! | C105 | C94 | C95 | C96 | C97 | C104 |
-| 4982 | 12 | Eastern Algoroc | Following Orders | C105 | C94 | C95 | C96 | C78 | C76 |
-| 4983 | 12 | Eastern Algoroc | Stone Compatriot Rescue | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4984 | 12 | Eastern Algoroc | Death from Above | C105 | C94 | C95 | C96 | C97 | C76 |
-| 4987 | 12 | Eastern Algoroc | Spawned Out | S105 | C36 | C61 | C47 | C78 | C76 |
-| 4989 | 12 | Eastern Algoroc | Clear a Path to Belle | C105 | C94 | C95 | C96 | C97 | C76 |
-| 5318 | 12 | Eastern Algoroc | Grafted Gronyx | C105 | C94 | C95 | C96 | C97 | C50 |
-| 5465 | 12 | Eastern Algoroc | Shields Up | C105 | C94 | C95 | C96 | C97 | C76 |
-| 5469 | 12 | Eastern Algoroc | Scientific Sampling | C105 | C94 | C95 | C96 | C97 | C76 |
-| 6909 | 12 | Northeastern Celestion | Botched Negotiations | C68 | C24 | C72 | C74 | C52 | C76 |
-| 6952 | 12 | Northeastern Celestion | Primal Blades | C42 | C24 | C72 | C74 | C52 | C76 |
-| 6953 | 12 | Northeastern Celestion | Trespasser | C68 | C70 | C72 | C74 | C52 | C76 |
-| 6954 | 12 | Northeastern Celestion | Alchemy Hunt | C42 | C24 | C72 | C74 | C41 | C76 |
-| 6955 | 12 | Northeastern Celestion | Seeking the Source | C68 | C59 | C72 | C74 | C52 | C76 |
-| 6956 | 12 | Northeastern Celestion | The Lifeblood Pool | C68 | C59 | C72 | C74 | C52 | C76 |
-| 6957 | 12 | Northeastern Celestion | Further Analysis | C68 | C59 | C72 | C74 | C52 | C76 |
+| 4978 | 12 | Eastern Algoroc | Coming in Hot! | C103 | C106 | C93 | C107 | C95 | C102 |
+| 4982 | 12 | Eastern Algoroc | Following Orders | C103 | C106 | C93 | C107 | C77 | C75 |
+| 4983 | 12 | Eastern Algoroc | Stone Compatriot Rescue | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4984 | 12 | Eastern Algoroc | Death from Above | C103 | C106 | C93 | C107 | C95 | C75 |
+| 4987 | 12 | Eastern Algoroc | Spawned Out | S103 | C106 | C60 | C46 | C77 | C75 |
+| 4989 | 12 | Eastern Algoroc | Clear a Path to Belle | C103 | C106 | C93 | C107 | C95 | C75 |
+| 5318 | 12 | Eastern Algoroc | Grafted Gronyx | C103 | C106 | C93 | C107 | C95 | C49 |
+| 5465 | 12 | Eastern Algoroc | Shields Up | C103 | C106 | C93 | C107 | C95 | C75 |
+| 5469 | 12 | Eastern Algoroc | Scientific Sampling | C103 | C106 | C93 | C107 | C95 | C75 |
+| 6909 | 12 | Northeastern Celestion | Botched Negotiations | C67 | C24 | C71 | C73 | C51 | C75 |
+| 6952 | 12 | Northeastern Celestion | Primal Blades | C41 | C24 | C71 | C73 | C51 | C75 |
+| 6953 | 12 | Northeastern Celestion | Trespasser | C67 | C69 | C71 | C73 | C51 | C75 |
+| 6954 | 12 | Northeastern Celestion | Alchemy Hunt | C41 | C24 | C71 | C73 | C40 | C75 |
+| 6955 | 12 | Northeastern Celestion | Seeking the Source | C67 | C58 | C71 | C73 | C51 | C75 |
+| 6956 | 12 | Northeastern Celestion | The Lifeblood Pool | C67 | C58 | C71 | C73 | C51 | C75 |
+| 6957 | 12 | Northeastern Celestion | Further Analysis | C67 | C58 | C71 | C73 | C51 | C75 |
 | 6958 | 12 | Northeastern Celestion | An Ancient Sword | - | - | - | - | - | - |
-| 6959 | 12 | Northeastern Celestion | Horizon | C68 | C24 | C72 | C74 | C52 | C76 |
-| 6960 | 12 | Northeastern Celestion | Revealing the Source | C68 | C24 | C72 | C74 | C52 | C76 |
-| 6961 | 12 | Northeastern Celestion | A Meeting of Minds | C68 | C70 | C72 | C74 | C52 | C76 |
-| 6962 | 12 | Northeastern Celestion | A Caring Nurturer | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6963 | 12 | Northeastern Celestion | Indigenous Mapping | C105 | C94 | C95 | C96 | C97 | C104 |
-| 6964 | 12 | Northeastern Celestion | Spilling Lifeblood | C68 | C59 | C72 | C74 | C52 | C76 |
-| 6966 | 12 | Northeastern Celestion | Sapwork | C42 | C24 | C72 | C74 | C41 | C76 |
-| 6978 | 12 | Northeastern Celestion | Auger Enhancements | C42 | S24 | C72 | C74 | C52 | C76 |
-| 6979 | 12 | Northeastern Celestion | Godwood Ascension | C42 | - | C72 | C74 | C52 | C76 |
+| 6959 | 12 | Northeastern Celestion | Horizon | C67 | C24 | C71 | C73 | C51 | C75 |
+| 6960 | 12 | Northeastern Celestion | Revealing the Source | C67 | C24 | C71 | C73 | C51 | C75 |
+| 6961 | 12 | Northeastern Celestion | A Meeting of Minds | C67 | C69 | C71 | C73 | C51 | C75 |
+| 6962 | 12 | Northeastern Celestion | A Caring Nurturer | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6963 | 12 | Northeastern Celestion | Indigenous Mapping | C103 | C106 | C93 | C107 | C95 | C102 |
+| 6964 | 12 | Northeastern Celestion | Spilling Lifeblood | C67 | C58 | C71 | C73 | C51 | C75 |
+| 6966 | 12 | Northeastern Celestion | Sapwork | C41 | C24 | C71 | C73 | C40 | C75 |
+| 6978 | 12 | Northeastern Celestion | Auger Enhancements | C41 | S24 | C71 | C73 | C51 | C75 |
+| 6979 | 12 | Northeastern Celestion | Godwood Ascension | C41 | - | C71 | C73 | C51 | C75 |
 | 6995 | 12 | Northeastern Celestion | Primal Extraction | S15 | S8 | S2 | S12 | S13 | S4 |
-| 7027 | 12 | Northeastern Celestion | Data Mining | C68 | C24 | C26 | C28 | C32 | C30 |
-| 7028 | 12 | Northeastern Celestion | Surf's Way Up | C105 | C94 | C95 | C96 | C97 | C104 |
-| 7635 | 12 | Eastern Algoroc | Augmentation Case Study | C105 | C94 | C95 | C96 | C97 | C76 |
-| 9073 | 12 | Northeastern Celestion | Protective Weaves | C42 | - | C72 | C74 | - | C76 |
+| 7027 | 12 | Northeastern Celestion | Data Mining | C67 | C24 | C26 | C28 | C32 | C30 |
+| 7028 | 12 | Northeastern Celestion | Surf's Way Up | C103 | C106 | C93 | C107 | C95 | C102 |
+| 7635 | 12 | Eastern Algoroc | Augmentation Case Study | C103 | C106 | C93 | C107 | C95 | C75 |
+| 9073 | 12 | Northeastern Celestion | Protective Weaves | C41 | - | C71 | C73 | - | C75 |
 | 9269 | 12 | - | Steamed Gliders | - | - | - | - | - | - |
 | 9304 | 12 | - | Eager Egg Hunt | - | - | - | - | - | - |
 | 4828 | 13 | Eastern Algoroc | Breaching Security | - | C18 | - | - | - | - |
 | 4829 | 13 | Eastern Algoroc | Precision Strike | - | C18 | - | - | - | - |
 | 4834 | 13 | Eastern Algoroc | Trouble at the Excavation | alt | alt | alt | alt | alt | alt |
-| 4853 | 13 | Eastern Algoroc | Last One In, Shut the Door | - | C18 | - | - | - | - |
-| 4899 | 13 | Eastern Algoroc | Confronting the Caretaker | - | C18 | - | - | - | - |
+| 4853 | 13 | Eastern Algoroc | Last One In, Shut the Door | - | C106 | - | - | - | - |
+| 4899 | 13 | Eastern Algoroc | Confronting the Caretaker | - | C106 | - | - | - | - |
 | 4988 | 13 | Eastern Algoroc | The Core of Stonemore | - | - | - | - | - | - |
 | 5261 | 13 | Eastern Algoroc | Caged Science | - | C18 | - | - | - | - |
 | 5270 | 13 | Thayd | Travelin' to Thayd | - | C18 | - | - | - | - |
-| 6897 | 13 | Northeastern Celestion | Decontamination | C105 | C94 | C95 | C96 | C78 | C50 |
-| 6898 | 13 | Northeastern Celestion | On Chernobog's Trail | C105 | C94 | C95 | C96 | C78 | C50 |
-| 6899 | 13 | Northeastern Celestion | Ring of Fire | C105 | C94 | C95 | C96 | C78 | C50 |
-| 6900 | 13 | Northeastern Celestion | Ravenous Dusk | C105 | C94 | C95 | C96 | C78 | C50 |
-| 6901 | 13 | Northeastern Celestion | The Reaper's Harvest | C105 | C94 | C95 | C96 | C78 | C50 |
-| 6902 | 13 | Northeastern Celestion | Ravenous Reaping | C105 | C94 | C95 | C96 | C56 | C50 |
-| 6903 | 13 | Northeastern Celestion | Sparks | C105 | C94 | C95 | C96 | C97 | C64 |
-| 6904 | 13 | Northeastern Celestion | Tinder | C105 | C94 | C95 | C96 | C56 | C50 |
-| 6905 | 13 | Northeastern Celestion | Vital Recovery | C105 | C94 | C95 | C96 | C97 | C64 |
+| 6897 | 13 | Northeastern Celestion | Decontamination | C103 | C106 | C93 | C107 | C77 | C49 |
+| 6898 | 13 | Northeastern Celestion | On Chernobog's Trail | C103 | C106 | C93 | C107 | C77 | C49 |
+| 6899 | 13 | Northeastern Celestion | Ring of Fire | C103 | C106 | C93 | C107 | C77 | C49 |
+| 6900 | 13 | Northeastern Celestion | Ravenous Dusk | C103 | C106 | C93 | C107 | C77 | C49 |
+| 6901 | 13 | Northeastern Celestion | The Reaper's Harvest | C103 | C106 | C93 | C107 | C77 | C49 |
+| 6902 | 13 | Northeastern Celestion | Ravenous Reaping | C103 | C106 | C93 | C107 | C55 | C49 |
+| 6903 | 13 | Northeastern Celestion | Sparks | C103 | C106 | C93 | C107 | C95 | C63 |
+| 6904 | 13 | Northeastern Celestion | Tinder | C103 | C92 | C93 | C107 | C55 | C49 |
+| 6905 | 13 | Northeastern Celestion | Vital Recovery | C103 | C106 | C93 | C107 | C95 | C63 |
 | 6906 | 13 | Northeastern Celestion | WANTED: Drugaur the Rotted [GROUP 2+] | C6 | C18 | C2 | C12 | C13 | - |
 | 6907 | 13 | Northeastern Celestion | Grim Reality | - | - | - | - | - | - |
-| 7064 | 13 | Northeastern Celestion | Desperate Times | C105 | C94 | C95 | C96 | C97 | C64 |
+| 7064 | 13 | Northeastern Celestion | Desperate Times | C103 | C106 | C93 | C107 | C95 | C63 |
 | 7065 | 13 | Northeastern Celestion | The Reaper Beckons | alt | alt | alt | alt | alt | alt |
-| 7118 | 13 | Northeastern Celestion | Helping Hamhorn | C105 | C94 | C95 | C96 | C97 | C64 |
+| 7118 | 13 | Northeastern Celestion | Helping Hamhorn | C103 | C106 | C93 | C107 | C95 | C63 |
 | 7574 | 13 | Eastern Algoroc | Expedition: The Steady Traveler | alt | alt | alt | alt | alt | alt |
-| 8750 | 13 | Thayd | To the City of Thayd | C105 | C94 | C95 | C96 | C78 | C50 |
-| 8986 | 13 | Eastern Algoroc | A Dangerous Discovery | C105 | C94 | C95 | C96 | C97 | C64 |
-| 8991 | 13 | Northeastern Celestion | Expedition: The Steady Traveler | C42 | alt | C38 | alt | C56 | C50 |
-| 9136 | 13 | Algoroc | Loftite Crystal Skull | C105 | C94 | C95 | C96 | C97 | C64 |
-| 9137 | 13 | Celestion | Eldan Prismatic Lens | C105 | C94 | C95 | C96 | C97 | C64 |
+| 8750 | 13 | Thayd | To the City of Thayd | C103 | C106 | C93 | C107 | C77 | C49 |
+| 8986 | 13 | Eastern Algoroc | A Dangerous Discovery | C103 | C106 | C93 | C107 | C95 | C63 |
+| 8991 | 13 | Northeastern Celestion | Expedition: The Steady Traveler | C41 | alt | C37 | alt | C55 | C49 |
+| 9136 | 13 | Algoroc | Loftite Crystal Skull | C103 | C106 | C93 | C107 | C95 | C63 |
+| 9137 | 13 | Celestion | Eldan Prismatic Lens | C103 | C106 | C93 | C107 | C95 | C63 |
 | 9265 | 13 | - | The Eldan Giant | - | - | - | - | - | - |
 | 9275 | 13 | - | Go. Hunt. Kill Skulls. | - | - | - | - | - | - |
 | 10118 | 13 | - | Race Quest 4 | - | - | - | - | - | - |
-| 10125 | 13 | Outpost M-13 | Expedition: Outpost M-13 | C105 | C94 | C95 | C96 | C78 | C50 |
+| 10125 | 13 | Outpost M-13 | Expedition: Outpost M-13 | C103 | C106 | C93 | C107 | C77 | C49 |
 | 4759 | 14 | Southwestern Galeras | Last-Second Support | - | - | - | - | - | - |
-| 4760 | 14 | Southwestern Galeras | The Medical Station | C105 | C94 | C95 | C96 | C97 | C64 |
+| 4760 | 14 | Southwestern Galeras | The Medical Station | C103 | C106 | C93 | C107 | C95 | C63 |
 | 4761 | 14 | Southwestern Galeras | Anti-Air Support | - | - | - | - | - | - |
-| 4762 | 14 | Southwestern Galeras | This Little Land of Mines | S105 | S94 | S95 | S96 | S97 | S64 |
+| 4762 | 14 | Southwestern Galeras | This Little Land of Mines | S103 | S92 | S93 | S107 | S95 | S63 |
 | 4765 | 14 | Southwestern Galeras | Helping Hand | - | - | - | - | - | - |
 | 4766 | 14 | Southwestern Galeras | Show and Tell | - | - | - | - | - | - |
 | 4767 | 14 | Southwestern Galeras | Pack Your Bags | - | - | - | - | - | - |
-| 4814 | 14 | Southwestern Galeras | Keeping the Lights On | C105 | C94 | C95 | C96 | C97 | C64 |
-| 4876 | 14 | Southwestern Galeras | Migrant Mootation | C105 | C94 | C95 | C96 | C97 | C64 |
+| 4814 | 14 | Southwestern Galeras | Keeping the Lights On | C103 | C106 | C93 | C107 | C95 | C63 |
+| 4876 | 14 | Southwestern Galeras | Migrant Mootation | C103 | C106 | C93 | C107 | C95 | C63 |
 | 4925 | 14 | Southwestern Galeras | Capturing Intel | - | - | - | - | - | - |
-| 4944 | 14 | Southwestern Galeras | Unlikely Heroes | S105 | S94 | S95 | S96 | alt | S64 |
+| 4944 | 14 | Southwestern Galeras | Unlikely Heroes | S103 | S92 | S93 | S107 | alt | S63 |
 | 4945 | 14 | Southwestern Galeras | Thorn in Our Side | - | - | - | - | - | - |
 | 4947 | 14 | Southwestern Galeras | Crash Site Chaos | - | - | - | - | - | - |
 | 4950 | 14 | Southwestern Galeras | Change of Plans | - | - | - | - | - | - |
@@ -788,48 +787,48 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 4964 | 14 | Southwestern Galeras | Galeras Deployment | - | - | - | - | alt | - |
 | 4967 | 14 | Southwestern Galeras | Battlefield Promotion | - | - | - | - | - | - |
 | 4998 | 14 | Southwestern Galeras | Cornered! | - | - | - | - | - | - |
-| 5014 | 14 | Southwestern Galeras | The Focus of Air | C105 | C94 | C95 | C12 | C97 | C64 |
-| 5101 | 14 | Southwestern Galeras | A Sticky Situation | C105 | C94 | C95 | C12 | C97 | C64 |
+| 5014 | 14 | Southwestern Galeras | The Focus of Air | C103 | C92 | C93 | C12 | C95 | C63 |
+| 5101 | 14 | Southwestern Galeras | A Sticky Situation | C103 | C106 | C93 | C107 | C95 | C63 |
 | 5133 | 14 | Southwestern Galeras | Next of Kin | - | - | - | - | - | - |
-| 5181 | 14 | Thayd | Exile Express | C105 | C1 | C95 | C12 | C97 | C64 |
-| 5182 | 14 | Southwestern Galeras | Dominion Crash Data | C105 | C94 | C95 | C96 | C97 | C64 |
-| 5183 | 14 | Southwestern Galeras | Out on a Whim | C105 | C94 | C95 | C12 | C97 | C64 |
-| 5187 | 14 | Southwestern Galeras | Ammunition Reloaded! | C105 | C94 | C95 | C96 | C97 | C64 |
-| 5204 | 14 | Southwestern Galeras | Secret Plans: Taking Command | C105 | C94 | C95 | C96 | C97 | C64 |
+| 5181 | 14 | Thayd | Exile Express | C103 | C1 | C93 | C12 | C95 | C63 |
+| 5182 | 14 | Southwestern Galeras | Dominion Crash Data | C103 | C106 | C93 | C107 | C95 | C63 |
+| 5183 | 14 | Southwestern Galeras | Out on a Whim | C103 | C92 | C93 | C12 | C95 | C63 |
+| 5187 | 14 | Southwestern Galeras | Ammunition Reloaded! | C103 | C92 | C93 | C107 | C95 | C63 |
+| 5204 | 14 | Southwestern Galeras | Secret Plans: Taking Command | C103 | C92 | C93 | C107 | C95 | C63 |
 | 5306 | 14 | Southwestern Galeras | Breathing Room | - | - | - | - | - | - |
-| 5312 | 14 | Thayd | Thayd Awaits | alt | alt | alt | alt | C56 | alt |
-| 9083 | 14 | Thayd | Chromatic Magnificence | C105 | C94 | C95 | S12 | S97 | S64 |
-| 9093 | 14 | Galeras | Talon of Osiric | C6 | C1 | C95 | C12 | C97 | C64 |
-| 9160 | 14 | Thayd | Housing of the Future | C105 | C94 | C95 | C96 | C56 | S64 |
+| 5312 | 14 | Thayd | Thayd Awaits | alt | alt | alt | alt | C55 | alt |
+| 9083 | 14 | Thayd | Chromatic Magnificence | C103 | C92 | C93 | S12 | S95 | S63 |
+| 9093 | 14 | Galeras | Talon of Osiric | C6 | C1 | C93 | C12 | C95 | C63 |
+| 9160 | 14 | Thayd | Housing of the Future | C103 | C92 | C93 | C107 | C55 | S63 |
 | 9367 | 14 | Thayd | Thayd Tours | alt | alt | alt | alt | alt | alt |
-| 9459 | 14 | Galeras | Venture into Galeras! | - | - | - | - | C97 | - |
-| 9898 | 14 | Thayd | Thayd Tour: Spaceships and Science | C80 | C1 | C95 | C12 | C97 | C64 |
-| 9899 | 14 | Thayd | Thayd Tour: Justice and Jungles | C80 | C1 | C95 | C12 | C97 | C64 |
-| 9900 | 14 | Thayd | Thayd Tour: Gate to Galeras | C6 | C1 | C95 | C12 | C56 | S64 |
+| 9459 | 14 | Galeras | Venture into Galeras! | - | - | - | - | C95 | - |
+| 9898 | 14 | Thayd | Thayd Tour: Spaceships and Science | C79 | C1 | C93 | C12 | C95 | C63 |
+| 9899 | 14 | Thayd | Thayd Tour: Justice and Jungles | C79 | C1 | C93 | C12 | C95 | C63 |
+| 9900 | 14 | Thayd | Thayd Tour: Gate to Galeras | C6 | C1 | C93 | C12 | C55 | S63 |
 | 4744 | 15 | Southwestern Galeras | Trouble at Nibben's Ranch | alt | alt | alt | alt | alt | - |
-| 4745 | 15 | Southwestern Galeras | Chemical Warfare | C6 | C1 | C95 | C12 | C56 | S64 |
+| 4745 | 15 | Southwestern Galeras | Chemical Warfare | C6 | C1 | C93 | C12 | C55 | S63 |
 | 4746 | 15 | Southwestern Galeras | Buzzbing Beatdown | - | - | - | - | - | - |
-| 4747 | 15 | Southwestern Galeras | Honey Haulin' | - | C1 | C2 | C12 | C56 | - |
-| 4748 | 15 | Southwestern Galeras | Roan, Roan on the Range | - | C1 | C95 | C12 | C5 | - |
+| 4747 | 15 | Southwestern Galeras | Honey Haulin' | - | C1 | C2 | C12 | C55 | - |
+| 4748 | 15 | Southwestern Galeras | Roan, Roan on the Range | - | C1 | C93 | C12 | C5 | - |
 | 4749 | 15 | Southwestern Galeras | Deliver the Supplies | - | C1 | C2 | C12 | C5 | - |
-| 4753 | 15 | Southwestern Galeras | Defense Breach | - | C1 | - | C12 | C97 | C64 |
+| 4753 | 15 | Southwestern Galeras | Defense Breach | - | C1 | - | C12 | C95 | C63 |
 | 4755 | 15 | Southwestern Galeras | Aggressive Reconnaissance | - | C1 | - | C12 | C5 | - |
-| 4756 | 15 | Southwestern Galeras | Sabotage | - | - | - | - | C97 | C64 |
+| 4756 | 15 | Southwestern Galeras | Sabotage | - | - | - | - | C95 | C63 |
 | 4757 | 15 | Southwestern Galeras | Fire Brigade | - | C1 | - | C12 | C5 | - |
 | 4758 | 15 | Southwestern Galeras | Target This | - | C1 | C2 | C12 | C5 | - |
-| 4816 | 15 | Southwestern Galeras | Last Moments | - | C1 | C2 | C12 | C97 | C64 |
+| 4816 | 15 | Southwestern Galeras | Last Moments | - | C1 | C2 | C12 | C95 | C63 |
 | 4877 | 15 | Southwestern Galeras | The Lost Bauble | - | - | - | - | - | - |
-| 4926 | 15 | Southwestern Galeras | Calling the Arkship | - | C1 | - | C12 | C5 | S64 |
-| 4961 | 15 | Southwestern Galeras | Double Trouble | - | - | - | - | S97 | - |
-| 4980 | 15 | Southwestern Galeras | In Memoriam | - | C1 | C2 | C12 | C97 | - |
+| 4926 | 15 | Southwestern Galeras | Calling the Arkship | - | C1 | - | C12 | C5 | S63 |
+| 4961 | 15 | Southwestern Galeras | Double Trouble | - | - | - | - | S95 | - |
+| 4980 | 15 | Southwestern Galeras | In Memoriam | - | C1 | C2 | C12 | C95 | - |
 | 4985 | 15 | Southwestern Galeras | WANTED: The Canimid Problem [GROUP 2+] | - | S1 | S2 | S12 | S5 | - |
 | 4990 | 15 | Southwestern Galeras | Kill Stickypaw [GROUP 2+] | - | - | - | - | - | - |
-| 5124 | 15 | Southwestern Galeras | Beyond the Barricades | - | C1 | - | C12 | C97 | C64 |
+| 5124 | 15 | Southwestern Galeras | Beyond the Barricades | - | C1 | - | C12 | C95 | C63 |
 | 5136 | 15 | Southwestern Galeras | Check on Windward Notch | - | C1 | - | C12 | C5 | - |
-| 5159 | 15 | Southwestern Galeras | Ravenous Ravenok | - | C1 | C95 | C12 | C56 | - |
-| 5205 | 15 | Southwestern Galeras | Secret Plans: Project Groundswell | - | C1 | C2 | C12 | C97 | - |
-| 5206 | 15 | Southwestern Galeras | Secret Plans: Potent Pesticide | C6 | C1 | C95 | C12 | C97 | C64 |
-| 5207 | 15 | Southwestern Galeras | Evacuate Tempest Refuge | - | C1 | C2 | C12 | C97 | C64 |
+| 5159 | 15 | Southwestern Galeras | Ravenous Ravenok | - | C1 | C93 | C12 | C55 | - |
+| 5205 | 15 | Southwestern Galeras | Secret Plans: Project Groundswell | - | C1 | C2 | C12 | C95 | - |
+| 5206 | 15 | Southwestern Galeras | Secret Plans: Potent Pesticide | C6 | C1 | C93 | C12 | C95 | C63 |
+| 5207 | 15 | Southwestern Galeras | Evacuate Tempest Refuge | - | C1 | C2 | C12 | C95 | C63 |
 | 5259 | 15 | Southwestern Galeras | Onward! | - | - | - | - | - | - |
 | 5307 | 15 | Southwestern Galeras | Delectable Drumsticks | - | - | - | - | - | - |
 | 7120 | 15 | Southwestern Galeras | WANTED: Stickypaw [GROUP 2+] | C6 | - | C2 | - | - | - |
@@ -1011,21 +1010,21 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 10523 | 2 | Nexus Virtuality | Deconstruct the Construct | C16 | C17 | - | - | - | - |
 | 10526 | 2 | Nexus Virtuality | A Claim to Stake | C16 | C17 | - | - | - | - |
 | 10541 | 2 | Nexus Virtuality | Lots in Store! | C16 | C17 | - | - | - | - |
-| 5573 | 3 | Crimson Isle | Powering Down | - | - | - | - | C106 | - |
-| 5584 | 3 | Crimson Isle | Venomous Intent | - | - | - | - | C106 | - |
-| 5593 | 3 | Crimson Isle | Mind the Mines, Scrap the Scrab | - | - | - | - | C106 | - |
-| 5596 | 3 | Crimson Isle | Ordnance Recovery | - | - | - | - | C106 | - |
-| 5684 | 3 | Crimson Isle | Spatial Anomaly | - | - | - | - | C106 | - |
-| 5814 | 3 | Crimson Isle | Forward March | - | - | - | - | C106 | - |
-| 5856 | 3 | Levian Bay | Find Artemis Zin | C101 | C102 | C98 | C107 | C100 | C103 |
-| 5857 | 3 | Levian Bay | Eldan Insecurity | C101 | C102 | C98 | C107 | C100 | C103 |
-| 5858 | 3 | Levian Bay | Eldan Excavation | C101 | C102 | C98 | C107 | C100 | C103 |
-| 5867 | 3 | Levian Bay | Rerouting Power | C101 | C102 | C98 | C107 | C100 | C103 |
-| 5868 | 3 | Levian Bay | Enter the Station | C101 | C102 | C98 | C107 | C100 | C103 |
-| 6142 | 3 | Levian Bay | What Is Dead May Never Spy | C101 | C102 | C98 | C107 | C100 | C103 |
-| 6171 | 3 | Levian Bay | Stand and Deliver | C101 | C102 | C98 | C107 | C100 | C103 |
-| 6780 | 3 | Levian Bay | Lighting the Way | C101 | C102 | C98 | C107 | C100 | C103 |
-| 6789 | 3 | Levian Bay | Introduction to the Caretaker | C101 | C102 | C98 | C107 | C100 | C103 |
+| 5573 | 3 | Crimson Isle | Powering Down | - | - | - | - | C104 | - |
+| 5584 | 3 | Crimson Isle | Venomous Intent | - | - | - | - | C104 | - |
+| 5593 | 3 | Crimson Isle | Mind the Mines, Scrap the Scrab | - | - | - | - | C104 | - |
+| 5596 | 3 | Crimson Isle | Ordnance Recovery | - | - | - | - | C104 | - |
+| 5684 | 3 | Crimson Isle | Spatial Anomaly | - | - | - | - | C104 | - |
+| 5814 | 3 | Crimson Isle | Forward March | - | - | - | - | C104 | - |
+| 5856 | 3 | Levian Bay | Find Artemis Zin | C99 | C100 | C96 | C105 | C98 | C101 |
+| 5857 | 3 | Levian Bay | Eldan Insecurity | C99 | C100 | C96 | C105 | C98 | C101 |
+| 5858 | 3 | Levian Bay | Eldan Excavation | C99 | C100 | C96 | C105 | C98 | C101 |
+| 5867 | 3 | Levian Bay | Rerouting Power | C99 | C100 | C96 | C105 | C98 | C101 |
+| 5868 | 3 | Levian Bay | Enter the Station | C99 | C100 | C96 | C105 | C98 | C101 |
+| 6142 | 3 | Levian Bay | What Is Dead May Never Spy | C99 | C100 | C96 | C105 | C98 | C101 |
+| 6171 | 3 | Levian Bay | Stand and Deliver | C99 | C100 | C96 | C105 | C98 | C101 |
+| 6780 | 3 | Levian Bay | Lighting the Way | C99 | C100 | C96 | C105 | C98 | C101 |
+| 6789 | 3 | Levian Bay | Introduction to the Caretaker | C99 | C100 | C96 | C105 | C98 | C101 |
 | 7057 | 3 | The Destiny | Ready for the Big Time | - | - | - | - | - | - |
 | 7232 | 3 | - | Items and Levels for Skullcano! | - | - | - | - | - | - |
 | 7234 | 3 | - | Ready Your Character for the Malgrave Trail | - | - | - | - | - | - |
@@ -1033,12 +1032,12 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 8634 | 3 | - | Ready Your Character for Crimelords of Whitevale | - | - | - | - | - | - |
 | 8820 | 3 | - | This Quest Has What Raiders Crave | - | - | - | - | - | - |
 | 8854 | 3 | - | Ready Your Character for The Siege of Tempest Refuge | - | - | - | - | - | - |
-| 8855 | 3 | Crimson Isle | Stasis, Interrupted | - | - | - | - | C106 | - |
-| 8963 | 3 | Levian Bay | Eldan Transmitter | C101 | C102 | C98 | C107 | C100 | C103 |
-| 8967 | 3 | Levian Bay | The Wealthy Bones | C101 | C102 | C98 | C107 | C100 | C103 |
-| 8973 | 3 | Crimson Isle | Look What the Eldan Dregged In | - | - | - | - | C106 | - |
-| 8976 | 3 | Crimson Isle | Death Before Dishonor | - | - | - | - | C106 | - |
-| 8980 | 3 | Crimson Isle | Don't Anger the Zax | - | - | - | - | C106 | - |
+| 8855 | 3 | Crimson Isle | Stasis, Interrupted | - | - | - | - | C104 | - |
+| 8963 | 3 | Levian Bay | Eldan Transmitter | C99 | C100 | C96 | C105 | C98 | C101 |
+| 8967 | 3 | Levian Bay | The Wealthy Bones | C99 | C100 | C96 | C105 | C98 | C101 |
+| 8973 | 3 | Crimson Isle | Look What the Eldan Dregged In | - | - | - | - | C104 | - |
+| 8976 | 3 | Crimson Isle | Death Before Dishonor | - | - | - | - | C104 | - |
+| 8980 | 3 | Crimson Isle | Don't Anger the Zax | - | - | - | - | C104 | - |
 | 9126 | 3 | Levian Bay | Welcome to Levian Bay | C16 | C17 | - | - | - | - |
 | 9127 | 3 | Crimson Isle | Welcome to Crimson Isle | alt | alt | - | - | - | - |
 | 10083 | 3 | Crimson Isle | The Dominion Legions | - | - | - | - | - | - |
@@ -1049,26 +1048,26 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 10088 | 3 | Levian Bay | The Royal Collegium | - | - | - | - | - | - |
 | 10089 | 3 | Levian Bay | The Exploration Society | - | - | - | - | - | - |
 | 10090 | 3 | Levian Bay | The Settlement Authority | - | - | - | - | - | - |
-| 10139 | 3 | Crimson Isle | The Eldan Enigma | - | - | - | - | C106 | - |
-| 10140 | 3 | Levian Bay | The Cube of Knowledge | C101 | C102 | C98 | C107 | C100 | C103 |
+| 10139 | 3 | Crimson Isle | The Eldan Enigma | - | - | - | - | C104 | - |
+| 10140 | 3 | Levian Bay | The Cube of Knowledge | C99 | C100 | C96 | C105 | C98 | C101 |
 | 10510 | 3 | - | Learning to Shop | - | - | - | - | - | - |
 | 10530 | 3 | Nexus Virtuality | Bon Voyage | C16 | C17 | - | - | - | - |
-| 5582 | 4 | Crimson Isle | Data Grab | - | - | - | - | C106 | - |
-| 5597 | 4 | Crimson Isle | Dregs and Thieves | - | - | - | - | C106 | - |
-| 5604 | 4 | Crimson Isle | Tactical Demolitions | - | - | - | - | C106 | - |
-| 5609 | 4 | Crimson Isle | Fire and Brimstone | - | - | - | - | C106 | - |
+| 5582 | 4 | Crimson Isle | Data Grab | - | - | - | - | C104 | - |
+| 5597 | 4 | Crimson Isle | Dregs and Thieves | - | - | - | - | C104 | - |
+| 5604 | 4 | Crimson Isle | Tactical Demolitions | - | - | - | - | C104 | - |
+| 5609 | 4 | Crimson Isle | Fire and Brimstone | - | - | - | - | C104 | - |
 | 5610 | 4 | Crimson Isle | Dreg Mutations | - | - | - | - | - | - |
-| 5713 | 4 | Crimson Isle | Search and Seizure | - | - | - | - | C106 | - |
+| 5713 | 4 | Crimson Isle | Search and Seizure | - | - | - | - | C104 | - |
 | 5728 | 4 | Crimson Isle | The Royal Maw | - | - | - | - | - | - |
-| 5859 | 4 | Levian Bay | Seizing Control | C101 | C102 | C71 | C107 | C100 | C103 |
-| 5860 | 4 | Levian Bay | Automated Repairs | C101 | C102 | C98 | C107 | C100 | C103 |
-| 5861 | 4 | Levian Bay | Unlocking Knowledge | C101 | C102 | C71 | C107 | C100 | C103 |
+| 5859 | 4 | Levian Bay | Seizing Control | C99 | C100 | C70 | C105 | C98 | C101 |
+| 5860 | 4 | Levian Bay | Automated Repairs | C99 | C100 | C96 | C105 | C98 | C101 |
+| 5861 | 4 | Levian Bay | Unlocking Knowledge | C99 | C100 | C70 | C105 | C98 | C101 |
 | 5863 | 4 | Levian Bay | Getting a Head | - | - | - | - | - | - |
-| 5959 | 4 | Levian Bay | The Key to Power | C101 | C102 | C71 | C107 | C100 | C103 |
-| 5960 | 4 | Levian Bay | Skeech Incursion | C101 | C81 | C71 | C107 | C100 | C103 |
+| 5959 | 4 | Levian Bay | The Key to Power | C99 | C100 | C70 | C105 | C98 | C101 |
+| 5960 | 4 | Levian Bay | Skeech Incursion | C99 | C80 | C70 | C105 | C98 | C101 |
 | 5967 | 4 | Levian Bay | The Mysterious Construct | - | - | - | - | - | - |
-| 6232 | 4 | Crimson Isle | It Smells Worse on the Inside | - | - | - | - | C106 | - |
-| 8826 | 4 | Levian Bay | The Elder Cube | C101 | C102 | C71 | C107 | C100 | C103 |
+| 6232 | 4 | Crimson Isle | It Smells Worse on the Inside | - | - | - | - | C104 | - |
+| 8826 | 4 | Levian Bay | The Elder Cube | C99 | C100 | C70 | C105 | C98 | C101 |
 | 3121 | 5 | - | Soldier Background | - | - | - | - | - | - |
 | 3123 | 5 | - | Scientist Background | - | - | - | - | - | - |
 | 3124 | 5 | - | Explorer Background | - | - | - | - | - | - |
@@ -1084,50 +1083,50 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 4903 | 5 | - | Stand Against Stumpkin | - | - | - | - | - | - |
 | 4904 | 5 | - | Garr Boss Disposal | - | - | - | - | - | - |
 | 4922 | 5 | - | A Fistful of Lettuce | - | - | - | - | - | - |
-| 5580 | 5 | Crimson Isle | Enforced Radio Silence | - | - | - | - | C106 | - |
-| 5583 | 5 | Crimson Isle | Heavy Armor | - | - | - | - | C106 | - |
-| 5594 | 5 | Crimson Isle | Last Resistance | - | - | - | - | C106 | - |
+| 5580 | 5 | Crimson Isle | Enforced Radio Silence | - | - | - | - | C104 | - |
+| 5583 | 5 | Crimson Isle | Heavy Armor | - | - | - | - | C104 | - |
+| 5594 | 5 | Crimson Isle | Last Resistance | - | - | - | - | C104 | - |
 | 5623 | 5 | Crimson Isle | Moving Up | - | - | - | - | alt | - |
-| 5864 | 5 | Levian Bay | Unwelcome Guests | C101 | C102 | C71 | C107 | C100 | C103 |
-| 5865 | 5 | Levian Bay | Lost in the Fog | C79 | C69 | C71 | C107 | C77 | C75 |
-| 5866 | 5 | Levian Bay | A Daring Escape | C79 | C69 | C71 | C107 | C77 | C75 |
+| 5864 | 5 | Levian Bay | Unwelcome Guests | C99 | C100 | C70 | C105 | C98 | C101 |
+| 5865 | 5 | Levian Bay | Lost in the Fog | C78 | C68 | C70 | C105 | C76 | C74 |
+| 5866 | 5 | Levian Bay | A Daring Escape | C78 | C68 | C70 | C105 | C76 | C74 |
 | 7226 | 5 | Western Deradune | SETTLER: Settlement Authority | - | - | - | - | - | - |
-| 8964 | 5 | Levian Bay | Girrok Ate My Status Report | C101 | C102 | C98 | C107 | C100 | C103 |
-| 9165 | 5 | Western Ellevar | The Amenities of Lightreach | C101 | C102 | C98 | C107 | C106 | C103 |
+| 8964 | 5 | Levian Bay | Girrok Ate My Status Report | C99 | C100 | C96 | C105 | C98 | C101 |
+| 9165 | 5 | Western Ellevar | The Amenities of Lightreach | C99 | C100 | C96 | C105 | C104 | C101 |
 | 10208 | 5 | - | Rune Rundown | - | - | - | - | - | - |
-| 3165 | 6 | Western Deradune | Bloodrush | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3167 | 6 | Western Deradune | Scent of Blood | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3170 | 6 | Western Deradune | Blood for Blood | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3177 | 6 | Western Deradune | Garr Wrestler | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3295 | 6 | Western Deradune | Survival of the Fittest | C101 | C102 | C98 | C107 | C106 | C103 |
+| 3165 | 6 | Western Deradune | Bloodrush | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3167 | 6 | Western Deradune | Scent of Blood | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3170 | 6 | Western Deradune | Blood for Blood | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3177 | 6 | Western Deradune | Garr Wrestler | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3295 | 6 | Western Deradune | Survival of the Fittest | C99 | C100 | C96 | C105 | C104 | C101 |
 | 3300 | 6 | Western Deradune | Artificial Selection | - | - | - | - | - | - |
 | 3301 | 6 | Western Deradune | Natural Selection | - | - | - | - | - | - |
-| 3320 | 6 | Western Deradune | The Bloodfeast | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3395 | 6 | Western Deradune | A Skull Without a Home | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5420 | 6 | Western Deradune | Fights of Passage | C101 | C102 | C98 | C107 | C106 | C103 |
+| 3320 | 6 | Western Deradune | The Bloodfeast | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3395 | 6 | Western Deradune | A Skull Without a Home | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5420 | 6 | Western Deradune | Fights of Passage | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5504 | 6 | Western Deradune | Vezaar's Sword | - | - | - | - | - | - |
 | 5505 | 6 | Western Deradune | Vezaar's Shield | - | - | - | - | - | - |
 | 5506 | 6 | Western Deradune | Vezaar's Datachron | - | - | - | - | - | - |
 | 5507 | 6 | Western Deradune | Vezaar's Fate | - | - | - | - | - | - |
-| 5600 | 6 | Western Deradune | The Watchers of Deradune | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5600 | 6 | Western Deradune | The Watchers of Deradune | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5601 | 6 | Western Deradune | Tracking Genetic Performance | - | - | - | - | - | - |
-| 5796 | 6 | Western Deradune | Enhanced Interrogation | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5796 | 6 | Western Deradune | Enhanced Interrogation | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6013 | 6 | - | Home on the Range | - | - | - | - | - | - |
-| 6489 | 6 | Western Deradune | Sanguine Sanctity | C91 | C7 | C98 | alt | alt | C87 |
+| 6489 | 6 | Western Deradune | Sanguine Sanctity | C89 | C7 | C96 | alt | alt | C85 |
 | 6549 | 6 | Western Deradune | Prelude to the Hunt | alt | alt | alt | alt | alt | alt |
-| 6602 | 6 | Western Ellevar | First Impressions | C101 | C102 | C98 | C107 | C100 | C103 |
-| 6603 | 6 | Western Ellevar | Lightreach Mission | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6604 | 6 | Western Ellevar | Vigilance | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6605 | 6 | Western Ellevar | Against All Odds | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6606 | 6 | Western Ellevar | Recognition of Faith | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6607 | 6 | Western Ellevar | Heightened Security | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6608 | 6 | Western Ellevar | Building Up the Mission | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6609 | 6 | Western Ellevar | Mysteries from the Lake | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6610 | 6 | Western Ellevar | Glitterfur Assistance | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6611 | 6 | Western Ellevar | Hunter and Shiny Gatherer | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6785 | 6 | Western Ellevar | Boon of Hydris | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6602 | 6 | Western Ellevar | First Impressions | C99 | C100 | C96 | C105 | C98 | C101 |
+| 6603 | 6 | Western Ellevar | Lightreach Mission | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6604 | 6 | Western Ellevar | Vigilance | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6605 | 6 | Western Ellevar | Against All Odds | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6606 | 6 | Western Ellevar | Recognition of Faith | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6607 | 6 | Western Ellevar | Heightened Security | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6608 | 6 | Western Ellevar | Building Up the Mission | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6609 | 6 | Western Ellevar | Mysteries from the Lake | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6610 | 6 | Western Ellevar | Glitterfur Assistance | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6611 | 6 | Western Ellevar | Hunter and Shiny Gatherer | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6785 | 6 | Western Ellevar | Boon of Hydris | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6798 | 6 | Western Ellevar | Forgotten History | - | - | - | - | - | - |
-| 6811 | 6 | Western Ellevar | First Impressions | alt | alt | alt | alt | C106 | alt |
+| 6811 | 6 | Western Ellevar | First Impressions | alt | alt | alt | alt | C104 | alt |
 | 7109 | 6 | - | Unburied Remains | - | - | - | - | - | - |
 | 7115 | 6 | Housing | Landscaping the Sky | - | - | - | - | - | - |
 | 7227 | 6 | Western Deradune | SETTLER: Project Tutorial - Bloodfire Village | - | - | - | - | - | - |
@@ -1139,45 +1138,45 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 9260 | 6 | - | Warbot, What is it Good for? | - | - | - | - | - | - |
 | 9261 | 6 | - | Everstar Tank Police | - | - | - | - | - | - |
 | 9262 | 6 | - | Megatech Assault | - | - | - | - | - | - |
-| 9453 | 6 | Deradune | Venture into Deradune! | C101 | C102 | C71 | C107 | C106 | C103 |
-| 9454 | 6 | Ellevar | Venture into Ellevar! | alt | alt | alt | alt | alt | C87 |
+| 9453 | 6 | Deradune | Venture into Deradune! | C99 | C100 | C70 | C105 | C104 | C101 |
+| 9454 | 6 | Ellevar | Venture into Ellevar! | alt | alt | alt | alt | alt | C85 |
 | 9837 | 6 | Deradune | Expedition: Lost in the Ring | alt | alt | alt | alt | alt | alt |
 | 9874 | 6 | Ellevar | Expedition: Lost in the Ring | alt | alt | alt | alt | alt | alt |
-| 9875 | 6 | Western Deradune | Bloodfire Village Amenities | C101 | C102 | C98 | C107 | C106 | C103 |
+| 9875 | 6 | Western Deradune | Bloodfire Village Amenities | C99 | C100 | C96 | C105 | C104 | C101 |
 | 9879 | 6 | - | Combat Training | - | - | - | - | - | - |
 | 10037 | 6 | Deradune | Support Training: Tanking | alt | alt |  |  | alt |  |
 | 10043 | 6 | Algoroc | Support Training: Healing |  |  | - | - |  | - |
-| 10069 | 6 | Deradune | Support Training: Tanking | C101 | C102 |  |  | C106 |  |
+| 10069 | 6 | Deradune | Support Training: Tanking | C99 | C100 |  |  | C104 |  |
 | 10070 | 6 | Algoroc | Support Training: Tanking | - | - |  |  | - |  |
 | 10071 | 6 | Celestion | Support Training: Tanking | - | - |  |  | - |  |
 | 10072 | 6 | Celestion | Support Training: Healing |  |  | - | - |  | - |
-| 10073 | 6 | Deradune | Support Training: Healing |  |  | alt | alt |  | C87 |
-| 10074 | 6 | Ellevar | Support Training: Healing |  |  | C98 | C107 |  | C103 |
-| 10126 | 6 | Fragment Zero | Expedition: They Came from Fragment Zero! | C101 | C102 | C98 | C107 | C106 | C103 |
+| 10073 | 6 | Deradune | Support Training: Healing |  |  | alt | alt |  | C85 |
+| 10074 | 6 | Ellevar | Support Training: Healing |  |  | C96 | C105 |  | C101 |
+| 10126 | 6 | Fragment Zero | Expedition: They Came from Fragment Zero! | C99 | C100 | C96 | C105 | C104 | C101 |
 | 3171 | 7 | Western Deradune | The Aurin Enclave | - | - | - | - | - | - |
-| 3179 | 7 | Western Deradune | Totem Raider | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3297 | 7 | Western Deradune | Eaten! | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3302 | 7 | Western Deradune | Mojo Moodies | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3304 | 7 | Western Deradune | Tamolo's Necromojo | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3316 | 7 | Western Deradune | Blasphemous Moodies | C101 | C102 | C98 | C107 | C106 | C103 |
+| 3179 | 7 | Western Deradune | Totem Raider | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3297 | 7 | Western Deradune | Eaten! | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3302 | 7 | Western Deradune | Mojo Moodies | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3304 | 7 | Western Deradune | Tamolo's Necromojo | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3316 | 7 | Western Deradune | Blasphemous Moodies | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5421 | 7 | Western Deradune | Yihwa's Demise | - | - | - | - | - | - |
-| 5444 | 7 | Western Deradune | Explosive Mammodin | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5799 | 7 | Western Deradune | The Staff and the Shaman | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6334 | 7 | Western Deradune | Surface-to-Air | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6485 | 7 | Western Deradune | Unstable Accelerite | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5444 | 7 | Western Deradune | Explosive Mammodin | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5799 | 7 | Western Deradune | The Staff and the Shaman | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6334 | 7 | Western Deradune | Surface-to-Air | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6485 | 7 | Western Deradune | Unstable Accelerite | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6572 | 7 | Deradune | Ability Training 101 [DEPRECATED] | - | - | - | - | - | - |
-| 6587 | 7 | Western Ellevar | All In Good Faith | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6588 | 7 | Western Ellevar | Fair Trade | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6589 | 7 | Western Ellevar | Treacherous Territory | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6590 | 7 | Western Ellevar | The Cruel and the Credulous | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6591 | 7 | Western Ellevar | The Face of Justice | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6592 | 7 | Western Ellevar | Mouths To Feed | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6593 | 7 | Western Ellevar | Spirits To Tend | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6594 | 7 | Western Ellevar | Hearts To Grow | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6600 | 7 | Western Ellevar | The Weight of Victory | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6601 | 7 | Western Ellevar | Veggie Launcher | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6779 | 7 | Western Ellevar | No Refunds | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6807 | 7 | Western Ellevar | Before the Storm | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6587 | 7 | Western Ellevar | All In Good Faith | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6588 | 7 | Western Ellevar | Fair Trade | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6589 | 7 | Western Ellevar | Treacherous Territory | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6590 | 7 | Western Ellevar | The Cruel and the Credulous | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6591 | 7 | Western Ellevar | The Face of Justice | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6592 | 7 | Western Ellevar | Mouths To Feed | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6593 | 7 | Western Ellevar | Spirits To Tend | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6594 | 7 | Western Ellevar | Hearts To Grow | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6600 | 7 | Western Ellevar | The Weight of Victory | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6601 | 7 | Western Ellevar | Veggie Launcher | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6779 | 7 | Western Ellevar | No Refunds | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6807 | 7 | Western Ellevar | Before the Storm | C99 | C100 | C96 | C105 | C104 | C101 |
 | 9155 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9156 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
 | 9157 | 7 | - | [Beta] Weekly Costume Piece! | - | - | - | - | - | - |
@@ -1187,91 +1186,91 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 9301 | 7 | - | Veggie Might! | - | - | - | - | - | - |
 | 9302 | 7 | - | Multi-Core Mods | - | - | - | - | - | - |
 | 9303 | 7 | - | Plumage Pillaging | - | - | - | - | - | - |
-| 3160 | 8 | Western Deradune | Cornered Prey | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3162 | 8 | Western Deradune | Communications Blackout | C101 | C102 | C98 | C107 | C106 | C103 |
-| 3163 | 8 | Western Deradune | A Captive Audience | C101 | C102 | C98 | C107 | C106 | C87 |
+| 3160 | 8 | Western Deradune | Cornered Prey | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3162 | 8 | Western Deradune | Communications Blackout | C99 | C100 | C96 | C105 | C104 | C101 |
+| 3163 | 8 | Western Deradune | A Captive Audience | C99 | C100 | C96 | C105 | C104 | C85 |
 | 3166 | 8 | Western Deradune | Maintaining One's Honor | - | - | - | - | - | - |
-| 3347 | 8 | Western Deradune | Arrival of the Luminai | C101 | C102 | C98 | C107 | C106 | C87 |
-| 3369 | 8 | Western Deradune | Clanlord Makaza | C101 | C102 | C98 | C107 | C106 | C103 |
+| 3347 | 8 | Western Deradune | Arrival of the Luminai | C99 | C100 | C96 | C105 | C104 | C85 |
+| 3369 | 8 | Western Deradune | Clanlord Makaza | C99 | C100 | C96 | C105 | C104 | C101 |
 | 3370 | 8 | Western Deradune | Clanlord Makaza | alt | alt | alt | alt | alt | alt |
 | 5422 | 8 | Western Deradune | Fuzzy Beheaded Ook | - | - | - | - | - | - |
 | 5423 | 8 | Western Deradune | Fine Kelfa Rug | - | - | - | - | - | - |
 | 5474 | 8 | Western Deradune | WANTED: Chompy the Devourer [GROUP 2+] | S33 | S23 | S25 | S27 | S31 | S29 |
 | 5477 | 8 | Western Deradune | Chompy the Devourer | - | - | - | - | - | - |
-| 5501 | 8 | Western Deradune | Dark Moodie Magic | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5606 | 8 | Western Deradune | Soften Them Up | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5607 | 8 | Western Deradune | Capture the Mercenary | C101 | C102 | C98 | C107 | C106 | C87 |
-| 5608 | 8 | Western Deradune | What's Mine is Mine | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5943 | 8 | Western Deradune | Scout Jagged Rock | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5501 | 8 | Western Deradune | Dark Moodie Magic | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5606 | 8 | Western Deradune | Soften Them Up | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5607 | 8 | Western Deradune | Capture the Mercenary | C99 | C100 | C96 | C105 | C104 | C85 |
+| 5608 | 8 | Western Deradune | What's Mine is Mine | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5943 | 8 | Western Deradune | Scout Jagged Rock | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6519 | 8 | Western Deradune | Polished Mursu Tusks | - | - | - | - | - | - |
-| 6575 | 8 | Western Ellevar | A Healing Hand | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6576 | 8 | Western Ellevar | The Storm's Power | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6577 | 8 | Western Ellevar | Unfortunate Force | S101 | S102 | S98 | S107 | S106 | S103 |
+| 6575 | 8 | Western Ellevar | A Healing Hand | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6576 | 8 | Western Ellevar | The Storm's Power | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6577 | 8 | Western Ellevar | Unfortunate Force | S99 | S100 | S96 | S105 | S104 | S101 |
 | 6578 | 8 | Western Ellevar | The Wrath of the High Priest | - | - | - | - | - | - |
-| 6579 | 8 | Western Ellevar | Fragments are Better than Nothing | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6580 | 8 | Western Ellevar | More than Clay Jars | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6581 | 8 | Western Ellevar | Better Than This | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6582 | 8 | Western Ellevar | Dangerous Highlands | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6583 | 8 | Western Ellevar | The Tooth that Bites Last | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6584 | 8 | Western Ellevar | Tracking Mistclaw | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6599 | 8 | Western Ellevar | Shrine of the Masters | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6579 | 8 | Western Ellevar | Fragments are Better than Nothing | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6580 | 8 | Western Ellevar | More than Clay Jars | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6581 | 8 | Western Ellevar | Better Than This | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6582 | 8 | Western Ellevar | Dangerous Highlands | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6583 | 8 | Western Ellevar | The Tooth that Bites Last | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6584 | 8 | Western Ellevar | Tracking Mistclaw | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6599 | 8 | Western Ellevar | Shrine of the Masters | C99 | C100 | C96 | C105 | C104 | C101 |
 | 8830 | 8 | Western Ellevar | WANTED: Unbound Hydroguard [GROUP 2+] | C14 | S23 | C19 | C27 | S31 | C29 |
 | 9263 | 8 | - | Boulder Got Back | - | - | - | - | - | - |
 | 3506 | 9 | Eastern Deradune | Feralplain Collective | alt | alt | alt | alt | alt | alt |
-| 3507 | 9 | Eastern Deradune | Chua Troubles | C101 | C102 | C98 | C107 | C106 | C86 |
-| 5625 | 9 | Eastern Deradune | Small Modifications | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5626 | 9 | Eastern Deradune | The Carnivorizor | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5627 | 9 | Eastern Deradune | Rogue Razortails | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5628 | 9 | Eastern Deradune | Huge Success! | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5692 | 9 | Eastern Deradune | Terminite Containment | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5693 | 9 | Eastern Deradune | Into the Lab Below | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5694 | 9 | Eastern Deradune | Fragments of the Past | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5695 | 9 | Eastern Deradune | Powering the Fail-Safe | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5696 | 9 | Eastern Deradune | Terminated! | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5697 | 9 | Eastern Deradune | When the Gooing Gets Tough | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5698 | 9 | Eastern Deradune | Terminite Tissue Trial | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5714 | 9 | Eastern Deradune | Turn Up the Heat | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5751 | 9 | Eastern Deradune | Venom Sacs | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5752 | 9 | Eastern Deradune | Breaking Eggs | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5758 | 9 | Eastern Deradune | Mitey Infestation | C101 | C102 | C98 | C107 | C106 | C103 |
+| 3507 | 9 | Eastern Deradune | Chua Troubles | C99 | C100 | C96 | C105 | C104 | C84 |
+| 5625 | 9 | Eastern Deradune | Small Modifications | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5626 | 9 | Eastern Deradune | The Carnivorizor | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5627 | 9 | Eastern Deradune | Rogue Razortails | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5628 | 9 | Eastern Deradune | Huge Success! | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5692 | 9 | Eastern Deradune | Terminite Containment | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5693 | 9 | Eastern Deradune | Into the Lab Below | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5694 | 9 | Eastern Deradune | Fragments of the Past | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5695 | 9 | Eastern Deradune | Powering the Fail-Safe | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5696 | 9 | Eastern Deradune | Terminated! | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5697 | 9 | Eastern Deradune | When the Gooing Gets Tough | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5698 | 9 | Eastern Deradune | Terminite Tissue Trial | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5714 | 9 | Eastern Deradune | Turn Up the Heat | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5751 | 9 | Eastern Deradune | Venom Sacs | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5752 | 9 | Eastern Deradune | Breaking Eggs | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5758 | 9 | Eastern Deradune | Mitey Infestation | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5766 | 9 | Eastern Deradune | Caught in a Web | - | - | - | - | - | - |
-| 6597 | 9 | Southern Ellevar | Raving Ravenok | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6598 | 9 | Southern Ellevar | A Bad Snog | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6597 | 9 | Southern Ellevar | Raving Ravenok | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6598 | 9 | Southern Ellevar | A Bad Snog | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6794 | 9 | Southern Ellevar | The Sunken Temple [GROUP 2+] | alt | alt | alt | alt | alt | alt |
-| 6887 | 9 | Southern Ellevar | Out For Lunch | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6888 | 9 | Southern Ellevar | Kill Them All... for Science | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6889 | 9 | Southern Ellevar | Better, Faster, Stronger | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6890 | 9 | Southern Ellevar | Lost In The Woods | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6891 | 9 | Southern Ellevar | Bug Zapper | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6892 | 9 | Southern Ellevar | Pincer Business | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6893 | 9 | Southern Ellevar | Egg-Septional Coordination | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6887 | 9 | Southern Ellevar | Out For Lunch | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6888 | 9 | Southern Ellevar | Kill Them All... for Science | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6889 | 9 | Southern Ellevar | Better, Faster, Stronger | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6890 | 9 | Southern Ellevar | Lost In The Woods | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6891 | 9 | Southern Ellevar | Bug Zapper | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6892 | 9 | Southern Ellevar | Pincer Business | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6893 | 9 | Southern Ellevar | Egg-Septional Coordination | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6894 | 9 | Southern Ellevar | All Hail the Queen [GROUP 2+] | S33 | C23 | C25 | C27 | S31 | C29 |
 | 7110 | 9 | Southern Ellevar | Priority One Distress Call | alt | alt | alt | alt | alt | alt |
-| 5509 | 10 | Eastern Deradune | Hearts and Minds and Wings | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5510 | 10 | Eastern Deradune | Diplomatic Preparations | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5511 | 10 | Eastern Deradune | Hostile Negotiations | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5512 | 10 | Eastern Deradune | Rescue the Emissaries | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5513 | 10 | Eastern Deradune | Challenge the Strongest | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5514 | 10 | Eastern Deradune | Innovative Methods | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5515 | 10 | Eastern Deradune | Secrets of the Falkrin | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5517 | 10 | Eastern Deradune | Autarka's Response | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5519 | 10 | Eastern Deradune | Picking up the Pieces | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5632 | 10 | Eastern Deradune | Cause and Defect | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5688 | 10 | Eastern Deradune | Zamm in a Jam | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5509 | 10 | Eastern Deradune | Hearts and Minds and Wings | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5510 | 10 | Eastern Deradune | Diplomatic Preparations | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5511 | 10 | Eastern Deradune | Hostile Negotiations | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5512 | 10 | Eastern Deradune | Rescue the Emissaries | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5513 | 10 | Eastern Deradune | Challenge the Strongest | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5514 | 10 | Eastern Deradune | Innovative Methods | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5515 | 10 | Eastern Deradune | Secrets of the Falkrin | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5517 | 10 | Eastern Deradune | Autarka's Response | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5519 | 10 | Eastern Deradune | Picking up the Pieces | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5632 | 10 | Eastern Deradune | Cause and Defect | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5688 | 10 | Eastern Deradune | Zamm in a Jam | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5765 | 10 | Eastern Deradune | WANTED: The Hillscourge Horror [GROUP 2+] | S33 | S23 | C25 | C27 | S31 | S29 |
 | 5822 | 10 | Eastern Deradune | Calling All Testers | - | - | - | - | - | - |
 | 6855 | 10 | Deradune | Crafting for the Dominion in Deradune | - | - | - | - | - | - |
 | 6856 | 10 | Ellevar | Crafting for the Dominion in Ellevar | - | - | - | - | - | - |
-| 6908 | 10 | Southern Ellevar | Exciting Discoveries | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6910 | 10 | Southern Ellevar | The Datacube Tells All | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6911 | 10 | Southern Ellevar | Creepy Origins | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6912 | 10 | Southern Ellevar | Lost in Translation | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6913 | 10 | Southern Ellevar | Seeing is Believing | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6914 | 10 | Southern Ellevar | Security Protocol | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6915 | 10 | Southern Ellevar | Antiquities Below the Soil | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6916 | 10 | Southern Ellevar | Ultrasonic Barriers | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6917 | 10 | Southern Ellevar | Power It Up | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6918 | 10 | Southern Ellevar | Unnatural Selection | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6908 | 10 | Southern Ellevar | Exciting Discoveries | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6910 | 10 | Southern Ellevar | The Datacube Tells All | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6911 | 10 | Southern Ellevar | Creepy Origins | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6912 | 10 | Southern Ellevar | Lost in Translation | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6913 | 10 | Southern Ellevar | Seeing is Believing | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6914 | 10 | Southern Ellevar | Security Protocol | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6915 | 10 | Southern Ellevar | Antiquities Below the Soil | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6916 | 10 | Southern Ellevar | Ultrasonic Barriers | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6917 | 10 | Southern Ellevar | Power It Up | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6918 | 10 | Southern Ellevar | Unnatural Selection | C99 | C100 | C96 | C105 | C104 | C101 |
 | 7026 | 10 | Eastern Deradune | The Hillscourge Horror | - | - | - | - | - | - |
 | 7037 | 10 | Southern Ellevar | Logical Conclusion | - | - | - | - | - | - |
 | 9019 | 10 | Deradune | Learning Your Trades | - | - | - | - | - | - |
@@ -1280,100 +1279,100 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 9047 | 10 | Ellevar | A Salvageable Situation | - | - | - | - | - | - |
 | 9737 | 10 | Illium | Pay Tribute! | - | - | - | - | - | - |
 | 9761 | 10 | - | Jack Shade's Comin' | - | - | - | - | - | - |
-| 9764 | 10 | - | [Dungeon] Protogames Preparations | C101 | C102 | C98 | C107 | C106 | C103 |
+| 9764 | 10 | - | [Dungeon] Protogames Preparations | C99 | C100 | C96 | C105 | C104 | C101 |
 | 9777 | 10 | - | Academy Award | - | - | - | - | - | - |
 | 9798 | 10 | - | [Dungeon] Academic Excellence | - | - | - | - | - | - |
 | 9970 | 10 | Illium | The Scattered Pyre | - | - | - | - | - | - |
 | 10458 | 10 | Illium | Crafting for the Dominion in Illium | - | - | - | - | - | - |
-| 3509 | 11 | Eastern Deradune | An Aurin Infestation | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5520 | 11 | Eastern Deradune | Demoralize Them | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5521 | 11 | Eastern Deradune | Primal Air Energies | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5633 | 11 | Eastern Deradune | Into the Wild | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5634 | 11 | Eastern Deradune | Wildwood Terraformer | C33 | C102 | C71 | C107 | C106 | C103 |
-| 5650 | 11 | Eastern Deradune | The Guardian of the Grove | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6878 | 11 | Southern Ellevar | Deciphering the Unknown | C79 | C69 | C71 | C73 | C77 | C75 |
-| 6879 | 11 | Southern Ellevar | Blackout | C79 | C69 | C71 | C73 | C77 | C75 |
-| 6880 | 11 | Southern Ellevar | Fade from Black | C79 | C69 | C71 | C73 | C77 | C75 |
-| 6881 | 11 | Southern Ellevar | An Eerie Eldan Glow | C79 | C69 | C71 | C73 | C77 | C75 |
-| 6882 | 11 | Southern Ellevar | Blinding Light | S79 | S69 | S71 | S73 | S77 | S75 |
+| 3509 | 11 | Eastern Deradune | An Aurin Infestation | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5520 | 11 | Eastern Deradune | Demoralize Them | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5521 | 11 | Eastern Deradune | Primal Air Energies | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5633 | 11 | Eastern Deradune | Into the Wild | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5634 | 11 | Eastern Deradune | Wildwood Terraformer | C33 | C100 | C70 | C105 | C104 | C101 |
+| 5650 | 11 | Eastern Deradune | The Guardian of the Grove | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6878 | 11 | Southern Ellevar | Deciphering the Unknown | C78 | C68 | C70 | C72 | C76 | C74 |
+| 6879 | 11 | Southern Ellevar | Blackout | C78 | C68 | C70 | C72 | C76 | C74 |
+| 6880 | 11 | Southern Ellevar | Fade from Black | C78 | C68 | C70 | C72 | C76 | C74 |
+| 6881 | 11 | Southern Ellevar | An Eerie Eldan Glow | C78 | C68 | C70 | C72 | C76 | C74 |
+| 6882 | 11 | Southern Ellevar | Blinding Light | S78 | S68 | S70 | S72 | S76 | S74 |
 | 6883 | 11 | Southern Ellevar | Shimmer of Hope | - | - | - | - | - | - |
-| 6884 | 11 | Southern Ellevar | Keep Them Separated | C79 | C69 | C71 | C73 | C77 | C75 |
-| 6885 | 11 | Southern Ellevar | Language of the Gods | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6884 | 11 | Southern Ellevar | Keep Them Separated | C78 | C68 | C70 | C72 | C76 | C74 |
+| 6885 | 11 | Southern Ellevar | Language of the Gods | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6886 | 11 | Southern Ellevar | Original Survivor | - | - | - | - | - | - |
 | 7015 | 11 | Eastern Deradune | Your Service is Required | alt | alt | alt | alt | C22 | alt |
-| 7031 | 11 | Southern Ellevar | Augmentations for Analysis | C101 | C102 | C98 | C107 | C106 | C103 |
-| 7047 | 11 | Southern Ellevar | Mine Control | C101 | C102 | C98 | C107 | C106 | C103 |
+| 7031 | 11 | Southern Ellevar | Augmentations for Analysis | C99 | C100 | C96 | C105 | C104 | C101 |
+| 7047 | 11 | Southern Ellevar | Mine Control | C99 | C100 | C96 | C105 | C104 | C101 |
 | 7066 | 11 | Southern Ellevar | Path to Ascension | alt | alt | alt | alt | alt | alt |
 | 8832 | 11 | Southern Ellevar | WANTED: Larallen Sentinel [GROUP 2+] | S33 | S23 | C25 | C27 | S31 | C29 |
 | 9048 | 11 | Deradune | Breaking it Down | - | - | - | - | - | - |
 | 9049 | 11 | Ellevar | Breaking It Down | - | - | - | - | - | - |
 | 9264 | 11 | - | Yes, Sir, That's My Yeti | - | - | - | - | - | - |
-| 5881 | 12 | Southern Deradune | Conservation Efforts | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5911 | 12 | Southern Deradune | Lost Mammodin | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5914 | 12 | Southern Deradune | Delivering the Bad News | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5915 | 12 | Southern Deradune | Poacher Hunt | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5921 | 12 | Southern Deradune | Hunters Become Hunted | C101 | C102 | C98 | C107 | C106 | C103 |
-| 5922 | 12 | Southern Deradune | What Must Be Done | C101 | C102 | C98 | C99 | C100 | C103 |
-| 5924 | 12 | Southern Deradune | A Shocking Solution | C101 | C102 | C98 | C107 | C106 | C103 |
+| 5881 | 12 | Southern Deradune | Conservation Efforts | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5911 | 12 | Southern Deradune | Lost Mammodin | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5914 | 12 | Southern Deradune | Delivering the Bad News | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5915 | 12 | Southern Deradune | Poacher Hunt | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5921 | 12 | Southern Deradune | Hunters Become Hunted | C99 | C100 | C96 | C105 | C104 | C101 |
+| 5922 | 12 | Southern Deradune | What Must Be Done | C99 | C100 | C96 | C97 | C98 | C101 |
+| 5924 | 12 | Southern Deradune | A Shocking Solution | C99 | C100 | C96 | C105 | C104 | C101 |
 | 5937 | 12 | Southern Deradune | WANTED: Razorhorn [GROUP 2+] | S16 | S23 | C25 | C27 | S22 | S29 |
 | 5939 | 12 | Southern Deradune | Razorhorn's Demise | - | - | - | - | - | - |
-| 6037 | 12 | Southern Deradune | Firewalker SOS | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6045 | 12 | Southern Deradune | Hunting the Mercenary | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6047 | 12 | Southern Deradune | The Root of Treachery | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6052 | 12 | Southern Deradune | Up in Flames | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6072 | 12 | Southern Deradune | Leave No Leaf Unturned | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6037 | 12 | Southern Deradune | Firewalker SOS | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6045 | 12 | Southern Deradune | Hunting the Mercenary | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6047 | 12 | Southern Deradune | The Root of Treachery | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6052 | 12 | Southern Deradune | Up in Flames | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6072 | 12 | Southern Deradune | Leave No Leaf Unturned | C99 | C100 | C96 | C105 | C104 | C101 |
 | 6146 | 12 | Southern Deradune | The Wildvine Chronicle | - | - | - | - | - | - |
-| 6612 | 12 | Eastern Ellevar | Sobering Up | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6613 | 12 | Eastern Ellevar | Locating the Crash Site | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6615 | 12 | Eastern Ellevar | Ravenok Menace | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6616 | 12 | Eastern Ellevar | Scaring the Scavengers | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6617 | 12 | Eastern Ellevar | Identifying the Deceased | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6632 | 12 | Eastern Ellevar | Tall Tales | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6634 | 12 | Eastern Ellevar | Unidentified Flying Object | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6635 | 12 | Eastern Ellevar | Dead End | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6636 | 12 | Eastern Ellevar | Ikthian Insights | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6644 | 12 | Eastern Ellevar | Copperworth Village | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6648 | 12 | Eastern Ellevar | A Vigilant Defense | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6649 | 12 | Eastern Ellevar | Into the Woods | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6650 | 12 | Eastern Ellevar | Scientific Method | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6652 | 12 | Eastern Ellevar | Planned Fallout | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6653 | 12 | Eastern Ellevar | The Antidote | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6654 | 12 | Eastern Ellevar | Blown Up with Darkfangs | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6656 | 12 | Eastern Ellevar | Baiting the Giant | C101 | C102 | C71 | C107 | C106 | C103 |
-| 6664 | 12 | Eastern Ellevar | The Infamous Corrigan Doon | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6681 | 12 | Eastern Ellevar | Rescue at Tideborn Station | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6734 | 12 | Eastern Ellevar | Knock Knock | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6737 | 12 | Eastern Ellevar | An Act of Aggression | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6778 | 12 | Eastern Ellevar | Prisoner to the Mordesh | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6806 | 12 | Eastern Ellevar | Quarantine Enforcement | C101 | C102 | C98 | C107 | C106 | C103 |
-| 6814 | 12 | Eastern Ellevar | Delayed Delivery | C101 | C102 | C98 | C107 | C106 | C103 |
+| 6612 | 12 | Eastern Ellevar | Sobering Up | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6613 | 12 | Eastern Ellevar | Locating the Crash Site | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6615 | 12 | Eastern Ellevar | Ravenok Menace | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6616 | 12 | Eastern Ellevar | Scaring the Scavengers | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6617 | 12 | Eastern Ellevar | Identifying the Deceased | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6632 | 12 | Eastern Ellevar | Tall Tales | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6634 | 12 | Eastern Ellevar | Unidentified Flying Object | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6635 | 12 | Eastern Ellevar | Dead End | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6636 | 12 | Eastern Ellevar | Ikthian Insights | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6644 | 12 | Eastern Ellevar | Copperworth Village | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6648 | 12 | Eastern Ellevar | A Vigilant Defense | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6649 | 12 | Eastern Ellevar | Into the Woods | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6650 | 12 | Eastern Ellevar | Scientific Method | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6652 | 12 | Eastern Ellevar | Planned Fallout | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6653 | 12 | Eastern Ellevar | The Antidote | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6654 | 12 | Eastern Ellevar | Blown Up with Darkfangs | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6656 | 12 | Eastern Ellevar | Baiting the Giant | C99 | C100 | C70 | C105 | C104 | C101 |
+| 6664 | 12 | Eastern Ellevar | The Infamous Corrigan Doon | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6681 | 12 | Eastern Ellevar | Rescue at Tideborn Station | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6734 | 12 | Eastern Ellevar | Knock Knock | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6737 | 12 | Eastern Ellevar | An Act of Aggression | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6778 | 12 | Eastern Ellevar | Prisoner to the Mordesh | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6806 | 12 | Eastern Ellevar | Quarantine Enforcement | C99 | C100 | C96 | C105 | C104 | C101 |
+| 6814 | 12 | Eastern Ellevar | Delayed Delivery | C99 | C100 | C96 | C105 | C104 | C101 |
 | 9067 | 12 | Southern Deradune | Conservation in the Basin | C16 | C7 | C19 | C21 | alt | alt |
 | 9269 | 12 | - | Steamed Gliders | - | - | - | - | - | - |
-| 3622 | 13 | Southern Deradune | A Grave Threat | C67 | C69 | C98 | C99 | C100 | C103 |
-| 3651 | 13 | Southern Deradune | Stick It to Them! | C53 | S58 | C37 | C99 | C100 | C55 |
-| 3655 | 13 | Southern Deradune | Collecting Bones | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5883 | 13 | Southern Deradune | Honor the Dead | C67 | C69 | C98 | C99 | C100 | C103 |
-| 5905 | 13 | Southern Deradune | Organic Dismemberment | - | - | C19 | C99 | C100 | - |
-| 5907 | 13 | Southern Deradune | The Icing on the Cake | - | - | S19 | S99 | - | - |
+| 3622 | 13 | Southern Deradune | A Grave Threat | C66 | C68 | C96 | C97 | C98 | C101 |
+| 3651 | 13 | Southern Deradune | Stick It to Them! | C52 | S57 | C36 | C97 | C98 | C54 |
+| 3655 | 13 | Southern Deradune | Collecting Bones | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5883 | 13 | Southern Deradune | Honor the Dead | C66 | C68 | C96 | C97 | C98 | C101 |
+| 5905 | 13 | Southern Deradune | Organic Dismemberment | - | - | C19 | C97 | C98 | - |
+| 5907 | 13 | Southern Deradune | The Icing on the Cake | - | - | S19 | S97 | - | - |
 | 5908 | 13 | Southern Deradune | Cleaning Up the Lab | - | - | C19 | - | - | - |
-| 5916 | 13 | Southern Deradune | Emergency Support | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5917 | 13 | Southern Deradune | Getting the Band Back Together | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5918 | 13 | Southern Deradune | Eldan Decryption | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5919 | 13 | Southern Deradune | Hostile Acquisitions | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5920 | 13 | Southern Deradune | Unlocking the Gate | S67 | S58 | C98 | C99 | C100 | C40 |
-| 5925 | 13 | Southern Deradune | A Meeting in Darkness | C53 | C69 | C44 | C46 | C51 | C55 |
-| 5926 | 13 | Southern Deradune | Righteous Fury | C53 | C69 | C44 | C46 | C51 | C55 |
-| 5927 | 13 | Southern Deradune | A Violent End | C53 | C35 | C44 | C46 | C51 | C55 |
-| 5940 | 13 | Southern Deradune | Trespassers Will Be Violated | C67 | C58 | C71 | C73 | - | C75 |
-| 5941 | 13 | Southern Deradune | No Good Deed... | C67 | C58 | C71 | C73 | C65 | C75 |
-| 5952 | 13 | Southern Deradune | Lost to the Tar Pits | C67 | C58 | C71 | C73 | C65 | C75 |
-| 5958 | 13 | Southern Deradune | Ticket to Ride | - | - | C98 | C99 | C100 | - |
-| 5972 | 13 | Southern Deradune | Find Lady Zin | C67 | C58 | C98 | C99 | C100 | C75 |
-| 5988 | 13 | Southern Deradune | Swallowed Supplies | C16 | S58 | C98 | S73 | - | S75 |
-| 5992 | 13 | Southern Deradune | Security Sync | - | - | C98 | C99 | C100 | - |
-| 5993 | 13 | Southern Deradune | Fragmented Memory | - | - | C98 | C99 | C100 | - |
-| 6033 | 13 | Southern Deradune | Meet Me Inside | - | - | C98 | C99 | C100 | - |
-| 6426 | 13 | Southern Deradune | Expedition: The Steady Traveler | C67 | C58 | C60 | C57 | C51 | C63 |
+| 5916 | 13 | Southern Deradune | Emergency Support | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5917 | 13 | Southern Deradune | Getting the Band Back Together | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5918 | 13 | Southern Deradune | Eldan Decryption | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5919 | 13 | Southern Deradune | Hostile Acquisitions | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5920 | 13 | Southern Deradune | Unlocking the Gate | S66 | S57 | C96 | C97 | C98 | C39 |
+| 5925 | 13 | Southern Deradune | A Meeting in Darkness | C52 | C68 | C43 | C45 | C50 | C54 |
+| 5926 | 13 | Southern Deradune | Righteous Fury | C52 | C68 | C43 | C45 | C50 | C54 |
+| 5927 | 13 | Southern Deradune | A Violent End | C52 | C35 | C43 | C45 | C50 | C54 |
+| 5940 | 13 | Southern Deradune | Trespassers Will Be Violated | C66 | C57 | C70 | C72 | - | C74 |
+| 5941 | 13 | Southern Deradune | No Good Deed... | C66 | C57 | C70 | C72 | C64 | C74 |
+| 5952 | 13 | Southern Deradune | Lost to the Tar Pits | C66 | C57 | C70 | C72 | C64 | C74 |
+| 5958 | 13 | Southern Deradune | Ticket to Ride | - | - | C96 | C97 | C98 | - |
+| 5972 | 13 | Southern Deradune | Find Lady Zin | C66 | C57 | C96 | C97 | C98 | C74 |
+| 5988 | 13 | Southern Deradune | Swallowed Supplies | C16 | S57 | C96 | S72 | - | S74 |
+| 5992 | 13 | Southern Deradune | Security Sync | - | - | C96 | C97 | C98 | - |
+| 5993 | 13 | Southern Deradune | Fragmented Memory | - | - | C96 | C97 | C98 | - |
+| 6033 | 13 | Southern Deradune | Meet Me Inside | - | - | C96 | C97 | C98 | - |
+| 6426 | 13 | Southern Deradune | Expedition: The Steady Traveler | C66 | C57 | C59 | C56 | C50 | C62 |
 | 6637 | 13 | Eastern Ellevar | Out of Your Depth | - | - | - | - | - | - |
 | 6638 | 13 | Eastern Ellevar | Know Your Enemy | - | - | - | - | - | - |
 | 6639 | 13 | Eastern Ellevar | The Collectors | - | - | - | - | - | - |
@@ -1383,48 +1382,48 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 6647 | 13 | Eastern Ellevar | Restore Default Settings | - | - | - | - | - | - |
 | 6658 | 13 | Eastern Ellevar | Warning Signs | - | - | - | - | - | - |
 | 8858 | 13 | Eastern Ellevar | The Leviathan [GROUP 2+] | S16 | - | - | - | - | - |
-| 8989 | 13 | Eastern Ellevar | Expedition: The Steady Traveler | alt | alt | C71 | C73 | alt | C75 |
-| 9092 | 13 | Ellevar | Stormseeker Tech-Tome | C67 | C58 | C71 | C73 | - | C75 |
-| 9129 | 13 | Deradune | The Leg Bone of Shala-Boog | C67 | C58 | C71 | C73 | - | C75 |
+| 8989 | 13 | Eastern Ellevar | Expedition: The Steady Traveler | alt | alt | C70 | C72 | alt | C74 |
+| 9092 | 13 | Ellevar | Stormseeker Tech-Tome | C66 | C57 | C70 | C72 | - | C74 |
+| 9129 | 13 | Deradune | The Leg Bone of Shala-Boog | C66 | C57 | C70 | C72 | - | C74 |
 | 9265 | 13 | - | The Eldan Giant | - | - | - | - | - | - |
 | 9275 | 13 | - | Go. Hunt. Kill Skulls. | - | - | - | - | - | - |
 | 9876 | 13 | Illium | Traveling to Illium | - | - | - | - | - | - |
 | 9877 | 13 | Illium | To the City of Illium | - | - | - | - | - | - |
 | 10118 | 13 | - | Race Quest 4 | - | - | - | - | - | - |
-| 10125 | 13 | Outpost M-13 | Expedition: Outpost M-13 | C16 | C35 | C98 | C39 | C51 | C48 |
-| 3751 | 14 | Northwestern Auroria | Citizen Concerns | C67 | C58 | C71 | C73 | - | C75 |
-| 3753 | 14 | Northwestern Auroria | The Truth Comes Out | S67 | S58 | S71 | S73 | - | S75 |
+| 10125 | 13 | Outpost M-13 | Expedition: Outpost M-13 | C16 | C35 | C96 | C38 | C50 | C47 |
+| 3751 | 14 | Northwestern Auroria | Citizen Concerns | C66 | C57 | C70 | C72 | - | C74 |
+| 3753 | 14 | Northwestern Auroria | The Truth Comes Out | S66 | S57 | S70 | S72 | - | S74 |
 | 5181 | 14 | Thayd | Exile Express | - | - | - | - | - | - |
 | 5622 | 14 | Northwestern Auroria | An Uninviting Situation | alt | alt | alt | alt | - | alt |
-| 5630 | 14 | Northwestern Auroria | Gruesome Secrets | C67 | C58 | C71 | C73 | - | C75 |
+| 5630 | 14 | Northwestern Auroria | Gruesome Secrets | C66 | C57 | C70 | C72 | - | C74 |
 | 5640 | 14 | Northwestern Auroria | Deadly Samples | - | - | - | - | - | - |
 | 5641 | 14 | Northwestern Auroria | Trial and Error | - | - | - | - | - | - |
 | 5643 | 14 | Northwestern Auroria | The Savior of Hycrest | - | - | - | - | - | - |
-| 5754 | 14 | Northwestern Auroria | Ashes to Ashes | C67 | C58 | C71 | C73 | - | C75 |
+| 5754 | 14 | Northwestern Auroria | Ashes to Ashes | C66 | C57 | C70 | C72 | - | C74 |
 | 7597 | 14 | Northwestern Auroria | A Repugnant Position | alt | alt | alt | alt | - | alt |
-| 8785 | 14 | Eastern Ellevar | Undermining Operation | C16 | S58 | S71 | S73 | - | S75 |
-| 9102 | 14 | Illium | Chromatic Magnificence | S67 | S58 | S71 | S73 | - | S75 |
-| 9143 | 14 | Auroria | Warhammer of Ugreth Foe-Breaker | C67 | C58 | C71 | C73 | - | C75 |
-| 9159 | 14 | Illium | Housing of the Future | S67 | S58 | S71 | S73 | - | S75 |
+| 8785 | 14 | Eastern Ellevar | Undermining Operation | C16 | S57 | S70 | S72 | - | S74 |
+| 9102 | 14 | Illium | Chromatic Magnificence | S66 | S57 | S70 | S72 | - | S74 |
+| 9143 | 14 | Auroria | Warhammer of Ugreth Foe-Breaker | C66 | C57 | C70 | C72 | - | C74 |
+| 9159 | 14 | Illium | Housing of the Future | S66 | S57 | S70 | S72 | - | S74 |
 | 9203 | 14 | ICI Cave | Accidents Happen | - | - | - | - | - | - |
 | 9368 | 14 | Illium | Illium Tours | alt | alt | alt | alt | - | alt |
-| 9455 | 14 | Auroria | Venture into Auroria! | C67 | C58 | C71 | C73 | - | C75 |
-| 9878 | 14 | Illium | Illium Awaits | C67 | C58 | C71 | C73 | - | C75 |
-| 9902 | 14 | Illium | Illium Tour: Travel and Trade | C67 | C58 | C71 | C73 | - | C75 |
-| 9903 | 14 | Illium | Illium Tour: Equipment and Education | C67 | C58 | C71 | C73 | - | C75 |
-| 9904 | 14 | Illium | Illium Tour: Seat of the Empire | S67 | S58 | S71 | S73 | - | S75 |
+| 9455 | 14 | Auroria | Venture into Auroria! | C66 | C57 | C70 | C72 | - | C74 |
+| 9878 | 14 | Illium | Illium Awaits | C66 | C57 | C70 | C72 | - | C74 |
+| 9902 | 14 | Illium | Illium Tour: Travel and Trade | C66 | C57 | C70 | C72 | - | C74 |
+| 9903 | 14 | Illium | Illium Tour: Equipment and Education | C66 | C57 | C70 | C72 | - | C74 |
+| 9904 | 14 | Illium | Illium Tour: Seat of the Empire | S66 | S57 | S70 | S72 | - | S74 |
 | 9905 | 14 | Auroria | Auroria Deployment | alt | alt | alt | alt | - | alt |
-| 2581 | 15 | Northwestern Auroria | Bringing in the Harvest | S67 | - | - | - | - | - |
+| 2581 | 15 | Northwestern Auroria | Bringing in the Harvest | S66 | - | - | - | - | - |
 | 2599 | 15 | Northwestern Auroria | Emergency Broadcast | - | - | - | - | - | - |
 | 5548 | 15 | Northwestern Auroria | Research, Interrupted | - | - | - | - | - | - |
 | 5549 | 15 | Northwestern Auroria | The Canimid Nuisance | - | - | - | - | - | - |
 | 5550 | 15 | Northwestern Auroria | The Hermit's Rotgut | - | - | - | - | - | - |
-| 5551 | 15 | Northwestern Auroria | Re-Salvage Operation | C67 | C58 | C71 | C73 | - | C75 |
+| 5551 | 15 | Northwestern Auroria | Re-Salvage Operation | C66 | C57 | C70 | C72 | - | C74 |
 | 5552 | 15 | Northwestern Auroria | An Equivar Named Lucy | - | - | - | - | - | - |
 | 5553 | 15 | Northwestern Auroria | Seismic Instability | - | - | - | - | - | - |
 | 5554 | 15 | Northwestern Auroria | Tools, Not Toys! | - | - | - | - | - | - |
 | 5555 | 15 | Northwestern Auroria | The Alpha Assassination | - | - | - | - | - | - |
-| 5613 | 15 | Northwestern Auroria | Radio Silence | C67 | - | - | - | - | - |
+| 5613 | 15 | Northwestern Auroria | Radio Silence | C66 | - | - | - | - | - |
 | 5614 | 15 | Northwestern Auroria | Self-Reliance | - | - | - | - | - | - |
 | 5615 | 15 | Northwestern Auroria | Search Party | - | - | - | - | - | - |
 | 5616 | 15 | Northwestern Auroria | The Poxbrew Enclave | - | - | - | - | - | - |
@@ -1436,19 +1435,19 @@ The blockers behind the `S` cells, by kind: the number of quests on which a run 
 | 5647 | 15 | Northwestern Auroria | Report to the Gates | - | - | - | - | - | - |
 | 5648 | 15 | Northwestern Auroria | Carrier Eradication | - | - | - | - | - | - |
 | 5649 | 15 | Northwestern Auroria | Stopping the Spread | - | - | - | - | - | - |
-| 5651 | 15 | Northwestern Auroria | Redsnout the Ravenous | C67 | C58 | C71 | C73 | - | C75 |
-| 5652 | 15 | Northwestern Auroria | Strangling Strangleweed | C67 | C58 | C71 | C73 | - | C75 |
+| 5651 | 15 | Northwestern Auroria | Redsnout the Ravenous | C66 | C57 | C70 | C72 | - | C74 |
+| 5652 | 15 | Northwestern Auroria | Strangling Strangleweed | C66 | C57 | C70 | C72 | - | C74 |
 | 5653 | 15 | Northwestern Auroria | Curing the Masses | - | - | - | - | - | - |
 | 5658 | 15 | Northwestern Auroria | Consumer Beware | - | - | - | - | - | - |
 | 5662 | 15 | Northwestern Auroria | Person of Interest | - | - | - | - | - | - |
-| 5665 | 15 | Northwestern Auroria | From the Shadows | C67 | - | - | - | - | - |
-| 5666 | 15 | Northwestern Auroria | Keeping an Eye Out | C67 | - | - | C73 | - | - |
-| 5671 | 15 | Northwestern Auroria | The Mother of All Spiders | S67 | - | - | - | - | - |
-| 5674 | 15 | Northwestern Auroria | The Evil Within | S67 | - | C71 | C73 | - | - |
+| 5665 | 15 | Northwestern Auroria | From the Shadows | C66 | - | - | - | - | - |
+| 5666 | 15 | Northwestern Auroria | Keeping an Eye Out | C66 | - | - | C72 | - | - |
+| 5671 | 15 | Northwestern Auroria | The Mother of All Spiders | S66 | - | - | - | - | - |
+| 5674 | 15 | Northwestern Auroria | The Evil Within | S66 | - | C70 | C72 | - | - |
 | 5678 | 15 | Northwestern Auroria | Vandarin Infamy | - | - | - | - | - | - |
 | 5750 | 15 | Northwestern Auroria | WANTED: Spithra [GROUP 2+] | - | - | - | - | - | - |
 | 5787 | 15 | Northwestern Auroria | The Rightful Owner | - | - | - | - | - | - |
-| 5973 | 15 | Northeastern Auroria | Top Tier Taste | C67 | C58 | C71 | C73 | - | C75 |
+| 5973 | 15 | Northeastern Auroria | Top Tier Taste | C66 | C57 | C70 | C72 | - | C74 |
 | 8833 | 15 | Illium | Sim Core: Marvelous Mimicry | - | - | - | - | - | - |
 | 9150 | 15 | Illium | Troubleshoot Sim Core A-01 [GROUP 5+] | - | - | - | - | - | - |
 | 10097 | 15 | Illium | Alpha Sanctum Expedition | - | - | - | - | - | - |

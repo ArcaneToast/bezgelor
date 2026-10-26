@@ -3092,6 +3092,52 @@
         342
       ],
       "report": "day-one-spellslinger-strict-2026-10-26-dominion-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "0efc6045",
+      "class": "stalker",
+      "faction": "Dominion",
+      "race": "draken",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 22023.7,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 13,
+      "quests_completed": 178,
+      "quests_attempted": 182,
+      "blockers": 7,
+      "issues": [
+        342,
+        354
+      ],
+      "report": "day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "0efc6045",
+      "class": "engineer",
+      "faction": "Exile",
+      "race": "mordesh",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24614.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 27,
+      "quests_completed": 154,
+      "quests_attempted": 166,
+      "blockers": 14,
+      "issues": [
+        96,
+        158
+      ],
+      "report": "day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.json"
     }
   ]
 }

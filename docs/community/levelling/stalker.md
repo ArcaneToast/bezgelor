@@ -6,36 +6,36 @@ Every run of the stalker in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 1 run of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 6 h 41 min | 44 | 182 | 353 | 6.7 h |
-| Dominion | 1 | 1 | 5 h 51 min | 8 | 193 | 395 | 5.9 h |
+| Exile | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 6 h 7 min | 13 | 178 | 504 | 6.1 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 9 s | 9 s |
-| 4 | 12 min | 14 min |
-| 5 | 29 min | 38 min |
-| 6 | 55 min | 1 h |
-| 7 | 1 h 14 min | 1 h 17 min |
-| 8 | 1 h 44 min | 1 h 33 min |
-| 9 | 2 h 31 min | 2 h 2 min |
-| 10 | 3 h | 2 h 33 min |
-| 11 | 3 h 32 min | 2 h 54 min |
-| 12 | 4 h 6 min | 3 h 35 min |
-| 13 | 4 h 40 min | 4 h 28 min |
-| 14 | 5 h 32 min | 5 h 9 min |
-| 15 | 6 h 41 min | 5 h 51 min |
+| 3 | 9 s | 8 s |
+| 4 | 12 min | 17 min |
+| 5 | 29 min | 40 min |
+| 6 | 55 min | 1 h 6 min |
+| 7 | 1 h 14 min | 1 h 31 min |
+| 8 | 1 h 44 min | 1 h 47 min |
+| 9 | 2 h 31 min | 2 h 18 min |
+| 10 | 3 h | 2 h 49 min |
+| 11 | 3 h 32 min | 3 h 10 min |
+| 12 | 4 h 6 min | 3 h 43 min |
+| 13 | 4 h 40 min | 4 h 40 min |
+| 14 | 5 h 32 min | 5 h 20 min |
+| 15 | 6 h 41 min | 6 h 7 min |
 
 ## What stopped it
 
 **Exile.** Turn in refused: 13 times (Indigenous Intelligence, Tools of the Trade, Sylvan Test of Heart). An objective would not count: 11 times (Shellshock!, Predators and Prey, Flush the Ambush). No live target: 9 times (quest 3770, quest 4987, quest 4802). Accept refused: 6 times (A Banner Day, Mining Opportunity, A Freebot Puzzle). No spawn: 2 times (This Little Land of Mines). A path mission would not finish: 2 times. No receiver: 1 time (Support Training: Tanking).
 
-**Dominion.** An objective would not count: 5 times (Lost in the Fog, Unfortunate Force, Wildwood Terraformer). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). Event not finished: 1 time. No live target: 1 time (quest 6656). A path mission would not finish: 1 time. Turn in refused: 1 time (Moving Up). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -62,23 +62,24 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 1654 | 6% | 189118 |
-| Punish | damage | 310 | 5% | 99384 |
-| Whiplash - Slash 1 - Proxy | damage | 2019 | 6% | 98836 |
-| Whiplash - Slash 2 - Proxy | damage | 1820 | 6% | 89146 |
-| Impale - Normal Damage | damage | 331 | 8% | 83816 |
-| Impale - Stealthed or Behind Damage | damage | 277 | 6% | 78949 |
-| Shred - Damage 1 | damage | 1038 | 4% | 52805 |
-| Shred - Damage 1 | damage | 1270 | 7% | 32357 |
-| Razor Storm - AE Taunt | damage | 282 | 5% | 31017 |
-| Shred - Damage 2 | damage | 1024 | 7% | 23692 |
-| Shred - Damage 2 | damage | 344 | 4% | 16679 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 13% | 0 |
+| Frenzy - Damage Proxy | damage | 1988 | 5% | 286385 |
+| Punish | damage | 407 | 8% | 131490 |
+| Impale - Normal Damage | damage | 460 | 4% | 117871 |
+| Whiplash - Slash 1 - Proxy | damage | 2002 | 5% | 116548 |
+| Impale - Stealthed or Behind Damage | damage | 385 | 6% | 110713 |
+| Whiplash - Slash 2 - Proxy | damage | 1839 | 5% | 106599 |
+| Shred - Damage 1 | damage | 1363 | 5% | 71353 |
+| Razor Storm - AE Taunt | damage | 406 | 6% | 58520 |
+| Shred - Damage 1 | damage | 1677 | 5% | 40645 |
+| Shred - Damage 2 | damage | 1377 | 4% | 30775 |
+| Shred - Damage 2 | damage | 438 | 5% | 22414 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-26 | bot 13 | 0efc6045 | Dominion | draken | strict | 8 h | reached 15 in 6 h 7 min | 15 | 13 | 178 | 7 | [report](../test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 6 h 41 min | 15 | 44 | 182 | 38 | [report](../test-reports/day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Dominion | human | strict | 8 h | reached 15 in 5 h 51 min | 15 | 8 | 193 | 6 | [report](../test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 24 | 116 | 15 | [report](../test-reports/day-one-stalker-strict-2026-10-24-exile-human-4h-bot9.md) |
@@ -104,7 +105,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Stalker (Dominion) on 2026-10-25, in 5 h 51 min. [report](../test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
+* **Best time to 15:** Stalker (Dominion) on 2026-10-26, in 6 h 7 min. [report](../test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
