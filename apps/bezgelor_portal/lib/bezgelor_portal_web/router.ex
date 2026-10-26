@@ -47,6 +47,10 @@ defmodule BezgelorPortalWeb.Router do
     get "/help/:slug", HelpController, :show
     get "/news", ContentController, :news
 
+    # The test cases of the testing server (404 on every other instance)
+    get "/qa", QaController, :index
+    get "/qa/:id", QaController, :show
+
     # Auth callback (not LiveView)
     get "/auth/callback", AuthController, :callback
   end

@@ -1,0 +1,13 @@
+<Layouts.gaming flash={@flash} current_account={@current_account}>
+  <BezgelorPortalWeb.DocsHTML.doc_styles />
+  <BezgelorPortalWeb.DocsHTML.doc_hero
+    title={"Test case #{@qa_case["id"]}"}
+    trail={[{"Community", ~p"/community"}, {"Test cases", ~p"/qa"}]}
+  />
+  <section class="section-gaming" style="background: var(--gaming-bg-dark);">
+    <div class="max-w-4xl mx-auto qa-page">
+      <BezgelorPortalWeb.QaHTML.toolbar href_prefix="/qa/" />
+      <BezgelorPortalWeb.QaHTML.qa_case qa_case={@qa_case} />
+    </div>
+  </section>
+</Layouts.gaming>

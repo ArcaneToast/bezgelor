@@ -373,10 +373,138 @@ const initCopyButtons = () => {
   })
 }
 
+// Test cases page (/qa, testing server only). Ticks, the result and the notes of each test case are
+// kept in localStorage; "Copy my results" builds a plain-text report of every test case. The case
+// index (id, title, what to attach on a failure) is in the data-cases attribute of #qa-root.
+const initQa = () => {
+  const root = document.getElementById('qa-root')
+  if (!root) return
+  const CASES = JSON.parse(root.dataset.cases)
+  const PREFIX = 'bezgelor-qa-v1:'
+  const memory = {}
+  const load = (id) => {
+    try {
+      const stored = window.localStorage.getItem(PREFIX + id)
+      if (stored) return JSON.parse(stored) || {}
+    } catch (_error) {
+      // storage blocked: fall back to memory
+    }
+    return memory[id] ? JSON.parse(memory[id]) : {}
+  }
+  const save = (id, state) => {
+    memory[id] = JSON.stringify(state)
+    try {
+      window.localStorage.setItem(PREFIX + id, memory[id])
+    } catch (_error) {
+      // storage blocked: the state lasts until the page closes
+    }
+  }
+  const clear = (id) => {
+    delete memory[id]
+    try {
+      window.localStorage.removeItem(PREFIX + id)
+    } catch (_error) {
+      // nothing to remove
+    }
+  }
+  const say = (text) => { document.getElementById('qa-msg').textContent = text }
+
+  const refresh = (id) => {
+    const result = load(id).result || ''
+    const section = document.getElementById(`case-${id}`)
+    const status = section && section.querySelector('[data-status]')
+    if (status) {
+      status.textContent = result
+      status.className = `qa-status ${result}`
+    }
+    const link = document.querySelector(`[data-qa-toc="${id}"]`)
+    if (link) link.className = result ? `qa-s-${result}` : ''
+    const count = { PASS: 0, FAIL: 0, BLOCKED: 0 }
+    CASES.forEach((c) => { const r = load(c.id).result; if (r in count) count[r] += 1 })
+    const notRun = CASES.length - count.PASS - count.FAIL - count.BLOCKED
+    document.getElementById('qa-summary').textContent =
+      `${CASES.length} test cases: ${count.PASS} pass, ${count.FAIL} fail, ${count.BLOCKED} blocked, ${notRun} not run.`
+  }
+
+  const apply = (section) => {
+    const id = section.dataset.case
+    const state = load(id)
+    const checks = state.checks || {}
+    section.querySelectorAll('input[type=checkbox]').forEach((i) => { i.checked = !!checks[i.dataset.key] })
+    section.querySelectorAll('input[type=radio]').forEach((i) => { i.checked = state.result === i.value })
+    section.querySelector('[data-notes]').value = state.notes || ''
+    refresh(id)
+  }
+
+  const mutate = (id, fn) => {
+    const state = load(id)
+    fn(state)
+    save(id, state)
+    refresh(id)
+  }
+
+  const report = () => {
+    const lines = ['Test case results', `Date: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC`, '']
+    CASES.forEach((c) => {
+      const state = load(c.id)
+      const done = Object.values(state.checks || {}).filter(Boolean).length
+      lines.push(`${c.id}. ${c.title}: ${state.result || 'NOT RUN'}`)
+      lines.push(`  Items ticked: ${done} of ${c.steps}`)
+      if (state.notes && state.notes.trim()) lines.push(`  Notes: ${state.notes.trim().replace(/\n/g, '\n    ')}`)
+      if (state.result === 'FAIL') lines.push(`  Attach:\n    ${c.failText.replace(/\n/g, '\n    ')}`)
+      lines.push('')
+    })
+    return lines.join('\n')
+  }
+
+  document.querySelectorAll('.qa-case').forEach(apply)
+  CASES.forEach((c) => refresh(c.id))
+
+  document.addEventListener('change', (event) => {
+    const input = event.target
+    const section = input.closest && input.closest('.qa-case')
+    if (!section) return
+    const id = section.dataset.case
+    if (input.type === 'checkbox') mutate(id, (s) => { s.checks = s.checks || {}; s.checks[input.dataset.key] = input.checked })
+    else if (input.type === 'radio') mutate(id, (s) => { s.result = input.value })
+  })
+  document.addEventListener('input', (event) => {
+    const area = event.target
+    if (!area.hasAttribute || !area.hasAttribute('data-notes')) return
+    mutate(area.closest('.qa-case').dataset.case, (s) => { s.notes = area.value })
+  })
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('button')
+    if (!button) return
+    if (button.hasAttribute('data-reset')) {
+      const section = button.closest('.qa-case')
+      if (window.confirm(`Reset test case ${section.dataset.case}? Ticks, result and notes are cleared.`)) {
+        clear(section.dataset.case)
+        apply(section)
+      }
+    } else if (button.id === 'qa-copyall') {
+      const text = report()
+      const box = document.getElementById('qa-report')
+      const ok = await copyText(text)
+      box.value = text
+      if (ok) {
+        say('Results copied. Paste them to the developer.')
+        box.hidden = true
+      } else {
+        say('Copying is blocked in this browser: select all of the text below and copy it.')
+        box.hidden = false
+        box.focus()
+        box.select()
+      }
+    }
+  })
+}
+
 // Initialize all gaming animations on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
   initPlatformPicker()
   initCopyButtons()
+  initQa()
   initScrollAnimations()
   initNavbarScroll()
   initParallax()

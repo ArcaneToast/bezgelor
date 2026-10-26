@@ -1,0 +1,26 @@
+<Layouts.gaming flash={@flash} current_account={@current_account}>
+  <BezgelorPortalWeb.DocsHTML.doc_styles />
+  <BezgelorPortalWeb.DocsHTML.doc_hero
+    title="Test cases"
+    trail={[{"Community", ~p"/community"}]}
+    subtitle="Replication steps for the testing server."
+  />
+  <section class="section-gaming" style="background: var(--gaming-bg-dark);">
+    <div class="max-w-4xl mx-auto qa-page">
+      <BezgelorPortalWeb.QaHTML.toolbar href_prefix="#case-" />
+      <%= for section <- BezgelorPortalWeb.QaCases.sections() do %>
+        <%= case section do %>
+          <% {:group, g} -> %>
+            <section class="qa-group">
+              <h2 class="qa-title">
+                <span class="qa-id">{g["id"]}</span><span>{g["title"]}</span>
+              </h2>
+              <div class="qa-muted"><BezgelorPortalWeb.QaHTML.blocks blocks={g["notes"]} /></div>
+            </section>
+          <% {:case, c} -> %>
+            <BezgelorPortalWeb.QaHTML.qa_case qa_case={c} link />
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</Layouts.gaming>
