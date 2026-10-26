@@ -252,7 +252,11 @@ defmodule BezgelorWorld.CommandPermissionsTest do
             "character xp 500",
             "death revive",
             "death kill",
-            "loot pinata kill"
+            "loot pinata kill",
+            "item add 1",
+            "item fill",
+            "item fill 2",
+            "item clear-filler"
           ] do
         assert may?(tester, line), line
 
@@ -270,10 +274,6 @@ defmodule BezgelorWorld.CommandPermissionsTest do
             "death mode retail",
             "death cooldown",
             "currency character add credits 100",
-            "item add 1",
-            "item fill",
-            "item fill 2",
-            "item clear-filler",
             "event start 1",
             "loot pinatas on",
             "house visit Someone",
@@ -300,15 +300,17 @@ defmodule BezgelorWorld.CommandPermissionsTest do
 
       Application.put_env(:bezgelor_world, :instance, name: "production", default_roles: "")
       refute may?(a["Player"], "quest setup 5960")
+      refute may?(a["Player"], "item add 1")
+      refute may?(a["Player"], "item fill")
 
       Application.put_env(:bezgelor_world, :instance, name: "testing", default_roles: "Tester")
       assert may?(a["Player"], "quest setup 5960")
       assert may?(a["Player"], "tp quest 5960")
       refute may?(a["Player"], "teleport location 100")
       refute may?(a["Player"], "event start 1")
-      refute may?(a["Player"], "item add 1")
-      refute may?(a["Player"], "item fill")
-      refute may?(a["Player"], "item clear-filler")
+      assert may?(a["Player"], "item add 1")
+      assert may?(a["Player"], "item fill")
+      assert may?(a["Player"], "item clear-filler")
     end
 
     test "the development switch lets everything through", %{accounts: a} do
