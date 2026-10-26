@@ -3911,6 +3911,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     pre = fight_pre(s, c0)
     casts0 = Map.get(s.report.counters, :casts, 0)
     Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
+    Process.put(:day_one_fight_counters, s.report.counters)
     # The last time the target stood out of reach (`fight_outcome/4`): out until the loop sees it near.
     Process.put(:day_one_fight_out_at, now_ms())
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
@@ -4087,6 +4088,24 @@ defmodule BezgelorWorld.DayOne.Bot do
     }
   end
 
+  # What the server answered to the fight's presses: the refusals by code and the spells started
+  # (a fight with presses and no damage is told apart by these: refused for a resource, or cast
+  # and without effect).
+  defp fight_answers(s) do
+    before = Process.get(:day_one_fight_counters, %{})
+
+    delta =
+      for {k, n} <- s.report.counters,
+          is_atom(k),
+          name = Atom.to_string(k),
+          String.starts_with?(name, "cast_refused_") or name == "spells_started",
+          d = n - Map.get(before, k, 0),
+          d > 0,
+          do: "#{name} #{d}"
+
+    "server answers: " <> if(delta == [], do: "none", else: Enum.join(Enum.sort(delta), ", "))
+  end
+
   # One record per fight (the cause analysis of #129's follow-up: time to kill,
   # damage taken and what the fight started with, per class and creature level).
   defp fight_record(s, pre, c0, c1, secs, casts, until) do
@@ -4195,7 +4214,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         "fight #{outcome}: creature #{c0.entity.creature_id} #{inspect(Knowledge.creature_name(c0.entity.creature_id))} L#{c0.entity.level} hp #{hp.(c0)} -> #{hp.(c1)} " <>
           "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}; " <>
           "ai #{inspect(c1 && c1.ai && Map.get(c1.ai, :state))}, faction #{inspect(c1 && c1.entity.faction)}, flags #{inspect(c1 && Map.get(c1, :script_flags))}, " <>
-          "shield #{inspect(c1 && Map.get(c1.entity, :shield))}"
+          "shield #{inspect(c1 && Map.get(c1.entity, :shield))}; #{fight_answers(s)}; vitals #{inspect(me && Map.get(me, :vitals))}"
       )
     else
       s
