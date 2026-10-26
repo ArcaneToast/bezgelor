@@ -14,10 +14,38 @@ later note, and it says what was not tested. Each note carries one verdict:
 Testers can add feedback through the Field Kit (Report a problem, or `/c bug` in chat). For the current state of the
 testing, see [Testing status](testing-status.md).
 
-Notes: [What the automated players found](#what-the-automated-players-found-2026-10-25) |
+Notes: [Many test players on one server](#many-test-players-on-one-server-2026-10-26) |
+[What the automated players found](#what-the-automated-players-found-2026-10-25) |
 [From one long run to coverage](#from-one-long-run-to-coverage-2026-10-25) |
 [Can the real client be automated for testing?](#can-the-real-client-be-automated-for-testing-2026-10-25) |
 [Notes in progress](#notes-in-progress)
+
+## Many test players on one server (2026-10-26)
+
+**Verdict: Adopted.** Several automated players can share one game server, at close to the memory cost of one.
+
+**What we tried.** Until now every automated player ran in its own copy of the game server. Most of a server's memory
+goes to game data and terrain that are loaded once, not to the players. We added a pack mode: a group of test players
+plays in one server, each with its own character, its own report and its own record of problems.
+
+**What we found.** One test player alone peaked at about 4.6 GB of memory on the test machine. Six players in one
+server peaked at about 5.0 GB, so each extra player cost roughly 80 MB. A pack of seven players ran for 24 minutes with a
+peak of 5.1 GB. The database connection they share was not a bottleneck: 18,305 queries took 3.9 seconds in total, and
+the longest wait for the connection was 63 milliseconds. Three problems had to be fixed first. The log of problems was
+shared, so each player now reads only its own lines. One player that failed took the whole run down, so each player now
+runs on its own and a failure ends only that player. Players that start in the same zone fight over the same creatures,
+so a pack mixes players from different starting zones and starts them 20 seconds apart. In the proof run a player that
+cannot exist (a class and race the game does not offer) failed alone at once, and a player stopped on purpose lost
+only itself and kept its level in its report.
+
+**What it costs.** Memory per pack is about that of one ordinary run. The price is that a pack shares one server's
+clock and hardware, so a crash of the machine ends every player in it, and stopping one player stops the pack.
+
+**What we did not test.** Whether a player in a pack levels as fast as the same player alone under identical
+conditions: the comparison used older runs and is only indicative. Packs of more than seven players. How often players
+in the same zone get in each other's way.
+
+**Next.** Use packs for the extra confirmation runs, including races other than human, and measure larger packs.
 
 ## What the automated players found (2026-10-25)
 
@@ -82,7 +110,6 @@ test machines without a GPU is a larger effort and may reach a frame-rate dead e
 Titles only; there are no results yet.
 
 * Test-time respawn scaling for drills
-* Running several test players on one server
 * Checkpoints and rewind for test characters
 * A coverage matrix of every quest by class and faction
 * An offline check that every quest objective has a reachable target

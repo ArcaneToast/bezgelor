@@ -93,7 +93,7 @@ Three kinds of testing feed this page.
 
 **Automated levelling runs.** A scripted character for each class and faction starts at level 3 and plays toward
 level 15: it takes quests, fights, loots, equips upgrades and hands quests in. Each quest it cannot finish, and each
-place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar asks for evidence of every level transition from level 3 to 15 (from full runs or
+place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. Several of these test players can share one game server, which lets the project run many more of them at once (see [Engineering notes](engineering-notes.md#many-test-players-on-one-server-2026-10-26)). The release bar asks for evidence of every level transition from level 3 to 15 (from full runs or
 drills) and then one confirming run per lane with an eight-hour budget; rounds with a four-hour budget are
 regression checks for comparing builds.
 The runs play the Soldier path. The method and the results are on the [levelling tests](levelling.md) page, and each
