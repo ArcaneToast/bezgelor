@@ -6,34 +6,34 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 1 | 7 h 59 min | 61 | 165 | 402 | 8.0 h |
 | Dominion | 1 | 1 | 6 h 42 min | 18 | 178 | 477 | 6.7 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 9 s |
-| 4 | 14 min | 16 min |
-| 5 | 1 h 26 min | 59 min |
-| 6 | 1 h 45 min | 1 h 22 min |
-| 7 | 2 h 2 min | 1 h 49 min |
-| 8 | 2 h 44 min | 2 h 6 min |
-| 9 | 3 h 23 min | 2 h 34 min |
-| 10 | 3 h 49 min | 3 h 10 min |
-| 11 | — | 3 h 33 min |
-| 12 | — | 4 h 11 min |
-| 13 | — | 5 h 4 min |
-| 14 | — | 5 h 50 min |
-| 15 | — | 6 h 42 min |
+| 3 | 9 s | 9 s |
+| 4 | 12 min | 16 min |
+| 5 | 1 h 39 min | 59 min |
+| 6 | 1 h 57 min | 1 h 22 min |
+| 7 | 2 h 39 min | 1 h 49 min |
+| 8 | 3 h 22 min | 2 h 6 min |
+| 9 | 3 h 58 min | 2 h 34 min |
+| 10 | 4 h 34 min | 3 h 10 min |
+| 11 | 5 h 10 min | 3 h 33 min |
+| 12 | 5 h 35 min | 4 h 11 min |
+| 13 | 6 h 6 min | 5 h 4 min |
+| 14 | 6 h 54 min | 5 h 50 min |
+| 15 | 7 h 59 min | 6 h 42 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 8 times (Shellshock!, Support Training: Tanking, Predators and Prey). No live target: 3 times (quest 3770). A path mission would not finish: 3 times. Accept refused: 2 times (A Banner Day, Mining Opportunity). Server alert: 2 times. Event not started: 1 time. Holdout not started: 1 time. Turn in refused: 1 time (Fiery Distraction).
+**Exile.** An objective would not count: 12 times (Fiery Distraction, Shellshock!, Captives of the Dominion). No spawn: 3 times (This Little Land of Mines). A path mission would not finish: 3 times. Turn in refused: 3 times (Indigenous Intelligence, A Fiery Escape, Trapped). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). Event not finished: 1 time. Holdout not started: 1 time. No receiver: 1 time (Support Training: Tanking).
 
 **Dominion.** An objective would not count: 4 times (Lost in the Fog, Unfortunate Force, Wildwood Terraformer). Event not started: 1 time. A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (quest 3645).
 
@@ -43,19 +43,22 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 959 | 5% | 94525 |
-| Relentless Strikes - Damage 1 | damage | 713 | 4% | 29108 |
-| Relentless Strikes - Damage 2 | damage | 666 | 5% | 26684 |
-| Relentless Strikes - Damage 2 | damage | 580 | 7% | 22246 |
-| Shield Burst | damage | 151 | 1% | 16784 |
-| Rampage - Wound L2R | damage | 165 | 10% | 14079 |
-| Menacing Strike | damage | 199 | 2% | 7008 |
-| Leap - AE Damage | damage | 26 | 4% | 1430 |
-| Relentless Strikes - Damage 1 | damage | 3 | 33% | 261 |
-| Relentless Strikes - Damage 2 | damage | 3 | 33% | 260 |
-| Relentless Strikes - Damage 2 | damage | 1 | 0% | 73 |
-| Atomic Surge | damage | 1 | 0% | 20 |
-| Atomic Surge | damage | 4 | 0% | 18 |
+| Whirlwind - Damage Proxy - Norm | damage | 3920 | 7% | 567575 |
+| Shield Burst | damage | 707 | 9% | 134719 |
+| Menacing Strike | damage | 1722 | 8% | 103362 |
+| Relentless Strikes - Damage 1 | damage | 547 | 10% | 74204 |
+| Rampage - Wound L2R | damage | 400 | 7% | 54492 |
+| Relentless Strikes - Damage 1 | damage | 1174 | 5% | 49632 |
+| Relentless Strikes - Damage 2 | damage | 1055 | 5% | 44144 |
+| Relentless Strikes - Damage 2 | damage | 313 | 7% | 41542 |
+| Relentless Strikes - Damage 2 | damage | 892 | 6% | 36007 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 43 | 16% | 13676 |
+| Relentless Strikes - Damage 2 | damage | 78 | 8% | 9777 |
+| Atomic Surge | damage | 268 | 7% | 9560 |
+| Leap - AE Damage | damage | 69 | 4% | 6976 |
+| Atomic Surge | damage | 566 | 8% | 5213 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 8% | 5124 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 2 | 0% | 378 |
 
 **Dominion**
 
@@ -80,6 +83,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-26 | bot 13 | 8c8d6927 | Exile | human | strict | 8 h | reached 15 in 7 h 59 min | 15 | 61 | 165 | 26 | [report](../test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
 | 2026-10-26 | bot 13 | e7d733a4 | Dominion | human | strict | 8 h | reached 15 in 6 h 42 min | 15 | 18 | 178 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | 2026-10-24 | bot 9 | fd69f22f | Exile | human | strict | 4 h | stopped at level 10 | 10 | 39 | 97 | 19 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
 | 2026-10-24 | bot 9 | 973098ef | Exile | human | strict | 4 h | stopped at level 11 | 11 | 22 | 121 | 9 | [report](../test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9.md) |

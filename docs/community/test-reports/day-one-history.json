@@ -2978,6 +2978,79 @@
     },
     {
       "date": "2026-10-26",
+      "commit": "0efc6045",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 19491.1,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 4,
+      "quests_completed": 180,
+      "quests_attempted": 183,
+      "blockers": 3,
+      "issues": [
+        342
+      ],
+      "report": "day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "8c8d6927",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28753.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 61,
+      "quests_completed": 165,
+      "quests_attempted": 181,
+      "blockers": 26,
+      "issues": [
+        92,
+        96,
+        102,
+        158,
+        178
+      ],
+      "report": "day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
+      "commit": "8c8d6927",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28836.7,
+      "result": "stopped",
+      "final_level": 11,
+      "deaths": 111,
+      "quests_completed": 108,
+      "quests_attempted": 132,
+      "blockers": 32,
+      "issues": [
+        96,
+        102,
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot13.json"
+    },
+    {
+      "date": "2026-10-26",
       "commit": "8c8d6927",
       "class": "engineer",
       "faction": "Dominion",
@@ -3000,25 +3073,25 @@
     },
     {
       "date": "2026-10-26",
-      "commit": "0efc6045",
-      "class": "medic",
+      "commit": "8c8d6927",
+      "class": "spellslinger",
       "faction": "Dominion",
-      "race": "mechari",
+      "race": "human",
       "mode": "strict",
       "start": "veteran",
       "target_level": 15,
       "time_budget_s": 28800,
-      "runtime_s": 19491.1,
+      "runtime_s": 27910.7,
       "result": "reached_target",
       "final_level": 15,
-      "deaths": 4,
-      "quests_completed": 180,
-      "quests_attempted": 183,
-      "blockers": 3,
+      "deaths": 41,
+      "quests_completed": 177,
+      "quests_attempted": 184,
+      "blockers": 9,
       "issues": [
         342
       ],
-      "report": "day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.json"
+      "report": "day-one-spellslinger-strict-2026-10-26-dominion-human-8h-bot13.json"
     }
   ]
 }
