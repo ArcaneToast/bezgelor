@@ -962,7 +962,8 @@ def level_evidence(reports_dir=REPORTS, ledger=None):
             for d in json.load(f).get('runs') or []:
                 if d.get('levels'):
                     out.append({'class': d.get('class'), 'faction': d.get('faction'), 'mode': 'strict',
-                                'levels': [{'level': l} for l in d['levels']], 'config': {'gear': d.get('gear')}})
+                                'levels': [{'level': l} for l in d['levels']], 'date': d.get('date'),
+                                'config': {'gear': d.get('gear'), 'bot_revision': d.get('bot_revision')}})
     return out
 
 
@@ -983,6 +984,7 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
     levels L), evidenced (how many transitions), overkill_only (the levels L), clear and runs."""
     gears = {lane: {} for lane in LANES}
     runs = {lane: 0 for lane in LANES}
+    latest = {lane: None for lane in LANES}
     for r in reports:
         lane = (r.get('class'), faction_name(r))
         if lane not in gears or scaled(r) or (r.get('mode') or 'strict').lower() != 'strict':
@@ -991,6 +993,9 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
         if first is None:
             continue
         runs[lane] += 1
+        stamp = (str(r.get('date') or report_date(r) or ''), bot_revision(r) or 0)
+        if latest[lane] is None or stamp > latest[lane]:
+            latest[lane] = stamp
         gear = 'overkill' if overkill(r) else 'levelling'
         for level in range(start, top):
             if level + 1 in levels and level + 1 != first:
@@ -1003,7 +1008,7 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
         highest = max([l + 1 for l in ev]) if ev else (start if runs[lane] else None)
         out.append({'lane': lane, 'start': start, 'highest': highest, 'missing': missing,
                     'evidenced': len(ev), 'overkill_only': [l for l in sorted(ev) if ev[l] == 'overkill'],
-                    'clear': not missing, 'runs': runs[lane]})
+                    'clear': not missing, 'runs': runs[lane], 'latest': latest[lane]})
     return out
 
 
@@ -1022,6 +1027,15 @@ def gear_words(entry):
     if only:
         return 'levelling; overkill (mechanic works) for %s' % transitions_words(only)
     return 'levelling'
+
+
+def latest_words(entry):
+    """The newest run behind a lane's evidence: its date and bot revision ('2026-10-25, bot 11')."""
+    stamp = entry.get('latest')
+    if not stamp:
+        return '\u2014'
+    date, rev = stamp
+    return '%s%s' % (date or 'undated', ', bot %d' % rev if rev else '')
 
 
 def budget_words(budgets):
@@ -1083,18 +1097,19 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
               'and the table says which transitions have no evidence at level. A stuck main-story quest, or a quest '
               'that is the only way forward in a level band, appears here as a gap: a transition that no run could '
               'make.' % (last, total, len(CLASSES), len(FACTIONS), last - 1), '',
+              'The evidence is pooled across runs of all bot versions, and the newest run behind each lane is shown; the confirming runs (part 2) check the release candidate itself. '
               'The automated runs start at level %d, the veteran start. Levels 1 and 2 (the New Player Experience) '
               'are built separately and are not part of these runs, so this part measures levels %d to %d and does '
               'not cover levels 1 and 2.' % (first, first, last), '']
     lines += ['**Where it stands:** %d of %d lanes can level from level %d to %d. %s' % (
         clear, total, first, last, 'Met.' if clear == total else 'Not yet met.'), '']
     lines += ['| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence '
-              '| Lane |', '|---|---|---:|---:|---|---|---|']
+              '| Latest evidence | Lane |', '|---|---|---:|---:|---|---|---|---|']
     for e in levelling:
         cls, faction = e['lane']
-        lines.append('| %s | %s | %d | %s | %s | %s | %s |' % (
+        lines.append('| %s | %s | %d | %s | %s | %s | %s | %s |' % (
             class_title(cls), faction, e['start'], e['highest'] if e['highest'] is not None else '—',
-            transitions_words(e['missing']) or 'none', gear_words(e), 'clear' if e['clear'] else 'not yet'))
+            transitions_words(e['missing']) or 'none', gear_words(e), latest_words(e), 'clear' if e['clear'] else 'not yet'))
     lines += ['']
     # Part 2: the confirming runs.
     lines += ['**2. Confirming runs.** Each of the %d levelling lanes (%d classes on %d factions) then has one full '

@@ -16,24 +16,24 @@ Release 1.0 is met when each of the four parts below is true. A bug budget, repo
 
 **1. Levelling.** Every class of both factions can get from the start level to level 15. For each of the 12 lanes (6 classes on 2 factions) there is evidence of every level transition, from level L to level L + 1 for every L from the start level up to 14, from full runs or from drills. A lane is clear when all its transitions are evidenced. Runs made with the test-only time scale never count. A transition that only a run with overkill gear made is shown as "mechanic works": it counts toward clearing the lane, and the table says which transitions have no evidence at level. A stuck main-story quest, or a quest that is the only way forward in a level band, appears here as a gap: a transition that no run could make.
 
-The automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are built separately and are not part of these runs, so this part measures levels 3 to 15 and does not cover levels 1 and 2.
+The evidence is pooled across runs of all bot versions, and the newest run behind each lane is shown; the confirming runs (part 2) check the release candidate itself. The automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are built separately and are not part of these runs, so this part measures levels 3 to 15 and does not cover levels 1 and 2.
 
 **Where it stands:** 12 of 12 lanes can level from level 3 to 15. Met.
 
-| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence | Lane |
-|---|---|---:|---:|---|---|---|
-| Warrior | Exile | 3 | 15 | none | levelling | clear |
-| Warrior | Dominion | 3 | 15 | none | levelling | clear |
-| Engineer | Exile | 3 | 15 | none | levelling | clear |
-| Engineer | Dominion | 3 | 15 | none | levelling | clear |
-| Esper | Exile | 3 | 15 | none | levelling | clear |
-| Esper | Dominion | 3 | 15 | none | levelling | clear |
-| Medic | Exile | 3 | 15 | none | levelling | clear |
-| Medic | Dominion | 3 | 15 | none | levelling | clear |
-| Spellslinger | Exile | 3 | 15 | none | levelling | clear |
-| Spellslinger | Dominion | 3 | 15 | none | levelling | clear |
-| Stalker | Exile | 3 | 15 | none | levelling | clear |
-| Stalker | Dominion | 3 | 15 | none | levelling | clear |
+| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence | Latest evidence | Lane |
+|---|---|---:|---:|---|---|---|---|
+| Warrior | Exile | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Warrior | Dominion | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Engineer | Exile | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
+| Engineer | Dominion | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Esper | Exile | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
+| Esper | Dominion | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Medic | Exile | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
+| Medic | Dominion | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
+| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-10-24, bot 9 | clear |
+| Stalker | Exile | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
+| Stalker | Dominion | 3 | 15 | none | levelling | 2026-10-25, bot 11 | clear |
 
 **2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
 
