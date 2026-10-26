@@ -7,6 +7,7 @@
   />
   <section class="section-gaming" style="background: var(--gaming-bg-dark);">
     <div class="max-w-4xl mx-auto qa-page">
+      <p class="qa-muted">Server build: {BezgelorCore.Build.id()}</p>
       <BezgelorPortalWeb.QaHTML.toolbar href_prefix="#case-" />
       <%= for section <- BezgelorPortalWeb.QaCases.sections() do %>
         <%= case section do %>

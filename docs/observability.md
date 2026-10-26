@@ -189,7 +189,7 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
 `GET http://localhost:4002/health` (the API app):
 
 ```json
-{"status":"ok","uptime_seconds":1234,
+{"status":"ok","build":"3f9c1a2b7e","uptime_seconds":1234,
  "listeners":{"auth":{"status":"up","port":6600},"realm":{"status":"up","port":23115},"world":{"status":"up","port":24000}},
  "database":{"status":"up","latency_ms":2},
  "zones":{"count":4,"players":2,"tick_p95_ms":3.1,"tick_lag_ms":12,"stalled":[]},
@@ -200,6 +200,7 @@ tick durations per zone (p50/p95/max) and a history of 360 samples taken every
 `status` is `down` (HTTP 503) when the database or an enabled listener is down,
 `degraded` (HTTP 200) when an alert is active or a zone has stopped ticking,
 else `ok`. A server switched off with `start_server: false` shows `disabled`.
+`build` is the short git commit the server runs from (`BEZGELOR_BUILD` overrides it; `unknown` when neither is available).
 `tick_lag_ms` is how far past its 250 ms schedule the most overdue zone is.
 `write_behind` is saving player progress (`BezgelorDb.WriteBehind.Stats`): jobs
 queued now, the age of the oldest, the p95 and worst lag (queued to committed)

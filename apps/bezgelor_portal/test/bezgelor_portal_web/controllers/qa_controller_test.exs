@@ -37,6 +37,12 @@ defmodule BezgelorPortalWeb.QaControllerTest do
       assert html =~ ~s(id="qa-copyall")
     end
 
+    test "the page shows the build the server runs from", %{conn: conn} do
+      instance("testing")
+      html = conn |> get("/qa") |> html_response(200)
+      assert html =~ "Server build: #{BezgelorCore.Build.id()}"
+    end
+
     test "every setup command is on a copy button with its exact text", %{conn: conn} do
       instance("testing")
       html = conn |> get("/qa") |> html_response(200)

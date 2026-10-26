@@ -43,6 +43,23 @@ defmodule BezgelorApi.HealthTest do
     assert body["realm"]["id"] == BezgelorCore.Realm.id()
     assert body["realm"]["name"] == BezgelorCore.Realm.display_name()
     assert body["alerts"] == []
+
+    # The build the server runs from (BezgelorCore.Build).
+    assert body["build"] == BezgelorCore.Build.id()
+    assert is_binary(body["build"]) and body["build"] != ""
+  end
+
+  test "the build key shows BEZGELOR_BUILD when it is set" do
+    System.put_env("BEZGELOR_BUILD", "health-build-1")
+    BezgelorCore.Build.reset()
+
+    on_exit(fn ->
+      System.delete_env("BEZGELOR_BUILD")
+      BezgelorCore.Build.reset()
+    end)
+
+    {_conn, body} = get_health()
+    assert body["build"] == "health-build-1"
   end
 
   test "counts running zones and reports the tick numbers" do

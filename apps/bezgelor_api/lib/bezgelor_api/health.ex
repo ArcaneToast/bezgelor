@@ -19,6 +19,8 @@ defmodule BezgelorApi.Health do
     `:write_behind_dropped`), so the report is `"degraded"`.
   - **alerts**: the active alert rules (`BezgelorWorld.Telemetry.Alerts`).
   - **realm**: which server instance answers (`BezgelorCore.Realm`): id, name and instance label.
+  - **build**: the build the server runs from (`BezgelorCore.Build.id/0`): the short git commit, or
+    `"unknown"`, or the value of `BEZGELOR_BUILD`.
 
   Status: `"down"` when the database or an enabled listener is down (HTTP 503),
   `"degraded"` when an alert is active or a zone is stalled (HTTP 200), else
@@ -60,6 +62,7 @@ defmodule BezgelorApi.Health do
     %{
       status: status,
       realm: realm(),
+      build: BezgelorCore.Build.id(),
       uptime_seconds: div(elem(:erlang.statistics(:wall_clock), 0), 1000),
       listeners: listeners,
       database: database,
