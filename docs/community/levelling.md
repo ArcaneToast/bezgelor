@@ -119,32 +119,31 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Medic | 15 in 5 h 39 min | 15 in 5 h 31 min | 36 | 371 |
-| 2 | Stalker | 15 in 6 h 41 min | 15 in 5 h 51 min | 52 | 375 |
-| 3 | Engineer | 15 in 6 h 36 min | not run yet | 43 | 176 |
-| 4 | Esper | 15 in 7 h 58 min | not run yet | 70 | 181 |
+| 1 | Warrior | not run yet | 15 in 6 h 42 min | 18 | 178 |
+| 2 | Engineer | not run yet | not run yet | — | — |
+| 3 | Esper | not run yet | not run yet | — | — |
+| 4 | Medic | not run yet | not run yet | — | — |
 | 5 | Spellslinger | not run yet | not run yet | — | — |
-| 6 | Warrior | not run yet | not run yet | — | — |
+| 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Fastest to 15:** Medic (Dominion), in 5 h 31 min. [report](test-reports/day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.md)
-* **Most kills:** Stalker (Dominion), 395 kills. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
-* **Fewest deaths (on a run that reached 15):** Stalker (Dominion), 8 deaths. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
-* **Quest machine:** Stalker (Dominion), 193 quests completed. [report](test-reports/day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.md)
-* **Hardest hitter:** Esper (Exile), Telekinetic Strike, 441677 damage. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
-* **Healer of the round:** Esper (Exile), 115180 healing done. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
-* **Unluckiest:** Esper (Exile), 70 deaths. [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md)
+* **Fastest to 15:** Warrior (Dominion), in 6 h 42 min. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Most kills:** Warrior (Dominion), 477 kills. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Fewest deaths (on a run that reached 15):** Warrior (Dominion), 18 deaths. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Quest machine:** Warrior (Dominion), 178 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Hardest hitter:** Warrior (Dominion), Whirlwind - Damage Proxy - Norm, 557594 damage. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
+* **Unluckiest:** Warrior (Dominion), 18 deaths. [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Whiplash - Slash 1 - Proxy, with 3896 hits.
-The ability that did the most damage in total was Telekinetic Strike, with 441677 damage.
-The best critical-hit rate was Medic, at 7% of 12592 hits.
-Skeech Scratcher won the most fights against the bots, 4 of them.
-The quest that took longest was The Protectors of Celestion, at 1 h 24 min (Esper, Exile).
-The fastest level-up was Engineer (Exile), from level 3 to 4 in 9 min.
-Across these runs: 1103 quests completed, 2045 creatures killed, 38.3 h played.
+The ability that hit the most times was Whirlwind - Damage Proxy - Norm, with 3016 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 557594 damage.
+The best critical-hit rate was Warrior, at 7% of 9945 hits.
+Eldan Defender won the most fights against the bots, 2 of them.
+The quest that took longest was Seizing Control, at 12 min (Warrior, Dominion).
+The fastest level-up was Warrior (Dominion), from level 3 to 4 in 16 min.
+Across these runs: 178 quests completed, 477 creatures killed, 6.7 h played.
 
 ## Levels 15–30
 
@@ -162,7 +161,7 @@ No runs yet: this band comes after the first release.
 
 | Class | Page | Latest report |
 |---|---|---|
-| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-24-exile-human-4h-bot9b.md) |
+| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-25-exile-human-8h-bot11.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |

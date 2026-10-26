@@ -483,8 +483,8 @@ class TestingStatus(Fixtures):
                     run('medic', 'Dominion', '2026-10-19', levels=[l for l in full if l['level'] != 9])]
         text = '\n'.join(gen.testing_status_block(self.lanes(set()), evidence=evidence))
         self.assertIn('1 of 12 lanes can level from level 3 to 15', text)
-        self.assertIn('| Warrior | Exile | 3 | 15 | none | levelling | 2026-10-19, bot 1 | clear |', text)
-        self.assertIn('| Medic | Dominion | 3 | 15 | 8 to 9 | levelling | 2026-10-19, bot 1 | not yet |', text)
+        self.assertIn('| Warrior | Exile | 3 | 15 | none | levelling | 2026-10-19, bot 1 | 2026-10-19, bot 1 | clear |', text)
+        self.assertIn('| Medic | Dominion | 3 | 15 | 8 to 9 | levelling | 2026-10-19, bot 1 | — | not yet |', text)
         self.assertIn('| Esper | Exile | 3 | \u2014 | 3 to 4, 4 to 5,', text)
 
     def test_a_lane_missing_from_the_round_is_listed(self):

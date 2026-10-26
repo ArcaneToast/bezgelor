@@ -2955,144 +2955,26 @@
       "report": "day-one-engineer-strict-2026-10-24-dominion-human-4h-bot9b.json"
     },
     {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "engineer",
-      "faction": "Exile",
-      "race": "human",
-      "mode": "strict",
-      "start": "veteran",
-      "target_level": 15,
-      "time_budget_s": 28800,
-      "runtime_s": 23816.2,
-      "result": "reached_target",
-      "final_level": 15,
-      "deaths": 43,
-      "quests_completed": 176,
-      "quests_attempted": 190,
-      "blockers": 21,
-      "issues": [
-        102,
-        158,
-        178
-      ],
-      "report": "day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.json"
-    },
-    {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "esper",
-      "faction": "Exile",
-      "race": "human",
-      "mode": "strict",
-      "start": "veteran",
-      "target_level": 15,
-      "time_budget_s": 28800,
-      "runtime_s": 28709.8,
-      "result": "reached_target",
-      "final_level": 15,
-      "deaths": 70,
-      "quests_completed": 181,
-      "quests_attempted": 199,
-      "blockers": 29,
-      "issues": [
-        102,
-        158,
-        178
-      ],
-      "report": "day-one-esper-strict-2026-10-25-exile-human-8h-bot11.json"
-    },
-    {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "medic",
-      "faction": "Exile",
-      "race": "human",
-      "mode": "strict",
-      "start": "veteran",
-      "target_level": 15,
-      "time_budget_s": 28800,
-      "runtime_s": 20367.6,
-      "result": "reached_target",
-      "final_level": 15,
-      "deaths": 27,
-      "quests_completed": 178,
-      "quests_attempted": 191,
-      "blockers": 17,
-      "issues": [
-        102,
-        158,
-        178
-      ],
-      "report": "day-one-medic-strict-2026-10-25-exile-human-8h-bot11.json"
-    },
-    {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "stalker",
-      "faction": "Exile",
-      "race": "human",
-      "mode": "strict",
-      "start": "veteran",
-      "target_level": 15,
-      "time_budget_s": 28800,
-      "runtime_s": 24090.1,
-      "result": "reached_target",
-      "final_level": 15,
-      "deaths": 44,
-      "quests_completed": 182,
-      "quests_attempted": 209,
-      "blockers": 38,
-      "issues": [
-        102,
-        158,
-        178
-      ],
-      "report": "day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.json"
-    },
-    {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "medic",
+      "date": "2026-10-26",
+      "commit": "e7d733a4",
+      "class": "warrior",
       "faction": "Dominion",
       "race": "human",
       "mode": "strict",
       "start": "veteran",
       "target_level": 15,
       "time_budget_s": 28800,
-      "runtime_s": 19908.4,
+      "runtime_s": 24133.4,
       "result": "reached_target",
       "final_level": 15,
-      "deaths": 9,
-      "quests_completed": 193,
-      "quests_attempted": 201,
+      "deaths": 18,
+      "quests_completed": 178,
+      "quests_attempted": 183,
       "blockers": 7,
       "issues": [
         342
       ],
-      "report": "day-one-medic-strict-2026-10-25-dominion-human-8h-bot11.json"
-    },
-    {
-      "date": "2026-10-25",
-      "commit": "faa6bcee",
-      "class": "stalker",
-      "faction": "Dominion",
-      "race": "human",
-      "mode": "strict",
-      "start": "veteran",
-      "target_level": 15,
-      "time_budget_s": 28800,
-      "runtime_s": 21073.9,
-      "result": "reached_target",
-      "final_level": 15,
-      "deaths": 8,
-      "quests_completed": 193,
-      "quests_attempted": 199,
-      "blockers": 6,
-      "issues": [
-        342
-      ],
-      "report": "day-one-stalker-strict-2026-10-25-dominion-human-8h-bot11.json"
+      "report": "day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.json"
     }
   ]
 }

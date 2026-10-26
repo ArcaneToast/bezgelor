@@ -985,6 +985,7 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
     gears = {lane: {} for lane in LANES}
     runs = {lane: 0 for lane in LANES}
     latest = {lane: None for lane in LANES}
+    single = {lane: None for lane in LANES}
     for r in reports:
         lane = (r.get('class'), faction_name(r))
         if lane not in gears or scaled(r) or (r.get('mode') or 'strict').lower() != 'strict':
@@ -997,6 +998,10 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
         if latest[lane] is None or stamp > latest[lane]:
             latest[lane] = stamp
         gear = 'overkill' if overkill(r) else 'levelling'
+        if first <= start and all(l in levels for l in range(start, top + 1)):
+            # one run that made the whole climb from the start level to the top
+            if single[lane] is None or stamp > single[lane]:
+                single[lane] = stamp
         for level in range(start, top):
             if level + 1 in levels and level + 1 != first:
                 if gear == 'levelling' or level not in gears[lane]:
@@ -1008,7 +1013,7 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
         highest = max([l + 1 for l in ev]) if ev else (start if runs[lane] else None)
         out.append({'lane': lane, 'start': start, 'highest': highest, 'missing': missing,
                     'evidenced': len(ev), 'overkill_only': [l for l in sorted(ev) if ev[l] == 'overkill'],
-                    'clear': not missing, 'runs': runs[lane], 'latest': latest[lane]})
+                    'clear': not missing, 'runs': runs[lane], 'latest': latest[lane], 'single_run': single[lane]})
     return out
 
 
@@ -1101,15 +1106,19 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
               'The automated runs start at level %d, the veteran start. Levels 1 and 2 (the New Player Experience) '
               'are built separately and are not part of these runs, so this part measures levels %d to %d and does '
               'not cover levels 1 and 2.' % (first, first, last), '']
-    lines += ['**Where it stands:** %d of %d lanes can level from level %d to %d. %s' % (
-        clear, total, first, last, 'Met.' if clear == total else 'Not yet met.'), '']
+    whole = sum(1 for e in levelling if e.get('single_run'))
+    lines += ['**Where it stands:** %d of %d lanes can level from level %d to %d on the pooled evidence; %d of %d have '
+              'done the whole climb in a single run (the newest of those is dated in the table below). %s' % (
+                  clear, total, first, last, whole, total,
+                  'Met on the pooled evidence; the confirming runs in part 2 check it on the release candidate.'
+                  if clear == total else 'Not yet met.'), '']
     lines += ['| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence '
-              '| Latest evidence | Lane |', '|---|---|---:|---:|---|---|---|---|']
+              '| Latest evidence | Newest full climb | Lane |', '|---|---|---:|---:|---|---|---|---|---|']
     for e in levelling:
         cls, faction = e['lane']
-        lines.append('| %s | %s | %d | %s | %s | %s | %s | %s |' % (
+        lines.append('| %s | %s | %d | %s | %s | %s | %s | %s | %s |' % (
             class_title(cls), faction, e['start'], e['highest'] if e['highest'] is not None else '—',
-            transitions_words(e['missing']) or 'none', gear_words(e), latest_words(e), 'clear' if e['clear'] else 'not yet'))
+            transitions_words(e['missing']) or 'none', gear_words(e), latest_words(e), latest_words({'latest': e.get('single_run')}), 'clear' if e['clear'] else 'not yet'))
     lines += ['']
     # Part 2: the confirming runs.
     lines += ['**2. Confirming runs.** Each of the %d levelling lanes (%d classes on %d factions) then has one full '
