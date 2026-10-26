@@ -535,6 +535,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | recent: Enum.take(recent, 4000), pkt_seq: seq}
     s = Enum.reduce(failures, s, &oracle_failure(&2, &1))
     s = if Map.get(s.config, :trace), do: Enum.reduce(packets, s, &trace_packet(&2, &1)), else: s
+    Enum.each(packets, &ring_packet/1)
     s = Enum.reduce(packets, s, &handle_packet(&2, &1))
     Process.put(:day_one_last, s)
     {s, packets}
@@ -611,6 +612,41 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp trace_packet(s, _), do: s
+
+  # The last spell packets of the fight in progress, kept for the note of a fight that ends without
+  # damage (`fight_ring/1`): the time, the packet, the spell (a start) or the result (a cast result).
+  @ring_size 60
+
+  defp ring_packet({op, data}) when op in @traced do
+    what =
+      case {op, data} do
+        {:server_spell_start, <<_::little-32, rest::binary>>} ->
+          with {:ok, sp, _} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(rest), 18),
+               do: "spell4=#{sp}",
+               else: (_ -> "")
+
+        {:server_spell_cast_result, <<_::little-32, rest::binary>>} ->
+          with {:ok, _sp, r} <- BezgelorProtocol.PacketReader.read_bits(BezgelorProtocol.PacketReader.new(rest), 18),
+               {:ok, res, _} <- BezgelorProtocol.PacketReader.read_bits(r, 9),
+               do: "result=0x#{Integer.to_string(res, 16)}",
+               else: (_ -> "")
+
+        _ ->
+          ""
+      end
+
+    ring = [{now_ms(), op, what} | Process.get(:day_one_ring, [])]
+    Process.put(:day_one_ring, Enum.take(ring, @ring_size))
+  end
+
+  defp ring_packet(_packet), do: :ok
+
+  defp fight_ring(since) do
+    for {at, op, what} <- Enum.reverse(Process.get(:day_one_ring, [])), at >= since do
+      "#{at - since}ms #{op |> Atom.to_string() |> String.replace_prefix("server_spell_", "")} #{what}"
+    end
+    |> Enum.join("; ")
+  end
 
   # DAY_ONE_TRACE: a note on how an objective's targets were chosen (which unit, why none). These
   # go on to 1200 notes, past the packet traces' 600: a few fights fill those (a 5520 scenario's
@@ -3912,6 +3948,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     casts0 = Map.get(s.report.counters, :casts, 0)
     Process.put(:day_one_fight_hp, {c0 && c0.entity.health, now_ms()})
     Process.put(:day_one_fight_counters, s.report.counters)
+    Process.put(:day_one_fight_started, started)
     # The last time the target stood out of reach (`fight_outcome/4`): out until the loop sees it near.
     Process.put(:day_one_fight_out_at, now_ms())
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
@@ -4215,7 +4252,8 @@ defmodule BezgelorWorld.DayOne.Bot do
           "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}; " <>
           "ai #{inspect(c1 && c1.ai && Map.get(c1.ai, :state))}, faction #{inspect(c1 && c1.entity.faction)}, flags #{inspect(c1 && Map.get(c1, :script_flags))}, " <>
           "shield #{inspect(c1 && Map.get(c1.entity, :shield))}; #{fight_answers(s)}; seen #{inspect(Process.get(:day_one_fight_seen))}; " <>
-          "we at #{inspect(me && me.position)} rotation #{inspect(me && me.rotation)}, it at #{inspect(c1 && c1.entity.position)} rotation #{inspect(c1 && c1.entity.rotation)}, exact distance #{Float.round(Knowledge.distance(s.position, c0.entity.position) * 1.0, 2)}"
+          "we at #{inspect(me && me.position)} rotation #{inspect(me && me.rotation)}, it at #{inspect(c1 && c1.entity.position)} rotation #{inspect(c1 && c1.entity.rotation)}, exact distance #{Float.round(Knowledge.distance(s.position, c0.entity.position) * 1.0, 2)}; " <>
+          "spell packets (last #{@ring_size}): #{fight_ring(Process.get(:day_one_fight_started, 0))}"
       )
     else
       s
