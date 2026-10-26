@@ -74,6 +74,9 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       and race) or whose bot crashes writes its own failure report and progress file (result `error`)
       and the other bots go on; each bot's blockers carry only its own server log lines
       (`BezgelorWorld.DayOne.LogCapture`). The test fails at the end if any lane failed
+    * `DAY_ONE_KILL` - with `DAY_ONE_PARALLEL=1`: `<report file base>@<seconds>` (for example
+      `exile-aurin-esper-strict@600`): that lane's bot is killed that many seconds after it started. An
+      isolation drill: the lane fails alone, with its own failure report, and the other bots go on
     * `DAY_ONE_STAGGER` - with `DAY_ONE_PARALLEL=1`: seconds between the starts of the bots (the n-th lane
       waits n times this; default 20), so bots that start in one zone do not share the first fights. Each
       bot's time budget starts when it does
@@ -289,6 +292,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     play = fn lane, config ->
       %{class_name: class_name, mode: mode} = lane
       name = file_name.(lane)
+      # DAY_ONE_KILL=<file base>@<seconds>: an isolation drill, this lane's bot is killed after that long.
+      if seconds = Lanes.kill_after(System.get_env("DAY_ONE_KILL"), name), do: Lanes.kill_me_after(seconds)
 
       report =
         try do

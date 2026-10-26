@@ -41,6 +41,40 @@ defmodule BezgelorWorld.DayOne.Lanes do
     end
   end
 
+  @doc """
+  `DAY_ONE_KILL` (`name@seconds[,name@seconds]`, a lane's file base and the seconds after its bot started):
+  the seconds after which that lane's bot is killed, or nil. An isolation drill: the lane then fails alone
+  and the other bots go on.
+  """
+  def kill_after(nil, _name), do: nil
+
+  def kill_after(spec, name) do
+    spec
+    |> String.split(",", trim: true)
+    |> Enum.find_value(fn entry ->
+      with [lane, secs] <- entry |> String.trim() |> String.split("@"),
+           true <- lane == name,
+           {seconds, ""} <- Float.parse(secs) do
+        seconds
+      else
+        _ -> nil
+      end
+    end)
+  end
+
+  @doc "Kill the calling process after `seconds` (from another process), as the DAY_ONE_KILL drill does."
+  def kill_me_after(seconds) do
+    victim = self()
+
+    spawn(fn ->
+      Process.sleep(round(seconds * 1000))
+      IO.puts("[day one] DAY_ONE_KILL: killing the bot of this lane now")
+      Process.exit(victim, :kill)
+    end)
+
+    :ok
+  end
+
   @doc "The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`."
   def name(lane), do: "#{lane.faction_name}-#{lane.race_name}-#{lane.class_name}-#{lane.mode}"
 

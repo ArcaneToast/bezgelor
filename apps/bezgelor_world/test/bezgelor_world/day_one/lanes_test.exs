@@ -32,6 +32,17 @@ defmodule BezgelorWorld.DayOne.LanesTest do
     end
   end
 
+  describe "kill drill" do
+    test "kill_after/2 reads name@seconds entries" do
+      spec = "exile-aurin-esper-strict@600, dominion-human-medic-strict@12.5"
+      assert Lanes.kill_after(spec, "exile-aurin-esper-strict") == 600.0
+      assert Lanes.kill_after(spec, "dominion-human-medic-strict") == 12.5
+      assert Lanes.kill_after(spec, "exile-human-warrior-strict") == nil
+      assert Lanes.kill_after(nil, "x") == nil
+      assert Lanes.kill_after("x@soon", "x") == nil
+    end
+  end
+
   describe "pick_creation/5" do
     # class 5 stalker, faction 167 Exile, start 3 Veteran: Human (1), Aurin (4) and Mordesh (16) have a row; Granok (3) does not.
     @rows [
@@ -150,6 +161,27 @@ defmodule BezgelorWorld.DayOne.LanesTest do
       assert t2 - t1 >= 140
       # Not 300 ms after the first: the failed lane did not push the esper back.
       assert t1 - t0 < 290
+    end
+
+    test "a bot killed from outside (DAY_ONE_KILL) fails alone", %{tmp_dir: dir} do
+      test_pid = self()
+      a = lane("exile", "warrior", "human")
+      b = lane("exile", "esper", "aurin")
+
+      play = fn l, _config ->
+        if l == a do
+          Lanes.kill_me_after(0.05)
+          Process.sleep(5_000)
+        end
+
+        Process.sleep(300)
+        %{character: %{id: 2}, blockers: []}
+      end
+
+      _log = capture_log(fn -> send(test_pid, {:r, Lanes.run_all([a, b], &prepare_ok/1, play, dir: dir, stagger_s: 0.0)}) end)
+      assert_received {:r, [%{status: :error, error: error}, %{status: :ok}]}
+      assert error =~ "killed"
+      assert File.exists?(Path.join(dir, "exile-human-warrior-strict.json"))
     end
 
     test "a bot that exits is isolated like one that raises", %{tmp_dir: dir} do
