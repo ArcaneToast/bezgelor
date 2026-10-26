@@ -4214,7 +4214,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         "fight #{outcome}: creature #{c0.entity.creature_id} #{inspect(Knowledge.creature_name(c0.entity.creature_id))} L#{c0.entity.level} hp #{hp.(c0)} -> #{hp.(c1)} " <>
           "after #{secs} s, #{casts} casts; we #{(me && "#{me.health}/#{me.max_health}") || "?"}; distance #{round(Knowledge.distance(s.position, c0.entity.position))}; " <>
           "ai #{inspect(c1 && c1.ai && Map.get(c1.ai, :state))}, faction #{inspect(c1 && c1.entity.faction)}, flags #{inspect(c1 && Map.get(c1, :script_flags))}, " <>
-          "shield #{inspect(c1 && Map.get(c1.entity, :shield))}; #{fight_answers(s)}; vitals #{inspect(me && Map.get(me, :vitals))}"
+          "shield #{inspect(c1 && Map.get(c1.entity, :shield))}; #{fight_answers(s)}; seen #{inspect(Process.get(:day_one_fight_seen))}; " <>
+          "we at #{inspect(me && me.position)} rotation #{inspect(me && me.rotation)}, it at #{inspect(c1 && c1.entity.position)} rotation #{inspect(c1 && c1.entity.rotation)}, exact distance #{Float.round(Knowledge.distance(s.position, c0.entity.position) * 1.0, 2)}"
       )
     else
       s
