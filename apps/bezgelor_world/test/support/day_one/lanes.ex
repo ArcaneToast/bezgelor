@@ -143,31 +143,47 @@ defmodule BezgelorWorld.DayOne.Lanes do
           {{lane, {:error, message}, nil}, rank}
       end)
 
-    tasks = for {_, _, %Task{} = t} <- started, do: t
-    done = tasks |> Task.yield_many(:infinity) |> Map.new(fn {t, res} -> {t.ref, res} end)
+    # A lane that could not be prepared is on record at once, not when the others are done.
+    failed_early =
+      for {lane, {:error, message}, nil} <- started, into: %{}, do: {lane, fail(lane, name(lane), dir, message)}
+
+    # The others are collected as they end, so a crashed or killed bot has its failure files while the rest play.
+    pending = for {lane, _, %Task{} = t} <- started, into: %{}, do: {t, lane}
+    finished = collect(pending, dir, %{})
 
     results =
-      for {lane, config_or_error, task} <- started do
-        name = name(lane)
-
-        case task && Map.get(done, task.ref) do
-          {:ok, report} ->
-            %{lane: lane, name: name, status: :ok, report: report, error: nil}
-
-          {:exit, reason} ->
-            fail(lane, name, dir, "the bot crashed: " <> Exception.format_exit(reason))
-
-          nil when is_nil(task) ->
-            {:error, message} = config_or_error
-            fail(lane, name, dir, message)
-
-          other ->
-            fail(lane, name, dir, "the bot did not finish: #{inspect(other)}")
-        end
+      for {lane, _, task} <- started do
+        if task, do: Map.fetch!(finished, lane), else: Map.fetch!(failed_early, lane)
       end
 
     Supervisor.stop(sup)
     results
+  end
+
+  defp collect(pending, _dir, acc) when map_size(pending) == 0, do: acc
+
+  defp collect(pending, dir, acc) do
+    ended =
+      pending
+      |> Map.keys()
+      |> Task.yield_many(500)
+      |> Enum.filter(fn {_task, res} -> res != nil end)
+
+    acc =
+      Enum.reduce(ended, acc, fn {task, res}, acc ->
+        lane = Map.fetch!(pending, task)
+        name = name(lane)
+
+        result =
+          case res do
+            {:ok, report} -> %{lane: lane, name: name, status: :ok, report: report, error: nil}
+            {:exit, reason} -> fail(lane, name, dir, "the bot crashed: " <> Exception.format_exit(reason))
+          end
+
+        Map.put(acc, lane, result)
+      end)
+
+    collect(Map.drop(pending, Enum.map(ended, &elem(&1, 0))), dir, acc)
   end
 
   defp fail(lane, name, dir, message) do
