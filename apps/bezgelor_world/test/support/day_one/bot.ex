@@ -65,7 +65,11 @@ defmodule BezgelorWorld.DayOne.Bot do
   # that did no damage bans its creature only when the bot stood in reach and cast at least three times,
   # and only after a second such fight (fights_unproven: the unit alone is left for two minutes);
   # creatures with no spawn in this world are looked for in the run's world where they spawn.
-  @revision 13
+  # 14: a world change that came while the bot was busy (the Holo-Crypt wake is a full world change,
+  # also within the same world) is finished (ClientEnteredWorld, the new position) before the bot
+  # waits out a death or picks its next target: the bot had pressed a cannon of "Shellshock!" (3487)
+  # from where it died, out of the world, until the objective's budget ran out.
+  @revision 14
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -2864,6 +2868,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # A live creature of `ids`: near the objective's markers, else the nearest spawn.
   defp target_for(s, quest, objective, ids) do
+    s = settle_world_change(s)
     ids = ids |> Enum.uniq() |> Enum.reject(&MapSet.member?(s.futile, &1))
 
     if ids == [], do: {:error, s}, else: target_for_ids(s, quest, objective, ids)
@@ -3322,6 +3327,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   @max_hops 4
 
   defp usable_target(s, quest, objective, ids, used, searched \\ []) do
+    s = settle_world_change(s)
     set = MapSet.new(Enum.reject(ids, &MapSet.member?(s.futile, &1)))
 
     if MapSet.size(set) == 0 do
@@ -4246,6 +4252,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # its next fights ending at once (30 in the same second in the first run).
   # Long enough for the Holo-Crypt: the bot waits up to @wake_wait_ms at the body first.
   defp await_alive(s, waited \\ 0) do
+    # The Holo-Crypt wake is a full world change: until the bot has entered the world again its
+    # unit is in no zone, so it reads as not dead, and everything it sends is dropped.
+    s = settle_world_change(s)
+
     # The misses counted just before a death were the bot going down, not the units: they are
     # taken back, so the units get their attempts again once the bot is up.
     s =
