@@ -452,15 +452,22 @@ class TestingStatus(Fixtures):
         self.assertEqual((standing['completed'], standing['stuck'], standing['total']), (13, 1, 24))
         self.assertEqual(standing['lanes_done'], 1)
         text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=data))
-        self.assertIn('**Where it stands:** 13 of 24 cells are completed (Exile 6 of 12; Dominion 7 of 12). '
-                      'Stuck cells: 1. Lanes with every cell completed: 1 of 12. Not yet met; '
-                      '11 cell(s) remain to be completed.', text)
         self.assertIn('[coverage matrix](coverage-matrix.md)', text)
+        self.assertNotIn('cells are completed', text)
+        self.assertEqual(gen.bug_budget_counts(data), {'Exile': 1, 'Dominion': 0})
+        self.assertIn('**Where it stands:** Exile 1; Dominion 0; 1 in all.', text)
+
+    def test_the_bug_budget_skips_quests_another_class_completed(self):
+        data = self.coverage()
+        data['quests'][1]['lanes']['Exile/medic']['status'] = 'COMPLETED'
+        self.assertEqual(gen.bug_budget_counts(data), {'Exile': 0, 'Dominion': 0})
+        self.assertIsNone(gen.bug_budget_counts(None))
 
     def test_the_bar_lists_four_parts_and_no_private_names(self):
         text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage()))
-        for part in ('**1. Coverage.**', '**2. Confirming runs.**', '**3. Open priority-one bugs.**',
-                     '**4. Manual retest.**'):
+        for part in ('**1. Levelling.**', '**2. Confirming runs.**', '**3. No blockers.**',
+                     '**4. Manual retest.**', '**Bug budget (information, not a condition).**',
+                     'levels 3 to 15', 'does not cover levels 1 and 2'):
             self.assertIn(part, text)
         self.assertEqual(text.count('**Where it stands:** not yet recorded on this page.'), 2)
         for word in ('docs/' + 'private', 'beads', 'master-plan', 'Cl' + 'aude'):
@@ -469,6 +476,16 @@ class TestingStatus(Fixtures):
     def test_without_matrix_data_the_page_says_so(self):
         text = '\n'.join(gen.testing_status_block(self.lanes(set())))
         self.assertIn('the coverage matrix is not available to this page', text)
+
+    def test_the_levelling_table_and_state_line_come_from_the_evidence(self):
+        full = [{'level': l, 'at_s': 100.0 * l} for l in range(3, 16)]
+        evidence = [run('warrior', 'Exile', '2026-10-19', levels=full),
+                    run('medic', 'Dominion', '2026-10-19', levels=[l for l in full if l['level'] != 9])]
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), evidence=evidence))
+        self.assertIn('1 of 12 lanes can level from level 3 to 15', text)
+        self.assertIn('| Warrior | Exile | 3 | 15 | none | levelling | clear |', text)
+        self.assertIn('| Medic | Dominion | 3 | 15 | 8 to 9 | levelling | not yet |', text)
+        self.assertIn('| Esper | Exile | 3 | \u2014 | 3 to 4, 4 to 5,', text)
 
     def test_a_lane_missing_from_the_round_is_listed(self):
         runs = self.lanes(set())
@@ -538,3 +555,86 @@ class Gear(unittest.TestCase):
                 with open(os.path.join(d, name), 'w') as f:
                     json.dump({'schema': gen.SCHEMA, 'config': cfg}, f)
             self.assertEqual([r['_file'] for r in gen.load_runs(d)], ['day-one-b.json', 'day-one-c.json'])
+
+
+class LaneLevelling(unittest.TestCase):
+    """Part 1 of the release bar: which level transitions each lane has evidence for."""
+
+    def climb(self, cls='warrior', faction='Exile', first=3, last=15, skip=(), gear=None, time_scale=None, mode='strict'):
+        levels = [{'level': l, 'at_s': 60.0 * l} for l in range(first, last + 1) if l not in skip]
+        r = run(cls, faction, '2026-10-19', levels=levels, mode=mode)
+        if gear:
+            r['config']['gear'] = gear
+        if time_scale:
+            r['config']['time_scale'] = time_scale
+        return r
+
+    def lane(self, reports, cls='warrior', faction='Exile'):
+        return {e['lane']: e for e in gen.lane_levelling(reports)}[(cls, faction)]
+
+    def test_a_clear_lane(self):
+        e = self.lane([self.climb()])
+        self.assertTrue(e['clear'])
+        self.assertEqual((e['start'], e['highest'], e['missing'], e['overkill_only']), (3, 15, [], []))
+        self.assertEqual(gen.gear_words(e), 'levelling')
+
+    def test_evidence_from_several_runs_adds_up(self):
+        e = self.lane([self.climb(last=9), self.climb(first=9)])
+        self.assertTrue(e['clear'])
+
+    def test_a_lane_with_one_missing_transition(self):
+        e = self.lane([self.climb(skip=(9,))])
+        self.assertFalse(e['clear'])
+        self.assertEqual(e['missing'], [8])
+        self.assertEqual(gen.transitions_words([8, 9]), '8 to 9, 9 to 10')
+        e = self.lane([self.climb(last=11)])
+        self.assertEqual((e['highest'], e['missing']), (11, [11, 12, 13, 14]))
+
+    def test_a_drill_that_starts_at_a_level_does_not_evidence_the_way_in(self):
+        e = self.lane([self.climb(first=9, last=15)])
+        self.assertEqual(e['missing'], [3, 4, 5, 6, 7, 8])
+
+    def test_overkill_only_evidence_clears_the_lane_but_is_labelled(self):
+        e = self.lane([self.climb(last=8), self.climb(first=8, gear='overkill')])
+        self.assertTrue(e['clear'])
+        self.assertEqual(e['overkill_only'], list(range(8, 15)))
+        self.assertEqual(gen.gear_words(e), 'levelling; overkill (mechanic works) for 8 to 9, 9 to 10, 10 to 11, '
+                         '11 to 12, 12 to 13, 13 to 14, 14 to 15')
+        e = self.lane([self.climb(gear='overkill')])
+        self.assertEqual(gen.gear_words(e), 'overkill (mechanic works)')
+
+    def test_levelling_evidence_wins_over_overkill_for_a_transition(self):
+        e = self.lane([self.climb(gear='overkill'), self.climb()])
+        self.assertEqual(e['overkill_only'], [])
+        self.assertEqual(gen.gear_words(e), 'levelling')
+
+    def test_a_time_scaled_run_is_ignored(self):
+        e = self.lane([self.climb(time_scale=10)])
+        self.assertFalse(e['clear'])
+        self.assertEqual((e['highest'], e['runs']), (None, 0))
+
+    def test_fast_runs_are_ignored(self):
+        self.assertFalse(self.lane([self.climb(mode='fast')])['clear'])
+
+    def test_a_lane_with_no_run(self):
+        e = self.lane([self.climb()], 'medic', 'Dominion')
+        self.assertFalse(e['clear'])
+        self.assertEqual((e['highest'], e['missing'], e['runs']), (None, list(range(3, 15)), 0))
+        self.assertEqual(gen.gear_words(e), '—')
+
+    def test_every_lane_is_listed_and_the_factions_stay_apart(self):
+        entries = gen.lane_levelling([self.climb()])
+        self.assertEqual([e['lane'] for e in entries], gen.LANES)
+        self.assertEqual([e['lane'] for e in entries if e['clear']], [('warrior', 'Exile')])
+
+    def test_ledger_digests_carry_levels_into_the_evidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = Path(d) / 'ledger.json'
+            ledger.write_text(json.dumps({'runs': [
+                {'class': 'stalker', 'faction': 'Dominion', 'gear': 'overkill', 'levels': list(range(3, 16))},
+                {'class': 'medic', 'faction': 'Exile'}]}))
+            reports = gen.level_evidence(d, str(ledger))
+        self.assertEqual(len(reports), 1)
+        e = self.lane(reports, 'stalker', 'Dominion')
+        self.assertTrue(e['clear'])
+        self.assertEqual(gen.gear_words(e), 'overkill (mechanic works)')

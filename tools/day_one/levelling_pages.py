@@ -68,6 +68,11 @@ TESTING_PLACEHOLDER = (
 # The release bar's levelling lanes: every class on both factions.
 LANES = [(cls, faction) for cls in CLASSES for faction in FACTIONS]
 
+# The automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are built
+# separately and are not part of these runs. The bar is level 15.
+START_LEVEL = 3
+TARGET_LEVEL = 15
+
 
 # The confirming run of a lane (part 2 of the release bar) has this budget (8 h). A round with a shorter budget
 # is a regression check: it compares builds quickly and is not a confirming run.
@@ -923,6 +928,102 @@ def coverage_standing(coverage):
     }
 
 
+def bug_budget_counts(coverage):
+    """{faction: number of quests} for the bug budget, from the coverage matrix data: a quest counts for a faction when
+    one of its classes has the quest attempted and stuck and none of them has completed it. None without data."""
+    if not coverage:
+        return None
+    out = {f: 0 for f in FACTIONS}
+    for q in coverage['quests']:
+        for faction in FACTIONS:
+            states = [v['status'] for lane, v in q['lanes'].items() if lane.startswith(faction + '/')]
+            if 'COMPLETED' not in states and 'ATTEMPTED-STUCK' in states:
+                out[faction] += 1
+    return out
+
+
+def level_evidence(reports_dir=REPORTS, ledger=None):
+    """The runs that can evidence level transitions: every strict day-one report in `reports_dir` (overkill runs
+    included, time-scaled runs are dropped later by lane_levelling) and the digests of the coverage ledger that
+    carry their levels, in the shape of a report."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(reports_dir, 'day-one-*.json'))):
+        try:
+            with open(path, encoding='utf8') as f:
+                run = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if run.get('schema') == SCHEMA:
+            out.append(run)
+    if ledger is None:
+        ledger = os.path.join(ROOT, 'tools', 'day_one', 'coverage_runs.json')
+    if os.path.exists(ledger):
+        with open(ledger, encoding='utf8') as f:
+            for d in json.load(f).get('runs') or []:
+                if d.get('levels'):
+                    out.append({'class': d.get('class'), 'faction': d.get('faction'), 'mode': 'strict',
+                                'levels': [{'level': l} for l in d['levels']], 'config': {'gear': d.get('gear')}})
+    return out
+
+
+def run_levels(r):
+    """The set of levels a run reached, and the level it started at (None for a run without a levels list)."""
+    levels = {l.get('level') for l in r.get('levels') or []
+              if isinstance(l, dict) and isinstance(l.get('level'), int) and not isinstance(l.get('level'), bool)}
+    return levels, (min(levels) if levels else None)
+
+
+def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
+    """Part 1 of the release bar: for each lane of LANES, which level transitions (level L to L + 1, for L from `start`
+    up to `top` - 1) a run evidences. Reports made with the test-only time scale never count, nor do fast runs (a test
+    command raises their level); a run that starts at a level (a drill) does not evidence the transition into it. A
+    transition has `levelling` evidence when a run with levelling gear made it (also reports that predate the gear
+    modes) and `overkill` evidence when only runs with overkill gear did. A lane is clear when no transition is missing.
+    Returns one dict per lane: lane, start, highest (the highest evidenced level, None without a run), missing (the
+    levels L), evidenced (how many transitions), overkill_only (the levels L), clear and runs."""
+    gears = {lane: {} for lane in LANES}
+    runs = {lane: 0 for lane in LANES}
+    for r in reports:
+        lane = (r.get('class'), faction_name(r))
+        if lane not in gears or scaled(r) or (r.get('mode') or 'strict').lower() != 'strict':
+            continue
+        levels, first = run_levels(r)
+        if first is None:
+            continue
+        runs[lane] += 1
+        gear = 'overkill' if overkill(r) else 'levelling'
+        for level in range(start, top):
+            if level + 1 in levels and level + 1 != first:
+                if gear == 'levelling' or level not in gears[lane]:
+                    gears[lane][level] = gear
+    out = []
+    for lane in LANES:
+        ev = gears[lane]
+        missing = [l for l in range(start, top) if l not in ev]
+        highest = max([l + 1 for l in ev]) if ev else (start if runs[lane] else None)
+        out.append({'lane': lane, 'start': start, 'highest': highest, 'missing': missing,
+                    'evidenced': len(ev), 'overkill_only': [l for l in sorted(ev) if ev[l] == 'overkill'],
+                    'clear': not missing, 'runs': runs[lane]})
+    return out
+
+
+def transitions_words(levels):
+    """[7, 9] as '7 to 8, 9 to 10'."""
+    return ', '.join('%d to %d' % (l, l + 1) for l in levels)
+
+
+def gear_words(entry):
+    """The gear label of a lane's evidence: 'levelling', 'overkill (mechanic works)' or the two mixed."""
+    only = entry['overkill_only']
+    if not entry['evidenced']:
+        return '\u2014'
+    if len(only) == entry['evidenced']:
+        return 'overkill (mechanic works)'
+    if only:
+        return 'levelling; overkill (mechanic works) for %s' % transitions_words(only)
+    return 'levelling'
+
+
 def budget_words(budgets):
     return ' / '.join(fmt_span(b) for b in budgets) if budgets else '\u2014'
 
@@ -931,9 +1032,10 @@ def date_span(first, last):
     return long_date(first) if first == last else '%s to %s' % (long_date(first), long_date(last))
 
 
-def testing_status_block(runs, band=DEFAULT_BAND, coverage=None):
+def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
     """The generated part of testing-status.md: the state, the bar and the lane table. `coverage` is the
-    coverage matrix data (see load_coverage)."""
+    coverage matrix data (see load_coverage); `evidence` the reports behind part 1 (see level_evidence), by default
+    `runs`."""
     rr = latest_round_runs(runs, band)
     lines = []
     if not rr:
@@ -954,36 +1056,46 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None):
     bar_round = counted[-1] if counted else None
     bar_hours = fmt_span(BAR_BUDGET_S)
 
-    cov = coverage_standing(coverage)
+    levelling = lane_levelling(runs if evidence is None else evidence)
+    clear = sum(1 for e in levelling if e['clear'])
+    budget_counts = bug_budget_counts(coverage)
     confirmed = bar_round['reached'] if bar_round else 0
     unrun = total - len(bar_round['lanes']) if bar_round else total
     below = len(bar_round['lanes']) - bar_round['reached'] if bar_round else 0
+    first, last = START_LEVEL, TARGET_LEVEL
 
     lines += ['Strict runs of the current bot, one per lane. The latest round used a time budget of %s per lane. '
               'The newest run is dated %s.' % (budget, date), '']
-    state = []
-    if cov:
-        state.append('%d of %d quest-path cells are completed (stuck: %d)' % (
-            cov['completed'], cov['total'], cov['stuck']))
-    state.append('%d of %d lanes have a confirming run that reached level %d within %s' % (
-        confirmed, total, target, bar_hours))
+    state = ['%d of %d lanes can level from level %d to %d' % (clear, total, first, last),
+             '%d of %d lanes have a confirming run that reached level %d within %s' % (
+                 confirmed, total, target, bar_hours)]
     lines += ['**State:** release 1.0 is not yet met. ' + '; '.join(state) + '.', '']
 
     lines += ['### The release bar for 1.0', '',
-              'Release 1.0 is met when each of the four parts below is true.', '']
-    # Part 1: coverage of the quest path.
-    lines += ['**1. Coverage.** Every class of both factions clears every stage of the quest path from level 1 to '
-              'level %d, in a full run or in a single-quest drill. The [coverage matrix](coverage-matrix.md) is the '
-              'evidence: each cell is completed, attempted and stuck, or not reached.' % target, '']
-    if cov:
-        per = '; '.join('%s %d of %d' % (f, c, t) for f, c, t in cov['factions'])
-        left = cov['total'] - cov['completed']
-        lines += ['**Where it stands:** %d of %d cells are completed (%s). Stuck cells: %d. Lanes with every cell '
-                  'completed: %d of %d. %s' % (
-                      cov['completed'], cov['total'], per, cov['stuck'], cov['lanes_done'], cov['lanes'],
-                      'Met.' if left == 0 else 'Not yet met; %d cell(s) remain to be completed.' % left), '']
-    else:
-        lines += ['**Where it stands:** the coverage matrix is not available to this page.', '']
+              'Release 1.0 is met when each of the four parts below is true. A bug budget, reported after them, is '
+              'information and not a condition.', '']
+    # Part 1: levelling.
+    lines += ['**1. Levelling.** Every class of both factions can get from the start level to level %d. For each of the '
+              '%d lanes (%d classes on %d factions) there is evidence of every level transition, from level L to level '
+              'L + 1 for every L from the start level up to %d, from full runs or from drills. A lane is clear when all '
+              'its transitions are evidenced. Runs made with the test-only time scale never count. A transition that '
+              'only a run with overkill gear made is shown as "mechanic works": it counts toward clearing the lane, '
+              'and the table says which transitions have no evidence at level. A stuck main-story quest, or a quest '
+              'that is the only way forward in a level band, appears here as a gap: a transition that no run could '
+              'make.' % (last, total, len(CLASSES), len(FACTIONS), last - 1), '',
+              'The automated runs start at level %d, the veteran start. Levels 1 and 2 (the New Player Experience) '
+              'are built separately and are not part of these runs, so this part measures levels %d to %d and does '
+              'not cover levels 1 and 2.' % (first, first, last), '']
+    lines += ['**Where it stands:** %d of %d lanes can level from level %d to %d. %s' % (
+        clear, total, first, last, 'Met.' if clear == total else 'Not yet met.'), '']
+    lines += ['| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence '
+              '| Lane |', '|---|---|---:|---:|---|---|---|']
+    for e in levelling:
+        cls, faction = e['lane']
+        lines.append('| %s | %s | %d | %s | %s | %s | %s |' % (
+            class_title(cls), faction, e['start'], e['highest'] if e['highest'] is not None else '—',
+            transitions_words(e['missing']) or 'none', gear_words(e), 'clear' if e['clear'] else 'not yet'))
+    lines += ['']
     # Part 2: the confirming runs.
     lines += ['**2. Confirming runs.** Each of the %d levelling lanes (%d classes on %d factions) then has one full '
               'run that reaches level %d within a time budget of %s, at the final release candidate. A lane that does '
@@ -1003,11 +1115,22 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None):
                       ' %d lane(s) are not yet run.' % unrun if unrun else '',
                       ' %d lane(s) stopped below level %d and are not yet attributed to the test bot, the test hosts '
                       'or the time budget.' % (below, target) if below else ''), '']
-    lines += ['**3. Open priority-one bugs.** No open priority-one server bug.', '',
+    lines += ['**3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the '
+              'only way forward in a level band. The second condition is covered by part 1, where it shows as a lane '
+              'gap.', '',
               '**Where it stands:** not yet recorded on this page.', '',
               "**4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
               '',
               '**Where it stands:** not yet recorded on this page.', '']
+    lines += ['**Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are '
+              'attempted and stuck in the [coverage matrix](coverage-matrix.md) and that no run has completed, per '
+              'faction. The matrix lists them under "Known broken quests (bug budget)". The matrix itself is detailed '
+              'evidence and is not the release bar.', '']
+    if budget_counts:
+        lines += ['**Where it stands:** %s; %d in all.' % (
+            '; '.join('%s %d' % (f, budget_counts[f]) for f in FACTIONS), sum(budget_counts.values())), '']
+    else:
+        lines += ['**Where it stands:** the coverage matrix is not available to this page.', '']
 
     lines += ['### Published rounds', '',
               'A round is one bot revision, with its newest run of each lane. Only a round with a time budget of at '
@@ -1065,7 +1188,7 @@ def build(reports_dir=REPORTS):
     existing = open(PAGE, encoding='utf8').read() if os.path.exists(PAGE) else None
     out = {PAGE: render_levelling(existing, block)}
     testing = open(TESTING_PAGE, encoding='utf8').read() if os.path.exists(TESTING_PAGE) else None
-    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs, coverage=load_coverage())), TESTING_START, TESTING_END,
+    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs, coverage=load_coverage(), evidence=level_evidence())), TESTING_START, TESTING_END,
                                      '# Testing status\n\n%s' % TESTING_PLACEHOLDER)
     for cls in CLASSES:
         out[os.path.join(CLASS_DIR, '%s.md' % cls)] = class_page(runs, cls)

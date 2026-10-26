@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""The coverage matrix of the release bar "1 to 15, period": every quest on the levelling path, for every class and faction.
+"""The coverage matrix: every quest on the levelling path from level 1 to 15, for every class and faction.
+
+It is detailed, informational evidence and not the release bar. The bar (docs/community/testing-status.md) is that every
+class of both factions can level from the start level to 15, shown by evidence of every level transition; this matrix
+supplies the bug budget, the quests that are attempted and stuck and that no run has completed.
 
     python3 -I tools/day_one/coverage_matrix.py            # rewrite docs/community/coverage-matrix.md and tools/day_one/coverage.json
     python3 -I tools/day_one/coverage_matrix.py --check    # fail when either is stale
@@ -57,6 +61,16 @@ def gear_of(config_or_run):
     return 'overkill' if (config_or_run or {}).get('gear') == 'overkill' else 'levelling'
 
 
+def level_list(report):
+    """The levels a report shows the character reached, sorted and without repeats (the report's `levels` list)."""
+    out = set()
+    for entry in report.get('levels') or []:
+        level = entry.get('level') if isinstance(entry, dict) else entry
+        if isinstance(level, int) and not isinstance(level, bool):
+            out.add(level)
+    return sorted(out)
+
+
 def digest_published(report, run_id):
     """The digest of a published day-one report (None when it is no strict run of the schema)."""
     if report.get('schema') != DAY_ONE_SCHEMA or report.get('mode') != 'strict' or 'quests' not in report:
@@ -71,7 +85,7 @@ def digest_published(report, run_id):
         'id': run_id, 'date': report.get('date'), 'commit': (report.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': report.get('class'), 'faction': report.get('faction'),
         'race': report.get('race'), 'result': report.get('result'), 'published': True, 'gear': gear_of(cfg),
-        'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
+        'levels': level_list(report), 'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
 
 
@@ -89,7 +103,7 @@ def digest_lane(report, round_info, run_id):
         'id': run_id, 'date': (report.get('finished_at') or '')[:10], 'commit': (round_info.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': cfg.get('class_name'), 'faction': cfg.get('faction_name'),
         'race': cfg.get('race_name'), 'result': report.get('result'), 'published': False, 'gear': gear_of(cfg),
-        'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
+        'levels': level_list(report), 'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
 
 
@@ -229,6 +243,24 @@ def tally(matrix, lanes):
     return counts
 
 
+def bug_budget(matrix):
+    """faction -> the quests with a stuck cell for some class of the faction and no completed cell for any class of it,
+    ordered by level then id: [{id, title, level, zone, classes, kinds}]."""
+    out = {f: [] for f in qp.FACTIONS}
+    for row in matrix['rows']:
+        for faction in qp.FACTIONS:
+            cells = [(lane[0], matrix['cells'][(row['id'], lane)]) for lane in qp.LANES
+                     if lane[1] == faction and (row['id'], lane) in matrix['cells']]
+            if any(status == COMPLETED for _, (status, _, _) in cells):
+                continue
+            stuck = [(cls, ks) for cls, (status, _, ks) in cells if status == STUCK]
+            if stuck:
+                out[faction].append({'id': row['id'], 'title': row['title'], 'level': row['level'], 'zone': row['zone'],
+                                     'classes': [c for c, _ in stuck],
+                                     'kinds': sorted({k for _, ks in stuck for k in ks})})
+    return out
+
+
 def share(n, total):
     return '%.1f%%' % (100.0 * n / total) if total else '-'
 
@@ -252,9 +284,11 @@ def md_text(value):
 def render(matrix, game_info):
     lines = ['# Coverage matrix: the 1 to 15 quest path', '']
     lines += [
-        'The first part of the release bar for 1.0 is "1 to 15, period": every class of both factions clears every stage of the '
-        'quest path from level 1 to level 15, in a test run or a drill. This page lists every quest on that path and shows, for each class '
-        'and faction, whether a test run has completed it. It is rebuilt from the published run reports by '
+        'This page is detailed, informational evidence. It is not the release bar. The bar for 1.0 is that every class of both '
+        'factions can level from the start level to level 15, shown by evidence of every level transition, together with a '
+        'confirming run per lane; see the [testing status](testing-status.md). This page lists every quest on the 1 to 15 path and '
+        'shows, for each class and faction, whether a test run has completed it. Quests that are stuck and that no run has '
+        'completed are counted as the bug budget below. The page is rebuilt from the published run reports by '
         '`tools/day_one/coverage_matrix.py`, so it shows what the runs have found and nothing else.',
         '',
         '## How to read this page', '',
@@ -262,7 +296,7 @@ def render(matrix, game_info):
         'faction can accept it at level 15 or below (the same checks the server makes: faction, class, minimum level, the '
         'quests it needs first and its prerequisites), and a player can get it from a creature that exists in the game, a '
         'communicator call, an item or the task list. Contracts, repeatable quests, quests that need a tradeskill and developer test rows '
-        f'are not part of the bar. This gives {game_info["exile"]} quests for Exile and {game_info["dominion"]} for Dominion '
+        f'are not on the path. This gives {game_info["exile"]} quests for Exile and {game_info["dominion"]} for Dominion '
         f'({game_info["both"]} are for both). {game_info["unobtainable"]} further quests of level 1 to 15 that a character '
         'could otherwise take have no source in the game data (no creature that exists, call or item gives them); the '
         '[objective lint](../design/objective-lint.md) lists them.',
@@ -291,7 +325,7 @@ def render(matrix, game_info):
         'mode are `levelling`. The totals count both alike; the levelling pages count only `levelling` runs.',
         '',
         '**The evidence.** Only strict-mode runs count: a new character played from its starting zone through the real '
-        'protocol. A completed quest is one the server reported as completed. Reports of drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot '
+        'protocol. A completed quest is one the server reported as completed. Reports of single-quest drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot '
         'revision and date.',
         '',
     ]
@@ -317,6 +351,26 @@ def render(matrix, game_info):
         lines.append(f'| {lane[1]} | {class_title(lane[0])} | {t[COMPLETED]} | {t[STUCK]} | {t[NOT_REACHED]} | {t["total"]} | '
                      f'{share(t[COMPLETED], t["total"])} |')
     lines.append('')
+
+    budget = bug_budget(matrix)
+    lines += ['## Known broken quests (bug budget)', '',
+              'The quests of the path that are ATTEMPTED-STUCK for a class and faction and that no run has completed, counted per '
+              'faction. A quest that a run of another class of the same faction has completed is not counted. The number is '
+              'information about the state of the quest content; it is not a condition of the release bar.', '',
+              '| Faction | Known broken quests |', '|---|---:|']
+    for faction in qp.FACTIONS:
+        lines.append(f'| {faction} | {len(budget[faction])} |')
+    lines.append('')
+    for faction in qp.FACTIONS:
+        lines += [f'### {faction}', '']
+        if not budget[faction]:
+            lines += ['No quest.', '']
+            continue
+        lines += ['| Quest | Level | Zone | Title | Classes stuck | Blockers |', '|---:|---:|---|---|---|---|']
+        for b in budget[faction]:
+            lines.append(f'| {b["id"]} | {b["level"]} | {md_text(b["zone"]) or "-"} | {md_text(b["title"])} | '
+                         f'{", ".join(class_title(c) for c in b["classes"])} | {", ".join(b["kinds"])} |')
+        lines.append('')
 
     lines += ['## Runs behind the cells', '',
               'Only runs that completed a quest of the path, or were blocked on one, are listed. A run that is not published '

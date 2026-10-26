@@ -154,6 +154,30 @@ class MatrixTest(unittest.TestCase):
         self.assertEqual(page, cm.render(m, info))
         self.assertNotIn('tmp/', page)
 
+    def test_bug_budget_counts_stuck_quests_no_run_completed_per_faction(self):
+        m = self.matrix([run('a', stuck={1: ['no_spawn'], 2: ['no_spawn']})])
+        budget = cm.bug_budget(m)
+        self.assertEqual([b['id'] for b in budget['Exile']], [1, 2])
+        self.assertEqual(budget['Exile'][0]['classes'], ['warrior'])
+        self.assertEqual(budget['Dominion'], [])
+        # quest 1 is also on the medic's path: a medic run that completed it takes it out of the budget
+        m = self.matrix([run('a', stuck={1: ['no_spawn'], 2: ['no_spawn']}), run('b', cls='medic', done=[1])])
+        self.assertEqual([b['id'] for b in cm.bug_budget(m)['Exile']], [2])
+
+    def test_the_page_says_it_is_not_the_release_bar_and_lists_the_bug_budget(self):
+        m = self.matrix([run('a', done=[1], stuck={2: ['no_spawn']})])
+        info = {'exile': 3, 'dominion': 0, 'both': 0, 'unobtainable': 0, 'completed_in_runs': 1, 'completed_off_path': 0}
+        page = cm.render(m, info)
+        self.assertIn('It is not the release bar', page)
+        self.assertIn('(testing-status.md)', page)
+        self.assertIn('## Known broken quests (bug budget)', page)
+        self.assertIn('| Exile | 1 |', page)
+        self.assertIn('| 2 | 2 | Z | Two / pipe | Warrior | no_spawn |', page)
+
+    def test_digests_carry_the_levels(self):
+        report = {'schema': cm.DAY_ONE_SCHEMA, 'mode': 'strict', 'quests': [], 'levels': [{'level': 4}, {'level': 3}, {'level': 4}]}
+        self.assertEqual(cm.digest_published(report, 'r')['levels'], [3, 4])
+
     def test_json_is_valid_and_ordered(self):
         m = self.matrix([run('a', done=[1], stuck={2: ['no_spawn']})])
         info = {'exile': 3, 'dominion': 0, 'both': 0, 'unobtainable': 0, 'completed_in_runs': 1, 'completed_off_path': 0}

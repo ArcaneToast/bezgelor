@@ -1,10 +1,10 @@
 # Coverage matrix: the 1 to 15 quest path
 
-The first part of the release bar for 1.0 is "1 to 15, period": every class of both factions clears every stage of the quest path from level 1 to level 15, in a test run or a drill. This page lists every quest on that path and shows, for each class and faction, whether a test run has completed it. It is rebuilt from the published run reports by `tools/day_one/coverage_matrix.py`, so it shows what the runs have found and nothing else.
+This page is detailed, informational evidence. It is not the release bar. The bar for 1.0 is that every class of both factions can level from the start level to level 15, shown by evidence of every level transition, together with a confirming run per lane; see the [testing status](testing-status.md). This page lists every quest on the 1 to 15 path and shows, for each class and faction, whether a test run has completed it. Quests that are stuck and that no run has completed are counted as the bug budget below. The page is rebuilt from the published run reports by `tools/day_one/coverage_matrix.py`, so it shows what the runs have found and nothing else.
 
 ## How to read this page
 
-**The path.** A quest is on the path of a class and faction when its level is 1 to 15, a character of that class and faction can accept it at level 15 or below (the same checks the server makes: faction, class, minimum level, the quests it needs first and its prerequisites), and a player can get it from a creature that exists in the game, a communicator call, an item or the task list. Contracts, repeatable quests, quests that need a tradeskill and developer test rows are not part of the bar. This gives 609 quests for Exile and 609 for Dominion (197 are for both). 61 further quests of level 1 to 15 that a character could otherwise take have no source in the game data (no creature that exists, call or item gives them); the [objective lint](../design/objective-lint.md) lists them.
+**The path.** A quest is on the path of a class and faction when its level is 1 to 15, a character of that class and faction can accept it at level 15 or below (the same checks the server makes: faction, class, minimum level, the quests it needs first and its prerequisites), and a player can get it from a creature that exists in the game, a communicator call, an item or the task list. Contracts, repeatable quests, quests that need a tradeskill and developer test rows are not on the path. This gives 609 quests for Exile and 609 for Dominion (197 are for both). 61 further quests of level 1 to 15 that a character could otherwise take have no source in the game data (no creature that exists, call or item gives them); the [objective lint](../design/objective-lint.md) lists them.
 
 **The cells.** Each row is a quest and each column a class.
 
@@ -20,7 +20,7 @@ As a check on the derivation, 2942 of the 2963 quests the runs completed (counte
 
 **The gear.** A run is made with one of two gear modes, shown in the table of runs. A cell completed by a run with `levelling` gear (the character plays with the gear the game gives it) means the quest is doable at its level. A cell completed by a run with `overkill` gear (the character cannot be stopped by the creatures, and nothing the quest asks of the player is skipped) means only that the mechanic works; it says nothing about the level. Runs that predate the mode are `levelling`. The totals count both alike; the levelling pages count only `levelling` runs.
 
-**The evidence.** Only strict-mode runs count: a new character played from its starting zone through the real protocol. A completed quest is one the server reported as completed. Reports of drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot revision and date.
+**The evidence.** Only strict-mode runs count: a new character played from its starting zone through the real protocol. A completed quest is one the server reported as completed. Reports of single-quest drills are not read yet. The runs behind a cell are listed in the last table before the quests, with their commit, bot revision and date.
 
 ## Totals
 
@@ -54,6 +54,46 @@ By class and faction:
 | Dominion | Medic | 231 | 10 | 347 | 588 | 39.3% |
 | Dominion | Stalker | 224 | 8 | 359 | 591 | 37.9% |
 | Dominion | Spellslinger | 223 | 11 | 355 | 589 | 37.9% |
+
+## Known broken quests (bug budget)
+
+The quests of the path that are ATTEMPTED-STUCK for a class and faction and that no run has completed, counted per faction. A quest that a run of another class of the same faction has completed is not counted. The number is information about the state of the quest content; it is not a condition of the release bar.
+
+| Faction | Known broken quests |
+|---|---:|
+| Exile | 9 |
+| Dominion | 12 |
+
+### Exile
+
+| Quest | Level | Zone | Title | Classes stuck | Blockers |
+|---:|---:|---|---|---|---|
+| 10037 | 6 | Deradune | Support Training: Tanking | Warrior, Engineer, Stalker | no_receiver, objective_stuck |
+| 10073 | 6 | Deradune | Support Training: Healing | Esper, Medic, Spellslinger | objective_stuck |
+| 3770 | 8 | Western Algoroc | Finish Him! | Warrior, Engineer, Esper, Medic, Stalker | no_live_target, objective_stuck |
+| 9798 | 10 | - | [Dungeon] Academic Excellence | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck |
+| 6995 | 12 | Northeastern Celestion | Primal Extraction | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck, quest_not_achieved |
+| 4762 | 14 | Southwestern Galeras | This Little Land of Mines | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | no_spawn |
+| 4944 | 14 | Southwestern Galeras | Unlikely Heroes | Warrior, Engineer, Esper, Medic, Spellslinger | objective_stuck, quest_item_missing |
+| 4961 | 15 | Southwestern Galeras | Double Trouble | Stalker | turn_in_refused |
+| 4985 | 15 | Southwestern Galeras | WANTED: The Canimid Problem [GROUP 2+] | Engineer, Esper, Medic, Stalker | no_live_target, objective_stuck, quest_not_achieved |
+
+### Dominion
+
+| Quest | Level | Zone | Title | Classes stuck | Blockers |
+|---:|---:|---|---|---|---|
+| 10524 | 1 | Nexus Virtuality | The Face of the Enemy | Warrior, Engineer | objective_stuck |
+| 5474 | 8 | Western Deradune | WANTED: Chompy the Devourer [GROUP 2+] | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck |
+| 6577 | 8 | Western Ellevar | Unfortunate Force | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | objective_stuck |
+| 6882 | 11 | Southern Ellevar | Blinding Light | Warrior, Engineer, Esper, Medic, Stalker, Spellslinger | unsupported_objective |
+| 5907 | 13 | Southern Deradune | The Icing on the Cake | Esper, Medic | objective_stuck |
+| 8858 | 13 | Eastern Ellevar | The Leviathan [GROUP 2+] | Warrior | objective_stuck |
+| 3753 | 14 | Northwestern Auroria | The Truth Comes Out | Warrior, Engineer, Esper, Medic, Spellslinger | turn_in_refused |
+| 9102 | 14 | Illium | Chromatic Magnificence | Warrior, Engineer, Esper, Medic, Spellslinger | objective_stuck |
+| 9159 | 14 | Illium | Housing of the Future | Warrior, Engineer, Esper, Medic, Spellslinger | turn_in_refused |
+| 9904 | 14 | Illium | Illium Tour: Seat of the Empire | Warrior, Engineer, Esper, Medic, Spellslinger | turn_in_refused |
+| 2581 | 15 | Northwestern Auroria | Bringing in the Harvest | Warrior | objective_stuck |
+| 5671 | 15 | Northwestern Auroria | The Mother of All Spiders | Warrior | turn_in_refused |
 
 ## Runs behind the cells
 

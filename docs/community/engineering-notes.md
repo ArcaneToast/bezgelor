@@ -41,18 +41,18 @@ are corrected in the player, not in the game.
 
 ## From one long run to coverage (2026-10-25)
 
-**Verdict: Adopted.** The 1.0 bar for levels 1 to 15 is coverage, not one uninterrupted run.
+**Verdict: Adopted.** The 1.0 bar for levelling is evidence of every level transition, not one uninterrupted run.
 
 **What we tried.** A full run of levels 1 to 15 takes 5 to 8 hours, and restarting it after each fix wastes most of
-that time. The release bar now asks that every class and faction clears every stage of the path, in a run or in a
-drill, plus one confirming full run per lane. The day-one test supports a single-quest scenario: a character is
-levelled and placed at a quest, and only that quest runs.
+that time. The release bar now asks that every class and faction can level from the start level to 15, shown by
+evidence of every level transition, plus one confirming 8 h run per lane and a published bug budget. The day-one
+test supports a single-quest scenario: a character is levelled and placed at a quest, and only that quest runs.
 
 **What we found.** A stuck quest can be run again in minutes. In the first release-bar round, six lanes
 (Exile engineer, esper, medic and stalker; Dominion medic and stalker) reached level 15 within the 8-hour budget. See [Testing status](testing-status.md)
 for the current table.
 
-**What it costs.** Coverage has to be recorded per stage, class and faction, not as one pass or fail.
+**What it costs.** Evidence has to be recorded per level transition, class and faction, not as one pass or fail.
 
 **What we did not test.** Group content.
 

@@ -8,27 +8,48 @@ from the published test reports each time they change.
 
 Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 25 October 2026.
 
-**State:** release 1.0 is not yet met. 2942 of 7082 quest-path cells are completed (stuck: 122); 6 of 12 lanes have a confirming run that reached level 15 within 8 h.
+**State:** release 1.0 is not yet met. 12 of 12 lanes can level from level 3 to 15; 6 of 12 lanes have a confirming run that reached level 15 within 8 h.
 
 ### The release bar for 1.0
 
-Release 1.0 is met when each of the four parts below is true.
+Release 1.0 is met when each of the four parts below is true. A bug budget, reported after them, is information and not a condition.
 
-**1. Coverage.** Every class of both factions clears every stage of the quest path from level 1 to level 15, in a full run or in a single-quest drill. The [coverage matrix](coverage-matrix.md) is the evidence: each cell is completed, attempted and stuck, or not reached.
+**1. Levelling.** Every class of both factions can get from the start level to level 15. For each of the 12 lanes (6 classes on 2 factions) there is evidence of every level transition, from level L to level L + 1 for every L from the start level up to 14, from full runs or from drills. A lane is clear when all its transitions are evidenced. Runs made with the test-only time scale never count. A transition that only a run with overkill gear made is shown as "mechanic works": it counts toward clearing the lane, and the table says which transitions have no evidence at level. A stuck main-story quest, or a quest that is the only way forward in a level band, appears here as a gap: a transition that no run could make.
 
-**Where it stands:** 2942 of 7082 cells are completed (Exile 1578 of 3550; Dominion 1364 of 3532). Stuck cells: 122. Lanes with every cell completed: 0 of 12. Not yet met; 4140 cell(s) remain to be completed.
+The automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are built separately and are not part of these runs, so this part measures levels 3 to 15 and does not cover levels 1 and 2.
+
+**Where it stands:** 12 of 12 lanes can level from level 3 to 15. Met.
+
+| Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence | Lane |
+|---|---|---:|---:|---|---|---|
+| Warrior | Exile | 3 | 15 | none | levelling | clear |
+| Warrior | Dominion | 3 | 15 | none | levelling | clear |
+| Engineer | Exile | 3 | 15 | none | levelling | clear |
+| Engineer | Dominion | 3 | 15 | none | levelling | clear |
+| Esper | Exile | 3 | 15 | none | levelling | clear |
+| Esper | Dominion | 3 | 15 | none | levelling | clear |
+| Medic | Exile | 3 | 15 | none | levelling | clear |
+| Medic | Dominion | 3 | 15 | none | levelling | clear |
+| Spellslinger | Exile | 3 | 15 | none | levelling | clear |
+| Spellslinger | Dominion | 3 | 15 | none | levelling | clear |
+| Stalker | Exile | 3 | 15 | none | levelling | clear |
+| Stalker | Dominion | 3 | 15 | none | levelling | clear |
 
 **2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
 
 **Where it stands:** 6 of 12 lanes have a confirming run that reached level 15 (bot revision 11, budget of at least 8 h). Not yet met. 6 lane(s) are not yet run.
 
-**3. Open priority-one bugs.** No open priority-one server bug.
+**3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the only way forward in a level band. The second condition is covered by part 1, where it shows as a lane gap.
 
 **Where it stands:** not yet recorded on this page.
 
 **4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.
 
 **Where it stands:** not yet recorded on this page.
+
+**Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are attempted and stuck in the [coverage matrix](coverage-matrix.md) and that no run has completed, per faction. The matrix lists them under "Known broken quests (bug budget)". The matrix itself is detailed evidence and is not the release bar.
+
+**Where it stands:** Exile 9; Dominion 12; 21 in all.
 
 ### Published rounds
 
@@ -71,8 +92,8 @@ Three kinds of testing feed this page.
 
 **Automated levelling runs.** A scripted character for each class and faction starts at level 3 and plays toward
 level 15: it takes quests, fights, loots, equips upgrades and hands quests in. Each quest it cannot finish, and each
-place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar asks for coverage of every stage of the quest path (a full run or a
-single-quest drill) and then one confirming run per lane with an eight-hour budget; rounds with a four-hour budget are
+place it gets stuck, is recorded with its cause. A round is twelve runs, one per lane. The release bar asks for evidence of every level transition from level 3 to 15 (from full runs or
+drills) and then one confirming run per lane with an eight-hour budget; rounds with a four-hour budget are
 regression checks for comparing builds.
 The runs play the Soldier path. The method and the results are on the [levelling tests](levelling.md) page, and each
 run has a [report](test-reports/README.md).

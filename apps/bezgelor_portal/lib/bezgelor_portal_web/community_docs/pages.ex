@@ -24,7 +24,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :testing,
       nav: "Testing status",
       summary:
-        "What has and has not been tested for release 1.0: the quest-path coverage and the confirming levelling runs against the release bar, the open known issues, the status of each platform, and how to help test."
+        "What has and has not been tested for release 1.0: the levelling evidence and the confirming runs against the release bar, with the bug budget, the open known issues, the status of each platform, and how to help test."
     },
     %{
       slug: "coverage-matrix",
@@ -32,7 +32,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
       group: :testing,
       nav: "Coverage matrix",
       summary:
-        "Every quest on the 1 to 15 path against every class and faction: which test runs have completed it, which found a blocker, and which have not reached it."
+        "Every quest on the 1 to 15 path against every class and faction: which test runs have completed it, which found a blocker, and which have not reached it. Detailed evidence, not the release bar; it lists the known broken quests (bug budget)."
     },
     %{
       slug: "architecture",
