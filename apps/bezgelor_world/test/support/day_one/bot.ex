@@ -3288,7 +3288,7 @@ defmodule BezgelorWorld.DayOne.Bot do
               "all #{inspect(Enum.take(ids, 4))} used: waiting #{ms} ms for one to count again"
             )
 
-          {:ok, pump_steps(s, ms + 500)}
+          {:ok, pump_steps(s, ms + 500), budget}
         else
           {:error, s}
         end
@@ -3313,8 +3313,14 @@ defmodule BezgelorWorld.DayOne.Bot do
         do: 0,
         else: s |> reach_spawns(ids) |> length()
 
-    case respawn_wait(pending_respawns(length(dead), unseen), now_ms(), budget) do
+    # The wait is held to the run's deadline, not the objective's budget: a fast-mode objective has
+    # 90 s, which cannot hold a 90 s wait, and the wait is time the run spends, not the objective's
+    # work. The objective's budget is extended by the time waited, so the use loop still has its
+    # attempts after it.
+    case respawn_wait(pending_respawns(length(dead), unseen), now_ms(), s.deadline_ms) do
       {:wait, ms} ->
+        started = now_ms()
+
         s =
           trace(
             s,
@@ -3322,7 +3328,10 @@ defmodule BezgelorWorld.DayOne.Bot do
               "#{unseen} spawn(s) in reach not listed): waiting up to #{ms} ms for one to respawn"
           )
 
-        await_respawned(s, used, ids, now_ms() + ms)
+        case await_respawned(s, used, ids, started + ms) do
+          {:ok, s} -> {:ok, s, budget + (now_ms() - started)}
+          {:error, s} -> {:error, s}
+        end
 
       :none ->
         {:error, s}
@@ -3332,7 +3341,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # The respawn wait: only when a unit of the objective lies dead in reach, or a live spawn of it
   # does and the zone lists none of the objective's units there (the server takes a killed unit's
   # corpse out of its list, and it comes back at its respawn; a designed spawn it has not made yet
-  # comes the same way). The budget must be able to hold the wait.
+  # comes the same way). The limit is the run's deadline, and it must be able to hold the wait.
   @respawn_wait_ms 90_000
 
   @doc false
@@ -3406,8 +3415,11 @@ defmodule BezgelorWorld.DayOne.Bot do
         case usable_target(s, quest, objective, ids, used_units(s, quest, objective)) do
           {:error, s} ->
             case wait_for_reuse(s, quest, objective, ids, budget) do
-              {:ok, s} -> use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
-              {:error, s} -> s
+              {:ok, s, budget} ->
+                use_loop(s, quest, objective, index, ids, how, needed, budget, uses + 1)
+
+              {:error, s} ->
+                s
             end
 
           {:ok, s, c} ->

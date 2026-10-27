@@ -28,6 +28,28 @@ defmodule BezgelorWorld.DayOne.RespawnWaitTest do
     assert Bot.respawn_wait(3, @budget - 60_000, @budget) == :none
   end
 
+  describe "the path of drill 74756195 (fast mode, quest 4784)" do
+    # The drill runs in fast mode: the objective's budget is 90 s from the start of its use loop
+    # (`objective_budget/1`), and the run's deadline is 1500 s from the start of the drill. At 77.6 s
+    # the talk started the quest; the killed holdouts were unlisted and their three spawns in reach,
+    # so the wait is pending. The wait must be held by the run's deadline: the objective's 90 s
+    # budget cannot hold a 90 s wait (that was the cause; the caller now passes the run's deadline).
+    test "the objective's fast-mode budget cannot hold the wait, the run's deadline can" do
+      now = 77_605
+      objective_budget = now + 90_000
+      run_deadline = now + 1_420_000
+
+      assert Bot.pending_respawns(0, 3) == 3
+      assert Bot.respawn_wait(3, now, objective_budget) == :none
+      assert {:wait, 90_000} = Bot.respawn_wait(3, now, run_deadline)
+    end
+
+    test "no wait once the run's deadline cannot hold it" do
+      now = 1_400_000
+      assert Bot.respawn_wait(3, now, now + 90_000) == :none
+    end
+  end
+
   describe "pending_respawns/2" do
     test "the dead units in reach count while the zone lists the objective's units there" do
       assert Bot.pending_respawns(2, 0) == 2
