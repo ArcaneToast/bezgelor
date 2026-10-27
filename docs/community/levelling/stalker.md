@@ -10,32 +10,32 @@ Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 6 h 57 min | 34 | 156 | 488 | 7.0 h |
-| Dominion | 1 | 1 | 6 h 7 min | 13 | 178 | 504 | 6.1 h |
+| Exile | 1 | 1 | 5 h 42 min | 17 | 176 | 457 | 5.7 h |
+| Dominion | 1 | 1 | 5 h 53 min | 10 | 178 | 522 | 5.9 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 8 s | 8 s |
-| 4 | 23 min | 17 min |
-| 5 | 45 min | 40 min |
-| 6 | 1 h 11 min | 1 h 6 min |
-| 7 | 1 h 36 min | 1 h 31 min |
-| 8 | 2 h 4 min | 1 h 47 min |
-| 9 | 2 h 31 min | 2 h 18 min |
-| 10 | 3 h 2 min | 2 h 49 min |
-| 11 | 3 h 34 min | 3 h 10 min |
-| 12 | 4 h 7 min | 3 h 43 min |
-| 13 | 4 h 35 min | 4 h 40 min |
-| 14 | 5 h 25 min | 5 h 20 min |
-| 15 | 6 h 57 min | 6 h 7 min |
+| 3 | 3 s | 3 s |
+| 4 | 9 min | 17 min |
+| 5 | 24 min | 35 min |
+| 6 | 47 min | 1 h 2 min |
+| 7 | 1 h 8 min | 1 h 21 min |
+| 8 | 1 h 42 min | 1 h 43 min |
+| 9 | 2 h 15 min | 2 h 10 min |
+| 10 | 2 h 47 min | 2 h 43 min |
+| 11 | 3 h 20 min | 3 h 5 min |
+| 12 | 3 h 54 min | 3 h 37 min |
+| 13 | 4 h 26 min | 4 h 29 min |
+| 14 | 4 h 54 min | 5 h 4 min |
+| 15 | 5 h 42 min | 5 h 53 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 11 times (The Arboretum, Tremor Ridge Kidnappings, Flush the Ambush). Turn in refused: 10 times (A Fiery Escape, Expedition: Outpost M-13, Decontamination). Accept refused: 7 times (Vegging Out, Mining Opportunity, A Freebot Puzzle). No live target: 3 times (quest 4802). A path mission would not finish: 2 times. No receiver: 1 time (Support Training: Tanking). No spawn: 1 time (This Little Land of Mines).
+**Exile.** An objective would not count: 4 times (The Justice Assembly, Making Contact, Spawned Out). No live target: 3 times (quest 4987). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). A path mission would not finish: 2 times. No receiver: 1 time (Support Training: Tanking). No spawn: 1 time (This Little Land of Mines). Turn in refused: 1 time (A Grim Inquisition).
 
-**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). Event not finished: 1 time. No live target: 1 time (quest 6656). A path mission would not finish: 1 time. Turn in refused: 1 time (Moving Up). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,42 +43,44 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 2082 | 6% | 255614 |
-| Punish | damage | 411 | 9% | 154430 |
-| Impale - Normal Damage | damage | 502 | 8% | 142327 |
-| Impale - Stealthed or Behind Damage | damage | 434 | 6% | 135635 |
-| Whiplash - Slash 1 - Proxy | damage | 2541 | 6% | 128543 |
-| Whiplash - Slash 2 - Proxy | damage | 2338 | 5% | 118147 |
-| Shred - Damage 1 | damage | 1359 | 7% | 84886 |
-| Shred - Damage 1 | damage | 2579 | 6% | 62318 |
-| Razor Storm - AE Taunt | damage | 494 | 5% | 58036 |
-| Shred - Damage 2 | damage | 2234 | 6% | 48809 |
-| Shred - Damage 2 | damage | 599 | 6% | 36802 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 37 | 0% | 10699 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 8% | 5119 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 31 | 10% | 5010 |
+| Frenzy - Damage Proxy | damage | 1773 | 6% | 246757 |
+| Whiplash - Slash 1 - Proxy | damage | 2252 | 7% | 119613 |
+| Punish | damage | 330 | 8% | 118098 |
+| Impale - Normal Damage | damage | 397 | 8% | 109771 |
+| Whiplash - Slash 2 - Proxy | damage | 2046 | 7% | 107919 |
+| Impale - Stealthed or Behind Damage | damage | 340 | 5% | 104321 |
+| Shred - Damage 1 | damage | 1130 | 6% | 63370 |
+| Shred - Damage 1 | damage | 1846 | 8% | 52038 |
+| Razor Storm - AE Taunt | damage | 326 | 7% | 42893 |
+| Shred - Damage 2 | damage | 1472 | 8% | 37400 |
+| Shred - Damage 2 | damage | 433 | 7% | 23861 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 45 | 11% | 13436 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 3% | 5291 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 0% | 4933 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Frenzy - Damage Proxy | damage | 1988 | 5% | 286385 |
-| Punish | damage | 407 | 8% | 131490 |
-| Impale - Normal Damage | damage | 460 | 4% | 117871 |
-| Whiplash - Slash 1 - Proxy | damage | 2002 | 5% | 116548 |
-| Impale - Stealthed or Behind Damage | damage | 385 | 6% | 110713 |
-| Whiplash - Slash 2 - Proxy | damage | 1839 | 5% | 106599 |
-| Shred - Damage 1 | damage | 1363 | 5% | 71353 |
-| Razor Storm - AE Taunt | damage | 406 | 6% | 58520 |
-| Shred - Damage 1 | damage | 1677 | 5% | 40645 |
-| Shred - Damage 2 | damage | 1377 | 4% | 30775 |
-| Shred - Damage 2 | damage | 438 | 5% | 22414 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
+| Frenzy - Damage Proxy | damage | 2100 | 6% | 306906 |
+| Punish | damage | 428 | 5% | 136946 |
+| Impale - Normal Damage | damage | 474 | 5% | 123831 |
+| Impale - Stealthed or Behind Damage | damage | 401 | 6% | 115236 |
+| Whiplash - Slash 1 - Proxy | damage | 1832 | 5% | 113834 |
+| Whiplash - Slash 2 - Proxy | damage | 1641 | 5% | 101245 |
+| Shred - Damage 1 | damage | 1308 | 5% | 69748 |
+| Razor Storm - AE Taunt | damage | 363 | 5% | 51186 |
+| Shred - Damage 1 | damage | 1719 | 5% | 44252 |
+| Shred - Damage 2 | damage | 1367 | 4% | 32480 |
+| Shred - Damage 2 | damage | 406 | 3% | 21097 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 0% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-27 | bot 14 | b3095e60 | Exile | human | strict | 8 h | reached 15 in 5 h 42 min | 15 | 17 | 176 | 12 | [report](../test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
+| 2026-10-27 | bot 14 | b3095e60 | Dominion | draken | strict | 8 h | reached 15 in 5 h 53 min | 15 | 10 | 178 | 4 | [report](../test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Exile | mordesh | strict | 8 h | reached 15 in 6 h 57 min | 15 | 34 | 156 | 33 | [report](../test-reports/day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Dominion | draken | strict | 8 h | reached 15 in 6 h 7 min | 15 | 13 | 178 | 7 | [report](../test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 6 h 41 min | 15 | 44 | 182 | 38 | [report](../test-reports/day-one-stalker-strict-2026-10-25-exile-human-8h-bot11.md) |
@@ -106,7 +108,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Stalker (Dominion) on 2026-10-26, in 6 h 7 min. [report](../test-reports/day-one-stalker-strict-2026-10-26-dominion-draken-8h-bot13.md)
+* **Best time to 15:** Stalker (Exile) on 2026-10-27, in 5 h 42 min. [report](../test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

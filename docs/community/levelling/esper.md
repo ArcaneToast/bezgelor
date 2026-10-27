@@ -6,34 +6,34 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 0 | — | — | — | — | — | — |
+| Exile | 1 | 1 | 7 h 22 min | 31 | 157 | 434 | 7.4 h |
 | Dominion | 1 | 1 | 6 h 53 min | 31 | 175 | 498 | 6.9 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 9 s | 5 s |
+| 3 | 6 s | 5 s |
 | 4 | 27 min | 16 min |
 | 5 | 55 min | 1 h 1 min |
-| 6 | 1 h 15 min | 1 h 33 min |
-| 7 | 1 h 52 min | 1 h 59 min |
-| 8 | 2 h 31 min | 2 h 20 min |
-| 9 | 3 h 6 min | 2 h 50 min |
-| 10 | 3 h 41 min | 3 h 24 min |
-| 11 | 4 h 9 min | 3 h 50 min |
-| 12 | 4 h 41 min | 4 h 29 min |
-| 13 | 5 h 13 min | 5 h 20 min |
-| 14 | 6 h 18 min | 6 h 6 min |
-| 15 | 7 h 38 min | 6 h 53 min |
+| 6 | 1 h 26 min | 1 h 33 min |
+| 7 | 2 h 1 min | 1 h 59 min |
+| 8 | 2 h 47 min | 2 h 20 min |
+| 9 | 3 h 22 min | 2 h 50 min |
+| 10 | 3 h 51 min | 3 h 24 min |
+| 11 | 4 h 24 min | 3 h 50 min |
+| 12 | 4 h 56 min | 4 h 29 min |
+| 13 | 5 h 28 min | 5 h 20 min |
+| 14 | 6 h 11 min | 6 h 6 min |
+| 15 | 7 h 22 min | 6 h 53 min |
 
 ## What stopped it
 
-**Exile.** Turn in refused: 10 times (Predators and Prey, Expedition: Outpost M-13, Decontamination). An objective would not count: 9 times (The Arboretum, Support Training: Healing, Moodoo Voodoo). No live target: 6 times (quest 4987, quest 4802). Accept refused: 4 times (Mining Opportunity, A Freebot Puzzle, Following Orders). A path mission would not finish: 3 times. No spawn: 1 time (This Little Land of Mines).
+**Exile.** Turn in refused: 9 times (A Fiery Escape, Predators and Prey, The War On Slush). An objective would not count: 7 times (The Arboretum, Support Training: Healing, Flush the Ambush). Accept refused: 3 times (Mining Opportunity, A Freebot Puzzle, Unlikely Heroes). A path mission would not finish: 3 times. No spawn: 1 time (This Little Land of Mines).
 
 **Dominion.** An objective would not count: 4 times (Lost in the Fog, Unfortunate Force, Capture the Mercenary). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (quest 3645).
 
@@ -43,16 +43,16 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 3748 | 5% | 643599 |
-| Mind Burst | damage | 519 | 5% | 331187 |
-| Concentrated Blade Proxy | damage | 538 | 5% | 141058 |
-| Mind Over Body | heal | 406 | 7% | 113706 |
-| Reap | damage | 283 | 3% | 104486 |
-| Mind Over Body | heal | 625 | 5% | 51488 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 5% | 12132 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 5716 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 12 | 17% | 4944 |
-| Bolster | heal | 24 | 0% | 3860 |
+| Telekinetic Strike | damage | 3791 | 5% | 560496 |
+| Mind Burst | damage | 584 | 4% | 291753 |
+| Concentrated Blade Proxy | damage | 467 | 6% | 102556 |
+| Reap | damage | 296 | 4% | 89202 |
+| Mind Over Body | heal | 230 | 4% | 76220 |
+| Mind Over Body | heal | 766 | 4% | 74814 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 7% | 12449 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 6% | 5710 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 8% | 5080 |
+| Bolster | heal | 16 | 19% | 3118 |
 
 **Dominion**
 
@@ -70,6 +70,7 @@ Totals across 1 run of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-27 | bot 14 | b3095e60 | Exile | aurin | strict | 8 h | reached 15 in 7 h 22 min | 15 | 31 | 157 | 23 | [report](../test-reports/day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | human | strict | 8 h | reached 15 in 6 h 53 min | 15 | 31 | 175 | 8 | [report](../test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Exile | aurin | strict | 8 h | reached 15 in 7 h 38 min | 15 | 31 | 159 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Dominion | human | strict | 8 h | reached 15 in 6 h 52 min | 15 | 19 | 175 | 7 | [report](../test-reports/day-one-esper-strict-2026-10-26-dominion-human-8h-bot13.md) |

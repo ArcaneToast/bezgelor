@@ -3459,6 +3459,97 @@
         342
       ],
       "report": "day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 26534.6,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 31,
+      "quests_completed": 157,
+      "quests_attempted": 174,
+      "blockers": 23,
+      "issues": [
+        102,
+        158,
+        342
+      ],
+      "report": "day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "stalker",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 20552.7,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 17,
+      "quests_completed": 176,
+      "quests_attempted": 183,
+      "blockers": 12,
+      "issues": [
+        102,
+        158
+      ],
+      "report": "day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 19054.1,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 2,
+      "quests_completed": 180,
+      "quests_attempted": 183,
+      "blockers": 3,
+      "issues": [
+        342
+      ],
+      "report": "day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "stalker",
+      "faction": "Dominion",
+      "race": "draken",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 21206.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 10,
+      "quests_completed": 178,
+      "quests_attempted": 182,
+      "blockers": 4,
+      "issues": [
+        342
+      ],
+      "report": "day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.json"
     }
   ]
 }

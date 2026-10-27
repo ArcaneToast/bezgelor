@@ -26,7 +26,7 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 | Warrior | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Engineer | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Engineer | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
-| Esper | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-26, bot 13 | clear |
+| Esper | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Esper | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Medic | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Medic | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
@@ -57,7 +57,7 @@ A round is one bot revision, with its newest run of each lane. Only a round with
 
 | Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Confirming run |
 |---:|---|---:|---|---:|---|
-| 14 | 27 October 2026 | 8 | 8 h | 7 | yes |
+| 14 | 27 October 2026 | 12 | 8 h | 11 | yes |
 | 13 | 26 October 2026 | 12 | 8 h | 11 | yes |
 | 11 | 25 October 2026 | 6 | 8 h | 6 | yes |
 | 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
@@ -77,14 +77,14 @@ Time budget 8 h per lane.
 | Warrior | Dominion | reached 15 in 6 h 19 min | 6 h 19 min | 3 | [report](test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md) |
 | Engineer | Exile | reached 15 in 6 h 46 min | 6 h 46 min | 26 | [report](test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | Engineer | Dominion | reached 15 in 6 h 32 min | 6 h 32 min | 8 | [report](test-reports/day-one-engineer-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
-| Esper | Exile | not run in this round | — | — | — |
+| Esper | Exile | reached 15 in 7 h 22 min | 7 h 22 min | 23 | [report](test-reports/day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | Esper | Dominion | reached 15 in 6 h 53 min | 6 h 53 min | 8 | [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
 | Medic | Exile | reached 15 in 5 h 40 min | 5 h 40 min | 17 | [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
-| Medic | Dominion | not run in this round | — | — | — |
+| Medic | Dominion | reached 15 in 5 h 17 min | 5 h 17 min | 3 | [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | Spellslinger | Exile | stopped at level 13 | — | 19 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Spellslinger | Dominion | reached 15 in 7 h 29 min | 7 h 29 min | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
-| Stalker | Exile | not run in this round | — | — | — |
-| Stalker | Dominion | not run in this round | — | — | — |
+| Stalker | Exile | reached 15 in 5 h 42 min | 5 h 42 min | 14 | [report](test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
+| Stalker | Dominion | reached 15 in 5 h 53 min | 5 h 53 min | 4 | [report](test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 
 <!-- testing-status:generated:end -->
 

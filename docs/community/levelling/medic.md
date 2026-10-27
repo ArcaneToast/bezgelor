@@ -6,30 +6,30 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
 | Exile | 1 | 1 | 5 h 40 min | 15 | 162 | 449 | 5.7 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Dominion | 1 | 1 | 5 h 17 min | 2 | 180 | 442 | 5.3 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 9 s |
-| 4 | 24 min | 15 min |
-| 5 | 40 min | 34 min |
-| 6 | 54 min | 53 min |
-| 7 | 1 h 28 min | 1 h 15 min |
-| 8 | 1 h 51 min | 1 h 31 min |
-| 9 | 2 h 13 min | 1 h 56 min |
-| 10 | 2 h 42 min | 2 h 28 min |
-| 11 | 3 h 11 min | 2 h 47 min |
-| 12 | 3 h 34 min | 3 h 17 min |
-| 13 | 4 h 1 min | 4 h 7 min |
-| 14 | 4 h 40 min | 4 h 43 min |
-| 15 | 5 h 40 min | 5 h 24 min |
+| 3 | 4 s | 5 s |
+| 4 | 24 min | 14 min |
+| 5 | 40 min | 33 min |
+| 6 | 54 min | 51 min |
+| 7 | 1 h 28 min | 1 h 12 min |
+| 8 | 1 h 51 min | 1 h 28 min |
+| 9 | 2 h 13 min | 1 h 53 min |
+| 10 | 2 h 42 min | 2 h 25 min |
+| 11 | 3 h 11 min | 2 h 44 min |
+| 12 | 3 h 34 min | 3 h 15 min |
+| 13 | 4 h 1 min | 3 h 59 min |
+| 14 | 4 h 40 min | 4 h 33 min |
+| 15 | 5 h 40 min | 5 h 17 min |
 
 ## What stopped it
 
@@ -67,27 +67,28 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1677 | 6% | 248630 |
-| Devastator Probes - T. Detonate | damage | 528 | 3% | 114410 |
-| Gamma Rays - Left Line | damage | 725 | 6% | 109572 |
-| Gamma Rays - Right Line | damage | 699 | 5% | 104542 |
-| Devastator Probes - T. Detonate | damage | 449 | 5% | 99508 |
-| Discharge | damage | 2069 | 6% | 92767 |
-| Devastator Probes - T. Detonate | damage | 383 | 4% | 85080 |
-| Devastator Probes - T. Detonate | damage | 329 | 6% | 74539 |
-| Fissure - Proxy | damage | 575 | 5% | 66039 |
-| Devastator Probes - T. Detonate | damage | 275 | 6% | 63572 |
-| Crisis Wave | heal | 42 | 2% | 12174 |
-| Emission | heal | 175 | 7% | 7759 |
-| Atomize | damage | 56 | 12% | 5618 |
-| Crisis Wave | heal | 20 | 0% | 5273 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 11% | 0 |
+| Gamma Rays | damage | 1655 | 5% | 244103 |
+| Devastator Probes - T. Detonate | damage | 556 | 6% | 123636 |
+| Devastator Probes - T. Detonate | damage | 491 | 7% | 109377 |
+| Discharge | damage | 2289 | 6% | 103559 |
+| Gamma Rays - Left Line | damage | 648 | 5% | 93486 |
+| Devastator Probes - T. Detonate | damage | 405 | 6% | 91968 |
+| Gamma Rays - Right Line | damage | 617 | 7% | 90747 |
+| Devastator Probes - T. Detonate | damage | 342 | 6% | 78235 |
+| Fissure - Proxy | damage | 604 | 7% | 70995 |
+| Devastator Probes - T. Detonate | damage | 297 | 5% | 68446 |
+| Atomize | damage | 49 | 14% | 5655 |
+| Crisis Wave | heal | 26 | 4% | 5541 |
+| Crisis Wave | heal | 9 | 0% | 2212 |
+| Emission | heal | 39 | 5% | 703 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 9% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-27 | bot 14 | b3095e60 | Exile | mordesh | strict | 8 h | reached 15 in 5 h 40 min | 15 | 15 | 162 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
+| 2026-10-27 | bot 14 | b3095e60 | Dominion | mechari | strict | 8 h | reached 15 in 5 h 17 min | 15 | 2 | 180 | 3 | [report](../test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Exile | granok | strict | 8 h | reached 15 in 5 h 33 min | 15 | 12 | 171 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Dominion | mechari | strict | 8 h | reached 15 in 5 h 24 min | 15 | 4 | 180 | 3 | [report](../test-reports/day-one-medic-strict-2026-10-26-dominion-mechari-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 5 h 39 min | 15 | 27 | 178 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-25-exile-human-8h-bot11.md) |
@@ -113,7 +114,7 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** Medic (Exile) on 2026-10-27, in 5 h 40 min. [report](../test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md)
+* **Best time to 15:** Medic (Dominion) on 2026-10-27, in 5 h 17 min. [report](../test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

@@ -266,7 +266,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             }
           ]
         },
@@ -1234,7 +1234,7 @@
           "label": "races played through in the levelling runs"
         },
         {
-          "value": "166",
+          "value": "170",
           "label": "published day-one levelling reports"
         }
       ],
