@@ -429,6 +429,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     _ -> nil
   end
 
+  # The units of a TargetGroup a click takes the player through (InstancePortal type 1 or 3, the
+  # expedition transports): `BezgelorWorld.Zone.PortalPads.clickable_portal?/1`.
+  defp transport_units(tg) when tg in [0, nil], do: []
+
+  defp transport_units(tg) do
+    tg |> group_members() |> Enum.filter(&BezgelorWorld.Zone.PortalPads.clickable_portal?/1)
+  end
+
   defp tutorial_mine(%{id: objective_id}) do
     with %{factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       Enum.find_value(factions, fn {_key, f} ->
@@ -574,6 +582,14 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # server credits when the projector is used (BezgelorWorld.Tutorial.activated/5).
       type == 17 and tutorial_projector(data) != nil ->
         {:activate, [tutorial_projector(data)]}
+
+      # An expedition's transport ("Use the transport ship", 9872, 8032 = the transport portals
+      # 23765 and 51752 of Auroria): the way into the zone is the click on the transport (the
+      # client sends ClientActivateUnitCast with its activate spell). Walking to a marker in the
+      # departing zone and reporting the destination (`Bot.zone_place/4`) never enters it: the
+      # server ignores the report (ClientZoneChange, "the server has 620").
+      type == 17 and transport_units(tg) != [] ->
+        {:activate, transport_units(tg)}
 
       type == 17 ->
         {:zone, data}
@@ -730,6 +746,15 @@ defmodule BezgelorWorld.DayOne.Knowledge do
         c -> Map.get(c, :localizedTextIdActivateSpellText, 0) != 0
       end
   end
+
+  @doc """
+  Does the bot follow a use of the creature with ClientEntityInteract (0x24)? Yes, except for a
+  clickable portal (InstancePortal type 1 or 3, the expedition transports): the client offers the
+  click for those and sends the activate spell or ClientActivateUnit, never 0x24 (WildStar64.exe
+  0x14039d4a0; the portal fix of 454958773).
+  """
+  def interact_after_use?(creature_id),
+    do: not BezgelorWorld.Zone.PortalPads.clickable_portal?(creature_id)
 
   @doc "The Spell4 an item casts when used (its ItemSpecial's `spell4IdOnActivate`), or nil."
   def item_use_spell(item_id) do

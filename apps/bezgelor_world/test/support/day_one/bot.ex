@@ -1707,17 +1707,23 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp prerequisite_ctx(s) do
+    # The WorldZone the player stands in, as zone_check reports it: an InSubZone (26) condition
+    # reads it, and without it the condition is unhandled and fails. So a quest gated on a zone
+    # was never offered (9837 is gated on zone 483; its giver stands in 484, inside 483; the
+    # 2026-10-27 drill had "0 quests seen").
+    zone = Knowledge.area_at(s.world, s.position)
+
     %{
       level: s.level,
       race: s.config.race,
       class: s.config.class,
       faction: s.config.faction,
       only_quests: Map.get(s.config, :only_quests),
-      meets_prerequisite: fn id -> prerequisite_met?(s, id) end
+      meets_prerequisite: fn id -> prerequisite_met?(s, id, zone) end
     }
   end
 
-  defp prerequisite_met?(s, id) do
+  defp prerequisite_met?(s, id, zone) do
     BezgelorWorld.Spell.Prerequisite.met?(
       id,
       %{
@@ -1725,7 +1731,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         class: s.config.class,
         level: s.level,
         quests: quest_log(s),
-        public_events: MapSet.to_list(s.joined_events)
+        public_events: MapSet.to_list(s.joined_events),
+        world_zone_id: zone
       }
     )
   rescue
@@ -3546,13 +3553,13 @@ defmodule BezgelorWorld.DayOne.Bot do
       # A unit with an activate spell is used by casting it (ClientActivateUnitCast);
       # one without ("Collecting" a Murdered Aurin) by pressing F (ClientActivateUnit).
       Knowledge.activatable?(c.entity.creature_id) ->
-        s |> activate_cast(c, 0) |> send_unit_interact(c)
+        s |> activate_cast(c, 0) |> interact_after_use(c)
 
       Knowledge.usable?(c.entity.creature_id) ->
         s = send_msg(s, :client_activate_unit, Wire.activate_plain(c.entity.guid))
         s = %{s | seq: s.seq + 1, report: Report.count(s.report, :activations)}
         {s, _} = pump(s, 900)
-        send_unit_interact(s, c)
+        interact_after_use(s, c)
 
       # No prompt to press: the client sends nothing (the interaction below is all there is).
       true ->
@@ -3632,6 +3639,15 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = send_msg(s, :client_entity_interact, Wire.interact(c.entity.guid))
     {s, _} = pump(s, 300)
     s
+  end
+
+  # The F press that follows a use (ClientEntityInteract 0x24), except on a clickable portal: the
+  # client never sends 0x24 for one, its click is the activation (`Knowledge.interact_after_use?/1`).
+  # Sending it anyway would take the player through on the old path and hide the activation.
+  defp interact_after_use(s, c) do
+    if Knowledge.interact_after_use?(c.entity.creature_id),
+      do: send_unit_interact(s, c),
+      else: s
   end
 
   # The server's own word on this activation: ServerSpellCastResult for our cast id (refused, with its
