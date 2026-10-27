@@ -205,3 +205,36 @@ defmodule BezgelorWorld.DayOne.RangedPressTest do
     refute Bot.press_ready?({0.0, 0.0, 0.0}, {0.0, 0.0, 31.0}, 30.0)
   end
 end
+
+defmodule BezgelorWorld.DayOne.ChaseTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.DayOne.Bot
+
+  # A chase closes on a moving target in short steps aimed where it will be (4987: a patrolling
+  # Augmentor 9 m/s, the walks of 10 s aimed where it had been, 8 chase steps and no press).
+  test "a target's velocity comes from its last two positions" do
+    assert Bot.chase_velocity({0, {0.0, 0.0, 0.0}}, {2_000, {0.0, 0.0, 20.0}}) == {0.0, 0.0, 10.0}
+  end
+
+  test "no velocity without an earlier position, over a 5 s gap, or at a teleport's speed" do
+    assert Bot.chase_velocity(nil, {1_000, {0.0, 0.0, 0.0}}) == nil
+    assert Bot.chase_velocity({0, {0.0, 0.0, 0.0}}, {6_000, {0.0, 0.0, 20.0}}) == nil
+    assert Bot.chase_velocity({0, {0.0, 0.0, 0.0}}, {1_000, {0.0, 0.0, 40.0}}) == nil
+  end
+
+  test "the lead point is where the target will be" do
+    assert Bot.lead_point({1.0, 2.0, 3.0}, nil, 2.0) == {1.0, 2.0, 3.0}
+    assert Bot.lead_point({1.0, 2.0, 3.0}, {0.0, 0.0, 9.0}, 2.0) == {1.0, 2.0, 21.0}
+  end
+
+  test "a chase step is at most the step length, and stops short of the stand distance" do
+    {_, _, z} = Bot.chase_step({0.0, 0.0, 0.0}, {0.0, 0.0, 100.0}, 2.5, 12.0)
+    assert_in_delta z, 12.0, 1.0e-9
+
+    assert Bot.chase_step({0.0, 0.0, 0.0}, {0.0, 0.0, 2.0}, 2.5, 12.0) == {0.0, 0.0, 0.0}
+
+    {_, _, z} = Bot.chase_step({0.0, 0.0, 0.0}, {0.0, 0.0, 10.0}, 2.5, 12.0)
+    assert_in_delta z, 7.5, 1.0e-9
+  end
+end

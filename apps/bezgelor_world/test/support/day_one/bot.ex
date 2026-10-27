@@ -4085,6 +4085,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
     Process.put(:day_one_fight_presses, 0)
     Process.put(:day_one_fight_chases, 0)
+    Process.delete(:day_one_chase_obs)
     Process.delete(:day_one_press)
     s = trace(s, fight_edge_line("fight start", s, c0))
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
@@ -4470,18 +4471,34 @@ defmodule BezgelorWorld.DayOne.Bot do
   # took the bot in how long (a chase that closes too slowly shows here).
   @chase_trace_max 10
 
+  # A chase walks in short steps (a patrolling target covers 90 m in the 10 s one walk took, and the
+  # walk was aimed at where it had been). Each step is at most @chase_step_m, aimed at where the target
+  # will be after the walk (its speed from the last chase, `chase_velocity/2`, at most @chase_lead_s).
+  @chase_step_m 12.0
+  @chase_lead_s 3.0
+
   defp chase(s, guid, target, stand) do
     before = s.position
     started = now_ms()
-    s = move_to(s, near(target, s.position, stand), target)
+    now = now_ms()
+    prev = Process.get(:day_one_chase_obs)
+    Process.put(:day_one_chase_obs, {now, target})
+    velocity = chase_velocity(prev, {now, target})
+    run = BezgelorProtocol.TrustChecks.movement().run_speed
+    secs = min(Knowledge.distance(s.position, target) / run, @chase_lead_s)
+    aim = lead_point(target, velocity, secs)
+    s = move_to(s, chase_step(s.position, aim, stand, @chase_step_m), target)
     n = Process.get(:day_one_fight_chases, 0)
     Process.put(:day_one_fight_chases, n + 1)
 
     if n < @chase_trace_max do
+      speed = if velocity, do: round1(vector_length(velocity)), else: 0.0
+
       trace(
         s,
-        "fight chase #{n + 1} at #{guid}: target #{inspect(round_pos(target))}, #{round1(Knowledge.distance(before, target))} m off; " <>
-          "walked #{round1(Knowledge.distance(before, s.position))} m in #{now_ms() - started} ms; we at #{inspect(round_pos(s.position))}"
+        "fight chase #{n + 1} at #{guid}: target #{inspect(round_pos(target))}, #{round1(Knowledge.distance(before, target))} m off, " <>
+          "moving #{speed} m/s; walked #{round1(Knowledge.distance(before, s.position))} m in #{now_ms() - started} ms; " <>
+          "we at #{inspect(round_pos(s.position))}"
       )
     else
       s
@@ -4489,9 +4506,49 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   @doc false
+  # The velocity (m/s, per axis) of a target from its last two positions `{ms, position}`, or nil when
+  # there is no earlier one, the gap is over 5 s, or the speed is over 15 m/s (a teleport, not a walk).
+  def chase_velocity({t0, p0}, {t1, p1}) when t1 > t0 and t1 - t0 <= 5_000 do
+    dt = (t1 - t0) / 1000
+
+    v =
+      Tuple.to_list(p1) |> Enum.zip(Tuple.to_list(p0)) |> Enum.map(fn {a, b} -> (a - b) / dt end)
+
+    v = List.to_tuple(v)
+    if vector_length(v) > 15.0, do: nil, else: v
+  end
+
+  def chase_velocity(_prev, _now), do: nil
+
+  defp vector_length(v),
+    do: :math.sqrt(v |> Tuple.to_list() |> Enum.map(&(&1 * &1)) |> Enum.sum())
+
+  @doc false
+  # Where the target will be `secs` from now at `velocity` (nil: where it is).
+  def lead_point(pos, nil, _secs), do: pos
+
+  def lead_point({x, y, z}, {vx, vy, vz}, secs), do: {x + vx * secs, y + vy * secs, z + vz * secs}
+
+  @doc false
+  # The point a chase step walks to: along the way to `aim`, at most `max_step` m, stopping `stand` m short.
+  def chase_step(from, aim, stand, max_step) do
+    d = Knowledge.distance(from, aim)
+
+    if d <= stand do
+      from
+    else
+      f = min(d - stand, max_step) / d
+      {fx, fy, fz} = from
+      {ax, ay, az} = aim
+      {fx + (ax - fx) * f, fy + (ay - fy) * f, fz + (az - fz) * f}
+    end
+  end
+
+  @doc false
   # Whether a fight's target is near enough for a press to reach it: a press at a target out of reach
   # is a press that cannot hit (the server refuses or hits nothing), so the bot chases instead.
-  def press_ready?(from, target, reach \\ @fight_reach), do: Knowledge.distance(from, target) <= reach
+  def press_ready?(from, target, reach \\ @fight_reach),
+    do: Knowledge.distance(from, target) <= reach
 
   @doc false
   # The reach of the fight's presses: the longest range of the class's damage abilities (a ranged
