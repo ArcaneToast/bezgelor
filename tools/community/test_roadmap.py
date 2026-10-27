@@ -113,6 +113,33 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(rm.main(['roadmap.py', '--preview-reached']), 2)
 
 
+class ClassTests(unittest.TestCase):
+    """The levelling and confirming lists name the six classes; a class is validated only when both factions are."""
+
+    def test_a_class_needs_both_factions_to_be_validated(self):
+        v, p, u = rm.VALIDATED, rm.PROGRESS, rm.UNTESTED
+        self.assertEqual(rm.combine_states([v, v]), v)
+        self.assertEqual(rm.combine_states([v, p]), p)
+        self.assertEqual(rm.combine_states([v, u]), p)  # one faction done, the other not: in progress
+        self.assertEqual(rm.combine_states([u, u]), u)
+
+    def test_the_committed_source_lists_classes_not_lanes(self):
+        for ms in rm.load_source()['milestones']:
+            for comp in ms['components']:
+                kinds = {it['source']['kind'] for it in comp['items']}
+                self.assertNotIn('lane', kinds, ms['id'])
+                self.assertNotIn('confirming', kinds, ms['id'])
+
+    def test_a_class_note_names_each_faction(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        comp = next(c for c in state['milestones'][0]['components'] if c['name'].startswith('Confirming runs by class'))
+        self.assertEqual(len(comp['items']), 6)
+        for it in comp['items']:
+            self.assertIn('Exile:', it['note'])
+            self.assertIn('Dominion:', it['note'])
+
+
 class PosterChipTests(unittest.TestCase):
     def test_a_level_chip_is_its_number(self):
         self.assertEqual(rm.short_label('Level 3'), '3')

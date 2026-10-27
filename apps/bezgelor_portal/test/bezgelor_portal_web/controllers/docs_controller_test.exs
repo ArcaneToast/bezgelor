@@ -153,13 +153,24 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
     assert html =~ "doc-prose"
     assert html =~ "data-roadmap"
-    assert html =~ "Validated through"
     assert html =~ "How we test"
     assert html =~ "Races are covered in levels 1 to 15"
     assert html =~ "Roadmap at a glance"
+
+    assert html =~
+             "Stages, not dates. Each column is a milestone; select one to read its checklist."
+
     assert html =~ "simulated"
-    assert html =~ state.working_on
+    # The poster header carries only the title and that line: no release badge, marker or banner.
+    refute html =~ "Validated through"
+    refute html =~ state.working_on
     assert html =~ ~s(class="rm-col rm-col-current")
+    # The levelling lanes are listed by class, not by class and faction.
+    assert html =~ "Levelling by class"
+    assert html =~ "Confirming runs by class"
+    refute html =~ "Levelling lanes"
+    refute html =~ "Steam Deck route"
+    assert html =~ "Steam Deck client"
     assert html =~ ~s(aria-controls="milestone-1-15")
     assert html =~ ~s(aria-expanded="false")
 
@@ -167,7 +178,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
       assert html =~ ~s(id="milestone-#{m.id}")
     end
 
-    # The release is reached only when the generated bar says so; the page shows the generated label.
+    # The release is reached only when the generated bar says so; the 1.0 detail shows the generated status.
     assert html =~ state.release.label
     refute html =~ "Preview of the reached state"
     refute state.preview

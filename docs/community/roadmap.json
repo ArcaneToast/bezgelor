@@ -31,7 +31,7 @@
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
         "Some lane runs stop short of level 15; the lane items say which.",
         "Levels 1 and 2 are not yet in the automated runs.",
-        "The Steam Deck and macOS routes have not been run.",
+        "The Steam Deck and macOS clients have not been run.",
         "The release bar's no-blockers and manual play parts are not yet recorded."
       ],
       "accomplishments_note": "Each accomplishment is a fact the page can show, with its evidence page. Counts are computed from the repository and the reports when the page is built.",
@@ -203,14 +203,13 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
               "title": "",
               "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "warrior",
-                "faction": "Exile",
                 "band": [
                   3,
                   15
@@ -220,21 +219,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "warrior",
-                "faction": "Dominion",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "engineer",
-                "faction": "Exile",
                 "band": [
                   3,
                   15
@@ -244,21 +230,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "engineer",
-                "faction": "Dominion",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "esper",
-                "faction": "Exile",
                 "band": [
                   3,
                   15
@@ -268,21 +241,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "esper",
-                "faction": "Dominion",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "medic",
-                "faction": "Exile",
                 "band": [
                   3,
                   15
@@ -292,21 +252,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "medic",
-                "faction": "Dominion",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "spellslinger",
-                "faction": "Exile",
                 "band": [
                   3,
                   15
@@ -316,33 +263,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "spellslinger",
-                "faction": "Dominion",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "stalker",
-                "faction": "Exile",
-                "band": [
-                  3,
-                  15
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
-                "class": "stalker",
-                "faction": "Dominion",
                 "band": [
                   3,
                   15
@@ -352,102 +274,48 @@
           ]
         },
         {
-          "name": "Confirming runs at level 15 (release bar, part 2)",
+          "name": "Confirming runs by class (release bar, part 2)",
           "items": [
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "warrior",
-                "faction": "Exile"
+                "kind": "confirming_class",
+                "class": "warrior"
               }
             },
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "warrior",
-                "faction": "Dominion"
+                "kind": "confirming_class",
+                "class": "engineer"
               }
             },
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "engineer",
-                "faction": "Exile"
+                "kind": "confirming_class",
+                "class": "esper"
               }
             },
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "engineer",
-                "faction": "Dominion"
+                "kind": "confirming_class",
+                "class": "medic"
               }
             },
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "esper",
-                "faction": "Exile"
+                "kind": "confirming_class",
+                "class": "spellslinger"
               }
             },
             {
               "title": "",
               "source": {
-                "kind": "confirming",
-                "class": "esper",
-                "faction": "Dominion"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "medic",
-                "faction": "Exile"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "medic",
-                "faction": "Dominion"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "spellslinger",
-                "faction": "Exile"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "spellslinger",
-                "faction": "Dominion"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "stalker",
-                "faction": "Exile"
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "confirming",
-                "class": "stalker",
-                "faction": "Dominion"
+                "kind": "confirming_class",
+                "class": "stalker"
               }
             }
           ]
@@ -790,7 +658,7 @@
               "link": "/community/docs/levelling"
             },
             {
-              "title": "Linux client route (Proton)",
+              "title": "Linux client (Proton)",
               "source": {
                 "kind": "hand"
               },
@@ -799,7 +667,7 @@
               "link": "/community/docs/linux-client"
             },
             {
-              "title": "Steam Deck route",
+              "title": "Steam Deck client",
               "source": {
                 "kind": "hand"
               },
@@ -808,7 +676,7 @@
               "link": "/community/docs/steam-deck"
             },
             {
-              "title": "macOS route",
+              "title": "macOS client",
               "source": {
                 "kind": "hand"
               },
@@ -1030,14 +898,13 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
               "title": "",
               "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "warrior",
-                "faction": "Exile",
                 "band": [
                   15,
                   30
@@ -1047,21 +914,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "warrior",
-                "faction": "Dominion",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "engineer",
-                "faction": "Exile",
                 "band": [
                   15,
                   30
@@ -1071,21 +925,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "engineer",
-                "faction": "Dominion",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "esper",
-                "faction": "Exile",
                 "band": [
                   15,
                   30
@@ -1095,21 +936,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "esper",
-                "faction": "Dominion",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "medic",
-                "faction": "Exile",
                 "band": [
                   15,
                   30
@@ -1119,21 +947,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "medic",
-                "faction": "Dominion",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "spellslinger",
-                "faction": "Exile",
                 "band": [
                   15,
                   30
@@ -1143,33 +958,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "spellslinger",
-                "faction": "Dominion",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "stalker",
-                "faction": "Exile",
-                "band": [
-                  15,
-                  30
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
-                "class": "stalker",
-                "faction": "Dominion",
                 "band": [
                   15,
                   30
@@ -1527,14 +1317,13 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
               "title": "",
               "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "warrior",
-                "faction": "Exile",
                 "band": [
                   30,
                   50
@@ -1544,21 +1333,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "warrior",
-                "faction": "Dominion",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "engineer",
-                "faction": "Exile",
                 "band": [
                   30,
                   50
@@ -1568,21 +1344,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "engineer",
-                "faction": "Dominion",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "esper",
-                "faction": "Exile",
                 "band": [
                   30,
                   50
@@ -1592,21 +1355,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "esper",
-                "faction": "Dominion",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "medic",
-                "faction": "Exile",
                 "band": [
                   30,
                   50
@@ -1616,21 +1366,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "medic",
-                "faction": "Dominion",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "spellslinger",
-                "faction": "Exile",
                 "band": [
                   30,
                   50
@@ -1640,33 +1377,8 @@
             {
               "title": "",
               "source": {
-                "kind": "lane",
-                "class": "spellslinger",
-                "faction": "Dominion",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
+                "kind": "class",
                 "class": "stalker",
-                "faction": "Exile",
-                "band": [
-                  30,
-                  50
-                ]
-              }
-            },
-            {
-              "title": "",
-              "source": {
-                "kind": "lane",
-                "class": "stalker",
-                "faction": "Dominion",
                 "band": [
                   30,
                   50

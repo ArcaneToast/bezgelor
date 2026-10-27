@@ -46,15 +46,15 @@
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
         "Some lane runs stop short of level 15; the lane items say which.",
         "Levels 1 and 2 are not yet in the automated runs.",
-        "The Steam Deck and macOS routes have not been run.",
+        "The Steam Deck and macOS clients have not been run.",
         "The release bar's no-blockers and manual play parts are not yet recorded."
       ],
       "progress": {
         "untested": 4,
         "in progress": 16,
         "simulated": 3,
-        "validated": 63,
-        "total": 86
+        "validated": 51,
+        "total": 74
       },
       "components": [
         {
@@ -168,201 +168,105 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
-              "title": "Warrior, Exile",
+              "title": "Warrior",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-warrior",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Warrior, Dominion",
+              "title": "Engineer",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-warrior",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Engineer, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-engineer",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Engineer, Dominion",
+              "title": "Esper",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-engineer",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Esper, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-esper",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Esper, Dominion",
+              "title": "Medic",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-esper",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Medic, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-medic",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Medic, Dominion",
+              "title": "Spellslinger",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-medic",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Spellslinger, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-spellslinger",
-              "validated_on": "2026-10-23"
-            },
-            {
-              "title": "Spellslinger, Dominion",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-spellslinger",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Stalker, Exile",
+              "title": "Stalker",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
-              "link": "/community/docs/levelling-stalker",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Stalker, Dominion",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Every transition from 3 to 15 is evidenced by a run.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/levelling-stalker",
               "validated_on": "2026-10-26"
             }
           ]
         },
         {
-          "name": "Confirming runs at level 15 (release bar, part 2)",
+          "name": "Confirming runs by class (release bar, part 2)",
           "items": [
             {
-              "title": "Warrior, Exile",
+              "title": "Warrior",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Warrior, Dominion",
+              "title": "Engineer",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Engineer, Exile",
+              "title": "Esper",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Engineer, Dominion",
+              "title": "Medic",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
             {
-              "title": "Esper, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Esper, Dominion",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Medic, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Medic, Dominion",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Spellslinger, Exile",
+              "title": "Spellslinger",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "The newest confirming run stopped at level 14.",
+              "note": "Exile: in progress. Dominion: validated.",
               "link": "/community/docs/testing-status"
             },
             {
-              "title": "Spellslinger, Dominion",
+              "title": "Stalker",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Stalker, Exile",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
-              "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
-            },
-            {
-              "title": "Stalker, Dominion",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Reached level 15 in a run of 8 h on bot revision 13.",
+              "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             }
@@ -719,21 +623,21 @@
               "link": "/community/docs/levelling"
             },
             {
-              "title": "Linux client route (Proton)",
+              "title": "Linux client (Proton)",
               "state": "in progress",
               "state_label": "In progress",
               "note": "Tested on Arch Linux with Intel graphics; more reports wanted.",
               "link": "/community/docs/linux-client"
             },
             {
-              "title": "Steam Deck route",
+              "title": "Steam Deck client",
               "state": "untested",
               "state_label": "Untested",
               "note": "Not yet run.",
               "link": "/community/docs/steam-deck"
             },
             {
-              "title": "macOS route",
+              "title": "macOS client",
               "state": "untested",
               "state_label": "Untested",
               "note": "Not yet run.",
@@ -863,156 +767,84 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "state": "validated",
           "items": [
             {
-              "label": "Warrior, Exile",
-              "title": "Warrior, Exile",
+              "label": "Warrior",
+              "title": "Warrior",
               "state": "validated",
               "link": "/community/docs/levelling-warrior"
             },
             {
-              "label": "Warrior, Dominion",
-              "title": "Warrior, Dominion",
-              "state": "validated",
-              "link": "/community/docs/levelling-warrior"
-            },
-            {
-              "label": "Engineer, Exile",
-              "title": "Engineer, Exile",
+              "label": "Engineer",
+              "title": "Engineer",
               "state": "validated",
               "link": "/community/docs/levelling-engineer"
             },
             {
-              "label": "Engineer, Dominion",
-              "title": "Engineer, Dominion",
-              "state": "validated",
-              "link": "/community/docs/levelling-engineer"
-            },
-            {
-              "label": "Esper, Exile",
-              "title": "Esper, Exile",
+              "label": "Esper",
+              "title": "Esper",
               "state": "validated",
               "link": "/community/docs/levelling-esper"
             },
             {
-              "label": "Esper, Dominion",
-              "title": "Esper, Dominion",
-              "state": "validated",
-              "link": "/community/docs/levelling-esper"
-            },
-            {
-              "label": "Medic, Exile",
-              "title": "Medic, Exile",
+              "label": "Medic",
+              "title": "Medic",
               "state": "validated",
               "link": "/community/docs/levelling-medic"
             },
             {
-              "label": "Medic, Dominion",
-              "title": "Medic, Dominion",
-              "state": "validated",
-              "link": "/community/docs/levelling-medic"
-            },
-            {
-              "label": "Spellslinger, Exile",
-              "title": "Spellslinger, Exile",
+              "label": "Spellslinger",
+              "title": "Spellslinger",
               "state": "validated",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
-              "label": "Spellslinger, Dominion",
-              "title": "Spellslinger, Dominion",
-              "state": "validated",
-              "link": "/community/docs/levelling-spellslinger"
-            },
-            {
-              "label": "Stalker, Exile",
-              "title": "Stalker, Exile",
-              "state": "validated",
-              "link": "/community/docs/levelling-stalker"
-            },
-            {
-              "label": "Stalker, Dominion",
-              "title": "Stalker, Dominion",
+              "label": "Stalker",
+              "title": "Stalker",
               "state": "validated",
               "link": "/community/docs/levelling-stalker"
             }
           ]
         },
         {
-          "name": "Confirming runs at level 15 (release bar, part 2)",
+          "name": "Confirming runs by class (release bar, part 2)",
           "state": "in progress",
           "items": [
             {
-              "label": "Warrior, Exile",
-              "title": "Warrior, Exile",
+              "label": "Warrior",
+              "title": "Warrior",
               "state": "validated",
               "link": "/community/docs/testing-status"
             },
             {
-              "label": "Warrior, Dominion",
-              "title": "Warrior, Dominion",
+              "label": "Engineer",
+              "title": "Engineer",
               "state": "validated",
               "link": "/community/docs/testing-status"
             },
             {
-              "label": "Engineer, Exile",
-              "title": "Engineer, Exile",
+              "label": "Esper",
+              "title": "Esper",
               "state": "validated",
               "link": "/community/docs/testing-status"
             },
             {
-              "label": "Engineer, Dominion",
-              "title": "Engineer, Dominion",
+              "label": "Medic",
+              "title": "Medic",
               "state": "validated",
               "link": "/community/docs/testing-status"
             },
             {
-              "label": "Esper, Exile",
-              "title": "Esper, Exile",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Esper, Dominion",
-              "title": "Esper, Dominion",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Medic, Exile",
-              "title": "Medic, Exile",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Medic, Dominion",
-              "title": "Medic, Dominion",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Spellslinger, Exile",
-              "title": "Spellslinger, Exile",
+              "label": "Spellslinger",
+              "title": "Spellslinger",
               "state": "in progress",
               "link": "/community/docs/testing-status"
             },
             {
-              "label": "Spellslinger, Dominion",
-              "title": "Spellslinger, Dominion",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Stalker, Exile",
-              "title": "Stalker, Exile",
-              "state": "validated",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Stalker, Dominion",
-              "title": "Stalker, Dominion",
+              "label": "Stalker",
+              "title": "Stalker",
               "state": "validated",
               "link": "/community/docs/testing-status"
             }
@@ -1311,20 +1143,20 @@
               "link": "/community/docs/levelling"
             },
             {
-              "label": "Linux client route",
-              "title": "Linux client route (Proton)",
+              "label": "Linux client",
+              "title": "Linux client (Proton)",
               "state": "in progress",
               "link": "/community/docs/linux-client"
             },
             {
-              "label": "Steam Deck route",
-              "title": "Steam Deck route",
+              "label": "Steam Deck client",
+              "title": "Steam Deck client",
               "state": "untested",
               "link": "/community/docs/steam-deck"
             },
             {
-              "label": "macOS route",
-              "title": "macOS route",
+              "label": "macOS client",
+              "title": "macOS client",
               "state": "untested",
               "link": "/community/docs/macos"
             },
@@ -1345,8 +1177,8 @@
       ],
       "facts": [
         {
-          "value": "12 of 12",
-          "label": "lanes levelled from level 3 to 15 on the automated runs"
+          "value": "6 of 6",
+          "label": "classes levelled from level 3 to 15 in both factions on the automated runs"
         },
         {
           "value": "599 / 600",
@@ -1382,11 +1214,11 @@
         "Galeras has been partly played; most of the band is untested."
       ],
       "progress": {
-        "untested": 29,
+        "untested": 23,
         "in progress": 5,
         "simulated": 5,
         "validated": 0,
-        "total": 39
+        "total": 33
       },
       "components": [
         {
@@ -1500,90 +1332,48 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
-              "title": "Warrior, Exile",
+              "title": "Warrior",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-warrior"
             },
             {
-              "title": "Warrior, Dominion",
+              "title": "Engineer",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-warrior"
-            },
-            {
-              "title": "Engineer, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-engineer"
             },
             {
-              "title": "Engineer, Dominion",
+              "title": "Esper",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-engineer"
-            },
-            {
-              "title": "Esper, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-esper"
             },
             {
-              "title": "Esper, Dominion",
+              "title": "Medic",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-esper"
-            },
-            {
-              "title": "Medic, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-medic"
             },
             {
-              "title": "Medic, Dominion",
+              "title": "Spellslinger",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-medic"
-            },
-            {
-              "title": "Spellslinger, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
-              "title": "Spellslinger, Dominion",
+              "title": "Stalker",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-spellslinger"
-            },
-            {
-              "title": "Stalker, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-stalker"
-            },
-            {
-              "title": "Stalker, Dominion",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-stalker"
             }
           ]
@@ -1794,78 +1584,42 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "state": "untested",
           "items": [
             {
-              "label": "Warrior, Exile",
-              "title": "Warrior, Exile",
+              "label": "Warrior",
+              "title": "Warrior",
               "state": "untested",
               "link": "/community/docs/levelling-warrior"
             },
             {
-              "label": "Warrior, Dominion",
-              "title": "Warrior, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-warrior"
-            },
-            {
-              "label": "Engineer, Exile",
-              "title": "Engineer, Exile",
+              "label": "Engineer",
+              "title": "Engineer",
               "state": "untested",
               "link": "/community/docs/levelling-engineer"
             },
             {
-              "label": "Engineer, Dominion",
-              "title": "Engineer, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-engineer"
-            },
-            {
-              "label": "Esper, Exile",
-              "title": "Esper, Exile",
+              "label": "Esper",
+              "title": "Esper",
               "state": "untested",
               "link": "/community/docs/levelling-esper"
             },
             {
-              "label": "Esper, Dominion",
-              "title": "Esper, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-esper"
-            },
-            {
-              "label": "Medic, Exile",
-              "title": "Medic, Exile",
+              "label": "Medic",
+              "title": "Medic",
               "state": "untested",
               "link": "/community/docs/levelling-medic"
             },
             {
-              "label": "Medic, Dominion",
-              "title": "Medic, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-medic"
-            },
-            {
-              "label": "Spellslinger, Exile",
-              "title": "Spellslinger, Exile",
+              "label": "Spellslinger",
+              "title": "Spellslinger",
               "state": "untested",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
-              "label": "Spellslinger, Dominion",
-              "title": "Spellslinger, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-spellslinger"
-            },
-            {
-              "label": "Stalker, Exile",
-              "title": "Stalker, Exile",
-              "state": "untested",
-              "link": "/community/docs/levelling-stalker"
-            },
-            {
-              "label": "Stalker, Dominion",
-              "title": "Stalker, Dominion",
+              "label": "Stalker",
+              "title": "Stalker",
               "state": "untested",
               "link": "/community/docs/levelling-stalker"
             }
@@ -1987,11 +1741,11 @@
         "Class abilities, AMP and tier caps for levels 31 to 50 are still to be done."
       ],
       "progress": {
-        "untested": 34,
+        "untested": 28,
         "in progress": 6,
         "simulated": 4,
         "validated": 0,
-        "total": 44
+        "total": 38
       },
       "components": [
         {
@@ -2140,90 +1894,48 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "items": [
             {
-              "title": "Warrior, Exile",
+              "title": "Warrior",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-warrior"
             },
             {
-              "title": "Warrior, Dominion",
+              "title": "Engineer",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-warrior"
-            },
-            {
-              "title": "Engineer, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-engineer"
             },
             {
-              "title": "Engineer, Dominion",
+              "title": "Esper",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-engineer"
-            },
-            {
-              "title": "Esper, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-esper"
             },
             {
-              "title": "Esper, Dominion",
+              "title": "Medic",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-esper"
-            },
-            {
-              "title": "Medic, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-medic"
             },
             {
-              "title": "Medic, Dominion",
+              "title": "Spellslinger",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-medic"
-            },
-            {
-              "title": "Spellslinger, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
-              "title": "Spellslinger, Dominion",
+              "title": "Stalker",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-spellslinger"
-            },
-            {
-              "title": "Stalker, Exile",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
-              "link": "/community/docs/levelling-stalker"
-            },
-            {
-              "title": "Stalker, Dominion",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No run has evidenced a transition in this band.",
+              "note": "Exile: untested. Dominion: untested.",
               "link": "/community/docs/levelling-stalker"
             }
           ]
@@ -2460,78 +2172,42 @@
           ]
         },
         {
-          "name": "Levelling lanes (6 classes on 2 factions)",
+          "name": "Levelling by class",
           "state": "untested",
           "items": [
             {
-              "label": "Warrior, Exile",
-              "title": "Warrior, Exile",
+              "label": "Warrior",
+              "title": "Warrior",
               "state": "untested",
               "link": "/community/docs/levelling-warrior"
             },
             {
-              "label": "Warrior, Dominion",
-              "title": "Warrior, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-warrior"
-            },
-            {
-              "label": "Engineer, Exile",
-              "title": "Engineer, Exile",
+              "label": "Engineer",
+              "title": "Engineer",
               "state": "untested",
               "link": "/community/docs/levelling-engineer"
             },
             {
-              "label": "Engineer, Dominion",
-              "title": "Engineer, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-engineer"
-            },
-            {
-              "label": "Esper, Exile",
-              "title": "Esper, Exile",
+              "label": "Esper",
+              "title": "Esper",
               "state": "untested",
               "link": "/community/docs/levelling-esper"
             },
             {
-              "label": "Esper, Dominion",
-              "title": "Esper, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-esper"
-            },
-            {
-              "label": "Medic, Exile",
-              "title": "Medic, Exile",
+              "label": "Medic",
+              "title": "Medic",
               "state": "untested",
               "link": "/community/docs/levelling-medic"
             },
             {
-              "label": "Medic, Dominion",
-              "title": "Medic, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-medic"
-            },
-            {
-              "label": "Spellslinger, Exile",
-              "title": "Spellslinger, Exile",
+              "label": "Spellslinger",
+              "title": "Spellslinger",
               "state": "untested",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
-              "label": "Spellslinger, Dominion",
-              "title": "Spellslinger, Dominion",
-              "state": "untested",
-              "link": "/community/docs/levelling-spellslinger"
-            },
-            {
-              "label": "Stalker, Exile",
-              "title": "Stalker, Exile",
-              "state": "untested",
-              "link": "/community/docs/levelling-stalker"
-            },
-            {
-              "label": "Stalker, Dominion",
-              "title": "Stalker, Dominion",
+              "label": "Stalker",
+              "title": "Stalker",
               "state": "untested",
               "link": "/community/docs/levelling-stalker"
             }

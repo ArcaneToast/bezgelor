@@ -96,15 +96,15 @@
     .rm-col-trophy { --w: 1.25; background: linear-gradient(180deg, color-mix(in srgb, var(--rm-trophy) 18%, var(--rm-card)), var(--rm-card) 70%); border-color: color-mix(in srgb, var(--rm-trophy) 55%, transparent); --accent: var(--rm-trophy); }
     .rm-col-current { --w: 1.5; }
     .rm-col-current .rm-col-head { background: color-mix(in srgb, var(--rm-progress) 26%, transparent); }
-    .rm-col-foot { padding: 0.45rem 0.8rem 0.6rem; border-top: 1px solid var(--rm-line); display: grid; gap: 0.3rem; }
-    .rm-bar { position: relative; height: 0.4rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
+    .rm-col-bar { display: block; margin-top: 0.35rem; }
+    .rm-bar { position: relative; display: block; height: 0.4rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
     .rm-bar-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, var(--rm-validated), var(--rm-progress)); }
     .rm-bar-sim { position: absolute; top: 0; height: 100%; background: repeating-linear-gradient(135deg, var(--rm-simulated) 0 4px, color-mix(in srgb, var(--rm-simulated) 45%, transparent) 4px 8px); }
 
     /* Groups and item chips: every item is shown, with its state icon */
     .rm-group-head { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.3rem; }
     .rm-group-title { margin: 0; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-muted); line-height: 1.25; }
-    .rm-chips { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0; padding: 0; }
+    .rm-chips { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0 0 0 1.05rem; padding: 0; }
     .rm-chip {
       --accent: var(--rm-untested); display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; padding: 0.12rem 0.38rem;
       border-radius: 6px; font-size: 0.66rem; line-height: 1.25; color: var(--rm-text); text-decoration: none;
@@ -220,26 +220,11 @@
             <div>
               <p class="rm-poster-kicker">Bezgelor</p>
               <h2 id="rm-poster-title" class="rm-poster-title">Roadmap at a glance</h2>
-              <p class="rm-poster-sub">
-                Levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six
-                classes. Level 15 is not a cap: everything in the game is open to play.
-              </p>
             </div>
-            <div class="rm-poster-status">
-              <span class="rm-badge" data-state={roadmap_key(@roadmap.release.status)}>
-                {@roadmap.release.label}
-              </span>
-              <p :if={@roadmap.release.reached_on} class="rm-reached">
-                Reached {@roadmap.release.reached_on}
-              </p>
-              <p class="rm-validated">
-                Validated through <strong>Level {@roadmap.validated_through.level}</strong>
-              </p>
-              <p class="rm-validated-note">{@roadmap.validated_through.note}</p>
-            </div>
+            <p class="rm-poster-sub">
+              Stages, not dates. Each column is a milestone; select one to read its checklist.
+            </p>
           </div>
-
-          <p class="rm-working">{@roadmap.working_on}</p>
 
           <div class="rm-band" aria-hidden="true">
             <div
@@ -267,30 +252,16 @@
                 aria-expanded="false"
                 aria-controls={"milestone-#{m.id}"}
               >
-                <span class="rm-col-stage">{stage_band(m)}</span>
                 <span class="rm-col-title">{m.title}</span>
                 <span class="rm-col-band">{m.range}</span>
-                <span class="rm-col-hero" aria-hidden="true">
-                  <svg
-                    :if={m.id == @roadmap.release.milestone}
-                    viewBox="0 0 48 48"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linejoin="round"
+                <span class="rm-bar rm-col-bar" aria-hidden="true">
+                  <span class="rm-bar-fill" style={"width: #{share(m.progress, :validated)}%"}>
+                  </span>
+                  <span
+                    class="rm-bar-sim"
+                    style={"left: #{share(m.progress, :validated)}%; width: #{share(m.progress, :simulated)}%"}
                   >
-                    <path d="M14 8h20v12a10 10 0 0 1-20 0V8z" /><path d="M14 12H8a6 6 0 0 0 6 10M34 12h6a6 6 0 0 1-6 10" /><path d="M24 30v7M16 40h16M19 37h10" />
-                  </svg>
-                  <svg
-                    :if={m.stage == "current"}
-                    viewBox="0 0 48 48"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M24 6l5 12 13 1-10 8 4 13-12-8-12 8 4-13-10-8 13-1z" />
-                  </svg>
+                  </span>
                 </span>
               </a>
               <div class="rm-col-body">
@@ -337,17 +308,6 @@
                       </a>
                     </li>
                   </ul>
-                </div>
-              </div>
-              <div class="rm-col-foot" aria-hidden="true">
-                <div class="rm-bar">
-                  <div class="rm-bar-fill" style={"width: #{share(m.progress, :validated)}%"}>
-                  </div>
-                  <div
-                    class="rm-bar-sim"
-                    style={"left: #{share(m.progress, :validated)}%; width: #{share(m.progress, :simulated)}%"}
-                  >
-                  </div>
                 </div>
               </div>
             </section>

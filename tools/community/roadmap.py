@@ -191,6 +191,30 @@ class Derive:
         return item(title, PROGRESS, 'The newest confirming run stopped at level %s.' % lp.level_of(r),
                     LINKS['confirming'])
 
+    def class_clear(self, cls, band):
+        """A class is levelled when both of its faction lanes are clear over the band."""
+        lanes = self.lanes(*band)
+        return all(lanes[(cls, f)]['clear'] for f in lp.FACTIONS)
+
+    def klass(self, cls, band):
+        """One class, from its two faction lanes: validated only when both are; in progress when either is started;
+        untested when neither has evidence. The note says which faction is where."""
+        exile = self.lane(cls, 'Exile', band)
+        dominion = self.lane(cls, 'Dominion', band)
+        return self._class_item(cls, exile, dominion, '/community/docs/levelling-%s' % cls)
+
+    def confirming_class(self, cls):
+        exile = self.confirming(cls, 'Exile')
+        dominion = self.confirming(cls, 'Dominion')
+        return self._class_item(cls, exile, dominion, LINKS['confirming'])
+
+    def _class_item(self, cls, exile, dominion, link):
+        state = combine_states([exile['state'], dominion['state']])
+        note = 'Exile: %s. Dominion: %s.' % (LABELS[exile['state']].lower(), LABELS[dominion['state']].lower())
+        dates = [it['validated_on'] for it in (exile, dominion) if it.get('validated_on')]
+        validated_on = max(dates) if state == VALIDATED and dates else None
+        return item(lp.class_title(cls), state, note, link, validated_on=validated_on)
+
     def zone(self, name):
         z = self.zones.get(name)
         if z is None:
@@ -221,13 +245,13 @@ class Derive:
 
     # Counts shown as facts. Computed from the same inputs, never typed.
     def facts(self):
-        lanes_clear = sum(1 for e in self.lanes(*PATH_LEVELS).values() if e['clear'])
+        lanes_clear = sum(1 for cls in lp.CLASSES if self.class_clear(cls, PATH_LEVELS))
         races = {lp.race_name(r) for r in self.runs if lp.is_strict(r) and not lp.scaled(r)}
         races.discard(None)
         runs = len(glob.glob(os.path.join(REPORTS, 'day-one-*.json')))
         path_quests = self.path_quests()
         return [
-            {'value': '%d of %d' % (lanes_clear, len(lp.LANES)), 'label': 'lanes levelled from level 3 to 15 on the automated runs'},
+            {'value': '%d of %d' % (lanes_clear, len(lp.CLASSES)), 'label': 'classes levelled from level 3 to 15 in both factions on the automated runs'},
             {'value': path_quests, 'label': 'quests per faction on the levels 1 to 15 path (Exile / Dominion)'},
             {'value': str(len(races)), 'label': 'races played through in the levelling runs'},
             {'value': '{:,}'.format(runs), 'label': 'published day-one levelling reports'},
@@ -263,6 +287,10 @@ def build_item(entry, d):
         return d.level(src['level'], tuple(src['band']))
     if kind == 'lane':
         return d.lane(src['class'], src['faction'], tuple(src['band']))
+    if kind == 'class':
+        return d.klass(src['class'], tuple(src['band']))
+    if kind == 'confirming_class':
+        return d.confirming_class(src['class'])
     if kind == 'confirming':
         return d.confirming(src['class'], src['faction'])
     if kind == 'zone':
@@ -310,6 +338,16 @@ def next_item(components):
             if it['state'] != VALIDATED:
                 return {'title': it['title'], 'component': comp['name']}
     return None
+
+
+def combine_states(states):
+    """A class's state from its faction states: validated only when every faction is validated; in progress when any
+    faction has started (or is simulated); untested only when neither has evidence."""
+    if all(s == VALIDATED for s in states):
+        return VALIDATED
+    if any(s in (VALIDATED, SIMULATED, PROGRESS) for s in states):
+        return PROGRESS
+    return UNTESTED
 
 
 def row_state(items):
