@@ -1,0 +1,9 @@
+# Started by OnFailure= of the backup and restore-test units: tells the operator (bezgelor-notify)
+# that the unit named by the instance string failed. docs/deploy/README.md, "Health and alerts".
+[Unit]
+Description=Bezgelor alert: %i failed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bezgelor-notify down ok "systemd unit %i failed on %H (journalctl -u %i)"
+SyslogIdentifier=bezgelor-failure

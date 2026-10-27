@@ -4,6 +4,7 @@
 Description=Bezgelor %i database backup (pg_dump)
 Requires=postgresql.service
 After=postgresql.service
+OnFailure=bezgelor-failure@%n.service
 
 [Service]
 Type=oneshot

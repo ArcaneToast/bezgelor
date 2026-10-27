@@ -405,9 +405,12 @@ Then run the smoke test (step 10) again.
 
 ## 7. Alerts
 
-Alerts are not set up. The health checks write to the journal, and the notifier that would send them is a
-command you write and choose (see [README.md](README.md#6-health-and-alerts), `ALERT_COMMAND`). Until it is set,
-the journal is the only record. Check `journalctl -u bezgelor-health@production` each morning, or decide before
+The health checks write to the journal and `bezgelor-notify` sends every change of state, and any failed backup
+or restore test, to the destinations in `/etc/bezgelor/notify.env` (an ntfy topic, a Discord webhook or a JSON
+webhook; see [README.md](README.md#6-health-and-alerts)). Install the file from
+[`deploy/production/notify.env.example`](../../deploy/production/notify.env.example) with mode 0600, fill in
+one destination, and test it with `bezgelor-notify degraded ok "test alert"`. Until a destination is set the
+journal is the only record: check `journalctl -u bezgelor-health@production` each morning, or decide before
 go day that this is acceptable.
 
 ## 8. Rehearsal record
@@ -481,7 +484,7 @@ These are known gaps. Each one has a stated effect.
    patch server, and whether the stock client needs anything from that host on ports 80 or 443 to log in is not
    verified here. Test it with a real client (step 10) before the announcement. If the client fails at that step,
    record what it shows and stop: the fix is a code change, not a setting.
-2. **No alert destination.** See section 7.
+2. **No alert destination chosen.** The notifier is built (bezgelor-notify); the destination (ntfy, Discord or a webhook) is the owner decision. See section 7.
 3. **Off-server copies depend on vaults3 values that are not in this repository** (the endpoint, the bucket, the
    key pair). They are placeholders in `offsite.env.example`, and the bucket name is refused until it is set.
 4. **Hetzner's own backups are optional and not set up by this runbook.**

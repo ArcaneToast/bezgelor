@@ -17,10 +17,11 @@
 #
 # Settings: /etc/bezgelor/NAME.env (API_PORT, PORT) and the optional /etc/bezgelor/alert.env,
 # then /etc/bezgelor/NAME.alert.env for one instance:
-#   ALERT_COMMAND   TODO for the operator: the notifier. Run on every change of state with three
-#                   arguments: the new state (ok, degraded, down), the previous state and a
-#                   one-line summary. For example a script that posts to a Discord webhook,
-#                   ntfy.sh, or mails through Resend's API. Unset: the journal is the only record.
+#   ALERT_COMMAND   the notifier. Run on every change of state with three arguments: the new
+#                   state (ok, degraded, down), the previous state and a one-line summary.
+#                   Default: /usr/local/sbin/bezgelor-notify when it is installed, which posts
+#                   to the ntfy topic, Discord webhook or URL set in /etc/bezgelor/notify.env
+#                   (and only logs when none is set). Set it to another command to replace it.
 set -uo pipefail
 
 INSTANCE="${BEZGELOR_INSTANCE:-production}"
@@ -46,7 +47,11 @@ ENV_FILE="${ENV_FILE:-$CONF_DIR/$INSTANCE.env}"
 ALERT_FILE="${ALERT_FILE:-$CONF_DIR/alert.env}"
 INSTANCE_ALERT_FILE="${INSTANCE_ALERT_FILE:-$CONF_DIR/$INSTANCE.alert.env}"
 STATE_DIR="${STATE_DIRECTORY:-/var/lib/bezgelor-health/$INSTANCE}"
+NOTIFY_TOOL="${NOTIFY_TOOL:-/usr/local/sbin/bezgelor-notify}"
 ALERT_COMMAND="${ALERT_COMMAND:-}"
+if [ -z "$ALERT_COMMAND" ] && [ -x "$NOTIFY_TOOL" ]; then
+  ALERT_COMMAND="$NOTIFY_TOOL"
+fi
 
 setting() { # name default: a value from the env file without sourcing all of it
   local value

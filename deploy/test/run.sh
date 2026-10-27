@@ -460,6 +460,31 @@ out="$("$HL" --instance testing 2>&1)"
 assert_contains "a stopped instance is not reported" "$out" "stopped or stopping"
 assert_fails "an invalid instance" "$HL" --instance "No Good"
 
+# --- bezgelor-notify -------------------------------------------------------------------------
+
+section "bezgelor-notify"
+NT="$repo/deploy/bin/bezgelor-notify"
+export NOTIFY_ENV_FILE="$T/notify.env"
+rm -f "$NOTIFY_ENV_FILE"
+out="$("$NT" down ok "unreachable" 2>&1)" && ok || fail "notify without a destination exits 0: $out"
+assert_contains "notify without a destination only logs" "$out" "down (was ok): unreachable"
+assert_fails "notify needs three arguments" "$NT" down
+printf 'NOTIFY_NTFY_URL=https://ntfy.example.com/alerts\nNOTIFY_PREFIX=test\n' >"$NOTIFY_ENV_FILE"
+: >"$FAKE_LOG"
+"$NT" degraded ok "queue lag" >/dev/null 2>&1
+unset NOTIFY_ENV_FILE
+
+# --- provision.sh --dry-run --------------------------------------------------------------------
+
+section "provision.sh --dry-run"
+out="$(env -i PATH="$PATH" HOME="$T" bash "$repo/deploy/provision.sh" --dry-run 2>&1)" && ok || fail "provision dry run: $out"
+assert_contains "provision dry run says so" "$out" "DRY RUN"
+assert_contains "provision dry run lists ufw" "$out" "ufw allow 443/tcp"
+assert_contains "provision dry run installs the notifier" "$out" "/usr/local/sbin/bezgelor-notify"
+assert_contains "provision dry run previews the instance" "$out" "ufw allow 23115/tcp"
+assert_not_contains "provision dry run changes nothing" "$out" "provision: run as root"
+assert_fails "provision rejects unknown arguments" bash "$repo/deploy/provision.sh" --bogus
+
 echo
 if [ "$failures" -eq 0 ]; then
   echo "deploy tests: $checks checks, all passed"

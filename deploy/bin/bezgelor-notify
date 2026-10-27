@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Send one alert message to the operator (installed to /usr/local/sbin by deploy/provision.sh).
+#
+#   bezgelor-notify STATE PREVIOUS_STATE SUMMARY...
+#
+# Called by bezgelor-health on every change of state (ok, degraded, down) and by
+# bezgelor-failure@UNIT.service when a backup or restore-test unit fails. Without a destination
+# configured it only prints the message (which lands in the journal) and exits 0, so wiring it in
+# early is safe.
+#
+# Destinations, in /etc/bezgelor/notify.env (root, mode 0600; a template is
+# deploy/production/notify.env.example). Any number of them can be set:
+#   NOTIFY_NTFY_URL          an ntfy topic, e.g. https://ntfy.example.com/bezgelor-alerts
+#   NOTIFY_NTFY_TOKEN        optional access token for that topic
+#   NOTIFY_DISCORD_WEBHOOK   a Discord channel webhook URL
+#   NOTIFY_WEBHOOK_URL       any endpoint that accepts a JSON POST {"state","previous","text"}
+#   NOTIFY_PREFIX            text put in front of the message (default "bezgelor")
+# A destination that fails is reported on stderr; the others are still tried. The exit status is
+# 1 when every configured destination failed.
+set -uo pipefail
+
+CONF_FILE="${NOTIFY_ENV_FILE:-/etc/bezgelor/notify.env}"
+if [ $# -lt 3 ]; then
+  sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+fi
+state="$1"
+previous="$2"
+shift 2
+summary="$*"
+
+if [ -f "$CONF_FILE" ]; then
+  # shellcheck disable=SC1090
+  . "$CONF_FILE"
+fi
+prefix="${NOTIFY_PREFIX:-bezgelor}"
+text="[$prefix] $summary"
+echo "bezgelor-notify: $state (was $previous): $summary"
+
+sent=0
+failed=0
+try() { # name command...
+  local name="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    sent=$((sent + 1))
+  else
+    failed=$((failed + 1))
+    echo "bezgelor-notify: $name failed" >&2
+  fi
+}
+
+case "$state" in
+  down)
+    priority=5
+    tags=rotating_light
+    ;;
+  degraded)
+    priority=4
+    tags=warning
+    ;;
+  *)
+    priority=3
+    tags=white_check_mark
+    ;;
+esac
+
+if [ -n "${NOTIFY_NTFY_URL:-}" ]; then
+  auth=()
+  [ -n "${NOTIFY_NTFY_TOKEN:-}" ] && auth=(-H "Authorization: Bearer $NOTIFY_NTFY_TOKEN")
+  try ntfy curl -fsS --max-time 15 "${auth[@]}" -H "Title: $prefix $state" \
+    -H "Priority: $priority" -H "Tags: $tags" -d "$text" "$NOTIFY_NTFY_URL"
+fi
+if [ -n "${NOTIFY_DISCORD_WEBHOOK:-}" ]; then
+  payload="$(jq -nc --arg content "$text" '{content: $content}')"
+  try discord curl -fsS --max-time 15 -H 'Content-Type: application/json' -d "$payload" "$NOTIFY_DISCORD_WEBHOOK"
+fi
+if [ -n "${NOTIFY_WEBHOOK_URL:-}" ]; then
+  payload="$(jq -nc --arg state "$state" --arg previous "$previous" --arg text "$text" \
+    '{state: $state, previous: $previous, text: $text}')"
+  try webhook curl -fsS --max-time 15 -H 'Content-Type: application/json' -d "$payload" "$NOTIFY_WEBHOOK_URL"
+fi
+
+if [ "$sent" -eq 0 ] && [ "$failed" -gt 0 ]; then
+  exit 1
+fi
+exit 0

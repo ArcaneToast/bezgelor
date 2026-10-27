@@ -1,0 +1,15 @@
+# The restore test of one instance (bezgelor-backup-verify@<instance>.timer): restores the newest
+# dump into a scratch database, counts rows, drops it. An untested backup is not a backup.
+# docs/deploy/README.md, "Backups".
+[Unit]
+Description=Bezgelor %i backup restore test (newest dump into a scratch database)
+Requires=postgresql.service
+After=postgresql.service
+OnFailure=bezgelor-failure@%n.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bezgelor-backup --instance %i verify
+Nice=10
+IOSchedulingClass=idle
+SyslogIdentifier=bezgelor-backup-verify-%i

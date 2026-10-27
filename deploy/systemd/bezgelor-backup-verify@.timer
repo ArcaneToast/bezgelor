@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly Bezgelor %i backup restore test
+
+[Timer]
+# Sunday 05:00 server time, after the nightly dump (03:30) and its off-server copy.
+OnCalendar=Sun *-*-* 05:00:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -318,7 +318,7 @@ SQL
   # The instance starts on its first deploy (bezgelor-release activate); enabled here so it comes
   # back after a reboot.
   act "$SYSTEMCTL" enable "bezgelor@$name.service"
-  act "$SYSTEMCTL" enable --now "bezgelor-backup@$name.timer" "bezgelor-health@$name.timer"
+  act "$SYSTEMCTL" enable --now "bezgelor-backup@$name.timer" "bezgelor-health@$name.timer" "bezgelor-backup-verify@$name.timer"
 
   # Firewall.
   if [ "$firewall" = 1 ]; then

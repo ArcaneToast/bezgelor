@@ -316,15 +316,15 @@ deploy's restart is not reported, and nothing is reported while the instance is 
 Crashes are restarted by systemd (`Restart=on-failure`); after five failed starts in ten minutes it stops
 trying (`systemctl reset-failed bezgelor@<i>` after the fix).
 
-**Where alerts go: not set up yet.** Put the notifier in `/etc/bezgelor/alert.env` (every instance) or
-`/etc/bezgelor/<i>.alert.env` (one):
-
-```bash
-ALERT_COMMAND=/usr/local/sbin/bezgelor-notify   # called as: bezgelor-notify <state> <previous state> <summary>
-```
-
-For example a small script that posts the summary to a Discord webhook or ntfy.sh, or mails it through
-Resend's API. Until it is set, the journal is the only record.
+**Where alerts go.** `bezgelor-health` hands every change of state to `/usr/local/sbin/bezgelor-notify`
+(installed by `provision.sh`), and the backup and restore-test units call it when they fail
+(`OnFailure=bezgelor-failure@%n.service`). The notifier posts to the destinations in `/etc/bezgelor/notify.env`
+(an ntfy topic, a Discord webhook, a JSON webhook; template
+[`deploy/production/notify.env.example`](../../deploy/production/notify.env.example), mode 0600). With none
+configured it only logs, so the journal is then the only record. Test it with
+`bezgelor-notify degraded ok "test alert"`. Another command can replace it:
+`ALERT_COMMAND=/path/to/command` in `/etc/bezgelor/alert.env` (every instance) or `/etc/bezgelor/<i>.alert.env`
+(one); it is called as `command <state> <previous state> <summary>`.
 
 ## 7. Players: connecting a client
 
