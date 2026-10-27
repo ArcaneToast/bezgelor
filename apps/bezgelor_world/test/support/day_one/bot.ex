@@ -2808,6 +2808,16 @@ defmodule BezgelorWorld.DayOne.Bot do
     end)
   end
 
+  # The point a quest ability press names (ClientCastObjectiveAbility's position): the targeted unit's
+  # position when a unit is targeted, else the point on the ground (`own`, the bot's feet, for a zone
+  # ability). The client sends the unit's position (protocol doc of ClientCastObjectiveAbility). The
+  # GOOP Cannon's Proxy hits a 5 m circle at that point (36528 -> 69964): with the bot's feet there,
+  # its casts from 27 m away hit only the creatures standing by the bot, never the target (day-one
+  # spellslinger 6975, 2026-10-27: 9/10 with 40 accepted casts hitting only the caster).
+  @doc false
+  def objective_point(%{entity: %{position: {_, _, _} = p}}, _own), do: p
+  def objective_point(_creature, own), do: own
+
   # A quest ability refused on cooldown or for want of charges (0x0F, 0xB6) is cast again at the same
   # target once its Spell4 cooldown has run, as the coverage sweep does: the Glop Gun's (23229) is
   # longer than the pause after a cast, and without the wait the casts between were refused.
@@ -2825,7 +2835,12 @@ defmodule BezgelorWorld.DayOne.Bot do
       send_msg(
         s,
         :client_cast_objective_ability,
-        Wire.cast_objective_ability(s.seq, spell4_id, target, s.position)
+        Wire.cast_objective_ability(
+          s.seq,
+          spell4_id,
+          target,
+          objective_point(creature(s, target), s.position)
+        )
       )
 
     {s, _} = pump(s, 2_600)
