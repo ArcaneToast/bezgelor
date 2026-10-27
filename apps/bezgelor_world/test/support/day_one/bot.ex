@@ -3304,19 +3304,22 @@ defmodule BezgelorWorld.DayOne.Bot do
   # so the bot waits for one of them to be alive again rather than giving the objective up.
   defp wait_for_dead_target(s, quest, objective, ids, budget) do
     used = used_units(s, quest, objective)
+    listed = creatures_near(s, s.position, 150.0, true)
 
-    dead =
-      s
-      |> creatures_near(s.position, 150.0, true)
-      |> Enum.filter(&dead_target?(s, used, ids, &1))
+    dead = Enum.filter(listed, &dead_target?(s, used, ids, &1))
 
-    case respawn_wait(length(dead), now_ms(), budget) do
+    unseen =
+      if Enum.any?(listed, &(&1.entity.creature_id in ids)),
+        do: 0,
+        else: s |> reach_spawns(ids) |> length()
+
+    case respawn_wait(pending_respawns(length(dead), unseen), now_ms(), budget) do
       {:wait, ms} ->
         s =
           trace(
             s,
-            "all #{inspect(Enum.take(ids, 4))} dead (#{length(dead)} in reach): " <>
-              "waiting up to #{ms} ms for one to respawn"
+            "all #{inspect(Enum.take(ids, 4))} dead or unseen (#{length(dead)} dead in reach, " <>
+              "#{unseen} spawn(s) in reach not listed): waiting up to #{ms} ms for one to respawn"
           )
 
         await_respawned(s, used, ids, now_ms() + ms)
@@ -3326,15 +3329,31 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
-  # The respawn wait: only when a unit of the objective lies dead in reach, and the budget can hold it.
+  # The respawn wait: only when a unit of the objective lies dead in reach, or a live spawn of it
+  # does and the zone lists none of the objective's units there (the server takes a killed unit's
+  # corpse out of its list, and it comes back at its respawn; a designed spawn it has not made yet
+  # comes the same way). The budget must be able to hold the wait.
   @respawn_wait_ms 90_000
 
   @doc false
-  def respawn_wait(dead, now, budget) when is_integer(dead) and dead > 0 do
+  # The units that may still come back in reach: the dead ones, or, when none of the objective's
+  # units is listed in reach, the live spawns there that are not listed.
+  def pending_respawns(dead, unseen) when dead + unseen > 0, do: dead + unseen
+  def pending_respawns(_dead, _unseen), do: 0
+
+  @doc false
+  def respawn_wait(pending, now, budget) when is_integer(pending) and pending > 0 do
     if now + @respawn_wait_ms + 1_000 < budget, do: {:wait, @respawn_wait_ms}, else: :none
   end
 
-  def respawn_wait(_dead, _now, _budget), do: :none
+  def respawn_wait(_pending, _now, _budget), do: :none
+
+  # Live spawns of `ids` within reach of the bot (the spawn data; the zone may not list them).
+  defp reach_spawns(s, ids) do
+    {_all, spawns} = live_spawns(s, ids)
+
+    for {_c, sp} <- spawns, Knowledge.distance(sp.position, s.position) <= 150.0, do: sp
+  end
 
   defp dead_target?(s, used, ids, c) do
     c.entity.creature_id in ids and not alive?(c) and not spent?(s, used, c)
