@@ -13,6 +13,11 @@ sys.path.insert(0, HERE)
 import roadmap as rm  # noqa: E402
 
 
+def _browser_available():
+    import shutil
+    return any(shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome', 'chrome'))
+
+
 class LevelTokenTests(unittest.TestCase):
     def test_reads_the_rating_column(self):
         self.assertEqual(rm.level_token('1 (Exile)'), '1')
@@ -145,6 +150,60 @@ class ClassTests(unittest.TestCase):
             self.assertIn('Dominion:', it['note'])
 
 
+LAYOUT_JS = os.path.join(HERE, 'roadmap_layout_check.js')
+
+
+def layout_report(page_html):
+    """Load a page in a headless browser with the chip layout check (roadmap_layout_check.js) and return its report."""
+    import re
+    import shutil
+    import subprocess
+    import tempfile
+    from html import unescape
+    import roadmap_poster as rp
+    with open(LAYOUT_JS, encoding='utf8') as f:
+        script = f.read()
+    workdir = tempfile.mkdtemp(prefix='roadmap-layout-')
+    try:
+        path = os.path.join(workdir, 'page.html')
+        with open(path, 'w', encoding='utf8') as f:
+            f.write(page_html + '<script>' + script + '</script>')
+        dom = subprocess.run([rp.browser(), '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+                              '--window-size=1600,1200', '--virtual-time-budget=3000', '--dump-dom',
+                              'file://' + path], check=True, capture_output=True, text=True, timeout=180,
+                             env=rp.browser_env()).stdout
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+    found = re.findall(r'<pre id="rm-layout-report">([^<]*)</pre>', dom)
+    if not found:
+        raise AssertionError('the layout check did not report')
+    return json.loads(unescape(found[-1]))
+
+
+@unittest.skipUnless(_browser_available(), 'needs a headless browser (chromium)')
+class LayoutChipTests(unittest.TestCase):
+    """Every chip of the poster sits in a row of one top, one height and one centre, and every icon box is the same size
+    and sits at the same offset from its chip's centre, whatever the state."""
+
+    def test_the_committed_poster_chips_line_up(self):
+        import roadmap_poster as rp
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        report = layout_report(rp.poster_html(state, rp.HEIGHT))
+        self.assertEqual(report['problems'], [], report)
+        self.assertGreater(report['rows'], 5, report)
+        self.assertEqual(set(report['states']), {'validated', 'simulated', 'in-progress', 'untested'}, report)
+
+    def test_a_misaligned_chip_is_reported(self):
+        # The check must fail on a chip that is taller than its row, or the passing result proves nothing.
+        import roadmap_poster as rp
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        page = rp.poster_html(state, rp.HEIGHT).replace('</head>', '<style>.chip.lvl{height:30px!important}</style></head>')
+        report = layout_report(page)
+        self.assertTrue(report['problems'], report)
+
+
 class PosterChipTests(unittest.TestCase):
     def test_a_level_chip_is_its_number(self):
         self.assertEqual(rm.short_label('Level 3'), '3')
@@ -159,11 +218,6 @@ class PosterChipTests(unittest.TestCase):
         self.assertEqual([c['label'] for c in row['items']], ['Algoroc', 'Galeras'])
         self.assertEqual(row['items'][0]['link'], '/x')
         self.assertEqual(row['items'][1]['state'], rm.UNTESTED)
-
-
-def _browser_available():
-    import shutil
-    return any(shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome', 'chrome'))
 
 
 @unittest.skipUnless(_browser_available(), 'needs a headless browser (chromium)')

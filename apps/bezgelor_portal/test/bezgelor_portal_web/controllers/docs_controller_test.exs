@@ -352,6 +352,65 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
            ) == "/community/docs/ground-truth-reconciliation#coverage"
   end
 
+  test "every chip on the roadmap page is one height, and every icon sits at the same centre", %{
+    conn: conn
+  } do
+    # Measured in a headless browser with the shared checker (tools/community/roadmap_layout_check.js). The poster's
+    # chips are checked by tools/community/test_roadmap.py. Without a browser this check is skipped.
+    browser =
+      Enum.find_value(
+        ~w(chromium chromium-browser google-chrome chrome),
+        &System.find_executable/1
+      )
+
+    if browser do
+      root = Path.expand("../../../../..", __DIR__)
+      html = conn |> get("/community/docs/roadmap") |> html_response(200)
+      js = File.read!(Path.join(root, "tools/community/roadmap_layout_check.js"))
+      dir = Path.join(System.tmp_dir!(), "roadmap-layout-#{System.unique_integer([:positive])}")
+      File.mkdir_p!(dir)
+      path = Path.join(dir, "page.html")
+      File.write!(path, html <> "<script>" <> js <> "</script>")
+
+      {dom, 0} =
+        System.cmd(
+          browser,
+          [
+            "--headless",
+            "--no-sandbox",
+            "--disable-gpu",
+            "--user-data-dir=" <> Path.join(dir, "profile"),
+            "--hide-scrollbars",
+            "--window-size=1600,1200",
+            "--virtual-time-budget=3000",
+            "--dump-dom",
+            "file://" <> path
+          ],
+          # Chromium keeps its socket under TMPDIR, and a long TMPDIR (a worktree path) makes that socket path too long
+          # for the kernel: it aborts. The browser therefore gets a short TMPDIR of its own.
+          env: [{"TMPDIR", "/tmp"}]
+        )
+
+      File.rm_rf!(dir)
+
+      [_, json] = Regex.scan(~r/<pre id="rm-layout-report">([^<]*)<\/pre>/, dom) |> List.last()
+
+      report =
+        json
+        |> String.replace("&quot;", "\"")
+        |> String.replace("&amp;", "&")
+        |> String.replace("&lt;", "<")
+        |> String.replace("&gt;", ">")
+        |> Jason.decode!()
+
+      assert report["problems"] == [], inspect(report)
+      assert report["rows"] > 5, inspect(report)
+
+      assert Enum.sort(report["states"]) == ["in-progress", "simulated", "untested", "validated"],
+             inspect(report)
+    end
+  end
+
   test "an unknown slug or report gives 404", %{conn: conn} do
     assert conn |> get("/community/docs/nope") |> response(404)
     assert conn |> get("/community/docs/reports/nope") |> response(404)

@@ -105,10 +105,14 @@
     .rm-group-head { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.3rem; }
     .rm-group-title { margin: 0; font-size: 0.95rem; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--rm-head); line-height: 1.25; }
     .rm-rule { margin: 0 0 1.2rem; font-size: 0.92rem; font-weight: 700; color: var(--rm-head); }
-    .rm-chips { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0 0 0 1.05rem; padding: 0; }
+    /* Chips: one fixed box for every state. The row centres its chips; each chip is a flex box of a fixed height, with
+       the same border and padding in every state, and its icon sits in a fixed box with the same centre. */
+    .rm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; list-style: none; margin: 0 0 0 1.05rem; padding: 0; }
+    .rm-chips > li { display: flex; }
     .rm-chip {
-      --accent: var(--rm-untested); display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; padding: 0.12rem 0.38rem;
-      border-radius: 6px; font-size: 0.66rem; line-height: 1.25; color: var(--rm-text); text-decoration: none;
+      --accent: var(--rm-untested); box-sizing: border-box; display: flex; align-items: center; vertical-align: middle;
+      height: 1.5rem; gap: 0.3rem; max-width: 100%; padding: 0 0.4rem; margin: 0;
+      border-radius: 6px; font-size: 0.7rem; line-height: 1; color: var(--rm-text); text-decoration: none;
       background: color-mix(in srgb, var(--accent) 7%, var(--rm-card)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent);
     }
     .rm-chip[data-item-state="validated"] { --accent: var(--rm-validated); }
@@ -116,9 +120,12 @@
     .rm-chip[data-item-state="in-progress"] { --accent: var(--rm-progress); }
     .rm-chip:hover, .rm-chip:focus-visible { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--rm-card)); }
     .rm-chip:focus-visible, .rm-col-head:focus-visible, .rm-lane-head:focus-visible, .rm-close:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: 2px; }
-    .rm-chip .rm-ring { width: 0.8rem; height: 0.8rem; border-width: 1.5px; }
-    .rm-chip .rm-ring svg { width: 0.5rem; height: 0.5rem; }
-    .rm-chip-level { min-width: 1.5rem; justify-content: center; padding: 0.12rem 0.2rem; font-weight: 700; }
+    /* The icon box is the same in every state: same size, same border width, same SVG box. The tick is always laid out
+       and is only hidden (visibility), so no state changes the box or its centre. */
+    .rm-chip .rm-ring { box-sizing: border-box; flex: none; width: 0.8rem; height: 0.8rem; border-width: 1.5px; }
+    .rm-chip .rm-ring svg { display: block; width: 0.5rem; height: 0.5rem; visibility: hidden; }
+    .rm-chip .rm-ring[data-state="validated"] svg, .rm-chip .rm-ring[data-state="simulated"] svg { visibility: visible; }
+    .rm-chip-level { min-width: 1.5rem; justify-content: center; font-weight: 700; }
 
     /* Check rings: a tick when validated, a hollow tick when simulated, a half ring when in progress, an empty ring otherwise */
     .rm-ring { display: inline-grid; place-items: center; flex: none; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--ring, var(--rm-untested)); box-sizing: border-box; color: #04140c; }

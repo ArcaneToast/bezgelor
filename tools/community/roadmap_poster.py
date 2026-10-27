@@ -59,16 +59,17 @@ html,body{margin:0;background:#0a0a1a;color:#d9dce6;font-family:system-ui,-apple
 .cband{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.66)}
 .body{padding:5px 6px;display:grid;gap:4px;align-content:start;flex:1}
 .gtitle{display:flex;align-items:center;gap:5px;margin-bottom:2px;font-size:11px;font-weight:800;letter-spacing:0;text-transform:none;color:#ffffff}
-.chips{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0 0 0 10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:3px;list-style:none;margin:0 0 0 10px;padding:0}
+.chips>li{display:flex}
 .colhead .bar{margin:4px 0 0}
 .sub{margin:4px 0 0;max-width:420px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.66)}
-.chip{display:inline-flex;align-items:center;gap:3px;padding:0 4px;border-radius:4px;font-size:8px;line-height:1.35;color:#e8eaf2;
+.chip{box-sizing:border-box;height:18px;display:flex;align-items:center;vertical-align:middle;gap:3px;margin:0;padding:0 5px;border-radius:4px;font-size:8px;line-height:1;color:#e8eaf2;
   background:color-mix(in srgb,var(--a) 8%%,rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--a) 40%%,transparent)}
 .chip.lvl{min-width:18px;justify-content:center;font-weight:700}
-.ring{width:9px;height:9px;flex:none;border-radius:50%%;border:1.5px solid var(--a);box-sizing:border-box;display:inline-grid;place-items:center}
-.ring svg{display:none;width:6px;height:6px}
-.ring.v{background:#34d399;border-color:#34d399;color:#04140c}.ring.v svg{display:block}
-.ring.s{background:transparent;border-color:#60a5fa;color:#60a5fa}.ring.s svg{display:block}
+.ring{width:9px;height:9px;flex:none;border-radius:50%%;border:1.5px solid var(--a);box-sizing:border-box;display:grid;place-items:center}
+.ring svg{display:block;width:6px;height:6px;visibility:hidden}
+.ring.v{background:#34d399;border-color:#34d399;color:#04140c}.ring.v svg{visibility:visible}
+.ring.s{background:transparent;border-color:#60a5fa;color:#60a5fa}.ring.s svg{visibility:visible}
 .ring.p{background:linear-gradient(90deg,#00f0ff 50%%,transparent 50%%);border-color:#00f0ff}
 .ring.u{border-color:rgba(255,255,255,.4)}
 .foot{margin-top:auto;padding:5px 8px 6px;border-top:1px solid rgba(255,255,255,.14)}
@@ -205,12 +206,19 @@ def measure(page):
     frame). The page's own report (REPORT_JS) gives both, so the numbers are what the browser lays out."""
     dom = subprocess.run([browser(), '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                           '--window-size=%d,%d' % (WIDTH, HEIGHT), '--virtual-time-budget=2000', '--dump-dom',
-                          'file://%s' % page], check=True, capture_output=True, text=True, timeout=180).stdout
+                          'file://%s' % page], check=True, capture_output=True, text=True, timeout=180,
+                         env=browser_env()).stdout
     needed = re.search(r'id="rm-report" data-needed="(\d+)"', dom)
     over = re.search(r'id="rm-report"[^>]*data-overflow="([^"]*)"', dom)
     if not needed or not over:
         raise SystemExit('roadmap_poster: the browser did not report the poster layout')
     return int(needed.group(1)), json.loads(html.unescape(over.group(1)))
+
+
+def browser_env():
+    """The environment for the browser. Chromium keeps a socket under TMPDIR, and a long TMPDIR (a worktree path) makes
+    that socket path too long for the kernel: the browser then aborts. It therefore gets /tmp."""
+    return dict(os.environ, TMPDIR='/tmp')
 
 
 def browser():
@@ -258,7 +266,8 @@ def main(argv):
                '--force-device-scale-factor=%d' % SCALE, '--window-size=%d,%d' % (WIDTH, height),
                '--virtual-time-budget=2000', '--screenshot=%s' % os.path.abspath(out),
                'file://%s' % page]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180,
+                       env=browser_env())
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     print('wrote %s, %dx%d pixels (%s)' % (
