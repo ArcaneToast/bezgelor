@@ -117,10 +117,6 @@ defmodule BezgelorPortalWeb.DocsHTML do
   @doc "A state or status as a CSS key: \"in progress\" becomes \"in-progress\"."
   def roadmap_key(text), do: text |> String.downcase() |> String.replace(" ", "-")
 
-  @doc "The milestone the page opens on: the first of the focus list, else the first milestone."
-  def roadmap_default(%{focus: [id | _]}), do: id
-  def roadmap_default(%{milestones: [%{id: id} | _]}), do: id
-
   @doc "The tracks in display order, each with its milestones: `[{key, label, milestones}]`."
   def tracks(%{tracks: tracks, milestones: milestones}) do
     for {key, label} <- Enum.sort_by(tracks, fn {k, _} -> k != :pve end) do
@@ -164,8 +160,18 @@ defmodule BezgelorPortalWeb.DocsHTML do
   def share(%{total: 0}, _key), do: 0
   def share(%{total: t} = progress, key), do: round(Map.fetch!(progress, key) * 100 / t)
 
-  @doc "The counts line of a milestone: \"N validated, M simulated\". Simulated work is never called validated."
-  def counts_text(%{validated: v, simulated: s}), do: "#{v} validated, #{s} simulated"
+  @doc "Whether a poster chip is a level (its label is a number): levels get the compact chip."
+  def level_chip?(%{label: label}), do: String.match?(label, ~r/\A\d+\z/)
+
+  @doc "The state of a milestone's progress in words, for the progress bar's accessible name (no counts)."
+  def status_words(%{progress: %{total: t, validated: v, simulated: s, "in progress": p}}) do
+    cond do
+      t > 0 and v == t -> "validated"
+      t > 0 and v + s == t -> "simulated"
+      v + s + p > 0 -> "in progress"
+      true -> "not yet tested"
+    end
+  end
 
   # Index helpers: a series shows as one card (its first page) listing its parts.
   defp series_start?(page, pages), do: hd(series_parts(page, pages)).slug == page.slug

@@ -130,7 +130,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   """
   def nav do
     pages =
-      for {key, title} <- Pages.groups() do
+      for {key, title} <- Pages.groups(), key != :community do
         links =
           for p <- @pages_data, p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
 
@@ -142,7 +142,16 @@ defmodule BezgelorPortalWeb.CommunityDocs do
         {title, links}
       end
 
-    [{"Community", [{"Community home", "/community"}, {"Help for players", "/help"}]}] ++
+    community_links =
+      for p <- @pages_data,
+          p.group == :community,
+          p.nav,
+          do: {p.nav, "/community/docs/" <> p.slug}
+
+    [
+      {"Community",
+       [{"Community home", "/community"}, {"Help for players", "/help"}] ++ community_links}
+    ] ++
       pages
   end
 

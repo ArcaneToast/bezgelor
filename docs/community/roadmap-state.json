@@ -768,73 +768,579 @@
       "poster": [
         {
           "name": "Levels",
-          "validated": 13,
-          "simulated": 0,
-          "total": 15,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "1",
+              "title": "Level 1",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "2",
+              "title": "Level 2",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "3",
+              "title": "Level 3",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "4",
+              "title": "Level 4",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "5",
+              "title": "Level 5",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "6",
+              "title": "Level 6",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "7",
+              "title": "Level 7",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "8",
+              "title": "Level 8",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "9",
+              "title": "Level 9",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "10",
+              "title": "Level 10",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "11",
+              "title": "Level 11",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "12",
+              "title": "Level 12",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "13",
+              "title": "Level 13",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "14",
+              "title": "Level 14",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "15",
+              "title": "Level 15",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            }
+          ]
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
-          "validated": 12,
-          "simulated": 0,
-          "total": 12,
-          "state": "validated"
+          "state": "validated",
+          "items": [
+            {
+              "label": "Warrior, Exile",
+              "title": "Warrior, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Warrior, Dominion",
+              "title": "Warrior, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Engineer, Exile",
+              "title": "Engineer, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Engineer, Dominion",
+              "title": "Engineer, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Esper, Exile",
+              "title": "Esper, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Esper, Dominion",
+              "title": "Esper, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Medic, Exile",
+              "title": "Medic, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Medic, Dominion",
+              "title": "Medic, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Spellslinger, Exile",
+              "title": "Spellslinger, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Spellslinger, Dominion",
+              "title": "Spellslinger, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Stalker, Exile",
+              "title": "Stalker, Exile",
+              "state": "validated",
+              "link": "/community/docs/levelling-stalker"
+            },
+            {
+              "label": "Stalker, Dominion",
+              "title": "Stalker, Dominion",
+              "state": "validated",
+              "link": "/community/docs/levelling-stalker"
+            }
+          ]
         },
         {
           "name": "Confirming runs at level 15 (release bar, part 2)",
-          "validated": 11,
-          "simulated": 0,
-          "total": 12,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Warrior, Exile",
+              "title": "Warrior, Exile",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Warrior, Dominion",
+              "title": "Warrior, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Engineer, Exile",
+              "title": "Engineer, Exile",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Engineer, Dominion",
+              "title": "Engineer, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Esper, Exile",
+              "title": "Esper, Exile",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Esper, Dominion",
+              "title": "Esper, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Medic, Exile",
+              "title": "Medic, Exile",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Medic, Dominion",
+              "title": "Medic, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Spellslinger, Exile",
+              "title": "Spellslinger, Exile",
+              "state": "in progress",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Spellslinger, Dominion",
+              "title": "Spellslinger, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Stalker, Exile",
+              "title": "Stalker, Exile",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Stalker, Dominion",
+              "title": "Stalker, Dominion",
+              "state": "validated",
+              "link": "/community/docs/testing-status"
+            }
+          ]
         },
         {
           "name": "Release bar, parts 3 and 4",
-          "validated": 0,
-          "simulated": 0,
-          "total": 2,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "No blockers",
+              "title": "No blockers (part 3)",
+              "state": "in progress",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "label": "Manual play in the real client",
+              "title": "Manual play in the real client (part 4)",
+              "state": "in progress",
+              "link": "/community/docs/testing-status"
+            }
+          ]
         },
         {
           "name": "Zones",
-          "validated": 0,
-          "simulated": 0,
-          "total": 10,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Northern Wilds",
+              "title": "Northern Wilds",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Algoroc",
+              "title": "Algoroc",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Celestion",
+              "title": "Celestion",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Everstar Grove",
+              "title": "Everstar Grove",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Crimson Isle",
+              "title": "Crimson Isle",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Levian Bay",
+              "title": "Levian Bay",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Deradune",
+              "title": "Deradune",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Ellevar",
+              "title": "Ellevar",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Thayd",
+              "title": "Thayd",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Illium",
+              "title": "Illium",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            }
+          ]
         },
         {
           "name": "Dungeons, adventures and expeditions in range",
-          "validated": 0,
-          "simulated": 3,
-          "total": 4,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Protogames Academy",
+              "title": "Protogames Academy (dungeon, level 10)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "They Came from Fragment Zero!",
+              "title": "They Came from Fragment Zero! (expedition, level 6)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Outpost M-13",
+              "title": "Outpost M-13 (expedition, level 12 and up)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "The Hycrest Insurrection",
+              "title": "The Hycrest Insurrection (adventure, level 15, Exile)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Quests, combat and creatures",
-          "validated": 7,
-          "simulated": 0,
-          "total": 7,
-          "state": "validated"
+          "state": "validated",
+          "items": [
+            {
+              "label": "Quests",
+              "title": "Quests (objectives and rewards)",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Quest prerequisites",
+              "title": "Quest prerequisites",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Paths",
+              "title": "Paths",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Combat rules",
+              "title": "Combat rules (every class)",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Creature health and level",
+              "title": "Creature health and level",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Creature AI",
+              "title": "Creature AI",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Death and resurrection",
+              "title": "Death and resurrection",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            }
+          ]
         },
         {
           "name": "Items, economy and travel",
-          "validated": 6,
-          "simulated": 0,
-          "total": 6,
-          "state": "validated"
+          "state": "validated",
+          "items": [
+            {
+              "label": "Loot",
+              "title": "Loot",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Vendors and economy",
+              "title": "Vendors and economy",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Crafting and gathering",
+              "title": "Crafting and gathering",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Marketplace and storefront",
+              "title": "Marketplace and storefront",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Player-to-player trade",
+              "title": "Player-to-player trade",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Travel",
+              "title": "Travel",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            }
+          ]
         },
         {
           "name": "Groups, mounts and progression",
-          "validated": 10,
-          "simulated": 0,
-          "total": 10,
-          "state": "validated"
+          "state": "validated",
+          "items": [
+            {
+              "label": "Social, groups and guilds",
+              "title": "Social, groups and guilds",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Group finder",
+              "title": "Group finder",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Mounts",
+              "title": "Mounts",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Achievements",
+              "title": "Achievements",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Reputation",
+              "title": "Reputation",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Challenges",
+              "title": "Challenges",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Public events",
+              "title": "Public events",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Mail",
+              "title": "Mail",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Housing",
+              "title": "Housing",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Pets and costumes",
+              "title": "Pets and costumes",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            }
+          ]
         },
         {
           "name": "New player experience and tools",
-          "validated": 4,
-          "simulated": 0,
-          "total": 8,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "New player experience",
+              "title": "New player experience (Exile)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "In-game bug reporter",
+              "title": "In-game bug reporter (/c bug and the Field Kit)",
+              "state": "validated",
+              "link": "/help/reporting-bugs"
+            },
+            {
+              "label": "Levelling drills",
+              "title": "Levelling drills (single transitions and packs)",
+              "state": "validated",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "Linux client route",
+              "title": "Linux client route (Proton)",
+              "state": "in progress",
+              "link": "/community/docs/linux-client"
+            },
+            {
+              "label": "Steam Deck route",
+              "title": "Steam Deck route",
+              "state": "untested",
+              "link": "/community/docs/steam-deck"
+            },
+            {
+              "label": "macOS route",
+              "title": "macOS route",
+              "state": "untested",
+              "link": "/community/docs/macos"
+            },
+            {
+              "label": "Portal and Workshop docs",
+              "title": "Portal and Workshop docs",
+              "state": "validated",
+              "link": "/community/docs"
+            },
+            {
+              "label": "Published test reports",
+              "title": "Published test reports",
+              "state": "validated",
+              "link": "/community/docs/test-reports"
+            }
+          ]
         }
       ],
       "facts": [
@@ -1193,45 +1699,273 @@
       "poster": [
         {
           "name": "Levels",
-          "validated": 0,
-          "simulated": 0,
-          "total": 15,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "16",
+              "title": "Level 16",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "17",
+              "title": "Level 17",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "18",
+              "title": "Level 18",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "19",
+              "title": "Level 19",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "20",
+              "title": "Level 20",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "21",
+              "title": "Level 21",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "22",
+              "title": "Level 22",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "23",
+              "title": "Level 23",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "24",
+              "title": "Level 24",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "25",
+              "title": "Level 25",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "26",
+              "title": "Level 26",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "27",
+              "title": "Level 27",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "28",
+              "title": "Level 28",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "29",
+              "title": "Level 29",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "30",
+              "title": "Level 30",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            }
+          ]
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
-          "validated": 0,
-          "simulated": 0,
-          "total": 12,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Warrior, Exile",
+              "title": "Warrior, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Warrior, Dominion",
+              "title": "Warrior, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Engineer, Exile",
+              "title": "Engineer, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Engineer, Dominion",
+              "title": "Engineer, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Esper, Exile",
+              "title": "Esper, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Esper, Dominion",
+              "title": "Esper, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Medic, Exile",
+              "title": "Medic, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Medic, Dominion",
+              "title": "Medic, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Spellslinger, Exile",
+              "title": "Spellslinger, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Spellslinger, Dominion",
+              "title": "Spellslinger, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Stalker, Exile",
+              "title": "Stalker, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-stalker"
+            },
+            {
+              "label": "Stalker, Dominion",
+              "title": "Stalker, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-stalker"
+            }
+          ]
         },
         {
           "name": "Zones",
-          "validated": 0,
-          "simulated": 0,
-          "total": 3,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Galeras",
+              "title": "Galeras",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Auroria",
+              "title": "Auroria",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Whitevale",
+              "title": "Whitevale",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            }
+          ]
         },
         {
           "name": "Dungeons and adventures",
-          "validated": 0,
-          "simulated": 4,
-          "total": 4,
-          "state": "simulated"
+          "state": "simulated",
+          "items": [
+            {
+              "label": "Stormtalon's Lair",
+              "title": "Stormtalon's Lair (dungeon, level 20)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Ruins of Kel Voreth",
+              "title": "Ruins of Kel Voreth (dungeon, level 25)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "War of the Wilds",
+              "title": "War of the Wilds (adventure, level 25)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "The Siege of Tempest Refuge",
+              "title": "The Siege of Tempest Refuge (adventure, level 30)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Expeditions",
-          "validated": 0,
-          "simulated": 1,
-          "total": 3,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Infestation",
+              "title": "Infestation (expedition, level 19)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Evil from the Ether",
+              "title": "Evil from the Ether (expedition, level 20 to 26)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Rage Logic",
+              "title": "Rage Logic (expedition, level 27)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Classes and gear",
-          "validated": 0,
-          "simulated": 0,
-          "total": 2,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Class abilities for levels 16 to 30",
+              "title": "Class abilities for levels 16 to 30",
+              "state": "untested",
+              "link": null
+            },
+            {
+              "label": "Quest and gear audit, levels 16 to 20",
+              "title": "Quest and gear audit, levels 16 to 20",
+              "state": "untested",
+              "link": null
+            }
+          ]
         }
       ]
     },
@@ -1601,38 +2335,297 @@
       "poster": [
         {
           "name": "Levels",
-          "validated": 0,
-          "simulated": 0,
-          "total": 20,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "31",
+              "title": "Level 31",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "32",
+              "title": "Level 32",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "33",
+              "title": "Level 33",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "34",
+              "title": "Level 34",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "35",
+              "title": "Level 35",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "36",
+              "title": "Level 36",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "37",
+              "title": "Level 37",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "38",
+              "title": "Level 38",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "39",
+              "title": "Level 39",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "40",
+              "title": "Level 40",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "41",
+              "title": "Level 41",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "42",
+              "title": "Level 42",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "43",
+              "title": "Level 43",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "44",
+              "title": "Level 44",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "45",
+              "title": "Level 45",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "46",
+              "title": "Level 46",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "47",
+              "title": "Level 47",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "48",
+              "title": "Level 48",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "49",
+              "title": "Level 49",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "label": "50",
+              "title": "Level 50",
+              "state": "untested",
+              "link": "/community/docs/levelling"
+            }
+          ]
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
-          "validated": 0,
-          "simulated": 0,
-          "total": 12,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Warrior, Exile",
+              "title": "Warrior, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Warrior, Dominion",
+              "title": "Warrior, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-warrior"
+            },
+            {
+              "label": "Engineer, Exile",
+              "title": "Engineer, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Engineer, Dominion",
+              "title": "Engineer, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-engineer"
+            },
+            {
+              "label": "Esper, Exile",
+              "title": "Esper, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Esper, Dominion",
+              "title": "Esper, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-esper"
+            },
+            {
+              "label": "Medic, Exile",
+              "title": "Medic, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Medic, Dominion",
+              "title": "Medic, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-medic"
+            },
+            {
+              "label": "Spellslinger, Exile",
+              "title": "Spellslinger, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Spellslinger, Dominion",
+              "title": "Spellslinger, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-spellslinger"
+            },
+            {
+              "label": "Stalker, Exile",
+              "title": "Stalker, Exile",
+              "state": "untested",
+              "link": "/community/docs/levelling-stalker"
+            },
+            {
+              "label": "Stalker, Dominion",
+              "title": "Stalker, Dominion",
+              "state": "untested",
+              "link": "/community/docs/levelling-stalker"
+            }
+          ]
         },
         {
           "name": "Zones",
-          "validated": 0,
-          "simulated": 0,
-          "total": 4,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Wilderrun",
+              "title": "Wilderrun",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Malgrave",
+              "title": "Malgrave",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Grimvault",
+              "title": "Grimvault",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Farside",
+              "title": "Farside",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            }
+          ]
         },
         {
           "name": "Dungeons, adventures and expeditions",
-          "validated": 0,
-          "simulated": 4,
-          "total": 7,
-          "state": "in progress"
+          "state": "in progress",
+          "items": [
+            {
+              "label": "Space Madness",
+              "title": "Space Madness (expedition, level 31)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Deep Space Exploration",
+              "title": "Deep Space Exploration (expedition, level 33)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "The Gauntlet",
+              "title": "The Gauntlet (expedition, level 41)",
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Skullcano",
+              "title": "Skullcano (dungeon, level 35)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Sanctuary of the Swordmaiden",
+              "title": "Sanctuary of the Swordmaiden (dungeon, level 40)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Crimelords of Whitevale",
+              "title": "Crimelords of Whitevale (adventure, level 40)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "The Malgrave Trail",
+              "title": "The Malgrave Trail (adventure, level 45)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Classes and gear",
-          "validated": 0,
-          "simulated": 0,
-          "total": 1,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Class abilities, AMP and tier caps, levels 31 to 50",
+              "title": "Class abilities, AMP and tier caps, levels 31 to 50",
+              "state": "untested",
+              "link": null
+            }
+          ]
         }
       ]
     },
@@ -1862,38 +2855,177 @@
       "poster": [
         {
           "name": "Zones",
-          "validated": 0,
-          "simulated": 0,
-          "total": 4,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Northern Wastes",
+              "title": "Northern Wastes",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Crimson Badlands",
+              "title": "Crimson Badlands",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Star-Comm Basin",
+              "title": "Star-Comm Basin",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            },
+            {
+              "label": "Arcterra",
+              "title": "Arcterra",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map#zone-ratings"
+            }
+          ]
         },
         {
           "name": "Dungeons and adventures",
-          "validated": 0,
-          "simulated": 2,
-          "total": 2,
-          "state": "simulated"
+          "state": "simulated",
+          "items": [
+            {
+              "label": "Ultimate Protogames",
+              "title": "Ultimate Protogames (dungeon, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "The Bay of Betrayal",
+              "title": "The Bay of Betrayal (adventure, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Raids",
-          "validated": 0,
-          "simulated": 4,
-          "total": 4,
-          "state": "simulated"
+          "state": "simulated",
+          "items": [
+            {
+              "label": "Datascape",
+              "title": "Datascape (raid, level 50, 20 players)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Genetic Archives",
+              "title": "Genetic Archives (raid, level 50, 20 players)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Redmoon Terror",
+              "title": "Redmoon Terror (raid, level 50, 20 players)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Initialization Core Y-83",
+              "title": "Initialization Core Y-83 (raid, level 50, 20 players)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "World bosses",
-          "validated": 0,
-          "simulated": 13,
-          "total": 13,
-          "state": "simulated"
+          "state": "simulated",
+          "items": [
+            {
+              "label": "Metal Maw",
+              "title": "Metal Maw (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Metal Maw Prime",
+              "title": "Metal Maw Prime (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Scorchwing",
+              "title": "Scorchwing (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Dreamspore",
+              "title": "Dreamspore (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Gargantua",
+              "title": "Gargantua (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Grendelus the Guardian",
+              "title": "Grendelus the Guardian (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "King Honeygrave",
+              "title": "King Honeygrave (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Mechathorn",
+              "title": "Mechathorn (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "King Plush",
+              "title": "King Plush (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Zoetic",
+              "title": "Zoetic (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Tower-Engineer Renhakul",
+              "title": "Tower-Engineer Renhakul (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Sulak the Xenophage",
+              "title": "Sulak the Xenophage (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            },
+            {
+              "label": "Kraggar the Earth-Render",
+              "title": "Kraggar the Earth-Render (world boss, level 50)",
+              "state": "simulated",
+              "link": "/community/docs/fidelity-map#instances"
+            }
+          ]
         },
         {
           "name": "Classes and gear",
-          "validated": 0,
-          "simulated": 0,
-          "total": 1,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Level 50 gear and attunement",
+              "title": "Level 50 gear and attunement",
+              "state": "untested",
+              "link": null
+            }
+          ]
         }
       ]
     },
@@ -1977,17 +3109,45 @@
       "poster": [
         {
           "name": "Matches",
-          "validated": 3,
-          "simulated": 0,
-          "total": 3,
-          "state": "validated"
+          "state": "validated",
+          "items": [
+            {
+              "label": "Duels",
+              "title": "Duels",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Battlegrounds",
+              "title": "Battlegrounds",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "label": "Arenas",
+              "title": "Arenas",
+              "state": "validated",
+              "link": "/community/docs/fidelity-map"
+            }
+          ]
         },
         {
           "name": "Open items",
-          "validated": 0,
-          "simulated": 0,
-          "total": 2,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Full teams through the queue, headless",
+              "title": "Full teams through the queue, headless",
+              "state": "untested",
+              "link": null
+            },
+            {
+              "label": "Balance, class matchups and feel",
+              "title": "Balance, class matchups and feel",
+              "state": "untested",
+              "link": null
+            }
+          ]
         }
       ]
     },
@@ -2046,10 +3206,27 @@
       "poster": [
         {
           "name": "Rated play",
-          "validated": 0,
-          "simulated": 0,
-          "total": 3,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Arena teams and ratings",
+              "title": "Arena teams and ratings",
+              "state": "untested",
+              "link": null
+            },
+            {
+              "label": "The second arena",
+              "title": "The second arena",
+              "state": "untested",
+              "link": null
+            },
+            {
+              "label": "Seasons",
+              "title": "Seasons",
+              "state": "untested",
+              "link": null
+            }
+          ]
         }
       ]
     },
@@ -2098,10 +3275,15 @@
       "poster": [
         {
           "name": "Warplots",
-          "validated": 0,
-          "simulated": 0,
-          "total": 1,
-          "state": "untested"
+          "state": "untested",
+          "items": [
+            {
+              "label": "Warplots",
+              "title": "Warplots",
+              "state": "untested",
+              "link": "/community/docs/fidelity-map"
+            }
+          ]
         }
       ]
     }

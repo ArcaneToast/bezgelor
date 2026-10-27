@@ -11,6 +11,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
   # `series` get "previous / next" links in the order they are listed.
 
   @groups [
+    {:community, "Community"},
     {:testing, "How we test"},
     {:built, "How Bezgelor works"},
     {:fidelity, "How close to WildStar"},
@@ -29,7 +30,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
     %{
       slug: "roadmap",
       file: "roadmap.md",
-      group: :testing,
+      group: :community,
       nav: "Roadmap",
       summary:
         "What has been validated, what is being tested now and what comes next: the milestones of levels 1 to 30 and beyond, PvP in parallel, and how the states are derived from the test reports."

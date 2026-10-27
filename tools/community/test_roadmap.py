@@ -112,6 +112,22 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(rm.main(['roadmap.py', '--preview-reached']), 2)
 
 
+class PosterChipTests(unittest.TestCase):
+    def test_a_level_chip_is_its_number(self):
+        self.assertEqual(rm.short_label('Level 3'), '3')
+
+    def test_a_name_drops_its_kind_and_level_note(self):
+        self.assertEqual(rm.short_label('Protogames Academy (dungeon, level 10)'), 'Protogames Academy')
+        self.assertEqual(rm.short_label('Gargantua'), 'Gargantua')
+
+    def test_every_item_is_a_chip_with_its_state(self):
+        comps = [{'name': 'Zones', 'items': [rm.item('Algoroc', rm.VALIDATED, link='/x'), rm.item('Galeras', rm.UNTESTED)]}]
+        row = rm.poster_rows(comps)[0]
+        self.assertEqual([c['label'] for c in row['items']], ['Algoroc', 'Galeras'])
+        self.assertEqual(row['items'][0]['link'], '/x')
+        self.assertEqual(row['items'][1]['state'], rm.UNTESTED)
+
+
 class SimulatedTests(unittest.TestCase):
     """Simulation evidence (headless group tests, encounter simulations with bots) is not play evidence."""
 

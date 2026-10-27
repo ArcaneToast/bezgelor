@@ -185,6 +185,37 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
 
     assert conn |> get("/community/docs") |> html_response(200) =~ "/community/docs/roadmap"
+
+    # The poster is the page: it comes before the detail panels, which open on click (JavaScript) and are
+    # anchored sections without it.
+    {poster_at, _} = :binary.match(html, ~s(id="rm-poster"))
+    {details_at, _} = :binary.match(html, ~s(id="rm-details"))
+    assert poster_at < details_at
+    refute html =~ ~s(class="rm-timeline")
+    assert html =~ "Close details"
+
+    # The poster shows the work, not the counting: every item is a chip with its state icon, and no page text
+    # counts validated or simulated items.
+    assert html =~ "rm-chip-level"
+    assert html =~ "Algoroc"
+    assert html =~ "Protogames Academy"
+    refute Regex.match?(~r/\d+ (validated|simulated)\b/, html)
+
+    # The Roadmap is in the Community group of the Workshop, so the breadcrumb says Community.
+    assert html =~ ~s(href="/community/docs#community")
+    refute html =~ ~s(>How we test</a>)
+  end
+
+  test "the roadmap is in the Community menu and on the community landing above how the server works",
+       %{conn: conn} do
+    assert conn |> get("/") |> html_response(200) =~
+             ~s(href="/community/docs/roadmap" class="nav-dropdown-link">Roadmap</a>)
+
+    landing = conn |> get("/community") |> html_response(200)
+    {roadmap_at, _} = :binary.match(landing, ~s(href="/community/docs/roadmap"))
+    {architecture_at, _} = :binary.match(landing, ~s(id="architecture"))
+    assert roadmap_at < architecture_at
+    assert landing =~ "Where Bezgelor is going"
   end
 
   test "the coverage matrix page renders, and it and the objective lint are current", %{

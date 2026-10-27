@@ -325,14 +325,26 @@ def row_state(items):
     return UNTESTED
 
 
+def short_label(title):
+    """A chip's label: a level is its number ('Level 3' is '3'); a name drops its trailing kind and level note
+    ('Protogames Academy (dungeon, level 10)' is 'Protogames Academy')."""
+    m = re.match(r'^Level (\d+)$', title)
+    if m:
+        return m.group(1)
+    return re.sub(r'\s*\([^()]*\)\s*$', '', title)
+
+
 def poster_rows(components):
-    """One check row per checklist component for the poster: `{name, validated, simulated, total, state}`."""
+    """One group per checklist component for the poster: its name, its row state, and every item as a chip
+    `{label, title, state, link}` (the link is the item's evidence, if it has one)."""
     rows = []
     for comp in components:
         items = comp['items']
-        rows.append({'name': comp['name'], 'validated': sum(1 for it in items if it['state'] == VALIDATED),
-                     'simulated': sum(1 for it in items if it['state'] == SIMULATED), 'total': len(items),
-                     'state': row_state(items)})
+        rows.append({
+            'name': comp['name'], 'state': row_state(items),
+            'items': [{'label': short_label(it['title']), 'title': it['title'], 'state': it['state'],
+                       'link': it.get('link')} for it in items],
+        })
     return rows
 
 
