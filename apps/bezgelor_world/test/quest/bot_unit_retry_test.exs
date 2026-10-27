@@ -160,3 +160,24 @@ defmodule BezgelorWorld.DayOne.PressTraceTest do
     assert line =~ "distance ?"
   end
 end
+
+defmodule BezgelorWorld.DayOne.PressReachTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.DayOne.Bot
+
+  # A press at a fight's target is made only within reach; out of reach the bot chases (4987: the
+  # Augmentor fights began 40 to 110 m off and every press of them was made out of range).
+  test "a target beside the bot is pressed" do
+    assert Bot.press_ready?({0.0, 0.0, 0.0}, {2.5, 0.0, 0.0})
+  end
+
+  test "the reach boundary counts as in reach" do
+    assert Bot.press_ready?({0.0, 0.0, 0.0}, {5.0, 0.0, 0.0})
+    refute Bot.press_ready?({0.0, 0.0, 0.0}, {5.1, 0.0, 0.0})
+  end
+
+  test "a target 107 m off is chased, not pressed" do
+    refute Bot.press_ready?({0.0, 0.0, 0.0}, {0.0, 0.0, 107.0})
+  end
+end

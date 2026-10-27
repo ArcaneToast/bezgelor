@@ -4210,6 +4210,13 @@ defmodule BezgelorWorld.DayOne.Bot do
     seen = Process.get(:day_one_fight_seen, %{})
     now = now_ms()
 
+    # Out of reach the bot is still closing on the target (a chase; the walk to it is not a fight that
+    # did nothing): the clock stands still, and the fight's own budget bounds the chase.
+    with false <- press_ready?(s.position, c.entity.position),
+         {health, _} <- Process.get(:day_one_fight_hp) do
+      Process.put(:day_one_fight_hp, {health, now})
+    end
+
     recharging? =
       Enum.any?(slotted(s), fn {i, kind} -> kind == :interrupt and Map.get(s.ready_at, i, now) > now end)
 
@@ -4431,16 +4438,38 @@ defmodule BezgelorWorld.DayOne.Bot do
             do: move_to(s, near(target, s.position, 2.5), target),
             else: s
 
-        if Knowledge.distance(s.position, target) > @fight_reach,
-          do: Process.put(:day_one_fight_out_at, now_ms())
+        # The walk takes seconds, and a patrolling target keeps moving meanwhile: the press is judged
+        # on where it stands now, not where the walk began (Site 14 Augmentor 21534, 4987: a target
+        # 105 m off at its fight's start, pressed at from where it had walked away).
+        target = creature_position(s, guid, target)
 
-        s = if v2?(s), do: face_target(s, target), else: s
-        mark = s.pkt_seq
-        seq = s.seq
-        s = rotation_cast(s, guid, n)
-        {s, _} = pump(s, 250)
-        s = note_press(s, guid, mark, seq)
-        fight_loop(s, guid, deadline, n + 1, until)
+        if press_ready?(s.position, target) do
+          s = if v2?(s), do: face_target(s, target), else: s
+          mark = s.pkt_seq
+          seq = s.seq
+          s = rotation_cast(s, guid, n)
+          {s, _} = pump(s, 250)
+          s = note_press(s, guid, mark, seq)
+          fight_loop(s, guid, deadline, n + 1, until)
+        else
+          # Out of reach: no press (it could not hit), the next pass walks to the target's current place.
+          Process.put(:day_one_fight_out_at, now_ms())
+          {s, _} = pump(s, 250)
+          fight_loop(s, guid, deadline, n + 1, until)
+        end
+    end
+  end
+
+  @doc false
+  # Whether a fight's target is near enough for a press to reach it: a press at a target out of reach
+  # is a press that cannot hit (the server refuses or hits nothing), so the bot chases instead.
+  def press_ready?(from, target), do: Knowledge.distance(from, target) <= @fight_reach
+
+  # Where the fight's target stands now in the bot's record (it moves while the bot walks), else `default`.
+  defp creature_position(s, guid, default) do
+    case creature(s, guid) do
+      %{entity: %{position: p}} when is_tuple(p) -> p
+      _ -> default
     end
   end
 
