@@ -4052,7 +4052,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     # The last time the target stood out of reach (`fight_outcome/4`): out until the loop sees it near.
     Process.put(:day_one_fight_out_at, now_ms())
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
+    Process.put(:day_one_fight_presses, 0)
+    Process.delete(:day_one_press)
+    s = trace(s, fight_edge_line("fight start", s, c0))
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
+    s = flush_press(s, guid)
+    s = trace(s, fight_edge_line("fight end", s, creature(s, guid)))
     secs = div(now_ms() - started, 1000)
     s = %{s | report: Report.count(s.report, :fight_seconds, secs)}
 
@@ -4399,9 +4404,88 @@ defmodule BezgelorWorld.DayOne.Bot do
           do: Process.put(:day_one_fight_out_at, now_ms())
 
         s = if v2?(s), do: face_target(s, target), else: s
+        mark = s.pkt_seq
+        seq = s.seq
         s = rotation_cast(s, guid, n)
         {s, _} = pump(s, 250)
+        s = note_press(s, guid, mark, seq)
         fight_loop(s, guid, deadline, n + 1, until)
+    end
+  end
+
+  # DAY_ONE_TRACE, per press of a fight (the first @press_trace_max of each): the target's ai state and
+  # evading?, its distance, the spell4 the press started and whether the ServerSpellGo of that press
+  # listed the target as a hit. A press's line is written when the next press (or the fight's end)
+  # comes, so the go packets that arrive after its 250 ms pump still count. Trace only.
+  @press_trace_max 20
+
+  defp note_press(s, guid, mark, seq) do
+    s = flush_press(s, guid)
+    presses = Process.get(:day_one_fight_presses, 0)
+
+    if s.seq != seq and presses < @press_trace_max do
+      c = creature(s, guid)
+      Process.put(:day_one_fight_presses, presses + 1)
+
+      Process.put(:day_one_press, %{
+        n: presses + 1,
+        mark: mark,
+        seq: seq,
+        guid: guid,
+        ai_state: c && c.ai && Map.get(c.ai, :state),
+        distance: c && round1(Knowledge.distance(s.position, c.entity.position))
+      })
+    end
+
+    s
+  end
+
+  defp flush_press(s, guid) do
+    case Process.delete(:day_one_press) do
+      nil ->
+        s
+
+      p ->
+        packets =
+          s.recent
+          |> Enum.filter(fn {n, _op, _data} -> n > p.mark end)
+          |> Enum.reverse()
+          |> Enum.map(fn {_n, op, data} -> {op, data} end)
+
+        t = cast_trace_of(packets, s.guid, p.seq)
+
+        trace(
+          s,
+          press_trace(%{
+            n: p.n,
+            ai_state: p.ai_state,
+            distance: p.distance,
+            spell4: List.first(t.spells),
+            hit?: guid in t.hits
+          })
+        )
+    end
+  end
+
+  @doc false
+  # The line for one press (`n` is its number in the fight, `ai_state` the target's at the press).
+  def press_trace(%{n: n, ai_state: state, distance: distance, spell4: spell4, hit?: hit?}) do
+    "fight press #{n}: ai #{inspect(state)}, evading? #{state == :evade}, distance #{distance || "?"}, " <>
+      "spell4 #{spell4 || "none"}, hit #{hit?}"
+  end
+
+  defp round1(d), do: Float.round(d * 1.0, 1)
+
+  # Where the target stood at a fight's start or end, and where the bot stood then.
+  defp fight_edge_line(label, s, c) do
+    case c do
+      %{entity: e} = unit ->
+        "#{label}: target #{e.creature_id} guid #{e.guid} at #{inspect(round_pos(e.position))} " <>
+          "ai #{inspect(unit.ai && Map.get(unit.ai, :state))}, distance #{round1(Knowledge.distance(s.position, e.position))}; " <>
+          "we at #{inspect(round_pos(s.position))}"
+
+      _ ->
+        "#{label}: target gone; we at #{inspect(round_pos(s.position))}"
     end
   end
 

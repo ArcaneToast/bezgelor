@@ -134,3 +134,29 @@ defmodule BezgelorWorld.DayOne.UnitRetryTest do
     end
   end
 end
+
+defmodule BezgelorWorld.DayOne.PressTraceTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.DayOne.Bot
+
+  # The per-press line of a fight (DAY_ONE_TRACE): the state the target was in, whether it was
+  # evading, how far it stood and whether the press hit it, for the 4987 "Site 14 Augmentor" fights.
+  test "a press that hit a patrolling target, 2.4 m away" do
+    line = Bot.press_trace(%{n: 1, ai_state: :patrol, distance: 2.4, spell4: 7267, hit?: true})
+
+    assert line == "fight press 1: ai :patrol, evading? false, distance 2.4, spell4 7267, hit true"
+  end
+
+  test "a press at an evading target that nothing hit" do
+    line = Bot.press_trace(%{n: 3, ai_state: :evade, distance: 49.0, spell4: nil, hit?: false})
+
+    assert line == "fight press 3: ai :evade, evading? true, distance 49.0, spell4 none, hit false"
+  end
+
+  test "a press with no target left has no distance" do
+    line = Bot.press_trace(%{n: 2, ai_state: nil, distance: nil, spell4: 5960, hit?: false})
+
+    assert line =~ "distance ?"
+  end
+end
