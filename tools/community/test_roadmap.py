@@ -22,12 +22,11 @@ class LevelTokenTests(unittest.TestCase):
 
 
 class StateRuleTests(unittest.TestCase):
-    def test_zones_and_instances_need_complete(self):
-        for kind in ('zone', 'instance'):
-            rules = rm.STATE_RULES[kind]
-            self.assertEqual(rules['0'], rm.UNTESTED)
-            self.assertEqual(rules['1+'], rm.PROGRESS)
-            self.assertEqual(rules['2'], rm.VALIDATED)
+    def test_zones_need_complete_to_be_validated(self):
+        rules = rm.STATE_RULES['zone']
+        self.assertEqual(rules['0'], rm.UNTESTED)
+        self.assertEqual(rules['1+'], rm.PROGRESS)
+        self.assertEqual(rules['2'], rm.VALIDATED)
 
     def test_systems_count_working_as_validated(self):
         self.assertEqual(rm.STATE_RULES['system']['1'], rm.VALIDATED)
@@ -111,6 +110,31 @@ class ReleaseGateTests(unittest.TestCase):
 
     def test_preview_needs_an_output_file(self):
         self.assertEqual(rm.main(['roadmap.py', '--preview-reached']), 2)
+
+
+class SimulatedTests(unittest.TestCase):
+    """Simulation evidence (headless group tests, encounter simulations with bots) is not play evidence."""
+
+    def test_an_instance_at_complete_is_simulated_not_validated(self):
+        self.assertEqual(rm.STATE_RULES['instance']['2'], rm.SIMULATED)
+        self.assertEqual(rm.STATE_RULES['instance']['3'], rm.SIMULATED)
+        self.assertEqual(rm.STATE_RULES['instance']['1'], rm.PROGRESS)
+
+    def test_a_zone_with_quests_played_stays_validated(self):
+        self.assertEqual(rm.STATE_RULES['zone']['2'], rm.VALIDATED)
+
+    def test_a_real_instance_row_comes_out_simulated(self):
+        it = rm.Derive().instance('stormtalons-lair')
+        self.assertEqual(it['state'], rm.SIMULATED)
+        self.assertEqual(it['state_label'], 'Simulated')
+
+    def test_row_state_mixes_validated_and_simulated(self):
+        v, s, u = rm.item('a', rm.VALIDATED), rm.item('b', rm.SIMULATED), rm.item('c', rm.UNTESTED)
+        self.assertEqual(rm.row_state([v, v]), rm.VALIDATED)
+        self.assertEqual(rm.row_state([v, s]), rm.SIMULATED)
+        self.assertEqual(rm.row_state([s, s]), rm.SIMULATED)
+        self.assertEqual(rm.row_state([v, s, u]), rm.PROGRESS)
+        self.assertEqual(rm.row_state([u]), rm.UNTESTED)
 
 
 class CommittedSourceTests(unittest.TestCase):

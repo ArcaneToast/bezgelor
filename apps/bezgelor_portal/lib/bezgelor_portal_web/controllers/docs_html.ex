@@ -160,6 +160,13 @@ defmodule BezgelorPortalWeb.DocsHTML do
   def percent(%{validated: _, total: 0}), do: 0
   def percent(%{validated: v, total: t}), do: round(v * 100 / t)
 
+  @doc "A count of a milestone's progress as a share of its checklist, as a whole number (0 without items)."
+  def share(%{total: 0}, _key), do: 0
+  def share(%{total: t} = progress, key), do: round(Map.fetch!(progress, key) * 100 / t)
+
+  @doc "The counts line of a milestone: \"N validated, M simulated\". Simulated work is never called validated."
+  def counts_text(%{validated: v, simulated: s}), do: "#{v} validated, #{s} simulated"
+
   # Index helpers: a series shows as one card (its first page) listing its parts.
   defp series_start?(page, pages), do: hd(series_parts(page, pages)).slug == page.slug
   defp series_parts(page, pages), do: Enum.filter(pages, &(&1.series == page.series))

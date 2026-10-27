@@ -52,7 +52,8 @@
       "progress": {
         "untested": 4,
         "in progress": 16,
-        "validated": 66,
+        "simulated": 3,
+        "validated": 63,
         "total": 86
       },
       "components": [
@@ -466,16 +467,16 @@
           "items": [
             {
               "title": "Protogames Academy (dungeon, level 10)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "They Came from Fragment Zero! (expedition, level 6)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -487,9 +488,9 @@
             },
             {
               "title": "The Hycrest Insurrection (adventure, level 15, Exile)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -768,60 +769,70 @@
         {
           "name": "Levels",
           "validated": 13,
+          "simulated": 0,
           "total": 15,
           "state": "in progress"
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
           "validated": 12,
+          "simulated": 0,
           "total": 12,
           "state": "validated"
         },
         {
           "name": "Confirming runs at level 15 (release bar, part 2)",
           "validated": 11,
+          "simulated": 0,
           "total": 12,
           "state": "in progress"
         },
         {
           "name": "Release bar, parts 3 and 4",
           "validated": 0,
+          "simulated": 0,
           "total": 2,
           "state": "in progress"
         },
         {
           "name": "Zones",
           "validated": 0,
+          "simulated": 0,
           "total": 10,
           "state": "in progress"
         },
         {
           "name": "Dungeons, adventures and expeditions in range",
-          "validated": 3,
+          "validated": 0,
+          "simulated": 3,
           "total": 4,
           "state": "in progress"
         },
         {
           "name": "Quests, combat and creatures",
           "validated": 7,
+          "simulated": 0,
           "total": 7,
           "state": "validated"
         },
         {
           "name": "Items, economy and travel",
           "validated": 6,
+          "simulated": 0,
           "total": 6,
           "state": "validated"
         },
         {
           "name": "Groups, mounts and progression",
           "validated": 10,
+          "simulated": 0,
           "total": 10,
           "state": "validated"
         },
         {
           "name": "New player experience and tools",
           "validated": 4,
+          "simulated": 0,
           "total": 8,
           "state": "in progress"
         }
@@ -867,7 +878,8 @@
       "progress": {
         "untested": 29,
         "in progress": 5,
-        "validated": 5,
+        "simulated": 5,
+        "validated": 0,
         "total": 39
       },
       "components": [
@@ -1101,30 +1113,30 @@
           "items": [
             {
               "title": "Stormtalon's Lair (dungeon, level 20)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 3 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "War of the Wilds (adventure, level 25)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Siege of Tempest Refuge (adventure, level 30)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1134,9 +1146,9 @@
           "items": [
             {
               "title": "Infestation (expedition, level 19)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
@@ -1182,36 +1194,42 @@
         {
           "name": "Levels",
           "validated": 0,
+          "simulated": 0,
           "total": 15,
           "state": "untested"
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
           "validated": 0,
+          "simulated": 0,
           "total": 12,
           "state": "untested"
         },
         {
           "name": "Zones",
           "validated": 0,
+          "simulated": 0,
           "total": 3,
           "state": "in progress"
         },
         {
           "name": "Dungeons and adventures",
-          "validated": 4,
+          "validated": 0,
+          "simulated": 4,
           "total": 4,
-          "state": "validated"
+          "state": "simulated"
         },
         {
           "name": "Expeditions",
-          "validated": 1,
+          "validated": 0,
+          "simulated": 1,
           "total": 3,
           "state": "in progress"
         },
         {
           "name": "Classes and gear",
           "validated": 0,
+          "simulated": 0,
           "total": 2,
           "state": "untested"
         }
@@ -1237,7 +1255,8 @@
       "progress": {
         "untested": 34,
         "in progress": 6,
-        "validated": 4,
+        "simulated": 4,
+        "validated": 0,
         "total": 44
       },
       "components": [
@@ -1534,30 +1553,30 @@
             },
             {
               "title": "Skullcano (dungeon, level 35)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Sanctuary of the Swordmaiden (dungeon, level 40)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Crimelords of Whitevale (adventure, level 40)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Malgrave Trail (adventure, level 45)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1583,30 +1602,35 @@
         {
           "name": "Levels",
           "validated": 0,
+          "simulated": 0,
           "total": 20,
           "state": "untested"
         },
         {
           "name": "Levelling lanes (6 classes on 2 factions)",
           "validated": 0,
+          "simulated": 0,
           "total": 12,
           "state": "untested"
         },
         {
           "name": "Zones",
           "validated": 0,
+          "simulated": 0,
           "total": 4,
           "state": "in progress"
         },
         {
           "name": "Dungeons, adventures and expeditions",
-          "validated": 4,
+          "validated": 0,
+          "simulated": 4,
           "total": 7,
           "state": "in progress"
         },
         {
           "name": "Classes and gear",
           "validated": 0,
+          "simulated": 0,
           "total": 1,
           "state": "untested"
         }
@@ -1632,7 +1656,8 @@
       "progress": {
         "untested": 5,
         "in progress": 0,
-        "validated": 19,
+        "simulated": 19,
+        "validated": 0,
         "total": 24
       },
       "components": [
@@ -1674,16 +1699,16 @@
           "items": [
             {
               "title": "Ultimate Protogames (dungeon, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Bay of Betrayal (adventure, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1693,30 +1718,30 @@
           "items": [
             {
               "title": "Datascape (raid, level 50, 20 players)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Genetic Archives (raid, level 50, 20 players)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Redmoon Terror (raid, level 50, 20 players)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Initialization Core Y-83 (raid, level 50, 20 players)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 3 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1726,93 +1751,93 @@
           "items": [
             {
               "title": "Metal Maw (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Metal Maw Prime (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Scorchwing (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Dreamspore (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Gargantua (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Grendelus the Guardian (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "King Honeygrave (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Mechathorn (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "King Plush (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Zoetic (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Tower-Engineer Renhakul (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Sulak the Xenophage (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 2 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Kraggar the Earth-Render (world boss, level 50)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity level 3 on the instance page.",
+              "state": "simulated",
+              "state_label": "Simulated",
+              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1838,30 +1863,35 @@
         {
           "name": "Zones",
           "validated": 0,
+          "simulated": 0,
           "total": 4,
           "state": "untested"
         },
         {
           "name": "Dungeons and adventures",
-          "validated": 2,
+          "validated": 0,
+          "simulated": 2,
           "total": 2,
-          "state": "validated"
+          "state": "simulated"
         },
         {
           "name": "Raids",
-          "validated": 4,
+          "validated": 0,
+          "simulated": 4,
           "total": 4,
-          "state": "validated"
+          "state": "simulated"
         },
         {
           "name": "World bosses",
-          "validated": 13,
+          "validated": 0,
+          "simulated": 13,
           "total": 13,
-          "state": "validated"
+          "state": "simulated"
         },
         {
           "name": "Classes and gear",
           "validated": 0,
+          "simulated": 0,
           "total": 1,
           "state": "untested"
         }
@@ -1887,6 +1917,7 @@
       "progress": {
         "untested": 2,
         "in progress": 0,
+        "simulated": 0,
         "validated": 3,
         "total": 5
       },
@@ -1947,12 +1978,14 @@
         {
           "name": "Matches",
           "validated": 3,
+          "simulated": 0,
           "total": 3,
           "state": "validated"
         },
         {
           "name": "Open items",
           "validated": 0,
+          "simulated": 0,
           "total": 2,
           "state": "untested"
         }
@@ -1976,6 +2009,7 @@
       "progress": {
         "untested": 3,
         "in progress": 0,
+        "simulated": 0,
         "validated": 0,
         "total": 3
       },
@@ -2013,6 +2047,7 @@
         {
           "name": "Rated play",
           "validated": 0,
+          "simulated": 0,
           "total": 3,
           "state": "untested"
         }
@@ -2036,6 +2071,7 @@
       "progress": {
         "untested": 1,
         "in progress": 0,
+        "simulated": 0,
         "validated": 0,
         "total": 1
       },
@@ -2063,6 +2099,7 @@
         {
           "name": "Warplots",
           "validated": 0,
+          "simulated": 0,
           "total": 1,
           "state": "untested"
         }

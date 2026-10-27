@@ -38,8 +38,12 @@ html,body{margin:0;background:#0a0a1a;color:#d9dce6;font-family:system-ui,-apple
              radial-gradient(55%% 50%% at 0%% 100%%,rgba(255,0,170,.12),transparent 70%%),
              linear-gradient(180deg,#0e0e24,#0a0a1a)}
 .head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.poster{padding-top:18px!important}
+.band{margin:10px 0 8px!important}
+.lane{margin-top:8px!important;padding-top:6px!important}
+.note{margin-top:4px!important}
 .kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:#00f0ff}
-.title{margin:2px 0 0;font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#fff}
+.title{margin:2px 0 0;font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.05;color:#fff}
 .sub{margin:0;max-width:330px;font-size:13px;line-height:1.45;color:rgba(255,255,255,.66)}
 .band{display:flex;gap:10px;margin:14px 0 10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
 .band div{flex:var(--w) 1 0;text-align:center;font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
@@ -47,14 +51,14 @@ html,body{margin:0;background:#0a0a1a;color:#d9dce6;font-family:system-ui,-apple
 .col{flex:var(--w) 1 0;min-width:0;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;
   border:1px solid color-mix(in srgb,var(--c) 50%%,transparent);background:color-mix(in srgb,var(--c) 9%%,rgba(255,255,255,.03))}
 .col.later{opacity:.66}
-.colhead{padding:10px 10px 9px;text-align:center;background:color-mix(in srgb,var(--c) 26%%,transparent)}
+.colhead{padding:7px 10px 6px;text-align:center;background:color-mix(in srgb,var(--c) 26%%,transparent)}
 .stage{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
 .ctitle{margin-top:3px;font-size:16px;font-weight:800;color:#fff;line-height:1.2}
 .cband{margin-top:2px;font-size:11px;font-weight:700;color:rgba(255,255,255,.66)}
-.hero{height:40px;display:grid;place-items:center;color:var(--c)}
-.hero svg{width:34px;height:34px}
-.rows{list-style:none;margin:0;padding:0 11px;display:grid;gap:6px}
-.rows li{display:grid;grid-template-columns:14px 1fr auto;gap:7px;align-items:start;font-size:11.5px;line-height:1.3;color:#e8eaf2}
+.hero{height:26px;display:grid;place-items:center;color:var(--c)}
+.hero svg{width:26px;height:26px}
+.rows{list-style:none;margin:0;padding:0 11px;display:grid;gap:4px}
+.rows li{display:grid;grid-template-columns:14px 1fr;gap:7px;align-items:start;font-size:10.5px;line-height:1.25;color:#e8eaf2}
 .rows .n{color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums}
 .ring{width:13px;height:13px;border-radius:50%%;border:2px solid rgba(255,255,255,.4);box-sizing:border-box;margin-top:1px;display:grid;place-items:center}
 .ring.v{background:#34d399;border-color:#34d399}
@@ -62,6 +66,12 @@ html,body{margin:0;background:#0a0a1a;color:#d9dce6;font-family:system-ui,-apple
 .ring.v svg{display:block}
 .ring.p{border-color:#00f0ff;background:linear-gradient(90deg,#00f0ff 50%%,transparent 50%%)}
 .ring svg{display:none}
+.ring.s{border-color:#60a5fa;background:transparent}
+.ring.s svg{display:block;width:8px;height:8px}
+.rows li small{display:block;font-size:9.5px;color:rgba(255,255,255,.6);margin-top:0}
+.legend{display:flex;gap:18px;margin:8px 0 0;font-size:10.5px;color:rgba(255,255,255,.7);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .ring{margin:0}
 .foot{margin-top:auto;padding:8px 10px 0;border-top:1px solid rgba(255,255,255,.14);font-size:11.5px;font-weight:700;color:#fff}
 .foot span{font-weight:400;color:rgba(255,255,255,.62)}
 .col .inner{display:flex;flex-direction:column;flex:1;padding-bottom:10px;gap:8px}
@@ -83,6 +93,7 @@ TROPHY = ('<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-wid
 STAR = ('<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">'
         '<path d="M24 6l5 12 13 1-10 8 4 13-12-8-12 8 4-13-10-8 13-1z"/></svg>')
 TICK = '<svg viewBox="0 0 16 16" fill="none" stroke="#04140c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 8.4l3 3 6.4-6.6"/></svg>'
+TICK_SIMULATED = TICK.replace('#04140c', '#60a5fa')
 
 
 def stage_word(m):
@@ -98,24 +109,32 @@ def colour(m):
 def ring(state):
     if state == rm.VALIDATED:
         return '<span class="ring v">%s</span>' % TICK
+    if state == rm.SIMULATED:
+        return '<span class="ring s">%s</span>' % TICK_SIMULATED
     if state == rm.PROGRESS:
         return '<span class="ring p"></span>'
     return '<span class="ring"></span>'
 
 
+def counts(m):
+    """'N validated, M simulated': the played and the simulated counts, in the words the page uses."""
+    return '%d validated, %d simulated' % (m['validated'], m['simulated']) if 'simulated' in m else \
+        '%d validated, %d simulated' % (m['progress']['validated'], m['progress']['simulated'])
+
+
 def column(m, release_id):
     cls = 'col' + (' later' if m['stage'] == 'later' else '')
-    rows = ''.join('<li>%s<span>%s</span><span class="n">%d/%d</span></li>' % (
-        ring(r['state']), html.escape(r['name']), r['validated'], r['total']) for r in m['poster'])
+    rows = ''.join('<li>%s<span>%s<small>%s</small></span></li>' % (
+        ring(r['state']), html.escape(r['name']), counts(r)) for r in m['poster'])
     hero = TROPHY if m['id'] == release_id else STAR if m['stage'] == 'current' else ''
     reached = ' · Reached %s' % html.escape(m['reached_on']) if m.get('reached_on') else ''
     weight = '1.5' if m['stage'] == 'current' else '1'
     return ('<div class="%s" style="--w:%s;--c:%s"><div class="inner"><div class="colhead">'
             '<div class="stage">%s</div><div class="ctitle">%s</div><div class="cband">%s</div></div>'
             '<div class="hero">%s</div><ul class="rows">%s</ul>'
-            '<div class="foot">%d of %d validated<span>%s</span></div></div></div>') % (
+            '<div class="foot">%s<span>%s</span></div></div></div>') % (
         cls, weight, colour(m), html.escape(stage_word(m)), html.escape(m['title']), html.escape(m['range']),
-        hero, rows, m['progress']['validated'], m['progress']['total'], reached)
+        hero, rows, counts(m), reached)
 
 
 def poster_html(state):
@@ -125,9 +144,11 @@ def poster_html(state):
     band = ''.join('<div style="--w:%s;color:%s">%s</div>' % (
         '1.5' if m['stage'] == 'current' else '1', colour(m), html.escape(stage_word(m))) for m in pve)
     chips = ''.join('<div class="chip" style="--c:%s"><div class="s">%s</div><div class="t">%s</div>'
-                    '<div class="m">%d of %d validated</div></div>' % (
-                        colour(m), html.escape(stage_word(m)), html.escape(m['title']),
-                        m['progress']['validated'], m['progress']['total']) for m in pvp)
+                    '<div class="m">%s</div></div>' % (
+                        colour(m), html.escape(stage_word(m)), html.escape(m['title']), counts(m)) for m in pvp)
+    legend = ('<div class="legend"><span>%s validated</span><span>%s simulated</span>'
+              '<span>%s in progress</span><span>%s untested</span></div>') % (
+        ring(rm.VALIDATED), ring(rm.SIMULATED), ring(rm.PROGRESS), ring(rm.UNTESTED))
     preview = ' (preview of the reached state)' if state.get('preview') else ''
     return """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Roadmap at a glance</title>
 <style>%s</style></head><body><div class="poster">
@@ -136,9 +157,11 @@ def poster_html(state):
 <div class="band">%s</div>
 <div class="cols">%s</div>
 <div class="lane"><div class="label">PvP, in parallel</div><div class="chips">%s</div></div>
-<p class="note">Content and timing subject to change.</p>
+%s
+<p class="note">Content and timing subject to change. Validated means played through by test characters or people;
+simulated means proven by headless group tests and encounter simulations.</p>
 </div></body></html>""" % (CSS % (WIDTH, HEIGHT), html.escape(preview), band,
-                           ''.join(column(m, release_id) for m in pve), chips)
+                           ''.join(column(m, release_id) for m in pve), chips, legend)
 
 
 def browser():

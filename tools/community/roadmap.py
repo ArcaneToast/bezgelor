@@ -49,9 +49,9 @@ COVERAGE = lp.COVERAGE
 
 SCHEMA = 'bezgelor.roadmap.state.v1'
 SOURCE_SCHEMA = 'bezgelor.roadmap.v1'
-UNTESTED, PROGRESS, VALIDATED = 'untested', 'in progress', 'validated'
-STATES = (UNTESTED, PROGRESS, VALIDATED)
-LABELS = {UNTESTED: 'Untested', PROGRESS: 'In progress', VALIDATED: 'Validated'}
+UNTESTED, PROGRESS, SIMULATED, VALIDATED = 'untested', 'in progress', 'simulated', 'validated'
+STATES = (UNTESTED, PROGRESS, SIMULATED, VALIDATED)
+LABELS = {UNTESTED: 'Untested', PROGRESS: 'In progress', SIMULATED: 'Simulated', VALIDATED: 'Validated'}
 
 # How a fidelity level becomes a state. Zones and instances need their full content (Complete, 2) before they count
 # as validated; systems count as validated at Working (1), because a system's rating is what the system test
@@ -59,8 +59,10 @@ LABELS = {UNTESTED: 'Untested', PROGRESS: 'In progress', VALIDATED: 'Validated'}
 STATE_RULES = {
     'zone': {'0': UNTESTED, '0+': PROGRESS, '1': PROGRESS, '1+': PROGRESS, '2': VALIDATED, '2+': VALIDATED,
              '3': VALIDATED},
-    'instance': {'0': UNTESTED, '0+': PROGRESS, '1': PROGRESS, '1+': PROGRESS, '1-2': PROGRESS, '2': VALIDATED,
-                 '2+': VALIDATED, '3': VALIDATED},
+    # Instances at Complete or Checked are proven by headless group tests and encounter simulations with bots, which no
+    # test character or person has played through: they are simulated, not validated.
+    'instance': {'0': UNTESTED, '0+': PROGRESS, '1': PROGRESS, '1+': PROGRESS, '1-2': PROGRESS, '2': SIMULATED,
+                 '2+': SIMULATED, '3': SIMULATED},
     'system': {'0': UNTESTED, '0+': VALIDATED, '1': VALIDATED, '1+': VALIDATED, '2': VALIDATED, '2+': VALIDATED,
                '3': VALIDATED},
 }
@@ -203,6 +205,8 @@ class Derive:
             fail('instance %r is not in instance_results' % slug)
         lvl = str(e['level'])
         note = 'Fidelity level %s on the instance page.' % lvl
+        if STATE_RULES['instance'][lvl] == SIMULATED:
+            note += ' Proven by headless group tests and encounter simulations, not yet played through by test characters or people.'
         return item(e['title'], STATE_RULES['instance'][lvl], note, LINKS['instance'])
 
     def system(self, row, fidelity_cell=None):
@@ -308,16 +312,27 @@ def next_item(components):
     return None
 
 
+def row_state(items):
+    """A checklist row's state: validated when every item is; simulated when every item is validated or simulated and
+    one is simulated; in progress when any item has started; else untested."""
+    states = [it['state'] for it in items]
+    if states and all(s == VALIDATED for s in states):
+        return VALIDATED
+    if states and all(s in (VALIDATED, SIMULATED) for s in states) and SIMULATED in states:
+        return SIMULATED
+    if any(s in (VALIDATED, SIMULATED, PROGRESS) for s in states):
+        return PROGRESS
+    return UNTESTED
+
+
 def poster_rows(components):
-    """One check row per checklist component for the poster: `{name, validated, total, state}`, where the state is
-    validated when every item is, in progress when any item is validated or in progress, else untested."""
+    """One check row per checklist component for the poster: `{name, validated, simulated, total, state}`."""
     rows = []
     for comp in components:
         items = comp['items']
-        validated = sum(1 for it in items if it['state'] == VALIDATED)
-        started = any(it['state'] in (VALIDATED, PROGRESS) for it in items)
-        state = VALIDATED if items and validated == len(items) else PROGRESS if started else UNTESTED
-        rows.append({'name': comp['name'], 'validated': validated, 'total': len(items), 'state': state})
+        rows.append({'name': comp['name'], 'validated': sum(1 for it in items if it['state'] == VALIDATED),
+                     'simulated': sum(1 for it in items if it['state'] == SIMULATED), 'total': len(items),
+                     'state': row_state(items)})
     return rows
 
 

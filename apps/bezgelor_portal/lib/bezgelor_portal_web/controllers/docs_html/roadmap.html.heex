@@ -8,7 +8,7 @@
       --rm-bg: #0a0a1a; --rm-card: rgb(255 255 255 / 0.04); --rm-card-hover: rgb(255 255 255 / 0.08);
       --rm-line: rgb(255 255 255 / 0.13); --rm-text: rgb(255 255 255 / 0.86); --rm-muted: rgb(255 255 255 / 0.7);
       --rm-head: #ffffff; --rm-accent: #00f0ff; --rm-validated: #34d399; --rm-progress: #00f0ff;
-      --rm-candidate: #fbbf24; --rm-next: #ff00aa; --rm-parallel: #b06bff; --rm-untested: rgb(255 255 255 / 0.4);
+      --rm-candidate: #fbbf24; --rm-next: #ff00aa; --rm-parallel: #b06bff; --rm-simulated: #60a5fa; --rm-untested: rgb(255 255 255 / 0.4);
       --rm-untested-text: rgb(255 255 255 / 0.66); --rm-trophy: #f5c451; --rm-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8);
       background: var(--rm-bg); color: var(--rm-text);
     }
@@ -16,7 +16,7 @@
       :root:not([data-theme="dark"]) .rm {
         --rm-bg: #f4f5fa; --rm-card: #ffffff; --rm-card-hover: #ffffff; --rm-line: rgb(15 23 42 / 0.13);
         --rm-text: #1f2937; --rm-muted: #4b5563; --rm-head: #0b1220; --rm-accent: #0b7285; --rm-validated: #047857;
-        --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9;
+        --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9; --rm-simulated: #1d4ed8;
         --rm-untested: #8a94a6; --rm-untested-text: #4b5563; --rm-trophy: #b7791f;
         --rm-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
       }
@@ -24,7 +24,7 @@
     :root[data-theme="light"] .rm {
       --rm-bg: #f4f5fa; --rm-card: #ffffff; --rm-card-hover: #ffffff; --rm-line: rgb(15 23 42 / 0.13);
       --rm-text: #1f2937; --rm-muted: #4b5563; --rm-head: #0b1220; --rm-accent: #0b7285; --rm-validated: #047857;
-      --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9;
+      --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9; --rm-simulated: #1d4ed8;
       --rm-untested: #8a94a6; --rm-untested-text: #4b5563; --rm-trophy: #b7791f;
       --rm-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
     }
@@ -38,6 +38,7 @@
     [data-state="release-candidate"] { --accent: var(--rm-candidate); color: var(--rm-candidate); }
     [data-state="next"] { --accent: var(--rm-next); color: var(--rm-next); }
     [data-state="parallel"] { --accent: var(--rm-parallel); color: var(--rm-parallel); }
+    [data-state="simulated"] { --accent: var(--rm-simulated); color: var(--rm-simulated); }
     [data-state="later"], [data-state="untested"] { --accent: var(--rm-untested); color: var(--rm-untested-text); }
 
     .rm-badge { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
@@ -122,6 +123,13 @@
     .rm-ring svg { width: 0.7rem; height: 0.7rem; display: none; }
     .rm-ring[data-state="validated"] { background: var(--rm-validated); border-color: var(--rm-validated); }
     .rm-ring[data-state="validated"] svg { display: block; }
+    .rm-ring[data-state="simulated"] { background: transparent; border-color: var(--rm-simulated); color: var(--rm-simulated); }
+    .rm-ring[data-state="simulated"] svg { display: block; }
+    .rm-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; list-style: none; margin: 1.1rem 0 0; padding: 0; font-size: 0.82rem; color: var(--rm-muted); }
+    .rm-legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
+    .rm-legend .rm-ring { width: 1.05rem; height: 1.05rem; }
+    .rm-legend .rm-ring svg { width: 0.62rem; height: 0.62rem; }
+    .rm-row-counts { display: block; font-size: 0.76rem; color: var(--rm-muted); margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
     .rm-ring[data-state="in-progress"] { --ring: var(--rm-progress); background: linear-gradient(90deg, var(--rm-progress) 50%, transparent 50%); }
     .rm-ring[data-state="in-progress"] { background: linear-gradient(90deg, var(--rm-progress) 50%, transparent 50%); }
 
@@ -156,8 +164,9 @@
     .rm-summary { font-size: 1.02rem; line-height: 1.7; margin: 0 0 1.4rem; max-width: 62rem; }
     .rm-progress-wrap { display: grid; gap: 0.5rem; grid-template-columns: 1fr; align-items: center; margin-bottom: 1.4rem; }
     @media (min-width: 40rem) { .rm-progress-wrap { grid-template-columns: 1fr auto; } }
-    .rm-progress { height: 0.65rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
-    .rm-progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rm-validated), var(--rm-progress)); transition: width .8s cubic-bezier(.2,.7,.2,1); }
+    .rm-progress { position: relative; height: 0.65rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
+    .rm-progress-bar { position: absolute; left: 0; top: 0; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rm-validated), var(--rm-progress)); transition: width .8s cubic-bezier(.2,.7,.2,1); }
+    .rm-progress-sim { position: absolute; top: 0; height: 100%; background: repeating-linear-gradient(135deg, var(--rm-simulated) 0 6px, color-mix(in srgb, var(--rm-simulated) 45%, transparent) 6px 12px); transition: left .8s cubic-bezier(.2,.7,.2,1), width .8s cubic-bezier(.2,.7,.2,1); }
     .rm-progress-text { margin: 0; font-size: 0.86rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rm-facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); list-style: none; padding: 0; margin: 0 0 1.5rem; }
     .rm-facts li { background: var(--rm-bg); border: 1px solid var(--rm-line); border-radius: 12px; padding: 0.95rem 1.05rem; }
@@ -335,17 +344,16 @@
                         <path d="M3.2 8.4l3 3 6.4-6.6" />
                       </svg>
                     </span>
-                    <span class="rm-col-name" style="color: var(--rm-text);">{row.name}</span>
-                    <span
-                      class="rm-count"
-                      style="color: var(--rm-muted); font-variant-numeric: tabular-nums;"
-                    >
-                      {row.validated}/{row.total}
+                    <span>
+                      <span class="rm-col-name" style="color: var(--rm-text);">{row.name}</span>
+                      <small class="rm-row-counts">
+                        {row.validated} validated, {row.simulated} simulated
+                      </small>
                     </span>
                   </span>
                 </span>
                 <span class="rm-col-foot">
-                  {m.progress.validated} of {m.progress.total} validated
+                  {counts_text(m.progress)}
                   <span>{m.progress[:"in progress"]} in progress</span>
                 </span>
                 <span
@@ -375,14 +383,40 @@
                     {m.status_label}
                   </span>
                   <span class="rm-chip-title">{m.title}</span>
-                  <span class="rm-chip-meta">
-                    {m.progress.validated} of {m.progress.total} validated
-                  </span>
+                  <span class="rm-chip-meta">{counts_text(m.progress)}</span>
                 </a>
               </li>
             </ul>
           </div>
 
+          <ul class="rm-legend" aria-label="Legend">
+            <li>
+              <span class="rm-ring" data-state="validated" aria-hidden="true"><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ><path d="M3.2 8.4l3 3 6.4-6.6" /></svg></span>Validated: played through by test characters or people
+            </li>
+            <li>
+              <span class="rm-ring" data-state="simulated" aria-hidden="true"><svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ><path d="M3.2 8.4l3 3 6.4-6.6" /></svg></span>Simulated: proven by headless group tests and encounter simulations
+            </li>
+            <li>
+              <span class="rm-ring" data-state="in-progress" aria-hidden="true"></span>In progress
+            </li>
+            <li>
+              <span class="rm-ring" data-state="untested" aria-hidden="true"></span>Untested
+            </li>
+          </ul>
           <p class="rm-poster-foot">
             Content and timing subject to change. Stages are set by the plan; every checklist state is derived from the test evidence.
           </p>
@@ -416,12 +450,16 @@
                 aria-valuemax={m.progress.total}
                 aria-valuenow={m.progress.validated}
               >
-                <div class="rm-progress-bar" style={"width: #{percent(m.progress)}%"}></div>
+                <div class="rm-progress-bar" style={"width: #{share(m.progress, :validated)}%"}>
+                </div>
+                <div
+                  class="rm-progress-sim"
+                  style={"left: #{share(m.progress, :validated)}%; width: #{share(m.progress, :simulated)}%"}
+                >
+                </div>
               </div>
               <p class="rm-progress-text">
-                {m.progress.validated} of {m.progress.total} validated, {m.progress[
-                  :"in progress"
-                ]} in progress, {m.progress.untested} untested
+                {counts_text(m.progress)}, {m.progress[:"in progress"]} in progress, {m.progress.untested} untested
               </p>
             </div>
 
