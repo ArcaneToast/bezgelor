@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-10-27",
+    "title": "Chambers below the terrain count for their quest steps",
+    "server": [
+      "A quest step that sends your character into a chamber beneath the terrain, such as the Augmentation Chamber of \"Making Contact\", now counts when your character walks in, so the quest can go on."
+    ]
+  },
+  {
     "date": "2026-10-26",
     "title": "Chat commands stand out on the website",
     "server": [

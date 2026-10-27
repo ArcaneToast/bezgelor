@@ -17,9 +17,12 @@ defmodule BezgelorProtocol.WorldZone do
   cave, a building) that are zones of their own. So a ClientZoneChange to a zone
   on the map zone's branch is taken: a **child** of it (WorldZone parentZoneId,
   at any depth: an interior) or one of its **parents** (the player is in it too).
-  A client can claim only a zone it really is in or a subzone of it. Any other
-  report that disagrees with the map is logged and ignored. While the player is
-  in a reported subzone, moving within its parent zone keeps it; a reported parent
+  A client can claim only a zone it really is in or a subzone of it. An interior
+  the map cannot show at all (a chamber below the terrain, whose cells the map gives
+  to the zone above it) is taken when a marker of that zone stands within 10 m of
+  the player. Any other report that disagrees with the map is logged and ignored.
+  While the player is in a reported subzone, moving within its parent zone keeps it;
+  a reported parent
   gives way to the map's zone at the next lookup.
 
   Without a zone file for the world (`ZoneMap.available?/1`) or with
@@ -142,6 +145,16 @@ defmodule BezgelorProtocol.WorldZone do
 
         if session[:zone_id] != new, do: change(state, new, :client_parent), else: state
 
+      # An interior the map can't show (a chamber below the terrain, Augmentation Chamber 376 under
+      # the map zone 4848 at its marker 26540): the player stands at one of its markers.
+      position != nil and marker_here?(session[:world_id], new, position) ->
+        Logger.info(
+          "[ZoneChange] #{who(session)}: client reports zone #{new}, not on the map's branch of " <>
+            "the server's #{inspect(server_zone)}, but one of its markers stands here: taken"
+        )
+
+        if session[:zone_id] != new, do: change(state, new, :client_marker), else: state
+
       true ->
         Logger.warning(
           "[ZoneChange] #{who(session)}: client reports zone #{new}, the server has " <>
@@ -233,6 +246,30 @@ defmodule BezgelorProtocol.WorldZone do
   rescue
     _ -> nil
   end
+
+  # How near (m, in three dimensions) a marker of an interior must be for the player to be in it.
+  @marker_reach 10.0
+
+  # Is the player at `position` within reach of a WorldLocation2 marker of WorldZone `zone_id` or of a
+  # zone inside it, in world `world_id`? The map's zone is the terrain's; a marker is placed in the
+  # interior itself, so this is how the server sees an interior the map does not show.
+  defp marker_here?(world_id, zone_id, {px, py, pz})
+       when is_integer(world_id) and is_integer(zone_id) do
+    world_id
+    |> Store.get_world_locations_for_world()
+    |> Enum.any?(fn location ->
+      distance =
+        :math.sqrt(
+          (location.position0 - px) ** 2 + (location.position1 - py) ** 2 +
+            (location.position2 - pz) ** 2
+        )
+
+      distance <= @marker_reach and
+        (location.worldZoneId == zone_id or zone_id in ancestors(location.worldZoneId))
+    end)
+  end
+
+  defp marker_here?(_world_id, _zone_id, _position), do: false
 
   defp who(session) do
     name = session[:character_name] || get_in(session, [:character, Access.key(:name)])

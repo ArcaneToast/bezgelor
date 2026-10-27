@@ -6,6 +6,12 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-10-27: Chambers below the terrain count for their quest steps
+
+### Server
+
+- A quest step that sends your character into a chamber beneath the terrain, such as the Augmentation Chamber of "Making Contact", now counts when your character walks in, so the quest can go on.
+
 ## 2026-10-26: Chat commands stand out on the website
 
 ### Server
