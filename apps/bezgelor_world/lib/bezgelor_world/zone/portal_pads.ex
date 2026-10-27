@@ -59,7 +59,7 @@ defmodule BezgelorWorld.Zone.PortalPads do
   require Logger
 
   alias BezgelorData.Store
-  alias BezgelorWorld.{Instances, Teleporters}
+  alias BezgelorWorld.{Instances, Interaction, Teleporters}
   alias BezgelorWorld.Quest.QuestLog
   alias BezgelorWorld.Spell.Unit
   alias BezgelorWorld.Zone.{Creatures, VisibilityGates}
@@ -118,12 +118,60 @@ defmodule BezgelorWorld.Zone.PortalPads do
     do:
       Enum.all?(0..3, &((Map.get(creature, String.to_atom("spell4IdActivate0#{&1}")) || 0) == 0))
 
+  @doc """
+  Does the client offer a click for Creature2 `creature_id`: its InstancePortal row is of type
+  1 or 3 (see the moduledoc). Such a unit is used by clicking it, not by walking into it.
+  """
+  @spec clickable_portal?(non_neg_integer()) :: boolean()
+  def clickable_portal?(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} -> clickable?(Map.get(creature, :instancePortalId) || 0)
+      _ -> false
+    end
+  end
+
   defp clickable?(0), do: false
 
   defp clickable?(portal_id) do
     case Store.get_instance_portal(portal_id) do
       {:ok, %{instancePortalTypeEnum: type}} -> type in @clickable
       _ -> false
+    end
+  end
+
+  @doc """
+  Player `guid` activated unit `unit_id` (Creature2 `creature_id`, at `unit_position`; the
+  player at `player_position`) by a click: with the unit's activate spell (ClientActivateUnitCast,
+  from the spell's Activate effect) or without one (ClientActivateUnit). A portal the client
+  offers a click for (`clickable_portal?/1`) that is within reach takes the player through,
+  the way a ClientEntityInteract 0x24 on it does: the player's connection is sent
+  `{:use_portal, unit_id}` and runs `BezgelorWorld.Instances.portal_interact/2`, which makes the
+  reach, level and dialog checks again. Out of reach, nothing happens, as for any other unit.
+  Any other unit: `state` unchanged.
+  """
+  @spec activated(
+          map(),
+          non_neg_integer(),
+          non_neg_integer(),
+          non_neg_integer(),
+          tuple(),
+          tuple()
+        ) ::
+          map()
+  def activated(state, guid, unit_id, creature_id, unit_position, player_position) do
+    with true <- clickable_portal?(creature_id),
+         true <- Interaction.within_reach?(player_position, unit_position),
+         %{connection: connection} = info when is_pid(connection) <- state.player_info[guid] do
+      name = Map.get(Map.get(info, :character) || %{}, :name) || guid
+
+      Logger.info(
+        "[Portal] #{name} uses portal #{creature_id} (unit #{unit_id}) in world #{state.zone_id}"
+      )
+
+      send(connection, {:use_portal, unit_id})
+      state
+    else
+      _ -> state
     end
   end
 

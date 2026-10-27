@@ -1895,7 +1895,8 @@ defmodule BezgelorWorld.Zone.Instance do
        # other for a unit, never both, so this can't start a mission twice.
        |> path_unit(guid, unit_id)
        |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
-       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &plain_harvest_credit/3)}
+       |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &plain_harvest_credit/3)
+       |> portal_activated(guid, unit_id)}
 
   # ClientActivateUnitCast. The unit's activate spell is cast as the player's own cast and the
   # activation counts when it succeeds on the unit (its Activate effect, Spell.Caster ->
@@ -5170,6 +5171,20 @@ defmodule BezgelorWorld.Zone.Instance do
     |> BezgelorWorld.Zone.HousingExit.used(guid, unit_id)
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
+    |> portal_activated(guid, unit_id)
+  end
+
+  # A clickable instance portal (InstancePortal type 1 or 3) the player used, with its activate
+  # spell or without one: the connection takes the player through (Zone.PortalPads.activated/6).
+  defp portal_activated(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         %{entity: %{position: position}} = creature <-
+           Creatures.get(state.zone_creatures, unit_id, now()),
+         creature_id when is_integer(creature_id) <- creature_id_of(creature) do
+      PortalPads.activated(state, guid, unit_id, creature_id, position, entity.position)
+    else
+      _ -> state
+    end
   end
 
   # A player whose movement went through a pass-through unit (inert scenery

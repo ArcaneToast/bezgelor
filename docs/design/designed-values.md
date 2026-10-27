@@ -4345,7 +4345,11 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   and otherwise sends ClientActivateUnit (0x00B3); NexusForever names 0x24
   InstancePortal but no client path sends it for a portal. The server still answers
   ClientEntityInteract 0x24 (tests, the bots) and does not yet take either click
-  through a portal. Status: open (found 2026-10-21).
+  through a portal. A click on a type 1 or 3 portal, with its activate spell (the spell's
+  Activate effect, or the client's interaction window answered yes) or without one, sends the
+  connection `{:use_portal, unit}`, which runs the same path as 0x24 (`Instances.portal_interact/2`:
+  reach, level, dialog). Where: `Zone.PortalPads.activated/6`, `Zone.Instance` (`portal_activated/3`).
+  Status: fixed (bez-42c), tested in `portal_pads_test.exs`; not checked against the game client.
 - **Portal destinations come from the instance data's entrances
   (`creature_id`, `instance_portal_id`); a portal not in the data is refused
   (InstanceNotFound).** Basis: the client tables don't say where a portal

@@ -49,10 +49,14 @@ defmodule BezgelorWorld.Interaction do
   @spec in_range?(map(), {number(), number(), number()}) :: boolean()
   def in_range?(session, position) do
     case session[:entity] do
-      %{position: player} when not is_nil(player) -> distance(player, position) < range()
+      %{position: player} when not is_nil(player) -> within_reach?(player, position)
       _ -> false
     end
   end
+
+  @doc "Is a player at `player` within reach of a unit at `position` (the range `in_range?/2` uses)?"
+  @spec within_reach?({number(), number(), number()}, {number(), number(), number()}) :: boolean()
+  def within_reach?(player, position), do: distance(player, position) < range()
 
   @doc "Is unit `unit_id` in the zone and within reach of the player?"
   @spec near?(map(), non_neg_integer()) :: boolean()

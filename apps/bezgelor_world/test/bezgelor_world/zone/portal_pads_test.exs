@@ -228,6 +228,95 @@ defmodule BezgelorWorld.Zone.PortalPadsTest do
     end
   end
 
+  # Deradune: the Transport to Fragment Zero (68961, InstancePortal 183, type 1, activate spell
+  # 78151: the client casts the spell) and the Transport to Fragment Zero (67845, InstancePortal
+  # 170, type 1, no activate spell: the client sends ClientActivateUnit). A type 0 pad (71103)
+  # is clicked by nobody. Owner report 2026-10-21: the Fragment Zero expedition quests could not
+  # be finished because the click took the player nowhere.
+  @fragment_portal {-5664.351, -977.071, -851.5524}
+  @plain_portal {-4986.546, -939.6304, -1474.322}
+
+  describe "clicked portals (InstancePortal types 1 and 3) take the player through" do
+    setup do
+      instance_id = 900 + rem(System.unique_integer([:positive]), 90_000)
+      zone = {22, instance_id}
+      {:ok, _} = InstanceSupervisor.start_instance(22, instance_id, %{id: 22, name: "Deradune"})
+      MemoryStore.reset(@character_id)
+
+      on_exit(fn ->
+        InstanceSupervisor.stop_instance(22, instance_id)
+        MemoryStore.reset(@character_id)
+      end)
+
+      wait_until(fn ->
+        unit_at(zone, 68_961, @fragment_portal) && unit_at(zone, 67_845, @plain_portal) &&
+          unit_at(zone, 71_103, @pad)
+      end)
+
+      {:ok,
+       zone: zone,
+       cast_portal: unit_at(zone, 68_961, @fragment_portal),
+       plain_portal: unit_at(zone, 67_845, @plain_portal),
+       training_pad: unit_at(zone, 71_103, @pad)}
+    end
+
+    test "ClientActivateUnitCast on a type 1 portal (its activate spell) takes the player through",
+         %{zone: zone, cast_portal: unit} do
+      guid = enter(zone, near(@fragment_portal))
+      Instance.activate_unit(zone, guid, unit, :cast, 1)
+      # The activate spell opens its client-side interaction window; the client answers yes.
+      cast_id = await_spell_start()
+      Instance.client_side_interaction(zone, guid, cast_id, 3)
+      Instance.client_side_interaction(zone, guid, cast_id, 1)
+      assert_receive {:use_portal, ^unit}, 2_000
+    end
+
+    test "a no to the activate spell's window does not take the player through",
+         %{zone: zone, cast_portal: unit} do
+      guid = enter(zone, near(@fragment_portal))
+      Instance.activate_unit(zone, guid, unit, :cast, 4)
+      cast_id = await_spell_start()
+      Instance.client_side_interaction(zone, guid, cast_id, 0)
+      refute_receive {:use_portal, _}, 500
+    end
+
+    test "ClientActivateUnit on a type 1 portal with no activate spell takes the player through",
+         %{zone: zone, plain_portal: unit} do
+      guid = enter(zone, near(@plain_portal))
+      Instance.activate_unit(zone, guid, unit, :plain)
+      assert_receive {:use_portal, ^unit}, 2_000
+    end
+
+    test "a type 0 portal is not taken through by a click (its way in is walking into it)",
+         %{zone: zone, training_pad: unit} do
+      seed_10037()
+      guid = enter(zone, near(@pad))
+      Instance.activate_unit(zone, guid, unit, :plain)
+      Instance.activate_unit(zone, guid, unit, :cast, 2)
+      refute_receive {:use_portal, _}, 500
+    end
+
+    test "a portal out of reach is not taken through, by either path",
+         %{zone: zone, cast_portal: cast_unit, plain_portal: plain_unit} do
+      guid = enter(zone, near(@plain_portal, 30.0))
+      Instance.activate_unit(zone, guid, plain_unit, :plain)
+      Instance.activate_unit(zone, guid, cast_unit, :cast, 3)
+      refute_receive {:use_portal, _}, 500
+    end
+  end
+
+  # A spot `distance` units from `{x, y, z}` (on the x axis).
+  defp near({x, y, z}, distance \\ 2.0), do: {x + distance, y, z}
+
+  # The cast id of the next ServerSpellStart the player's connection (this process) gets.
+  defp await_spell_start do
+    assert_receive {:"$gen_cast",
+                    {:send_packet, :server_spell_start, <<cast_id::little-32, _::binary>>}},
+                   3_000
+
+    cast_id
+  end
+
   defp unit_at(zone, creature_id, position) do
     zone
     |> Instance.creatures_in_range(position, 3.0, true)
