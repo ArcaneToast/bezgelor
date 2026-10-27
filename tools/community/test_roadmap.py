@@ -250,6 +250,47 @@ class PosterOverflowTests(unittest.TestCase):
         self.assertEqual(over, [])
 
 
+class NoteTests(unittest.TestCase):
+    """Every item says what its state rests on and what is missing, and no content gap reads as fully validated."""
+
+    def _items(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        for ms in state['milestones']:
+            for comp in ms['components']:
+                for it in comp['items']:
+                    yield ms['id'], it
+
+    def test_every_item_has_a_note(self):
+        for ms_id, it in self._items():
+            self.assertTrue(it['note'].strip(), (ms_id, it['title']))
+
+    def test_public_events_is_in_progress_with_its_reason(self):
+        items = {it['title']: it for _, it in self._items()}
+        public = items['Public events']
+        self.assertEqual(public['state'], rm.PROGRESS)
+        self.assertTrue(public['capped'])
+        self.assertIn('18 of the 115 open-world events', public['note'])
+
+    def test_group_finder_and_pets_stay_validated(self):
+        # Their gaps are rules audits; mannequins are unbuilt, which the pets note says.
+        items = {it['title']: it for _, it in self._items()}
+        self.assertEqual(items['Group finder']['state'], rm.VALIDATED)
+        self.assertEqual(items['Pets and costumes']['state'], rm.VALIDATED)
+        self.assertIn('mannequins', items['Pets and costumes']['note'])
+
+    def test_a_gap_that_is_only_issue_references_falls_back(self):
+        self.assertEqual(rm.first_sentence('[#100](x).', 'fallback.'), 'fallback.')
+
+    def test_the_first_sentence_has_at_least_five_words(self):
+        text = 'At the top. Still open: the 118 captures the rule does not give.'
+        self.assertEqual(rm.first_sentence(text, 'fallback.'), 'Still open: the 118 captures the rule does not give.')
+
+    def test_issue_references_are_dropped_from_the_text(self):
+        self.assertEqual(rm.plain('The thing [#97](https://example.org) is missing ([#98](x)).'),
+                         'The thing is missing.')
+
+
 class SimulatedTests(unittest.TestCase):
     """Simulation evidence (headless group tests, encounter simulations with bots) is not play evidence."""
 

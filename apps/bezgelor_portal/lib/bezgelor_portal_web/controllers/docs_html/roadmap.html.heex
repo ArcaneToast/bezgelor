@@ -297,7 +297,7 @@
                         data-milestone-button={if !i.link, do: m.id}
                         aria-expanded={if !i.link, do: "false"}
                         aria-controls={if !i.link, do: "milestone-#{m.id}"}
-                        title={i.title}
+                        title={i.note}
                       >
                         <span class="rm-ring" data-state={roadmap_key(i.state)} aria-hidden="true">
                           <svg
@@ -366,7 +366,7 @@
                           data-milestone-button={if !i.link, do: m.id}
                           aria-expanded={if !i.link, do: "false"}
                           aria-controls={if !i.link, do: "milestone-#{m.id}"}
-                          title={i.title}
+                          title={i.note}
                         >
                           <span
                             class="rm-ring"

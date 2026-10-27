@@ -425,6 +425,10 @@
               "source": {
                 "kind": "system",
                 "row": "Quests (objectives and rewards)"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Some objective types are not handled by a general rule yet, and some reward lists differ from the archive."
               }
             },
             {
@@ -439,6 +443,10 @@
               "source": {
                 "kind": "system",
                 "row": "Paths"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Most mission target records are guesses, mainly the holdout wave contents."
               }
             },
             {
@@ -446,6 +454,10 @@
               "source": {
                 "kind": "system",
                 "row": "Combat rules (every class)"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Some documented combat rules are not built yet."
               }
             },
             {
@@ -460,6 +472,10 @@
               "source": {
                 "kind": "system",
                 "row": "Creature AI"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Open-world creatures use only their family's auto-attack; their archived abilities are not built yet."
               }
             },
             {
@@ -479,6 +495,10 @@
               "source": {
                 "kind": "system",
                 "row": "Loot"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Drop pools are not yet taken from the archive for most creatures."
               }
             },
             {
@@ -486,6 +506,10 @@
               "source": {
                 "kind": "system",
                 "row": "Vendors and economy"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "108 merchants have no archived page, so their stock is a generated list."
               }
             },
             {
@@ -526,6 +550,10 @@
               "source": {
                 "kind": "system",
                 "row": "Social, groups and guilds"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "The Report Player window is not built yet."
               }
             },
             {
@@ -547,6 +575,10 @@
               "source": {
                 "kind": "system",
                 "row": "Achievements"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "The tradeskill achievement types are not built yet."
               }
             },
             {
@@ -554,6 +586,10 @@
               "source": {
                 "kind": "system",
                 "row": "Reputation"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Reputation requirements in the quest log are not built yet."
               }
             },
             {
@@ -561,6 +597,10 @@
               "source": {
                 "kind": "system",
                 "row": "Challenges"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "The instance challenges are not built yet."
               }
             },
             {
@@ -568,6 +608,10 @@
               "source": {
                 "kind": "system",
                 "row": "Public events"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "The machinery works over the wire, but the server runs 18 of the 115 open-world events the client places in these zones."
               }
             },
             {
@@ -582,6 +626,10 @@
               "source": {
                 "kind": "system",
                 "row": "Housing"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Community plots, challenge plots and mannequins are not built yet."
               }
             },
             {
@@ -1696,6 +1744,10 @@
               "source": {
                 "kind": "system",
                 "row": "Battlegrounds"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "Rated play is not built, and 22 of the 45 battleground values are guesses."
               }
             },
             {
@@ -1703,6 +1755,10 @@
               "source": {
                 "kind": "system",
                 "row": "Arenas"
+              },
+              "completeness": {
+                "ceiling": "in progress",
+                "reason": "The second arena and rated arena teams are not built yet."
               }
             }
           ]

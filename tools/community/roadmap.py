@@ -109,6 +109,60 @@ def fidelity_rows():
     return rows
 
 
+# The method of each state, in fixed words (the owner's wording). A note says how an item was checked, then what its
+# state rests on and what is missing; the words come from the evidence, not from a hand-written claim.
+PLAYED = 'Played through by test characters or people.'
+HEADLESS = 'Tested by an automated client over the real protocol; no person has played it yet.'
+SIMULATED_METHOD = 'Proven by headless group tests and encounter simulations.'
+PARTLY = 'Partly tested so far.'
+NOT_TESTED = 'Not tested yet.'
+
+PLAIN_LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
+ISSUE_NOTE = re.compile(r'\s*\((?:[^()]*#\d+[^()]*)\)')
+ISSUE_BARE = re.compile(r'\s*#\d+')
+
+
+def plain(text):
+    """A fidelity-map cell as plain words: links keep their text, issue references are dropped."""
+    t = PLAIN_LINK.sub(r'\1', text)
+    t = ISSUE_NOTE.sub('', t)
+    t = ISSUE_BARE.sub('', t)
+    t = re.sub(r'\s+([,.;:])', r'\1', t)
+    return re.sub(r'\s{2,}', ' ', t).strip()
+
+
+def first_sentence(text, fallback):
+    """The first sentence of a cell with at least five words, as plain words; `fallback` when the cell has none (a cell
+    of issue references alone, for example)."""
+    for sentence in re.split(r'(?<=[.!?])\s+(?=[A-Z])', plain(text)):
+        sentence = sentence.strip()
+        if len(re.findall(r'[A-Za-z]{2,}', sentence)) >= 5:
+            return sentence if sentence.endswith(('.', '!', '?')) else sentence + '.'
+    return fallback
+
+
+def fidelity_system_rows():
+    """{system row name: (why, gap, evidence)} from the fidelity map's system tables: 'Why' is what the rating rests on,
+    'What it takes to reach the next level' is what is missing, 'Evidence' is where it is shown."""
+    out = {}
+    with open(FIDELITY, encoding='utf8') as f:
+        for line in f:
+            s = line.strip()
+            if not (s.startswith('| ') and s.endswith(' |')):
+                continue
+            cells = [c.strip() for c in s[2:-2].split(' | ')]
+            if len(cells) == 5 and cells[0] not in ('System',) and not cells[0].startswith('-'):
+                out.setdefault(cells[0], (cells[2], cells[4], cells[3]))
+    return out
+
+
+def system_method(state, why, evidence):
+    """Played when the fidelity map ties the rating to the day-one runs (test characters playing the levelling path)."""
+    if state == VALIDATED:
+        return PLAYED if 'day-one' in why or 'day-one' in evidence else HEADLESS
+    return {PROGRESS: PARTLY, SIMULATED: SIMULATED_METHOD}.get(state, NOT_TESTED)
+
+
 def level_token(cell):
     m = re.match(r'(\d-\d|\d\+?)', cell)
     return m.group(1) if m else None
@@ -127,6 +181,7 @@ class Derive:
         self.zones = {z[0]: z for z in fm.ZONES}
         self.instances = {e['slug']: e for e in ir.LEVELS + [ir.WORLD_BOSS]}
         self.rows = fidelity_rows()
+        self.system_notes = fidelity_system_rows()
         self.coverage = lp.load_coverage(COVERAGE)
         self._lanes = {}
 
@@ -160,7 +215,8 @@ class Derive:
             note = 'Reached by some classes and factions, not yet by every one.'
         else:
             note = 'No class has reached this level yet.'
-        return item('Level %d' % level, state, note, LINKS['level'])
+        method = {VALIDATED: PLAYED, PROGRESS: PARTLY}.get(state, NOT_TESTED)
+        return item('Level %d' % level, state, note + ' ' + method, LINKS['level'])
 
     def lane(self, cls, faction, band):
         e = self.lanes(*band)[(cls, faction)]
@@ -215,25 +271,27 @@ class Derive:
         note = 'Exile: %s. Dominion: %s.' % (LABELS[exile['state']].lower(), LABELS[dominion['state']].lower())
         dates = [it['validated_on'] for it in (exile, dominion) if it.get('validated_on')]
         validated_on = max(dates) if state == VALIDATED and dates else None
-        return item(lp.class_title(cls), state, note, link, validated_on=validated_on)
+        method = {VALIDATED: PLAYED, PROGRESS: PARTLY}.get(state, NOT_TESTED)
+        return item(lp.class_title(cls), state, note + ' ' + method, link, validated_on=validated_on)
 
     def zone(self, name):
         z = self.zones.get(name)
         if z is None:
             fail('zone %r is not in fidelity_map.ZONES' % name)
         lvl = z[2]
+        # The scale's own meaning of the rating (generated into the fidelity map), not a new claim.
         return item(name, STATE_RULES['zone'][lvl],
-                    'Fidelity map rating %s (%s).' % (lvl, fs.NAMES.get(lvl, lvl)), LINKS['zone'])
+                    'Rated %s (%s): %s' % (lvl, fs.NAMES.get(lvl, lvl), fs.ZONE.get(lvl, '')), LINKS['zone'])
 
     def instance(self, slug):
         e = self.instances.get(slug)
         if e is None:
             fail('instance %r is not in instance_results' % slug)
         lvl = str(e['level'])
-        note = 'Fidelity level %s on the instance page.' % lvl
-        if STATE_RULES['instance'][lvl] == SIMULATED:
-            note += ' Proven by headless group tests and encounter simulations, not yet played through by test characters or people.'
-        return item(e['title'], STATE_RULES['instance'][lvl], note, LINKS['instance'])
+        state = STATE_RULES['instance'][lvl]
+        method = {SIMULATED: SIMULATED_METHOD, PROGRESS: PARTLY}.get(state, NOT_TESTED)
+        note = 'Rated %s (%s): %s %s' % (lvl, fs.NAMES.get(lvl, lvl), fs.INSTANCE.get(lvl, ''), method)
+        return item(e['title'], state, note.strip(), LINKS['instance'])
 
     def system(self, row, fidelity_cell=None):
         cell = self.rows.get(row)
@@ -242,8 +300,17 @@ class Derive:
         tok = level_token(cell)
         if tok is None or tok not in STATE_RULES['system']:
             fail('system row %r has an unreadable level %r' % (row, cell))
-        return item(row, STATE_RULES['system'][tok], 'Fidelity map: level %s.' % cell, LINKS['system'],
-                    fidelity=tok)
+        state = STATE_RULES['system'][tok]
+        notes = self.system_notes.get(row)
+        if notes is None:
+            fail('system row %r has no fidelity-map text' % row)
+        why, gap, evidence = notes
+        note = ' '.join([
+            system_method(state, why, evidence),
+            'Rests on: ' + first_sentence(why, 'the evidence linked from this item.'),
+            'Missing: ' + first_sentence(gap, 'an open issue, see the evidence linked from this item.'),
+        ])
+        return item(row, state, note, LINKS['system'], fidelity=tok)
 
     # Counts shown as facts. Computed from the same inputs, never typed.
     def facts(self):
@@ -280,7 +347,26 @@ def hand_state(entry):
     return item(entry['title'], state, entry.get('note', ''), entry.get('link'), entry.get('validated_on'))
 
 
+ORDER_STATES = (UNTESTED, PROGRESS, SIMULATED, VALIDATED)
+
+
 def build_item(entry, d):
+    """An item's state and note. An item may carry `completeness` in roadmap.json: a ceiling (the highest state its
+    evidence can support) and the reason. Above the ceiling the state is capped and the reason leads the note, so an
+    item whose content is partly unbuilt cannot read as fully validated."""
+    it = _build_item(entry, d)
+    cap = entry.get('completeness')
+    if cap:
+        ceiling = cap['ceiling']
+        if ORDER_STATES.index(it['state']) > ORDER_STATES.index(ceiling):
+            it['state'] = ceiling
+            it['state_label'] = LABELS[ceiling]
+            it['capped'] = True
+        it['note'] = ('Not complete: ' + cap['reason'] + ' ' + it['note']).strip()
+    return it
+
+
+def _build_item(entry, d):
     src = entry.get('source')
     if src is None:
         fail('item %r has no source' % entry.get('title'))
@@ -383,7 +469,7 @@ def poster_rows(components):
         rows.append({
             'name': comp['name'], 'state': row_state(items),
             'items': [{'label': short_label(it['title']), 'title': it['title'], 'state': it['state'],
-                       'link': it.get('link')} for it in items],
+                       'link': it.get('link'), 'note': it.get('note', '')} for it in items],
         })
     return rows
 

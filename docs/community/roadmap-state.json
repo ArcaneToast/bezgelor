@@ -49,9 +49,9 @@
       ],
       "progress": {
         "untested": 4,
-        "in progress": 14,
+        "in progress": 26,
         "simulated": 3,
-        "validated": 51,
+        "validated": 39,
         "total": 72
       },
       "components": [
@@ -76,91 +76,91 @@
               "title": "Level 3",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 4",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 5",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 6",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 7",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 8",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 9",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 10",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 11",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 12",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 13",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 14",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 15",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by every class in both factions.",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             }
           ]
@@ -172,7 +172,7 @@
               "title": "Warrior",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-warrior",
               "validated_on": "2026-10-26"
             },
@@ -180,7 +180,7 @@
               "title": "Engineer",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-engineer",
               "validated_on": "2026-10-26"
             },
@@ -188,7 +188,7 @@
               "title": "Esper",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-esper",
               "validated_on": "2026-10-26"
             },
@@ -196,7 +196,7 @@
               "title": "Medic",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-medic",
               "validated_on": "2026-10-26"
             },
@@ -204,7 +204,7 @@
               "title": "Spellslinger",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-spellslinger",
               "validated_on": "2026-10-26"
             },
@@ -212,7 +212,7 @@
               "title": "Stalker",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-stalker",
               "validated_on": "2026-10-26"
             }
@@ -225,7 +225,7 @@
               "title": "Warrior",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
@@ -233,7 +233,7 @@
               "title": "Engineer",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
@@ -241,7 +241,7 @@
               "title": "Esper",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
@@ -249,7 +249,7 @@
               "title": "Medic",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             },
@@ -257,14 +257,14 @@
               "title": "Spellslinger",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: validated.",
+              "note": "Exile: in progress. Dominion: validated. Partly tested so far.",
               "link": "/community/docs/testing-status"
             },
             {
               "title": "Stalker",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Exile: validated. Dominion: validated.",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
             }
@@ -277,70 +277,70 @@
               "title": "Northern Wilds",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Algoroc",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Celestion",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Everstar Grove",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Crimson Isle",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Levian Bay",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1+ (Working+).",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Deradune",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1 (Working).",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Ellevar",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 1 (Working).",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Thayd",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Illium",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -352,28 +352,28 @@
               "title": "Protogames Academy (dungeon, level 10)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "They Came from Fragment Zero! (expedition, level 6)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Outpost M-13 (expedition, level 12 and up)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1-2 on the instance page.",
+              "note": "Rated 1-2 (1-2):  Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Hycrest Insurrection (adventure, level 15, Exile)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -383,57 +383,61 @@
           "items": [
             {
               "title": "Quests (objectives and rewards)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1+.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Some objective types are not handled by a general rule yet, and some reward lists differ from the archive. Played through by test characters or people. Rests on: The day-one runs complete 120 to 161 quests each; 77% of the 10,031 objective rows are handled by general rules (one per-id list); a 75-behaviour audit (38 matched, 18 fixed, 8 filed); 652 of 654 archived quest pages agree on level and 653 on experience. Missing: The objective rows not yet handled by a general rule, type 46, ignored Quest2 columns, kill credit, missing experience sources, the quests that stop and 64 reward lists that differ.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1+"
+              "fidelity": "1+",
+              "capped": true
             },
             {
               "title": "Quest prerequisites",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 2.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "2"
             },
             {
               "title": "Paths",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Most mission target records are guesses, mainly the holdout wave contents. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 235 of the 342 mission target records are guesses (mostly holdout wave contents). Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few).",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Combat rules (every class)",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1+.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, interrupt armor per row, apply prerequisites, the 13 behaviours with no evidence.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1+"
+              "fidelity": "1+",
+              "capped": true
             },
             {
               "title": "Creature health and level",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 3.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "3"
             },
             {
               "title": "Creature AI",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Open-world creatures use only their family's auto-attack; their archived abilities are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. Missing: Archived ability lists for open-world creatures; aware stage, evade on timeout, regeneration; developer statements on aggro and leash.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Death and resurrection",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: an open issue, see the evidence linked from this item.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -444,25 +448,27 @@
           "items": [
             {
               "title": "Loot",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Vendors and economy",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: 108 merchants have no archived page, so their stock is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Pages for the 108 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Crafting and gathering",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -470,7 +476,7 @@
               "title": "Marketplace and storefront",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -478,7 +484,7 @@
               "title": "Player-to-player trade",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -486,7 +492,7 @@
               "title": "Travel",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -497,17 +503,18 @@
           "items": [
             {
               "title": "Social, groups and guilds",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: The Report Player window is not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: The Report Player window; a rules audit.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Group finder",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
@@ -515,63 +522,68 @@
               "title": "Mounts",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
             {
               "title": "Achievements",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: The tradeskill achievement types are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Reputation",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Challenges",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: The instance challenges are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance).",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Public events",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: The machinery works over the wire, but the server runs 18 of the 115 open-world events the client places in these zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Mail",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
             {
               "title": "Housing",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Community plots, challenge plots and mannequins are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, challenge and expedition plugs, mannequins.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Pets and costumes",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record; mannequins.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             }
@@ -644,9 +656,9 @@
         "component": "Levels"
       },
       "highlights": [
-        "Quests (objectives and rewards)",
         "Quest prerequisites",
-        "Paths"
+        "Creature health and level",
+        "Death and resurrection"
       ],
       "poster": [
         {
@@ -657,91 +669,106 @@
               "label": "1",
               "title": "Level 1",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs."
             },
             {
               "label": "2",
               "title": "Level 2",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs."
             },
             {
               "label": "3",
               "title": "Level 3",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "4",
               "title": "Level 4",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "5",
               "title": "Level 5",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "6",
               "title": "Level 6",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "7",
               "title": "Level 7",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "8",
               "title": "Level 8",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "9",
               "title": "Level 9",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "10",
               "title": "Level 10",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "11",
               "title": "Level 11",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "12",
               "title": "Level 12",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "13",
               "title": "Level 13",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "14",
               "title": "Level 14",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "15",
               "title": "Level 15",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             }
           ]
         },
@@ -753,37 +780,43 @@
               "label": "Warrior",
               "title": "Warrior",
               "state": "validated",
-              "link": "/community/docs/levelling-warrior"
+              "link": "/community/docs/levelling-warrior",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Engineer",
               "title": "Engineer",
               "state": "validated",
-              "link": "/community/docs/levelling-engineer"
+              "link": "/community/docs/levelling-engineer",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Esper",
               "title": "Esper",
               "state": "validated",
-              "link": "/community/docs/levelling-esper"
+              "link": "/community/docs/levelling-esper",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Medic",
               "title": "Medic",
               "state": "validated",
-              "link": "/community/docs/levelling-medic"
+              "link": "/community/docs/levelling-medic",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
               "state": "validated",
-              "link": "/community/docs/levelling-spellslinger"
+              "link": "/community/docs/levelling-spellslinger",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Stalker",
               "title": "Stalker",
               "state": "validated",
-              "link": "/community/docs/levelling-stalker"
+              "link": "/community/docs/levelling-stalker",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             }
           ]
         },
@@ -795,37 +828,43 @@
               "label": "Warrior",
               "title": "Warrior",
               "state": "validated",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Engineer",
               "title": "Engineer",
               "state": "validated",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Esper",
               "title": "Esper",
               "state": "validated",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Medic",
               "title": "Medic",
               "state": "validated",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
               "state": "in progress",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: in progress. Dominion: validated. Partly tested so far."
             },
             {
               "label": "Stalker",
               "title": "Stalker",
               "state": "validated",
-              "link": "/community/docs/testing-status"
+              "link": "/community/docs/testing-status",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             }
           ]
         },
@@ -837,61 +876,71 @@
               "label": "Northern Wilds",
               "title": "Northern Wilds",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Algoroc",
               "title": "Algoroc",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Celestion",
               "title": "Celestion",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Everstar Grove",
               "title": "Everstar Grove",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Crimson Isle",
               "title": "Crimson Isle",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Levian Bay",
               "title": "Levian Bay",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1+ (Working+): Level 1, and at least 95% of its archived quest pages and of its creatures' retail health captures agree with our data."
             },
             {
               "label": "Deradune",
               "title": "Deradune",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took."
             },
             {
               "label": "Ellevar",
               "title": "Ellevar",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 1 (Working): Headless or human runs completed its quests up to the zone's top level band and finished at least 80% of the quests they took."
             },
             {
               "label": "Thayd",
               "title": "Thayd",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Illium",
               "title": "Illium",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             }
           ]
         },
@@ -903,181 +952,208 @@
               "label": "Protogames Academy",
               "title": "Protogames Academy (dungeon, level 10)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "They Came from Fragment Zero!",
               "title": "They Came from Fragment Zero! (expedition, level 6)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Outpost M-13",
               "title": "Outpost M-13 (expedition, level 12 and up)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1-2 (1-2):  Partly tested so far."
             },
             {
               "label": "The Hycrest Insurrection",
               "title": "The Hycrest Insurrection (adventure, level 15, Exile)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             }
           ]
         },
         {
           "name": "Quests, combat and creatures",
-          "state": "validated",
+          "state": "in progress",
           "items": [
             {
               "label": "Quests",
               "title": "Quests (objectives and rewards)",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Some objective types are not handled by a general rule yet, and some reward lists differ from the archive. Played through by test characters or people. Rests on: The day-one runs complete 120 to 161 quests each; 77% of the 10,031 objective rows are handled by general rules (one per-id list); a 75-behaviour audit (38 matched, 18 fixed, 8 filed); 652 of 654 archived quest pages agree on level and 653 on experience. Missing: The objective rows not yet handled by a general rule, type 46, ignored Quest2 columns, kill credit, missing experience sources, the quests that stop and 64 reward lists that differ."
             },
             {
               "label": "Quest prerequisites",
               "title": "Quest prerequisites",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: The client's own prerequisite evaluator, run under emulation, agrees with ours on 6,000 sampled real cases (it found 6 evaluation bugs, all fixed). Missing: TrueLevel through the evaluator; then the differential extended beyond the 13 types it models, and the open types read from the client's per-type functions."
             },
             {
               "label": "Paths",
               "title": "Paths",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Most mission target records are guesses, mainly the holdout wave contents. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Each path's mission kinds play over the wire: a Soldier holdout won, an Explorer vista, a Scientist scan, a Settler build. 235 of the 342 mission target records are guesses (mostly holdout wave contents). Missing: Retail evidence for wave contents; path missions in the day-one runs (they try few)."
             },
             {
               "label": "Combat rules",
               "title": "Combat rules (every class)",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Some documented combat rules are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A retail audit of 68 combat behaviours: 26 matched, 20 were fixed, 9 are filed, 13 have no retail evidence. Missing: Documented rules that are missing: Reloaded secondary stats, crowd-control breakout, sprint rules, interrupt armor per row, apply prerequisites, the 13 behaviours with no evidence."
             },
             {
               "label": "Creature health and level",
               "title": "Creature health and level",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: One general rule (BaseHealth + 14 x Stamina, with the client's per-creature overrides) gives 8,616 of 8,734 retail captures exactly, with no special cases; 2,351 creature levels agree with archived pages and 94 do not. Missing: Still open: the 118 captures (1%) the rule does not give, and the other per-creature properties such as interrupt armor and speed."
             },
             {
               "label": "Creature AI",
               "title": "Creature AI",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Open-world creatures use only their family's auto-attack; their archived abilities are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Creatures aggro, chase, leash, evade and respawn by rules from the combat audit. Missing: Archived ability lists for open-world creatures; aware stage, evade on timeout, regeneration; developer statements on aggro and leash."
             },
             {
               "label": "Death and resurrection",
               "title": "Death and resurrection",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Die, become a ghost, resurrect and pay durability, over the wire. Missing: an open issue, see the evidence linked from this item."
             }
           ]
         },
         {
           "name": "Items, economy and travel",
-          "state": "validated",
+          "state": "in progress",
           "items": [
             {
               "label": "Loot",
               "title": "Loot",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Drop pools are not yet taken from the archive for most creatures. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Pinatas, vacuum, tagging and group rules work over the wire. Missing: Drop pools from the archive; creatures with no model."
             },
             {
               "label": "Vendors and economy",
               "title": "Vendors and economy",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: 108 merchants have no archived page, so their stock is a generated list. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Buying, selling, repair and the bank work over the wire. Missing: Pages for the 108 merchants with none (the archive lacks them; a screenshot of the vendor window would settle each), and the 13 merchants the archive lists that our data does not flag as vendors."
             },
             {
               "label": "Crafting and gathering",
               "title": "Crafting and gathering",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Learn a tradeskill, gather, fill the satchel and craft, over the wire; grid crafting, circuits, salvage, runes and work orders are built. Missing: an open issue, see the evidence linked from this item."
             },
             {
               "label": "Marketplace and storefront",
               "title": "Marketplace and storefront",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Commodity exchange, auction house, the store (2,073 offers from the client's tables, paid or free), reward tracks and daily login, over the wire. Missing: an open issue, see the evidence linked from this item."
             },
             {
               "label": "Player-to-player trade",
               "title": "Player-to-player trade",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: All 13 trade messages, an atomic exchange, over the wire. Missing: A rules audit against the retail record."
             },
             {
               "label": "Travel",
               "title": "Travel",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Taxi flights, bind and recall (with the cooldown kept across a relog) and teleports, over the wire. Missing: A rules audit (taxi routes and costs, recall rules) against the retail record."
             }
           ]
         },
         {
           "name": "Groups, mounts and progression",
-          "state": "validated",
+          "state": "in progress",
           "items": [
             {
               "label": "Social, groups and guilds",
               "title": "Social, groups and guilds",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: The Report Player window is not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Friends, ignore, whispers, channels, /who, groups, guilds, circles and the guild bank, over the wire. Missing: The Report Player window; a rules audit."
             },
             {
               "label": "Group finder",
               "title": "Group finder",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: A group and two solo players are matched into one Evil from the Ether, play a phase and leave, over the wire; every MatchingGame message is built. Missing: A rules audit (role checks, penalties, queue rules) against the retail record."
             },
             {
               "label": "Mounts",
               "title": "Mounts",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Unlock, summon from the ability slot, ride and dismount, over the wire. Missing: A general rule for riding spells."
             },
             {
               "label": "Achievements",
               "title": "Achievements",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: The tradeskill achievement types are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reaching level 10 earns its achievement and title, kept across a relog, over the wire. Missing: Tradeskill achievement types; a rules audit."
             },
             {
               "label": "Reputation",
               "title": "Reputation",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Reputation requirements in the quest log are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Reputation is earned and kept over the wire; quest thresholds follow standing. Missing: Reputation requirements in the quest log; a rules audit."
             },
             {
               "label": "Challenges",
               "title": "Challenges",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: The instance challenges are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenges unlock, start from the client and pay bronze, silver and gold, over the wire, from the client's 643 challenge rows. Missing: A rules audit against the retail record, as for quests and combat; the instance challenges still unbuilt (see each instance)."
             },
             {
               "label": "Public events",
               "title": "Public events",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: The machinery works over the wire, but the server runs 18 of the 115 open-world events the client places in these zones. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The events the server runs can be joined, completed and rewarded over the wire. Missing: The other open-world events; objective types without a rule; ids in scripts."
             },
             {
               "label": "Mail",
               "title": "Mail",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Two players mail items, credits and a cash-on-delivery, then return and delete, with atomic transfers, over the wire. Missing: A rules audit (postage, expiry, limits) against the retail record."
             },
             {
               "label": "Housing",
               "title": "Housing",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Community plots, challenge plots and mannequins are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The main house placed, decor moved, a neighbour invited who visits, a harvest plug gathered and decor buffs, over the wire. Missing: Community plots and warplot plugs, challenge and expedition plugs, mannequins."
             },
             {
               "label": "Pets and costumes",
               "title": "Pets and costumes",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Costumes, dyes, vanity pets, flair and account items, over the wire. Missing: A rules audit against the retail record; mannequins."
             }
           ]
         },
@@ -1089,49 +1165,57 @@
               "label": "New player experience",
               "title": "New player experience (Exile)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "The server-driven tutorial and the Exile arkship play over the wire. The Dominion tutorial is not yet recorded on the fidelity map."
             },
             {
               "label": "In-game bug reporter",
               "title": "In-game bug reporter (/c bug and the Field Kit)",
               "state": "validated",
-              "link": "/help/reporting-bugs"
+              "link": "/help/reporting-bugs",
+              "note": "Players can report a problem with the captured game context."
             },
             {
               "label": "Levelling drills",
               "title": "Levelling drills (single transitions and packs)",
               "state": "validated",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "Drills run one level transition, or several classes at once, for focused checks."
             },
             {
               "label": "Linux client",
               "title": "Linux client (Proton)",
               "state": "in progress",
-              "link": "/community/docs/linux-client"
+              "link": "/community/docs/linux-client",
+              "note": "Tested on Arch Linux with Intel graphics; more reports wanted."
             },
             {
               "label": "Steam Deck client",
               "title": "Steam Deck client",
               "state": "untested",
-              "link": "/community/docs/steam-deck"
+              "link": "/community/docs/steam-deck",
+              "note": "Not yet run."
             },
             {
               "label": "macOS client",
               "title": "macOS client",
               "state": "untested",
-              "link": "/community/docs/macos"
+              "link": "/community/docs/macos",
+              "note": "Not yet run."
             },
             {
               "label": "Portal and Workshop docs",
               "title": "Portal and Workshop docs",
               "state": "validated",
-              "link": "/community/docs"
+              "link": "/community/docs",
+              "note": "The community pages, the test reports and this roadmap are published from the repository."
             },
             {
               "label": "Published test reports",
               "title": "Published test reports",
               "state": "validated",
-              "link": "/community/docs/test-reports"
+              "link": "/community/docs/test-reports",
+              "note": "Each run has a report with the command that reproduces it."
             }
           ]
         }
@@ -1189,105 +1273,105 @@
               "title": "Level 16",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 17",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 18",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 19",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 20",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 21",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 22",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 23",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 24",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 25",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 26",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 27",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 28",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 29",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 30",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             }
           ]
@@ -1299,42 +1383,42 @@
               "title": "Warrior",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-warrior"
             },
             {
               "title": "Engineer",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-engineer"
             },
             {
               "title": "Esper",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-esper"
             },
             {
               "title": "Medic",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-medic"
             },
             {
               "title": "Spellslinger",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
               "title": "Stalker",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-stalker"
             }
           ]
@@ -1346,21 +1430,21 @@
               "title": "Galeras",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Auroria",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Whitevale",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -1372,28 +1456,28 @@
               "title": "Stormtalon's Lair (dungeon, level 20)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "War of the Wilds (adventure, level 25)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Siege of Tempest Refuge (adventure, level 30)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1405,21 +1489,21 @@
               "title": "Infestation (expedition, level 19)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Evil from the Ether (expedition, level 20 to 26)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1-2 on the instance page.",
+              "note": "Rated 1-2 (1-2):  Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Rage Logic (expedition, level 27)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1 on the instance page.",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -1456,91 +1540,106 @@
               "label": "16",
               "title": "Level 16",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "17",
               "title": "Level 17",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "18",
               "title": "Level 18",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "19",
               "title": "Level 19",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "20",
               "title": "Level 20",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "21",
               "title": "Level 21",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "22",
               "title": "Level 22",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "23",
               "title": "Level 23",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "24",
               "title": "Level 24",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "25",
               "title": "Level 25",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "26",
               "title": "Level 26",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "27",
               "title": "Level 27",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "28",
               "title": "Level 28",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "29",
               "title": "Level 29",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "30",
               "title": "Level 30",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             }
           ]
         },
@@ -1552,37 +1651,43 @@
               "label": "Warrior",
               "title": "Warrior",
               "state": "untested",
-              "link": "/community/docs/levelling-warrior"
+              "link": "/community/docs/levelling-warrior",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Engineer",
               "title": "Engineer",
               "state": "untested",
-              "link": "/community/docs/levelling-engineer"
+              "link": "/community/docs/levelling-engineer",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Esper",
               "title": "Esper",
               "state": "untested",
-              "link": "/community/docs/levelling-esper"
+              "link": "/community/docs/levelling-esper",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Medic",
               "title": "Medic",
               "state": "untested",
-              "link": "/community/docs/levelling-medic"
+              "link": "/community/docs/levelling-medic",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
               "state": "untested",
-              "link": "/community/docs/levelling-spellslinger"
+              "link": "/community/docs/levelling-spellslinger",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Stalker",
               "title": "Stalker",
               "state": "untested",
-              "link": "/community/docs/levelling-stalker"
+              "link": "/community/docs/levelling-stalker",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             }
           ]
         },
@@ -1594,19 +1699,22 @@
               "label": "Galeras",
               "title": "Galeras",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Auroria",
               "title": "Auroria",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Whitevale",
               "title": "Whitevale",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             }
           ]
         },
@@ -1618,25 +1726,29 @@
               "label": "Stormtalon's Lair",
               "title": "Stormtalon's Lair (dungeon, level 20)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Ruins of Kel Voreth",
               "title": "Ruins of Kel Voreth (dungeon, level 25)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "War of the Wilds",
               "title": "War of the Wilds (adventure, level 25)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "The Siege of Tempest Refuge",
               "title": "The Siege of Tempest Refuge (adventure, level 30)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             }
           ]
         },
@@ -1648,19 +1760,22 @@
               "label": "Infestation",
               "title": "Infestation (expedition, level 19)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Evil from the Ether",
               "title": "Evil from the Ether (expedition, level 20 to 26)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1-2 (1-2):  Partly tested so far."
             },
             {
               "label": "Rage Logic",
               "title": "Rage Logic (expedition, level 27)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far."
             }
           ]
         },
@@ -1672,13 +1787,15 @@
               "label": "Class abilities for levels 16 to 30",
               "title": "Class abilities for levels 16 to 30",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Abilities past level 15 are not yet built."
             },
             {
               "label": "Quest and gear audit, levels 16 to 20",
               "title": "Quest and gear audit, levels 16 to 20",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not yet done."
             }
           ]
         }
@@ -1716,140 +1833,140 @@
               "title": "Level 31",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 32",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 33",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 34",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 35",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 36",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 37",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 38",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 39",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 40",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 41",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 42",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 43",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 44",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 45",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 46",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 47",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 48",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 49",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 50",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No class has reached this level yet.",
+              "note": "No class has reached this level yet. Not tested yet.",
               "link": "/community/docs/levelling"
             }
           ]
@@ -1861,42 +1978,42 @@
               "title": "Warrior",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-warrior"
             },
             {
               "title": "Engineer",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-engineer"
             },
             {
               "title": "Esper",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-esper"
             },
             {
               "title": "Medic",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-medic"
             },
             {
               "title": "Spellslinger",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
               "title": "Stalker",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Exile: untested. Dominion: untested.",
+              "note": "Exile: untested. Dominion: untested. Not tested yet.",
               "link": "/community/docs/levelling-stalker"
             }
           ]
@@ -1908,28 +2025,28 @@
               "title": "Wilderrun",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Malgrave",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Grimvault",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity map rating 0+ (Unbuilt+).",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Farside",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map rating 0 (Unbuilt).",
+              "note": "Rated 0 (Unbuilt): No creature spawns.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -1941,49 +2058,49 @@
               "title": "Space Madness (expedition, level 31)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1+ on the instance page.",
+              "note": "Rated 1+ (Working+): Level 1, and some of the documented mechanics are in. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Deep Space Exploration (expedition, level 33)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1 on the instance page.",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Gauntlet (expedition, level 41)",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Fidelity level 1 on the instance page.",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Skullcano (dungeon, level 35)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Sanctuary of the Swordmaiden (dungeon, level 40)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Crimelords of Whitevale (adventure, level 40)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Malgrave Trail (adventure, level 45)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -2014,121 +2131,141 @@
               "label": "31",
               "title": "Level 31",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "32",
               "title": "Level 32",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "33",
               "title": "Level 33",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "34",
               "title": "Level 34",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "35",
               "title": "Level 35",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "36",
               "title": "Level 36",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "37",
               "title": "Level 37",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "38",
               "title": "Level 38",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "39",
               "title": "Level 39",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "40",
               "title": "Level 40",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "41",
               "title": "Level 41",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "42",
               "title": "Level 42",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "43",
               "title": "Level 43",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "44",
               "title": "Level 44",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "45",
               "title": "Level 45",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "46",
               "title": "Level 46",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "47",
               "title": "Level 47",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "48",
               "title": "Level 48",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "49",
               "title": "Level 49",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             },
             {
               "label": "50",
               "title": "Level 50",
               "state": "untested",
-              "link": "/community/docs/levelling"
+              "link": "/community/docs/levelling",
+              "note": "No class has reached this level yet. Not tested yet."
             }
           ]
         },
@@ -2140,37 +2277,43 @@
               "label": "Warrior",
               "title": "Warrior",
               "state": "untested",
-              "link": "/community/docs/levelling-warrior"
+              "link": "/community/docs/levelling-warrior",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Engineer",
               "title": "Engineer",
               "state": "untested",
-              "link": "/community/docs/levelling-engineer"
+              "link": "/community/docs/levelling-engineer",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Esper",
               "title": "Esper",
               "state": "untested",
-              "link": "/community/docs/levelling-esper"
+              "link": "/community/docs/levelling-esper",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Medic",
               "title": "Medic",
               "state": "untested",
-              "link": "/community/docs/levelling-medic"
+              "link": "/community/docs/levelling-medic",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
               "state": "untested",
-              "link": "/community/docs/levelling-spellslinger"
+              "link": "/community/docs/levelling-spellslinger",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             },
             {
               "label": "Stalker",
               "title": "Stalker",
               "state": "untested",
-              "link": "/community/docs/levelling-stalker"
+              "link": "/community/docs/levelling-stalker",
+              "note": "Exile: untested. Dominion: untested. Not tested yet."
             }
           ]
         },
@@ -2182,25 +2325,29 @@
               "label": "Wilderrun",
               "title": "Wilderrun",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Malgrave",
               "title": "Malgrave",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Grimvault",
               "title": "Grimvault",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0+ (Unbuilt+): Creatures are placed, but no run has completed its quests up to the zone's top level band while finishing at least 80% of the quests it took."
             },
             {
               "label": "Farside",
               "title": "Farside",
               "state": "untested",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0 (Unbuilt): No creature spawns."
             }
           ]
         },
@@ -2212,43 +2359,50 @@
               "label": "Space Madness",
               "title": "Space Madness (expedition, level 31)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1+ (Working+): Level 1, and some of the documented mechanics are in. Partly tested so far."
             },
             {
               "label": "Deep Space Exploration",
               "title": "Deep Space Exploration (expedition, level 33)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far."
             },
             {
               "label": "The Gauntlet",
               "title": "The Gauntlet (expedition, level 41)",
               "state": "in progress",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 1 (Working): Runs start to finish: spawns and trash, bosses with their real abilities, phases, an enrage where there is one, loot, entry and exit, lockouts. Partly tested so far."
             },
             {
               "label": "Skullcano",
               "title": "Skullcano (dungeon, level 35)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Sanctuary of the Swordmaiden",
               "title": "Sanctuary of the Swordmaiden (dungeon, level 40)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Crimelords of Whitevale",
               "title": "Crimelords of Whitevale (adventure, level 40)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "The Malgrave Trail",
               "title": "The Malgrave Trail (adventure, level 45)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             }
           ]
         },
@@ -2260,7 +2414,8 @@
               "label": "Class abilities, AMP and tier caps, levels 31 to 50",
               "title": "Class abilities, AMP and tier caps, levels 31 to 50",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Still to be done."
             }
           ]
         }
@@ -2298,28 +2453,28 @@
               "title": "Northern Wastes",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map rating 0 (Unbuilt).",
+              "note": "Rated 0 (Unbuilt): No creature spawns.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Crimson Badlands",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map rating 0 (Unbuilt).",
+              "note": "Rated 0 (Unbuilt): No creature spawns.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Star-Comm Basin",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map rating 0 (Unbuilt).",
+              "note": "Rated 0 (Unbuilt): No creature spawns.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             },
             {
               "title": "Arcterra",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map rating 0 (Unbuilt).",
+              "note": "Rated 0 (Unbuilt): No creature spawns.",
               "link": "/community/docs/fidelity-map#zone-ratings"
             }
           ]
@@ -2331,14 +2486,14 @@
               "title": "Ultimate Protogames (dungeon, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "The Bay of Betrayal (adventure, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -2350,28 +2505,28 @@
               "title": "Datascape (raid, level 50, 20 players)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Genetic Archives (raid, level 50, 20 players)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Redmoon Terror (raid, level 50, 20 players)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Initialization Core Y-83 (raid, level 50, 20 players)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -2383,91 +2538,91 @@
               "title": "Metal Maw (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Metal Maw Prime (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Scorchwing (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Dreamspore (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Gargantua (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Grendelus the Guardian (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "King Honeygrave (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Mechathorn (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "King Plush (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Zoetic (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Tower-Engineer Renhakul (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Sulak the Xenophage (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 2 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             },
             {
               "title": "Kraggar the Earth-Render (world boss, level 50)",
               "state": "simulated",
               "state_label": "Simulated",
-              "note": "Fidelity level 3 on the instance page. Proven by headless group tests and encounter simulations, not yet played through by test characters or people.",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations.",
               "link": "/community/docs/fidelity-map#instances"
             }
           ]
@@ -2498,25 +2653,29 @@
               "label": "Northern Wastes",
               "title": "Northern Wastes",
               "state": "untested",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0 (Unbuilt): No creature spawns."
             },
             {
               "label": "Crimson Badlands",
               "title": "Crimson Badlands",
               "state": "untested",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0 (Unbuilt): No creature spawns."
             },
             {
               "label": "Star-Comm Basin",
               "title": "Star-Comm Basin",
               "state": "untested",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0 (Unbuilt): No creature spawns."
             },
             {
               "label": "Arcterra",
               "title": "Arcterra",
               "state": "untested",
-              "link": "/community/docs/fidelity-map#zone-ratings"
+              "link": "/community/docs/fidelity-map#zone-ratings",
+              "note": "Rated 0 (Unbuilt): No creature spawns."
             }
           ]
         },
@@ -2528,13 +2687,15 @@
               "label": "Ultimate Protogames",
               "title": "Ultimate Protogames (dungeon, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "The Bay of Betrayal",
               "title": "The Bay of Betrayal (adventure, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             }
           ]
         },
@@ -2546,25 +2707,29 @@
               "label": "Datascape",
               "title": "Datascape (raid, level 50, 20 players)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Genetic Archives",
               "title": "Genetic Archives (raid, level 50, 20 players)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Redmoon Terror",
               "title": "Redmoon Terror (raid, level 50, 20 players)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Initialization Core Y-83",
               "title": "Initialization Core Y-83 (raid, level 50, 20 players)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations."
             }
           ]
         },
@@ -2576,79 +2741,92 @@
               "label": "Metal Maw",
               "title": "Metal Maw (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Metal Maw Prime",
               "title": "Metal Maw Prime (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Scorchwing",
               "title": "Scorchwing (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Dreamspore",
               "title": "Dreamspore (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Gargantua",
               "title": "Gargantua (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Grendelus the Guardian",
               "title": "Grendelus the Guardian (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "King Honeygrave",
               "title": "King Honeygrave (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Mechathorn",
               "title": "Mechathorn (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "King Plush",
               "title": "King Plush (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Zoetic",
               "title": "Zoetic (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Tower-Engineer Renhakul",
               "title": "Tower-Engineer Renhakul (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Sulak the Xenophage",
               "title": "Sulak the Xenophage (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 2 (Complete): Every documented mechanic is in: telegraphs, interrupt armor, add waves, medals, adventure branches, with timers taken from guides. Proven by headless group tests and encounter simulations."
             },
             {
               "label": "Kraggar the Earth-Render",
               "title": "Kraggar the Earth-Render (world boss, level 50)",
               "state": "simulated",
-              "link": "/community/docs/fidelity-map#instances"
+              "link": "/community/docs/fidelity-map#instances",
+              "note": "Rated 3 (Checked): Tuned: the encounter simulator matches the guides and archived boss numbers (timings, health, damage), and headless groups run it end to end. Proven by headless group tests and encounter simulations."
             }
           ]
         },
@@ -2660,7 +2838,8 @@
               "label": "Level 50 gear and attunement",
               "title": "Level 50 gear and attunement",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not yet validated."
             }
           ]
         }
@@ -2685,9 +2864,9 @@
       ],
       "progress": {
         "untested": 2,
-        "in progress": 0,
+        "in progress": 2,
         "simulated": 0,
-        "validated": 3,
+        "validated": 1,
         "total": 5
       },
       "components": [
@@ -2698,25 +2877,27 @@
               "title": "Duels",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "1"
             },
             {
               "title": "Battlegrounds",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             },
             {
               "title": "Arenas",
-              "state": "validated",
-              "state_label": "Validated",
-              "note": "Fidelity map: level 1.",
+              "state": "in progress",
+              "state_label": "In progress",
+              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to.",
               "link": "/community/docs/fidelity-map",
-              "fidelity": "1"
+              "fidelity": "1",
+              "capped": true
             }
           ]
         },
@@ -2739,32 +2920,35 @@
         }
       ],
       "next": {
-        "title": "Full teams through the queue, headless",
-        "component": "Open items"
+        "title": "Battlegrounds",
+        "component": "Matches"
       },
       "highlights": [],
       "poster": [
         {
           "name": "Matches",
-          "state": "validated",
+          "state": "in progress",
           "items": [
             {
               "label": "Duels",
               "title": "Duels",
               "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Tested by an automated client over the real protocol; no person has played it yet. Rests on: Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. Missing: A rules audit against the retail record."
             },
             {
               "label": "Battlegrounds",
               "title": "Battlegrounds",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: Rated play is not built, and 22 of the 45 battleground values are guesses. Tested by an automated client over the real protocol; no person has played it yet. Rests on: A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. Missing: Values to confirm, Walatiki details, Halls positions and ejectors, rated play."
             },
             {
               "label": "Arenas",
               "title": "Arenas",
-              "state": "validated",
-              "link": "/community/docs/fidelity-map"
+              "state": "in progress",
+              "link": "/community/docs/fidelity-map",
+              "note": "Not complete: The second arena and rated arena teams are not built yet. Tested by an automated client over the real protocol; no person has played it yet. Rests on: The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. Missing: The Cryo-Plex, arena teams and ratings, to."
             }
           ]
         },
@@ -2776,13 +2960,15 @@
               "label": "Full teams through the queue, headless",
               "title": "Full teams through the queue, headless",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not yet run."
             },
             {
               "label": "Balance, class matchups and feel",
               "title": "Balance, class matchups and feel",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Cannot be checked by automated tests."
             }
           ]
         }
@@ -2849,19 +3035,22 @@
               "label": "Arena teams and ratings",
               "title": "Arena teams and ratings",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not built (fidelity map: Arenas)."
             },
             {
               "label": "The second arena",
               "title": "The second arena",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not built."
             },
             {
               "label": "Seasons",
               "title": "Seasons",
               "state": "untested",
-              "link": null
+              "link": null,
+              "note": "Not built."
             }
           ]
         }
@@ -2897,7 +3086,7 @@
               "title": "Warplots",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Fidelity map: level 0.",
+              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content (master plan, Tier 5).",
               "link": "/community/docs/fidelity-map",
               "fidelity": "0"
             }
@@ -2918,7 +3107,8 @@
               "label": "Warplots",
               "title": "Warplots",
               "state": "untested",
-              "link": "/community/docs/fidelity-map"
+              "link": "/community/docs/fidelity-map",
+              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content (master plan, Tier 5)."
             }
           ]
         }
