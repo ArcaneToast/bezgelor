@@ -3278,6 +3278,187 @@
         178
       ],
       "report": "day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "engineer",
+      "faction": "Exile",
+      "race": "aurin",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24374.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 27,
+      "quests_completed": 163,
+      "quests_attempted": 181,
+      "blockers": 26,
+      "issues": [
+        102,
+        158,
+        342
+      ],
+      "report": "day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28850.1,
+      "result": "stopped",
+      "final_level": 13,
+      "deaths": 96,
+      "quests_completed": 136,
+      "quests_attempted": 149,
+      "blockers": 19,
+      "issues": [
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "chua",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 22793.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 11,
+      "quests_completed": 178,
+      "quests_attempted": 181,
+      "blockers": 3,
+      "issues": [
+        342
+      ],
+      "report": "day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24830.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 31,
+      "quests_completed": 175,
+      "quests_attempted": 180,
+      "blockers": 8,
+      "issues": [
+        342
+      ],
+      "report": "day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 23767.3,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 19,
+      "quests_completed": 173,
+      "quests_attempted": 184,
+      "blockers": 15,
+      "issues": [
+        102,
+        158
+      ],
+      "report": "day-one-warrior-strict-2026-10-27-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "mordesh",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 20412.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 15,
+      "quests_completed": 162,
+      "quests_attempted": 174,
+      "blockers": 17,
+      "issues": [
+        102,
+        158
+      ],
+      "report": "day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "mechari",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 23540.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 19,
+      "quests_completed": 177,
+      "quests_attempted": 182,
+      "blockers": 8,
+      "issues": [
+        342
+      ],
+      "report": "day-one-engineer-strict-2026-10-27-dominion-mechari-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "b3095e60",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "draken",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 26976.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 33,
+      "quests_completed": 177,
+      "quests_attempted": 184,
+      "blockers": 9,
+      "issues": [
+        342
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.json"
     }
   ]
 }

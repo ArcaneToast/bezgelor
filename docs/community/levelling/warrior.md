@@ -6,36 +6,36 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 7 h 59 min | 61 | 165 | 402 | 8.0 h |
-| Dominion | 2 | 2 | 6 h 40 min | 34 | 355 | 952 | 13.3 h |
+| Exile | 1 | 1 | 6 h 36 min | 19 | 173 | 423 | 6.6 h |
+| Dominion | 1 | 1 | 6 h 19 min | 11 | 178 | 449 | 6.3 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 9 s | 9 s |
-| 4 | 12 min | 16 min |
-| 5 | 1 h 39 min | 59 min |
-| 6 | 1 h 57 min | 1 h 22 min |
-| 7 | 2 h 39 min | 1 h 49 min |
-| 8 | 3 h 22 min | 2 h 6 min |
-| 9 | 3 h 58 min | 2 h 34 min |
-| 10 | 4 h 34 min | 3 h 10 min |
-| 11 | 5 h 10 min | 3 h 33 min |
-| 12 | 5 h 35 min | 4 h 11 min |
-| 13 | 6 h 6 min | 5 h 4 min |
-| 14 | 6 h 54 min | 5 h 50 min |
-| 15 | 7 h 59 min | 6 h 42 min |
+| 3 | 5 s | 3 s |
+| 4 | 12 min | 18 min |
+| 5 | 29 min | 49 min |
+| 6 | 48 min | 1 h 9 min |
+| 7 | 1 h 12 min | 1 h 34 min |
+| 8 | 1 h 41 min | 1 h 49 min |
+| 9 | 2 h 19 min | 2 h 16 min |
+| 10 | 3 h 4 min | 2 h 53 min |
+| 11 | 3 h 41 min | 3 h 18 min |
+| 12 | 4 h 16 min | 3 h 53 min |
+| 13 | 4 h 49 min | 4 h 43 min |
+| 14 | 5 h 26 min | 5 h 28 min |
+| 15 | 6 h 36 min | 6 h 19 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 12 times (Fiery Distraction, Shellshock!, Captives of the Dominion). No spawn: 3 times (This Little Land of Mines). A path mission would not finish: 3 times. Turn in refused: 3 times (Indigenous Intelligence, A Fiery Escape, Trapped). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). Event not finished: 1 time. Holdout not started: 1 time. No receiver: 1 time (Support Training: Tanking).
+**Exile.** An objective would not count: 5 times (Finish Him!, The Justice Assembly, Making Contact). Accept refused: 3 times (Mining Opportunity, A Freebot Puzzle, Unlikely Heroes). No live target: 3 times (quest 4987). Turn in refused: 3 times (Tools of the Trade, Housing of the Future, Thayd Tour: Gate to Galeras). No receiver: 1 time (Support Training: Tanking). No spawn: 1 time (This Little Land of Mines). A path mission would not finish: 1 time.
 
-**Dominion.** An objective would not count: 4 times (Lost in the Fog, Unfortunate Force, Wildwood Terraformer). Event not started: 1 time. A path mission would not finish: 1 time. A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,46 +43,48 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 3920 | 7% | 567575 |
-| Shield Burst | damage | 707 | 9% | 134719 |
-| Menacing Strike | damage | 1722 | 8% | 103362 |
-| Relentless Strikes - Damage 1 | damage | 547 | 10% | 74204 |
-| Rampage - Wound L2R | damage | 400 | 7% | 54492 |
-| Relentless Strikes - Damage 1 | damage | 1174 | 5% | 49632 |
-| Relentless Strikes - Damage 2 | damage | 1055 | 5% | 44144 |
-| Relentless Strikes - Damage 2 | damage | 313 | 7% | 41542 |
-| Relentless Strikes - Damage 2 | damage | 892 | 6% | 36007 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 43 | 16% | 13676 |
-| Relentless Strikes - Damage 2 | damage | 78 | 8% | 9777 |
-| Atomic Surge | damage | 268 | 7% | 9560 |
-| Leap - AE Damage | damage | 69 | 4% | 6976 |
-| Atomic Surge | damage | 566 | 8% | 5213 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 8% | 5124 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 2 | 0% | 378 |
+| Whirlwind - Damage Proxy - Norm | damage | 3523 | 9% | 553717 |
+| Shield Burst | damage | 675 | 9% | 129385 |
+| Menacing Strike | damage | 1767 | 10% | 105028 |
+| Relentless Strikes - Damage 1 | damage | 561 | 9% | 76627 |
+| Rampage - Wound L2R | damage | 385 | 9% | 63715 |
+| Relentless Strikes - Damage 1 | damage | 863 | 8% | 49187 |
+| Relentless Strikes - Damage 2 | damage | 315 | 10% | 43429 |
+| Relentless Strikes - Damage 2 | damage | 746 | 10% | 41913 |
+| Relentless Strikes - Damage 2 | damage | 576 | 9% | 30663 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 5% | 12207 |
+| Relentless Strikes - Damage 2 | damage | 86 | 8% | 11284 |
+| Atomic Surge | damage | 260 | 9% | 9600 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 0% | 5990 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 14 | 7% | 5529 |
+| Atomic Surge | damage | 585 | 10% | 5487 |
+| Leap - AE Damage | damage | 32 | 3% | 4279 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 3016 | 7% | 557594 |
-| Shield Burst | damage | 624 | 8% | 121400 |
-| Menacing Strike | damage | 1848 | 8% | 107434 |
-| Relentless Strikes - Damage 1 | damage | 652 | 7% | 96793 |
-| Rampage - Wound L2R | damage | 329 | 8% | 60085 |
-| Relentless Strikes - Damage 2 | damage | 355 | 11% | 53482 |
-| Relentless Strikes - Damage 1 | damage | 773 | 5% | 46303 |
-| Relentless Strikes - Damage 2 | damage | 701 | 4% | 40067 |
-| Relentless Strikes - Damage 2 | damage | 540 | 7% | 29139 |
-| Relentless Strikes - Damage 2 | damage | 76 | 9% | 10777 |
-| Atomic Surge | damage | 279 | 10% | 9979 |
-| Atomic Surge | damage | 710 | 7% | 6396 |
-| Leap - AE Damage | damage | 42 | 5% | 4814 |
+| Whirlwind - Damage Proxy - Norm | damage | 3040 | 7% | 543338 |
+| Shield Burst | damage | 619 | 8% | 123492 |
+| Menacing Strike | damage | 1916 | 9% | 112876 |
+| Relentless Strikes - Damage 1 | damage | 682 | 10% | 101594 |
+| Rampage - Wound L2R | damage | 365 | 10% | 69961 |
+| Relentless Strikes - Damage 2 | damage | 372 | 8% | 54499 |
+| Relentless Strikes - Damage 1 | damage | 766 | 4% | 43502 |
+| Relentless Strikes - Damage 2 | damage | 648 | 4% | 35273 |
+| Relentless Strikes - Damage 2 | damage | 498 | 5% | 24987 |
+| Relentless Strikes - Damage 2 | damage | 79 | 4% | 10709 |
+| Atomic Surge | damage | 287 | 8% | 10328 |
+| Atomic Surge | damage | 699 | 6% | 6340 |
+| Leap - AE Damage | damage | 38 | 8% | 4902 |
 | Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-27 | bot 14 | b3095e60 | Exile | human | strict | 8 h | reached 15 in 6 h 36 min | 15 | 19 | 173 | 15 | [report](../test-reports/day-one-warrior-strict-2026-10-27-exile-human-8h-bot14.md) |
+| 2026-10-27 | bot 14 | b3095e60 | Dominion | chua | strict | 8 h | reached 15 in 6 h 19 min | 15 | 11 | 178 | 3 | [report](../test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 8c8d6927 | Exile | human | strict | 8 h | reached 15 in 7 h 59 min | 15 | 61 | 165 | 26 | [report](../test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
 | 2026-10-26 | bot 13 | e7d733a4 | Dominion | human | strict | 8 h | reached 15 in 6 h 42 min | 15 | 18 | 178 | 7 | [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Dominion | chua | strict | 8 h | reached 15 in 6 h 38 min | 15 | 16 | 177 | 4 | [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-chua-8h-bot13.md) |
@@ -117,15 +119,11 @@ Totals across 3 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Warrior (Dominion) on 2026-10-26, in 6 h 38 min. [report](../test-reports/day-one-warrior-strict-2026-10-26-dominion-chua-8h-bot13.md)
+* **Best time to 15:** Warrior (Dominion) on 2026-10-27, in 6 h 19 min. [report](../test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| an objective would not count | Deciphering the Unknown | 2 |
-| an objective would not count | Unfortunate Force | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

@@ -174,7 +174,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-warrior",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Engineer",
@@ -182,7 +182,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-engineer",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Esper",
@@ -190,7 +190,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-esper",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Medic",
@@ -198,7 +198,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-medic",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Spellslinger",
@@ -206,7 +206,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-spellslinger",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Stalker",
@@ -214,7 +214,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-stalker",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             }
           ]
         },
@@ -227,7 +227,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Engineer",
@@ -235,7 +235,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Esper",
@@ -243,7 +243,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Medic",
@@ -251,7 +251,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-26"
+              "validated_on": "2026-10-27"
             },
             {
               "title": "Spellslinger",
@@ -1234,7 +1234,7 @@
           "label": "races played through in the levelling runs"
         },
         {
-          "value": "158",
+          "value": "166",
           "label": "published day-one levelling reports"
         }
       ],

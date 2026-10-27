@@ -6,36 +6,36 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 1 run of the current bot.
+Totals across 3 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 0 | — | 87 | 159 | 357 | 8.0 h |
-| Dominion | 0 | — | — | — | — | — | — |
+| Exile | 2 | 0 | — | 183 | 295 | 691 | 16.0 h |
+| Dominion | 1 | 1 | 7 h 29 min | 33 | 177 | 488 | 7.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 13 s |
-| 4 | 13 min | 15 min |
-| 5 | 54 min | 57 min |
-| 6 | 1 h 31 min | 1 h 25 min |
-| 7 | 2 h 10 min | 1 h 55 min |
-| 8 | 2 h 50 min | 2 h 25 min |
-| 9 | 3 h 34 min | 2 h 57 min |
-| 10 | 4 h 24 min | 3 h 38 min |
-| 11 | 5 h 2 min | 4 h 9 min |
-| 12 | 6 h 5 min | 4 h 54 min |
-| 13 | 6 h 47 min | 5 h 55 min |
-| 14 | 7 h 43 min | 6 h 49 min |
-| 15 | — | 7 h 45 min |
+| 3 | 6 s | 3 s |
+| 4 | 12 min | 17 min |
+| 5 | 1 h 15 min | 46 min |
+| 6 | 1 h 34 min | 1 h 20 min |
+| 7 | 2 h 11 min | 1 h 46 min |
+| 8 | 2 h 59 min | 2 h 10 min |
+| 9 | 3 h 52 min | 2 h 42 min |
+| 10 | 4 h 32 min | 3 h 23 min |
+| 11 | 5 h 13 min | 3 h 51 min |
+| 12 | 6 h 16 min | 4 h 35 min |
+| 13 | 7 h 9 min | 5 h 39 min |
+| 14 | — | 6 h 38 min |
+| 15 | — | 7 h 29 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 7 times (Shellshock!, Support Training: Healing, Flush the Ambush). Accept refused: 3 times (Mining Opportunity, A Freebot Puzzle, Unlikely Heroes). A path mission would not finish: 3 times. Turn in refused: 3 times (A Fiery Escape, Fiery Vengeance, Housing of the Future).
+**Exile.** An objective would not count: 9 times (Fiery Distraction, Shellshock!, Support Training: Healing). A path mission would not finish: 3 times. Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). Turn in refused: 2 times (Captives of the Dominion, Tools of the Trade). Event not finished: 1 time. Holdout not finished: 1 time. No live target: 1 time (quest 5034).
 
-**Dominion.** An objective would not count: 5 times (Lost in the Fog, Unfortunate Force, Capture the Mercenary). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 4 times (Fire and Brimstone, Unfortunate Force, Deciphering the Unknown). A path mission would not finish: 3 times. Turn in refused: 1 time (Capture the Mercenary). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,42 +43,42 @@ Totals across 1 run of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Quick Draw - Impact Right | damage | 3432 | 7% | 164703 |
-| Dual Fire - Attack | damage | 609 | 7% | 159036 |
-| Flame Burst | damage | 394 | 8% | 140063 |
-| Ignite - Final Tick | damage | 944 | 6% | 109288 |
-| Ignite | damage | 4410 | 7% | 105042 |
-| Quick Draw - Impact Left | damage | 2113 | 7% | 96878 |
-| Charged Shot - C1 | damage | 702 | 8% | 87543 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 42 | 10% | 12771 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 16% | 6087 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 15% | 5378 |
-| Runic Healing | heal | 433 | 3% | 5166 |
-| Charged Shot - C4 | damage | 2 | 0% | 1301 |
-| Dual Fire | heal | 150 | 11% | 0 |
-| Runic Healing | heal | 720 | 8% | 0 |
+| Dual Fire - Attack | damage | 643 | 6% | 185292 |
+| Quick Draw - Impact Right | damage | 3494 | 5% | 143636 |
+| Ignite - Final Tick | damage | 1091 | 6% | 111500 |
+| Flame Burst | damage | 350 | 8% | 109327 |
+| Ignite | damage | 4659 | 7% | 97917 |
+| Quick Draw - Impact Left | damage | 2152 | 6% | 86079 |
+| Charged Shot - C1 | damage | 684 | 7% | 74066 |
+| Runic Healing | heal | 537 | 4% | 6360 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 6% | 5999 |
+| Charged Shot - C4 | damage | 1 | 0% | 616 |
+| Dual Fire | heal | 191 | 8% | 172 |
+| Runic Healing | heal | 820 | 6% | 0 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Dual Fire - Attack | damage | 804 | 7% | 263244 |
-| Flame Burst | damage | 598 | 8% | 203797 |
-| Quick Draw - Impact Right | damage | 3751 | 9% | 194889 |
-| Ignite - Final Tick | damage | 1048 | 8% | 121541 |
-| Ignite | damage | 4943 | 8% | 119428 |
-| Quick Draw - Impact Left | damage | 2169 | 8% | 109092 |
-| Charged Shot - C1 | damage | 757 | 9% | 97796 |
-| Runic Healing | heal | 111 | 6% | 6348 |
-| Dual Fire | heal | 154 | 11% | 1511 |
-| Charged Shot - C4 | damage | 1 | 0% | 759 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 6% | 0 |
-| Runic Healing | heal | 113 | 8% | 0 |
+| Dual Fire - Attack | damage | 820 | 9% | 235867 |
+| Flame Burst | damage | 557 | 10% | 209674 |
+| Quick Draw - Impact Right | damage | 3779 | 7% | 205597 |
+| Ignite | damage | 4534 | 8% | 117798 |
+| Quick Draw - Impact Left | damage | 2206 | 7% | 116067 |
+| Ignite - Final Tick | damage | 915 | 8% | 110435 |
+| Charged Shot - C1 | damage | 758 | 9% | 106136 |
+| Runic Healing | heal | 93 | 3% | 6434 |
+| Dual Fire | heal | 152 | 9% | 927 |
+| Charged Shot - C4 | damage | 1 | 0% | 326 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 9% | 0 |
+| Runic Healing | heal | 243 | 9% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-27 | bot 14 | b3095e60 | Exile | human | strict | 8 h | stopped at level 13 | 13 | 96 | 136 | 19 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
+| 2026-10-27 | bot 14 | b3095e60 | Dominion | draken | strict | 8 h | reached 15 in 7 h 29 min | 15 | 33 | 177 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | 2026-10-26 | bot 14 | 28e69070 | Exile | human | strict | 8 h | stopped at level 14 | 14 | 87 | 159 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 8c8d6927 | Exile | human | strict | 8 h | stopped at level 11 | 11 | 111 | 108 | 32 | [report](../test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot13.md) |
 | 2026-10-26 | bot 13 | 8c8d6927 | Dominion | human | strict | 8 h | reached 15 in 7 h 45 min | 15 | 41 | 177 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-26-dominion-human-8h-bot13.md) |
@@ -105,11 +105,20 @@ Totals across 1 run of the current bot.
 
 ## Records
 
-* **Best time to 15:** no run of the current bot has reached it yet.
+* **Best time to 15:** Spellslinger (Dominion) on 2026-10-27, in 7 h 29 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md)
 * **Best level when it never reached 15:** 14 (Exile) on 2026-10-26. [report](../test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | A Freebot Puzzle | 2 |
+| accept refused | Mining Opportunity | 2 |
+| an objective would not count | Making Contact | 2 |
+| an objective would not count | Shellshock! | 2 |
+| an objective would not count | Spawned Out | 2 |
+| an objective would not count | Support Training: Healing | 2 |
+| an objective would not count | Sylvan Test of Heart | 2 |
+| an objective would not count | The Justice Assembly | 2 |
 
 [All classes and their leaderboards](../levelling.md)

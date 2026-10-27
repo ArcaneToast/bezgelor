@@ -10,32 +10,32 @@ Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 6 h 50 min | 27 | 154 | 482 | 6.8 h |
-| Dominion | 1 | 1 | 6 h 54 min | 18 | 178 | 500 | 6.9 h |
+| Exile | 1 | 1 | 6 h 46 min | 27 | 163 | 536 | 6.8 h |
+| Dominion | 1 | 1 | 6 h 32 min | 19 | 177 | 523 | 6.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 13 s |
+| 3 | 4 s | 5 s |
 | 4 | 25 min | 15 min |
-| 5 | 42 min | 1 h 5 min |
-| 6 | 1 h | 1 h 25 min |
-| 7 | 1 h 40 min | 1 h 48 min |
-| 8 | 2 h 13 min | 2 h 8 min |
-| 9 | 2 h 52 min | 2 h 38 min |
-| 10 | 3 h 21 min | 3 h 17 min |
-| 11 | 3 h 55 min | 3 h 39 min |
-| 12 | 4 h 39 min | 4 h 17 min |
-| 13 | 5 h 10 min | 5 h 13 min |
-| 14 | 5 h 53 min | 5 h 59 min |
-| 15 | 6 h 50 min | 6 h 54 min |
+| 5 | 39 min | 42 min |
+| 6 | 1 h | 1 h 13 min |
+| 7 | 1 h 25 min | 1 h 39 min |
+| 8 | 1 h 54 min | 1 h 58 min |
+| 9 | 2 h 19 min | 2 h 26 min |
+| 10 | 2 h 57 min | 3 h 2 min |
+| 11 | 3 h 28 min | 3 h 24 min |
+| 12 | 4 h 7 min | 4 h 5 min |
+| 13 | 4 h 46 min | 4 h 52 min |
+| 14 | 5 h 36 min | 5 h 43 min |
+| 15 | 6 h 46 min | 6 h 32 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 5 times (The Arboretum, Tremor Ridge Kidnappings, Predators and Prey). Turn in refused: 4 times (A Grim Inquisition, Tinder, Breaching Security). Accept refused: 2 times (Mining Opportunity, A Freebot Puzzle). A path mission would not finish: 2 times. No receiver: 1 time (Support Training: Tanking).
+**Exile.** Turn in refused: 11 times (The War On Slush, Grafted Gronyx, Expedition: Outpost M-13). Accept refused: 6 times (Mining Opportunity, A Freebot Puzzle, Death from Above). An objective would not count: 5 times (The Arboretum, Finish Him!, The Justice Assembly). A path mission would not finish: 2 times. No receiver: 1 time (Support Training: Tanking). No spawn: 1 time (This Little Land of Mines).
 
-**Dominion.** An objective would not count: 4 times (Skeech Incursion , Lost in the Fog, Unfortunate Force). A path mission would not finish: 3 times. Event not started: 1 time. A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** An objective would not count: 3 times (Lost in the Fog, Unfortunate Force, Deciphering the Unknown). A path mission would not finish: 3 times. Accept refused: 1 time (Unwelcome Guests). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,32 +43,34 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2540 | 4% | 294838 |
-| Pulse Blast - Damage | damage | 4544 | 5% | 274717 |
-| Electrocute | damage | 2688 | 5% | 203213 |
-| Particle Ejector | damage | 2069 | 6% | 155046 |
-| Flak Cannon - Damage | damage | 1994 | 5% | 80291 |
-| Hyper Wave | damage | 226 | 5% | 16697 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 42 | 7% | 12409 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 5956 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 0% | 4974 |
+| Pulse Blast - Damage | damage | 2632 | 5% | 409104 |
+| Pulse Blast - Damage | damage | 4091 | 5% | 273511 |
+| Electrocute | damage | 2489 | 4% | 229464 |
+| Particle Ejector | damage | 2102 | 5% | 168876 |
+| Flak Cannon - Damage | damage | 2021 | 5% | 87585 |
+| Hyper Wave | damage | 258 | 3% | 20492 |
+| Q6903 - Flare Explosion - Celestion T3E3 | damage | 46 | 9% | 13954 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 0% | 6468 |
+| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 0% | 4907 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2509 | 5% | 388944 |
-| Pulse Blast - Damage | damage | 3563 | 5% | 223411 |
-| Electrocute | damage | 1993 | 6% | 185388 |
-| Particle Ejector | damage | 1766 | 5% | 146182 |
-| Flak Cannon - Damage | damage | 1775 | 6% | 80115 |
-| Hyper Wave | damage | 238 | 6% | 19558 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 2% | 0 |
+| Pulse Blast - Damage | damage | 2730 | 5% | 346643 |
+| Pulse Blast - Damage | damage | 3214 | 4% | 204277 |
+| Electrocute | damage | 2413 | 5% | 189354 |
+| Particle Ejector | damage | 1868 | 4% | 172151 |
+| Flak Cannon - Damage | damage | 1964 | 5% | 95321 |
+| Hyper Wave | damage | 260 | 5% | 23606 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 7% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-27 | bot 14 | b3095e60 | Exile | aurin | strict | 8 h | reached 15 in 6 h 46 min | 15 | 27 | 163 | 26 | [report](../test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md) |
+| 2026-10-27 | bot 14 | b3095e60 | Dominion | mechari | strict | 8 h | reached 15 in 6 h 32 min | 15 | 19 | 177 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Exile | mordesh | strict | 8 h | reached 15 in 6 h 50 min | 15 | 27 | 154 | 14 | [report](../test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
 | 2026-10-26 | bot 13 | 8c8d6927 | Dominion | human | strict | 8 h | reached 15 in 6 h 54 min | 15 | 18 | 178 | 9 | [report](../test-reports/day-one-engineer-strict-2026-10-26-dominion-human-8h-bot13.md) |
 | 2026-10-25 | bot 11 | faa6bcee | Exile | human | strict | 8 h | reached 15 in 6 h 36 min | 15 | 43 | 176 | 21 | [report](../test-reports/day-one-engineer-strict-2026-10-25-exile-human-8h-bot11.md) |
@@ -97,7 +99,7 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Engineer (Exile) on 2026-10-26, in 6 h 50 min. [report](../test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md)
+* **Best time to 15:** Engineer (Dominion) on 2026-10-27, in 6 h 32 min. [report](../test-reports/day-one-engineer-strict-2026-10-27-dominion-mechari-8h-bot14.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back

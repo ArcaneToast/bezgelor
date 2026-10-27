@@ -123,30 +123,32 @@ The latest round of the current bot, class against class.
 
 | Rank | Class | Exile | Dominion | Deaths | Quests completed |
 |---:|---|---|---|---:|---:|
-| 1 | Spellslinger | stopped at 14 | not run yet | 87 | 159 |
-| 2 | Engineer | not run yet | not run yet | — | — |
-| 3 | Esper | not run yet | not run yet | — | — |
-| 4 | Medic | not run yet | not run yet | — | — |
-| 5 | Stalker | not run yet | not run yet | — | — |
-| 6 | Warrior | not run yet | not run yet | — | — |
+| 1 | Warrior | 15 in 6 h 36 min | 15 in 6 h 19 min | 30 | 351 |
+| 2 | Engineer | 15 in 6 h 46 min | 15 in 6 h 32 min | 46 | 340 |
+| 3 | Medic | 15 in 5 h 40 min | not run yet | 15 | 162 |
+| 4 | Esper | not run yet | 15 in 6 h 53 min | 31 | 175 |
+| 5 | Spellslinger | stopped at 13 | 15 in 7 h 29 min | 129 | 313 |
+| 6 | Stalker | not run yet | not run yet | — | — |
 
 ### Awards
 
-* **Most kills:** Spellslinger (Exile), 357 kills. [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
-* **Quest machine:** Spellslinger (Exile), 159 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
-* **Hardest hitter:** Spellslinger (Exile), Quick Draw - Impact Right, 164703 damage. [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
-* **Healer of the round:** Spellslinger (Exile), 5166 healing done. [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
-* **Unluckiest:** Spellslinger (Exile), 87 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md)
+* **Fastest to 15:** Medic (Exile), in 5 h 40 min. [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md)
+* **Most kills:** Engineer (Exile), 536 kills. [report](test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md)
+* **Fewest deaths (on a run that reached 15):** Warrior (Dominion), 11 deaths. [report](test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md)
+* **Quest machine:** Warrior (Dominion), 178 quests completed. [report](test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md)
+* **Hardest hitter:** Esper (Dominion), Telekinetic Strike, 568603 damage. [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md)
+* **Healer of the round:** Medic (Exile), 64274 healing done. [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md)
+* **Unluckiest:** Spellslinger (Exile), 96 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Ignite, with 4410 hits.
-The ability that did the most damage in total was Quick Draw - Impact Right, with 164703 damage.
-The best critical-hit rate was Spellslinger, at 7% of 12693 hits.
-Augmented Rockhound Slasher won the most fights against the bots, 3 of them.
-The quest that took longest was The Protectors of Celestion, at 1 h 36 min (Spellslinger, Exile).
-The fastest level-up was Spellslinger (Exile), from level 3 to 4 in 13 min.
-Across these runs: 159 quests completed, 357 creatures killed, 8.0 h played.
+The ability that hit the most times was Ignite, with 9193 hits.
+The ability that did the most damage in total was Whirlwind - Damage Proxy - Norm, with 1097055 damage.
+The best critical-hit rate was Warrior, at 8% of 20474 hits.
+[STUB] Conjured Fire Elemental won the most fights against the bots, 7 of them.
+The quest that took longest was The Protectors of Celestion, at 49 min (Spellslinger, Exile).
+The fastest level-up was Spellslinger (Exile), from level 3 to 4 in 12 min.
+Across these runs: 1341 quests completed, 3700 creatures killed, 54.3 h played.
 
 ## Levels 16–30
 
@@ -160,11 +162,11 @@ No runs yet: this band comes after the first release.
 
 | Class | Page | Latest report |
 |---|---|---|
-| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-26-exile-human-8h-bot13.md) |
-| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
-| Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
-| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md) |
+| Warrior | [Warrior](levelling/warrior.md) | [report](test-reports/day-one-warrior-strict-2026-10-27-exile-human-8h-bot14.md) |
+| Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md) |
+| Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
+| Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.md) |
 
 <!-- levelling:generated:end -->
