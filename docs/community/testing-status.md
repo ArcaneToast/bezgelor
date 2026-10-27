@@ -81,7 +81,7 @@ Time budget 8 h per lane.
 | Esper | Dominion | reached 15 in 6 h 53 min | 6 h 53 min | 8 | [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
 | Medic | Exile | reached 15 in 5 h 40 min | 5 h 40 min | 17 | [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
 | Medic | Dominion | reached 15 in 5 h 17 min | 5 h 17 min | 3 | [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
-| Spellslinger | Exile | stopped at level 13 | — | 19 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
+| Spellslinger | Exile | stopped at level 14 | — | 16 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Spellslinger | Dominion | reached 15 in 7 h 29 min | 7 h 29 min | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | Stalker | Exile | reached 15 in 5 h 42 min | 5 h 42 min | 14 | [report](test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Stalker | Dominion | reached 15 in 5 h 53 min | 5 h 53 min | 4 | [report](test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |

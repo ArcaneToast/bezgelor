@@ -3550,6 +3550,30 @@
         342
       ],
       "report": "day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-27",
+      "commit": "cace644e",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28860.3,
+      "result": "stopped",
+      "final_level": 14,
+      "deaths": 63,
+      "quests_completed": 169,
+      "quests_attempted": 181,
+      "blockers": 16,
+      "issues": [
+        102,
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.json"
     }
   ]
 }
