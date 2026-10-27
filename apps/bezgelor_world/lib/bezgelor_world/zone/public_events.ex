@@ -979,6 +979,25 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     }
   end
 
+  @doc """
+  The area of a defined event whose members are the players near it: `{anchor, join_radius, leave_radius}`. A
+  player inside `join_radius` of the anchor joins the running event, a member leaves beyond `leave_radius`. `nil`
+  for an event the server doesn't define, has no anchor for, or whose members are the whole instance or zone.
+  The quest data test reads it to keep a "not in event" quest's giver outside its event's area.
+  """
+  @spec area(non_neg_integer()) :: {{float(), float(), float()}, float(), float()} | nil
+  def area(id) do
+    with %{} = d <- Map.get(Definitions.all(), id),
+         :area <- Map.get(d, :scope, :area),
+         %{} = template <- Data.template(id),
+         {_, _, _} = anchor <- anchor(template, d) do
+      r = radius(template, d)
+      {anchor, r, r * @leave_margin}
+    else
+      _ -> nil
+    end
+  end
+
   defp status_code(:inactive), do: 0
   defp status_code(:active), do: 1
   defp status_code(:succeeded), do: 2

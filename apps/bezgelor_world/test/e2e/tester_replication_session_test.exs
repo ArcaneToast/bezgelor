@@ -341,17 +341,38 @@ defmodule BezgelorWorld.E2E.TesterReplicationSessionTest do
 
   # -- (b) a prerequisite refusal ------------------------------------------------------------
 
-  test "refusal for a prerequisite: 5284 'Mining Opportunity'", %{port: port} do
-    p = player([])
+  # The centre of Pikefall Expedition's (49) area, the kill objectives' WorldLocation2 16309: a player here is in
+  # the event while it runs, and still sees "Loftite" Pike, 126 m away and outside the area.
+  @pikefall_camp {2864.3, -969.1, -3863.2}
+  @pikefall 49
+
+  defp pikefall_member?(character_id) do
+    %{running: running} = Instance.activity({51, 1}, :public_events)
+
+    Enum.any?(running, fn e ->
+      e.id == @pikefall and Enum.any?(e.members_list, &(&1.character_id == character_id))
+    end)
+  end
+
+  defp wait_until_pikefall_member(character_id, member?, tries \\ 100) do
+    cond do
+      pikefall_member?(character_id) == member? -> true
+      tries == 0 -> false
+      true -> Process.sleep(100) && wait_until_pikefall_member(character_id, member?, tries - 1)
+    end
+  end
+
+  test "refusal for a prerequisite: 5284 inside Pikefall, accepted at its giver", %{port: port} do
+    p = player(position: @pikefall_camp)
     c = p.character
     client = enter(port, p)
+    assert wait_until_pikefall_member(c.id, true), "not in Pikefall Expedition at its camp"
 
-    {client, lines, _} = slash(client, "quest setup 5284 reset level 8 go", 2_500)
+    {client, lines, _} = slash(client, "quest setup 5284 reset level 8")
 
     assert lines == [
              "You have no trace of 'Mining Opportunity' (quest 5284) to reset.",
-             "Raising your level to 8 (it is never lowered).",
-             "To \"Loftite\" Pike (Algoroc, Demonclaw Pass), who gives 'Mining Opportunity'"
+             "Raising your level to 8 (it is never lowered)."
            ]
 
     {client, lines, _packets} = accept(client, 5284)
@@ -373,6 +394,21 @@ defmodule BezgelorWorld.E2E.TesterReplicationSessionTest do
     assert info.prerequisite_quests == []
     assert BezgelorWorld.Quest.Info.field(info, :prerequisiteId) == 7127
     assert Quests.get_quest(c.id, 5284) == nil
+
+    # At "Loftite" Pike the player is out of the event and the giver's accept goes through (the event's area
+    # was centred on Pike, so a player there was always a member and always refused).
+    {client, lines, _} = slash(client, "quest setup 5284 go", 2_500)
+
+    assert lines == [
+             "To \"Loftite\" Pike (Algoroc, Demonclaw Pass), who gives 'Mining Opportunity'"
+           ]
+
+    assert wait_until_pikefall_member(c.id, false),
+           "still in Pikefall Expedition at \"Loftite\" Pike"
+
+    {client, lines, _packets} = accept(client, 5284)
+    assert lines == []
+    assert Quests.get_quest(c.id, 5284)
     TestClient.close(client)
   end
 
