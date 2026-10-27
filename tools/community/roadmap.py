@@ -15,7 +15,7 @@ text of each part). Every other state is derived here and nothing is typed in tw
   * zones, instances and world bosses, from the fidelity ratings (tools/community/fidelity_map.py ZONES and
     tools/community/instance_results.py LEVELS, the same tables the fidelity map is built from);
   * systems and PvP rows, from the rating column of the fidelity map's own tables (checked by row name);
-  * the counts shown as facts: test cases in the repository, quests on the 1 to 15 path, races in the runs.
+  * the counts shown as facts: quests on the 1 to 15 path, races in the runs, published reports.
 
 Release 1.0 is reached only when the release bar is met (`release.bar_met`): every lane levelled from 3 to 15 on the
 pooled evidence, a confirming run of every lane at the target level within the 8 h budget, and the two parts the
@@ -46,7 +46,6 @@ OUT = os.path.join(ROOT, 'docs', 'community', 'roadmap-state.json')
 FIDELITY = os.path.join(ROOT, 'docs', 'community', 'fidelity-map.md')
 REPORTS = lp.REPORTS
 COVERAGE = lp.COVERAGE
-TESTS_ROOT = os.path.join(ROOT, 'apps')
 
 SCHEMA = 'bezgelor.roadmap.state.v1'
 SOURCE_SCHEMA = 'bezgelor.roadmap.v1'
@@ -222,17 +221,12 @@ class Derive:
         races = {lp.race_name(r) for r in self.runs if lp.is_strict(r) and not lp.scaled(r)}
         races.discard(None)
         runs = len(glob.glob(os.path.join(REPORTS, 'day-one-*.json')))
-        tests = 0
-        for path in glob.glob(os.path.join(TESTS_ROOT, '*', 'test', '**', '*.exs'), recursive=True):
-            with open(path, encoding='utf8') as f:
-                tests += len(re.findall(r'^\s*test "', f.read(), flags=re.M))
         path_quests = self.path_quests()
         return [
             {'value': '%d of %d' % (lanes_clear, len(lp.LANES)), 'label': 'lanes levelled from level 3 to 15 on the automated runs'},
             {'value': path_quests, 'label': 'quests per faction on the levels 1 to 15 path (Exile / Dominion)'},
             {'value': str(len(races)), 'label': 'races played through in the levelling runs'},
             {'value': '{:,}'.format(runs), 'label': 'published day-one levelling reports'},
-            {'value': '{:,}'.format(tests), 'label': 'automated test cases in the repository'},
         ]
 
     def path_quests(self):

@@ -770,10 +770,6 @@
         {
           "value": "158",
           "label": "published day-one levelling reports"
-        },
-        {
-          "value": "7,196",
-          "label": "automated test cases in the repository"
         }
       ],
       "accomplishments_note": "Each accomplishment is a fact the page can show, with its evidence page. Counts are computed from the repository and the reports when the page is built."
