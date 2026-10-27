@@ -258,13 +258,13 @@ defmodule BezgelorWorld.TeleportShortcutsTest do
     end
   end
 
-  describe "escorts and tours (bez-yvb, the owner's retest of 2026-10-22)" do
+  describe "escorts and tours (bez-yvb, the tester replication of 2026-10-22)" do
     alias BezgelorWorld.Escorts
 
     test "quest: a giver's spawn designed for another quest is the last choice" do
       # "Deciphering the Unknown" (6878) starts with "Escort Calidor", from his captured spawn. The
       # designed Calidors at the hand-ins of 6880 and 6881 are nearer to most of Ellevar: `go` took
-      # the owner to the first, 260 m from where the escort starts.
+      # the tester to the first, 260 m from where the escort starts.
       {:ok, route} = Escorts.route(12_598)
 
       for from <- [{-5635.4, -982.2, -866.3}, {-3126.0, -943.9, -2420.0}] do

@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.Quest.QuestSetupEscortTest do
   @moduledoc """
-  The owner's retest of the escorts and tours (bez-yvb, 2026-10-22), step by step as a tester takes it:
+  The tester replication of the escorts and tours (bez-yvb, 2026-10-22), step by step as a tester takes it:
   `/c quest setup <quest> reset add go` (`BezgelorWorld.QuestSetup`: the reset and the add against the
   live zone, then the travel step's own `BezgelorWorld.TeleportShortcuts.to_quest/2`), then talking to
   the unit or boarding the vehicle.

@@ -1,6 +1,6 @@
 defmodule BezgelorWorld.ItemFillerTest do
   @moduledoc """
-  `/c item fill [free]` and `/c item clear-filler` (docs/testing/owner-retest.md): the tester's way to
+  `/c item fill [free]` and `/c item clear-filler`: the tester's way to
   full bags. The filler is Failed Craft (Item2 81889): it does not stack, binds to nothing, needs no
   level and starts no quest. `fill` leaves exactly `free` bag slots empty; `clear-filler` takes out
   that item and no other. Through the chat handler, as the typed command runs.

@@ -1,6 +1,6 @@
-defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
+defmodule BezgelorWorld.E2E.TesterReplicationSessionTest do
   @moduledoc """
-  The Setup sections of docs/testing/owner-retest.md, typed as the client types them (`/c ...` is a
+  The Setup sections of the tester replication steps, typed as the client types them (`/c ...` is a
   ClientCheat) by a headless client through the real world listener. Each test runs the commands of
   one script in order and checks the reply lines the script promises; the steps that need the real
   client's window (clicking, dragging) are the packets the client sends for them.
@@ -40,11 +40,11 @@ defmodule BezgelorWorld.E2E.OwnerRetestSessionTest do
         port: 0,
         handler: BezgelorProtocol.Connection,
         handler_opts: [connection_type: :world],
-        name: :e2e_owner_retest_listener
+        name: :e2e_tester_replication_listener
       )
 
-    on_exit(fn -> TcpListener.stop(:e2e_owner_retest_listener) end)
-    {:ok, port: TcpListener.get_port(:e2e_owner_retest_listener)}
+    on_exit(fn -> TcpListener.stop(:e2e_tester_replication_listener) end)
+    {:ok, port: TcpListener.get_port(:e2e_tester_replication_listener)}
   end
 
   setup do

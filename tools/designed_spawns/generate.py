@@ -251,7 +251,7 @@ def main():
             # vehicle alone stands on the marker. The rest of the TargetGroup are a tour's sights,
             # seen from the ride; no table places them, and a ring of them on the boarding marker
             # hid the vehicle ("Hop on Aexa's Tour Hot Rod", 18912: nine holograms round the Hot
-            # Rod, the owner's retest 2026-10-22).
+            # Rod, the tester replication 2026-10-22).
             return 'activate', linked_vehicles(o) or tour_groups()[tg]
         if t == 5 and tg != 0:
             return 'activate', list(dict.fromkeys(named(data, tg) + members(tg)))

@@ -20,8 +20,8 @@ defmodule BezgelorWorld.CommandPermissions do
   (`BezgelorWorld.FieldKit.Requests`): each acts on the tester's own character, or on the creature
   it targets (the target kill hits creatures only), or on the tester's own account (`store coins`,
   testing server only), and nothing else. `item add`, `item fill` and `item clear-filler` change only
-  the typing character's own bags; they are tester forms because the replication steps of the owner's retest
-  (docs/testing/owner-retest.md) need items and full bags, and only the testing realm gives its accounts the Tester role. An account that holds `tester.tools` (the Tester role, every account
+  the typing character's own bags; they are tester forms because the tester replication steps
+  need items and full bags, and only the testing realm gives its accounts the Tester role. An account that holds `tester.tools` (the Tester role, every account
   on the testing realm) may run them without the form's own key. The key is restricted and not
   staff (`BezgelorDb.Authorization.Registry.staff_keys/0`), so a tester gets no admin page and no
   other command.

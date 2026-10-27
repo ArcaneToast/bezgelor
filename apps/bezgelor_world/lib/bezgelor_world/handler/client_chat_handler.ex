@@ -701,7 +701,7 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
   # not stack (MaxStackCount 1), has no level, class or faction requirement, never binds, starts and
   # finishes no quest and nothing uses it up, and a vendor takes it for 10 copper. `item fill` puts it
   # in every free bag slot but `free`; `item clear-filler` takes every one of them out again and
-  # nothing else. For the checks that need full bags (docs/testing/owner-retest.md).
+  # nothing else. For the checks that need full bags.
   @filler_item 81_889
   @filler_name "Failed Craft"
   # InventoryLocation Inventory (the bags).
