@@ -27,6 +27,14 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
         "What has and has not been tested for release 1.0: the levelling evidence and the confirming runs against the release bar, with the bug budget, the open known issues, the status of each platform, and how to help test."
     },
     %{
+      slug: "roadmap",
+      file: "roadmap.md",
+      group: :testing,
+      nav: "Roadmap",
+      summary:
+        "What has been validated, what is being tested now and what comes next: the milestones of levels 1 to 30 and beyond, PvP in parallel, and how the states are derived from the test reports."
+    },
+    %{
       slug: "coverage-matrix",
       file: "coverage-matrix.md",
       group: :testing,

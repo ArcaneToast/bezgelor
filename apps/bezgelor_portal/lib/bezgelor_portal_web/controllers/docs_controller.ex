@@ -42,13 +42,37 @@ defmodule BezgelorPortalWeb.DocsController do
     )
   end
 
+  def show(conn, %{"slug" => "roadmap"}) do
+    page = CommunityDocs.page("roadmap")
+    {intro, rest} = CommunityDocs.roadmap_parts()
+
+    conn
+    |> assign(:page_title, "Roadmap · Workshop")
+    |> assign(:meta_description, page.summary)
+    |> render(:roadmap,
+      current_account: conn.assigns[:current_account],
+      page: page,
+      trail: [
+        {"Workshop", ~p"/community/docs"},
+        {CommunityDocs.group_title(page), CommunityDocs.group_path(page)}
+      ],
+      intro: intro,
+      rest: rest,
+      roadmap: CommunityDocs.roadmap()
+    )
+  end
+
   def show(conn, %{"slug" => slug}) do
     case CommunityDocs.page(slug) do
       nil ->
         not_found(conn)
 
       page ->
-        trail = [{"Workshop", ~p"/community/docs"}, {CommunityDocs.group_title(page), CommunityDocs.group_path(page)}]
+        trail = [
+          {"Workshop", ~p"/community/docs"},
+          {CommunityDocs.group_title(page), CommunityDocs.group_path(page)}
+        ]
+
         show_page(conn, page, "Workshop", trail, CommunityDocs.series(page))
     end
   end
@@ -59,7 +83,11 @@ defmodule BezgelorPortalWeb.DocsController do
         not_found(conn)
 
       page ->
-        trail = [{"Workshop", ~p"/community/docs"}, {"Test reports", ~p"/community/docs/test-reports"}]
+        trail = [
+          {"Workshop", ~p"/community/docs"},
+          {"Test reports", ~p"/community/docs/test-reports"}
+        ]
+
         show_page(conn, page, "Test reports · Workshop", trail, nil)
     end
   end

@@ -31,7 +31,9 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "Blade-Wind the Invoker"
   end
 
-  test "the fidelity map has its system and zone tables, and links stay on the site", %{conn: conn} do
+  test "the fidelity map has its system and zone tables, and links stay on the site", %{
+    conn: conn
+  } do
     html = conn |> get("/community/docs/fidelity-map") |> html_response(200)
     assert html =~ "<table"
     assert html =~ "Zone measurements"
@@ -46,7 +48,9 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
              ~s(href="/community/docs/fidelity-map")
   end
 
-  test "the status page has its zone table, links its reports on the site and is current", %{conn: conn} do
+  test "the status page has its zone table, links its reports on the site and is current", %{
+    conn: conn
+  } do
     html = conn |> get("/community/docs/status") |> html_response(200)
     assert html =~ "<table"
     assert html =~ "Northern Wilds"
@@ -116,11 +120,14 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
     index = conn |> get("/community/docs") |> html_response(200)
     assert :binary.match(index, "/community/docs/testing-status") != :nomatch
+
     assert elem(:binary.match(index, "/community/docs/testing-status"), 0) <
              elem(:binary.match(index, "/community/docs/architecture"), 0)
 
     assert conn |> get("/") |> html_response(200) =~ ~s(href="/community/docs/testing-status")
-    assert conn |> get("/download") |> html_response(200) =~ ~s(href="/community/docs/testing-status")
+
+    assert conn |> get("/download") |> html_response(200) =~
+             ~s(href="/community/docs/testing-status")
 
     assert conn |> get("/help/how-complete-is-it") |> html_response(200) =~
              ~s(href="/community/docs/testing-status")
@@ -138,7 +145,47 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     end
   end
 
-  test "the coverage matrix page renders, and it and the objective lint are current", %{conn: conn} do
+  test "the roadmap has a timeline, one panel per milestone and the generated release state", %{
+    conn: conn
+  } do
+    html = conn |> get("/community/docs/roadmap") |> html_response(200)
+    state = CommunityDocs.roadmap()
+
+    assert html =~ "doc-prose"
+    assert html =~ "data-roadmap"
+    assert html =~ "Validated through"
+    assert html =~ "How we test"
+    assert html =~ "Races are covered in levels 1 to 15"
+    assert html =~ ~s(aria-controls="milestone-1-15")
+    assert html =~ ~s(aria-expanded="false")
+
+    for m <- state.milestones do
+      assert html =~ ~s(id="milestone-#{m.id}")
+    end
+
+    # The release is reached only when the generated bar says so; the page shows the generated label.
+    assert html =~ state.release.label
+    refute html =~ "Preview of the reached state"
+    refute state.preview
+
+    if python = System.find_executable("python3") do
+      root = Path.expand("../../../../..", __DIR__)
+
+      {out, status} =
+        System.cmd(python, ["-I", Path.join(root, "tools/community/roadmap.py"), "--check"],
+          stderr_to_stdout: true,
+          cd: root
+        )
+
+      assert status == 0, out
+    end
+
+    assert conn |> get("/community/docs") |> html_response(200) =~ "/community/docs/roadmap"
+  end
+
+  test "the coverage matrix page renders, and it and the objective lint are current", %{
+    conn: conn
+  } do
     html = conn |> get("/community/docs/coverage-matrix") |> html_response(200)
     assert html =~ "doc-prose"
     assert html =~ "<table"
@@ -149,7 +196,10 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
       for tool <- ["tools/day_one/coverage_matrix.py", "tools/day_one/objective_lint.py"] do
         {out, status} =
-          System.cmd(python, ["-I", Path.join(root, tool), "--check"], stderr_to_stdout: true, cd: root)
+          System.cmd(python, ["-I", Path.join(root, tool), "--check"],
+            stderr_to_stdout: true,
+            cd: root
+          )
 
         assert status == 0, out
       end
@@ -174,11 +224,16 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
       assert html =~ ~s(href="##{anchor}"), anchor
     end
 
-    source = File.read!(Path.expand("../../../../../docs/community/engineering-notes.md", __DIR__))
-    refute source =~ ~r/[c]laude|[a]nthropic|\bLLM\b|\bAI\b|docs\/private|docs\/plans|\bbez-[a-z0-9]+/i
+    source =
+      File.read!(Path.expand("../../../../../docs/community/engineering-notes.md", __DIR__))
 
-    assert {"Engineering notes", "/community/docs/engineering-notes"} in
-             Enum.flat_map(CommunityDocs.nav(), fn {_title, links} -> links end)
+    refute source =~
+             ~r/[c]laude|[a]nthropic|\bLLM\b|\bAI\b|docs\/private|docs\/plans|\bbez-[a-z0-9]+/i
+
+    assert {"Engineering notes", "/community/docs/engineering-notes"} in Enum.flat_map(
+             CommunityDocs.nav(),
+             fn {_title, links} -> links end
+           )
 
     index = conn |> get("/community/docs") |> html_response(200)
     assert index =~ ~s(href="/community/docs/engineering-notes")
@@ -252,7 +307,8 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
   end
 
   test "every #anchor link between community pages lands on a heading", %{conn: conn} do
-    pages = CommunityDocs.pages() ++ Enum.map(CommunityDocs.reports(), &CommunityDocs.report(&1.slug))
+    pages =
+      CommunityDocs.pages() ++ Enum.map(CommunityDocs.reports(), &CommunityDocs.report(&1.slug))
 
     for page <- pages do
       own_ids = ids_in(page.html)
@@ -263,7 +319,9 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
       for [_, path, frag] <- Regex.scan(~r/href="(\/community\/docs[^"#]*)#([^"]+)"/, page.html) do
         target = conn |> get(path) |> html_response(200)
-        assert frag in ids_in(target), "#{page.slug} links to #{path}##{frag}, which has no such heading"
+
+        assert frag in ids_in(target),
+               "#{page.slug} links to #{path}##{frag}, which has no such heading"
       end
     end
   end
@@ -277,9 +335,10 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     refute delta =~ ~s(href="at")
   end
 
-  test "the test reports page opens with a public introduction and keeps the developer notes below", %{
-    conn: conn
-  } do
+  test "the test reports page opens with a public introduction and keeps the developer notes below",
+       %{
+         conn: conn
+       } do
     html = conn |> get("/community/docs/test-reports") |> html_response(200)
     assert html =~ "Bezgelor is tested by machines before it is tested by people"
     assert html =~ ~s(<h2 id="for-developers">)

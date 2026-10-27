@@ -1,0 +1,2123 @@
+{
+  "schema": "bezgelor.roadmap.v1",
+  "_comment": "Hand-written source of the Roadmap page. tools/community/roadmap.py derives every state from the evidence and writes docs/community/roadmap-state.json; never edit that file by hand. Item sources: level (band = [start, top] of the lanes), lane, confirming, zone, instance, system (the row name of a fidelity map table, checked), hand (state and note written here).",
+  "start_level": 3,
+  "target_level": 15,
+  "release_milestone": "1-15",
+  "tracks": {
+    "pve": "Levels and content",
+    "pvp": "PvP, in parallel"
+  },
+  "release_bar_parts": {
+    "no_blockers": {
+      "state": "in progress",
+      "note": "Not yet recorded."
+    },
+    "manual_play": {
+      "state": "in progress",
+      "note": "Not yet recorded."
+    }
+  },
+  "milestones": [
+    {
+      "id": "1-15",
+      "track": "pve",
+      "title": "Release 1.0: levels 1 to 15",
+      "range": "Levels 1 to 15",
+      "idle_status": "next",
+      "summary": "Release 1.0 means levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes. It is not a cap. Everything in the game is open to play; the validated level is a statement about testing.",
+      "covers": "Both factions and all six classes (12 lanes), the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
+      "how_tested": "Automated levelling runs: a scripted character for each lane runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Confirming runs of each lane with an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
+      "challenges": [
+        "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
+        "Some lane runs stop short of level 15; the lane items say which.",
+        "Levels 1 and 2 are not yet in the automated runs.",
+        "The Steam Deck and macOS routes have not been run.",
+        "The release bar's no-blockers and manual play parts are not yet recorded."
+      ],
+      "accomplishments_note": "Each accomplishment is a fact the page can show, with its evidence page. Counts are computed from the repository and the reports when the page is built.",
+      "components": [
+        {
+          "name": "Levels",
+          "items": [
+            {
+              "title": "Level 1",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "title": "Level 2",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 3,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 4,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 5,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 6,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 7,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 8,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 9,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 10,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 11,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 12,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 13,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 14,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 15,
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Exile",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Dominion",
+                "band": [
+                  3,
+                  15
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Confirming runs at level 15 (release bar, part 2)",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "warrior",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "warrior",
+                "faction": "Dominion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "engineer",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "engineer",
+                "faction": "Dominion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "esper",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "esper",
+                "faction": "Dominion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "medic",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "medic",
+                "faction": "Dominion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "spellslinger",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "spellslinger",
+                "faction": "Dominion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "stalker",
+                "faction": "Exile"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "confirming",
+                "class": "stalker",
+                "faction": "Dominion"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Release bar, parts 3 and 4",
+          "items": [
+            {
+              "title": "No blockers (part 3)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "in progress",
+              "note": "Not yet recorded on the testing status page. Met when no priority-one server bug is open and no main-story quest is stuck.",
+              "link": "/community/docs/testing-status"
+            },
+            {
+              "title": "Manual play in the real client (part 4)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "in progress",
+              "note": "Not yet recorded on the testing status page. Checks feel, readability and the client's own behaviour.",
+              "link": "/community/docs/testing-status"
+            }
+          ]
+        },
+        {
+          "name": "Zones",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Northern Wilds"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Algoroc"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Celestion"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Everstar Grove"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Crimson Isle"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Levian Bay"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Deradune"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Ellevar"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Thayd"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Illium"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dungeons, adventures and expeditions in range",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "protogames-academy"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "fragment-zero"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "outpost-m-13"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "hycrest-insurrection"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Quests, combat and creatures",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Quests (objectives and rewards)"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Quest prerequisites"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Paths"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Combat rules (every class)"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Creature health and level"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Creature AI"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Death and resurrection"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Items, economy and travel",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Loot"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Vendors and economy"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Crafting and gathering"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Marketplace and storefront"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Player-to-player trade"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Travel"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Groups, mounts and progression",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Social, groups and guilds"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Group finder"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Mounts"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Achievements"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Reputation"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Challenges"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Public events"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Mail"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Housing"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Pets and costumes"
+              }
+            }
+          ]
+        },
+        {
+          "name": "New player experience and tools",
+          "items": [
+            {
+              "title": "New player experience (Exile)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "in progress",
+              "note": "The server-driven tutorial and the Exile arkship play over the wire. The Dominion tutorial is not yet recorded on the fidelity map.",
+              "link": "/community/docs/fidelity-map"
+            },
+            {
+              "title": "In-game bug reporter (/c bug and the Field Kit)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "validated",
+              "note": "Players can report a problem with the captured game context.",
+              "link": "/help/reporting-bugs"
+            },
+            {
+              "title": "Levelling drills (single transitions and packs)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "validated",
+              "note": "Drills run one level transition, or several lanes at once, for focused checks.",
+              "link": "/community/docs/levelling"
+            },
+            {
+              "title": "Linux client route (Proton)",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "in progress",
+              "note": "Tested on Arch Linux with Intel graphics; more reports wanted.",
+              "link": "/community/docs/linux-client"
+            },
+            {
+              "title": "Steam Deck route",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not yet run.",
+              "link": "/community/docs/steam-deck"
+            },
+            {
+              "title": "macOS route",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not yet run.",
+              "link": "/community/docs/macos"
+            },
+            {
+              "title": "Portal and Workshop docs",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "validated",
+              "note": "The community pages, the test reports and this roadmap are published from the repository.",
+              "link": "/community/docs"
+            },
+            {
+              "title": "Published test reports",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "validated",
+              "note": "Each run has a report with the command that reproduces it.",
+              "link": "/community/docs/test-reports"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "16-30",
+      "track": "pve",
+      "title": "Levels 16 to 30",
+      "range": "Levels 16 to 30",
+      "idle_status": "next",
+      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the twelve lanes validate it, and each zone, dungeon and expedition of the band as it is tested.",
+      "covers": "Levels 16 to 30 for all twelve lanes. Race is not varied above level 15: the lanes vary class and faction. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
+      "how_tested": "Levelling runs from level 15 through the band, one run per lane, varying class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
+      "challenges": [
+        "Class abilities past level 15 are not yet built.",
+        "Quest and gear audits for levels 16 to 20 are not done.",
+        "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
+        "Galeras has been partly played; most of the band is untested."
+      ],
+      "components": [
+        {
+          "name": "Levels",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 16,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 17,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 18,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 19,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 20,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 21,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 22,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 23,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 24,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 25,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 26,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 27,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 28,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 29,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 30,
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Exile",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Dominion",
+                "band": [
+                  15,
+                  30
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zones",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Galeras"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Auroria"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Whitevale"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dungeons and adventures",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "stormtalons-lair"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "ruins-of-kel-voreth"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "war-of-the-wilds"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "siege-of-tempest-refuge"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expeditions",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "infestation"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "evil-from-the-ether"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "rage-logic"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Classes and gear",
+          "items": [
+            {
+              "title": "Class abilities for levels 16 to 30",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Abilities past level 15 are not yet built."
+            },
+            {
+              "title": "Quest and gear audit, levels 16 to 20",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not yet done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "31-50",
+      "track": "pve",
+      "title": "Levels 31 to 50",
+      "range": "Levels 31 to 50",
+      "idle_status": "later",
+      "summary": "Validated in steps after the band before it. This is the largest part of the content, and nothing in it is validated yet.",
+      "covers": "Levels 31 to 50 for all twelve lanes, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
+      "how_tested": "The same levelling runs, extended band by band, and headless group tests and simulator reports for each dungeon and adventure.",
+      "challenges": [
+        "The level bands of Wilderrun, Malgrave, Grimvault and Farside are not yet confirmed from the game data.",
+        "Farside has no spawn data yet.",
+        "Class abilities, AMP and tier caps for levels 31 to 50 are still to be done."
+      ],
+      "components": [
+        {
+          "name": "Levels",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 31,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 32,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 33,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 34,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 35,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 36,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 37,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 38,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 39,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 40,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 41,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 42,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 43,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 44,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 45,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 46,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 47,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 48,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 49,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "level",
+                "level": 50,
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "warrior",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "engineer",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "esper",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "medic",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "spellslinger",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Exile",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "lane",
+                "class": "stalker",
+                "faction": "Dominion",
+                "band": [
+                  30,
+                  50
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zones",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Wilderrun"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Malgrave"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Grimvault"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Farside"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dungeons, adventures and expeditions",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "space-madness"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "deep-space-exploration"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "the-gauntlet"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "skullcano"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "sanctuary-of-the-swordmaiden"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "crimelords-of-whitevale"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "malgrave-trail"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Classes and gear",
+          "items": [
+            {
+              "title": "Class abilities, AMP and tier caps, levels 31 to 50",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Still to be done."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "level-50",
+      "track": "pve",
+      "title": "Level 50 content",
+      "range": "Level 50",
+      "idle_status": "later",
+      "summary": "The raids, world bosses and dungeons of the top level, and the level 50 zones. Most of these instances already reach fidelity level 2 in headless tests; the level 50 characters, gear and attunement still need validating.",
+      "covers": "The level 50 zones, two dungeon-type instances, four raids of 20 players and thirteen world bosses.",
+      "how_tested": "Encounter simulator reports with mixed classes at raid sizes, headless group tests with smaller groups, and no balance claim beyond kills in a sane range.",
+      "challenges": [
+        "Level 50 characters, gear and attunement are not validated.",
+        "The level 50 zones have no spawn data in the game data.",
+        "No retail timing footage is available to the project, so encounter timings are not compared with retail."
+      ],
+      "components": [
+        {
+          "name": "Zones",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Northern Wastes"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Crimson Badlands"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Star-Comm Basin"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "zone",
+                "name": "Arcterra"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dungeons and adventures",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "ultimate-protogames"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "bay-of-betrayal"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Raids",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "datascape"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "genetic-archives"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "redmoon-terror"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "initialization-core-y83"
+              }
+            }
+          ]
+        },
+        {
+          "name": "World bosses",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "metal-maw"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "metal-maw-prime"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "scorchwing"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "dreamspore"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "gargantua"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "grendelus"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "king-honeygrave"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "mechathorn"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "king-plush"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "zoetic"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "tower-engineer-renhakul"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "sulak"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "instance",
+                "slug": "kraggar"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Classes and gear",
+          "items": [
+            {
+              "title": "Level 50 gear and attunement",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not yet validated."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvp-matches",
+      "track": "pvp",
+      "title": "PvP: duels, battlegrounds and arenas",
+      "range": "PvP, in parallel",
+      "idle_status": "next",
+      "summary": "PvP runs alongside the levelling work. The matches and queues are built and played over the wire; balance is not checked by automated tests.",
+      "covers": "Duels, the Walatiki Temple and Halls of the Bloodsworn battlegrounds, and the Slaughterdome arena.",
+      "how_tested": "Headless matches over the wire, with the rules read from the client. Full teams through the queue are the next test.",
+      "challenges": [
+        "Full teams through the queue have not been run headless.",
+        "Battleground values are partly guesses and are labelled as such.",
+        "Balance, class matchups and feel cannot be checked by automated tests."
+      ],
+      "components": [
+        {
+          "name": "Matches",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Duels"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Battlegrounds"
+              }
+            },
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Arenas"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Open items",
+          "items": [
+            {
+              "title": "Full teams through the queue, headless",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not yet run."
+            },
+            {
+              "title": "Balance, class matchups and feel",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Cannot be checked by automated tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvp-ratings",
+      "track": "pvp",
+      "title": "PvP: arena teams, ratings and seasons",
+      "range": "PvP, later",
+      "idle_status": "later",
+      "summary": "Rated play: arena teams, ratings and seasons. Not built yet.",
+      "covers": "Arena teams, rating rules, seasons and the second arena.",
+      "how_tested": "Property tests of the rating math (zero-sum within a match, bounds, decay) are planned with the work.",
+      "challenges": [
+        "Arena teams and rated play are not built."
+      ],
+      "components": [
+        {
+          "name": "Rated play",
+          "items": [
+            {
+              "title": "Arena teams and ratings",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not built (fidelity map: Arenas)."
+            },
+            {
+              "title": "The second arena",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not built."
+            },
+            {
+              "title": "Seasons",
+              "source": {
+                "kind": "hand"
+              },
+              "state": "untested",
+              "note": "Not built."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pvp-warplots",
+      "track": "pvp",
+      "title": "PvP: warplots",
+      "range": "PvP, later",
+      "idle_status": "later",
+      "summary": "Warplots are not built. Only a hand-written list of plugs exists.",
+      "covers": "The warplot system.",
+      "how_tested": "Not yet tested.",
+      "challenges": [
+        "Warplots are not built."
+      ],
+      "components": [
+        {
+          "name": "Warplots",
+          "items": [
+            {
+              "title": "",
+              "source": {
+                "kind": "system",
+                "row": "Warplots"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

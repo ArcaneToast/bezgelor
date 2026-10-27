@@ -26,7 +26,9 @@ defmodule BezgelorPortalWeb.DocsHTML do
       <div class="gaming-mesh"></div>
       <div class="hero-gaming-content">
         <.breadcrumb trail={@trail} />
-        <h1 id={CommunityDocs.Markdown.heading_slug(@title)} class="hero-gaming-title text-white">{@title}</h1>
+        <h1 id={CommunityDocs.Markdown.heading_slug(@title)} class="hero-gaming-title text-white">
+          {@title}
+        </h1>
         <p :if={@subtitle} class="hero-gaming-subtitle">{@subtitle}</p>
       </div>
     </section>
@@ -73,11 +75,19 @@ defmodule BezgelorPortalWeb.DocsHTML do
   def series_pager(assigns) do
     ~H"""
     <nav class="doc-pager" aria-label="Walkthrough">
-      <a :if={@series.prev} href={~p"/community/docs/#{@series.prev.slug}"} class="card-gaming doc-pager-prev">
+      <a
+        :if={@series.prev}
+        href={~p"/community/docs/#{@series.prev.slug}"}
+        class="card-gaming doc-pager-prev"
+      >
         <span class="doc-pager-label">Previous</span>
         <span class="doc-pager-title">{@series.prev.title}</span>
       </a>
-      <a :if={@series.next} href={~p"/community/docs/#{@series.next.slug}"} class="card-gaming doc-pager-next">
+      <a
+        :if={@series.next}
+        href={~p"/community/docs/#{@series.next.slug}"}
+        class="card-gaming doc-pager-next"
+      >
         <span class="doc-pager-label">Next</span>
         <span class="doc-pager-title">{@series.next.title}</span>
       </a>
@@ -101,7 +111,36 @@ defmodule BezgelorPortalWeb.DocsHTML do
   A rendered document without its first `<h1>`: the page header shows the title
   (with the same id, so links to it still land).
   """
-  def without_title(html), do: String.replace(html, ~r/\A\s*<h1\b[^>]*>.*?<\/h1>/s, "", global: false)
+  def without_title(html),
+    do: String.replace(html, ~r/\A\s*<h1\b[^>]*>.*?<\/h1>/s, "", global: false)
+
+  @doc "A state or status as a CSS key: \"in progress\" becomes \"in-progress\"."
+  def roadmap_key(text), do: text |> String.downcase() |> String.replace(" ", "-")
+
+  @doc "The milestone the page opens on: the first of the focus list, else the first milestone."
+  def roadmap_default(%{focus: [id | _]}), do: id
+  def roadmap_default(%{milestones: [%{id: id} | _]}), do: id
+
+  @doc "The tracks in display order, each with its milestones: `[{key, label, milestones}]`."
+  def tracks(%{tracks: tracks, milestones: milestones}) do
+    for {key, label} <- Enum.sort_by(tracks, fn {k, _} -> k != :pve end) do
+      name = Atom.to_string(key)
+      {name, label, Enum.filter(milestones, &(&1.track == name))}
+    end
+  end
+
+  @doc "The label of a track (\"Levels and content\")."
+  def track_label(%{tracks: tracks}, key), do: Map.fetch!(tracks, String.to_existing_atom(key))
+
+  @doc "The titles of the milestones in focus, joined for the page's lead line."
+  def focus_names(%{focus: focus, milestones: milestones}) do
+    titles = for id <- focus, m <- milestones, m.id == id, do: m.title
+    Enum.join(titles, ", ")
+  end
+
+  @doc "The share of a milestone's checklist that is validated, as a whole number."
+  def percent(%{validated: _, total: 0}), do: 0
+  def percent(%{validated: v, total: t}), do: round(v * 100 / t)
 
   # Index helpers: a series shows as one card (its first page) listing its parts.
   defp series_start?(page, pages), do: hd(series_parts(page, pages)).slug == page.slug

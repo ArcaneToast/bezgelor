@@ -131,8 +131,14 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   def nav do
     pages =
       for {key, title} <- Pages.groups() do
-        links = for p <- @pages_data, p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
-        links = if key == :testing, do: links ++ [{"Test reports", "/community/docs/test-reports"}], else: links
+        links =
+          for p <- @pages_data, p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
+
+        links =
+          if key == :testing,
+            do: links ++ [{"Test reports", "/community/docs/test-reports"}],
+            else: links
+
         {title, links}
       end
 
@@ -156,6 +162,28 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     case String.split(@index_html, @developer_marker, parts: 2) do
       [_, rest] -> @developer_marker <> rest
       _ -> ""
+    end
+  end
+
+  # The Roadmap page: its data is generated from docs/community/roadmap.json and the test evidence by
+  # tools/community/roadmap.py (checked by the docs controller test); the prose is roadmap.md.
+  @roadmap_file Path.join(@root, "roadmap-state.json")
+  @external_resource @roadmap_file
+  @roadmap_state @roadmap_file |> File.read!() |> Jason.decode!(keys: :atoms)
+
+  @doc "The Roadmap page's generated state (docs/community/roadmap-state.json)."
+  def roadmap, do: @roadmap_state
+
+  @roadmap_split ~s(<h2 id="how-we-test">)
+
+  @doc """
+  The Roadmap page's prose, split around the interactive timeline: `{intro, rest}`. The timeline sits
+  before the "How we test" heading, so the intro is everything above it.
+  """
+  def roadmap_parts do
+    case String.split(page("roadmap").html, @roadmap_split, parts: 2) do
+      [intro, rest] -> {intro, @roadmap_split <> rest}
+      [intro] -> {intro, ""}
     end
   end
 end

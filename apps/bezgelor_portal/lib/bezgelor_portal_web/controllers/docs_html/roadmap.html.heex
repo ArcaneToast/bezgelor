@@ -1,0 +1,325 @@
+<Layouts.gaming flash={@flash} current_account={@current_account}>
+  <.doc_styles />
+  <style>
+    /* Roadmap: a timeline of milestones with a panel per milestone. Colours are tokens so the light and dark
+       themes share one layout. Without JavaScript every panel shows and the timeline is hidden; with it the
+       timeline is shown and one panel at a time. */
+    .rm {
+      --rm-bg: #0a0a1a; --rm-card: rgb(255 255 255 / 0.04); --rm-line: rgb(255 255 255 / 0.14);
+      --rm-text: rgb(255 255 255 / 0.82); --rm-muted: rgb(255 255 255 / 0.55); --rm-head: #fff;
+      --rm-validated: #34d399; --rm-progress: #22d3ee; --rm-candidate: #fbbf24; --rm-next: #f0abfc;
+      --rm-untested: rgb(255 255 255 / 0.32); --rm-accent: #22d3ee;
+      background: var(--rm-bg); color: var(--rm-text);
+    }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) .rm {
+        --rm-bg: #f5f6fb; --rm-card: #ffffff; --rm-line: rgb(15 23 42 / 0.14); --rm-text: #1e293b;
+        --rm-muted: #475569; --rm-head: #0f172a; --rm-validated: #047857; --rm-progress: #0e7490;
+        --rm-candidate: #b45309; --rm-next: #a21caf; --rm-untested: #94a3b8; --rm-accent: #0e7490;
+      }
+    }
+    :root[data-theme="light"] .rm {
+      --rm-bg: #f5f6fb; --rm-card: #ffffff; --rm-line: rgb(15 23 42 / 0.14); --rm-text: #1e293b;
+      --rm-muted: #475569; --rm-head: #0f172a; --rm-validated: #047857; --rm-progress: #0e7490;
+      --rm-candidate: #b45309; --rm-next: #a21caf; --rm-untested: #94a3b8; --rm-accent: #0e7490;
+    }
+    .rm [hidden] { display: none !important; }
+    .rm h2, .rm h3 { color: var(--rm-head); }
+    .rm-status { display: grid; gap: 1.25rem; grid-template-columns: 1fr; margin-bottom: 2rem; }
+    @media (min-width: 40rem) { .rm-status { grid-template-columns: 1.6fr 1fr; align-items: stretch; } }
+    .rm-card { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 14px; padding: 1.25rem 1.4rem; }
+    .rm-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rm-accent); }
+    .rm-pill { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.8rem; font-weight: 700; border: 1px solid currentColor; }
+    .rm-pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+    [data-state="reached"], [data-state="done"], [data-state="validated"] { color: var(--rm-validated); }
+    [data-state="in-progress"], [data-state="progress"] { color: var(--rm-progress); }
+    [data-state="release-candidate"] { color: var(--rm-candidate); }
+    [data-state="next"] { color: var(--rm-next); }
+    [data-state="later"], [data-state="untested"] { color: var(--rm-untested); }
+    .rm-release-title { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; color: var(--rm-head); margin: 0.6rem 0 0.4rem; line-height: 1.2; }
+    .rm-release-text { margin: 0; color: var(--rm-muted); }
+    .rm-validated-level { display: block; font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 800; line-height: 1; color: var(--rm-validated); font-variant-numeric: tabular-nums; }
+    .rm-validated-note { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--rm-muted); }
+    .rm-focus { margin: 0 0 1.5rem; color: var(--rm-muted); }
+    .rm-focus strong { color: var(--rm-head); }
+    .rm-preview { margin: 0 0 1.5rem; padding: 0.6rem 0.9rem; border: 2px dashed var(--rm-candidate); border-radius: 10px; color: var(--rm-candidate); font-weight: 700; }
+
+    /* Timeline */
+    .rm-timeline { display: none; margin: 0 0 2rem; }
+    .js .rm-timeline { display: block; }
+    .rm-row { margin-bottom: 1.5rem; }
+    .rm-row-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-muted); margin: 0 0 0.6rem; }
+    .rm-track { position: relative; overflow-x: auto; padding: 0.5rem 0 0.75rem; -webkit-overflow-scrolling: touch; }
+    .rm-track::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 1.5rem; height: 3px; border-radius: 3px; background: var(--rm-line); }
+    .rm-nodes { position: relative; display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; min-width: 100%; }
+    .rm-nodes > li { flex: 1 1 0; min-width: 9.5rem; }
+    .rm-node { width: 100%; background: none; border: 0; padding: 0 0.25rem; text-align: left; cursor: pointer; color: inherit; font: inherit; border-radius: 10px; }
+    .rm-node:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: 4px; }
+    .rm-dot { display: block; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 3px solid currentColor; background: var(--rm-bg); margin: 0 0 0.6rem; position: relative; transition: transform .2s ease; color: var(--rm-untested); }
+    .rm-node[data-state="validated"] .rm-dot, .rm-node[data-state="done"] .rm-dot, .rm-node[data-state="reached"] .rm-dot { background: var(--rm-validated); border-color: var(--rm-validated); }
+    .rm-node[data-state="in-progress"] .rm-dot { color: var(--rm-progress); }
+    .rm-node[data-state="release-candidate"] .rm-dot { color: var(--rm-candidate); }
+    .rm-node[data-state="next"] .rm-dot { color: var(--rm-next); }
+    .rm-node[aria-expanded="true"] .rm-dot { transform: scale(1.2); box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 22%, transparent); }
+    .rm-node:hover .rm-dot { transform: scale(1.12); }
+    .rm-node-title { display: block; font-weight: 700; color: var(--rm-head); font-size: 0.92rem; line-height: 1.3; }
+    .rm-node-range { display: block; font-size: 0.78rem; color: var(--rm-muted); margin-top: 0.15rem; }
+    .rm-node-state { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.3rem; }
+    .rm-node[aria-expanded="true"] .rm-node-title { color: var(--rm-accent); }
+    .rm-node.rm-node-reached-badge .rm-node-title::after { content: " \2713"; }
+
+    /* Panels */
+    .rm-panel { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 16px; padding: clamp(1.1rem, 3vw, 2rem); margin-bottom: 2rem; scroll-margin-top: 6rem; }
+    .js .rm-panel:not([hidden]) { animation: rm-in .45s cubic-bezier(.2,.7,.2,1) both; }
+    @keyframes rm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .rm-panel h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 800; margin: 0.35rem 0 0.6rem; line-height: 1.2; }
+    .rm-head-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+    .rm-reached { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--rm-validated); }
+    .rm-summary { font-size: 1.02rem; line-height: 1.65; margin: 0 0 1.25rem; max-width: 60rem; }
+    .rm-progress-wrap { display: grid; gap: 0.5rem; grid-template-columns: 1fr; align-items: center; margin-bottom: 1.25rem; }
+    @media (min-width: 40rem) { .rm-progress-wrap { grid-template-columns: 1fr auto; } }
+    .rm-progress { height: 0.7rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
+    .rm-progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rm-validated), var(--rm-progress)); transition: width .8s cubic-bezier(.2,.7,.2,1); }
+    .rm-progress-text { margin: 0; font-size: 0.85rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rm-facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); list-style: none; padding: 0; margin: 0 0 1.5rem; }
+    .rm-facts li { background: var(--rm-bg); border: 1px solid var(--rm-line); border-radius: 12px; padding: 0.9rem 1rem; }
+    .rm-fact-value { display: block; font-size: 1.6rem; font-weight: 800; color: var(--rm-validated); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .rm-fact-label { display: block; font-size: 0.82rem; color: var(--rm-muted); margin-top: 0.3rem; }
+    .rm-check-group { margin: 0 0 1.25rem; }
+    .rm-check-group h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.5rem; }
+    .rm-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+    .rm-items li { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.1rem 0.7rem; padding: 0.45rem 0.6rem; border-radius: 10px; }
+    .rm-items li:nth-child(odd) { background: rgb(127 127 127 / 0.06); }
+    .rm-check { grid-row: span 2; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; color: var(--rm-untested); }
+    .rm-check svg { width: 0.85rem; height: 0.85rem; display: none; }
+    .rm-items li[data-state="validated"] .rm-check, .rm-items li[data-state="validated"] .rm-check svg { display: grid; }
+    .rm-items li[data-state="validated"] .rm-check { background: var(--rm-validated); border-color: var(--rm-validated); color: #04140c; }
+    .rm-items li[data-state="validated"] .rm-check svg { display: block; }
+    .rm-items li[data-state="in-progress"] .rm-check { color: var(--rm-progress); background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+    .rm-items-title { color: var(--rm-head); font-weight: 600; }
+    .rm-items-state { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+    .rm-items-state { color: var(--rm-muted); }
+    .rm-items li[data-state="validated"] .rm-items-state { color: var(--rm-validated); }
+    .rm-items li[data-state="in-progress"] .rm-items-state { color: var(--rm-progress); }
+    .rm-items-note { grid-column: 2; font-size: 0.86rem; color: var(--rm-muted); }
+    .rm-items-note a { color: var(--rm-accent); }
+    .rm-items-date { font-size: 0.8rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; }
+    .rm-two { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-top: 1.5rem; }
+    @media (min-width: 48rem) { .rm-two { grid-template-columns: 1fr 1fr; } }
+    .rm-two h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.6rem; }
+    .rm-two ul { margin: 0; padding-left: 1.1rem; }
+    .rm-two li { margin-bottom: 0.35rem; line-height: 1.5; }
+    .rm-two p { margin: 0; line-height: 1.6; }
+    .rm-covers { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.6; }
+    .rm-covers strong { color: var(--rm-head); }
+    .rm-note { font-size: 0.82rem; color: var(--rm-muted); margin: 1.25rem 0 0; }
+    .rm-note-title { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.4rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
+    }
+    /* Phone width: the page does not scroll sideways; the timeline scrolls inside its own box. */
+    @media (max-width: 40rem) { .rm-track { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; } }
+  </style>
+
+  <.doc_hero
+    title={@page.title}
+    trail={@trail}
+    subtitle="Validated, in progress and next, milestone by milestone"
+  />
+
+  <section class="section-gaming rm" style="background: var(--rm-bg);">
+    <div class="max-w-5xl mx-auto">
+      <div class="rm-root" data-roadmap data-default={roadmap_default(@roadmap)}>
+        <header class="rm-status">
+          <div class="rm-card">
+            <p class="rm-eyebrow">Release 1.0</p>
+            <p class="rm-release-title">
+              <span class="rm-pill" data-state={roadmap_key(@roadmap.release.label)}>
+                {@roadmap.release.label}
+              </span>
+            </p>
+            <p class="rm-release-text">
+              Levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes.
+              Level 15 is not a cap: everything in the game is open to play.
+            </p>
+            <p :if={@roadmap.release.reached_on} class="rm-release-text">
+              Reached {@roadmap.release.reached_on}.
+            </p>
+          </div>
+          <div class="rm-card">
+            <p class="rm-eyebrow">Validated through</p>
+            <span class="rm-validated-level">Level {@roadmap.validated_through.level}</span>
+            <span class="rm-validated-note">{@roadmap.validated_through.note}</span>
+          </div>
+        </header>
+
+        <p :if={@roadmap.preview} class="rm-preview">
+          Preview of the reached state. This is not the published page.
+        </p>
+
+        <p class="rm-focus">
+          <strong>We are working on:</strong>
+          {focus_names(@roadmap)}
+        </p>
+
+        <div class="rm-timeline" role="group" aria-label="Milestones">
+          <div :for={{track, label, milestones} <- tracks(@roadmap)} class="rm-row">
+            <p class="rm-row-label">{label}</p>
+            <div class="rm-track">
+              <ol class="rm-nodes">
+                <li :for={m <- milestones}>
+                  <button
+                    type="button"
+                    class={["rm-node", m.status == "reached" && "rm-node-reached-badge"]}
+                    data-state={roadmap_key(m.status)}
+                    data-milestone-button={m.id}
+                    aria-expanded="false"
+                    aria-controls={"milestone-#{m.id}"}
+                  >
+                    <span class="rm-dot" aria-hidden="true"></span>
+                    <span class="rm-node-title">{m.title}</span>
+                    <span class="rm-node-range">{m.range}</span>
+                    <span class="rm-node-state" data-state={roadmap_key(m.status)}>
+                      {m.status_label}
+                    </span>
+                  </button>
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="rm-panels">
+          <section
+            :for={m <- @roadmap.milestones}
+            id={"milestone-#{m.id}"}
+            class="rm-panel"
+            data-milestone-panel={m.id}
+            aria-labelledby={"milestone-#{m.id}-title"}
+          >
+            <div class="rm-head-row">
+              <span class="rm-pill" data-state={roadmap_key(m.status)}>{m.status_label}</span>
+              <span class="rm-eyebrow">{track_label(@roadmap, m.track)} · {m.range}</span>
+            </div>
+            <h2 id={"milestone-#{m.id}-title"}>{m.title}</h2>
+            <p :if={m.reached_on} class="rm-reached">Reached {m.reached_on}</p>
+            <p class="rm-summary">{m.summary}</p>
+
+            <div class="rm-progress-wrap">
+              <div
+                class="rm-progress"
+                role="progressbar"
+                aria-label={"#{m.title}: validated"}
+                aria-valuemin="0"
+                aria-valuemax={m.progress.total}
+                aria-valuenow={m.progress.validated}
+              >
+                <div class="rm-progress-bar" style={"width: #{percent(m.progress)}%"}></div>
+              </div>
+              <p class="rm-progress-text">
+                {m.progress.validated} of {m.progress.total} validated, {m.progress[
+                  :"in progress"
+                ]} in progress, {m.progress.untested} untested
+              </p>
+            </div>
+
+            <ul :if={m[:facts] != nil} class="rm-facts" aria-label="By the numbers">
+              <li :for={f <- m[:facts]}>
+                <span class="rm-fact-value">{f.value}</span>
+                <span class="rm-fact-label">{f.label}</span>
+              </li>
+            </ul>
+            <p :if={m[:accomplishments_note] not in [nil, ""]} class="rm-note">
+              {m[:accomplishments_note]}
+            </p>
+
+            <div :for={c <- m.components} class="rm-check-group">
+              <h3>{c.name}</h3>
+              <ul class="rm-items">
+                <li :for={i <- c.items} data-state={roadmap_key(i.state)}>
+                  <span class="rm-check" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M3.2 8.4l3 3 6.4-6.6" />
+                    </svg>
+                  </span>
+                  <span>
+                    <span class="rm-items-title">{i.title}</span>
+                    <span class="rm-items-state">{i.state_label}</span>
+                    <span :if={i[:validated_on]} class="rm-items-date">
+                      validated {i.validated_on}
+                    </span>
+                  </span>
+                  <span :if={i.note != "" or i[:link]} class="rm-items-note">
+                    {i.note}
+                    <a :if={i[:link]} href={i.link}>Evidence</a>
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="rm-two">
+              <div>
+                <h3>Challenges</h3>
+                <ul :if={m.challenges != []}>
+                  <li :for={ch <- m.challenges}>{ch}</li>
+                </ul>
+                <p :if={m.challenges == []}>None recorded.</p>
+              </div>
+              <div>
+                <h3>What it covers and how it is tested</h3>
+                <p class="rm-covers"><strong>Covers.</strong> {m.covers}</p>
+                <p><strong>How it is tested.</strong> {m.how_tested}</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <article class="doc-prose mt-10">{raw(without_title(@intro))}</article>
+      <article class="doc-prose">{raw(without_title(@rest))}</article>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      var root = document.querySelector("[data-roadmap]");
+      if (!root) return;
+      var buttons = Array.prototype.slice.call(root.querySelectorAll("[data-milestone-button]"));
+      var panels = Array.prototype.slice.call(root.querySelectorAll("[data-milestone-panel]"));
+      function show(id, moveFocus, remember) {
+        buttons.forEach(function (b) {
+          var on = b.getAttribute("data-milestone-button") === id;
+          b.setAttribute("aria-expanded", on ? "true" : "false");
+          if (on && moveFocus) b.focus();
+        });
+        panels.forEach(function (p) {
+          p.hidden = p.getAttribute("data-milestone-panel") !== id;
+        });
+        if (remember) {
+          try { history.replaceState(null, "", "#milestone-" + id); } catch (e) { /* the panel still shows */ }
+        }
+      }
+      buttons.forEach(function (b, i) {
+        b.addEventListener("click", function () { show(b.getAttribute("data-milestone-button"), false, true); });
+        b.addEventListener("keydown", function (e) {
+          var next = e.key === "ArrowRight" ? buttons[i + 1] : e.key === "ArrowLeft" ? buttons[i - 1] : null;
+          if (next) {
+            e.preventDefault();
+            show(next.getAttribute("data-milestone-button"), true, true);
+          }
+        });
+      });
+      var fromHash = (location.hash || "").replace("#milestone-", "");
+      var known = buttons.some(function (b) { return b.getAttribute("data-milestone-button") === fromHash; });
+      show(known ? fromHash : root.getAttribute("data-default"), false);
+    })();
+  </script>
+</Layouts.gaming>
