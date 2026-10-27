@@ -3265,7 +3265,62 @@ defmodule BezgelorWorld.DayOne.Bot do
         end
 
       _ ->
+        wait_for_dead_target(s, quest, objective, ids, budget)
+    end
+  end
+
+  # The units of the objective were killed rather than used (the overkill-gear bot's area spells
+  # took the three Cartel holdouts of "The Justice Assembly" (4784, objective 6634) at 66 to 69 s
+  # of the drill of cace644e). A dead unit comes back after its respawn time (60 s for the holdouts),
+  # so the bot waits for one of them to be alive again rather than giving the objective up.
+  defp wait_for_dead_target(s, quest, objective, ids, budget) do
+    used = used_units(s, quest, objective)
+
+    dead =
+      s
+      |> creatures_near(s.position, 150.0, true)
+      |> Enum.filter(&dead_target?(s, used, ids, &1))
+
+    case respawn_wait(length(dead), now_ms(), budget) do
+      {:wait, ms} ->
+        s =
+          trace(
+            s,
+            "all #{inspect(Enum.take(ids, 4))} dead (#{length(dead)} in reach): " <>
+              "waiting up to #{ms} ms for one to respawn"
+          )
+
+        await_respawned(s, used, ids, now_ms() + ms)
+
+      :none ->
         {:error, s}
+    end
+  end
+
+  # The respawn wait: only when a unit of the objective lies dead in reach, and the budget can hold it.
+  @respawn_wait_ms 90_000
+
+  @doc false
+  def respawn_wait(dead, now, budget) when is_integer(dead) and dead > 0 do
+    if now + @respawn_wait_ms + 1_000 < budget, do: {:wait, @respawn_wait_ms}, else: :none
+  end
+
+  def respawn_wait(_dead, _now, _budget), do: :none
+
+  defp dead_target?(s, used, ids, c) do
+    c.entity.creature_id in ids and not alive?(c) and not spent?(s, used, c)
+  end
+
+  defp await_respawned(s, used, ids, until) do
+    live =
+      s
+      |> creatures_near(s.position, 150.0)
+      |> Enum.any?(&(&1.entity.creature_id in ids and alive?(&1) and not spent?(s, used, &1)))
+
+    cond do
+      live -> {:ok, s}
+      now_ms() > until -> {:error, s}
+      true -> await_respawned(pump_steps(s, 1_000), used, ids, until)
     end
   end
 
