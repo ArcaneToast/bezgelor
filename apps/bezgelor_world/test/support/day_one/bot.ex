@@ -4392,8 +4392,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   # What an ability does, from its Spell4Effects (proxies followed): :interrupt (a CCStateSet 4 of
   # a state that stops a cast, `BezgelorWorld.Spell.InterruptArmor.interrupt?/1`: every class's
-  # first-level interrupt, Kick, Zap, Crush, Paralytic Surge, Stagger, Gate), :heal (Heal 10),
-  # :shield (Absorption 29), else :damage (attacks and everything else).
+  # first-level interrupt, Kick, Zap, Crush, Paralytic Surge, Stagger, Gate), :heal (Heal 10 that
+  # reaches the caster), :support (a heal that reaches only the telegraph, see `heal_reaches_caster?/1`:
+  # pressed by no rule of the bot), :shield (Absorption 29), else :damage (attacks and everything else).
   defp ability_kind(base) do
     key = {:day_one_kind, base}
 
@@ -4408,6 +4409,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  @doc false
+  def ability_kind_of(base), do: ability_kind(base)
+
   defp compute_kind(base) do
     case BezgelorData.Store.get_spell4_for_tier(base, 1) do
       {:ok, spell4} ->
@@ -4416,7 +4420,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         cond do
           Enum.any?(types, &match?({:cc, _}, &1)) -> :interrupt
           Enum.any?(types, &(&1 in [8, 12, 33])) -> :damage
-          10 in types -> :heal
+          10 in types and heal_reaches_caster?(spell4.id) -> :heal
+          10 in types -> :support
           29 in types -> :shield
           true -> :damage
         end
@@ -4424,6 +4429,21 @@ defmodule BezgelorWorld.DayOne.Bot do
       _ ->
         :damage
     end
+  end
+
+  # Whether a heal of the spell reaches its caster: an own Heal row aimed at the caster (targetFlags 1)
+  # or at the primary target (2), which the bot names as itself. A heal aimed only at the telegraph
+  # (4) never does: NexusForever's SearchCheckTelegraph skips the caster, and so does
+  # Caster.select_targets. Runic Healing (23012, a cone 25 m long in front of the caster)
+  # heals the allies in that cone and nobody when the bot is alone. A spell whose heal rows are not
+  # its own (a threshold stage, a proxy) is taken to reach.
+  defp heal_reaches_caster?(spell4_id) do
+    flags =
+      for ef <- BezgelorData.Store.get_spell4_effects(spell4_id),
+          Map.get(ef, :effectType) == 10,
+          do: Map.get(ef, :targetFlags) || 0
+
+    flags == [] or Enum.any?(flags, &(Bitwise.band(&1, 0x3) != 0))
   end
 
   defp effect_types(spell4_id, depth) do
