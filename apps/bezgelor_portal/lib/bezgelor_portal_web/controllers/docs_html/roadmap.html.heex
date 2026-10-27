@@ -81,7 +81,7 @@
     }
     .rm-col:hover, .rm-col:focus-within { box-shadow: var(--rm-shadow); border-color: var(--accent); }
     .rm-col-head {
-      display: grid; gap: 0.1rem; padding: 0.55rem 0.8rem 0.5rem; text-align: center; text-decoration: none; color: inherit;
+      display: grid; gap: 0.35rem; align-content: center; min-height: 4.2rem; padding: 0.6rem 0.8rem; text-align: center; text-decoration: none; color: inherit;
       background: color-mix(in srgb, var(--accent) 22%, transparent);
     }
     .rm-col-head:hover { background: color-mix(in srgb, var(--accent) 32%, transparent); }
@@ -103,7 +103,8 @@
 
     /* Groups and item chips: every item is shown, with its state icon */
     .rm-group-head { display: flex; align-items: center; gap: 0.35rem; margin: 0 0 0.3rem; }
-    .rm-group-title { margin: 0; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-muted); line-height: 1.25; }
+    .rm-group-title { margin: 0; font-size: 0.95rem; font-weight: 800; letter-spacing: 0; text-transform: none; color: var(--rm-head); line-height: 1.25; }
+    .rm-rule { margin: 0 0 1.2rem; font-size: 0.92rem; font-weight: 700; color: var(--rm-head); }
     .rm-chips { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 0 0 0 1.05rem; padding: 0; }
     .rm-chip {
       --accent: var(--rm-untested); display: inline-flex; align-items: center; gap: 0.25rem; max-width: 100%; padding: 0.12rem 0.38rem;
@@ -253,7 +254,6 @@
                 aria-controls={"milestone-#{m.id}"}
               >
                 <span class="rm-col-title">{m.title}</span>
-                <span class="rm-col-band">{m.range}</span>
                 <span class="rm-bar rm-col-bar" aria-hidden="true">
                   <span class="rm-bar-fill" style={"width: #{share(m.progress, :validated)}%"}>
                   </span>
@@ -415,9 +415,7 @@
               <span class="rm-ring" data-state="untested" aria-hidden="true"></span>Untested
             </li>
           </ul>
-          <p class="rm-poster-foot">
-            Content and timing subject to change. Stages are set by the plan; every checklist state is derived from the test evidence.
-          </p>
+          <p class="rm-poster-foot">Content and timing subject to change.</p>
           <a :if={@poster_png} class="rm-download" href={@poster_png} download>
             Download as image (PNG, 2560 by 1440)
           </a>
@@ -448,6 +446,9 @@
             <h2 id={"milestone-#{m.id}-title"} tabindex="-1">{m.title}</h2>
             <p :if={m.reached_on} class="rm-reached">Reached {m.reached_on}</p>
             <p class="rm-summary">{m.summary}</p>
+            <p class="rm-rule">
+              A milestone is reached when every item above is validated. Anything that is not validated is a blocker.
+            </p>
 
             <div
               class="rm-progress"
@@ -522,8 +523,7 @@
         </div>
       </div>
 
-      <article class="doc-prose mt-10">{raw(without_title(@intro))}</article>
-      <article class="doc-prose">{raw(without_title(@rest))}</article>
+      <article class="doc-prose mt-10 rm-foot-note">{raw(without_title(@intro))}</article>
     </div>
   </section>
 

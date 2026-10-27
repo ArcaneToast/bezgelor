@@ -17,10 +17,9 @@ text of each part). Every other state is derived here and nothing is typed in tw
   * systems and PvP rows, from the rating column of the fidelity map's own tables (checked by row name);
   * the counts shown as facts: quests on the 1 to 15 path, races in the runs, published reports.
 
-Release 1.0 is reached only when the release bar is met (`release.bar_met`): every lane levelled from 3 to 15 on the
-pooled evidence, a confirming run of every lane at the target level within the 8 h budget, and the two parts the
-testing status page records by hand (no blockers, manual play) recorded as met in the source. Nothing else can mark
-it reached. `--preview-reached` renders that state for review; it is refused for a committed write.
+Release 1.0 is reached only when `release.bar_met` is true: every class levelled from 3 to 15 in both factions on the
+pooled evidence, a full run of every class and faction to the target level within the 8 h budget, and the maintainer's
+sign-off (`reached_signoff` in roadmap.json) set to true. Nothing else can mark it reached. `--preview-reached` renders that state for review; it is refused for a committed write.
 
 A state is one of: validated, in progress, untested. The mapping per kind is in STATE_RULES below and printed by
 `--explain`.
@@ -155,9 +154,12 @@ class Derive:
             state = PROGRESS
         else:
             state = UNTESTED
-        names = 'all 12 lanes' if state == VALIDATED else '%d of 12 lanes' % len(ok)
-        note = ('Reached by %s; the transition into this level is evidenced.' % names if ok
-                else 'No lane has evidence of this level yet.')
+        if state == VALIDATED:
+            note = 'Reached by every class in both factions.'
+        elif ok:
+            note = 'Reached by some classes and factions, not yet by every one.'
+        else:
+            note = 'No class has reached this level yet.'
         return item('Level %d' % level, state, note, LINKS['level'])
 
     def lane(self, cls, faction, band):
@@ -185,10 +187,10 @@ class Derive:
             return item(title, UNTESTED, 'No confirming run in the counted rounds yet.', LINKS['confirming'])
         if lp.reached_target(r):
             return item(title, VALIDATED,
-                        'Reached level %d in a run of %s on bot revision %s.' % (
-                            lp.target_of(r), lp.fmt_span(r.get('time_budget_s')), lp.bot_revision(r)),
+                        'A full run reached level %d within %s.' % (
+                            lp.target_of(r), lp.fmt_span(r.get('time_budget_s'))),
                         LINKS['confirming'], validated_on=lp.report_date(r))
-        return item(title, PROGRESS, 'The newest confirming run stopped at level %s.' % lp.level_of(r),
+        return item(title, PROGRESS, 'The newest full run stopped at level %s.' % lp.level_of(r),
                     LINKS['confirming'])
 
     def class_clear(self, cls, band):
@@ -456,11 +458,11 @@ def release_parts(source, d):
     levelling = all(e['clear'] for e in lanes.values())
     confirming = d.bar is not None and len(d.bar_lanes) == len(lp.LANES) and all(
         lp.reached_target(r) for r in d.bar_lanes.values())
-    hand = source['release_bar_parts']
-    parts = {'levelling': levelling, 'confirming': confirming}
-    for key in ('no_blockers', 'manual_play'):
-        parts[key] = hand[key]['state']
-    met = levelling and confirming and parts['no_blockers'] == 'met' and parts['manual_play'] == 'met'
+    signoff = source.get('reached_signoff')
+    if not isinstance(signoff, bool):
+        fail('roadmap.json reached_signoff must be true or false (the maintainer\'s go)')
+    parts = {'levelling': levelling, 'confirming': confirming, 'signoff': signoff}
+    met = levelling and confirming and signoff
     return met, parts
 
 

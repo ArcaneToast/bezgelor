@@ -52,13 +52,13 @@ html,body{margin:0;background:#0a0a1a;color:#d9dce6;font-family:system-ui,-apple
 .col{flex:var(--w) 1 0;min-width:0;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;
   border:1px solid color-mix(in srgb,var(--c) 50%%,transparent);background:color-mix(in srgb,var(--c) 7%%,rgba(255,255,255,.03))}
 .col.later{opacity:.7}
-.colhead{padding:3px 8px 3px;text-align:center;background:color-mix(in srgb,var(--c) 26%%,transparent)}
+.colhead{height:44px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:color-mix(in srgb,var(--c) 26%%,transparent)}
 .colhead svg{width:16px!important;height:16px!important;display:block;margin:0 auto}
 .stage{font-size:8.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
 .ctitle{font-size:13px;font-weight:800;color:#fff;line-height:1.2}
 .cband{font-size:9.5px;font-weight:700;color:rgba(255,255,255,.66)}
 .body{padding:5px 6px;display:grid;gap:4px;align-content:start;flex:1}
-.gtitle{display:flex;align-items:center;gap:4px;margin-bottom:1px;font-size:8px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.66)}
+.gtitle{display:flex;align-items:center;gap:5px;margin-bottom:2px;font-size:11px;font-weight:800;letter-spacing:0;text-transform:none;color:#ffffff}
 .chips{display:flex;flex-wrap:wrap;gap:2px;list-style:none;margin:0 0 0 10px;padding:0}
 .colhead .bar{margin:4px 0 0}
 .sub{margin:4px 0 0;max-width:420px;font-size:11px;line-height:1.4;color:rgba(255,255,255,.66)}
@@ -100,7 +100,7 @@ STAR = ('<svg viewBox="0 0 48 48" width="22" height="22" fill="none" stroke="#00
 
 def stage_word(m):
     if m['stage'] == 'release':
-        return 'Done' if m['status'] == 'reached' else 'Release candidate'
+        return 'Release 1.0' if m['status'] == 'reached' else 'Release 1.0 candidate'
     return {'done': 'Done', 'current': 'Now', 'next': 'Next', 'later': 'Later', 'parallel': 'In parallel'}[m['stage']]
 
 
@@ -148,9 +148,9 @@ def column(m, release_id):
     weight_value = weight(m, release_id)
     groups = ''.join(group(g) for g in m['poster'])
     return ('<div class="%s" style="--w:%s;--c:%s"><div class="colhead">'
-            '<div class="ctitle">%s</div><div class="cband">%s</div>%s</div>'
+            '<div class="ctitle">%s</div>%s</div>'
             '<div class="body">%s</div></div>') % (
-        cls, weight_value, colour(m), html.escape(m['title']), html.escape(m['range']), bar(m), groups)
+        cls, weight_value, colour(m), html.escape(m['title']), bar(m), groups)
 
 
 def lane_item(m):
@@ -194,8 +194,7 @@ def poster_html(state, height=HEIGHT):
 <div class="cols">%s</div>
 <div class="lane"><div class="label">PvP, in parallel</div>%s</div>
 %s
-<p class="note">Content and timing subject to change. Validated: played through by test characters or people.
-Simulated: proven by headless group tests and encounter simulations.%s</p>
+<p class="note">Content and timing subject to change.%s</p>
 </div></body></html>""" % (
         CSS % (WIDTH, height), band, ''.join(column(m, release_id) for m in pve),
         ''.join(lane_item(m) for m in pvp), legend, html.escape(preview)) + REPORT_JS

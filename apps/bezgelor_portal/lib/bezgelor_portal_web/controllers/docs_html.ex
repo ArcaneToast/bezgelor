@@ -135,8 +135,8 @@ defmodule BezgelorPortalWeb.DocsHTML do
   def pvp_milestones(%{milestones: milestones}), do: Enum.filter(milestones, &(&1.track == "pvp"))
 
   @doc "The stage word of the poster's axis: Done, Now, Next, Later, In parallel, or the release state."
-  def stage_band(%{stage: "release", status: "reached"}), do: "Done"
-  def stage_band(%{stage: "release"}), do: "Release candidate"
+  def stage_band(%{stage: "release", status: "reached"}), do: "Release 1.0"
+  def stage_band(%{stage: "release"}), do: "Release 1.0 candidate"
   def stage_band(%{stage: "done"}), do: "Done"
   def stage_band(%{stage: "current"}), do: "Now"
   def stage_band(%{stage: "next"}), do: "Next"

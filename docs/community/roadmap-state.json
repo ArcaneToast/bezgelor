@@ -8,8 +8,7 @@
     "parts": {
       "levelling": true,
       "confirming": false,
-      "no_blockers": "in progress",
-      "manual_play": "in progress"
+      "signoff": false
     },
     "status": "release candidate",
     "label": "Release candidate, final verification",
@@ -34,27 +33,26 @@
       "id": "1-15",
       "track": "pve",
       "stage": "release",
-      "title": "Release 1.0: levels 1 to 15",
+      "title": "Levels 1 to 15",
       "range": "Levels 1 to 15",
       "status": "release candidate",
       "status_label": "Release candidate, final verification",
       "reached_on": null,
       "summary": "Release 1.0 means levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes. It is not a cap. Everything in the game is open to play; the validated level is a statement about testing.",
-      "covers": "Both factions and all six classes (12 lanes), the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
-      "how_tested": "Automated levelling runs: a scripted character for each lane runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Confirming runs of each lane with an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
+      "covers": "Both factions and all six classes, the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
+      "how_tested": "Automated levelling runs: a scripted character for each class and faction runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Full playthroughs of each class and faction within an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
       "challenges": [
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
-        "Some lane runs stop short of level 15; the lane items say which.",
+        "Some classes have not yet reached level 15 in both factions; their items say which.",
         "Levels 1 and 2 are not yet in the automated runs.",
-        "The Steam Deck and macOS clients have not been run.",
-        "The release bar's no-blockers and manual play parts are not yet recorded."
+        "The Steam Deck and macOS clients have not been run."
       ],
       "progress": {
         "untested": 4,
-        "in progress": 16,
+        "in progress": 14,
         "simulated": 3,
         "validated": 51,
-        "total": 74
+        "total": 72
       },
       "components": [
         {
@@ -78,97 +76,97 @@
               "title": "Level 3",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 4",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 5",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 6",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 7",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 8",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 9",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 10",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 11",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 12",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 13",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 14",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 15",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Reached by all 12 lanes; the transition into this level is evidenced.",
+              "note": "Reached by every class in both factions.",
               "link": "/community/docs/levelling"
             }
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "Warrior",
@@ -221,7 +219,7 @@
           ]
         },
         {
-          "name": "Confirming runs by class (release bar, part 2)",
+          "name": "Full playthroughs",
           "items": [
             {
               "title": "Warrior",
@@ -269,25 +267,6 @@
               "note": "Exile: validated. Dominion: validated.",
               "link": "/community/docs/testing-status",
               "validated_on": "2026-10-26"
-            }
-          ]
-        },
-        {
-          "name": "Release bar, parts 3 and 4",
-          "items": [
-            {
-              "title": "No blockers (part 3)",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Not yet recorded on the testing status page. Met when no priority-one server bug is open and no main-story quest is stuck.",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "title": "Manual play in the real client (part 4)",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Not yet recorded on the testing status page. Checks feel, readability and the client's own behaviour.",
-              "link": "/community/docs/testing-status"
             }
           ]
         },
@@ -619,7 +598,7 @@
               "title": "Levelling drills (single transitions and packs)",
               "state": "validated",
               "state_label": "Validated",
-              "note": "Drills run one level transition, or several lanes at once, for focused checks.",
+              "note": "Drills run one level transition, or several classes at once, for focused checks.",
               "link": "/community/docs/levelling"
             },
             {
@@ -767,7 +746,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "state": "validated",
           "items": [
             {
@@ -809,7 +788,7 @@
           ]
         },
         {
-          "name": "Confirming runs by class (release bar, part 2)",
+          "name": "Full playthroughs",
           "state": "in progress",
           "items": [
             {
@@ -846,24 +825,6 @@
               "label": "Stalker",
               "title": "Stalker",
               "state": "validated",
-              "link": "/community/docs/testing-status"
-            }
-          ]
-        },
-        {
-          "name": "Release bar, parts 3 and 4",
-          "state": "in progress",
-          "items": [
-            {
-              "label": "No blockers",
-              "title": "No blockers (part 3)",
-              "state": "in progress",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "label": "Manual play in the real client",
-              "title": "Manual play in the real client (part 4)",
-              "state": "in progress",
               "link": "/community/docs/testing-status"
             }
           ]
@@ -1204,9 +1165,9 @@
       "status": "current",
       "status_label": "In progress",
       "reached_on": null,
-      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the twelve lanes validate it, and each zone, dungeon and expedition of the band as it is tested.",
-      "covers": "Levels 16 to 30 for all twelve lanes. Race is not varied above level 15: the lanes vary class and faction. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
-      "how_tested": "Levelling runs from level 15 through the band, one run per lane, varying class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
+      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the six classes validate it in both factions, and each zone, dungeon and expedition of the band as it is tested.",
+      "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
+      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
       "challenges": [
         "Class abilities past level 15 are not yet built.",
         "Quest and gear audits for levels 16 to 20 are not done.",
@@ -1228,111 +1189,111 @@
               "title": "Level 16",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 17",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 18",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 19",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 20",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 21",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 22",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 23",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 24",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 25",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 26",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 27",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 28",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 29",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 30",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             }
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "Warrior",
@@ -1584,7 +1545,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "state": "untested",
           "items": [
             {
@@ -1733,7 +1694,7 @@
       "status_label": "Next",
       "reached_on": null,
       "summary": "Validated in steps after the band before it. This is the largest part of the content, and nothing in it is validated yet.",
-      "covers": "Levels 31 to 50 for all twelve lanes, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
+      "covers": "Levels 31 to 50 for all six classes in both factions, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
       "how_tested": "The same levelling runs, extended band by band, and headless group tests and simulator reports for each dungeon and adventure.",
       "challenges": [
         "The level bands of Wilderrun, Malgrave, Grimvault and Farside are not yet confirmed from the game data.",
@@ -1755,146 +1716,146 @@
               "title": "Level 31",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 32",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 33",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 34",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 35",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 36",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 37",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 38",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 39",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 40",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 41",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 42",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 43",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 44",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 45",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 46",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 47",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 48",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 49",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 50",
               "state": "untested",
               "state_label": "Untested",
-              "note": "No lane has evidence of this level yet.",
+              "note": "No class has reached this level yet.",
               "link": "/community/docs/levelling"
             }
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "Warrior",
@@ -2172,7 +2133,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "state": "untested",
           "items": [
             {
@@ -2309,7 +2270,7 @@
       "id": "level-50",
       "track": "pve",
       "stage": "later",
-      "title": "Level 50 content",
+      "title": "Endgame content",
       "range": "Level 50",
       "status": "later",
       "status_label": "Later",
@@ -2709,7 +2670,7 @@
       "id": "pvp-matches",
       "track": "pvp",
       "stage": "parallel",
-      "title": "PvP: duels, battlegrounds and arenas",
+      "title": "PvP: matches",
       "range": "PvP, in parallel",
       "status": "parallel",
       "status_label": "In parallel",
@@ -2831,7 +2792,7 @@
       "id": "pvp-ratings",
       "track": "pvp",
       "stage": "later",
-      "title": "PvP: arena teams, ratings and seasons",
+      "title": "PvP: ratings and seasons",
       "range": "PvP, later",
       "status": "later",
       "status_label": "Later",

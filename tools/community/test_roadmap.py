@@ -92,22 +92,27 @@ class StageTests(unittest.TestCase):
 
 
 class ReleaseGateTests(unittest.TestCase):
-    def _source(self, no_blockers, manual_play):
-        return {'release_bar_parts': {'no_blockers': {'state': no_blockers},
-                                      'manual_play': {'state': manual_play}}}
+    """Reached needs the derived evidence (levelling and the full runs) and the maintainer's sign-off."""
 
-    def test_hand_recorded_parts_must_both_be_met(self):
-        class Fake:
-            bar_lanes = {}
-            bar = None
+    class Fake:
+        bar_lanes = {}
+        bar = None
 
-            def lanes(self, start, top):
-                return {}
+        def lanes(self, start, top):
+            return {}
 
-        # With no lanes there is no levelling evidence, so the gate stays closed whatever the parts say.
-        met, parts = rm.release_parts(self._source('met', 'met'), Fake())
+    def test_the_signoff_flag_alone_does_not_reach_the_release(self):
+        # With no lanes there is no evidence of the full runs, so the gate stays closed whatever the sign-off says.
+        met, parts = rm.release_parts({'reached_signoff': True}, self.Fake())
         self.assertFalse(met)
-        self.assertEqual(parts['no_blockers'], 'met')
+        self.assertTrue(parts['signoff'])
+
+    def test_the_signoff_must_be_true_or_false(self):
+        with self.assertRaises(rm.RoadmapError):
+            rm.release_parts({'reached_signoff': 'yes'}, self.Fake())
+
+    def test_the_committed_signoff_is_false(self):
+        self.assertIs(rm.load_source()['reached_signoff'], False)
 
     def test_preview_needs_an_output_file(self):
         self.assertEqual(rm.main(['roadmap.py', '--preview-reached']), 2)
@@ -133,7 +138,7 @@ class ClassTests(unittest.TestCase):
     def test_a_class_note_names_each_faction(self):
         with open(rm.OUT, encoding='utf8') as f:
             state = json.load(f)
-        comp = next(c for c in state['milestones'][0]['components'] if c['name'].startswith('Confirming runs by class'))
+        comp = next(c for c in state['milestones'][0]['components'] if c['name'] == 'Full playthroughs')
         self.assertEqual(len(comp['items']), 6)
         for it in comp['items']:
             self.assertIn('Exile:', it['note'])
@@ -181,7 +186,7 @@ class PosterOverflowTests(unittest.TestCase):
         release['poster'][0]['items'] += [
             {'label': 'x%d' % i, 'title': 'x', 'state': rm.UNTESTED, 'link': None} for i in range(160)]
         _, over = self._measure(state, 720)
-        self.assertTrue(any('Release 1.0' in t for t in over), over)
+        self.assertTrue(any('Levels 1 to 15' in t for t in over), over)
 
     def test_the_committed_poster_fits_its_frame(self):
         with open(rm.OUT, encoding='utf8') as f:

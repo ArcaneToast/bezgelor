@@ -154,7 +154,12 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "doc-prose"
     assert html =~ "data-roadmap"
     assert html =~ "How we test"
-    assert html =~ "Races are covered in levels 1 to 15"
+
+    assert html =~
+             "A milestone is reached when every item above is validated. Anything that is not validated is a blocker."
+
+    assert html =~ "Endgame content"
+    refute html =~ "Level 50 content"
     assert html =~ "Roadmap at a glance"
 
     assert html =~
@@ -166,9 +171,15 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     refute html =~ state.working_on
     assert html =~ ~s(class="rm-col rm-col-current")
     # The levelling lanes are listed by class, not by class and faction.
-    assert html =~ "Levelling by class"
-    assert html =~ "Confirming runs by class"
+    assert html =~ "Classes"
+    assert html =~ "Full playthroughs"
     refute html =~ "Levelling lanes"
+    # Plain wording only: no release bar, part numbers, confirming runs or routes.
+    refute html =~ "release bar"
+    refute html =~ "Release bar"
+    refute html =~ "part 2"
+    refute html =~ "No blockers"
+    refute html =~ "Confirming"
     refute html =~ "Steam Deck route"
     assert html =~ "Steam Deck client"
     assert html =~ ~s(aria-controls="milestone-1-15")
@@ -214,7 +225,6 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
 
     # The Roadmap is in the Community group of the Workshop, so the breadcrumb says Community.
     assert html =~ ~s(href="/community/docs#community")
-    refute html =~ ~s(>How we test</a>)
   end
 
   test "the roadmap is in the Community menu and on the community landing above how the server works",

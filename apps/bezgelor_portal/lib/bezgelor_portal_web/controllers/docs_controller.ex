@@ -44,7 +44,7 @@ defmodule BezgelorPortalWeb.DocsController do
 
   def show(conn, %{"slug" => "roadmap"}) do
     page = CommunityDocs.page("roadmap")
-    {intro, rest} = CommunityDocs.roadmap_parts()
+    {intro, _rest} = CommunityDocs.roadmap_parts()
 
     conn
     |> assign(:page_title, "Roadmap · Workshop")
@@ -57,7 +57,6 @@ defmodule BezgelorPortalWeb.DocsController do
         {CommunityDocs.group_title(page), CommunityDocs.group_path(page)}
       ],
       intro: intro,
-      rest: rest,
       roadmap: CommunityDocs.roadmap(),
       poster_png: poster_png_url()
     )

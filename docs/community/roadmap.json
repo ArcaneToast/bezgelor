@@ -8,31 +8,20 @@
     "pve": "Levels and content",
     "pvp": "PvP, in parallel"
   },
-  "release_bar_parts": {
-    "no_blockers": {
-      "state": "in progress",
-      "note": "Not yet recorded."
-    },
-    "manual_play": {
-      "state": "in progress",
-      "note": "Not yet recorded."
-    }
-  },
   "milestones": [
     {
       "id": "1-15",
       "track": "pve",
-      "title": "Release 1.0: levels 1 to 15",
+      "title": "Levels 1 to 15",
       "range": "Levels 1 to 15",
       "summary": "Release 1.0 means levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes. It is not a cap. Everything in the game is open to play; the validated level is a statement about testing.",
-      "covers": "Both factions and all six classes (12 lanes), the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
-      "how_tested": "Automated levelling runs: a scripted character for each lane runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Confirming runs of each lane with an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
+      "covers": "Both factions and all six classes, the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
+      "how_tested": "Automated levelling runs: a scripted character for each class and faction runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Full playthroughs of each class and faction within an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
       "challenges": [
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
-        "Some lane runs stop short of level 15; the lane items say which.",
+        "Some classes have not yet reached level 15 in both factions; their items say which.",
         "Levels 1 and 2 are not yet in the automated runs.",
-        "The Steam Deck and macOS clients have not been run.",
-        "The release bar's no-blockers and manual play parts are not yet recorded."
+        "The Steam Deck and macOS clients have not been run."
       ],
       "accomplishments_note": "Each accomplishment is a fact the page can show, with its evidence page. Counts are computed from the repository and the reports when the page is built.",
       "components": [
@@ -203,7 +192,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "",
@@ -274,7 +263,7 @@
           ]
         },
         {
-          "name": "Confirming runs by class (release bar, part 2)",
+          "name": "Full playthroughs",
           "items": [
             {
               "title": "",
@@ -317,29 +306,6 @@
                 "kind": "confirming_class",
                 "class": "stalker"
               }
-            }
-          ]
-        },
-        {
-          "name": "Release bar, parts 3 and 4",
-          "items": [
-            {
-              "title": "No blockers (part 3)",
-              "source": {
-                "kind": "hand"
-              },
-              "state": "in progress",
-              "note": "Not yet recorded on the testing status page. Met when no priority-one server bug is open and no main-story quest is stuck.",
-              "link": "/community/docs/testing-status"
-            },
-            {
-              "title": "Manual play in the real client (part 4)",
-              "source": {
-                "kind": "hand"
-              },
-              "state": "in progress",
-              "note": "Not yet recorded on the testing status page. Checks feel, readability and the client's own behaviour.",
-              "link": "/community/docs/testing-status"
             }
           ]
         },
@@ -654,7 +620,7 @@
                 "kind": "hand"
               },
               "state": "validated",
-              "note": "Drills run one level transition, or several lanes at once, for focused checks.",
+              "note": "Drills run one level transition, or several classes at once, for focused checks.",
               "link": "/community/docs/levelling"
             },
             {
@@ -717,9 +683,9 @@
       "track": "pve",
       "title": "Levels 16 to 30",
       "range": "Levels 16 to 30",
-      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the twelve lanes validate it, and each zone, dungeon and expedition of the band as it is tested.",
-      "covers": "Levels 16 to 30 for all twelve lanes. Race is not varied above level 15: the lanes vary class and faction. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
-      "how_tested": "Levelling runs from level 15 through the band, one run per lane, varying class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
+      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the six classes validate it in both factions, and each zone, dungeon and expedition of the band as it is tested.",
+      "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
+      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
       "challenges": [
         "Class abilities past level 15 are not yet built.",
         "Quest and gear audits for levels 16 to 20 are not done.",
@@ -898,7 +864,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "",
@@ -1083,7 +1049,7 @@
       "title": "Levels 31 to 50",
       "range": "Levels 31 to 50",
       "summary": "Validated in steps after the band before it. This is the largest part of the content, and nothing in it is validated yet.",
-      "covers": "Levels 31 to 50 for all twelve lanes, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
+      "covers": "Levels 31 to 50 for all six classes in both factions, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
       "how_tested": "The same levelling runs, extended band by band, and headless group tests and simulator reports for each dungeon and adventure.",
       "challenges": [
         "The level bands of Wilderrun, Malgrave, Grimvault and Farside are not yet confirmed from the game data.",
@@ -1317,7 +1283,7 @@
           ]
         },
         {
-          "name": "Levelling by class",
+          "name": "Classes",
           "items": [
             {
               "title": "",
@@ -1493,7 +1459,7 @@
     {
       "id": "level-50",
       "track": "pve",
-      "title": "Level 50 content",
+      "title": "Endgame content",
       "range": "Level 50",
       "summary": "The raids, world bosses and dungeons of the top level, and the level 50 zones. Most of these instances already reach fidelity level 2 in headless tests; the level 50 characters, gear and attunement still need validating.",
       "covers": "The level 50 zones, two dungeon-type instances, four raids of 20 players and thirteen world bosses.",
@@ -1704,7 +1670,7 @@
     {
       "id": "pvp-matches",
       "track": "pvp",
-      "title": "PvP: duels, battlegrounds and arenas",
+      "title": "PvP: matches",
       "range": "PvP, in parallel",
       "summary": "PvP runs alongside the levelling work. The matches and queues are built and played over the wire; balance is not checked by automated tests.",
       "covers": "Duels, the Walatiki Temple and Halls of the Bloodsworn battlegrounds, and the Slaughterdome arena.",
@@ -1768,7 +1734,7 @@
     {
       "id": "pvp-ratings",
       "track": "pvp",
-      "title": "PvP: arena teams, ratings and seasons",
+      "title": "PvP: ratings and seasons",
       "range": "PvP, later",
       "summary": "Rated play: arena teams, ratings and seasons. Not built yet.",
       "covers": "Arena teams, rating rules, seasons and the second arena.",
@@ -1836,5 +1802,7 @@
       ],
       "stage": "later"
     }
-  ]
+  ],
+  "reached_signoff": false,
+  "_reached_signoff_comment": "The maintainer's go for the release. A milestone is reached when every item is validated (derived from the evidence) and, for release 1.0, when this is true. Set it to true only when the maintainer signs off."
 }
