@@ -38,7 +38,7 @@ END = '<!-- levelling:generated:end -->'
 
 CLASSES = ['warrior', 'engineer', 'esper', 'medic', 'spellslinger', 'stalker']
 FACTIONS = ['Exile', 'Dominion']
-BANDS = [(1, 15), (15, 30), (30, 45), (45, 50)]
+BANDS = [(1, 15), (15, 30), (30, 50)]
 DEFAULT_BAND = (1, 15)
 
 # Tags the client puts between the words of a spell name; they are not the ability.
@@ -127,7 +127,8 @@ def band_of(r):
 
 
 def band_label(band):
-    return '%d\u2013%d' % band
+    # a band starts one level above the previous band's last level: 1-15, 16-30, 31-50
+    return '%d\u2013%d' % ((band[0] + 1 if band[0] > 1 else band[0]), band[1])
 
 
 def in_band(r, band):
@@ -1169,7 +1170,7 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None):
               'only way forward in a level band. The second condition is covered by part 1, where it shows as a lane '
               'gap.', '',
               '**Where it stands:** not yet recorded on this page.', '',
-              "**4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.",
+              "**4. Manual retest.** The maintainers' manual client retest of quests, combat and travel is clean.",
               '',
               '**Where it stands:** not yet recorded on this page.', '']
     lines += ['**Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are '

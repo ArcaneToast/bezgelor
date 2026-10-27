@@ -43,7 +43,7 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 **Where it stands:** not yet recorded on this page.
 
-**4. Manual retest.** The project owner's manual client retest of quests, combat and travel is clean.
+**4. Manual retest.** The maintainers' manual client retest of quests, combat and travel is clean.
 
 **Where it stands:** not yet recorded on this page.
 
@@ -105,7 +105,7 @@ of the release zones and confirms that the server has everything each quest need
 character, takes it to each quest and plays the quest to the hand-in. The results are on the
 [where we stand](status.md) page.
 
-**Manual play.** The project owner plays the game in the real WildStar client on a test server to check quests, combat
+**Manual play.** The maintainers play the game in the real WildStar client on a test server to check quests, combat
 and travel.
 
 ### What automation does not cover

@@ -23,10 +23,14 @@ counted as a failure, even if the bot could have coped with it.
 
 ## Fifteen levels at a time
 
-We test in bands of fifteen levels: 1–15, 15–30, 30–45 and 45–50. A band is a stretch of the game a new player
-can get through in an evening or two, and it is also how we plan the work. The first release is 1–15, on both
-factions, for every class and path, so that's the band the bots play today. When 1–15 is solid we move on to
-15–30, and the leaderboards below get a new section.
+We test in bands: levels 1–15, 16–30 and 31–50, then the endgame content. A band is a stretch of the game a new
+player can get through in an evening or two, and it is also how we plan the work (see the
+[roadmap](roadmap.md)). The first release is 1–15, on both factions, for every class and path, so that's the band the
+bots play today. When 1–15 is solid we move on to 16–30, and the leaderboards below get a new section.
+
+Nothing is closed above level 15: the band says how far we have validated the game, not how far you can play.
+Races are covered in 1–15 by the race lanes (every race has been played through), so from level 16 the bots vary
+class and faction and not race. If a bug points at one race, we drill that race for that bug.
 
 ## How a bot plays
 
@@ -144,15 +148,11 @@ The quest that took longest was The Protectors of Celestion, at 1 h 36 min (Spel
 The fastest level-up was Spellslinger (Exile), from level 3 to 4 in 13 min.
 Across these runs: 159 quests completed, 357 creatures killed, 8.0 h played.
 
-## Levels 15–30
+## Levels 16–30
 
 No runs yet: this band comes after the first release.
 
-## Levels 30–45
-
-No runs yet: this band comes after the first release.
-
-## Levels 45–50
+## Levels 31–50
 
 No runs yet: this band comes after the first release.
 

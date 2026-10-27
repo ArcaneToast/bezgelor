@@ -529,12 +529,12 @@ class Bands(Fixtures):
     def test_a_run_belongs_to_the_band_of_its_target(self):
         self.assertEqual(gen.band_of(run('warrior', 'Exile', '2026-10-19', target=15)), (1, 15))
         self.assertEqual(gen.band_of(run('warrior', 'Exile', '2026-10-19', target=30)), (15, 30))
-        self.assertEqual(gen.band_of(run('warrior', 'Exile', '2026-10-19', target=50)), (45, 50))
+        self.assertEqual(gen.band_of(run('warrior', 'Exile', '2026-10-19', target=50)), (30, 50))
 
     def test_a_band_without_runs_says_so(self):
         self.write(run('medic', 'Exile', '2026-10-19', reached_at=3000.0, deaths=2))
         block = gen.generated_block(self.load())
-        self.assertIn('## Levels 15\u201330', block)
+        self.assertIn('## Levels 16\u201330', block)
         self.assertIn('No runs yet: this band comes after the first release.', block)
 
     def test_both_level_fields_are_read(self):
