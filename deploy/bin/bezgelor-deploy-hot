@@ -117,7 +117,8 @@ if [ "$running_sha" = "$sha" ]; then
 fi
 
 # 2. Classify with the classifier of the commit being deployed.
-tmp="$(mktemp -d)"
+mkdir -p "${TMPDIR:-$HOME/.cache/bezgelor-deploy}"
+tmp="$(mktemp -d -p "${TMPDIR:-$HOME/.cache/bezgelor-deploy}")"
 trap 'rm -rf "$tmp"' EXIT
 if ! git -C "$repo" show "$sha:tools/deploy/hot_check.py" >"$tmp/hot_check.py" 2>/dev/null; then
   cp "$repo/tools/deploy/hot_check.py" "$tmp/hot_check.py"
@@ -155,7 +156,10 @@ git log --oneline -1
 EOF
 
 # Compile, load over loopback distribution, check /health.
-ssh "${ssh_opts[@]}" "$host" bash -s -- "$sha" "$checkout" "$node" "$node_env" "$api_port" "$opts" "$remote_env" <<'EOF' || cannot_load 4 "the commit is checked out and compiled on the server but not loaded"
+# ssh joins its arguments into one command line for the remote shell, so words with spaces
+# (opts, remote_env) must be quoted for it.
+remote_args="$(printf '%q ' "$sha" "$checkout" "$node" "$node_env" "$api_port" "$opts" "$remote_env")"
+ssh "${ssh_opts[@]}" "$host" "bash -s -- $remote_args" <<'EOF' || cannot_load 4 "the commit is checked out and compiled on the server but not loaded"
 set -euo pipefail
 sha=$1 checkout=$2 node=$3 node_env=$4 port=$5 opts=$6 remote_env=$7
 cd ~/"$checkout"
