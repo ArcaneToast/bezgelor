@@ -1,5 +1,11 @@
 # Production runbook
 
+**Deploy policy.** Logic-only changes are hot-deployed at any time, without a maintenance window
+(`deploy/deploy.sh ... hot`, section 2a): connected players stay connected. Anything that
+`tools/deploy/hot_check.py` classifies RESTART (configuration, dependencies, migrations, static game data,
+supervision, the shape of process state) waits for the maintenance window and goes out with `deploy` (section 2).
+[Hot deploy](../../docs/deploy/hot-deploy.md) has the details.
+
 Short procedures for the operator, in the order they are needed. The full go-live, with the reasoning and the
 go decision, is [production-go-live.md](../../docs/deploy/production-go-live.md); the tool reference is
 [docs/deploy/README.md](../../docs/deploy/README.md). Read [README.md](README.md) first: it states what has and
@@ -57,6 +63,21 @@ What the deploy does on the server: builds the tagged tree as the build user, in
 `current` link at it (the old target becomes `previous`), restarts `bezgelor@production`, waits for `/health`.
 Players are disconnected for the restart. Migrations run while the old release is still serving, so they must be
 safe for the old code (add before you use, drop a release later).
+
+## 2a. Hot deploy (no restart)
+
+```bash
+git tag v1.0.2 && git push origin v1.0.2
+deploy/deploy.sh --host SERVER --instance production --dry-run hot v1.0.2
+deploy/deploy.sh --host SERVER --instance production hot v1.0.2
+```
+
+The command classifies the running release's commit..v1.0.2 first and stops with the reasons (exit 3) when the
+change needs a restart: deploy it with section 2 in the maintenance window. Otherwise it builds on the server, loads
+the changed modules into the running instance, checks `/health` and the build it reports, and makes the new release
+`current`. When the new code is not healthy, the previous modules are loaded again (a restart of the previous release
+only if that fails too). No migration runs. `deploy/deploy.sh ... status` shows the result; `rollback` (a restart)
+works as after any deploy.
 
 ## 3. Roll back
 

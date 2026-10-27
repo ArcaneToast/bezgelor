@@ -57,6 +57,10 @@ that was running, restarts it and exits with an error (the database migrations a
 Check afterwards: `deploy/deploy.sh --host <server> --instance production status` lists the releases with their tag
 and commit and shows the health report.
 
+A change that only touches logic can go out without the restart: `deploy/deploy.sh ... hot v1.0.1` classifies it,
+loads the changed modules into the running instance and checks its health ([hot-deploy.md](hot-deploy.md), which
+also covers the testing server).
+
 ### Roll back
 
 ```bash
@@ -369,6 +373,13 @@ systemd, Postgres, Caddy or restic; the first deploy of a new server is the real
 reader and the fix-deployed check have ExUnit tests (`apps/bezgelor_world/test/bug_report/release_info_test.exs`).
 The runtime configuration of a production release (the refusals, the variables it reads at start) has ExUnit tests in
 `apps/bezgelor_portal/test/bezgelor_portal/runtime_config_test.exs`.
+
+Hot deploy ([hot-deploy.md](hot-deploy.md)): `run.sh` also runs `bezgelor-release hot` (the release comparison, the
+load, the health and build check, the reload of the previous modules) and `bezgelor-deploy-hot` (classification, dry
+run, the restart path); `python3 -m unittest discover -s tools/deploy -p 'test_*.py'` tests the classifier;
+`apps/bezgelor_core/test/bezgelor_core/hot_load_test.exs` and `apps/bezgelor_world/test/bezgelor_world/hot_deploy_test.exs`
+test the loader; `deploy/test/hot-load-node.sh` loads a module into a throwaway named node over loopback distribution.
+None of them runs a real release or a real testing server.
 
 `deploy/test/rehearse-release.sh` is the rehearsal of the production release on one machine, against a throwaway
 database (`REHEARSAL_ADMIN_URL` must be a Postgres URL that may create databases). It builds the release (or takes

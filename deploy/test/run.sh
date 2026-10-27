@@ -67,7 +67,10 @@ case "$*" in
       esac
     fi
     if [ -f "$FAKE_DIR/api_down" ]; then printf '\n000'; exit 7; fi
-    printf '{"status":"ok"}\n200'
+    # The build the node reports (set by the hot-load stand-in); a "sick" build never answers.
+    build="$(cat "$FAKE_DIR/build" 2>/dev/null)"
+    case "$build" in sick*) printf '\n000'; exit 7 ;; esac
+    printf '{"status":"ok","build":"%s"}\n200' "$build"
     ;;
   *) printf '' ;;
 esac
@@ -230,6 +233,154 @@ assert_contains "no earlier release" "$out" "no earlier release to go back to"
 assert_eq "instances are separate" 20260101T000000Z-v1 "$(link current)"
 sed -i 's/^RESEND_API_KEY=.*/RESEND_API_KEY=REPLACE_ME/' "$CONF_DIR/beta.env"
 assert_fails "a REPLACE_ME setting stops activate" "$REL" --instance beta activate 20260103T000000Z-bad3
+
+# --- bezgelor-release hot ----------------------------------------------------------------------
+
+section "bezgelor-release hot"
+mkdir -p "$APP_HOME_BASE/gamma"
+sed 's/alpha/gamma/g' "$CONF_DIR/alpha.env" >"$CONF_DIR/gamma.env"
+export FAKE_CURRENT="$INSTALL_ROOT/gamma/current" HOT_SETTLE=0 HOT_HEALTH_WAIT=2
+touch "$FAKE_DIR/active"
+
+# A release with umbrella and dependency modules. Its bin/bezgelor stands in for the node: an
+# `rpc ... rpc_release("DIR", ...)` makes the build the node reports the commit of DIR's
+# release_info.json, unless $FAKE_DIR/rpc_fail exists.
+make_hot_release() { # id commit [file content]...
+  local id="$1" commit="$2" d="$T/hot/$1"
+  shift 2
+  mkdir -p "$d/bin" "$d/releases/0.1.0" "$d/lib/bezgelor_world-0.1.0/ebin" "$d/lib/bezgelor_world-0.1.0/priv" \
+    "$d/lib/bezgelor_data-0.1.0/priv/data" "$d/lib/phoenix-1.8.15/ebin"
+  # The same file in every release (it is part of the compared tree): the id comes from its path.
+  cat >"$d/bin/bezgelor" <<'EOF'
+#!/bin/sh
+echo "$(basename "$(dirname "$(dirname "$0")")") $*" >>"$FAKE_LOG"
+if [ "$1" = rpc ]; then
+  [ -f "$FAKE_DIR/rpc_fail" ] && exit 1
+  dir="$(printf '%s' "$2" | sed -n 's/.*rpc_release("\([^"]*\)".*/\1/p')"
+  jq -r '.commit[0:10]' "$dir/releases/0.1.0/release_info.json" >"$FAKE_DIR/build"
+fi
+EOF
+  chmod +x "$d/bin/bezgelor"
+  printf '{"tag":null,"commit":"%s","build_time":"2026-10-26T00:00:00Z"}\n' "$commit" >"$d/releases/0.1.0/release_info.json"
+  echo "[]." >"$d/releases/0.1.0/sys.config"
+  echo "cookie" >"$d/releases/COOKIE"
+  echo "world" >"$d/lib/bezgelor_world-0.1.0/ebin/Elixir.BezgelorWorld.Zone.beam"
+  echo "notes" >"$d/lib/bezgelor_world-0.1.0/priv/release_notes.json"
+  echo "[]" >"$d/lib/bezgelor_data-0.1.0/priv/data/quests.json"
+  echo "phoenix" >"$d/lib/phoenix-1.8.15/ebin/Elixir.Phoenix.beam"
+  while [ $# -gt 1 ]; do
+    mkdir -p "$(dirname "$d/$1")"
+    echo "$2" >"$d/$1"
+    shift 2
+  done
+  tar -czf "$T/hot/$id.tar.gz" -C "$d" .
+  "$REL" --instance gamma receive-tarball "$id" <"$T/hot/$id.tar.gz" >/dev/null
+}
+glink() { basename "$(readlink "$INSTALL_ROOT/gamma/$1" 2>/dev/null)" 2>/dev/null; }
+
+make_hot_release 20261026T000000Z-h1 1111111111aaaaaaaaaa
+"$REL" --instance gamma activate 20261026T000000Z-h1 >/dev/null 2>&1 && ok || fail "hot: first activate"
+echo 1111111111 >"$FAKE_DIR/build"
+assert_eq "commit prints the current release's commit" 1111111111aaaaaaaaaa "$("$REL" --instance gamma commit)"
+
+make_hot_release 20261026T010000Z-h2 2222222222bbbbbbbbbb \
+  lib/bezgelor_world-0.1.0/ebin/Elixir.BezgelorWorld.Zone.beam "world v2" \
+  lib/bezgelor_world-0.1.0/ebin/Elixir.BezgelorWorld.New.beam "new" \
+  lib/bezgelor_world-0.1.0/priv/release_notes.json "notes v2"
+out="$("$REL" --instance gamma --dry-run hot 20261026T010000Z-h2 2>&1)"
+assert_contains "hot dry run prints the load" "$out" "rpc_release(\"$INSTALL_ROOT/gamma/releases/20261026T010000Z-h2\""
+assert_contains "hot dry run prints the link" "$out" "[dry-run] $INSTALL_ROOT/gamma/current -> releases/20261026T010000Z-h2"
+assert_eq "hot dry run changes no link" 20261026T000000Z-h1 "$(glink current)"
+
+: >"$FAKE_LOG"
+out="$("$REL" --instance gamma hot 20261026T010000Z-h2 2>&1)" && ok || fail "hot load: $out"
+assert_contains "hot: the running release loads the new one's modules" "$(cat "$FAKE_LOG")" \
+  "20261026T000000Z-h1 rpc BezgelorWorld.HotDeploy.rpc_release(\"$INSTALL_ROOT/gamma/releases/20261026T010000Z-h2\", purge_wait_ms: 10000)"
+assert_not_contains "hot: no restart" "$(cat "$FAKE_LOG")" "systemctl restart"
+assert_not_contains "hot: no migration" "$(cat "$FAKE_LOG")" "migrate"
+assert_eq "hot: current" 20261026T010000Z-h2 "$(glink current)"
+assert_eq "hot: previous" 20261026T000000Z-h1 "$(glink previous)"
+assert_contains "hot: the build is checked" "$out" "build 2222222222"
+
+make_hot_release 20261026T020000Z-h3 3333333333cccccccccc lib/phoenix-1.8.15/ebin/Elixir.Phoenix.beam "phoenix v2"
+out="$("$REL" --instance gamma hot 20261026T020000Z-h3 2>&1)"
+assert_eq "hot: a changed dependency exits 3" 3 "$?"
+assert_contains "hot: names the dependency" "$out" "lib/phoenix-1.8.15/ebin/Elixir.Phoenix.beam: outside the bezgelor_* applications"
+make_hot_release 20261026T030000Z-h4 4444444444dddddddddd lib/bezgelor_data-0.1.0/priv/data/quests.json '[{"id":1}]' \
+  releases/0.1.0/sys.config '[{a,1}].'
+out="$("$REL" --instance gamma hot 20261026T030000Z-h4 2>&1)"
+assert_contains "hot: static data needs a restart" "$out" "quests.json: static game data"
+assert_contains "hot: configuration needs a restart" "$out" "releases/0.1.0/sys.config: outside"
+assert_eq "hot: refused, current unchanged" 20261026T010000Z-h2 "$(glink current)"
+
+touch "$FAKE_DIR/rpc_fail"
+make_hot_release 20261026T040000Z-h5 5555555555eeeeeeeeee lib/bezgelor_world-0.1.0/ebin/Elixir.BezgelorWorld.Zone.beam "world v5"
+out="$("$REL" --instance gamma hot 20261026T040000Z-h5 2>&1)"
+assert_eq "hot: a refused load fails the command" 1 "$?"
+assert_contains "hot: says the old release still runs" "$out" "20261026T010000Z-h2 is still running"
+assert_eq "hot: refused load, current unchanged" 20261026T010000Z-h2 "$(glink current)"
+rm -f "$FAKE_DIR/rpc_fail"
+
+: >"$FAKE_LOG"
+make_hot_release 20261026T050000Z-h6 sick666666ffffffffff lib/bezgelor_world-0.1.0/ebin/Elixir.BezgelorWorld.Zone.beam "world v6"
+out="$("$REL" --instance gamma hot 20261026T050000Z-h6 2>&1)"
+assert_eq "hot: an unhealthy load fails the command" 1 "$?"
+assert_contains "hot: the current release's modules are loaded again" "$(cat "$FAKE_LOG")" \
+  "rpc_release(\"$INSTALL_ROOT/gamma/releases/20261026T010000Z-h2\""
+assert_contains "hot: says so" "$out" "were loaded again, without a restart"
+assert_not_contains "hot: no restart needed" "$(cat "$FAKE_LOG")" "systemctl restart"
+assert_eq "hot: unhealthy, current unchanged" 20261026T010000Z-h2 "$(glink current)"
+assert_eq "hot: the node reports the old build again" 2222222222 "$(cat "$FAKE_DIR/build")"
+rm -f "$FAKE_DIR/active" "$FAKE_DIR/build"
+
+# --- bezgelor-deploy-hot -----------------------------------------------------------------------
+
+section "bezgelor-deploy-hot"
+# ssh stands in for the testing server: it answers /health with the build in $FAKE_DIR/build and
+# logs everything else. Only the dry run and the restart path are run: they change nothing on the
+# server and nothing in the repository. The commits are examples from this repository's history.
+cat >"$T/bin/ssh" <<'EOF'
+#!/bin/sh
+case "$*" in
+  *"/health"*) printf '{"status":"ok","build":"%s"}' "$(cat "$FAKE_DIR/build" 2>/dev/null)" ;;
+  *) echo "ssh $*" >>"$FAKE_LOG"; cat >/dev/null ;;
+esac
+EOF
+chmod +x "$T/bin/ssh"
+HOT="$repo/deploy/bin/bezgelor-deploy-hot"
+if git -C "$repo" rev-parse --verify --quiet b3095e60f^{commit} >/dev/null &&
+  git -C "$repo" rev-parse --verify --quiet 2611e35c6^{commit} >/dev/null; then
+  : >"$FAKE_LOG"
+  git -C "$repo" rev-parse --short=10 b3095e60f~1 >"$FAKE_DIR/build"
+  out="$("$HOT" --host tester@server.example --dry-run b3095e60f 2>&1)" && ok || fail "deploy-hot dry run: $out"
+  assert_contains "deploy-hot: the running build is read from /health" "$out" "server runs $(cat "$FAKE_DIR/build")"
+  assert_contains "deploy-hot: the cone fix classifies as HOT" "$out" "HOT"
+  assert_contains "deploy-hot: names the module" "$out" "modules: BezgelorWorld.Spell.Caster"
+  assert_contains "deploy-hot: dry run prints the load" "$out" "BezgelorWorld.HotDeploy.rpc_dev("
+  assert_eq "deploy-hot: dry run sends nothing" "" "$(cat "$FAKE_LOG")"
+
+  git -C "$repo" rev-parse --short=10 2611e35c6~1 >"$FAKE_DIR/build"
+  out="$("$HOT" --host tester@server.example 2611e35c6 2>&1)"
+  assert_eq "deploy-hot: a data change exits 3" 3 "$?"
+  assert_contains "deploy-hot: says why" "$out" "guess_index.json: static game data"
+  assert_eq "deploy-hot: the restart path sends nothing" "" "$(cat "$FAKE_LOG")"
+  out="$("$HOT" --host tester@server.example --fallback "echo restart-deploy" 2611e35c6 2>&1)"
+  assert_contains "deploy-hot: runs the fallback with the commit" "$out" "restart-deploy 2611e35c6"
+  out="$("$HOT" --host tester@server.example --hot-only --fallback "echo restart-deploy" 2611e35c6 2>&1)"
+  assert_not_contains "deploy-hot: --hot-only never falls back" "$out" "restart-deploy 2611e35c6"
+  assert_contains "deploy-hot: --hot-only says so" "$out" "stopped (--hot-only)"
+
+  git -C "$repo" rev-parse --short=10 b3095e60f >"$FAKE_DIR/build"
+  out="$("$HOT" --host tester@server.example b3095e60f 2>&1)" && ok || fail "deploy-hot: same commit"
+  assert_contains "deploy-hot: nothing to do on the running commit" "$out" "nothing to do"
+  echo unknown >"$FAKE_DIR/build"
+  out="$("$HOT" --host tester@server.example b3095e60f 2>&1)"
+  assert_eq "deploy-hot: an unknown running build exits 3" 3 "$?"
+  rm -f "$FAKE_DIR/build"
+else
+  echo "(skipped: the example commits are not in this checkout)"
+fi
+rm -f "$T/bin/ssh"
 
 # --- bezgelor-instance -----------------------------------------------------------------------
 

@@ -271,6 +271,16 @@ defmodule BezgelorWorld.BugReport.Context do
     end
   end
 
+  @doc """
+  Record the commit the server now runs from: a hot deploy loaded another commit's code
+  without a restart (`BezgelorWorld.BugReport.Deploy.code_replaced/1`).
+  """
+  @spec put_server_commit(String.t() | nil) :: :ok
+  def put_server_commit(commit) when is_binary(commit) or is_nil(commit) do
+    :persistent_term.put({__MODULE__, :commit}, commit)
+    :ok
+  end
+
   defp git_commit do
     case System.cmd("git", ["rev-parse", "--short", "HEAD"], stderr_to_stdout: true) do
       {out, 0} -> String.trim(out)

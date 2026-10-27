@@ -47,6 +47,16 @@ defmodule BezgelorWorld.ReleaseInfo do
     end
   end
 
+  @doc """
+  Replace the recorded information: the running code is now that of another release, loaded
+  without a restart (`BezgelorWorld.HotDeploy`).
+  """
+  @spec put(t() | nil) :: :ok
+  def put(info) when is_map(info) or is_nil(info) do
+    :persistent_term.put(@key, info)
+    :ok
+  end
+
   @doc "Forget the cached file (tests)."
   @spec reset() :: :ok
   def reset do

@@ -6,13 +6,16 @@ defmodule BezgelorCore.Build do
   The id is, in order:
 
   1. the `BEZGELOR_BUILD` environment variable, when set and not empty;
-  2. the short git commit (10 characters) of the checkout the server runs from, from
+  2. in a release, the short commit (10 characters) recorded in its `release_info.json`
+     (`$RELEASE_ROOT/releases/$RELEASE_VSN/`, written at build time, `BezgelorWorld.ReleaseInfo`);
+  3. the short git commit (10 characters) of the checkout the server runs from, from
      `git rev-parse --short=10 HEAD` in the application's directory (or the working directory
      when the application directory is not known);
-  3. `"unknown"`.
+  4. `"unknown"`.
 
   The id is found once and kept in `:persistent_term`. Nothing here raises or blocks startup: git
-  gets a short time limit, and any failure gives `"unknown"`.
+  gets a short time limit, and any failure gives `"unknown"`. A hot deploy, which loads the code
+  of another commit without a restart, sets it with `put/1` (`BezgelorWorld.HotDeploy`).
   """
 
   @key {__MODULE__, :id}
@@ -32,6 +35,16 @@ defmodule BezgelorCore.Build do
     end
   end
 
+  @doc """
+  Set the build id: the running code is now that of another build (a hot deploy,
+  `BezgelorWorld.HotDeploy`). An empty id is refused.
+  """
+  @spec put(String.t()) :: :ok
+  def put(id) when is_binary(id) and id != "" do
+    :persistent_term.put(@key, id)
+    :ok
+  end
+
   @doc false
   @spec reset() :: :ok
   def reset do
@@ -40,7 +53,7 @@ defmodule BezgelorCore.Build do
   end
 
   defp find do
-    env_build() || git_build() || "unknown"
+    env_build() || release_build() || git_build() || "unknown"
   rescue
     _ -> "unknown"
   catch
@@ -51,6 +64,18 @@ defmodule BezgelorCore.Build do
     case System.get_env("BEZGELOR_BUILD") do
       nil -> nil
       value -> blank_nil(String.trim(value))
+    end
+  end
+
+  # release_info.json of the release the VM was started from (deploy/release-info.sh).
+  defp release_build do
+    with root when root not in [nil, ""] <- System.get_env("RELEASE_ROOT"),
+         vsn when vsn not in [nil, ""] <- System.get_env("RELEASE_VSN"),
+         {:ok, text} <- File.read(Path.join([root, "releases", vsn, "release_info.json"])),
+         {:ok, %{"commit" => commit}} when is_binary(commit) <- Jason.decode(text) do
+      hex_commit(commit)
+    else
+      _ -> nil
     end
   end
 

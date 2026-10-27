@@ -9,6 +9,15 @@
 #   deploy/deploy.sh --host HOST [--instance NAME] deploy [REF]
 #                                                          build REF (a tag, a commit; default
 #                                                          HEAD) and make it the instance's current
+#   deploy/deploy.sh --host HOST [--instance NAME] hot [REF]
+#                                                          build REF on the server and load the
+#                                                          modules it changes into the running
+#                                                          instance, without a restart, when
+#                                                          tools/deploy/hot_check.py classifies the
+#                                                          running commit..REF as HOT; otherwise
+#                                                          print its reasons and stop (exit 3) for
+#                                                          a deploy in the maintenance window
+#                                                          (docs/deploy/hot-deploy.md)
 #   deploy/deploy.sh --host HOST [--instance NAME] rollback   switch back to the previous release
 #   deploy/deploy.sh --host HOST [--instance NAME] status     releases, service state and /health
 #   deploy/deploy.sh --host HOST add-instance NAME [bezgelor-instance add options]
@@ -40,7 +49,7 @@ local_build=0
 dry_run=0
 
 usage() {
-  sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,41p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -131,10 +140,45 @@ release_id() { # sha
   printf '%s-%s' "$(date -u +%Y%m%dT%H%M%SZ)" "${tag:-${1:0:10}}"
 }
 
+# hot: is the running commit..sha safe to load into the running node? Exits 3 when not.
+classify_hot() { # sha
+  local sha="$1" running rc
+  if [ "$dry_run" = 1 ]; then
+    remote "$release_tool commit"
+    echo "[dry-run] would classify the running commit..$sha with tools/deploy/hot_check.py --target release"
+    return 0
+  fi
+  running="$(remote "$release_tool commit")"
+  if [ -z "$running" ] || ! git -C "$repo" rev-parse --verify --quiet "$running^{commit}" >/dev/null; then
+    echo "deploy: the running release's commit (${running:-unknown}) is not known here; deploy with a restart" >&2
+    exit 3
+  fi
+  echo "==> classifying ${running:0:10}..${sha:0:10}"
+  rc=0
+  python3 "$repo/tools/deploy/hot_check.py" --repo "$repo" --target release "$running" "$sha" || rc=$?
+  case "$rc" in
+    0) ;;
+    3)
+      echo "deploy: this change needs a restart; deploy it with 'deploy' in the maintenance window" >&2
+      exit 3
+      ;;
+    *) exit 2 ;;
+  esac
+}
+
 deploy() {
-  local ref="${1:-HEAD}" sha id info
+  local ref="${1:-HEAD}" mode="${2:-activate}" sha id info
   sha="$(git -C "$repo" rev-parse --verify "$ref^{commit}")"
   id="$(release_id "$sha")"
+  if [ "$mode" = hot ]; then
+    if [ "$local_build" = 1 ]; then
+      # Only the build tree kept on the server rebuilds just the changed modules; a fresh build
+      # differs everywhere, and bezgelor-release hot refuses it.
+      echo "deploy: hot builds on the server; drop --local" >&2
+      exit 2
+    fi
+    classify_hot "$sha"
+  fi
   if [ "$ref" = HEAD ] && [ -n "$(git -C "$repo" status --porcelain --untracked-files=no)" ]; then
     echo "deploy: note: uncommitted changes are not deployed (building $sha)" >&2
   fi
@@ -159,7 +203,7 @@ deploy() {
       remote "$release_tool receive-source $id"
       remote "$release_tool build $id"
     fi
-    remote "$release_tool activate $id"
+    remote "$release_tool $mode $id"
     remote "$release_tool prune"
     return 0
   fi
@@ -181,16 +225,21 @@ deploy() {
     remote "$release_tool build $id"
   fi
 
-  echo "==> activating $id"
-  remote "$release_tool activate $id"
+  if [ "$mode" = hot ]; then
+    echo "==> loading $id into the running instance"
+  else
+    echo "==> activating $id"
+  fi
+  remote "$release_tool $mode $id"
   remote "$release_tool prune" || true
-  echo "==> deployed $id to $instance"
+  echo "==> deployed $id to $instance ($mode)"
 }
 
 case "$command" in
   provision) provision ;;
   add-instance) add_instance "$@" ;;
-  deploy) deploy "${1:-HEAD}" ;;
+  deploy) deploy "${1:-HEAD}" activate ;;
+  hot) deploy "${1:-HEAD}" hot ;;
   rollback) remote "$release_tool rollback" ;;
   status) remote "$release_tool status" ;;
   *) usage ;;

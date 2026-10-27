@@ -42,7 +42,24 @@ defmodule BezgelorWorld.BugReport.Deploy do
     :ok
   end
 
-  @doc "When this server started (the VM's start)."
+  @doc """
+  The running code was replaced without a restart (a hot deploy of `commit`, short form,
+  `BezgelorWorld.HotDeploy`): from now on the server runs `commit`, and `boot_at/0` is now,
+  because rule 2 asks whether the code was loaded after the bead was closed, which a hot
+  deploy answers as a restart does. The cached answers of git are forgotten.
+  """
+  @spec code_replaced(String.t() | nil) :: :ok
+  def code_replaced(commit) do
+    Context.put_server_commit(commit)
+    :persistent_term.put(@boot_key, DateTime.utc_now())
+
+    for {{__MODULE__, :includes, _} = key, _} <- :persistent_term.get(),
+        do: :persistent_term.erase(key)
+
+    :ok
+  end
+
+  @doc "When the running code was loaded: the VM's start, or the last hot deploy (`code_replaced/1`)."
   @spec boot_at() :: DateTime.t()
   def boot_at do
     case :persistent_term.get(@boot_key, nil) do

@@ -20,7 +20,7 @@ defmodule BezgelorApi.Health do
   - **alerts**: the active alert rules (`BezgelorWorld.Telemetry.Alerts`).
   - **realm**: which server instance answers (`BezgelorCore.Realm`): id, name and instance label.
   - **build**: the build the server runs from (`BezgelorCore.Build.id/0`): the short git commit, or
-    `"unknown"`, or the value of `BEZGELOR_BUILD`.
+    `"unknown"`, or the value of `BEZGELOR_BUILD`; a hot deploy sets it to the commit it loaded.
 
   Status: `"down"` when the database or an enabled listener is down (HTTP 503),
   `"degraded"` when an alert is active or a zone is stalled (HTTP 200), else

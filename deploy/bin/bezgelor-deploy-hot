@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# Hot deploy to a testing server that runs `mix phx.server` (MIX_ENV=dev) as a named node: load
+# the modules a commit changes into the running server instead of restarting it, when
+# tools/deploy/hot_check.py classifies the change as HOT. docs/deploy/hot-deploy.md is the runbook;
+# production uses `deploy/deploy.sh hot` instead.
+#
+#   deploy/bin/bezgelor-deploy-hot [options] [COMMIT]        (default: origin/main)
+#
+# Runs on the operator's machine, from a checkout of this repository, and talks over SSH to the
+# account that runs the server. Steps:
+#   1. read the build the server runs from its /health report;
+#   2. classify running..COMMIT here (the classifier of COMMIT, run against this repository);
+#   3. when HOT: send COMMIT as a git bundle, check it out in the server's checkout, `mix compile`
+#      there, load the rebuilt modules over Erlang distribution on loopback
+#      (BezgelorWorld.HotDeploy.rpc_dev) and wait until /health answers with the new build.
+# A change that needs a restart changes nothing on the server: the script says why and exits 3,
+# or runs the --fallback command (the restart deploy) unless --hot-only.
+#
+# Options:
+#   --host USER@HOST   the server account (or BEZGELOR_TEST_HOST)
+#   --repo DIR         the repository (default: the checkout this script is in)
+#   --checkout DIR     the server's checkout, relative to its home (default: bezgelor)
+#   --node NAME        the server's node name (default: bezgelor@127.0.0.1)
+#   --node-env FILE    on the server: the file that sets RELEASE_COOKIE, the node's cookie (default:
+#                      .config/bezgelor/node.env in its home)
+#   --api-port PORT    the health API port on the server (default 4002)
+#   --fallback CMD     when the change cannot be loaded, run `CMD COMMIT` (the restart deploy) and
+#                      exit with its status
+#   --hot-only         never run the fallback: stop with exit 3 and the reasons
+#   --force            kill processes still running old code instead of giving up (connected
+#                      players may be dropped)
+#   --dry-run, -n      classify and print what would run; change nothing on the server
+#
+# Environment: BEZGELOR_REMOTE_ENV, the variables set for `mix compile` on the server (default
+# "MIX_ENV=dev HEX_OFFLINE=1"; set it to what the restart deploy uses, so nothing recompiles for
+# a changed setting).
+#
+# Exit status: 0 loaded (or already running COMMIT); 3 needs a restart, nothing changed on the
+# server; 4 compiled on the server but not loaded: the server still runs the old code from a newer
+# checkout, so restart it (the fallback does); 1 or 2 another error.
+set -euo pipefail
+
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+host="${BEZGELOR_TEST_HOST:-}"
+checkout=bezgelor
+node="bezgelor@127.0.0.1"
+node_env=".config/bezgelor/node.env"
+api_port=4002
+fallback=""
+hot_only=0
+force=0
+dry_run=0
+remote_env="${BEZGELOR_REMOTE_ENV:-MIX_ENV=dev HEX_OFFLINE=1}"
+
+usage() {
+  sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
+  exit 2
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host="${2:-}" && shift 2 ;;
+    --repo) repo="${2:-}" && shift 2 ;;
+    --checkout) checkout="${2:-}" && shift 2 ;;
+    --node) node="${2:-}" && shift 2 ;;
+    --node-env) node_env="${2:-}" && shift 2 ;;
+    --api-port) api_port="${2:-}" && shift 2 ;;
+    --fallback) fallback="${2:-}" && shift 2 ;;
+    --hot-only) hot_only=1 && shift ;;
+    --force) force=1 && shift ;;
+    --dry-run | -n) dry_run=1 && shift ;;
+    -h | --help) usage ;;
+    -*) usage ;;
+    *) break ;;
+  esac
+done
+commit="${1:-origin/main}"
+[ -n "$host" ] || {
+  echo "deploy-hot: no server; pass --host USER@HOST or set BEZGELOR_TEST_HOST" >&2
+  exit 2
+}
+[[ "$api_port" =~ ^[0-9]+$ ]] || {
+  echo "deploy-hot: --api-port needs a number" >&2
+  exit 2
+}
+
+ssh_opts=(-o BatchMode=yes -o ServerAliveInterval=30)
+
+# Stop because the change cannot be loaded: the fallback (the restart deploy), or exit `code`.
+cannot_load() { # code message
+  echo "deploy-hot: $2" >&2
+  if [ -n "$fallback" ] && [ "$hot_only" = 0 ] && [ "$dry_run" = 0 ]; then
+    echo "deploy-hot: falling back to: $fallback $commit" >&2
+    # The fallback is a command line given by the caller, split on purpose.
+    # shellcheck disable=SC2086
+    exec $fallback "$commit"
+  fi
+  if [ "$hot_only" = 1 ]; then
+    echo "deploy-hot: stopped (--hot-only); deploy with a restart when convenient" >&2
+  fi
+  exit "$1"
+}
+
+sha="$(git -C "$repo" rev-parse --verify "$commit^{commit}")"
+
+# 1. The running build (the short commit /health reports).
+running="$(ssh "${ssh_opts[@]}" "$host" "curl -sf --max-time 5 127.0.0.1:$api_port/health" 2>/dev/null |
+  sed -n 's/.*"build" *: *"\([^"]*\)".*/\1/p' || true)"
+echo "==> server runs ${running:-an unknown build}; deploying ${sha:0:10}"
+if [ -z "$running" ] || [ "$running" = unknown ] ||
+  ! running_sha="$(git -C "$repo" rev-parse --verify --quiet "$running^{commit}")"; then
+  cannot_load 3 "the running build (${running:-none}) is not a commit known here; it needs a restart deploy"
+fi
+if [ "$running_sha" = "$sha" ]; then
+  echo "==> already running ${sha:0:10}; nothing to do"
+  exit 0
+fi
+
+# 2. Classify with the classifier of the commit being deployed.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+if ! git -C "$repo" show "$sha:tools/deploy/hot_check.py" >"$tmp/hot_check.py" 2>/dev/null; then
+  cp "$repo/tools/deploy/hot_check.py" "$tmp/hot_check.py"
+fi
+rc=0
+python3 "$tmp/hot_check.py" --repo "$repo" --target dev "$running_sha" "$sha" || rc=$?
+case "$rc" in
+  0) ;;
+  3) cannot_load 3 "this change needs a restart (reasons above)" ;;
+  *)
+    echo "deploy-hot: the classifier failed (exit $rc)" >&2
+    exit 2
+    ;;
+esac
+
+opts="purge_wait_ms: 10000"
+[ "$force" = 1 ] && opts="$opts, force: true"
+if [ "$dry_run" = 1 ]; then
+  echo "[dry-run] would send ${sha:0:10} to $host:$checkout, run $remote_env mix compile there, then"
+  echo "[dry-run] elixir --rpc-eval $node 'BezgelorWorld.HotDeploy.rpc_dev(\"$sha\", $opts)' and check /health"
+  exit 0
+fi
+
+# 3. Send the commit and check it out (the server has no access to the repository).
+git -C "$repo" update-ref refs/deploy/hot "$sha"
+git -C "$repo" bundle create -q "$tmp/b.bundle" refs/deploy/hot
+scp -q "${ssh_opts[@]}" "$tmp/b.bundle" "$host:/tmp/bezgelor-hot.bundle"
+ssh "${ssh_opts[@]}" "$host" bash -s -- "$sha" "$checkout" <<'EOF'
+set -euo pipefail
+cd ~/"$2"
+git fetch -q /tmp/bezgelor-hot.bundle refs/deploy/hot
+git checkout -q --detach "$1"
+rm -f /tmp/bezgelor-hot.bundle
+git log --oneline -1
+EOF
+
+# Compile, load over loopback distribution, check /health.
+ssh "${ssh_opts[@]}" "$host" bash -s -- "$sha" "$checkout" "$node" "$node_env" "$api_port" "$opts" "$remote_env" <<'EOF' || cannot_load 4 "the commit is checked out and compiled on the server but not loaded"
+set -euo pipefail
+sha=$1 checkout=$2 node=$3 node_env=$4 port=$5 opts=$6 remote_env=$7
+cd ~/"$checkout"
+if [ -x ~/.local/bin/mise ]; then eval "$(~/.local/bin/mise activate bash)"; fi
+# shellcheck disable=SC2086 # NAME=value words
+export $remote_env
+log="$(mktemp)"
+if ! mix compile >"$log" 2>&1; then
+  tail -n 30 "$log"
+  echo "mix compile failed" >&2
+  exit 4
+fi
+grep -E "^(Compiling|Generated)|warning:" "$log" | tail -n 10 || true
+rm -f "$log"
+
+[ -r ~/"$node_env" ] || { echo "no ~/$node_env with RELEASE_COOKIE: the server is not set up for hot loads (docs/deploy/hot-deploy.md)" >&2; exit 4; }
+set -a
+# shellcheck disable=SC1090
+. ~/"$node_env"
+set +a
+[ -n "${RELEASE_COOKIE:-}" ] || { echo "RELEASE_COOKIE is not set in ~/$node_env" >&2; exit 4; }
+export ERL_EPMD_ADDRESS=127.0.0.1
+elixir --name "hotdeploy$$@127.0.0.1" --cookie "$RELEASE_COOKIE" --hidden \
+  --erl "-kernel inet_dist_use_interface {127,0,0,1}" \
+  --rpc-eval "$node" "BezgelorWorld.HotDeploy.rpc_dev(\"$sha\", $opts)" || exit 4
+
+body=""
+for _ in $(seq 1 30); do
+  body="$(curl -sf --max-time 5 "127.0.0.1:$port/health" || true)"
+  [ -n "$body" ] && break
+  sleep 2
+done
+build="$(printf '%s' "$body" | sed -n 's/.*"build" *: *"\([^"]*\)".*/\1/p')"
+if [ "$build" != "${sha:0:10}" ]; then
+  echo "/health reports build ${build:-none} (expected ${sha:0:10})" >&2
+  exit 4
+fi
+echo "healthy, build $build"
+EOF
+echo "==> hot loaded ${sha:0:10} on $host; no restart"

@@ -15,6 +15,15 @@
 #   activate ID          migrate and seed the instance's database with release ID, make it
 #                        current, restart the service and wait for /health; when the new release
 #                        is not healthy, go back to the one that was current and say so
+#   hot ID [--force]     load the modules release ID changes into the running instance, without
+#                        a restart (docs/deploy/hot-deploy.md). Refuses (exit 3) when anything
+#                        but the bezgelor_* modules and their priv files differs from the current
+#                        release. Then checks /health and the build it reports, twice, and makes
+#                        ID current; on a failure loads the current release's modules again (a
+#                        restart when that fails too). --force kills processes still running old
+#                        code instead of giving up (connected players may be dropped). Run the
+#                        classifier first: deploy/deploy.sh hot does
+#   commit               the commit of the current release (its release_info.json)
 #   rollback             make the previous release current again and restart
 #   status               the releases, the service and the health report
 #   prune [KEEP]         delete all but the newest KEEP releases (default 5), never the current
@@ -47,6 +56,11 @@ BUILD_HOME="${BUILD_HOME:-/var/lib/bezbuild}"
 SYSTEMCTL="${SYSTEMCTL:-systemctl}"
 HEALTH_WAIT="${HEALTH_WAIT:-300}"
 KEEP="${KEEP:-5}"
+# hot: how long /health may take to answer after the load, how long it must then stay healthy,
+# and how long the loader waits for processes to leave old code before it gives up.
+HOT_HEALTH_WAIT="${HOT_HEALTH_WAIT:-60}"
+HOT_SETTLE="${HOT_SETTLE:-15}"
+HOT_PURGE_WAIT_MS="${HOT_PURGE_WAIT_MS:-10000}"
 
 die() {
   echo "bezgelor-release: $*" >&2
@@ -55,7 +69,7 @@ die() {
 log() { printf -- '--> %s\n' "$*"; }
 
 usage() {
-  sed -n '2,38p' "$0" | sed 's/^# \{0,1\}//'
+  sed -n '2,45p' "$0" | sed 's/^# \{0,1\}//'
   exit 2
 }
 
@@ -318,6 +332,154 @@ release_label() { # id: "tag/commit" of a release from its release_info.json
   fi
 }
 
+release_commit() { # id: the full commit in its release_info.json, or nothing
+  local file
+  file="$(find "$releases/$1/releases" -maxdepth 2 -name release_info.json 2>/dev/null | head -n1)"
+  if [ -n "$file" ]; then jq -r '.commit // empty' "$file" 2>/dev/null || true; fi
+}
+
+cmd_commit() {
+  local current
+  current="$(link_target "$INSTANCE_ROOT/current")"
+  [ -n "$current" ] || die "instance $INSTANCE has no current release"
+  release_commit "$current"
+}
+
+# Why a path (relative to a release root) that differs between two releases stops a hot load;
+# nothing when a hot load takes it in. `only` is 1 for a file that exists in one release only.
+hot_blocker() { # path only
+  local path="$1" only="$2"
+  if [[ "$path" =~ ^lib/bezgelor_[^/]+$ ]]; then
+    echo "an application added or removed"
+    return
+  fi
+  case "$path" in
+    BEZGELOR_RELEASE_ID | releases/*/release_info.json) ;;
+    # The boot script lists every module; it changes when one is added.
+    releases/*/*.boot | releases/*/*.script | releases/*/*.rel) ;;
+    releases/*/consolidated/*) echo "protocol implementations changed (consolidated in the release)" ;;
+    lib/bezgelor_data-*/priv/*) echo "static game data (loaded into memory at start)" ;;
+    lib/bezgelor_db-*/priv/repo/*) echo "database migrations or seeds" ;;
+    # Digested file names change with their content; the manifest also records build times.
+    lib/bezgelor_portal-*/priv/static/cache_manifest.json) [ "$only" = 0 ] || echo "portal assets changed" ;;
+    lib/bezgelor_portal-*/priv/static/*) echo "portal assets changed (digested at build, listed at start)" ;;
+    lib/bezgelor_*/ebin/*.beam | lib/bezgelor_*/ebin/*.app) ;;
+    lib/bezgelor_*/priv/*) ;;
+    *) echo "outside the bezgelor_* applications (dependencies, runtime, configuration, cookie)" ;;
+  esac
+}
+
+# The differences between the releases at `old` and `new` that a hot load cannot take in, one
+# "path: why" per line.
+hot_blockers() { # old-dir new-dir
+  local old="$1" new="$2" line path dir only why
+  # diff exits 1 when the trees differ; its complaints (exit 2) come through as lines and block.
+  { diff -rq "$old" "$new" 2>&1 || true; } | while IFS= read -r line; do
+    case "$line" in
+      "Files $old/"*" and $new/"*" differ")
+        path="${line#"Files $old/"}"
+        path="${path%% and *}"
+        only=0
+        ;;
+      "Only in $old"* | "Only in $new"*)
+        dir="${line#Only in }"
+        dir="${dir%%: *}"
+        dir="${dir#"$old"}"
+        dir="${dir#"$new"}"
+        dir="${dir#/}"
+        path="${dir:+$dir/}${line##*: }"
+        only=1
+        ;;
+      *)
+        echo "$line"
+        continue
+        ;;
+    esac
+    why="$(hot_blocker "$path" "$only")"
+    if [ -n "$why" ]; then echo "$path: $why"; fi
+  done
+}
+
+# /health answers 200 within HOT_HEALTH_WAIT seconds, reports `expected` as its build (when
+# given), and still answers 200 after HOT_SETTLE more seconds.
+hot_healthy() { # expected-build
+  local expected="$1" HEALTH_WAIT="$HOT_HEALTH_WAIT" port url body code build
+  wait_healthy || return 1
+  [ "$DRY_RUN" = 1 ] && return 0
+  sleep "$HOT_SETTLE"
+  port="$(env_value API_PORT)"
+  url="http://127.0.0.1:${port:-4002}/health"
+  body="$(curl -sS --max-time 5 -w '\n%{http_code}' "$url" 2>/dev/null || true)"
+  code="$(printf '%s' "$body" | tail -n1)"
+  if [ "$code" != 200 ]; then
+    echo "bezgelor-release: /health answered $code ${HOT_SETTLE}s after the load" >&2
+    return 1
+  fi
+  build="$(printf '%s' "$body" | sed '$d' | jq -r '.build // empty' 2>/dev/null || true)"
+  if [ -n "$expected" ] && [ "$build" != "$expected" ]; then
+    echo "bezgelor-release: /health reports build ${build:-none}, expected $expected" >&2
+    return 1
+  fi
+  log "healthy ${HOT_SETTLE}s after the load, build ${build:-?}"
+}
+
+hot_rpc() { # running-release-dir release-dir-to-load
+  local opts="purge_wait_ms: $HOT_PURGE_WAIT_MS"
+  [ "$HOT_FORCE" = 1 ] && opts="$opts, force: true"
+  act run_release "$1" rpc "BezgelorWorld.HotDeploy.rpc_release(\"$2\", $opts)"
+}
+
+cmd_hot() {
+  local id="$1" dir current cur_dir blockers commit
+  valid_id "$id"
+  dir="$releases/$id"
+  current="$(link_target "$INSTANCE_ROOT/current")"
+  [ -n "$current" ] || die "instance $INSTANCE has no current release; use activate"
+  [ "$current" != "$id" ] || die "release $id is already current"
+  [ -x "$dir/bin/bezgelor" ] || die "release $id is not installed for instance $INSTANCE"
+  cur_dir="$releases/$current"
+  log "instance $INSTANCE: hot load of $id into the running $current"
+
+  blockers="$(hot_blockers "$cur_dir" "$dir")"
+  if [ -n "$blockers" ]; then
+    {
+      echo "bezgelor-release: $id cannot be loaded into the running $current; these need a restart:"
+      printf '%s\n' "$blockers" | sed 's/^/  /'
+      echo "Deploy it with activate (a restart) in the maintenance window."
+    } >&2
+    exit 3
+  fi
+  if [ "$DRY_RUN" != 1 ] && ! "$SYSTEMCTL" is-active --quiet "$SERVICE"; then
+    die "$SERVICE is not running; use activate"
+  fi
+  commit="$(release_commit "$id")"
+
+  log "loading the modules $id changes"
+  if ! hot_rpc "$cur_dir" "$dir"; then
+    # Nothing was loaded, or the code paths moved only partly: the current release's again.
+    hot_rpc "$cur_dir" "$cur_dir" >/dev/null 2>&1 || true
+    die "the hot load of $id was refused (above); $current is still running. Load it later, or use activate in the maintenance window"
+  fi
+  if hot_healthy "${commit:0:10}"; then
+    switch_link current "$id"
+    switch_link previous "$current"
+    log "hot loaded: current $id (previous: $current), no restart"
+    return 0
+  fi
+
+  echo "bezgelor-release: $id is not healthy after the hot load; loading the modules of $current again" >&2
+  commit="$(release_commit "$current")"
+  if hot_rpc "$cur_dir" "$cur_dir" && hot_healthy "${commit:0:10}"; then
+    die "release $id failed its health check after the hot load; the modules of $current were loaded again, without a restart"
+  fi
+  echo "bezgelor-release: going back by a restart of $current" >&2
+  restart_service
+  if wait_healthy; then
+    die "release $id failed its health check after the hot load; $current was restarted and is healthy"
+  fi
+  die "release $id failed its health check after the hot load and the restart of $current is not healthy either; look at: journalctl -u $SERVICE"
+}
+
 cmd_status() {
   local current previous id mark port
   current="$(link_target "$INSTANCE_ROOT/current")"
@@ -394,6 +556,12 @@ case "$command" in
   receive-tarball) cmd_receive_tarball "${1:-}" ;;
   install) cmd_install "${1:-}" ;;
   activate) cmd_activate "${1:-}" ;;
+  hot)
+    HOT_FORCE=0
+    [ "${2:-}" = --force ] && HOT_FORCE=1
+    cmd_hot "${1:-}"
+    ;;
+  commit) cmd_commit ;;
   rollback) cmd_rollback ;;
   status) cmd_status ;;
   prune) cmd_prune "${1:-}" ;;
