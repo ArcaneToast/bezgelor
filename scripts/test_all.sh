@@ -160,6 +160,19 @@ if [ -z "$only" ] && [ -f tools/publish/publish.py ]; then
   fi
 fi
 
+# The same tool's forbidden-pattern gate, on this working tree: a vendor name, private address or internal
+# wording in a file that ships fails here, not first at the publish build.
+if [ -z "$only" ] && [ -f tools/publish/publish.py ]; then
+  printf '==> publish check-forbidden ... '
+  if python3 -I tools/publish/publish.py check-forbidden >"$LOG_DIR/publish-check-forbidden.log" 2>&1; then
+    echo ok
+  else
+    echo FAIL
+    cat "$LOG_DIR/publish-check-forbidden.log"
+    failed_any=1
+  fi
+fi
+
 for app in "${apps[@]}"; do
   app="${app#bezgelor_}"
   dir="apps/bezgelor_$app"
