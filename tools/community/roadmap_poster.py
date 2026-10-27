@@ -16,7 +16,9 @@ The browser is the first of chromium, chromium-browser, google-chrome or chrome 
 """
 import html
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -155,7 +157,24 @@ def lane_item(m):
         colour(m), html.escape(m['title']), groups)
 
 
-def poster_html(state):
+# Run in the browser after the poster is laid out. It reports the height the poster needs (its natural height) and every
+# column whose content is clipped by the frame, so the export can be sized to fit and can fail when it does not.
+REPORT_JS = """<script>(function(){
+var poster=document.querySelector('.poster');
+var over=[];
+document.querySelectorAll('.col').forEach(function(c){
+  if(c.scrollHeight>c.clientHeight+1){ over.push(c.querySelector('.ctitle').textContent); }
+});
+var saved=poster.style.height; poster.style.height='auto';
+var needed=poster.scrollHeight; poster.style.height=saved;
+var rep=document.createElement('div'); rep.id='rm-report';
+rep.setAttribute('data-needed', String(needed));
+rep.setAttribute('data-overflow', JSON.stringify(over));
+document.body.appendChild(rep);
+})();</script>"""
+
+
+def poster_html(state, height=HEIGHT):
     release_id = state['release']['milestone']
     pve = [m for m in state['milestones'] if m['track'] == 'pve']
     pvp = [m for m in state['milestones'] if m['track'] == 'pvp']
@@ -179,9 +198,22 @@ def poster_html(state):
 <p class="note">Content and timing subject to change. Validated: played through by test characters or people.
 Simulated: proven by headless group tests and encounter simulations.</p>
 </div></body></html>""" % (
-        CSS % (WIDTH, HEIGHT), html.escape(rel['label']), reached, html.escape(state['working_on']),
+        CSS % (WIDTH, height), html.escape(rel['label']), reached, html.escape(state['working_on']),
         html.escape(preview), band, ''.join(column(m, release_id) for m in pve),
-        ''.join(lane_item(m) for m in pvp), legend)
+        ''.join(lane_item(m) for m in pvp), legend) + REPORT_JS
+
+
+def measure(page):
+    """Load the poster in a headless browser and return (the height its content needs, the columns clipped by its
+    frame). The page's own report (REPORT_JS) gives both, so the numbers are what the browser lays out."""
+    dom = subprocess.run([browser(), '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+                          '--window-size=%d,%d' % (WIDTH, HEIGHT), '--virtual-time-budget=2000', '--dump-dom',
+                          'file://%s' % page], check=True, capture_output=True, text=True, timeout=180).stdout
+    needed = re.search(r'id="rm-report" data-needed="(\d+)"', dom)
+    over = re.search(r'id="rm-report"[^>]*data-overflow="([^"]*)"', dom)
+    if not needed or not over:
+        raise SystemExit('roadmap_poster: the browser did not report the poster layout')
+    return int(needed.group(1)), json.loads(html.unescape(over.group(1)))
 
 
 def browser():
@@ -209,18 +241,32 @@ def main(argv):
         print('roadmap_poster: %s' % e, file=sys.stderr)
         return 1
     workdir = tempfile.mkdtemp(prefix='roadmap-poster-')
-    page = os.path.join(workdir, 'poster.html')
-    with open(page, 'w', encoding='utf8') as f:
-        f.write(poster_html(state))
-    os.makedirs(os.path.dirname(out), exist_ok=True)
-    cmd = [browser(), '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-           '--force-device-scale-factor=%d' % SCALE, '--window-size=%d,%d' % (WIDTH, HEIGHT),
-           '--virtual-time-budget=2000', '--screenshot=%s' % os.path.abspath(out),
-           'file://%s' % page]
-    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
-    shutil.rmtree(workdir, ignore_errors=True)
-    print('wrote %s (%s)' % (out, 'preview of the reached state, not the committed state' if preview else
-                              'the committed state'))
+    try:
+        page = os.path.join(workdir, 'poster.html')
+        with open(page, 'w', encoding='utf8') as f:
+            f.write(poster_html(state, HEIGHT))
+        # First pass: how tall the poster needs to be. The frame is at least 16:9 (2560 x 1440 pixels) and grows
+        # when the content needs more height; nothing is cropped.
+        needed, _ = measure(page)
+        height = max(HEIGHT, math.ceil(needed))
+        with open(page, 'w', encoding='utf8') as f:
+            f.write(poster_html(state, height))
+        needed, overflow = measure(page)
+        if overflow:
+            print('roadmap_poster: content is clipped by the poster frame in: %s' % ', '.join(overflow),
+                  file=sys.stderr)
+            return 1
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        cmd = [browser(), '--headless', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+               '--force-device-scale-factor=%d' % SCALE, '--window-size=%d,%d' % (WIDTH, height),
+               '--virtual-time-budget=2000', '--screenshot=%s' % os.path.abspath(out),
+               'file://%s' % page]
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=180)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+    print('wrote %s, %dx%d pixels (%s)' % (
+        out, WIDTH * SCALE, height * SCALE,
+        'preview of the reached state, not the committed state' if preview else 'the committed state'))
     return 0
 
 

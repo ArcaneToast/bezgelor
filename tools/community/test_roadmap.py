@@ -2,6 +2,7 @@
 
     python3 -m unittest test_roadmap        (from tools/community)
 """
+import json
 import os
 import sys
 import unittest
@@ -126,6 +127,41 @@ class PosterChipTests(unittest.TestCase):
         self.assertEqual([c['label'] for c in row['items']], ['Algoroc', 'Galeras'])
         self.assertEqual(row['items'][0]['link'], '/x')
         self.assertEqual(row['items'][1]['state'], rm.UNTESTED)
+
+
+def _browser_available():
+    import shutil
+    return any(shutil.which(n) for n in ('chromium', 'chromium-browser', 'google-chrome', 'chrome'))
+
+
+@unittest.skipUnless(_browser_available(), 'needs a headless browser (chromium)')
+class PosterOverflowTests(unittest.TestCase):
+    """The poster export fails when content is clipped by its frame; the committed poster fits."""
+
+    def _measure(self, state, height):
+        import tempfile
+        import roadmap_poster as rp
+        with tempfile.TemporaryDirectory() as d:
+            page = os.path.join(d, 'poster.html')
+            with open(page, 'w', encoding='utf8') as f:
+                f.write(rp.poster_html(state, height))
+            return rp.measure(page)
+
+    def test_a_clipped_column_is_reported(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        release = state['milestones'][0]
+        release['poster'][0]['items'] += [
+            {'label': 'x%d' % i, 'title': 'x', 'state': rm.UNTESTED, 'link': None} for i in range(160)]
+        _, over = self._measure(state, 720)
+        self.assertTrue(any('Release 1.0' in t for t in over), over)
+
+    def test_the_committed_poster_fits_its_frame(self):
+        with open(rm.OUT, encoding='utf8') as f:
+            state = json.load(f)
+        needed, _ = self._measure(state, 720)
+        _, over = self._measure(state, max(720, needed))
+        self.assertEqual(over, [])
 
 
 class SimulatedTests(unittest.TestCase):
