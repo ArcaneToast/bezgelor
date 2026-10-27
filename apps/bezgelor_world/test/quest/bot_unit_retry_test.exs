@@ -115,4 +115,22 @@ defmodule BezgelorWorld.DayOne.UnitRetryTest do
       assert Bot.futile_verdict(2, 10_000) == :unproven
     end
   end
+
+  # "Fiery Distraction" 3886 (objective 5052, Burn 13623, 2/3, levelling drill of 2026-10-27): the bot
+  # died during an attempt, and the attempts that followed ran while it lay dead (no press goes out,
+  # 0 s each); three of them gave the objective up. An attempt the death cut short is not a try.
+  describe "an attempt the bot's death cut short" do
+    test "is not a try while the objective has few of them" do
+      assert Bot.down_attempt?(true, 0)
+      assert Bot.down_attempt?(true, 2)
+    end
+
+    test "counts as a try after three of them, so an objective that keeps killing the bot is given up" do
+      refute Bot.down_attempt?(true, 3)
+    end
+
+    test "is a try when the bot was alive throughout" do
+      refute Bot.down_attempt?(false, 0)
+    end
+  end
 end

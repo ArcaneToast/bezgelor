@@ -2236,45 +2236,74 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # The attempts of an objective that the bot is down for do not try it: a dead bot's presses go nowhere
+  # (use_loop returns at once), so three such attempts gave "Fiery Distraction" 3886 (objective 5052,
+  # 2/3) up in 0 s while the bot lay dead (levelling drill of 2026-10-27, the third attempt "0 s last").
+  # A bot down at the start wakes first; an attempt the death cut short is not counted, for the first
+  # `@down_attempts` of them: an objective that keeps killing the bot is given up as before.
+  @down_attempts 3
+
+  @doc false
+  # Whether a failed attempt is one the bot's death cut short (`down?`) and is not a try: `down_count`
+  # is how many such attempts this objective has had already.
+  def down_attempt?(down?, down_count), do: down? and down_count < @down_attempts
+
   defp attempt_with_plan(s, quest, title, objective, index, plan) do
+    s = if dead?(s), do: await_alive(s), else: s
     key = {quest.id, index}
+    down_key = {key, :down}
     before = progress_of(s, quest.id, index)
     mark = LogCapture.mark()
     started = now_ms()
+    deaths = s.deaths
     s = do_objective(s, quest, objective, index, plan)
     after_progress = progress_of(s, quest.id, index)
     if after_progress <= before, do: Clock.stuck(now_ms() - started)
     s = %{s | report: Report.count(s.report, :objective_attempts)}
+    down? = dead?(s) or s.deaths > deaths
 
-    if after_progress > before or quest_state(quest_log(s), quest.id) != @accepted do
-      %{s | attempts: Map.delete(s.attempts, key), last_progress_ms: now_ms()}
+    cond do
+      after_progress > before or quest_state(quest_log(s), quest.id) != @accepted ->
+        %{
+          s
+          | attempts: s.attempts |> Map.delete(key) |> Map.delete(down_key),
+            last_progress_ms: now_ms()
+        }
+
+      down_attempt?(down?, Map.get(s.attempts, down_key, 0)) ->
+        %{s | attempts: Map.update(s.attempts, down_key, 1, &(&1 + 1))}
+
+      true ->
+        count_failed_attempt(s, quest, title, objective, plan, key, after_progress, started, mark)
+    end
+  end
+
+  defp count_failed_attempt(s, quest, title, objective, plan, key, after_progress, started, mark) do
+    n = Map.get(s.attempts, key, 0) + 1
+    s = %{s | attempts: Map.put(s.attempts, key, n)}
+
+    if n >= 3 or match?({:unsupported, _}, plan) do
+      detail =
+        "#{describe_plan(plan)}; objective text: #{Knowledge.objective_text(objective.id) |> inspect()}; progress #{after_progress}/#{BezgelorWorld.Quest.Info.max_progress(objective)} after #{n} attempts (#{div(now_ms() - started, 1000)} s last)"
+
+      kind =
+        if match?({:unsupported, _}, plan), do: :unsupported_objective, else: :objective_stuck
+
+      s
+      |> blocker(kind,
+        quest: quest.id,
+        quest_title: title,
+        objective: objective.id,
+        objective_type: objective.type,
+        detail: detail,
+        logs: LogCapture.problems(mark)
+      )
+      |> give_up(key)
+      |> then(fn s ->
+        if Bitwise.band(objective.flags, 0x02) != 0, do: give_up(s, quest.id), else: s
+      end)
     else
-      n = Map.get(s.attempts, key, 0) + 1
-      s = %{s | attempts: Map.put(s.attempts, key, n)}
-
-      if n >= 3 or match?({:unsupported, _}, plan) do
-        detail =
-          "#{describe_plan(plan)}; objective text: #{Knowledge.objective_text(objective.id) |> inspect()}; progress #{after_progress}/#{BezgelorWorld.Quest.Info.max_progress(objective)} after #{n} attempts (#{div(now_ms() - started, 1000)} s last)"
-
-        kind =
-          if match?({:unsupported, _}, plan), do: :unsupported_objective, else: :objective_stuck
-
-        s
-        |> blocker(kind,
-          quest: quest.id,
-          quest_title: title,
-          objective: objective.id,
-          objective_type: objective.type,
-          detail: detail,
-          logs: LogCapture.problems(mark)
-        )
-        |> give_up(key)
-        |> then(fn s ->
-          if Bitwise.band(objective.flags, 0x02) != 0, do: give_up(s, quest.id), else: s
-        end)
-      else
-        s
-      end
+      s
     end
   end
 
