@@ -11,9 +11,11 @@
       "no_blockers": "in progress",
       "manual_play": "in progress"
     },
+    "status": "release candidate",
     "label": "Release candidate, final verification",
     "reached_on": null
   },
+  "working_on": "We are working on: Levels 16 to 30, with PvP in parallel.",
   "validated_through": {
     "start_level": 3,
     "level": 15,
@@ -24,15 +26,14 @@
     "pvp": "PvP, in parallel"
   },
   "focus": [
-    "1-15",
     "16-30",
-    "31-50",
     "pvp-matches"
   ],
   "milestones": [
     {
       "id": "1-15",
       "track": "pve",
+      "stage": "release",
       "title": "Release 1.0: levels 1 to 15",
       "range": "Levels 1 to 15",
       "status": "release candidate",
@@ -754,6 +755,77 @@
           ]
         }
       ],
+      "next": {
+        "title": "Level 1",
+        "component": "Levels"
+      },
+      "highlights": [
+        "Quests (objectives and rewards)",
+        "Quest prerequisites",
+        "Paths"
+      ],
+      "poster": [
+        {
+          "name": "Levels",
+          "validated": 13,
+          "total": 15,
+          "state": "in progress"
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "validated": 12,
+          "total": 12,
+          "state": "validated"
+        },
+        {
+          "name": "Confirming runs at level 15 (release bar, part 2)",
+          "validated": 11,
+          "total": 12,
+          "state": "in progress"
+        },
+        {
+          "name": "Release bar, parts 3 and 4",
+          "validated": 0,
+          "total": 2,
+          "state": "in progress"
+        },
+        {
+          "name": "Zones",
+          "validated": 0,
+          "total": 10,
+          "state": "in progress"
+        },
+        {
+          "name": "Dungeons, adventures and expeditions in range",
+          "validated": 3,
+          "total": 4,
+          "state": "in progress"
+        },
+        {
+          "name": "Quests, combat and creatures",
+          "validated": 7,
+          "total": 7,
+          "state": "validated"
+        },
+        {
+          "name": "Items, economy and travel",
+          "validated": 6,
+          "total": 6,
+          "state": "validated"
+        },
+        {
+          "name": "Groups, mounts and progression",
+          "validated": 10,
+          "total": 10,
+          "state": "validated"
+        },
+        {
+          "name": "New player experience and tools",
+          "validated": 4,
+          "total": 8,
+          "state": "in progress"
+        }
+      ],
       "facts": [
         {
           "value": "12 of 12",
@@ -777,9 +849,10 @@
     {
       "id": "16-30",
       "track": "pve",
+      "stage": "current",
       "title": "Levels 16 to 30",
       "range": "Levels 16 to 30",
-      "status": "in progress",
+      "status": "current",
       "status_label": "In progress",
       "reached_on": null,
       "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the twelve lanes validate it, and each zone, dungeon and expedition of the band as it is tested.",
@@ -1099,15 +1172,59 @@
             }
           ]
         }
+      ],
+      "next": {
+        "title": "Level 16",
+        "component": "Levels"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Levels",
+          "validated": 0,
+          "total": 15,
+          "state": "untested"
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "validated": 0,
+          "total": 12,
+          "state": "untested"
+        },
+        {
+          "name": "Zones",
+          "validated": 0,
+          "total": 3,
+          "state": "in progress"
+        },
+        {
+          "name": "Dungeons and adventures",
+          "validated": 4,
+          "total": 4,
+          "state": "validated"
+        },
+        {
+          "name": "Expeditions",
+          "validated": 1,
+          "total": 3,
+          "state": "in progress"
+        },
+        {
+          "name": "Classes and gear",
+          "validated": 0,
+          "total": 2,
+          "state": "untested"
+        }
       ]
     },
     {
       "id": "31-50",
       "track": "pve",
+      "stage": "next",
       "title": "Levels 31 to 50",
       "range": "Levels 31 to 50",
-      "status": "in progress",
-      "status_label": "In progress",
+      "status": "next",
+      "status_label": "Next",
       "reached_on": null,
       "summary": "Validated in steps after the band before it. This is the largest part of the content, and nothing in it is validated yet.",
       "covers": "Levels 31 to 50 for all twelve lanes, the zones Wilderrun, Malgrave, Grimvault and Farside, and the dungeons, adventures and expeditions of the band.",
@@ -1456,15 +1573,53 @@
             }
           ]
         }
+      ],
+      "next": {
+        "title": "Level 31",
+        "component": "Levels"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Levels",
+          "validated": 0,
+          "total": 20,
+          "state": "untested"
+        },
+        {
+          "name": "Levelling lanes (6 classes on 2 factions)",
+          "validated": 0,
+          "total": 12,
+          "state": "untested"
+        },
+        {
+          "name": "Zones",
+          "validated": 0,
+          "total": 4,
+          "state": "in progress"
+        },
+        {
+          "name": "Dungeons, adventures and expeditions",
+          "validated": 4,
+          "total": 7,
+          "state": "in progress"
+        },
+        {
+          "name": "Classes and gear",
+          "validated": 0,
+          "total": 1,
+          "state": "untested"
+        }
       ]
     },
     {
       "id": "level-50",
       "track": "pve",
+      "stage": "later",
       "title": "Level 50 content",
       "range": "Level 50",
-      "status": "in progress",
-      "status_label": "In progress",
+      "status": "later",
+      "status_label": "Later",
       "reached_on": null,
       "summary": "The raids, world bosses and dungeons of the top level, and the level 50 zones. Most of these instances already reach fidelity level 2 in headless tests; the level 50 characters, gear and attunement still need validating.",
       "covers": "The level 50 zones, two dungeon-type instances, four raids of 20 players and thirteen world bosses.",
@@ -1673,15 +1828,53 @@
             }
           ]
         }
+      ],
+      "next": {
+        "title": "Northern Wastes",
+        "component": "Zones"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Zones",
+          "validated": 0,
+          "total": 4,
+          "state": "untested"
+        },
+        {
+          "name": "Dungeons and adventures",
+          "validated": 2,
+          "total": 2,
+          "state": "validated"
+        },
+        {
+          "name": "Raids",
+          "validated": 4,
+          "total": 4,
+          "state": "validated"
+        },
+        {
+          "name": "World bosses",
+          "validated": 13,
+          "total": 13,
+          "state": "validated"
+        },
+        {
+          "name": "Classes and gear",
+          "validated": 0,
+          "total": 1,
+          "state": "untested"
+        }
       ]
     },
     {
       "id": "pvp-matches",
       "track": "pvp",
+      "stage": "parallel",
       "title": "PvP: duels, battlegrounds and arenas",
       "range": "PvP, in parallel",
-      "status": "in progress",
-      "status_label": "In progress",
+      "status": "parallel",
+      "status_label": "In parallel",
       "reached_on": null,
       "summary": "PvP runs alongside the levelling work. The matches and queues are built and played over the wire; balance is not checked by automated tests.",
       "covers": "Duels, the Walatiki Temple and Halls of the Bloodsworn battlegrounds, and the Slaughterdome arena.",
@@ -1744,11 +1937,31 @@
             }
           ]
         }
+      ],
+      "next": {
+        "title": "Full teams through the queue, headless",
+        "component": "Open items"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Matches",
+          "validated": 3,
+          "total": 3,
+          "state": "validated"
+        },
+        {
+          "name": "Open items",
+          "validated": 0,
+          "total": 2,
+          "state": "untested"
+        }
       ]
     },
     {
       "id": "pvp-ratings",
       "track": "pvp",
+      "stage": "later",
       "title": "PvP: arena teams, ratings and seasons",
       "range": "PvP, later",
       "status": "later",
@@ -1790,11 +2003,25 @@
             }
           ]
         }
+      ],
+      "next": {
+        "title": "Arena teams and ratings",
+        "component": "Rated play"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Rated play",
+          "validated": 0,
+          "total": 3,
+          "state": "untested"
+        }
       ]
     },
     {
       "id": "pvp-warplots",
       "track": "pvp",
+      "stage": "later",
       "title": "PvP: warplots",
       "range": "PvP, later",
       "status": "later",
@@ -1825,6 +2052,19 @@
               "fidelity": "0"
             }
           ]
+        }
+      ],
+      "next": {
+        "title": "Warplots",
+        "component": "Warplots"
+      },
+      "highlights": [],
+      "poster": [
+        {
+          "name": "Warplots",
+          "validated": 0,
+          "total": 1,
+          "state": "untested"
         }
       ]
     }

@@ -1,125 +1,197 @@
 <Layouts.gaming flash={@flash} current_account={@current_account}>
   <.doc_styles />
   <style>
-    /* Roadmap: a timeline of milestones with a panel per milestone. Colours are tokens so the light and dark
-       themes share one layout. Without JavaScript every panel shows and the timeline is hidden; with it the
-       timeline is shown and one panel at a time. */
+    /* Roadmap. Colours are tokens: the dark palette is the default (the site is dark); a light palette applies
+       under prefers-color-scheme: light, or data-theme="light". Without JavaScript every milestone's detail panel
+       shows under the poster; with it the timeline appears and one panel shows at a time. */
     .rm {
-      --rm-bg: #0a0a1a; --rm-card: rgb(255 255 255 / 0.04); --rm-line: rgb(255 255 255 / 0.14);
-      --rm-text: rgb(255 255 255 / 0.82); --rm-muted: rgb(255 255 255 / 0.55); --rm-head: #fff;
-      --rm-validated: #34d399; --rm-progress: #22d3ee; --rm-candidate: #fbbf24; --rm-next: #f0abfc;
-      --rm-untested: rgb(255 255 255 / 0.32); --rm-accent: #22d3ee;
+      --rm-bg: #0a0a1a; --rm-card: rgb(255 255 255 / 0.04); --rm-card-hover: rgb(255 255 255 / 0.08);
+      --rm-line: rgb(255 255 255 / 0.13); --rm-text: rgb(255 255 255 / 0.86); --rm-muted: rgb(255 255 255 / 0.7);
+      --rm-head: #ffffff; --rm-accent: #00f0ff; --rm-validated: #34d399; --rm-progress: #00f0ff;
+      --rm-candidate: #fbbf24; --rm-next: #ff00aa; --rm-parallel: #b06bff; --rm-untested: rgb(255 255 255 / 0.4);
+      --rm-untested-text: rgb(255 255 255 / 0.66); --rm-trophy: #f5c451; --rm-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.8);
       background: var(--rm-bg); color: var(--rm-text);
     }
     @media (prefers-color-scheme: light) {
       :root:not([data-theme="dark"]) .rm {
-        --rm-bg: #f5f6fb; --rm-card: #ffffff; --rm-line: rgb(15 23 42 / 0.14); --rm-text: #1e293b;
-        --rm-muted: #475569; --rm-head: #0f172a; --rm-validated: #047857; --rm-progress: #0e7490;
-        --rm-candidate: #b45309; --rm-next: #a21caf; --rm-untested: #94a3b8; --rm-accent: #0e7490;
+        --rm-bg: #f4f5fa; --rm-card: #ffffff; --rm-card-hover: #ffffff; --rm-line: rgb(15 23 42 / 0.13);
+        --rm-text: #1f2937; --rm-muted: #4b5563; --rm-head: #0b1220; --rm-accent: #0b7285; --rm-validated: #047857;
+        --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9;
+        --rm-untested: #8a94a6; --rm-untested-text: #4b5563; --rm-trophy: #b7791f;
+        --rm-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
       }
     }
     :root[data-theme="light"] .rm {
-      --rm-bg: #f5f6fb; --rm-card: #ffffff; --rm-line: rgb(15 23 42 / 0.14); --rm-text: #1e293b;
-      --rm-muted: #475569; --rm-head: #0f172a; --rm-validated: #047857; --rm-progress: #0e7490;
-      --rm-candidate: #b45309; --rm-next: #a21caf; --rm-untested: #94a3b8; --rm-accent: #0e7490;
+      --rm-bg: #f4f5fa; --rm-card: #ffffff; --rm-card-hover: #ffffff; --rm-line: rgb(15 23 42 / 0.13);
+      --rm-text: #1f2937; --rm-muted: #4b5563; --rm-head: #0b1220; --rm-accent: #0b7285; --rm-validated: #047857;
+      --rm-progress: #0b7285; --rm-candidate: #a95b00; --rm-next: #a21caf; --rm-parallel: #6d28d9;
+      --rm-untested: #8a94a6; --rm-untested-text: #4b5563; --rm-trophy: #b7791f;
+      --rm-shadow: 0 18px 40px -24px rgb(15 23 42 / 0.35);
     }
     .rm [hidden] { display: none !important; }
     .rm h2, .rm h3 { color: var(--rm-head); }
-    .rm-status { display: grid; gap: 1.25rem; grid-template-columns: 1fr; margin-bottom: 2rem; }
-    @media (min-width: 40rem) { .rm-status { grid-template-columns: 1.6fr 1fr; align-items: stretch; } }
-    .rm-card { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 14px; padding: 1.25rem 1.4rem; }
-    .rm-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rm-accent); }
-    .rm-pill { display: inline-flex; align-items: center; gap: 0.45rem; border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.8rem; font-weight: 700; border: 1px solid currentColor; }
-    .rm-pill::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
-    [data-state="reached"], [data-state="done"], [data-state="validated"] { color: var(--rm-validated); }
-    [data-state="in-progress"], [data-state="progress"] { color: var(--rm-progress); }
-    [data-state="release-candidate"] { color: var(--rm-candidate); }
-    [data-state="next"] { color: var(--rm-next); }
-    [data-state="later"], [data-state="untested"] { color: var(--rm-untested); }
-    .rm-release-title { font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; color: var(--rm-head); margin: 0.6rem 0 0.4rem; line-height: 1.2; }
-    .rm-release-text { margin: 0; color: var(--rm-muted); }
-    .rm-validated-level { display: block; font-size: clamp(2.2rem, 5vw, 3rem); font-weight: 800; line-height: 1; color: var(--rm-validated); font-variant-numeric: tabular-nums; }
-    .rm-validated-note { display: block; margin-top: 0.5rem; font-size: 0.85rem; color: var(--rm-muted); }
-    .rm-focus { margin: 0 0 1.5rem; color: var(--rm-muted); }
-    .rm-focus strong { color: var(--rm-head); }
-    .rm-preview { margin: 0 0 1.5rem; padding: 0.6rem 0.9rem; border: 2px dashed var(--rm-candidate); border-radius: 10px; color: var(--rm-candidate); font-weight: 700; }
+    .rm-eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rm-accent); margin: 0; }
 
-    /* Timeline */
-    .rm-timeline { display: none; margin: 0 0 2rem; }
+    /* Stage colours (data-state is the milestone's status) */
+    [data-state="reached"], [data-state="done"], [data-state="validated"] { --accent: var(--rm-validated); color: var(--rm-validated); }
+    [data-state="current"], [data-state="in-progress"] { --accent: var(--rm-progress); color: var(--rm-progress); }
+    [data-state="release-candidate"] { --accent: var(--rm-candidate); color: var(--rm-candidate); }
+    [data-state="next"] { --accent: var(--rm-next); color: var(--rm-next); }
+    [data-state="parallel"] { --accent: var(--rm-parallel); color: var(--rm-parallel); }
+    [data-state="later"], [data-state="untested"] { --accent: var(--rm-untested); color: var(--rm-untested-text); }
+
+    .rm-badge { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.22rem 0.7rem; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.02em; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); white-space: nowrap; }
+    .rm-badge::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+    .rm-badge[data-state="later"]::before { background: transparent; border: 1.5px solid currentColor; box-sizing: border-box; }
+
+    /* Release strip */
+    .rm-status { display: grid; gap: 1.1rem; grid-template-columns: 1fr; margin-bottom: 1.75rem; }
+    @media (min-width: 40rem) { .rm-status { grid-template-columns: 1.6fr 1fr; } }
+    .rm-card-surface { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 16px; padding: 1.3rem 1.5rem; }
+    .rm-release-title { margin: 0.75rem 0 0.4rem; }
+    .rm-release-text { margin: 0; color: var(--rm-muted); line-height: 1.6; }
+    .rm-reached { margin: 0; font-size: 0.9rem; font-weight: 700; color: var(--rm-validated); }
+    .rm-validated-level { display: block; font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 800; line-height: 1; color: var(--rm-validated); font-variant-numeric: tabular-nums; margin-top: 0.6rem; }
+    .rm-validated-note { display: block; margin-top: 0.6rem; font-size: 0.86rem; color: var(--rm-muted); line-height: 1.5; }
+    .rm-working { margin: 0 0 1.5rem; font-size: 1.05rem; color: var(--rm-head); font-weight: 600; }
+    .rm-preview { margin: 0 0 1.5rem; padding: 0.65rem 0.95rem; border: 2px dashed var(--rm-candidate); border-radius: 10px; color: var(--rm-candidate); font-weight: 700; }
+
+    /* Timeline (JavaScript only) */
+    .rm-timeline { display: none; margin: 0 0 2.25rem; }
     .js .rm-timeline { display: block; }
-    .rm-row { margin-bottom: 1.5rem; }
-    .rm-row-label { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-muted); margin: 0 0 0.6rem; }
-    .rm-track { position: relative; overflow-x: auto; padding: 0.5rem 0 0.75rem; -webkit-overflow-scrolling: touch; }
-    .rm-track::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 1.5rem; height: 3px; border-radius: 3px; background: var(--rm-line); }
+    .rm-row { margin-bottom: 1.2rem; }
+    .rm-row-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rm-muted); margin: 0 0 0.5rem; }
+    .rm-track { position: relative; overflow-x: auto; padding: 0.4rem 0 0.6rem; -webkit-overflow-scrolling: touch; }
+    .rm-track::before { content: ""; position: absolute; left: 1rem; right: 1rem; top: 1.2rem; height: 3px; border-radius: 3px; background: var(--rm-line); }
     .rm-nodes { position: relative; display: flex; gap: 0.5rem; list-style: none; margin: 0; padding: 0; min-width: 100%; }
     .rm-nodes > li { flex: 1 1 0; min-width: 9.5rem; }
     .rm-node { width: 100%; background: none; border: 0; padding: 0 0.25rem; text-align: left; cursor: pointer; color: inherit; font: inherit; border-radius: 10px; }
-    .rm-node:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: 4px; }
-    .rm-dot { display: block; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 3px solid currentColor; background: var(--rm-bg); margin: 0 0 0.6rem; position: relative; transition: transform .2s ease; color: var(--rm-untested); }
-    .rm-node[data-state="validated"] .rm-dot, .rm-node[data-state="done"] .rm-dot, .rm-node[data-state="reached"] .rm-dot { background: var(--rm-validated); border-color: var(--rm-validated); }
-    .rm-node[data-state="in-progress"] .rm-dot { color: var(--rm-progress); }
-    .rm-node[data-state="release-candidate"] .rm-dot { color: var(--rm-candidate); }
-    .rm-node[data-state="next"] .rm-dot { color: var(--rm-next); }
-    .rm-node[aria-expanded="true"] .rm-dot { transform: scale(1.2); box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 22%, transparent); }
+    .rm-node:focus-visible, .rm-col:focus-visible, .rm-chip:focus-visible { outline: 2px solid var(--rm-accent); outline-offset: 4px; }
+    .rm-dot { display: block; width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 3px solid var(--accent); background: var(--rm-bg); margin: 0 0 0.55rem; transition: transform .2s ease; }
+    .rm-node[data-state="reached"] .rm-dot, .rm-node[data-state="done"] .rm-dot { background: var(--rm-validated); }
     .rm-node:hover .rm-dot { transform: scale(1.12); }
-    .rm-node-title { display: block; font-weight: 700; color: var(--rm-head); font-size: 0.92rem; line-height: 1.3; }
+    .rm-node[aria-expanded="true"] .rm-dot { transform: scale(1.22); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
+    .rm-node-title { display: block; font-weight: 700; color: var(--rm-head); font-size: 0.9rem; line-height: 1.3; }
     .rm-node-range { display: block; font-size: 0.78rem; color: var(--rm-muted); margin-top: 0.15rem; }
-    .rm-node-state { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 0.3rem; }
+    .rm-node-state { display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-top: 0.3rem; color: var(--accent); }
     .rm-node[aria-expanded="true"] .rm-node-title { color: var(--rm-accent); }
-    .rm-node.rm-node-reached-badge .rm-node-title::after { content: " \2713"; }
 
-    /* Panels */
-    .rm-panel { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 16px; padding: clamp(1.1rem, 3vw, 2rem); margin-bottom: 2rem; scroll-margin-top: 6rem; }
+    /* The poster: one composition, a stage band across the top, a column per milestone, a parallel lane below */
+    .rm-poster {
+      position: relative; overflow: hidden; margin: 0 0 3rem; padding: clamp(1.25rem, 2.6vw, 2.5rem);
+      border: 1px solid var(--rm-line); border-radius: 22px; background:
+        radial-gradient(70% 60% at 85% 0%, color-mix(in srgb, var(--rm-accent) 16%, transparent), transparent 70%),
+        radial-gradient(60% 55% at 0% 100%, color-mix(in srgb, var(--rm-next) 12%, transparent), transparent 70%),
+        var(--rm-card);
+    }
+    .rm-poster-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 1.5rem; margin-bottom: 1.5rem; }
+    .rm-poster-kicker { margin: 0; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--rm-accent); }
+    .rm-poster-title { margin: 0.25rem 0 0; font-size: clamp(1.9rem, 4.4vw, 3.2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: var(--rm-head); }
+    .rm-poster-sub { margin: 0; max-width: 28rem; color: var(--rm-muted); font-size: 0.95rem; line-height: 1.5; }
+    .rm-band { display: flex; gap: 0.9rem; margin-bottom: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--rm-line); border-bottom: 1px solid var(--rm-line); }
+    .rm-band-cell { flex: var(--w, 1) 1 0; min-width: 0; text-align: center; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    .rm-band-cell[data-state="later"] { color: var(--rm-untested-text); }
+    .rm-columns { display: flex; gap: 0.9rem; align-items: stretch; }
+    .rm-col {
+      --accent: var(--rm-untested); position: relative; flex: var(--w, 1) 1 0; min-width: 0; display: flex; flex-direction: column;
+      gap: 0.8rem; padding: 0 0 1.1rem; border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--rm-text);
+      background: color-mix(in srgb, var(--accent) 7%, var(--rm-card)); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+      transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease, border-color .22s ease;
+    }
+    .rm-col:hover, .rm-col:focus-visible { transform: translateY(-3px); box-shadow: var(--rm-shadow); border-color: var(--accent); }
+    .rm-col[aria-expanded="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 40%, transparent); }
+    .rm-col-head { display: grid; gap: 0.25rem; padding: 0.9rem 1rem 0.85rem; background: color-mix(in srgb, var(--accent) 22%, transparent); text-align: center; }
+    .rm-col-stage { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+    .rm-col-title { font-size: 1.05rem; font-weight: 800; color: var(--rm-head); line-height: 1.2; }
+    .rm-col-band { font-size: 0.78rem; font-weight: 700; color: var(--rm-muted); }
+    .rm-col-hero { display: grid; place-items: center; min-height: 3.6rem; color: var(--accent); }
+    .rm-col-hero svg { width: 3.2rem; height: 3.2rem; }
+    .rm-col-list { list-style: none; margin: 0; padding: 0 1rem; display: grid; gap: 0.55rem; }
+    .rm-col-list li { display: grid; grid-template-columns: 1.15rem 1fr; gap: 0.6rem; align-items: start; font-size: 0.86rem; line-height: 1.35; color: var(--rm-text); }
+    .rm-col-list .rm-count { color: var(--rm-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rm-col-foot { margin: auto 1rem 0; padding-top: 0.75rem; border-top: 1px solid var(--rm-line); font-size: 0.82rem; font-weight: 700; color: var(--rm-head); font-variant-numeric: tabular-nums; }
+    .rm-col-foot span { font-weight: 400; color: var(--rm-muted); }
+    .rm-col[data-state="later"] { opacity: 0.72; }
+    .rm-col[data-state="later"] .rm-col-title { color: var(--rm-muted); }
+    .rm-col-trophy { --w: 1.05; background: linear-gradient(180deg, color-mix(in srgb, var(--rm-trophy) 18%, var(--rm-card)), var(--rm-card) 70%); border-color: color-mix(in srgb, var(--rm-trophy) 55%, transparent); --accent: var(--rm-trophy); }
+    .rm-col-current { --w: 1.5; }
+    .rm-col-current .rm-col-head { background: color-mix(in srgb, var(--rm-progress) 26%, transparent); }
+
+    /* Check ring: a tick when validated, a half ring when in progress, an empty ring otherwise */
+    .rm-ring { display: inline-grid; place-items: center; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--ring, var(--rm-untested)); box-sizing: border-box; margin-top: 0.05rem; color: #04140c; }
+    .rm-ring svg { width: 0.7rem; height: 0.7rem; display: none; }
+    .rm-ring[data-state="validated"] { background: var(--rm-validated); border-color: var(--rm-validated); }
+    .rm-ring[data-state="validated"] svg { display: block; }
+    .rm-ring[data-state="in-progress"] { --ring: var(--rm-progress); background: linear-gradient(90deg, var(--rm-progress) 50%, transparent 50%); }
+    .rm-ring[data-state="in-progress"] { background: linear-gradient(90deg, var(--rm-progress) 50%, transparent 50%); }
+
+    /* The parallel lane */
+    .rm-lane { margin: 1.25rem 0 0; padding-top: 1.1rem; border-top: 1px dashed var(--rm-line); }
+    .rm-lane-label { margin: 0 0 0.6rem; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rm-parallel); }
+    .rm-chips { display: flex; flex-wrap: wrap; gap: 0.7rem; list-style: none; margin: 0; padding: 0; }
+    .rm-chip { display: grid; gap: 0.2rem; min-width: 14rem; flex: 1 1 14rem; padding: 0.75rem 0.95rem; border-radius: 12px; text-decoration: none; color: var(--rm-text); background: color-mix(in srgb, var(--accent) 8%, var(--rm-card)); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); transition: transform .22s ease, box-shadow .22s ease; }
+    .rm-chip:hover, .rm-chip:focus-visible { transform: translateY(-2px); box-shadow: var(--rm-shadow); }
+    .rm-chip[data-state="later"] { opacity: 0.72; }
+    .rm-chip-title { font-weight: 800; color: var(--rm-head); font-size: 0.95rem; }
+    .rm-chip-meta { font-size: 0.8rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; }
+    .rm-poster-foot { margin: 1.4rem 0 0; font-size: 0.78rem; color: var(--rm-muted); letter-spacing: 0.02em; }
+    .rm-download { display: inline-block; margin-top: 0.6rem; font-size: 0.85rem; font-weight: 700; color: var(--rm-accent); }
+
+    /* Phone width: the columns become a vertical timeline. The band labels move into each column. */
+    @media (max-width: 47.99rem) {
+      .rm-band { display: none; }
+      .rm-columns { flex-direction: column; gap: 0.9rem; padding-left: 1.1rem; border-left: 2px solid var(--rm-line); margin-left: 0.35rem; }
+      .rm-col { flex: none; width: 100%; }
+      .rm-col-current, .rm-col-trophy { --w: 1; }
+      .rm-chips { flex-direction: column; }
+      .rm-track { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; }
+    }
+
+    /* Detail panels */
+    .rm-panel { background: var(--rm-card); border: 1px solid var(--rm-line); border-radius: 18px; padding: clamp(1.25rem, 3vw, 2.2rem); margin-bottom: 2rem; scroll-margin-top: 6rem; }
     .js .rm-panel:not([hidden]) { animation: rm-in .45s cubic-bezier(.2,.7,.2,1) both; }
-    @keyframes rm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    .rm-panel h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 800; margin: 0.35rem 0 0.6rem; line-height: 1.2; }
+    @keyframes rm-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .rm-panel h2 { font-size: clamp(1.5rem, 3vw, 1.95rem); font-weight: 800; margin: 0.6rem 0 0.55rem; line-height: 1.15; letter-spacing: -0.01em; }
     .rm-head-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
-    .rm-reached { margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--rm-validated); }
-    .rm-summary { font-size: 1.02rem; line-height: 1.65; margin: 0 0 1.25rem; max-width: 60rem; }
-    .rm-progress-wrap { display: grid; gap: 0.5rem; grid-template-columns: 1fr; align-items: center; margin-bottom: 1.25rem; }
+    .rm-summary { font-size: 1.02rem; line-height: 1.7; margin: 0 0 1.4rem; max-width: 62rem; }
+    .rm-progress-wrap { display: grid; gap: 0.5rem; grid-template-columns: 1fr; align-items: center; margin-bottom: 1.4rem; }
     @media (min-width: 40rem) { .rm-progress-wrap { grid-template-columns: 1fr auto; } }
-    .rm-progress { height: 0.7rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
+    .rm-progress { height: 0.65rem; border-radius: 999px; background: rgb(127 127 127 / 0.2); overflow: hidden; }
     .rm-progress-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--rm-validated), var(--rm-progress)); transition: width .8s cubic-bezier(.2,.7,.2,1); }
-    .rm-progress-text { margin: 0; font-size: 0.85rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .rm-progress-text { margin: 0; font-size: 0.86rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .rm-facts { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); list-style: none; padding: 0; margin: 0 0 1.5rem; }
-    .rm-facts li { background: var(--rm-bg); border: 1px solid var(--rm-line); border-radius: 12px; padding: 0.9rem 1rem; }
-    .rm-fact-value { display: block; font-size: 1.6rem; font-weight: 800; color: var(--rm-validated); font-variant-numeric: tabular-nums; line-height: 1.1; }
-    .rm-fact-label { display: block; font-size: 0.82rem; color: var(--rm-muted); margin-top: 0.3rem; }
-    .rm-check-group { margin: 0 0 1.25rem; }
-    .rm-check-group h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.5rem; }
-    .rm-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
-    .rm-items li { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.1rem 0.7rem; padding: 0.45rem 0.6rem; border-radius: 10px; }
-    .rm-items li:nth-child(odd) { background: rgb(127 127 127 / 0.06); }
-    .rm-check { grid-row: span 2; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid currentColor; display: grid; place-items: center; color: var(--rm-untested); }
-    .rm-check svg { width: 0.85rem; height: 0.85rem; display: none; }
-    .rm-items li[data-state="validated"] .rm-check, .rm-items li[data-state="validated"] .rm-check svg { display: grid; }
-    .rm-items li[data-state="validated"] .rm-check { background: var(--rm-validated); border-color: var(--rm-validated); color: #04140c; }
-    .rm-items li[data-state="validated"] .rm-check svg { display: block; }
-    .rm-items li[data-state="in-progress"] .rm-check { color: var(--rm-progress); background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+    .rm-facts li { background: var(--rm-bg); border: 1px solid var(--rm-line); border-radius: 12px; padding: 0.95rem 1.05rem; }
+    .rm-fact-value { display: block; font-size: 1.65rem; font-weight: 800; color: var(--rm-validated); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .rm-fact-label { display: block; font-size: 0.84rem; color: var(--rm-muted); margin-top: 0.35rem; line-height: 1.4; }
+    .rm-note { font-size: 0.86rem; color: var(--rm-muted); margin: 0 0 1.4rem; line-height: 1.55; }
+    .rm-check-group { margin: 0 0 1.4rem; }
+    .rm-check-group h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.55rem; }
+    .rm-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
+    .rm-items li { display: grid; grid-template-columns: 1.4rem 1fr; gap: 0.1rem 0.75rem; padding: 0.5rem 0.65rem; border-radius: 10px; }
+    .rm-items li:nth-child(odd) { background: rgb(127 127 127 / 0.07); }
+    .rm-items li .rm-ring { grid-row: span 2; width: 1.35rem; height: 1.35rem; }
+    .rm-items li .rm-ring svg { width: 0.8rem; height: 0.8rem; }
     .rm-items-title { color: var(--rm-head); font-weight: 600; }
-    .rm-items-state { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
-    .rm-items-state { color: var(--rm-muted); }
+    .rm-items-state { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; margin-left: 0.4rem; color: var(--rm-untested-text); }
     .rm-items li[data-state="validated"] .rm-items-state { color: var(--rm-validated); }
     .rm-items li[data-state="in-progress"] .rm-items-state { color: var(--rm-progress); }
-    .rm-items-note { grid-column: 2; font-size: 0.86rem; color: var(--rm-muted); }
+    .rm-items-note { grid-column: 2; font-size: 0.86rem; color: var(--rm-muted); line-height: 1.5; }
     .rm-items-note a { color: var(--rm-accent); }
-    .rm-items-date { font-size: 0.8rem; color: var(--rm-muted); font-variant-numeric: tabular-nums; }
-    .rm-two { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-top: 1.5rem; }
+    .rm-items-date { font-size: 0.8rem; color: var(--rm-muted); margin-left: 0.4rem; font-variant-numeric: tabular-nums; }
+    .rm-two { display: grid; gap: 1.1rem; grid-template-columns: 1fr; margin-top: 1.6rem; }
     @media (min-width: 48rem) { .rm-two { grid-template-columns: 1fr 1fr; } }
-    .rm-two h3 { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.6rem; }
+    .rm-two h3 { font-size: 0.76rem; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.6rem; }
     .rm-two ul { margin: 0; padding-left: 1.1rem; }
-    .rm-two li { margin-bottom: 0.35rem; line-height: 1.5; }
-    .rm-two p { margin: 0; line-height: 1.6; }
-    .rm-covers { margin: 0 0 1rem; font-size: 0.95rem; line-height: 1.6; }
-    .rm-covers strong { color: var(--rm-head); }
-    .rm-note { font-size: 0.82rem; color: var(--rm-muted); margin: 1.25rem 0 0; }
-    .rm-note-title { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rm-accent); margin: 0 0 0.4rem; }
+    .rm-two li { margin-bottom: 0.4rem; line-height: 1.55; color: var(--rm-text); }
+    .rm-two p { margin: 0; line-height: 1.65; color: var(--rm-text); }
+    .rm-covers { margin: 0 0 0.9rem; }
+    .rm-covers strong, .rm-two p strong { color: var(--rm-head); }
+    .rm-trophy-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; }
 
     @media (prefers-reduced-motion: reduce) {
-      .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; }
+      .rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .rm-col:hover, .rm-col:focus-visible, .rm-chip:hover, .rm-chip:focus-visible { transform: none; }
     }
-    /* Phone width: the page does not scroll sideways; the timeline scrolls inside its own box. */
-    @media (max-width: 40rem) { .rm-track { margin: 0 -1rem; padding-left: 1rem; padding-right: 1rem; } }
   </style>
 
   <.doc_hero
@@ -129,13 +201,13 @@
   />
 
   <section class="section-gaming rm" style="background: var(--rm-bg);">
-    <div class="max-w-5xl mx-auto">
+    <div class="max-w-6xl mx-auto">
       <div class="rm-root" data-roadmap data-default={roadmap_default(@roadmap)}>
         <header class="rm-status">
-          <div class="rm-card">
+          <div class="rm-card-surface">
             <p class="rm-eyebrow">Release 1.0</p>
             <p class="rm-release-title">
-              <span class="rm-pill" data-state={roadmap_key(@roadmap.release.label)}>
+              <span class="rm-badge" data-state={roadmap_key(@roadmap.release.status)}>
                 {@roadmap.release.label}
               </span>
             </p>
@@ -143,11 +215,11 @@
               Levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes.
               Level 15 is not a cap: everything in the game is open to play.
             </p>
-            <p :if={@roadmap.release.reached_on} class="rm-release-text">
-              Reached {@roadmap.release.reached_on}.
+            <p :if={@roadmap.release.reached_on} class="rm-reached">
+              Reached {@roadmap.release.reached_on}
             </p>
           </div>
-          <div class="rm-card">
+          <div class="rm-card-surface">
             <p class="rm-eyebrow">Validated through</p>
             <span class="rm-validated-level">Level {@roadmap.validated_through.level}</span>
             <span class="rm-validated-note">{@roadmap.validated_through.note}</span>
@@ -158,20 +230,17 @@
           Preview of the reached state. This is not the published page.
         </p>
 
-        <p class="rm-focus">
-          <strong>We are working on:</strong>
-          {focus_names(@roadmap)}
-        </p>
+        <p class="rm-working">{@roadmap.working_on}</p>
 
-        <div class="rm-timeline" role="group" aria-label="Milestones">
-          <div :for={{track, label, milestones} <- tracks(@roadmap)} class="rm-row">
+        <div class="rm-timeline" role="group" aria-label="Milestones on a timeline">
+          <div :for={{_track, label, milestones} <- tracks(@roadmap)} class="rm-row">
             <p class="rm-row-label">{label}</p>
             <div class="rm-track">
               <ol class="rm-nodes">
                 <li :for={m <- milestones}>
                   <button
                     type="button"
-                    class={["rm-node", m.status == "reached" && "rm-node-reached-badge"]}
+                    class="rm-node"
                     data-state={roadmap_key(m.status)}
                     data-milestone-button={m.id}
                     aria-expanded="false"
@@ -180,15 +249,147 @@
                     <span class="rm-dot" aria-hidden="true"></span>
                     <span class="rm-node-title">{m.title}</span>
                     <span class="rm-node-range">{m.range}</span>
-                    <span class="rm-node-state" data-state={roadmap_key(m.status)}>
-                      {m.status_label}
-                    </span>
+                    <span class="rm-node-state">{m.status_label}</span>
                   </button>
                 </li>
               </ol>
             </div>
           </div>
         </div>
+
+        <figure class="rm-poster" aria-labelledby="rm-poster-title">
+          <div class="rm-poster-head">
+            <div>
+              <p class="rm-poster-kicker">Bezgelor</p>
+              <h2 id="rm-poster-title" class="rm-poster-title">Roadmap at a glance</h2>
+            </div>
+            <p class="rm-poster-sub">
+              Stages, not dates. Each column is a milestone; select one to read its checklist.
+            </p>
+          </div>
+
+          <div class="rm-band" aria-hidden="true">
+            <div
+              :for={m <- pve_milestones(@roadmap)}
+              class="rm-band-cell"
+              data-state={roadmap_key(m.status)}
+              style={"--w: #{column_weight(m)}"}
+            >
+              {stage_band(m)}
+            </div>
+          </div>
+
+          <ol class="rm-columns">
+            <li :for={m <- pve_milestones(@roadmap)} class="rm-col-item" style="display: contents">
+              <a
+                href={"#milestone-#{m.id}"}
+                class={["rm-col", column_class(m, @roadmap.release.milestone)]}
+                data-state={roadmap_key(m.status)}
+                data-milestone-button={m.id}
+                aria-expanded="false"
+                aria-controls={"milestone-#{m.id}"}
+                style={"--w: #{column_weight(m)}"}
+              >
+                <span class="rm-col-head">
+                  <span class="rm-col-stage">{stage_band(m)}</span>
+                  <span class="rm-col-title">{m.title}</span>
+                  <span class="rm-col-band">{m.range}</span>
+                </span>
+                <span class="rm-col-hero" aria-hidden="true">
+                  <svg
+                    :if={m.id == @roadmap.release.milestone}
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M14 8h20v12a10 10 0 0 1-20 0V8z" /><path d="M14 12H8a6 6 0 0 0 6 10M34 12h6a6 6 0 0 1-6 10" /><path d="M24 30v7M16 40h16M19 37h10" />
+                  </svg>
+                  <svg
+                    :if={m.stage == "current"}
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M24 6l5 12 13 1-10 8 4 13-12-8-12 8 4-13-10-8 13-1z" />
+                  </svg>
+                </span>
+                <span class="rm-col-list">
+                  <span
+                    :for={row <- m.poster}
+                    class="rm-col-row"
+                    style="display: grid; grid-template-columns: 1.15rem 1fr auto; gap: 0.6rem; align-items: start; font-size: 0.86rem; line-height: 1.35;"
+                  >
+                    <span class="rm-ring" data-state={roadmap_key(row.state)} aria-hidden="true">
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.6"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      >
+                        <path d="M3.2 8.4l3 3 6.4-6.6" />
+                      </svg>
+                    </span>
+                    <span class="rm-col-name" style="color: var(--rm-text);">{row.name}</span>
+                    <span
+                      class="rm-count"
+                      style="color: var(--rm-muted); font-variant-numeric: tabular-nums;"
+                    >
+                      {row.validated}/{row.total}
+                    </span>
+                  </span>
+                </span>
+                <span class="rm-col-foot">
+                  {m.progress.validated} of {m.progress.total} validated
+                  <span>{m.progress[:"in progress"]} in progress</span>
+                </span>
+                <span
+                  :if={m.reached_on}
+                  class="rm-col-foot"
+                  style="margin-top: 0; border-top: 0; padding-top: 0;"
+                >
+                  <span class="rm-reached">Reached {m.reached_on}</span>
+                </span>
+              </a>
+            </li>
+          </ol>
+
+          <div class="rm-lane">
+            <p class="rm-lane-label">PvP, in parallel</p>
+            <ul class="rm-chips">
+              <li :for={m <- pvp_milestones(@roadmap)}>
+                <a
+                  href={"#milestone-#{m.id}"}
+                  class="rm-chip"
+                  data-state={roadmap_key(m.status)}
+                  data-milestone-button={m.id}
+                  aria-expanded="false"
+                  aria-controls={"milestone-#{m.id}"}
+                >
+                  <span class="rm-badge" data-state={roadmap_key(m.status)}>
+                    {m.status_label}
+                  </span>
+                  <span class="rm-chip-title">{m.title}</span>
+                  <span class="rm-chip-meta">
+                    {m.progress.validated} of {m.progress.total} validated
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <p class="rm-poster-foot">
+            Content and timing subject to change. Stages are set by the plan; every checklist state is derived from the test evidence.
+          </p>
+          <a :if={@poster_png} class="rm-download" href={@poster_png} download>
+            Download as image (PNG, 2560 by 1440)
+          </a>
+        </figure>
 
         <div class="rm-panels">
           <section
@@ -199,7 +400,7 @@
             aria-labelledby={"milestone-#{m.id}-title"}
           >
             <div class="rm-head-row">
-              <span class="rm-pill" data-state={roadmap_key(m.status)}>{m.status_label}</span>
+              <span class="rm-badge" data-state={roadmap_key(m.status)}>{m.status_label}</span>
               <span class="rm-eyebrow">{track_label(@roadmap, m.track)} · {m.range}</span>
             </div>
             <h2 id={"milestone-#{m.id}-title"}>{m.title}</h2>
@@ -238,12 +439,12 @@
               <h3>{c.name}</h3>
               <ul class="rm-items">
                 <li :for={i <- c.items} data-state={roadmap_key(i.state)}>
-                  <span class="rm-check" aria-hidden="true">
+                  <span class="rm-ring" data-state={roadmap_key(i.state)} aria-hidden="true">
                     <svg
                       viewBox="0 0 16 16"
                       fill="none"
                       stroke="currentColor"
-                      stroke-width="2.4"
+                      stroke-width="2.6"
                       stroke-linecap="round"
                       stroke-linejoin="round"
                     >
@@ -292,34 +493,47 @@
     (function () {
       var root = document.querySelector("[data-roadmap]");
       if (!root) return;
-      var buttons = Array.prototype.slice.call(root.querySelectorAll("[data-milestone-button]"));
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var controls = Array.prototype.slice.call(root.querySelectorAll("[data-milestone-button]"));
+      var timeline = Array.prototype.slice.call(root.querySelectorAll(".rm-node[data-milestone-button]"));
       var panels = Array.prototype.slice.call(root.querySelectorAll("[data-milestone-panel]"));
-      function show(id, moveFocus, remember) {
-        buttons.forEach(function (b) {
-          var on = b.getAttribute("data-milestone-button") === id;
-          b.setAttribute("aria-expanded", on ? "true" : "false");
-          if (on && moveFocus) b.focus();
+      function show(id, opts) {
+        controls.forEach(function (b) {
+          b.setAttribute("aria-expanded", b.getAttribute("data-milestone-button") === id ? "true" : "false");
         });
         panels.forEach(function (p) {
           p.hidden = p.getAttribute("data-milestone-panel") !== id;
         });
-        if (remember) {
+        if (opts && opts.remember) {
           try { history.replaceState(null, "", "#milestone-" + id); } catch (e) { /* the panel still shows */ }
         }
+        if (opts && opts.scroll) {
+          var panel = document.getElementById("milestone-" + id);
+          if (panel) panel.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+        }
+        if (opts && opts.focus) {
+          var b = controls.filter(function (c) { return c.getAttribute("data-milestone-button") === id; })[0];
+          if (b) b.focus();
+        }
       }
-      buttons.forEach(function (b, i) {
-        b.addEventListener("click", function () { show(b.getAttribute("data-milestone-button"), false, true); });
+      controls.forEach(function (b) {
+        b.addEventListener("click", function (e) {
+          e.preventDefault();
+          show(b.getAttribute("data-milestone-button"), { remember: true, scroll: true });
+        });
+      });
+      timeline.forEach(function (b, i) {
         b.addEventListener("keydown", function (e) {
-          var next = e.key === "ArrowRight" ? buttons[i + 1] : e.key === "ArrowLeft" ? buttons[i - 1] : null;
+          var next = e.key === "ArrowRight" ? timeline[i + 1] : e.key === "ArrowLeft" ? timeline[i - 1] : null;
           if (next) {
             e.preventDefault();
-            show(next.getAttribute("data-milestone-button"), true, true);
+            show(next.getAttribute("data-milestone-button"), { remember: true, focus: true });
           }
         });
       });
       var fromHash = (location.hash || "").replace("#milestone-", "");
-      var known = buttons.some(function (b) { return b.getAttribute("data-milestone-button") === fromHash; });
-      show(known ? fromHash : root.getAttribute("data-default"), false);
+      var known = panels.some(function (p) { return p.getAttribute("data-milestone-panel") === fromHash; });
+      show(known ? fromHash : root.getAttribute("data-default"), { scroll: false });
     })();
   </script>
 </Layouts.gaming>

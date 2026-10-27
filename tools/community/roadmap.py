@@ -272,13 +272,61 @@ def build_item(entry, d):
     fail('unknown source kind %r' % kind)
 
 
-def milestone_status(ms, items):
-    states = [it['state'] for it in items]
-    if states and all(s == VALIDATED for s in states):
-        return 'done'
-    if any(s in (VALIDATED, PROGRESS) for s in states):
-        return 'in progress'
-    return ms['idle_status']
+STAGES = ('release', 'done', 'current', 'next', 'later', 'parallel')
+STAGE_LABELS = {'done': 'Done', 'current': 'In progress', 'next': 'Next', 'later': 'Later', 'parallel': 'In parallel'}
+
+
+def stage_status(ms, bar_met):
+    """A milestone's status from its explicit `stage` in roadmap.json (the plan order), never from the item states.
+    `release` is the release milestone: reached when the bar is met, else a release candidate."""
+    stage = ms.get('stage')
+    if stage not in STAGES:
+        fail('milestone %r needs a stage: one of %s' % (ms['id'], ', '.join(STAGES)))
+    if stage == 'release':
+        return ('reached', 'Reached') if bar_met else ('release candidate', 'Release candidate, final verification')
+    return stage, STAGE_LABELS[stage]
+
+
+def working_on_text(milestones):
+    """The banner: the one current level-track milestone and the parallel track, read from the stage fields."""
+    level = [m for m in milestones if m['stage'] == 'current' and m['track'] == 'pve']
+    if len(level) > 1:
+        fail('more than one level-track milestone is current: %s' % ', '.join(m['id'] for m in level))
+    parallel = any(m['stage'] == 'parallel' for m in milestones)
+    text = ' and '.join(m['range'] for m in level)
+    if parallel:
+        text = (text + ', with PvP in parallel') if text else 'PvP in parallel'
+    return 'We are working on: %s.' % text if text else 'We are working on: nothing in progress.'
+
+
+def next_item(components):
+    """The first checklist item that is not validated yet, with its component: `{title, component}`, or None."""
+    for comp in components:
+        for it in comp['items']:
+            if it['state'] != VALIDATED:
+                return {'title': it['title'], 'component': comp['name']}
+    return None
+
+
+def poster_rows(components):
+    """One check row per checklist component for the poster: `{name, validated, total, state}`, where the state is
+    validated when every item is, in progress when any item is validated or in progress, else untested."""
+    rows = []
+    for comp in components:
+        items = comp['items']
+        validated = sum(1 for it in items if it['state'] == VALIDATED)
+        started = any(it['state'] in (VALIDATED, PROGRESS) for it in items)
+        state = VALIDATED if items and validated == len(items) else PROGRESS if started else UNTESTED
+        rows.append({'name': comp['name'], 'validated': validated, 'total': len(items), 'state': state})
+    return rows
+
+
+def highlights(components, names, limit=3):
+    """Up to `limit` validated items of the named components, in order: the accomplishments a card teases."""
+    by_name = {comp['name']: comp for comp in components}
+    out = [it['title'] for name in names if name in by_name
+           for it in by_name[name]['items'] if it['state'] == VALIDATED]
+    return out[:limit]
 
 
 def build(source, d, preview=False):
@@ -301,36 +349,36 @@ def build(source, d, preview=False):
             components.append({'name': comp['name'], 'items': items})
         progress = {s: sum(1 for it in all_items if it['state'] == s) for s in STATES}
         progress['total'] = len(all_items)
+        status, label = stage_status(ms, bar_met)
         if ms['id'] == source['release_milestone']:
-            status = 'reached' if bar_met else 'release candidate'
             reached_on = release_date(d) if bar_met else None
-            label = 'Reached' if bar_met else 'Release candidate, final verification'
         else:
-            status = milestone_status(ms, all_items)
-            reached_on = max((it.get('validated_on') or '' for it in all_items), default='') if status == 'done' else None
-            reached_on = reached_on or None
-            label = {'done': 'Done', 'in progress': 'In progress', 'next': 'Next', 'later': 'Later'}.get(status, status)
-            if status not in ('done', 'in progress'):
-                label = {'next': 'Next', 'later': 'Later'}[ms['idle_status']]
+            reached_on = None
+            if ms['stage'] == 'done':
+                reached_on = max((it.get('validated_on') or '' for it in all_items), default='') or None
         out = {
-            'id': ms['id'], 'track': ms['track'], 'title': ms['title'], 'range': ms['range'],
+            'id': ms['id'], 'track': ms['track'], 'stage': ms['stage'], 'title': ms['title'], 'range': ms['range'],
             'status': status, 'status_label': label, 'reached_on': reached_on,
             'summary': ms['summary'], 'covers': ms['covers'], 'how_tested': ms['how_tested'],
             'challenges': ms.get('challenges', []), 'progress': progress, 'components': components,
         }
+        out['next'] = next_item(components)
+        out['highlights'] = highlights(components, ms.get('teaser_components', []))
+        out['poster'] = poster_rows(components)
         if ms['id'] == source['release_milestone']:
             out['facts'] = d.facts()
             out['accomplishments_note'] = ms.get('accomplishments_note', '')
         milestones.append(out)
-    focus = [m['id'] for m in milestones if m['status'] in ('in progress', 'release candidate', 'reached') and m['track'] == 'pve'][:3]
-    focus += [m['id'] for m in milestones if m['status'] == 'in progress' and m['track'] == 'pvp']
+    focus = [m['id'] for m in milestones if m['stage'] in ('current', 'parallel')]
+    release = next(m for m in milestones if m['id'] == source['release_milestone'])
     return {
         'schema': SCHEMA,
         'generated_by': 'tools/community/roadmap.py',
         'preview': preview,
         'release': {'milestone': source['release_milestone'], 'bar_met': bar_met, 'parts': parts,
-                    'label': 'Reached' if bar_met else 'Release candidate, final verification',
+                    'status': release['status'], 'label': release['status_label'],
                     'reached_on': release_date(d) if bar_met else None},
+        'working_on': working_on_text(milestones),
         'validated_through': validated_through(milestones, source),
         'tracks': source['tracks'],
         'focus': focus,

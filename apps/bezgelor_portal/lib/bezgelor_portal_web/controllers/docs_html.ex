@@ -132,11 +132,29 @@ defmodule BezgelorPortalWeb.DocsHTML do
   @doc "The label of a track (\"Levels and content\")."
   def track_label(%{tracks: tracks}, key), do: Map.fetch!(tracks, String.to_existing_atom(key))
 
-  @doc "The titles of the milestones in focus, joined for the page's lead line."
-  def focus_names(%{focus: focus, milestones: milestones}) do
-    titles = for id <- focus, m <- milestones, m.id == id, do: m.title
-    Enum.join(titles, ", ")
-  end
+  @doc "The level-track milestones, in order (the poster's columns)."
+  def pve_milestones(%{milestones: milestones}), do: Enum.filter(milestones, &(&1.track == "pve"))
+
+  @doc "The parallel-track milestones, in order (the poster's lane)."
+  def pvp_milestones(%{milestones: milestones}), do: Enum.filter(milestones, &(&1.track == "pvp"))
+
+  @doc "The stage word of the poster's axis: Done, Now, Next, Later, In parallel, or the release state."
+  def stage_band(%{stage: "release", status: "reached"}), do: "Done"
+  def stage_band(%{stage: "release"}), do: "Release candidate"
+  def stage_band(%{stage: "done"}), do: "Done"
+  def stage_band(%{stage: "current"}), do: "Now"
+  def stage_band(%{stage: "next"}), do: "Next"
+  def stage_band(%{stage: "parallel"}), do: "In parallel"
+  def stage_band(%{stage: "later"}), do: "Later"
+
+  @doc "The width of a poster column, relative to the others: the current stage is wider."
+  def column_weight(%{stage: "current"}), do: "1.5"
+  def column_weight(_milestone), do: "1"
+
+  @doc "The extra class of a poster column: the current stage, or the release trophy."
+  def column_class(%{stage: "current"}, _release_id), do: "rm-col-current"
+  def column_class(%{id: id}, id), do: "rm-col-trophy"
+  def column_class(_milestone, _release_id), do: nil
 
   @doc "The share of a milestone's checklist that is validated, as a whole number."
   def percent(%{validated: _, total: 0}), do: 0

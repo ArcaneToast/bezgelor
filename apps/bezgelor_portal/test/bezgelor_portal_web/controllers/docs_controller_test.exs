@@ -156,6 +156,9 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert html =~ "Validated through"
     assert html =~ "How we test"
     assert html =~ "Races are covered in levels 1 to 15"
+    assert html =~ "Roadmap at a glance"
+    assert html =~ state.working_on
+    assert html =~ ~s(class="rm-col rm-col-current")
     assert html =~ ~s(aria-controls="milestone-1-15")
     assert html =~ ~s(aria-expanded="false")
 

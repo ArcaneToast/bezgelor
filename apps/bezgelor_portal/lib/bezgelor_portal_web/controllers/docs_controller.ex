@@ -58,7 +58,8 @@ defmodule BezgelorPortalWeb.DocsController do
       ],
       intro: intro,
       rest: rest,
-      roadmap: CommunityDocs.roadmap()
+      roadmap: CommunityDocs.roadmap(),
+      poster_png: poster_png_url()
     )
   end
 
@@ -102,6 +103,13 @@ defmodule BezgelorPortalWeb.DocsController do
       trail: trail,
       series: series
     )
+  end
+
+  # The poster image is a build artefact (tools/community/roadmap_poster.py writes it into priv/static): the
+  # download link is offered only when the file is there.
+  defp poster_png_url do
+    if File.exists?(Application.app_dir(:bezgelor_portal, "priv/static/roadmap-poster.png")),
+      do: "/roadmap-poster.png"
   end
 
   defp not_found(conn) do

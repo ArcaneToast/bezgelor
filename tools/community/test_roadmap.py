@@ -53,16 +53,42 @@ class ItemTests(unittest.TestCase):
         self.assertEqual(full['validated_on'], '2026-10-26')
 
 
-class MilestoneStatusTests(unittest.TestCase):
-    def test_done_only_when_every_item_is_validated(self):
-        ms = {'idle_status': 'next'}
-        self.assertEqual(rm.milestone_status(ms, [rm.item('a', rm.VALIDATED)]), 'done')
-        self.assertEqual(
-            rm.milestone_status(ms, [rm.item('a', rm.VALIDATED), rm.item('b', rm.UNTESTED)]), 'in progress')
+class StageTests(unittest.TestCase):
+    def test_status_comes_from_the_stage_not_the_items(self):
+        ms = {'id': 'x', 'stage': 'current'}
+        self.assertEqual(rm.stage_status(ms, False), ('current', 'In progress'))
+        self.assertEqual(rm.stage_status({'id': 'x', 'stage': 'parallel'}, False), ('parallel', 'In parallel'))
 
-    def test_idle_milestones_keep_their_order_status(self):
-        ms = {'idle_status': 'later'}
-        self.assertEqual(rm.milestone_status(ms, [rm.item('a', rm.UNTESTED)]), 'later')
+    def test_release_is_reached_only_when_the_bar_is_met(self):
+        ms = {'id': '1-15', 'stage': 'release'}
+        self.assertEqual(rm.stage_status(ms, False), ('release candidate', 'Release candidate, final verification'))
+        self.assertEqual(rm.stage_status(ms, True), ('reached', 'Reached'))
+
+    def test_unknown_stage_fails(self):
+        with self.assertRaises(rm.RoadmapError):
+            rm.stage_status({'id': 'x', 'stage': 'soon'}, False)
+
+    def test_banner_lists_only_the_current_level_milestone_and_the_parallel_track(self):
+        milestones = [
+            {'id': '1-15', 'track': 'pve', 'stage': 'release', 'range': 'Levels 1 to 15'},
+            {'id': '16-30', 'track': 'pve', 'stage': 'current', 'range': 'Levels 16 to 30'},
+            {'id': '31-50', 'track': 'pve', 'stage': 'next', 'range': 'Levels 31 to 50'},
+            {'id': 'pvp-matches', 'track': 'pvp', 'stage': 'parallel', 'range': 'PvP, in parallel'},
+        ]
+        self.assertEqual(rm.working_on_text(milestones), 'We are working on: Levels 16 to 30, with PvP in parallel.')
+
+    def test_two_current_level_milestones_fail(self):
+        milestones = [
+            {'id': 'a', 'track': 'pve', 'stage': 'current', 'range': 'Levels 16 to 30'},
+            {'id': 'b', 'track': 'pve', 'stage': 'current', 'range': 'Levels 31 to 50'},
+        ]
+        with self.assertRaises(rm.RoadmapError):
+            rm.working_on_text(milestones)
+
+    def test_the_committed_source_has_one_current_level_milestone(self):
+        source = rm.load_source()
+        current = [m['id'] for m in source['milestones'] if m['track'] == 'pve' and m['stage'] == 'current']
+        self.assertEqual(len(current), 1, current)
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -91,7 +117,8 @@ class CommittedSourceTests(unittest.TestCase):
     def test_the_committed_state_is_current(self):
         d = rm.Derive()
         state = rm.build(rm.load_source(), d)
-        self.assertEqual(rm.render(state), open(rm.OUT, encoding='utf8').read())
+        with open(rm.OUT, encoding='utf8') as f:
+            self.assertEqual(rm.render(state), f.read())
 
     def test_the_committed_release_is_not_reached_while_the_bar_is_open(self):
         state = rm.build(rm.load_source(), rm.Derive())
