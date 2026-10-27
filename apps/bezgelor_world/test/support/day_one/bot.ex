@@ -4084,6 +4084,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     Process.put(:day_one_fight_out_at, now_ms())
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
     Process.put(:day_one_fight_presses, 0)
+    Process.put(:day_one_fight_chases, 0)
     Process.delete(:day_one_press)
     s = trace(s, fight_edge_line("fight start", s, c0))
     s = fight_loop(s, guid, started + fight_budget(s), 0, until)
@@ -4212,7 +4213,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     # Out of reach the bot is still closing on the target (a chase; the walk to it is not a fight that
     # did nothing): the clock stands still, and the fight's own budget bounds the chase.
-    with false <- press_ready?(s.position, c.entity.position),
+    with false <- press_ready?(s.position, c.entity.position, press_reach(s)),
          {health, _} <- Process.get(:day_one_fight_hp) do
       Process.put(:day_one_fight_hp, {health, now})
     end
@@ -4432,10 +4433,14 @@ defmodule BezgelorWorld.DayOne.Bot do
 
       true ->
         target = c.entity.position
-        # Only move when the target got away (moving cancels a Stationary, 0x40, cast).
+        reach = press_reach(s)
+        stand = stand_of(reach)
+
+        # Only move when the target got away (moving cancels a Stationary, 0x40, cast): from beyond
+        # the stand distance, and not for a ranged press already within its range.
         s =
-          if Knowledge.distance(s.position, target) > 4.5,
-            do: move_to(s, near(target, s.position, 2.5), target),
+          if Knowledge.distance(s.position, target) > max(4.5, stand + 1.0),
+            do: chase(s, guid, target, stand),
             else: s
 
         # The walk takes seconds, and a patrolling target keeps moving meanwhile: the press is judged
@@ -4443,7 +4448,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         # 105 m off at its fight's start, pressed at from where it had walked away).
         target = creature_position(s, guid, target)
 
-        if press_ready?(s.position, target) do
+        if press_ready?(s.position, target, reach) do
           s = if v2?(s), do: face_target(s, target), else: s
           mark = s.pkt_seq
           seq = s.seq
@@ -4460,10 +4465,55 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # One walk toward a fight's target, to `stand` m from where it stands now. The first
+  # @chase_trace_max walks of a fight are traced: the distance to the target, and how far the walk
+  # took the bot in how long (a chase that closes too slowly shows here).
+  @chase_trace_max 10
+
+  defp chase(s, guid, target, stand) do
+    before = s.position
+    started = now_ms()
+    s = move_to(s, near(target, s.position, stand), target)
+    n = Process.get(:day_one_fight_chases, 0)
+    Process.put(:day_one_fight_chases, n + 1)
+
+    if n < @chase_trace_max do
+      trace(
+        s,
+        "fight chase #{n + 1} at #{guid}: target #{inspect(round_pos(target))}, #{round1(Knowledge.distance(before, target))} m off; " <>
+          "walked #{round1(Knowledge.distance(before, s.position))} m in #{now_ms() - started} ms; we at #{inspect(round_pos(s.position))}"
+      )
+    else
+      s
+    end
+  end
+
   @doc false
   # Whether a fight's target is near enough for a press to reach it: a press at a target out of reach
   # is a press that cannot hit (the server refuses or hits nothing), so the bot chases instead.
-  def press_ready?(from, target), do: Knowledge.distance(from, target) <= @fight_reach
+  def press_ready?(from, target, reach \\ @fight_reach), do: Knowledge.distance(from, target) <= reach
+
+  @doc false
+  # The reach of the fight's presses: the longest range of the class's damage abilities (a ranged
+  # class presses from inside its range, as a player does), never less than the melee reach.
+  def press_reach_of(ranges), do: Enum.max([@fight_reach | ranges])
+
+  @doc false
+  # Where to stand to press from: a ranged ability from 5 m inside its range (`spell_reach/1`'s rule),
+  # a melee one beside the target.
+  def stand_of(reach) when reach > 7.5, do: reach - 5.0
+  def stand_of(_reach), do: 2.5
+
+  # The longest range among the damage abilities slotted now (see `press_reach_of/1`).
+  defp press_reach(s) do
+    ranges =
+      for {i, :damage} <- slotted(s),
+          {:ok, spell4} <- [BezgelorData.Store.get_spell4_for_tier(Enum.at(s.abilities, i), 1)],
+          is_number(Map.get(spell4, :max_range)),
+          do: spell4.max_range / 1
+
+    press_reach_of(ranges)
+  end
 
   # Where the fight's target stands now in the bot's record (it moves while the bot walks), else `default`.
   defp creature_position(s, guid, default) do

@@ -181,3 +181,27 @@ defmodule BezgelorWorld.DayOne.PressReachTest do
     refute Bot.press_ready?({0.0, 0.0, 0.0}, {0.0, 0.0, 107.0})
   end
 end
+
+defmodule BezgelorWorld.DayOne.RangedPressTest do
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.DayOne.Bot
+
+  # A ranged class presses from inside its spells' range (4987: a spellslinger's ranged damage
+  # abilities reach about 30 m, and the bot pressed only within 5 m).
+  test "the press reach is the longest damage range, and never under the melee reach" do
+    assert Bot.press_reach_of([]) == 5.0
+    assert Bot.press_reach_of([3.0]) == 5.0
+    assert Bot.press_reach_of([8.0, 30.0]) == 30.0
+  end
+
+  test "a melee ability stands beside the target, a ranged one 5 m inside its range" do
+    assert Bot.stand_of(5.0) == 2.5
+    assert Bot.stand_of(30.0) == 25.0
+  end
+
+  test "a ranged target 25 m off is pressed when the press reach is 30 m" do
+    assert Bot.press_ready?({0.0, 0.0, 0.0}, {0.0, 0.0, 25.0}, 30.0)
+    refute Bot.press_ready?({0.0, 0.0, 0.0}, {0.0, 0.0, 31.0}, 30.0)
+  end
+end
