@@ -15,7 +15,7 @@ and the [deployment notes](../../deploy/README.md), which have more detail.
 
 * **Your own WildStar client**, the final live build (16042). Bezgelor ships no client files and no game data.
 * **Erlang 28 and Elixir 1.19.** The exact versions are pinned in `mise.toml`; `mise install` sets them up.
-* **PostgreSQL 14 or newer.** `docker compose up -d` starts one on port 5433; any other works through the
+* **PostgreSQL 16.** (14 or newer may work; 16 is what the compose file and the deploy tooling use.) `docker compose up -d` starts one on port 5433; any other works through the
   `POSTGRES_*` settings below.
 * **Python 3.8 or newer**, standard library only, for the extractors.
 * **Memory:** the whole server uses about 1.8 GB idle with the open-world zones started; players and dungeon

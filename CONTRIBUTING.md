@@ -6,7 +6,7 @@ the original game behaved and code are all welcome.
 
 ## Report a bug
 
-* **In the game:** type `!bug` in chat and answer the questions, or use the client's own "Report a Bug"
+* **In the game:** type `/c bug` in chat and answer the questions, or use the client's own "Report a Bug"
   window. The report reaches the developers with some context about your character and what you were doing.
 * **On GitHub:** open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did, what you
   expected and what happened. Say which character, zone or quest if you can.

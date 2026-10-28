@@ -63,8 +63,8 @@ scripts/test_all.sh --no-db         # skip the :database tests
 scripts/test_all.sh --no-client-data   # only the :no_client_data tests, as in a clone without client tables
 scripts/test_all.sh --only protocol,world
 cd apps/bezgelor_world && mix test  # one app
-mix test apps/bezgelor_core/test/spell_test.exs        # one file, from the repository root
-mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:170   # one test
+mix test apps/bezgelor_core/test/telegraph_test.exs     # one file, from the repository root
+mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:174   # one test
 ```
 
 * **Database tests** (`use BezgelorDb.DataCase`, tag `:database`) run when PostgreSQL answers.
