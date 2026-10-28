@@ -868,6 +868,17 @@ assert_contains "provision dry run previews the instance" "$out" "ufw allow 2311
 assert_not_contains "provision dry run changes nothing" "$out" "provision: run as root"
 assert_fails "provision rejects unknown arguments" bash "$repo/deploy/provision.sh" --bogus
 
+section "build-release.sh compiles the game data before mix release"
+# The release ships priv/compiled only when the compile step runs before mix copies priv/ into it.
+build_sh="$repo/deploy/build-release.sh"
+step_line="$(grep -n 'mix bezgelor_data.compile' "$build_sh" | head -n1 | cut -d: -f1)"
+release_line="$(grep -n '^mix release bezgelor' "$build_sh" | head -n1 | cut -d: -f1)"
+if [ -n "$step_line" ] && [ -n "$release_line" ] && [ "$step_line" -lt "$release_line" ]; then ok; else
+  fail "compile step (line '$step_line') must come before mix release (line '$release_line')"
+fi
+assert_eq "the compile step runs in the data app" 1 "$(grep -c '^(cd apps/bezgelor_data && mix bezgelor_data.compile)$' "$build_sh")"
+[ -f "$repo/apps/bezgelor_data/lib/mix/tasks/bezgelor_data.compile.ex" ] && ok || fail "the bezgelor_data.compile task is missing"
+
 echo
 if [ "$failures" -eq 0 ]; then
   echo "deploy tests: $checks checks, all passed"

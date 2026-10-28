@@ -52,6 +52,10 @@ else
     mix assets.deploy
   )
 fi
+# The compiled game data (priv/compiled of bezgelor_data, with a manifest of the source digests) goes
+# into the release, so the server reads it and never writes into the read-only release
+# (docs/deploy/README.md, "Game data"). Before mix release, which copies priv/.
+(cd apps/bezgelor_data && mix bezgelor_data.compile)
 mix release bezgelor --overwrite
 
 version="$(sed -n 's/^ *version: "\(.*\)",$/\1/p' mix.exs | head -n1)"

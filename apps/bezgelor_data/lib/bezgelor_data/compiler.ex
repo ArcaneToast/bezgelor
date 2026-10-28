@@ -1,183 +1,288 @@
 defmodule BezgelorData.Compiler do
   @moduledoc """
-  Compiles JSON data files to ETF (Erlang Term Format) for faster loading.
+  The compiled game data: the large JSON tables, compiled to Erlang term format (ETF) so the server
+  loads them faster.
 
-  JSON files in the extracted data directory (see `BezgelorData.DataDir`) or
-  priv/data/ are the source of truth and kept outside git (the extracted ones)
-  or in it (the designed ones). ETF files in the cache directory are generated on
-  first load and gitignored.
+  ## The contract
 
-  Compilation strategy:
-  - Compare mtimes of JSON source and ETF output
-  - If ETF is missing or stale, recompile from JSON
-  - Use :erlang.term_to_binary with compression for ETF output
+  The compiled files live in one directory (`compiled_dir/0`, see `BezgelorData.DataDir.cache_dir/0`),
+  next to a `manifest.json` that records the SHA-256 of the source each file was compiled from. A file
+  is used only when the manifest lists it. The source is the file the runtime resolves
+  (`BezgelorData.DataDir.resolve/1`), so the manifest is what decides whether compiled data is
+  current, never the mtimes (those do not survive a release).
+
+  `ensure!/2`, run by `BezgelorData.Store` at start, applies these rules:
+
+    * every present source has a manifest entry with its digest and an ETF file: nothing to do;
+    * otherwise (absent or stale) and the directory is writable: compile into it;
+    * otherwise (absent or stale) and the directory is not writable: raise, naming the directory,
+      what is wrong and the fix. A stale file is never used silently.
+
+  The release build runs `mix bezgelor_data.compile` (`deploy/build-release.sh`), which writes the
+  files into the app's `priv/compiled` from the committed sources, so a release ships them and the
+  server only reads them. In development and tests the directory is the checkout's `priv/compiled`
+  (or `extracted/.cache` beside extracted client data, or `BEZGELOR_COMPILED_DIR`), and the first start
+  compiles into it.
   """
 
   require Logger
 
   alias BezgelorData.DataDir
 
+  @manifest "manifest.json"
+  @format 1
+
+  # JSON source file, the key its table is read under, and the compiled file that holds it.
   @data_files [
     {"creatures.json", "creatures", "creatures.etf"},
     {"zones.json", "zones", "zones.etf"},
     {"spells.json", "spells", "spells.etf"},
     {"items.json", "items", "items.etf"},
-    {"texts.json", "texts", "texts.etf"}
+    {"texts.json", "texts", "texts.etf"},
+    {"npc_vendors.json", "npc_vendors", "npc_vendors.etf"}
   ]
 
+  defmodule Error do
+    @moduledoc "Raised when the compiled game data is missing or stale and cannot be (re)written."
+    defexception [:message]
+  end
+
+  @typedoc "Maps a source file name (`creatures.json`) to its path, or `nil` when it is absent."
+  @type source :: (String.t() -> String.t() | nil)
+
+  @doc "The directory of the compiled files (`BezgelorData.DataDir.cache_dir/0`)."
+  @spec compiled_dir() :: String.t()
+  def compiled_dir, do: DataDir.cache_dir()
+
+  @doc "The source a running server reads: extracted data when present, else the committed data."
+  @spec runtime_source(String.t()) :: String.t() | nil
+  def runtime_source(name), do: existing(DataDir.resolve(name))
+
+  @doc "The committed data only (`priv/data`), which is what the release build compiles."
+  @spec designed_source(String.t()) :: String.t() | nil
+  def designed_source(name), do: existing(Path.join(DataDir.designed(), name))
+
   @doc """
-  Compile all JSON files to ETF if needed.
-  Returns :ok if all files are up to date or compiled successfully.
+  `:current` when every present source is compiled into `dir` with a matching digest, else
+  `{:outdated, reasons}` where each reason is `{:absent | :stale, etf_file}`.
   """
-  @spec compile_all() :: :ok | {:error, term()}
-  def compile_all do
-    compiled_dir = compiled_directory()
+  @spec status(String.t(), source()) :: :current | {:outdated, [{:absent | :stale, String.t()}]}
+  def status(dir \\ compiled_dir(), source \\ &runtime_source/1) do
+    manifest = read_manifest(dir)
 
-    # Ensure compiled directory exists
-    File.mkdir_p!(compiled_dir)
+    reasons =
+      for {json, _key, etf} <- @data_files,
+          path <- [source.(json)],
+          path != nil,
+          reason = problem(manifest, dir, etf, path),
+          reason != nil,
+          do: {reason, etf}
 
-    results =
-      for {json_file, _key, etf_file} <- @data_files do
-        json_path = DataDir.resolve(json_file)
-        etf_path = Path.join(compiled_dir, etf_file)
-        compile_if_stale(json_path, etf_path)
-      end
-
-    case Enum.find(results, &match?({:error, _}, &1)) do
-      nil -> :ok
-      error -> error
-    end
+    if reasons == [], do: :current, else: {:outdated, reasons}
   end
 
   @doc """
-  Compile a single JSON file to ETF if the ETF is missing or stale.
+  Makes sure the compiled data in `dir` is current, compiling into `dir` when it is absent or stale and
+  `dir` is writable. Returns `:ok`, or raises `BezgelorData.Compiler.Error` when that cannot be done.
   """
-  @spec compile_if_stale(String.t(), String.t()) :: :ok | {:error, term()}
-  def compile_if_stale(json_path, etf_path) do
-    if needs_recompile?(json_path, etf_path) do
-      compile(json_path, etf_path)
-    else
-      :ok
-    end
-  end
+  @spec ensure!(String.t(), source()) :: :ok
+  def ensure!(dir \\ compiled_dir(), source \\ &runtime_source/1) do
+    case status(dir, source) do
+      :current ->
+        Logger.debug("Compiled game data in #{dir} is current")
+        :ok
 
-  @doc """
-  Check if ETF needs to be recompiled from JSON.
-  Returns true if ETF is missing or older than JSON.
-  """
-  @spec needs_recompile?(String.t(), String.t()) :: boolean()
-  def needs_recompile?(json_path, etf_path) do
-    case {File.stat(json_path), File.stat(etf_path)} do
-      {{:ok, json_stat}, {:ok, etf_stat}} ->
-        json_stat.mtime > etf_stat.mtime
-
-      {{:ok, _json_stat}, {:error, :enoent}} ->
-        true
-
-      _ ->
-        # JSON missing or other error - don't try to compile
-        false
-    end
-  end
-
-  @doc """
-  Compile a JSON file to ETF format.
-  """
-  @spec compile(String.t(), String.t()) :: :ok | {:error, term()}
-  def compile(json_path, etf_path) do
-    Logger.info("Compiling #{Path.basename(json_path)} -> #{Path.basename(etf_path)}")
-
-    with {:ok, json_content} <- File.read(json_path),
-         {:ok, data} <- Jason.decode(json_content, keys: :atoms) do
-      # Convert to ETF with compression
-      etf_content = :erlang.term_to_binary(data, [:compressed])
-
-      case File.write(etf_path, etf_content) do
-        :ok ->
-          Logger.debug("Compiled #{byte_size(json_content)} bytes JSON -> #{byte_size(etf_content)} bytes ETF")
+      {:outdated, reasons} ->
+        if writable?(dir) do
+          Logger.info("Compiling game data into #{dir} (#{describe(reasons)})")
+          build!(dir, source)
           :ok
-
-        {:error, reason} ->
-          {:error, {:write_failed, etf_path, reason}}
-      end
-    else
-      {:error, :enoent} ->
-        {:error, {:file_not_found, json_path}}
-
-      {:error, %Jason.DecodeError{} = error} ->
-        {:error, {:json_decode_error, json_path, error}}
-
-      {:error, reason} ->
-        {:error, {:read_failed, json_path, reason}}
+        else
+          raise Error, message: not_writable_message(dir, reasons)
+        end
     end
   end
 
   @doc """
-  Load data from ETF file, falling back to JSON if ETF is unavailable.
-  Compiles ETF on the fly if JSON is available but ETF is not.
+  Compiles every present source into `dir`, overwriting what is there, and writes the manifest last.
+  Raises when a source cannot be read or decoded. Returns the compiled file names.
   """
-  @spec load_data(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
-  def load_data(json_file, key) do
-    compiled_dir = compiled_directory()
+  @spec build!(String.t(), source()) :: [String.t()]
+  def build!(dir \\ compiled_dir(), source \\ &runtime_source/1) do
+    File.mkdir_p!(dir)
+    # Without a manifest nothing is current, so a build that dies half way is never used.
+    File.rm(Path.join(dir, @manifest))
 
+    entries =
+      for {json, _key, etf} <- @data_files, path <- [source.(json)], path != nil do
+        {etf, %{"source" => json, "sha256" => compile_file!(path, Path.join(dir, etf))}}
+      end
+
+    manifest = %{
+      "format" => @format,
+      "built" => DateTime.to_iso8601(DateTime.utc_now()),
+      "files" => Map.new(entries)
+    }
+
+    write_atomic!(Path.join(dir, @manifest), Jason.encode!(manifest, pretty: true))
+    Enum.map(entries, &elem(&1, 0))
+  end
+
+  @doc """
+  Whether files can be created in `dir` (created when missing). False on a read-only file system, a
+  directory owned by someone else, or anything else that refuses a write.
+  """
+  @spec writable?(String.t()) :: boolean()
+  def writable?(dir) do
+    with :ok <- File.mkdir_p(dir) do
+      probe = Path.join(dir, ".write-probe-#{System.unique_integer([:positive])}")
+
+      case File.write(probe, "") do
+        :ok ->
+          File.rm(probe)
+          true
+
+        {:error, _} ->
+          false
+      end
+    else
+      _ -> false
+    end
+  end
+
+  @doc """
+  Loads one table from its compiled file when the manifest lists it, else from the JSON source. A
+  compiled file that fails to read falls back to the JSON with a warning.
+  """
+  @spec load_data(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
+  def load_data(json_file, key) do
+    dir = compiled_dir()
     etf_file = String.replace_suffix(json_file, ".json", ".etf")
     json_path = DataDir.resolve(json_file)
-    etf_path = Path.join(compiled_dir, etf_file)
 
-    # Ensure compiled directory exists
-    File.mkdir_p!(compiled_dir)
+    if compiled?(dir, etf_file) do
+      case load_etf(Path.join(dir, etf_file), key) do
+        {:ok, data} ->
+          {:ok, data}
 
-    # Compile if needed
-    case compile_if_stale(json_path, etf_path) do
-      :ok -> :ok
-      {:error, _} = error -> Logger.warning("Compilation failed: #{inspect(error)}")
-    end
+        {:error, reason} ->
+          Logger.warning(
+            "Compiled #{etf_file} is unreadable (#{inspect(reason)}), reading #{json_file}"
+          )
 
-    # Try loading ETF first, fall back to JSON
-    case load_etf(etf_path, key) do
-      {:ok, data} ->
-        {:ok, data}
-
-      {:error, _} ->
-        Logger.debug("Falling back to JSON: #{json_file}")
-        load_json(json_path, key)
+          load_json(json_path, key)
+      end
+    else
+      load_json(json_path, key)
     end
   end
 
-  @doc """
-  Load data from ETF file.
-  """
-  @spec load_etf(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @doc "Load data from an ETF file."
+  @spec load_etf(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
   def load_etf(etf_path, key) do
     with {:ok, content} <- File.read(etf_path),
          {:ok, data} <- safe_binary_to_term(content) do
-      items = Map.get(data, String.to_atom(key), [])
-      {:ok, items}
+      {:ok, Map.get(data, String.to_atom(key), [])}
     end
   end
 
-  @doc """
-  Load data from JSON file.
-  """
-  @spec load_json(String.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @doc "Load data from a JSON file."
+  @spec load_json(String.t(), String.t()) :: {:ok, term()} | {:error, term()}
   def load_json(json_path, key) do
     with {:ok, content} <- File.read(json_path),
          {:ok, data} <- Jason.decode(content, keys: :atoms) do
-      items = Map.get(data, String.to_atom(key), [])
-      {:ok, items}
+      {:ok, Map.get(data, String.to_atom(key), [])}
     end
   end
 
-  # Safely convert binary to term, catching any errors
+  # Private
+
+  defp problem(manifest, dir, etf, path) do
+    entry = manifest && Map.get(manifest, etf)
+
+    cond do
+      entry == nil or not File.regular?(Path.join(dir, etf)) -> :absent
+      Map.get(entry, "sha256") != digest_file(path) -> :stale
+      true -> nil
+    end
+  end
+
+  defp compiled?(dir, etf_file) do
+    case read_manifest(dir) do
+      %{^etf_file => _} -> File.regular?(Path.join(dir, etf_file))
+      _ -> false
+    end
+  end
+
+  # The manifest's "files" map, or nil when there is no manifest or it is not this format.
+  defp read_manifest(dir) do
+    with {:ok, content} <- File.read(Path.join(dir, @manifest)),
+         {:ok, %{"format" => @format, "files" => files}} when is_map(files) <-
+           Jason.decode(content) do
+      files
+    else
+      _ -> nil
+    end
+  end
+
+  # Reads the source once: the digest is of the bytes that were compiled.
+  defp compile_file!(json_path, etf_path) do
+    Logger.info("Compiling #{Path.basename(json_path)} -> #{Path.basename(etf_path)}")
+
+    content =
+      case File.read(json_path) do
+        {:ok, content} ->
+          content
+
+        {:error, reason} ->
+          raise Error, message: "cannot read #{json_path}: #{:file.format_error(reason)}"
+      end
+
+    data =
+      case Jason.decode(content, keys: :atoms) do
+        {:ok, data} ->
+          data
+
+        {:error, error} ->
+          raise Error, message: "#{json_path} is not valid JSON: #{Exception.message(error)}"
+      end
+
+    write_atomic!(etf_path, :erlang.term_to_binary(data, [:compressed]))
+    digest(content)
+  end
+
+  defp digest_file(path), do: path |> File.read!() |> digest()
+
+  defp digest(content), do: :crypto.hash(:sha256, content) |> Base.encode16(case: :lower)
+
+  defp write_atomic!(path, content) do
+    tmp = path <> ".tmp"
+    File.write!(tmp, content)
+    File.rename!(tmp, path)
+  end
+
+  defp existing(path) do
+    if File.regular?(path), do: path
+  end
+
+  defp describe(reasons) do
+    Enum.map_join(reasons, ", ", fn {reason, etf} -> "#{etf} #{reason}" end)
+  end
+
+  defp not_writable_message(dir, reasons) do
+    """
+    The compiled game data in #{dir} is out of date (#{describe(reasons)}), and #{dir} is not writable, \
+    so the server cannot compile it.
+
+    Fix: build the release with deploy/build-release.sh, which compiles the data into the release. \
+    Or set BEZGELOR_COMPILED_DIR to a writable directory (on the server: /var/lib/bezgelor/<instance>/compiled), \
+    then restart the service; the first start compiles into it.\
+    """
+  end
+
   defp safe_binary_to_term(binary) do
-    try do
-      {:ok, :erlang.binary_to_term(binary)}
-    rescue
-      ArgumentError -> {:error, :invalid_etf}
-    end
-  end
-
-  defp compiled_directory do
-    DataDir.cache_dir()
+    {:ok, :erlang.binary_to_term(binary)}
+  rescue
+    ArgumentError -> {:error, :invalid_etf}
   end
 end

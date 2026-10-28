@@ -75,11 +75,19 @@ defmodule BezgelorData.DataDir do
   def core_extracted, do: @core_extracted
 
   @doc """
-  The directory of the generated ETF cache. It lives beside the extracted data
-  when that is used, and in the app's `priv/compiled` otherwise.
+  The directory of the generated ETF cache (`BezgelorData.Compiler`). `BEZGELOR_COMPILED_DIR`
+  names it outright; else it lives beside the extracted data when that is used, and in the app's
+  `priv/compiled` otherwise (where the release build puts it).
   """
   @spec cache_dir() :: String.t()
   def cache_dir do
+    case String.trim(System.get_env("BEZGELOR_COMPILED_DIR", "")) do
+      "" -> default_cache_dir()
+      dir -> dir
+    end
+  end
+
+  defp default_cache_dir do
     if File.exists?(Path.join(extracted(), "creatures.json")) do
       Path.join(extracted(), ".cache")
     else

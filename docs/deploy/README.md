@@ -203,7 +203,8 @@ What happens:
    kept between deploys, so only what changed compiles again), installs Erlang and Elixir with mise if
    needed (the first time takes a while: Erlang is compiled), and runs
    [`deploy/build-release.sh`](../../deploy/build-release.sh) at low priority: prod dependencies, the portal's
-   minified and digested assets, and the release. The release is unpacked into
+   minified and digested assets, the game data compiled into the release (`mix bezgelor_data.compile`), and the
+   release. The release is unpacked into
    `/opt/bezgelor/<i>/releases/<id>`, and its tarball is kept in `/var/lib/bezbuild/tarballs` so another instance
    can install it (`bezgelor-release --instance <other> install <id>`) without a second build. The build's output is
    kept in `/var/lib/bezbuild/build-<id>.log`.
@@ -260,6 +261,16 @@ rsync -a --chown=bezgelor:bezgelor <your data dir>/ root@<server>:/var/lib/bezge
 rsync -a --chown=bezgelor:bezgelor <your terrain dir>/ root@<server>:/var/lib/bezgelor/production/terrain/
 ssh root@<server> systemctl restart bezgelor@production
 ```
+
+The large tables are compiled at build time into `priv/compiled` of `bezgelor_data`, next to a manifest that records
+the SHA-256 of each source file, and the release ships them. The service never writes into its release (the unit's
+`ProtectSystem=strict`): at start the server checks the manifest against the sources it reads, and uses the compiled
+tables when they match. If they are missing or stale, and the directory is not writable, the start fails and the
+log names the directory. The fix is to build the release with `deploy/build-release.sh`. Extracted tables copied to
+`/var/lib/bezgelor/<i>/data` make the server compile into `/var/lib/bezgelor/<i>/data/.cache` at its next start,
+which is writable. `BEZGELOR_COMPILED_DIR` names another directory for the compiled tables (the first start compiles
+into it when it is writable). Development and tests compile into the checkout as before, on the first start after a
+change.
 
 (`BEZGELOR_DATA_DIR` and `BEZGELOR_TERRAIN_DIR` in the env file point there.) These files and the releases
 built with them stay on the server; they are never published or offered for download.

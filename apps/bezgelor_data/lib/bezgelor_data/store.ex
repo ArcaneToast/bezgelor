@@ -2695,13 +2695,10 @@ defmodule BezgelorData.Store do
 
     unless DataDir.available?(), do: DataDir.report_missing()
 
-    # Compile all data files if needed
+    # The compiled tables must be current (BezgelorData.Compiler): built into the release, or
+    # compiled here when the directory is writable. Raises, and the start fails, otherwise.
     compile_start = System.monotonic_time(:millisecond)
-
-    case Compiler.compile_all() do
-      :ok -> Logger.debug("Data compilation complete")
-      {:error, reason} -> Logger.warning("Compilation issue: #{inspect(reason)}")
-    end
+    Compiler.ensure!()
 
     compile_time = System.monotonic_time(:millisecond) - compile_start
     Logger.info("Compile check: #{compile_time}ms")
@@ -4425,13 +4422,15 @@ defmodule BezgelorData.Store do
         {world_id, zone_data}
       end)
 
-    # Ensure compiled directory exists
+    # A release has no writable compiled directory: the enrichment is then recomputed at each start
     compiled_dir = Path.dirname(etf_path)
-    File.mkdir_p!(compiled_dir)
 
-    # Write compressed ETF
-    etf_content = :erlang.term_to_binary(zone_data_list, [:compressed])
-    File.write!(etf_path, etf_content)
+    if Compiler.writable?(compiled_dir) do
+      etf_content = :erlang.term_to_binary(zone_data_list, [:compressed])
+      File.write!(etf_path, etf_content)
+    else
+      Logger.debug("Not caching enriched creature spawns: #{compiled_dir} is not writable")
+    end
   rescue
     error ->
       Logger.warning("Failed to save enriched spawn cache: #{inspect(error)}")
