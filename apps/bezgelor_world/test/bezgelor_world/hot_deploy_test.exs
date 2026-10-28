@@ -140,6 +140,39 @@ defmodule BezgelorWorld.HotDeployTest do
     assert BugReport.Context.server_commit() == "4549587737"
   end
 
+  test "dev/2 with nothing to load still records the commit (a docs-only change)" do
+    assert {:ok, %{loaded: [], errors: [], blocked: []}} = HotDeploy.dev(@commit, modules: [])
+    assert BezgelorCore.Build.id() == "4549587737"
+  end
+
+  test "dev/2 loads a module again while the previous hot load's old version is idle",
+       %{tmp_dir: dir} do
+    mod = Module.concat(__MODULE__, "Twice#{System.unique_integer([:positive])}")
+    ebin = Path.join([dir, "twice", "#{@app}-0.1.0", "ebin"])
+    File.mkdir_p!(ebin)
+    beam = Path.join(ebin, "#{mod}.beam")
+    [v1, v2, v3] = [compile(mod, 1), compile(mod, 2), compile(mod, 3)]
+    File.write!(beam, v1)
+    true = :code.add_patha(String.to_charlist(ebin))
+
+    on_exit(fn ->
+      :code.del_path(@app)
+      unload(mod)
+    end)
+
+    {:module, ^mod} = :code.load_file(mod)
+
+    File.write!(beam, v2)
+    assert {:ok, %{loaded: [^mod]}} = HotDeploy.dev(@commit, modules: [mod])
+    assert mod.value() == 2
+
+    # v1 is the old version now; loading v3 needs it purged first.
+    assert :erlang.check_old_code(mod)
+    File.write!(beam, v3)
+    assert {:ok, %{loaded: [^mod], blocked: []}} = HotDeploy.dev(@commit, modules: [mod])
+    assert mod.value() == 3
+  end
+
   test "rpc_dev/2 raises when the load fails, so the calling command exits with an error" do
     # A module that cannot be found on the code path stops the load.
     assert_raise RuntimeError, ~r/hot load failed/, fn ->

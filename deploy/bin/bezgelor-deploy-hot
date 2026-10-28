@@ -35,9 +35,15 @@
 # "MIX_ENV=dev HEX_OFFLINE=1"; set it to what the restart deploy uses, so nothing recompiles for
 # a changed setting).
 #
+# A failed step says so ("step compile", "step load", "step health"). The compile and the load are
+# each tried twice (BEZGELOR_HOT_RETRY_WAIT seconds apart, default 5) before the change counts as
+# not loadable: a compile killed for memory or a load that raced a request must not restart a
+# server for a change the classifier called HOT.
+#
 # Exit status: 0 loaded (or already running COMMIT); 3 needs a restart, nothing changed on the
-# server; 4 compiled on the server but not loaded: the server still runs the old code from a newer
-# checkout, so restart it (the fallback does); 1 or 2 another error.
+# server; 4 checked out on the server but the compile, the load or the health check failed twice:
+# the server still runs the old code from a newer checkout, so restart it (the fallback does);
+# 1 or 2 another error.
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -155,37 +161,63 @@ rm -f /tmp/bezgelor-hot.bundle
 git log --oneline -1
 EOF
 
-# Compile, load over loopback distribution, check /health.
+# Compile, load over loopback distribution, check /health. Each step says which one failed
+# ("deploy-hot[server]: step compile: ..."), and a step that can fail for a passing reason is
+# tried once more after a few seconds: the change is already classified HOT, so a restart is never
+# the answer to a compile killed for memory or a load that raced a request (a failed load changes
+# nothing, so repeating it is safe). Seconds between tries: BEZGELOR_HOT_RETRY_WAIT (default 5).
 # ssh joins its arguments into one command line for the remote shell, so words with spaces
 # (opts, remote_env) must be quoted for it.
-remote_args="$(printf '%q ' "$sha" "$checkout" "$node" "$node_env" "$api_port" "$opts" "$remote_env")"
-ssh "${ssh_opts[@]}" "$host" "bash -s -- $remote_args" <<'EOF' || cannot_load 4 "the commit is checked out and compiled on the server but not loaded"
+remote_args="$(printf '%q ' "$sha" "$checkout" "$node" "$node_env" "$api_port" "$opts" "$remote_env" "${BEZGELOR_HOT_RETRY_WAIT:-5}")"
+ssh "${ssh_opts[@]}" "$host" "bash -s -- $remote_args" <<'EOF' || cannot_load 4 "the commit is checked out on the server but the hot load did not finish (the step is named above); the server still runs the old code"
 set -euo pipefail
-sha=$1 checkout=$2 node=$3 node_env=$4 port=$5 opts=$6 remote_env=$7
+sha=$1 checkout=$2 node=$3 node_env=$4 port=$5 opts=$6 remote_env=$7 wait=$8
 cd ~/"$checkout"
 if [ -x ~/.local/bin/mise ]; then eval "$(~/.local/bin/mise activate bash)"; fi
 # shellcheck disable=SC2086 # NAME=value words
 export $remote_env
+step_failed() { echo "deploy-hot[server]: step $1: $2" >&2; exit 4; }
+
+# step compile: the portal compiles the community pages into one large module, which can need
+# more memory than is free next to the running server; the kernel then kills the compiler (exit
+# 137) and the next try, which resumes from what was built, usually finishes.
 log="$(mktemp)"
-if ! mix compile >"$log" 2>&1; then
+rc=0
+for attempt in 1 2; do
+  rc=0
+  mix compile >"$log" 2>&1 || rc=$?
+  [ "$rc" = 0 ] && break
   tail -n 30 "$log"
-  echo "mix compile failed" >&2
-  exit 4
-fi
+  hint=""
+  [ "$rc" = 137 ] && hint=" (killed: out of memory?)"
+  echo "deploy-hot[server]: step compile: mix compile exited $rc$hint (try $attempt of 2)" >&2
+  [ "$attempt" = 1 ] && sleep "$wait"
+done
+[ "$rc" = 0 ] || step_failed compile "mix compile failed twice (exit $rc)"
 grep -E "^(Compiling|Generated)|warning:" "$log" | tail -n 10 || true
 rm -f "$log"
 
-[ -r ~/"$node_env" ] || { echo "no ~/$node_env with RELEASE_COOKIE: the server is not set up for hot loads (docs/deploy/hot-deploy.md)" >&2; exit 4; }
+[ -r ~/"$node_env" ] || step_failed load "no ~/$node_env with RELEASE_COOKIE: the server is not set up for hot loads (docs/deploy/hot-deploy.md)"
 set -a
 # shellcheck disable=SC1090
 . ~/"$node_env"
 set +a
-[ -n "${RELEASE_COOKIE:-}" ] || { echo "RELEASE_COOKIE is not set in ~/$node_env" >&2; exit 4; }
+[ -n "${RELEASE_COOKIE:-}" ] || step_failed load "RELEASE_COOKIE is not set in ~/$node_env"
 export ERL_EPMD_ADDRESS=127.0.0.1
-elixir --name "hotdeploy$$@127.0.0.1" --cookie "$RELEASE_COOKIE" --hidden \
-  --erl "-kernel inet_dist_use_interface {127,0,0,1}" \
-  --rpc-eval "$node" "BezgelorWorld.HotDeploy.rpc_dev(\"$sha\", $opts)" || exit 4
 
+# step load: a refused or failed load changed nothing, so it is repeated once.
+for attempt in 1 2; do
+  rc=0
+  elixir --name "hotdeploy$$@127.0.0.1" --cookie "$RELEASE_COOKIE" --hidden \
+    --erl "-kernel inet_dist_use_interface {127,0,0,1}" \
+    --rpc-eval "$node" "BezgelorWorld.HotDeploy.rpc_dev(\"$sha\", $opts)" || rc=$?
+  [ "$rc" = 0 ] && break
+  echo "deploy-hot[server]: step load: the node refused or failed the load (exit $rc, try $attempt of 2); see its report above" >&2
+  [ "$attempt" = 1 ] && sleep "$wait"
+done
+[ "$rc" = 0 ] || step_failed load "the node did not load the modules twice (exit $rc)"
+
+# step health: the build the node reports is the one just loaded.
 body=""
 for _ in $(seq 1 30); do
   body="$(curl -sf --max-time 5 "127.0.0.1:$port/health" || true)"
@@ -194,8 +226,7 @@ for _ in $(seq 1 30); do
 done
 build="$(printf '%s' "$body" | sed -n 's/.*"build" *: *"\([^"]*\)".*/\1/p')"
 if [ "$build" != "${sha:0:10}" ]; then
-  echo "/health reports build ${build:-none} (expected ${sha:0:10})" >&2
-  exit 4
+  step_failed health "/health reports build ${build:-none} (expected ${sha:0:10})"
 fi
 echo "healthy, build $build"
 EOF

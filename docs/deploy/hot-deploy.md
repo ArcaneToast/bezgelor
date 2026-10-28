@@ -27,9 +27,17 @@ deploy/bin/bezgelor-deploy-hot --host tester@test.example.org origin/main
 
 The script reads the running build from `/health`, classifies running..commit, and when HOT sends the commit,
 compiles it on the server, loads the rebuilt modules and waits until `/health` reports the new build. Exit status 3
-means the change needs a restart (nothing was changed on the server); 4 means it was compiled but not loaded (the
-server runs the old code from a newer checkout: restart it). `--fallback CMD` runs `CMD COMMIT` (the restart
-deploy) in either case; `--hot-only` never does.
+means the change needs a restart (nothing was changed on the server); 4 means the commit is checked out but the
+compile, the load or the health check failed twice (the server runs the old code from a newer checkout: restart it).
+`--fallback CMD` runs `CMD COMMIT` (the restart deploy) in either case; `--hot-only` never does.
+
+A failed step names itself (`step compile`, `step load`, `step health`). The compile and the load are each tried a
+second time after `BEZGELOR_HOT_RETRY_WAIT` seconds (default 5) before exit 4, because the change is already known to
+be loadable and a restart disconnects players: a failed load changes nothing, so repeating it is safe, and a compile
+resumes from what was built. The usual reason for a failed first compile is memory: the portal compiles the community
+pages into one module of about 28 MB, and next to the running server the kernel can kill the compiler (exit 137, "killed:
+out of memory?" in the step message; the journal says "killed by the OOM killer"). Give the server's container more
+memory if the retry does not finish it.
 
 A private deploy script for a testing server can offer `--hot` and `--hot-only` by calling it first:
 

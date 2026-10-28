@@ -29,11 +29,18 @@ defmodule BezgelorWorld.HotDeploy do
 
   @doc """
   Load the modules `mix compile` changed on disk and record `commit` (short or full hash) as
-  the running build. Options are those of `BezgelorCore.HotLoad.apply/2`.
+  the running build. Options are those of `BezgelorCore.HotLoad.apply/2`, and `:modules` (default:
+  what `mix compile` rebuilt, `BezgelorCore.HotLoad.modified_on_disk/0`).
+
+  Nothing to load is a success: a change that rebuilt no module (or none whose code differs) still
+  moves the recorded build, so the deploy tool's health check finds the new commit. A module that
+  already has an old version from an earlier hot load is loaded again once that old version is
+  purged (`BezgelorCore.HotLoad`); only a process still running the old code refuses, and the
+  report names it.
   """
   @spec dev(String.t(), keyword()) :: {:ok, HotLoad.report()} | {:error, HotLoad.report()}
   def dev(commit, opts \\ []) when is_binary(commit) do
-    modules = HotLoad.modified_on_disk()
+    {modules, opts} = Keyword.pop_lazy(opts, :modules, &HotLoad.modified_on_disk/0)
 
     with {:ok, report} <- HotLoad.apply(modules, opts) do
       drop_pending_reloads()

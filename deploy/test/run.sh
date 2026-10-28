@@ -380,6 +380,98 @@ if git -C "$repo" rev-parse --verify --quiet b3095e60f^{commit} >/dev/null &&
 else
   echo "(skipped: the example commits are not in this checkout)"
 fi
+
+# The whole hot path against stand-ins for the server: a docs-only HOT change, where `mix compile`
+# is killed once (exit 137, the kernel's out-of-memory kill: the 18:31 failure of f659947ef on the
+# testing server) or the load fails once. It must still load without a restart; a step that fails
+# twice must name itself and only then fall back. The repository is a scratch one.
+section "bezgelor-deploy-hot, server stand-ins"
+HR="$T/hotrepo"
+HH="$T/hothome"
+mkdir -p "$HR/docs/community" "$HR/tools/deploy" "$HH/bezgelor" "$HH/.config/bezgelor" "$T/hotbin"
+cp "$repo/tools/deploy/hot_check.py" "$HR/tools/deploy/"
+echo RELEASE_COOKIE=abc >"$HH/.config/bezgelor/node.env"
+hg() { git -C "$HR" -c user.name=t -c user.email=t@example.org "$@"; }
+hg init -q
+printf 'one\n' >"$HR/docs/community/why-elixir.md"
+hg add -A >/dev/null && hg commit -q -m base
+printf 'two\n' >"$HR/docs/community/why-elixir.md"
+hg commit -q -am "docs only"
+HBASE="$(hg rev-parse --short=10 HEAD~1)"
+HNEW="$(hg rev-parse HEAD)"
+cat >"$T/hotbin/ssh" <<'EOF'
+#!/bin/sh
+# The health read and the checkout answer like the server; the compile-and-load script runs here.
+last=""
+for a; do last="$a"; done
+case "$last" in
+  *"/health"*) printf '{"status":"ok","build":"%s"}' "$(cat "$FAKE_DIR/build")" ;;
+  *"node.env"*) HOME="$FAKE_HOME" exec bash -c "$last" ;;
+  *) echo "ssh $last" >>"$FAKE_LOG"; cat >/dev/null ;;
+esac
+EOF
+printf '#!/bin/sh\nexit 0\n' >"$T/hotbin/scp"
+# Fails the first $FAKE_DIR/mix_fail runs with the given status, then succeeds.
+cat >"$T/hotbin/mix" <<'EOF'
+#!/bin/sh
+n=$(cat "$FAKE_DIR/mix_fail" 2>/dev/null || echo 0)
+echo "mix $*" >>"$FAKE_LOG"
+if [ "$n" -gt 0 ]; then echo $((n - 1)) >"$FAKE_DIR/mix_fail"; exit "${FAKE_MIX_STATUS:-137}"; fi
+echo "Generated bezgelor_portal app"
+EOF
+# The node's rpc_dev: fails the first $FAKE_DIR/rpc_fail calls, then moves the build.
+cat >"$T/hotbin/elixir" <<'EOF'
+#!/bin/sh
+n=$(cat "$FAKE_DIR/rpc_fail" 2>/dev/null || echo 0)
+echo "elixir rpc" >>"$FAKE_LOG"
+if [ "$n" -gt 0 ]; then echo $((n - 1)) >"$FAKE_DIR/rpc_fail"; echo "still running old code (not loaded)"; exit 1; fi
+for a; do case "$a" in *rpc_dev*) sha="$(printf '%s' "$a" | sed 's/.*rpc_dev("\([0-9a-f]*\)".*/\1/')" ;; esac; done
+printf '%s' "$sha" | cut -c1-10 >"$FAKE_DIR/build"
+echo "loaded: Fake"
+EOF
+cat >"$T/hotbin/curl" <<'EOF'
+#!/bin/sh
+printf '{"status":"ok","build":"%s"}' "$(cat "$FAKE_DIR/build")"
+EOF
+chmod +x "$T"/hotbin/*
+export FAKE_HOME="$HH" BEZGELOR_HOT_RETRY_WAIT=0
+hot_run() { # extra options...: the deploy of HNEW, build reset to the base
+  : >"$FAKE_LOG"
+  printf '%s' "$HBASE" >"$FAKE_DIR/build"
+  PATH="$T/hotbin:$PATH" TMPDIR="$T" "$HOT" --repo "$HR" --host tester@server.example "$@" "$HNEW" 2>&1
+}
+
+rm -f "$FAKE_DIR/mix_fail" "$FAKE_DIR/rpc_fail"
+out="$(hot_run --fallback "echo restart-deploy")" && ok || fail "hot path, nothing failing: $out"
+assert_contains "hot path: loads" "$out" "hot loaded ${HNEW:0:10}"
+assert_not_contains "hot path: no restart" "$out" "restart-deploy"
+
+echo 1 >"$FAKE_DIR/mix_fail"
+out="$(hot_run --fallback "echo restart-deploy")" && ok || fail "compile killed once: $out"
+assert_contains "compile killed once: says which step" "$out" "step compile: mix compile exited 137 (killed: out of memory?)"
+assert_contains "compile killed once: loads without a restart" "$out" "hot loaded ${HNEW:0:10}"
+assert_not_contains "compile killed once: no fallback" "$out" "restart-deploy"
+assert_eq "compile killed once: compiled twice" 2 "$(grep -c '^mix compile' "$FAKE_LOG")"
+
+echo 1 >"$FAKE_DIR/rpc_fail"
+out="$(hot_run --fallback "echo restart-deploy")" && ok || fail "load refused once: $out"
+assert_contains "load refused once: says which step" "$out" "step load: the node refused or failed the load"
+assert_contains "load refused once: loads without a restart" "$out" "hot loaded ${HNEW:0:10}"
+assert_not_contains "load refused once: no fallback" "$out" "restart-deploy"
+
+echo 5 >"$FAKE_DIR/mix_fail"
+out="$(hot_run --hot-only)"
+assert_eq "compile failing twice: exit 4" 4 "$?"
+assert_contains "compile failing twice: names the step" "$out" "step compile: mix compile failed twice (exit 137)"
+out="$(hot_run --fallback "echo restart-deploy")"
+assert_contains "compile failing twice: only then the fallback" "$out" "restart-deploy ${HNEW}"
+rm -f "$FAKE_DIR/mix_fail"
+
+echo 5 >"$FAKE_DIR/rpc_fail"
+out="$(hot_run --hot-only)"
+assert_eq "load failing twice: exit 4" 4 "$?"
+assert_contains "load failing twice: names the step" "$out" "step load: the node did not load the modules twice"
+rm -f "$FAKE_DIR/rpc_fail" "$FAKE_DIR/build"
 rm -f "$T/bin/ssh"
 
 # --- bezgelor-instance -----------------------------------------------------------------------
