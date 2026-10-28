@@ -14,7 +14,8 @@ defmodule BezgelorPortal.MixProject do
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
       deps: deps(),
-      compilers: [:phoenix_live_view] ++ Mix.compilers(),
+      # community_docs renders docs/community into priv/community_docs (after the Elixir compiler)
+      compilers: [:phoenix_live_view] ++ Mix.compilers() ++ [:community_docs],
       listeners: [Phoenix.CodeReloader]
     ]
   end

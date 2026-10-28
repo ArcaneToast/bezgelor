@@ -1,12 +1,20 @@
 defmodule BezgelorPortalWeb.CommunityDocs do
   @moduledoc """
   The public community documents: an allowlist of `docs/community` pages and
-  the Markdown reports in `docs/community/test-reports/`, rendered to HTML at
-  compile time (Earmark). The site needs no access to the repository at
-  runtime; every file is an `@external_resource`, and adding or removing a
-  report triggers a recompile (`__mix_recompile__?/0`).
+  the Markdown reports in `docs/community/test-reports/`, rendered to HTML
+  (Earmark) by the `community_docs` Mix compiler into `priv/community_docs/`
+  (`BezgelorPortalWeb.CommunityDocs.Build`) and read from there on use.
 
-  Only these files are ever read: the pages in `@pages` and the `*.md` files
+  The HTML is not compiled into this module: embedding about 60 MB of
+  documents in one module needed several GB to compile and rebuilt all of it
+  for a one-line edit. Now the compiler renders only the files that changed,
+  and this module holds just the allowlist. Each file is cached in
+  `:persistent_term` keyed on its path and modification time, so a re-rendered
+  page (a hot deploy, or a new release whose code path is switched) is served
+  from the next request on, without a restart and without loading a module.
+  The site needs no access to the repository at runtime.
+
+  Only these files are ever read: the pages in `Pages` and the `*.md` files
   directly inside `test-reports/` (not `README.md`, which is the index text).
   Links between them are rewritten to the site's routes; every other relative
   link points at the file in the GitHub repository.
@@ -16,80 +24,77 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   alias BezgelorPortalWeb.CommunityDocs.Pages
 
-  @root Path.expand("../../../../docs/community", __DIR__)
-
   # The allowlist (slug, file, group, summary, menu label): CommunityDocs.Pages.
   @pages Pages.all()
 
-  @report_files @root
-                |> Path.join("test-reports/*.md")
-                |> Path.wildcard()
-                |> Enum.reject(&(Path.basename(&1) == "README.md"))
-                |> Enum.sort()
-  @index_file Path.join(@root, "test-reports/README.md")
-  @report_slugs Enum.map(@report_files, &Path.basename(&1, ".md"))
+  # -- the rendered files -------------------------------------------------------------------------
 
-  @diagram_files @root |> Path.join("**/diagrams/*.svg") |> Path.wildcard() |> Enum.sort()
+  defp dir, do: Application.app_dir(:bezgelor_portal, "priv/community_docs")
 
-  for f <-
-        [@index_file | @report_files] ++
-          Enum.map(@pages, &Path.join(@root, &1.file)) ++ @diagram_files do
-    @external_resource f
+  # The content of a rendered file, decoded by `decode`; cached while its modification time is the same.
+  defp cached(rel, decode) do
+    path = Path.join(dir(), rel)
+
+    mtime =
+      case File.stat(path, time: :posix) do
+        {:ok, %{mtime: mtime, size: size}} -> {mtime, size}
+        {:error, reason} -> raise_missing(path, reason)
+      end
+
+    key = {__MODULE__, path}
+
+    case :persistent_term.get(key, nil) do
+      {^mtime, value} ->
+        value
+
+      _ ->
+        value = path |> File.read!() |> decode.()
+        :persistent_term.put(key, {mtime, value})
+        value
+    end
   end
 
-  @hash :erlang.md5(:erlang.term_to_binary(@report_slugs))
-
-  @doc false
-  def __mix_recompile__? do
-    now =
-      @root
-      |> Path.join("test-reports/*.md")
-      |> Path.wildcard()
-      |> Enum.reject(&(Path.basename(&1) == "README.md"))
-      |> Enum.sort()
-      |> Enum.map(&Path.basename(&1, ".md"))
-
-    :erlang.md5(:erlang.term_to_binary(now)) != @hash
+  defp raise_missing(path, reason) do
+    raise "community docs file #{path} is missing (#{:file.format_error(reason)}); " <>
+            "it is rendered by the community_docs compiler: run `mix compile`"
   end
 
-  @pages_data (for page <- @pages do
-                 path = Path.join(@root, page.file)
-                 base = page.file |> Path.dirname() |> String.replace_prefix(".", "")
+  defp index, do: cached("index.etf", &:erlang.binary_to_term/1)
 
-                 page
-                 |> Map.put_new(:series, nil)
-                 |> Map.put_new(:nav, nil)
-                 |> Map.merge(%{
-                   title: Markdown.title(path),
-                   html: Markdown.render(path, base, @report_slugs)
-                 })
-               end)
+  defp html(rel), do: cached(rel, & &1)
 
-  @reports_data (for f <- @report_files do
-                   slug = Path.basename(f, ".md")
+  defp pages_data do
+    titles = index().titles
 
-                   %{
-                     slug: slug,
-                     title: Markdown.title(f),
-                     group: Markdown.group(slug),
-                     html: Markdown.render(f, "test-reports", @report_slugs)
-                   }
-                 end)
+    for page <- @pages do
+      page
+      |> Map.put_new(:series, nil)
+      |> Map.put_new(:nav, nil)
+      |> Map.put(:title, titles[page.slug])
+    end
+  end
 
-  @index_html Markdown.render(@index_file, "test-reports", @report_slugs)
+  defp with_html(page), do: Map.put(page, :html, html("pages/#{page.slug}.html"))
+
+  defp reports_data, do: index().reports
 
   @doc "The allowlisted pages: slug, title, summary, group, series, menu label and HTML."
-  def pages, do: @pages_data
+  def pages, do: Enum.map(pages_data(), &with_html/1)
 
   @doc "A page by slug, or nil."
-  def page(slug), do: Enum.find(@pages_data, &(&1.slug == slug))
+  def page(slug) do
+    case Enum.find(pages_data(), &(&1.slug == slug)) do
+      nil -> nil
+      page -> with_html(page)
+    end
+  end
 
   @group_titles Map.new(Pages.groups())
 
   @doc "The pages by group, in display order: `[{title, pages}]` (pages without HTML)."
   def groups do
     for {key, title} <- Pages.groups() do
-      {title, for(p <- @pages_data, p.group == key, do: Map.delete(p, :html))}
+      {title, for(p <- pages_data(), p.group == key, do: p)}
     end
   end
 
@@ -110,7 +115,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   def series(%{series: nil}), do: nil
 
   def series(%{series: series, slug: slug}) do
-    pages = for p <- @pages_data, p.series == series, do: Map.delete(p, :html)
+    pages = for p <- pages_data(), p.series == series, do: p
     i = Enum.find_index(pages, &(&1.slug == slug))
 
     %{
@@ -132,7 +137,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
     pages =
       for {key, title} <- Pages.groups(), key != :community do
         links =
-          for p <- @pages_data, p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
+          for p <- pages_data(), p.group == key, p.nav, do: {p.nav, "/community/docs/" <> p.slug}
 
         links =
           if key == :testing,
@@ -143,7 +148,7 @@ defmodule BezgelorPortalWeb.CommunityDocs do
       end
 
     community_links =
-      for p <- @pages_data,
+      for p <- pages_data(),
           p.group == :community,
           p.nav,
           do: {p.nav, "/community/docs/" <> p.slug}
@@ -156,19 +161,25 @@ defmodule BezgelorPortalWeb.CommunityDocs do
   end
 
   @doc "The test reports (without HTML)."
-  def reports, do: Enum.map(@reports_data, &Map.delete(&1, :html))
+  def reports, do: reports_data()
 
   @doc "A test report by slug, or nil."
-  def report(slug), do: Enum.find(@reports_data, &(&1.slug == slug))
+  def report(slug) do
+    case Enum.find(reports_data(), &(&1.slug == slug)) do
+      nil -> nil
+      report -> Map.put(report, :html, html("reports/#{slug}.html"))
+    end
+  end
 
   @developer_marker ~s(<h2 id="for-developers">)
 
   @doc "The public introduction of test-reports/README.md (everything before \"For developers\")."
-  def reports_intro, do: @index_html |> String.split(@developer_marker, parts: 2) |> hd()
+  def reports_intro,
+    do: html("reports-index.html") |> String.split(@developer_marker, parts: 2) |> hd()
 
   @doc "The developer part of test-reports/README.md (formats and commands), or an empty string."
   def reports_developer_notes do
-    case String.split(@index_html, @developer_marker, parts: 2) do
+    case String.split(html("reports-index.html"), @developer_marker, parts: 2) do
       [_, rest] -> @developer_marker <> rest
       _ -> ""
     end
@@ -176,12 +187,8 @@ defmodule BezgelorPortalWeb.CommunityDocs do
 
   # The Roadmap page: its data is generated from docs/community/roadmap.json and the test evidence by
   # tools/community/roadmap.py (checked by the docs controller test); the prose is roadmap.md.
-  @roadmap_file Path.join(@root, "roadmap-state.json")
-  @external_resource @roadmap_file
-  @roadmap_state @roadmap_file |> File.read!() |> Jason.decode!(keys: :atoms)
-
   @doc "The Roadmap page's generated state (docs/community/roadmap-state.json)."
-  def roadmap, do: @roadmap_state
+  def roadmap, do: cached("roadmap-state.json", &Jason.decode!(&1, keys: :atoms))
 
   @roadmap_split ~s(<h2 id="how-we-test">)
 

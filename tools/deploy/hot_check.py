@@ -86,7 +86,10 @@ def classify_path(path, target):
     if m and m.group(1) == 'priv':
         return 'note', 'application file read at compile time or on use (its module is rebuilt)'
     if path.startswith(('docs/community/', 'docs/players/')):
-        return 'note', 'page rendered into the portal at compile time (its module is rebuilt)'
+        if path.startswith('docs/community/'):
+            return 'note', ('community page rendered by the community_docs compiler into the portal priv '
+                            'and read on use (no module is rebuilt or loaded, no restart)')
+        return 'note', 'player help page rendered into the portal at compile time (its module is rebuilt)'
     if path.startswith('addons/'):
         return 'note', 'Field Kit add-on, read at compile time (its modules are rebuilt)'
     return 'ignore', 'not part of the running server'

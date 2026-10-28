@@ -2,7 +2,7 @@ defmodule BezgelorPortalWeb.CommunityDocs.Pages do
   @moduledoc false
   # The allowlist of Workshop pages: which files below docs/community are
   # published, at which slug, in which group, and with which summary. Read at
-  # compile time by BezgelorPortalWeb.CommunityDocs (to render the pages) and by
+  # build time by CommunityDocs.Build (to render the pages) and by
   # BezgelorPortalWeb.CommunityDocs.Markdown (to rewrite links between them), so
   # it is a module of its own, compiled before both.
   #

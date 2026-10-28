@@ -243,6 +243,13 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(r.verdict, hc.HOT)
         self.assertEqual(len(r.notes), 3)
 
+    def test_community_pages_are_rendered_files_and_load_no_module(self):
+        r = self.check({'docs/community/why-elixir.md': 'x', 'docs/community/test-reports/r.md': 'y'})
+        self.assertEqual(r.verdict, hc.HOT)
+        self.assertEqual(r.modules, set())
+        self.assertEqual(len(r.notes), 2)
+        self.assertTrue(all('no module' in n and 'no restart' in n for _, n in r.notes))
+
     # -- project, configuration, database, data --
 
     def test_configuration_dependencies_and_versions_need_a_restart(self):

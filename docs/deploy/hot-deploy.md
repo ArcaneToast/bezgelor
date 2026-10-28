@@ -34,10 +34,11 @@ compile, the load or the health check failed twice (the server runs the old code
 A failed step names itself (`step compile`, `step load`, `step health`). The compile and the load are each tried a
 second time after `BEZGELOR_HOT_RETRY_WAIT` seconds (default 5) before exit 4, because the change is already known to
 be loadable and a restart disconnects players: a failed load changes nothing, so repeating it is safe, and a compile
-resumes from what was built. The usual reason for a failed first compile is memory: the portal compiles the community
-pages into one module of about 28 MB, and next to the running server the kernel can kill the compiler (exit 137, "killed:
-out of memory?" in the step message; the journal says "killed by the OOM killer"). Give the server's container more
-memory if the retry does not finish it.
+resumes from what was built. The usual reason for a failed compile is memory (exit 137, "killed:
+out of memory?" in the step message; the journal says "killed by the OOM killer"). The community pages no longer
+cause it: they are rendered one file at a time into `priv/community_docs/` (about 300 MB peak for all 240 files, 1 s
+for one page) instead of being compiled into one 28 MB module (about 6.9 GB peak). If it still happens, give the
+server's container more memory.
 
 A private deploy script for a testing server can offer `--hot` and `--hot-only` by calling it first:
 
@@ -107,8 +108,14 @@ RESTART when the change touches:
 
 A packet struct counts only when a process module keeps it in its own struct. Changes that are only comments,
 `@doc` text or typespecs change no module. Tests, docs, tools and deploy scripts are not part of the running server.
-Files compiled into modules (`priv/release_notes.json`, `docs/players`, `docs/community`, the Field Kit add-on) are
-HOT: the modules that embed them are rebuilt.
+Files compiled into modules (`priv/release_notes.json`, `docs/players`, the Field Kit add-on) are
+HOT: the modules that embed them are rebuilt. `docs/community` is different: the `community_docs` Mix compiler
+(`Mix.Tasks.Compile.CommunityDocs`) renders each changed file into `apps/bezgelor_portal/priv/community_docs/` after the
+Elixir compiler, and the site reads the HTML from there, caching it by file modification time. A community page edit
+therefore loads no module and restarts nothing: `mix compile` re-renders that file and the next request serves it
+(`hot_check.py` prints it as a note, not as a module). A change to the renderer (`community_docs/markdown.ex`,
+`pages.ex`) re-renders every page on the server's compile, still one file at a time, and the changed modules load
+as usual. In a release the rendered files travel in the release's `priv`, which the hot load points the code path at.
 
 A process module that changed without any of these signals is HOT and listed under `review`: the checks are
 heuristics over the source (they follow the variable `state`, local calls and struct fields), so read the listed
