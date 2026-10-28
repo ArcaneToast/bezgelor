@@ -25,6 +25,9 @@ defmodule BezgelorPortalWeb.Endpoint do
     from: :bezgelor_portal,
     gzip: not code_reloading?,
     only: BezgelorPortalWeb.static_paths(),
+    # `mix phx.digest` names a file `favicon-<hash>.ico`, and `~p"/favicon.ico"` links that name in a release.
+    # `only` matches whole first path segments, so these prefixes let the digested names through.
+    only_matching: ~w(favicon robots roadmap-poster),
     raise_on_missing_only: code_reloading?
 
   # Code reloading can be explicitly enabled under the
