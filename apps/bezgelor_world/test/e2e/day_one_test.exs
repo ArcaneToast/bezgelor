@@ -35,6 +35,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       (fast mode: the character is levelled and teleported there), with
       `DAY_ONE_ONLY_QUESTS` (comma list of quest ids to take) and
       `DAY_ONE_STOP_AFTER` (comma list; the run ends when these are completed),
+      or alone, in strict mode too: a free levelling run from that level and place (a segment of a lane;
+      the level is set by one GM command at the start, the rest of the run is strict),
       e.g. Support Training: Tanking at Tremor Ridge:
       `DAY_ONE_START_AT=51:3722,-1022,-4636:8 DAY_ONE_ONLY_QUESTS=10070 DAY_ONE_STOP_AFTER=10070`
     * `DAY_ONE_GRIND` - with `DAY_ONE_START_AT` and a time budget: no quests; fight

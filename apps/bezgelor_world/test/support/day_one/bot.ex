@@ -16,7 +16,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   Modes:
 
-    * `:strict` - no GM commands but `!teleport` (travel is not content).
+    * `:strict` - no GM commands but `!teleport` (travel is not content); a scenario start
+      (`:start_at`, DAY_ONE_START_AT) may set the level first.
     * `:fast` - GM commands where content runs out: `!character xp` to reach the
       level the next quests need, `!character level` when nothing is left.
   """
@@ -433,7 +434,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # only the quests named (`:only_quests`) and stopping when `:stop_after` are done.
   # Fast mode only (it uses GM commands for the level and the teleport).
   defp scenario_start(%{config: %{start_at: {world, {x, y, z}, level}}} = s) do
-    s = chat(s, "character level #{level}")
+    s = setup_chat(s, "character level #{level}")
     {s, _} = pump(s, 1_500)
 
     # DAY_ONE_WEAR=<percent>: start with every worn item at that durability (exercises the repair trip).
@@ -442,7 +443,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         do:
           elem(
             pump(
-              chat(chat(s, "currency character add credits 5000"), "durability set #{wear}"),
+              setup_chat(setup_chat(s, "currency character add credits 5000"), "durability set #{wear}"),
               800
             ),
             0
@@ -503,6 +504,14 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp chat(s, text) do
     s = send_msg(s, :client_chat, Wire.chat("!" <> text))
     note_gm(s, text)
+  end
+
+  # The GM commands that set a scenario up (the level, the credits and the wear of `scenario_start`) are
+  # not play: a strict run that starts at a level and a place (DAY_ONE_START_AT, for example a segment of a
+  # lane) may send them. They are counted as `gm_commands`; every command after the start is checked as before.
+  defp setup_chat(s, text) do
+    s = send_msg(s, :client_chat, Wire.chat("!" <> text))
+    %{s | report: Report.count(s.report, :gm_commands)}
   end
 
   defp note_gm(s, text) do
