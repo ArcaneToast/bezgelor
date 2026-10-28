@@ -3817,7 +3817,7 @@ defmodule BezgelorData.Store do
   defp cache_to_etf(etf_path, data) do
     compiled_dir = Path.dirname(etf_path)
     File.mkdir_p!(compiled_dir)
-    etf_content = :erlang.term_to_binary(data, [:compressed])
+    etf_content = :erlang.term_to_binary(data, [:deterministic, :compressed])
     File.write(etf_path, etf_content)
   rescue
     # Silently ignore cache write failures
@@ -4426,7 +4426,7 @@ defmodule BezgelorData.Store do
     compiled_dir = Path.dirname(etf_path)
 
     if Compiler.writable?(compiled_dir) do
-      etf_content = :erlang.term_to_binary(zone_data_list, [:compressed])
+      etf_content = :erlang.term_to_binary(zone_data_list, [:deterministic, :compressed])
       File.write!(etf_path, etf_content)
     else
       Logger.debug("Not caching enriched creature spawns: #{compiled_dir} is not writable")

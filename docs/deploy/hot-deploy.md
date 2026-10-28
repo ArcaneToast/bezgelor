@@ -70,7 +70,10 @@ release on the server as `deploy` does and runs `bezgelor-release hot <id>`, whi
 
 1. compares the new release with the running one and refuses (exit 3) when anything differs besides the modules
    and `priv` files of the `bezgelor_*` applications: dependencies, the runtime, `sys.config`, `runtime.exs`,
-   `vm.args`, the cookie, consolidated protocols, static data, migrations, portal assets;
+   `vm.args`, the cookie, consolidated protocols, static data, migrations, portal assets. The compiled game data
+   (`priv/compiled`, written by `mix bezgelor_data.compile`) is byte-identical for identical source data, and its
+   manifest has no build time, so a rebuild of the same game data passes this step; a difference there means the
+   game data changed (`static game data (loaded into memory at start)`);
 2. loads the changed modules into the running node (`BezgelorWorld.HotDeploy.rpc_release`, through
    `bin/bezgelor rpc`) and points the code paths of the `bezgelor_*` applications at the new release;
 3. waits for `/health` (`HOT_HEALTH_WAIT`, 60 s), checks that it reports the new build, and checks again after

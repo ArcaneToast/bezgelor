@@ -180,6 +180,86 @@ defmodule BezgelorData.CompilerTest do
     end
   end
 
+  describe "reproducible output" do
+    # A release built twice from one commit must ship the same bytes, or the hot-load comparison
+    # (bezgelor-release) refuses every hot deploy. The texts table has 300 keys: a map that large
+    # is encoded in a different order in each VM unless the encoding is :deterministic. Each build
+    # runs in a fresh VM (mix run), as the release build and the server's start do.
+    @tag timeout: 180_000
+    test "the same source compiled in two fresh VMs gives identical files, manifest included",
+         ctx do
+      base = Path.dirname(ctx.src)
+      source = Path.join(base, "repro_src")
+      File.mkdir_p!(source)
+      write_texts(source, Enum.map(1..300, &to_string/1))
+      write_creatures(source)
+
+      first = fresh_build(base, "repro_first", source)
+      second = fresh_build(base, "repro_second", source)
+
+      assert File.ls!(first) |> Enum.sort() == ~w(creatures.etf manifest.json texts.etf)
+      assert File.ls!(second) |> Enum.sort() == File.ls!(first) |> Enum.sort()
+
+      for file <- File.ls!(first) do
+        assert File.read!(Path.join(first, file)) == File.read!(Path.join(second, file)),
+               "#{file} differs between two builds of the same source"
+      end
+
+      refute File.read!(Path.join(first, "manifest.json")) =~ "built"
+    end
+
+    @tag timeout: 180_000
+    test "the key order of a JSON object does not change the compiled bytes", ctx do
+      base = Path.dirname(ctx.src)
+      ids = Enum.map(1..300, &to_string/1)
+      ordered = Path.join(base, "order_ascending")
+      reversed = Path.join(base, "order_descending")
+      File.mkdir_p!(ordered)
+      File.mkdir_p!(reversed)
+      write_texts(ordered, ids)
+      write_texts(reversed, Enum.reverse(ids))
+
+      a = fresh_build(base, "order_out_a", ordered)
+      b = fresh_build(base, "order_out_b", reversed)
+
+      # The sources differ in bytes (so the manifest's digests do), the compiled table must not.
+      refute File.read!(Path.join(ordered, "texts.json")) ==
+               File.read!(Path.join(reversed, "texts.json"))
+
+      assert File.read!(Path.join(a, "texts.etf")) == File.read!(Path.join(b, "texts.etf"))
+    end
+  end
+
+  defp write_texts(dir, ids) do
+    body = Enum.map_join(ids, ",", fn id -> ~s("#{id}":"text #{id}") end)
+    File.write!(Path.join(dir, "texts.json"), ~s({"texts":{#{body}}}))
+  end
+
+  defp write_creatures(dir) do
+    write_json(dir, "creatures.json", %{
+      creatures: [%{id: 1, name: "Grit"}, %{id: 2, name: "Vow"}]
+    })
+  end
+
+  # Compiles `source` in a fresh VM into a new directory under `base`, and returns that directory.
+  defp fresh_build(base, name, source) do
+    out = Path.join(base, name)
+
+    expr =
+      ~s|BezgelorData.Compiler.build!(System.fetch_env!("OUT_DIR"), fn name -> | <>
+        ~s|path = Path.join(System.fetch_env!("SRC_DIR"), name); if File.regular?(path), do: path end)|
+
+    {output, status} =
+      System.cmd("mix", ["run", "--no-start", "-e", expr],
+        cd: File.cwd!(),
+        env: [{"OUT_DIR", out}, {"SRC_DIR", source}],
+        stderr_to_stdout: true
+      )
+
+    assert status == 0, "mix run failed:\n#{output}"
+    out
+  end
+
   describe "cache_dir/0" do
     test "BEZGELOR_COMPILED_DIR names the directory outright", ctx do
       System.put_env("BEZGELOR_COMPILED_DIR", ctx.dir)

@@ -118,10 +118,13 @@ defmodule BezgelorData.Compiler do
         {etf, %{"source" => json, "sha256" => compile_file!(path, Path.join(dir, etf))}}
       end
 
-    manifest = %{
-      "format" => @format,
-      "built" => DateTime.to_iso8601(DateTime.utc_now()),
-      "files" => Map.new(entries)
+    # No timestamp here: the same source must give the same bytes, so a release built twice from one
+    # commit ships identical files, and the hot-load comparison (bezgelor-release) sees no change.
+    manifest = %Jason.OrderedObject{
+      values: [
+        {"format", @format},
+        {"files", %Jason.OrderedObject{values: Enum.sort(entries)}}
+      ]
     }
 
     write_atomic!(Path.join(dir, @manifest), Jason.encode!(manifest, pretty: true))
@@ -247,7 +250,9 @@ defmodule BezgelorData.Compiler do
           raise Error, message: "#{json_path} is not valid JSON: #{Exception.message(error)}"
       end
 
-    write_atomic!(etf_path, :erlang.term_to_binary(data, [:compressed]))
+    # :deterministic sorts map keys when encoding. Without it, the order of a map with more than 32
+    # keys (texts, creatures) is not the same in every VM, so equal data gave different bytes.
+    write_atomic!(etf_path, :erlang.term_to_binary(data, [:deterministic, :compressed]))
     digest(content)
   end
 
