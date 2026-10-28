@@ -6,36 +6,36 @@ Every run of the medic in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 5 h 40 min | 15 | 162 | 449 | 5.7 h |
-| Dominion | 1 | 1 | 5 h 17 min | 2 | 180 | 442 | 5.3 h |
+| Exile | 2 | 2 | 5 h 36 min | 19 | 362 | 936 | 11.2 h |
+| Dominion | 2 | 2 | 5 h 19 min | 4 | 362 | 900 | 10.7 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 4 s | 5 s |
-| 4 | 24 min | 14 min |
-| 5 | 40 min | 33 min |
-| 6 | 54 min | 51 min |
-| 7 | 1 h 28 min | 1 h 12 min |
-| 8 | 1 h 51 min | 1 h 28 min |
-| 9 | 2 h 13 min | 1 h 53 min |
-| 10 | 2 h 42 min | 2 h 25 min |
-| 11 | 3 h 11 min | 2 h 44 min |
-| 12 | 3 h 34 min | 3 h 15 min |
-| 13 | 4 h 1 min | 3 h 59 min |
-| 14 | 4 h 40 min | 4 h 33 min |
-| 15 | 5 h 40 min | 5 h 17 min |
+| 3 | 3 s | 9 s |
+| 4 | 6 min | 9 min |
+| 5 | 17 min | 28 min |
+| 6 | 33 min | 48 min |
+| 7 | 59 min | 1 h 7 min |
+| 8 | 1 h 28 min | 1 h 30 min |
+| 9 | 1 h 55 min | 1 h 53 min |
+| 10 | 2 h 25 min | 2 h 27 min |
+| 11 | 2 h 50 min | 2 h 51 min |
+| 12 | 3 h 26 min | 3 h 25 min |
+| 13 | 4 h 2 min | 4 h |
+| 14 | 4 h 39 min | 4 h 42 min |
+| 15 | 5 h 32 min | 5 h 21 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 7 times (The Arboretum, Support Training: Healing, Finish Him!). Accept refused: 4 times (Vegging Out, Mining Opportunity, A Freebot Puzzle). Turn in refused: 3 times (Tinder, Housing of the Future, Thayd Tour: Gate to Galeras). A path mission would not finish: 2 times. No spawn: 1 time (This Little Land of Mines).
+**Exile.** Accept refused: 1 time (A Freebot Puzzle).
 
-**Dominion.** An objective would not count: 2 times (Unfortunate Force, Deciphering the Unknown). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** No spawn: 4 times (quest 9874). An objective would not count: 2 times (Expedition: Lost in the Ring, Unfortunate Force). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,50 +43,51 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1713 | 6% | 216364 |
-| Devastator Probes - T. Detonate | damage | 527 | 4% | 120764 |
-| Discharge | damage | 3056 | 6% | 120421 |
-| Devastator Probes - T. Detonate | damage | 473 | 5% | 109901 |
-| Devastator Probes - T. Detonate | damage | 410 | 6% | 97812 |
-| Gamma Rays - Left Line | damage | 706 | 5% | 87732 |
-| Devastator Probes - T. Detonate | damage | 354 | 5% | 86430 |
-| Gamma Rays - Right Line | damage | 659 | 4% | 81904 |
-| Devastator Probes - T. Detonate | damage | 300 | 5% | 73873 |
-| Fissure - Proxy | damage | 589 | 6% | 70506 |
-| Crisis Wave | heal | 167 | 8% | 36302 |
-| Crisis Wave | heal | 130 | 4% | 13405 |
-| Emission | heal | 784 | 6% | 13144 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 43 | 2% | 12572 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 15% | 5339 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 3% | 5221 |
-| Flash | heal | 25 | 16% | 1423 |
-| Atomize | damage | 12 | 0% | 1261 |
-| Triage | heal | 4 | 0% | 0 |
+| Gamma Rays | damage | 1723 | 6% | 239149 |
+| Discharge | damage | 2744 | 6% | 113884 |
+| Devastator Probes - T. Detonate | damage | 525 | 7% | 110810 |
+| Devastator Probes - T. Detonate | damage | 464 | 6% | 98705 |
+| Gamma Rays - Left Line | damage | 726 | 5% | 98421 |
+| Gamma Rays - Right Line | damage | 692 | 5% | 94517 |
+| Devastator Probes - T. Detonate | damage | 402 | 6% | 86095 |
+| Devastator Probes - T. Detonate | damage | 336 | 3% | 72071 |
+| Devastator Probes - T. Detonate | damage | 295 | 6% | 65794 |
+| Fissure - Proxy | damage | 582 | 7% | 65449 |
+| Crisis Wave | heal | 136 | 4% | 14321 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 128 | 7% | 11740 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 6626 |
+| Atomize | damage | 53 | 8% | 5808 |
+| Emission | heal | 257 | 6% | 4367 |
+| Crisis Wave | heal | 9 | 0% | 3858 |
+| Flash | heal | 1 | 100% | 575 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Gamma Rays | damage | 1655 | 5% | 244103 |
-| Devastator Probes - T. Detonate | damage | 556 | 6% | 123636 |
-| Devastator Probes - T. Detonate | damage | 491 | 7% | 109377 |
-| Discharge | damage | 2289 | 6% | 103559 |
-| Gamma Rays - Left Line | damage | 648 | 5% | 93486 |
-| Devastator Probes - T. Detonate | damage | 405 | 6% | 91968 |
-| Gamma Rays - Right Line | damage | 617 | 7% | 90747 |
-| Devastator Probes - T. Detonate | damage | 342 | 6% | 78235 |
-| Fissure - Proxy | damage | 604 | 7% | 70995 |
-| Devastator Probes - T. Detonate | damage | 297 | 5% | 68446 |
-| Atomize | damage | 49 | 14% | 5655 |
-| Crisis Wave | heal | 26 | 4% | 5541 |
-| Crisis Wave | heal | 9 | 0% | 2212 |
-| Emission | heal | 39 | 5% | 703 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 9% | 0 |
+| Gamma Rays | damage | 1818 | 6% | 250462 |
+| Devastator Probes - T. Detonate | damage | 615 | 6% | 127199 |
+| Devastator Probes - T. Detonate | damage | 546 | 5% | 113282 |
+| Discharge | damage | 2427 | 7% | 102986 |
+| Devastator Probes - T. Detonate | damage | 481 | 6% | 100470 |
+| Gamma Rays - Left Line | damage | 684 | 6% | 93404 |
+| Gamma Rays - Right Line | damage | 669 | 7% | 91912 |
+| Devastator Probes - T. Detonate | damage | 407 | 4% | 85939 |
+| Devastator Probes - T. Detonate | damage | 349 | 6% | 75101 |
+| Fissure - Proxy | damage | 663 | 5% | 73441 |
+| Atomize | damage | 67 | 9% | 7081 |
+| Crisis Wave | heal | 25 | 8% | 5627 |
+| Crisis Wave | heal | 8 | 0% | 2178 |
+| Emission | heal | 51 | 4% | 1440 |
+| Flash | heal | 6 | 0% | 356 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 5 h 32 min | 15 | 4 | 200 | 1 | [report](../test-reports/day-one-medic-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 5 h 21 min | 15 | 2 | 182 | 4 | [report](../test-reports/day-one-medic-strict-2026-10-28-dominion-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Exile | mordesh | strict | 8 h | reached 15 in 5 h 40 min | 15 | 15 | 162 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | mechari | strict | 8 h | reached 15 in 5 h 17 min | 15 | 2 | 180 | 3 | [report](../test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Exile | granok | strict | 8 h | reached 15 in 5 h 33 min | 15 | 12 | 171 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
@@ -119,6 +120,10 @@ Totals across 2 runs of the current bot.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | A Freebot Puzzle | 2 |
+| an objective would not count | Unfortunate Force | 2 |
+| a kind of objective the bot can't do yet | quest 3645 | 2 |
 
 [All classes and their leaderboards](../levelling.md)
