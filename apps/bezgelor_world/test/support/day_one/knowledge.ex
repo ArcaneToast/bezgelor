@@ -330,6 +330,24 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end)
   end
 
+  @doc """
+  Is the creature one a character of `player_faction` (166 Dominion, 167 Exile) sees as an
+  enemy (`BezgelorWorld.Faction.client_disposition/2`)? The client offers no conversation with
+  an enemy, so no player takes a quest from one. "Support Training: Healing" (10073) is open to
+  both factions (Quest2 questPlayerFactionEnum 2) but its giver stands in Deradune as a Dominion
+  creature, and its TargetGroup (14055) holds the Dominion M.A.C. (70966): an Exile can't heal
+  an enemy, and the bot, which only looked at the quest's own faction, took it and was stuck.
+  """
+  def hostile_to?(creature_id, player_faction) do
+    case creature(creature_id) do
+      %{factionId: faction} when is_integer(faction) and faction > 0 ->
+        BezgelorWorld.Faction.client_disposition(player_faction, faction) == :hostile
+
+      _ ->
+        false
+    end
+  end
+
   @doc "Receivers of a quest spawned in this world: [{creature id, position}]."
   def receivers_in(world_id, quest_id) do
     receivers = BezgelorWorld.Quest.Relations.receivers(quest_id)

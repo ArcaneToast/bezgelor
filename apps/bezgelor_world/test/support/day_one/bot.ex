@@ -1765,8 +1765,12 @@ defmodule BezgelorWorld.DayOne.Bot do
     ctx = prerequisite_ctx(s)
 
     Knowledge.quests_offered(s.world)
-    |> Enum.filter(fn {quest_id, _givers} ->
-      not MapSet.member?(s.given_up, {:accept, quest_id}) and
+    # Only givers the character's side can talk to: an enemy's conversation is not offered.
+    |> Enum.map(fn {quest_id, givers} ->
+      {quest_id, Enum.reject(givers, fn {cid, _pos} -> Knowledge.hostile_to?(cid, s.config.faction) end)}
+    end)
+    |> Enum.filter(fn {quest_id, givers} ->
+      givers != [] and not MapSet.member?(s.given_up, {:accept, quest_id}) and
         quest_state(log, quest_id) in [nil, 5, 6] and
         eligible?(log, quest_id, ctx)
     end)
