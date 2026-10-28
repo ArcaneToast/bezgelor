@@ -69,8 +69,9 @@ GenServers.
 ### Hot code loading
 
 Loading a new version of a module into the running system, so processes use the new code from their next call and
-keep their state. Bezgelor uses it to reload zone and boss scripts from the admin pages
-(`BezgelorWorld.Script.Registry.reload/0`).
+keep their state. Bezgelor uses it to deliver logic-only fixes and improvements to the running server while
+players stay connected (a "hot deploy"; see [Why Elixir & OTP](why-elixir.md#changing-code-while-it-runs)), and to
+reload zone and boss scripts from the admin pages (`BezgelorWorld.Script.Registry.reload/0`).
 
 ### iex
 

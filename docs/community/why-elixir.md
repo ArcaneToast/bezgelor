@@ -134,13 +134,43 @@ still for reading.
 
 The BEAM can load a new version of a module into a running system: processes pick up the new code the next time
 they call it, and keep their state. This is **[hot code loading](glossary.md#hot-code-loading)**, and telephone
-exchanges were built around it.
+exchanges were built around it. For a game server it means something players can feel: **a fix can reach the
+running server while everyone stays logged in and playing.**
 
-Bezgelor uses it where it pays off most today, in development and for zone scripts. The admin pages' "reload
-scripts" button (`BezgelorWorld.Script.Registry.reload/0`) loads the new version of every changed boss or zone
-script into the running server and tells every zone; the zones keep their players and creatures, and the next
-script hook runs the new code. During development, `recompile` in the server's console does the same for any
-module. We don't yet use OTP's full release upgrades: a new version of the server is deployed by restarting it.
+That is how Bezgelor delivers changes. We do not wait for a quiet hour or a maintenance window for most fixes
+and improvements; we hot-deploy them as soon as they are tested:
+
+1. **Classify the change.** A small tool (`tools/deploy/hot_check.py`) reads the difference between the build the
+   server is running and the one we want to deliver, and answers either *hot* (with the list of modules that
+   change) or *restart* (with the reasons). Pure logic is hot: spell and combat rules, quest rules, packet
+   handlers, the website's pages. A restart is needed when the change touches something a running node cannot
+   take in by loading modules: configuration, dependencies, database migrations, the static game data (loaded
+   into memory once, at start), the supervision tree, or the shape of the state that running processes hold.
+2. **Load it.** The deploy script compiles the new build on the server and loads every changed module in one
+   step over the running node (`BezgelorCore.HotLoad`, `BezgelorWorld.HotDeploy`). All the modules are checked
+   first, so a bad file stops the load before anything changes. A zone or a player's connection moves to the new
+   code at its next message, with its players, creatures and state exactly as they were.
+3. **Check it.** The script waits until the server's health report shows the new build. If a change turns out to
+   need a restart after all, the script says so and changes nothing, or falls back to the ordinary restart
+   deploy.
+
+Our testing server is delivered to this way, regularly. For example, a fix to how melee cones reach a
+target went out as a hot deploy of one module (`BezgelorWorld.Spell.Caster`), and a fix to a quest item that
+never credited its objective went out the same way, with nobody disconnected. The tooling also has a mode for
+release-based production servers (`deploy/deploy.sh hot`), with the same rule: logic-only changes load any time,
+and anything that needs a restart waits for a maintenance window.
+
+To be honest about the limits: hot loading is not magic. In a count over 300 recent commits (October 2026), 128
+changed the running server; 56 of those could be hot-loaded and 72 needed a restart, and 42 of the 72 only
+because they changed static game data. The classifier is a check over the source, not a proof, so changes it flags
+for review are read by a person before they are loaded. A process that is in the middle of running old code can
+delay a load until it returns. We don't use OTP's full release upgrades (versioned upgrade scripts for state
+changes); a change to the shape of process state still means a restart.
+
+Scripts have always had a quicker path: the admin pages' "reload scripts" button
+(`BezgelorWorld.Script.Registry.reload/0`) loads the new version of every changed boss or zone script into the
+running server and tells every zone. During development, `recompile` in the server's console does the same for
+any module.
 
 ## One project, many apps
 
