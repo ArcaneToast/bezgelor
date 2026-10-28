@@ -76,6 +76,9 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       and race) or whose bot crashes writes its own failure report and progress file (result `error`)
       and the other bots go on; each bot's blockers carry only its own server log lines
       (`BezgelorWorld.DayOne.LogCapture`). The test fails at the end if any lane failed
+      A lane entry may add `/FROM-TO/world:x,y,z:level`, a segment: that bot starts there at that level and
+      plays to level TO (its own `DAY_ONE_TARGET_LEVEL`), and its files are `<...>-<mode>-FROM-TO`; a list with
+      a segment is separated by `|` (the start has commas in it)
     * `DAY_ONE_KILL` - with `DAY_ONE_PARALLEL=1`: `<report file base>@<seconds>` (for example
       `exile-aurin-esper-strict@600`): that lane's bot is killed that many seconds after it started. An
       isolation drill: the lane fails alone, with its own failure report, and the other bots go on
@@ -268,7 +271,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         start: start,
         path: 0,
         mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
-        target_level: target,
+        target_level: lane[:target] || target,
         time_budget_s: budget,
         worlds: worlds,
         oracle: oracle,
@@ -281,6 +284,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       config = Map.put(config, :time_scale, TimeScale.factor())
       config = Map.put(config, :gear, gear)
       config = Map.merge(config, scenario())
+      # A segment of a pack (`/FROM-TO/world:x,y,z:level` in its DAY_ONE_LANES entry) starts at its own place and level.
+      config = if lane[:start_at], do: Map.put(config, :start_at, lane.start_at), else: config
       # DAY_ONE_CSI=0: leave ClientSideInteraction windows unanswered (the first bots did).
       config = if System.get_env("DAY_ONE_CSI") == "0", do: Map.put(config, :csi, false), else: config
       config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config

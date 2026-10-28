@@ -19,17 +19,24 @@ defmodule BezgelorWorld.DayOne.Lanes do
   @doc """
   `faction/class/race[/mode],...` into lane maps (`:faction_name`, `:class_name`, `:race_name`, `:mode`).
   A lane without a mode takes `default_mode`. `{:error, message}` for an empty list or a malformed entry.
+
+  An entry may carry a segment of its own, `faction/class/race/mode/FROM-TO/world:x,y,z:level`: the bot starts
+  at that world, position and level (`:start_at`, as `parse_start_at/1` reads it), plays to level TO (`:target`)
+  and names its files with the segment (`name/1`: `...-6-9`), so segments of one lane do not share a file. The start
+  has commas in it, so a list with a segment is separated by `|` instead of `,` (a single segment entry too).
   """
   def parse(nil, _default_mode), do: {:error, "DAY_ONE_LANES (faction/class/race[/mode],...) is needed"}
 
   def parse(text, default_mode) do
-    specs = text |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+    separator = if String.contains?(text, "|") or text =~ ~r{/\d+-\d+/}, do: "|", else: ","
+    specs = text |> String.split(separator, trim: true) |> Enum.map(&String.trim/1)
 
     parsed =
       Enum.map(specs, fn spec ->
         case String.split(spec, "/") do
           [f, c, r] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: default_mode}}
           [f, c, r, m] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: m}}
+          [f, c, r, m, segment, start_at] -> segment_lane(f, c, r, m, segment, start_at, spec)
           _ -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)}"}
         end
       end)
@@ -38,6 +45,32 @@ defmodule BezgelorWorld.DayOne.Lanes do
       parsed == [] -> {:error, "DAY_ONE_LANES has no lane"}
       err = Enum.find(parsed, &match?({:error, _}, &1)) -> err
       true -> {:ok, Enum.map(parsed, fn {:ok, lane} -> lane end)}
+    end
+  end
+
+  defp segment_lane(f, c, r, m, segment, start_at, spec) do
+    with [from, to] <- String.split(segment, "-"),
+         {_, ""} <- Integer.parse(from),
+         {target, ""} <- Integer.parse(to),
+         {:ok, parsed} <- parse_start_at(start_at) do
+      {:ok, %{faction_name: f, class_name: c, race_name: r, mode: m, segment: segment, target: target, start_at: parsed}}
+    else
+      _ -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)}"}
+    end
+  end
+
+  @doc """
+  `world:x,y,z:level` (the DAY_ONE_START_AT form) into `{:ok, {world, {x, y, z}, level}}`, or `:error`.
+  """
+  def parse_start_at(text) do
+    with [world, xyz, level] <- String.split(text, ":"),
+         {world, ""} <- Integer.parse(world),
+         {level, ""} <- Integer.parse(level),
+         [_, _, _] = parts <- String.split(xyz, ","),
+         [{x, ""}, {y, ""}, {z, ""}] <- Enum.map(parts, &Float.parse(String.trim(&1))) do
+      {:ok, {world, {x, y, z}, level}}
+    else
+      _ -> :error
     end
   end
 
@@ -75,8 +108,11 @@ defmodule BezgelorWorld.DayOne.Lanes do
     :ok
   end
 
-  @doc "The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`."
-  def name(lane), do: "#{lane.faction_name}-#{lane.race_name}-#{lane.class_name}-#{lane.mode}"
+  @doc "The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`, with `-<from>-<to>` for a segment."
+  def name(lane) do
+    base = "#{lane.faction_name}-#{lane.race_name}-#{lane.class_name}-#{lane.mode}"
+    if lane[:segment], do: base <> "-" <> lane.segment, else: base
+  end
 
   @doc """
   The CharacterCreation row for a class, faction and start (sex 0, enabled) of the wanted race, from the

@@ -27,6 +27,22 @@ defmodule BezgelorWorld.DayOne.LanesTest do
       assert msg =~ "bad DAY_ONE_LANES entry"
     end
 
+    test "a segment entry carries its own start and end level, separated by |" do
+      text = "exile/spellslinger/human/strict/6-9/51:4107.234,-1057.083,-4062.268:6|exile/spellslinger/human/strict/9-12/51:4587.5,-1109.6,-4053.0:9"
+      assert {:ok, [a, b]} = Lanes.parse(text, "strict")
+      assert a.target == 9 and b.target == 12
+      assert a.start_at == {51, {4107.234, -1057.083, -4062.268}, 6}
+      assert b.start_at == {51, {4587.5, -1109.6, -4053.0}, 9}
+      assert Lanes.name(a) == "exile-human-spellslinger-strict-6-9"
+      assert Lanes.name(a) != Lanes.name(b)
+    end
+
+    test "a malformed segment entry is an error" do
+      assert {:error, msg} = Lanes.parse("exile/spellslinger/human/strict/6-x/51:1,2,3:6", "strict")
+      assert msg =~ "bad DAY_ONE_LANES entry"
+      assert {:error, _} = Lanes.parse("exile/spellslinger/human/strict/6-9/51:1,2:6", "strict")
+    end
+
     test "name/1 is faction-race-class-mode" do
       assert Lanes.name(lane("exile", "warrior", "human")) == "exile-human-warrior-strict"
     end
