@@ -138,15 +138,23 @@ list() {
   find "$BACKUP_DIR" -maxdepth 1 -name "$INSTANCE-*.dump" -type f -printf '%TY-%Tm-%Td %TH:%TM  %10s  %p\n' 2>/dev/null | sort
 }
 
+# The dump is read on stdin: the redirection is opened here, as root, so the database user never
+# needs to reach the file. A dump fetched by bezgelor-offsite sits in a root-only (0700) directory.
+#
+# SCRATCH_DB is global, not local: the EXIT trap runs after this function has returned, and under
+# set -u a local would be an "unbound variable" error on exactly the paths that need the cleanup.
 verify() {
-  local file="${1:-$(newest)}" scratch="${DB}_restore_check"
+  local file="${1:-$(newest)}"
   [ -n "$file" ] && [ -f "$file" ] || die "no dump to verify"
-  echo "verifying $file in the scratch database $scratch"
-  as_postgres dropdb --if-exists "$scratch"
-  as_postgres createdb --owner="$DB_OWNER" "$scratch"
-  trap 'as_postgres dropdb --if-exists "$scratch"' EXIT
-  as_postgres pg_restore --exit-on-error --dbname="$scratch" "$file"
-  as_postgres psql -X -q -d "$scratch" -v ON_ERROR_STOP=1 -At -c "
+  SCRATCH_DB="${DB}_restore_check"
+  echo "verifying $file in the scratch database $SCRATCH_DB"
+  trap 'as_postgres dropdb --if-exists "$SCRATCH_DB" || true' EXIT
+  as_postgres dropdb --if-exists "$SCRATCH_DB"
+  as_postgres createdb --owner="$DB_OWNER" "$SCRATCH_DB"
+  if ! as_postgres pg_restore --exit-on-error --dbname="$SCRATCH_DB" < "$file"; then
+    die "pg_restore could not restore $file into $SCRATCH_DB"
+  fi
+  as_postgres psql -X -q -d "$SCRATCH_DB" -v ON_ERROR_STOP=1 -At -c "
     SELECT 'tables: ' || count(*) FROM pg_tables WHERE schemaname = 'public';
     SELECT 'latest migration: ' || max(version) FROM schema_migrations;
     SELECT 'accounts: ' || count(*) FROM accounts;
@@ -166,7 +174,7 @@ restore() {
   echo "restoring $file into $DB"
   as_postgres dropdb --if-exists "$DB"
   as_postgres createdb --owner="$DB_OWNER" --encoding=UTF8 --template=template0 "$DB"
-  as_postgres pg_restore --exit-on-error --dbname="$DB" "$file"
+  as_postgres pg_restore --exit-on-error --dbname="$DB" < "$file"
   echo "restored. Start the instance: systemctl start bezgelor@$INSTANCE"
 }
 

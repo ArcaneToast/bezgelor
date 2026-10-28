@@ -719,6 +719,146 @@ unset NOTIFY_ENV_FILE
 
 # --- provision.sh --dry-run --------------------------------------------------------------------
 
+# --- verify and restore as the database user -------------------------------------------------
+# The database user (postgres) cannot reach a root-only directory such as the mktemp scratch
+# directory (mode 0700). The stand-ins model that: runuser runs the command as "other", and
+# pg_restore given a file name needs that file and every directory above it readable and
+# searchable by other, as a real postgres process does. Reading the dump on stdin needs no such
+# access, so the dump stays root-only.
+
+section "bezgelor-offsite verify and bezgelor-backup restore, as the database user"
+chmod 0755 "$T" # the stand-ins below run as "other"; the scratch directories are 0700 on purpose
+V="$T/pg"
+mkdir -p "$V/bin" "$V/conf" "$V/tmp" "$V/out" "$V/fake"
+REAL_ID="$(command -v id)"
+REAL_INSTALL="$(command -v install)"
+cat >"$V/bin/id" <<EOF
+#!/bin/sh
+# The backup tool refuses to run unless root; the stand-in says it is.
+if [ "\$*" = -u ]; then echo 0; else exec "$REAL_ID" "\$@"; fi
+EOF
+cat >"$V/bin/install" <<EOF
+#!/bin/sh
+for a in "\$@"; do last="\$a"; done
+case " \$* " in *" -d "*) mkdir -p "\$last" ;; *) exec "$REAL_INSTALL" "\$@" ;; esac
+EOF
+cat >"$V/bin/runuser" <<'EOF'
+#!/bin/sh
+# runuser -u postgres -- COMMAND: the command is logged and runs as this user, which the
+# permission checks in pg_restore treat as "other".
+echo "runuser $*" >>"$FAKE_LOG"
+shift 2
+[ "$1" = -- ] && shift
+exec "$@"
+EOF
+cat >"$V/bin/pg_restore" <<'EOF'
+#!/bin/sh
+echo "pg_restore $*" >>"$FAKE_LOG"
+file=""
+for a in "$@"; do
+  case "$a" in --*) ;; *) file="$a" ;; esac
+done
+if [ -n "$file" ]; then
+  # A named file: every directory above it must be searchable by other, and the file readable.
+  p="$file"
+  while [ "$p" != / ]; do
+    o=$(($(stat -c %a "$p") % 10))
+    want=1
+    [ "$p" = "$file" ] && want=4
+    if [ $((o & want)) -eq 0 ]; then
+      echo "pg_restore: error: could not open input file \"$file\": Permission denied" >&2
+      exit 1
+    fi
+    p="$(dirname "$p")"
+  done
+  cat "$file" >"$PG_OUT/restored"
+else
+  cat >"$PG_OUT/restored"
+fi
+if [ "${FAKE_PG_RESTORE_FAIL:-0}" = 1 ]; then
+  echo "pg_restore: error: simulated failure" >&2
+  exit 1
+fi
+EOF
+cat >"$V/bin/createdb" <<'EOF'
+#!/bin/sh
+echo "createdb $*" >>"$FAKE_LOG"
+EOF
+cat >"$V/bin/dropdb" <<'EOF'
+#!/bin/sh
+echo "dropdb $*" >>"$FAKE_LOG"
+EOF
+cat >"$V/bin/pg_dump" <<'EOF'
+#!/bin/sh
+echo "pg_dump $*" >>"$FAKE_LOG"
+for a in "$@"; do
+  case "$a" in --file=*) printf 'PGDMP fake\n' >"${a#--file=}" ;; esac
+done
+EOF
+cat >"$V/bin/restic" <<'EOF'
+#!/bin/sh
+echo "restic $*" >>"$FAKE_LOG"
+if [ "$1" = restore ]; then
+  target=""
+  while [ $# -gt 0 ]; do
+    [ "$1" = --target ] && target="$2"
+    shift
+  done
+  # The snapshot holds the dump at its original path, with the mode a postgres dump has (0644).
+  mkdir -p "$target$FAKE_DUMP_DIR"
+  cp "$FAKE_DUMP_SRC" "$target$FAKE_DUMP_DIR/$FAKE_DUMP_NAME"
+  chmod 0644 "$target$FAKE_DUMP_DIR/$FAKE_DUMP_NAME"
+fi
+EOF
+chmod +x "$V"/bin/*
+printf 'PGDMP source dump\n' >"$V/src.dump"
+cat >"$V/conf/offsite.env" <<'EOF'
+OFFSITE_S3_ENDPOINT=https://s3.example.invalid
+OFFSITE_S3_BUCKET=bezgelor-backups
+AWS_ACCESS_KEY_ID=AKIAEXAMPLE
+AWS_SECRET_ACCESS_KEY=secret
+EOF
+echo "pw" >"$V/conf/restic.pass"
+printf 'DATABASE_URL=ecto://bezgelor_production:pw@127.0.0.1:5432/bezgelor_production\n' >"$V/conf/production.env"
+printf 'BACKUP_DIR=%s\n' "$V/backups" >"$V/conf/backup.env"
+pg_env() { # the offsite and backup tools with the stand-ins first; PG_FAIL=1 makes pg_restore fail
+  env PATH="$V/bin:$PATH" CONF_DIR="$V/conf" RESTIC="$V/bin/restic" BEZGELOR_BACKUP="$BK" \
+    TMPDIR="$V/tmp" FAKE_LOG="$V/log" PG_OUT="$V/out" SYSTEMCTL=false \
+    FAKE_PG_RESTORE_FAIL="${PG_FAIL:-0}" FAKE_DUMP_SRC="$V/src.dump" \
+    FAKE_DUMP_DIR=/var/backups/bezgelor/production FAKE_DUMP_NAME=production-20261028T053114Z.dump "$@"
+}
+
+: >"$V/log"
+out="$(pg_env "$OS" verify production </dev/null 2>&1)"
+rc=$?
+assert_eq "verify exits 0 when the dump is restorable" 0 "$rc"
+assert_contains "verify reports ok" "$out" "verify ok"
+assert_eq "pg_restore is given the dump the snapshot holds" "$(cat "$V/src.dump")" "$(cat "$V/out/restored" 2>/dev/null)"
+assert_eq "the scratch directory is removed after a good verify" "" "$(ls -A "$V/tmp")"
+
+: >"$V/log"
+rm -f "$V/out/restored"
+out="$(PG_FAIL=1 pg_env "$OS" verify production </dev/null 2>&1)"
+rc=$?
+if [ "$rc" -ne 0 ]; then ok; else fail "failing pg_restore: verify should exit non-zero"; fi
+assert_contains "a failing pg_restore is named" "$out" "pg_restore could not restore"
+assert_not_contains "no unbound variable on the error path" "$out" "unbound variable"
+assert_eq "the scratch database is dropped on the error path too" 2 \
+  "$(grep -c '^dropdb --if-exists bezgelor_production_restore_check$' "$V/log")"
+assert_eq "the scratch directory is removed on the error path too" "" "$(ls -A "$V/tmp")"
+
+# restore: a dump in a root-only directory, as "bezgelor-offsite fetch production /root/restore"
+# leaves it.
+: >"$V/log"
+rm -rf "$V/fetched" "$V/out/restored"
+mkdir -m 0700 "$V/fetched"
+cp "$V/src.dump" "$V/fetched/production-20261028T053114Z.dump"
+out="$(pg_env "$BK" --instance production restore "$V/fetched/production-20261028T053114Z.dump" --yes 2>&1)"
+rc=$?
+assert_eq "restore exits 0 with the dump in a root-only directory" 0 "$rc"
+assert_contains "restore reports success" "$out" "restored. Start the instance"
+assert_eq "restore loads the dump it was given" "$(cat "$V/src.dump")" "$(cat "$V/out/restored" 2>/dev/null)"
+
 section "provision.sh --dry-run"
 out="$(env -i PATH="$PATH" HOME="$T" bash "$repo/deploy/provision.sh" --dry-run 2>&1)" && ok || fail "provision dry run: $out"
 assert_contains "provision dry run says so" "$out" "DRY RUN"
