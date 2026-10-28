@@ -77,7 +77,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, ProgressFile, Reach, Report, ScenarioKit, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, ProgressFile, QuestPick, Reach, Report, ScenarioKit, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -1779,7 +1779,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       info = Knowledge.info(quest_id)
       {quest_id, cid, pos, quest_level(info)}
     end)
-    |> Enum.sort_by(fn {_q, _c, pos, level} -> {level, Knowledge.distance(pos, s.position)} end)
+    |> Enum.sort_by(fn {_q, _c, pos, level} ->
+      QuestPick.sort_key(level, Knowledge.distance(pos, s.position), s.level, Map.has_key?(s.config, :start_at))
+    end)
     |> List.first()
   end
 
