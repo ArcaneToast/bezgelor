@@ -35,4 +35,48 @@ defmodule BezgelorWorld.DayOne.ProgressFileTest do
   test "write reports :error instead of raising when the path cannot be written" do
     assert :error = ProgressFile.write("/proc/no/such/dir/lane.progress.json", %{level: 1})
   end
+
+  describe "active_quests/3" do
+    @lookup %{
+      1 => {"Cleanup", [{10, "Kill 5 pests", 5}, {11, "Report back", 1}]},
+      2 => {"Other", [{20, "Collect", 3}]}
+    }
+    defp lookup(id), do: @lookup[id]
+
+    test "keeps accepted quests only, lowest id first, with open objectives and their progress" do
+      quests = %{
+        3 => %{id: 3, state: 9, objectives: []},
+        2 => %{id: 2, state: 1, objectives: [1]},
+        1 => %{id: 1, state: 1, objectives: [5, 0]}
+      }
+
+      assert [
+               %{id: 1, name: "Cleanup", objectives: [%{id: 11, text: "Report back", progress: 0, needed: 1}]},
+               %{id: 2, name: "Other", objectives: [%{id: 20, progress: 1, needed: 3}]}
+             ] = ProgressFile.active_quests(quests, 1, &lookup/1)
+    end
+
+    test "caps at 12 and survives an unknown quest" do
+      quests = Map.new(1..20, &{&1, %{id: &1, state: 1, objectives: []}})
+      list = ProgressFile.active_quests(quests, 1, &lookup/1)
+      assert length(list) == 12
+      assert Enum.at(list, 5) == %{id: 6, name: nil, objectives: []}
+    end
+
+    test "the encoded file stays small with 12 quests" do
+      quests = Map.new(1..12, &{&1, %{id: &1, state: 1, objectives: [0]}})
+      lookup = fn _ -> {String.duplicate("n", 60), [{1, String.duplicate("t", 120), 5}]} end
+      assert byte_size(Jason.encode!(ProgressFile.active_quests(quests, 1, lookup))) < 4096
+    end
+  end
+
+  test "target and position are rounded and omitted when unknown" do
+    assert ProgressFile.target(nil, nil) == nil
+    assert ProgressFile.target(7, nil) == %{quest: 7}
+
+    assert ProgressFile.target(7, {426, {1.4, 2.6, 3.5}, []}) ==
+             %{quest: 7, to: %{world: 426, x: 1, y: 3, z: 4}}
+
+    assert ProgressFile.position(426, {1.4, 2.6, -3.5}) == %{world: 426, x: 1, y: 3, z: -4}
+  end
 end

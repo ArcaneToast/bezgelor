@@ -6523,8 +6523,17 @@ defmodule BezgelorWorld.DayOne.Bot do
           deaths: s.deaths,
           blockers: blockers,
           notes: Enum.take(s.report.notes, -10),
+          quests: active_quests_view(s),
+          position: ProgressFile.position(s.world, s.position),
+          level_history: s.report.levels,
           updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
         }
+
+        data =
+          case ProgressFile.target(s.walk_quest, s.journey) do
+            nil -> data
+            target -> Map.put(data, :target, target)
+          end
 
         ProgressFile.write(path, data)
         Process.put(:day_one_progress_written_ms, now)
@@ -6535,6 +6544,28 @@ defmodule BezgelorWorld.DayOne.Bot do
     else
       s
     end
+  end
+
+  # The accepted, unfinished quests for the progress file (a failed lookup gives none, never a crash).
+  defp active_quests_view(s) do
+    lookup = fn id ->
+      case Knowledge.info(id) do
+        nil ->
+          nil
+
+        info ->
+          {Knowledge.title(id),
+           for o <- info.objectives do
+             {o.id, Knowledge.objective_text(o.id), BezgelorWorld.Quest.Info.max_progress(o)}
+           end}
+      end
+    end
+
+    ProgressFile.active_quests(quest_log(s).quests, @accepted, lookup)
+  rescue
+    _ -> []
+  catch
+    :exit, _ -> []
   end
 
   defp note(s, text),
