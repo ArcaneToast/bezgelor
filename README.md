@@ -1,63 +1,107 @@
 # Bezgelor
 
-A WildStar MMORPG server emulator written in Elixir, ported from [NexusForever](https://github.com/NexusForever/NexusForever) (C#).
+Bezgelor is a community server for WildStar, the MMORPG that NCSOFT shut down in November 2018. It is written in
+[Elixir](docs/community/why-elixir.md) and runs on the Erlang virtual machine (OTP). The goal is to be as close to
+retail WildStar as the surviving evidence allows. Where that evidence runs out, the code and the docs say so and
+label the guess.
 
-## Overview
+Bezgelor is built on the work of the [NexusForever](https://github.com/NexusForever/NexusForever) project (C#).
+Its message models, names and captured world data are the foundation of this server. We are grateful to its
+authors and contributors, and we offer what we find back in the same spirit.
 
-Bezgelor is an Elixir umbrella application that emulates WildStar game servers using OTP for concurrency and fault tolerance. The project implements the full server stack including authentication, realm selection, and world gameplay. A Phoenix LiveView account portal provides players with a web dashboard for managing characters, inventory, and guilds, while administrators get a real-time console for server monitoring, user management, and event control. The project also includes tools such as a packet capture system enabling efficient reverse engineering of unknown protocol packets.
+> ## Read this first: game files and legal notice
+>
+> * **This repository does not contain WildStar's game client, its files, or game data extracted from them.** The
+>   public repository must never contain them. Tables extracted from the client are generated on your own machine and
+>   are not distributed with the public repository.
+> * **You need your own copy of the WildStar client**, the final live build (16042), obtained legitimately. Nothing in
+>   this project downloads it. The server needs data extracted from that copy to run.
+> * Data in the repository falls into three kinds: tables extracted from a client you own (not in the public
+>   repository), captured world data from the NexusForever project, and data we designed or derived. Each generated
+>   record is labelled *reference*, *derived* or *guess*, with its basis ([provenance](docs/design/provenance.md)).
+> * **Bezgelor is an unofficial fan project.** It is not affiliated with or endorsed by NCSOFT or Carbine Studios.
+>   WildStar is a trademark of NCSOFT.
 
-## Features
+## Where it stands
 
-- **Authentication** - SRP6 zero-knowledge authentication with packet encryption
-- **Character Management** - Creation, customization, selection, and deletion
-- **Combat System** - Spells, damage, healing, creature AI with threat tables
-- **Progression** - XP, leveling, achievements, paths, reputation
-- **Social** - Chat, friends, guilds, mail system
-- **Housing** - Player plots, decor placement, fabkits, neighbors
-- **Tradeskills** - 6 crafting + 3 gathering professions with coordinate-based crafting
-- **Public Events** - World bosses, invasions, territory control
-- **Dungeons** - Instance management, boss encounters DSL, group finder, loot distribution
-- **Mythic+** - Keystones, affixes, timers, score calculation
-- **Account Portal** - Web-based player dashboard and admin console with real-time server management
+Bezgelor is a work in progress. Automated test characters have played all six classes on both factions from level 3
+to level 15, and a confirming run reached level 15 on each of the twelve routes. One route was assembled from
+segments run separately. The automated runs start at level 3, so levels 1 and 2 are not covered by them.
 
-## Architecture
+Release 1.0 covers levels 1 to 15 for both factions, every class and every path. It has not been declared yet,
+because some of its conditions are not yet recorded. Nothing beyond level 15 has been tested.
 
-### Umbrella Apps
+The numbers change with every published round, so they live on the pages that are rebuilt from the test reports:
 
-| App | Purpose |
-|-----|---------|
-| `bezgelor_core` | Game logic - entities, spells, combat, AI, XP |
-| `bezgelor_crypto` | SRP6 authentication, packet encryption |
-| `bezgelor_protocol` | WildStar binary protocol - packets, framing, handlers |
-| `bezgelor_db` | Ecto schemas and database operations |
-| `bezgelor_data` | Static game data loaded into ETS |
-| `bezgelor_auth` | Authentication server (port 6600) |
-| `bezgelor_realm` | Realm server (port 23115) |
-| `bezgelor_world` | World server (port 24000) |
-| `bezgelor_api` | Phoenix REST API |
-| `bezgelor_portal` | Phoenix LiveView account portal - player dashboard & admin console |
-| `bezgelor_dev` | Development capture system for reverse engineering |
+* [Testing status](docs/community/testing-status.md): the release bar, the test rounds and the platform status.
+* [Where Bezgelor stands](docs/community/status.md): what the data check and the play-through found, zone by zone.
+* [Fidelity map](docs/community/fidelity-map.md): every system and zone rated on one scale, with the evidence.
+* [Roadmap](docs/community/roadmap.md).
 
-### Key Patterns
+## What is in the repository
 
-- **Contexts** - Domain modules (`BezgelorDb.Accounts`, `BezgelorDb.Characters`, etc.) provide the public API
-- **Packets** - Implement `Readable`/`Writable` behaviours for binary protocol parsing
-- **Handlers** - Process incoming packets and dispatch responses
-- **Zone Instances** - GenServers managing entities, spawns, and broadcasts per zone
-- **Supervision Trees** - OTP supervision for fault tolerance
+The umbrella apps, under `apps/`:
 
-## Requirements
+| App | What it is |
+|---|---|
+| `bezgelor_core` | Game logic as pure functions: entities, spells, combat, AI, experience, loot |
+| `bezgelor_crypto` | SRP6 authentication and packet encryption |
+| `bezgelor_protocol` | The binary protocol: packets, framing, handlers and the TCP listeners |
+| `bezgelor_db` | Ecto schemas, migrations and the context modules, which are the database API |
+| `bezgelor_data` | Static game data, loaded into ETS tables when the server starts |
+| `bezgelor_auth` | The auth server (STS), port 6600 |
+| `bezgelor_realm` | The realm server, where characters are selected, port 23115 |
+| `bezgelor_world` | The world server, port 24000: zones, creatures, players, quests and combat |
+| `bezgelor_api` | The REST and health API |
+| `bezgelor_portal` | The website: player pages, the admin console and the community docs (Phoenix LiveView) |
+| `bezgelor_events` | The game event stream that the admin event pages read |
+| `bezgelor_dev` | Packet capture for development. It is not part of the release |
 
-- Your own copy of the WildStar client (the final live build). Bezgelor ships no game data: you extract it from
-  your client.
-- Erlang 28 and Elixir 1.19 (exact versions in `mise.toml`; `mise install` sets them up).
-- PostgreSQL 14+. `docker compose up -d` starts one on port 5433; any other works through the `POSTGRES_*`
-  variables below.
-- Python 3.8+ (standard library only) for the extractors.
+Other parts of the repository:
 
-## Quick Start
+* `addons/BezgelorFieldKit`: the Field Kit, a client add-on for bug reports, quest help and a testers' panel.
+  See the [Field Kit guide](docs/players/field-kit.md).
+* `tools/botkit`: a Python library for bots that play through the real protocol (MIT licence, see its `LICENSE`).
+* `tools/day_one`, `tools/community`: generators for the levelling, coverage and fidelity pages and the protocol and
+  Lua API references. Most have a `--check` mode that fails when their output is stale.
+* `tools/extract`, `tools/tbl_extractor`, `tools/terrain`, `tools/ground_truth`: tools that read data from your own
+  client and from archived sources. See [tools/extract](tools/extract/README.md).
+* `deploy/` and [docs/deploy](docs/deploy/README.md): the deployment scripts. A server is rebuilt from scripts, and
+  logic-only changes can be [hot-deployed](docs/deploy/hot-deploy.md) into a running server without a restart.
+* `docs/community`: the community pages, including the protocol reference, the Lua API reference, the test reports
+  and the [Architecture walkthrough](docs/community/architecture/README.md).
 
-Bezgelor is a work in progress: see [where it stands](docs/community/status.md) before you start.
+## Play on the community server
+
+1. Install your own WildStar client, build 16042.
+2. Follow the platform steps on the [download page](https://bezgelor.com/download). It has the launchers and the
+   Field Kit download.
+3. Log in with your Bezgelor account, choose the realm and create a character.
+
+Platform status, as recorded on the [testing status](docs/community/testing-status.md) page:
+
+| Platform | Status | Guide |
+|---|---|---|
+| Windows | Supported | [download page](https://bezgelor.com/download) |
+| Linux (Proton) | In testing: tested on Arch Linux with Intel graphics | [Linux client guide](docs/community/linux-client.md) |
+| Steam Deck | Untested | [Steam Deck guide](docs/community/steam-deck.md) |
+| macOS (Wine) | Untested | [macOS guide](docs/community/macos.md) |
+
+*Supported* means fully tested. *In testing* means the platform works on the configurations listed and more reports
+are wanted. *Untested* means it has not yet been run.
+
+## Run your own server
+
+### What you need
+
+* **Your own WildStar client**, build 16042, to extract the game data. See the legal notice above.
+* **Erlang 28 and Elixir 1.19**, with the exact versions pinned in [`mise.toml`](mise.toml). `mise install` sets them up.
+* **PostgreSQL 16.** [`docker-compose.yml`](docker-compose.yml) starts one on port 5433. Any other PostgreSQL 16 works
+  through the `POSTGRES_*` variables.
+* **Python 3** (standard library only) for the extractor.
+* **Memory:** the server uses about 1.8 GB idle with the open-world zones started. A public server should have 8 GB or more.
+
+### Quick Start
 
 1. **Get the code and the toolchain.**
 
@@ -65,235 +109,139 @@ Bezgelor is a work in progress: see [where it stands](docs/community/status.md) 
    git clone https://github.com/jrimmer/bezgelor.git
    cd bezgelor
    mise install
+   eval "$(mise env -s bash)"
    ```
 
-2. **Extract the game data from your client** (a few minutes; see [tools/extract](tools/extract/README.md)):
+2. **Extract the game data from your client.** This takes a few minutes. Point `--client-dir` at the `Patch` folder
+   of your install. The tool's options are in [tools/extract](tools/extract/README.md).
 
    ```bash
    python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" --out ~/.local/share/bezgelor/data
    ```
 
-   The server reads that folder by default; set `BEZGELOR_DATA_DIR` to use another one.
+   The server reads that folder by default. Set `BEZGELOR_DATA_DIR` to use another one. The output is the game's own
+   data, so keep it as you keep the client.
 
-3. **Set up the database and dependencies.** If the game client will run on another machine, first set
-   `WORLD_PUBLIC_ADDRESS` to this machine's address: the realm list the client receives is seeded with it.
+3. **Set up the database and the dependencies.** If game clients will connect from another machine, set
+   `WORLD_PUBLIC_ADDRESS` to this machine's IPv4 address first. The realm list is seeded with it.
 
    ```bash
-   ./scripts/setup.sh        # PostgreSQL in Docker, mix deps.get, create, migrate and seed the database
+   ./scripts/setup.sh
    ```
 
-   With your own PostgreSQL instead: set the `POSTGRES_*` variables, then `mix deps.get && mix ecto.setup`.
+   The script starts PostgreSQL in Docker, runs `mix deps.get`, and creates and migrates the database.
 
-4. **Start the servers** and create an account at **http://localhost:4000/register**:
+4. **Start the servers** and create an account at http://localhost:4000/register.
 
    ```bash
    ./scripts/start.sh
    ```
 
-5. **Point the client at your server.** On Windows, run this command on the machine with the client, from its
-   `Client64` folder (replace `127.0.0.1` with the server's address when it runs elsewhere). On Linux, Steam Deck
-   or macOS, follow the [Linux](docs/community/linux-client.md), [Steam Deck](docs/community/steam-deck.md) or
-   [macOS](docs/community/macos.md) client guide instead; each starts the same command line through Proton or
-   Wine:
+5. **Connect a client.** On Windows, see the [download page](https://bezgelor.com/download). On Linux, Steam Deck or
+   macOS, follow the guide for that platform (see [Play on the community server](#play-on-the-community-server)).
+   To make an account an administrator, see the [self-hosting guide](docs/community/self-hosting/README.md) and its
+   [admin commands](docs/community/self-hosting/admin-commands.md).
 
-   ```
-   WildStar64.exe /auth 127.0.0.1 /authNc 127.0.0.1 /lang en /patcher 127.0.0.1 /SettingsKey WildStar /realmDataCenterId 9
-   ```
+The [self-hosting guide](docs/community/self-hosting/README.md) has the full steps and the settings.
 
-   Log in with the email and password of your account, pick the realm and create a character.
+### Running the Server
 
-To report a problem, open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did and what
-happened, or type `/c bug` in the game.
+The servers come up together, in one release:
 
-## Running the Server
+| Service | Port | What it does |
+|---|---|---|
+| Portal (website) | 4000 | Player pages, admin console and community docs |
+| Auth server (STS) | 6600 | Client login |
+| Realm server | 23115 | Character selection |
+| World server | 24000 | The game world |
+| PostgreSQL (development) | 5433 | The database, from `docker-compose.yml` |
 
-### Services Overview
+Scripts in `scripts/`:
 
-When you start the server, the following services come online:
+| Script | What it does |
+|---|---|
+| `setup.sh` | First-time setup: the database, dependencies and migrations |
+| `start.sh` | Start the database if needed and the servers, interactively |
+| `start-bg.sh` / `stop.sh` | Start the servers in the background / stop them |
+| `db-up.sh` / `reset-db.sh` | Start only the database / drop, create, migrate and seed it again |
 
-| Service | Port | Description |
-|---------|------|-------------|
-| Portal (Website) | 4000 | Player dashboard & admin console |
-| Auth Server (STS) | 6600 | Client authentication |
-| Realm Server | 23115 | Character selection |
-| World Server | 24000 | Game world |
-| PostgreSQL | 5433 | Database (via Docker) |
+The main settings are environment variables. The full list is in the [self-hosting guide](docs/community/self-hosting/README.md).
 
-### Scripts
+| Variable | Default | What it sets |
+|---|---|---|
+| `WORLD_PUBLIC_ADDRESS` | `127.0.0.1` | The address clients are told to reach the world server on |
+| `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data you extracted from your client |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | `localhost`, `5433` | Where the database is |
+| `DISCORD_INVITE_URL` | unset | A Discord invite on the website; unset hides the Discord links |
 
-| Script | Description |
-|--------|-------------|
-| `./scripts/setup.sh` | First-time setup: database + deps + migrations |
-| `./scripts/start.sh` | Start all servers (interactive) |
-| `./scripts/start-bg.sh` | Start all servers in background |
-| `./scripts/stop.sh` | Stop all services |
-| `./scripts/reset-db.sh` | Reset database (drop + create + migrate + seed) |
-| `./scripts/db-up.sh` | Start only the database |
-
-### Manual Start Commands
+## Build and test
 
 ```bash
-# Full stack with live reload (recommended for development)
-iex -S mix phx.server
-
-# Full stack without interactive shell
-mix phx.server
-
-# Servers only (no portal live reload)
-mix run --no-halt
-
-# With named node (for distributed/clustering)
-iex --sname bezgelor -S mix phx.server
+mix deps.get
+mix compile                             # the umbrella, from the repository root
+scripts/test_all.sh                     # every app, in order, with a summary table
+scripts/test_all.sh --no-oracle         # without the client-oracle tests
+scripts/test_all.sh --no-db             # skip the database tests
+scripts/test_all.sh --only protocol,world
+cd apps/bezgelor_world && mix test      # one app
+mix test apps/bezgelor_world/test/quest/zone_quest_test.exs         # one file, from the repository root
+mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:174    # one test, by line
 ```
 
-### Database Management
+* Tests run in `MIX_ENV=test` against their own database, `bezgelor_test`. They never touch the development database.
+  Each app with a database has a `test` alias that creates and migrates it first.
+* Database tests run when PostgreSQL answers. Set `REQUIRE_DATABASE=1` to make a missing database an error, as CI
+  should. `--exclude database` opts out.
+* Tests that need your client are skipped, with a notice, when it is absent. The client-oracle tests need your own
+  client and a reverse-engineering workspace. The client-data tests need the tables you extracted.
+  `scripts/test_all.sh --no-client-data` runs only the tests that need neither.
+* **The suites are large.** Every app except `bezgelor_world` finishes in about a minute. The world suite takes
+  minutes, more with the oracle. Give it time rather than shortening its timeouts.
+* Before you finish a change to the portal, run `mix precommit` in `apps/bezgelor_portal`. Run `mix format` on the
+  code you touched.
 
-```bash
-# Start PostgreSQL container
-docker compose up -d
+Full rules are in [AGENTS.md](AGENTS.md), which also lists the machine-local variables (`WILDSTAR_CLIENT_EXE`,
+`BEZGELOR_TERRAIN_DIR` and others).
 
-# Stop PostgreSQL container
-docker compose down
+## How it is built and verified
 
-# View container status
-docker compose ps
+The server is one OTP application made of many small processes: one for each connected player and each active zone.
+Processes talk by message passing, and a failing process is restarted by its supervisor. This is why the server is
+written in Elixir. [Why Elixir and OTP](docs/community/why-elixir.md) explains the choice for readers who have not
+used it.
 
-# First-time setup (create, migrate, seed)
-mix ecto.setup
+The protocol is bit-packed. The client-oracle tests run the client's own message reader on the server's packet
+bytes, and the automated levelling runs check every server message the same way. Behaviour is checked against the
+surviving evidence: the client's tables and code, captured world data, archived community pages and the test runs.
+The rules for doing this are in:
 
-# Reset database (drop, create, migrate, seed)
-mix ecto.reset
+* [How we work](docs/community/how-we-work.md): how a change moves from a report to a published result.
+* [Architecture walkthrough](docs/community/architecture/README.md): how the server fits together.
+* [Fidelity map](docs/community/fidelity-map.md): how close each part is to WildStar, and the evidence for each rating.
+* [Testing status](docs/community/testing-status.md): what has and has not been tested for release 1.0.
+* [Ground truth](docs/community/ground-truth.md) and the [WildStar delta](docs/community/wildstar-delta.md): what
+  survives of the original game, and where Bezgelor differs from it and how sure we are of each difference.
+* [Roadmap](docs/community/roadmap.md).
 
-# Run pending migrations only
-mix ecto.migrate
+## Report a bug
 
-# Rollback last migration
-mix ecto.rollback
-```
+* **In the game:** type `/c bug` in chat and answer the questions. The [Field Kit](docs/players/field-kit.md) has a
+  report window that does the same.
+* **On the website:** the [reporting page](https://bezgelor.com/help/reporting-bugs) explains what to include.
+* **On GitHub:** open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did, what you expected
+  and what happened. Name the character, zone or quest if you can.
 
-### Verifying Services
+## Contribute
 
-In the IEx shell, you can verify all applications are running:
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the tests, the conventions, release notes and how to
+describe the evidence for a change. [AGENTS.md](AGENTS.md) has the build, test and layout details for tools and
+scripts. If you played WildStar, your memories of how the game behaved are useful, and the
+[ground truth](docs/community/ground-truth.md) page says how to share them.
 
-```elixir
-# List all started applications
-Application.started_applications()
+## Licence
 
-# Check specific servers are listening
-:gen_tcp.connect(~c"localhost", 6600, [])   # Auth
-:gen_tcp.connect(~c"localhost", 23115, [])  # Realm
-:gen_tcp.connect(~c"localhost", 24000, [])  # World
-```
+The code is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you run a modified version of
+the server for other people, the licence requires you to make its source available to them. The
+[`tools/botkit`](tools/botkit/LICENSE) library is licensed under the MIT licence.
 
-### Connecting a Game Client
-
-See step 5 of the Quick Start. [`tools/Wildstar - Bezgelor.bat`](tools/Wildstar%20-%20Bezgelor.bat) launches a
-client installed in the default folder against `bezgelor.com` instead (Windows). On Linux,
-[`tools/linux/wildstar-proton.sh`](tools/linux/wildstar-proton.sh) does the same through Proton (see the
-[Linux client guide](docs/community/linux-client.md)). The [Steam Deck](docs/community/steam-deck.md) and
-[macOS](docs/community/macos.md) guides describe those platforms; neither configuration has been tested yet.
-
-## Configuration
-
-### Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `POSTGRES_DB` | bezgelor_dev | Database name |
-| `POSTGRES_USER` | bezgelor | Database user |
-| `POSTGRES_PASSWORD` | bezgelor_dev | Database password |
-| `POSTGRES_HOST` | localhost | Database host |
-| `POSTGRES_PORT` | 5433 | Database port |
-| `AUTH_HOST` | 0.0.0.0 | Auth server bind address |
-| `AUTH_PORT` | 6600 | Auth server port |
-| `REALM_HOST` | 0.0.0.0 | Realm server bind address |
-| `REALM_PORT` | 23115 | Realm server port |
-| `WORLD_HOST` | 0.0.0.0 | World server bind address |
-| `WORLD_PORT` | 24000 | World server port |
-| `WORLD_PUBLIC_ADDRESS` | 127.0.0.1 | Address the client is told to connect to for the world (also seeded into the realm list) |
-| `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data extracted from your client (`tools/extract/`) |
-| `DISCORD_INVITE_URL` | unset | Discord invite shown on the website; unset hides every Discord link |
-
-### Config Files
-
-- `config/config.exs` - Base configuration
-- `config/dev.exs` - Development overrides
-- `config/test.exs` - Test environment
-- `config/prod.exs` - Production settings
-- `config/runtime.exs` - Runtime configuration (env vars)
-
-## Testing
-
-```bash
-scripts/test_all.sh                    # every app, with a summary table
-cd apps/bezgelor_world && mix test     # one app
-```
-
-Tests that need the database, the extracted client data or a local client (the protocol oracle) run when those
-are present and are skipped, with a notice, when they are not. [AGENTS.md](AGENTS.md) has the details.
-
-## Development Capture System
-
-The `bezgelor_dev` app provides zero-overhead infrastructure for reverse engineering unknown WildStar protocol packets. When enabled in development mode:
-
-1. Unknown/unhandled packets are automatically captured with rich context
-2. An interactive terminal UI prompts for what action triggered the packet
-3. Markdown reports and LLM-ready analysis prompts are generated
-4. Prompts can be fed to any LLM for offline packet analysis
-
-Enable in `config/dev.exs`:
-
-```elixir
-config :bezgelor_dev,
-  mode: :interactive,  # :disabled | :logging | :interactive
-  capture_directory: "priv/dev_captures"
-```
-
-Compile-time macros ensure zero runtime overhead when disabled. See [dev_capture_system.md](docs/dev_capture_system.md) for full documentation.
-
-## Account Portal
-
-The `bezgelor_portal` app provides a full-featured web interface for players and administrators built with Phoenix LiveView.
-
-### Player Dashboard
-
-- **Character Overview** - View all characters with stats, gear, and progression
-- **Inventory Browser** - Browse bags, bank, and equipped items
-- **Achievement Tracker** - Track progress across all achievement categories
-- **Guild Management** - View guild roster, ranks, and manage applications
-- **Mail Center** - Read, compose, and manage in-game mail with attachments
-- **Settings** - Update email, password, and account preferences
-
-### Admin Console
-
-- **Server Dashboard** - Real-time monitoring of online players, zones, and server health
-- **User Management** - Search accounts, view details, suspend/ban, reset passwords
-- **Character Tools** - Grant items/currency, modify stats, teleport, reset lockouts
-- **Economy Monitor** - Track currency distribution, transaction history, grant rewards
-- **Instance Management** - Monitor active dungeons/raids, teleport players, close instances
-- **Event Control** - Start/stop public events, spawn world bosses, manage schedules
-- **Analytics** - Player activity trends, economy graphs, content completion rates
-- **Audit Logs** - Complete history of all admin actions with filtering
-
-### Access Control
-
-Role-based permissions (Player, GM, Admin, SuperAdmin) control access to features. All admin actions are logged with full audit trails.
-
-## Data Extraction
-
-One command extracts everything the server reads from your own client; see
-[tools/extract/README.md](tools/extract/README.md). The individual extractors live in `tools/tbl_extractor/`
-and `tools/archive/` (the client's archive format).
-
-## Acknowledgements
-
-Bezgelor stands on the shoulders of [NexusForever](https://github.com/NexusForever/NexusForever). Its authors
-and contributors spent years mapping WildStar's protocol and game systems, and their message models, names and
-semantics are the foundation this project is built on. Where we publish findings of our own (see
-[docs/community/](docs/community/README.md)), they are offered back in the same spirit.
-
-## License
-
-This project is licensed under the [GNU Affero General Public License v3.0](LICENSE). This means if you run a modified version of this server software, you must make your source code available to users who connect to it.
-
-WildStar is a trademark of NCSOFT Corporation. This project is not affiliated with or endorsed by NCSOFT.
+WildStar is a trademark of NCSOFT. Bezgelor is not affiliated with or endorsed by NCSOFT or Carbine Studios.
