@@ -62,8 +62,7 @@ defmodule BezgelorWorld.HotDeploy do
 
     with {:ok, report} <- HotLoad.apply(sources, opts),
          :ok <- switch_paths(apps) do
-      info = release_info(root)
-      record(info && String.slice(info.commit, 0, 10), info)
+      record_release(release_info(root))
       {:ok, report}
     else
       {:error, %{} = report} ->
@@ -102,6 +101,17 @@ defmodule BezgelorWorld.HotDeploy do
     if info, do: ReleaseInfo.put(info)
     if known?, do: BugReport.Deploy.code_replaced(commit)
     Logger.info("[HotDeploy] running #{commit || "an unknown commit"}")
+  end
+
+  # A release's build is the commit of its release_info.json. When the file is missing or
+  # unreadable the build becomes "unknown" (never the previous build's id), so the deploy tool's
+  # health check against the new commit fails and the safety net takes over.
+  defp record_release(info) do
+    commit = info && String.slice(info.commit, 0, 10)
+    BezgelorCore.Build.put(commit || "unknown")
+    ReleaseInfo.put(info)
+    if commit, do: BugReport.Deploy.code_replaced(commit)
+    Logger.info("[HotDeploy] running #{commit || "a release with no commit recorded"}")
   end
 
   # Under `mix phx.server` Phoenix's code reloader is told of every outside `mix compile` and
@@ -158,11 +168,16 @@ defmodule BezgelorWorld.HotDeploy do
     case Path.wildcard(Path.join([root, "releases", "*", "release_info.json"])) do
       [path | _] ->
         case ReleaseInfo.load(path) do
-          {:ok, info} -> info
-          :error -> nil
+          {:ok, info} ->
+            info
+
+          :error ->
+            Logger.warning("[HotDeploy] #{path} is unreadable or names no commit")
+            nil
         end
 
       [] ->
+        Logger.warning("[HotDeploy] no release_info.json under #{root}/releases")
         nil
     end
   end

@@ -95,6 +95,31 @@ defmodule BezgelorWorld.HotDeployTest do
     assert {:ok, %{loaded: [^mod]}} = HotDeploy.release(old_root)
     assert mod.value() == :old
     assert :code.lib_dir(@app) == String.to_charlist(Path.dirname(old_ebin))
+    # The older release records no commit: the id says so, it does not keep the newer one's.
+    assert BezgelorCore.Build.id() == "unknown"
+    assert ReleaseInfo.get() == nil
+  end
+
+  test "release/2 into a release whose release_info.json is unreadable records unknown, not the previous build",
+       %{tmp_dir: dir} do
+    mod = Module.concat(__MODULE__, "Bad#{System.unique_integer([:positive])}")
+    {_old_root, old_ebin} = release_root(dir, "old", mod, compile(mod, :old), @commit)
+    {new_root, new_ebin} = release_root(dir, "new", mod, compile(mod, :new), @commit)
+    File.write!(Path.join([new_root, "releases", "0.1.0", "release_info.json"]), "{broken")
+
+    true = :code.add_patha(String.to_charlist(old_ebin))
+
+    on_exit(fn ->
+      :code.del_path(@app)
+      unload(mod)
+    end)
+
+    {:module, ^mod} = :code.load_file(mod)
+    assert {:ok, %{loaded: [^mod]}} = HotDeploy.release(new_root)
+    assert mod.value() == :new
+    assert :code.lib_dir(@app) == String.to_charlist(Path.dirname(new_ebin))
+    assert BezgelorCore.Build.id() == "unknown"
+    assert ReleaseInfo.get() == nil
   end
 
   test "release/2 with nothing changed loads nothing", %{tmp_dir: dir} do

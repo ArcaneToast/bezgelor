@@ -234,6 +234,20 @@ assert_eq "instances are separate" 20260101T000000Z-v1 "$(link current)"
 sed -i 's/^RESEND_API_KEY=.*/RESEND_API_KEY=REPLACE_ME/' "$CONF_DIR/beta.env"
 assert_fails "a REPLACE_ME setting stops activate" "$REL" --instance beta activate 20260103T000000Z-bad3
 
+# A release's files are readable by the service's user whatever mode the tarball gives them: a
+# release_info.json at 0600 (the mode mktemp gives) would leave the server without its build id.
+perm_id=20260106T000000Z-perm
+d="$T/tb/$perm_id"
+mkdir -p "$d/bin" "$d/releases/0.1.0"
+printf '#!/bin/sh\nexit 0\n' >"$d/bin/bezgelor"
+chmod +x "$d/bin/bezgelor"
+printf '{"commit":"abcdef1234567890"}\n' >"$d/releases/0.1.0/release_info.json"
+chmod 600 "$d/releases/0.1.0/release_info.json"
+tar -czf "$T/tb/$perm_id.tar.gz" -C "$d" .
+"$REL" --instance alpha receive-tarball "$perm_id" <"$T/tb/$perm_id.tar.gz" >/dev/null 2>&1 && ok || fail "receive a release with a 0600 file"
+perm_mode="$(stat -c %a "$INSTALL_ROOT/alpha/releases/$perm_id/releases/0.1.0/release_info.json" 2>/dev/null)"
+if [ $(((0${perm_mode:-0}) & 4)) -ne 0 ]; then ok; else fail "installed release_info.json is not readable by others (mode ${perm_mode:-none})"; fi
+
 # --- bezgelor-release hot ----------------------------------------------------------------------
 
 section "bezgelor-release hot"
@@ -257,7 +271,11 @@ echo "$(basename "$(dirname "$(dirname "$0")")") $*" >>"$FAKE_LOG"
 if [ "$1" = rpc ]; then
   [ -f "$FAKE_DIR/rpc_fail" ] && exit 1
   dir="$(printf '%s' "$2" | sed -n 's/.*rpc_release("\([^"]*\)".*/\1/p')"
-  jq -r '.commit[0:10]' "$dir/releases/0.1.0/release_info.json" >"$FAKE_DIR/build"
+  if [ -f "$FAKE_DIR/build_full" ]; then
+    jq -r '.commit' "$dir/releases/0.1.0/release_info.json" >"$FAKE_DIR/build"
+  else
+    jq -r '.commit[0:10]' "$dir/releases/0.1.0/release_info.json" >"$FAKE_DIR/build"
+  fi
 fi
 EOF
   chmod +x "$d/bin/bezgelor"
@@ -331,6 +349,16 @@ assert_contains "hot: says so" "$out" "were loaded again, without a restart"
 assert_not_contains "hot: no restart needed" "$(cat "$FAKE_LOG")" "systemctl restart"
 assert_eq "hot: unhealthy, current unchanged" 20261026T010000Z-h2 "$(glink current)"
 assert_eq "hot: the node reports the old build again" 2222222222 "$(cat "$FAKE_DIR/build")"
+
+# The node reports the full commit: the check compares the commit it names, not only the ten
+# characters. Before, the expected ten characters never equalled the full commit: the load was
+# rolled back.
+make_hot_release 20261026T060000Z-h7 7777777777ffffffffffffffffffffffffffffff
+touch "$FAKE_DIR/build_full"
+out="$("$REL" --instance gamma hot 20261026T060000Z-h7 2>&1)" && ok || fail "hot: a full commit reported: $out"
+rm -f "$FAKE_DIR/build_full"
+assert_eq "hot: a full commit reported is accepted: current" 20261026T060000Z-h7 "$(glink current)"
+assert_eq "hot: the node reports the full commit" 7777777777ffffffffffffffffffffffffffffff "$(cat "$FAKE_DIR/build")"
 rm -f "$FAKE_DIR/active" "$FAKE_DIR/build"
 
 # --- bezgelor-deploy-hot -----------------------------------------------------------------------

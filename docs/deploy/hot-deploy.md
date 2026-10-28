@@ -160,7 +160,12 @@ build.
   cleared when they are loaded, so the new code computes it again. A module that reads its key without a default
   filled it at start; its cache is kept, and the classifier asks for a restart.
 * **The build.** `/health` (`build`), the test cases page and the retest queue (`BezgelorWorld.BugReport.Deploy`)
-  report the new commit. In a release the commit of `release_info.json` is the build id; it is read at start too.
+  report the new commit. In a release the build id is the commit of `releases/<vsn>/release_info.json`, read once
+  (`BezgelorCore.Build`, the id is then kept in `:persistent_term`). That file must be readable by the service's
+  user: `build-release.sh` and `bezgelor-release` (install) make it so, and a server that cannot read it logs the
+  path and the reason and reports `"unknown"`. A hot load into a release whose file is missing or unreadable records
+  `"unknown"`, never the previous build's id. The deploy tool's health check compares the commit it expects with the
+  build `/health` reports, either as the ten-character id or as the full commit.
 * **Process state is not migrated** (`code_change/3` is not called). The classifier asks for a restart instead.
 
 `deploy/test/hot-load-node.sh` rehearses this with a throwaway node (no database, no game ports): a GenServer keeps

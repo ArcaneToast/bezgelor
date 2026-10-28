@@ -30,6 +30,9 @@ if [ -e .git ] || [ ! -f release_info.json ]; then
   deploy/release-info.sh --out release_info.json
 fi
 tmp="$(mktemp)"
+# mktemp makes the file 0600; mix release copies that mode into the release, and the service
+# (another user) could not read it: the server would report no build id.
+chmod 0644 "$tmp"
 jq --arg built "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '.build_time = $built' release_info.json >"$tmp"
 mv "$tmp" release_info.json
 if [ "$(jq -r '.commit // empty' release_info.json)" = "" ]; then

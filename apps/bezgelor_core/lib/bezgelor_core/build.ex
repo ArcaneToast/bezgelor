@@ -7,7 +7,9 @@ defmodule BezgelorCore.Build do
 
   1. the `BEZGELOR_BUILD` environment variable, when set and not empty;
   2. in a release, the short commit (10 characters) recorded in its `release_info.json`
-     (`$RELEASE_ROOT/releases/$RELEASE_VSN/`, written at build time, `BezgelorWorld.ReleaseInfo`);
+     (`$RELEASE_ROOT/releases/$RELEASE_VSN/`, written at build time, `BezgelorWorld.ReleaseInfo`).
+     The file must be readable by the service's user. When it is not, or names no commit, the
+     reason is logged with the path and the id falls through to the next step;
   3. the short git commit (10 characters) of the checkout the server runs from, from
      `git rev-parse --short=10 HEAD` in the application's directory (or the working directory
      when the application directory is not known);
@@ -15,8 +17,11 @@ defmodule BezgelorCore.Build do
 
   The id is found once and kept in `:persistent_term`. Nothing here raises or blocks startup: git
   gets a short time limit, and any failure gives `"unknown"`. A hot deploy, which loads the code
-  of another commit without a restart, sets it with `put/1` (`BezgelorWorld.HotDeploy`).
+  of another commit without a restart, sets it with `put/1` (`BezgelorWorld.HotDeploy`); a release
+  that records no commit sets `"unknown"`, never the previous build.
   """
+
+  require Logger
 
   @key {__MODULE__, :id}
   @git_timeout 2_000
@@ -67,15 +72,40 @@ defmodule BezgelorCore.Build do
     end
   end
 
-  # release_info.json of the release the VM was started from (deploy/release-info.sh).
+  # release_info.json of the release the VM was started from (deploy/release-info.sh). Read once
+  # (the id is cached); a later hot load records its own build with put/1.
   defp release_build do
     with root when root not in [nil, ""] <- System.get_env("RELEASE_ROOT"),
-         vsn when vsn not in [nil, ""] <- System.get_env("RELEASE_VSN"),
-         {:ok, text} <- File.read(Path.join([root, "releases", vsn, "release_info.json"])),
-         {:ok, %{"commit" => commit}} when is_binary(commit) <- Jason.decode(text) do
-      hex_commit(commit)
+         vsn when vsn not in [nil, ""] <- System.get_env("RELEASE_VSN") do
+      path = Path.join([root, "releases", vsn, "release_info.json"])
+
+      case release_commit(path) do
+        {:ok, commit} ->
+          hex_commit(commit)
+
+        {:error, reason} ->
+          Logger.warning("[Build] no build id from #{path}: #{reason}; trying git")
+          nil
+      end
     else
       _ -> nil
+    end
+  end
+
+  @doc false
+  # The commit recorded in the release_info.json at `path`, or why there is none (for the log).
+  @spec release_commit(Path.t()) :: {:ok, String.t()} | {:error, String.t()}
+  def release_commit(path) do
+    case File.read(path) do
+      {:error, reason} ->
+        {:error, "cannot read it (#{:file.format_error(reason)})"}
+
+      {:ok, text} ->
+        case Jason.decode(text) do
+          {:ok, %{"commit" => commit}} when is_binary(commit) -> {:ok, commit}
+          {:ok, _} -> {:error, "it names no commit"}
+          {:error, _} -> {:error, "it is not valid JSON"}
+        end
     end
   end
 

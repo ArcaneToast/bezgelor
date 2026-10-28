@@ -189,7 +189,9 @@ install_tarball() { # id tarball
   tar -xzf "$tarball" -C "$tmp" --no-same-owner
   [ -x "$tmp/bin/bezgelor" ] || die "$tarball holds no bin/bezgelor"
   echo "$id" >"$tmp/BEZGELOR_RELEASE_ID"
-  chmod -R go-w "$tmp"
+  # The service's user reads the release (its release_info.json is how the server names its
+  # build) and cannot write it. A file that is 0600 in the tarball would be unreadable to it.
+  chmod -R a+rX,go-w "$tmp"
   mv -T "$tmp" "$dest"
   log "installed $dest"
 }
@@ -400,9 +402,16 @@ hot_blockers() { # old-dir new-dir
   done
 }
 
-# /health answers 200 within HOT_HEALTH_WAIT seconds, reports `expected` as its build (when
-# given), and still answers 200 after HOT_SETTLE more seconds.
-hot_healthy() { # expected-build
+# Does the build /health reports name `commit` (the full commit)? The server reports its build as
+# the first ten characters of the commit (BezgelorCore.Build), but the full commit names it too;
+# "unknown" and an empty report do not.
+same_build() { # reported commit
+  [[ "$1" =~ ^[0-9a-f]{7,40}$ ]] && [[ "$2" == "$1"* ]]
+}
+
+# /health answers 200 within HOT_HEALTH_WAIT seconds, reports `expected` (a full commit, when
+# given) as its build, and still answers 200 after HOT_SETTLE more seconds.
+hot_healthy() { # expected-commit
   local expected="$1" HEALTH_WAIT="$HOT_HEALTH_WAIT" port url body code build
   wait_healthy || return 1
   [ "$DRY_RUN" = 1 ] && return 0
@@ -416,8 +425,8 @@ hot_healthy() { # expected-build
     return 1
   fi
   build="$(printf '%s' "$body" | sed '$d' | jq -r '.build // empty' 2>/dev/null || true)"
-  if [ -n "$expected" ] && [ "$build" != "$expected" ]; then
-    echo "bezgelor-release: /health reports build ${build:-none}, expected $expected" >&2
+  if [ -n "$expected" ] && ! same_build "$build" "$expected"; then
+    echo "bezgelor-release: /health reports build ${build:-none}, expected ${expected:0:10}" >&2
     return 1
   fi
   log "healthy ${HOT_SETTLE}s after the load, build ${build:-?}"
@@ -460,7 +469,7 @@ cmd_hot() {
     hot_rpc "$cur_dir" "$cur_dir" >/dev/null 2>&1 || true
     die "the hot load of $id was refused (above); $current is still running. Load it later, or use activate in the maintenance window"
   fi
-  if hot_healthy "${commit:0:10}"; then
+  if hot_healthy "$commit"; then
     switch_link current "$id"
     switch_link previous "$current"
     log "hot loaded: current $id (previous: $current), no restart"
@@ -469,7 +478,7 @@ cmd_hot() {
 
   echo "bezgelor-release: $id is not healthy after the hot load; loading the modules of $current again" >&2
   commit="$(release_commit "$current")"
-  if hot_rpc "$cur_dir" "$cur_dir" && hot_healthy "${commit:0:10}"; then
+  if hot_rpc "$cur_dir" "$cur_dir" && hot_healthy "$commit"; then
     die "release $id failed its health check after the hot load; the modules of $current were loaded again, without a restart"
   fi
   echo "bezgelor-release: going back by a restart of $current" >&2
