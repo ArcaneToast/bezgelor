@@ -1,4 +1,5 @@
 defmodule BezgelorWorld.HotDeploy do
+  # Production release builds record their id through release_info.json (readable by the service user).
   @moduledoc """
   The server end of a hot deploy (docs/deploy/hot-deploy.md): load the modules a newer build
   changed into the running node, without a restart, then record the new build so `/health`,
