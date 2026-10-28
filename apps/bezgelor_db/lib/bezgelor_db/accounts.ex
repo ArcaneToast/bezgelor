@@ -34,6 +34,15 @@ defmodule BezgelorDb.Accounts do
   # Maximum limit for list queries to prevent abuse
   @max_query_limit 500
 
+  # The WildStar client's login box takes a password up to a limit; a longer one is cut or refused
+  # by the client, so the account could be created on the website and never log in. 16 characters
+  # signed in with the real client (6, 12 and 16 did, 24 did not); the 17 to 23 range is untested.
+  @max_password_length 16
+
+  @doc "The longest password the website accepts (the game client's login box takes no more)."
+  @spec max_password_length() :: pos_integer()
+  def max_password_length, do: @max_password_length
+
   @doc """
   Get an account by email address.
 

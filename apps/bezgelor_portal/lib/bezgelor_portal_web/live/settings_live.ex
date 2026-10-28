@@ -15,6 +15,9 @@ defmodule BezgelorPortalWeb.SettingsLive do
   alias BezgelorPortal.{Notifier, RateLimiter, TOTP}
 
   @min_password_length 8
+  @max_password_length BezgelorDb.Accounts.max_password_length()
+
+  defp max_password_length, do: @max_password_length
 
   def mount(_params, _session, socket) do
     account = socket.assigns.current_account
@@ -237,7 +240,8 @@ defmodule BezgelorPortalWeb.SettingsLive do
                 field={@form[:new_password]}
                 type="password"
                 label="New Password"
-                placeholder="At least 8 characters"
+                placeholder={"8 to #{max_password_length()} characters"}
+                maxlength={max_password_length()}
                 required
                 autocomplete="new-password"
                 phx-debounce="300"
@@ -631,6 +635,9 @@ defmodule BezgelorPortalWeb.SettingsLive do
 
       String.length(new_password) < @min_password_length ->
         {:noreply, assign(socket, password_error: "New password must be at least #{@min_password_length} characters.", password_success: nil)}
+
+      String.length(new_password) > @max_password_length ->
+        {:noreply, assign(socket, password_error: "New password must be at most #{@max_password_length} characters (the game client takes no more).", password_success: nil)}
 
       new_password != confirmation ->
         {:noreply, assign(socket, password_error: "New passwords do not match.", password_success: nil)}

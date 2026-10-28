@@ -10,6 +10,9 @@ defmodule BezgelorPortalWeb.RegisterLive do
   alias BezgelorPortal.{Notifier, RateLimiter}
 
   @min_password_length 8
+  @max_password_length BezgelorDb.Accounts.max_password_length()
+
+  defp max_password_length, do: @max_password_length
 
   require Logger
 
@@ -65,7 +68,8 @@ defmodule BezgelorPortalWeb.RegisterLive do
           field={@form[:password]}
           type="password"
           label="Password"
-          placeholder="At least 8 characters"
+          placeholder={"8 to #{max_password_length()} characters"}
+          maxlength={max_password_length()}
           required
           autocomplete="new-password"
           phx-debounce="300"
@@ -290,6 +294,10 @@ defmodule BezgelorPortalWeb.RegisterLive do
     |> Ecto.Changeset.validate_length(:password,
       min: @min_password_length,
       message: "must be at least #{@min_password_length} characters"
+    )
+    |> Ecto.Changeset.validate_length(:password,
+      max: @max_password_length,
+      message: "must be at most #{@max_password_length} characters (the game client takes no more)"
     )
     |> validate_password_confirmation()
     |> validate_terms_accepted()
