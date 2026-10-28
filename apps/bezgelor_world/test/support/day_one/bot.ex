@@ -77,7 +77,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, Report, ScenarioKit, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, ProgressFile, Reach, Report, ScenarioKit, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -608,6 +608,8 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = if Map.get(s.config, :trace), do: Enum.reduce(packets, s, &trace_packet(&2, &1)), else: s
     Enum.each(packets, &ring_packet/1)
     s = Enum.reduce(packets, s, &handle_packet(&2, &1))
+    # The heartbeat: a bot that works quietly (no level, death or blocker yet) still has a fresh progress file.
+    s = progress(s)
     Process.put(:day_one_last, s)
     {s, packets}
   end
@@ -5272,48 +5274,68 @@ defmodule BezgelorWorld.DayOne.Bot do
             note(s, "repair: vendor #{cid} not found at #{inspect(round_pos(pos))}")
 
           unit ->
-            s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x31))
-            {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
-            s = send_msg(s, :client_repair_items, <<0::little-64, 0::little-64, 0::little-64>>)
-
-            {s, done} =
-              await(
-                s,
-                &(elem(&1, 0) in [
-                    :server_repair_completed,
-                    :server_generic_error,
-                    :server_item_error
-                  ]),
-                3_000
-              )
-
-            s = %{
-              s
-              | report:
-                  Report.count(
-                    s.report,
-                    if(match?({:server_repair_completed, _}, done),
-                      do: :repairs,
-                      else: :repairs_refused
-                    )
-                  )
-            }
-
-            s =
-              note(
-                s,
-                "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}"
-              )
-
-            # While at the vendor: sell the junk and unwanted gear, and the cheapest commons
-            # the margin of free slots needs.
-            candidates = room_candidates(s)
-            low = for {tier, item} <- candidates, tier <= 2, do: item
-            short = max(@bag_margin - free_slots(s) - length(low), 0)
-            commons = for {3, item} <- candidates, do: item
-            {s, _sold} = sell(s, low ++ Enum.take(commons, short))
-            travel(s, world, home)
+            repair_at_vendor(s, cid, unit, world, home)
         end
+    end
+  end
+
+  # At the vendor's place: only a bot that stands within the server's reach of the unit asks (one killed or
+  # blocked on the way is somewhere else, and the server refuses "vendor too far").
+  defp repair_at_vendor(s, cid, unit, world, home) do
+    cond do
+      dead?(s) ->
+        note(s, "repair: dead on the way to vendor #{cid}; no request sent")
+
+      not Reach.in_reach?(s.position, unit.entity.position) ->
+        s = %{s | report: Report.count(s.report, :repair_not_reached)}
+
+        note(
+          s,
+          "repair: did not reach vendor #{cid} (#{round(Knowledge.distance(s.position, unit.entity.position))} m away at #{inspect(round_pos(s.position))}); no request sent"
+        )
+
+      true ->
+        s = send_msg(s, :client_entity_interact, Wire.interact(unit.entity.guid, 0x31))
+        {s, _} = await(s, &match?({:server_vendor_items_updated, _}, &1), 3_000)
+        s = send_msg(s, :client_repair_items, <<0::little-64, 0::little-64, 0::little-64>>)
+
+        {s, done} =
+          await(
+            s,
+            &(elem(&1, 0) in [
+                :server_repair_completed,
+                :server_generic_error,
+                :server_item_error
+              ]),
+            3_000
+          )
+
+        s = %{
+          s
+          | report:
+              Report.count(
+                s.report,
+                if(match?({:server_repair_completed, _}, done),
+                  do: :repairs,
+                  else: :repairs_refused
+                )
+              )
+        }
+
+        s =
+          note(
+            s,
+            "repair at #{inspect(Knowledge.creature_name(cid))}: #{inspect(done && elem(done, 0))} #{done && Base.encode16(elem(done, 1))}"
+          )
+
+        # While at the vendor: sell the junk and unwanted gear, and the cheapest commons
+        # the margin of free slots needs.
+        candidates = room_candidates(s)
+        low = for {tier, item} <- candidates, tier <= 2, do: item
+        short = max(@bag_margin - free_slots(s) - length(low), 0)
+        commons = for {3, item} <- candidates, do: item
+        {s, _sold} = sell(s, low ++ Enum.take(commons, short))
+        travel(s, world, home)
     end
   end
 
@@ -6472,7 +6494,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       prev = Map.get(s, :progress_written_ms)
 
       # Monotonic time can be negative: compare against the previous write, defaulting to "never".
-      if prev == nil or now - prev >= 10_000 do
+      if ProgressFile.due?(prev, now) do
         blockers =
           for b <- s.report.blockers do
             %{
@@ -6498,13 +6520,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           updated_at: DateTime.utc_now() |> DateTime.to_iso8601()
         }
 
-        try do
-          File.mkdir_p!(Path.dirname(path))
-          File.write!(path, Jason.encode_to_iodata!(data, pretty: true))
-        rescue
-          _ -> :ok
-        end
-
+        ProgressFile.write(path, data)
         Process.put(:day_one_progress_written_ms, now)
         %{s | progress_written_ms: now}
       else
