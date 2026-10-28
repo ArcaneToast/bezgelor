@@ -1,0 +1,91 @@
+# Day one: engineer (Dominion), strict mode, 2026-10-28
+
+A headless client created a new character through the real protocol and played it from its starting zone towards level 3: quests, combat with the class's abilities, loot, equipment, public events and path missions. Every server packet was checked by the game client's own message parser. Synthetic data from a test run; see `docs/research/2026-10-11-day-one.md` for the method.
+
+| | |
+|---|---|
+| Commit | `2ecc0e9f` |
+| Race | human |
+| Start | novice |
+| Result | reached_target, level 3 of 3 |
+| Runtime | 437.2 s (budget 7200 s) |
+| Quests | 4 completed of 4 attempted |
+| Deaths | 0 |
+
+## Reproduce
+
+```bash
+cd apps/bezgelor_world && DAY_ONE_CLASSES=engineer DAY_ONE_MODES=strict DAY_ONE_FACTION=dominion DAY_ONE_RACE=human DAY_ONE_TIME_BUDGET=7200 LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one
+```
+
+## Levels over time
+
+| Level | At (s) |
+|---|---|
+| 1 | 3.6 |
+| 2 | 267.2 |
+| 3 | 437.0 |
+
+## Quests
+
+| Quest | Title | Level | State | Accepted (s) | Completed (s) | Took (s) |
+|---|---|---|---|---|---|---|
+| 10526 | A Claim to Stake | 2 | completed | 271.1 | 339.7 | 68.6 |
+| 10541 | Lots in Store! | 2 | completed | 340.3 | 347.5 | 7.2 |
+| 10522 | Servicing Circuitry | 2 | completed | 348.0 | 382.0 | 34.0 |
+| 10523 | Deconstruct the Construct | 2 | completed | 382.6 | 437.0 | 54.4 |
+| 10521 |  |  | achieved |  |  |  |
+| 10524 |  |  | achieved |  |  |  |
+| 10532 |  |  | achieved |  |  |  |
+| 10533 |  |  | achieved |  |  |  |
+
+## Blockers
+
+| Kind | Times | Quest | Cause | Detail | Issue |
+|---|---|---|---|---|---|
+
+## Counters
+
+- activations: 15
+- bags_equipped: 0
+- casts: 45
+- client_packets_received: 3296
+- combat_log_entries: 180
+- fight_seconds: 66
+- fight_secs_goal: 0
+- fight_secs_killed: 66
+- fights_goal: 1
+- fights_killed: 8
+- fights_unfinished: 1
+- interrupts_cast: 3
+- items_discarded: 0
+- items_sold: 0
+- kills: 8
+- loot_granted: 11
+- loot_offered: 11
+- metres_straight: 2820.908699060473
+- metres_walked: 2820.9086990604455
+- objective_attempts: 28
+- quests_completed: 4
+- server_warnings_by_tag: {'untagged': 2}
+- spells_started: 237
+- taxi_gate_npe: 18
+- time_combat_s: 68
+- time_dialog_s: 2
+- time_housekeeping_s: 0
+- time_loot_s: 10
+- time_overhead_s: 20
+- time_pump_s: 429
+- time_recover_s: 0
+- time_stuck_s: 0
+- time_travel_s: 281
+- time_using_s: 56
+- travel_calls: 18
+- turn_in_room_made: 0
+- units_credited: 20
+- units_missed: 1
+- vacuums: 6
+- xp_kill: 26
+- xp_kill_events: 11
+- xp_quest: 1710
+- xp_rest_bonus: 0

@@ -1,0 +1,545 @@
+{
+  "schema": "bezgelor.day_one.v1",
+  "date": "2026-10-28",
+  "commit": "2ecc0e9f",
+  "class": "esper",
+  "faction": "Dominion",
+  "race": "human",
+  "start_world": 3460,
+  "mode": "strict",
+  "start": "novice",
+  "target_level": 3,
+  "time_budget_s": 7200,
+  "oracle": true,
+  "config": {
+    "oracle": true,
+    "bot_revision": 14
+  },
+  "runtime_s": 471.2,
+  "result": "reached_target",
+  "final_level": 3,
+  "deaths": 0,
+  "quests_completed": 4,
+  "quests_attempted": 4,
+  "levels": [
+    {
+      "at_s": 2.5,
+      "level": 1
+    },
+    {
+      "at_s": 289.2,
+      "level": 2
+    },
+    {
+      "at_s": 471.0,
+      "level": 3
+    }
+  ],
+  "worlds": [
+    {
+      "at_s": 2.5,
+      "level": 1,
+      "world_id": 3460
+    },
+    {
+      "at_s": 6.7,
+      "level": 1,
+      "world_id": 3460
+    },
+    {
+      "at_s": 95.6,
+      "level": 1,
+      "world_id": 3460
+    },
+    {
+      "at_s": 297.9,
+      "level": 2,
+      "world_id": 3460
+    },
+    {
+      "at_s": 367.9,
+      "level": 2,
+      "world_id": 3460
+    },
+    {
+      "at_s": 469.5,
+      "level": 2,
+      "world_id": 3460
+    }
+  ],
+  "quests": [
+    {
+      "id": 10526,
+      "title": "A Claim to Stake",
+      "level": 2,
+      "state": "completed",
+      "accepted_at_s": 293.0,
+      "completed_at_s": 361.6,
+      "duration_s": 68.6
+    },
+    {
+      "id": 10541,
+      "title": "Lots in Store!",
+      "level": 2,
+      "state": "completed",
+      "accepted_at_s": 362.2,
+      "completed_at_s": 369.4,
+      "duration_s": 7.2
+    },
+    {
+      "id": 10522,
+      "title": "Servicing Circuitry",
+      "level": 2,
+      "state": "completed",
+      "accepted_at_s": 369.9,
+      "completed_at_s": 403.9,
+      "duration_s": 34.0
+    },
+    {
+      "id": 10523,
+      "title": "Deconstruct the Construct",
+      "level": 2,
+      "state": "completed",
+      "accepted_at_s": 404.5,
+      "completed_at_s": 471.0,
+      "duration_s": 66.5
+    },
+    {
+      "id": 10521,
+      "title": null,
+      "level": null,
+      "state": "achieved",
+      "accepted_at_s": null,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 10524,
+      "title": null,
+      "level": null,
+      "state": "achieved",
+      "accepted_at_s": null,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 10532,
+      "title": null,
+      "level": null,
+      "state": "achieved",
+      "accepted_at_s": null,
+      "completed_at_s": null,
+      "duration_s": null
+    },
+    {
+      "id": 10533,
+      "title": null,
+      "level": null,
+      "state": "achieved",
+      "accepted_at_s": null,
+      "completed_at_s": null,
+      "duration_s": null
+    }
+  ],
+  "blockers": [],
+  "counters": {
+    "fights_goal": 1,
+    "time_travel_s": 281,
+    "loot_granted": 9,
+    "time_stuck_s": 0,
+    "client_packets_received": 3297,
+    "taxi_gate_npe": 18,
+    "interrupts_cast": 4,
+    "time_overhead_s": 19,
+    "time_pump_s": 465,
+    "time_using_s": 56,
+    "items_sold": 0,
+    "combat_log_entries": 155,
+    "quests_completed": 4,
+    "objective_attempts": 28,
+    "xp_kill_events": 11,
+    "server_warnings_by_tag": {
+      "untagged": 2
+    },
+    "items_discarded": 0,
+    "time_loot_s": 11,
+    "cast_refused_0x33": 1,
+    "casts": 71,
+    "activations": 15,
+    "fight_seconds": 96,
+    "xp_rest_bonus": 0,
+    "metres_walked": 2824.4157851039254,
+    "time_dialog_s": 2,
+    "fight_secs_goal": 0,
+    "bags_equipped": 0,
+    "fight_secs_killed": 96,
+    "xp_kill": 26,
+    "travel_calls": 18,
+    "kills": 10,
+    "units_missed": 1,
+    "time_combat_s": 101,
+    "loot_offered": 9,
+    "turn_in_room_made": 0,
+    "metres_straight": 2824.41578510394,
+    "time_recover_s": 0,
+    "xp_quest": 1710,
+    "vacuums": 6,
+    "time_housekeeping_s": 0,
+    "fights_killed": 10,
+    "fights_unfinished": 1,
+    "units_credited": 20,
+    "spells_started": 263
+  },
+  "damage": [
+    {
+      "crits": 3,
+      "dir": "dealt",
+      "hits": 56,
+      "kind": "damage",
+      "spell": "Esper - Telekinetic Strike - Tier 1",
+      "spell4": 32893,
+      "total": 1811
+    },
+    {
+      "crits": 0,
+      "dir": "dealt",
+      "hits": 2,
+      "kind": "damage",
+      "spell": "Esper - Mind Burst - Tier 1",
+      "spell4": 32809,
+      "total": 369
+    },
+    {
+      "crits": 0,
+      "dir": "dealt",
+      "hits": 2,
+      "kind": "damage",
+      "spell": "Esper - Crush - Proxy - Tier 1",
+      "spell4": 42297,
+      "total": 24
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 3,
+      "kind": "damage",
+      "spell": "[PROXY](ct) (NPE Boss) Protector Bot - Vortex Grenades (dmg/summon) - Tier 1",
+      "spell4": 85527,
+      "total": 467
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 1,
+      "kind": "damage",
+      "spell": "Danger Zone - Hard - NPEU - Part 2 - Wilderrun - JBN - Tier 1",
+      "spell4": 85630,
+      "total": 392
+    },
+    {
+      "crits": 1,
+      "dir": "taken",
+      "hits": 2,
+      "kind": "damage",
+      "spell": "Charging - Exile Turret - NPEU - Part 2 - Wilderrun - JBN - Tier 1",
+      "spell4": 86978,
+      "total": 366
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 6,
+      "kind": "damage",
+      "spell": "[PROXY](ct) (NPE Boss) Protector Bot - Plasma Sweep (dmg) - Tier 1",
+      "spell4": 85551,
+      "total": 280
+    },
+    {
+      "crits": 1,
+      "dir": "taken",
+      "hits": 4,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #1 - Tier 1",
+      "spell4": 2605,
+      "total": 109
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 4,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Humanoid Shared Claws - Auto-Attack #2 - Tier 1",
+      "spell4": 2607,
+      "total": 103
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 15,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Dagun - Auto-Attack #1 - Tier 1",
+      "spell4": 372,
+      "total": 63
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 8,
+      "kind": "damage",
+      "spell": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) Rapid Slash - Prog - Tier 1",
+      "spell4": 85438,
+      "total": 56
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 12,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Dagun - Auto-Attack #2 - Tier 1",
+      "spell4": 1616,
+      "total": 54
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 2,
+      "kind": "damage",
+      "spell": "[TELEGRAPH](ct) (NPE Boss) Protector Bot - Ionic Discharge - Prog - Tier 1",
+      "spell4": 85535,
+      "total": 35
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 4,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #1 - Tier 1",
+      "spell4": 5960,
+      "total": 30
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 2,
+      "kind": "damage",
+      "spell": "[TELEGRAPH](ct) Humanoid 2H Sword (NPE ONLY) - Sonic Blade - Complex - Tier 1",
+      "spell4": 85439,
+      "total": 30
+    },
+    {
+      "crits": 0,
+      "dir": "taken",
+      "hits": 4,
+      "kind": "damage",
+      "spell": "[AUTO-ATTACK](ct) Humanoid Shared 1H Sword - Auto-Attack #2 - Tier 1",
+      "spell4": 5961,
+      "total": 29
+    }
+  ],
+  "fights": [
+    {
+      "at_s": 133,
+      "broken": 0,
+      "casts": 0,
+      "creature": 74861,
+      "creature_hp": 99962687,
+      "creature_level": 50,
+      "dealt": 0,
+      "durability": 100,
+      "hp_after": 800,
+      "hp_before": 800,
+      "max_hp": 800,
+      "outcome": "goal",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 0
+    },
+    {
+      "at_s": 167,
+      "broken": 0,
+      "casts": 2,
+      "creature": 73465,
+      "creature_hp": 64,
+      "creature_level": 1,
+      "dealt": 64,
+      "durability": 100,
+      "hp_after": 769,
+      "hp_before": 777,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 3,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 3
+    },
+    {
+      "at_s": 170,
+      "broken": 0,
+      "casts": 1,
+      "creature": 73465,
+      "creature_hp": 64,
+      "creature_level": 1,
+      "dealt": 5,
+      "durability": 100,
+      "hp_after": 765,
+      "hp_before": 765,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 2,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 1
+    },
+    {
+      "at_s": 175,
+      "broken": 0,
+      "casts": 3,
+      "creature": 73465,
+      "creature_hp": 64,
+      "creature_level": 1,
+      "dealt": 64,
+      "durability": 100,
+      "hp_after": 761,
+      "hp_before": 763,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 4
+    },
+    {
+      "at_s": 185,
+      "broken": 0,
+      "casts": 3,
+      "creature": 73465,
+      "creature_hp": 64,
+      "creature_level": 1,
+      "dealt": 64,
+      "durability": 100,
+      "hp_after": 796,
+      "hp_before": 798,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 4
+    },
+    {
+      "at_s": 219,
+      "broken": 0,
+      "casts": 6,
+      "creature": 74862,
+      "creature_hp": 177,
+      "creature_level": 1,
+      "dealt": 177,
+      "durability": 100,
+      "hp_after": 681,
+      "hp_before": 677,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 8
+    },
+    {
+      "at_s": 249,
+      "broken": 0,
+      "casts": 18,
+      "creature": 74862,
+      "creature_hp": 177,
+      "creature_level": 1,
+      "dealt": 177,
+      "durability": 100,
+      "hp_after": 575,
+      "hp_before": 709,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 24
+    },
+    {
+      "at_s": 269,
+      "broken": 0,
+      "casts": 8,
+      "creature": 73473,
+      "creature_hp": 189,
+      "creature_level": 2,
+      "dealt": 189,
+      "durability": 100,
+      "hp_after": 652,
+      "hp_before": 668,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 12
+    },
+    {
+      "at_s": 285,
+      "broken": 0,
+      "casts": 8,
+      "creature": 73473,
+      "creature_hp": 189,
+      "creature_level": 2,
+      "dealt": 189,
+      "durability": 100,
+      "hp_after": 687,
+      "hp_before": 709,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 1,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 11
+    },
+    {
+      "at_s": 288,
+      "broken": 0,
+      "casts": 1,
+      "creature": 73473,
+      "creature_hp": 189,
+      "creature_level": 2,
+      "dealt": 5,
+      "durability": 100,
+      "hp_after": 847,
+      "hp_before": 687,
+      "max_hp": 800,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 1,
+      "secs": 1
+    },
+    {
+      "at_s": 460,
+      "broken": 0,
+      "casts": 21,
+      "creature": 73499,
+      "creature_hp": 741,
+      "creature_level": 3,
+      "dealt": 741,
+      "durability": 100,
+      "hp_after": 597,
+      "hp_before": 1000,
+      "max_hp": 1000,
+      "outcome": "killed",
+      "pack": 0,
+      "pieces": 7,
+      "player_level": 2,
+      "secs": 28
+    }
+  ],
+  "notes": [
+    "created Day201059 (character 3) from CharacterCreation 485; ServerCharacterCreate world 3460",
+    "[5 s, level 1] the New Player Experience: the awakening cinematic answered",
+    "[471 s, level 3] reached level 3"
+  ],
+  "command": "cd apps/bezgelor_world && DAY_ONE_CLASSES=esper DAY_ONE_MODES=strict DAY_ONE_FACTION=dominion DAY_ONE_RACE=human DAY_ONE_TIME_BUDGET=7200 LIMIT_HEAVY=1 ../../scripts/limited.sh mix test test/e2e/day_one_test.exs --include day_one"
+}

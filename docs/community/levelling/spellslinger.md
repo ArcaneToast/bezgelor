@@ -78,7 +78,9 @@ Totals across 5 runs of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 7 h 11 min | 15 | 31 | 198 | 6 | [report](../test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 8 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 7 h 4 min | 15 | 27 | 178 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-28-dominion-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Dominion | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-spellslinger-strict-2026-10-28-dominion-human-2h-bot14.md) |
 | 2026-10-27 | bot 14 | cace644e | Exile | human | strict | 8 h | stopped at level 14 | 14 | 63 | 169 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | draken | strict | 8 h | reached 15 in 7 h 29 min | 15 | 33 | 177 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | 2026-10-26 | bot 14 | 28e69070 | Exile | human | strict | 8 h | stopped at level 14 | 14 | 87 | 159 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md) |

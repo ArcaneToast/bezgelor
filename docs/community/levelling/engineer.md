@@ -69,7 +69,9 @@ Totals across 4 runs of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 22 min | 15 | 9 | 198 | 3 | [report](../test-reports/day-one-engineer-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-engineer-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 6 h 15 min | 15 | 8 | 182 | 4 | [report](../test-reports/day-one-engineer-strict-2026-10-28-dominion-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Dominion | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-engineer-strict-2026-10-28-dominion-human-2h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Exile | aurin | strict | 8 h | reached 15 in 6 h 46 min | 15 | 27 | 163 | 26 | [report](../test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | mechari | strict | 8 h | reached 15 in 6 h 32 min | 15 | 19 | 177 | 8 | [report](../test-reports/day-one-engineer-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Exile | mordesh | strict | 8 h | reached 15 in 6 h 50 min | 15 | 27 | 154 | 14 | [report](../test-reports/day-one-engineer-strict-2026-10-26-exile-mordesh-8h-bot13.md) |

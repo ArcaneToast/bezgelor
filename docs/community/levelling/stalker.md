@@ -79,7 +79,9 @@ Totals across 4 runs of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 2 min | 15 | 8 | 201 | 1 | [report](../test-reports/day-one-stalker-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-stalker-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 5 h 44 min | 15 | 8 | 181 | 4 | [report](../test-reports/day-one-stalker-strict-2026-10-28-dominion-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Dominion | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-stalker-strict-2026-10-28-dominion-human-2h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Exile | human | strict | 8 h | reached 15 in 5 h 42 min | 15 | 17 | 176 | 12 | [report](../test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | draken | strict | 8 h | reached 15 in 5 h 53 min | 15 | 10 | 178 | 4 | [report](../test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Exile | mordesh | strict | 8 h | reached 15 in 6 h 57 min | 15 | 34 | 156 | 33 | [report](../test-reports/day-one-stalker-strict-2026-10-26-exile-mordesh-8h-bot13.md) |

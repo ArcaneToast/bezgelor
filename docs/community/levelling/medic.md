@@ -87,7 +87,9 @@ Totals across 4 runs of the current bot.
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 5 h 32 min | 15 | 4 | 200 | 1 | [report](../test-reports/day-one-medic-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-medic-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 5 h 21 min | 15 | 2 | 182 | 4 | [report](../test-reports/day-one-medic-strict-2026-10-28-dominion-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | 2ecc0e9f | Dominion | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-medic-strict-2026-10-28-dominion-human-2h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Exile | mordesh | strict | 8 h | reached 15 in 5 h 40 min | 15 | 15 | 162 | 17 | [report](../test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | mechari | strict | 8 h | reached 15 in 5 h 17 min | 15 | 2 | 180 | 3 | [report](../test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
 | 2026-10-26 | bot 13 | fff1e4c8 | Exile | granok | strict | 8 h | reached 15 in 5 h 33 min | 15 | 12 | 171 | 13 | [report](../test-reports/day-one-medic-strict-2026-10-26-exile-granok-8h-bot13.md) |
