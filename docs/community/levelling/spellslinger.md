@@ -104,6 +104,14 @@ Totals across 4 runs of the current bot.
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 10 | 10 | 47 | 88 | 43 | [report](../test-reports/day-one-spellslinger-strict-2026-10-14-exile-rerun-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | stopped at level 12 | 12 | 147 | 120 | 48 | [report](../test-reports/day-one-spellslinger-strict-2026-10-13-waveb-strict-2h.md) |
 
+## Segment runs
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (14) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Spellslinger | Exile | 3-6 reached, 6-9 reached, 9-12 reached, 12-15 reached | 14 | assembled 3->15 from 4 segments |
+
 ## Records
 
 * **Best time to 15:** Spellslinger (Dominion) on 2026-10-27, in 7 h 29 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md)

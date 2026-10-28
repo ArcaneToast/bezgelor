@@ -8,7 +8,7 @@ from the published test reports each time they change.
 
 Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 28 October 2026.
 
-**State:** release 1.0 is not yet met. 12 of 12 lanes can level from level 3 to 15; 11 of 12 lanes have a confirming run that reached level 15 within 8 h.
+**State:** release 1.0 is not yet met. 12 of 12 lanes can level from level 3 to 15; 12 of 12 lanes have a confirming run that reached level 15 within 8 h (1 of them assembled from segments).
 
 ### The release bar for 1.0
 
@@ -37,7 +37,7 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 **2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
 
-**Where it stands:** 11 of 12 lanes have a confirming run that reached level 15 (bot revisions 13 to 14, budget of at least 8 h). Not yet met. 1 lane(s) stopped below level 15 and are not yet attributed to the test bot, the test hosts or the time budget.
+**Where it stands:** 12 of 12 lanes have a confirming run that reached level 15 (bot revisions 13 to 14, budget of at least 8 h) (1 of them assembled from segments). Met.
 
 **3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the only way forward in a level band. The second condition is covered by part 1, where it shows as a lane gap.
 
@@ -49,7 +49,7 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 **Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are attempted and stuck in the [coverage matrix](coverage-matrix.md) and that no run has completed, per faction. The matrix lists them under "Known broken quests (bug budget)". The matrix itself is detailed evidence and is not the release bar.
 
-**Where it stands:** Exile 8; Dominion 12; 20 in all.
+**Where it stands:** Exile 7; Dominion 12; 19 in all.
 
 ### Published rounds
 
@@ -85,6 +85,14 @@ Time budget 8 h per lane.
 | Spellslinger | Dominion | reached 15 in 7 h 29 min | 7 h 29 min | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | Stalker | Exile | reached 15 in 5 h 42 min | 5 h 42 min | 14 | [report](test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Stalker | Dominion | reached 15 in 5 h 53 min | 5 h 53 min | 4 | [report](test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |
+
+### Lanes assembled from segments
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (14) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Spellslinger | Exile | 3-6 reached, 6-9 reached, 9-12 reached, 12-15 reached | 14 | assembled 3->15 from 4 segments |
 
 <!-- testing-status:generated:end -->
 

@@ -1226,7 +1226,7 @@
           "label": "classes levelled from level 3 to 15 in both factions on the automated runs"
         },
         {
-          "value": "599 / 600",
+          "value": "598 / 600",
           "label": "quests per faction on the levels 1 to 15 path (Exile / Dominion)"
         },
         {
@@ -1234,7 +1234,7 @@
           "label": "races played through in the levelling runs"
         },
         {
-          "value": "171",
+          "value": "175",
           "label": "published day-one levelling reports"
         }
       ],

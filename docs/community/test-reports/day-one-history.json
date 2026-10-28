@@ -3598,6 +3598,106 @@
         178
       ],
       "report": "day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "7d4bfe74",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 6,
+      "time_budget_s": 10800,
+      "runtime_s": 4044.8,
+      "result": "reached_target",
+      "final_level": 6,
+      "deaths": 14,
+      "quests_completed": 23,
+      "quests_attempted": 24,
+      "segment": {
+        "from": 3,
+        "to": 6
+      },
+      "blockers": 1,
+      "issues": [
+        102
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-seg3-6-3h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "7d4bfe74",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 9,
+      "time_budget_s": 10800,
+      "runtime_s": 2927.7,
+      "result": "reached_target",
+      "final_level": 9,
+      "deaths": 0,
+      "quests_completed": 29,
+      "quests_attempted": 29,
+      "segment": {
+        "from": 6,
+        "to": 9
+      },
+      "blockers": 0,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-seg6-9-3h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "7d4bfe74",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 12,
+      "time_budget_s": 10800,
+      "runtime_s": 3887.2,
+      "result": "reached_target",
+      "final_level": 12,
+      "deaths": 3,
+      "quests_completed": 23,
+      "quests_attempted": 23,
+      "segment": {
+        "from": 9,
+        "to": 12
+      },
+      "blockers": 0,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-seg9-12-3h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "7d4bfe74",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 10800,
+      "runtime_s": 8510.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 3,
+      "quests_completed": 56,
+      "quests_attempted": 58,
+      "segment": {
+        "from": 12,
+        "to": 15
+      },
+      "blockers": 4,
+      "issues": [
+        102
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-seg12-15-3h-bot14.json"
     }
   ]
 }
