@@ -87,13 +87,13 @@ defmodule BezgelorAuth.Sts.Connection do
   defp process_buffer(state) do
     case Packet.parse_request(state.buffer) do
       {:ok, packet, remaining} ->
-        Logger.debug("[STS] Recv: #{packet.method} #{packet.uri} (#{byte_size(packet.body)} bytes)")
+        Logger.info("[STS] Recv: #{packet.method} #{packet.uri} (#{byte_size(packet.body)} bytes) from #{state.client_addr}")
 
         start_time = System.monotonic_time(:microsecond)
         {response, new_session, init_encryption} = Handler.handle(packet, state.session)
         elapsed_ms = (System.monotonic_time(:microsecond) - start_time) / 1000
 
-        Logger.debug("[STS] #{packet.uri} processed in #{Float.round(elapsed_ms, 2)}ms")
+        Logger.info("[STS] #{packet.uri} processed in #{Float.round(elapsed_ms, 2)}ms (#{state.client_addr})")
 
         # Encrypt response if encryption is enabled (but NOT for the KeyData response itself)
         {response_to_send, new_session} =
