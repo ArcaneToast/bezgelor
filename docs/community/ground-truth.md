@@ -33,6 +33,7 @@ final build's value and label the older figure as a different era.
 | **Addons** such as Catalog (boss loot lists, built from Jabbithole and WildHeap) | As their sources | Which items a boss could drop | A derivative of the above |
 | **Developer posts** (forums, Reddit) | Dated | Aggro, leash, threat, drop rules, if a developer said them | High if found; we have found none yet |
 | **Video** | Dated | Cadence, kill times, telegraph durations | The best of all, **if a person reads it** |
+| **The IGN wiki's "WildStar Leveling Guide"** (a community wiki page dated 2026-09-07; https://www.ign.com/wikis/wildstar/Leveling_Guide) | Unknown: the page gives no game version, and its charts look launch-era (2014) | Unlock levels by bracket (ability slots, gear, features) and the zones of each level band; the queue ranges of some instances. Compared in [the 1.0 leveling comparison](../research/2026-10-28-ign-leveling-guide-comparison.md) | Low to medium: a community wiki with several authors and mixed eras. Client tables win where they differ |
 
 We found no combat-log parsing site for WildStar.
 
