@@ -9,6 +9,53 @@ defmodule BezgelorPortalWeb.News do
 
   @posts [
     %{
+      id: "every-route-reaches-level-15",
+      date: ~D[2026-10-27],
+      category: "Development",
+      tone: :orange,
+      title: "Every class and faction now reaches level 15",
+      paragraphs: [
+        [
+          "Automated test characters have now played all six classes through both the Exile and the Dominion starting routes to level 15: twelve routes, and a confirming run for each. They take the quests a player would, fight with the gear the game gives them, and are held to the same rules, so a pass means the route can be played, not that it is easy."
+        ],
+        [
+          "Release 1.0 is not called yet. The Testing status page lists what has and has not been tested, platform by platform, and what is left."
+        ]
+      ],
+      link: {"/community/docs/testing-status", "Read the Testing status page →"}
+    },
+    %{
+      id: "quests-you-could-not-finish",
+      date: ~D[2026-10-27],
+      category: "Fixes",
+      tone: :magenta,
+      title: "Quests you could not finish, and combat fixes",
+      paragraphs: [
+        [
+          "These now work: They're Back! and The New Plague, Learning to Shop, Unlikely Heroes (the Roll Call Sheet now counts each recruit), the Augmentation Chamber step of Making Contact, the fight with Pyrius Octavian in The Face of Justice for Dominion players, and the transport portals of the Fragment Zero and Steady Traveler expeditions."
+        ],
+        [
+          "In combat, a cone attack such as a Stalker's Shred now hits an enemy standing against you, creatures strike only players who can be seen, and ground-targeted spells and missiles land where and when they should. The game also tells you why a quest cannot be accepted or handed in, and ",
+          {:code, "/c why quest"},
+          " explains a quest step by step."
+        ]
+      ],
+      link: {"/community/docs/engineering-notes", "Engineering notes, with dated results →"}
+    },
+    %{
+      id: "fixes-without-restarts",
+      date: ~D[2026-10-27],
+      category: "Announcement",
+      tone: :cyan,
+      title: "Fixes without kicking you out of the game",
+      paragraphs: [
+        [
+          "Most fixes now reach a running server while everyone stays connected: the server loads the changed code in place, and players keep their characters, zones and creatures exactly as they were. A change that touches game data, the database, settings or the structure of the running server still needs a short restart, and we say which is which."
+        ]
+      ],
+      link: {"/community/docs/why-elixir", "How it works, in Why Elixir & OTP →"}
+    },
+    %{
       id: "four-adventures-and-world-bosses",
       date: ~D[2026-10-13],
       category: "Content",
