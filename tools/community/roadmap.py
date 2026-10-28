@@ -39,6 +39,7 @@ import fidelity_map as fm  # noqa: E402  (ZONES: the zone ratings)
 import fidelity_scale as fs  # noqa: E402  (NAMES: the fidelity level names)
 import instance_results as ir  # noqa: E402  (LEVELS, WORLD_BOSS: the instance levels)
 import levelling_pages as lp  # noqa: E402  (lanes, runs, the release bar's rounds)
+import lane_assembly as la  # noqa: E402  (a lane assembled from segment reports)
 
 SOURCE = os.path.join(ROOT, 'docs', 'community', 'roadmap.json')
 OUT = os.path.join(ROOT, 'docs', 'community', 'roadmap-state.json')
@@ -171,13 +172,16 @@ def level_token(cell):
 class Derive:
     """Holds the evidence once; every item asks it for its state."""
 
-    def __init__(self):
-        self.runs = lp.load_runs(REPORTS)
-        self.evidence = lp.level_evidence(REPORTS)
+    def __init__(self, reports=None):
+        reports = REPORTS if reports is None else reports
+        self.runs = lp.load_runs(reports)
+        self.evidence = lp.level_evidence(reports)
+        self.assembly = la.assemble(lp.segment_records(reports))  # the same rule as the testing status page
         self.rounds = lp.published_rounds(self.runs)
         counted = [rd for rd in self.rounds if rd['counts'] and rd['revision'] >= lp.BAR_MIN_REVISION]
         self.bar = lp.pooled_bar_round(counted)
-        self.bar_lanes = self.bar['lanes'] if self.bar else {}
+        # lane -> ('full', run) | ('assembled', entry): how each lane with a confirming run is confirmed
+        self.bar_lanes = lp.bar_lanes_with_assembly(self.bar, self.assembly)
         self.zones = {z[0]: z for z in fm.ZONES}
         self.instances = {e['slug']: e for e in ir.LEVELS + [ir.WORLD_BOSS]}
         self.rows = fidelity_rows()
@@ -189,7 +193,7 @@ class Derive:
         key = (start, top)
         if key not in self._lanes:
             self._lanes[key] = {(e['lane'][0], e['lane'][1]): e
-                                for e in lp.lane_levelling(self.evidence, start=start, top=top)}
+                                for e in lp.lane_levelling(self.evidence, start=start, top=top, assembly=self.assembly)}
         return self._lanes[key]
 
     def level(self, level, band):
@@ -231,16 +235,21 @@ class Derive:
         else:
             state = UNTESTED
             note = 'No run has evidenced a transition in this band.'
-        stamp = e['single_run'] if e['clear'] else None
+        stamp = (e['assembled'] or e['single_run']) if e['clear'] else None
         date = stamp[0] if stamp else None
         title = '%s, %s' % (lp.class_title(cls), faction)
         return item(title, state, note, '/community/docs/levelling-%s' % cls, validated_on=date)
 
     def confirming(self, cls, faction):
-        r = self.bar_lanes.get((cls, faction))
+        how, r = self.bar_lanes.get((cls, faction), (None, None))
         title = '%s, %s' % (lp.class_title(cls), faction)
         if r is None:
             return item(title, UNTESTED, 'No confirming run in the counted rounds yet.', LINKS['confirming'])
+        if how == 'assembled':
+            return item(title, VALIDATED,
+                        'Assembled from %d segment runs that together reached level %d (bot revision %s).' % (
+                            len(r['used']), la.TOP_LEVEL, r['revision']),
+                        LINKS['confirming'], validated_on=lp.assembled_stamp(r)[0] or None)
         if lp.reached_target(r):
             return item(title, VALIDATED,
                         'A full run reached level %d within %s.' % (
@@ -482,6 +491,21 @@ def highlights(components, names, limit=3):
     return out[:limit]
 
 
+def challenges(entries, d):
+    """The challenge lines of a milestone. A plain string always shows; {"text", "while": "classes_unlevelled"} shows
+    only while some class is not levelled from level 3 to 15 in both factions (so it goes when the evidence says so)."""
+    out = []
+    for e in entries:
+        if isinstance(e, str):
+            out.append(e)
+        elif e.get('while') == 'classes_unlevelled':
+            if not all(d.class_clear(cls, PATH_LEVELS) for cls in lp.CLASSES):
+                out.append(e['text'])
+        else:
+            fail('unknown challenge condition %r' % (e,))
+    return out
+
+
 def build(source, d, preview=False):
     if source.get('schema') != SOURCE_SCHEMA:
         fail('roadmap.json schema must be %s' % SOURCE_SCHEMA)
@@ -513,7 +537,7 @@ def build(source, d, preview=False):
             'id': ms['id'], 'track': ms['track'], 'stage': ms['stage'], 'title': ms['title'], 'range': ms['range'],
             'status': status, 'status_label': label, 'reached_on': reached_on,
             'summary': ms['summary'], 'covers': ms['covers'], 'how_tested': ms['how_tested'],
-            'challenges': ms.get('challenges', []), 'progress': progress, 'components': components,
+            'challenges': challenges(ms.get('challenges', []), d), 'progress': progress, 'components': components,
         }
         out['next'] = next_item(components)
         out['highlights'] = highlights(components, ms.get('teaser_components', []))
@@ -542,8 +566,8 @@ def build(source, d, preview=False):
 def release_parts(source, d):
     lanes = d.lanes(*PATH_LEVELS)
     levelling = all(e['clear'] for e in lanes.values())
-    confirming = d.bar is not None and len(d.bar_lanes) == len(lp.LANES) and all(
-        lp.reached_target(r) for r in d.bar_lanes.values())
+    confirming = len(d.bar_lanes) == len(lp.LANES) and all(
+        how == 'assembled' or lp.reached_target(r) for how, r in d.bar_lanes.values())
     signoff = source.get('reached_signoff')
     if not isinstance(signoff, bool):
         fail('roadmap.json reached_signoff must be true or false (the maintainer\'s go)')
@@ -553,7 +577,7 @@ def release_parts(source, d):
 
 
 def release_date(d):
-    dates = [lp.report_date(r) for r in d.bar_lanes.values()]
+    dates = [lp.assembled_stamp(r)[0] if how == 'assembled' else lp.report_date(r) for how, r in d.bar_lanes.values()]
     return max(dates) if dates else None
 
 

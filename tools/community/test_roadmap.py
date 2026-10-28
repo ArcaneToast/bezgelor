@@ -316,6 +316,49 @@ class SimulatedTests(unittest.TestCase):
         self.assertEqual(rm.row_state([u]), rm.UNTESTED)
 
 
+class AssembledLaneTests(unittest.TestCase):
+    """A lane proven by segment reports counts like a full run (the rule of the testing status page)."""
+
+    def _reports(self, d, segments):
+        for i, (a, b) in enumerate(segments):
+            with open(os.path.join(d, 'day-one-spellslinger-strict-2026-10-28-seg%d.json' % i), 'w') as f:
+                json.dump({'schema': rm.lp.SCHEMA, 'class': 'Spellslinger', 'faction': 'Exile', 'mode': 'strict',
+                           'date': '2026-10-28', 'target_level': b, 'final_level': b, 'segment': {'from': a, 'to': b},
+                           'levels': [{'level': l} for l in range(a, b + 1)],
+                           'config': {'bot_revision': 14}}, f)
+
+    def _derive(self, segments):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self._reports(d, segments)
+            old = rm.lp.level_evidence
+            # the committed coverage ledger must not stand in for the fixture
+            rm.lp.level_evidence = lambda reports, ledger=None: old(reports, os.path.join(d, 'none.json'))
+            try:
+                return rm.Derive(reports=d)
+            finally:
+                rm.lp.level_evidence = old
+
+    def test_four_segments_make_the_lane_clear_and_confirming(self):
+        d = self._derive([(3, 6), (6, 9), (9, 12), (12, 15)])
+        e = d.lanes(*rm.PATH_LEVELS)[('spellslinger', 'Exile')]
+        self.assertTrue(e['clear'])
+        self.assertEqual(e['missing'], [])
+        item = d.confirming('spellslinger', 'Exile')
+        self.assertEqual(item['state'], rm.VALIDATED)
+        self.assertEqual(item['validated_on'], '2026-10-28')
+        self.assertEqual(d.lane('spellslinger', 'Exile', rm.PATH_LEVELS)['state'], rm.VALIDATED)
+        # the first levels are not in the segments
+        self.assertFalse(d.lanes(1, 15)[('spellslinger', 'Exile')]['clear'])
+
+    def test_a_gap_keeps_the_lane_open(self):
+        d = self._derive([(3, 6), (6, 9), (12, 15)])
+        e = d.lanes(*rm.PATH_LEVELS)[('spellslinger', 'Exile')]
+        self.assertFalse(e['clear'])
+        self.assertNotIn(('spellslinger', 'Exile'), d.bar_lanes)
+        self.assertEqual(d.confirming('spellslinger', 'Exile')['state'], rm.UNTESTED)
+
+
 class CommittedSourceTests(unittest.TestCase):
     def test_the_committed_state_is_current(self):
         d = rm.Derive()

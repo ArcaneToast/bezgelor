@@ -133,7 +133,7 @@ def assemble(records, current=None, start=START_LEVEL, top=TOP_LEVEL):
             else:
                 status = 'not reached'
             segs.append({'from': r['from'], 'to': r['to'], 'reached': r['reached'], 'bot_revision': r['bot_revision'],
-                         'source': r['source'], 'status': status})
+                         'source': r['source'], 'when': r['when'], 'status': status})
         if assembled:
             verdict = 'assembled %d->%d from %d segment%s' % (start, top, len(used), '' if len(used) == 1 else 's')
         else:

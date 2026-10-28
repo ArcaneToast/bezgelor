@@ -410,6 +410,19 @@ def assembly_lines(assembly):
     return ['### Lanes assembled from segments', ''] + assembly_intro(assembly) + assembly_table(assembly)
 
 
+def bar_lanes_with_assembly(bar_round, assembly):
+    """{lane: ('full', run) | ('assembled', entry)} of the lanes with a confirming run, and how each is confirmed. A
+    full run that reached the target stays the confirmation; an assembled lane replaces a full run that stopped short
+    (the rule of the testing status page)."""
+    out = {}
+    for lane, r in ((bar_round or {}).get('lanes') or {}).items():
+        out[lane] = ('full', r)
+    for lane in assembled_lanes(assembly):
+        if lane not in out or not reached_target(out[lane][1]):
+            out[lane] = ('assembled', assembly[la.lane_name(*lane)])
+    return out
+
+
 def class_assembly_lines(assembly, cls):
     mine = {k: v for k, v in (assembly or {}).items() if k.endswith('-' + cls)}
     if not mine:
@@ -1081,18 +1094,28 @@ def run_levels(r):
     return levels, (min(levels) if levels else None)
 
 
-def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
+def assembled_stamp(entry):
+    """(date, bot revision) of an assembled lane: the date of its newest used segment, as for a single run."""
+    used = set(entry['used'])
+    dates = [(s['when'] or '').split('|')[0] for s in entry['segments'] if (s['from'], s['to']) in used and s['status'] == 'used']
+    return (max(dates) if dates else '', entry.get('revision') or 0)
+
+
+def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL, assembly=None):
     """Part 1 of the release bar: for each lane of LANES, which level transitions (level L to L + 1, for L from `start`
     up to `top` - 1) a run evidences. Reports made with the test-only time scale never count, nor do fast runs (a test
     command raises their level); a run that starts at a level (a drill) does not evidence the transition into it. A
     transition has `levelling` evidence when a run with levelling gear made it (also reports that predate the gear
     modes) and `overkill` evidence when only runs with overkill gear did. A lane is clear when no transition is missing.
     Returns one dict per lane: lane, start, highest (the highest evidenced level, None without a run), missing (the
-    levels L), evidenced (how many transitions), overkill_only (the levels L), clear and runs."""
+    levels L), evidenced (how many transitions), overkill_only (the levels L), clear and runs. A lane assembled from segments (`assembly`, see lane_assembly.py) has every transition
+    from la.START_LEVEL to la.TOP_LEVEL evidenced with levelling gear, so a band inside that range is clear for it
+    (a band that reaches below it, the first levels, is not: segments start at level 3)."""
     gears = {lane: {} for lane in LANES}
     runs = {lane: 0 for lane in LANES}
     latest = {lane: None for lane in LANES}
     single = {lane: None for lane in LANES}
+    seg_stamp = {lane: None for lane in LANES}
     for r in reports:
         lane = (r.get('class'), faction_name(r))
         if lane not in gears or scaled(r) or (r.get('mode') or 'strict').lower() != 'strict':
@@ -1114,13 +1137,23 @@ def lane_levelling(reports, start=START_LEVEL, top=TARGET_LEVEL):
                 if gear == 'levelling' or level not in gears[lane]:
                     gears[lane][level] = gear
     out = []
+    assembled = assembled_lanes(assembly)
     for lane in LANES:
         ev = gears[lane]
+        if lane in assembled and start >= la.START_LEVEL and top <= la.TOP_LEVEL:
+            for l in range(start, top):
+                ev[l] = 'levelling'
+            runs[lane] += 1
+            stamp = assembled_stamp(assembly[la.lane_name(*lane)])
+            if latest[lane] is None or stamp > latest[lane]:
+                latest[lane] = stamp
+            seg_stamp[lane] = stamp  # not a single run: "newest full climb" stays the newest single run
         missing = [l for l in range(start, top) if l not in ev]
         highest = max([l + 1 for l in ev]) if ev else (start if runs[lane] else None)
         out.append({'lane': lane, 'start': start, 'highest': highest, 'missing': missing,
                     'evidenced': len(ev), 'overkill_only': [l for l in sorted(ev) if ev[l] == 'overkill'],
-                    'clear': not missing, 'runs': runs[lane], 'latest': latest[lane], 'single_run': single[lane]})
+                    'clear': not missing, 'runs': runs[lane], 'latest': latest[lane], 'single_run': single[lane],
+                    'assembled': seg_stamp[lane]})
     return out
 
 
@@ -1182,9 +1215,9 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
     bar_round = pooled_bar_round(counted)
     bar_hours = fmt_span(BAR_BUDGET_S)
 
-    levelling = lane_levelling(runs if evidence is None else evidence)
+    levelling = lane_levelling(runs if evidence is None else evidence, assembly=assembly)
     assembled = assembled_lanes(assembly)
-    clear = sum(1 for e in levelling if e['clear'] or e['lane'] in assembled)
+    clear = sum(1 for e in levelling if e['clear'])
     budget_counts = bug_budget_counts(coverage)
     confirmed = bar_round['reached'] if bar_round else 0
     unrun = total - len(bar_round['lanes']) if bar_round else total

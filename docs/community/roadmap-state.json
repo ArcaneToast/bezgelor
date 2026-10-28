@@ -7,7 +7,7 @@
     "bar_met": false,
     "parts": {
       "levelling": true,
-      "confirming": false,
+      "confirming": true,
       "signoff": false
     },
     "status": "release candidate",
@@ -43,15 +43,14 @@
       "how_tested": "Automated levelling runs: a scripted character for each class and faction runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Full playthroughs of each class and faction within an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
       "challenges": [
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
-        "Some classes have not yet reached level 15 in both factions; their items say which.",
         "Levels 1 and 2 are not yet in the automated runs.",
         "The Steam Deck and macOS clients have not been run."
       ],
       "progress": {
         "untested": 4,
-        "in progress": 26,
+        "in progress": 25,
         "simulated": 3,
-        "validated": 39,
+        "validated": 40,
         "total": 72
       },
       "components": [
@@ -206,7 +205,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-spellslinger",
-              "validated_on": "2026-10-27"
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Stalker",
@@ -255,10 +254,11 @@
             },
             {
               "title": "Spellslinger",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: validated. Partly tested so far.",
-              "link": "/community/docs/testing-status"
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
+              "link": "/community/docs/testing-status",
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Stalker",
@@ -822,7 +822,7 @@
         },
         {
           "name": "Full playthroughs",
-          "state": "in progress",
+          "state": "validated",
           "items": [
             {
               "label": "Warrior",
@@ -855,9 +855,9 @@
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/testing-status",
-              "note": "Exile: in progress. Dominion: validated. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Stalker",
