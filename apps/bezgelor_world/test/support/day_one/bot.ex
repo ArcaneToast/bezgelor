@@ -77,7 +77,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, Report, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, Report, ScenarioKit, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -327,6 +327,8 @@ defmodule BezgelorWorld.DayOne.Bot do
       deaths: s.deaths
     }
 
+    character = Map.merge(s.report.character, character)
+
     report =
       %{s.report | character: character}
       |> Report.count(:client_packets_received, s.packets)
@@ -450,6 +452,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           ),
         else: s
 
+    s = apply_scenario_kit(s, level)
     s = teleport(s, world, {x, y, z})
     s = %{s | level: current_level(s)}
     s = maybe_level_up(s)
@@ -470,6 +473,65 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp scenario_start(s), do: s
+
+  # The gear of a scenario start (`ScenarioKit`): in the levelling gear mode a character set to a level
+  # above the veteran start level wears what a player of that class and level would. Each item is added
+  # with the tester's `item add` (a setup command, counted in gm_commands), then moved from the bags to its
+  # equipped slot with the ClientItemMove the bot sends for any upgrade. A refused or missing item is noted
+  # (`scenario_kit_refused`) and the run goes on with what it has; the kit applied is recorded in the
+  # report's character as `scenario_kit` (`"<item id>@<slot>"`).
+  defp apply_scenario_kit(s, level) do
+    kit =
+      if Map.get(s.config, :gear, :levelling) == :overkill,
+        do: [],
+        else: ScenarioKit.for_character(s.config.class, level)
+
+    if kit == [] do
+      s
+    else
+      s = Enum.reduce(kit, s, &setup_chat(&2, "item add #{&1.item_id}"))
+      {s, _} = pump(s, 1_500)
+
+      bag =
+        for i <- safe(fn -> BezgelorDb.Inventory.get_items(s.character_id, :bag) end) || [],
+            do: %{item_id: i.item_id, slot: i.slot}
+
+      moves = ScenarioKit.moves(kit, bag)
+
+      s =
+        Enum.reduce(moves, s, fn {entry, bag_slot}, s ->
+          s = send_msg(s, :client_item_move, Wire.item_move({1, bag_slot}, {0, entry.slot}))
+
+          case await(s, &(elem(&1, 0) in [:server_item_move, :server_item_swap, :server_item_error]), 3_000) do
+            {s, {:server_item_error, data}} ->
+              note(
+                %{s | report: Report.count(s.report, :scenario_kit_refused)},
+                "scenario kit: item #{entry.item_id} to slot #{entry.slot} refused: ServerItemError #{Base.encode16(data)}"
+              )
+
+            {s, {_, _}} ->
+              %{s | report: Report.count(s.report, :scenario_kit_equipped)}
+
+            {s, nil} ->
+              note(
+                %{s | report: Report.count(s.report, :scenario_kit_refused)},
+                "scenario kit: item #{entry.item_id} to slot #{entry.slot}: no answer"
+              )
+          end
+        end)
+
+      missing = length(kit) - length(moves)
+
+      s =
+        if missing > 0,
+          do: note(%{s | report: Report.count(s.report, :scenario_kit_refused, missing)}, "scenario kit: #{missing} item(s) did not reach the bags"),
+          else: s
+
+      {s, _} = pump(s, 500)
+      report = %{s.report | character: Map.put(s.report.character, :scenario_kit, ScenarioKit.label(kit))}
+      note(%{s | report: report}, "scenario kit for level #{level}: #{Enum.join(ScenarioKit.label(kit), " ")}")
+    end
+  end
 
   defp scenario_done?(%{config: %{stop_after: quests}} = s) when is_list(quests) do
     log = quest_log(s)
