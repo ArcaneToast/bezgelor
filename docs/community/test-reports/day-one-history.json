@@ -3574,6 +3574,30 @@
         178
       ],
       "report": "day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "11dce192",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 28806.3,
+      "result": "stopped",
+      "final_level": 14,
+      "deaths": 59,
+      "quests_completed": 190,
+      "quests_attempted": 197,
+      "blockers": 10,
+      "issues": [
+        92,
+        158,
+        178
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.json"
     }
   ]
 }

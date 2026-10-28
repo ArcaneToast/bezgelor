@@ -6,34 +6,34 @@ Every run of the spellslinger in the day-one test, and what its latest runs did.
 
 ## Current bot in levels 1–15
 
-Totals across 3 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 0 | — | 150 | 328 | 773 | 16.0 h |
+| Exile | 3 | 0 | — | 209 | 518 | 1231 | 24.0 h |
 | Dominion | 1 | 1 | 7 h 29 min | 33 | 177 | 488 | 7.5 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 3 s |
-| 4 | 14 min | 17 min |
-| 5 | 1 h 32 min | 46 min |
-| 6 | 1 h 53 min | 1 h 20 min |
-| 7 | 2 h 30 min | 1 h 46 min |
-| 8 | 3 h 5 min | 2 h 10 min |
-| 9 | 3 h 41 min | 2 h 42 min |
-| 10 | 4 h 23 min | 3 h 23 min |
-| 11 | 4 h 57 min | 3 h 51 min |
-| 12 | 5 h 32 min | 4 h 35 min |
-| 13 | 6 h 11 min | 5 h 39 min |
-| 14 | 7 h 11 min | 6 h 38 min |
+| 3 | 6 s | 3 s |
+| 4 | 7 min | 17 min |
+| 5 | 58 min | 46 min |
+| 6 | 1 h 37 min | 1 h 20 min |
+| 7 | 2 h 15 min | 1 h 46 min |
+| 8 | 2 h 53 min | 2 h 10 min |
+| 9 | 3 h 29 min | 2 h 42 min |
+| 10 | 4 h 14 min | 3 h 23 min |
+| 11 | 4 h 43 min | 3 h 51 min |
+| 12 | 5 h 33 min | 4 h 35 min |
+| 13 | 6 h 15 min | 5 h 39 min |
+| 14 | 7 h 7 min | 6 h 38 min |
 | 15 | — | 7 h 29 min |
 
 ## What stopped it
 
-**Exile.** An objective would not count: 7 times (Shellshock!, Support Training: Healing, Finish Him!). A path mission would not finish: 3 times. Turn in refused: 3 times (Fiery Distraction, Captives of the Dominion, Breakout). Accept refused: 1 time (A Freebot Puzzle). Event not finished: 1 time. No spawn: 1 time (This Little Land of Mines).
+**Exile.** An objective would not count: 3 times (Shellshock!, Support Training: Healing, GOOPed!). A path mission would not finish: 3 times. Turn in refused: 3 times (Fiery Distraction, Captives of the Dominion, A Fiery Escape). Accept refused: 1 time (A Freebot Puzzle).
 
 **Dominion.** An objective would not count: 4 times (Fire and Brimstone, Unfortunate Force, Deciphering the Unknown). A path mission would not finish: 3 times. Turn in refused: 1 time (Capture the Mercenary). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
@@ -43,20 +43,18 @@ Totals across 3 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Dual Fire - Attack | damage | 748 | 7% | 207885 |
-| Quick Draw - Impact Right | damage | 4014 | 6% | 196173 |
-| Flame Burst | damage | 435 | 8% | 167646 |
-| Ignite - Final Tick | damage | 1115 | 7% | 127770 |
-| Ignite | damage | 5060 | 8% | 122302 |
-| Quick Draw - Impact Left | damage | 2404 | 6% | 112062 |
-| Charged Shot - C1 | damage | 791 | 5% | 100834 |
-| Astral Infusion | heal | 575 | 7% | 30843 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 46 | 11% | 14080 |
-| Runic Healing | heal | 86 | 9% | 6326 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 9% | 6266 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 12 | 17% | 5038 |
-| Charged Shot - C4 | damage | 1 | 0% | 771 |
-| Dual Fire | heal | 166 | 8% | 0 |
+| Dual Fire - Attack | damage | 784 | 6% | 222754 |
+| Quick Draw - Impact Right | damage | 3795 | 7% | 198875 |
+| Flame Burst | damage | 499 | 9% | 190041 |
+| Ignite - Final Tick | damage | 983 | 8% | 119583 |
+| Ignite | damage | 4807 | 7% | 119537 |
+| Quick Draw - Impact Left | damage | 2245 | 7% | 113741 |
+| Charged Shot - C1 | damage | 774 | 7% | 103501 |
+| Astral Infusion | heal | 170 | 8% | 8963 |
+| Runic Healing | heal | 86 | 8% | 6349 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 3% | 6206 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 24 | 12% | 2905 |
+| Dual Fire | heal | 178 | 5% | 0 |
 
 **Dominion**
 
@@ -79,6 +77,7 @@ Totals across 3 runs of the current bot.
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-28 | bot 14 | 11dce192 | Exile | human | strict | 8 h | stopped at level 14 | 14 | 59 | 190 | 10 | [report](../test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | cace644e | Exile | human | strict | 8 h | stopped at level 14 | 14 | 63 | 169 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | draken | strict | 8 h | reached 15 in 7 h 29 min | 15 | 33 | 177 | 9 | [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | 2026-10-26 | bot 14 | 28e69070 | Exile | human | strict | 8 h | stopped at level 14 | 14 | 87 | 159 | 16 | [report](../test-reports/day-one-spellslinger-strict-2026-10-26-exile-human-8h-bot14.md) |
@@ -108,17 +107,20 @@ Totals across 3 runs of the current bot.
 ## Records
 
 * **Best time to 15:** Spellslinger (Dominion) on 2026-10-27, in 7 h 29 min. [report](../test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md)
-* **Best level when it never reached 15:** 14 (Exile) on 2026-10-27. [report](../test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md)
+* **Best level when it never reached 15:** 14 (Exile) on 2026-10-28. [report](../test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md)
 
 ## What keeps coming back
 
 | Blocker | Quest | Runs |
 |---|---|---:|
-| accept refused | A Freebot Puzzle | 2 |
+| accept refused | A Freebot Puzzle | 3 |
+| an objective would not count | Shellshock! | 3 |
+| an objective would not count | Support Training: Healing | 3 |
 | an objective would not count | Making Contact | 2 |
-| an objective would not count | Shellshock! | 2 |
 | an objective would not count | Spawned Out | 2 |
-| an objective would not count | Support Training: Healing | 2 |
 | an objective would not count | The Justice Assembly | 2 |
+| turn in refused | A Fiery Escape | 2 |
+| turn in refused | Captives of the Dominion | 2 |
+| turn in refused | Fiery Distraction | 2 |
 
 [All classes and their leaderboards](../levelling.md)

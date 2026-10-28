@@ -6,7 +6,7 @@ from the published test reports each time they change.
 
 <!-- testing-status:generated:start -->
 
-Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 27 October 2026.
+Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 28 October 2026.
 
 **State:** release 1.0 is not yet met. 12 of 12 lanes can level from level 3 to 15; 11 of 12 lanes have a confirming run that reached level 15 within 8 h.
 
@@ -30,7 +30,7 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 | Esper | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Medic | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Medic | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
-| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-23, bot 6 | clear |
+| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-10-28, bot 14 | 2026-10-23, bot 6 | clear |
 | Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Stalker | Exile | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
 | Stalker | Dominion | 3 | 15 | none | levelling | 2026-10-27, bot 14 | 2026-10-27, bot 14 | clear |
@@ -57,7 +57,7 @@ A round is one bot revision, with its newest run of each lane. Only a round with
 
 | Bot revision | Dates | Lanes run | Time budget | Lanes at level 15 | Confirming run |
 |---:|---|---:|---|---:|---|
-| 14 | 27 October 2026 | 12 | 8 h | 11 | yes |
+| 14 | 27 October 2026 to 28 October 2026 | 12 | 8 h | 11 | yes |
 | 13 | 26 October 2026 | 12 | 8 h | 11 | yes |
 | 11 | 25 October 2026 | 6 | 8 h | 6 | yes |
 | 9 | 24 October 2026 | 12 | 4 h | 0 | no, regression check |
@@ -81,7 +81,7 @@ Time budget 8 h per lane.
 | Esper | Dominion | reached 15 in 6 h 53 min | 6 h 53 min | 8 | [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
 | Medic | Exile | reached 15 in 5 h 40 min | 5 h 40 min | 17 | [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
 | Medic | Dominion | reached 15 in 5 h 17 min | 5 h 17 min | 3 | [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md) |
-| Spellslinger | Exile | stopped at level 14 | — | 16 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
+| Spellslinger | Exile | stopped at level 14 | — | 10 | [report](test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md) |
 | Spellslinger | Dominion | reached 15 in 7 h 29 min | 7 h 29 min | 9 | [report](test-reports/day-one-spellslinger-strict-2026-10-27-dominion-draken-8h-bot14.md) |
 | Stalker | Exile | reached 15 in 5 h 42 min | 5 h 42 min | 14 | [report](test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
 | Stalker | Dominion | reached 15 in 5 h 53 min | 5 h 53 min | 4 | [report](test-reports/day-one-stalker-strict-2026-10-27-dominion-draken-8h-bot14.md) |

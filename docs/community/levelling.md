@@ -128,27 +128,27 @@ The latest round of the current bot, class against class.
 | 3 | Warrior | 15 in 6 h 36 min | 15 in 6 h 19 min | 30 | 351 |
 | 4 | Engineer | 15 in 6 h 46 min | 15 in 6 h 32 min | 46 | 340 |
 | 5 | Esper | 15 in 7 h 22 min | 15 in 6 h 53 min | 62 | 332 |
-| 6 | Spellslinger | stopped at 14 | 15 in 7 h 29 min | 96 | 346 |
+| 6 | Spellslinger | stopped at 14 | 15 in 7 h 29 min | 92 | 367 |
 
 ### Awards
 
 * **Fastest to 15:** Medic (Dominion), in 5 h 17 min. [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md)
 * **Most kills:** Engineer (Exile), 536 kills. [report](test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md)
 * **Fewest deaths (on a run that reached 15):** Medic (Dominion), 2 deaths. [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md)
-* **Quest machine:** Medic (Dominion), 180 quests completed. [report](test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md)
+* **Quest machine:** Spellslinger (Exile), 190 quests completed. [report](test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md)
 * **Hardest hitter:** Esper (Dominion), Telekinetic Strike, 568603 damage. [report](test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md)
 * **Healer of the round:** Esper (Exile), 154152 healing done. [report](test-reports/day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.md)
-* **Unluckiest:** Spellslinger (Exile), 63 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md)
+* **Unluckiest:** Spellslinger (Exile), 59 deaths. [report](test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md)
 
 ### Fun facts from the latest runs
 
-The ability that hit the most times was Ignite, with 9594 hits.
+The ability that hit the most times was Ignite, with 9341 hits.
 The ability that did the most damage in total was Telekinetic Strike, with 1129099 damage.
 The best critical-hit rate was Warrior, at 8% of 20474 hits.
 [STUB] Conjured Fire Elemental won the most fights against the bots, 10 of them.
 The quest that took longest was The Protectors of Celestion, at 1 h 40 min (Esper, Exile).
-The fastest level-up was Stalker (Exile), from level 3 to 4 in 9 min.
-Across these runs: 2065 quests completed, 5637 creatures killed, 78.6 h played.
+The fastest level-up was Spellslinger (Exile), from level 3 to 4 in 7 min.
+Across these runs: 2086 quests completed, 5679 creatures killed, 78.6 h played.
 
 ## Levels 16–30
 
@@ -166,7 +166,7 @@ No runs yet: this band comes after the first release.
 | Engineer | [Engineer](levelling/engineer.md) | [report](test-reports/day-one-engineer-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | Esper | [Esper](levelling/esper.md) | [report](test-reports/day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | Medic | [Medic](levelling/medic.md) | [report](test-reports/day-one-medic-strict-2026-10-27-exile-mordesh-8h-bot14.md) |
-| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-27-exile-human-8h-bot14.md) |
+| Spellslinger | [Spellslinger](levelling/spellslinger.md) | [report](test-reports/day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.md) |
 | Stalker | [Stalker](levelling/stalker.md) | [report](test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md) |
 
 <!-- levelling:generated:end -->
