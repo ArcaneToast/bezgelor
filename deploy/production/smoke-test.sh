@@ -72,7 +72,7 @@ case "$URL" in
     # Plain HTTP must lead to HTTPS, and the certificate must be valid (curl checks it).
     http_code="$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "http://$HOST/" 2>/dev/null || true)"
     case "$http_code" in
-      30[127]\ https://*) pass "http://$HOST/ redirects to HTTPS" ;;
+      30[1278]\ https://*) pass "http://$HOST/ redirects to HTTPS" ;;
       *) bad "http://$HOST/ does not redirect to HTTPS (got: ${http_code:-no answer})" ;;
     esac
     ;;
