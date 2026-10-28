@@ -157,8 +157,8 @@ and improvements; we hot-deploy them as soon as they are tested:
 Our testing server is delivered to this way, regularly. For example, a fix to how melee cones reach a
 target went out as a hot deploy of one module (`BezgelorWorld.Spell.Caster`), and a fix to a quest item that
 never credited its objective went out the same way, with nobody disconnected. The tooling also has a mode for
-release-based production servers (`deploy/deploy.sh hot`), with the same rule: logic-only changes load any time,
-and anything that needs a restart waits for a maintenance window.
+release-based production servers (`deploy/deploy.sh hot`, not yet in live use), with the same rule: logic-only
+changes load any time, and anything that needs a restart waits for a maintenance window.
 
 To be honest about the limits: hot loading is not magic. In a count over 300 recent commits (October 2026), 128
 changed the running server; 56 of those could be hot-loaded and 72 needed a restart, and 42 of the 72 only
