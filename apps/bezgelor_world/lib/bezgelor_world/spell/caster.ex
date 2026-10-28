@@ -1294,6 +1294,19 @@ defmodule BezgelorWorld.Spell.Caster do
       else: actions
   end
 
+  # A quest-gated item (Item2 quest2IdActivationRequired) used on a unit, the way "Use the Roll Call
+  # Sheet to muster recruits" (4944, objective 7038) has the player use the item on each recruit: the
+  # item's spell often has no Activate row (27237 of Item2 12573 has only a RavelSignal), so nothing
+  # would ever say the unit was used. The item stands in for the unit's own activation: the unit is
+  # credited at the cast's first execution, once, unless the spell's Activate row already named it.
+  defp activation_actions(actions, %{item_use: %{item_id: item_id}, target_id: unit_id}, _spell4, unit, index)
+       when is_integer(item_id) and is_integer(unit_id) and unit_id > 0 do
+    if index == 0 and Map.get(unit, :type) == :player and Store.item_quest_activation_required(item_id) > 0 and
+         not Enum.any?(actions, &match?({:unit_activated, _, ^unit_id}, &1)),
+       do: actions ++ [{:unit_activated, unit.guid, unit_id}],
+       else: actions
+  end
+
   defp activation_actions(actions, _cast, _spell4, _unit, _index), do: actions
 
   # One cast credits a unit once: the casts a spell proxies (`activate_root`) and a

@@ -103,6 +103,7 @@ defmodule BezgelorWorld.Handler.ItemUseHandler do
       ground_position: use.position,
       item_use: %{
         guid: item.id,
+        item_id: item.item_id,
         character_id: session[:character_id],
         zone: {session[:world_id], session[:instance_id] || 1},
         entity_guid: session[:entity_guid]

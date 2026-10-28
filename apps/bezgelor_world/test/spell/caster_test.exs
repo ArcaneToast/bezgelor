@@ -375,6 +375,26 @@ defmodule BezgelorWorld.Spell.CasterTest do
       assert [{:unit_activated, ^guid, 77}] = Enum.filter(actions, &match?({:unit_activated, _, _}, &1))
     end
 
+    test "a quest-gated item whose spell has no Activate row credits the unit it is used on (Roll Call Sheet, 4944)" do
+      # Item2 12573 (quest2IdActivationRequired 4944) casts Spell4 27237, whose only row is RavelSignal (81).
+      request = %{spell4_id: 27_237, target_id: 77, item_use: %{guid: 5, item_id: 12_573}}
+      {caster, actions} = Caster.cast(Caster.new(), request, @player, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      guid = @player.guid
+      assert [{:unit_activated, ^guid, 77}] = Enum.filter(actions, &match?({:unit_activated, _, _}, &1))
+    end
+
+    test "an item that is not quest-gated credits no unit it is used on" do
+      # Item2 5 gates on no quest: a potion used with a creature selected activates nothing.
+      assert BezgelorData.Store.item_quest_activation_required(5) == 0
+      request = %{spell4_id: 27_237, target_id: 77, item_use: %{guid: 5, item_id: 5}}
+      {caster, actions} = Caster.cast(Caster.new(), request, @player, 0)
+      {_, _, id} = List.last(actions)
+      {_, actions} = Caster.execute(caster, id, @player, 0, @act_world)
+      refute Enum.any?(actions, &match?({:unit_activated, _, _}, &1))
+    end
+
     test "a creature's cast with an Activate row credits nothing" do
       creature = Map.put(@player, :type, :creature)
       {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 1817, target_id: 77}, creature, 0)
