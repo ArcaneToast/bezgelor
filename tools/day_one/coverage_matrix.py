@@ -30,6 +30,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import lane_assembly as la  # noqa: E402
 import quest_path as qp  # noqa: E402
 
 ROOT = qp.ROOT
@@ -81,16 +82,21 @@ def digest_published(report, run_id):
     for b in report.get('blockers') or []:
         if b.get('quest'):
             stuck.setdefault(b['quest'], set()).add(b['kind'])
-    return {
+    out = {
         'id': run_id, 'date': report.get('date'), 'commit': (report.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': report.get('class'), 'faction': report.get('faction'),
         'race': report.get('race'), 'result': report.get('result'), 'published': True, 'gear': gear_of(cfg),
         'levels': level_list(report), 'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
+    seg = report.get('segment')
+    if seg:   # only a segment's digest has the key; the lane is assembled from segments (lane_assembly.py)
+        out['segment'] = {'from': seg['from'], 'to': seg['to']}
+    return out
 
 
-def digest_lane(report, round_info, run_id):
-    """The digest of a lane report (<round>/<lane>/report.json) of a finished strict lane."""
+def digest_lane(report, round_info, run_id, lane_key=None):
+    """The digest of a lane report (<round>/<lane>/report.json) of a finished strict lane. A segment lane
+    (`exile-spellslinger@6-9`, named in round.json's `segments`) carries its from and to."""
     cfg = report.get('config') or {}
     if cfg.get('mode') != 'strict' or not report.get('result') or 'quests' not in report:
         return None
@@ -99,12 +105,16 @@ def digest_lane(report, round_info, run_id):
     for b in report.get('blockers') or []:
         if b.get('quest'):
             stuck.setdefault(b['quest'], set()).add(b['kind'])
-    return {
+    out = {
         'id': run_id, 'date': (report.get('finished_at') or '')[:10], 'commit': (round_info.get('commit') or '')[:8],
         'bot_revision': cfg.get('bot_revision'), 'class': cfg.get('class_name'), 'faction': cfg.get('faction_name'),
         'race': cfg.get('race_name'), 'result': report.get('result'), 'published': False, 'gear': gear_of(cfg),
         'levels': level_list(report), 'completed': done, 'stuck': {str(k): sorted(v) for k, v in sorted(stuck.items())},
     }
+    seg = (round_info.get('segments') or {}).get(lane_key)
+    if seg:
+        out['segment'] = {'from': seg['from'], 'to': seg['to']}
+    return out
 
 
 def time_scaled(report):
@@ -129,7 +139,7 @@ def ingest(directory):
         run_id = 'lane-%s-%s' % (os.path.basename(round_dir), os.path.basename(lane_dir))
         if time_scaled(report):
             continue
-        digest = digest_lane(report, round_info, run_id)
+        digest = digest_lane(report, round_info, run_id, os.path.basename(lane_dir))
         if digest:
             out[run_id] = digest
     return out
@@ -281,7 +291,28 @@ def md_text(value):
     return (value or '').replace('|', '/').replace('\n', ' ').strip()
 
 
-def render(matrix, game_info):
+def assembly_of(runs):
+    """{lane: assembly} of the lanes the run digests have segments of (empty without any)."""
+    return la.assemble([la.from_digest(r) for r in runs if r.get('segment') and gear_of(r) == 'levelling'])
+
+
+def assembly_lines(assembly):
+    """The page section for lanes run as segments (nothing without any)."""
+    if not assembly:
+        return []
+    lines = ['## Lanes assembled from segments', '',
+             'A lane run as segments is proven from level %d to %d when each contiguous segment covering that range has a run '
+             'on the current bot revision that reached its end level (the newest run of a segment is used; '
+             'tools/day_one/lane_assembly.py).' % (la.START_LEVEL, la.TOP_LEVEL), '',
+             '| Lane | Segments | Bot revision | Verdict |', '|---|---|---:|---|']
+    for lane, e in assembly.items():
+        segs = ', '.join('%s%s' % (la.span(x['from'], x['to']), '' if x['status'] in ('used', 'counts') else ' (%s)' % x['status'])
+                         for x in e['segments'] if x['status'] != 'superseded')
+        lines.append('| %s | %s | %s | %s |' % (lane, segs, e['revision'] if e['revision'] is not None else '-', e['verdict']))
+    return lines + ['']
+
+
+def render(matrix, game_info, assembly=None):
     lines = ['# Coverage matrix: the 1 to 15 quest path', '']
     lines += [
         'This page is detailed, informational evidence. It is not the release bar. The bar for 1.0 is that every class of both '
@@ -406,10 +437,11 @@ def render(matrix, game_info):
             lines.append(f'| {r["id"]} | {r["level"]} | {md_text(r["zone"]) or "-"} | {md_text(r["title"])} | ' +
                          ' | '.join(cell_text(matrix, r['id'], (cls, faction)) for cls in qp.CLASSES) + ' |')
         lines.append('')
+    lines += assembly_lines(assembly)
     return '\n'.join(lines)
 
 
-def to_json(matrix, game_info):
+def to_json(matrix, game_info, assembly=None):
     head = {
         'schema': SCHEMA, 'max_level': qp.MAX_LEVEL, 'path': game_info,
         'totals': {'all': tally(matrix, set(qp.LANES)),
@@ -420,6 +452,9 @@ def to_json(matrix, game_info):
                   'bot_revision': r['bot_revision'], 'class': r['class'], 'faction': r['faction'], 'result': r['result'],
                   'published': r['published'], 'gear': r.get('gear', 'levelling')} for r in matrix['runs']],
     }
+    if assembly:
+        head['assembled'] = {lane: {'verdict': e['verdict'], 'revision': e['revision'], 'used': e['used'], 'gaps': e['gaps']}
+                             for lane, e in assembly.items()}
     out = ['{']
     for key, value in head.items():
         out.append(' %s: %s,' % (json.dumps(key), json.dumps(value, sort_keys=False, separators=(',', ':'))))
@@ -477,8 +512,10 @@ def game_matrix(runs):
 
 
 def generate():
-    matrix, info = game_matrix(load_runs())
-    return render(matrix, info), to_json(matrix, info)
+    runs = load_runs()
+    matrix, info = game_matrix(runs)
+    assembly = assembly_of(runs)
+    return render(matrix, info, assembly), to_json(matrix, info, assembly)
 
 
 def main():

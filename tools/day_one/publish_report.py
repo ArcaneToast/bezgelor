@@ -18,7 +18,11 @@ in ISSUES below; add a rule when a new issue is filed.
 
 Usage:
   python3 tools/day_one/publish_report.py tmp/day_one/warrior-fast.json \\
-      [--out docs/community/test-reports] [--date YYYY-MM-DD] [--label NAME] [--command "..."] [--commit SHA]
+      [--out docs/community/test-reports] [--date YYYY-MM-DD] [--label NAME] [--command "..."] [--commit SHA] [--segment FROM-TO]
+
+A segment run (a lane levelled from one level to another, see tools/levelling/README.md) is published with --segment:
+the report carries a `segment` {from, to, start, note} and is kept out of the full-run leaderboards; tools/day_one/lane_assembly.py
+assembles the lane from its segments.
 """
 import argparse
 import datetime
@@ -115,7 +119,7 @@ def git_commit():
         return None
 
 
-def convert(run, date, command, commit):
+def convert(run, date, command, commit, segment=None):
     config = run.get("config", {})
     character = run.get("character", {})
     quests = []
@@ -158,7 +162,7 @@ def convert(run, date, command, commit):
 
     counters = {k: v for k, v in run.get("counters", {}).items()}
     completed = [q for q in quests if q["state"] == "completed"]
-    return {
+    out = {
         "schema": SCHEMA,
         "date": date,
         "commit": commit,
@@ -188,6 +192,21 @@ def convert(run, date, command, commit):
         "notes": run.get("notes", []),
         "command": command,
     }
+    if segment:
+        # Only a segment report has the key, so every other report is the file it always was.
+        out["segment"] = {
+            "from": segment[0], "to": segment[1], "start": "gm-levelled",
+            "note": f"A segment of a lane: the character was created at level {segment[0]} by a test command and "
+                    f"placed at the start point, and was levelled to level {segment[1]}. The levels before it were not played in this run.",
+        }
+    return out
+
+
+def parse_segment(text):
+    a, _, b = text.partition("-")
+    if not (a.isdigit() and b.isdigit() and int(a) < int(b)):
+        raise SystemExit(f"bad --segment {text!r} (use FROM-TO, e.g. 6-9)")
+    return int(a), int(b)
 
 
 def fmt(v):
@@ -212,6 +231,9 @@ def markdown(r):
     lines.append(f"| Commit | `{fmt(r['commit'])}` |")
     lines.append(f"| Race | {fmt(r.get('race') or 'human')} |")
     lines.append(f"| Start | {fmt(r['start'])} |")
+    if r.get("segment"):
+        seg = r["segment"]
+        lines.append(f"| Segment | levels {seg['from']} to {seg['to']}: {seg['note']} |")
     lines.append(f"| Result | {fmt(r['result'])}, level {fmt(r['final_level'])} of {fmt(r['target_level'])} |")
     lines.append(f"| Runtime | {fmt(r['runtime_s'])} s (budget {fmt(r['time_budget_s'])} s) |")
     lines.append(f"| Quests | {r['quests_completed']} completed of {r['quests_attempted']} attempted |")
@@ -263,7 +285,9 @@ def main():
     ap.add_argument("--command", default=None)
     ap.add_argument("--label", default="", help="a suffix for the file names (e.g. 90min), so a second run of the same class and mode on one day keeps both")
     ap.add_argument("--commit", default=None, help="the commit the run ran on (default: HEAD)")
+    ap.add_argument("--segment", default=None, metavar="FROM-TO", help="the run is a segment of a lane, levelled from level FROM to level TO")
     args = ap.parse_args()
+    segment = parse_segment(args.segment) if args.segment else None
     os.makedirs(args.out, exist_ok=True)
     commit = args.commit or git_commit()
     history_path = os.path.join(args.out, "day-one-history.json")
@@ -280,18 +304,20 @@ def main():
             f"DAY_ONE_TIME_BUDGET={config.get('time_budget_s')} LIMIT_HEAVY=1 ../../scripts/limited.sh "
             "mix test test/e2e/day_one_test.exs --include day_one"
         )
-        r = convert(run, args.date, command, commit)
+        r = convert(run, args.date, command, commit, segment)
         base = os.path.join(args.out, f"day-one-{r['class']}-{r['mode']}-{args.date}" + (f"-{args.label}" if args.label else ""))
         json.dump(r, open(base + ".json", "w"), indent=2, ensure_ascii=False)
         open(base + ".md", "w").write(markdown(r))
         summary = {k: r[k] for k in ("date", "commit", "class", "faction", "race", "mode", "start", "target_level", "time_budget_s",
                                      "runtime_s", "result", "final_level", "deaths", "quests_completed", "quests_attempted")}
+        if r.get("segment"):
+            summary["segment"] = {"from": r["segment"]["from"], "to": r["segment"]["to"]}
         summary["blockers"] = len(r["blockers"])
         summary["issues"] = sorted({b["issue"] for b in r["blockers"] if b["issue"]})
         summary["report"] = os.path.basename(base) + ".json"
-        key = (summary["date"], summary["class"], summary["mode"], summary["commit"], summary["time_budget_s"], summary["faction"], summary.get("race"))
+        key = (summary["date"], summary["class"], summary["mode"], summary["commit"], summary["time_budget_s"], summary["faction"], summary.get("race"), str(summary.get("segment")))
         history["runs"] = [
-            h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"], h.get("time_budget_s"), h.get("faction"), h.get("race")) != key
+            h for h in history["runs"] if (h["date"], h["class"], h["mode"], h["commit"], h.get("time_budget_s"), h.get("faction"), h.get("race"), str(h.get("segment"))) != key
         ] + [summary]
         print(base + ".json", base + ".md")
 
