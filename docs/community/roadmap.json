@@ -20,7 +20,6 @@
       "challenges": [
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
         {"text": "Some classes have not yet reached level 15 in both factions; their items say which.", "while": "classes_unlevelled"},
-        "Levels 1 and 2 are not yet in the automated runs.",
         "The Steam Deck and macOS clients have not been run."
       ],
       "accomplishments_note": "Each accomplishment is a fact the page can show, with its evidence page. Counts are computed from the repository and the reports when the page is built.",
@@ -29,22 +28,26 @@
           "name": "Levels",
           "items": [
             {
-              "title": "Level 1",
+              "title": "",
               "source": {
-                "kind": "hand"
-              },
-              "state": "untested",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
-              "link": "/community/docs/levelling"
+                "kind": "level",
+                "level": 1,
+                "band": [
+                  1,
+                  3
+                ]
+              }
             },
             {
-              "title": "Level 2",
+              "title": "",
               "source": {
-                "kind": "hand"
-              },
-              "state": "untested",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
-              "link": "/community/docs/levelling"
+                "kind": "level",
+                "level": 2,
+                "band": [
+                  1,
+                  3
+                ]
+              }
             },
             {
               "title": "",

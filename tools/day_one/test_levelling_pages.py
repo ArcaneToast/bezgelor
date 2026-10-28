@@ -501,7 +501,7 @@ class TestingStatus(Fixtures):
         text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage()))
         for part in ('**1. Levelling.**', '**2. Confirming runs.**', '**3. No blockers.**',
                      '**4. Manual retest.**', '**Bug budget (information, not a condition).**',
-                     'levels 3 to 15', 'does not cover levels 1 and 2'):
+                     'levels 3 to 15', 'Levels 1 and 2 (the New Player Experience) are played by short separate runs'):
             self.assertIn(part, text)
         self.assertEqual(text.count('**Where it stands:** not yet recorded on this page.'), 2)
         for word in ('docs/' + 'private', 'beads', 'master-plan', 'Cl' + 'aude'):

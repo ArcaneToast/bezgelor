@@ -25,8 +25,8 @@ authors and contributors, and we offer what we find back in the same spirit.
 ## Where it stands
 
 Bezgelor is a work in progress. Automated test characters have played all six classes on both factions from level 3
-to level 15, and a confirming run reached level 15 on each of the twelve routes. One route was assembled from
-segments run separately. The automated runs start at level 3, so levels 1 and 2 are not covered by them.
+to level 15, and a confirming run of up to eight hours reached level 15 on each of the twelve routes. The new player
+experience (levels 1 and 2) is covered by short runs of a new level 1 character of every class and faction.
 
 Release 1.0 covers levels 1 to 15 for both factions, every class and every path. It has not been declared yet,
 because some of its conditions are not yet recorded. Nothing beyond level 15 has been tested.

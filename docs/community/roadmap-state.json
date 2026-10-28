@@ -43,14 +43,13 @@
       "how_tested": "Automated levelling runs: a scripted character for each class and faction runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Full playthroughs of each class and faction within an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",
       "challenges": [
         "Some quests cannot be finished by the automated player. The bug budget is on the coverage matrix.",
-        "Levels 1 and 2 are not yet in the automated runs.",
         "The Steam Deck and macOS clients have not been run."
       ],
       "progress": {
-        "untested": 4,
+        "untested": 2,
         "in progress": 25,
         "simulated": 3,
-        "validated": 40,
+        "validated": 42,
         "total": 72
       },
       "components": [
@@ -59,16 +58,16 @@
           "items": [
             {
               "title": "Level 1",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 2",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
@@ -652,8 +651,8 @@
         }
       ],
       "next": {
-        "title": "Level 1",
-        "component": "Levels"
+        "title": "Northern Wilds",
+        "component": "Zones"
       },
       "highlights": [
         "Quest prerequisites",
@@ -663,21 +662,21 @@
       "poster": [
         {
           "name": "Levels",
-          "state": "in progress",
+          "state": "validated",
           "items": [
             {
               "label": "1",
               "title": "Level 1",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "2",
               "title": "Level 2",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "New player experience. In scope for 1.0; not yet in the automated levelling runs."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "3",

@@ -72,8 +72,8 @@ TESTING_PLACEHOLDER = (
 # The release bar's levelling lanes: every class on both factions.
 LANES = [(cls, faction) for cls in CLASSES for faction in FACTIONS]
 
-# The automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are built
-# separately and are not part of these runs. The bar is level 15.
+# The full automated runs start at level 3, the veteran start. Levels 1 and 2 (the New Player Experience) are played
+# by short novice runs (`--start novice --target-level 3`). The bar is level 15.
 START_LEVEL = 3
 TARGET_LEVEL = 15
 
@@ -1253,9 +1253,9 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
               'that is the only way forward in a level band, appears here as a gap: a transition that no run could '
               'make.' % (last, total, len(CLASSES), len(FACTIONS), last - 1), '',
               'The evidence is pooled across runs of all bot versions, and the newest run behind each lane is shown; the confirming runs (part 2) check the release candidate itself. '
-              'The automated runs start at level %d, the veteran start. Levels 1 and 2 (the New Player Experience) '
-              'are built separately and are not part of these runs, so this part measures levels %d to %d and does '
-              'not cover levels 1 and 2.' % (first, first, last), '']
+              'The full runs start at level %d, the veteran start, so this part measures levels %d to %d. Levels 1 and 2 '
+              '(the New Player Experience) are played by short separate runs of a new level 1 character of each class '
+              'and faction up to level %d; they are on the roadmap and in the level pages.' % (first, first, last, first), '']
     whole = sum(1 for e in levelling if e.get('single_run'))
     lines += ['**Where it stands:** %d of %d lanes can level from level %d to %d on the pooled evidence; %d of %d have '
               'done the whole climb in a single run (the newest of those is dated in the table below). %s' % (
