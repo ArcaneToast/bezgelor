@@ -6,36 +6,36 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 2 runs of the current bot.
+Totals across 4 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 1 | 1 | 7 h 22 min | 31 | 157 | 434 | 7.4 h |
-| Dominion | 1 | 1 | 6 h 53 min | 31 | 175 | 498 | 6.9 h |
+| Exile | 2 | 2 | 7 h 7 min | 53 | 351 | 917 | 14.2 h |
+| Dominion | 2 | 2 | 7 h 1 min | 74 | 353 | 1007 | 14.1 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 6 s | 5 s |
-| 4 | 27 min | 16 min |
-| 5 | 55 min | 1 h 1 min |
-| 6 | 1 h 26 min | 1 h 33 min |
-| 7 | 2 h 1 min | 1 h 59 min |
-| 8 | 2 h 47 min | 2 h 20 min |
-| 9 | 3 h 22 min | 2 h 50 min |
-| 10 | 3 h 51 min | 3 h 24 min |
-| 11 | 4 h 24 min | 3 h 50 min |
-| 12 | 4 h 56 min | 4 h 29 min |
-| 13 | 5 h 28 min | 5 h 20 min |
-| 14 | 6 h 11 min | 6 h 6 min |
-| 15 | 7 h 22 min | 6 h 53 min |
+| 3 | 7 s | 5 s |
+| 4 | 7 min | 11 min |
+| 5 | 21 min | 1 h 10 min |
+| 6 | 59 min | 1 h 44 min |
+| 7 | 1 h 23 min | 2 h 2 min |
+| 8 | 1 h 58 min | 2 h 28 min |
+| 9 | 2 h 36 min | 3 h 5 min |
+| 10 | 3 h 15 min | 3 h 44 min |
+| 11 | 3 h 43 min | 4 h 10 min |
+| 12 | 4 h 20 min | 4 h 48 min |
+| 13 | 5 h 7 min | 5 h 34 min |
+| 14 | 5 h 53 min | 6 h 24 min |
+| 15 | 6 h 52 min | 7 h 10 min |
 
 ## What stopped it
 
-**Exile.** Turn in refused: 9 times (A Fiery Escape, Predators and Prey, The War On Slush). An objective would not count: 7 times (The Arboretum, Support Training: Healing, Flush the Ambush). Accept refused: 3 times (Mining Opportunity, A Freebot Puzzle, Unlikely Heroes). A path mission would not finish: 3 times. No spawn: 1 time (This Little Land of Mines).
+**Exile.** A path mission would not finish: 3 times. Turn in refused: 3 times (Indigenous Intelligence, Deadstar Annihilation, The War On Slush). Accept refused: 2 times (Vegging Out, A Freebot Puzzle). An objective would not count: 1 time (Flush the Ambush).
 
-**Dominion.** An objective would not count: 4 times (Lost in the Fog, Unfortunate Force, Capture the Mercenary). A path mission would not finish: 3 times. A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** No spawn: 4 times (quest 9874). An objective would not count: 3 times (Lost in the Fog, Expedition: Lost in the Ring, Unfortunate Force). A path mission would not finish: 3 times. Accept refused: 1 time (Girrok Ate My Status Report). Turn in refused: 1 time (Totem Raider). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,33 +43,35 @@ Totals across 2 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 3791 | 5% | 560496 |
-| Mind Burst | damage | 584 | 4% | 291753 |
-| Concentrated Blade Proxy | damage | 467 | 6% | 102556 |
-| Reap | damage | 296 | 4% | 89202 |
-| Mind Over Body | heal | 230 | 4% | 76220 |
-| Mind Over Body | heal | 766 | 4% | 74814 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 41 | 7% | 12449 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 36 | 6% | 5710 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 8% | 5080 |
-| Bolster | heal | 16 | 19% | 3118 |
+| Telekinetic Strike | damage | 2978 | 6% | 518444 |
+| Mind Burst | damage | 647 | 5% | 347108 |
+| Concentrated Blade Proxy | damage | 558 | 6% | 122259 |
+| Reap | damage | 339 | 7% | 105093 |
+| Mind Over Body | heal | 268 | 9% | 41027 |
+| Mind Over Body | heal | 71 | 7% | 19612 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 128 | 5% | 11626 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 3% | 5190 |
+| Bolster | heal | 39 | 3% | 3143 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 3402 | 7% | 568603 |
-| Mind Burst | damage | 644 | 7% | 348729 |
-| Concentrated Blade Proxy | damage | 533 | 8% | 118959 |
-| Reap | damage | 349 | 6% | 106339 |
-| Mind Over Body | heal | 122 | 3% | 17607 |
-| Mind Over Body | heal | 49 | 10% | 16036 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 7% | 0 |
+| Telekinetic Strike | damage | 3004 | 7% | 561761 |
+| Mind Burst | damage | 615 | 7% | 371671 |
+| Concentrated Blade Proxy | damage | 551 | 8% | 141381 |
+| Reap | damage | 322 | 6% | 108065 |
+| Mind Over Body | heal | 152 | 8% | 24766 |
+| Mind Over Body | heal | 79 | 5% | 21427 |
+| Bolster | heal | 38 | 3% | 3162 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 11% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 52 min | 15 | 22 | 194 | 9 | [report](../test-reports/day-one-esper-strict-2026-10-28-exile-human-8h-bot14.md) |
+| 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 7 h 10 min | 15 | 43 | 178 | 10 | [report](../test-reports/day-one-esper-strict-2026-10-28-dominion-human-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Exile | aurin | strict | 8 h | reached 15 in 7 h 22 min | 15 | 31 | 157 | 23 | [report](../test-reports/day-one-esper-strict-2026-10-27-exile-aurin-8h-bot14.md) |
 | 2026-10-27 | bot 14 | b3095e60 | Dominion | human | strict | 8 h | reached 15 in 6 h 53 min | 15 | 31 | 175 | 8 | [report](../test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md) |
 | 2026-10-26 | bot 13 | 0efc6045 | Exile | aurin | strict | 8 h | reached 15 in 7 h 38 min | 15 | 31 | 159 | 29 | [report](../test-reports/day-one-esper-strict-2026-10-26-exile-aurin-8h-bot13.md) |
@@ -105,11 +107,18 @@ Totals across 2 runs of the current bot.
 
 ## Records
 
-* **Best time to 15:** Esper (Dominion) on 2026-10-27, in 6 h 53 min. [report](../test-reports/day-one-esper-strict-2026-10-27-dominion-human-8h-bot14.md)
+* **Best time to 15:** Esper (Exile) on 2026-10-28, in 6 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-28-exile-human-8h-bot14.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-Nothing has come back in two runs of the current bot yet.
+| Blocker | Quest | Runs |
+|---|---|---:|
+| accept refused | A Freebot Puzzle | 2 |
+| an objective would not count | Flush the Ambush | 2 |
+| an objective would not count | Lost in the Fog | 2 |
+| an objective would not count | Unfortunate Force | 2 |
+| turn in refused | The War On Slush | 2 |
+| a kind of objective the bot can't do yet | quest 3645 | 2 |
 
 [All classes and their leaderboards](../levelling.md)

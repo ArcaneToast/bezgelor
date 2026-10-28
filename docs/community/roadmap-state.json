@@ -173,7 +173,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-warrior",
-              "validated_on": "2026-10-27"
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Engineer",
@@ -189,7 +189,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-esper",
-              "validated_on": "2026-10-27"
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Medic",
@@ -226,7 +226,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-27"
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Engineer",
@@ -242,7 +242,7 @@
               "state_label": "Validated",
               "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/testing-status",
-              "validated_on": "2026-10-27"
+              "validated_on": "2026-10-28"
             },
             {
               "title": "Medic",
@@ -1226,7 +1226,7 @@
           "label": "classes levelled from level 3 to 15 in both factions on the automated runs"
         },
         {
-          "value": "598 / 601",
+          "value": "594 / 597",
           "label": "quests per faction on the levels 1 to 15 path (Exile / Dominion)"
         },
         {
@@ -1234,7 +1234,7 @@
           "label": "races played through in the levelling runs"
         },
         {
-          "value": "181",
+          "value": "186",
           "label": "published day-one levelling reports"
         }
       ],

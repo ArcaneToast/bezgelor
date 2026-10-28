@@ -3702,6 +3702,28 @@
     {
       "date": "2026-10-28",
       "commit": "addfa88b",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 25126.6,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 17,
+      "quests_completed": 194,
+      "quests_attempted": 208,
+      "blockers": 20,
+      "issues": [
+        102
+      ],
+      "report": "day-one-warrior-strict-2026-10-28-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
       "class": "engineer",
       "faction": "Exile",
       "race": "human",
@@ -3718,6 +3740,28 @@
       "blockers": 3,
       "issues": [],
       "report": "day-one-engineer-strict-2026-10-28-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 24742.4,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 22,
+      "quests_completed": 194,
+      "quests_attempted": 199,
+      "blockers": 9,
+      "issues": [
+        102
+      ],
+      "report": "day-one-esper-strict-2026-10-28-exile-human-8h-bot14.json"
     },
     {
       "date": "2026-10-28",
@@ -3762,6 +3806,48 @@
     {
       "date": "2026-10-28",
       "commit": "addfa88b",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 25878.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 31,
+      "quests_completed": 198,
+      "quests_attempted": 201,
+      "blockers": 6,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-10-28-exile-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 23360.9,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 12,
+      "quests_completed": 179,
+      "quests_attempted": 182,
+      "blockers": 4,
+      "issues": [
+        102
+      ],
+      "report": "day-one-warrior-strict-2026-10-28-dominion-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
       "class": "engineer",
       "faction": "Dominion",
       "race": "human",
@@ -3780,6 +3866,28 @@
         102
       ],
       "report": "day-one-engineer-strict-2026-10-28-dominion-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 25801.0,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 43,
+      "quests_completed": 178,
+      "quests_attempted": 183,
+      "blockers": 10,
+      "issues": [
+        102
+      ],
+      "report": "day-one-esper-strict-2026-10-28-dominion-human-8h-bot14.json"
     },
     {
       "date": "2026-10-28",
@@ -3824,6 +3932,28 @@
         102
       ],
       "report": "day-one-stalker-strict-2026-10-28-dominion-human-8h-bot14.json"
+    },
+    {
+      "date": "2026-10-28",
+      "commit": "addfa88b",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 15,
+      "time_budget_s": 28800,
+      "runtime_s": 25498.2,
+      "result": "reached_target",
+      "final_level": 15,
+      "deaths": 27,
+      "quests_completed": 178,
+      "quests_attempted": 182,
+      "blockers": 9,
+      "issues": [
+        102
+      ],
+      "report": "day-one-spellslinger-strict-2026-10-28-dominion-human-8h-bot14.json"
     }
   ]
 }
