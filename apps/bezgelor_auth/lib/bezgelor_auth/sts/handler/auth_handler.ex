@@ -64,6 +64,7 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
 
                 :ok ->
                   {:ok, new_session, salt, public_b} = Session.start_login(session, account)
+                  new_session = %{new_session | typed_email: email}
                   response = build_login_start_response(salt, public_b)
                   {:ok, response, new_session}
               end
@@ -102,6 +103,7 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
             {:error, :invalid_proof} ->
               failed(session, :bad_password, %{account_id: session.account && session.account.id})
               Logger.warning("[STS] Invalid client proof M1 - SRP6 authentication failed")
+              Logger.warning("[STS] Typed email versus the account's: " <> email_shape(session))
               Logger.warning("[STS] This usually means the password is wrong or the account was created with incompatible SRP6 credentials")
               {:error, 401, "Invalid credentials", session}
 
@@ -179,6 +181,17 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   end
 
   # Request parsing helpers
+
+  # How the email the client typed differs from the stored one (never the password): the proof is made from the
+  # typed text, so a different letter case or a stray space explains a refused proof.
+  defp email_shape(%{typed_email: typed, account: %{email: stored}}) when is_binary(typed) and is_binary(stored) do
+    "typed_length=#{String.length(typed)} stored_length=#{String.length(stored)} " <>
+      "exact=#{typed == stored} same_ignoring_case=#{String.downcase(typed) == String.downcase(stored)} " <>
+      "typed_has_upper=#{typed != String.downcase(typed)} typed_has_space=#{typed != String.trim(typed) or String.contains?(typed, " ")} " <>
+      "typed_non_ascii=#{not String.match?(typed, ~r/\A[\x00-\x7F]*\z/)}"
+  end
+
+  defp email_shape(_), do: "unknown"
 
   defp parse_login_start_request(body) do
     # The request body is XML-like or just contains the email

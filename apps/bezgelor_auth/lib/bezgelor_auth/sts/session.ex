@@ -31,7 +31,9 @@ defmodule BezgelorAuth.Sts.Session do
     # not needed, :pending until the code is accepted, :passed after.
     :two_step,
     # When the keypad was shown (monotonic seconds)
-    :two_step_at
+    :two_step_at,
+    # The email exactly as the client typed it in LoginStart (diagnostics of a refused proof only).
+    :typed_email
   ]
 
   @type session_state :: :none | :connected | :login_start | :key_exchanged | :authenticated
