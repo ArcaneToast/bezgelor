@@ -432,6 +432,19 @@ class TestingStatus(Fixtures):
         self.assertIn('| Warrior | Exile | stopped at level 5 |', text)
         self.assertIn('time budget of 4 h per lane', text)
 
+    def test_an_assembled_lane_counts_with_the_confirming_runs_and_the_lanes_that_can_level(self):
+        import lane_assembly as la
+        recs = [la.record('exile-spellslinger', f, t, True, 5, '2026-10-26|r', 'seg') for f, t in [(3, 6), (6, 9), (9, 12), (12, 15)]]
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage(), assembly=la.assemble(recs)))
+        self.assertIn('1 of 12 lanes can level from level 3 to 15', text)
+        self.assertIn('1 of 12 lanes have a confirming run that reached level 15 within 8 h (1 of them assembled from segments)', text)
+        self.assertIn('1 of 12 lanes have a confirming run (1 of them assembled from segments). No published round', text)
+        self.assertIn('### Lanes assembled from segments', text)
+        self.assertIn('| Spellslinger | Exile | 3-6 reached, 6-9 reached, 9-12 reached, 12-15 reached | 5 | assembled 3->15 from 4 segments |', text)
+        none = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage(), assembly={}))
+        self.assertEqual(none, '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage())))
+        self.assertNotIn('assembled', none)
+
     def test_every_lane_reached_level_15(self):
         everyone = set(gen.LANES)
         runs = []

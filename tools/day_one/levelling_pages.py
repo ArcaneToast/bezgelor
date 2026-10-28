@@ -378,7 +378,8 @@ def assembly_intro(assembly):
     rev = next(iter(assembly.values()))['revision']
     return ['A lane run as segments is proven from level %d to %d when each contiguous segment covering that range has a '
             'run on the current bot revision (%s) that reached its end level; the newest such run of a segment is used. '
-            'Each segment was run by a character raised to its start level by a test command.'
+            'Each segment was run by a character raised to its start level by a test command. An assembled lane counts '
+            'with the lanes that can level and the lanes with a confirming run.'
             % (la.START_LEVEL, la.TOP_LEVEL, rev if rev is not None else 'none recorded'), '']
 
 
@@ -390,6 +391,16 @@ def assembly_table(assembly):
             lines.append('| %s | %s | %s | %s | %s |' % (class_title(cls), faction, cell(segment_cell(e)),
                                                       e['revision'] if e['revision'] is not None else '\u2014', e['verdict']))
     return lines + ['']
+
+
+def assembled_lanes(assembly):
+    """{(class, Faction)} of the lanes of LANES that are assembled 3 to 15 from segments."""
+    return {(c, f) for c, f in LANES if (assembly or {}).get(la.lane_name(c, f), {}).get('assembled')}
+
+
+def assembled_words(n):
+    """Words after a count of lanes with a confirming run, naming those assembled from segments (nothing for none)."""
+    return ' (%d of them assembled from segments)' % n if n else ''
 
 
 def assembly_lines(assembly):
@@ -1049,14 +1060,14 @@ def level_evidence(reports_dir=REPORTS, ledger=None):
                 run = json.load(f)
         except (OSError, ValueError):
             continue
-        if run.get('schema') == SCHEMA and not run.get('segment'):
+        if run.get('schema') == SCHEMA:
             out.append(run)
     if ledger is None:
         ledger = os.path.join(ROOT, 'tools', 'day_one', 'coverage_runs.json')
     if os.path.exists(ledger):
         with open(ledger, encoding='utf8') as f:
             for d in json.load(f).get('runs') or []:
-                if d.get('levels') and not d.get('segment'):
+                if d.get('levels'):
                     out.append({'class': d.get('class'), 'faction': d.get('faction'), 'mode': 'strict',
                                 'levels': [{'level': l} for l in d['levels']], 'date': d.get('date'),
                                 'config': {'gear': d.get('gear'), 'bot_revision': d.get('bot_revision')}})
@@ -1172,18 +1183,28 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
     bar_hours = fmt_span(BAR_BUDGET_S)
 
     levelling = lane_levelling(runs if evidence is None else evidence)
-    clear = sum(1 for e in levelling if e['clear'])
+    assembled = assembled_lanes(assembly)
+    clear = sum(1 for e in levelling if e['clear'] or e['lane'] in assembled)
     budget_counts = bug_budget_counts(coverage)
     confirmed = bar_round['reached'] if bar_round else 0
     unrun = total - len(bar_round['lanes']) if bar_round else total
     below = len(bar_round['lanes']) - bar_round['reached'] if bar_round else 0
+    # A lane assembled from segments (lane_assembly.py) is a lane with a confirming run: it adds to the lanes that
+    # reached the level, takes a lane out of "not yet run" or "stopped below", and is named in the counts.
+    full_reached = {lane for lane in LANES if bar_round and lane in bar_round['lanes'] and reached_target(bar_round['lanes'][lane])}
+    extra = assembled - full_reached
+    if extra:
+        in_round = set(bar_round['lanes']) if bar_round else set()
+        confirmed += len(extra)
+        unrun -= len(extra - in_round)
+        below -= len(extra & in_round)
     first, last = START_LEVEL, TARGET_LEVEL
 
     lines += ['Strict runs of the current bot, one per lane. The latest round used a time budget of %s per lane. '
               'The newest run is dated %s.' % (budget, date), '']
     state = ['%d of %d lanes can level from level %d to %d' % (clear, total, first, last),
-             '%d of %d lanes have a confirming run that reached level %d within %s' % (
-                 confirmed, total, target, bar_hours)]
+             '%d of %d lanes have a confirming run that reached level %d within %s%s' % (
+                 confirmed, total, target, bar_hours, assembled_words(len(extra)))]
     lines += ['**State:** release 1.0 is not yet met. ' + '; '.join(state) + '.', '']
 
     lines += ['### The release bar for 1.0', '',
@@ -1224,13 +1245,15 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
               '%s regression check, do not count toward this part.' % (
                   total, len(CLASSES), len(FACTIONS), target, bar_hours, fmt_span(4 * 3600)), '']
     if bar_round is None:
-        lines += ['**Where it stands:** 0 of %d lanes have a confirming run. No published round has a budget of at '
-                  'least %s. Not yet met.' % (total, bar_hours), '']
+        lines += ['**Where it stands:** %d of %d lanes have a confirming run%s. No published round has a budget of at '
+                  'least %s. %s' % (confirmed, total, assembled_words(len(extra)), bar_hours,
+                                    'Met.' if confirmed == total else 'Not yet met.'), '']
     else:
         met = confirmed == total
         lines += ['**Where it stands:** %d of %d lanes have a confirming run that reached level %d (%s, '
-                  'budget of at least %s). %s%s%s' % (
+                  'budget of at least %s)%s. %s%s%s' % (
                       confirmed, total, target, revisions_words(bar_round['revisions']), bar_hours,
+                      assembled_words(len(extra)),
                       'Met.' if met else 'Not yet met.',
                       ' %d lane(s) are not yet run.' % unrun if unrun else '',
                       ' %d lane(s) stopped below level %d and are not yet attributed to the test bot, the test hosts '

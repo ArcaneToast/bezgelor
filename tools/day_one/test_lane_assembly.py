@@ -130,7 +130,8 @@ class Pages(unittest.TestCase):
                                'date': '2026-10-27', 'target_level': b, 'final_level': b, 'segment': {'from': a, 'to': b},
                                'config': {'bot_revision': 13}}, f)
             self.assertEqual(lp.load_runs(d), [])
-            self.assertEqual(lp.level_evidence(d, os.path.join(d, 'none.json')), [])
+            # real play: the segment reports are level evidence, though never full runs
+            self.assertEqual(len(lp.level_evidence(d, os.path.join(d, 'none.json'))), 4)
             assembly = la.assemble(lp.segment_records(d))
             text = '\n'.join(lp.assembly_lines(assembly))
             self.assertIn('assembled 3->15 from 4 segments', text)
