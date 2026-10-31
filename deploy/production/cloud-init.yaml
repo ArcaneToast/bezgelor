@@ -42,7 +42,9 @@ write_files:
     content: |
       Unattended-Upgrade::Automatic-Reboot "false";
       Unattended-Upgrade::Remove-Unused-Dependencies "true";
-  # Key logins only, and no password logins at all. Root keeps its key: deploy/deploy.sh signs in as root.
+  # Key logins only, and no password logins at all. Root keeps its key on the first boot, because
+  # deploy/deploy.sh signs in as root until deploy/production/harden-ssh.sh creates the operator's
+  # account and switches root logins off (deploy/production/RUNBOOK.md, "Hardening SSH").
   - path: /etc/ssh/sshd_config.d/10-bezgelor.conf
     owner: root:root
     permissions: "0644"

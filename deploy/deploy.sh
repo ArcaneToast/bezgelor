@@ -24,8 +24,10 @@
 #                                                          create another instance on the server
 #
 # Options:
-#   --host HOST       the server (or BEZGELOR_HOST); SSH as root unless --user says otherwise
-#   --user USER       the SSH user (default root)
+#   --host HOST       the server (or BEZGELOR_HOST); SSH as root unless --user (or BEZGELOR_USER) says otherwise
+#   --user USER       the SSH user (default: BEZGELOR_USER, else root). Once the server is hardened
+#                     (deploy/production/harden-ssh.sh) root cannot log in: use the operator user, which
+#                     needs passwordless sudo; the script then runs the server-side steps with sudo
 #   --instance NAME   the instance (default: BEZGELOR_INSTANCE, else production)
 #   --local           build the release on this machine and upload it, instead of building on the
 #                     server. Only for a build machine whose OS matches the server (Debian 12 or Ubuntu 24.04):
@@ -43,7 +45,7 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 host="${BEZGELOR_HOST:-}"
-user=root
+user="${BEZGELOR_USER:-root}"
 instance="${BEZGELOR_INSTANCE:-production}"
 local_build=0
 dry_run=0

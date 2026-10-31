@@ -12,7 +12,7 @@ go decision, is [production-go-live.md](../../docs/deploy/production-go-live.md)
 has not been run. Nothing here has been run against a real host.
 
 Conventions: `SERVER` is the server's public IPv4 address, `production` the instance name, commands marked
-"on the server" run as root over SSH. Every tool takes `--dry-run` where it changes things; use it first.
+"on the server" run as root over SSH until the server is hardened (see "Hardening SSH" below); after that, as the operator user with `sudo`, and `deploy/deploy.sh` takes `--user OPERATOR` or `BEZGELOR_USER=OPERATOR`. Every tool takes `--dry-run` where it changes things; use it first.
 
 ## 1. First deploy
 
@@ -45,7 +45,7 @@ Conventions: `SERVER` is the server's public IPv4 address, `production` the inst
 11. **Backups**: follow step 9 of the go-live (restic password kept outside the server, `offsite.env`,
     `backup.env`, `bezgelor-offsite init`), then take a dump and prove it restores:
     `bezgelor-backup --instance production dump && bezgelor-backup --instance production verify`.
-12. **Checks from outside**: `deploy/production/smoke-test.sh --host bezgelor.com --ssh root@SERVER`, then one login
+12. **Checks from outside**: `deploy/production/smoke-test.sh --host bezgelor.com --ssh OPERATOR@SERVER`, then one login
     with a real client (section 9).
 
 ## 2. Update
@@ -55,7 +55,7 @@ git tag v1.0.1 && git push origin v1.0.1
 deploy/deploy.sh --host SERVER --instance production --dry-run deploy v1.0.1   # the commands, nothing sent
 bezgelor-backup --instance production dump          # on the server: a dump taken just before the change
 deploy/deploy.sh --host SERVER --instance production deploy v1.0.1
-deploy/production/smoke-test.sh --host bezgelor.com --ssh root@SERVER
+deploy/production/smoke-test.sh --host bezgelor.com --ssh OPERATOR@SERVER
 ```
 
 What the deploy does on the server: builds the tagged tree as the build user, installs it as
@@ -141,8 +141,8 @@ Daily, in one minute:
 
 ```bash
 deploy/deploy.sh --host SERVER --instance production status      # releases, service state, /health report
-ssh root@SERVER 'systemctl list-timers "bezgelor-*" --no-pager; df -h /var/backups /; ls -t /var/backups/bezgelor/production | head -3'
-ssh root@SERVER 'journalctl -u "bezgelor-health@production" -u "bezgelor-backup@production" --since yesterday -p warning --no-pager | tail -20'
+ssh OPERATOR@SERVER 'systemctl list-timers "bezgelor-*" --no-pager; df -h /var/backups /; ls -t /var/backups/bezgelor/production | head -3'
+ssh OPERATOR@SERVER 'sudo journalctl -u "bezgelor-health@production" -u "bezgelor-backup@production" --since yesterday -p warning --no-pager | tail -20'
 ```
 
 * `/health` is `ok`; `degraded` names the alert rule (a lag in saving player progress is one).
@@ -186,3 +186,19 @@ port (24000), so the A record and `WORLD_PUBLIC_ADDRESS` must name the same addr
 page and `tools/Wildstar - Bezgelor.bat` do the same for a client in its default folder. Whether the stock client
 needs anything from the `/patcher` host is open (production-go-live.md, section 11, item 1): test it with a real
 client before announcing.
+
+## Hardening SSH
+
+A new server only has root and the operator's key. Once `provision.sh` has run, create the operator's own
+account, give it passwordless sudo and switch root logins off:
+
+```bash
+deploy/production/harden-ssh.sh --host SERVER --user OPERATOR --dry-run   # prints the steps
+deploy/production/harden-ssh.sh --host SERVER --user OPERATOR
+```
+
+It copies root's authorised key to the new account, proves that the account can log in and use sudo, and
+only then sets `PermitRootLogin no`. Running it again changes nothing. From then on use `OPERATOR@SERVER`
+in every command on this page, and `deploy/deploy.sh --user OPERATOR` (or `BEZGELOR_USER=OPERATOR`).
+Whether port 22 is open to the world or to a list of addresses is the Hetzner firewall's job, not this
+script's; the server accepts keys only either way.

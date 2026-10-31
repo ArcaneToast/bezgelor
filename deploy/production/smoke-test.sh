@@ -10,7 +10,7 @@
 #   --host HOST      the public host name (default bezgelor.com)
 #   --url URL        the website's base address (default https://HOST)
 #   --game-host H    the address the game ports are tested on (default HOST)
-#   --ssh TARGET     also read the server's own /health through SSH (e.g. root@203.0.113.7)
+#   --ssh TARGET     also read the server's own /health through SSH (e.g. operator@203.0.113.7; root@ before the server is hardened)
 #   --instance NAME  the instance on the server for --ssh (default production)
 #   --botkit DIR     the repository's tools/botkit directory (default: next to this script)
 #
@@ -123,7 +123,7 @@ if [ -n "$SSH_TARGET" ]; then
   if printf '%s' "$health" | grep -q '"status"'; then
     status="$(printf '%s' "$health" | sed -n 's/.*"status" *: *"\([a-z]*\)".*/\1/p' | head -n1)"
     pass "server /health answers (status: ${status:-unknown}); instance $INSTANCE"
-    [ "${status:-}" = ok ] || bad "server /health status is ${status:-unknown}, not ok"
+    case "${status:-}" in ok | up) ;; *) bad "server /health status is ${status:-unknown}, not ok or up" ;; esac
   else
     bad "server /health on $SSH_TARGET does not answer (is bezgelor@$INSTANCE running?)"
   fi
