@@ -243,6 +243,105 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
     end
   end
 
+  describe "AMP abilities in play" do
+    # Tremor (Spell4Base 21806, Spell4 36227): a Warrior ability at level 16, gated by AMP 40.
+    # Set 1 is saved with that AMP (a commit would need a chain of AMPs for its category tiers);
+    # switching the active set is the in-play change of the active AMPs.
+    @tremor_base 21806
+    @tremor_amp 40
+
+    defp clear_switch_cooldown(pid),
+      do:
+        :sys.replace_state(pid, fn st ->
+          update_in(st.player_info[@guid].spec, &%{&1 | last_switch_at: nil})
+        end)
+
+    defp save_set_with_tremor do
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 25, faction_id: 167}
+      state = Persistence.load(character)
+
+      :ok =
+        Persistence.save(
+          @id,
+          put_in(state.sets[1], %{Loadout.set(state, 1) | amps: [@tremor_amp]})
+        )
+    end
+
+    test "switching to the set with the AMP puts the ability in the book; switching away takes it out",
+         %{zone: zone, pid: pid} do
+      save_set_with_tremor()
+      enter(zone, 25)
+      settle(pid)
+      refute @tremor_base in info(pid).spells.abilities
+      _ = sent()
+
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      info = info(pid)
+      assert @tremor_base in info.spells.abilities
+      slot = Enum.find_index(info.spells.abilities, &(&1 == @tremor_base))
+
+      assert BezgelorProtocol.Handler.CastSpellHandler.ability_at(
+               %{abilities: info.spells.abilities},
+               slot
+             ) == @tremor_base
+
+      added = sent()
+      assert :server_item_add in opcodes(added)
+      assert :server_ability_book in opcodes(added)
+
+      # the switch cooldown (designed) would refuse the next switch: the test lets it pass
+      clear_switch_cooldown(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 0})
+      settle(pid)
+      info = info(pid)
+      refute @tremor_base in BezgelorProtocol.AbilityPackets.present(info.spells.abilities)
+      assert Enum.at(info.spells.abilities, slot) == nil
+
+      assert info.spells.abilities ==
+               BezgelorProtocol.AbilityPackets.drop_abilities(info.spells.abilities, [
+                 @tremor_base
+               ])
+
+      # the client's Ability slot is empty now: a press from it is ignored
+      assert BezgelorProtocol.Handler.CastSpellHandler.ability_at(
+               %{abilities: info.spells.abilities},
+               slot
+             ) == nil
+
+      removed = sent()
+      assert :server_item_delete in opcodes(removed)
+      assert :server_ability_book in opcodes(removed)
+      assert :server_action_set in opcodes(removed)
+
+      # back to the set with the AMP: the ability returns in a new slot after the empty one
+      clear_switch_cooldown(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      info = info(pid)
+      assert @tremor_base in info.spells.abilities
+      new_slot = Enum.find_index(info.spells.abilities, &(&1 == @tremor_base))
+      assert new_slot == length(info.spells.abilities) - 1
+
+      assert BezgelorProtocol.Handler.CastSpellHandler.ability_at(
+               %{abilities: info.spells.abilities},
+               new_slot
+             ) == @tremor_base
+    end
+
+    test "a level 15 character gets no gated ability with the AMP (levels 1-15 unchanged)", %{
+      zone: zone,
+      pid: pid
+    } do
+      save_set_with_tremor()
+      enter(zone, 15)
+      settle(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      refute @tremor_base in info(pid).spells.abilities
+    end
+  end
+
   describe "switching action sets" do
     test "out of combat, to an open set and back; AMP auras follow the active set", %{zone: zone, pid: pid} do
       enter(zone)

@@ -39,7 +39,7 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     stats = for {vital, value} <- vitals, do: stat_update(guid, Vital.stat(vital), value)
 
     charges =
-      for base <- get_in(info, [:spells, :abilities]) || [],
+      for base when is_integer(base) <- get_in(info, [:spells, :abilities]) || [],
           {:ok, spell4} <- [Store.get_spell4_for_tier(base, 1)],
           Charges.max(spell4) > 0 do
         {:to_caster, opcode, bin} = Charges.packet(spell4, Charges.max(spell4))

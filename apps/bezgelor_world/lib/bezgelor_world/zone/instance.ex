@@ -4977,7 +4977,14 @@ defmodule BezgelorWorld.Zone.Instance do
   defp leveled_up(state, guid, old_level) do
     with %{character: character, connection: connection} = info <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
-      {new_abilities, ability_packets} = AbilityPackets.level_up_packets(character, old_level, Map.get(info.spells, :amp_ids))
+      # The new items take the slots after the list as the client holds it (removed slots included).
+      {new_abilities, ability_packets} =
+        AbilityPackets.level_up_packets(
+          character,
+          old_level,
+          Map.get(info.spells, :amp_ids),
+          length(info.spells.abilities)
+        )
 
       Enum.each(ability_packets, fn {opcode, data} ->
         Connection.send_packet(connection, opcode, data)

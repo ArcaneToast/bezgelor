@@ -156,6 +156,14 @@ defmodule BezgelorWorld.Ability.AmpGatedAbilitiesTest do
     end
   end
 
+  describe "the ability list in play" do
+    test "a removed ability keeps its slot empty; present/1 is the list without the empty slots" do
+      assert AbilityPackets.drop_abilities([1, 2, 3], [2]) == [1, nil, 3]
+      assert AbilityPackets.present([1, nil, 3]) == [1, 3]
+      assert AbilityPackets.drop_abilities([1, 2, 3], []) == [1, 2, 3]
+    end
+  end
+
   describe "level_up_packets/3" do
     test "reaching level 16 with the AMP adds the gated ability; without it, not" do
       for {class, _spell4, base, amp, 16} <- gated_rows() do

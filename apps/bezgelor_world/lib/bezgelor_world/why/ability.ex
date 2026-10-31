@@ -30,7 +30,7 @@ defmodule BezgelorWorld.Why.Ability do
   end
 
   defp known_abilities(snap) do
-    for base <- Map.get(snap.unit, :abilities, []), name = Context.ability_name(base), is_binary(name) do
+    for base <- Map.get(snap.unit, :abilities, []), is_integer(base), name = Context.ability_name(base), is_binary(name) do
       %{base_id: base, name: name, level: nil}
     end
   end

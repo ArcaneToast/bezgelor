@@ -523,9 +523,22 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # -- plumbing ---------------------------------------------------------------------------------------
 
   # The new state becomes the player's: the zone's spell checks follow it, it is saved.
+  # When the active set's AMPs change, the abilities they gate are taken away or added in play
+  # (sync_amp_abilities/5); an ability whose AMP left the set is also taken out of the action
+  # sets, as the login does (with_defaults), before the state is saved.
   defp put_spec(state, guid, info, new) do
+    old_amps = Loadout.amps(info.spec)
+    new_amps = Loadout.amps(new)
+    amps_changed? = old_amps != new_amps
+    character = character_at(state, guid, info)
+
+    gone =
+      if amps_changed?,
+        do: gated_gone(character, info.spells.abilities, old_amps, new_amps),
+        else: []
+
+    new = if gone == [], do: new, else: drop_from_sets(new, gone)
     :ok = Persistence.save(info.character.id, new)
-    amps_changed? = Loadout.amps(info.spec) != Loadout.amps(new)
 
     info =
       info
@@ -533,45 +546,114 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       |> Map.update!(:spells, fn spells ->
         spells
         |> Map.put(:action_set, Loadout.action_set(new))
-        |> Map.put(:amps, amp_spells(Loadout.amps(new)))
-        |> Map.put(:amp_ids, Loadout.amps(new))
+        |> Map.put(:amps, amp_spells(new_amps))
+        |> Map.put(:amp_ids, new_amps)
       end)
 
-    info = if amps_changed?, do: add_amp_abilities(state, guid, info), else: info
+    info = if amps_changed?, do: sync_amp_abilities(guid, info, character, gone), else: info
 
     put_in(state.player_info[guid], info)
   end
 
-  # The abilities the active set's AMPs now grant (the AMP-gated SpellLevel rows,
-  # AbilityPackets.abilities/2) that the client's spell book lacks: added in play the way a
-  # level up adds its abilities (ability items at the next Ability slots, ServerSpellUpdate;
-  # the connection's bag index list follows). Abilities whose AMP left the set are not taken
-  # back until the next entry (no packet removes an ability item here).
-  defp add_amp_abilities(state, guid, info) do
+  defp character_at(state, guid, info) do
     level =
       case state.entities[guid] do
         %Entity{level: level} when is_integer(level) -> level
         _ -> Map.get(info.character, :level) || 1
       end
 
-    character = Map.put(info.character, :level, level)
+    Map.put(info.character, :level, level)
+  end
+
+  # The abilities the old active AMPs granted that the new ones do not, among those the zone's
+  # list holds.
+  defp gated_gone(character, known, old_amps, new_amps) do
+    gone =
+      AbilityPackets.abilities(character, old_amps) --
+        AbilityPackets.abilities(character, new_amps)
+
+    Enum.filter(gone, &(&1 in known))
+  end
+
+  # Abilities that leave the active AMP set: out of every action set's slots and tiers.
+  defp drop_from_sets(spec, gone) do
+    sets =
+      Map.new(spec.sets, fn {index, set} ->
+        {index,
+         %{
+           set
+           | slots: Map.reject(set.slots, fn {_slot, base} -> base in gone end),
+             tiers: Map.drop(set.tiers, gone)
+         }}
+      end)
+
+    %{spec | sets: sets}
+  end
+
+  # The zone's list of abilities (`info.spells.abilities`, removed slots as nil) follows the
+  # active AMPs: the gated abilities that left are emptied out of it and out of the client's
+  # Ability slots (ServerItemDelete), the ones that joined are added at the next slots
+  # (ServerItemAdd, ServerSpellUpdate), and the ability book and action sets are re-sent. The
+  # connection's copy of the list follows (`{:abilities_removed, ...}`, `{:abilities_added, ...}`).
+  defp sync_amp_abilities(guid, info, character, gone) do
     known = info.spells.abilities
-    new = AbilityPackets.abilities(character, info.spells.amp_ids) -- known
+    spec = info.spec
+    level = character.level
 
-    if new == [] do
-      info
-    else
-      for {opcode, data} <- AbilityPackets.added_packets(character, length(known), new),
-          do: Connection.send_packet(info.connection, opcode, data)
+    positions = for {base, index} <- Enum.with_index(known), base in gone, do: {index, base}
+    kept = AbilityPackets.drop_abilities(known, gone)
+    added = AbilityPackets.abilities(character, info.spells.amp_ids) -- kept
 
-      if is_pid(info.connection), do: send(info.connection, {:abilities_added, new})
+    for {opcode, data} <-
+          AbilityPackets.removal_packets(character, positions) ++
+            AbilityPackets.added_packets(character, length(kept), added),
+        do: Connection.send_packet(info.connection, opcode, data)
 
-      Logger.info("[Ability] #{name(info)} gained #{length(new)} AMP ability(ies): #{inspect(new)}",
-        character_id: info.character.id
+    if gone != [] or added != [] do
+      book = AbilityPackets.book_packet(character, AbilityPackets.present(kept ++ added), spec)
+      send_all(info, [book])
+    end
+
+    if gone != [] do
+      send_all(
+        info,
+        for(
+          index <- 0..(Abilities.max_specs() - 1),
+          do: AbilityPackets.action_set_packet(spec, index, level)
+        )
       )
 
-      update_in(info.spells.abilities, &(&1 ++ new))
+      if is_pid(info.connection), do: send(info.connection, {:abilities_removed, gone})
+      send(self(), {:spec_auras, guid, gated_spell4s(character, gone), []})
     end
+
+    if is_pid(info.connection) and added != [],
+      do: send(info.connection, {:abilities_added, added})
+
+    if gone != [] or added != [] do
+      Logger.info(
+        "[Ability] #{name(info)} AMPs changed: #{length(added)} ability(ies) added #{inspect(added)}, " <>
+          "#{length(gone)} removed #{inspect(gone)}",
+        character_id: info.character.id
+      )
+    end
+
+    put_in(info.spells.abilities, kept ++ added)
+  end
+
+  # The Spell4 ids of the gated SpellLevel rows of these abilities (their own lasting spells, if any, go).
+  defp gated_spell4s(character, bases) do
+    class = Map.get(character, :class)
+
+    if is_integer(class),
+      do:
+        for(
+          entry <- Store.get_class_spell_levels(class),
+          entry.prerequisiteId != 0,
+          AbilityPackets.spell4_base(entry.spell4Id) in bases,
+          do: entry.spell4Id
+        ),
+      else: []
   end
 
   # Lasting spells follow the active set and the stance.

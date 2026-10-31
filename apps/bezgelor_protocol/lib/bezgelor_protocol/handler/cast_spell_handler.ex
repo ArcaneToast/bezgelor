@@ -167,7 +167,8 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   # Class abilities fill the Ability slots from 0, mount spells from
   # AbilityPackets.mount_slot_base(), the recall spells (the Recall button, Recall: House,
   # the housing bar's Escape) from AbilityPackets.system_slot_base().
-  defp ability_at(session, bag_index) do
+  @doc false
+  def ability_at(session, bag_index) do
     mount_base = AbilityPackets.mount_slot_base()
     system_base = AbilityPackets.system_slot_base()
 

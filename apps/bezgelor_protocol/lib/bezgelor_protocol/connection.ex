@@ -285,8 +285,17 @@ defmodule BezgelorProtocol.Connection do
   # Abilities granted in play (level up): their Ability bag indexes follow the
   # ones sent at entry (see AbilityPackets.level_up_packets/2).
   def handle_info({:abilities_added, spell4_base_ids}, state) do
+    {:noreply, update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
+  end
+
+  # Abilities taken away in play (an AMP removed): their Ability slots stay, empty, so the
+  # bag indexes of the others do not move; a cast from such a slot is ignored.
+  def handle_info({:abilities_removed, spell4_base_ids}, state) do
     {:noreply,
-     update_in(state.session_data[:abilities], &((&1 || []) ++ spell4_base_ids))}
+     update_in(
+       state.session_data[:abilities],
+       &BezgelorProtocol.AbilityPackets.drop_abilities(&1 || [], spell4_base_ids)
+     )}
   end
 
   # The player levelled up in play (the zone's experience): the session's character, loaded at

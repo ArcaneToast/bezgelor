@@ -56,6 +56,7 @@ defmodule BezgelorProtocol.AbilityPackets do
     ServerAmpPowerUpdate,
     ServerCooldownList,
     ServerItemAdd,
+    ServerItemDelete,
     ServerStanceChanged,
     ServerUnlockedAmps
   }
@@ -528,12 +529,53 @@ defmodule BezgelorProtocol.AbilityPackets do
   ServerSpellUpdate). New ability items take the Ability slots after those
   sent at entry. Returns the new Spell4Base ids and the encoded packets.
   """
-  @spec level_up_packets(map(), pos_integer(), [non_neg_integer()] | nil) ::
+  @spec level_up_packets(map(), pos_integer(), [non_neg_integer()] | nil, non_neg_integer() | nil) ::
           {[non_neg_integer()], [{atom(), binary()}]}
-  def level_up_packets(character, old_level, amp_ids \\ nil) do
+  def level_up_packets(character, old_level, amp_ids \\ nil, first_index \\ nil) do
     before = abilities(%{character | level: old_level}, amp_ids)
     new = abilities(character, amp_ids) -- before
-    {new, added_packets(character, length(before), new)}
+    {new, added_packets(character, first_index || length(before), new)}
+  end
+
+  @doc """
+  The character's ability list as the client holds it in play, with a slot per Ability item:
+  a removed ability keeps its slot as `nil`, so the bag indexes of the others do not move
+  (`drop_abilities/2`). `present/1` is the list without those slots.
+  """
+  @spec drop_abilities([non_neg_integer() | nil], [non_neg_integer()]) :: [
+          non_neg_integer() | nil
+        ]
+  def drop_abilities(list, bases) do
+    Enum.map(list, fn base -> if base in bases, do: nil, else: base end)
+  end
+
+  @doc "The Spell4Base ids of an ability list with its removed slots (`nil`) taken out."
+  @spec present([non_neg_integer() | nil]) :: [non_neg_integer()]
+  def present(list), do: Enum.reject(list, &is_nil/1)
+
+  @doc """
+  Packets that take abilities out of a character's spell book in play: per `{index, base}`
+  the ability item at Ability slot `index` is deleted (ServerItemDelete). The client's book
+  entry goes with `book_packet/3`.
+  """
+  @spec removal_packets(map(), [{non_neg_integer(), non_neg_integer()}]) :: [{atom(), binary()}]
+  def removal_packets(character, positions) do
+    for {index, _base} <- positions do
+      encode(%ServerItemDelete{guid: @ability_item_guid_base + character.id * 1_000 + index})
+    end
+  end
+
+  @doc """
+  The ServerAbilityBook for a character whose class abilities are `abilities` (Spell4Base ids,
+  without removed slots) in an action set state: the same entries `initial_packets/3` sends,
+  mounts, vanity pets and recall spells included.
+  """
+  @spec book_packet(map(), [non_neg_integer()], ActionSets.state()) :: %ServerAbilityBook{}
+  def book_packet(character, abilities, state) do
+    ability_book(
+      abilities ++ mount_abilities(character) ++ pet_abilities(character) ++ system_abilities(),
+      state
+    )
   end
 
   @doc """
