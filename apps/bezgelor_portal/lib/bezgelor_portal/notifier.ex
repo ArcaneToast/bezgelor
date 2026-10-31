@@ -158,6 +158,10 @@ defmodule BezgelorPortal.Notifier do
     BezgelorPortalWeb.Endpoint.url() <> path
   end
 
+  # The site logo for an email header: an absolute URL, since a mail client cannot resolve a
+  # path. A small trimmed copy of the site logotype; the alt text shows when images are blocked.
+  defp logo_url, do: url("/images/bezgelor_logotype_email.png")
+
   # Email templates
 
   defp verification_email_html(_account, url) do
@@ -180,7 +184,7 @@ defmodule BezgelorPortal.Notifier do
     <body>
       <div class="container">
         <div class="header">
-          <h1>Bezgelor</h1>
+          <img src="#{logo_url()}" alt="Bezgelor" width="200" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto; border: 0;">
         </div>
         <div class="content">
           <h2>Welcome to Bezgelor!</h2>
@@ -238,7 +242,7 @@ defmodule BezgelorPortal.Notifier do
     <body>
       <div class="container">
         <div class="header">
-          <h1>Bezgelor</h1>
+          <img src="#{logo_url()}" alt="Bezgelor" width="200" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto; border: 0;">
         </div>
         <div class="content">
           <h2>Password Reset Request</h2>
@@ -296,7 +300,7 @@ defmodule BezgelorPortal.Notifier do
     <body>
       <div class="container">
         <div class="header">
-          <h1>Bezgelor</h1>
+          <img src="#{logo_url()}" alt="Bezgelor" width="200" style="display: block; margin: 0 auto; width: 200px; max-width: 100%; height: auto; border: 0;">
         </div>
         <div class="content">
           <h2>Verify Your New Email Address</h2>

@@ -87,7 +87,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
       />
 
       <div class="form-control">
-        <label class="label cursor-pointer justify-start gap-3 items-start">
+        <label class="label cursor-pointer justify-start gap-3 items-start whitespace-normal">
           <input
             type="checkbox"
             name="registration[terms_accepted]"
@@ -96,7 +96,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
             class="checkbox checkbox-primary mt-0.5 flex-shrink-0"
             required
           />
-          <span class="label-text">
+          <span class="label-text min-w-0 flex-1">
             I agree to the <a href="/terms" class="link link-primary">Terms of Service</a>
             and <a href="/privacy" class="link link-primary">Privacy Policy</a>
           </span>
