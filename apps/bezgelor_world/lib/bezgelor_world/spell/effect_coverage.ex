@@ -14,7 +14,7 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
   `:unhandled` (skipped, as NexusForever skips types it has no handler for).
   """
 
-  alias BezgelorWorld.Spell.{AuraEffects, SupportEffects, UnitEffects}
+  alias BezgelorWorld.Spell.{AuraEffects, SupportEffects, Traps, UnitEffects}
 
   @table :bezgelor_spell_effect_stats
 
@@ -52,6 +52,9 @@ defmodule BezgelorWorld.Spell.EffectCoverage do
       type in UnitEffects.types() -> :handled
       type in SupportEffects.types() and not (type == 0x0A and AuraEffects.periodic?(effect)) -> :handled
       type in @core -> :handled
+      # SummonTrap (Spell.Traps): the caster places the trap unit (Zone.Traps). Missing here, its
+      # 64 rows counted as unhandled although Caster.dispatch_effect/6 runs them.
+      type == Traps.type() -> :handled
       true -> :unhandled
     end
   end

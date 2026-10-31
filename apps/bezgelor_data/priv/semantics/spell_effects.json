@@ -14246,8 +14246,8 @@
     },
     "106": {
       "name": "SummonTrap",
-      "meaning": "Named SummonTrap by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "Places a trap unit (dataBits00, a Creature2) where the row lands, for durationTime. The unit arms after dataBits02 ms (not read here), and when a unit meeting dataBits05 (a Prerequisite) comes within dataBits04 metres, its owner casts the Spell4 in dataBits01 at that unit; the spent trap stays while that spell's effects last. dataBits03 and dataBits06 to dataBits08 are not read.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -14267,17 +14267,24 @@
           "note": "64 rows in 58 spells; 64 with a duration, 0 with a tickTime, 0 with parameters"
         }
       ],
-      "consumers": [],
+      "consumers": [
+        "BezgelorWorld.Spell.Traps (the row's fields, actions/4)",
+        "BezgelorWorld.Zone.Traps (placement, arming, going off, lifetime)",
+        "BezgelorWorld.Spell.Caster (dispatch_effect/6, the Traps branch)"
+      ],
       "tests": [
+        "apps/bezgelor_world/test/spell/traps_test.exs",
+        "apps/bezgelor_world/test/spell/summon_trap_zone_test.exs",
+        "apps/bezgelor_world/test/spell/tether_mine_zone_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "No tooltip names its columns: find the client code that reads the type, or a retail capture of one of its 58 spells.",
+      "next_experiment": "Find the client code that reads the type and check dataBits02, dataBits03 and dataBits06 to dataBits08 (read by no code here); a retail capture of a Rejuvenator or Mirage trap would settle the healing traps' dataBits05 prerequisites, which name allies.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The trap's Creature2 (Tether Mine 26850; Esper Mirage 28514; Medic Rejuvenator 37712).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -14286,15 +14293,19 @@
               "note": "64 of 64 rows non-zero, 14 distinct values, 0 look like floats; top values: 26850 x16, 37712 x11, 28514 x9, 45493 x9, 39085 x5; 63 of the 64 values >= 100 name a Creature2 row (ids collide across tables: weak alone)"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Traps"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/traps_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Read the client code that reads SummonTrap rows."
         },
         "dataBits01": {
           "name": "dataBits01",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "The Spell4 the owner casts when the trap goes off (Tether Mine 38861; Mirage 33368; Rejuvenator 40664).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -14303,10 +14314,14 @@
               "note": "64 of 64 rows non-zero, 51 distinct values, 0 look like floats; top values: 41232 x5, 43602 x5, 70814 x5, 40664 x2, 33368 x1; 64 of the 64 values >= 100 name a Spell4 row (ids collide across tables: weak alone)"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Traps"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/traps_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Read the client code that reads SummonTrap rows."
         },
         "dataBits02": {
           "name": "dataBits02",
@@ -14344,8 +14359,8 @@
         },
         "dataBits04": {
           "name": "dataBits04",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "A float: the reach in metres at which a foe sets the trap off (Tether Mine 5.2).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -14354,15 +14369,19 @@
               "note": "64 of 64 rows non-zero, 7 distinct values, 64 look like floats; top values: 1073741824 (2.0) x21, 1084647014 (5.2) x14, 1077936128 (3.0) x13, 1075838976 (2.5) x11, 1082130432 (4.0) x2"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Traps"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/traps_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Read the client code that reads SummonTrap rows."
         },
         "dataBits05": {
           "name": "dataBits05",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "A Prerequisite the unit that sets the trap off must meet (Tether Mine 29445).",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -14371,10 +14390,14 @@
               "note": "58 of 64 rows non-zero, 13 distinct values, 0 look like floats; top values: 29445 x14, 40682 x9, 40653 x9, 18269 x9, 15239 x5; 58 of the 58 values >= 100 name a Prerequisite row (ids collide across tables: weak alone)"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.Traps"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/traps_test.exs"
+          ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Read the client code that reads SummonTrap rows."
         },
         "dataBits06": {
           "name": "dataBits06",

@@ -6421,7 +6421,7 @@
         "action": 64
       },
       "rows": 64,
-      "static_handled": 0,
+      "static_handled": 64,
       "unhandled_count": 0,
       "unhandled_sample": []
     },
