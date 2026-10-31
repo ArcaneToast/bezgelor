@@ -35,7 +35,8 @@ Conventions: `SERVER` is the server's public IPv4 address, `production` the inst
    arrives.
 8. **Game data, on your machine**: the tables extracted from your own client and the terrain files are not in the
    repository. Copy them to `/var/lib/bezgelor/production/data` and `.../terrain` as described in
-   [Game data](../../docs/deploy/README.md#game-data).
+   [Game data](../../docs/deploy/README.md#game-data). Production ran without terrain from the first install
+   until 2026-10-31 and nothing noticed: `smoke-test.sh --ssh` now fails when the terrain folder is empty.
 9. **Deploy**: tag the commit, `git push origin v1.0.0`, then
    `deploy/deploy.sh --host SERVER --dry-run deploy v1.0.0`, then `deploy/deploy.sh --host SERVER deploy v1.0.0`.
    The first build compiles Erlang: allow an hour. The deploy migrates, seeds, switches the release, starts the

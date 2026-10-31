@@ -127,6 +127,17 @@ if [ -n "$SSH_TARGET" ]; then
   else
     bad "server /health on $SSH_TARGET does not answer (is bezgelor@$INSTANCE running?)"
   fi
+
+  # The terrain files come from the client and are copied by hand (RUNBOOK step 8). Without them the
+  # server only logs a warning and players meet wrong ground heights and zones, so look for them here.
+  terrain_dir="/var/lib/bezgelor/$INSTANCE/terrain"
+  terrain_files="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$SSH_TARGET" \
+    "(sudo -n ls '$terrain_dir' 2>/dev/null || ls '$terrain_dir' 2>/dev/null) | wc -l" 2>/dev/null || true)"
+  if [ "${terrain_files:-0}" -ge 1 ] 2>/dev/null; then
+    pass "terrain: $terrain_files file(s) in $terrain_dir"
+  else
+    bad "terrain: no files in $terrain_dir (copy them from your machine: RUNBOOK step 8)"
+  fi
 fi
 
 # --- One login through the bot kit ----------------------------------------------------------
