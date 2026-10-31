@@ -89,6 +89,8 @@ defmodule BezgelorWorld.Spell.Unit do
       action_set: Map.get(spells, :action_set, []),
       # The augment spells of the AMPs taken (Prerequisite "Unknown50" AMP gates)
       amps: Map.get(spells, :amps, []),
+      # The ids of those AMPs (EldanAugmentation227 gates)
+      amp_ids: Map.get(spells, :amp_ids, []),
       vitals: vitals,
       auras: [],
       aura_stacks: %{},

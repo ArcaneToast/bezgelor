@@ -6016,7 +6016,10 @@
    "tests": []
   },
   "227": {
-   "consumers": [],
+   "consumers": [
+    "BezgelorWorld.Spell.Prerequisite",
+    "BezgelorProtocol.AbilityPackets.abilities/2"
+   ],
    "evidence": [
     {
      "kind": "client-table",
@@ -6037,24 +6040,40 @@
      "kind": "data-correlation",
      "note": "18 conditions; comparisons {1: 18}",
      "source": "Prerequisite.tbl"
+    },
+    {
+     "address": "0x14049d760",
+     "kind": "client-decompile",
+     "note": "case 0xe3 passes (unit, comparison, objectId): the unit must be the local player, then FUN_1403cdf50(player, objectId, active spec, 0) scans the active action set's list of 16-bit AMP ids (and the open edit's list) for objectId; comparison 1 returns found, 2 its negation, else 0; `value` is not read",
+     "source": "WildStar64.exe 1.7.8.16042 FUN_14049d760 / FUN_1403cdf50 (type 227)"
+    },
+    {
+     "kind": "data-correlation",
+     "note": "all 18 objectIds are EldanAugmentation ids of the unit's own class, on the 18 SpellLevel rows of level 16; `value` is 0 or the AMP's spell4IdAugment and is not read",
+     "source": "Prerequisite.tbl, SpellLevel.tbl, EldanAugmentation.tbl"
     }
    ],
    "hypotheses": [
     {
-     "confidence": "low",
-     "counter_evidence": [],
-     "evidence": [
-      "PrerequisiteType.tbl 227"
+     "confidence": "medium",
+     "counter_evidence": [
+      "read from the decompile only; the client function was not run under the prerequisite oracle",
+      "the client also counts an unsaved AMP edit, which the server never sees"
      ],
-     "statement": "The condition tests what the failure text names ('Eldan augmentation requirement not met'); which field (objectId or value) it compares, and how, is not known"
+     "evidence": [
+      "FUN_1403cdf50 scans the active spec's AMP id list"
+     ],
+     "statement": "The AMP is 'active' when it is in the active action set's committed list (the server's Loadout.amps)"
     }
    ],
-   "meaning": "Probably what the client's failure text says: 'Eldan augmentation requirement not met'.",
+   "meaning": "The AMP (EldanAugmentation id) `objectId` is in the unit's active action set (Equal) or is not (NotEqual); any other comparison is false. `value` is not read.",
    "name": "EldanAugmentation227",
-   "next_experiment": "Decompile the client's per-type function named in the evidence to read what it compares.",
+   "next_experiment": "Run FUN_14049d760 under the prerequisite oracle with a faked AMP list to confirm the comparison semantics.",
    "special_cases": [],
-   "status": "hypothesis",
-   "tests": []
+   "status": "probable",
+   "tests": [
+    "apps/bezgelor_world/test/spell/prerequisite_test.exs"
+   ]
   },
   "228": {
    "consumers": [],

@@ -2189,30 +2189,13 @@
     },
     "227": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 18,
+      "routes": {
+        "evaluated": 18
+      },
       "rows": 18,
-      "unhandled_count": 18,
-      "unhandled_sample": [
-        24286,
-        24294,
-        24295,
-        24296,
-        24297,
-        24298,
-        24539,
-        24564,
-        24580,
-        24725,
-        24726,
-        24727,
-        24735,
-        24736,
-        24737,
-        24739,
-        24740,
-        24741
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "228": {
       "errors": [],

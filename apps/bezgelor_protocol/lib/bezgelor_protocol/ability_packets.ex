@@ -61,6 +61,11 @@ defmodule BezgelorProtocol.AbilityPackets do
   }
 
   @max_action_sets 4
+  # Prerequisite type 227 (EldanAugmentation): the AMP gate of the level 16 class abilities.
+  @amp_gate_type 227
+  # Spell.Prerequisite is in the world app, which depends on this one: called at run time.
+  @compile {:no_warn_undefined, BezgelorWorld.Spell.Prerequisite}
+  @prerequisite BezgelorWorld.Spell.Prerequisite
   # Spell4SpellTypes id for class abilities (one ability-book entry per spec).
   @spell_type_class_ability 5
   # Ability items are client-side spellbook entries, not database items; keep their
@@ -89,15 +94,24 @@ defmodule BezgelorProtocol.AbilityPackets do
     :spell4IdAttackUnarmed01
   ]
 
-  @doc "Spell4Base ids the character knows, in grant order."
-  @spec abilities(map()) :: [non_neg_integer()]
-  def abilities(%{class: class_id} = character) do
+  @doc """
+  Spell4Base ids the character knows, in grant order.
+
+  A SpellLevel row with a prerequisite is granted only when that prerequisite is an AMP
+  gate (Prerequisite type 227, `BezgelorWorld.Spell.Prerequisite`) and `amp_ids`, the ids
+  of the AMPs active in the character's action set, meet it. Rows gated by anything else
+  (types 11 and 292, the levels 31-50 rows) are not granted. `amp_ids` defaults to the
+  saved active set's AMPs, read only when a gated row is within the character's level.
+  """
+  @spec abilities(map(), [non_neg_integer()] | nil) :: [non_neg_integer()]
+  def abilities(%{class: class_id} = character, amp_ids \\ nil) do
     level = Map.get(character, :level) || 1
+    amps = if amp_ids == nil, do: fn -> saved_amp_ids(character) end, else: fn -> amp_ids end
 
     from_levels =
       for entry <- Store.get_class_spell_levels(class_id),
           entry.characterLevel <= level,
-          entry.prerequisiteId == 0,
+          gate_met?(entry.prerequisiteId, amps),
           base = spell4_base_id(entry.spell4Id),
           do: base
 
@@ -121,6 +135,32 @@ defmodule BezgelorProtocol.AbilityPackets do
 
     Enum.uniq(from_levels ++ from_class ++ from_path)
   end
+
+  # No prerequisite grants; an AMP gate (every condition of type 227) grants when it is met
+  # by the character's active AMPs; anything else does not. `amps` is a thunk so a character
+  # with no gated row in reach never reads the saved action sets.
+  defp gate_met?(prerequisite_id, _amps) when prerequisite_id in [0, nil], do: true
+
+  defp gate_met?(prerequisite_id, amps) do
+    with {:ok, entry} <- Store.get_prerequisite(prerequisite_id),
+         true <- amp_gate?(entry),
+         true <- Code.ensure_loaded?(@prerequisite) do
+      @prerequisite.met?(prerequisite_id, %{amp_ids: amps.()})
+    else
+      _ -> false
+    end
+  end
+
+  defp amp_gate?(entry) do
+    types = for i <- 0..2, type = Map.get(entry, :"prerequisiteTypeId#{i}", 0), type != 0, do: type
+    types != [] and Enum.all?(types, &(&1 == @amp_gate_type))
+  end
+
+  defp saved_amp_ids(character), do: active_amp_ids(load_state(character))
+
+  @doc "The ids of the AMPs in the active set of an action set state."
+  @spec active_amp_ids(ActionSets.state()) :: [non_neg_integer()]
+  def active_amp_ids(state), do: get_in(state, [:sets, state.active, :amps]) || []
 
   @doc """
   Spell4Base ids of the character's unlocked mount spells, in unlock order
@@ -321,7 +361,7 @@ defmodule BezgelorProtocol.AbilityPackets do
   @doc "`spec_state/1` for a state already loaded (the zone's)."
   @spec with_defaults(ActionSets.state(), map()) :: ActionSets.state()
   def with_defaults(state, character) do
-    known = abilities(character)
+    known = abilities(character, active_amp_ids(state))
 
     sets =
       Map.new(0..(@max_action_sets - 1), fn spec ->
@@ -401,8 +441,8 @@ defmodule BezgelorProtocol.AbilityPackets do
   """
   @spec initial_packets(map(), map(), ActionSets.state() | nil) :: [{atom(), binary()}]
   def initial_packets(character, cooldowns \\ %{}, state \\ nil) do
-    abilities = abilities(character)
     state = state || spec_state(character)
+    abilities = abilities(character, active_amp_ids(state))
     level = Map.get(character, :level) || 1
 
     item_packets =
@@ -488,10 +528,11 @@ defmodule BezgelorProtocol.AbilityPackets do
   ServerSpellUpdate). New ability items take the Ability slots after those
   sent at entry. Returns the new Spell4Base ids and the encoded packets.
   """
-  @spec level_up_packets(map(), pos_integer()) :: {[non_neg_integer()], [{atom(), binary()}]}
-  def level_up_packets(character, old_level) do
-    before = abilities(%{character | level: old_level})
-    new = abilities(character) -- before
+  @spec level_up_packets(map(), pos_integer(), [non_neg_integer()] | nil) ::
+          {[non_neg_integer()], [{atom(), binary()}]}
+  def level_up_packets(character, old_level, amp_ids \\ nil) do
+    before = abilities(%{character | level: old_level}, amp_ids)
+    new = abilities(character, amp_ids) -- before
     {new, added_packets(character, length(before), new)}
   end
 

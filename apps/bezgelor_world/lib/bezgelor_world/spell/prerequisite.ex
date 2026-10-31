@@ -52,6 +52,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       list). NexusForever has the type but no handler. It gates resource
       builders: Flak Cannon's and Pulse Blast's Volatility (903), Mind Over
       Body's Psi Point (5060), so they build only in combat as in WildStar.
+    * 227 EldanAugmentation227 ("Eldan augmentation requirement not met") - the AMP
+      (EldanAugmentation id) `objectId` is among the unit's active AMPs (Equal) or is not
+      (NotEqual); any other comparison is false. The client's function (case 0xe3 of
+      FUN_1404a2100, vtable slot 0x198 -> 0x14049d760) takes the comparison and `objectId`
+      (`value` is not read), requires the unit to be the local player and calls
+      FUN_1403cdf50(player, objectId, active spec, 0), which scans the active action set's
+      list of 16-bit AMP ids for it (and, while an unsaved edit is open, the edit's list):
+      found is 1, not found 0; the comparison 1 returns that, 2 its negation, else 0. The
+      unit's `:amp_ids` are the active set's committed AMP ids (`Spell.Unit`). The 18 uses
+      gate the class abilities of level 16 (SpellLevel prerequisiteId). NexusForever names
+      the type and has no check.
     * 59 SpellStack - the unit's stack count of the aura Spell4 `objectId`,
       compared with `value`. NexusForever names it Spell59 ("Spell
       requirements not met") with no check. The Medic's Power Charge is the
@@ -211,6 +222,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_level 137
   @type_health 40
   @type_spell_stack 59
+  @type_eldan_augmentation 227
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -251,7 +263,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_in_sub_zone,
                    @type_random_percent,
                    @type_quest_objective,
-                   @type_spell_effect
+                   @type_spell_effect,
+                   @type_eldan_augmentation
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -364,6 +377,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :abilities,
         :action_set,
         :amps,
+        :amp_ids,
         :auras,
         :aura_stacks,
         :aura_casters,
@@ -458,6 +472,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # UnderSpell (designed).
   defp condition_met?({@type_unknown50, comparison, _object_id, spell4_id}, unit),
     do: compare_membership(comparison, spell4_id, Map.get(unit, :auras, []) ++ Map.get(unit, :amps, []))
+
+  # EldanAugmentation227: the AMP `objectId` (an EldanAugmentation id) is among the unit's
+  # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
+  defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
+    do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on

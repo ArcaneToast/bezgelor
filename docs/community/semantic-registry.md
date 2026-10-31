@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7753 of 10031 (77%) | 3 |
-| Prerequisites | 273 | 30 | 12 | 181 | 50 | 35876 of 49184 (73%) | 0 |
+| Prerequisites | 273 | 30 | 13 | 180 | 50 | 35894 of 49184 (73%) | 0 |
 | Spell effects | 151 | 15 | 34 | 17 | 85 | 118577 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -129,13 +129,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 30 | 12 | 181 | 50 | 273 |
+| prerequisiteTypeId values | 30 | 13 | 180 | 50 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **35876 of 49184** (73%);
-* conditions of established or probable values: **35317 of 35537** (99%);
+* all conditions: **35894 of 49184** (73%);
+* conditions of established or probable values: **35335 of 35555** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -325,7 +325,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 224 | LevelGrantAbilityTierPoints | hypothesis | 1 | 0% |  |
 | 225 | LevelGrantAmpPoints | hypothesis | 2 | 0% |  |
 | 226 | Entitlement | hypothesis | 6 | 0% |  |
-| 227 | EldanAugmentation227 | hypothesis | 18 | 0% |  |
+| 227 | EldanAugmentation227 | probable | 18 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorProtocol.AbilityPackets.abilities/2` |
 | 228 | TradeSkill228 | hypothesis | 1 | 0% |  |
 | 230 | WarplotRating | hypothesis | 8 | 0% |  |
 | 231 | EldanAugmentation231 | hypothesis | 241 | 0% |  |

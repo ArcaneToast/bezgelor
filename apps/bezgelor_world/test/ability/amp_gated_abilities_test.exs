@@ -1,0 +1,178 @@
+defmodule BezgelorWorld.Ability.AmpGatedAbilitiesTest do
+  @moduledoc """
+  The 18 AMP-gated class abilities (SpellLevel rows of level 16 whose prerequisite is a type 227
+  condition on an AMP): `AbilityPackets.abilities/2` grants one only when the character's active
+  AMPs meet the gate, and nothing at levels 1 to 15 changes
+  (docs/research/2026-10-30-abilities-16-30.md, docs/plans/2026-10-26-post-1-0-plan.md sections 2, 3).
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorData.Store
+  alias BezgelorProtocol.AbilityPackets
+
+  @classes [1, 2, 3, 4, 5, 7]
+
+  # `levels_1_15_before_amp_gate.json`: AbilityPackets.abilities/1 of every class at levels 1-15,
+  # printed by the code as it was before the AMP gate (the commit's parent).
+  @golden "../fixtures/abilities/levels_1_15_before_amp_gate.json"
+          |> Path.expand(__DIR__)
+          |> File.read!()
+          |> Jason.decode!()
+
+  # [{class, spell4_id, base, amp_id, level}] for the AMP-gated rows
+  defp gated_rows do
+    for class <- @classes,
+        entry <- Store.get_class_spell_levels(class),
+        entry.prerequisiteId != 0,
+        {:ok, %{prerequisiteTypeId0: 227, objectId0: amp}} <- [Store.get_prerequisite(entry.prerequisiteId)],
+        do: {class, entry.spell4Id, AbilityPackets.spell4_base(entry.spell4Id), amp, entry.characterLevel}
+  end
+
+  defp all_amps(class) do
+    for {^class, _spell4, _base, amp, _level} <- gated_rows(), do: amp
+  end
+
+  test "there are 18 gated rows, 3 per class, all at level 16" do
+    rows = gated_rows()
+    assert length(rows) == 18
+    assert rows |> Enum.map(&elem(&1, 0)) |> Enum.frequencies() == Map.new(@classes, &{&1, 3})
+    assert rows |> Enum.map(&elem(&1, 4)) |> Enum.uniq() == [16]
+  end
+
+  describe "abilities/2 at level 25" do
+    test "a character without the AMP does not get the gated ability, with it does" do
+      for {class, _spell4, base, amp, _level} <- gated_rows() do
+        character = %{class: class, level: 25}
+
+        refute base in AbilityPackets.abilities(character, [])
+        refute base in AbilityPackets.abilities(character, [amp + 1_000_000])
+        assert base in AbilityPackets.abilities(character, [amp])
+      end
+    end
+
+    test "each AMP grants its own ability only, and the ungated list is the same" do
+      for class <- @classes do
+        character = %{class: class, level: 25}
+        plain = AbilityPackets.abilities(character, [])
+        gated = for {^class, _s, base, amp, _l} <- gated_rows(), do: {base, amp}
+        assert length(gated) == 3
+
+        for {base, amp} <- gated do
+          with_amp = AbilityPackets.abilities(character, [amp])
+          assert with_amp -- plain == [base]
+          assert plain -- with_amp == []
+        end
+
+        all = AbilityPackets.abilities(character, all_amps(class))
+        assert Enum.sort(all -- plain) == gated |> Enum.map(&elem(&1, 0)) |> Enum.sort()
+      end
+    end
+
+    test "another class's AMP grants nothing" do
+      character = %{class: 2, level: 25}
+      assert AbilityPackets.abilities(character, all_amps(1)) == AbilityPackets.abilities(character, [])
+    end
+
+    test "the level still counts: at 15 the AMP grants nothing, at 16 it does" do
+      for {class, _spell4, base, amp, 16} <- gated_rows() do
+        refute base in AbilityPackets.abilities(%{class: class, level: 15}, [amp])
+        assert base in AbilityPackets.abilities(%{class: class, level: 16}, [amp])
+      end
+    end
+
+    test "without an explicit AMP list a character with no saved sets has none" do
+      for {class, _spell4, base, _amp, _level} <- gated_rows() do
+        refute base in AbilityPackets.abilities(%{class: class, level: 25})
+      end
+    end
+  end
+
+  test "rows gated by anything but an AMP (types 11 and 292, levels 31-50) are still not granted" do
+    others =
+      for class <- @classes,
+          entry <- Store.get_class_spell_levels(class),
+          entry.prerequisiteId != 0,
+          {:ok, %{prerequisiteTypeId0: type}} <- [Store.get_prerequisite(entry.prerequisiteId)],
+          type != 227,
+          do: {class, entry}
+
+    assert others != []
+
+    for {class, entry} <- others do
+      base = AbilityPackets.spell4_base(entry.spell4Id)
+      # every AMP of the class, and then some
+      amps = Enum.map(Store.eldan_augmentations_for_class(class), & &1.id)
+      refute base in AbilityPackets.abilities(%{class: class, level: 50}, amps)
+    end
+  end
+
+  describe "levels 1 to 15 are unchanged" do
+    test "the ability list of every class at every level matches the list from before the AMP gate" do
+      for class <- @classes, level <- 1..15 do
+        assert AbilityPackets.abilities(%{class: class, level: level}) == @golden["#{class}-#{level}"],
+               "class #{class} level #{level}"
+      end
+    end
+
+    test "and with every AMP of the class active, or a stray id" do
+      for class <- @classes, level <- 1..15 do
+        expected = @golden["#{class}-#{level}"]
+        every_amp = Enum.map(Store.eldan_augmentations_for_class(class), & &1.id)
+        assert AbilityPackets.abilities(%{class: class, level: level}, every_amp) == expected
+        assert AbilityPackets.abilities(%{class: class, level: level}, [1, 2, 3]) == expected
+      end
+    end
+
+    test "no SpellLevel row at levels 1 to 15 has a prerequisite (so the gate cannot reach them)" do
+      for class <- @classes, entry <- Store.get_class_spell_levels(class), entry.characterLevel <= 15 do
+        assert entry.prerequisiteId == 0
+      end
+    end
+  end
+
+  describe "the lasting spells of the AMPs (Zone.SpecHooks.aura_spells/3)" do
+    alias BezgelorWorld.Zone.SpecHooks
+
+    # Stalker Bloodthirst (Spell4 39497): its AMP 939 names the ability's own Spell4 as the augment.
+    defp with_amps(amps), do: %{BezgelorDb.ActionSets.new_state() | sets: %{0 => %{BezgelorDb.ActionSets.empty_set() | amps: amps}}}
+
+    test "a granted AMP ability is not also put on the player as a lasting spell" do
+      assert {:ok, %{spell4IdAugment: 39_497}} = BezgelorData.Amps.get(939)
+      character = %{class: 5, level: 25}
+
+      refute 39_497 in SpecHooks.aura_spells(character, with_amps([939]), 25)
+    end
+
+    test "below level 16 it is left as it was (the ability is not granted there)" do
+      character = %{class: 5, level: 15}
+
+      assert 39_497 in SpecHooks.aura_spells(character, with_amps([939]), 15)
+    end
+
+    test "augment spells of other AMPs stay" do
+      # Medic Annihilation (Spell4 42892): AMP 643's augment is a separate passive, 58907
+      assert {:ok, %{spell4IdAugment: 58_907}} = BezgelorData.Amps.get(643)
+      assert 58_907 in SpecHooks.aura_spells(%{class: 4, level: 25}, with_amps([643]), 25)
+    end
+  end
+
+  describe "level_up_packets/3" do
+    test "reaching level 16 with the AMP adds the gated ability; without it, not" do
+      for {class, _spell4, base, amp, 16} <- gated_rows() do
+        character = %{id: 1, class: class, level: 16}
+
+        {new, _packets} = AbilityPackets.level_up_packets(character, 15, [amp])
+        assert base in new
+
+        {new, _packets} = AbilityPackets.level_up_packets(character, 15, [])
+        refute base in new
+      end
+    end
+
+    test "an ability already known through the AMP is not added twice at level 18" do
+      {class, _s, base, amp, _l} = hd(gated_rows())
+      {new, _} = AbilityPackets.level_up_packets(%{id: 1, class: class, level: 18}, 17, [amp])
+      refute base in new
+    end
+  end
+end

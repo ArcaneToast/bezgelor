@@ -57,12 +57,12 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   @doc """
   A player's state on entering the zone and the spell-check data derived from
-  it: `{spec, %{action_set: [spell4_base_id], amps: [spell4_id]}}`.
+  it: `{spec, %{action_set: [spell4_base_id], amps: [spell4_id], amp_ids: [amp_id]}}`.
   """
   @spec enter(map()) :: {BezgelorDb.ActionSets.state(), map()}
   def enter(character) do
     spec = load(character)
-    {spec, %{action_set: Loadout.action_set(spec), amps: amp_spells(Loadout.amps(spec))}}
+    {spec, %{action_set: Loadout.action_set(spec), amps: amp_spells(Loadout.amps(spec)), amp_ids: Loadout.amps(spec)}}
   end
 
   @doc """
@@ -71,8 +71,24 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   """
   @spec aura_spells(map(), BezgelorDb.ActionSets.state(), pos_integer()) :: [non_neg_integer()]
   def aura_spells(character, spec, level) do
-    Enum.uniq(amp_spells(Loadout.amps(spec)) ++ stance_passives(character, spec, level))
+    # An AMP that grants an ability (the AMP-gated SpellLevel rows) names that ability's own
+    # Spell4 as its augment spell in 5 of the 18 cases: the ability is cast by the player, it
+    # is not a lasting spell the AMP puts on them. Below level 16 no such row is granted, so
+    # nothing is left out there.
+    granted = granted_by_amp(Map.get(character, :class), level)
+    amps = amp_spells(Loadout.amps(spec)) -- granted
+    Enum.uniq(amps ++ stance_passives(character, spec, level))
   end
+
+  defp granted_by_amp(class, level) when is_integer(class) do
+    for entry <- Store.get_class_spell_levels(class),
+        entry.prerequisiteId != 0,
+        entry.characterLevel <= level,
+        {:ok, %{prerequisiteTypeId0: 227}} <- [Store.get_prerequisite(entry.prerequisiteId)],
+        do: entry.spell4Id
+  end
+
+  defp granted_by_amp(_class, _level), do: []
 
   @doc "The augment spells of a list of AMPs (spell4 ids; AMPs with none are skipped)."
   @spec amp_spells([non_neg_integer()]) :: [non_neg_integer()]
@@ -490,7 +506,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   # Everything the client shows of a state, re-sent (an administrator's change).
   defp refresh_packets(character, spec, level) do
-    known = AbilityPackets.abilities(character)
+    known = AbilityPackets.abilities(character, Loadout.amps(spec))
 
     for(index <- 0..(Abilities.max_specs() - 1), do: AbilityPackets.action_set_packet(spec, index, level)) ++
       for(index <- 0..(Abilities.max_specs() - 1), do: AbilityPackets.amp_list_packet(spec, index)) ++
@@ -509,6 +525,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # The new state becomes the player's: the zone's spell checks follow it, it is saved.
   defp put_spec(state, guid, info, new) do
     :ok = Persistence.save(info.character.id, new)
+    amps_changed? = Loadout.amps(info.spec) != Loadout.amps(new)
 
     info =
       info
@@ -517,9 +534,44 @@ defmodule BezgelorWorld.Zone.SpecHooks do
         spells
         |> Map.put(:action_set, Loadout.action_set(new))
         |> Map.put(:amps, amp_spells(Loadout.amps(new)))
+        |> Map.put(:amp_ids, Loadout.amps(new))
       end)
 
+    info = if amps_changed?, do: add_amp_abilities(state, guid, info), else: info
+
     put_in(state.player_info[guid], info)
+  end
+
+  # The abilities the active set's AMPs now grant (the AMP-gated SpellLevel rows,
+  # AbilityPackets.abilities/2) that the client's spell book lacks: added in play the way a
+  # level up adds its abilities (ability items at the next Ability slots, ServerSpellUpdate;
+  # the connection's bag index list follows). Abilities whose AMP left the set are not taken
+  # back until the next entry (no packet removes an ability item here).
+  defp add_amp_abilities(state, guid, info) do
+    level =
+      case state.entities[guid] do
+        %Entity{level: level} when is_integer(level) -> level
+        _ -> Map.get(info.character, :level) || 1
+      end
+
+    character = Map.put(info.character, :level, level)
+    known = info.spells.abilities
+    new = AbilityPackets.abilities(character, info.spells.amp_ids) -- known
+
+    if new == [] do
+      info
+    else
+      for {opcode, data} <- AbilityPackets.added_packets(character, length(known), new),
+          do: Connection.send_packet(info.connection, opcode, data)
+
+      if is_pid(info.connection), do: send(info.connection, {:abilities_added, new})
+
+      Logger.info("[Ability] #{name(info)} gained #{length(new)} AMP ability(ies): #{inspect(new)}",
+        character_id: info.character.id
+      )
+
+      update_in(info.spells.abilities, &(&1 ++ new))
+    end
   end
 
   # Lasting spells follow the active set and the stance.

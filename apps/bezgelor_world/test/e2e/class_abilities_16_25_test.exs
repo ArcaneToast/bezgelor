@@ -214,9 +214,8 @@ defmodule BezgelorWorld.E2E.ClassAbilities16To25Test do
     :ok = BezgelorWorld.Zone.Instance.update_entity(zone, player, &%{&1 | health: &1.max_health})
   end
 
-  defp cast_all(client, character, target) do
-    character
-    |> class_abilities()
+  defp cast_all(client, character, target, abilities \\ nil) do
+    (abilities || class_abilities(character))
     |> Enum.with_index(1)
     |> Enum.map_reduce(client, fn {{base, spell4, index}, n}, client ->
       keep_alive(BezgelorCore.EntityId.player(character.id))
@@ -327,6 +326,107 @@ defmodule BezgelorWorld.E2E.ClassAbilities16To25Test do
     TestClient.close(client)
     report(name, outcomes)
     outcomes
+  end
+
+  # -- the AMP-gated abilities ------------------------------------------------------------------
+  #
+  # SpellLevel rows of level 16 gated on an AMP (Prerequisite type 227). A level 25 character
+  # with power to spare logs in without the AMPs, commits them over the wire (ClientCommitAmpSpec)
+  # and casts what the server added to its spell book then.
+
+  # [{spell4_id, amp_id}] of the class's AMP-gated rows
+  defp gated_rows(class) do
+    for entry <- Store.get_class_spell_levels(class),
+        entry.prerequisiteId != 0,
+        {:ok, %{prerequisiteTypeId0: 227, objectId0: amp}} <- [Store.get_prerequisite(entry.prerequisiteId)],
+        do: {entry.spell4Id, amp}
+  end
+
+  # The gated AMPs plus enough AMPs of their categories' lower rings to open the rings they sit in.
+  defp amp_list(class, gated_amps) do
+    categories =
+      for amp <- gated_amps do
+        {:ok, row} = BezgelorData.Amps.get(amp)
+        row.eldanAugmentationCategoryId
+      end
+
+    fillers =
+      for category <- Enum.uniq(categories) do
+        candidates =
+          class
+          |> BezgelorData.Amps.catalog()
+          |> Enum.filter(
+            &(&1.eldanAugmentationCategoryId == category and &1.categoryTier <= 1 and
+                &1.eldanAugmentationIdRequired == 0 and &1.item2IdUnlock == 0 and &1.id not in gated_amps)
+          )
+          |> Enum.sort_by(&{&1.categoryTier, &1.id})
+
+        Enum.reduce_while(candidates, [], fn amp, acc ->
+          if BezgelorData.Amps.category_power(acc, category, 1) >= 11, do: {:halt, acc}, else: {:cont, [amp.id | acc]}
+        end)
+      end
+
+    List.flatten(fillers) ++ gated_amps
+  end
+
+  defp commit_packet(amps) do
+    amps
+    |> Enum.reduce(PacketWriter.new() |> PacketWriter.write_bits(length(amps), 7), &PacketWriter.write_uint16(&2, &1))
+    |> PacketWriter.to_binary()
+  end
+
+  for {class, name} <- [{1, "Warrior"}, {2, "Engineer"}, {3, "Esper"}, {4, "Medic"}, {5, "Stalker"}, {7, "Spellslinger"}] do
+    test "#{name} at level 25 casts the AMP-gated abilities once the AMPs are committed", ctx do
+      class = unquote(class)
+      character = create(ctx, class)
+      gated = gated_rows(class)
+      assert length(gated) == 3
+      amps = amp_list(class, Enum.map(gated, &elem(&1, 1)))
+      assert :ok = BezgelorData.Amps.validate(amps, %{class: class, level: 25, bonus_power: 100, unlocked: []})
+
+      # power beyond the level's, so the rings open (the character page's admin does the same)
+      state = %{BezgelorDb.ActionSets.new_state() | bonus_power: 100}
+      :ok = BezgelorWorld.Ability.Persistence.save(character.id, state)
+      on_exit(fn -> BezgelorWorld.Ability.Persistence.reset(character.id) end)
+
+      client = log_in(ctx, character)
+      {client, _packets} = TestClient.collect(client, 1_500)
+      client = TestClient.clear(client)
+
+      # Not in the spell book at entry
+      at_entry = AbilityPackets.abilities(character, [])
+      gated_bases = for {spell4, _amp} <- gated, do: AbilityPackets.spell4_base(spell4)
+      assert Enum.all?(gated_bases, &(&1 not in at_entry))
+
+      client = TestClient.send_packet(client, :client_commit_amp_spec, commit_packet(amps))
+      {client, packets} = TestClient.collect(client, 4_000)
+      names = Enum.map(packets, &elem(&1, 0))
+      assert :server_amp_list in names
+      # one ability item and spell update per gated ability, from the next Ability slot on
+      assert Enum.count(names, &(&1 == :server_item_add)) == 3
+      assert Enum.count(names, &(&1 == :server_spell_update)) == 3
+      client = TestClient.clear(client)
+
+      grown = AbilityPackets.abilities(character, amps)
+      added = grown -- at_entry
+      assert Enum.sort(added) == Enum.sort(gated_bases)
+
+      abilities =
+        for {spell4_id, _amp} <- gated do
+          {:ok, spell4} = Store.get(:spells, spell4_id)
+          # the session's list is the entry list with the new ones appended, in grant order
+          index = length(at_entry) + Enum.find_index(added, &(&1 == spell4.base_spell_id))
+          {spell4.base_spell_id, spell4, index}
+        end
+
+      target = yeti_in_front(character)
+      {outcomes, client} = cast_all(client, character, target, abilities)
+      TestClient.close(client)
+      report(unquote(name) <> " (AMP-gated)", outcomes)
+
+      assert length(outcomes) == 3
+      assert Enum.all?(outcomes, &(elem(&1, 3) == :started)), inspect(outcomes)
+    end
   end
 
   for {class, name} <- [{1, "Warrior"}, {2, "Engineer"}, {3, "Esper"}, {4, "Medic"}, {5, "Stalker"}, {7, "Spellslinger"}] do

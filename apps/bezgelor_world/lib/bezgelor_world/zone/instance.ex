@@ -2086,7 +2086,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # Known abilities, the active Limited Action Set (Spell4Base ids) and the
       # augment spells of its AMPs, for spell prerequisites; `spec` is the
       # character's action sets, tiers, AMPs and stance (Zone.SpecHooks).
-      spells: Map.merge(%{abilities: AbilityPackets.abilities(character)}, spec_spells),
+      spells: Map.merge(%{abilities: AbilityPackets.abilities(character, spec_spells.amp_ids)}, spec_spells),
       spec: spec,
       target: nil,
       # Class resources (Kinetic Energy, ...), from 0 on each entry; the client
@@ -4977,7 +4977,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp leveled_up(state, guid, old_level) do
     with %{character: character, connection: connection} = info <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
-      {new_abilities, ability_packets} = AbilityPackets.level_up_packets(character, old_level)
+      {new_abilities, ability_packets} = AbilityPackets.level_up_packets(character, old_level, Map.get(info.spells, :amp_ids))
 
       Enum.each(ability_packets, fn {opcode, data} ->
         Connection.send_packet(connection, opcode, data)

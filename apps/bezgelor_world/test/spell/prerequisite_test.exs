@@ -237,4 +237,55 @@ defmodule BezgelorWorld.Spell.PrerequisiteTest do
       refute Prerequisite.met?(19_607, %{public_event_teams: %{396 => 2, 397 => 3}})
     end
   end
+
+  # Type 227, decoded from the client's evaluator (case 0xe3 -> FUN_14049d760 -> FUN_1403cdf50):
+  # the AMP `objectId` is in the active action set's AMP id list; `value` is not read.
+  describe "227 EldanAugmentation (the AMP gate of the level 16 class abilities)" do
+    alias BezgelorData.Store
+
+    # The Warrior's Power Link (Spell4 53599) is gated on AMP 98.
+    defp power_link_gate do
+      Store.get_class_spell_levels(1) |> Enum.find(&(&1.spell4Id == 53_599)) |> Map.fetch!(:prerequisiteId)
+    end
+
+    test "holds when the AMP is among the unit's AMP ids, not otherwise" do
+      id = power_link_gate()
+      assert {:ok, %{prerequisiteTypeId0: 227, prerequisiteComparisonId0: 1, objectId0: 98}} = Store.get_prerequisite(id)
+
+      assert Prerequisite.met?(id, %{amp_ids: [98]})
+      assert Prerequisite.met?(id, %{amp_ids: [12, 98, 300]})
+      refute Prerequisite.met?(id, %{amp_ids: [12, 300]})
+      refute Prerequisite.met?(id, %{amp_ids: []})
+      refute Prerequisite.met?(id, %{})
+    end
+
+    test "compares objectId, not value or the AMP's augment spell" do
+      id = power_link_gate()
+      {:ok, amp} = BezgelorData.Amps.get(98)
+      refute Prerequisite.met?(id, %{amp_ids: [amp.spell4IdAugment]})
+      refute Prerequisite.met?(id, %{amps: [amp.spell4IdAugment]})
+    end
+
+    test "every one of the 18 gates holds for exactly its own AMP" do
+      gates =
+        for class <- [1, 2, 3, 4, 5, 7],
+            entry <- Store.get_class_spell_levels(class),
+            entry.prerequisiteId != 0,
+            {:ok, %{prerequisiteTypeId0: 227, objectId0: amp}} <- [Store.get_prerequisite(entry.prerequisiteId)],
+            do: {entry.prerequisiteId, amp}
+
+      assert length(gates) == 18
+      assert gates |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> length() == 18
+
+      for {id, amp} <- gates do
+        assert Prerequisite.met?(id, %{amp_ids: [amp]})
+        refute Prerequisite.met?(id, %{amp_ids: List.delete(Enum.map(gates, &elem(&1, 1)), amp)})
+      end
+    end
+
+    test "is a handled type, so the registry generalisation test does not call it unhandled" do
+      assert {:ok, _, [{{227, 1, 98, _}, false}]} = Prerequisite.trace(power_link_gate(), %{amp_ids: []})
+      assert {:ok, _, [{{227, 1, 98, _}, true}]} = Prerequisite.trace(power_link_gate(), %{amp_ids: [98]})
+    end
+  end
 end
