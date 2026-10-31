@@ -150,6 +150,21 @@ defmodule BezgelorPortal.Auth do
   end
 
   @doc """
+  True when a LiveView session names an account that still exists.
+
+  The sign-in and sign-up pages send a signed-in visitor to the dashboard. A session whose account has
+  since been deleted must show the page instead: the dashboard sends it back to sign in, and the two
+  bounced the browser between them until it gave up (a redirect loop).
+  """
+  @spec session_account_exists?(map()) :: boolean()
+  def session_account_exists?(session) do
+    case session[Atom.to_string(@session_key)] do
+      id when is_integer(id) -> BezgelorDb.Accounts.get_by_id(id) != nil
+      _ -> false
+    end
+  end
+
+  @doc """
   Check if a user is logged in.
 
   ## Parameters

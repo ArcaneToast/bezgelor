@@ -20,7 +20,7 @@ defmodule BezgelorPortalWeb.RegisterLive do
     Logger.debug("RegisterLive mount called, connected=#{connected?(socket)}")
 
     # Redirect if already logged in (session is a map in LiveView, not a Plug.Conn)
-    if session["current_account_id"] do
+    if BezgelorPortal.Auth.session_account_exists?(session) do
       {:ok, push_navigate(socket, to: ~p"/dashboard")}
     else
       # Use a simple map for the initial form to avoid changeset issues
