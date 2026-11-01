@@ -31,7 +31,7 @@ that the number the client is told (`ServerAmpPowerUpdate`, `ServerAbilityPoints
 | Action set unlock | `Abilities.spec_unlocked?/3`, `@spec_levels %{1 => 10}` | set 1 opens at 10; sets 2 and 3 only by unlock spell or portal. LAS slots: `Abilities.slot_unlocked?/2` (ActionSlotPrereq, 1,1,1,4,5,7,9,10). |
 | AMP system opens | LevelUpUnlock "AMP System" and "Ability Tiering" | level 10. Below 10 there is no power at all. |
 
-**Discrepancy to settle (work unit 1):** `docs/research/2026-10-30-abilities-16-30.md` says AMP power is "4 base from level 10, plus 1 per
+**Discrepancy (settled by work unit 1, see section 8: base 7 is right):** `docs/research/2026-10-30-abilities-16-30.md` says AMP power is "4 base from level 10, plus 1 per
 level"; `amps.ex`/`abilities.ex` say base 7, and `docs/research/2026-10-11-amps.md` says "7 power plus 1 per level (12 at 15)". The
 formula reads GameFormula 942 from the data, so the data decides. The per-level table in unit 1 pins the real values and fixes the stale doc.
 
@@ -193,3 +193,49 @@ Units 1, 2 can start together; 3 follows 1; 4 to 8 are strictly in order (they s
 * Effects of type 0x37/0x38/55 are unhandled by design; unit 7 records them as known gaps. The owner decides later whether to build them.
 * A removal takes AMP dependents with it (`Amps.respec`), so the removal assertions must be computed from the catalog, not hard-coded.
 * I did not run any test or boot the server for this pass; the line numbers and counts above come from reading the code in this branch (verified by reading, not by execution).
+
+## 8. Pinned numbers (work unit 1, 2026-11-01)
+
+Printed from the real data with a throwaway `mix run` script (not committed) calling `Abilities.amp_power/1`, `tier_points/1` and
+`slot_unlocked?/2` for levels 1 to 30.
+
+**Base settled: 7.** GameFormula 942 reads `dataint0 = 10` (start level), `dataint01 = 7` (base), `datafloat0 = 1.0` (per level), so
+power is `7 + (level - 10)` from level 10 and 0 below. `docs/research/2026-10-11-amps.md` and `abilities.ex` were right; the "4 base"
+line in `docs/research/2026-10-30-abilities-16-30.md` was stale and is fixed.
+
+Headline: power is 0 for levels 1 to 9, 7 at 10, 12 at 15, 13 at 16, 17 at 20, 22 at 25, 27 at 30 (strictly +1 per level); tier points
+are 0 below 10, then `level - 9` (1 at 10, 6 at 15, 21 at 30). Slot unlocks (`ActionSlotPrereq`, slots 0 to 7 plus always-open 8 and 9,
+both counted below): slot 3 at level 4, slot 4 at 5, slot 5 at 7, slot 6 at 9, slot 7 at 10; nothing new after 10. Slots 10 and 11 never unlock by level.
+
+| Level | AMP power | Tier points | Unlocked slots (of 0 to 9) |
+|---|---|---|---|
+| 1 | 0 | 0 | 5 |
+| 2 | 0 | 0 | 5 |
+| 3 | 0 | 0 | 5 |
+| 4 | 0 | 0 | 6 |
+| 5 | 0 | 0 | 7 |
+| 6 | 0 | 0 | 7 |
+| 7 | 0 | 0 | 8 |
+| 8 | 0 | 0 | 8 |
+| 9 | 0 | 0 | 9 |
+| 10 | 7 | 1 | 10 |
+| 11 | 8 | 2 | 10 |
+| 12 | 9 | 3 | 10 |
+| 13 | 10 | 4 | 10 |
+| 14 | 11 | 5 | 10 |
+| 15 | 12 | 6 | 10 |
+| 16 | 13 | 7 | 10 |
+| 17 | 14 | 8 | 10 |
+| 18 | 15 | 9 | 10 |
+| 19 | 16 | 10 | 10 |
+| 20 | 17 | 11 | 10 |
+| 21 | 18 | 12 | 10 |
+| 22 | 19 | 13 | 10 |
+| 23 | 20 | 14 | 10 |
+| 24 | 21 | 15 | 10 |
+| 25 | 22 | 16 | 10 |
+| 26 | 23 | 17 | 10 |
+| 27 | 24 | 18 | 10 |
+| 28 | 25 | 19 | 10 |
+| 29 | 26 | 20 | 10 |
+| 30 | 27 | 21 | 10 |
