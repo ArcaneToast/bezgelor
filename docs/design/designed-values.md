@@ -2352,6 +2352,23 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   handler), `scripts/call_of_the_guardian.ex`. Status: designed, client check
   pending (the guardian's model and swing, the wreck's transition, the refusal
   message).
+- **A spell cast at the units of SucceedCSI objectives is their quest ability
+  (Dominion Reserves 6440, "Create a projection of the Dominion Corporal").**
+  QuestObjectives 9915-9917 are SucceedCSI (12) on units with no activate spell
+  (a right-click on them sends nothing: `Quest.ClientActivation`), so a player
+  can only reach them with Spell4 33665 "Target Projection Creator" (tag
+  "Q6440_Create Projection", tooltip, 8 s cooldown, 30 m). Basis: its
+  Spell4Base `targetGroupIdCastGroup` is TargetGroup 3243, exactly the
+  creatures of the three objectives (29056, 29057, 29058); it sits with the
+  probe's Dismount in ActionBarShortcutSet 271, the bar of the probe vehicle
+  the player boards (Creature2 29059, Booting up the probe 28231 is the first
+  objective). No table puts that bar on the player and the server models no
+  vehicle bars, so the spell is put on the quest tracker like the Call of the
+  Guardian: the same press, the same reach rule (30 m, the spell's
+  `targetMaxRange`), the nearest unused unit counts as activated. The rule is
+  in `tools/quest_zone_abilities.py` (second rule); what a cast does beyond
+  the credit (the projection clones 29400, 29401) is not modelled. Status:
+  designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with

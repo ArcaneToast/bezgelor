@@ -24,6 +24,16 @@ quest's objective when
   * its cast prerequisite (`prerequisiteIdCasterCast`) has an InSubZone (26) condition on the
     WorldZone of one of the objective's map markers (or a zone that holds it).
 
+A second rule links a spell to the SucceedCSI objectives it is cast at. "Create a projection of the
+Dominion Corporal" (Dominion Reserves 6440, QuestObjectives 9915-9917) is a SucceedCSI (12) on units
+that have no activate spell (a right-click on them does nothing: BezgelorWorld.Quest.ClientActivation),
+and the only way to act on them is Spell4 19649 "Target Projection Creator" ("Q6440_Create Projection",
+tooltip, no table grants it). Its Spell4Base `targetGroupIdCastGroup` is TargetGroup 3243, the three
+creatures of the three objectives. The rule: a quest-tagged, tooltip-bearing, ungranted Spell4 whose
+cast group holds the creatures of a SucceedCSI objective of that quest (the objective's own
+`targetGroupIdRewardPane` group, or its `data` creature) is the ability of that objective; the reach
+is the spell's `targetMaxRange` (the client lets the player target a unit that far away).
+
 The server then puts it on the quest tracker for that objective while the objective is unfinished,
 as for SpellSuccess objectives (`BezgelorWorld.Quest.Abilities`); what a cast does is designed there.
 
@@ -58,11 +68,12 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'tbl_extractor'))
 from tbl_extractor import TblExtractor  # noqa: E402
 
 # "Q6672- Summoning Witchgiant", "[TEST] Q123 ...": the quest a spell was made for.
-QUEST_TAG = re.compile(r'^\s*Q(\d{3,5})\b')
+QUEST_TAG = re.compile(r'^\s*Q(\d{3,5})(?!\d)')
 RAVEL_SIGNAL = 0x51
 # Effects that give a spell to the player or cast it from another: AddSpell, the Proxy family.
 GRANTING_EFFECTS = {0x39, 0x13, 0x19, 0x1A, 0x5E, 0x60}
 IN_SUB_ZONE = 26
+SUCCEED_CSI = 12
 SPELL_SUCCESS = {11, 13, 35, 36}
 OBJECTIVE_KEYS = ['objective0'] + ['objective0%d' % i for i in range(1, 6)]
 
@@ -83,7 +94,7 @@ def by_id(rows):
     return {r[key]: r for r in rows}
 
 
-def granted_spells(db, effects):
+def granted_spells(db, effects, action_bars=True):
     granted = set()
     for c in load(db, 'Creature2'):
         granted.update(c.get('spell4IdActivate%02d' % i) for i in range(4))
@@ -92,7 +103,7 @@ def granted_spells(db, effects):
     for o in load(db, 'QuestObjective'):
         if o['type'] in SPELL_SUCCESS:
             granted.add(o['data'])
-    for a in load(db, 'ActionBarShortcutSet'):
+    for a in load(db, 'ActionBarShortcutSet') if action_bars else []:
         granted.update(a.get('objectId%02d' % i) for i in range(12))
     for e in effects:
         if e['effectType'] in GRANTING_EFFECTS:
@@ -130,6 +141,38 @@ def ring_radius(creature, groups, visuals, effects):
     return None
 
 
+def group_creatures(groups, group_id):
+    """The creatures of TargetGroup `group_id` (type 1 holds Creature2 ids in data0..6)."""
+    group = groups.get(group_id or 0)
+    if not group or group.get('type') != 1:
+        return set()
+    return {group['data%d' % i] for i in range(7) if group.get('data%d' % i)}
+
+
+def cast_group_abilities(spell, base, quest, objectives, groups):
+    """Ability entries for a spell cast at the units of SucceedCSI objectives (the second rule)."""
+    cast_group = group_creatures(groups, base.get('targetGroupIdCastGroup'))
+    found = []
+    for key in OBJECTIVE_KEYS:
+        objective = objectives.get(quest[key] or 0)
+        if not objective or objective['type'] != SUCCEED_CSI:
+            continue
+        units = group_creatures(groups, objective.get('targetGroupIdRewardPane')) or {objective['data']}
+        if units and units <= cast_group:
+            found.append({
+                'quest_id': quest['ID'],
+                'objective_id': objective['ID'],
+                'spell4_id': spell['ID'],
+                'provenance': 'derived',
+                'basis': ('Spell4 %d is tagged Q%d, has a player tooltip and is granted by no table; its cast '
+                          'group (TargetGroup %d) holds the creatures of SucceedCSI objective %d, which have no '
+                          'activate spell' % (spell['ID'], quest['ID'], base['targetGroupIdCastGroup'], objective['ID'])),
+                'radius': float(spell.get('targetMaxRange') or 0) or None,
+                'radius_basis': 'Spell4 %d targetMaxRange' % spell['ID'],
+            })
+    return [{k: v for k, v in a.items() if v is not None} for a in found]
+
+
 def build(db):
     effects = load(db, 'Spell4Effects')
     creatures = by_id(load(db, 'Creature2'))
@@ -140,17 +183,34 @@ def build(db):
     for e in effects:
         effects_of.setdefault(e['spellId'], []).append(e)
     granted = granted_spells(db, effects)
+    # An action bar set is no player grant for the cast-group rule: Create Projection (6440) sits in
+    # ActionBarShortcutSet 271 with its Dismount, the bar of the probe the player rides, which no
+    # table sets on the player and the server does not model.
+    granted_off_bar = granted_spells(db, effects, action_bars=False)
     quests = by_id(load(db, 'Quest2'))
     objectives = by_id(load(db, 'QuestObjective'))
     prerequisites = by_id(load(db, 'Prerequisite'))
     locations = by_id(load(db, 'WorldLocation2'))
     parents = {z['ID']: z['parentZoneId'] for z in load(db, 'WorldZone')}
+    groups = by_id(load(db, 'TargetGroup'))
+    bases = by_id(load(db, 'Spell4Base'))
+    with_activate = set()
+    for c in creatures.values():
+        if any(c.get('spell4IdActivate%02d' % i) for i in range(4)):
+            with_activate.add(c['ID'])
 
     abilities = []
     for spell in load(db, 'Spell4'):
         m = QUEST_TAG.match(spell.get('description') or '')
         quest = quests.get(int(m.group(1))) if m else None
-        if not quest or not spell.get('localizedTextIdActionBarTooltip') or spell['ID'] in granted:
+        if not quest or not spell.get('localizedTextIdActionBarTooltip'):
+            continue
+        base = bases.get(spell.get('spell4BaseIdBaseSpell') or 0) or {}
+        if spell['ID'] in (granted_off_bar if base.get('targetGroupIdCastGroup') else granted):
+            continue
+        if base.get('targetGroupIdCastGroup'):
+            abilities.extend(a for a in cast_group_abilities(spell, base, quest, objectives, groups)
+                             if not (group_creatures(groups, base['targetGroupIdCastGroup']) & with_activate))
             continue
         own = effects_of.get(spell['ID'], [])
         if not own or any(e['effectType'] != RAVEL_SIGNAL for e in own):
