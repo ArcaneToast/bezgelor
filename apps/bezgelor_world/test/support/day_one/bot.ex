@@ -70,7 +70,10 @@ defmodule BezgelorWorld.DayOne.Bot do
   # also within the same world) is finished (ClientEnteredWorld, the new position) before the bot
   # waits out a death or picks its next target: the bot had pressed a cannon of "Shellshock!" (3487)
   # from where it died, out of the world, until the objective's budget ran out.
-  @revision 14
+  # 15: after a world change it finished, the bot reports the WorldZone it arrived in (ClientZoneChange),
+  # as the client does: the click on the Blue Sparrow transport (5346) took it into world 1232 and the
+  # EnterZone objective never moved.
+  @revision 15
 
   @doc "The bot's revision (see the comment above `@revision`)."
   def revision, do: @revision
@@ -1099,7 +1102,10 @@ defmodule BezgelorWorld.DayOne.Bot do
     _ -> s
   end
 
-  # A world change the bot didn't ask for (a spell's teleport): finish loading.
+  # A world change the bot didn't ask for (a spell's teleport, an instance portal's click): finish
+  # loading, then report the WorldZone the player arrived in, as the client does on arrival
+  # (ClientZoneChange): "Use the transport ship" (5346) is an EnterZone the Blue Sparrow's
+  # arrival credits, and nothing else would tell the server.
   defp settle_world_change(s) do
     cond do
       Process.delete(:day_one_change_world) ->
@@ -1107,7 +1113,7 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = send_msg(s, :client_entered_world, Wire.entered_world(0))
         {s, _} = expect!(s, :server_player_entered_world, 300_000)
         s = locate(s)
-        entered(s)
+        s |> entered() |> zone_check()
 
       Process.delete(:day_one_relocated) ->
         locate(s)
