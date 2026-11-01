@@ -262,8 +262,24 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     # The retail combat intro's player position (51615): the kill-five area itself (51739)
     # dropped the Exile player among the beasts, which killed them at once.
     assert combat.world_id == 3460 and combat.position == {-50.53, -861.4, 307.81}
-    assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector})
     await_state(id, 10_529, 1)
+    # The cinematic waits for the arrival: nothing is played in the old sub-zone, where its
+    # packets would reach the client during the loading screen (before ClientEnteredWorld).
+    combat_cinematic = fn ->
+      Enum.count(actions(zone), &match?({_, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector}}, &1))
+    end
+
+    assert combat_cinematic.() == 0
+    # The teleport lands (the player leaves the map and is added again): it plays, once.
+    {:ok, _} = Instance.leave(zone, guid)
+    assert enter(zone, connection(), id: id, position: combat.position, character: [level: 1], health: 100_000, login: false) == guid
+    assert_action(zone, {:cinematic, ^guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector})
+    assert combat_cinematic.() == 1
+    # Any other entry (a relog, another teleport) does not play it again.
+    {:ok, _} = Instance.leave(zone, guid)
+    assert enter(zone, connection(), id: id, position: combat.position, character: [level: 1], health: 100_000) == guid
+    _ = Instance.info(zone)
+    assert combat_cinematic.() == 1
     # The client can't talk to Dorian at this step (Quest.ClientActivation): coming up to
     # him does it.
     dorian = {-167.5, -847.9, 625.6}

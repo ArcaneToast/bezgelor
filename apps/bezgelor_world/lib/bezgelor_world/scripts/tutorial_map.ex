@@ -9,7 +9,10 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   Nexus. One player per instance (the world is a `tutorial` instanced map).
 
   State: `spawned?` (the instance's extra spawns are out), `construct?` (the
-  construct was spawned).
+  construct was spawned), `pending` (guid => `{cinematic module, expires_at}`: a
+  cinematic a teleport scheduled for the arrival; the teleport's own arrival plays
+  it once and clears it, and it lapses after 30 s so a relog into
+  the instance does not replay it).
 
   Logging `[Tutorial]`; telemetry `[:bezgelor, :tutorial, :arrival | :step |
   :departure]`.
@@ -24,7 +27,7 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
   @impl true
   def on_load(ctx) do
     {world_id, _instance} = Context.zone(ctx)
-    {[], %{spec: Tutorial.spec(world_id), spawned?: false, construct?: false}}
+    {[], %{spec: Tutorial.spec(world_id), spawned?: false, construct?: false, pending: %{}}}
   end
 
   @impl true
@@ -49,7 +52,8 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
           character_id: player.character_id
         )
 
-        {actions, %{s | spawned?: true, construct?: construct?}}
+        {pending, arrived} = take_pending(s.pending, player.guid, Context.now(ctx))
+        {actions ++ arrived, %{s | spawned?: true, construct?: construct?, pending: pending}}
     end
   end
 
@@ -67,7 +71,11 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
         character_id: player.character_id
       )
 
-      actions
+      {actions, scheduled} = split_scheduled(actions)
+
+      if scheduled == [],
+        do: actions,
+        else: {actions, %{s | pending: schedule(s.pending, scheduled, Context.now(ctx))}}
     else
       _ -> :ok
     end
@@ -131,6 +139,28 @@ defmodule BezgelorWorld.Scripts.TutorialMap do
       Tutorial.guide(spec, player, units, q)
     else
       []
+    end
+  end
+
+  @pending_ms 30_000
+
+  # Cinematics the rules want played once the teleport in the same list has arrived.
+  defp split_scheduled(actions) do
+    {scheduled, rest} = Enum.split_with(actions, &match?({:cinematic_on_arrival, _, _}, &1))
+    {rest, scheduled}
+  end
+
+  defp schedule(pending, scheduled, now) do
+    Enum.reduce(scheduled, pending, fn {:cinematic_on_arrival, guid, module}, acc ->
+      Map.put(acc, guid, {module, now + @pending_ms})
+    end)
+  end
+
+  # The player is on the map: its scheduled cinematic, if still due, plays (once).
+  defp take_pending(pending, guid, now) do
+    case Map.pop(pending, guid) do
+      {{module, expires}, rest} when expires >= now -> {rest, [{:cinematic, guid, module}]}
+      {_, rest} -> {rest, []}
     end
   end
 

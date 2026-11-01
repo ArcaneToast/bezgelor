@@ -515,13 +515,13 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client = await_quest(client, navigate_1, 1)
     {client, _} = TestClient.expect(client, :server_tutorial)
     client = TestClient.send_packet(client, :client_cinematic_state, <<3, 0>>)
-    {navigate(client, zone, guid, navigate), zone, guid}
+    {navigate(client, zone, guid, navigate, creation == @novice_exile_warrior), zone, guid}
   end
 
   # Navigating Nexus: the three circles (the server completes it and starts part
   # two), the jump, the Hoverboard and Combat Projectors, the teleport to the
   # combat simulation.
-  defp navigate(client, zone, guid, {navigate_1, navigate_2}) do
+  defp navigate(client, zone, guid, {navigate_1, navigate_2}, cinematic?) do
     client =
       Enum.reduce(
         [{32.6, -854.6, -544.8}, {54.1, -854.6, -540.2}, {48.8, -851.7, -519.4}],
@@ -537,7 +537,36 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     client = move(client, {48.0, -830.3, 156.5})
     client = activate(client, unit(zone, 73_735, {48.0, -830.3, 156.5}).entity.guid)
     client = await_quest(client, navigate_2, 3)
-    follow_teleport(client, 5967)
+    follow_combat_teleport(client, 5967, cinematic?)
+  end
+
+  # The teleport to the combat simulation. The Exile's Combat Projector cinematic
+  # (ServerCinematicNotify ... ServerCinematicComplete) belongs to the arrival: it must reach the client after
+  # ServerPlayerEnteredWorld (during the loading screen the client drops it and shows
+  # the wrong place), and only once. The Dominion lane plays none.
+  defp follow_combat_teleport(client, zone_id, cinematic?) do
+    notify? = fn {op, _} -> op == :server_cinematic_complete end
+    # (what the awakening cinematic left in the inbox is not this teleport's)
+    before = Enum.count(client.inbox, notify?)
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<zone_id::little-16>>)
+    # Wait for ServerPlayerEnteredWorld and what follows it, without taking either out of the inbox.
+    client =
+      Enum.reduce_while(1..60, client, fn _, client ->
+        {client, inbox} = TestClient.collect(client, 500)
+        if Enum.any?(inbox, fn {op, _} -> op == :server_player_entered_world end), do: {:halt, client}, else: {:cont, client}
+      end)
+
+    {client, _} = TestClient.collect(client, 1_500)
+    ops = Enum.map(client.inbox, &elem(&1, 0))
+    entered = Enum.find_index(ops, &(&1 == :server_player_entered_world))
+    assert entered, "no ServerPlayerEnteredWorld: #{inspect(ops)}"
+
+    {pre, post} = Enum.split(client.inbox, entered)
+    assert Enum.count(pre, notify?) == before, "the cinematic was sent before ClientEnteredWorld"
+    assert Enum.count(post, notify?) == if(cinematic?, do: 1, else: 0)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 30_000)
+    client
   end
 
   # -- the runs ------------------------------------------------------------------------
@@ -743,6 +772,32 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
 
   defp popcount(0), do: 0
   defp popcount(n), do: Bitwise.band(n, 1) + popcount(Bitwise.bsr(n, 1))
+
+  test "Novice: the combat cinematic is not replayed on a relog", ctx do
+    {client, _zone, _guid} = wake(ctx, "Novicerl", @novice_exile_warrior, {10_513, 10_527})
+    character_id = Process.get(:npe_character_id)
+    TestClient.close(client)
+    Process.sleep(500)
+
+    client =
+      ctx.port
+      |> TestClient.connect()
+      |> TestClient.hello_realm(ctx.account.id, ctx.session_key, ctx.email)
+      |> TestClient.send_packet(:client_character_list, <<>>)
+      |> TestClient.expect(:server_character_list)
+      |> elem(0)
+      |> TestClient.skip_oracle([:server_entity_create, :server_entity_command])
+
+    select = PacketWriter.new() |> PacketWriter.write_uint64(character_id) |> PacketWriter.to_binary()
+    client = TestClient.send_packet(client, :client_character_select, select)
+    {client, _} = TestClient.expect(client, :server_player_create, 30_000)
+    {client, _} = TestClient.expect(client, :server_change_world, 30_000)
+    client = TestClient.send_packet(client, :client_entered_world, <<5967::little-16>>)
+    {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
+    {client, inbox} = TestClient.collect(client, 2_000)
+    refute Enum.any?(inbox, fn {op, _} -> op == :server_cinematic_notify end)
+    TestClient.close(client)
+  end
 
   test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
     {client, zone, guid} = wake(ctx, "Novicea", @novice_exile_warrior, {10_513, 10_527})

@@ -50,10 +50,12 @@ defmodule BezgelorWorld.TutorialTest do
     exile = Tutorial.quest_changed(spec, @exile, 10_527, 3, q)
     # The retail combat intro's player position (WorldLocation2 51615), clear of the beasts.
     assert [{:teleport, 7, %{world_id: 3460, position: {-50.53, -861.4, 307.81}}} | _] = exile
-    assert {:cinematic, 7, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector} in exile
+    # Not played in the old sub-zone (the client is loading): scheduled for the arrival.
+    assert {:cinematic_on_arrival, 7, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector} in exile
+    refute Enum.any?(exile, &match?({:cinematic, _, _}, &1))
 
     dominion = Tutorial.quest_changed(spec, @dominion, 10_532, 3, quests(%{10_532 => {3, []}}))
-    refute Enum.any?(dominion, &match?({:cinematic, _, _}, &1))
+    refute Enum.any?(dominion, &match?({:cinematic, _, _}, &1) or match?({:cinematic_on_arrival, _, _}, &1))
     assert {:quest_push, 8, 10_533} in dominion
   end
 

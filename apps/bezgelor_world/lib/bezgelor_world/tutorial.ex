@@ -271,10 +271,15 @@ defmodule BezgelorWorld.Tutorial do
 
   defp completed(spec, _f, :navigate_1, player, quests), do: barrier(spec) ++ next(spec, player, quests, :navigate_2)
 
+  # The cinematic is not played here: this list runs in the old sub-zone while the client is
+  # still loading the new one, and its packets would reach it before ClientEnteredWorld (the
+  # client then shows the wrong place, no creatures). `{:cinematic_on_arrival, player, module}`
+  # is taken out of the list by the map script (`BezgelorWorld.Scripts.TutorialMap`), which
+  # plays it once the teleport's player is on the map again.
   defp completed(spec, f, :navigate_2, player, quests) do
     cinematic =
       if f.cinematic_combat,
-        do: [{:cinematic, player.guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector}],
+        do: [{:cinematic_on_arrival, player.guid, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector}],
         else: []
 
     teleport(spec, player, f.combat_location) ++ cinematic ++ next(spec, player, quests, :meet_guide)
