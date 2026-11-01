@@ -11,6 +11,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 ### Server
 
 - An ability that an augment grants, such as Tremor for a Warrior, is added to your ability list as soon as you take that augment, and taken off it as soon as you remove the augment, without logging in again.
+- The Exile quest "Boss Xagg's Due" in Galeras can now be finished: the Dust Stalker's access panel takes your character into Boss Xagg's ship, and the exit control panel takes it back out.
 
 ## 2026-10-27: Chambers below the terrain count for their quest steps
 

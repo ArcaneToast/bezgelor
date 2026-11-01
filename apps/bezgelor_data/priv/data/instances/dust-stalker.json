@@ -1,0 +1,121 @@
+{
+ "schema": "bezgelor.instance.v2",
+ "generated_by": "hand-written for quest 4516 'Boss Xagg's Due' (Galeras), from the client tables: World 1138 Map/GalerasBanditBeachShip, WorldZone 950, WorldLocation2 12400 17584 17585 27395, Creature2 16670 16707 16733 23758, QuestObjective 6189 7633 7637 7638, TargetGroup 7627-7630",
+ "slug": "dust-stalker",
+ "name": "The Dust Stalker",
+ "kind": "micro",
+ "level": {
+  "normal_creature_level": 19
+ },
+ "world_id": 1138,
+ "world_asset": "Map/GalerasBanditBeachShip",
+ "zone_ids": [
+  950
+ ],
+ "public_event_ids": [],
+ "group_size": {
+  "max": 5,
+  "basis": "a micro instance's default (Instances.Rules); the quest is individual, the ship holds a group",
+  "provenance": "guess"
+ },
+ "lockout": {
+  "period": "none",
+  "basis": "a quest map: no lockout",
+  "provenance": "guess"
+ },
+ "entrances": [
+  {
+   "kind": "open_world_portal",
+   "label": "The Dust Stalker's Access Panel, Galeras",
+   "world_id": 51,
+   "creature_id": 16670,
+   "position": [
+    5544.455,
+    -980.187,
+    -3105.079
+   ],
+   "dialog": false,
+   "basis": "Creature2 16670 \"Q4516 - Bandit Ship - The Dust Stalker's Access Panel\" (activate spell 1817, no InstancePortal row), object spawn at (5544, -980, -3105) in the NexusForever world database, beside WorldLocation2 27395, the marker of QuestObjective 7633 'Enter the Dust Stalker' (TargetGroup 7627 holds only 16670). The click takes the player into the ship: the client's data has no link from the panel to the map, the quest text is the evidence",
+   "provenance": "derived"
+  },
+  {
+   "kind": "start",
+   "label": "Dust Stalker, entry",
+   "position": [
+    0.242,
+    0.083,
+    9.787
+   ],
+   "yaw": 157.63,
+   "world_location_id": 12400,
+   "basis": "WorldZone 950's exit location WorldLocation2 12400 (radius 5.7, world 1138), facing from its quaternion",
+   "provenance": "derived"
+  },
+  {
+   "kind": "exit_portal",
+   "label": "The Dust Stalker's exit control panel",
+   "world_id": 1138,
+   "creature_id": 23758,
+   "position": [
+    2.742,
+    0.083,
+    9.787
+   ],
+   "dialog": false,
+   "basis": "Creature2 23758 \"Q4516 - Exit Control Panel - The Dust Stalker's Access Panel\" (activate spell 1817), the unit of QuestObjective 7638 'Get out of the ship before it explodes' (TargetGroup 7630) whose marker is WorldLocation2 12400, the entry; the click takes the player out, to where they came in. Placed 2.5 units beside the entry (guess)",
+   "provenance": "guess"
+  }
+ ],
+ "spawns": [
+  {
+   "id": "xagg",
+   "label": "Boss Xagg",
+   "creature_id": 16707,
+   "position": [
+    -0.051,
+    6.28,
+    243.28
+   ],
+   "yaw": 180,
+   "role": "quest_target",
+   "display_info": 24369,
+   "level": 19,
+   "basis": "Creature2 16707 'Galeras - 3 - Q4516 - Quest Target - Boss Xagg', QuestObjective 6189 'Kill Boss Xagg inside his ship', whose marker is WorldLocation2 17584 (world 1138, zone 950); no spawn in the NexusForever world database",
+   "provenance": "derived"
+  },
+  {
+   "id": "bridge-controls",
+   "label": "The Dust Stalker's Bridge Controls",
+   "creature_id": 16733,
+   "entity_type": 32,
+   "position": [
+    -0.085,
+    8.692,
+    258.957
+   ],
+   "yaw": 180,
+   "role": "quest_object",
+   "display_info": 24632,
+   "level": 1,
+   "basis": "Creature2 16733 \"Q4516 - Ship Control Panel\" (activate spell 63240), QuestObjective 7637 'Use the Bridge Controls to set the Dust Stalker to self-destruct', whose marker is WorldLocation2 17585 (world 1138, zone 950); no spawn in the NexusForever world database",
+   "provenance": "derived"
+  },
+  {
+   "id": "exit-panel",
+   "label": "The Dust Stalker's exit control panel",
+   "creature_id": 23758,
+   "position": [
+    2.742,
+    0.083,
+    9.787
+   ],
+   "yaw": 157.63,
+   "role": "quest_object",
+   "display_info": 23952,
+   "level": 1,
+   "basis": "the exit portal entrance above (Creature2 23758, QuestObjective 7638)",
+   "provenance": "guess"
+  }
+ ],
+ "encounters": []
+}

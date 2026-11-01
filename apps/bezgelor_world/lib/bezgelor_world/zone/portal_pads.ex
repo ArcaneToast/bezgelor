@@ -120,14 +120,34 @@ defmodule BezgelorWorld.Zone.PortalPads do
 
   @doc """
   Does the client offer a click for Creature2 `creature_id`: its InstancePortal row is of type
-  1 or 3 (see the moduledoc). Such a unit is used by clicking it, not by walking into it.
+  1 or 3 (see the moduledoc), or it is a quest object with an activate spell that the instance
+  data names as a door (`quest_door?/1`). Such a unit is used by clicking it, not by walking
+  into it.
   """
   @spec clickable_portal?(non_neg_integer()) :: boolean()
   def clickable_portal?(creature_id) do
     case Store.get_creature_full(creature_id) do
-      {:ok, creature} -> clickable?(Map.get(creature, :instancePortalId) || 0)
-      _ -> false
+      {:ok, creature} ->
+        clickable?(Map.get(creature, :instancePortalId) || 0) or
+          quest_door?(creature_id, creature)
+
+      _ ->
+        false
     end
+  end
+
+  # A quest object that is a door into or out of an instanced map: an object with an activate
+  # spell (the instant 1817 of "The Dust Stalker's Access Panel", 16670) and no InstancePortal
+  # row, which the instance data lists as an entrance (`open_world_portal`) or exit
+  # (`exit_portal`). The press of the activate spell is the click; the spell succeeding takes the
+  # player through (`activated/6`), as it does for a portal with a row. Designed
+  # (docs/design/designed-values.md, "Instanced maps"): the client's data has no link from such an
+  # object to its map, the quest text and markers are the evidence.
+  defp quest_door?(creature_id, creature) do
+    (Map.get(creature, :instancePortalId) || 0) == 0 and
+      Map.get(creature, :CreationTypeEnum) != @instance_portal and
+      not no_activate_spell?(creature) and
+      Map.has_key?(BezgelorData.Instances.portals(), creature_id)
   end
 
   defp clickable?(0), do: false

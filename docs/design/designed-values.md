@@ -2803,6 +2803,37 @@ and why.
   marker, and the handful of givers, receivers and targets left `unplaced`
   above. Status: designed values, tasks tracked in the coverage audit.
 
+## The Dust Stalker (quest 4516, "Boss Xagg's Due")
+
+The Exile quest "Boss Xagg's Due" (Galeras, level 14 to 18) sends the player
+into the interior of Boss Xagg's ship: World 1138 (`Map/GalerasBanditBeachShip`,
+WorldZone 950). The client tables give the quest, its objectives and their
+markers inside the map (WorldLocation2 12400 the entry, 17584 where Boss Xagg
+stands, 17585 the bridge controls), the four Creature2 rows and the entry panel's
+place in Galeras; they give no link from the panel to the map, no spawn inside
+it and no geometry. `apps/bezgelor_data/priv/data/instances/dust-stalker.json`
+is the instance (kind micro), `BezgelorWorld.Scripts.DustStalker` its script.
+
+- **Clicking "The Dust Stalker's Access Panel" (16670) takes the player into the
+  ship; clicking the exit control panel (23758) takes the player out, to where
+  they came in.** Basis: the panel is the only unit of the objective 7633's
+  TargetGroup (7627) and has an activate spell (the instant 1817) but no
+  InstancePortal row; the exit panel is the unit of the objective 7638 "Get out
+  of the ship before it explodes", whose marker is the entry. A quest object
+  with an activate spell that the instance data lists as an entrance or exit is
+  a door that is clicked (`Zone.PortalPads.clickable_portal?/1`). Status:
+  designed (the destination and the exit are read from the quest text).
+- **Arriving counts as entering WorldZone 950.** Basis: the map has no zone file
+  the server could work the zone out from, as with the Combat Training Room.
+  Status: designed.
+- **Boss Xagg (16707) stands at marker 17584, the bridge controls (16733) at
+  17585, the exit panel 2.5 units beside the arrival.** Basis: the objectives'
+  own markers; the exit panel's offset is a guess. No respawn inside the
+  instance. Status: derived (Xagg, controls) / guess (exit panel).
+- **Not modelled:** the ship's self-destruct countdown after the controls are
+  used. Nothing in the client tables gives its length or its effect; the quest
+  is completed by the three objectives alone. Status: not done.
+
 ## Combat Training Room (#103)
 
 The four level 6 "Support Training" quests (Healing 10043/10072, Tanking
