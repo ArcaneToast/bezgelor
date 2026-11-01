@@ -151,7 +151,7 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     for id <- [70_967, 70_975, 71_386], do: refute(id in placed)
   end
 
-  test "level 1-15 givers, receivers and targets the captures lack get the client's own location (#308)" do
+  test "level 1-20 givers, receivers and targets the captures lack get the client's own location (#308)" do
     # Receiver locations (Quest2 WorldLocation2IdReceiver). Creature 71089 is captured a
     # metre off WorldLocation2 50325, so the receiver 71088 offsets onto the ring around it.
     assert [%{world_id: 426, position: [x, _y, z]}] =
@@ -192,6 +192,11 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert 52_611 in DesignedSpawns.creature_ids(51)
     assert 33_803 in DesignedSpawns.creature_ids(1634)
     assert 32_560 in DesignedSpawns.creature_ids(22)
+  end
+
+  test "the Galeras quests of level 16-20 get their creatures (4929, 4907, 4508, 4732, 7348)" do
+    ids = DesignedSpawns.creature_ids(51)
+    for id <- [19_123, 18_489, 16_595, 17_355, 19_134], do: assert(id in ids, "creature #{id}")
   end
 
   test "a giver stands in the zone its quest's accept prerequisite names (Levian Bay 10088-10090: Trinix 71137 at WorldLocation2 50341)" do

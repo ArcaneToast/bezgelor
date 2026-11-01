@@ -2523,7 +2523,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 ## Designed spawns (#102)
 
 Quest creatures that the NexusForever world data (retail captures) doesn't
-have: the level 1-15 quests of the Exile start and levelling worlds (Northern
+have: the level 1-20 quests (raised from 15 on 2026-10-31: the Exile band 15-20 quests in Galeras, e.g. 4929, 4907, 4508, 4732, 7348, had no spawn for their creatures) of the Exile start and levelling worlds (Northern
 Wilds 426, Everstar Grove 990, Alizar 51) and the Dominion ones (Levian Bay
 1387, Crimson Isle 870, the Eastern continent 22; each world takes the quests
 of its own faction and of both), plus the few creatures of in-scope quests that

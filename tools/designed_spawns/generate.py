@@ -74,7 +74,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 # (870) and the Eastern continent (22).
 FACTION_ENUM_OF_WORLD = {426: (0, 2), 990: (0, 2), 51: (0, 2), 1387: (1, 2), 870: (1, 2), 22: (1, 2)}
 WORLDS = list(FACTION_ENUM_OF_WORLD)
-MAX_LEVEL = 15
+MAX_LEVEL = 20
 # The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
 LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria'}
 # The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
