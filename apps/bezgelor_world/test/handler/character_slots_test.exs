@@ -17,4 +17,16 @@ defmodule BezgelorWorld.Handler.CharacterSlotsTest do
   test "a free account has the base 2" do
     assert CharacterListHandler.character_slots(false) == 2
   end
+
+  test "a Signature account holds the entitlements of the two gated race and class combinations" do
+    assert CharacterListHandler.combination_entitlements(true) == %{61 => 1, 62 => 1}
+
+    for id <- [61, 62] do
+      assert {:ok, %{maxCount: 1}} = BezgelorData.Store.get_entitlement(id)
+    end
+  end
+
+  test "a free account holds none of them" do
+    assert CharacterListHandler.combination_entitlements(false) == %{}
+  end
 end

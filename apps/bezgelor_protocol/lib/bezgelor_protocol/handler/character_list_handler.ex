@@ -46,6 +46,18 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   # Entitlement 12's maxCount when the client table is not loaded
   @default_slot_entitlement_max 12
   @slot_entitlement 12
+  # Entitlement.tbl ids the creation screen requires for two race and class combinations
+  # (CharacterCreation.tbl entitlementIdRequired: Chua Warrior 61, Aurin Engineer 62). Without
+  # the entitlement the client shows the yellow 'must be purchased first' banner on the class.
+  @combination_entitlements [61, 62]
+
+  @doc """
+  The entitlements a Signature account holds beyond its slots: the race and class combinations
+  that the creation screen otherwise offers only for purchase. A free account holds none.
+  """
+  @spec combination_entitlements(boolean()) :: %{non_neg_integer() => pos_integer()}
+  def combination_entitlements(true), do: Map.new(@combination_entitlements, &{&1, 1})
+  def combination_entitlements(false), do: %{}
 
   @doc """
   The total character slots of an account. The client's character select shows
@@ -124,6 +136,11 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
           # EconomyParticipation (15): the commodity exchange, auction house and CREDD refuse a
           # guest account without it (Lua `MarketplaceCommodity`); every account here is a full one.
           |> Map.put_new(15, 1)
+          |> then(fn ents ->
+            Enum.reduce(combination_entitlements(has_signature), ents, fn {id, n}, acc ->
+              Map.put_new(acc, id, n)
+            end)
+          end)
           |> Enum.sort()
           |> Enum.map(fn {id, count} -> %ServerAccountEntitlements.Entitlement{type: id, count: count} end)
       }
