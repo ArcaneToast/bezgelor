@@ -55,6 +55,18 @@ defmodule BezgelorAuth.Sts.LoginIntegrationTest do
       StsClient.close(c)
     end
 
+    # vm1 2026-11-01: a second login on a connection that already completed one.
+    test "a second login on an authenticated connection completes", %{port: port, email: email} do
+      {c, 200, _} = login_to_finish(port, email)
+      {c, 200, _} = StsClient.request(c, "/Sts/Ping", "<Ping/>")
+      {c, 200, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      {c, 200, _} = StsClient.srp_login(c, email, @password)
+      {c, 200, finish} = StsClient.request(c, "/Auth/LoginFinish", @empty)
+      assert finish =~ "<AccessMask>1</AccessMask>"
+      {_c, 200, token} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      assert token =~ "<Token>"
+    end
+
     test "a wrong password is refused with 3002", %{port: port, email: email} do
       c = StsClient.connect(port)
       {_c, 401, body} = StsClient.srp_login(c, email, "wrong")

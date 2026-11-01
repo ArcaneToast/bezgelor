@@ -95,9 +95,16 @@ defmodule BezgelorAuth.Sts.Connection do
 
         Logger.info("[STS] #{packet.uri} processed in #{Float.round(elapsed_ms, 2)}ms (#{state.client_addr})")
 
-        # Encrypt response if encryption is enabled (but NOT for the KeyData response itself)
+        # Encrypt the response whenever a cipher is already running. The one
+        # exception is the FIRST KeyData reply (it is what arms the cipher, so
+        # nothing is running yet). A restarted login on a connection that already
+        # completed one is different: the client still decrypts with the old
+        # stream until it has read the new KeyData reply, so that reply must go
+        # out under the old cipher too, and only then is the new key armed.
+        # Sending it in plaintext made the client drop the connection ("login
+        # service not available") and reconnect.
         {response_to_send, new_session} =
-          if response && Session.encryption_enabled?(new_session) && !init_encryption do
+          if response && Session.encryption_enabled?(new_session) do
             Session.encrypt(new_session, response)
           else
             {response, new_session}
