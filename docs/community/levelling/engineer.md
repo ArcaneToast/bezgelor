@@ -100,6 +100,15 @@ Totals across 4 runs of the current bot.
 | 2026-10-14 | older bot | ace437ff | Dominion | mechari | strict | 2 h | stopped at level 12 | 12 | 61 | 117 | 51 | [report](../test-reports/day-one-engineer-strict-2026-10-14-dominion-mechari-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | stopped at level 14 | 14 | 248 | 159 | 57 | [report](../test-reports/day-one-engineer-strict-2026-10-13-waveb-strict-2h.md) |
 
+## Segment runs
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (15) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Engineer | Exile | 15-20 reached | 15 | missing 3-15 |
+| Engineer | Dominion | 15-20 reached | 15 | missing 3-15 |
+
 ## Records
 
 * **Best time to 15:** Engineer (Dominion) on 2026-10-28, in 6 h 15 min. [report](../test-reports/day-one-engineer-strict-2026-10-28-dominion-human-8h-bot14.md)

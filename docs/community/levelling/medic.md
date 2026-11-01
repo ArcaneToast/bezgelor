@@ -115,6 +115,15 @@ Totals across 4 runs of the current bot.
 | 2026-10-14 | older bot | 11203e63 | Exile | human | strict | 2 h | stopped at level 14 | 14 | 25 | 158 | 58 | [report](../test-reports/day-one-medic-strict-2026-10-14-exile-rerun-2h-main.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 39 min | 15 | 54 | 161 | 59 | [report](../test-reports/day-one-medic-strict-2026-10-13-waveb-strict-2h.md) |
 
+## Segment runs
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (15) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Medic | Exile | 15-20 reached | 15 | missing 3-15 |
+| Medic | Dominion | 15-20 reached | 15 | missing 3-15 |
+
 ## Records
 
 * **Best time to 15:** Medic (Dominion) on 2026-10-27, in 5 h 17 min. [report](../test-reports/day-one-medic-strict-2026-10-27-dominion-mechari-8h-bot14.md)

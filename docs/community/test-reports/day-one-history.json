@@ -4194,6 +4194,336 @@
       "blockers": 0,
       "issues": [],
       "report": "day-one-spellslinger-strict-2026-10-28-dominion-human-2h-bot14.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "warrior",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 8823.5,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 6,
+      "quests_completed": 44,
+      "quests_attempted": 45,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 2,
+      "issues": [
+        102
+      ],
+      "report": "day-one-warrior-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "spellslinger",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 11628.1,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 14,
+      "quests_completed": 45,
+      "quests_attempted": 45,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 3,
+      "issues": [
+        102
+      ],
+      "report": "day-one-spellslinger-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "esper",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 10551.2,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 7,
+      "quests_completed": 46,
+      "quests_attempted": 47,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 5,
+      "issues": [
+        102
+      ],
+      "report": "day-one-esper-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "medic",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 7818.9,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 2,
+      "quests_completed": 45,
+      "quests_attempted": 47,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 6,
+      "issues": [
+        102
+      ],
+      "report": "day-one-medic-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "stalker",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 7936.8,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 4,
+      "quests_completed": 46,
+      "quests_attempted": 46,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 5,
+      "issues": [
+        102
+      ],
+      "report": "day-one-stalker-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "engineer",
+      "faction": "Exile",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 8135.2,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 4,
+      "quests_completed": 45,
+      "quests_attempted": 45,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 5,
+      "issues": [
+        102
+      ],
+      "report": "day-one-engineer-strict-2026-11-01-exile-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "warrior",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 14015.9,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 13,
+      "quests_completed": 74,
+      "quests_attempted": 76,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 3,
+      "issues": [
+        102
+      ],
+      "report": "day-one-warrior-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "esper",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 13635.9,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 3,
+      "quests_completed": 74,
+      "quests_attempted": 76,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 6,
+      "issues": [
+        102
+      ],
+      "report": "day-one-esper-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "medic",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 11302.4,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 2,
+      "quests_completed": 74,
+      "quests_attempted": 76,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 6,
+      "issues": [
+        102
+      ],
+      "report": "day-one-medic-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "stalker",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 11349.6,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 13,
+      "quests_completed": 74,
+      "quests_attempted": 75,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 4,
+      "issues": [],
+      "report": "day-one-stalker-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "engineer",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 12466.5,
+      "result": "reached_target",
+      "final_level": 20,
+      "deaths": 11,
+      "quests_completed": 75,
+      "quests_attempted": 75,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 4,
+      "issues": [],
+      "report": "day-one-engineer-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "022d92f2",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 14460.5,
+      "result": "stopped",
+      "final_level": 19,
+      "deaths": 39,
+      "quests_completed": 54,
+      "quests_attempted": 56,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 1,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
+    },
+    {
+      "date": "2026-11-01",
+      "commit": "175facc7",
+      "class": "spellslinger",
+      "faction": "Dominion",
+      "race": "human",
+      "mode": "strict",
+      "start": "veteran",
+      "target_level": 20,
+      "time_budget_s": 14400,
+      "runtime_s": 14460.5,
+      "result": "stopped",
+      "final_level": 19,
+      "deaths": 21,
+      "quests_completed": 58,
+      "quests_attempted": 60,
+      "segment": {
+        "from": 15,
+        "to": 20
+      },
+      "blockers": 1,
+      "issues": [],
+      "report": "day-one-spellslinger-strict-2026-11-01-dominion-human-seg15-20-4h-bot15.json"
     }
   ]
 }

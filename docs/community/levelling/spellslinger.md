@@ -109,11 +109,12 @@ Totals across 5 runs of the current bot.
 
 ## Segment runs
 
-A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (14) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (15) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
 
 | Class | Faction | Segments | Bot revision | Verdict |
 |---|---|---|---:|---|
-| Spellslinger | Exile | 3-6 reached, 6-9 reached, 9-12 reached, 12-15 reached | 14 | assembled 3->15 from 4 segments |
+| Spellslinger | Exile | 3-6 reached on bot revision 14, 6-9 reached on bot revision 14, 9-12 reached on bot revision 14, 12-15 reached on bot revision 14, 15-20 reached | 15 | missing 3-15 |
+| Spellslinger | Dominion | 15-20 stopped short | 15 | missing 3-15 |
 
 ## Records
 

@@ -109,6 +109,15 @@ Totals across 4 runs of the current bot.
 | 2026-10-14 | older bot | 194fb8c8 | Dominion | draken | strict | 50 min | stopped at level 8 | 8 | 17 | 59 | 22 | [report](../test-reports/day-one-stalker-strict-2026-10-14-dominion-draken-50min.md) |
 | 2026-10-13 | older bot | 316a4a4d | Exile | human | strict | 2 h | reached 15 in 1 h 52 min | 15 | 168 | 158 | 60 | [report](../test-reports/day-one-stalker-strict-2026-10-13-waveb-strict-2h.md) |
 
+## Segment runs
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (15) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Stalker | Exile | 15-20 reached | 15 | missing 3-15 |
+| Stalker | Dominion | 15-20 reached | 15 | missing 3-15 |
+
 ## Records
 
 * **Best time to 15:** Stalker (Exile) on 2026-10-27, in 5 h 42 min. [report](../test-reports/day-one-stalker-strict-2026-10-27-exile-human-8h-bot14.md)

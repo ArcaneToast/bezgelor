@@ -124,6 +124,15 @@ Totals across 4 runs of the current bot.
 | 2026-10-11 | older bot | fa3f1d9 | Exile | human | strict | 25 min | stopped at level 5 | 5 | 0 | 23 | 13 | [report](../test-reports/day-one-warrior-strict-2026-10-11.md) |
 | 2026-10-11 | older bot | 41297cb | Exile | human | fast | 25 min | stopped at level 7 | 7 | 0 | 30 | 31 | [report](../test-reports/day-one-warrior-fast-2026-10-11.md) |
 
+## Segment runs
+
+A lane run as segments is proven from level 3 to 15 when each contiguous segment covering that range has a run on the current bot revision (15) that reached its end level; the newest such run of a segment is used. Each segment was run by a character raised to its start level by a test command. An assembled lane counts with the lanes that can level and the lanes with a confirming run.
+
+| Class | Faction | Segments | Bot revision | Verdict |
+|---|---|---|---:|---|
+| Warrior | Exile | 15-20 reached | 15 | missing 3-15 |
+| Warrior | Dominion | 15-20 reached | 15 | missing 3-15 |
+
 ## Records
 
 * **Best time to 15:** Warrior (Dominion) on 2026-10-27, in 6 h 19 min. [report](../test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md)
