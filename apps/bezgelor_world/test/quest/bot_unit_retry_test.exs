@@ -237,4 +237,16 @@ defmodule BezgelorWorld.DayOne.ChaseTest do
     {_, _, z} = Bot.chase_step({0.0, 0.0, 0.0}, {0.0, 0.0, 10.0}, 2.5, 12.0)
     assert_in_delta z, 7.5, 1.0e-9
   end
+
+  test "a bot standing inside a creature steps back to the stand distance, on its own side" do
+    assert Bot.back_off_point({0.1, 5.0, 0.0}, {0.0, 5.0, 0.0}, 2.5, 2.0) == {2.5, 5.0, 0.0}
+    {x, _, z} = Bot.back_off_point({0.0, 0.0, -1.0}, {0.0, 0.0, 0.0}, 2.5, 2.0)
+    assert_in_delta x, 0.0, 1.0e-9
+    assert_in_delta z, -2.5, 1.0e-9
+    # exactly on it: any side will do
+    assert Bot.back_off_point({3.0, 1.0, 4.0}, {3.0, 1.0, 4.0}, 2.5, 2.0) == {5.5, 1.0, 4.0}
+    # at the stand distance, or beside it: it stays
+    assert Bot.back_off_point({0.0, 0.0, 2.5}, {0.0, 0.0, 0.0}, 2.5, 2.0) == nil
+    assert Bot.back_off_point({0.0, 0.0, 2.0}, {0.0, 0.0, 0.0}, 2.5, 2.0) == nil
+  end
 end

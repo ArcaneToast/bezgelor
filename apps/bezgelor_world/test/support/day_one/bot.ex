@@ -4172,6 +4172,9 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp fight_alive(s, c, until) do
     {s, c} = if v2?(s), do: prepare_fight(s, c), else: {s, c}
     guid = c.entity.guid
+    # Where the target stands now: it may have run to meet the bot since the caller looked, and a walk
+    # to a stale place ends inside it (a cone's dead zone, `@too_close_m`).
+    c = creature(s, guid) || c
     s = approach(s, c)
     s = send_msg(s, :client_entity_select, Wire.entity_select(guid))
     started = now_ms()
@@ -4186,6 +4189,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     Process.put(:day_one_fight_seen, %{guid: guid, immune: false, cast: false})
     Process.put(:day_one_fight_presses, 0)
     Process.put(:day_one_fight_chases, 0)
+    Process.put(:day_one_fight_backoffs, 0)
     Process.delete(:day_one_chase_obs)
     Process.delete(:day_one_press)
     s = trace(s, fight_edge_line("fight start", s, c0))
@@ -4545,6 +4549,8 @@ defmodule BezgelorWorld.DayOne.Bot do
             do: chase(s, guid, target, stand),
             else: s
 
+        s = back_off(s, target, stand)
+
         # The walk takes seconds, and a patrolling target keeps moving meanwhile: the press is judged
         # on where it stands now, not where the walk began (Site 14 Augmentor 21534, 4987: a target
         # 105 m off at its fight's start, pressed at from where it had walked away).
@@ -4564,6 +4570,44 @@ defmodule BezgelorWorld.DayOne.Bot do
           {s, _} = pump(s, 250)
           fight_loop(s, guid, deadline, n + 1, until)
         end
+    end
+  end
+
+  # A telegraphed cone starts `param00` (about 3 m) out from the caster, less half the caster's radius, and
+  # takes nothing nearer (`BezgelorCore.Telegraph`, ported as the client draws it; a rectangle takes the
+  # unit at the caster's feet). A player can stand inside a creature (units do not collide), and then the
+  # cones miss it while the rectangles hit: Biting Boulders (quest 3904, objective 8973) died at a tenth
+  # of the damage rate to a bot standing 0.1 m from them (a walk to the place the creature had left, as
+  # it ran to meet the bot). A player steps back; so does the bot, at most @max_backoffs times a fight
+  # (a melee creature follows, and the fight must not become a chase).
+  @too_close_m 2.0
+  @max_backoffs 3
+
+  defp back_off(s, target, stand) do
+    n = Process.get(:day_one_fight_backoffs, 0)
+    to = back_off_point(s.position, target, min(stand, 2.5), @too_close_m)
+
+    if n < @max_backoffs and to != nil do
+      Process.put(:day_one_fight_backoffs, n + 1)
+      s = trace(s, "fight back off #{n + 1}: #{round1(Knowledge.distance(s.position, target))} m from the target")
+      move_to(s, to, target)
+    else
+      s
+    end
+  end
+
+  @doc false
+  # The point `stand` m from `target` on the side `from` is on (the +x side when it is on the target),
+  # when `from` is nearer than `too_close` m; else nil. Horizontal, at `from`'s height.
+  def back_off_point({fx, fy, fz}, {tx, _ty, tz}, stand, too_close) do
+    dx = fx - tx
+    dz = fz - tz
+    d = :math.sqrt(dx * dx + dz * dz)
+
+    cond do
+      d >= too_close -> nil
+      d < 0.01 -> {tx + stand, fy, tz}
+      true -> {tx + dx / d * stand, fy, tz + dz / d * stand}
     end
   end
 
