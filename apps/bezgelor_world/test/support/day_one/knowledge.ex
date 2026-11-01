@@ -959,9 +959,27 @@ defmodule BezgelorWorld.DayOne.Knowledge do
 
     case Enum.min_by(points, fn {p, _} -> distance(p, position) end, fn -> nil end) do
       {p, area} -> if distance(p, position) <= 300, do: area
+      nil -> marker_area(world_id, position)
+    end
+  end
+
+  # An instanced map has no capture spawns with an area (the Blue Sparrow of world 1232 holds designed
+  # spawns only): the WorldZone of the nearest WorldLocation2 marker of the world within 300 units.
+  defp marker_area(world_id, {_, _, _} = position) do
+    points =
+      cached({:marker_areas, world_id}, fn ->
+        for l <- BezgelorData.Store.get_world_locations_for_world(world_id),
+            is_integer(l.worldZoneId) and l.worldZoneId > 0,
+            do: {{l.position0, l.position1, l.position2}, l.worldZoneId}
+      end)
+
+    case Enum.min_by(points, fn {p, _} -> distance(p, position) end, fn -> nil end) do
+      {p, area} -> if distance(p, position) <= 300, do: area
       nil -> nil
     end
   end
+
+  defp marker_area(_world_id, _position), do: nil
 
   @doc """
   Content readiness, from the tables and spawn lists alone: for each quest

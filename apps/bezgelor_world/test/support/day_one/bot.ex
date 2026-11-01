@@ -71,7 +71,8 @@ defmodule BezgelorWorld.DayOne.Bot do
   # waits out a death or picks its next target: the bot had pressed a cannon of "Shellshock!" (3487)
   # from where it died, out of the world, until the objective's budget ran out.
   # 15: after a world change it finished, the bot reports the WorldZone it arrived in (ClientZoneChange),
-  # as the client does: the click on the Blue Sparrow transport (5346) took it into world 1232 and the
+  # as the client does (the zone of an instanced map from its WorldLocation2 markers,
+  # Knowledge.area_at/2): the click on the Blue Sparrow transport (5346) took it into world 1232 and the
   # EnterZone objective never moved.
   @revision 15
 
