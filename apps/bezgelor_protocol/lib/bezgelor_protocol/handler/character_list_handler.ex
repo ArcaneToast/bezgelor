@@ -41,6 +41,30 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
   require Logger
 
+  # RewardProperty CharacterSlots: the base every account has (RewardPropertyPremiumModifier row 117)
+  @base_slots 2
+  # Entitlement 12's maxCount when the client table is not loaded
+  @default_slot_entitlement_max 12
+  @slot_entitlement 12
+
+  @doc """
+  The total character slots of an account. The client's character select shows
+  'Unlock additional character slots' while the most the tier can reach
+  (the base 2 plus the BaseCharacterSlots entitlement's maxCount, `Entitlement.tbl`
+  id 12) is above the account's slots (CharacterSelect.lua `bCanGetNewSlot`), so a
+  Signature account gets that maximum and the button goes away.
+  """
+  @spec character_slots(boolean()) :: pos_integer()
+  def character_slots(true), do: @base_slots + slot_entitlement_max()
+  def character_slots(false), do: @base_slots
+
+  defp slot_entitlement_max do
+    case BezgelorData.Store.get_entitlement(@slot_entitlement) do
+      {:ok, %{maxCount: max}} when is_integer(max) and max > 0 -> max
+      _ -> @default_slot_entitlement_max
+    end
+  end
+
   @impl true
   def handle(payload, state) do
     reader = PacketReader.new(payload)
@@ -75,8 +99,8 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       has_signature = Authorization.has_permission?(account_id, "account.signature")
       account_tier = if has_signature, do: 1, else: 0
 
-      # Signature tier gets 12 slots, free tier gets 2
-      total_slots = if has_signature, do: 12, else: 2
+      # Signature gets every slot the client can show (character_slots/1); free gets 2
+      total_slots = character_slots(has_signature)
       remaining_slots = max(0, total_slots - length(characters))
 
       # Build all the pre-character-list packets
@@ -87,7 +111,7 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
       # EntitlementType.BaseCharacterSlots = 12
       # Client adds entitlement value to base 2 slots, so send (total - 2)
-      entitlement_slots = max(0, total_slots - 2)
+      entitlement_slots = max(0, total_slots - @base_slots)
 
       # The account's stored entitlements (BezgelorDb.Entitlements) with the
       # character slots the tier gives (a stored count of its own wins).
