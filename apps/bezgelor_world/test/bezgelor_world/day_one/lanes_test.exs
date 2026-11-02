@@ -43,6 +43,38 @@ defmodule BezgelorWorld.DayOne.LanesTest do
       assert {:error, _} = Lanes.parse("exile/spellslinger/human/strict/6-9/51:1,2:6", "strict")
     end
 
+    test "an entry may end with path=NAME (or a number); without it there is no :path" do
+      text =
+        "exile/medic/human/strict/path=settler, dominion/medic/chua/path=2, exile/medic/human/fast/path=explorer, exile/medic/aurin/path=soldier"
+
+      assert {:ok, [a, b, c, d]} = Lanes.parse(text, "strict")
+      assert a == Map.put(lane("exile", "medic", "human"), :path, 1)
+      assert b == Map.put(lane("dominion", "medic", "chua"), :path, 2)
+      assert c.path == 3 and c.mode == "fast"
+      assert d.path == 0
+      assert {:ok, [plain]} = Lanes.parse("exile/medic/human", "strict")
+      refute Map.has_key?(plain, :path)
+    end
+
+    test "a segment entry takes a path too" do
+      text = "exile/medic/human/strict/15-22/51:1.5,2.5,3.5:15/path=scientist"
+      assert {:ok, [l]} = Lanes.parse(text, "strict")
+      assert l.path == 2 and l.target == 22 and l.start_at == {51, {1.5, 2.5, 3.5}, 15}
+      assert Lanes.name(l) == "exile-human-medic-strict-scientist-15-22"
+    end
+
+    test "a bad path is an error" do
+      assert {:error, msg} = Lanes.parse("exile/medic/human/strict/path=druid", "strict")
+      assert msg =~ "bad DAY_ONE_LANES entry"
+      assert {:error, _} = Lanes.parse("exile/medic/human/path=4", "strict")
+      assert {:error, _} = Lanes.parse("exile/medic/path=settler", "strict")
+    end
+
+    test "name/1 adds the path unless it is Soldier" do
+      assert Lanes.name(Map.put(lane("exile", "medic", "human"), :path, 1)) == "exile-human-medic-strict-settler"
+      assert Lanes.name(Map.put(lane("exile", "medic", "human"), :path, 0)) == "exile-human-medic-strict"
+    end
+
     test "name/1 is faction-race-class-mode" do
       assert Lanes.name(lane("exile", "warrior", "human")) == "exile-human-warrior-strict"
     end

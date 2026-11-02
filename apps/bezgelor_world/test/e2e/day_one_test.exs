@@ -19,6 +19,8 @@ defmodule BezgelorWorld.E2E.DayOneTest do
     * `DAY_ONE_MODES` - comma list of `strict` (no GM shortcuts but
       `!teleport`) and `fast` (GM experience when content runs out); default `fast`
     * `DAY_ONE_FACTION` - `exile` (default) or `dominion`
+    * `DAY_ONE_PATH` - the character path of the sequential lanes: `soldier` (default), `settler`, `scientist`,
+      `explorer` (or 0..3); a `DAY_ONE_LANES` entry takes its own with a last field `path=settler`
     * `DAY_ONE_RACE` - `human` (default: Human/Cassian), `granok`, `aurin`, `mordesh`,
       `draken`, `mechari` or `chua`; the race decides the Veteran starting zone
       (Exile Human/Granok Northern Wilds, Aurin/Mordesh Everstar Grove; Dominion Cassian/Mechari
@@ -221,8 +223,9 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       if parallel? do
         parallel_lanes(modes)
       else
-        for class_name <- classes, mode <- modes,
-            do: %{class_name: class_name, mode: mode, faction_name: faction_name, race_name: race_name}
+        for class_name <- classes,
+            mode <- modes,
+            do: Map.merge(%{class_name: class_name, mode: mode, faction_name: faction_name, race_name: race_name}, sequential_path())
       end
 
     # Report and progress files: the sequential names are unchanged; a parallel lane adds its faction and race.
@@ -269,7 +272,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
         faction: faction,
         faction_name: if(faction == 167, do: "Exile", else: "Dominion"),
         start: start,
-        path: 0,
+        path: lane[:path] || 0,
         mode: Map.fetch!(%{"strict" => :strict, "fast" => :fast}, mode),
         target_level: lane[:target] || target,
         time_budget_s: budget,
@@ -369,7 +372,21 @@ defmodule BezgelorWorld.E2E.DayOneTest do
 
   defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
 
-  # DAY_ONE_LANES=faction/class/race[/mode],... with DAY_ONE_PARALLEL=1: one bot per lane.
+  # DAY_ONE_PATH (soldier, settler, scientist, explorer or 0..3): the character path of the sequential lanes.
+  defp sequential_path do
+    case System.get_env("DAY_ONE_PATH") do
+      nil ->
+        %{}
+
+      text ->
+        case Lanes.parse_path(text) do
+          {:ok, n} -> %{path: n}
+          :error -> raise ArgumentError, "DAY_ONE_PATH must be soldier, settler, scientist, explorer or 0..3"
+        end
+    end
+  end
+
+  # DAY_ONE_LANES=faction/class/race[/mode][/path=NAME],... with DAY_ONE_PARALLEL=1: one bot per lane.
   defp parallel_lanes(modes) do
     case Lanes.parse(System.get_env("DAY_ONE_LANES"), hd(modes)) do
       {:ok, lanes} -> lanes

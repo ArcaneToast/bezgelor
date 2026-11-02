@@ -16,6 +16,30 @@ defmodule BezgelorWorld.DayOne.Lanes do
 
   alias BezgelorWorld.DayOne.Report
 
+  @paths %{"soldier" => 0, "settler" => 1, "scientist" => 2, "explorer" => 3}
+
+  @doc """
+  The character path of a name (`soldier`, `settler`, `scientist`, `explorer`) or number (`0`..`3`) as
+  `{:ok, 0..3}`, or `:error`.
+  """
+  def parse_path(text) when is_binary(text) do
+    text = text |> String.trim() |> String.downcase()
+
+    case Map.fetch(@paths, text) do
+      {:ok, n} ->
+        {:ok, n}
+
+      :error ->
+        case Integer.parse(text) do
+          {n, ""} when n in 0..3 -> {:ok, n}
+          _ -> :error
+        end
+    end
+  end
+
+  @doc "The name of a path number (0 `soldier`, 1 `settler`, 2 `scientist`, 3 `explorer`)."
+  def path_name(n), do: Enum.find_value(@paths, fn {name, i} -> if i == n, do: name end)
+
   @doc """
   `faction/class/race[/mode],...` into lane maps (`:faction_name`, `:class_name`, `:race_name`, `:mode`).
   A lane without a mode takes `default_mode`. `{:error, message}` for an empty list or a malformed entry.
@@ -24,6 +48,10 @@ defmodule BezgelorWorld.DayOne.Lanes do
   at that world, position and level (`:start_at`, as `parse_start_at/1` reads it), plays to level TO (`:target`)
   and names its files with the segment (`name/1`: `...-6-9`), so segments of one lane do not share a file. The start
   has commas in it, so a list with a segment is separated by `|` instead of `,` (a single segment entry too).
+
+  Any entry may end with `/path=settler` (`path=` and a name or number 0..3, see `parse_path/1`): the lane's
+  character path (`:path`, 0 Soldier .. 3 Explorer). A lane without it has no `:path` key and the bot plays Soldier;
+  a lane with a non-Soldier path adds the path name to its file base (`name/1`: `...-strict-settler`).
   """
   def parse(nil, _default_mode), do: {:error, "DAY_ONE_LANES (faction/class/race[/mode],...) is needed"}
 
@@ -33,18 +61,41 @@ defmodule BezgelorWorld.DayOne.Lanes do
 
     parsed =
       Enum.map(specs, fn spec ->
-        case String.split(spec, "/") do
-          [f, c, r] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: default_mode}}
-          [f, c, r, m] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: m}}
-          [f, c, r, m, segment, start_at] -> segment_lane(f, c, r, m, segment, start_at, spec)
-          _ -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)}"}
-        end
+        {fields, path} = split_path(String.split(spec, "/"))
+
+        lane =
+          case fields do
+            [f, c, r] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: default_mode}}
+            [f, c, r, m] -> {:ok, %{faction_name: f, class_name: c, race_name: r, mode: m}}
+            [f, c, r, m, segment, start_at] -> segment_lane(f, c, r, m, segment, start_at, spec)
+            _ -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)}"}
+          end
+
+        with_path(lane, path, spec)
       end)
 
     cond do
       parsed == [] -> {:error, "DAY_ONE_LANES has no lane"}
       err = Enum.find(parsed, &match?({:error, _}, &1)) -> err
       true -> {:ok, Enum.map(parsed, fn {:ok, lane} -> lane end)}
+    end
+  end
+
+  # A trailing `path=NAME` field is taken off the entry before the positional fields are read.
+  defp split_path(fields) do
+    case List.last(fields) do
+      "path=" <> path -> {Enum.drop(fields, -1), path}
+      _ -> {fields, nil}
+    end
+  end
+
+  defp with_path(lane, nil, _spec), do: lane
+  defp with_path({:error, _} = err, _path, _spec), do: err
+
+  defp with_path({:ok, lane}, path, spec) do
+    case parse_path(path) do
+      {:ok, n} -> {:ok, Map.put(lane, :path, n)}
+      :error -> {:error, "bad DAY_ONE_LANES entry #{inspect(spec)} (path must be soldier, settler, scientist or explorer)"}
     end
   end
 
@@ -108,9 +159,13 @@ defmodule BezgelorWorld.DayOne.Lanes do
     :ok
   end
 
-  @doc "The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`, with `-<from>-<to>` for a segment."
+  @doc """
+  The file base of a parallel lane: `<faction>-<race>-<class>-<mode>`, with `-<path>` for a path other than
+  Soldier and `-<from>-<to>` for a segment.
+  """
   def name(lane) do
     base = "#{lane.faction_name}-#{lane.race_name}-#{lane.class_name}-#{lane.mode}"
+    base = if lane[:path] in [nil, 0], do: base, else: base <> "-" <> path_name(lane.path)
     if lane[:segment], do: base <> "-" <> lane.segment, else: base
   end
 
