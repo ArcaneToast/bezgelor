@@ -802,10 +802,10 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
   test "Novice: created, the whole New Player Experience, landed in Northern Wilds", ctx do
     {client, zone, guid} = wake(ctx, "Novicea", @novice_exile_warrior, {10_513, 10_527})
 
-    # The combat simulation, entered where the retail combat intro stands the player
-    # (WorldLocation2 51615), clear of the Virtual Battle Beasts (owner report: landed
-    # among them and killed at once).
-    assert {:ok, %{position: {-50.53, -861.4, 307.81}}} = Instance.get_entity(zone, guid)
+    # The combat simulation, entered on the Exile lane's valley floor in view of Dorian and
+    # the Virtual Battle Beasts, clear of them (owner reports: landed among them and killed
+    # at once; landed on the ridge, seeing the Dominion lane, bez-0wb3).
+    assert {:ok, %{position: {-135.0, -865.0, 450.0}}} = Instance.get_entity(zone, guid)
     client = await_quest(client, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
     # As for Artemis: the client can't talk to Dorian at this step; coming up to him does it.

@@ -8,7 +8,7 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
   """
   use ExUnit.Case, async: true
 
-  alias BezgelorWorld.{HoloCrypt, Tutorial}
+  alias BezgelorWorld.{Faction, HoloCrypt, Tutorial}
   alias BezgelorWorld.Quest.Info
 
   @exile %{guid: 7, name: "Ex", faction: 167, position: {0.0, 0.0, 0.0}}
@@ -99,8 +99,77 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     assert flat(exile.position, exile_area) < flat(exile.position, dominion_area)
     assert flat(dominion.position, dominion_area) < flat(dominion.position, exile_area)
 
-    # The Exile arrival is the retail combat intro's player position (WorldLocation2 51615).
-    assert exile.position == {-50.53, -861.4, 307.81}
+    # The Exile arrival: the lane's valley floor, facing Dorian (not the retail camera spot, 51615).
+    assert exile.position == {-135.0, -865.0, 450.0}
+  end
+
+  # Every creature of the world as the retail capture placed it: {creature_id, faction, position}.
+  defp captured(creature_ids) do
+    {:ok, %{creature_spawns: spawns}} = BezgelorData.Store.get_creature_spawns(3460)
+
+    for s <- spawns, s.creature_id in creature_ids do
+      {s.creature_id, s.faction2, List.to_tuple(Enum.map(s.position, &(&1 / 1)))}
+    end
+  end
+
+  defp dist({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
+
+  # What the creature server uses: the player view range (Zone.Instance) and the aggro range
+  # plus the hit radii and margin (Zone.CreatureCombat), 15 + 2 + the two radii, with room to spare.
+  @view_range 200.0
+  @aggro_reach 25.0
+  @dorian 73_491
+  # Every creature of the lane that fights: beasts, mines (3), turrets, fire and mortar hazards, dummies.
+  @fighters [73_464, 73_463, 73_667, 73_668, 73_494, 75_094, 75_096, 75_108]
+
+  test "the Exile arrival sees its own lane's hostile creatures and Dorian, and none can aggro it", %{spec: spec} do
+    landing = combat_landing(spec, @exile)
+
+    # Only the Exile lane's creatures and Dorian (the Dominion lane is at x > -30, 150 m away).
+    in_lane = fn {_, _, {x, _, _}} -> x < -70.0 end
+    dorian = [{_, _, dorian_at}] = Enum.filter(captured([@dorian]), in_lane)
+    assert length(dorian) == 1
+
+    beasts = Enum.filter(captured([73_464]), in_lane)
+
+    hostile =
+      for {_, faction, _} = b <- beasts,
+          Faction.disposition(faction, @exile.faction) == :hostile,
+          do: b
+
+    assert length(hostile) >= 20, "the Exile lane has its hostile beasts"
+
+    # In view: Dorian and a beast at least (the client is sent what is within the view range).
+    assert dist(landing.position, dorian_at) <= @view_range
+    assert Enum.any?(hostile, fn {_, _, at} -> dist(landing.position, at) <= @view_range end)
+
+    # Nothing that fights stands within its aggro reach.
+    nearest =
+      @fighters
+      |> captured()
+      |> Enum.filter(in_lane)
+      |> Enum.map(fn {_, _, at} -> dist(landing.position, at) end)
+      |> Enum.min()
+
+    assert nearest > @aggro_reach, "a fighter stands #{Float.round(nearest, 1)} units away"
+
+    # It faces Dorian (the client's yaw is atan2(-dx, -dz)).
+    {dx, _, dz} = dorian_at
+    {x, _, z} = landing.position
+    {yaw, _, _} = landing.rotation
+    want = :math.atan2(-(dx - x), -(dz - z))
+    assert abs(yaw - want) < 0.05
+  end
+
+  test "the Exile arrival stands on the ground of the lane", %{spec: spec} do
+    {_, y, _} = position = combat_landing(spec, @exile).position
+    {x, _, z} = position
+
+    case BezgelorData.Terrain.height("NewPlayerExperience", x, z) do
+      nil -> :ok
+      ground -> assert abs(ground - y) < 1.0
+    end
   end
 
   test "a death in the combat lane wakes at the faction's lane arrival, not the cryo start", %{

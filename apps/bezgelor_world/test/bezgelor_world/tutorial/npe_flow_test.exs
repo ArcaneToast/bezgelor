@@ -259,9 +259,10 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     # The combat simulation: teleport, the combat cinematic, "accept the quest from Dorian".
     combat = await_teleport()
-    # The retail combat intro's player position (51615): the kill-five area itself (51739)
-    # dropped the Exile player among the beasts, which killed them at once.
-    assert combat.world_id == 3460 and combat.position == {-50.53, -861.4, 307.81}
+    # The Exile lane's valley floor, in view of its beasts and Dorian: the kill-five area itself
+    # (51739) dropped the player among the beasts, which killed them at once, and the retail
+    # camera spot (51615) is on the ridge, out of sight of Dorian and the lane (bez-0wb3).
+    assert combat.world_id == 3460 and combat.position == {-135.0, -865.0, 450.0}
     await_state(id, 10_529, 1)
     # The cinematic waits for the arrival: nothing is played in the old sub-zone, where its
     # packets would reach the client during the loading screen (before ClientEnteredWorld).

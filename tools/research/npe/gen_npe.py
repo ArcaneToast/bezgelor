@@ -61,11 +61,17 @@ def ability(spell4_id, first_ms, every_ms, target='target', jitter_ms=1000):
 LOCATIONS = {
     'start': loc(51596, 'Rider\'s Reef cryo start (new characters)', 'derived',
                  'NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009'),
-    'combat_exile': loc(51615, 'Warfare Woods, Exile simulation start', 'reference',
-                        'WorldLocation2 51615, where the retail capture of the combat intro (NF NoviceTutorialCombatProjector) '
-                        'stands the player actor and the camera, facing up the field (angle pi); 43 units from the nearest '
-                        'Virtual Battle Beast. 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped '
-                        'the player among the 27 Dominion-faction (1441) beasts (73464), which attacked at once', yaw=180.0),
+    'combat_exile': dict(loc(51615, 'Warfare Woods, Exile simulation arrival', 'guess', '', yaw=169.5),
+                         position=[-135.0, -865.0, 450.0], basis=(
+                             'On the valley floor of the Exile lane (terrain height -865.0 at this point), facing Dorian Walker '
+                             '(73491). Chosen from the captured spawns of world 3460 so that Dorian (-167.5, -847.9, 625.6) is 177 m '
+                             'away and the nearest Virtual Battle Beast (73464, Dominion-faction 1441) 83 m, both inside the 200 m '
+                             'view range, while the nearest creature that can attack (a mine, turret or hazard of the lane) is 29 m '
+                             'away, beyond the 15 m aggro range plus hit radii. The retail combat intro\'s player spot (WorldLocation2 '
+                             '51615, -50.53 -861.4 307.81) sits on the ridge between the lanes, 339 m from Dorian (past the view '
+                             'range), and an Exile landing there reported being in the wrong place, seeing the Dominion lane and none '
+                             'of its own (bez-0wb3); 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped the '
+                             'player among the 27 beasts, which attacked at once. The cinematic keeps its own camera spot')),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',
                            'Unreferenced WorldLocation2 in zone 5967 at the same offset from the Virtual Defense Dagun '
                            'objective area (52898) as 51668 is from the Exile one'),
@@ -82,6 +88,7 @@ LOCATIONS = {
                             'WorldLocation2 in zone 5999 facing the room, 12 units from Artemis Zin 74863 (receiver '
                             'location 52906)'),
 }
+LOCATIONS['combat_exile'].pop('world_location_id')  # a chosen point, not a WorldLocation2
 
 # Bon Voyage's receivers stand at the faction starting zones' landing sites (NF captures);
 # the arrival is NF's veteran start beside them (NF character_create creationStart 3).

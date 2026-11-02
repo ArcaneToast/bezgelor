@@ -2248,18 +2248,17 @@
     "provenance": "derived"
    },
    "combat_exile": {
-    "label": "Warfare Woods, Exile simulation start",
+    "label": "Warfare Woods, Exile simulation arrival",
     "world_id": 3460,
     "zone_id": 5967,
-    "world_location_id": 51615,
     "position": [
-     -50.53,
-     -861.4,
-     307.81
+     -135.0,
+     -865.0,
+     450.0
     ],
-    "yaw": 180.0,
-    "basis": "WorldLocation2 51615, where the retail capture of the combat intro (NF NoviceTutorialCombatProjector) stands the player actor and the camera, facing up the field (angle pi); 43 units from the nearest Virtual Battle Beast. 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped the player among the 27 Dominion-faction (1441) beasts (73464), which attacked at once",
-    "provenance": "reference"
+    "yaw": 169.5,
+    "basis": "On the valley floor of the Exile lane (terrain height -865.0 at this point), facing Dorian Walker (73491). Chosen from the captured spawns of world 3460 so that Dorian (-167.5, -847.9, 625.6) is 177 m away and the nearest Virtual Battle Beast (73464, Dominion-faction 1441) 83 m, both inside the 200 m view range, while the nearest creature that can attack (a mine, turret or hazard of the lane) is 29 m away, beyond the 15 m aggro range plus hit radii. The retail combat intro's player spot (WorldLocation2 51615, -50.53 -861.4 307.81) sits on the ridge between the lanes, 339 m from Dorian (past the view range), and an Exile landing there reported being in the wrong place, seeing the Dominion lane and none of its own (bez-0wb3); 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped the player among the 27 beasts, which attacked at once. The cinematic keeps its own camera spot",
+    "provenance": "guess"
    },
    "combat_dominion": {
     "label": "Warfare Woods, Dominion lane start",
