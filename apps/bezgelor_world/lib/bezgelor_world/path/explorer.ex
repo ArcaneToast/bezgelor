@@ -113,6 +113,10 @@ defmodule BezgelorWorld.Path.Explorer do
     end
   end
 
+  @doc "How many subzones complete an ExploreZone mission (the share of its episode zone's subzones)."
+  @spec subzones_needed(map()) :: non_neg_integer()
+  def subzones_needed(row), do: row |> subzones() |> length() |> Kernel.*(@subzone_share) |> Float.ceil() |> trunc()
+
   @doc """
   The step entering subzone `zone_id` makes on an ExploreZone mission: a bit
   for the subzone, `:complete` once #{round(@subzone_share * 100)}% are visited.

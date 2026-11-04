@@ -29,6 +29,7 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
           | {:clue_no_creature, non_neg_integer(), :activate | :kill}
           | {:clue_no_spawn, non_neg_integer(), :activate | :kill, [non_neg_integer()]}
           | {:clue_object, non_neg_integer(), [non_neg_integer()]}
+          | {:cartography_zones, map()}
           | {:clue_no_site, non_neg_integer()}
           | {:clue_other_world, non_neg_integer(), non_neg_integer()}
 
@@ -143,6 +144,41 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
     end
   end
 
+  # -- cartography (16) ------------------------------------------------------------------------
+
+  @doc """
+  The places to enter for a Cartography (ExploreZone) mission whose subzone bits are `flags`: the server
+  counts a subzone when the client reports exactly that WorldZone (`PathHooks.zone_entered/4` against the
+  direct children of the episode's zone), and the client reports the innermost zone it stands in. `place`
+  gives, for a subzone, `{position, reported_zone}` or nil (`Knowledge.place_in_zone/2`). The subzones whose
+  place reports the subzone itself are the ones a walk can set.
+
+  `{:ok, [%{zone, index, position}]}` (`index` is the subzone's bit) when those reach the share the mission needs, else
+  `{:error, {:cartography_zones, %{needed, total, reachable, deeper, none}}}`: `deeper` is `[{subzone,
+  reported}]` for places that report a zone inside the subzone, `none` the subzones with no place at all.
+  """
+  @spec cartography_plan(map(), non_neg_integer(), (non_neg_integer() -> {tuple(), non_neg_integer()} | nil)) ::
+          {:ok, [map()]} | {:error, reason()}
+  def cartography_plan(row, flags, place) do
+    zones = Explorer.subzones(row)
+    needed = Explorer.subzones_needed(row)
+    set = for {z, i} <- Enum.with_index(zones), Bitwise.band(flags, Bitwise.bsl(1, i)) != 0, do: z
+    found = for z <- zones, z not in set, do: {z, place.(z)}
+
+    visits =
+      for {z, {pos, reported}} <- found, reported == z, do: %{zone: z, index: Enum.find_index(zones, &(&1 == z)), position: pos}
+
+    deeper = for {z, {_pos, reported}} <- found, reported != z, do: {z, reported}
+    none = for {z, nil} <- found, do: z
+
+    if length(set) + length(visits) >= needed,
+      do: {:ok, visits},
+      else:
+        {:error,
+         {:cartography_zones,
+          %{needed: needed, total: length(zones), reachable: length(set) + length(visits), deeper: deeper, none: none}}}
+  end
+
   # -- the words of a gap ----------------------------------------------------------------------------
 
   @doc "The report words for a gap of mission `id`."
@@ -172,6 +208,10 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
   def describe_gap(id, {:clue_object, index, ids}),
     do:
       "path mission #{id} (scavenger hunt): server gap, clue #{index} (kill) names #{inspect(Enum.take(ids, 6))}, which are placed as objects (entity type 10 or 32, not units): an attack on one is refused (cast result 0x33), and the server solves a kill clue only by a kill; an activation counts for an activate clue only"
+
+  def describe_gap(id, {:cartography_zones, %{needed: needed, total: total, reachable: reachable, deeper: deeper, none: none}}) do
+    "path mission #{id} (cartography): server gap, it needs #{needed} of #{total} subzones entered and the server counts a subzone only when the client reports that exact WorldZone; only #{reachable} have a place the client reports as that zone (#{length(deeper)} report a zone inside it, #{inspect(Enum.take(deeper, 6))}; #{length(none)} have no place, #{inspect(Enum.take(none, 6))})"
+  end
 
   def describe_gap(id, {:clue_no_site, index}),
     do: "path mission #{id} (scavenger hunt): clue #{index} (dig) has no minimap place in the data"

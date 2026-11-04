@@ -153,4 +153,51 @@ defmodule BezgelorWorld.DayOne.ExplorerPlanTest do
       end
     end
   end
+
+  describe "cartography" do
+    @explore_zone 16
+
+    defp place(mission) do
+      world = PathData.episode(mission.pathEpisodeId).worldId
+      &BezgelorWorld.DayOne.Knowledge.place_in_zone(world, &1)
+    end
+
+    test "1359 (world 1387): all four subzones have a place that reports the subzone" do
+      row = mission(1359)
+      assert BezgelorWorld.Path.Explorer.subzones_needed(row) == 3
+      assert {:ok, visits} = ExplorerPlan.cartography_plan(row, 0, place(row))
+      assert Enum.map(visits, & &1.zone) == BezgelorWorld.Path.Explorer.subzones(row)
+    end
+
+    test "a subzone whose bit is set is not visited again, and the share still counts it" do
+      row = mission(1359)
+      zones = BezgelorWorld.Path.Explorer.subzones(row)
+      assert {:ok, visits} = ExplorerPlan.cartography_plan(row, 0b0011, place(row))
+      assert Enum.map(visits, & &1.zone) == Enum.drop(zones, 2)
+    end
+
+    test "1783 (Galeras) is a gap: the places of its subzones report deeper zones" do
+      row = mission(1783)
+      assert BezgelorWorld.Path.Explorer.subzones_needed(row) == 5
+
+      assert {:error, {:cartography_zones, %{needed: 5, total: 6, reachable: 1, deeper: deeper, none: [2388]}}} =
+               ExplorerPlan.cartography_plan(row, 0, place(row))
+
+      # 121 holds 979, 126 holds 945: what a client standing in them reports.
+      assert {121, 979} in deeper
+      assert {126, 945} in deeper
+
+      text = ExplorerPlan.describe_gap(1783, {:cartography_zones, %{needed: 5, total: 6, reachable: 1, deeper: deeper, none: [2388]}})
+      assert text =~ "server gap"
+      assert text =~ "exact WorldZone"
+    end
+
+    test "how many cartography missions of the data a walk can complete" do
+      results =
+        for m <- of_type(@explore_zone), do: {m.id, ExplorerPlan.cartography_plan(m, 0, place(m))}
+
+      assert Enum.any?(results, &match?({_, {:ok, _}}, &1))
+      assert Enum.any?(results, &match?({_, {:error, {:cartography_zones, _}}}, &1))
+    end
+  end
 end

@@ -6350,6 +6350,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         25 ->
           s |> give_up({:path, m.id}) |> path_mayor(m)
 
+        # Explorer cartography: enter the subzones of the episode's zone.
+        16 ->
+          s |> give_up({:path, m.id}) |> path_cartography(m)
+
         # Explorer scavenger hunt: start it, solve its clues.
         13 ->
           s |> give_up({:path, m.id}) |> path_hunt(m)
@@ -6391,7 +6395,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
+      type in [0, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 20, 23, 24, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -7072,6 +7076,50 @@ defmodule BezgelorWorld.DayOne.Bot do
           do: s,
           else: path_kill_loop(s, m, plan.kill, deadline, 0)
     end
+  end
+
+  # Explorer cartography (16): the server completes it once 75% of the episode zone's subzones were entered
+  # (`PathHooks.zone_entered/4`, on the WorldZone the client reports). The plan
+  # (`ExplorerPlan.cartography_plan/3`) names a place for each subzone that a client standing there would
+  # report as that very zone; the bot walks to each and reports the zone, as the client does on crossing
+  # into it (ClientZoneChange). A mission whose subzones are mostly deeper zones is a gap, reported as one.
+  defp path_cartography(s, m) do
+    world = s.world
+
+    case ExplorerPlan.cartography_plan(m, path_flags(s, m.id), &Knowledge.place_in_zone(world, &1)) do
+      {:error, reason} ->
+        path_gap(s, m, ExplorerPlan.describe_gap(m.id, reason))
+
+      {:ok, visits} ->
+        s = note(s, "path mission #{m.id}: cartography, subzones #{inspect(Enum.map(visits, & &1.zone))}")
+
+        # Two rounds: a place the walk did not reach (a fight, a door) gets a second try.
+        Enum.reduce(1..2, s, fn round, s ->
+          visits
+          |> Enum.reject(&node_reached?(s, m.id, &1.index))
+          |> Enum.sort_by(&Knowledge.distance(&1.position, s.position))
+          |> Enum.reduce_while(s, fn visit, s ->
+            cond do
+              path_completed?(s, m.id) -> {:halt, s}
+              slice_spent?(s) -> {:halt, note(s, "path mission #{m.id}: the time slice is spent")}
+              true -> {:cont, s |> await_alive() |> enter_zone(visit) |> note_unset(m, visit, round)}
+            end
+          end)
+        end)
+    end
+  end
+
+  defp note_unset(s, m, visit, round) do
+    if node_reached?(s, m.id, visit.index),
+      do: s,
+      else: note(s, "path mission #{m.id}: entering zone #{visit.zone} set no bit (round #{round}), the bot at #{inspect(round_pos(s.position))}")
+  end
+
+  defp enter_zone(s, %{zone: zone, position: position}) do
+    s = travel(s, s.world, position)
+    s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, zone))
+    {s, _} = pump(s, 800)
+    %{s | world_zone: zone}
   end
 
   # Explorer scavenger hunt (13): activate the start creature, then solve each clue the plan

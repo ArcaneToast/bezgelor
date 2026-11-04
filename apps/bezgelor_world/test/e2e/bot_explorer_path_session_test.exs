@@ -5,6 +5,8 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
   the bot walks, activates and digs in a real world, then the stored mission progress is read.
 
     * Vista (15) and Area (3): walk to the nodes of the mission's PathExplorerArea (missions 703, 846).
+    * Cartography (16): enter the subzones of the episode's zone (1674); a mission whose subzones are deeper
+      zones than the server counts is reported as a server gap (1783).
     * Scavenger hunt (13): start it, activate / kill / dig for its clues (816, 843); a hunt with a clue that
       names no creature (815) or only objects (879) is reported as a server gap.
     * Door (12): use an entrance or an activate target, or kill a kill target (788, 794, 793); a door row that
@@ -147,7 +149,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
 
     s = Bot.sweep_path_mission(s, 703)
 
-    assert Bot.sweep_path_completed?(s, 703), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_completed?(s, 703), Enum.join(Enum.take(s.report.notes, -25), "\n")
     assert Bot.sweep_path_flags(s, 703) == 1
     assert s.report.counters.path_missions_unsupported == 0
     Bot.sweep_close(s)
@@ -164,7 +166,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     s = Bot.sweep_path_mission(s, 846, 600)
 
     assert Bot.sweep_path_completed?(s, 846),
-           "flags #{Bot.sweep_path_flags(s, 846)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
+           "flags #{Bot.sweep_path_flags(s, 846)} " <> Enum.join(Enum.take(s.report.notes, -25), "\n")
 
     assert Bot.sweep_path_flags(s, 846) == 0xFFFF
     Bot.sweep_close(s)
@@ -183,7 +185,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
 
     s = Bot.sweep_path_mission(s, 788)
 
-    assert Bot.sweep_path_completed?(s, 788), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_completed?(s, 788), Enum.join(Enum.take(s.report.notes, -25), "\n")
     assert s.report.counters.path_missions_unsupported == 0
     Bot.sweep_close(s)
   end
@@ -195,7 +197,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
 
     s = Bot.sweep_path_mission(s, 794)
 
-    assert Bot.sweep_path_completed?(s, 794), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_completed?(s, 794), Enum.join(Enum.take(s.report.notes, -25), "\n")
     Bot.sweep_close(s)
   end
 
@@ -206,7 +208,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
 
     s = Bot.sweep_path_mission(s, 793)
 
-    assert Bot.sweep_path_completed?(s, 793), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_completed?(s, 793), Enum.join(Enum.take(s.report.notes, -25), "\n")
     Bot.sweep_close(s)
   end
 
@@ -238,7 +240,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     s = Bot.sweep_path_mission(s, 816, 600)
 
     assert Bot.sweep_path_completed?(s, 816),
-           "flags #{Bot.sweep_path_flags(s, 816)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
+           "flags #{Bot.sweep_path_flags(s, 816)} " <> Enum.join(Enum.take(s.report.notes, -25), "\n")
 
     assert Bot.sweep_path_flags(s, 816) == 0b111
     assert s.report.counters.path_missions_unsupported == 0
@@ -251,7 +253,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     s = Bot.sweep_path_mission(s, 843, 600)
 
     assert Bot.sweep_path_completed?(s, 843),
-           "flags #{Bot.sweep_path_flags(s, 843)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
+           "flags #{Bot.sweep_path_flags(s, 843)} " <> Enum.join(Enum.take(s.report.notes, -25), "\n")
 
     Bot.sweep_close(s)
   end
@@ -281,6 +283,37 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
     assert detail =~ "server gap"
     assert detail =~ "clue 2"
+    Bot.sweep_close(s)
+  end
+
+  test "Cartography: the bot enters the subzones and the mission completes", ctx do
+    # Mission 1674 (world 990, Exile): ten subzones, eight complete it; eight have a place that reports the subzone.
+    row = BezgelorData.Paths.mission(1674)
+    world = BezgelorData.Paths.episode(row.pathEpisodeId).worldId
+    place = &BezgelorWorld.DayOne.Knowledge.place_in_zone(world, &1)
+    {:ok, [first | _]} = BezgelorWorld.DayOne.ExplorerPlan.cartography_plan(row, 0, place)
+    {x, y, z} = first.position
+
+    s = bot_at(ctx.port, world, {x, y, z - 60.0})
+    refute Bot.sweep_path_completed?(s, 1674)
+
+    s = Bot.sweep_path_mission(s, 1674, 600)
+
+    assert Bot.sweep_path_completed?(s, 1674),
+           "flags #{Bot.sweep_path_flags(s, 1674)} " <> Enum.join(Enum.take(s.report.notes, -25), "\n")
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Cartography: subzones that hold deeper zones are reported as a server gap", ctx do
+    s = bot_near_node(ctx.port, 703)
+    s = Bot.sweep_path_mission(s, 1783)
+
+    refute Bot.sweep_path_completed?(s, 1783)
+    assert %{result: :unsupported} = s.report.paths.missions[1783]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "server gap"
+    assert detail =~ "cartography"
     Bot.sweep_close(s)
   end
 end
