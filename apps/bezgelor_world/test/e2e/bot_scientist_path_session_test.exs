@@ -126,6 +126,33 @@ defmodule BezgelorWorld.E2E.BotScientistPathSessionTest do
     Bot.sweep_close(s)
   end
 
+  test "Scan checklist: the bot scans four Eldan Buttons and the mission completes", ctx do
+    # Mission 709 (Exile, Galeras): four checklist bits, one per scanned unit. Eldan Buttons
+    # (19627-19630) stand within 10 m of {4463.1, -680.1, -2854.0}, no hostile creature within 70 m.
+    s = bot_at(ctx.port, 51, {4463.1, -680.1, -2814.0})
+    refute Bot.sweep_path_completed?(s, 709)
+
+    s = Bot.sweep_path_mission(s, 709)
+
+    assert Bot.sweep_path_completed?(s, 709), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bitwise.band(Bot.sweep_path_flags(s, 709), 15) == 15
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Scan checklist: more scans than the world has units is reported as a server gap", ctx do
+    # Mission 3156 (Exile, Galeras): eight bits, but the two derived creatures spawn twice in all.
+    s = bot_at(ctx.port, 51, {4463.1, -680.1, -2814.0})
+    s = Bot.sweep_path_mission(s, 3156)
+
+    refute Bot.sweep_path_completed?(s, 3156)
+    assert %{result: :unsupported} = s.report.paths.missions[3156]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "8 scan(s)"
+    assert detail =~ "2 live unit(s)"
+    Bot.sweep_close(s)
+  end
+
   test "Scan: a mission with no derived target creature is reported as a server gap", ctx do
     # Mission 778 (Exile, Whitevale): no creature is derived as its target.
     s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})

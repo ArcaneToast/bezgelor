@@ -22,6 +22,20 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
     end
   end
 
+  describe "checklist kinds" do
+    test "a ScanChecklist counts one bit a scan, as many as the checklist says" do
+      m = mission(709)
+      assert m.pathMissionTypeEnum == 14
+      assert ScientistPlan.scans_left(m, 0) == 4
+      assert ScientistPlan.scans_left(m, 0b101) == 2
+      assert ScientistPlan.scans_left(m, 0b1111) == 0
+    end
+
+    test "mission 3156 needs 8 scans of units that spawn twice: a gap" do
+      assert {:error, {:too_few_units, 2, 8}} = ScientistPlan.scan_plan(mission(3156), 0, Knowledge.spawns(51))
+    end
+  end
+
   describe "scan plan" do
     test "mission 3159 (Osiric Totem): five scans need five live units" do
       m = mission(3159)
