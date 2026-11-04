@@ -28,6 +28,9 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
   @position {4150.8, -724.1, -5382.8}
   @world 382
+  @dungeon_map 10
+  # Warrior (tank), Medic (healer), Esper, Stalker, Spellslinger (damage).
+  @classes [1, 4, 3, 5, 7]
   @arena {54.27, -11.57, 257.23}
 
   setup_all do
@@ -51,10 +54,10 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
       for i <- Instances.list(), do: Instances.force_reset(i.key)
     end)
 
-    {:ok, players: for(n <- 1..5, do: player("Storm", n))}
+    {:ok, players: for({class, n} <- Enum.with_index(@classes, 1), do: player("Storm", n, class))}
   end
 
-  defp player(prefix, n) do
+  defp player(prefix, n, class) do
     {x, y, z} = @position
     email = "e2e#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
@@ -73,7 +76,7 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
         name: prefix <> suffix,
         sex: 0,
         race: 1,
-        class: 1,
+        class: class,
         level: 20,
         faction_id: 167,
         world_id: 426,
@@ -103,11 +106,14 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
     loaded(client)
   end
 
-  defp loaded(client) do
+  defp loaded(client), do: client |> loaded_keeping() |> TestClient.clear()
+
+  # (the finder's messages that came on the way are looked for later: the inbox is kept)
+  defp loaded_keeping(client) do
     client = TestClient.send_packet(client, :client_entered_world, <<0::little-16>>)
     {client, _} = TestClient.expect(client, :server_player_entered_world, 120_000)
     {client, _} = TestClient.collect(client, 300)
-    TestClient.clear(client)
+    client
   end
 
   defp chat(client, text) do
@@ -207,38 +213,24 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
     end
   end
 
-  test "five headless clients group up, enter Stormtalon's Lair and clear it", ctx do
-    [p1 | others] = ctx.players
-    leader = enter(ctx.port, p1)
-    members = for p <- others, do: enter(ctx.port, p)
-
-    {leader, members} =
-      Enum.zip(members, others)
-      |> Enum.reduce({leader, []}, fn {m, p}, {leader, acc} ->
-        {leader, m} = invite(leader, m, p.character.name)
-        {leader, acc ++ [m]}
-      end)
-
-    # Everyone in: the group's instance of world 382.
-    clients =
-      for c <- [leader | members] do
-        c = chat(c, "!instance enter #{@world}")
-        {c, @world} = change_world(c)
-        {c, _} = TestClient.expect(c, :server_instance_settings)
-        loaded(c)
-      end
-
-    [leader | members] = clients
+  # The five go in, however they got there: in the group's instance of world 382 with the event
+  # running, health raised so the group survives the bosses' swings (the fights are driven by GM damage).
+  defp instance_zone(ctx) do
     _ = Instances.Manager.call(:list)
     ids = Enum.map(ctx.players, & &1.character.id)
     keys = for id <- ids, do: Enum.find_value(Instances.list(), &(Map.has_key?(&1.occupants, id) && &1.key))
     assert [{@world, instance_id}] = Enum.uniq(keys)
     zone = {@world, instance_id}
 
-    # The fights below are driven by GM damage: give the group room to survive the bosses' swings.
     for id <- ids, do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(id), &%{&1 | health: 50_000_000, max_health: 50_000_000})
 
     assert until(fn -> match?(%{145 => %{status: :active}}, Instance.scripts(zone, :public_events)) end, "event 145")
+    zone
+  end
+
+  # The whole run, from the instance start to the event's end: every member is told (with a medal)
+  # and paid (ServerExperienceGained, ExpReason PublicEvent).
+  defp clear(zone, players, leader, members) do
     map = BezgelorWorld.Scripts.StormtalonsLair
 
     # -- Blade-Wind: 59%, the barrier; a strike on each Channeler, then them, then him.
@@ -321,6 +313,53 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
         m
       end
 
+    # Paid: every member (the leader too) gets the event's experience, and a medal is on record.
+    all = [leader | members]
+
+    all =
+      for c <- all do
+        {c, _} = TestClient.expect(c, :server_experience_gained, 30_000)
+        c
+      end
+
+    %{medals: medals} = Instance.scripts(zone, :public_events)[145]
+    assert map_size(medals) == 5, "a medal for each of the five: #{inspect(medals)}"
+    assert Enum.all?(Map.values(medals), &(&1 >= 1))
+
+    # A dungeon has no lockout (instance data: period none): nothing is saved against the five.
+    for p <- players, do: assert(BezgelorDb.Instances.lockouts(p.character.id) == [])
+
+    [leader | members] = all
+    {leader, members}
+  end
+
+  defp group_up(leader, members, others) do
+    Enum.zip(members, others)
+    |> Enum.reduce({leader, []}, fn {m, p}, {leader, acc} ->
+      {leader, m} = invite(leader, m, p.character.name)
+      {leader, acc ++ [m]}
+    end)
+  end
+
+  test "five headless clients group up, enter Stormtalon's Lair by command and clear it", ctx do
+    [p1 | others] = ctx.players
+    leader = enter(ctx.port, p1)
+    members = for p <- others, do: enter(ctx.port, p)
+    {leader, members} = group_up(leader, members, others)
+
+    # Everyone in: the group's instance of world 382.
+    clients =
+      for c <- [leader | members] do
+        c = chat(c, "!instance enter #{@world}")
+        {c, @world} = change_world(c)
+        {c, _} = TestClient.expect(c, :server_instance_settings)
+        loaded(c)
+      end
+
+    [leader | members] = clients
+    zone = instance_zone(ctx)
+    {leader, members} = clear(zone, ctx.players, leader, members)
+
     # The leader leaves by the exit portal; the others by command.
     [portal] = wait_alive(zone, [40_770])
     {px, py, pz} = portal.entity.position
@@ -338,4 +377,88 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     Enum.each([leader | members], &TestClient.close/1)
   end
+
+  # The group finder's way in (normal Stormtalon's Lair is matching map 10, type 1 dungeon, five
+  # with one tank, one healer and three damage dealers), as a party, then the same clear.
+  test "a group of five of mixed classes queues for Stormtalon's Lair as a party, is matched into it and clears it", ctx do
+    [p1 | others] = ctx.players
+    leader = enter(ctx.port, p1)
+    members = for p <- others, do: enter(ctx.port, p)
+    {leader, members} = group_up(leader, members, others)
+    all = [leader | members]
+    roles = for p <- ctx.players, do: role_of(p.character.class)
+    assert Enum.sort(roles) == [1, 2, 4, 4, 4]
+
+    leader = TestClient.send_packet(leader, :client_matching_queue_party, queue_payload(@dungeon_map, 0, 7))
+    {leader, <<roles_required>>} = TestClient.expect(leader, :server_matching_role_check_started)
+    assert Bitwise.band(roles_required, 1) == 1
+    members = for m <- members, do: elem(TestClient.expect(m, :server_matching_role_check_started), 0)
+
+    all =
+      for {c, r} <- Enum.zip([leader | members], roles) do
+        c = TestClient.send_packet(c, :client_matching_role_check_response, role_response(r))
+        c
+      end
+
+    all = for c <- all, do: elem(TestClient.expect(c, :server_matching_queue_join, 15_000), 0)
+    all = for c <- all, do: elem(TestClient.expect(c, :server_matching_match_ready, 15_000), 0)
+
+    all = for c <- all, do: TestClient.send_packet(c, :client_matching_match_ready_response, bit(1))
+    {first, <<joined::little-16>>} = TestClient.expect(hd(all), :server_matching_match_joined, 15_000)
+    assert Bitwise.band(joined, 0x3FFF) == @dungeon_map
+    all = [first | tl(all)]
+
+    all =
+      for c <- all do
+        {c, @world} = change_world(c)
+        {c, _} = TestClient.expect(c, :server_instance_settings)
+        loaded_keeping(c)
+      end
+
+    all =
+      for c <- all do
+        {c, _} = TestClient.expect(c, :server_matching_match_entered, 15_000)
+        c
+      end
+
+    zone = instance_zone(ctx)
+    [leader | members] = all
+    {leader, members} = clear(zone, ctx.players, leader, members)
+
+    # The finder tells everyone the run is over; the leader leaves with the Leave button.
+    all = for c <- [leader | members], do: elem(TestClient.expect(c, :server_matching_match_finished, 15_000), 0)
+    [leader | members] = all
+    leader = TestClient.send_packet(leader, :client_matching_match_leave, <<>>)
+    {leader, _} = TestClient.expect(leader, :server_matching_match_left, 15_000)
+    {leader, 426} = change_world(leader)
+    leader = loaded(leader)
+    Enum.each([leader | members], &TestClient.close/1)
+  end
+
+  # Tank: the Warrior; healer: the Medic; damage: the Esper, Stalker and Spellslinger.
+  defp role_of(1), do: 1
+  defp role_of(4), do: 2
+  defp role_of(_), do: 4
+
+  defp queue_payload(map_id, flags, roles) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(1, 5)
+    |> PacketWriter.write_bits(1, 32)
+    |> PacketWriter.write_bits(map_id, 32)
+    |> PacketWriter.write_bits(0, 14)
+    |> PacketWriter.write_bits(flags, 32)
+    |> PacketWriter.write_bits(roles, 32)
+    |> PacketWriter.write_bits(0, 32)
+    |> PacketWriter.to_binary()
+  end
+
+  defp role_response(roles) do
+    PacketWriter.new()
+    |> PacketWriter.write_bits(1, 5)
+    |> PacketWriter.write_bits(roles, 32)
+    |> PacketWriter.write_bits(1, 1)
+    |> PacketWriter.to_binary()
+  end
+
+  defp bit(value), do: PacketWriter.new() |> PacketWriter.write_bits(value, 1) |> PacketWriter.to_binary()
 end

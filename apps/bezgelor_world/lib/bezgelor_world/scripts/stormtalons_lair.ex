@@ -323,7 +323,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair do
     end
 
     Logger.info("[Dungeon] event 145 finished: #{result}, medal #{medal} (#{points} points), #{s.deaths} deaths", zone_id: @world)
-    :ok
+
+    # A run that came in by the group finder is over: MatchFinished to the members (a no-op for a run by command).
+    [{:match, :finish, if(result == :success, do: :success, else: :failure)}]
   end
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok
