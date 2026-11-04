@@ -46,6 +46,19 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
     end
   end
 
+  describe "field study (20)" do
+    test "mission 1686 needs its eight checklist texts' worth of scans of the study's creatures" do
+      m = mission(1686)
+      assert m.pathMissionTypeEnum == 20
+      assert ScientistPlan.scans_left(m, 0) == 8
+      assert ScientistPlan.basis(m) == "derived"
+      assert {:ok, %{scans: 8, units: units}} = ScientistPlan.scan_plan(m, 0, Knowledge.spawns(51))
+      assert units >= 8
+      # In another world nothing of it spawns.
+      assert {:error, {:too_few_units, 0, 8}} = ScientistPlan.scan_plan(m, 0, Knowledge.spawns(49))
+    end
+  end
+
   describe "scan plan" do
     test "mission 3159 (Osiric Totem): five scans need five live units" do
       m = mission(3159)
