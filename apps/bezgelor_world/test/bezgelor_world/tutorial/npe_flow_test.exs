@@ -259,10 +259,10 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
 
     # The combat simulation: teleport, the combat cinematic, "accept the quest from Dorian".
     combat = await_teleport()
-    # The Exile lane's valley floor, in view of its beasts and Dorian: the kill-five area itself
-    # (51739) dropped the player among the beasts, which killed them at once, and the retail
-    # camera spot (51615) is on the ridge, out of sight of Dorian and the lane (bez-0wb3).
-    assert combat.world_id == 3460 and combat.position == {-135.0, -865.0, 450.0}
+    # The Exile lane spot the owner named (bez-shn8), with a Dorian beside it: the kill-five area
+    # itself (51739) dropped the player among the beasts, and the retail camera spot (51615) is
+    # on the ridge, out of sight of the lane (bez-0wb3). The lane's captured Dorian is 364 m away.
+    assert combat.world_id == 3460 and combat.position == {-173.1, -881.5, 263.1}
     await_state(id, 10_529, 1)
     # The cinematic waits for the arrival: nothing is played in the old sub-zone, where its
     # packets would reach the client during the loading screen (before ClientEnteredWorld).
@@ -283,8 +283,9 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     assert combat_cinematic.() == 1
     # The client can't talk to Dorian at this step (Quest.ClientActivation): coming up to
     # him does it.
+    arrival_dorian = {-173.1, -881.5, 275.1}
     dorian = {-167.5, -847.9, 625.6}
-    move(zone, guid, dorian)
+    move(zone, guid, arrival_dorian)
     await_state(id, 10_529, 3)
     await_state(id, 10_518, 1)
     assert_action(zone, {:tutorial, ^guid, 363})

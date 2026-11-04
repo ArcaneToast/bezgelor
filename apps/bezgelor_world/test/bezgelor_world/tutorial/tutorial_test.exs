@@ -49,7 +49,7 @@ defmodule BezgelorWorld.TutorialTest do
     q = quests(%{10_527 => {3, []}})
     exile = Tutorial.quest_changed(spec, @exile, 10_527, 3, q)
     # The Exile lane's valley floor, facing Dorian: his lane's creatures and Dorian in view, clear of the beasts.
-    assert [{:teleport, 7, %{world_id: 3460, position: {-135.0, -865.0, 450.0}}} | _] = exile
+    assert [{:teleport, 7, %{world_id: 3460, position: {-173.1, -881.5, 263.1}}} | _] = exile
     # Not played in the old sub-zone (the client is loading): scheduled for the arrival.
     assert {:cinematic_on_arrival, 7, BezgelorWorld.Cinematic.NoviceTutorialCombatProjector} in exile
     refute Enum.any?(exile, &match?({:cinematic, _, _}, &1))

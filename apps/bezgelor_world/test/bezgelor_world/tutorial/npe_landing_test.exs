@@ -99,8 +99,8 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     assert flat(exile.position, exile_area) < flat(exile.position, dominion_area)
     assert flat(dominion.position, dominion_area) < flat(dominion.position, exile_area)
 
-    # The Exile arrival: the lane's valley floor, facing Dorian (not the retail camera spot, 51615).
-    assert exile.position == {-135.0, -865.0, 450.0}
+    # The Exile arrival: the spot the owner named (bez-shn8), facing Dorian (not the retail camera spot, 51615).
+    assert exile.position == {-173.1, -881.5, 263.1}
   end
 
   # Every creature of the world as the retail capture placed it: {creature_id, faction, position}.
@@ -120,16 +120,25 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
   @view_range 200.0
   @aggro_reach 25.0
   @dorian 73_491
-  # Every creature of the lane that fights: beasts, mines (3), turrets, fire and mortar hazards, dummies.
-  @fighters [73_464, 73_463, 73_667, 73_668, 73_494, 75_094, 75_096, 75_108]
+  # Every creature of the lane that fights: beasts, mines (3), turrets, fire and mortar hazards.
+  # Not the Target Dummies (75108): their faction 1277 is neutral to an Exile, and four stand
+  # 19-23 m from the owner's arrival spot without ever aggroing.
+  @fighters [73_464, 73_463, 73_667, 73_668, 73_494, 75_094, 75_096]
 
   test "the Exile arrival sees its own lane's hostile creatures and Dorian, and none can aggro it", %{spec: spec} do
     landing = combat_landing(spec, @exile)
 
-    # Only the Exile lane's creatures and Dorian (the Dominion lane is at x > -30, 150 m away).
+    # Only the Exile lane's creatures (the Dominion lane is at x > -30, 150 m away).
     in_lane = fn {_, _, {x, _, _}} -> x < -70.0 end
-    dorian = [{_, _, dorian_at}] = Enum.filter(captured([@dorian]), in_lane)
-    assert length(dorian) == 1
+
+    # The lane's captured Dorian is past the view range of the owner's spot (bez-rp7a), so the
+    # spec stands another for the Exile beside the arrival.
+    assert [_] = Enum.filter(captured([@dorian]), in_lane)
+
+    dorian =
+      for s <- spec.spawns, s.creature_id == @dorian, s.faction == "exile", do: s.position
+
+    assert [dorian_at] = dorian
 
     beasts = Enum.filter(captured([73_464]), in_lane)
 
@@ -159,7 +168,9 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     {x, _, z} = landing.position
     {yaw, _, _} = landing.rotation
     want = :math.atan2(-(dx - x), -(dz - z))
-    assert abs(yaw - want) < 0.05
+    # (compared on the circle: due south is +pi or -pi)
+    turn = :math.fmod(abs(yaw - want), 2 * :math.pi())
+    assert min(turn, 2 * :math.pi() - turn) < 0.05
   end
 
   test "the Exile arrival stands on the ground of the lane", %{spec: spec} do

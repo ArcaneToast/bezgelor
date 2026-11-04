@@ -61,17 +61,13 @@ def ability(spell4_id, first_ms, every_ms, target='target', jitter_ms=1000):
 LOCATIONS = {
     'start': loc(51596, 'Rider\'s Reef cryo start (new characters)', 'derived',
                  'NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009'),
-    'combat_exile': dict(loc(51615, 'Warfare Woods, Exile simulation arrival', 'guess', '', yaw=169.5),
-                         position=[-135.0, -865.0, 450.0], basis=(
-                             'On the valley floor of the Exile lane (terrain height -865.0 at this point), facing Dorian Walker '
-                             '(73491). Chosen from the captured spawns of world 3460 so that Dorian (-167.5, -847.9, 625.6) is 177 m '
-                             'away and the nearest Virtual Battle Beast (73464, Dominion-faction 1441) 83 m, both inside the 200 m '
-                             'view range, while the nearest creature that can attack (a mine, turret or hazard of the lane) is 29 m '
-                             'away, beyond the 15 m aggro range plus hit radii. The retail combat intro\'s player spot (WorldLocation2 '
-                             '51615, -50.53 -861.4 307.81) sits on the ridge between the lanes, 339 m from Dorian (past the view '
-                             'range), and an Exile landing there reported being in the wrong place, seeing the Dominion lane and none '
-                             'of its own (bez-0wb3); 51668 (a guess) and then 51739 (the kill-five area itself, bez-mge) dropped the '
-                             'player among the 27 beasts, which attacked at once. The cinematic keeps its own camera spot')),
+    'combat_exile': dict(loc(51615, 'Warfare Woods, Exile simulation arrival', 'guess', '', yaw=180.0),
+                         position=[-173.1, -881.5, 263.1], basis=(
+                             'The owner stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / '
+                             'bez-rp7a) and says the player should warp in there. Owner-observed position, not a retail WorldLocation2, '
+                             'so it is a guess (the owner's height -879.5 is 2 m above the terrain, -881.5, which is used). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
+                             'the 200 m view range (179 m from the old landing), so Dorian is also placed (spawn e_dorian_arrival) 12 m '
+                             'ahead of this spot. The cinematic keeps its own camera spot')),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',
                            'Unreferenced WorldLocation2 in zone 5967 at the same offset from the Virtual Defense Dagun '
                            'objective area (52898) as 51668 is from the Exile one'),
@@ -205,6 +201,10 @@ SPAWNS = (
               'TargetGroup 14356; a cinematic Exile elite actor\'s spot', faction='exile', group='combat_final', role='add'),
         spawn('e_legionnaire_3', 'Virtual Legionnaire', 73492, 51740, 'guess',
               'TargetGroup 14356; centre of objective 21290\'s area', faction='exile', group='combat_final', role='add'),
+        spawn('e_dorian_arrival', 'Dorian Walker', 73491, [-173.1, -881.5, 275.1], 'guess',
+              '12 m ahead of the Exile arrival (owner-observed -173.1 -879.5 263.1), so the guide is in view and in reach on '
+              'arrival: the retail Dorian of the lane (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past the 200 m '
+              'view range (bez-rp7a). Height is the terrain's there', faction='exile', group='always'),
         spawn('d_elite_1', 'Virtual Elite Exile', 73473, 52920, 'guess',
               'TargetGroup 14402 (objective 21317); unreferenced WorldLocation2 in the Dominion kill area 53015',
               faction='dominion', group='combat_final', role='add'),
