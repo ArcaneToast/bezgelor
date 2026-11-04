@@ -23,7 +23,7 @@ defmodule BezgelorWorld.AmpWire do
   # Strikes had landed before it, so a deflected strike failed the run.
   @resources [{6, 1000}, {8, 100}, {9, 100}, {15, 1000}]
 
-  def create(ctx, class) do
+  def create(ctx, class, opts \\ []) do
     {x, y, z} = @position
 
     {:ok, character} =
@@ -33,8 +33,8 @@ defmodule BezgelorWorld.AmpWire do
         sex: 0,
         race: 1,
         class: class,
-        level: 25,
-        faction_id: 167,
+        level: Keyword.get(opts, :level, 25),
+        faction_id: Keyword.get(opts, :faction, 167),
         world_id: 426,
         world_zone_id: 647,
         location_x: x,
@@ -292,6 +292,97 @@ defmodule BezgelorWorld.AmpWire do
       end
 
     List.flatten(fillers) ++ gated_amps
+  end
+
+  @doc """
+  A legal AMP set that holds `amps` and costs little: their `eldanAugmentationIdRequired` chains,
+  then the cheapest AMPs that open the rings they sit in (ring 2 at `tier2CostAmount00` power on
+  ring 1, ring 3 at `tier3CostAmount00` on rings 1 and 2). Greedy, so an upper bound on the least
+  power such a set takes, checked by `Amps.validate/2` with power to spare; `nil` when none is found.
+  """
+  def cheapest_set(class, amps) do
+    set = amps |> Enum.flat_map(&required_chain(&1, [&1])) |> Enum.uniq()
+
+    set =
+      Enum.reduce(set, set, fn id, set ->
+        {:ok, amp} = BezgelorData.Amps.get(id)
+        {:ok, cat} = Store.get_eldan_category(amp.eldanAugmentationCategoryId)
+
+        set =
+          if amp.categoryTier >= 1,
+            do: fill_ring(class, set, amp.eldanAugmentationCategoryId, 0, cat.tier2CostAmount00),
+            else: set
+
+        if amp.categoryTier >= 2,
+          do: fill_ring(class, set, amp.eldanAugmentationCategoryId, 1, cat.tier3CostAmount00),
+          else: set
+      end)
+
+    ctx = %{class: class, level: 50, bonus_power: 1000, unlocked: set}
+    if BezgelorData.Amps.validate(set, ctx) == :ok, do: set
+  end
+
+  defp required_chain(id, acc) do
+    case BezgelorData.Amps.get(id) do
+      {:ok, %{eldanAugmentationIdRequired: req}} ->
+        if req != 0 and req not in acc, do: required_chain(req, [req | acc]), else: acc
+
+      _ ->
+        acc
+    end
+  end
+
+  # Add AMPs of `category` up to ring `ring` until those rings hold `need` power: the largest that
+  # still fits the missing power, else the cheapest.
+  defp fill_ring(class, set, category, ring, need) do
+    candidates =
+      class
+      |> BezgelorData.Amps.catalog()
+      |> Enum.filter(
+        &(&1.eldanAugmentationCategoryId == category and &1.categoryTier <= ring and
+            &1.eldanAugmentationIdRequired == 0 and &1.item2IdUnlock == 0 and &1.powerCost > 0 and
+            &1.id not in set)
+      )
+      |> Enum.sort_by(&{&1.powerCost, &1.id})
+
+    Enum.reduce_while(1..30, {set, candidates}, fn _, {set, candidates} ->
+      missing = need - BezgelorData.Amps.category_power(set, category, ring)
+
+      if missing <= 0 or candidates == [] do
+        {:halt, {set, candidates}}
+      else
+        pick = Enum.find(Enum.reverse(candidates), &(&1.powerCost <= missing)) || hd(candidates)
+        {:cont, {set ++ [pick.id], List.delete(candidates, pick)}}
+      end
+    end)
+    |> elem(0)
+  end
+
+  @doc "ServerAmpList: `{spec_index, [amp_id]}`."
+  def decode_amp_list(data) do
+    {:ok, spec, r} = PacketReader.read_bits(PacketReader.new(data), 3)
+    {:ok, count, r} = PacketReader.read_bits(r, 7)
+
+    {amps, _} =
+      Enum.map_reduce(List.duplicate(0, count), r, fn _, r ->
+        {:ok, amp, r} = PacketReader.read_uint16(r)
+        {amp, r}
+      end)
+
+    {spec, amps}
+  end
+
+  @doc "ServerAbilityPoints: `{available, total}`."
+  def decode_ability_points(data) do
+    {:ok, available, r} = PacketReader.read_uint32(PacketReader.new(data))
+    {:ok, total, _} = PacketReader.read_uint32(r)
+    {available, total}
+  end
+
+  @doc "ServerAmpPowerUpdate: the bonus power (16 bits)."
+  def decode_amp_power(data) do
+    {:ok, bonus, _} = PacketReader.read_bits(PacketReader.new(data), 16)
+    bonus
   end
 
   def commit_packet(amps) do
