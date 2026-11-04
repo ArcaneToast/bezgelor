@@ -74,15 +74,20 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 # (870) and the Eastern continent (22).
 FACTION_ENUM_OF_WORLD = {426: (0, 2), 990: (0, 2), 51: (0, 2), 1387: (1, 2), 870: (1, 2), 22: (1, 2)}
 WORLDS = list(FACTION_ENUM_OF_WORLD)
-MAX_LEVEL = 20
-# Quests above the band that are placed anyway, each with the world its units stand in (the day-one
-# drills of the Whitevale quests found their targets had no spawn: the quests are level 23-25, and
-# neither the band nor the levelling zones reach them). Only these: a wider band is a bigger decision,
-# and every quest named here is placed by the same rules as the rest. 5357 is a Dominion quest in the
-# Exile world 51 (the Dominion half of Whitevale stands in it), so its faction is let through too.
-EXTRA_QUESTS = {5357: 51, 5532: 51, 5535: 51, 5539: 51, 5546: 51}
+MAX_LEVEL = 30
+# Up to this level (the band of the first milestone) a quest is placed wherever its giver stands, as it always was;
+# above it (the second milestone, 16-30) only a quest of a levelling zone is: a Farside quest
+# (level 30, world 1421) must not get a guessed unit in Auroria beside a giver captured there.
+UNGATED_LEVEL = 20
+# Zones whose other-faction quests are placed in a world too: Whitevale's Dominion half stands in the Exile world 51.
+WORLD_ZONE_FACTIONS = {51: {'Whitevale': (1,)}}
+_zone_family = lambda zid: None   # set in main() once the zone tables are read
+# Quests outside the rules above that are placed anyway, each with the world its units stand in. None now:
+# the five Whitevale quests that were named here (5357, 5532, 5535, 5539, 5546) are inside the band and
+# the levelling zones, and 5357's Dominion faction is let through by WORLD_ZONE_FACTIONS.
+EXTRA_QUESTS = {}
 # The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
-LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria'}
+LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria', 'Whitevale'}
 # The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
 CAPITAL_ZONES = {'Thayd', 'Illium'}
 
@@ -149,13 +154,18 @@ def display_entries(client_db):
 
 
 def beyond_band(q):
-    """Is the quest above the level band and not one of EXTRA_QUESTS?"""
-    return q['conLevel'] > MAX_LEVEL and q['ID'] not in EXTRA_QUESTS
+    """Is the quest above the level band (or above UNGATED_LEVEL outside the levelling zones) and not one of EXTRA_QUESTS?"""
+    if q['ID'] in EXTRA_QUESTS:
+        return False
+    return q['conLevel'] > MAX_LEVEL or (q['conLevel'] > UNGATED_LEVEL and _zone_family(q.get('worldZoneId') or 0) is None)
 
 
 def faction_ok(q, world):
     """Is the quest one of the faction(s) whose levelling zones the world holds (or an EXTRA_QUESTS one of this world)?"""
-    return q.get('questPlayerFactionEnum') in FACTION_ENUM_OF_WORLD[world] or EXTRA_QUESTS.get(q['ID']) == world
+    f = q.get('questPlayerFactionEnum')
+    if f in FACTION_ENUM_OF_WORLD[world] or EXTRA_QUESTS.get(q['ID']) == world:
+        return True
+    return q['conLevel'] > UNGATED_LEVEL and f in WORLD_ZONE_FACTIONS.get(world, {}).get(_zone_family(q.get('worldZoneId') or 0), ())
 
 
 def load(name):
@@ -624,6 +634,9 @@ def main():
             zid = zone_rows[zid].get('parent_zone_id')
             seen += 1
         return None
+
+    global _zone_family
+    _zone_family = zone_family
 
     def sweep_zone_family(zid):
         """The audit's zone family: the levelling zones and the capital cities it covers."""

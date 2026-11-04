@@ -461,8 +461,8 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
   end
 
   # The day-one drills of 2026-11-02 found these level 23-25 Whitevale quests stopped on "no spawn of ...
-  # in world 51": the band stops at 20 and Whitevale is no levelling zone, and no capture holds the units
-  # (`EXTRA_QUESTS` in tools/designed_spawns/generate.py names the quests).
+  # in world 51": no capture holds the units. The band (level 30) and the levelling zones (Whitevale) of
+  # tools/designed_spawns/generate.py now cover them.
   describe "the Whitevale quests above the level band" do
     defp whitevale(creature_id, quest_id),
       do:
@@ -495,7 +495,8 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
 
       assert [g] = whitevale(24_218, 5539)
       assert g.label =~ "marker WorldLocation2 17755"
-      assert [r] = whitevale(24_241, 5539)
+      # the receiver of 5539 is the giver of 5540: one unit at the receiver location, placed once
+      assert [r] = whitevale(24_241, 5540)
       assert r.label =~ "receiver location (WorldLocation2 17809)"
 
       assert [b] = whitevale(24_372, 5546)
@@ -508,6 +509,13 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       assert bike.label =~ "marker WorldLocation2 37755"
       assert_in_delta Enum.at(bike.position, 0), 4229.262, 12.0
       assert BezgelorWorld.Zone.VehicleSeats.vehicle(24_340) != nil
+    end
+
+    test "Elder Tree saplings (5118, level 23): the five Soul Sprouts each have a spawn" do
+      for id <- [20_201, 20_203, 20_204, 20_205, 20_206] do
+        assert [sprout] = whitevale(id, 5118)
+        assert sprout.label =~ "QuestDirection"
+      end
     end
   end
 end
