@@ -6350,8 +6350,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         25 ->
           s |> give_up({:path, m.id}) |> path_mayor(m)
 
-        # Settler cache (Scout): walk to each of its nodes.
-        27 ->
+        # Explorer area and vista, Settler cache (Scout): walk to each of the mission's nodes.
+        t when t in [3, 15, 27] ->
           s |> give_up({:path, m.id}) |> path_nodes(m)
 
         # Scientist scans (Scan, ScanChecklist): the scanbot scans the target units.
@@ -6383,7 +6383,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 4, 5, 6, 7, 14, 17, 20, 23, 24, 19, 21, 25, 27] ->
+      type in [0, 2, 3, 4, 5, 6, 7, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
