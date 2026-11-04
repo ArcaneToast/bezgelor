@@ -39,6 +39,9 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientPathScientistRequestScanbot: scanbot profile id 32, a flag bit (the path action key held: 0)."
   def scientist_request_scanbot(profile \\ 1), do: bits([{profile, 32}, {0, 1}])
 
+  @doc "ClientCastPathExplorerSearching: ClientSpellCastUniqueId 32, SearchRadiusBand 2, PathExplorerScavengerClue 14 (a dig)."
+  def path_explorer_search(cast_id, clue), do: bits([{cast_id, 32}, {0, 2}, {clue, 14}])
+
   @doc "ClientPathSettlerImprovementBuildTier: PathSettlerImprovementGroup 14, Tier 32 (at the depot whose window is open)."
   def settler_build_tier(group, tier), do: bits([{group, 14}, {tier, 32}])
 

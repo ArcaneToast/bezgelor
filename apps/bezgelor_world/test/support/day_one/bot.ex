@@ -6350,6 +6350,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         25 ->
           s |> give_up({:path, m.id}) |> path_mayor(m)
 
+        # Explorer scavenger hunt: start it, solve its clues.
+        13 ->
+          s |> give_up({:path, m.id}) |> path_hunt(m)
+
         # Explorer door: use or kill one of its creatures.
         12 ->
           s |> give_up({:path, m.id}) |> path_door(m)
@@ -6387,7 +6391,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 3, 4, 5, 6, 7, 12, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
+      type in [0, 2, 3, 4, 5, 6, 7, 12, 13, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -7070,8 +7074,100 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # Explorer scavenger hunt (13): activate the start creature, then solve each clue the plan
+  # (`ExplorerPlan.hunt_plan/4`) names: activate a unit of an ActivateCreature clue, kill a unit of a
+  # CreatureDrop clue, search (ClientCastPathExplorerSearching) at the place of a Dig clue. The zone counts a
+  # clue when it is solved (`PathHooks.hunt_unit/7`, `search/4`); a clue or a start creature the data gives
+  # nothing to play with is a gap, reported as one.
+  defp path_hunt(s, m) do
+    spawns = Knowledge.spawns(s.world)
+
+    case ExplorerPlan.hunt_plan(m, path_flags(s, m.id), s.world, &spawned_here?(spawns, &1), &unit_here?(spawns, &1)) do
+      {:error, reason} ->
+        path_gap(s, m, ExplorerPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        deadline = min(PathInterleave.cap(now_ms() + 2 * objective_budget(s), s.slice_until_ms), s.deadline_ms)
+
+        s =
+          note(
+            s,
+            "path mission #{m.id}: hunt, start #{plan.start}, clues #{inspect(Enum.map(plan.clues, &{&1.index, &1.kind}))}"
+          )
+
+        s = if plan.start == 0, do: s, else: hunt_use(s, m, [plan.start], deadline, 3, fn _ -> false end)
+
+        Enum.reduce_while(plan.clues, s, fn clue, s ->
+          cond do
+            path_completed?(s, m.id) or path_unsupported?(s, m) -> {:halt, s}
+            slice_spent?(s) or now_ms() > deadline -> {:halt, note(s, "path mission #{m.id}: out of time at clue #{clue.index}")}
+            true -> {:cont, hunt_clue(s, m, clue, deadline)}
+          end
+        end)
+    end
+  end
+
+  # Activate units of `ids` (a different one each time, up to `tries`) until `done?.(s)`.
+  defp hunt_use(s, m, ids, deadline, tries, done?), do: hunt_use(s, m, ids, deadline, tries, done?, MapSet.new())
+
+  defp hunt_use(s, _m, _ids, _deadline, 0, _done?, _used), do: s
+
+  defp hunt_use(s, m, ids, deadline, tries, done?, used) do
+    if done?.(s) or now_ms() > deadline do
+      s
+    else
+      case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
+        {:error, s} ->
+          s
+
+        {:ok, s, c} ->
+          s = s |> approach(c) |> use_unit(c, :activate)
+          {s, _} = pump(s, 500)
+          hunt_use(s, m, ids, deadline, tries - 1, done?, MapSet.put(used, c.entity.guid))
+      end
+    end
+  end
+
+  defp hunt_clue(s, m, %{kind: :activate} = clue, deadline),
+    do: hunt_use(s, m, clue.creatures, deadline, 8, &node_reached?(&1, m.id, clue.index))
+
+  defp hunt_clue(s, m, %{kind: :kill} = clue, deadline), do: hunt_kill(s, m, clue, deadline, 10)
+
+  # A dig: stand at the clue's place (alive; the walk may have ended in a fight), search there. A few tries.
+  defp hunt_clue(s, m, %{kind: :dig} = clue, deadline), do: hunt_dig(s, m, clue, deadline, 3)
+
+  defp hunt_dig(s, m, clue, _deadline, 0),
+    do: note(s, "path mission #{m.id}: the search at clue #{clue.index} (#{inspect(round_pos(clue.site.position))}) solved nothing, the bot at #{inspect(round_pos(s.position))}")
+
+  defp hunt_dig(s, m, clue, deadline, tries) do
+    s = s |> await_alive() |> travel(s.world, clue.site.position)
+    s = send_msg(s, :client_cast_path_explorer_searching, Wire.path_explorer_search(0, clue.clue))
+    {s, _} = pump(s, 900)
+
+    if node_reached?(s, m.id, clue.index) or now_ms() > deadline,
+      do: s,
+      else: hunt_dig(s, m, clue, deadline, tries - 1)
+  end
+
+  defp hunt_kill(s, _m, _clue, _deadline, 0), do: s
+
+  defp hunt_kill(s, m, clue, deadline, tries) do
+    if node_reached?(s, m.id, clue.index) or now_ms() > deadline do
+      s
+    else
+      case target_for(s, %{id: {:path, m.id}}, %{id: m.id, locations: []}, clue.creatures) do
+        {:error, s} -> s
+        {:ok, s, c} -> hunt_kill(s |> fight(c) |> vacuum(), m, clue, deadline, tries - 1)
+      end
+    end
+  end
+
   defp spawned_here?(spawns, creature_id),
     do: Enum.any?(Map.get(spawns, creature_id, []), & &1.live)
+
+  # A spawn that is a unit (entity type 0), not an object (10, 32): what an attack can reach.
+  defp unit_here?(spawns, creature_id),
+    do: Enum.any?(Map.get(spawns, creature_id, []), &(&1.live and &1.entity_type == 0))
 
   # Soldier holdout: activate its beacon, fight the waves until it ends.
   # Returns `{s, result}`: `:success` when the server ends the holdout with

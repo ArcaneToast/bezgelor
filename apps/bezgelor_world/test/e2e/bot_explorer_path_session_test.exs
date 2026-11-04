@@ -5,6 +5,8 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
   the bot walks, activates and digs in a real world, then the stored mission progress is read.
 
     * Vista (15) and Area (3): walk to the nodes of the mission's PathExplorerArea (missions 703, 846).
+    * Scavenger hunt (13): start it, activate / kill / dig for its clues (816, 843); a hunt with a clue that
+      names no creature (815) or only objects (879) is reported as a server gap.
     * Door (12): use an entrance or an activate target, or kill a kill target (788, 794, 793); a door row that
       names no creature is reported as a server gap (704).
   """
@@ -218,6 +220,67 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
     assert detail =~ "server gap"
     assert detail =~ "door"
+    Bot.sweep_close(s)
+  end
+
+  # A hunt is played from its start creature: the bot 80 m from it.
+  defp bot_near_start(port, hunt_mission) do
+    row = BezgelorData.Paths.mission(hunt_mission)
+    start = BezgelorWorld.Path.Explorer.hunt(row).creature2IdStart
+    bot_near_creature(port, start)
+  end
+
+  test "Hunt: the bot starts the hunt, activates the clue units and digs at the last clue", ctx do
+    # Mission 816 (Galeras): start creature 21529; two ActivateCreature clues, then a Dig clue.
+    s = bot_near_start(ctx.port, 816)
+    refute Bot.sweep_path_completed?(s, 816)
+
+    s = Bot.sweep_path_mission(s, 816, 600)
+
+    assert Bot.sweep_path_completed?(s, 816),
+           "flags #{Bot.sweep_path_flags(s, 816)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
+
+    assert Bot.sweep_path_flags(s, 816) == 0b111
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Hunt: two dig clues and a unit clue", ctx do
+    # Mission 843 (Galeras): dig, dig, activate.
+    s = bot_near_start(ctx.port, 843)
+    s = Bot.sweep_path_mission(s, 843, 600)
+
+    assert Bot.sweep_path_completed?(s, 843),
+           "flags #{Bot.sweep_path_flags(s, 843)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
+
+    Bot.sweep_close(s)
+  end
+
+  test "Hunt: a kill clue that names only objects is reported as a server gap, not fought", ctx do
+    # Mission 879 (episode 120): clue 0 names 23135 (an Eldan Lockbox, entity type 10): an attack on it is
+    # refused (0x33), as the first version of this bot found by fighting it. Nothing is started.
+    s = bot_near_start(ctx.port, 879)
+    s = Bot.sweep_path_mission(s, 879, 900)
+
+    refute Bot.sweep_path_completed?(s, 879)
+    assert Bot.sweep_path_flags(s, 879) == 0
+    assert %{result: :unsupported} = s.report.paths.missions[879]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "server gap"
+    assert detail =~ "placed as objects"
+    Bot.sweep_close(s)
+  end
+
+  test "Hunt: a clue that names no creature is reported as a server gap", ctx do
+    # Mission 815 (Galeras): clue 2 is a kill clue with creature 0 and target group 0.
+    s = bot_near_start(ctx.port, 815)
+    s = Bot.sweep_path_mission(s, 815)
+
+    refute Bot.sweep_path_completed?(s, 815)
+    assert %{result: :unsupported} = s.report.paths.missions[815]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "server gap"
+    assert detail =~ "clue 2"
     Bot.sweep_close(s)
   end
 end
