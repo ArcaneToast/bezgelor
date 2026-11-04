@@ -74,6 +74,21 @@ defmodule BezgelorWorld.Path.Settler do
   def resource_items(_), do: []
 
   @doc """
+  The resource items of a hub that get gatherable nodes in a zone: the first resource item,
+  when a "Common Settler Resource" creature is known for it (`PathData.resource_node/1`), else
+  none. `Zone.PathHooks` places nodes for these items only.
+  """
+  @spec node_items(map()) :: [non_neg_integer()]
+  def node_items(hub) do
+    with [item | _] <- resource_items(hub),
+         creature when is_integer(creature) <- PathData.resource_node(item) do
+      [item]
+    else
+      _ -> []
+    end
+  end
+
+  @doc """
   Where a hub's resource nodes go: its resource map places (WorldLocation2
   `{id, position}`), else a ring around each of its depots (`depots` maps a
   depot creature id to its positions).

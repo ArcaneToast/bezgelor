@@ -14,6 +14,81 @@ defmodule BezgelorWorld.DayOne.SettlerPlanTest do
   defp caches,
     do: Enum.filter(BezgelorData.Store.list(:path_missions), &(&1.pathMissionTypeEnum == @cache))
 
+  defp hub(id), do: PathData.row(:settler_hub, id)
+  defp everywhere(_creature), do: true
+  defp nowhere(_creature), do: false
+
+  describe "hub plan" do
+    test "hub 47 (Northern Wilds): one build of its one improvement, paid in the one node item" do
+      assert {:ok, plan} = SettlerPlan.hub_plan(hub(47), 1, &everywhere/1)
+      assert plan.group.id == 10
+      assert plan.tier == 0
+      assert plan.costs == [{14_400, 8}]
+      assert plan.contribution == 1
+      assert plan.builds == 1
+      assert plan.depot == 18_716
+      assert plan.node_creatures == %{14_400 => 25_492}
+    end
+
+    test "builds are the remaining contribution over what one build gives, rounded up" do
+      assert {:ok, %{builds: 4}} = SettlerPlan.hub_plan(hub(46), 4, &everywhere/1)
+      assert {:ok, %{builds: 2}} = SettlerPlan.hub_plan(hub(46), 2, &everywhere/1)
+    end
+
+    test "of several improvements it takes the cheapest for the contribution" do
+      # Hub 46's groups 11, 12, 13 cost 5 each and 2618 costs 8, one contribution each.
+      assert {:ok, plan} = SettlerPlan.hub_plan(hub(46), 4, &everywhere/1)
+      assert plan.costs == [{14_400, 5}]
+      assert plan.group.id in [11, 12, 13]
+    end
+
+    test "only a depot that stands in the world counts" do
+      assert {:error, :no_depot} = SettlerPlan.hub_plan(hub(47), 1, &nowhere/1)
+      assert {:ok, %{group: %{id: 10}}} = SettlerPlan.hub_plan(hub(47), 1, &(&1 == 18_716))
+    end
+
+    test "nothing remaining is nothing to plan" do
+      assert {:error, :done} = SettlerPlan.hub_plan(hub(47), 0, &everywhere/1)
+      assert {:error, :done} = SettlerPlan.hub_plan(hub(47), -3, &everywhere/1)
+    end
+
+    test "a hub whose improvements cost an item no node gives is a gap, naming the item" do
+      # Hub 21 (Galeras): items 14404 and 14403; nodes exist for the first only.
+      assert {:error, {:no_resource_nodes, [14_403]}} = SettlerPlan.hub_plan(hub(21), 137, &everywhere/1)
+
+      # Hub 62 (Whitevale): item 14410 has no node creature at all (it drops from creatures).
+      assert {:error, {:no_resource_nodes, missing}} = SettlerPlan.hub_plan(hub(62), 228, &everywhere/1)
+      assert 14_410 in missing
+    end
+
+    test "the gap is told in words that name the mission and the item" do
+      text = SettlerPlan.describe_gap(334, {:no_resource_nodes, [14_403]})
+      assert text =~ "path mission 334"
+      assert text =~ "server gap"
+      assert text =~ "14403"
+    end
+
+    test "the Settler hubs the zones' nodes can pay for are the ones with one resource item" do
+      hubs =
+        for m <- BezgelorData.Store.list(:path_missions),
+            m.pathMissionTypeEnum == 19,
+            h = hub(m.objectId),
+            h.missionCount > 0,
+            do: h
+
+      playable = Enum.filter(hubs, &match?({:ok, _}, SettlerPlan.hub_plan(&1, &1.missionCount, fn _ -> true end)))
+      refute playable == []
+
+      # A plan always pays in the items the server places nodes for.
+      for h <- playable do
+        {:ok, plan} = SettlerPlan.hub_plan(h, h.missionCount, fn _ -> true end)
+        nodes = BezgelorWorld.Path.Settler.node_items(h)
+        assert Enum.all?(plan.costs, fn {item, _} -> item in nodes end)
+        assert plan.builds * plan.contribution >= h.missionCount
+      end
+    end
+  end
+
   describe "cache nodes" do
     test "CACHE: Tremor Ridge (2117) has one node, in world 51" do
       assert [%{index: 0, position: {x, _, z}, radius: r}] = SettlerPlan.unreached_nodes(mission(2117), 0, 51)

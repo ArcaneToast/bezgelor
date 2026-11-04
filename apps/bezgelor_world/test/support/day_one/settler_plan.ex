@@ -9,11 +9,14 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
 
     * **Cache** (Scout 27): the nodes of the mission's PathExplorerArea, one bit each. A node counts
       when the player stands within its radius plus a margin (`Explorer.at_node?/2`).
+    * **Hub** (Expansion 19): gather the hub's resource items at the nodes the server places, build a
+      first-tier improvement at a depot of the hub, as often as the contribution needs.
   """
 
   import Bitwise
 
-  alias BezgelorWorld.Path.Explorer
+  alias BezgelorData.Paths, as: PathData
+  alias BezgelorWorld.Path.{Explorer, Settler}
 
   @doc """
   The nodes of a node mission (Cache, Vista, Area) not yet reached, in `world`: `[%{index, position, radius}]`.
@@ -39,6 +42,80 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
   @doc "`nodes` in the order a walk visits them: always the nearest one to the last stop next, from `from`."
   @spec visit_order([map()], {number(), number(), number()}) :: [map()]
   def visit_order(nodes, from), do: visit_order(nodes, from, [])
+
+  # -- hub (Expansion 19) -------------------------------------------------------------------
+
+  @doc """
+  The build plan of a hub mission that still needs `remaining` contribution: the cheapest first-tier
+  improvement (in resources for the contribution) whose depot stands in the world (`depot_here?`
+  says whether a creature has a spawn there) and whose resource items all have gatherable nodes
+  (`Settler.node_items/1`: the items the server places nodes for).
+
+  `{:ok, plan}` with `group`, `tier`, `costs` (`[{item, n}]`), `contribution` per build, `builds` to make,
+  `depot` (the depot creature) and `node_creatures` (`%{item => node creature}`); else
+  `{:error, reason}`: `:done`, `:no_improvement`, `:no_depot` or `{:no_resource_nodes, items}` (the
+  items of the closest option that nothing in the zone gives).
+
+  Only tier 0 is planned: it is what the depot's build window offers (`ServerPathSettlerBuildInvoke`
+  lists the groups that have a tier 0), so the bot never asks for a tier the window did not show.
+  """
+  @spec hub_plan(map(), integer(), (non_neg_integer() -> boolean())) :: {:ok, map()} | {:error, term()}
+  def hub_plan(_hub, remaining, _depot_here?) when remaining <= 0, do: {:error, :done}
+
+  def hub_plan(hub, remaining, depot_here?) do
+    node_items = Settler.node_items(hub)
+
+    options =
+      for group <- PathData.improvement_groups(hub.id),
+          improvement = Settler.tier(group, 0),
+          do: option(hub, group, improvement, remaining)
+
+    # A group with no depot creature (id 0) cannot be built anywhere.
+    here = Enum.filter(options, &(&1.depot > 0 and depot_here?.(&1.depot)))
+    buildable = Enum.filter(here, fn o -> Enum.all?(o.costs, fn {item, _} -> item in node_items end) end)
+
+    cond do
+      options == [] ->
+        {:error, :no_improvement}
+
+      here == [] ->
+        {:error, :no_depot}
+
+      buildable == [] ->
+        closest = Enum.min_by(here, fn o -> {length(missing_items(o, node_items)), total_cost(o)} end)
+        {:error, {:no_resource_nodes, missing_items(closest, node_items)}}
+
+      true ->
+        best = Enum.min_by(buildable, fn o -> {total_cost(o) * o.builds, o.builds, o.group.id} end)
+        {:ok, Map.put(best, :node_creatures, Map.new(best.costs, fn {item, _} -> {item, PathData.resource_node(item)} end))}
+    end
+  end
+
+  defp option(hub, group, improvement, remaining) do
+    contribution = Settler.contribution(group, 0)
+
+    %{
+      group: group,
+      tier: 0,
+      costs: Settler.costs(hub, improvement),
+      contribution: contribution,
+      builds: ceil(remaining / contribution),
+      depot: group.creature2IdDepot
+    }
+  end
+
+  defp total_cost(o), do: o.costs |> Enum.map(&elem(&1, 1)) |> Enum.sum()
+  defp missing_items(o, node_items), do: for({item, _} <- o.costs, item not in node_items, do: item)
+
+  @doc "Why a hub mission cannot be played, in words for a report."
+  @spec describe_gap(non_neg_integer(), term()) :: String.t()
+  def describe_gap(mission, :no_improvement), do: "path mission #{mission}: the hub has no first-tier improvement"
+  def describe_gap(mission, :no_depot), do: "path mission #{mission}: no depot of the hub stands in this world"
+
+  def describe_gap(mission, {:no_resource_nodes, items}) do
+    "path mission #{mission}: server gap, every first-tier improvement costs resource item(s) " <>
+      "#{inspect(items)} that no node in the zone gives (the server places nodes for the hub's first resource item only)"
+  end
 
   defp visit_order([], _from, acc), do: Enum.reverse(acc)
 

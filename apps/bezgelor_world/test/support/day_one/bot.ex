@@ -6334,6 +6334,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         t when t in [5, 6, 17] ->
           s |> give_up({:path, m.id}) |> path_activate(m)
 
+        # Settler hub (Expansion): gather its resources, build at a depot.
+        19 ->
+          s |> give_up({:path, m.id}) |> path_hub(m)
+
         # Settler cache (Scout): walk to each of its nodes.
         27 ->
           s |> give_up({:path, m.id}) |> path_nodes(m)
@@ -6351,7 +6355,11 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_completed?(s, m.id) and not before ->
         %{s | report: Report.path_result(s.report, m, :completed)}
 
-      type in [0, 4, 5, 6, 7, 17, 27] ->
+      # Ruled out before any attempt (the plan found a gap): already counted as unsupported, with its reason.
+      path_unsupported?(s, m) ->
+        s
+
+      type in [0, 4, 5, 6, 7, 17, 19, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6470,6 +6478,162 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp node_reached?(s, id, index),
     do: path_completed?(s, id) or Bitwise.band(path_flags(s, id), Bitwise.bsl(1, index)) != 0
+
+  defp path_unsupported?(s, m),
+    do: match?(%{result: :unsupported}, Map.get(s.report.paths.missions, m.id))
+
+  # A path mission ruled out by its plan (a gap in the data or the server, named): counted as unsupported
+  # and recorded as that blocker, with the reason, so the report says what is missing and not only that
+  # the bot did not play it.
+  defp path_gap(s, m, detail) do
+    s
+    |> Map.update!(:report, &Report.path_result(&1, m, :unsupported))
+    |> blocker(:path_mission_unsupported, detail: detail)
+  end
+
+  defp item_count(s, item_id),
+    do: BezgelorWorld.Inventory.item_count(BezgelorWorld.Inventory.load(s.character_id), item_id)
+
+  # -- Settler hub (Expansion 19) -----------------------------------------------------------
+  #
+  # The server places gatherable nodes for the hub's resource items (`Settler.node_items/1`); activating
+  # one gives one item. A first-tier improvement costs items and, built at a depot of the hub (the
+  # depot's window opens on activating it, the client then asks for the group's tier), adds its
+  # contribution to the mission until the hub's count. The plan (`SettlerPlan.hub_plan/3`) names the
+  # cheapest improvement the zone's nodes can pay for; a hub with none is a gap, reported as one.
+  defp path_hub(s, m) do
+    hub = BezgelorData.Paths.row(:settler_hub, m.objectId)
+    remaining = hub.missionCount - path_flags(s, m.id)
+    spawns = Knowledge.spawns(s.world)
+
+    case SettlerPlan.hub_plan(hub, remaining, &Map.has_key?(spawns, &1)) do
+      {:error, :done} ->
+        s
+
+      {:error, reason} ->
+        path_gap(s, m, SettlerPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        depot_pos =
+          spawns
+          |> Map.fetch!(plan.depot)
+          |> Enum.map(& &1.position)
+          |> Enum.min_by(&Knowledge.distance(&1, s.position))
+
+        budget = max(objective_budget(s), plan.builds * 60_000)
+        deadline = min(PathInterleave.cap(now_ms() + budget, s.slice_until_ms), s.deadline_ms)
+
+        s =
+          note(
+            s,
+            "path mission #{m.id}: hub #{hub.id} needs #{remaining} more, #{plan.builds} build(s) of group #{plan.group.id} costing #{inspect(plan.costs)}"
+          )
+
+        path_hub_loop(s, m, plan, depot_pos, deadline)
+    end
+  end
+
+  defp path_hub_loop(s, m, plan, depot_pos, deadline) do
+    cond do
+      path_completed?(s, m.id) ->
+        s
+
+      now_ms() >= deadline ->
+        note(s, "path mission #{m.id}: out of time with #{path_flags(s, m.id)} built")
+
+      true ->
+        with {:ok, s} <- path_gather(s, plan, depot_pos, deadline),
+             {:ok, s} <- path_build(s, plan, depot_pos) do
+          path_hub_loop(s, m, plan, depot_pos, deadline)
+        else
+          {:error, s} -> s
+        end
+    end
+  end
+
+  # Gather what one build costs, item by item.
+  defp path_gather(s, plan, depot_pos, deadline) do
+    Enum.reduce_while(plan.costs, {:ok, s}, fn {item, need}, {:ok, s} ->
+      case gather_item(s, item, plan.node_creatures[item], need, depot_pos, deadline, 0, MapSet.new()) do
+        {:ok, s} -> {:cont, {:ok, s}}
+        {:error, s} -> {:halt, {:error, s}}
+      end
+    end)
+  end
+
+  @gather_failures 3
+
+  defp gather_item(s, item, node, need, depot_pos, deadline, fails, tried) do
+    cond do
+      item_count(s, item) >= need ->
+        {:ok, s}
+
+      now_ms() >= deadline ->
+        {:error, note(s, "gathering item #{item}: out of time with #{item_count(s, item)} of #{need}")}
+
+      fails >= @gather_failures ->
+        {:error,
+         blocker(s, :no_target,
+           detail: "settler resource node #{node} (item #{item}): #{fails} activations gave nothing"
+         )}
+
+      true ->
+        case nearest_node(s, node, depot_pos, tried) do
+          # Every node near is gathered: they come back after a while.
+          nil ->
+            {s, _} = pump(s, 3_000)
+            gather_item(s, item, node, need, depot_pos, deadline, fails, tried)
+
+          c ->
+            before = item_count(s, item)
+            s = s |> approach(c) |> use_unit(c, :activate)
+            {s, _} = pump(s, 300)
+            tried = MapSet.put(tried, c.entity.guid)
+
+            if item_count(s, item) > before,
+              do: gather_item(s, item, node, need, depot_pos, deadline, 0, tried),
+              else: gather_item(s, item, node, need, depot_pos, deadline, fails + 1, tried)
+        end
+    end
+  end
+
+  defp nearest_node(s, node, depot_pos, tried) do
+    s
+    |> creatures_near(depot_pos, 400.0)
+    |> Enum.filter(&(&1.entity.creature_id == node and not MapSet.member?(tried, &1.entity.guid)))
+    |> Enum.min_by(&Knowledge.distance(&1.entity.position, s.position), fn -> nil end)
+  end
+
+  # One build: stand at the depot, activate it (the server answers with the build window), ask for the
+  # group's tier, read the result (0 built).
+  defp path_build(s, plan, depot_pos) do
+    s = travel(s, s.world, near(depot_pos, s.position, 3.0))
+
+    case find_unit(s, plan.depot, depot_pos, 40.0) do
+      nil ->
+        {:error,
+         blocker(s, :no_spawn,
+           detail: "settler depot #{plan.depot} not found live near #{inspect(round_pos(depot_pos))}"
+         )}
+
+      depot ->
+        since = s.pkt_seq
+        s = s |> approach(depot) |> use_unit(depot, :activate)
+
+        case await_since(s, since, &match?({:server_path_settler_build_invoke, _}, &1), 6_000) do
+          {s, nil} ->
+            {:error, note(s, "settler depot #{plan.depot}: activating it opened no build window")}
+
+          {s, _invoke} ->
+            s = send_msg(s, :client_path_settler_improvement_build_tier, Wire.settler_build_tier(plan.group.id, plan.tier))
+
+            case await_since(s, since, &match?({:server_path_settler_build_result, _}, &1), 8_000) do
+              {s, {_, <<0::little-32, _::bitstring>>}} -> {:ok, s}
+              {s, other} -> {:error, note(s, "settler build of group #{plan.group.id} not made: #{inspect(other)}")}
+            end
+        end
+    end
+  end
 
   defp path_targets(m) do
     case BezgelorData.Paths.target(m) do

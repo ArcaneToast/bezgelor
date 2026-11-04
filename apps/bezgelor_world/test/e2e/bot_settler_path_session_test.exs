@@ -5,6 +5,8 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
   the bot walks, activates and builds in a real world, then the stored mission progress is read.
 
     * Cache (Scout 27): mission 2117, Galeras (episode 36), one node.
+    * Hub (Expansion 19): mission 651, Northern Wilds, gather and build; mission 334, a hub the server
+      cannot supply, reported as a gap.
   """
   use ExUnit.Case, async: false
   import BezgelorDb.DataCase, only: [ensure_realm: 0]
@@ -36,7 +38,7 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
   end
 
   setup do
-    owner = Ecto.Adapters.SQL.Sandbox.start_owner!(Repo, shared: true)
+    owner = Ecto.Adapters.SQL.Sandbox.start_owner!(Repo, shared: true, ownership_timeout: 900_000)
     on_exit(fn -> Ecto.Adapters.SQL.Sandbox.stop_owner(owner) end)
 
     saved_gm = Application.fetch_env(:bezgelor_world, :gm_commands_for_all)
@@ -118,6 +120,37 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
 
     assert Bot.sweep_path_completed?(s, 2117)
     assert Bot.sweep_path_flags(s, 2117) == 1
+    Bot.sweep_close(s)
+  end
+
+  test "Hub: the bot gathers the hub's resource, builds at the depot and the mission completes", ctx do
+    # Mission 651 (EXPANSION: Icefury, hub 47) in Northern Wilds: one contribution, the one improvement
+    # (group 10) costs 8 of item 14400, which the zone's nodes give. The depot (18716) stands at
+    # {4531.9, -724.3, -5336.7}; the bot starts 90 m from it.
+    s = bot_at(ctx.port, 426, {4531.9, -724.3, -5246.7})
+    refute Bot.sweep_path_completed?(s, 651)
+
+    s = Bot.sweep_path_mission(s, 651)
+
+    assert Bot.sweep_path_completed?(s, 651), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_flags(s, 651) == 1
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Hub: a hub whose improvements cost an item no node gives is reported as a server gap", ctx do
+    # Mission 334 (hub 21, Galeras): every improvement costs items 14404 and 14403, and the server places
+    # nodes for the first (14404) only. Nothing is gathered or built; the report says why.
+    s = bot_at(ctx.port, 51, {4584.2, -827.6, -2567.4})
+    s = Bot.sweep_path_mission(s, 334)
+
+    refute Bot.sweep_path_completed?(s, 334)
+    assert s.report.counters.path_missions_unsupported == 1
+    assert s.report.counters.path_missions_stuck == 0
+    assert %{result: :unsupported} = s.report.paths.missions[334]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "server gap"
+    assert detail =~ "14403"
     Bot.sweep_close(s)
   end
 end

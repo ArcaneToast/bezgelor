@@ -36,6 +36,9 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientPathExplorerProgressReport: PathMission 15, ExplorerNodeIndex 32 (the node the path action was made at)."
   def path_explorer_report(mission, index), do: bits([{mission, 15}, {index, 32}])
 
+  @doc "ClientPathSettlerImprovementBuildTier: PathSettlerImprovementGroup 14, Tier 32 (at the depot whose window is open)."
+  def settler_build_tier(group, tier), do: bits([{group, 14}, {tier, 32}])
+
   @doc "ClientPurchaseFlightPath: count u32, then the TaxiRoute ids in travel order (u32 each)."
   def flight_path(route_ids), do: bits([{length(route_ids), 32} | Enum.map(route_ids, &{&1, 32})])
 
