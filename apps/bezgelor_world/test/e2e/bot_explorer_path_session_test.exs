@@ -10,6 +10,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     * Power map (18): reported as a server gap (1097).
     * Scavenger hunt (13): start it, activate / kill / dig for its clues (816, 843); a hunt with a clue that
       names no creature (815) or only objects (879) is reported as a server gap.
+    * Activate checklist (17): 3205 wants six units of a creature with four spawns; reported with that reason.
     * Door (12): use an entrance or an activate target, or kill a kill target (788, 794, 793); a door row that
       names no creature is reported as a server gap (704).
   """
@@ -64,7 +65,7 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
   defp restore(app, key, {:ok, v}), do: Application.put_env(app, key, v)
   defp restore(app, key, :error), do: Application.delete_env(app, key)
 
-  defp entered_bot(port, saved \\ []) do
+  defp entered_bot(port, saved) do
     email = "explorer#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
     key = :crypto.strong_rand_bytes(16)
@@ -328,6 +329,19 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
     assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
     assert detail =~ "power map"
     assert detail =~ "orbs are not modelled"
+    Bot.sweep_close(s)
+  end
+
+  test "Activate checklist: more units wanted than the world has is reported with that reason", ctx do
+    # Mission 3205 (Galeras, episode 49): creature 53771, six units wanted, four spawns. A unit counts again
+    # only after its respawn period (300 s by default), so one slice cannot finish it.
+    s = bot_near_creature(ctx.port, 53771)
+    s = Bot.sweep_path_mission(s, 3205, 120)
+
+    refute Bot.sweep_path_completed?(s, 3205)
+    assert %{result: :stuck} = s.report.paths.missions[3205]
+    assert [%{kind: :path_mission_stuck, detail: detail}] = s.report.blockers
+    assert detail =~ "needs 6 units and the world has 4 spawn(s)"
     Bot.sweep_close(s)
   end
 end

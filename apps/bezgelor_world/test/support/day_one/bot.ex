@@ -6405,13 +6405,26 @@ defmodule BezgelorWorld.DayOne.Bot do
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
         |> blocker(:path_mission_stuck,
-          detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed"
+          detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed" <> stuck_hint(s, m)
         )
 
       true ->
         s
     end
   end
+
+  # What is known about why a mission of a type is slow or short, for its stuck blocker.
+  defp stuck_hint(s, %{pathMissionTypeEnum: 17} = m) do
+    spawns = Knowledge.spawns(s.world)
+    units = path_targets(m) |> Enum.map(&length(Enum.filter(Map.get(spawns, &1, []), fn sp -> sp.live end))) |> Enum.sum()
+
+    case ExplorerPlan.checklist_hint(m, units) do
+      nil -> ""
+      text -> "; " <> text
+    end
+  end
+
+  defp stuck_hint(_s, _m), do: ""
 
   # A Soldier holdout gets three attempts (1261, 1356, 1361 Dominion; 33, 34, 156 Exile): its
   # result code is read (PlayerPathSoldierResult 9 Success; anything else is a failure the beacon

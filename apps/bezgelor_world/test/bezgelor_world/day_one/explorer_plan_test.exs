@@ -210,4 +210,11 @@ defmodule BezgelorWorld.DayOne.ExplorerPlanTest do
       assert text =~ "ServerPathExplorerPowerMapStarted"
     end
   end
+
+  describe "activate checklists" do
+    test "a checklist that wants more units than there are spawns says why it may not finish" do
+      assert ExplorerPlan.checklist_hint(mission(3205), 4) =~ "needs 6 units and the world has 4 spawn(s)"
+      assert ExplorerPlan.checklist_hint(mission(3205), 6) == nil
+    end
+  end
 end

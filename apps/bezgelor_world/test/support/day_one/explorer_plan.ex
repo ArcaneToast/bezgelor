@@ -190,6 +190,23 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
   @spec power_map_plan(map()) :: {:error, reason()}
   def power_map_plan(_row), do: {:error, :power_map}
 
+  # -- activate checklists (17) ----------------------------------------------------------------------
+
+  @doc """
+  Why an Explorer activate checklist (17) may not finish in one go, or nil: it needs `needed` distinct units
+  and the world has `units` spawns of its creatures. The server counts a unit once per mission and again after
+  its respawn period (`Zone.Instance` unit key, a designed 300 s when the spawn has none), so a checklist that
+  wants more units than there are spawns waits for a unit to come back, longer than an interleave slice.
+  """
+  @spec checklist_hint(map(), non_neg_integer()) :: String.t() | nil
+  def checklist_hint(row, units) do
+    needed = BezgelorWorld.Path.Missions.needed_for(row)
+
+    if units < needed,
+      do:
+        "it needs #{needed} units and the world has #{units} spawn(s) of its creatures; the server counts a unit once and again after its respawn period (a designed 300 s when the spawn has none), longer than a path slice"
+  end
+
   # -- the words of a gap ----------------------------------------------------------------------------
 
   @doc "The report words for a gap of mission `id`."
