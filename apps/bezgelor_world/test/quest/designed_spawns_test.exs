@@ -459,4 +459,55 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert Enum.map(packets, & &1.quest_checklist_idx) |> Enum.sort() == [0, 1, 2, 3, 4]
     assert Enum.all?(packets, &(&1.entity_type == 10))
   end
+
+  # The day-one drills of 2026-11-02 found these level 23-25 Whitevale quests stopped on "no spawn of ...
+  # in world 51": the band stops at 20 and Whitevale is no levelling zone, and no capture holds the units
+  # (`EXTRA_QUESTS` in tools/designed_spawns/generate.py names the quests).
+  describe "the Whitevale quests above the level band" do
+    defp whitevale(creature_id, quest_id),
+      do:
+        Enum.filter(
+          DesignedSpawns.for_world(51),
+          &(&1.creature_id == creature_id and &1.quest_id == quest_id)
+        )
+
+    test "Miner Cutoff (5357): four of each Bomb Plant Loc round its own drill site marker" do
+      for {id, x, z} <- [
+            {45_043, 2306.51, -643.36},
+            {45_046, 2502.29, -493.741},
+            {45_047, 2552.345, -348.621}
+          ] do
+        spawns = whitevale(id, 5357)
+        assert length(spawns) == 4, "creature #{id}"
+
+        for s <- spawns do
+          assert_in_delta Enum.at(s.position, 0), x, 28.0
+          assert_in_delta Enum.at(s.position, 2), z, 28.0
+        end
+      end
+    end
+
+    test "the Bomb Marker (5532), the Lopp Groomsman and receiver (5539) and the Dawngrazer (5546) stand on their markers" do
+      assert [m] = whitevale(24_343, 5532)
+      assert_in_delta Enum.at(m.position, 0), 3823.77, 0.01
+      assert_in_delta Enum.at(m.position, 2), 811.093, 0.01
+      assert m.label =~ "marker WorldLocation2 17938"
+
+      assert [g] = whitevale(24_218, 5539)
+      assert g.label =~ "marker WorldLocation2 17755"
+      assert [r] = whitevale(24_241, 5539)
+      assert r.label =~ "receiver location (WorldLocation2 17809)"
+
+      assert [b] = whitevale(24_372, 5546)
+      assert_in_delta Enum.at(b.position, 0), 4104.844, 0.01
+      assert_in_delta Enum.at(b.position, 2), -978.418, 0.01
+    end
+
+    test "Borrow a Hoverbike (5535): the Corpse Rider vehicle stands at the marker and is one the client boards" do
+      assert [bike] = whitevale(24_340, 5535)
+      assert bike.label =~ "marker WorldLocation2 37755"
+      assert_in_delta Enum.at(bike.position, 0), 4229.262, 12.0
+      assert BezgelorWorld.Zone.VehicleSeats.vehicle(24_340) != nil
+    end
+  end
 end

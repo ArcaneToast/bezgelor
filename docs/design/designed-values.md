@@ -2554,6 +2554,19 @@ after changing a rule below. Every entry's `label` says which rule gave its
 position; the tool's `unplaced` list names the creatures it could not place
 and why.
 
+- **Whitevale quests above the band, by name** (2026-11-03, day-one drills of 2026-11-02): the band stops at
+  level 20, and the levelling zones do not include Whitevale, so the targets of five level 23-25 quests had no
+  spawn and the quests stopped: 5357 (Dominion, Miner Cutoff: Bomb Plant Locs 45043, 45046, 45047, 4 each),
+  5532 (Bomb Marker 24343), 5535 (the Corpse Rider hoverbike 24340 and the Dominion copy 46129 of its
+  TargetGroup 6403), 5539 (the Lopp Groomsman 24218, the four caravan survivors and the receiver 24241) and
+  5546 (the Burningblue Dawngrazer 24372, the solo boss). `EXTRA_QUESTS` in the tool names them (each with
+  its world, 51) and they take every rule below: the objective's marker, the receiver location, the
+  top-up to count. None of these creatures is in the captures (no spawn in any world): they are retail's
+  phased, personal-phase or script-spawned units. Basis: the client's markers (derived). The bike of 5535
+  is a Vehicle (Creature2 CreationTypeEnum 3, UnitVehicle 346), boarded as the hoverbikes of 6997 are
+  (`Zone.VehicleSeats`: boarding counts the activation); riding it on is not built for it. Open: the
+  Dominion bike 46129 belongs to 5722 and stands beside the Exile one because the TargetGroup holds both.
+  Status: designed (positions), derived (markers).
 - **A creature is missing when it has no spawn in the quest's world.** The
   capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
   of "A Fiery Escape", are only in world 22). An objective with a marker in

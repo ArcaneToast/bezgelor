@@ -75,6 +75,12 @@ sys.path.insert(0, os.path.join(ROOT, 'tools/tbl_extractor'))
 FACTION_ENUM_OF_WORLD = {426: (0, 2), 990: (0, 2), 51: (0, 2), 1387: (1, 2), 870: (1, 2), 22: (1, 2)}
 WORLDS = list(FACTION_ENUM_OF_WORLD)
 MAX_LEVEL = 20
+# Quests above the band that are placed anyway, each with the world its units stand in (the day-one
+# drills of the Whitevale quests found their targets had no spawn: the quests are level 23-25, and
+# neither the band nor the levelling zones reach them). Only these: a wider band is a bigger decision,
+# and every quest named here is placed by the same rules as the rest. 5357 is a Dominion quest in the
+# Exile world 51 (the Dominion half of Whitevale stands in it), so its faction is let through too.
+EXTRA_QUESTS = {5357: 51, 5532: 51, 5535: 51, 5539: 51, 5546: 51}
 # The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
 LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria'}
 # The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
@@ -140,6 +146,16 @@ def display_entries(client_db):
     for g in load('Creature2DisplayGroupEntry.json'):
         entries[g['ID']] = [{'id': i, 'creature2DisplayInfoId': e[0]} for i, e in enumerate(g.get('entries', []))]
     return entries
+
+
+def beyond_band(q):
+    """Is the quest above the level band and not one of EXTRA_QUESTS?"""
+    return q['conLevel'] > MAX_LEVEL and q['ID'] not in EXTRA_QUESTS
+
+
+def faction_ok(q, world):
+    """Is the quest one of the faction(s) whose levelling zones the world holds (or an EXTRA_QUESTS one of this world)?"""
+    return q.get('questPlayerFactionEnum') in FACTION_ENUM_OF_WORLD[world] or EXTRA_QUESTS.get(q['ID']) == world
 
 
 def load(name):
@@ -533,7 +549,7 @@ def main():
                     offered.setdefault(q, []).append((cid, ps[0]))
             for qid in sorted(offered):
                 q = quests.get(qid)
-                if not q or q['conLevel'] > MAX_LEVEL or q.get('questPlayerFactionEnum') not in FACTION_ENUM_OF_WORLD[world]:
+                if not q or beyond_band(q) or not faction_ok(q, world):
                     continue
                 if q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0 or (q.get('flags', 0) & 0x80000):
                     continue
@@ -637,7 +653,7 @@ def main():
     for world in WORLDS:
         for qid in sorted(quests):
             q = quests[qid]
-            if (q['conLevel'] > MAX_LEVEL or q.get('questPlayerFactionEnum') not in FACTION_ENUM_OF_WORLD[world] or q['type'] == 5
+            if (beyond_band(q) or not faction_ok(q, world) or q['type'] == 5
                     or q.get('questRepeatPeriodEnum', 0) != 0 or not q.get('preq_quest0') or zone_family(q.get('worldZoneId') or 0) is None):
                 continue
             gs = [g for g in givers.get(qid, []) if g in recv_of[qid] and g in creatures and g not in TRAINING_ROOM]
@@ -716,11 +732,11 @@ def main():
 
         for qid in sorted(quests):
             q = quests[qid]
-            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
                     or (q.get('flags', 0) & 0x80000)):
                 continue
             recv_locs = receiver_locations(q)
-            if not quest_in_sweep_scope(qid, q):
+            if qid not in EXTRA_QUESTS and not quest_in_sweep_scope(qid, q):
                 continue
             first_markers = first_objective_markers(q)
 
@@ -826,7 +842,7 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
                     or (q.get('flags', 0) & 0x80000) or not quest_in_sweep_scope(qid, q)):
                 continue
             qgiv = [c for c in givers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
@@ -888,7 +904,7 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
                     or (q.get('flags', 0) & 0x80000) or (q.get('flags', 0) & 0x0008)
                     or not in_scope_with_designed(qid, q)):
                 continue
@@ -991,10 +1007,10 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (q['conLevel'] > MAX_LEVEL or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
                     or (q.get('flags', 0) & 0x80000)):
                 continue
-            if not quest_in_sweep_scope(qid, q):
+            if qid not in EXTRA_QUESTS and not quest_in_sweep_scope(qid, q):
                 continue
             for o in quest_objectives(q):
                 role, ids = targets(o)
