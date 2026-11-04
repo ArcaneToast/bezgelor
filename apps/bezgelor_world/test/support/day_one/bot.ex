@@ -81,7 +81,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, SettlerPlan, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, ScientistPlan, SettlerPlan, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -6354,6 +6354,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         27 ->
           s |> give_up({:path, m.id}) |> path_nodes(m)
 
+        # Scientist scans (Scan): the scanbot scans the target units, five of them.
+        2 ->
+          s |> give_up({:path, m.id}) |> path_scan(m)
+
         _ ->
           s
           |> Map.update!(:report, &Report.path_result(&1, m, :unsupported))
@@ -6371,7 +6375,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 4, 5, 6, 7, 17, 19, 21, 25, 27] ->
+      type in [0, 2, 4, 5, 6, 7, 17, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6485,6 +6489,109 @@ defmodule BezgelorWorld.DayOne.Bot do
       s = send_msg(s, :client_path_explorer_progress_report, Wire.path_explorer_report(m.id, node.index))
       {s, _} = pump(s, 700)
       s
+    end
+  end
+
+  # -- Scientist scans (Scan 2) --------------------------------------------------------------
+  #
+  # With the scanbot out, the unit the player has targeted is scanned when it is one of the mission's
+  # target creatures within the scanbot's seek distance (`PathHooks.maybe_start_scan/4`): the scan takes
+  # the profile's scanTimeMS, the scanbot then cools down, and each unit is scanned once. The plan
+  # (`ScientistPlan.scan_plan/3`) names a mission the data cannot satisfy (no derived target, fewer
+  # units than scans) as a gap, without playing it.
+  @scan_wait_ms 14_000
+  @scan_reach 10.0
+  @scan_misses 4
+
+  defp path_scan(s, m) do
+    case ScientistPlan.scan_plan(m, path_flags(s, m.id), Knowledge.spawns(s.world)) do
+      {:error, :done} ->
+        s
+
+      {:error, reason} ->
+        path_gap(s, m, ScientistPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        s =
+          note(
+            s,
+            "path mission #{m.id}: #{plan.scans} scan(s) of #{length(plan.targets)} creature(s), " <>
+              "#{plan.units} unit(s) in the world; targets: #{ScientistPlan.basis(m)}"
+          )
+
+        s = scanbot_out(s)
+        deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
+        scan_loop(s, m, plan.targets, deadline, %{}, 0)
+    end
+  end
+
+  # Summon the scanbot (a second request while it is out changes nothing).
+  defp scanbot_out(s) do
+    since = s.pkt_seq
+    s = send_msg(s, :client_path_scientist_request_scanbot, Wire.scientist_request_scanbot())
+
+    case await_since(s, since, &match?({:server_path_scientist_scanbot_state, _}, &1), 4_000) do
+      {s, nil} -> note(s, "scanbot: the server sent no state for the request (already out, or not a Scientist)")
+      {s, _} -> s
+    end
+  end
+
+  defp scan_loop(s, m, ids, deadline, used, misses) do
+    cond do
+      path_completed?(s, m.id) ->
+        s
+
+      now_ms() > deadline or slice_spent?(s) ->
+        note(s, "path mission #{m.id}: out of time for scans")
+
+      misses >= @scan_misses ->
+        note(s, "path mission #{m.id}: #{misses} scans in a row gave no progress")
+
+      true ->
+        case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
+          {:error, s} ->
+            s
+
+          {:ok, s, c} ->
+            s = s |> await_alive() |> clear_scan_site(ids) |> approach(c, @scan_reach)
+            before = path_flags(s, m.id)
+            s = send_msg(s, :client_entity_select, Wire.entity_select(c.entity.guid))
+            {s, gained?} = await_scan(s, m.id, before, now_ms() + @scan_wait_ms)
+            used = Map.put(used, c.entity.guid, {now_ms(), c.entity.creature_id, 0})
+
+            s =
+              note(
+                s,
+                "scan of unit #{c.entity.guid} (creature #{c.entity.creature_id}) at #{Float.round(Knowledge.distance(s.position, c.entity.position), 1)} m: " <>
+                  if(gained?, do: "credited", else: "no credit")
+              )
+
+            scan_loop(s, m, ids, deadline, used, if(gained?, do: 0, else: misses + 1))
+        end
+    end
+  end
+
+  # A scan takes seconds beside whatever lives there: kill what can attack us within reach first (at most
+  # two), as a player would, then collect the loot. The scan targets themselves are left alone.
+  defp clear_scan_site(s, ids) do
+    set = MapSet.new(ids)
+
+    s
+    |> creatures_near(s.position, @scan_reach + 5)
+    |> Enum.filter(&(alive?(&1) and attackable_by_me?(s, &1) and not MapSet.member?(set, &1.entity.creature_id)))
+    |> Enum.sort_by(&Knowledge.distance(&1.entity.position, s.position))
+    |> Enum.take(2)
+    |> Enum.reduce(s, fn c, s -> if alive?(creature(s, c.entity.guid)), do: s |> fight(c) |> vacuum(), else: s end)
+  end
+
+  # Wait for the scan to be credited: the mission's flags change, or it completes.
+  defp await_scan(s, id, before, until) do
+    {s, _} = pump(s, 500)
+
+    cond do
+      path_completed?(s, id) or path_flags(s, id) != before -> {s, true}
+      now_ms() >= until -> {s, false}
+      true -> await_scan(s, id, before, until)
     end
   end
 

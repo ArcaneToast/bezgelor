@@ -36,6 +36,9 @@ defmodule BezgelorWorld.DayOne.Wire do
   @doc "ClientPathExplorerProgressReport: PathMission 15, ExplorerNodeIndex 32 (the node the path action was made at)."
   def path_explorer_report(mission, index), do: bits([{mission, 15}, {index, 32}])
 
+  @doc "ClientPathScientistRequestScanbot: scanbot profile id 32, a flag bit (the path action key held: 0)."
+  def scientist_request_scanbot(profile \\ 1), do: bits([{profile, 32}, {0, 1}])
+
   @doc "ClientPathSettlerImprovementBuildTier: PathSettlerImprovementGroup 14, Tier 32 (at the depot whose window is open)."
   def settler_build_tier(group, tier), do: bits([{group, 14}, {tier, 32}])
 

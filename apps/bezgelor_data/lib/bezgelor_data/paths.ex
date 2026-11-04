@@ -335,6 +335,13 @@ defmodule BezgelorData.Paths do
   @spec scan_targets(non_neg_integer()) :: [non_neg_integer()]
   def scan_targets(mission_id), do: get_in(targets(), [:scans, mission_id, :creatures]) || []
 
+  @doc """
+  How a scan mission's targets were found (`derived`, or `guess (name holds 'X')`: the tables link
+  no creature to a scan mission, see `tools/tbl_extractor/path_mission_targets.py`), or nil.
+  """
+  @spec scan_basis(non_neg_integer()) :: String.t() | nil
+  def scan_basis(mission_id), do: get_in(targets(), [:scans, mission_id, :basis])
+
   @doc "The settler resource node creature of a resource item, or nil."
   @spec resource_node(non_neg_integer()) :: non_neg_integer() | nil
   def resource_node(item_id), do: Map.get(targets().resource_nodes, item_id)
