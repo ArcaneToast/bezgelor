@@ -81,7 +81,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, ScientistPlan, SettlerPlan, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, ExplorerPlan, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, ScientistPlan, SettlerPlan, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -6350,6 +6350,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         25 ->
           s |> give_up({:path, m.id}) |> path_mayor(m)
 
+        # Explorer door: use or kill one of its creatures.
+        12 ->
+          s |> give_up({:path, m.id}) |> path_door(m)
+
         # Explorer area and vista, Settler cache (Scout): walk to each of the mission's nodes.
         t when t in [3, 15, 27] ->
           s |> give_up({:path, m.id}) |> path_nodes(m)
@@ -6383,7 +6387,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 3, 4, 5, 6, 7, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
+      type in [0, 2, 3, 4, 5, 6, 7, 12, 14, 15, 17, 20, 23, 24, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -7043,6 +7047,31 @@ defmodule BezgelorWorld.DayOne.Bot do
         end
     end
   end
+
+  # Explorer door (12): the server completes it when one of the door's creatures is activated or killed
+  # (`PathHooks.activated/5`, `killed/5`). The plan (`ExplorerPlan.door_plan/2`) names the ones with a spawn
+  # in the world: entrances and activate targets are used, kill targets fought. A door row that names no
+  # creature is a gap in the data, reported as one.
+  defp path_door(s, m) do
+    spawns = Knowledge.spawns(s.world)
+
+    case ExplorerPlan.door_plan(m, &spawned_here?(spawns, &1)) do
+      {:error, reason} ->
+        path_gap(s, m, ExplorerPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
+        s = note(s, "path mission #{m.id}: door, use #{inspect(plan.activate)}, kill #{inspect(plan.kill)}")
+        s = if plan.activate == [], do: s, else: path_activate_loop(s, m, plan.activate, deadline, MapSet.new())
+
+        if path_completed?(s, m.id) or plan.kill == [],
+          do: s,
+          else: path_kill_loop(s, m, plan.kill, deadline, 0)
+    end
+  end
+
+  defp spawned_here?(spawns, creature_id),
+    do: Enum.any?(Map.get(spawns, creature_id, []), & &1.live)
 
   # Soldier holdout: activate its beacon, fight the waves until it ends.
   # Returns `{s, result}`: `:success` when the server ends the holdout with

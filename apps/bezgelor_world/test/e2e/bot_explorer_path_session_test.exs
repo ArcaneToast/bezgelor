@@ -5,6 +5,8 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
   the bot walks, activates and digs in a real world, then the stored mission progress is read.
 
     * Vista (15) and Area (3): walk to the nodes of the mission's PathExplorerArea (missions 703, 846).
+    * Door (12): use an entrance or an activate target, or kill a kill target (788, 794, 793); a door row that
+      names no creature is reported as a server gap (704).
   """
   use ExUnit.Case, async: false
   import BezgelorDb.DataCase, only: [ensure_realm: 0]
@@ -163,6 +165,59 @@ defmodule BezgelorWorld.E2E.BotExplorerPathSessionTest do
            "flags #{Bot.sweep_path_flags(s, 846)} " <> Enum.join(Enum.take(s.report.notes, -15), "\n")
 
     assert Bot.sweep_path_flags(s, 846) == 0xFFFF
+    Bot.sweep_close(s)
+  end
+
+  # The bot, 80 m from the nearest spawn of `creature` in world 51.
+  defp bot_near_creature(port, creature, saved \\ []) do
+    {x, y, z} = hd(Map.fetch!(BezgelorWorld.DayOne.Knowledge.spawns(51), creature)).position
+    bot_at(port, 51, {x, y, z - 80.0}, saved)
+  end
+
+  test "Door: the bot activates the surface entrance and the mission completes", ctx do
+    # Mission 788 (door 12, Galeras): the entrance creature 21134 only.
+    s = bot_near_creature(ctx.port, 21134)
+    refute Bot.sweep_path_completed?(s, 788)
+
+    s = Bot.sweep_path_mission(s, 788)
+
+    assert Bot.sweep_path_completed?(s, 788), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Door: the bot activates a creature of the activate group", ctx do
+    # Mission 794 (door 15, episode 120): activate group 5110 (21199, 21165, 21912).
+    s = bot_near_creature(ctx.port, 21199)
+    refute Bot.sweep_path_completed?(s, 794)
+
+    s = Bot.sweep_path_mission(s, 794)
+
+    assert Bot.sweep_path_completed?(s, 794), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    Bot.sweep_close(s)
+  end
+
+  test "Door: the bot kills a creature of the kill group", ctx do
+    # Mission 793 (door 14, episode 120): kill group 5101 (39995, 39889).
+    s = bot_near_creature(ctx.port, 39995)
+    refute Bot.sweep_path_completed?(s, 793)
+
+    s = Bot.sweep_path_mission(s, 793)
+
+    assert Bot.sweep_path_completed?(s, 793), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    Bot.sweep_close(s)
+  end
+
+  test "Door: a door row that names no creature is reported as a server gap", ctx do
+    # Mission 704 (door 4, Galeras): no target group, and its entrance is a place (creature 0).
+    s = bot_near_node(ctx.port, 703)
+    s = Bot.sweep_path_mission(s, 704)
+
+    refute Bot.sweep_path_completed?(s, 704)
+    assert %{result: :unsupported} = s.report.paths.missions[704]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "server gap"
+    assert detail =~ "door"
     Bot.sweep_close(s)
   end
 end

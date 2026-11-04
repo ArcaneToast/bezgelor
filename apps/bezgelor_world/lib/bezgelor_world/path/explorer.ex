@@ -193,22 +193,37 @@ defmodule BezgelorWorld.Path.Explorer do
 
   # -- Doors ----------------------------------------------------------------------------
 
-  @doc "Creature2 ids that complete a door mission (its targets and surface entrances)."
-  def door_creatures(%{objectId: id}) do
+  @doc """
+  The creature2 ids that complete a door mission, by how: `%{activate: [...], kill: [...], entrance: [...]}`
+  (the door's activate and kill target groups, and the surface entrances of its PathExplorerDoorEntrance rows).
+  The server credits any of them (`door_creatures/1`) whichever way it is used; the groups say how the
+  client means each to be.
+  """
+  @spec door_targets(map()) :: %{activate: [non_neg_integer()], kill: [non_neg_integer()], entrance: [non_neg_integer()]}
+  def door_targets(%{objectId: id}) do
     case PathData.row(:explorer_door, id) do
       nil ->
-        []
+        %{activate: [], kill: [], entrance: []}
 
       door ->
-        entrances =
-          for e <- PathData.rows(:explorer_door_entrance),
-              e.pathExplorerDoorId == id,
-              do: e.creature2IdSurface
-
-        (PathData.target_group_creatures(door.targetGroupIdActivate) ++
-           PathData.target_group_creatures(door.targetGroupIdKill) ++ entrances)
-        |> Enum.reject(&(&1 == 0))
-        |> Enum.uniq()
+        %{
+          activate: ids(PathData.target_group_creatures(door.targetGroupIdActivate)),
+          kill: ids(PathData.target_group_creatures(door.targetGroupIdKill)),
+          entrance:
+            ids(
+              for e <- PathData.rows(:explorer_door_entrance),
+                  e.pathExplorerDoorId == id,
+                  do: e.creature2IdSurface
+            )
+        }
     end
+  end
+
+  defp ids(list), do: list |> Enum.reject(&(&1 == 0)) |> Enum.uniq()
+
+  @doc "Creature2 ids that complete a door mission (its targets and surface entrances)."
+  def door_creatures(row) do
+    %{activate: a, kill: k, entrance: e} = door_targets(row)
+    Enum.uniq(a ++ k ++ e)
   end
 end
