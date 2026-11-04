@@ -362,6 +362,10 @@ defmodule BezgelorData.Paths do
   @spec experimentation_for_creature(non_neg_integer()) :: non_neg_integer() | nil
   def experimentation_for_creature(creature_id), do: Map.get(targets().experiments, creature_id)
 
+  @doc "Every `{creature_id, PathScientistExperimentation id}`."
+  @spec experimentation_creatures() :: [{non_neg_integer(), non_neg_integer()}]
+  def experimentation_creatures, do: Map.to_list(targets().experiments)
+
   @doc """
   A non-holdout Soldier mission (Assassinate, Demolition, Rescue, SWAT):
   `%{type, type_name, name, beacons, spell, other_spells, provenance, basis}` -

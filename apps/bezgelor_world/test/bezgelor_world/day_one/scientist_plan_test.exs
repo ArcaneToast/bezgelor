@@ -90,6 +90,22 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
     end
   end
 
+  describe "experimentation (22)" do
+    test "mission 3107 names its experiment unit (XAS Microscope, one spawn in world 51)" do
+      m = mission(3107)
+      assert m.pathMissionTypeEnum == 22
+      assert [{58_274, 1}] = ScientistPlan.experiment_units(m, Knowledge.spawns(51))
+      assert [{58_274, 0}] = ScientistPlan.experiment_units(m, Knowledge.spawns(22))
+    end
+
+    test "the gap says the server does not model it" do
+      text = ScientistPlan.describe_gap(3107, {:experiment, [{58_274, 1}]})
+      assert text =~ "server gap"
+      assert text =~ "first attempt"
+      assert text =~ "58274"
+    end
+  end
+
   describe "scan plan" do
     test "mission 3159 (Osiric Totem): five scans need five live units" do
       m = mission(3159)

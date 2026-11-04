@@ -86,6 +86,17 @@ defmodule BezgelorWorld.DayOne.ScientistPlan do
     end
   end
 
+  @doc """
+  The experimentation unit(s) of an Experimentation mission (22): `{creature, spawns_in_world}` for each
+  creature the server links to the mission's experiment (`PathData.experimentation_for_creature/1`).
+  The mission is not played (the rules are not known, see `describe_gap(_, {:experiment, _})`), only named.
+  """
+  @spec experiment_units(map(), map()) :: [{non_neg_integer(), non_neg_integer()}]
+  def experiment_units(%{objectId: experiment}, spawns) do
+    for {creature, ^experiment} <- PathData.experimentation_creatures(),
+        do: {creature, length(Map.get(spawns, creature, []))}
+  end
+
   @doc "How the mission's targets were found: `derived`, or `guess (name holds 'X')`."
   @spec basis(map()) :: String.t()
   def basis(%{id: id}), do: PathData.scan_basis(id) || "unknown"
@@ -98,6 +109,12 @@ defmodule BezgelorWorld.DayOne.ScientistPlan do
   def describe_gap(mission, :no_targets) do
     "path mission #{mission}: server gap, no creature is derived as a scan target of this mission " <>
       "(the tables link none, and no creature name matches the mission's title or summary)"
+  end
+
+  def describe_gap(mission, {:experiment, units}) do
+    "path mission #{mission}: server gap, experimentation is not modelled: the server completes it on the first " <>
+      "attempt whatever the choices are (placeholder; the pattern rules and attempt count are unknown), " <>
+      "so the bot does not play it; experiment unit(s) as {creature, spawns in this world}: #{inspect(units)}"
   end
 
   def describe_gap(mission, :no_datacubes) do

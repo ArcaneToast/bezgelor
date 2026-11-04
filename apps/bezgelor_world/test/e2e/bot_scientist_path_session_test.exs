@@ -179,6 +179,20 @@ defmodule BezgelorWorld.E2E.BotScientistPathSessionTest do
     Bot.sweep_close(s)
   end
 
+  test "Experimentation: reported as a server gap, not played", ctx do
+    # Mission 3107 (Exile, Galeras): the server completes an experiment on the first attempt whatever
+    # the choices are, so the bot names that and does not press the microscope.
+    s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})
+    s = Bot.sweep_path_mission(s, 3107)
+
+    refute Bot.sweep_path_completed?(s, 3107)
+    assert %{result: :unsupported} = s.report.paths.missions[3107]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "experimentation is not modelled"
+    assert detail =~ "58274"
+    Bot.sweep_close(s)
+  end
+
   test "Scan: a mission with no derived target creature is reported as a server gap", ctx do
     # Mission 778 (Exile, Whitevale): no creature is derived as its target.
     s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})

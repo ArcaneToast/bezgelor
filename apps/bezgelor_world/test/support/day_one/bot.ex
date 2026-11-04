@@ -6358,6 +6358,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         t when t in [2, 14, 20, 23] ->
           s |> give_up({:path, m.id}) |> path_scan(m)
 
+        # Scientist experimentation: not modelled by the server (a placeholder); reported as that gap.
+        22 ->
+          s |> give_up({:path, m.id}) |> path_experiment(m)
+
         # Scientist datacube discovery: press the creatures that hold the zone's datacubes.
         24 ->
           s |> give_up({:path, m.id}) |> path_datacube(m)
@@ -6586,6 +6590,15 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Enum.sort_by(&Knowledge.distance(&1.entity.position, s.position))
     |> Enum.take(2)
     |> Enum.reduce(s, fn c, s -> if alive?(creature(s, c.entity.guid)), do: s |> fight(c) |> vacuum(), else: s end)
+  end
+
+  # -- Scientist experimentation (Experimentation 22) -----------------------------------------
+  #
+  # The server completes it on the first attempt whatever the choices are (a placeholder: the pattern
+  # rules are unknown), so the bot reports the gap with the experiment's unit and does not play it.
+  defp path_experiment(s, m) do
+    units = ScientistPlan.experiment_units(m, Knowledge.spawns(s.world))
+    path_gap(s, m, ScientistPlan.describe_gap(m.id, {:experiment, units}))
   end
 
   # -- Scientist datacube discovery (Datacube 24) --------------------------------------------
