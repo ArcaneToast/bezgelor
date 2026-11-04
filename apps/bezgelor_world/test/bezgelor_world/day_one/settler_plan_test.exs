@@ -168,6 +168,32 @@ defmodule BezgelorWorld.DayOne.SettlerPlanTest do
     end
   end
 
+  describe "public safety quests" do
+    test "the quests of the mission not done, and which of them a lone player can take" do
+      # 2137 (PUBLIC SAFETY: Tremor Ridge Terror): quest 4985, "[GROUP 2+]".
+      assert %{quests: [4985], solo: []} = SettlerPlan.sheriff_quests(mission(2137), fn _ -> false end, &(&1 == 4985))
+      assert %{quests: [], solo: []} = SettlerPlan.sheriff_quests(mission(2137), &(&1 == 4985), fn _ -> true end)
+      assert %{quests: [4985], solo: [4985]} = SettlerPlan.sheriff_quests(mission(2137), fn _ -> false end, fn _ -> false end)
+    end
+
+    test "most public safety quests in the data are group quests (the bot's own test of one)" do
+      ids =
+        for row <- PathData.rows(:sheriff), i <- 0..7, q = Map.get(row, :"quest2IdSheriff0#{i}", 0), q > 0, uniq: true, do: q
+
+      group = Enum.count(ids, fn q -> BezgelorWorld.Quest.Info.field(BezgelorWorld.DayOne.Knowledge.info(q), :groupSize) >= 2 end)
+      assert group > length(ids) / 2
+    end
+
+    test "the Exile 15-22 public safety missions are all group quests" do
+      for id <- [2137, 2145, 2157, 2165, 2393, 2407, 2413] do
+        group? = fn q -> BezgelorWorld.Quest.Info.field(BezgelorWorld.DayOne.Knowledge.info(q), :groupSize) >= 2 end
+        assert %{quests: [_ | _], solo: []} = SettlerPlan.sheriff_quests(mission(id), fn _ -> false end, group?)
+      end
+
+      assert SettlerPlan.describe_gap(2137, {:group_quests, [4985]}) =~ "group quests"
+    end
+  end
+
   describe "cache nodes" do
     test "CACHE: Tremor Ridge (2117) has one node, in world 51" do
       assert [%{index: 0, position: {x, _, z}, radius: r}] = SettlerPlan.unreached_nodes(mission(2117), 0, 51)

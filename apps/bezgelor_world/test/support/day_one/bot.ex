@@ -6338,6 +6338,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         19 ->
           s |> give_up({:path, m.id}) |> path_hub(m)
 
+        # Settler public safety (Sheriff): completing its quests; the bot takes no group quest.
+        26 ->
+          s |> give_up({:path, m.id}) |> path_sheriff(m)
+
         # Settler project (Infrastructure): collect its resource units, turn them in at the depot.
         21 ->
           s |> give_up({:path, m.id}) |> path_project(m)
@@ -6538,6 +6542,24 @@ defmodule BezgelorWorld.DayOne.Bot do
           )
 
         path_hub_loop(s, m, plan, depot_pos, deadline)
+    end
+  end
+
+  # -- Settler public safety (Sheriff 26) ----------------------------------------------------
+  #
+  # Nothing to drive: the server sets a task when its quest is completed while the mission is open. The
+  # quests are mostly "[GROUP 2+]" ones, which the bot never takes. Reported as unsupported with the
+  # quests named (all group: needs a group; some solo: left to the levelling loop, which may do them).
+  defp path_sheriff(s, m) do
+    log = quest_log(s)
+
+    %{quests: quests, solo: solo} =
+      SettlerPlan.sheriff_quests(m, &(quest_state(log, &1) == 3), &group_quest?/1)
+
+    cond do
+      quests == [] -> s
+      solo == [] -> path_gap(s, m, SettlerPlan.describe_gap(m.id, {:group_quests, quests}))
+      true -> path_gap(s, m, "path mission #{m.id}: public safety quest(s) #{inspect(solo)} are solo and left to the quest loop; it is not driven from here")
     end
   end
 

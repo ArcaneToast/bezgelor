@@ -153,6 +153,18 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
     Bot.sweep_close(s)
   end
 
+  test "Public safety: a mission of group quests is reported as such, not as a bot failure", ctx do
+    # Mission 2137 (PUBLIC SAFETY: Tremor Ridge Terror): quest 4985 is "[GROUP 2+]".
+    s = bot_at(ctx.port, 51, {4584.2, -827.6, -2567.4})
+    s = Bot.sweep_path_mission(s, 2137)
+
+    refute Bot.sweep_path_completed?(s, 2137)
+    assert %{result: :unsupported} = s.report.paths.missions[2137]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "group quests"
+    Bot.sweep_close(s)
+  end
+
   test "Project: a project row with no resource creature is reported as a server gap", ctx do
     # Mission 1871 (Galeras, Exile 15-22): creature2IdResource00-02 are all 0.
     s = bot_at(ctx.port, 51, {4584.2, -827.6, -2567.4})

@@ -219,6 +219,25 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
     end
   end
 
+  # -- public safety (Sheriff 26) --------------------------------------------------------------
+
+  @doc """
+  The quests of a public safety mission that are not done and the ones among them a lone player can do:
+  `%{quests: [id], solo: [id]}`. The server sets a task's bit when the quest is completed while the mission
+  is open (`PathHooks.quests_changed/5`), so there is nothing to drive but the quests; a "[GROUP 2+]" quest is
+  one the bot never takes (`Bot.group_quest?/1`). `done` is the set of quest ids already completed.
+  """
+  @spec sheriff_quests(map(), (non_neg_integer() -> boolean()), (non_neg_integer() -> boolean())) :: %{quests: [non_neg_integer()], solo: [non_neg_integer()]}
+  def sheriff_quests(%{objectId: id}, done?, group?) do
+    quests =
+      case PathData.row(:sheriff, id) do
+        nil -> []
+        row -> for i <- 0..7, q = Map.get(row, :"quest2IdSheriff0#{i}", 0), q > 0, not done?.(q), do: q
+      end
+
+    %{quests: quests, solo: Enum.reject(quests, group?)}
+  end
+
   @doc "Why a hub, civil service or project mission cannot be played, in words for a report."
   @spec describe_gap(non_neg_integer(), term()) :: String.t()
   def describe_gap(mission, :no_improvement), do: "path mission #{mission}: the hub has no first-tier improvement"
@@ -232,6 +251,11 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
   def describe_gap(mission, :no_resources) do
     "path mission #{mission}: server gap, the project row names no resource creature " <>
       "(creature2IdResource00-02 are all 0), so nothing can be collected and turned in"
+  end
+
+  def describe_gap(mission, {:group_quests, quests}) do
+    "path mission #{mission}: public safety quest(s) #{inspect(quests)} are group quests; the bot plays alone and " <>
+      "takes none (the server credits the mission when the quest is completed while it is open)"
   end
 
   def describe_gap(mission, {:uncovered, bits}) do
