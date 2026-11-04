@@ -6338,6 +6338,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         19 ->
           s |> give_up({:path, m.id}) |> path_hub(m)
 
+        # Settler civil service (Mayor): build at the depots of its tasks.
+        25 ->
+          s |> give_up({:path, m.id}) |> path_mayor(m)
+
         # Settler cache (Scout): walk to each of its nodes.
         27 ->
           s |> give_up({:path, m.id}) |> path_nodes(m)
@@ -6359,7 +6363,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 4, 5, 6, 7, 17, 19, 27] ->
+      type in [0, 4, 5, 6, 7, 17, 19, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6530,6 +6534,48 @@ defmodule BezgelorWorld.DayOne.Bot do
           )
 
         path_hub_loop(s, m, plan, depot_pos, deadline)
+    end
+  end
+
+  # -- Settler civil service (Mayor 25) -----------------------------------------------------
+  #
+  # A task is done by a build at a depot beside its place (`Settler.mayor_bits/2`), whichever improvement it
+  # is. The plan (`SettlerPlan.mayor_plan/4`) is the builds that set every missing task bit; with a task no
+  # affordable build reaches it is a gap, reported as one. Each step gathers and builds as a hub's does.
+  defp path_mayor(s, m) do
+    hubs =
+      for h <- BezgelorData.Paths.episode_missions(m.pathEpisodeId, s.config.faction),
+          h.pathMissionTypeEnum == 19,
+          do: h.objectId
+
+    case SettlerPlan.mayor_plan(m, path_flags(s, m.id), Knowledge.spawns(s.world), hubs) do
+      {:error, :done} ->
+        s
+
+      {:error, reason} ->
+        path_gap(s, m, SettlerPlan.describe_gap(m.id, reason))
+
+      {:ok, steps} ->
+        deadline = min(PathInterleave.cap(now_ms() + max(objective_budget(s), length(steps) * 120_000), s.slice_until_ms), s.deadline_ms)
+        s = note(s, "path mission #{m.id}: #{length(steps)} build(s) for the tasks #{inspect(Enum.flat_map(steps, & &1.bits))}")
+
+        Enum.reduce_while(steps, s, fn step, s ->
+          cond do
+            path_completed?(s, m.id) ->
+              {:halt, s}
+
+            now_ms() >= deadline ->
+              {:halt, note(s, "path mission #{m.id}: out of time")}
+
+            true ->
+              with {:ok, s} <- path_gather(s, step, step.position, deadline),
+                   {:ok, s} <- path_build(s, step, step.position) do
+                {:cont, s}
+              else
+                {:error, s} -> {:halt, s}
+              end
+          end
+        end)
     end
   end
 

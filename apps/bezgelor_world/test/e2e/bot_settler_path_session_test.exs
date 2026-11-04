@@ -5,6 +5,7 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
   the bot walks, activates and builds in a real world, then the stored mission progress is read.
 
     * Cache (Scout 27): mission 2117, Galeras (episode 36), one node.
+    * Civil service (Mayor 25): a mission whose tasks no build can reach, reported as a gap.
     * Hub (Expansion 19): mission 651, Northern Wilds, gather and build; mission 334, a hub the server
       cannot supply, reported as a gap.
   """
@@ -135,6 +136,19 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
     assert Bot.sweep_path_completed?(s, 651), Enum.join(Enum.take(s.report.notes, -15), "\n")
     assert Bot.sweep_path_flags(s, 651) == 1
     assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Civil service: tasks no affordable build reaches are reported as a server gap", ctx do
+    # Mission 2140 (CIVIL SERVICE: Pioneers and Prospectors, Galeras): its six tasks sit at depots of
+    # hubs that cost a second item no node gives. Nothing is built; the report names the tasks.
+    s = bot_at(ctx.port, 51, {4584.2, -827.6, -2567.4})
+    s = Bot.sweep_path_mission(s, 2140)
+
+    refute Bot.sweep_path_completed?(s, 2140)
+    assert %{result: :unsupported} = s.report.paths.missions[2140]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "civil service task"
     Bot.sweep_close(s)
   end
 

@@ -107,6 +107,83 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
   defp total_cost(o), do: o.costs |> Enum.map(&elem(&1, 1)) |> Enum.sum()
   defp missing_items(o, node_items), do: for({item, _} <- o.costs, item not in node_items, do: item)
 
+  # -- civil service (Mayor 25) -------------------------------------------------------------
+
+  @doc """
+  The builds that complete a civil service mission: a build at a depot within `Settler.mayor_bits/2`'s
+  range of a task's place sets that task's bit, whichever improvement it is. `flags` are the bits already
+  set, `spawns` the world's spawns by creature (`Knowledge.spawns/1`), `episode_hubs` the hubs of the
+  episode's hub missions (the server places resource nodes for those only).
+
+  `{:ok, steps}`, each step `%{depot, position, group, tier, costs, node_creatures, bits}` (a build
+  plan as `hub_plan/3` makes, at a depot spawn, and the task bits it sets), chosen greedily by the bits
+  they set; or `{:error, {:uncovered, bits}}` when some missing task has no depot with an improvement the
+  zone's nodes can pay for; `{:error, :done}` when no task is missing.
+  """
+  @spec mayor_plan(map(), non_neg_integer(), map(), [non_neg_integer()]) :: {:ok, [map()]} | {:error, term()}
+  def mayor_plan(row, flags, spawns, episode_hubs) do
+    missing = for i <- task_bits(row), band(flags, bsl(1, i)) == 0, do: i
+
+    if missing == [] do
+      {:error, :done}
+    else
+      candidates = mayor_candidates(row, spawns, episode_hubs, missing)
+      cover(missing, candidates, [])
+    end
+  end
+
+  # The tasks of a PathSettlerMayor row: the bits whose text is set (the client lists those).
+  defp task_bits(%{objectId: id}) do
+    case PathData.row(:mayor, id) do
+      nil -> []
+      mayor -> for i <- 0..7, Map.get(mayor, :"localizedTextId0#{i}", 0) != 0, do: i
+    end
+  end
+
+  defp mayor_candidates(row, spawns, episode_hubs, missing) do
+    for {creature, list} <- spawns,
+        groups = PathData.improvement_groups_for_depot(creature),
+        groups != [],
+        sp <- list,
+        bits = Enum.filter(Settler.mayor_bits(row, sp.position), &(&1 in missing)),
+        bits != [],
+        step = cheapest_build(groups, episode_hubs),
+        do: Map.merge(step, %{depot: creature, position: sp.position, bits: bits})
+  end
+
+  # The cheapest first-tier build, over the groups of a depot, that the nodes of the episode's hubs pay for.
+  defp cheapest_build(groups, episode_hubs) do
+    options =
+      for group <- groups,
+          group.pathSettlerHubId in episode_hubs,
+          hub = PathData.row(:settler_hub, group.pathSettlerHubId),
+          improvement = Settler.tier(group, 0),
+          o = option(hub, group, improvement, 1),
+          Enum.all?(o.costs, fn {item, _} -> item in Settler.node_items(hub) end),
+          do: o
+
+    case options do
+      [] ->
+        nil
+
+      _ ->
+        best = Enum.min_by(options, &{total_cost(&1), &1.group.id})
+        Map.put(best, :node_creatures, Map.new(best.costs, fn {item, _} -> {item, PathData.resource_node(item)} end))
+    end
+  end
+
+  defp cover([], _candidates, steps), do: {:ok, Enum.reverse(steps)}
+
+  defp cover(missing, candidates, steps) do
+    useful = Enum.map(candidates, fn c -> {c, Enum.filter(c.bits, &(&1 in missing))} end)
+
+    case Enum.max_by(useful, fn {_c, bits} -> length(bits) end, fn -> nil end) do
+      nil -> {:error, {:uncovered, missing}}
+      {_c, []} -> {:error, {:uncovered, missing}}
+      {c, bits} -> cover(missing -- bits, candidates, [%{c | bits: bits} | steps])
+    end
+  end
+
   @doc "Why a hub mission cannot be played, in words for a report."
   @spec describe_gap(non_neg_integer(), term()) :: String.t()
   def describe_gap(mission, :no_improvement), do: "path mission #{mission}: the hub has no first-tier improvement"
@@ -115,6 +192,11 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
   def describe_gap(mission, {:no_resource_nodes, items}) do
     "path mission #{mission}: server gap, every first-tier improvement costs resource item(s) " <>
       "#{inspect(items)} that no node in the zone gives (the server places nodes for the hub's first resource item only)"
+  end
+
+  def describe_gap(mission, {:uncovered, bits}) do
+    "path mission #{mission}: server gap, civil service task(s) #{inspect(bits)} have no depot whose improvement " <>
+      "the zone's resource nodes can pay for (nodes are placed for the first resource item of the episode's hubs only)"
   end
 
   defp visit_order([], _from, acc), do: Enum.reverse(acc)

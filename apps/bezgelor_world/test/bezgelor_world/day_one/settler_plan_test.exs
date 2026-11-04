@@ -89,6 +89,56 @@ defmodule BezgelorWorld.DayOne.SettlerPlanTest do
     end
   end
 
+  describe "civil service plan" do
+    alias BezgelorWorld.DayOne.Knowledge
+
+    defp episode_hubs(episode, faction) do
+      for h <- PathData.episode_missions(episode, faction), h.pathMissionTypeEnum == 19, do: h.objectId
+    end
+
+    # 3066 (Dominion, Grimvault episode 252, world 22): five tasks; the nodes pay for the builds at the
+    # depots of tasks 2, 3 and 4 only.
+    test "the builds that set the tasks a zone's nodes can pay for" do
+      hubs = episode_hubs(252, 166)
+      spawns = Knowledge.spawns(22)
+
+      assert {:ok, steps} = SettlerPlan.mayor_plan(mission(3066), 0b00011, spawns, hubs)
+      assert steps |> Enum.flat_map(& &1.bits) |> Enum.sort() == [2, 3, 4]
+
+      for step <- steps do
+        assert step.tier == 0
+        assert step.depot > 0
+        assert step.costs != []
+        # The step's depot spawn is where the server's rule puts the task.
+        assert Enum.all?(step.bits, &(&1 in BezgelorWorld.Path.Settler.mayor_bits(mission(3066), step.position)))
+      end
+    end
+
+    test "a task nothing can pay for makes the mission a gap, naming the task bits" do
+      hubs = episode_hubs(252, 166)
+      assert {:error, {:uncovered, [0, 1]}} = SettlerPlan.mayor_plan(mission(3066), 0b11100, Knowledge.spawns(22), hubs)
+      assert SettlerPlan.describe_gap(3066, {:uncovered, [0, 1]}) =~ "[0, 1]"
+    end
+
+    test "with every task set there is nothing to plan" do
+      assert {:error, :done} = SettlerPlan.mayor_plan(mission(3066), 0b11111, Knowledge.spawns(22), [])
+    end
+
+    test "without the episode's hubs no node is placed, so nothing is buildable" do
+      assert {:error, {:uncovered, [0, 1, 2, 3, 4]}} = SettlerPlan.mayor_plan(mission(3066), 0, Knowledge.spawns(22), [])
+    end
+
+    test "the Exile 15-22 civil service missions are gaps (their hubs cost a second item)" do
+      hubs = episode_hubs(57, 167)
+      spawns = Knowledge.spawns(51)
+
+      for id <- [2140, 2151, 2158, 2166] do
+        assert {:error, {:uncovered, bits}} = SettlerPlan.mayor_plan(mission(id), 0, spawns, hubs)
+        assert bits != []
+      end
+    end
+  end
+
   describe "cache nodes" do
     test "CACHE: Tremor Ridge (2117) has one node, in world 51" do
       assert [%{index: 0, position: {x, _, z}, radius: r}] = SettlerPlan.unreached_nodes(mission(2117), 0, 51)
