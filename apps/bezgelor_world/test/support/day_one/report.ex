@@ -22,6 +22,10 @@ defmodule BezgelorWorld.DayOne.Report do
             # Walking, by quest (nil: none) and by level: %{key => {metres, straight_m}} (see `walk/5`).
             walk: %{quests: %{}, levels: %{}},
             worlds: [],
+            # Worlds entered that are not among the run's own (`config.worlds`): instances and expeditions.
+            instances: [],
+            # Path missions seen, by id, and the episodes they belong to (see `path_offered/4`).
+            paths: %{episodes: [], missions: %{}},
             notes: [],
             content: [],
             fights: [],
@@ -29,12 +33,26 @@ defmodule BezgelorWorld.DayOne.Report do
 
   @type t :: %__MODULE__{}
 
+  # Present (at 0) in every report of this revision, so a reader can tell "none tried" from "not recorded".
+  # `side_content_checks` counts the times the bot ran out of quest work and looked for public events and path
+  # missions (`Bot.side_content/1`); the two after it say why a check found no path mission.
+  @path_counters [
+    :path_missions_offered,
+    :path_missions_tried,
+    :path_missions_completed,
+    :path_missions_stuck,
+    :path_missions_unsupported,
+    :side_content_checks,
+    :side_content_foreign_world,
+    :path_no_episode
+  ]
+
   def new(config) do
     %__MODULE__{
       config: config,
       started_at: DateTime.utc_now() |> DateTime.to_iso8601(),
       started_ms: System.monotonic_time(:millisecond),
-      counters: %{}
+      counters: Map.new(@path_counters, &{&1, 0})
     }
   end
 
@@ -82,9 +100,45 @@ defmodule BezgelorWorld.DayOne.Report do
   @doc "A note (context, decisions)."
   def note(report, text), do: %{report | notes: report.notes ++ [text]}
 
-  @doc "A world entered."
-  def world(report, world_id, elapsed_s, level),
-    do: %{report | worlds: report.worlds ++ [%{world_id: world_id, at_s: round1(elapsed_s), level: level}]}
+  @doc """
+  A world entered. One that is not among the run's own worlds (`config.worlds`, when the run has any) is also
+  listed in `instances`, once per entry.
+  """
+  def world(report, world_id, elapsed_s, level) do
+    entry = %{world_id: world_id, at_s: round1(elapsed_s), level: level}
+    own = Map.get(report.config, :worlds) || []
+    instances = if own != [] and world_id not in own, do: report.instances ++ [entry], else: report.instances
+    %{report | worlds: report.worlds ++ [entry], instances: instances}
+  end
+
+  @doc """
+  The open missions `missions` (maps with `id`, `pathMissionTypeEnum`, `objectId`) of path episode `episode_id`
+  in `zone`, seen by the bot. Each mission id is counted once in `path_missions_offered`.
+  """
+  def path_offered(report, episode_id, zone, missions) do
+    episodes = Enum.uniq(report.paths.episodes ++ [episode_id])
+
+    Enum.reduce(missions, %{report | paths: %{report.paths | episodes: episodes}}, fn m, r ->
+      if Map.has_key?(r.paths.missions, m.id) do
+        r
+      else
+        row = %{id: m.id, episode: episode_id, zone: zone, type: m.pathMissionTypeEnum, result: :offered}
+        r = %{r | paths: %{r.paths | missions: Map.put(r.paths.missions, m.id, row)}}
+        count(r, :path_missions_offered)
+      end
+    end)
+  end
+
+  @doc """
+  What happened to path mission `m`: `:tried` (counted when the bot starts it), then `:completed`, `:stuck`
+  (a type the bot drives that did not complete) or `:unsupported` (a type it does not drive). The
+  counters `path_missions_<result>` and the row in `paths.missions` follow.
+  """
+  def path_result(report, m, result) when result in [:tried, :completed, :stuck, :unsupported] do
+    row = Map.get(report.paths.missions, m.id, %{id: m.id, episode: nil, zone: nil, type: m.pathMissionTypeEnum})
+    paths = %{report.paths | missions: Map.put(report.paths.missions, m.id, Map.put(row, :result, result))}
+    count(%{report | paths: paths}, :"path_missions_#{result}")
+  end
 
   @doc "Quest bookkeeping: `event` is :offered | :accepted | :achieved | :completed | :abandoned | :given_up."
   def quest(report, quest_id, event, attrs \\ %{}) do
@@ -157,6 +211,9 @@ defmodule BezgelorWorld.DayOne.Report do
       quests |> Map.values() |> Enum.sort_by(&(&1[:accepted_ms] || &1[:completed_ms] || 0)) |> Enum.map(&clean/1)
     end)
     |> Map.update!(:fights, &Enum.reverse/1)
+    |> Map.update!(:paths, fn %{episodes: e, missions: ms} ->
+      %{episodes: e, missions: ms |> Map.values() |> Enum.sort_by(& &1.id)}
+    end)
     |> Map.update!(:walk, &walk_out/1)
     |> Map.update!(:damage, fn m ->
       m
@@ -225,6 +282,11 @@ defmodule BezgelorWorld.DayOne.Report do
 
     #{Enum.map_join(report.worlds, "\n", &"- world #{&1.world_id} at #{&1.at_s} s (level #{&1.level})")}
 
+    ## Instances and path missions
+
+    Instances entered: #{instances_md(report.instances)}. Path episodes seen: #{inspect(report.paths.episodes)}; \
+    missions seen: #{map_size(report.paths.missions)} (see the counters `path_missions_*`).
+
     ## Quests completed
 
     | # | Quest | Title | Level | Time (s) |
@@ -250,6 +312,9 @@ defmodule BezgelorWorld.DayOne.Report do
     #{content_md(report.content)}
     """
   end
+
+  defp instances_md([]), do: "none"
+  defp instances_md(list), do: Enum.map_join(list, ", ", &"world #{&1.world_id} at #{&1.at_s} s (level #{&1.level})")
 
   defp walk_md(report) do
     m = report.counters[:metres_walked] || 0

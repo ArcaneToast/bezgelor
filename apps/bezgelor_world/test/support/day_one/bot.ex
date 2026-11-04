@@ -5866,11 +5866,22 @@ defmodule BezgelorWorld.DayOne.Bot do
   # Before leaving a world: its public events and the path episode's missions
   # (one thing per step, so the loop stays responsive).
   defp side_content(s) do
+    s = %{s | report: Report.count(s.report, :side_content_checks)}
+
     cond do
-      s.world not in s.config.worlds -> {:none, s}
-      (event = next_event(s)) != nil -> {:did, public_event(s, event)}
-      (mission = next_path_mission(s)) != nil -> {:did, path_mission(s, mission)}
-      true -> {:none, s}
+      s.world not in s.config.worlds ->
+        {:none, %{s | report: Report.count(s.report, :side_content_foreign_world)}}
+
+      (event = next_event(s)) != nil ->
+        {:did, public_event(s, event)}
+
+      true ->
+        s = note_path_offers(s)
+
+        case next_path_mission(s) do
+          nil -> {:none, s}
+          mission -> {:did, path_mission(s, mission)}
+        end
     end
   end
 
@@ -6232,16 +6243,38 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Map.get(:area_id)
   end
 
+  # The open missions of the path episode of the zone the player is in, in order.
+  defp open_path_missions(s) do
+    case BezgelorData.Paths.episode_for_zone(s.config.path, current_area(s)) do
+      nil ->
+        {nil, []}
+
+      episode ->
+        state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+
+        open =
+          BezgelorData.Paths.episode_missions(episode.id, s.config.faction)
+          |> Enum.reject(fn m -> match?(%{completed: true}, Map.get(state.missions, m.id)) end)
+          |> Enum.reject(&MapSet.member?(s.given_up, {:path, &1.id}))
+
+        {episode, open}
+    end
+  end
+
   # The next open mission of the path episode of the zone the player is in.
   defp next_path_mission(s) do
-    with episode when not is_nil(episode) <-
-           BezgelorData.Paths.episode_for_zone(s.config.path, current_area(s)) do
-      state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+    {_episode, open} = open_path_missions(s)
+    List.first(open)
+  end
 
-      BezgelorData.Paths.episode_missions(episode.id, s.config.faction)
-      |> Enum.reject(fn m -> match?(%{completed: true}, Map.get(state.missions, m.id)) end)
-      |> Enum.reject(&MapSet.member?(s.given_up, {:path, &1.id}))
-      |> List.first()
+  # Report the episode of this zone and its open missions (path_missions_offered), or that there is none.
+  defp note_path_offers(s) do
+    case open_path_missions(s) do
+      {nil, _} ->
+        %{s | report: Report.count(s.report, :path_no_episode)}
+
+      {episode, open} ->
+        %{s | report: Report.path_offered(s.report, episode.id, current_area(s), open)}
     end
   end
 
@@ -6250,7 +6283,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp path_mission_untimed(s, m) do
     type = m.pathMissionTypeEnum
     before = path_completed?(s, m.id)
-    s = %{s | report: Report.count(s.report, :path_missions_tried)}
+    s = %{s | report: Report.path_result(s.report, m, :tried)}
 
     s =
       case type do
@@ -6267,6 +6300,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
         _ ->
           s
+          |> Map.update!(:report, &Report.path_result(&1, m, :unsupported))
           |> give_up({:path, m.id})
           |> blocker(:path_mission_unsupported,
             detail: "path mission #{m.id} type #{type}: the bot doesn't drive this type"
@@ -6275,10 +6309,11 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     cond do
       path_completed?(s, m.id) and not before ->
-        %{s | report: Report.count(s.report, :path_missions_completed)}
+        %{s | report: Report.path_result(s.report, m, :completed)}
 
       type in [0, 4, 5, 6, 7, 17] ->
         s
+        |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
         |> blocker(:path_mission_stuck,
           detail: "path mission #{m.id} (type #{type}, object #{m.objectId}) not completed"

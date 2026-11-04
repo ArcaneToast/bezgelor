@@ -65,4 +65,89 @@ defmodule BezgelorWorld.DayOne.WalkMetresTest do
     assert md =~ "| 4 | 5.0 | 5.0 | 1.0 |"
     assert md =~ "| none | 5.0 | 5.0 | 1.0 |"
   end
+
+  describe "path missions and instances" do
+    @m1 %{id: 11, pathMissionTypeEnum: 0, objectId: 5}
+    @m2 %{id: 12, pathMissionTypeEnum: 4, objectId: 6}
+    @m3 %{id: 13, pathMissionTypeEnum: 20, objectId: 7}
+
+    test "a new report carries every path counter at 0, so none tried is told from not recorded" do
+      c = Report.new(%{}).counters
+
+      for k <- ~w(path_missions_offered path_missions_tried path_missions_completed path_missions_stuck
+                  path_missions_unsupported side_content_checks side_content_foreign_world path_no_episode)a do
+        assert c[k] == 0, "#{k}"
+      end
+    end
+
+    test "path_offered/4 counts each mission id once and keeps the episodes seen" do
+      r =
+        Report.new(%{})
+        |> Report.path_offered(40, 322, [@m1, @m2])
+        |> Report.path_offered(40, 322, [@m1, @m2])
+        |> Report.path_offered(51, 973, [@m3])
+
+      assert r.counters[:path_missions_offered] == 3
+      assert r.paths.episodes == [40, 51]
+    end
+
+    test "path_result/3 counts each outcome and the JSON lists the missions by id with their result" do
+      r =
+        Report.new(%{})
+        |> Report.path_offered(40, 322, [@m1, @m2, @m3])
+        |> Report.path_result(@m1, :tried)
+        |> Report.path_result(@m1, :completed)
+        |> Report.path_result(@m2, :tried)
+        |> Report.path_result(@m2, :stuck)
+        |> Report.path_result(@m3, :tried)
+        |> Report.path_result(@m3, :unsupported)
+
+      assert %{
+               path_missions_offered: 3,
+               path_missions_tried: 3,
+               path_missions_completed: 1,
+               path_missions_stuck: 1,
+               path_missions_unsupported: 1
+             } = r.counters
+
+      json = r |> Report.to_map() |> Jason.encode!() |> Jason.decode!()
+      assert json["paths"]["episodes"] == [40]
+
+      assert [
+               %{"id" => 11, "episode" => 40, "zone" => 322, "type" => 0, "result" => "completed"},
+               %{"id" => 12, "result" => "stuck"},
+               %{"id" => 13, "type" => 20, "result" => "unsupported"}
+             ] = json["paths"]["missions"]
+
+      assert json["counters"]["path_missions_completed"] == 1
+    end
+
+    test "a mission tried without having been offered still gets a row" do
+      r = Report.new(%{}) |> Report.path_result(@m1, :tried)
+      assert [%{"id" => 11, "result" => :tried, "episode" => nil}] = Report.to_map(r)["paths"]["missions"]
+    end
+
+    test "worlds outside config.worlds are instances, in the JSON and the markdown" do
+      r =
+        Report.new(%{worlds: [51, 426]})
+        |> Report.world(426, 1.0, 3)
+        |> Report.world(51, 5.0, 15)
+        |> Report.world(1138, 884.0, 16)
+        |> Report.world(51, 965.0, 16)
+        |> Report.world(1232, 2870.0, 18)
+
+      assert Enum.map(r.worlds, & &1.world_id) == [426, 51, 1138, 51, 1232]
+
+      assert [%{"world_id" => 1138, "at_s" => 884.0, "level" => 16}, %{"world_id" => 1232}] =
+               Report.to_map(r)["instances"]
+
+      assert Report.markdown(r) =~ "Instances entered: world 1138 at 884.0 s (level 16), world 1232"
+    end
+
+    test "a run with no config.worlds lists no instances" do
+      r = Report.new(%{}) |> Report.world(51, 5.0, 15)
+      assert Report.to_map(r)["instances"] == []
+      assert Report.markdown(r) =~ "Instances entered: none"
+    end
+  end
 end
