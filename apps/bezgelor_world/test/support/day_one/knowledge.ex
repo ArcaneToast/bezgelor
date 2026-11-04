@@ -289,7 +289,8 @@ defmodule BezgelorWorld.DayOne.Knowledge do
   `Zone.Instance.hide_spent_unit`), a designed 5 minutes when the spawn has no
   timer. `0` when the creature has no spawn here (nothing to wait for).
   """
-  def unit_reuse_window(world_id, creature_id), do: reuse_window_of(spawns_of(world_id, [creature_id]))
+  def unit_reuse_window(world_id, creature_id),
+    do: reuse_window_of(spawns_of(world_id, [creature_id]))
 
   @doc "The reuse window of spawn records `[{creature_id, spawn}]` (`unit_reuse_window/2`); 0 for none."
   def reuse_window_of(spawns) do
@@ -455,6 +456,38 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     tg |> group_members() |> Enum.filter(&BezgelorWorld.Zone.PortalPads.clickable_portal?/1)
   end
 
+  # An EnterZone with no TargetGroup whose zone is, or holds, the zone of an instanced map ("Use the
+  # transport ship", 10112: EnterZone 4816 = Evil from the Ether, whose map's zone 4836 lies in it): the
+  # open-world portals the instance data lists as entrances (`BezgelorData.Instances.portals/0`, creature
+  # 70993 "Transport to Shade") that a click takes the player through. [] when the zone holds no instance.
+  defp instance_entrances(zone_id) when is_integer(zone_id) and zone_id > 0 do
+    slugs =
+      for i <- BezgelorData.Instances.all(),
+          z <- i["zone_ids"] || [],
+          zone_inside?(z, zone_id, 0),
+          do: i["slug"]
+
+    for {creature_id, %{slug: slug, direction: :enter}} <- BezgelorData.Instances.portals(),
+        slug in slugs,
+        BezgelorWorld.Zone.PortalPads.clickable_portal?(creature_id),
+        do: creature_id
+  end
+
+  defp instance_entrances(_zone_id), do: []
+
+  defp zone_inside?(zone, zone, _depth), do: true
+  defp zone_inside?(_zone, _root, depth) when depth > 12, do: false
+
+  defp zone_inside?(zone, root, depth) do
+    case Store.get(:zones, zone) do
+      {:ok, %{parent_zone_id: parent}} when is_integer(parent) and parent > 0 ->
+        zone_inside?(parent, root, depth + 1)
+
+      _ ->
+        false
+    end
+  end
+
   defp tutorial_mine(%{id: objective_id}) do
     with %{factions: factions} <- BezgelorWorld.Tutorial.spec(3460) do
       Enum.find_value(factions, fn {_key, f} ->
@@ -608,6 +641,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       # server ignores the report (ClientZoneChange, "the server has 620").
       type == 17 and transport_units(tg) != [] ->
         {:activate, transport_units(tg)}
+
+      # ... and with no TargetGroup, the entrance portal of the instanced map the zone holds.
+      type == 17 and instance_entrances(data) != [] ->
+        {:activate, Enum.sort(instance_entrances(data))}
 
       type == 17 ->
         {:zone, data}

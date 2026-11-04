@@ -29,9 +29,14 @@ defmodule BezgelorWorld.Quest.DayOneExpeditionTest do
       assert Enum.sort(units) == [23765, 51752]
     end
 
-    test "an EnterZone without portal units keeps the walk-in plan" do
+    test "an EnterZone without a TargetGroup clicks the entrance portals of the instance the zone holds" do
       assert Knowledge.plan(%{id: 1, type: 17, data: 1582, target_group: 0, locations: []}) ==
-               {:zone, 1582}
+               {:activate, [23765, 36642, 51752, 51805]}
+    end
+
+    test "an EnterZone for a zone that holds no instanced map keeps the walk-in plan" do
+      assert Knowledge.plan(%{id: 1, type: 17, data: 620, target_group: 0, locations: []}) ==
+               {:zone, 620}
     end
 
     test "the bot sends no 0x24 after a click on a transport (the client does not), but does after other uses" do
@@ -39,6 +44,16 @@ defmodule BezgelorWorld.Quest.DayOneExpeditionTest do
       refute Knowledge.interact_after_use?(51752)
       # A creature that is not a portal keeps the F press.
       assert Knowledge.interact_after_use?(52800)
+    end
+  end
+
+  describe "Evil from the Ether's transport (10112, objective 19328)" do
+    test "EnterZone 4816 without a TargetGroup clicks the Whitevale transport portal 70993" do
+      {:ok, info} = Info.get(10112)
+      [objective] = Enum.filter(info.objectives, &(&1.id == 19328))
+
+      assert objective.target_group in [0, nil]
+      assert Knowledge.plan(objective) == {:activate, [70_993]}
     end
   end
 
