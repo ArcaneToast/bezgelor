@@ -81,7 +81,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, SettlerPlan, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -6334,6 +6334,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         t when t in [5, 6, 17] ->
           s |> give_up({:path, m.id}) |> path_activate(m)
 
+        # Settler cache (Scout): walk to each of its nodes.
+        27 ->
+          s |> give_up({:path, m.id}) |> path_nodes(m)
+
         _ ->
           s
           |> Map.update!(:report, &Report.path_result(&1, m, :unsupported))
@@ -6347,7 +6351,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_completed?(s, m.id) and not before ->
         %{s | report: Report.path_result(s.report, m, :completed)}
 
-      type in [0, 4, 5, 6, 7, 17] ->
+      type in [0, 4, 5, 6, 7, 17, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6408,6 +6412,64 @@ defmodule BezgelorWorld.DayOne.Bot do
     state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
     match?(%{completed: true}, Map.get(state.missions, id))
   end
+
+  # The progress flags of a path mission (a checklist's bits, a counted mission's count): 0 when none yet.
+  defp path_flags(s, id) do
+    state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+
+    case Map.get(state.missions, id) do
+      %{objective_flags: flags} -> flags
+      _ -> 0
+    end
+  end
+
+  # Settler cache (Scout 27) and the other node missions: walk to each node not yet reached, nearest
+  # first. The server counts a node when the player is within its radius plus a margin, as it moves
+  # (`PathHooks.moved/4`); the client's own report (ClientPathExplorerProgressReport) is sent when the
+  # walk alone did not set the bit. Nodes in another world are noted, not travelled to (a cache is
+  # in the episode's own zone).
+  defp path_nodes(s, m) do
+    flags = path_flags(s, m.id)
+    here = SettlerPlan.unreached_nodes(m, flags, s.world)
+
+    s =
+      case SettlerPlan.other_world_nodes(m, flags, s.world) do
+        [] -> s
+        other -> note(s, "path mission #{m.id}: #{length(other)} node(s) in another world, not visited")
+      end
+
+    case here do
+      [] ->
+        blocker(s, :no_target, detail: "path mission #{m.id}: no unreached node in world #{s.world}")
+
+      nodes ->
+        nodes
+        |> SettlerPlan.visit_order(s.position)
+        |> Enum.reduce_while(s, fn node, s ->
+          cond do
+            path_completed?(s, m.id) -> {:halt, s}
+            slice_spent?(s) -> {:halt, note(s, "path mission #{m.id}: the time slice is spent")}
+            true -> {:cont, path_node(s, m, node)}
+          end
+        end)
+    end
+  end
+
+  defp path_node(s, m, node) do
+    s = travel(s, s.world, node.position)
+    {s, _} = pump(s, 700)
+
+    if node_reached?(s, m.id, node.index) do
+      s
+    else
+      s = send_msg(s, :client_path_explorer_progress_report, Wire.path_explorer_report(m.id, node.index))
+      {s, _} = pump(s, 700)
+      s
+    end
+  end
+
+  defp node_reached?(s, id, index),
+    do: path_completed?(s, id) or Bitwise.band(path_flags(s, id), Bitwise.bsl(1, index)) != 0
 
   defp path_targets(m) do
     case BezgelorData.Paths.target(m) do
@@ -6836,4 +6898,20 @@ defmodule BezgelorWorld.DayOne.Bot do
     log = quest_log(s)
     work_on(s, Map.fetch!(log.quests, quest_id), log)
   end
+
+  @doc false
+  # One path mission of the character's path, as the interleave plays it (`path_mission/2`), for the
+  # session tests. `slice_s` bounds it as `DAY_ONE_PATH_SLICE` does.
+  def sweep_path_mission(s, mission_id, slice_s \\ nil) do
+    m = BezgelorData.Paths.mission(mission_id)
+    until = slice_s && now_ms() + round(slice_s * 1000)
+    s = path_mission(%{s | slice_until_ms: until}, m)
+    %{s | slice_until_ms: nil}
+  end
+
+  @doc false
+  def sweep_path_completed?(s, mission_id), do: path_completed?(s, mission_id)
+
+  @doc false
+  def sweep_path_flags(s, mission_id), do: path_flags(s, mission_id)
 end
