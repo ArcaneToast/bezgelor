@@ -250,6 +250,34 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
+  test "the Galeras daily Chomping at the Roots (9257) is placed from its objective marker, though it repeats" do
+    # Farmer Fieldstar (56681) gives and takes the quest, and the Pumpkin, Radish and Corn (56678-80)
+    # are its five objects to use; none had a spawn. The quest repeats (Quest2 questRepeatPeriodEnum 1),
+    # which the generator leaves out unless it is in PLACED_REPEATABLES. Everything stands on objective
+    # 17713's one marker (WorldLocation2 43838, world 51, radius 32).
+    designed = Enum.filter(DesignedSpawns.for_world(51), &(&1.quest_id == 9257))
+    assert Enum.map(designed, & &1.creature_id) |> Enum.frequencies() ==
+             %{56_678 => 2, 56_679 => 2, 56_680 => 1, 56_681 => 1}
+
+    for s <- designed do
+      assert s.label =~ "WorldLocation2 43838"
+      assert_in_delta Enum.at(s.position, 0), 6053.268, 13.0
+      assert_in_delta Enum.at(s.position, 2), -2367.385, 13.0
+    end
+
+    assert length(Scope.places(56_678) ++ Scope.places(56_679) ++ Scope.places(56_680)) == 5
+  end
+
+  test "the Deathwood Ranch chain (4626-4652) is not placed: its locations are in the developer test map, world 825" do
+    # Every receiver location and marker of the chain is in World 825 ("Map\\DeathwoodRanchDanaTestMap"),
+    # which the server has no world, terrain or spawn file for. A spawn in Galeras would be a guess
+    # (bez-krfn), so none is designed; the audit keeps naming the givers.
+    for id <- [17_031, 17_035, 17_036, 17_044, 17_422] do
+      refute Enum.any?(Map.values(DesignedSpawns.all()), fn ds -> Enum.any?(ds, &(&1.creature_id == id)) end),
+             "creature #{id} was designed a spawn"
+    end
+  end
+
   describe "an activation checklist with no marker in a spawned world (bez-wla)" do
     # {quest, objective, creature, count, world}: activation objectives whose count the
     # captures and the marker rules left short (one unit, beside the giver, or none).

@@ -2566,6 +2566,23 @@ and why.
   hoverbikes of 6997 are (`Zone.VehicleSeats`); riding it on is not built for it. Open: the Dominion bike 46129
   belongs to 5722 and stands beside the Exile one because the TargetGroup holds both. Status: designed
   (positions), derived (markers).
+- **Repeatable quests are left out, but for a named few** (2026-11-04, bez-krfn). Quest2
+  `questRepeatPeriodEnum` quests (650 in the band) are not placed by any rule; `PLACED_REPEATABLES` in the
+  generator names the exceptions, each with its reason. "Chomping at the Roots" (9257, a Galeras level 20 daily
+  of Farmer Fieldstar at the Oakby Farm) is the one: its giver (56681, who takes the hand-in too, with no receiver
+  location in Quest2) and its Pumpkin, Radish and Corn objects (56678-56680, five to use) stood in no world, and
+  objective 17713 has one marker (WorldLocation2 43838, world 51). The objects take the marker rule and the
+  top-up to count; the giver the "first objective marker" rule. All derived from that marker, none guessed.
+  Opening the rule to every repeatable quest of the band would add 122 spawns for 42 quests (mostly higher-level
+  dailies), none of them reviewed: not done. A creature that is both giver and receiver of a quest and now stands
+  is no longer listed `unplaced` as a receiver. Status: designed (positions), derived (marker).
+- **The Deathwood Ranch chain is not placed** (2026-11-04, bez-krfn): quests 4626, 4629, 4638-4640, 4645,
+  4647-4649, 4651 and 4652 (Mammy and Pappy Yockum 17035/17044, Omah Verris 17036, the Wounded Farmhand 17031 and the
+  test creature 17422) have every receiver location and objective marker in World 825,
+  `Map\DeathwoodRanchDanaTestMap`, a developer test map the server has no world, terrain or spawn file for; no
+  capture saw any of the creatures. The only way to put them in Galeras is to choose a place, which is a guess.
+  Open question: where (if anywhere) does Deathwood Ranch stand in Galeras, or is the chain cut from the levelling
+  path? The audit keeps naming them (`tools/levelling/quest_gear_audit_known.json`, bez-krfn). Status: open.
 - **A creature is missing when it has no spawn in the quest's world.** The
   capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
   of "A Fiery Escape", are only in world 22). An objective with a marker in

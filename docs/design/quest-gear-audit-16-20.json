@@ -7,7 +7,9 @@
   {
    "check": "a",
    "evidence": "creature 5417 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2045,
    "rule": "no-giver",
@@ -17,7 +19,9 @@
   {
    "check": "a",
    "evidence": "no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2970,
    "rule": "no-giver",
@@ -27,7 +31,9 @@
   {
    "check": "a",
    "evidence": "creature 17031 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4626,
    "rule": "no-giver",
@@ -37,7 +43,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4629,
    "rule": "no-giver",
@@ -47,7 +55,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4638,
    "rule": "no-giver",
@@ -57,7 +67,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4639,
    "rule": "no-giver",
@@ -67,7 +79,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4647,
    "rule": "no-giver",
@@ -77,7 +91,9 @@
   {
    "check": "a",
    "evidence": "creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4648,
    "rule": "no-giver",
@@ -87,7 +103,9 @@
   {
    "check": "a",
    "evidence": "creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4649,
    "rule": "no-giver",
@@ -97,7 +115,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4651,
    "rule": "no-giver",
@@ -107,7 +127,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4652,
    "rule": "no-giver",
@@ -117,7 +139,9 @@
   {
    "check": "a",
    "evidence": "creature 5417 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2045,
    "rule": "no-receiver",
@@ -127,7 +151,9 @@
   {
    "check": "a",
    "evidence": "no creature has it in `questIdReceive`",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2970,
    "rule": "no-receiver",
@@ -137,7 +163,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4626,
    "rule": "no-receiver",
@@ -147,7 +175,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4629,
    "rule": "no-receiver",
@@ -157,7 +187,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4638,
    "rule": "no-receiver",
@@ -167,7 +199,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4639,
    "rule": "no-receiver",
@@ -177,7 +211,9 @@
   {
    "check": "a",
    "evidence": "creature 17036 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4647,
    "rule": "no-receiver",
@@ -187,7 +223,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4648,
    "rule": "no-receiver",
@@ -197,7 +235,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4649,
    "rule": "no-receiver",
@@ -207,7 +247,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4651,
    "rule": "no-receiver",
@@ -217,7 +259,9 @@
   {
    "check": "a",
    "evidence": "creature 17044 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4652,
    "rule": "no-receiver",
@@ -227,7 +271,9 @@
   {
    "check": "a",
    "evidence": "no creature has it in `questIdReceive`; the data places a receiver only as WorldLocation2 12599",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4640,
    "rule": "no-receiver-task",
@@ -237,7 +283,9 @@
   {
    "check": "a",
    "evidence": "creature 17035, 17422 receive it but none stands in a world",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4645,
    "rule": "no-receiver-task",
@@ -277,7 +325,9 @@
   {
    "check": "b",
    "evidence": "creatures 5408: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 2270,
    "quest": 2045,
    "rule": "no-spawn",
@@ -287,7 +337,9 @@
   {
    "check": "b",
    "evidence": "creatures 17061: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6362,
    "quest": 4638,
    "rule": "no-spawn",
@@ -297,7 +349,9 @@
   {
    "check": "b",
    "evidence": "creatures 17039, 17040, 17074: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6380,
    "quest": 4649,
    "rule": "no-spawn",
@@ -307,7 +361,9 @@
   {
    "check": "b",
    "evidence": "creatures 17151: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6383,
    "quest": 4649,
    "rule": "no-spawn",
@@ -316,18 +372,10 @@
   },
   {
    "check": "b",
-   "evidence": "creatures 56678, 56679, 56680: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions",
-   "known": [],
-   "objective": 17713,
-   "quest": 9257,
-   "rule": "no-spawn",
-   "severity": "blocker",
-   "title": "Chomping at the Roots"
-  },
-  {
-   "check": "b",
    "evidence": "objective type 4: CollectItem 4473 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 2269,
    "quest": 2045,
    "rule": "objective-unsupported",
@@ -337,7 +385,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12394 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6430,
    "quest": 4638,
    "rule": "objective-unsupported",
@@ -347,7 +397,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12406 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6372,
    "quest": 4645,
    "rule": "objective-unsupported",
@@ -357,7 +409,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12407 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6373,
    "quest": 4645,
    "rule": "objective-unsupported",
@@ -367,7 +421,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12408 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6374,
    "quest": 4645,
    "rule": "objective-unsupported",
@@ -377,7 +433,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12423 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6378,
    "quest": 4648,
    "rule": "objective-unsupported",
@@ -387,7 +445,9 @@
   {
    "check": "b",
    "evidence": "objective type 4: CollectItem 12412 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6381,
    "quest": 4649,
    "rule": "objective-unsupported",
@@ -643,7 +703,9 @@
   {
    "check": "b",
    "evidence": "item 12394: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6430,
    "quest": 4638,
    "rule": "collect-no-source",
@@ -653,7 +715,9 @@
   {
    "check": "b",
    "evidence": "item 12406: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6372,
    "quest": 4645,
    "rule": "collect-no-source",
@@ -663,7 +727,9 @@
   {
    "check": "b",
    "evidence": "item 12407: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6373,
    "quest": 4645,
    "rule": "collect-no-source",
@@ -673,7 +739,9 @@
   {
    "check": "b",
    "evidence": "item 12408: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6374,
    "quest": 4645,
    "rule": "collect-no-source",
@@ -683,7 +751,9 @@
   {
    "check": "b",
    "evidence": "item 12423: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6378,
    "quest": 4648,
    "rule": "collect-no-source",
@@ -693,7 +763,9 @@
   {
    "check": "b",
    "evidence": "item 12412: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": 6381,
    "quest": 4649,
    "rule": "collect-no-source",
@@ -703,7 +775,9 @@
   {
    "check": "c",
    "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2045,
    "rule": "no-xp",
@@ -923,7 +997,9 @@
   {
    "check": "c",
    "evidence": "Quest2 difficulty 6, conLevel 20: the credit formula gives 0",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 2045,
    "rule": "no-money",
@@ -1103,7 +1179,9 @@
   {
    "check": "e",
    "evidence": "Exile (all classes): needs quest 4639 \"Take the Piggy and Run\" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4640,
    "rule": "prerequisite-other-side",
@@ -1113,7 +1191,9 @@
   {
    "check": "e",
    "evidence": "Exile (all classes): needs quest 4639 \"Take the Piggy and Run\" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0)",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4645,
    "rule": "prerequisite-other-side",
@@ -1123,7 +1203,9 @@
   {
    "check": "e",
    "evidence": "Dominion (all classes): needs quest 4639 \"Take the Piggy and Run\" (`preq_quest`), which nobody can give",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4640,
    "rule": "prerequisite-unmet",
@@ -1133,7 +1215,9 @@
   {
    "check": "e",
    "evidence": "Dominion (all classes): needs quest 4639 \"Take the Piggy and Run\" (`preq_quest`), which nobody can give",
-   "known": [],
+   "known": [
+    "bez-krfn"
+   ],
    "objective": null,
    "quest": 4645,
    "rule": "prerequisite-unmet",
@@ -4999,6 +5083,92 @@
     }
    ],
    "ref": "bez-q66x"
+  },
+  {
+   "findings_covered": 47,
+   "note": "Galeras level 20 Deathwood Ranch chain: every location is in World 825 (a developer test map the server does not have) and no capture saw its NPCs, so no spawn is designed (docs/design/designed-values.md, Designed spawns); 4639 is Dominion-only and gates 4640/4645; 2045 is a minigame placeholder and 2970 has no giver, receiver or target data.",
+   "path_quests_in_band": [],
+   "quests": [
+    {
+     "id": 4626,
+     "in_band": true,
+     "level": 20,
+     "title": "We're Being Raided!"
+    },
+    {
+     "id": 4629,
+     "in_band": true,
+     "level": 20,
+     "title": "Do You Smell Bacon?"
+    },
+    {
+     "id": 4638,
+     "in_band": true,
+     "level": 20,
+     "title": "Out Of The Pan..."
+    },
+    {
+     "id": 4639,
+     "in_band": true,
+     "level": 20,
+     "title": "Take the Piggy and Run"
+    },
+    {
+     "id": 4640,
+     "in_band": true,
+     "level": 20,
+     "title": "Guard Duty"
+    },
+    {
+     "id": 4645,
+     "in_band": true,
+     "level": 20,
+     "title": "Gather the Goods"
+    },
+    {
+     "id": 4647,
+     "in_band": true,
+     "level": 20,
+     "title": "Gone Missing"
+    },
+    {
+     "id": 4648,
+     "in_band": true,
+     "level": 20,
+     "title": "Patent Pending"
+    },
+    {
+     "id": 4649,
+     "in_band": true,
+     "level": 20,
+     "title": "That Boar Means War"
+    },
+    {
+     "id": 4651,
+     "in_band": true,
+     "level": 20,
+     "title": "Savior of Deathwood Ranch"
+    },
+    {
+     "id": 4652,
+     "in_band": true,
+     "level": 20,
+     "title": "I Always Wanted a Hog"
+    },
+    {
+     "id": 2045,
+     "in_band": true,
+     "level": 20,
+     "title": "Refine Yellow Ore to Duralumin Alloy (Minigame Analogue)"
+    },
+    {
+     "id": 2970,
+     "in_band": true,
+     "level": 19,
+     "title": "A Solemn Duty"
+    }
+   ],
+   "ref": "bez-krfn"
   },
   {
    "findings_covered": 0,
@@ -13687,7 +13857,7 @@
    "factions": [
     "Exile"
    ],
-   "giver": "call",
+   "giver": "creature 56681",
    "id": 9257,
    "level": 20,
    "objectives": [
@@ -13700,7 +13870,7 @@
    ],
    "path": null,
    "receivers": 1,
-   "receivers_standing": 0,
+   "receivers_standing": 1,
    "repeatable": true,
    "rewards": {
     "choices": [],
@@ -13709,10 +13879,9 @@
     "xp": 0
    },
    "rules": [
-    "no-spawn",
     "no-xp"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Chomping at the Roots",
    "type": 11,
    "zone": "Galeras"
@@ -14471,8 +14640,8 @@
   "by_rule": {
    "collect-no-source": {
     "findings": 6,
-    "known": 0,
-    "new": 6,
+    "known": 6,
+    "new": 0,
     "quests": 4
    },
    "named-no-spawn": {
@@ -14483,56 +14652,56 @@
    },
    "no-giver": {
     "findings": 11,
-    "known": 0,
-    "new": 11,
+    "known": 11,
+    "new": 0,
     "quests": 11
    },
    "no-money": {
     "findings": 18,
-    "known": 0,
-    "new": 18,
+    "known": 1,
+    "new": 17,
     "quests": 18
    },
    "no-receiver": {
     "findings": 11,
-    "known": 0,
-    "new": 11,
+    "known": 11,
+    "new": 0,
     "quests": 11
    },
    "no-receiver-task": {
     "findings": 5,
-    "known": 0,
-    "new": 5,
+    "known": 2,
+    "new": 3,
     "quests": 5
    },
    "no-spawn": {
-    "findings": 5,
-    "known": 0,
-    "new": 5,
-    "quests": 4
+    "findings": 4,
+    "known": 4,
+    "new": 0,
+    "quests": 3
    },
    "no-xp": {
     "findings": 22,
-    "known": 0,
-    "new": 22,
+    "known": 1,
+    "new": 21,
     "quests": 22
    },
    "objective-unsupported": {
     "findings": 17,
-    "known": 1,
-    "new": 16,
+    "known": 8,
+    "new": 9,
     "quests": 15
    },
    "prerequisite-other-side": {
     "findings": 2,
-    "known": 0,
-    "new": 2,
+    "known": 2,
+    "new": 0,
     "quests": 2
    },
    "prerequisite-unmet": {
     "findings": 2,
-    "known": 0,
-    "new": 2,
+    "known": 2,
+    "new": 0,
     "quests": 2
    },
    "text-names-other": {
@@ -14552,10 +14721,10 @@
    "internal": 0,
    "untitled": 108
   },
-  "failing_known": 1,
-  "failing_new": 25,
+  "failing_known": 14,
+  "failing_new": 11,
   "findings": {
-   "blocker": 46,
+   "blocker": 45,
    "note": 54,
    "warning": 13
   },
@@ -14563,8 +14732,8 @@
   "gear_cells_complete": 12,
   "quests": 237,
   "status": {
-   "fail": 16,
-   "pass": 211,
+   "fail": 15,
+   "pass": 212,
    "warn": 10
   }
  },

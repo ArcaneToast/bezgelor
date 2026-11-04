@@ -17,31 +17,31 @@ Findings the tracker or a design note already describes carry a **known** refere
 | | Quests |
 |---|---:|
 | Audited | 237 |
-| Pass (no blocker, no warning) | 211 |
+| Pass (no blocker, no warning) | 212 |
 | Warn (warnings only) | 10 |
-| Fail (at least one blocker) | 16 |
-| With a blocker or warning not already known | 25 |
-| With a blocker or warning already known | 1 |
+| Fail (at least one blocker) | 15 |
+| With a blocker or warning not already known | 11 |
+| With a blocker or warning already known | 14 |
 
-Findings: 46 blockers, 13 warnings, 54 notes. Gear: 12 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
+Findings: 45 blockers, 13 warnings, 54 notes. Gear: 12 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
 
 ## Findings by rule
 
 | Check | Rule | Severity | Findings | Quests | New | Known | What it finds |
 |---|---|---|---:|---:|---:|---:|---|
-| a | `no-giver` | blocker | 11 | 11 | 11 | 0 | Nobody can give the quest |
-| a | `no-receiver` | blocker | 11 | 11 | 11 | 0 | No receiver stands in a world |
-| a | `no-receiver-task` | note | 5 | 5 | 5 | 0 | A task with no receiver that stands in a world |
-| b | `no-spawn` | blocker | 5 | 4 | 5 | 0 | No creature of the objective has a spawn |
-| b | `objective-unsupported` | blocker | 17 | 15 | 16 | 1 | The day-one bot sorts the objective as unsupported |
+| a | `no-giver` | blocker | 11 | 11 | 0 | 11 | Nobody can give the quest |
+| a | `no-receiver` | blocker | 11 | 11 | 0 | 11 | No receiver stands in a world |
+| a | `no-receiver-task` | note | 5 | 5 | 3 | 2 | A task with no receiver that stands in a world |
+| b | `no-spawn` | blocker | 4 | 3 | 0 | 4 | No creature of the objective has a spawn |
+| b | `objective-unsupported` | blocker | 17 | 15 | 9 | 8 | The day-one bot sorts the objective as unsupported |
 | b | `named-no-spawn` | warning | 2 | 2 | 2 | 0 | The creature the text names has no spawn |
 | b | `text-names-other` | warning | 11 | 8 | 9 | 2 | The text names a creature the objective does not credit |
 | b | `unfightable-target` | blocker | 1 | 1 | 1 | 0 | The objective asks for a kill the player cannot make |
-| b | `collect-no-source` | blocker | 6 | 4 | 6 | 0 | Nothing gives the item to collect |
-| c | `no-xp` | warning | 22 | 22 | 22 | 0 | The quest gives no experience |
-| c | `no-money` | note | 18 | 18 | 18 | 0 | The quest gives no credits |
-| e | `prerequisite-other-side` | blocker | 2 | 2 | 2 | 0 | The quest needs a quest of another faction or class |
-| e | `prerequisite-unmet` | blocker | 2 | 2 | 2 | 0 | The quest's prerequisite cannot be met |
+| b | `collect-no-source` | blocker | 6 | 4 | 0 | 6 | Nothing gives the item to collect |
+| c | `no-xp` | warning | 22 | 22 | 21 | 1 | The quest gives no experience |
+| c | `no-money` | note | 18 | 18 | 17 | 1 | The quest gives no credits |
+| e | `prerequisite-other-side` | blocker | 2 | 2 | 0 | 2 | The quest needs a quest of another faction or class |
+| e | `prerequisite-unmet` | blocker | 2 | 2 | 0 | 2 | The quest's prerequisite cannot be met |
 
 ## Known gaps, cross-referenced
 
@@ -51,6 +51,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 |---|---|---:|---|
 | bez-l6wl | 5045 (level 23, outside the band), 5046 (level 23, outside the band), 5106 (level 23, outside the band), 5579 (level 25, outside the band), 4675 (level 21, outside the band), 5079 (level 23, outside the band) | 0 | Whitevale: creature 21861 (giver of 5046 and 5106, receiver of 5045) has no spawn; 5579 is a task whose giver 24458 is unspawned; marking the Stormwing Catapults of 4675 credits nothing; the kill target 22128 of 5079 has no spawn or marker. |
 | bez-q66x | 4908 (level 18), 4670 (level 20) | 3 | Exile 15-22 drills: 4908 has an air-current location objective with no map marker (unsupported); 4670 is accepted but not completed (undiagnosed). |
+| bez-krfn | 4626 (level 20), 4629 (level 20), 4638 (level 20), 4639 (level 20), 4640 (level 20), 4645 (level 20), 4647 (level 20), 4648 (level 20), 4649 (level 20), 4651 (level 20), 4652 (level 20), 2045 (level 20), 2970 (level 19) | 47 | Galeras level 20 Deathwood Ranch chain: every location is in World 825 (a developer test map the server does not have) and no capture saw its NPCs, so no spawn is designed (docs/design/designed-values.md, Designed spawns); 4639 is Dominion-only and gates 4640/4645; 2045 is a minigame placeholder an... |
 | bez-zlmt | 5118 (level 23, outside the band) | 0 | The Cries of the Forest: the Flora Protective Ward objectives cannot be done (docs/design/quest-5118-flora-ward.md). |
 | settler-*.md | 0 path missions in the band | 0 | Settler path missions: docs/design/settler-resource-nodes.md, settler-projects-and-public-safety.md. |
 | scientist-*.md | 0 path missions in the band | 0 | Scientist path missions: docs/design/scientist-scan-targets.md, scientist-datacubes-and-experiments.md. |
@@ -61,7 +62,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | Zone | Quests | Pass | Warn | Fail | Level 16 | Level 20 |
 |---|---:|---:|---:|---:|---:|---:|
 | Auroria | 118 | 113 | 5 | 0 | 25 | 15 |
-| Galeras | 89 | 83 | 5 | 1 | 20 | 24 |
+| Galeras | 89 | 84 | 5 | 0 | 20 | 24 |
 | Unplaced (no zone, no spawn, no marker) | 13 | 3 | 0 | 10 | 0 | 12 |
 | Illium | 4 | 3 | 0 | 1 | 0 | 0 |
 | Thayd | 4 | 3 | 0 | 1 | 0 | 0 |
@@ -80,7 +81,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | 17 | 45 | 15 | 30 | 45 | 0 | 0 |
 | 18 | 43 | 17 | 26 | 38 | 3 | 2 |
 | 19 | 44 | 17 | 27 | 39 | 4 | 1 |
-| 20 | 60 | 41 | 34 | 45 | 2 | 13 |
+| 20 | 60 | 41 | 34 | 46 | 2 | 12 |
 
 ## Failing quests
 
@@ -108,40 +109,39 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 4508 Taken Away | 19 | E | warning | `text-names-other` | 6159 | text names creature 16604; TargetGroup 4654 credits 16595 | - |
 | 4670 Storm the Gates | 20 | E | warning | `text-names-other` | 6424 | text names creature 17195; TargetGroup 2300 credits 22373, 22374, 61710 | bez-q66x |
 | 4670 Storm the Gates | 20 | E | warning | `text-names-other` | 6540 | text names creature 17195; TargetGroup 8641 credits 17333 | bez-q66x |
-| 9257 Chomping at the Roots | 20 | E | blocker | `no-spawn` | 17713 | creatures 56678, 56679, 56680: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | - |
 
 ### Unplaced (no zone, no spawn, no marker)
 
 | Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
 |---|---:|---|---|---|---:|---|---|
-| 2970 A Solemn Duty | 19 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
-| 2970 A Solemn Duty | 19 | D | blocker | `no-receiver` | - | no creature has it in `questIdReceive` | - |
-| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-giver` | - | creature 5417 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-receiver` | - | creature 5417 receive it but none stands in a world | - |
-| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-spawn` | 2270 | creatures 5408: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | - |
-| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `objective-unsupported` | 2269 | objective type 4: CollectItem 4473 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4626 We're Being Raided! | 20 | E/D | blocker | `no-giver` | - | creature 17031 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4626 We're Being Raided! | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | - |
-| 4629 Do You Smell Bacon? | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4629 Do You Smell Bacon? | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | - |
-| 4640 Guard Duty | 20 | E/D | blocker | `prerequisite-other-side` | - | Exile (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0) | - |
-| 4640 Guard Duty | 20 | E/D | blocker | `prerequisite-unmet` | - | Dominion (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which nobody can give | - |
-| 4647 Gone Missing | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4647 Gone Missing | 20 | E/D | blocker | `no-receiver` | - | creature 17036 receive it but none stands in a world | - |
-| 4648 Patent Pending | 20 | E/D | blocker | `no-giver` | - | creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4648 Patent Pending | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | - |
-| 4648 Patent Pending | 20 | E/D | blocker | `objective-unsupported` | 6378 | objective type 4: CollectItem 12423 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4648 Patent Pending | 20 | E/D | blocker | `collect-no-source` | 6378 | item 12423: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `no-giver` | - | creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `no-spawn` | 6380 | creatures 17039, 17040, 17074: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `no-spawn` | 6383 | creatures 17151: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `objective-unsupported` | 6381 | objective type 4: CollectItem 12412 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4649 That Boar Means War | 20 | E/D | blocker | `collect-no-source` | 6381 | item 12412: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4651 Savior of Deathwood Ranch | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4651 Savior of Deathwood Ranch | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | - |
-| 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | - |
+| 2970 A Solemn Duty | 19 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 2970 A Solemn Duty | 19 | D | blocker | `no-receiver` | - | no creature has it in `questIdReceive` | bez-krfn |
+| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-giver` | - | creature 5417 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-receiver` | - | creature 5417 receive it but none stands in a world | bez-krfn |
+| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `no-spawn` | 2270 | creatures 5408: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | bez-krfn |
+| 2045 Refine Yellow Ore to Duralumin Alloy (Minigame An... | 20 | E/D | blocker | `objective-unsupported` | 2269 | objective type 4: CollectItem 4473 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4626 We're Being Raided! | 20 | E/D | blocker | `no-giver` | - | creature 17031 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4626 We're Being Raided! | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | bez-krfn |
+| 4629 Do You Smell Bacon? | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4629 Do You Smell Bacon? | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
+| 4640 Guard Duty | 20 | E/D | blocker | `prerequisite-other-side` | - | Exile (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0) | bez-krfn |
+| 4640 Guard Duty | 20 | E/D | blocker | `prerequisite-unmet` | - | Dominion (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which nobody can give | bez-krfn |
+| 4647 Gone Missing | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4647 Gone Missing | 20 | E/D | blocker | `no-receiver` | - | creature 17036 receive it but none stands in a world | bez-krfn |
+| 4648 Patent Pending | 20 | E/D | blocker | `no-giver` | - | creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4648 Patent Pending | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | bez-krfn |
+| 4648 Patent Pending | 20 | E/D | blocker | `objective-unsupported` | 6378 | objective type 4: CollectItem 12423 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4648 Patent Pending | 20 | E/D | blocker | `collect-no-source` | 6378 | item 12423: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `no-giver` | - | creature 17036 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `no-spawn` | 6380 | creatures 17039, 17040, 17074: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `no-spawn` | 6383 | creatures 17151: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `objective-unsupported` | 6381 | objective type 4: CollectItem 12412 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4649 That Boar Means War | 20 | E/D | blocker | `collect-no-source` | 6381 | item 12412: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4651 Savior of Deathwood Ranch | 20 | E/D | blocker | `no-giver` | - | creature 17035, 17422 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4651 Savior of Deathwood Ranch | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
+| 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
 
 ### Illium
 
@@ -159,21 +159,21 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 
 | Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
 |---|---:|---|---|---|---:|---|---|
-| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | - |
-| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-spawn` | 6362 | creatures 17061: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | - |
-| 4638 Out Of The Pan... | 20 | E/D | blocker | `objective-unsupported` | 6430 | objective type 4: CollectItem 12394 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4638 Out Of The Pan... | 20 | E/D | blocker | `collect-no-source` | 6430 | item 12394: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4639 Take the Piggy and Run | 20 | D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | - |
-| 4639 Take the Piggy and Run | 20 | D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6372 | objective type 4: CollectItem 12406 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6373 | objective type 4: CollectItem 12407 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6374 | objective type 4: CollectItem 12408 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6372 | item 12406: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6373 | item 12407: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6374 | item 12408: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `prerequisite-other-side` | - | Exile (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0) | - |
-| 4645 Gather the Goods | 20 | E/D | blocker | `prerequisite-unmet` | - | Dominion (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which nobody can give | - |
+| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
+| 4638 Out Of The Pan... | 20 | E/D | blocker | `no-spawn` | 6362 | creatures 17061: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | bez-krfn |
+| 4638 Out Of The Pan... | 20 | E/D | blocker | `objective-unsupported` | 6430 | objective type 4: CollectItem 12394 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4638 Out Of The Pan... | 20 | E/D | blocker | `collect-no-source` | 6430 | item 12394: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4639 Take the Piggy and Run | 20 | D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
+| 4639 Take the Piggy and Run | 20 | D | blocker | `no-receiver` | - | creature 17035, 17422 receive it but none stands in a world | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6372 | objective type 4: CollectItem 12406 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6373 | objective type 4: CollectItem 12407 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `objective-unsupported` | 6374 | objective type 4: CollectItem 12408 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6372 | item 12406: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6373 | item 12407: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `collect-no-source` | 6374 | item 12408: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `prerequisite-other-side` | - | Exile (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which is for the other faction (Quest2 `questPlayerFactionEnum` 1, `preq_class` 0) | bez-krfn |
+| 4645 Gather the Goods | 20 | E/D | blocker | `prerequisite-unmet` | - | Dominion (all classes): needs quest 4639 "Take the Piggy and Run" (`preq_quest`), which nobody can give | bez-krfn |
 
 ## Gear by class and level
 

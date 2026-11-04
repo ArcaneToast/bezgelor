@@ -86,6 +86,17 @@ _zone_family = lambda zid: None   # set in main() once the zone tables are read
 # the five Whitevale quests that were named here (5357, 5532, 5535, 5539, 5546) are inside the band and
 # the levelling zones, and 5357's Dominion faction is let through by WORLD_ZONE_FACTIONS.
 EXTRA_QUESTS = {}
+# Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
+# in the band and none was ever placed. These are placed anyway, each with the reason. The audit
+# (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
+# daily) with a giver, a hand-in and three crop objects that stand in no world, and the data to place
+# them (an objective marker in world 51).
+PLACED_REPEATABLES = {9257: 'Galeras level 20 daily: giver Farmer Fieldstar and the Pumpkin, Radish and Corn objects, objective marker in world 51'}
+
+
+def repeats(q):
+    """Is the quest repeatable (Quest2 questRepeatPeriodEnum) and not one of PLACED_REPEATABLES?"""
+    return q.get('questRepeatPeriodEnum', 0) != 0 and q['ID'] not in PLACED_REPEATABLES
 # The zones a character levels through (WorldZone names); chain quests of other zones are not placed.
 LEVELLING_ZONES = {'Northern Wilds', 'Algoroc', 'Celestion', 'Everstar Grove', 'Crimson Isle', 'Levian Bay', 'Deradune', 'Ellevar', 'Galeras', 'Auroria', 'Whitevale'}
 # The capital cities hold the same faction's low-level quests (the coverage sweep covers them).
@@ -561,7 +572,7 @@ def main():
                 q = quests.get(qid)
                 if not q or beyond_band(q) or not faction_ok(q, world):
                     continue
-                if q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0 or (q.get('flags', 0) & 0x80000):
+                if q['type'] == 5 or repeats(q) or (q.get('flags', 0) & 0x80000):
                     continue
                 giver_pos = offered[qid][0][1]
                 giver_cid = offered[qid][0][0]
@@ -667,7 +678,7 @@ def main():
         for qid in sorted(quests):
             q = quests[qid]
             if (beyond_band(q) or not faction_ok(q, world) or q['type'] == 5
-                    or q.get('questRepeatPeriodEnum', 0) != 0 or not q.get('preq_quest0') or zone_family(q.get('worldZoneId') or 0) is None):
+                    or repeats(q) or not q.get('preq_quest0') or zone_family(q.get('worldZoneId') or 0) is None):
                 continue
             gs = [g for g in givers.get(qid, []) if g in recv_of[qid] and g in creatures and g not in TRAINING_ROOM]
             loc = wl.get(q.get('WorldLocation2IdReceiver', 0))
@@ -745,7 +756,7 @@ def main():
 
         for qid in sorted(quests):
             q = quests[qid]
-            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or repeats(q)
                     or (q.get('flags', 0) & 0x80000)):
                 continue
             recv_locs = receiver_locations(q)
@@ -855,7 +866,7 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or repeats(q)
                     or (q.get('flags', 0) & 0x80000) or not quest_in_sweep_scope(qid, q)):
                 continue
             qgiv = [c for c in givers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
@@ -917,7 +928,7 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or repeats(q)
                     or (q.get('flags', 0) & 0x80000) or (q.get('flags', 0) & 0x0008)
                     or not in_scope_with_designed(qid, q)):
                 continue
@@ -1020,7 +1031,7 @@ def main():
         before = len(out)
         for qid in sorted(quests):
             q = quests[qid]
-            if (beyond_band(q) or q['type'] == 5 or q.get('questRepeatPeriodEnum', 0) != 0
+            if (beyond_band(q) or q['type'] == 5 or repeats(q)
                     or (q.get('flags', 0) & 0x80000)):
                 continue
             if qid not in EXTRA_QUESTS and not quest_in_sweep_scope(qid, q):
@@ -1151,6 +1162,11 @@ def main():
                    and math.dist(f['position'], e['position']) <= STACK_RADIUS for f in out)
 
     out = [e for e in out if not redundant_receiver(e)]
+
+    # A creature that is its quest's giver and receiver is listed unplaced as a receiver (no receiver
+    # location) before the giver rule places it at the objective marker: it stands, so it is not unplaced.
+    stands = {(e['creature_id'], e['quest_id']) for e in out}
+    unplaced = [u for u in unplaced if u['role'] != 'receiver' or (u['creature_id'], u['quest_id']) not in stands]
 
     out.sort(key=lambda e: (e['world_id'], e['quest_id'], e['creature_id'], e['position']))
     unplaced.sort(key=lambda e: (e['creature_id'], e['role'], e['quest_id']))
