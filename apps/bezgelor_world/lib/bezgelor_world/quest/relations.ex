@@ -21,6 +21,8 @@ defmodule BezgelorWorld.Quest.Relations do
   @creature_id_groups [1, 9]
   # Types listing other groups: OtherTargetGroup (10) and 11.
   @group_id_groups [10, 11]
+  # FactionIdGroup: Creature2 factionIds (kill objectives only, `faction_groups/1`).
+  @faction_id_group 3
 
   @doc "Creature ids that give `quest_id`."
   @spec givers(non_neg_integer()) :: [non_neg_integer()]
@@ -34,6 +36,41 @@ defmodule BezgelorWorld.Quest.Relations do
   @spec target_groups(non_neg_integer()) :: [non_neg_integer()]
   def target_groups(creature_id), do: Map.get(creature_target_groups(), creature_id, [])
 
+  @doc """
+  TargetGroup ids of type FactionIdGroup (3), reached directly or through groups of groups, that
+  hold the faction of `creature_id` or one of its ancestors (a group of "Exile" holds every Exile
+  NPC faction, as `BezgelorWorld.Progress.Targets` reads it for achievements). A kill objective of
+  type 8 or 16 may name such a group instead of creatures: "Unfortunate Force" (6577) names group
+  3513 = faction 1018, the Stormseeker Pell units. Only kill objectives read these
+  (`ObjectiveRules.matches?/3`); other rules keep `target_groups/1`.
+  """
+  @spec faction_groups(non_neg_integer()) :: [non_neg_integer()]
+  def faction_groups(creature_id) do
+    index = faction_group_index()
+
+    case Store.get_creature_full(creature_id) do
+      {:ok, c} ->
+        c
+        |> Map.get(:factionId, 0)
+        |> faction_ancestors(0)
+        |> Enum.flat_map(&Map.get(index, &1, []))
+        |> Enum.uniq()
+        |> Enum.sort()
+
+      _ ->
+        []
+    end
+  end
+
+  @doc "Creature2 ids whose faction (or an ancestor of it) is in the FactionIdGroup(s) of group `group_id`."
+  @spec faction_group_creatures(non_neg_integer()) :: [non_neg_integer()]
+  def faction_group_creatures(group_id) do
+    case Map.get(faction_group_creature_index(), group_id) do
+      nil -> []
+      ids -> ids
+    end
+  end
+
   @doc "Build the caches (if static data is loaded)."
   def warm do
     quest_relations()
@@ -45,6 +82,8 @@ defmodule BezgelorWorld.Quest.Relations do
   def reset do
     :persistent_term.erase({__MODULE__, :quests})
     :persistent_term.erase({__MODULE__, :target_groups})
+    :persistent_term.erase({__MODULE__, :faction_groups})
+    :persistent_term.erase({__MODULE__, :faction_group_creatures})
     :ok
   end
 
@@ -128,6 +167,77 @@ defmodule BezgelorWorld.Quest.Relations do
           _ ->
             []
         end
+    end
+  end
+
+  # faction id => the FactionIdGroup (3) ids holding it, directly or through groups of groups.
+  defp faction_group_index do
+    cached(:faction_groups, fn ->
+      groups = Store.list(:target_groups)
+      by_id = Map.new(groups, &{&1.id, &1})
+
+      Enum.reduce(groups, %{}, fn group, acc ->
+        group.id
+        |> factions_of(by_id, MapSet.new())
+        |> Enum.reduce(acc, fn faction_id, acc ->
+          Map.update(acc, faction_id, [group.id], &[group.id | &1])
+        end)
+      end)
+      |> sort_values()
+    end)
+  end
+
+  # group id => the creatures of the factions it holds (descendant factions included).
+  defp faction_group_creature_index do
+    cached(:faction_group_creatures, fn ->
+      index = faction_group_index()
+
+      Store.list(:creatures_full)
+      |> Enum.reduce(%{}, fn creature, acc ->
+        id = Map.get(creature, :ID) || Map.get(creature, :id)
+
+        creature
+        |> Map.get(:factionId, 0)
+        |> faction_ancestors(0)
+        |> Enum.flat_map(&Map.get(index, &1, []))
+        |> Enum.uniq()
+        |> Enum.reduce(acc, fn group_id, acc -> Map.update(acc, group_id, [id], &[id | &1]) end)
+      end)
+      |> sort_values()
+    end)
+  end
+
+  defp factions_of(id, by_id, seen) do
+    case Map.get(by_id, id) do
+      nil ->
+        []
+
+      group ->
+        members = for i <- 0..6, m = Map.get(group, :"data#{i}", 0), m != 0, do: m
+
+        case Map.get(group, :type) do
+          @faction_id_group ->
+            members
+
+          type when type in @group_id_groups ->
+            if MapSet.member?(seen, id),
+              do: [],
+              else: Enum.flat_map(members, &factions_of(&1, by_id, MapSet.put(seen, id)))
+
+          _ ->
+            []
+        end
+    end
+  end
+
+  defp faction_ancestors(0, _depth), do: []
+  defp faction_ancestors(nil, _depth), do: []
+  defp faction_ancestors(_faction_id, 16), do: []
+
+  defp faction_ancestors(faction_id, depth) do
+    case Store.get_faction2(faction_id) do
+      {:ok, f} -> [faction_id | faction_ancestors(Map.get(f, :faction2IdParent, 0), depth + 1)]
+      :error -> [faction_id]
     end
   end
 

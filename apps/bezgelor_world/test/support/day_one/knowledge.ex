@@ -548,8 +548,12 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type in @kill_types ->
         {:kill, [data]}
 
+      # data may be a FactionIdGroup (6577 "Unfortunate Force": group 3513 = faction 1018): the
+      # creatures of those factions are the targets, as the server counts a kill
+      # (ObjectiveRules.matches?/3).
       type in @kill_group_types ->
-        {:kill, group_members(data)}
+        {:kill,
+         Enum.uniq(group_members(data) ++ BezgelorWorld.Quest.Relations.faction_group_creatures(data))}
 
       # data can be a deleted or "[TEMPLATE]" creature; the objective's TargetGroup then names the targets (ObjectiveRules)
       type == 15 ->

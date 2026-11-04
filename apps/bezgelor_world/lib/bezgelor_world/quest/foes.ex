@@ -71,13 +71,21 @@ defmodule BezgelorWorld.Quest.Foes do
     data = Map.get(objective, :data, 0) || 0
     tg = Map.get(objective, :target_group, 0) || 0
 
-    ([data | Paths.target_group_creatures(data)] ++ Paths.target_group_creatures(tg))
+    ([data | Paths.target_group_creatures(data)] ++
+       Paths.target_group_creatures(tg) ++ faction_group_creatures(objective, data))
     |> Enum.uniq()
     |> Enum.filter(&(is_integer(&1) and &1 > 0))
     |> Enum.filter(&ObjectiveRules.matches?(objective, {:kill, &1}, Relations.target_groups(&1)))
   end
 
   def targets(_objective), do: []
+
+  # A KillTargetGroup(s) objective whose `data` is a FactionIdGroup counts the creatures of those
+  # factions ("Unfortunate Force" 6577: group 3513 = the Stormseeker Pell faction 1018).
+  defp faction_group_creatures(%{type: type}, data) when type in [8, 16] and data != 0,
+    do: Relations.faction_group_creatures(data)
+
+  defp faction_group_creatures(_objective, _data), do: []
 
   @doc """
   Does creature unit `creature` (a spell unit: `:faction`, `:creature_id`, `:vendor?`) need turning

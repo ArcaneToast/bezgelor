@@ -326,8 +326,10 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:kill, t} when t in [@kill_creature, @kill_creature2] ->
         data == creature_id
 
+      # data can also be a FactionIdGroup (6577 "Unfortunate Force": 3513 = faction 1018).
       {:kill, t} when t in [@kill_target_group, @kill_target_groups] ->
-        in_group?.(data)
+        in_group?.(data) or
+          (data != 0 and data in BezgelorWorld.Quest.Relations.faction_groups(creature_id))
 
       {:kill, @unknown15} ->
         data == creature_id or in_group?.(data) or in_group?.(tg)
