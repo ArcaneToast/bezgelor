@@ -100,11 +100,11 @@ defmodule BezgelorWorld.E2E.BotScientistPathSessionTest do
   end
 
   # The bot, at a place of a world a little way from `at`, the way a run arrives before its mission.
-  defp bot_at(port, world, {x, y, z}) do
+  defp bot_at(port, world, {x, y, z}, level \\ 20) do
     s = entered_bot(port)
     {s, _} = Bot.sweep_pump(s, 500)
     # A run reaches these zones at their level; a level 3 character dies to the first creature.
-    s = Bot.sweep_chat(s, "character level 20")
+    s = Bot.sweep_chat(s, "character level #{level}")
     {s, _} = Bot.sweep_pump(s, 1_500)
     s = Bot.sweep_teleport(s, world, {x, y, z})
     {s, _} = Bot.sweep_pump(s, 1_500)

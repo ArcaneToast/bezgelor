@@ -36,6 +36,16 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
     end
   end
 
+  describe "specimen survey (23)" do
+    test "mission 1958 (Squirg) is four bits of units that spawn by the hundred" do
+      m = mission(1958)
+      assert m.pathMissionTypeEnum == 23
+      assert ScientistPlan.scans_left(m, 0) == 4
+      assert {:ok, %{scans: 4, units: units}} = ScientistPlan.scan_plan(m, 0, Knowledge.spawns(51))
+      assert units >= 4
+    end
+  end
+
   describe "scan plan" do
     test "mission 3159 (Osiric Totem): five scans need five live units" do
       m = mission(3159)

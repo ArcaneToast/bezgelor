@@ -6355,7 +6355,7 @@ defmodule BezgelorWorld.DayOne.Bot do
           s |> give_up({:path, m.id}) |> path_nodes(m)
 
         # Scientist scans (Scan, ScanChecklist): the scanbot scans the target units.
-        t when t in [2, 14] ->
+        t when t in [2, 14, 23] ->
           s |> give_up({:path, m.id}) |> path_scan(m)
 
         _ ->
@@ -6375,7 +6375,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 4, 5, 6, 7, 14, 17, 19, 21, 25, 27] ->
+      type in [0, 2, 4, 5, 6, 7, 14, 17, 23, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
