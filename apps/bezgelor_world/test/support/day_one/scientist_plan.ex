@@ -55,6 +55,37 @@ defmodule BezgelorWorld.DayOne.ScientistPlan do
     end
   end
 
+  @doc """
+  The plan of a datacube discovery (24): the zone's datacubes that a creature holds
+  (`Scientist.zone_datacubes/1`), each counted once however many creatures hold it.
+
+    * `{:ok, %{holders, left, needed}}`: `holders` is `%{datacube => [creature]}` for the cubes with a
+      live holder in the world, `left` the discoveries still to make;
+    * `{:error, :done}`, `{:error, :no_datacubes}` (the zone has none a creature holds), or
+      `{:error, {:unreached, reachable, needed}}` (fewer cubes have a live holder in this world than the
+      mission needs, so it cannot be completed from here).
+  """
+  @spec datacube_plan(map(), non_neg_integer(), map()) :: {:ok, map()} | {:error, term()}
+  def datacube_plan(row, flags, spawns) do
+    cubes = Scientist.zone_datacubes(row.objectId)
+    needed = Missions.needed_for(row)
+    held = Enum.group_by(PathData.datacube_creatures(), &elem(&1, 1), &elem(&1, 0))
+
+    holders =
+      for d <- cubes,
+          live = Enum.filter(Map.get(held, d, []), fn c -> Enum.any?(Map.get(spawns, c, []), & &1.live) end),
+          live != [],
+          into: %{},
+          do: {d, live}
+
+    cond do
+      flags >= needed -> {:error, :done}
+      cubes == [] -> {:error, :no_datacubes}
+      map_size(holders) < needed -> {:error, {:unreached, map_size(holders), needed}}
+      true -> {:ok, %{holders: holders, left: needed - flags, needed: needed}}
+    end
+  end
+
   @doc "How the mission's targets were found: `derived`, or `guess (name holds 'X')`."
   @spec basis(map()) :: String.t()
   def basis(%{id: id}), do: PathData.scan_basis(id) || "unknown"
@@ -67,6 +98,15 @@ defmodule BezgelorWorld.DayOne.ScientistPlan do
   def describe_gap(mission, :no_targets) do
     "path mission #{mission}: server gap, no creature is derived as a scan target of this mission " <>
       "(the tables link none, and no creature name matches the mission's title or summary)"
+  end
+
+  def describe_gap(mission, :no_datacubes) do
+    "path mission #{mission}: server gap, no datacube of the mission's zone is held by a creature, so none can be discovered"
+  end
+
+  def describe_gap(mission, {:unreached, reachable, needed}) do
+    "path mission #{mission}: server gap, #{needed} datacube(s) are needed but only #{reachable} have a creature " <>
+      "that spawns in this world (the count is the zone's datacubes that some creature holds)"
   end
 
   def describe_gap(mission, {:too_few_units, units, scans}) do

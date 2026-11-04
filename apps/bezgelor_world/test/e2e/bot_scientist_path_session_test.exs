@@ -153,6 +153,32 @@ defmodule BezgelorWorld.E2E.BotScientistPathSessionTest do
     Bot.sweep_close(s)
   end
 
+  test "Datacube: the bot presses the datacube creatures near it and the count rises", ctx do
+    # Mission 2167 (Exile, Galeras): twenty cubes over about 2.5 km, more than a slice covers. Cube 33's
+    # creature (19672) stands at {4414, -679, -2832}; the bot starts 30 m away and has one minute.
+    s = bot_at(ctx.port, 51, {4414.0, -679.0, -2802.0})
+    assert Bot.sweep_path_flags(s, 2167) == 0
+
+    s = Bot.sweep_path_mission(s, 2167, 60)
+
+    assert Bot.sweep_path_flags(s, 2167) >= 1, Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Enum.any?(s.report.notes, &(&1 =~ "datacube 33 (creature 19672): found"))
+    assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Datacube: a mission needing more cubes than have a creature in the world is a server gap", ctx do
+    # Mission 3103 (Exile, Whitevale zone 137): 31 cubes, 23 with a creature that spawns in world 51.
+    s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})
+    s = Bot.sweep_path_mission(s, 3103)
+
+    refute Bot.sweep_path_completed?(s, 3103)
+    assert %{result: :unsupported} = s.report.paths.missions[3103]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "31 datacube(s)"
+    Bot.sweep_close(s)
+  end
+
   test "Scan: a mission with no derived target creature is reported as a server gap", ctx do
     # Mission 778 (Exile, Whitevale): no creature is derived as its target.
     s = bot_at(ctx.port, 51, {5285.8, -899.2, -2071.7})

@@ -59,6 +59,37 @@ defmodule BezgelorWorld.DayOne.ScientistPlanTest do
     end
   end
 
+  describe "datacube discovery (24)" do
+    test "mission 2167 (Galeras, Exile): twenty cubes, each with a holder in world 51" do
+      m = mission(2167)
+      assert m.pathMissionTypeEnum == 24
+      assert {:ok, plan} = ScientistPlan.datacube_plan(m, 0, Knowledge.spawns(51))
+      assert plan.needed == 20
+      assert plan.left == 20
+      assert map_size(plan.holders) == 20
+      assert 19_672 in plan.holders[33]
+    end
+
+    test "found cubes are not left to find; all found is done" do
+      m = mission(2167)
+      assert {:ok, %{left: 3}} = ScientistPlan.datacube_plan(m, 17, Knowledge.spawns(51))
+      assert {:error, :done} = ScientistPlan.datacube_plan(m, 20, Knowledge.spawns(51))
+    end
+
+    test "mission 3103 needs 31 cubes but only 23 have a creature that spawns in the world: a gap" do
+      assert {:error, {:unreached, 23, 31}} = ScientistPlan.datacube_plan(mission(3103), 0, Knowledge.spawns(51))
+    end
+
+    test "in another world nothing is reachable" do
+      assert {:error, {:unreached, 0, 20}} = ScientistPlan.datacube_plan(mission(2167), 0, Knowledge.spawns(22))
+    end
+
+    test "the gap is worded for the report" do
+      assert ScientistPlan.describe_gap(3103, {:unreached, 23, 31}) =~ "31 datacube(s)"
+      assert ScientistPlan.describe_gap(3103, {:unreached, 23, 31}) =~ "only 23"
+    end
+  end
+
   describe "scan plan" do
     test "mission 3159 (Osiric Totem): five scans need five live units" do
       m = mission(3159)

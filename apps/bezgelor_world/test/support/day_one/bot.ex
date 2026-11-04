@@ -6358,6 +6358,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         t when t in [2, 14, 20, 23] ->
           s |> give_up({:path, m.id}) |> path_scan(m)
 
+        # Scientist datacube discovery: press the creatures that hold the zone's datacubes.
+        24 ->
+          s |> give_up({:path, m.id}) |> path_datacube(m)
+
         _ ->
           s
           |> Map.update!(:report, &Report.path_result(&1, m, :unsupported))
@@ -6375,7 +6379,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 2, 4, 5, 6, 7, 14, 17, 20, 23, 19, 21, 25, 27] ->
+      type in [0, 2, 4, 5, 6, 7, 14, 17, 20, 23, 24, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6582,6 +6586,73 @@ defmodule BezgelorWorld.DayOne.Bot do
     |> Enum.sort_by(&Knowledge.distance(&1.entity.position, s.position))
     |> Enum.take(2)
     |> Enum.reduce(s, fn c, s -> if alive?(creature(s, c.entity.guid)), do: s |> fight(c) |> vacuum(), else: s end)
+  end
+
+  # -- Scientist datacube discovery (Datacube 24) --------------------------------------------
+  #
+  # Activating a creature that holds one of the zone's datacubes (Creature2.datacubeId) counts that
+  # cube once (`PathHooks.datacube/5`). The bot goes to the nearest holder of a cube it has not found,
+  # presses it and reads the count; a second holder of a found cube adds nothing, so it is not visited.
+  @datacube_budget_ms 15 * 60_000
+
+  defp path_datacube(s, m) do
+    case ScientistPlan.datacube_plan(m, path_flags(s, m.id), Knowledge.spawns(s.world)) do
+      {:error, :done} ->
+        s
+
+      {:error, reason} ->
+        path_gap(s, m, ScientistPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        s =
+          note(
+            s,
+            "path mission #{m.id}: #{plan.left} of #{plan.needed} datacube(s) to find, " <>
+              "#{map_size(plan.holders)} with a live holder in the world"
+          )
+
+        deadline = PathInterleave.cap(now_ms() + @datacube_budget_ms, s.slice_until_ms)
+        datacube_loop(s, m, plan.holders, MapSet.new(), deadline, %{}, 0)
+    end
+  end
+
+  defp datacube_loop(s, m, holders, found, deadline, used, misses) do
+    ids = for {cube, creatures} <- holders, not MapSet.member?(found, cube), c <- creatures, do: c
+
+    cond do
+      path_completed?(s, m.id) ->
+        s
+
+      now_ms() > deadline or slice_spent?(s) ->
+        note(s, "path mission #{m.id}: out of time, #{MapSet.size(found)} datacube(s) found")
+
+      misses >= @scan_misses ->
+        note(s, "path mission #{m.id}: #{misses} presses in a row found no datacube")
+
+      true ->
+        case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
+          {:error, s} ->
+            s
+
+          {:ok, s, c} ->
+            before = path_flags(s, m.id)
+            s = s |> await_alive() |> clear_scan_site(ids) |> approach(c)
+            s = use_unit(s, c, :activate)
+            {s, _} = pump(s, 700)
+            gained? = path_completed?(s, m.id) or path_flags(s, m.id) > before
+            cube = BezgelorData.Paths.datacube_for_creature(c.entity.creature_id)
+            found = if gained?, do: MapSet.put(found, cube), else: found
+            used = Map.put(used, c.entity.guid, {now_ms(), c.entity.creature_id, if(gained?, do: 0, else: 1)})
+
+            s =
+              note(
+                s,
+                "datacube #{cube} (creature #{c.entity.creature_id}): #{if gained?, do: "found", else: "no credit"}"
+              )
+
+            datacube_loop(s, m, holders, found, deadline, used, if(gained?, do: 0, else: misses + 1))
+        end
+    end
   end
 
   # Wait for the scan to be credited: the mission's flags change, or it completes.
