@@ -6354,6 +6354,11 @@ defmodule BezgelorWorld.DayOne.Bot do
         16 ->
           s |> give_up({:path, m.id}) |> path_cartography(m)
 
+        # Explorer power map: the orbs are not modelled; reported as that gap.
+        18 ->
+          {:error, reason} = ExplorerPlan.power_map_plan(m)
+          s |> give_up({:path, m.id}) |> path_gap(m, ExplorerPlan.describe_gap(m.id, reason))
+
         # Explorer scavenger hunt: start it, solve its clues.
         13 ->
           s |> give_up({:path, m.id}) |> path_hunt(m)

@@ -200,4 +200,14 @@ defmodule BezgelorWorld.DayOne.ExplorerPlanTest do
       assert Enum.any?(results, &match?({_, {:error, {:cartography_zones, _}}}, &1))
     end
   end
+
+  describe "power maps" do
+    test "a power map is a gap, worded with the numbers of its row" do
+      assert {:error, :power_map} = ExplorerPlan.power_map_plan(mission(1097))
+      text = ExplorerPlan.describe_gap(1097, :power_map)
+      assert text =~ "server gap"
+      assert text =~ "collect 5"
+      assert text =~ "ServerPathExplorerPowerMapStarted"
+    end
+  end
 end

@@ -30,6 +30,7 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
           | {:clue_no_spawn, non_neg_integer(), :activate | :kill, [non_neg_integer()]}
           | {:clue_object, non_neg_integer(), [non_neg_integer()]}
           | {:cartography_zones, map()}
+          | :power_map
           | {:clue_no_site, non_neg_integer()}
           | {:clue_other_world, non_neg_integer(), non_neg_integer()}
 
@@ -179,6 +180,16 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
           %{needed: needed, total: length(zones), reachable: length(set) + length(visits), deeper: deeper, none: none}}}
   end
 
+  # -- power maps (18) -------------------------------------------------------------------------------
+
+  @doc """
+  A power map mission has no plan: the client runs the minigame (orbs placed by the client from the
+  PathExplorerPowerMap row, announced by ServerPathExplorerPowerMapStarted / Waiting), and the server only counts
+  each ClientPathExplorerPowerMapProgress without any orb, place or Started message of its own. `{:error, :power_map}`.
+  """
+  @spec power_map_plan(map()) :: {:error, reason()}
+  def power_map_plan(_row), do: {:error, :power_map}
+
   # -- the words of a gap ----------------------------------------------------------------------------
 
   @doc "The report words for a gap of mission `id`."
@@ -211,6 +222,13 @@ defmodule BezgelorWorld.DayOne.ExplorerPlan do
 
   def describe_gap(id, {:cartography_zones, %{needed: needed, total: total, reachable: reachable, deeper: deeper, none: none}}) do
     "path mission #{id} (cartography): server gap, it needs #{needed} of #{total} subzones entered and the server counts a subzone only when the client reports that exact WorldZone; only #{reachable} have a place the client reports as that zone (#{length(deeper)} report a zone inside it, #{inspect(Enum.take(deeper, 6))}; #{length(none)} have no place, #{inspect(Enum.take(none, 6))})"
+  end
+
+  def describe_gap(id, :power_map) do
+    row = PathData.mission(id)
+    map = PathData.row(:power_map, row.objectId) || %{}
+
+    "path mission #{id} (power map): server gap, the orbs are not modelled (PathExplorerPowerMap #{row.objectId}: collect #{Map.get(map, :collectQuantity, "?")}, threshold #{Map.get(map, :distanceThreshold, "?")}, no orb places or creatures in the data, and the server never sends ServerPathExplorerPowerMapStarted); the server counts each ClientPathExplorerPowerMapProgress unchecked, which a bot could only fake"
   end
 
   def describe_gap(id, {:clue_no_site, index}),
