@@ -48,6 +48,11 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       prompts opened by using a unit) unanswered, as the bots before 2026-10-14 did; default:
       the bot answers success
     * `DAY_ONE_TRACE` - `1` to note our spell traffic (start, go, finish, interrupts, refusals) with times
+    * `DAY_ONE_PATH_INTERLEAVE` - `turnin` or a whole number N: after each quest turn-in (`turnin`) or every N
+      turn-ins, the bot tries one open path mission of the zone it is in (a bounded time slice,
+      `DAY_ONE_PATH_SLICE` seconds, default 300), then goes back to questing. Off by default: a level-capped run
+      then never tries a path mission. Counted in the report as `path_interleave_fired` / `path_interleave_none`
+      and the usual `path_missions_*`; use with `DAY_ONE_PATH`
     * `DAY_ONE_TAXI` - `0` to travel on foot only; by default the bot rides a flight-path taxi when it saves
       time over walking (its route is bought from a vendor, as a player does)
     * `DAY_ONE_WEAR` - a scenario starts with every worn item at this durability percent (the repair trip)
@@ -96,7 +101,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   alias BezgelorCore.TimeScale
   alias BezgelorDb.{Accounts, Repo}
   alias BezgelorProtocol.TcpListener
-  alias BezgelorWorld.DayOne.{Bot, DbStats, Gear, Lanes, LogCapture, MemSampler, Report}
+  alias BezgelorWorld.DayOne.{Bot, DbStats, Gear, Lanes, LogCapture, MemSampler, PathInterleave, Report}
 
   @moduletag :day_one
   @moduletag :database
@@ -294,6 +299,7 @@ defmodule BezgelorWorld.E2E.DayOneTest do
       config = if System.get_env("DAY_ONE_TRACE"), do: Map.put(config, :trace, true), else: config
       # DAY_ONE_TAXI=0: travel on foot only (no flight-path taxis; the bot takes them by default).
       config = Map.put(config, :taxis, System.get_env("DAY_ONE_TAXI") != "0")
+      config = Map.merge(config, path_interleave())
       config = if wear = System.get_env("DAY_ONE_WEAR"), do: Map.put(config, :wear, String.to_integer(wear)), else: config
 
       config
@@ -371,6 +377,21 @@ defmodule BezgelorWorld.E2E.DayOneTest do
   end
 
   defp env_list(name, default), do: name |> System.get_env(default) |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+
+  # DAY_ONE_PATH_INTERLEAVE (turnin or N) and DAY_ONE_PATH_SLICE (seconds): the path interleave; nothing when unset.
+  defp path_interleave do
+    case PathInterleave.parse(System.get_env("DAY_ONE_PATH_INTERLEAVE")) do
+      {:ok, nil} ->
+        %{}
+
+      {:ok, n} ->
+        slice = System.get_env("DAY_ONE_PATH_SLICE")
+        %{path_interleave: n} |> Map.merge(if slice, do: %{path_slice_s: String.to_integer(slice)}, else: %{})
+
+      :error ->
+        raise ArgumentError, "DAY_ONE_PATH_INTERLEAVE must be turnin or a whole number of turn-ins (1 or more)"
+    end
+  end
 
   # DAY_ONE_PATH (soldier, settler, scientist, explorer or 0..3): the character path of the sequential lanes.
   defp sequential_path do

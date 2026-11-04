@@ -81,7 +81,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   require Logger
 
-  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, ProgressFile, QuestPick, Reach, Report, ScenarioKit, Taxis, Wire}
+  alias BezgelorWorld.DayOne.{Bags, Clock, Gear, Knowledge, LogCapture, PathInterleave, ProgressFile, QuestPick, Reach, Report, ScenarioKit, Taxis, Wire}
   alias BezgelorWorld.TestClient
   alias BezgelorWorld.Zone.Instance
   alias BezgelorWorld.Quest.{ObjectiveRules, QuestLog, Store}
@@ -125,6 +125,10 @@ defmodule BezgelorWorld.DayOne.Bot do
             given_up: MapSet.new(),
             # Turn-ins already retried once after an ItemInventoryFull refusal (revision 7).
             retried_turn_ins: MapSet.new(),
+            # Path interleave (`PathInterleave`): quests handed in since the last interleaved path mission, and the
+            # end (monotonic ms) of the time slice of the one in hand (nil outside it).
+            turn_ins_since_path: 0,
+            slice_until_ms: nil,
             attempts: %{},
             # LAS: the Spell4Base ids slotted, and the zone's ability list (bag index order).
             las: [],
@@ -1583,6 +1587,9 @@ defmodule BezgelorWorld.DayOne.Bot do
     s = %{s | walk_quest: nil}
 
     cond do
+      PathInterleave.due?(Map.get(s.config, :path_interleave), s.turn_ins_since_path) ->
+        {:ok, interleave_path(s)}
+
       (q = turn_in_candidate(s, log)) != nil -> {:ok, turn_in(%{s | walk_quest: q.id}, q)}
       (q = work_candidate(s, log)) != nil -> {:ok, work_on(%{s | walk_quest: q.id}, q, log)}
       (offer = accept_candidate(s, log)) != nil -> {:ok, accept(%{s | walk_quest: elem(offer, 0)}, offer)}
@@ -2059,7 +2066,12 @@ defmodule BezgelorWorld.DayOne.Bot do
             used_units: Map.reject(s.used_units, fn {{q, _o}, _} -> q == quest_id end)
         }
 
-        s = %{s | report: Report.count(s.report, :quests_completed)}
+        s = %{
+          s
+          | report: Report.count(s.report, :quests_completed),
+            turn_ins_since_path: s.turn_ins_since_path + 1
+        }
+
         s |> vacuum() |> equip_upgrades() |> manage_bags()
 
       {s, nil} ->
@@ -5885,6 +5897,30 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # Path interleave: one open path mission of this zone's episode, within a time slice, then back to the quests.
+  # Counted in `path_interleave_fired`; `path_interleave_none` when the zone has no open mission (or the bot is
+  # not in one of the run's worlds). The mission itself is counted as any path mission is (path_missions_*).
+  defp interleave_path(s) do
+    s = %{s | turn_ins_since_path: 0, report: Report.count(s.report, :path_interleave_fired)}
+
+    if s.world in s.config.worlds do
+      s = note_path_offers(s)
+
+      case next_path_mission(s) do
+        nil ->
+          %{s | report: Report.count(s.report, :path_interleave_none)}
+
+        mission ->
+          slice_s = Map.get(s.config, :path_slice_s, PathInterleave.default_slice_s())
+          until_ms = PathInterleave.slice_until(now_ms(), slice_s, s.deadline_ms)
+          s = path_mission(%{s | slice_until_ms: until_ms}, mission)
+          %{s | slice_until_ms: nil}
+      end
+    else
+      %{s | report: Report.count(s.report, :path_interleave_none)}
+    end
+  end
+
   defp leave_world(s, log) do
     worlds = s.config.worlds
     next = Enum.find(worlds, &(&1 not in s.visited_worlds))
@@ -6336,6 +6372,9 @@ defmodule BezgelorWorld.DayOne.Bot do
         path_completed?(s, m.id) ->
           {:halt, s}
 
+        attempt > 1 and slice_spent?(s) ->
+          {:halt, note(s, "holdout #{m.id}: the time slice is spent, no attempt #{attempt}")}
+
         true ->
           s = if attempt == 1, do: s, else: prepare_holdout_retry(s, m)
           {s, result} = holdout(s, m)
@@ -6347,6 +6386,9 @@ defmodule BezgelorWorld.DayOne.Bot do
       end
     end)
   end
+
+  defp slice_spent?(%{slice_until_ms: nil}), do: false
+  defp slice_spent?(s), do: now_ms() >= s.slice_until_ms
 
   defp holdout_result(:success), do: :success
   defp holdout_result({:failed, reason}), do: {:failed, reason}
@@ -6383,7 +6425,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp path_kill(s, m) do
     ids = path_targets(m)
-    path_kill_loop(s, m, ids, now_ms() + objective_budget(s), 0)
+    path_kill_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), 0)
   end
 
   defp path_kill_loop(s, m, ids, deadline, n) do
@@ -6404,7 +6446,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp path_activate(s, m) do
     ids = path_targets(m)
-    path_activate_loop(s, m, ids, now_ms() + objective_budget(s), MapSet.new())
+    path_activate_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), MapSet.new())
   end
 
   defp path_activate_loop(s, m, ids, deadline, used) do
