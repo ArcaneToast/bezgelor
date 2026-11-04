@@ -67,11 +67,13 @@ defmodule BezgelorWorld.SweepClientTimingTest do
   describe "place in zone" do
     test "every zone of the sweep's EnterZone quests has a place or is reportable" do
       # 8991/6426 (EnterZone 1582) have no marker, exit or spawn in the worlds their client
-      # reports; the sweep turns that into a skipped result, not a failure.
+      # reports. Without a target group the bot clicks the entrance portal of the instanced map
+      # whose zone lies inside the objective's zone ({:activate, portals}); a zone with no such
+      # portal keeps the walk-in plan ({:zone, id}). Either way the sweep reports, not fails.
       for quest <- [8991, 6426] do
         {:ok, info} = Info.get(quest)
         for o <- info.objectives, o.type == 17 do
-          assert Knowledge.plan(o) == {:zone, o.data}
+          assert match?({:activate, [_ | _]}, Knowledge.plan(o)) or Knowledge.plan(o) == {:zone, o.data}
         end
       end
     end
