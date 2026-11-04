@@ -6,36 +6,36 @@ Every run of the warrior in the day-one test, and what its latest runs did. Only
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 2 | 6 h 47 min | 36 | 367 | 867 | 13.6 h |
-| Dominion | 2 | 2 | 6 h 24 min | 23 | 357 | 884 | 12.8 h |
+| Exile | 1 | 1 | 6 h 40 min | 11 | 200 | 441 | 6.7 h |
+| Dominion | 1 | 1 | 6 h 33 min | 11 | 182 | 438 | 6.6 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 5 s |
-| 4 | 7 min | 10 min |
-| 5 | 23 min | 43 min |
-| 6 | 36 min | 1 h 3 min |
-| 7 | 1 h 4 min | 1 h 22 min |
-| 8 | 1 h 30 min | 1 h 43 min |
-| 9 | 2 h 6 min | 2 h 9 min |
-| 10 | 2 h 50 min | 2 h 55 min |
-| 11 | 3 h 17 min | 3 h 26 min |
-| 12 | 4 h | 4 h 2 min |
-| 13 | 4 h 43 min | 4 h 45 min |
-| 14 | 5 h 36 min | 5 h 40 min |
-| 15 | 6 h 58 min | 6 h 29 min |
+| 3 | 8 s | 5 s |
+| 4 | 8 min | 10 min |
+| 5 | 25 min | 45 min |
+| 6 | 40 min | 1 h 6 min |
+| 7 | 1 h 4 min | 1 h 18 min |
+| 8 | 1 h 29 min | 1 h 43 min |
+| 9 | 2 h 9 min | 2 h 11 min |
+| 10 | 2 h 44 min | 2 h 54 min |
+| 11 | 3 h 32 min | 3 h 23 min |
+| 12 | 4 h 15 min | 4 h 1 min |
+| 13 | 5 h 1 min | 4 h 43 min |
+| 14 | 5 h 45 min | 5 h 36 min |
+| 15 | 6 h 40 min | 6 h 33 min |
 
 ## What stopped it
 
-**Exile.** Turn in refused: 12 times (Predators and Prey, A Grim Inquisition, Shoot for the Stars). Accept refused: 6 times (A Freebot Puzzle, Automated Demolition, Fiery Vengeance). No spawn: 1 time (This Little Land of Mines). An objective would not count: 1 time (Chromatic Magnificence).
+**Exile.** Accept refused: 1 time (A Freebot Puzzle). An objective would not count: 1 time (Roan Killers). Turn in refused: 1 time (Indigenous Intelligence).
 
-**Dominion.** No spawn: 4 times (quest 9874). An objective would not count: 2 times (Expedition: Lost in the Ring, Unfortunate Force). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** No spawn: 1 time (quest 9874). An objective would not count: 1 time (Unfortunate Force). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,49 +43,50 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 3226 | 9% | 559677 |
-| Shield Burst | damage | 584 | 10% | 108327 |
-| Menacing Strike | damage | 1961 | 9% | 107316 |
-| Relentless Strikes - Damage 1 | damage | 638 | 8% | 94404 |
-| Rampage - Wound L2R | damage | 355 | 8% | 64957 |
-| Relentless Strikes - Damage 2 | damage | 405 | 9% | 59792 |
-| Relentless Strikes - Damage 1 | damage | 558 | 9% | 34902 |
-| Relentless Strikes - Damage 2 | damage | 534 | 7% | 32969 |
-| Relentless Strikes - Damage 2 | damage | 389 | 6% | 22159 |
-| Relentless Strikes - Damage 2 | damage | 138 | 9% | 19502 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 126 | 11% | 12003 |
-| Q6903 - Flare Explosion - Celestion T3E3 | damage | 37 | 8% | 11173 |
-| Atomic Surge | damage | 297 | 6% | 9817 |
-| Leap - AE Damage | damage | 55 | 9% | 6657 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 9% | 5846 |
-| Atomic Surge | damage | 679 | 7% | 5462 |
-| Q6904 - Flamethrower - Celestion - Tract 1 | damage | 13 | 15% | 5370 |
-| Rampage - Wound R2L | damage | 2 | 50% | 591 |
+| Whirlwind - Damage Proxy - Norm | damage | 3095 | 9% | 524125 |
+| Menacing Strike | damage | 2019 | 8% | 120639 |
+| Shield Burst | damage | 533 | 7% | 105080 |
+| Relentless Strikes - Damage 1 | damage | 657 | 9% | 89985 |
+| Rampage - Wound L2R | damage | 359 | 9% | 63985 |
+| Relentless Strikes - Damage 2 | damage | 370 | 8% | 50227 |
+| Relentless Strikes - Damage 1 | damage | 613 | 7% | 37655 |
+| Relentless Strikes - Damage 2 | damage | 567 | 9% | 34411 |
+| Relentless Strikes - Damage 2 | damage | 430 | 7% | 23338 |
+| Relentless Strikes - Damage 2 | damage | 105 | 10% | 13985 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 129 | 6% | 12900 |
+| Atomic Surge | damage | 285 | 11% | 10488 |
+| Atomic Surge | damage | 721 | 11% | 6712 |
+| Leap - AE Damage | damage | 54 | 0% | 6173 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 30 | 17% | 4890 |
+| Rampage - Wound R2L | damage | 3 | 0% | 553 |
+| Kick | damage | 2 | 0% | 57 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Whirlwind - Damage Proxy - Norm | damage | 2928 | 8% | 544504 |
-| Menacing Strike | damage | 2422 | 7% | 133575 |
-| Shield Burst | damage | 569 | 7% | 112821 |
-| Relentless Strikes - Damage 1 | damage | 739 | 7% | 106556 |
-| Rampage - Wound L2R | damage | 353 | 4% | 65352 |
-| Relentless Strikes - Damage 2 | damage | 430 | 7% | 61442 |
-| Relentless Strikes - Damage 1 | damage | 550 | 5% | 35795 |
-| Relentless Strikes - Damage 2 | damage | 485 | 7% | 30854 |
-| Relentless Strikes - Damage 2 | damage | 335 | 7% | 19652 |
-| Relentless Strikes - Damage 2 | damage | 130 | 11% | 18984 |
-| Atomic Surge | damage | 312 | 7% | 10870 |
-| Atomic Surge | damage | 806 | 10% | 7256 |
-| Leap - AE Damage | damage | 50 | 8% | 6692 |
-| Rampage - Wound R2L | damage | 4 | 0% | 806 |
+| Whirlwind - Damage Proxy - Norm | damage | 2961 | 8% | 543378 |
+| Menacing Strike | damage | 2376 | 8% | 133713 |
+| Shield Burst | damage | 576 | 8% | 111730 |
+| Relentless Strikes - Damage 1 | damage | 765 | 8% | 109429 |
+| Rampage - Wound L2R | damage | 362 | 9% | 67884 |
+| Relentless Strikes - Damage 2 | damage | 470 | 7% | 66631 |
+| Relentless Strikes - Damage 1 | damage | 573 | 8% | 35470 |
+| Relentless Strikes - Damage 2 | damage | 517 | 6% | 30471 |
+| Relentless Strikes - Damage 2 | damage | 383 | 6% | 20466 |
+| Relentless Strikes - Damage 2 | damage | 119 | 12% | 16089 |
+| Atomic Surge | damage | 324 | 11% | 11484 |
+| Atomic Surge | damage | 809 | 6% | 7256 |
+| Leap - AE Damage | damage | 46 | 2% | 6497 |
+| Rampage - Wound R2L | damage | 3 | 0% | 816 |
 | Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 6% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-11-04 | bot 15 | 2380b183 | Exile | human | strict | 8 h | reached 15 in 6 h 40 min | 15 | 11 | 200 | 3 | [report](../test-reports/day-one-warrior-strict-2026-11-04-exile-human-8h-bot15.md) |
+| 2026-11-04 | bot 15 | 2380b183 | Dominion | human | strict | 8 h | reached 15 in 6 h 33 min | 15 | 11 | 182 | 3 | [report](../test-reports/day-one-warrior-strict-2026-11-04-dominion-human-8h-bot15.md) |
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 58 min | 15 | 17 | 194 | 20 | [report](../test-reports/day-one-warrior-strict-2026-10-28-exile-human-8h-bot14.md) |
 | 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-warrior-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 6 h 29 min | 15 | 12 | 179 | 4 | [report](../test-reports/day-one-warrior-strict-2026-10-28-dominion-human-8h-bot14.md) |
@@ -135,20 +136,11 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 ## Records
 
-* **Best time to 15:** Warrior (Dominion) on 2026-10-27, in 6 h 19 min. [report](../test-reports/day-one-warrior-strict-2026-10-27-dominion-chua-8h-bot14.md)
+* **Best time to 15:** Warrior (Dominion) on 2026-11-04, in 6 h 33 min. [report](../test-reports/day-one-warrior-strict-2026-11-04-dominion-human-8h-bot15.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| accept refused | A Freebot Puzzle | 2 |
-| accept refused | Unlikely Heroes | 2 |
-| no spawn | This Little Land of Mines | 2 |
-| an objective would not count | Chromatic Magnificence | 2 |
-| an objective would not count | Unfortunate Force | 2 |
-| turn in refused | Housing of the Future | 2 |
-| turn in refused | Thayd Tour: Gate to Galeras | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

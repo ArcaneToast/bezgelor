@@ -6,36 +6,36 @@ Every run of the engineer in the day-one test, and what its latest runs did. Onl
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 2 | 6 h 34 min | 36 | 361 | 1023 | 13.1 h |
-| Dominion | 2 | 2 | 6 h 23 min | 27 | 359 | 993 | 12.8 h |
+| Exile | 1 | 1 | 6 h 40 min | 17 | 199 | 520 | 6.7 h |
+| Dominion | 1 | 1 | 6 h 25 min | 18 | 182 | 531 | 6.4 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 6 s |
-| 4 | 6 min | 10 min |
-| 5 | 19 min | 37 min |
-| 6 | 39 min | 1 h 1 min |
-| 7 | 1 h | 1 h 19 min |
-| 8 | 1 h 32 min | 1 h 43 min |
-| 9 | 2 h 6 min | 2 h 10 min |
-| 10 | 2 h 40 min | 2 h 47 min |
-| 11 | 3 h 10 min | 3 h 14 min |
-| 12 | 3 h 52 min | 3 h 55 min |
-| 13 | 4 h 40 min | 4 h 36 min |
-| 14 | 5 h 27 min | 5 h 30 min |
-| 15 | 6 h 22 min | 6 h 15 min |
+| 3 | 8 s | 5 s |
+| 4 | 7 min | 10 min |
+| 5 | 21 min | 36 min |
+| 6 | 36 min | 1 h 13 min |
+| 7 | 1 h 11 min | 1 h 30 min |
+| 8 | 1 h 38 min | 1 h 56 min |
+| 9 | 2 h 22 min | 2 h 25 min |
+| 10 | 3 h | 3 h 6 min |
+| 11 | 3 h 28 min | 3 h 28 min |
+| 12 | 4 h 10 min | 4 h 6 min |
+| 13 | 4 h 54 min | 4 h 49 min |
+| 14 | 5 h 41 min | 5 h 41 min |
+| 15 | 6 h 40 min | 6 h 25 min |
 
 ## What stopped it
 
-**Exile.** Turn in refused: 2 times (The War On Slush, Data Mining). Accept refused: 1 time (A Freebot Puzzle).
+**Exile.** Accept refused: 2 times (Vegging Out, A Freebot Puzzle). A path mission would not finish: 2 times.
 
-**Dominion.** No spawn: 4 times (quest 9874). An objective would not count: 2 times (Expedition: Lost in the Ring, Unfortunate Force). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** A path mission would not finish: 3 times. No spawn: 1 time (quest 9874). An objective would not count: 1 time (Unfortunate Force). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,31 +43,33 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2683 | 5% | 329241 |
-| Electrocute | damage | 2488 | 6% | 201050 |
-| Pulse Blast - Damage | damage | 2768 | 8% | 200401 |
-| Particle Ejector | damage | 1989 | 5% | 150276 |
-| Flak Cannon - Damage | damage | 2300 | 4% | 89988 |
-| Hyper Wave | damage | 261 | 5% | 19093 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 133 | 6% | 12475 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 35 | 0% | 6096 |
+| Pulse Blast - Damage | damage | 2708 | 5% | 326486 |
+| Pulse Blast - Damage | damage | 3111 | 6% | 221183 |
+| Electrocute | damage | 2724 | 6% | 213023 |
+| Particle Ejector | damage | 1818 | 5% | 139122 |
+| Flak Cannon - Damage | damage | 2291 | 4% | 91384 |
+| Hyper Wave | damage | 262 | 7% | 19437 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 127 | 8% | 11699 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 34 | 12% | 6775 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Pulse Blast - Damage | damage | 2767 | 6% | 342255 |
-| Particle Ejector | damage | 1841 | 5% | 177658 |
-| Electrocute | damage | 2085 | 6% | 172169 |
-| Pulse Blast - Damage | damage | 2396 | 5% | 159768 |
-| Flak Cannon - Damage | damage | 2140 | 5% | 106372 |
-| Hyper Wave | damage | 276 | 5% | 25506 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 4% | 0 |
+| Pulse Blast - Damage | damage | 2460 | 5% | 399844 |
+| Pulse Blast - Damage | damage | 3003 | 5% | 209415 |
+| Electrocute | damage | 2114 | 6% | 201731 |
+| Particle Ejector | damage | 1854 | 5% | 155504 |
+| Flak Cannon - Damage | damage | 1792 | 5% | 79806 |
+| Hyper Wave | damage | 257 | 5% | 20903 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 9% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-11-04 | bot 15 | 2380b183 | Exile | human | strict | 8 h | reached 15 in 6 h 40 min | 15 | 17 | 199 | 4 | [report](../test-reports/day-one-engineer-strict-2026-11-04-exile-human-8h-bot15.md) |
+| 2026-11-04 | bot 15 | 2380b183 | Dominion | human | strict | 8 h | reached 15 in 6 h 25 min | 15 | 18 | 182 | 6 | [report](../test-reports/day-one-engineer-strict-2026-11-04-dominion-human-8h-bot15.md) |
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 22 min | 15 | 9 | 198 | 3 | [report](../test-reports/day-one-engineer-strict-2026-10-28-exile-human-8h-bot14.md) |
 | 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 7 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-engineer-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 6 h 15 min | 15 | 8 | 182 | 4 | [report](../test-reports/day-one-engineer-strict-2026-10-28-dominion-human-8h-bot14.md) |
@@ -111,16 +113,11 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 ## Records
 
-* **Best time to 15:** Engineer (Dominion) on 2026-10-28, in 6 h 15 min. [report](../test-reports/day-one-engineer-strict-2026-10-28-dominion-human-8h-bot14.md)
+* **Best time to 15:** Engineer (Dominion) on 2026-11-04, in 6 h 25 min. [report](../test-reports/day-one-engineer-strict-2026-11-04-dominion-human-8h-bot15.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| accept refused | A Freebot Puzzle | 2 |
-| an objective would not count | Unfortunate Force | 2 |
-| turn in refused | The War On Slush | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)

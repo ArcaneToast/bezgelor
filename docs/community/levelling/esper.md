@@ -6,36 +6,36 @@ Every run of the esper in the day-one test, and what its latest runs did. Only s
 
 ## Current bot in levels 1–15
 
-Totals across 4 runs of the current bot.
+Totals across 2 runs of the current bot.
 
 | Faction | Runs | Reached 15 | Mean time to it | Deaths | Quests completed | Kills | Hours played |
 |---|---:|---:|---|---:|---:|---:|---:|
-| Exile | 2 | 2 | 7 h 7 min | 53 | 351 | 917 | 14.2 h |
-| Dominion | 2 | 2 | 7 h 1 min | 74 | 353 | 1007 | 14.1 h |
+| Exile | 1 | 1 | 6 h 57 min | 20 | 199 | 500 | 7.0 h |
+| Dominion | 1 | 1 | 7 h 2 min | 34 | 182 | 503 | 7.0 h |
 
 ## Time to each level
 
 | Level | Exile | Dominion |
 |---:|---:|---:|
-| 3 | 7 s | 5 s |
-| 4 | 7 min | 11 min |
-| 5 | 21 min | 1 h 10 min |
-| 6 | 59 min | 1 h 44 min |
-| 7 | 1 h 23 min | 2 h 2 min |
-| 8 | 1 h 58 min | 2 h 28 min |
-| 9 | 2 h 36 min | 3 h 5 min |
-| 10 | 3 h 15 min | 3 h 44 min |
-| 11 | 3 h 43 min | 4 h 10 min |
-| 12 | 4 h 20 min | 4 h 48 min |
-| 13 | 5 h 7 min | 5 h 34 min |
-| 14 | 5 h 53 min | 6 h 24 min |
-| 15 | 6 h 52 min | 7 h 10 min |
+| 3 | 8 s | 5 s |
+| 4 | 8 min | 11 min |
+| 5 | 23 min | 1 h 3 min |
+| 6 | 50 min | 1 h 35 min |
+| 7 | 1 h 24 min | 1 h 50 min |
+| 8 | 1 h 59 min | 2 h 20 min |
+| 9 | 2 h 40 min | 2 h 52 min |
+| 10 | 3 h 18 min | 3 h 34 min |
+| 11 | 3 h 45 min | 4 h |
+| 12 | 4 h 27 min | 4 h 37 min |
+| 13 | 5 h 10 min | 5 h 23 min |
+| 14 | 5 h 56 min | 6 h 14 min |
+| 15 | 6 h 57 min | 7 h 2 min |
 
 ## What stopped it
 
-**Exile.** A path mission would not finish: 3 times. Turn in refused: 3 times (Indigenous Intelligence, Deadstar Annihilation, The War On Slush). Accept refused: 2 times (Vegging Out, A Freebot Puzzle). An objective would not count: 1 time (Flush the Ambush).
+**Exile.** A path mission would not finish: 3 times. Accept refused: 2 times (Vegging Out, A Freebot Puzzle). An objective would not count: 1 time (Flush the Ambush).
 
-**Dominion.** No spawn: 4 times (quest 9874). An objective would not count: 3 times (Lost in the Fog, Expedition: Lost in the Ring, Unfortunate Force). A path mission would not finish: 3 times. Accept refused: 1 time (Girrok Ate My Status Report). Turn in refused: 1 time (Totem Raider). A kind of objective the bot can't do yet: 1 time (quest 3645).
+**Dominion.** A path mission would not finish: 3 times. An objective would not count: 2 times (Lost in the Fog, Unfortunate Force). Accept refused: 1 time (Girrok Ate My Status Report). No spawn: 1 time (quest 9874). A kind of objective the bot can't do yet: 1 time (quest 3645).
 
 ## Abilities
 
@@ -43,33 +43,34 @@ Totals across 4 runs of the current bot.
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 2978 | 6% | 518444 |
-| Mind Burst | damage | 647 | 5% | 347108 |
-| Concentrated Blade Proxy | damage | 558 | 6% | 122259 |
-| Reap | damage | 339 | 7% | 105093 |
-| Mind Over Body | heal | 268 | 9% | 41027 |
-| Mind Over Body | heal | 71 | 7% | 19612 |
-| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 128 | 5% | 11626 |
-| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 33 | 3% | 5190 |
-| Bolster | heal | 39 | 3% | 3143 |
+| Telekinetic Strike | damage | 3231 | 5% | 562298 |
+| Mind Burst | damage | 585 | 5% | 324570 |
+| Concentrated Blade Proxy | damage | 523 | 4% | 119419 |
+| Reap | damage | 317 | 6% | 102673 |
+| Mind Over Body | heal | 328 | 3% | 49333 |
+| Mind Over Body | heal | 61 | 2% | 16192 |
+| Q6975 - GOOP Cannon - Celestion T2E2 - Proxy | damage | 127 | 3% | 11473 |
+| Q6624 - Bloodbane Toxoid - Celestion - Tract 1 | damage | 32 | 6% | 6258 |
+| Bolster | heal | 39 | 3% | 3083 |
 
 **Dominion**
 
 | Spell | Kind | Hits | Crit rate | Total |
 |---|---|---:|---:|---:|
-| Telekinetic Strike | damage | 3004 | 7% | 561761 |
-| Mind Burst | damage | 615 | 7% | 371671 |
-| Concentrated Blade Proxy | damage | 551 | 8% | 141381 |
-| Reap | damage | 322 | 6% | 108065 |
-| Mind Over Body | heal | 152 | 8% | 24766 |
-| Mind Over Body | heal | 79 | 5% | 21427 |
-| Bolster | heal | 38 | 3% | 3162 |
-| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 11% | 0 |
+| Telekinetic Strike | damage | 3315 | 7% | 581515 |
+| Mind Burst | damage | 577 | 6% | 349548 |
+| Concentrated Blade Proxy | damage | 571 | 6% | 132372 |
+| Reap | damage | 331 | 7% | 106564 |
+| Mind Over Body | heal | 190 | 5% | 27528 |
+| Mind Over Body | heal | 73 | 5% | 19836 |
+| Q6575 - Ellevarian Medkit - Ellevar T1E3 - KLW | heal | 54 | 7% | 0 |
 
 ## History
 
 | Date | Bot | Commit | Faction | Race | Mode | Time budget | Result | Level | Deaths | Quests | Blockers | Report |
 |---|---|---|---|---|---|---|---|---:|---:|---:|---:|---|
+| 2026-11-04 | bot 15 | 2380b183 | Exile | human | strict | 8 h | reached 15 in 6 h 57 min | 15 | 20 | 199 | 6 | [report](../test-reports/day-one-esper-strict-2026-11-04-exile-human-8h-bot15.md) |
+| 2026-11-04 | bot 15 | 2380b183 | Dominion | human | strict | 8 h | reached 15 in 7 h 2 min | 15 | 34 | 182 | 8 | [report](../test-reports/day-one-esper-strict-2026-11-04-dominion-human-8h-bot15.md) |
 | 2026-10-28 | bot 14 | addfa88b | Exile | human | strict | 8 h | reached 15 in 6 h 52 min | 15 | 22 | 194 | 9 | [report](../test-reports/day-one-esper-strict-2026-10-28-exile-human-8h-bot14.md) |
 | 2026-10-28 | bot 14 | 2ecc0e9f | Exile | human | strict | 2 h | reached 3 in 8 min | 3 | 0 | 4 | 0 | [report](../test-reports/day-one-esper-strict-2026-10-28-exile-human-2h-bot14.md) |
 | 2026-10-28 | bot 14 | addfa88b | Dominion | human | strict | 8 h | reached 15 in 7 h 10 min | 15 | 43 | 178 | 10 | [report](../test-reports/day-one-esper-strict-2026-10-28-dominion-human-8h-bot14.md) |
@@ -118,18 +119,11 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 ## Records
 
-* **Best time to 15:** Esper (Exile) on 2026-10-28, in 6 h 52 min. [report](../test-reports/day-one-esper-strict-2026-10-28-exile-human-8h-bot14.md)
+* **Best time to 15:** Esper (Exile) on 2026-11-04, in 6 h 57 min. [report](../test-reports/day-one-esper-strict-2026-11-04-exile-human-8h-bot15.md)
 * **Best level when it never reached 15:** every run of the current bot reached it.
 
 ## What keeps coming back
 
-| Blocker | Quest | Runs |
-|---|---|---:|
-| accept refused | A Freebot Puzzle | 2 |
-| an objective would not count | Flush the Ambush | 2 |
-| an objective would not count | Lost in the Fog | 2 |
-| an objective would not count | Unfortunate Force | 2 |
-| turn in refused | The War On Slush | 2 |
-| a kind of objective the bot can't do yet | quest 3645 | 2 |
+Nothing has come back in two runs of the current bot yet.
 
 [All classes and their leaderboards](../levelling.md)
