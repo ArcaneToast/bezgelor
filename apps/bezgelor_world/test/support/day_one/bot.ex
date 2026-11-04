@@ -6338,6 +6338,10 @@ defmodule BezgelorWorld.DayOne.Bot do
         19 ->
           s |> give_up({:path, m.id}) |> path_hub(m)
 
+        # Settler project (Infrastructure): collect its resource units, turn them in at the depot.
+        21 ->
+          s |> give_up({:path, m.id}) |> path_project(m)
+
         # Settler civil service (Mayor): build at the depots of its tasks.
         25 ->
           s |> give_up({:path, m.id}) |> path_mayor(m)
@@ -6363,7 +6367,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       path_unsupported?(s, m) ->
         s
 
-      type in [0, 4, 5, 6, 7, 17, 19, 25, 27] ->
+      type in [0, 4, 5, 6, 7, 17, 19, 21, 25, 27] ->
         s
         |> Map.update!(:report, &Report.path_result(&1, m, :stuck))
         |> give_up({:path, m.id})
@@ -6534,6 +6538,92 @@ defmodule BezgelorWorld.DayOne.Bot do
           )
 
         path_hub_loop(s, m, plan, depot_pos, deadline)
+    end
+  end
+
+  # -- Settler project (Infrastructure 21) ---------------------------------------------------
+  #
+  # The server places the project's resource creatures around its depot (builder). Activating one adds a
+  # stack (up to its maximum) and casts its carry spell; activating the depot turns the stacks in and adds
+  # them to the mission. A round is one pass over the resources and one turn-in
+  # (`SettlerPlan.project_plan/3`). A row with no resource creature is a gap in the data, reported as one.
+  defp path_project(s, m) do
+    spawns = Knowledge.spawns(s.world)
+
+    case SettlerPlan.project_plan(m, path_flags(s, m.id), &Map.has_key?(spawns, &1)) do
+      {:error, :done} ->
+        s
+
+      {:error, :no_depot} ->
+        path_gap(s, m, "path mission #{m.id}: no depot (creature) of the project stands in world #{s.world}")
+
+      {:error, reason} ->
+        path_gap(s, m, SettlerPlan.describe_gap(m.id, reason))
+
+      {:ok, plan} ->
+        depot_pos =
+          spawns |> Map.fetch!(plan.depot) |> Enum.map(& &1.position) |> Enum.min_by(&Knowledge.distance(&1, s.position))
+
+        deadline = min(PathInterleave.cap(now_ms() + max(objective_budget(s), plan.rounds * 60_000), s.slice_until_ms), s.deadline_ms)
+        s = note(s, "path mission #{m.id}: #{plan.rounds} round(s) of #{plan.per_round} unit(s) to depot #{plan.depot}")
+        path_project_loop(s, m, plan, depot_pos, deadline, 0)
+    end
+  end
+
+  defp path_project_loop(s, m, plan, depot_pos, deadline, idle) do
+    cond do
+      path_completed?(s, m.id) ->
+        s
+
+      now_ms() >= deadline ->
+        note(s, "path mission #{m.id}: out of time at #{path_flags(s, m.id)}")
+
+      idle >= 2 ->
+        note(s, "path mission #{m.id}: two turn-ins added nothing, giving up at #{path_flags(s, m.id)}")
+
+      true ->
+        before = path_flags(s, m.id)
+
+        with {:ok, s} <- project_collect(s, plan, depot_pos),
+             {:ok, s} <- project_turn_in(s, plan, depot_pos) do
+          {s, _} = pump(s, 500)
+          idle = if path_flags(s, m.id) > before, do: 0, else: idle + 1
+          path_project_loop(s, m, plan, depot_pos, deadline, idle)
+        else
+          {:error, s} -> s
+        end
+    end
+  end
+
+  # One activation per stack of every resource, on the nearest unit of the resource's creature.
+  defp project_collect(s, plan, depot_pos) do
+    Enum.reduce_while(plan.resources, {:ok, s}, fn res, {:ok, s} ->
+      Enum.reduce_while(1..res.max, {:ok, s}, fn _, {:ok, s} ->
+        case nearest_node(s, res.creature, depot_pos, MapSet.new()) do
+          nil ->
+            {:halt,
+             {:error, blocker(s, :no_spawn, detail: "project resource creature #{res.creature} not near depot #{inspect(round_pos(depot_pos))}")}}
+
+          c ->
+            {:cont, {:ok, s |> approach(c) |> use_unit(c, :activate)}}
+        end
+      end)
+      |> case do
+        {:ok, s} -> {:cont, {:ok, s}}
+        error -> {:halt, error}
+      end
+    end)
+  end
+
+  defp project_turn_in(s, plan, depot_pos) do
+    s = travel(s, s.world, near(depot_pos, s.position, 3.0))
+
+    case find_unit(s, plan.depot, depot_pos, 40.0) do
+      nil ->
+        {:error, blocker(s, :no_spawn, detail: "project depot #{plan.depot} not found live near #{inspect(round_pos(depot_pos))}")}
+
+      depot ->
+        {:ok, s |> approach(depot) |> use_unit(depot, :activate)}
     end
   end
 

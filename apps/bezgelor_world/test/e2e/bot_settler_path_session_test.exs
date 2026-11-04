@@ -5,6 +5,7 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
   the bot walks, activates and builds in a real world, then the stored mission progress is read.
 
     * Cache (Scout 27): mission 2117, Galeras (episode 36), one node.
+    * Project (Infrastructure 21): mission 1980, collect and turn in; mission 1871, a row with no resources, a gap.
     * Civil service (Mayor 25): a mission whose tasks no build can reach, reported as a gap.
     * Hub (Expansion 19): mission 651, Northern Wilds, gather and build; mission 334, a hub the server
       cannot supply, reported as a gap.
@@ -136,6 +137,31 @@ defmodule BezgelorWorld.E2E.BotSettlerPathSessionTest do
     assert Bot.sweep_path_completed?(s, 651), Enum.join(Enum.take(s.report.notes, -15), "\n")
     assert Bot.sweep_path_flags(s, 651) == 1
     assert s.report.counters.path_missions_unsupported == 0
+    Bot.sweep_close(s)
+  end
+
+  test "Project: the bot collects the project's resource and turns it in until the mission completes", ctx do
+    # Mission 1980 (PROJECT: Tremor Ridge Marketplace, Galeras): ten units, one resource creature
+    # (35819, one stack), the builder (depot 35818) at {3694.7, -1029.0, -4534.3}; the bot starts 60 m away.
+    s = bot_at(ctx.port, 51, {3694.7, -1029.0, -4474.3})
+    refute Bot.sweep_path_completed?(s, 1980)
+
+    s = Bot.sweep_path_mission(s, 1980)
+
+    assert Bot.sweep_path_completed?(s, 1980), Enum.join(Enum.take(s.report.notes, -15), "\n")
+    assert Bot.sweep_path_flags(s, 1980) == 10
+    Bot.sweep_close(s)
+  end
+
+  test "Project: a project row with no resource creature is reported as a server gap", ctx do
+    # Mission 1871 (Galeras, Exile 15-22): creature2IdResource00-02 are all 0.
+    s = bot_at(ctx.port, 51, {4584.2, -827.6, -2567.4})
+    s = Bot.sweep_path_mission(s, 1871)
+
+    refute Bot.sweep_path_completed?(s, 1871)
+    assert %{result: :unsupported} = s.report.paths.missions[1871]
+    assert [%{kind: :path_mission_unsupported, detail: detail}] = s.report.blockers
+    assert detail =~ "no resource creature"
     Bot.sweep_close(s)
   end
 

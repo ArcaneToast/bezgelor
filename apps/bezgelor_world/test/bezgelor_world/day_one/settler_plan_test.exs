@@ -139,6 +139,35 @@ defmodule BezgelorWorld.DayOne.SettlerPlanTest do
     end
   end
 
+  describe "project plan" do
+    test "PROJECT: Tremor Ridge Marketplace (1980): ten rounds of one unit, at depot 35818" do
+      assert {:ok, plan} = SettlerPlan.project_plan(mission(1980), 0, &everywhere/1)
+      assert plan.depot == 35_818
+      assert plan.resources == [%{index: 0, creature: 35_819, max: 1}]
+      assert plan.per_round == 1
+      assert plan.rounds == 10
+    end
+
+    test "rounds fall as the count rises, and stacks above one are collected per round" do
+      assert {:ok, %{rounds: 4}} = SettlerPlan.project_plan(mission(1980), 6, &everywhere/1)
+      # 1912 needs 10 and its resource stacks to 2: five rounds.
+      assert {:ok, %{per_round: 2, rounds: 5}} = SettlerPlan.project_plan(mission(1912), 0, &everywhere/1)
+      assert {:error, :done} = SettlerPlan.project_plan(mission(1980), 10, &everywhere/1)
+    end
+
+    test "a depot that does not stand in the world is no plan" do
+      assert {:error, :no_depot} = SettlerPlan.project_plan(mission(1980), 0, &nowhere/1)
+    end
+
+    test "the projects of the Exile 15-22 episodes name no resource creature: a gap" do
+      for id <- [1871, 1873, 1874, 1884, 1644, 1881, 1932] do
+        assert {:error, :no_resources} = SettlerPlan.project_plan(mission(id), 0, &everywhere/1)
+      end
+
+      assert SettlerPlan.describe_gap(1871, :no_resources) =~ "no resource creature"
+    end
+  end
+
   describe "cache nodes" do
     test "CACHE: Tremor Ridge (2117) has one node, in world 51" do
       assert [%{index: 0, position: {x, _, z}, radius: r}] = SettlerPlan.unreached_nodes(mission(2117), 0, 51)

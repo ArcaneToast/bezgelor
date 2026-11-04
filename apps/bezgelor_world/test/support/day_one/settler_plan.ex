@@ -184,7 +184,42 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
     end
   end
 
-  @doc "Why a hub mission cannot be played, in words for a report."
+  # -- project (Infrastructure 21) -------------------------------------------------------------
+
+  @doc """
+  The rounds that complete a project mission: each round collects the project's resource units (one stack
+  per activation, up to each resource's maximum stack) and turns them in at the project's depot builder,
+  which adds the stacks to the mission (`Zone.PathHooks`). `flags` is the mission's count so far.
+
+  `{:ok, %{resources: [%{index, creature, max}], per_round, rounds, depot}}`, or `{:error, :done}`,
+  `{:error, :no_resources}` (the row names no resource creature) or `{:error, :no_depot}`.
+  """
+  @spec project_plan(map(), non_neg_integer(), (non_neg_integer() -> boolean())) :: {:ok, map()} | {:error, atom()}
+  def project_plan(row, flags, depot_here?) do
+    remaining = BezgelorWorld.Path.Missions.needed_for(row) - flags
+
+    case Settler.project(row) do
+      _ when remaining <= 0 ->
+        {:error, :done}
+
+      nil ->
+        {:error, :no_resources}
+
+      %{resources: []} ->
+        {:error, :no_resources}
+
+      %{resources: resources, depot: depot} ->
+        if depot > 0 and depot_here?.(depot) do
+          resources = for {i, creature, _spell, max} <- resources, do: %{index: i, creature: creature, max: max}
+          per_round = resources |> Enum.map(& &1.max) |> Enum.sum()
+          {:ok, %{resources: resources, per_round: per_round, rounds: ceil(remaining / per_round), depot: depot}}
+        else
+          {:error, :no_depot}
+        end
+    end
+  end
+
+  @doc "Why a hub, civil service or project mission cannot be played, in words for a report."
   @spec describe_gap(non_neg_integer(), term()) :: String.t()
   def describe_gap(mission, :no_improvement), do: "path mission #{mission}: the hub has no first-tier improvement"
   def describe_gap(mission, :no_depot), do: "path mission #{mission}: no depot of the hub stands in this world"
@@ -192,6 +227,11 @@ defmodule BezgelorWorld.DayOne.SettlerPlan do
   def describe_gap(mission, {:no_resource_nodes, items}) do
     "path mission #{mission}: server gap, every first-tier improvement costs resource item(s) " <>
       "#{inspect(items)} that no node in the zone gives (the server places nodes for the hub's first resource item only)"
+  end
+
+  def describe_gap(mission, :no_resources) do
+    "path mission #{mission}: server gap, the project row names no resource creature " <>
+      "(creature2IdResource00-02 are all 0), so nothing can be collected and turned in"
   end
 
   def describe_gap(mission, {:uncovered, bits}) do
