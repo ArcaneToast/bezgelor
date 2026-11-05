@@ -57,6 +57,32 @@ defmodule BezgelorWorld.Quest.DayOneExpeditionTest do
     end
   end
 
+  describe "Evil from the Ether for the Dominion (10113, objective 19330) and the expedition's own quest (10114)" do
+    test "the Dominion EnterZone 4816 clicks the same transport portal 70993 (its marker 50668 has no portal of its own)" do
+      {:ok, info} = Info.get(10113)
+      [objective] = Enum.filter(info.objectives, &(&1.id == 19330))
+
+      assert objective.target_group in [0, nil]
+      assert Knowledge.plan(objective) == {:activate, [70_993]}
+    end
+
+    test "10114's objective 19332 names Axiom (32326), the boss of Rage Logic in world 1627: no unit of it stands in world 3404" do
+      {:ok, info} = Info.get(10114)
+      [objective] = Enum.filter(info.objectives, &(&1.id == 19332))
+
+      assert {:activate, [32_326]} = Knowledge.plan(objective)
+      assert Knowledge.spawns_of(3404, [32_326]) == []
+      assert Knowledge.spawns_of(1627, [32_326]) != []
+    end
+
+    test "a use that changes the world is settled before the objective is read again" do
+      refute BezgelorWorld.DayOne.Bot.world_change_pending?()
+      Process.put(:day_one_change_world, true)
+      assert BezgelorWorld.DayOne.Bot.world_change_pending?()
+      Process.delete(:day_one_change_world)
+    end
+  end
+
   describe "the zone a player is in (InSubZone, prerequisite type 26)" do
     test "the Fragment Zero giver in world 22 stands in zone 484, inside 483: 30124 holds there" do
       zone = Knowledge.area_at(22, @giver_22)

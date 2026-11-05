@@ -3504,7 +3504,28 @@ defmodule BezgelorWorld.DayOne.Bot do
   # How long after a use the progress is read again before the use counts as one that moved nothing.
   @use_credit_ms 1_000
 
+  # A use that takes the player to another world (a click on an instance portal, "Use the transport
+  # ship" 10112 and 10113): the server credits the objective when the player has arrived, so the
+  # arrival is finished and the credit awaited before the objective is read again. Without it the loop
+  # looked for the portal in the new world and recorded "no spawn of [70993] in world 3404" (a blocker
+  # in the Dominion rounds and in the PASSED Exile drill of 2026-11-04) although the objective was
+  # about to be credited.
+  @world_credit_ms 5_000
+
+  defp settle_for_credit(s, quest_id, index) do
+    if world_change_pending?() do
+      before = progress_of(s, quest_id, index)
+      s |> settle_world_change() |> await_credit(quest_id, index, before, @world_credit_ms)
+    else
+      s
+    end
+  end
+
+  @doc false
+  def world_change_pending?, do: Process.get(:day_one_change_world) != nil
+
   defp use_loop(s, quest, objective, index, ids, how, needed, budget, uses) do
+    s = settle_for_credit(s, quest.id, index)
     progress = progress_of(s, quest.id, index)
 
     cond do
