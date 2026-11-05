@@ -1,10 +1,11 @@
 [
   {
     "date": "2026-11-05",
-    "title": "Stinkbombs count on the Redmoon Marauders",
+    "title": "Quest kills and casts count for more creatures",
     "server": [
       "A cast of Migisi's stinkbombs on a Redmoon Marauder now counts toward \"Use Migisi's stinkbombs on Redmoon Marauders\" in Redmoon's Reekage, so the quest can be finished.",
-      "The same holds for the other spell objective that names its targets by faction, so its casts on those creatures count too."
+      "The same holds for the other spell objective that names its targets by faction, so its casts on those creatures count too.",
+      "A creature that a quest lists among the foes to kill, such as the Holdout and Truthbound cultists of \"Purging the Truth(bound)\", can be attacked and hit back, even when it is friendly to all factions."
     ]
   },
   {

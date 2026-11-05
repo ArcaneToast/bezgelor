@@ -148,3 +148,90 @@ zone map says 1175, and the report is ignored as designed).
 giver problem. The grind's damage is the open question; it shares the futile-fight pattern seen in other
 drills (see section 2's 22807). Options: rerun d03 with a larger `--budget` (1800 s or more) to see 5655
 accept and fail on CompleteEvent 163 (section 1); or treat the futile fights as a separate combat item.
+
+## 5. Futile fights (drills d03 and d04): the cause, and what is left
+
+**What 0x33 is.** NexusForever `Game.Static/Spell/CastResult.cs`: `CasterVitalCostResource1` = 0x33. The
+server's `BezgelorWorld.Spell.Vital.cast_result/2` sends 0x32 + (vital - 5), so 0x33 is the caster lacking
+class resource 1 for a spell's cost. For a Warrior that is the Kinetic Energy a spender needs (250 for
+Rampage, `2026-10-12-day-one.md`). It says nothing about the target. The bot presses its spenders without
+the resource (a known gap: "doesn't use its class's resource rules"), so these refusals are expected. The
+note in `explorer-hunts-doors-and-checklists.md` (kill clues on objects are "refused (cast result 0x33)")
+and section 2 above read 0x33 as a target refusal. That reading is wrong. The object attacks have no cast
+refusal at all: the spells start, go and finish with `hit false` and no damage.
+
+**Futile fights against 22807 and 22890 (d04, Dominion).** Six fights, 16 to 19 casts each, `dealt 0`.
+Creature 22807 is "Holdout: Moodie Mysticism", a Soldier Beacon (creationType 10, faction 219 "Friendly To
+All"); 22890 is a Gallow Miner flavour NPC (faction 219). Both are members of TargetGroup 2362, a type 9
+creature list. A 219 creature is at peace with a player unless it is a kill target (`Faction.at_peace?/3`,
+`kill_target?/1`), and `kill_target?/1` built its kill set from `BezgelorData.Paths.target_group_creatures/1`,
+which expanded type 1 groups only. Type 9 is a creature list too (`Relations` reads it so, and 51 quest
+objectives use one). So neither creature was a kill target, neither could be hit, and the objective's own
+kill never counted. The probe before the fix: `kill_target?(22807)` false, `units_hostile?` false for both
+an Exile and a Dominion player.
+
+*Class: server bug.* Fixed on `fix-futile-fights`: `Paths.target_group_creatures/1` expands types 1 and 9.
+Test: `test/quest/type9_kill_target_test.exs`. Other callers (quest foes, the chain, spell prerequisites,
+the explorer and path missions) read the same expansion; the whole `test/quest` suite and the day-one bot
+tests are the check for them.
+
+**Left open.** Faction 170 (23051, a Dominion settler depot, an object) is in the same group. A Dominion
+player cannot hit it: 170 is the Dominion NPC faction, friendly to a Dominion player. Whether a Truthbound
+kill objective should count a settler depot is a data question; see section 2 (the group's members).
+
+**Futile fights against the Mutated Soldiers (d03, Exile).** Mutated Soldier 24745 (faction 379, hostile
+to Exile) and Sergeant 61919 are real hostile creatures. The drill's damage ledger shows damage works: 31 of
+48 fights ended killed, and Whirlwind alone dealt 251,385. The futile fights are different. At 752 s the
+bot was 2.9 m from 24745, and one second later 10.2 m away, with no trace line between them and no
+crowd-control or knockback counter in the report (`damage` shows no such spell taken). The server's
+position correction for the bot (`position_resyncs` 22 in the drill) is the likely source of the 17 m jump,
+but no trace records it. From then on the presses hit false, and the bot's chase did not close the gap for
+the 11 s until `futile?` (10 s without a health change) ended the fight. The chase traces stop after ten
+walks per fight (`@chase_trace_max`), so the rest of the chase is not on record.
+
+*Class: unresolved between server and bot.* What would decide it: the trace of the ServerPlayerMove or
+position resync at 752 s (which packet moved the player, and whether it was a knockback or a correction),
+and whether the chase steps moved the bot after it. The drill can answer that without a code change if the
+chase trace is not capped for one fight. Options: (a) add a trace of every position resync and the chase's
+own steps to the drill, then rerun d03; (b) if the jump is the server's, teach the bot to re-engage a target
+it was pushed away from; (c) leave 5655's grind as a known drill cost and rerun with a larger budget.
+
+**Drills to rerun.** d03 (5655) with a larger budget: the Mutated Soldier grind should now be the only
+slow part. d04 (5397): 22807 and 22890 should show damage now; the quest itself still needs the spawns of
+section 2 (the decision is still open).
+
+## 6. Quest 8817 (The Squirg and I, drill d06, Dominion esper): slow, not stuck
+
+**Premise corrected.** The drill did make progress: the server's quest log read 8 of 10 at the end
+(`progress.json`, objective 15823). Nine quest-ability casts were made, and each credited one. The quest
+was not complete when the 1200 s budget ended.
+
+**What the objective needs.** Objective 15823 is SpellSuccess (type 11), Spell4 45317 "Squirg Attack"
+(effect 17, `targetFlags` 1, max range 30 m), count 10. Its TargetGroup 6464 is a group of groups: creature
+24033 "Road Warrior" (faction 171, Exile NPC, Whitevale Tract 3.2) or the members of group 1698 (faction
+167, the Exile player faction, which holds no creature). So every credit needs a hit on 24033 (or another
+Exile creature). The quest's giver is the Odd Squirg 46520 (faction 373), which the player casts from.
+
+**Where the 1150 s went.** `fight_seconds` 1150 of 1200. Of 22 fights, 18 timed out at 60 s, 4 were
+killed. The timeouts are against Victor Lazarin (creature 24937): a level 50 Exile quest giver (faction
+171, hostile to a Dominion player) with 99,962,687 HP, who fights back. The bot dealt 11,500 to 15,500 per
+60 s fight, which is about 0.01% of his health, so the fights never ended. The futility rule
+(`futile?/1`, 10 s with no health change) never fires because his health moves every second.
+The quest's casts were interleaved with these fights, so the spell loop got about one cast per two minutes.
+
+**Class.** Bot: the fight target choice (it kept fighting an effectively unkillable NPC) and the futility
+rule (absolute health change; it should compare the damage with the target's maximum health). Design or
+data: whether a Dominion player should fight Victor Lazarin at all (99.9 M HP at level 50, a quest giver of
+Exile's own quest 5706). The server applies the damage as it should (`dealt` and health agree).
+
+**Options.**
+1. Bot: count a fight futile when the damage over `@futile_ms` is under 1% of the target's maximum health,
+   and never choose a target whose maximum health is over (say) 50 times ours. Our lean, since it holds for
+   other unkillable targets too.
+2. Data or design: make Exile quest givers hostile to a Dominion player unattackable (a `kill_target?`
+   style rule), or make the NPC's health a designed value.
+3. Keep the drill as is, and rerun d06 with a larger budget (1800 s or more). It should complete if the
+   bot gets about two more casts.
+
+**Accept.** The class run's `accept_refused` is not in this batch (the d06 accept happened at 17 s), so it
+is not explained here. Check the class run's own report for its refusal reason.

@@ -84,8 +84,9 @@ defmodule BezgelorWorld.Quest.QuestFoesTest do
             do: id
 
       # 6591 is the one in the levelling scope; 3012, 3555, 3752 and 3834 are untitled rows and 3731 a
-      # developer's test quest.
-      assert Enum.sort(found) == [3012, 3555, 3731, 3752, 3834, 6591]
+      # developer's test quest. 3943 (type 16) and 9475 (type 8) name a TargetGroup of type 9, a creature
+      # list, which the foes now read (the Truthbound cultists' 5397 found the same gap).
+      assert Enum.sort(found) == [3012, 3555, 3731, 3752, 3834, 3943, 6591, 9475]
     end
   end
 

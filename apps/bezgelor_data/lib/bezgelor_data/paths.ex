@@ -202,8 +202,9 @@ defmodule BezgelorData.Paths do
   def target(_), do: nil
 
   @doc """
-  Creature2 ids of a TargetGroup, in order: type 1 (CreatureIdGroup) lists
-  creature ids in data0..data6; types 10 and 11 list other target groups
+  Creature2 ids of a TargetGroup, in order: type 1 (CreatureIdGroup) and type 9
+  (a creature list too: 51 quest objectives use one, e.g. the Truthbound cultists 2362
+  of 5397) list creature ids in data0..data6; types 10 and 11 list other target groups
   (NexusForever OtherTargetGroup / Unknown11 - path missions use 11, e.g.
   SWAT 11 -> 1984 -> groups 10654, 10655), followed here. Other types
   (factions, races, ...) give none.
@@ -216,7 +217,7 @@ defmodule BezgelorData.Paths do
 
   defp group_creatures(id, depth) do
     case Store.get(:target_groups, id) do
-      {:ok, %{type: 1} = group} ->
+      {:ok, %{type: type} = group} when type in [1, 9] ->
         group_data(group)
 
       {:ok, %{type: type} = group} when type in [10, 11] ->
