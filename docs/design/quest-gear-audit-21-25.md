@@ -17,20 +17,20 @@ Findings the tracker or a design note already describes carry a **known** refere
 | | Quests |
 |---|---:|
 | Audited | 439 |
-| Pass (no blocker, no warning) | 237 |
+| Pass (no blocker, no warning) | 238 |
 | Warn (warnings only) | 21 |
-| Fail (at least one blocker) | 181 |
-| With a blocker or warning not already known | 82 |
+| Fail (at least one blocker) | 180 |
+| With a blocker or warning not already known | 81 |
 | With a blocker or warning already known | 126 |
 
-Findings: 251 blockers, 30 warnings, 190 notes. Gear: 36 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
+Findings: 250 blockers, 30 warnings, 190 notes. Gear: 36 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
 
 ## Findings by rule
 
 | Check | Rule | Severity | Findings | Quests | New | Known | What it finds |
 |---|---|---|---:|---:|---:|---:|---|
 | a | `no-giver` | blocker | 148 | 148 | 25 | 123 | Nobody can give the quest |
-| a | `no-receiver` | blocker | 54 | 54 | 1 | 53 | No receiver stands in a world |
+| a | `no-receiver` | blocker | 53 | 53 | 0 | 53 | No receiver stands in a world |
 | a | `no-receiver-task` | note | 6 | 6 | 1 | 5 | A task with no receiver that stands in a world |
 | b | `no-spawn` | blocker | 2 | 2 | 1 | 1 | No creature of the objective has a spawn |
 | b | `objective-unsupported` | blocker | 47 | 41 | 41 | 6 | The day-one bot sorts the objective as unsupported |
@@ -69,7 +69,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | Farside | 30 | 0 | 0 | 30 | 0 | 30 |
 | Galeras | 19 | 17 | 1 | 1 | 18 | 0 |
 | Ruins of Kel Voreth | 2 | 2 | 0 | 0 | 0 | 2 |
-| Illium | 1 | 0 | 0 | 1 | 0 | 0 |
+| Illium | 1 | 1 | 0 | 0 | 0 | 0 |
 | Northern Wilds | 1 | 1 | 0 | 0 | 0 | 1 |
 | Thayd | 1 | 1 | 0 | 0 | 0 | 0 |
 | World 51 (no zone) | 1 | 1 | 0 | 0 | 0 | 1 |
@@ -79,7 +79,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | Level | Quests | Exile | Dominion | Pass | Warn | Fail |
 |---:|---:|---:|---:|---:|---:|---:|
 | 21 | 46 | 18 | 28 | 44 | 1 | 1 |
-| 22 | 57 | 32 | 26 | 15 | 0 | 42 |
+| 22 | 57 | 32 | 26 | 16 | 0 | 41 |
 | 23 | 163 | 86 | 80 | 111 | 19 | 33 |
 | 24 | 27 | 7 | 20 | 2 | 0 | 25 |
 | 25 | 146 | 87 | 88 | 65 | 1 | 80 |
@@ -392,12 +392,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 |---|---:|---|---|---|---:|---|---|
 | 4676 Secure Landing | 21 | E | blocker | `objective-unsupported` | 6459 | objective type 5: location objective without a map marker (the bot reports `{:unsupported, ...}`) | - |
 | 5324 Set Them Free | 21 | E | warning | `text-names-other` | 7829 | text names creature 22368; TargetGroup 6335 credits 14598, 14600, 22355, 22356, 22381, 48838, 61713 | - |
-
-### Illium
-
-| Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
-|---|---:|---|---|---|---:|---|---|
-| 8870 Opening Doors | 22 | D | blocker | `no-receiver` | - | creature 61415 receive it but none stands in a world | - |
 
 ## Gear by class and level
 

@@ -2368,16 +2368,6 @@
   },
   {
    "check": "a",
-   "evidence": "creature 61415 receive it but none stands in a world",
-   "known": [],
-   "objective": null,
-   "quest": 8870,
-   "rule": "no-receiver",
-   "severity": "blocker",
-   "title": "Opening Doors"
-  },
-  {
-   "check": "a",
    "evidence": "no creature has it in `questIdReceive`",
    "known": [
     "designed-values.md (Coralus, zone 1480)"
@@ -23620,7 +23610,7 @@
    "factions": [
     "Dominion"
    ],
-   "giver": "call",
+   "giver": "creature 61415",
    "id": 8870,
    "level": 22,
    "objectives": [
@@ -23645,7 +23635,7 @@
    ],
    "path": null,
    "receivers": 1,
-   "receivers_standing": 0,
+   "receivers_standing": 1,
    "repeatable": false,
    "rewards": {
     "choices": [
@@ -23661,10 +23651,8 @@
     "money": 9745,
     "xp": 7296
    },
-   "rules": [
-    "no-receiver"
-   ],
-   "status": "fail",
+   "rules": [],
+   "status": "pass",
    "title": "Opening Doors",
    "type": 0,
    "zone": "Illium"
@@ -25277,10 +25265,10 @@
     "quests": 84
    },
    "no-receiver": {
-    "findings": 54,
+    "findings": 53,
     "known": 53,
-    "new": 1,
-    "quests": 54
+    "new": 0,
+    "quests": 53
    },
    "no-receiver-task": {
     "findings": 6,
@@ -25330,9 +25318,9 @@
    "untitled": 25
   },
   "failing_known": 126,
-  "failing_new": 82,
+  "failing_new": 81,
   "findings": {
-   "blocker": 251,
+   "blocker": 250,
    "note": 190,
    "warning": 30
   },
@@ -25340,8 +25328,8 @@
   "gear_cells_complete": 36,
   "quests": 439,
   "status": {
-   "fail": 181,
-   "pass": 237,
+   "fail": 180,
+   "pass": 238,
    "warn": 21
   }
  },
