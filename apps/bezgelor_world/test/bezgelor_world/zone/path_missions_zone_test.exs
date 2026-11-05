@@ -234,6 +234,20 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       assert %{completed: true} = await_mission(432)
     end
 
+    test "attackers no participant can attack are not spawned: a holdout of the faction's own people is won" do
+      # Mission 662 (Galeras, Exile): its only attacker, creature 18960 "Tempest Refuge Militia", is of faction
+      # 171 (Exile NPC), which an Exile cannot attack. Spawned, three waves of it could never be killed and the
+      # holdout ended FailTimeOut (the day-one Exile Soldier, round 20261105T010550, 30 futile fights).
+      {zone, guid} = start(0, 9_101_012, @galeras, position: {4733.6, -863.7, -2092.5}, faction_id: 167)
+      Instance.path_mission(zone, guid, {:start_holdout, 662})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      ending = await_packet(:server_path_soldier_holdout_end, 60_000)
+      r = PacketReader.new(ending)
+      {:ok, _event, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
+      assert %{completed: true} = await_mission(662)
+    end
+
     test "leaving the holdout fails it (FailLeaveArea) and the mission stays open" do
       {zone, guid} = start(0, 9_101_003)
       Instance.path_mission(zone, guid, {:start_holdout, @holdout_yeti})

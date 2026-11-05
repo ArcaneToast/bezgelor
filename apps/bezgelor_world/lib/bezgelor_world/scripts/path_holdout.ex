@@ -220,7 +220,7 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
       :ok
     else
       now = now(ctx)
-      creatures = Holdout.wave_creatures(s.plan, s.wave)
+      creatures = s.plan |> Holdout.wave_creatures(s.wave) |> Enum.filter(&attackable?(&1, s, ctx))
       positions = Holdout.positions(s.position, s.wave, max(length(creatures), 1))
 
       spawns =
@@ -259,6 +259,21 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
       else
         {released, s}
       end
+    end
+  end
+
+  # Can a participant attack the creature? The data tags a wave's creatures by the mission's description, and
+  # some are the faction's own people (mission 662's only attacker, "Tempest Refuge Militia", is an Exile NPC
+  # for an Exile mission; 683's, a "Wounded Skywatch Researcher"). A unit no participant can attack can never
+  # be killed to clear its wave (the hit is refused), so it would end the holdout FailTimeOut; it is left out.
+  defp attackable?(creature, s, ctx) do
+    case CreatureProperties.faction(creature) do
+      nil ->
+        true
+
+      faction ->
+        factions = for g <- s.participants, p = Context.player(ctx, g), is_integer(p.faction), do: p.faction
+        factions == [] or Enum.any?(factions, &BezgelorWorld.Faction.can_attack?(&1, faction))
     end
   end
 
