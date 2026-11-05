@@ -149,4 +149,16 @@ defmodule BezgelorWorld.E2E.BotSoldierPathSessionTest do
     assert Bot.sweep_path_completed?(s, 664), diagnosis(s, 664)
     Bot.sweep_close(s)
   end
+
+  test "Demolition: the bot uses the beacon, activates the four units and the mission completes", ctx do
+    # Mission 665: the beacon 18984 at {5138.1, -888.7, -2543.1}, four units of 19161 (a checklist).
+    s = bot_at(ctx.port, 51, {5138.1, -888.7, -2463.1}) |> level_up()
+    refute Bot.sweep_path_started?(s, 665)
+
+    s = Bot.sweep_path_mission(s, 665)
+
+    assert Bot.sweep_path_started?(s, 665)
+    assert Bot.sweep_path_completed?(s, 665), diagnosis(s, 665)
+    Bot.sweep_close(s)
+  end
 end
