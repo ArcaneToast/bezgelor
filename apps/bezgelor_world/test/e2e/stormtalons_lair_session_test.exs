@@ -51,6 +51,7 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     on_exit(fn ->
       Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+      :sys.replace_state(BezgelorWorld.Matching.Manager, fn s -> %{s | core: BezgelorWorld.Matching.Core.new()} end)
       for i <- Instances.list(), do: Instances.force_reset(i.key)
     end)
 

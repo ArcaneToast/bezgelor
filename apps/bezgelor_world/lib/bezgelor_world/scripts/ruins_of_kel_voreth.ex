@@ -210,9 +210,11 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
       zone_id: elem(Context.zone(ctx), 0)
     )
 
+    # (the timer bonus first: with the other bosses down, Trogun's objective is the last required one and ends the event by
+    # itself, after which nothing can be advanced; found by the five-character run, `e2e/kel_voreth_group_session_test.exs`)
     actions =
-      ensure(ctx, @trogun_objective) ++
-        if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
+      if(in_time?, do: [{:public_event, :advance, @event, @timer_bonus, 1}], else: []) ++
+        ensure(ctx, @trogun_objective) ++
         [{:public_event, :complete, @event, :success}, {:cancel_timers}]
 
     {actions, %{state | complete: true}}
@@ -258,7 +260,9 @@ defmodule BezgelorWorld.Scripts.RuinsOfKelVoreth do
     end
 
     Logger.info("[Dungeon] Ruins of Kel Voreth event finished: #{result}, medal #{medal} (#{points} points), #{s.deaths} deaths", zone_id: world)
-    [{:cancel_timers}]
+
+    # A run that came in by the group finder is over: MatchFinished to the members (a no-op for a run by command).
+    [{:match, :finish, if(result == :success, do: :success, else: :failure)}, {:cancel_timers}]
   end
 
   def on_public_event_finish(_event, _result, _ctx), do: :ok

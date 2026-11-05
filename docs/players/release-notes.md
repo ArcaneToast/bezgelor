@@ -6,6 +6,13 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-11-04: Dungeon runs from the group finder end properly
+
+### Server
+
+- A group that enters the Ruins of Kel Voreth or Stormtalon's Lair through the group finder is now told when the run is over and can use the Leave button, as in the expeditions.
+- The Ruins of Kel Voreth awards its 40-minute bonus when Forgemaster Trogun falls last, so a quick full clear now earns the silver medal instead of bronze.
+
 ## 2026-10-31: Abilities follow the augments your character has taken
 
 ### Server

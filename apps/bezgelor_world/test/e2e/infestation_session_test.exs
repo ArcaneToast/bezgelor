@@ -48,6 +48,7 @@ defmodule BezgelorWorld.E2E.InfestationSessionTest do
   setup do
     on_exit(fn ->
       :sys.replace_state(BezgelorWorld.Matching.Manager, fn s -> %{s | core: BezgelorWorld.Matching.Core.new()} end)
+      :sys.replace_state(BezgelorWorld.Matching.Manager, fn s -> %{s | core: BezgelorWorld.Matching.Core.new()} end)
       for i <- Instances.list(), do: Instances.force_reset(i.key)
     end)
 
