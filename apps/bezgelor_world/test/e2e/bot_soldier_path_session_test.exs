@@ -164,7 +164,7 @@ defmodule BezgelorWorld.E2E.BotSoldierPathSessionTest do
 
   test "SWAT: the bot uses the beacon, kills four of the mission's creatures and the mission completes", ctx do
     # Mission 667: the beacon 18986 at {5091.3, -873.3, -2909.2}, four kills of any of ninety creatures.
-    s = bot_at(ctx.port, 51, {5091.3, -873.3, -2829.2}) |> level_up()
+    s = bot_at(ctx.port, 51, {5091.3, -873.3, -2829.2}) |> level_up(35)
     refute Bot.sweep_path_started?(s, 667)
 
     # A 60 s slice, as an interleave would give (300 s there): four kills take longer, and the mission,
