@@ -128,7 +128,21 @@ defmodule BezgelorWorld.Quest.Chain do
   # `who`: the unit the alternatives are chosen for, and the faction of the quest the chain is for
   # (Quest2 questPlayerFactionEnum), which the choice reads when there is no unit.
   defp direct_for(info, who) do
-    from_fields(info, who) ++ from_entry(Info.field(info, :prerequisiteId), 0, who)
+    from_fields(info, who) ++ from_entry(Info.field(info, :prerequisiteId), 0, who) ++ from_objectives(info)
+  end
+
+  # CompleteQuest (type 24) objectives that must be done (not optional): the quest named by each one
+  # is done before this quest's objectives can advance (4759 "Last-Second Support" waits on 4954 and
+  # 4955 through its sequential objectives 7017 and 7018).
+  @type_complete_quest 24
+  @objective_optional 0x0020
+
+  defp from_objectives(info) do
+    for o <- info.objectives,
+        o.type == @type_complete_quest,
+        Bitwise.band(Map.get(o, :flags, 0) || 0, @objective_optional) == 0,
+        is_integer(o.data) and o.data > 0,
+        do: o.data
   end
 
   # -- walking ---------------------------------------------------------------------------
