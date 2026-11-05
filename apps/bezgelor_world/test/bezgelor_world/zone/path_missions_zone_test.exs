@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
 
   # Northern Wilds (subzone of 35): Soldier episode 8, Explorer 9, Scientist 28.
   @northern_wilds 35
+  # Galeras (zone 29, world 51): Exile Soldier episode 51.
+  @galeras 29
   @holdout_yeti 156
   @holdout_timed 34
   @vista 35
@@ -216,6 +218,20 @@ defmodule BezgelorWorld.Zone.PathMissionsZoneTest do
       {:ok, 13, r} = PacketReader.read_bits(r, 14)
       assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
       assert %{completed: true} = await_mission(@holdout_timed)
+    end
+
+    test "a Holdout whose waves have no attacker is won once its last wave is out, not failed at its time limit" do
+      # Mission 432 (Galeras): 3 waves and no creature tagged for any of them (11 of 97 holdouts are so;
+      # the data gives them no attackers). Nothing can die to clear a wave, so it used to end FailTimeOut
+      # (1) after maxEventTime with nothing to fight (the day-one Exile Soldier, round 20261105T010550).
+      {zone, guid} = start(0, 9_101_011, @galeras, position: {5638.8, -1011.0, -2063.7})
+      Instance.path_mission(zone, guid, {:start_holdout, 432})
+      _ = await_packet(:server_path_soldier_holdout_status, 30_000)
+      ending = await_packet(:server_path_soldier_holdout_end, 60_000)
+      r = PacketReader.new(ending)
+      {:ok, 74, r} = PacketReader.read_bits(r, 14)
+      assert {:ok, 9, _} = PacketReader.read_bits(r, 32)
+      assert %{completed: true} = await_mission(432)
     end
 
     test "leaving the holdout fails it (FailLeaveArea) and the mission stays open" do

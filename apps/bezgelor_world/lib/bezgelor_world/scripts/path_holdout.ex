@@ -248,9 +248,23 @@ defmodule BezgelorWorld.Scripts.PathHoldout do
                }}
 
       timer = if more?, do: [{:timer, :wave, between}], else: []
-      {spawns ++ next ++ status(%{s | wave: s.wave}, ctx) ++ timer, s}
+      released = spawns ++ next ++ status(%{s | wave: s.wave}, ctx) ++ timer
+
+      # The last wave has no attacker (the data tags none for 11 of 97 holdouts) and no earlier one is
+      # alive: nothing is left to kill, so no death will ever clear it. The holdout is won now, instead
+      # of failing at maxEventTime with nothing to fight.
+      if creatures == [] and not more? and not Holdout.timed?(s.plan) and wave_cleared?(s, ctx) do
+        {ending, s} = finish(s, :success, ctx)
+        {released ++ ending, s}
+      else
+        {released, s}
+      end
     end
   end
+
+  # Is every creature spawned so far for the waves dead (none spawned counts)?
+  defp wave_cleared?(s, ctx),
+    do: Enum.all?(Context.spawned(ctx, :wave), &MapSet.member?(s.killed, &1))
 
   defp finish(s, reason, ctx, opts \\ [])
 

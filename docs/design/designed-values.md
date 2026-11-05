@@ -3049,7 +3049,10 @@ messages; everything below is ours.
   when every participant died or left 80 units; Soldiers within 60 units with
   the mission open join at the start, others by activating the beacon.
   WhackAMole, StopTheThieves and TowerDefense run as kill waves. Defaults
-  10 s first wave and 30 s between waves when the row has 0. Where:
+  10 s first wave and 30 s between waves when the row has 0. A non-timed
+  holdout whose last wave has no attacker (11 of 97 holdouts have no creature
+  tagged for any wave) is won when that wave is released and nothing earlier is
+  alive; before, nothing could clear it and it failed at maxEventTime. Where:
   `path/holdout.ex`, `scripts/path_holdout.ex`. Status: designed.
 - **Holdout result codes** PlayerPathSoldierResult FailTimeOut 1 ... Success 9
   and modes Inactive 0 ... Active 3 are read from the client's Lua enum
