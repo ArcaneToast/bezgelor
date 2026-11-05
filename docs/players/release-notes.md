@@ -6,6 +6,13 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-11-05: Stinkbombs count on the Redmoon Marauders
+
+### Server
+
+- A cast of Migisi's stinkbombs on a Redmoon Marauder now counts toward "Use Migisi's stinkbombs on Redmoon Marauders" in Redmoon's Reekage, so the quest can be finished.
+- The same holds for the other spell objective that names its targets by faction, so its casts on those creatures count too.
+
 ## 2026-11-04: Dungeon runs from the group finder end properly
 
 ### Server

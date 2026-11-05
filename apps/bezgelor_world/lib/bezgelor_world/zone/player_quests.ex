@@ -977,11 +977,17 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   The player's spell `spell4_id` executed (Caster), hitting `target_creature_ids`:
   SpellSuccess (11), SpellSuccess2 (13), SpellSuccess3 (35), SpellSuccess4 (36),
   whose data is the Spell4 id. When the objective has a TargetGroup, a target
-  must be in it ("Shoot the Glop at ..."); otherwise the cast alone counts.
+  must be in it ("Shoot the Glop at ..."); otherwise the cast alone counts. A
+  TargetGroup of type FactionIdGroup (3) holds the target's faction or an
+  ancestor of it ("Use Migisi's stinkbombs on Redmoon Marauders", 8221: group
+  2591 = faction 390, the Marauders' faction 656 is its child), as for a kill.
   """
   @spec spell_succeeded(map(), non_neg_integer(), [non_neg_integer()]) :: {map(), outbound()}
   def spell_succeeded(info, spell4_id, target_creature_ids \\ []) do
-    groups = target_creature_ids |> Enum.flat_map(&Relations.target_groups/1) |> MapSet.new()
+    groups =
+      target_creature_ids
+      |> Enum.flat_map(&(Relations.target_groups(&1) ++ Relations.faction_groups(&1)))
+      |> MapSet.new()
 
     match? = fn _q, o ->
       o.type in @spell_success_types and o.data == spell4_id and

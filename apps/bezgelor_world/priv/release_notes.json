@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-05",
+    "title": "Stinkbombs count on the Redmoon Marauders",
+    "server": [
+      "A cast of Migisi's stinkbombs on a Redmoon Marauder now counts toward \"Use Migisi's stinkbombs on Redmoon Marauders\" in Redmoon's Reekage, so the quest can be finished.",
+      "The same holds for the other spell objective that names its targets by faction, so its casts on those creatures count too."
+    ]
+  },
+  {
     "date": "2026-11-04",
     "title": "Dungeon runs from the group finder end properly",
     "server": [

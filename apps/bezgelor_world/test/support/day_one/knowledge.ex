@@ -653,8 +653,10 @@ defmodule BezgelorWorld.DayOne.Knowledge do
       type == 17 ->
         {:zone, data}
 
+      # A FactionIdGroup TargetGroup names its creatures by faction, as for a kill (8221, 2591 = faction 390).
       type in [11, 13, 35, 36] ->
-        {:spell, data, group_members(tg)}
+        {:spell, data,
+         Enum.uniq(group_members(tg) ++ BezgelorWorld.Quest.Relations.faction_group_creatures(tg))}
 
       type == 24 ->
         {:quest, data}
