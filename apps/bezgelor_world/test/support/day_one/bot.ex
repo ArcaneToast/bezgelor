@@ -6328,10 +6328,15 @@ defmodule BezgelorWorld.DayOne.Bot do
         0 ->
           holdout_attempts(s, m)
 
+        # Assassinate and SWAT: the beacon starts the mission, then the targets are killed.
         t when t in [4, 7] ->
-          s |> give_up({:path, m.id}) |> path_kill(m)
+          s |> give_up({:path, m.id}) |> path_beacon(m) |> path_kill(m)
 
-        t when t in [5, 6, 17] ->
+        # Demolition and Rescue: the beacon, then the targets are activated. Explorer checklist (17) has no beacon.
+        t when t in [5, 6] ->
+          s |> give_up({:path, m.id}) |> path_beacon(m) |> path_activate(m)
+
+        17 ->
           s |> give_up({:path, m.id}) |> path_activate(m)
 
         # Settler hub (Expansion): gather its resources, build at a depot.
@@ -7028,6 +7033,49 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # A Soldier mission with a beacon (Assassinate, Demolition, Rescue, SWAT) counts no kill or activation
+  # until the beacon was used (`Path.Missions.awaits_beacon?/2`, the client's "F - Activate Beacon"): walk to
+  # the beacon, use it, and check that the mission has started. A mission already started (a retry, an
+  # earlier slice) is not pressed again.
+  defp path_beacon(s, m) do
+    case BezgelorData.Paths.soldier_mission(m.id) do
+      %{beacons: [_ | _] = beacons} ->
+        if path_started?(s, m.id), do: s, else: press_beacon(s, m, beacons)
+
+      _ ->
+        s
+    end
+  end
+
+  defp press_beacon(s, m, beacons) do
+    case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, beacons, MapSet.new()) do
+      {:error, s} ->
+        s
+
+      {:ok, s, beacon} ->
+        s = s |> await_alive() |> approach(beacon) |> use_unit(beacon, :activate)
+        {s, _} = pump(s, 600)
+
+        if path_started?(s, m.id) or path_completed?(s, m.id) do
+          note(s, "path mission #{m.id}: started at its beacon #{beacon.entity.creature_id}")
+        else
+          blocker(s, :path_beacon_unused,
+            detail: "path mission #{m.id}: using its beacon #{beacon.entity.creature_id} did not start the mission"
+          )
+        end
+    end
+  end
+
+  # Has the mission been started (state flag bit 0: the beacon was used, or the first progress counted)?
+  defp path_started?(s, id) do
+    state = BezgelorWorld.Path.Store.impl().load(s.character_id, s.config.path)
+
+    case Map.get(state.missions, id) do
+      %{state_flags: flags} when is_integer(flags) -> Bitwise.band(flags, 1) == 1
+      _ -> false
+    end
+  end
+
   defp path_kill(s, m) do
     ids = path_targets(m)
     path_kill_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), 0)
@@ -7615,6 +7663,9 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   @doc false
   def sweep_path_completed?(s, mission_id), do: path_completed?(s, mission_id)
+
+  @doc false
+  def sweep_path_started?(s, mission_id), do: path_started?(s, mission_id)
 
   @doc false
   def sweep_path_flags(s, mission_id), do: path_flags(s, mission_id)
