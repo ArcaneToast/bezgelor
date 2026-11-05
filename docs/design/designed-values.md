@@ -2576,6 +2576,16 @@ and why.
   Opening the rule to every repeatable quest of the band would add 122 spawns for 42 quests (mostly higher-level
   dailies), none of them reviewed: not done. A creature that is both giver and receiver of a quest and now stands
   is no longer listed `unplaced` as a receiver. Status: designed (positions), derived (marker).
+- **Three more quests are placed after the audit for levels 26-30** (2026-11-05, `docs/design/quest-gear-audit-26-30.md`):
+  the Whitevale level 26 dailies "Special Delivery" (Exile 5837, Dominion 9105) join `PLACED_REPEATABLES`: objective
+  8766 / 16448 (activate, count 10) names no creature, its reward-pane TargetGroup 6286 does (26429, 26667, 26668),
+  none had a spawn, and the one marker (WorldLocation2 19297, world 51) places them, with the top-up to count; the
+  giver is the receiver, placed at the receiver location. "Straining to be Heard" (8873, Dominion level 28 in Illium)
+  joins `EXTRA_QUESTS` for world 22: Illium is a capital, not a levelling zone, so it was never placed above level 20,
+  and its receiver 61415 stood nowhere although its objective markers (WorldLocation2 40027) are in world 22. The
+  receiver has no location in Quest2, so it stands beside the giver 48664, the generator's existing 'guess' rule (the
+  same creature is the receiver of a level 22 Illium quest, which this also places). Status: designed (positions),
+  derived (markers), guess (the receiver).
 - **The Deathwood Ranch chain is not placed** (2026-11-04, bez-krfn): quests 4626, 4629, 4638-4640, 4645,
   4647-4649, 4651 and 4652 (Mammy and Pappy Yockum 17035/17044, Omah Verris 17036, the Wounded Farmhand 17031 and the
   test creature 17422) have every receiver location and objective marker in World 825,

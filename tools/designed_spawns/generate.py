@@ -82,16 +82,25 @@ UNGATED_LEVEL = 20
 # Zones whose other-faction quests are placed in a world too: Whitevale's Dominion half stands in the Exile world 51.
 WORLD_ZONE_FACTIONS = {51: {'Whitevale': (1,)}}
 _zone_family = lambda zid: None   # set in main() once the zone tables are read
-# Quests outside the rules above that are placed anyway, each with the world its units stand in. None now:
-# the five Whitevale quests that were named here (5357, 5532, 5535, 5539, 5546) are inside the band and
-# the levelling zones, and 5357's Dominion faction is let through by WORLD_ZONE_FACTIONS.
-EXTRA_QUESTS = {}
+# Quests outside the rules above that are placed anyway, each with the world its units stand in. The five Whitevale
+# quests that were named here (5357, 5532, 5535, 5539, 5546) are inside the band and the levelling zones now.
+# 8873 "Straining to be Heard" (Dominion, level 28, Illium; the audit for levels 26-30): Illium is a capital, not a
+# levelling zone, so a quest above UNGATED_LEVEL was never placed; its receiver 61415 had no spawn although its objective
+# markers (WorldLocation2 40027) are in world 22.
+EXTRA_QUESTS = {8873: 22}
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
 # (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
 # daily) with a giver, a hand-in and three crop objects that stand in no world, and the data to place
 # them (an objective marker in world 51).
-PLACED_REPEATABLES = {9257: 'Galeras level 20 daily: giver Farmer Fieldstar and the Pumpkin, Radish and Corn objects, objective marker in world 51'}
+PLACED_REPEATABLES = {
+    9257: 'Galeras level 20 daily: giver Farmer Fieldstar and the Pumpkin, Radish and Corn objects, objective marker in world 51',
+    # The audit for levels 26-30 (docs/design/quest-gear-audit-26-30.md): the Whitevale "Special Delivery" dailies (Exile 5837,
+    # Dominion 9105) have an activate objective (8766 / 16448) whose targets 26429, 26667, 26668 (TargetGroup 6286) stand in no world,
+    # and an objective marker (WorldLocation2 19297).
+    5837: 'Whitevale level 26 daily (Exile): three delivery objects 26429, 26667, 26668, objective marker 19297',
+    9105: 'Whitevale level 26 daily (Dominion): the same objects, objective marker 19297',
+}
 
 
 def repeats(q):

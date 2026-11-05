@@ -268,6 +268,26 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert length(Scope.places(56_678) ++ Scope.places(56_679) ++ Scope.places(56_680)) == 5
   end
 
+  test "the Whitevale daily Special Delivery (5837, Dominion 9105) is placed from its objective marker, though it repeats" do
+    # Objective 8766 (activate, count 10) names no creature; its reward-pane TargetGroup 6286 does (26429, 26667, 26668),
+    # and none stood in a world (audit for levels 26-30). The quest repeats, so it is in PLACED_REPEATABLES. The units
+    # stand on the objective's one marker (WorldLocation2 19297, world 51) and are shared with the Dominion twin 9105.
+    designed = Enum.filter(DesignedSpawns.for_world(51), &(&1.quest_id == 5837 and &1.creature_id != 26_032))
+    assert designed != []
+    assert Enum.all?(designed, &(&1.creature_id in [26_429, 26_667, 26_668]))
+
+    for s <- designed do
+      assert s.label =~ "WorldLocation2 19297"
+    end
+
+    assert Enum.all?([26_429, 26_667, 26_668], &(Scope.places(&1) != []))
+  end
+
+  test "Straining to be Heard (8873, Illium level 28) is placed in world 22 though Illium is not a levelling zone" do
+    designed = Enum.filter(DesignedSpawns.for_world(22), &(&1.quest_id == 8873))
+    assert Enum.any?(designed, &(&1.creature_id == 61_415))
+  end
+
   test "the Deathwood Ranch chain (4626-4652) is not placed: its locations are in the developer test map, world 825" do
     # Every receiver location and marker of the chain is in World 825 ("Map\\DeathwoodRanchDanaTestMap"),
     # which the server has no world, terrain or spawn file for. A spawn in Galeras would be a guess
