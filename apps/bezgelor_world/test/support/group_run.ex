@@ -23,9 +23,13 @@ defmodule BezgelorWorld.GroupRun do
 
   def classes, do: @classes
 
-  @doc "A character on an account, in the open world (Northern Wilds); `faction_id` 167 is Exile, 166 Dominion."
-  def player(prefix, n, class, level, faction_id \\ 167) do
+  @doc """
+  A character on an account, in the open world (Northern Wilds); `faction_id` 167 is Exile, 166 Dominion.
+  `at: {world_id, world_zone_id, {x, y, z}}` starts it somewhere else (that exact position).
+  """
+  def player(prefix, n, class, level, faction_id \\ 167, opts \\ []) do
     {x, y, z} = @northern_wilds
+    {world_id, zone_id, {x, y, z}} = Keyword.get(opts, :at, {426, 647, {x + n * 2.0, y, z}})
     email = "e2e#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, "password123")
     session_key = :crypto.strong_rand_bytes(16)
@@ -50,13 +54,14 @@ defmodule BezgelorWorld.GroupRun do
         realm_id: realm.id,
         name: prefix <> suffix,
         sex: 0,
-        race: if(faction_id == 167, do: 1, else: 3),
+        # (race 1 is Human for the Exile and Cassian for the Dominion)
+        race: 1,
         class: class,
         level: level,
         faction_id: faction_id,
-        world_id: 426,
-        world_zone_id: 647,
-        location_x: x + n * 2.0,
+        world_id: world_id,
+        world_zone_id: zone_id,
+        location_x: x,
         location_y: y,
         location_z: z
       })
