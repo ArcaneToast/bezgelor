@@ -66,3 +66,33 @@ can complete them. Options:
    bot would scan the wrong ones for longer.
 
 Our lean: 1 now, and 2 for the missions that matter for levelling (782 and 1107 are level 26 and 26).
+
+## 3. Quest 4759 again (drill 20261105T221050-ae7695dc): 4761 was never taken
+
+**Evidence.** The chain was 4944, 4947, 4967, 4954, 4955, 4761, then 4759. Completed: 4944, 4947, 4967, 4954
+(about 508 s), 4955. Accepted and never taken: 4761. 4759 was accepted at 335 s; its talk 6575 was recorded
+stuck at 487 s, after its three attempts, which all ran before 4954 and 4955 were done. The run reached level
+19 (the target, highest con level 14 + 5) and stopped as `reached_target`.
+
+**Causes, three of them.**
+1. **The order.** Quest 4761 (the corpse's quest, giver 19654) is gated by Prerequisite 6256: QuestObjective 68
+   Equal, quest 4759, value 2, i.e. 4759's talk (objective 2) is done. So 4761 can only follow 4759's talk, which
+   can only follow 4759's acceptance. The planner put 4761 before 4759, because 4759's objective 7019 (CompleteQuest
+   4761) pulls it in as a requirement, and the rule's own reference to 4759 was dropped as "the drilled quest".
+   The same holds for 4955, whose Prerequisite 5836 needs 4759 accepted. *Class: data-order (our planner).*
+   Fix: `tools/levelling/round.py` `follow_on` puts those members after the drilled quest; the drill's `only`
+   list is chain + quest + followers. On the real data: chain `[4944, 4947, 4967, 4954]`, then 4759, then
+   `[4955, 4761]`. Tests: `FollowOnTest` in `tools/levelling/test_drill.py`.
+2. **The attempts.** Sequential talk 6575 waited on 7017 and 7018 (CompleteQuest 4954 and 4955). The bot's wait
+   rule counted a CompleteQuest as a "quiet" predecessor, so it attempted the talk anyway and gave it up after
+   three tries. *Class: bot.* Fix: `waiting_on_active_quest?/2`: a talk behind an accepted sub-quest is not
+   attempted; the quest counts as quiet while that holds, so the bot works on the sub-quests first.
+   Tests: `test/bezgelor_world/day_one/sequential_wait_test.exs`.
+3. **The stop.** The bot ended the run when the level reached the target, although the drilled quest was open.
+   *Class: bot (the drill's stop rule).* Fix: `reached_target_done?/1`: the target level ends a run only when the
+   quests it was drilled for (`stop_after`) are completed; otherwise the run goes on to its time budget, and the
+   result is `stopped`. Quests without a `stop_after` end at the level, as before.
+
+**Drill to rerun.** 4759 (exile warrior, overkill, 60 min) with the new planner, which gives `only` =
+`[4944, 4947, 4967, 4954, 4759, 4955, 4761]`: the chain, the drilled quest, then its followers. Expect 6575 to credit after 4955 is done,
+then 4761 to be accepted from 19654, then 7019 and the quest's completion.

@@ -324,7 +324,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp finish(s) do
     level = current_level(s)
     s = %{s | level: level}
-    result = if level >= s.config.target_level, do: :reached_target, else: :stopped
+    result = if level >= s.config.target_level and reached_target_done?(s), do: :reached_target, else: :stopped
 
     character = %{
       id: s.character_id,
@@ -547,6 +547,15 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp scenario_done?(_), do: false
+
+  # The target level ends a run only once the quests it was drilled for are done (stop_after). Quests the
+  # chain still needs (4761 after 4759's talk, drill 20261105T221050) stay open at the target level, so the
+  # run goes on to finish them, up to its time budget. A run with no stop_after ends at the level as before.
+  @doc false
+  def reached_target_done?(%{config: %{stop_after: quests}} = s) when is_list(quests) and quests != [],
+    do: scenario_done?(s)
+
+  def reached_target_done?(_s), do: true
 
   # After entering a world: record it, settle, refresh abilities; quests to
   # hand in here can be tried again.
@@ -1552,7 +1561,7 @@ defmodule BezgelorWorld.DayOne.Bot do
     level = current_level(s)
 
     cond do
-      level >= s.config.target_level ->
+      level >= s.config.target_level and reached_target_done?(s) ->
         note(s, "reached level #{level}")
 
       scenario_done?(s) ->
@@ -1733,6 +1742,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   # attempt/5): nothing to work on, by design.
   defp quiet_only?(s, quest) do
     info = Knowledge.info(quest.id)
+    log = quest_log(s)
 
     info.objectives
     |> Enum.with_index()
@@ -1740,11 +1750,26 @@ defmodule BezgelorWorld.DayOne.Bot do
       done?(o, Enum.at(quest.objectives, i, 0)) or optional?(o) or
         MapSet.member?(s.given_up, {quest.id, i})
     end)
-    |> Enum.all?(fn {o, _i} ->
-      plan = Knowledge.plan(o)
-      elem(plan, 0) in [:quest, :reputation, :follows_previous]
+    |> Enum.all?(fn {o, i} ->
+      quiet_plan?(o) or waits_on_active_quest?(info, quest.objectives, i, log)
     end)
   end
+
+  # An objective that waits on a sub-quest (a CompleteQuest objective of an earlier index) which is accepted.
+  defp waits_on_active_quest?(info, progress, index, log) do
+    case Knowledge.waits_on(info, progress, index) do
+      {_wait_index, waited} -> waiting_on_active_quest?(waited, quest_state(log, waited.data))
+      nil -> false
+    end
+  end
+
+  # Whether an objective `waited` (an earlier one the bot waits on) is a CompleteQuest whose quest is
+  # accepted (`state`, a QuestLog state): the sequential objective behind it is not attempted until it is done.
+  @doc false
+  def waiting_on_active_quest?(%{type: 24, data: quest_id}, state) when is_integer(quest_id) and quest_id > 0,
+    do: state == @accepted
+
+  def waiting_on_active_quest?(_waited, _state), do: false
 
   defp portal_too_high?(s, quest_id) do
     case Knowledge.support_room(quest_id) do
@@ -2235,9 +2260,18 @@ defmodule BezgelorWorld.DayOne.Bot do
           # Veggie Mash" waits on "Collect Spotted Splorg", stuck at 7/10; bez-wts). One behind
           # a quiet step (a sub-quest, a standing: it completes on its own) is tried as before.
           {wait_index, waited} ->
-            if quiet_plan?(waited),
-              do: attempt(s, quest, info, title, objective, index),
-              else: leave_waiting(s, quest, title, objective, index, wait_index, waited)
+            cond do
+              # A CompleteQuest the sub-quest of which is accepted: the objective is not attempted until
+              # that quest is done (the attempts of a talk behind it were burned in drill 20261105T221050).
+              waiting_on_active_quest?(waited, quest_state(log, waited.data)) ->
+                note(s, "quest #{quest.id} #{inspect(title)}: objective ##{index} #{objective.id} waits on quest #{waited.data}; not attempted yet")
+
+              quiet_plan?(waited) ->
+                attempt(s, quest, info, title, objective, index)
+
+              true ->
+                leave_waiting(s, quest, title, objective, index, wait_index, waited)
+            end
 
           nil ->
             attempt(s, quest, info, title, objective, index)
