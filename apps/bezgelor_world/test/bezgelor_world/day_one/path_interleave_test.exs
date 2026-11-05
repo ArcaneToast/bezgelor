@@ -67,6 +67,30 @@ defmodule BezgelorWorld.DayOne.PathInterleaveTest do
     end
   end
 
+  describe "a Soldier mission in progress goes past the slice" do
+    test "only the four Soldier mission types extend" do
+      for type <- [4, 5, 6, 7], do: assert(PathInterleave.soldier_extends?(type))
+      for type <- [0, 2, 3, 12, 13, 16, 17, 19, 21, 24, 27], do: refute(PathInterleave.soldier_extends?(type))
+    end
+
+    test "the extension ends a grace after the slice, never past the run's deadline" do
+      assert PathInterleave.extension_until(301_000, 600, 10_000_000) == 901_000
+      assert PathInterleave.extension_until(301_000, 600, 400_000) == 400_000
+      assert PathInterleave.default_soldier_grace_s() == 600
+    end
+
+    test "no slice, no extension" do
+      assert PathInterleave.extension_until(nil, 600, 10_000_000) == nil
+      refute PathInterleave.continue?(2, 1, 0, nil)
+    end
+
+    test "it continues while the progress changed and the extension has not ended" do
+      assert PathInterleave.continue?(2, 1, 500_000, 901_000)
+      refute PathInterleave.continue?(1, 1, 500_000, 901_000), "no progress since the time was armed"
+      refute PathInterleave.continue?(2, 1, 901_000, 901_000), "the extension has ended"
+    end
+  end
+
   describe "unset leaves the plan unchanged" do
     test "a new report has no interleave counters" do
       counters = Report.new(%{}).counters

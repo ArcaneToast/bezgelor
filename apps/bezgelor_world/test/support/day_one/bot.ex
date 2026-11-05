@@ -7078,37 +7078,77 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp path_kill(s, m) do
     ids = path_targets(m)
-    path_kill_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), 0)
+    deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
+    path_kill_loop(s, m, ids, deadline, 0, soldier_seen(s, m))
   end
 
-  defp path_kill_loop(s, m, ids, deadline, n) do
+  # `seen` is the mission's progress when the time was last armed: a Soldier mission (`soldier_seen/2`) whose
+  # time runs out while it is gaining goes on (`soldier_rearm/3`); nil (every other caller) stops at the time.
+  defp path_kill_loop(s, m, ids, deadline, n, seen \\ nil) do
     cond do
       ids == [] ->
         blocker(s, :no_target, detail: "path mission #{m.id}: no target creatures")
 
-      path_completed?(s, m.id) or now_ms() > deadline or n >= 25 ->
+      path_completed?(s, m.id) or n >= 25 ->
         s
+
+      now_ms() > deadline ->
+        case soldier_rearm(s, m, seen) do
+          {:ok, s, deadline, flags} -> path_kill_loop(s, m, ids, deadline, n, flags)
+          :stop -> s
+        end
 
       true ->
         case target_for(s, %{id: {:path, m.id}}, %{id: m.id, locations: []}, ids) do
           {:error, s} -> s
-          {:ok, s, c} -> path_kill_loop(s |> fight(c) |> vacuum(), m, ids, deadline, n + 1)
+          {:ok, s, c} -> path_kill_loop(s |> fight(c) |> vacuum(), m, ids, deadline, n + 1, seen)
         end
+    end
+  end
+
+  # A started Soldier mission (Assassinate, Demolition, Rescue, SWAT) played inside a path-interleave slice
+  # continues past the slice while it gains (`PathInterleave.continue?/4`), for at most the grace
+  # (`:path_soldier_grace_s`, default 600 s): a SWAT mission wants several kills, a Rescue several units from
+  # different places, and 18 of 20 ran out of their 300 s in the first Soldier round. The other paths'
+  # missions, and a Soldier mission outside an interleave, stop at the slice as ever (`seen` nil).
+  defp soldier_seen(s, %{pathMissionTypeEnum: type, id: id}) do
+    if PathInterleave.soldier_extends?(type) and s.slice_until_ms != nil, do: path_flags(s, id)
+  end
+
+  defp soldier_rearm(_s, _m, nil), do: :stop
+
+  defp soldier_rearm(s, m, seen) do
+    flags = path_flags(s, m.id)
+    grace = Map.get(s.config, :path_soldier_grace_s, PathInterleave.default_soldier_grace_s())
+    until_ms = PathInterleave.extension_until(s.slice_until_ms, grace, s.deadline_ms)
+
+    if PathInterleave.continue?(flags, seen, now_ms(), until_ms) do
+      s = note(s, "path mission #{m.id}: past its slice, progress #{seen} -> #{flags}, goes on until the grace ends")
+      {:ok, s, min(now_ms() + objective_budget(s), until_ms), flags}
+    else
+      :stop
     end
   end
 
   defp path_activate(s, m) do
     ids = path_targets(m)
-    path_activate_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), %{})
+    deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
+    path_activate_loop(s, m, ids, deadline, %{}, soldier_seen(s, m))
   end
 
-  defp path_activate_loop(s, m, ids, deadline, used) do
+  defp path_activate_loop(s, m, ids, deadline, used, seen \\ nil) do
     cond do
       ids == [] ->
         blocker(s, :no_target, detail: "path mission #{m.id}: no target creatures")
 
-      path_completed?(s, m.id) or now_ms() > deadline or map_size(used) >= 20 ->
+      path_completed?(s, m.id) or map_size(used) >= 20 ->
         s
+
+      now_ms() > deadline ->
+        case soldier_rearm(s, m, seen) do
+          {:ok, s, deadline, flags} -> path_activate_loop(s, m, ids, deadline, used, flags)
+          :stop -> s
+        end
 
       true ->
         case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
@@ -7117,7 +7157,8 @@ defmodule BezgelorWorld.DayOne.Bot do
 
           {:ok, s, c} ->
             s = s |> approach(c) |> use_unit(c, :activate)
-            path_activate_loop(s, m, ids, deadline, Map.put(used, c.entity.guid, {now_ms(), c.entity.creature_id, 0}))
+            used = Map.put(used, c.entity.guid, {now_ms(), c.entity.creature_id, 0})
+            path_activate_loop(s, m, ids, deadline, used, seen)
         end
     end
   end

@@ -53,4 +53,35 @@ defmodule BezgelorWorld.DayOne.PathInterleave do
   @spec cap(integer(), integer() | nil) :: integer()
   def cap(time_ms, nil), do: time_ms
   def cap(time_ms, until_ms), do: min(time_ms, until_ms)
+
+  @default_soldier_grace_s 600
+
+  @doc """
+  The extra time, in seconds, a started Soldier mission (Assassinate, Demolition, Rescue, SWAT) that keeps
+  gaining progress may run past its slice. A SWAT mission wants several kills, a Rescue several units from
+  different places: in the first Soldier round 18 of 20 missions ran out of their five minutes. The other
+  paths' missions are cut at the slice as before.
+  """
+  def default_soldier_grace_s, do: @default_soldier_grace_s
+
+  @doc "Is this a Soldier mission type that continues past the slice while it gains (4, 5, 6, 7)?"
+  @spec soldier_extends?(integer()) :: boolean()
+  def soldier_extends?(type), do: type in [4, 5, 6, 7]
+
+  @doc """
+  The end of the extension: `grace_s` after the slice, never past the run's deadline; nil when there is no
+  slice (the mission is not played inside an interleave, so nothing is extended).
+  """
+  @spec extension_until(integer() | nil, number(), integer()) :: integer() | nil
+  def extension_until(nil, _grace_s, _deadline_ms), do: nil
+  def extension_until(slice_until_ms, grace_s, deadline_ms), do: min(slice_until_ms + round(grace_s * 1000), deadline_ms)
+
+  @doc """
+  Whether a mission whose time ran out goes on: its progress (`flags`) changed since the time was last
+  armed (`seen`) and the extension (`until_ms`, nil: none) has not ended at `now_ms`. A mission that
+  stood still for a whole budget stops, so a stuck one is not given the whole grace.
+  """
+  @spec continue?(integer(), integer(), integer(), integer() | nil) :: boolean()
+  def continue?(_flags, _seen, _now_ms, nil), do: false
+  def continue?(flags, seen, now_ms, until_ms), do: flags != seen and now_ms < until_ms
 end
