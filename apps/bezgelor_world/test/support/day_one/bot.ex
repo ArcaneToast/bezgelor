@@ -7048,7 +7048,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   end
 
   defp press_beacon(s, m, beacons) do
-    case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, beacons, MapSet.new()) do
+    case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, beacons, %{}) do
       {:error, s} ->
         s
 
@@ -7099,7 +7099,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
   defp path_activate(s, m) do
     ids = path_targets(m)
-    path_activate_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), MapSet.new())
+    path_activate_loop(s, m, ids, PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms), %{})
   end
 
   defp path_activate_loop(s, m, ids, deadline, used) do
@@ -7107,7 +7107,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       ids == [] ->
         blocker(s, :no_target, detail: "path mission #{m.id}: no target creatures")
 
-      path_completed?(s, m.id) or now_ms() > deadline or MapSet.size(used) >= 20 ->
+      path_completed?(s, m.id) or now_ms() > deadline or map_size(used) >= 20 ->
         s
 
       true ->
@@ -7117,7 +7117,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
           {:ok, s, c} ->
             s = s |> approach(c) |> use_unit(c, :activate)
-            path_activate_loop(s, m, ids, deadline, MapSet.put(used, c.entity.guid))
+            path_activate_loop(s, m, ids, deadline, Map.put(used, c.entity.guid, {now_ms(), c.entity.creature_id, 0}))
         end
     end
   end
@@ -7136,7 +7136,7 @@ defmodule BezgelorWorld.DayOne.Bot do
       {:ok, plan} ->
         deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
         s = note(s, "path mission #{m.id}: door, use #{inspect(plan.activate)}, kill #{inspect(plan.kill)}")
-        s = if plan.activate == [], do: s, else: path_activate_loop(s, m, plan.activate, deadline, MapSet.new())
+        s = if plan.activate == [], do: s, else: path_activate_loop(s, m, plan.activate, deadline, %{})
 
         if path_completed?(s, m.id) or plan.kill == [],
           do: s,

@@ -112,6 +112,13 @@ defmodule BezgelorWorld.E2E.BotSoldierPathSessionTest do
     s
   end
 
+  # What a failed assertion shows: the mission's flags, the bot's notes and blockers.
+  defp diagnosis(s, mission) do
+    "mission #{mission}: flags #{Bot.sweep_path_flags(s, mission)}, level #{Bot.sweep_level(s)}\n" <>
+      Enum.join(Enum.take(s.report.notes, -25), "\n") <>
+      "\nblockers: " <> inspect(s.report.blockers, limit: 6, printable_limit: 300)
+  end
+
   defp level_up(s, level \\ 20) do
     # A run reaches these zones at their level; a level 3 character dies to the first creature.
     s = Bot.sweep_chat(s, "character level #{level}")
@@ -127,7 +134,19 @@ defmodule BezgelorWorld.E2E.BotSoldierPathSessionTest do
     s = Bot.sweep_path_mission(s, 669)
 
     assert Bot.sweep_path_started?(s, 669)
-    assert Bot.sweep_path_completed?(s, 669), Enum.join(Enum.take(s.report.notes, 15), "\n")
+    assert Bot.sweep_path_completed?(s, 669), diagnosis(s, 669)
+    Bot.sweep_close(s)
+  end
+
+  test "Rescue: the bot uses the beacon, activates the six units and the mission completes", ctx do
+    # Mission 664: the beacon 18983 at {4830.6, -855.2, -2639.1}, six units of 19544 (a checklist).
+    s = bot_at(ctx.port, 51, {4830.6, -855.2, -2559.1}) |> level_up()
+    refute Bot.sweep_path_started?(s, 664)
+
+    s = Bot.sweep_path_mission(s, 664)
+
+    assert Bot.sweep_path_started?(s, 664)
+    assert Bot.sweep_path_completed?(s, 664), diagnosis(s, 664)
     Bot.sweep_close(s)
   end
 end
