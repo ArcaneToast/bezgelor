@@ -235,3 +235,10 @@ Exile's own quest 5706). The server applies the damage as it should (`dealt` and
 
 **Accept.** The class run's `accept_refused` is not in this batch (the d06 accept happened at 17 s), so it
 is not explained here. Check the class run's own report for its refusal reason.
+
+**Status (branch `bot-futility`).** Option 1 is implemented: the bot's futility window ends a fight
+that loses under 1% of the target's maximum health in 10 s (`BezgelorWorld.DayOne.Bot.futile_step/5`).
+The attacker rule is implemented too: the bot does not clear an attacker ten or more levels above it
+that no objective or kill target names (`outclassed?/2`); its own attacks still land. Option 2 (whether
+a Dominion player should fight an Exile giver) is still open. The re-engage after a displacement
+(section 5) is not implemented: the cause is not yet on record, so it stays an option.

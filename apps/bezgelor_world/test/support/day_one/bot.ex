@@ -2871,7 +2871,8 @@ defmodule BezgelorWorld.DayOne.Bot do
         s
 
       c ->
-        if c.entity.creature_id in spare or MapSet.member?(s.futile, c.entity.creature_id) or dead?(s) do
+        if c.entity.creature_id in spare or MapSet.member?(s.futile, c.entity.creature_id) or dead?(s) or
+             outclassed_attacker?(c, s) do
           s
         else
           s = %{s | report: Report.count(s.report, :attackers_cleared)}
@@ -2879,6 +2880,24 @@ defmodule BezgelorWorld.DayOne.Bot do
         end
     end
   end
+
+  # A creature ten or more levels above the bot that no objective or kill target names is not fought to
+  # clear it (a quest giver of the other side, Victor Lazarin 24937, level 50, drill d06, fought for
+  # 1150 s): a player walks on from it. Its own attacks still land, and the futility rule ends any
+  # fight the bot does start.
+  @outclassed_levels 10
+
+  defp outclassed_attacker?(c, s) do
+    not BezgelorWorld.Faction.kill_target?(c.entity.creature_id) and
+      outclassed?(c.entity.level, s.level)
+  end
+
+  @doc false
+  def outclassed?(creature_level, our_level)
+      when is_integer(creature_level) and is_integer(our_level),
+      do: creature_level >= our_level + @outclassed_levels
+
+  def outclassed?(_creature_level, _our_level), do: false
 
   # Is the objective done with a zone ability (BezgelorWorld.Quest.ZoneAbilities): cast at the
   # player, never at the unit (revision 9).
@@ -4276,15 +4295,32 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp futile?(nil), do: false
 
   defp futile?(c) do
+    now = now_ms()
     health = c.entity.health
+    max = Map.get(c.entity, :max_health) || 0
+    {anchor, since} = Process.get(:day_one_fight_hp, {health, now})
+    {verdict, anchor, since} = futile_step(anchor, since, health, max, now)
+    Process.put(:day_one_fight_hp, {anchor, since})
+    verdict == :futile
+  end
 
-    case Process.get(:day_one_fight_hp) do
-      {^health, since} ->
-        now_ms() - since > @futile_ms
+  # The futility window (`futile_step/5`): a target that loses less than `@futile_fraction` of its
+  # maximum health in `@futile_ms` is futile. Compared with the maximum, not with "any change": a
+  # 100 M-health quest giver (Victor Lazarin, 24937, drill d06) took 12,609 damage a minute and
+  # changed every second, so the old rule never fired and each fight ran its full 60 s (1150 s of
+  # the 1200 s budget went there).
+  @futile_fraction 0.01
 
-      _ ->
-        Process.put(:day_one_fight_hp, {health, now_ms()})
-        false
+  @doc false
+  # `{:futile | :continue, anchor, since}`: `anchor` is the health the window started at, `since`
+  # when. A change of at least the threshold (or any change when the maximum is unknown) restarts it.
+  def futile_step(anchor, since, health, max, now) do
+    threshold = if is_number(max) and max > 0, do: max(1, round(max * @futile_fraction)), else: 1
+
+    cond do
+      abs(anchor - health) >= threshold -> {:continue, health, now}
+      now - since > @futile_ms -> {:futile, anchor, since}
+      true -> {:continue, anchor, since}
     end
   end
 
