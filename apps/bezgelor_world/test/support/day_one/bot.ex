@@ -6621,7 +6621,7 @@ defmodule BezgelorWorld.DayOne.Bot do
 
         s = scanbot_out(s)
         deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
-        scan_loop(s, m, plan.targets, deadline, %{}, 0)
+        scan_loop(s, m, plan.targets, deadline, %{}, %{})
     end
   end
 
@@ -6636,7 +6636,19 @@ defmodule BezgelorWorld.DayOne.Bot do
     end
   end
 
+  # A creature whose scans gave no credit this many times is not a target of the mission (the derived
+  # list names a creature the server does not count), and the next candidate is scanned instead.
+  @scan_creature_misses 3
+
+  @doc false
+  # The candidate creatures a scan may still try: those with fewer than `limit` scans that gave no credit.
+  def scan_candidates(ids, misses, limit) do
+    for id <- ids, Map.get(misses, id, 0) < limit, do: id
+  end
+
   defp scan_loop(s, m, ids, deadline, used, misses) do
+    candidates = scan_candidates(ids, misses, @scan_creature_misses)
+
     cond do
       path_completed?(s, m.id) ->
         s
@@ -6644,11 +6656,11 @@ defmodule BezgelorWorld.DayOne.Bot do
       now_ms() > deadline or slice_spent?(s) ->
         note(s, "path mission #{m.id}: out of time for scans")
 
-      misses >= @scan_misses ->
-        note(s, "path mission #{m.id}: #{misses} scans in a row gave no progress")
+      candidates == [] ->
+        note(s, "path mission #{m.id}: no derived target creature gave credit (#{Enum.join(ids, ", ")})")
 
       true ->
-        case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, ids, used) do
+        case usable_target(s, %{id: {:path, m.id}}, %{id: m.id}, candidates, used) do
           {:error, s} ->
             s
 
@@ -6666,10 +6678,22 @@ defmodule BezgelorWorld.DayOne.Bot do
                   if(gained?, do: "credited", else: "no credit")
               )
 
-            scan_loop(s, m, ids, deadline, used, if(gained?, do: 0, else: misses + 1))
+            misses =
+              if gained?,
+                do: misses,
+                else: Map.update(misses, c.entity.creature_id, 1, &(&1 + 1))
+
+            scan_loop(s, m, ids, deadline, used, misses)
         end
     end
   end
+
+  # The scanbot the player summons (PathScientist profile 1, Creature2 12664) is the player's own tool, not a
+  # unit to clear: the bot fought it for ten seconds at a time (futile) on each scan (drill 20261105T171827).
+  @scanbot_creature 12_664
+
+  @doc false
+  def clearable_site_unit?(creature_id), do: creature_id != @scanbot_creature
 
   # A scan takes seconds beside whatever lives there: kill what can attack us within reach first (at most
   # two), as a player would, then collect the loot. The scan targets themselves are left alone.
@@ -6678,7 +6702,10 @@ defmodule BezgelorWorld.DayOne.Bot do
 
     s
     |> creatures_near(s.position, @scan_reach + 5)
-    |> Enum.filter(&(alive?(&1) and attackable_by_me?(s, &1) and not MapSet.member?(set, &1.entity.creature_id)))
+    |> Enum.filter(
+      &(alive?(&1) and attackable_by_me?(s, &1) and not MapSet.member?(set, &1.entity.creature_id) and
+          clearable_site_unit?(&1.entity.creature_id))
+    )
     |> Enum.sort_by(&Knowledge.distance(&1.entity.position, s.position))
     |> Enum.take(2)
     |> Enum.reduce(s, fn c, s -> if alive?(creature(s, c.entity.guid)), do: s |> fight(c) |> vacuum(), else: s end)

@@ -1,0 +1,68 @@
+# Drill blockers: quest 4759 and the scientist scan missions
+
+Two findings from the 2026-11-05 drills (quest 4759 in round 20261105T205627-f28fd9d7, d02) and the
+scientist lane of round 20261105T171827-f28fd9d7 (exile-medic-scientist@25-30).
+
+## 1. Quest 4759 (Last-Second Support, level 14): the sequential objectives wait on quests
+
+**Evidence.** Objectives of 4759 (`quest_objectives.json`): 7017 and 7018 are CompleteQuest (type 24)
+objectives whose data name quests 4954 (Kit Brinny, giver 19203) and 4955 (Matthias Black, giver 19102);
+7019 is CompleteQuest 4761. Objective 6575 (talk to creature 19654, the bloody corpse of "Daniel Bronson",
+flags 0x13) is sequential (flag 0x2), so it waits on 7017 and 7018. The drill's quest log at the end read 7017
+and 7018 at 0, so 6575 could never credit: 75 talks at 19654 all read `progress 0 -> 0`. The drill's chain was
+4944, 4947, 4967 and then 4759: quests 4954, 4955 and 4761 were not in it, because the chain followed the
+preq fields and the Prerequisite entries, and not the CompleteQuest objectives of the quest itself.
+
+**Class: data-chain (our planner), i.e. a bot-side gap.** The server's rule is right: a sequential objective waits
+on the one before it. The chain that prepares the character, and the drill planner that copies it, left out the
+quests the required objectives complete. The bot's own handling of type 24 is a no-op (it cannot complete
+another quest), so the chain is the only place this can be fixed.
+
+**Fix (branch `fix-drills-4759`).** `BezgelorWorld.Quest.Chain` adds the quests of a quest's non-optional
+CompleteQuest objectives to its direct requirements. `tools/levelling/round.py` (`prereq_chain`) does the same,
+reading `quest_objectives.json` through the new `DrillData.objectives`. On the real data the planner now gives
+`[4944, 4947, 4967, 4954, 4955, 4761]` for 4759. Tests: `test/quest/chain_complete_quest_test.exs` (2),
+`tools/levelling/test_drill.py` (two new cases in `ChainTest`).
+
+**Not yet checked.** Quest 4954's own objective is CompleteEvent 85, which has no entry in the PublicEvent
+table and no definition, so it falls back to its marker (13408). The bot should walk there; if it does not, that
+is the next blocker, and it would be a stand-in question.
+
+The scout of the 30-35 round hit the same blocker for the same reason.
+
+## 2. The scientist scan missions (exile-medic-scientist@25-30): eight stuck
+
+Scan missions (type 2), and ScanChecklist missions (type 14), count only the creatures the server derives as
+their targets (`BezgelorData.Paths.scan_targets/1`). The tables link no creature to a scan mission, so the
+targets are derived from creature names: "M<id>" tags when they exist, otherwise "name holds the first word
+of the title" (`guess (name holds 'X')`). Of the 18 missions tried, the guessed ones that completed (1305,
+1106, 1293, 814) show the guess is often right; the stuck ones show it is not always.
+
+| Mission | Type | Targets (basis) | Cause | Class | After this branch |
+|---|---|---|---|---|---|
+| 777 | 2 | 7 (guess 'Silversnout') | two credits, then the time ran out; the bot fought its own Scanbot (12664) twice for 10 s | bot | the Scanbot is no longer cleared; more time for scans |
+| 780 | 2 | 3 (guess 'Frost') | 61862 scanned four times, no credit; the bot stopped at four misses in a row, before 19892 and 19893 | bot | tries the other candidates |
+| 782 | 2 | 1 (guess 'Tundra', 19949) | 19949 scanned four times, no credit; one candidate only | data | stays stuck |
+| 1103 | 2 | 10 (guess 'Lopp') | 24935 scanned three times, 25403 once, then stop; 8 candidates unused | bot | tries the others |
+| 1107 | 2 | 1 (guess 'Icecrackers', 24068) | 24068 scanned four times, no credit; one candidate | data | stays stuck |
+| 1302 | 14 | 4 (guess 'Ikthian') | 26472 scanned four times; 26522, 41279, 41280 never tried | bot | tries the others |
+| 1331 | 14 | 10 (guess 'Calmwater') | 26127 scanned four times; 9 candidates unused | bot | tries the others |
+| 3058 | 2 | 2 (guess 'Terros') | 35441 scanned twice, 46098 once; the stop came first | bot | tries 46098 |
+
+*Fix (branch `fix-drills-4759`).* `BezgelorWorld.DayOne.Bot`: a creature whose scans gave no credit three times
+is dropped from the candidates, and the loop ends when none is left (`scan_candidates/3`, tests in
+`test/bezgelor_world/day_one/scan_targets_test.exs`). The Scanbot (12664, the default profile's creature)
+is not a unit to clear at a scan site (`clearable_site_unit?/1`).
+
+*Left open (data).* 782 and 1107 have one guessed creature each, and it is not a scannable one, so no scan
+can complete them. Options:
+1. **Mark the guess-only missions with one candidate as unsupported** (as 778 and 779 are): the drill names the
+   gap, and the lane goes on. Cheapest; honest.
+2. **Hand-tag the scannable creatures of these missions** from the retail scan captures or a recording of the
+   mission, into `path_mission_targets.json` with basis "reference (recording)". Accurate, needs someone to
+   scan in a client.
+3. **Derive from the mission's area**: every creature near the mission's WorldLocation2 that is not a player
+   or a vendor. Wider than the name rule; it would make many missions "guess" with more candidates, and the
+   bot would scan the wrong ones for longer.
+
+Our lean: 1 now, and 2 for the missions that matter for levelling (782 and 1107 are level 26 and 26).
