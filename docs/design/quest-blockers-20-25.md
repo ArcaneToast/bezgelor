@@ -242,3 +242,46 @@ The attacker rule is implemented too: the bot does not clear an attacker ten or 
 that no objective or kill target names (`outclassed?/2`); its own attacks still land. Option 2 (whether
 a Dominion player should fight an Exile giver) is still open. The re-engage after a displacement
 (section 5) is not implemented: the cause is not yet on record, so it stays an option.
+
+## 7. Quest 5853 (The Calmwater Ritual, drill 20261105T151429-f28fd9d7 d01, Dominion engineer)
+
+**The objective.** 8895 is TalkToTargetGroup (type 18), `data` 2787, `count` 3, text "Give the $(vitem=28)
+to the $m(creature=34846) in Calmwater Commune" (marker WorldLocation2 19605, world 51, zone 1314, radius 25).
+
+**Answers.**
+* **Three distinct targets?** No. TargetGroup 2787 (type 9) lists one creature: 25575 "Auroria Graveyard -
+  Wheel Barrow" (an object). The text names 34846 "Calmwater Lightningchanter - Whitevale T4 - Flavor",
+  which the group does not list. A talk credit needs a group member (`interacted/4`), so only 25575 can
+  count, once. *Class: data* (the group and the text disagree; the group's only member is a wheel barrow).
+  *Design* decides which is the recipient.
+* **Spawns.** 25575 has five captured spawns, all in world 22 (Auroria). In world 51 the generator placed one
+  designed unit at the marker (`designed_spawns.json`, `role` talk, `respawn_time_ms` 0). 34846 has no captured
+  and no designed spawn. *Class: data.* The cause in the generator is a rule, not an accident:
+  `count = 1 if role == 'talk'` and `respawn = 0 if role == 'talk'` (`tools/designed_spawns/generate.py`, lines
+  625 to 628 and 826 to 828). A talk objective gets one unit that is used up by the first talk. So the bot's
+  "no unused [25575] (1 used)" is correct, and waiting would not help: the unit does not come back.
+* **Is the item consumed?** The server credits the talk on the interaction and does not check or take the
+  virtual item 28 (a virtual item is not in the bags; `interacted/4` has no item rule). The bot does not
+  present the item; it clicks the unit. Nothing shows the item being needed, so the question is open. *Class:
+  design.*
+* **The 26095 kill.** The per-mille kill is not 5853's. Objective 8856 (KillCreature, type 2, data 26095,
+  count 3, dynamic) belongs to quest 5884 (level 28), which this drill never accepted. Its credit works: three
+  kills give 333, 666 and 1000 (`test/quest/quest_5853_kill_credit_test.exs`, 2 tests). The "0/1000" in the
+  class run is therefore 5884's objective recorded against 5853. *Class: bookkeeping (the class run's report),
+  not the server or the bot.* Check the class run's accepted list.
+* **The bot.** The three attempts were all made on the one unit. Nothing else in the world is a recipient, so
+  the bot has no other target to choose. *Class: none of the bot's, given the data.*
+
+**Options for 8895.**
+1. **Data correction.** Add 34846 to 2787 through a small override of the client target group (no mechanism
+   exists today: client tables are read as extracted, `BezgelorData.Store`). Place three designed talk units of
+   34846 on the marker ring at 19605, each with `respawn_time_ms` 0 and a `basis` naming the objective. Our lean:
+   it matches the text, which is the designer's own words.
+2. **Generator rule.** Let a talk objective with a `count` above one get one designed unit per count (on the
+   marker ring), for the creature its text names, and stop reading the group as the only recipient. Wider:
+   every talk objective whose group is short of its count changes.
+3. **Leave it as a client data question.** Record 2787 as a client table mismatch for the extractor's review,
+   and mark 5853 as not completable in drills until the table (or a newer patch) lists three recipients.
+
+**Drills to rerun.** None until the owner picks an option. The 5884 per-mille kill is creditable; its own
+drill would show whether 5884 is completable (it needs 26095 spawns, which the d01 drill saw).
