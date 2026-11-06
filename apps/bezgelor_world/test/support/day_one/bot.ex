@@ -2619,6 +2619,15 @@ defmodule BezgelorWorld.DayOne.Bot do
         s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, reported))
         {s, _} = pump(s, 800)
         %{s | world_zone: reported}
+
+      # The zone lies in another world of the run (Southern Wilderrun 1405 of world 22, drill
+      # 20261106T025739-a6ba1af1: the objective's marker in Thayd is at the spaceport, and the zone is
+      # reached by the ship; the bot's cross-world travel stands in for it, as for any other world).
+      {:elsewhere, world, pos, reported} ->
+        s = travel(s, world, pos)
+        s = send_msg(s, :client_zone_change, Wire.zone_change(s.world_zone || 0, reported))
+        {s, _} = pump(s, 800)
+        %{s | world_zone: reported}
     end
   end
 
@@ -3057,16 +3066,38 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp zone_place(s, quest, objective, _index, zone_id) do
     case Knowledge.place_in_zone(s.world, zone_id, objective) do
       nil ->
-        own = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
+        case elsewhere_zone_place(s.config |> Map.get(:worlds, []), s.world, fn w ->
+               Knowledge.place_in_zone(w, zone_id, objective)
+             end) do
+          {w, pos, reported} ->
+            {:elsewhere, w, pos, reported}
 
-        case own ++ List.wrap(sibling_marker(s, quest)) do
-          [p | _] -> {p, zone_id}
-          [] -> nil
+          nil ->
+            own = for {w, p} <- Knowledge.locations(objective), w == s.world, do: p
+
+            case own ++ List.wrap(sibling_marker(s, quest)) do
+              [p | _] -> {p, zone_id}
+              [] -> nil
+            end
         end
 
       found ->
         found
     end
+  end
+
+  @doc false
+  # The first world of the run other than `current` where the zone has a place (`place_fun.(world)`, the
+  # `Knowledge.place_in_zone/3` answer: `{position, zone}` or nil): `{world, position, zone}`, or nil.
+  def elsewhere_zone_place(worlds, current, place_fun) do
+    Enum.find_value(worlds, fn w ->
+      if w != current do
+        case place_fun.(w) do
+          {pos, zone} -> {w, pos, zone}
+          _ -> nil
+        end
+      end
+    end)
   end
 
   defp spell_base(spell4_id) do
