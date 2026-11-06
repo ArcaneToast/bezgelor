@@ -6690,7 +6690,8 @@ defmodule BezgelorWorld.DayOne.Bot do
           )
 
         s = scanbot_out(s)
-        deadline = PathInterleave.cap(now_ms() + objective_budget(s), s.slice_until_ms)
+        budget = scan_budget_ms(objective_budget(s), plan.scans, length(plan.targets))
+        deadline = PathInterleave.cap(now_ms() + budget, s.slice_until_ms)
         scan_loop(s, m, plan.targets, deadline, %{}, %{})
     end
   end
@@ -6704,6 +6705,19 @@ defmodule BezgelorWorld.DayOne.Bot do
       {s, nil} -> note(s, "scanbot: the server sent no state for the request (already out, or not a Scientist)")
       {s, _} -> s
     end
+  end
+
+  # A scan attempt takes about 30 s (the scanbot's scan and its cooldown, the walk to the unit). The budget
+  # of a scan mission is the objective budget, or one attempt per scan still needed and per candidate
+  # creature's misses, whichever is longer, capped: 1033 stopped at 4 of 5 scans and 1103 with 12 candidates
+  # untried, both at the objective budget (drill 20261106, Dominion lane).
+  @scan_attempt_ms 40_000
+  @scan_budget_cap_ms 600_000
+
+  @doc false
+  def scan_budget_ms(base_ms, scans, candidates) do
+    attempts = scans + 3 * candidates
+    min(max(base_ms, attempts * @scan_attempt_ms), @scan_budget_cap_ms)
   end
 
   # A creature whose scans gave no credit this many times is not a target of the mission (the derived
