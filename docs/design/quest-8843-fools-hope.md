@@ -50,3 +50,11 @@ complete: a marker in a child zone of 1405, and a ship in the same world. The ga
 8843 (exile warrior, overkill, start world 51) on this branch. Expect the bot to travel to world 22 (GM teleport),
 and the zone report 1405 to be taken and the objective to complete. If the report is ignored in world 22, the server's
 zone map does not put 1403 or 1492 inside 1405: that is a data question for the zone map.
+
+## Second pass (drill 20261106T043925-f3af803a still failed)
+
+The drill started in Thayd, so its run's worlds were [51, 426] and the first fix never looked in world 22. The
+worlds a zone is in now come from the data: `Knowledge.zone_worlds/1` lists every world with a marker in the zone
+or in a zone inside it (for 1405: world 22, through 1403 and 1492). `zone_place` uses that list, not the run's
+worlds. Tests: `test/bezgelor_world/day_one/zone_worlds_test.exs` (3 tests). If the next drill still fails, the
+cause is in the server or the zone map (see "What the server does" above), not the bot's search.

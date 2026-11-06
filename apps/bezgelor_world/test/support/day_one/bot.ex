@@ -3066,7 +3066,7 @@ defmodule BezgelorWorld.DayOne.Bot do
   defp zone_place(s, quest, objective, _index, zone_id) do
     case Knowledge.place_in_zone(s.world, zone_id, objective) do
       nil ->
-        case elsewhere_zone_place(s.config |> Map.get(:worlds, []), s.world, fn w ->
+        case elsewhere_zone_place(Knowledge.zone_worlds(zone_id), s.world, fn w ->
                Knowledge.place_in_zone(w, zone_id, objective)
              end) do
           {w, pos, reported} ->

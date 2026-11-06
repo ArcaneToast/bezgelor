@@ -952,6 +952,24 @@ defmodule BezgelorWorld.DayOne.Knowledge do
     end)
   end
 
+  @doc """
+  The worlds that hold a marker of WorldZone `zone_id` or of a zone inside it, from the data (not the worlds
+  the run has visited): Southern Wilderrun 1405 is in world 22 through its child zones 1403 and 1492, so a run
+  that starts in Thayd (world 51) still finds it there. Sorted; cached.
+  """
+  def zone_worlds(zone_id) do
+    cached({:zone_worlds, zone_id}, fn ->
+      zones =
+        for %{id: id} <- Store.list(:zones), id == zone_id or within_zone?(id, zone_id), do: id
+
+      zones
+      |> Enum.flat_map(&Store.get_world_locations_for_zone/1)
+      |> Enum.map(& &1.worldId)
+      |> Enum.uniq()
+      |> Enum.sort()
+    end)
+  end
+
   @doc "Is WorldZone `zone` the zone `ancestor` or inside it (parentZoneId chain)?"
   def within_zone?(zone, ancestor), do: within_zone?(zone, ancestor, 0)
 
