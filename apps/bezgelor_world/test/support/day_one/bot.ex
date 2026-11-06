@@ -1751,25 +1751,30 @@ defmodule BezgelorWorld.DayOne.Bot do
         MapSet.member?(s.given_up, {quest.id, i})
     end)
     |> Enum.all?(fn {o, i} ->
-      quiet_plan?(o) or waits_on_active_quest?(info, quest.objectives, i, log)
+      quiet_plan?(o) or waits_on_predecessor?(s, info, quest.objectives, i, log)
     end)
   end
 
   # An objective that waits on a sub-quest (a CompleteQuest objective of an earlier index) which is accepted.
-  defp waits_on_active_quest?(info, progress, index, log) do
+  defp waits_on_predecessor?(s, info, progress, index, log) do
     case Knowledge.waits_on(info, progress, index) do
-      {_wait_index, waited} -> waiting_on_active_quest?(waited, quest_state(log, waited.data))
+      {_wait_index, waited} -> waiting_on_predecessor?(s, waited, quest_state(log, waited.data))
       nil -> false
     end
   end
 
-  # Whether an objective `waited` (an earlier one the bot waits on) is a CompleteQuest whose quest is
-  # accepted (`state`, a QuestLog state): the sequential objective behind it is not attempted until it is done.
+  # Whether the sequential objective behind `waited` must wait: `waited` is a CompleteQuest whose quest is not
+  # yet Completed, and that quest is either accepted, or not taken yet but one the drill plays (its `only`
+  # list). A sub-quest that is neither is not waited for, so its objective is attempted as before.
+  # The objective is not attempted until the sub-quest is done, and then the attempts are all left.
   @doc false
-  def waiting_on_active_quest?(%{type: 24, data: quest_id}, state) when is_integer(quest_id) and quest_id > 0,
-    do: state == @accepted
+  def waiting_on_predecessor?(s, %{type: 24, data: quest_id}, state)
+      when is_integer(quest_id) and quest_id > 0 do
+    state != @completed and
+      (state == @accepted or (state == nil and quest_id in (Map.get(s.config, :only_quests) || [])))
+  end
 
-  def waiting_on_active_quest?(_waited, _state), do: false
+  def waiting_on_predecessor?(_s, _waited, _state), do: false
 
   defp portal_too_high?(s, quest_id) do
     case Knowledge.support_room(quest_id) do
@@ -2263,7 +2268,7 @@ defmodule BezgelorWorld.DayOne.Bot do
             cond do
               # A CompleteQuest the sub-quest of which is accepted: the objective is not attempted until
               # that quest is done (the attempts of a talk behind it were burned in drill 20261105T221050).
-              waiting_on_active_quest?(waited, quest_state(log, waited.data)) ->
+              waiting_on_predecessor?(s, waited, quest_state(log, waited.data)) ->
                 note(s, "quest #{quest.id} #{inspect(title)}: objective ##{index} #{objective.id} waits on quest #{waited.data}; not attempted yet")
 
               quiet_plan?(waited) ->

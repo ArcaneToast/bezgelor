@@ -96,3 +96,27 @@ stuck at 487 s, after its three attempts, which all ran before 4954 and 4955 wer
 **Drill to rerun.** 4759 (exile warrior, overkill, 60 min) with the new planner, which gives `only` =
 `[4944, 4947, 4967, 4954, 4759, 4955, 4761]`: the chain, the drilled quest, then its followers. Expect 6575 to credit after 4955 is done,
 then 4761 to be accepted from 19654, then 7019 and the quest's completion.
+
+## 4. Quest 4759, third drill (20261105T234005-7a61a724): the talk waited too late
+
+**Evidence.** 4944, 4947 and 4967 done by 326 s; 4759 accepted at 327 s. The talk 6575 was recorded
+`objective_stuck` at 478 s, after its three attempts. 4954 was accepted at 491 s and completed at 499 s; 4955
+accepted at 513 s and completed at 551 s. The talk was never tried again, the run ended `stopped` at 3412 s, and
+4761 was never offered.
+
+**Cause.** The wait rule of section 3 covered only a predecessor already accepted. In this run the talk was tried
+before 4954 and 4955 were accepted, so the rule did not fire, and the attempts were spent. Once a quest's
+stuck objective is given up, nothing returns to it.
+
+**Fix (branch `fix-drills-4759-c`).** `waiting_on_predecessor?/3`: a sequential objective waits while its
+CompleteQuest predecessor is not Completed, when that quest is accepted, or not yet taken but in the drill's
+`only` list (the drill plays it). A predecessor that is neither is not waited for, so the old attempts stay for
+it. The wait comes before any attempt, so no attempt is spent while the predecessor is open; a talk that waits
+is therefore never given up, and it is tried again as soon as the predecessor completes.
+Tests: `test/bezgelor_world/day_one/sequential_wait_test.exs` (6 tests).
+
+**Remaining, if the next drill still fails.** Not yet known: whether the bot takes 4954 and 4955 at once when they
+are offered, and whether 4761 is offered from 19654 once the talk is done (its prerequisite 6256 reads 4759's
+objective 2, which the talk sets). If the talk is not credited after 4955 completes, the cause is the server's
+interaction credit for a corpse that is only visible after 4967 (visibility prerequisite 6325), and that would be a
+server question to write up, not a further bot change.
