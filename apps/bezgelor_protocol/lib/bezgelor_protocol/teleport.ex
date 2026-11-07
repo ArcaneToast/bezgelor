@@ -206,9 +206,15 @@ defmodule BezgelorProtocol.Teleport do
 
   # -- the teleport ---------------------------------------------------------------
 
+  defp target_zone_key(%{world_id: world_id, instance_id: instance_id})
+       when is_integer(world_id) and is_integer(instance_id),
+       do: {world_id, instance_id}
+
+  defp target_zone_key(_location), do: nil
+
   defp do_teleport(state, location) do
     session = state.session_data
-    {state, entity, cooldowns} = leave_map(state)
+    {state, entity, cooldowns} = leave_map(state, target_zone_key(location))
 
     # Where the player is leaving from: its return location when it enters an
     # instance from the open world (BezgelorWorld.Instances).
@@ -424,7 +430,7 @@ defmodule BezgelorProtocol.Teleport do
   # The player leaves its zone instance (the other players are told it's gone)
   # and stops viewing creatures. The world keys are dropped so movement and
   # casts sent while the client loads go nowhere (NexusForever: no control).
-  defp leave_map(state) do
+  defp leave_map(state, target_key) do
     session = state.session_data
     guid = session[:entity_guid]
     world_id = session[:world_id]
@@ -438,8 +444,12 @@ defmodule BezgelorProtocol.Teleport do
         _ -> {session[:entity], %{}}
       end
 
-    # An instanced world's occupancy (unload timer, group checks).
-    BezgelorWorld.Instances.left(session[:zone_key], session[:character_id], :teleport)
+    # An instanced world's occupancy (unload timer, group checks). Not when the destination is the instance the
+    # player is in already: the place the destination reserved would be cleared with it, and the player would
+    # come in as nobody's (a log in back into a run, then `!instance enter`).
+    unless target_key != nil and session[:zone_key] == target_key do
+      BezgelorWorld.Instances.left(session[:zone_key], session[:character_id], :teleport)
+    end
 
     CreatureView.clear(session)
 

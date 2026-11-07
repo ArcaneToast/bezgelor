@@ -142,10 +142,16 @@ defmodule BezgelorWorld.Instances do
         {:ok, Map.merge(location, %{instance_id: @open_world, instance: nil})}
 
       # A teleport within the instance the player is in (a spell, a GM
-      # moving them): the same instance.
+      # moving them): the same instance. An entrance asked for by the player (`!instance enter` again after
+      # a log in back into the run) is resolved to that instance's start, not left unresolved, which was
+      # refused with instance_invalid_destination and no move.
       session[:world_id] == world_id and (session[:instance_id] || 1) != @open_world and
           not Map.has_key?(opts, :instance_id) ->
-        {:ok, Map.merge(location, %{instance_id: session[:instance_id], instance: session[:instance_settings]})}
+        if location[:position] == :entrance do
+          enter(session, location, Map.put(opts, :instance_id, session[:instance_id]))
+        else
+          {:ok, Map.merge(location, %{instance_id: session[:instance_id], instance: session[:instance_settings]})}
+        end
 
       true ->
         enter(session, location, opts)
