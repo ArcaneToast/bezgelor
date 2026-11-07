@@ -63,3 +63,63 @@ Simulated or missing:
 ## Not covered by this chunk
 
 The class abilities and AMPs of levels 15 to 20 are separate chunks of the milestone and were not examined here.
+
+## Coverage pass (2026-11-06, branch `instances-15-20-gaps`)
+
+Over the wire, `e2e/instances_15_20_session_test.exs` (10 tests). The fixes it found are listed at the end.
+
+### Closed by this pass
+
+| Gap in the lists above | What now covers it |
+|---|---|
+| Walking into the Stormtalon In portal (creature 23700, Galeras, InstancePortal 13, 17 to 20, type 0) | a level 17 clicks the door, answers the game mode dialog, and arrives in world 382 |
+| The level 17 gate on that portal | a level 16 is refused with the wrong-level error; no dialog; no instance created |
+| The finder gate for map 10 (level 20) | a level 19 queued as a dungeon (type 1) gets the finder's level result; nothing queued |
+| Infestation by portal, Exile door in Galeras (creature 22988, InstancePortal 7, 17 to 24, no dialog) | a level 17 arrives in world 1232; a level 16 is refused |
+| Infestation by portal, Dominion door in world 22 (creature 36831, InstancePortal 31, 17 to 24) | a level 17 Dominion character arrives in world 1232 |
+| The expedition finder's level gate (map 74, 19 and up) | a level 18 gets the level result; a level 19 queues (the join, not a refusal) |
+| A wipe of Stormtalon's Lair (by command) | five level 20 characters are all killed (`!death kill`), revived (`!death revive`), and leave by `!instance leave`; afterwards no occupant, no queue entry and no lockout |
+| A member who drops the connection mid-run | the place is gone from the run at once (no ghost); on login it is back in the run; `!instance enter` again stays in the run (fixed, below); all five leave cleanly |
+
+### Reward packets (what the server sends, and what is asserted)
+
+The by-command clear of Stormtalon's Lair (`stormtalons_lair_session_test.exs`, "... enter ... by command and clear it")
+asserts ServerPublicEventEnd for every member, ServerExperienceGained (ExpReason PublicEvent) for every member, and a
+medal for each of the five. Over the wire, the leader's inbox over the whole run also holds ServerItemAdd, ServerLootNotify
+and ServerCombatReward (seen in a run of 2026-11-06; the counts are of the whole run, so they include the fights, and
+the reward alone was not isolated). **Not asserted:** which items or credits a boss grants, and whether the final boss's
+loot arrives. Pinning them needs a fixed loot seed or a per-boss loot table check; left uncovered (owner choice, below).
+
+### Still uncovered
+
+* The finder path of the wipe: a group that queued, entered, wiped and left by the finder (MatchFinished, no match left
+  open). The by-command wipe has no matching state, so the "no stuck match" check of the finder is not done here.
+* A member who logs out mid-run **by the finder** (the finder's state after the drop). Only the by-command drop is covered.
+* Infestation's wipe and its leave (only the Stormtalon wipe is over the wire).
+* The Stormtalon fights and the boss mechanics (unchanged: GM damage, see above).
+
+### Owner choices (not changed; written here)
+
+1. **The portal's maximum level is not enforced.** `Rules.level_ok?/2` checks only the minimum: InstancePortal 13 (17 to 20)
+   admits a level 25 character, and so do the Infestation doors (17 to 24). Retail's intent for "levels 17 to 20" is
+   not in the data. Options: (a) keep admitting any level at or above the minimum (current); (b) refuse above the
+   maximum with the wrong-level error; (c) admit above, but scale the instance to the portal's range (the instance's
+   normal creature level is already 20). Our lean: (c), since refusing a level 25 at a level 20 dungeon's door is a
+   retail-unlike wall, and the scaling is what the instance data already says.
+2. **Infestation admits 17 and up by its doors, but the expedition finder needs 19.** A level 17 or 18 enters Infestation
+   by walking through a door (portal 7 or 31) that the finder would refuse. Options: (a) raise both doors to 19 (the
+   portal rows are the client's; this is a data change); (b) keep the doors at 17 and treat the finder's 19 as the
+   queue's rule only (current); (c) refuse the door below 19 in the server's entry check. Our lean: (b), since the
+   expedition's own "19 and up" is in the matching data and the door is the older rule. Owner to confirm.
+3. **Rewards.** Whether a dungeon's reward packets should be asserted item by item (needs a loot seed) is a test-depth
+   choice, not a server fix.
+
+### Server fixes found by this pass (each with its test first)
+
+* **`!instance enter <world>` by a character who is already in that instance was refused** (`instance_invalid_destination`,
+  no move). The same-instance branch of `Instances.destination/2` kept the entrance position unresolved. Fix: resolve the
+  entrance to the instance's start (`enter/3` with the current instance id). Test: the re-entry step of the ghost test.
+* **Re-entering the same instance cleared the place it had just reserved.** `Teleport.teleport_to/2` tells the instance
+  manager to leave the zone the player is in; when the destination is that same instance, the leave cleared the
+  reservation the destination had made, and the player came in as nobody's. Fix: `leave_map/2` skips the leave when the
+  target key is the session's zone key. Test: the same ghost test.
