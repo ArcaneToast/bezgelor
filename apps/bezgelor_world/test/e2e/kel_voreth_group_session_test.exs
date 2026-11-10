@@ -146,9 +146,11 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
       state_of(zone, trogun_guid, "Trogun").phase >= 2 || (Process.sleep(100) && nil)
     end) || flunk("Trogun's opening did not end")
 
+    {levels, gold} = GroupRun.levels_and_gold(zone, Process.get(:kv_players))
+    final = %{guid: trogun_guid, level: tr.entity.level, levels: levels, gold: gold}
     leader = damage(leader, trogun_guid, 100)
 
-    [leader | members]
+    {[leader | members], final}
   end
 
   defp alive(zone, id), do: GroupRun.alive(zone, id)
@@ -165,18 +167,32 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
 
   defp run(ctx, enter) do
     Process.put(:kv_ids, Enum.map(ctx.players, & &1.character.id))
+    Process.put(:kv_players, ctx.players)
     {leader, members} = GroupRun.logged_in_group(ctx.port, ctx.players)
     clients = enter.([leader | members])
     zone = GroupRun.instance_zone(@world, ctx.players, @event)
-    clients = clear(zone, clients)
-    {zone, clients}
+    {clients, final} = clear(zone, clients)
+    {zone, clients, final}
   end
 
   test "five clients group up, enter the Ruins of Kel Voreth by command and clear it", ctx do
-    {zone, clients} = run(ctx, &GroupRun.enter_by_command(&1, @world))
+    # A fixed loot seed (test builds only) and the live quest store: Trogun's drops, the rolls and the event's gear are the
+    # same in every run, and the event's credits are written where the loot's are.
+    GroupRun.loot_seed!(20_261_111)
+    GroupRun.db_store!()
+    {zone, clients, final} = run(ctx, &GroupRun.enter_by_command(&1, @world))
     clients = GroupRun.assert_paid(zone, @event, clients, ctx.players)
 
     assert_silver(zone)
+
+    # The rewards: the event's credits and gear for the silver medal, then Trogun's own loot, rolled for and taken.
+    medals = GroupRun.public_event(zone, @event).medals
+
+    {clients, paid} =
+      GroupRun.assert_event_reward(clients, ctx.players, @event, medals, final.levels, final.gold)
+
+    {clients, _loot} =
+      GroupRun.take_boss_loot(clients, ctx.players, final.guid, @trogun, final.level, paid)
 
     {:ok, s} =
       Instance.scripts(
@@ -192,7 +208,7 @@ defmodule BezgelorWorld.E2E.KelVorethGroupSessionTest do
 
   test "a group of five of mixed classes queues for the Ruins of Kel Voreth as a party, is matched into it and clears it",
        ctx do
-    {zone, clients} =
+    {zone, clients, _final} =
       run(ctx, fn clients ->
         GroupRun.enter_by_finder(clients, ctx.players, 1, @map, @world)
       end)

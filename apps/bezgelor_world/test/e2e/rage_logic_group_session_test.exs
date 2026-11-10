@@ -31,6 +31,7 @@ defmodule BezgelorWorld.E2E.RageLogicGroupSessionTest do
   @map 75
   @lobby 213
   @event 214
+  @axiom 32_326
 
   setup_all do
     {:ok, _} =
@@ -93,6 +94,13 @@ defmodule BezgelorWorld.E2E.RageLogicGroupSessionTest do
       end
 
     until(fn -> GroupRun.public_event(zone, @event).members == 5 end, "the five in event #{@event}")
+
+    # The move into the same instance gives each its normal health back (the zone loads it again); raised once more, as
+    # `GroupRun.instance_zone/3` did, so the Ragebots' swings cannot kill a member who must then stand in the factory
+    # door's trigger volume (objective 786 counts the members inside; a dead one left it unfinished now and then).
+    for p <- Process.get(:rage_players),
+        do: :ok = Instance.update_entity(zone, BezgelorCore.EntityId.player(p.character.id), &%{&1 | health: 50_000_000, max_health: 50_000_000})
+
     clients
   end
 
@@ -147,18 +155,26 @@ defmodule BezgelorWorld.E2E.RageLogicGroupSessionTest do
     clients = gather(clients, 51_033)
     status(zone, @event, 5107, :succeeded)
 
-    # Axiom.
+    # Axiom: the five walk up to it (a kill's loot is for the party members within reach of the corpse), and the leader
+    # selects it and brings it down with the GM damage command.
     status(zone, @event, 791, :active)
-    kill_all(zone, killer, [32_326])
-    clients
+    [axiom] = GroupRun.wait_alive(zone, [@axiom])
+    {levels, gold} = GroupRun.levels_and_gold(zone, Process.get(:rage_players))
+    final = %{guid: axiom.entity.guid, level: axiom.entity.level, levels: levels, gold: gold}
+    {ax, ay, az} = axiom.entity.position
+    [leader | members] = Enum.map(clients, &move(&1, {ax + 4.0, ay, az}))
+    leader = GroupRun.damage(leader, axiom.entity.guid, 100)
+    {[leader | members], final}
   end
 
   defp run(ctx, enter) do
+    Process.put(:rage_players, ctx.players)
     {leader, members} = GroupRun.logged_in_group(ctx.port, ctx.players)
     clients = enter.([leader | members])
     zone = GroupRun.instance_zone(@world, ctx.players, @lobby)
     killer = BezgelorCore.EntityId.player(hd(ctx.players).character.id)
-    {zone, play(zone, clients, killer)}
+    {clients, final} = play(zone, clients, killer)
+    {zone, clients, final}
   end
 
   defp assert_gold(zone) do
@@ -168,7 +184,7 @@ defmodule BezgelorWorld.E2E.RageLogicGroupSessionTest do
 
   test "a group of five of mixed classes queues for Rage Logic as a party, is matched into it and plays it to Axiom",
        ctx do
-    {zone, clients} = run(ctx, &GroupRun.enter_by_finder(&1, ctx.players, 8, @map, @world))
+    {zone, clients, _final} = run(ctx, &GroupRun.enter_by_finder(&1, ctx.players, 8, @map, @world))
     clients = GroupRun.assert_paid(zone, @event, clients, ctx.players, finder: true)
     assert_gold(zone)
 
@@ -177,9 +193,18 @@ defmodule BezgelorWorld.E2E.RageLogicGroupSessionTest do
   end
 
   test "five clients group up, enter Rage Logic by command and play it to Axiom", ctx do
-    {zone, clients} = run(ctx, &GroupRun.enter_by_command(&1, @world))
+    # A fixed loot seed (test builds only) and the live quest store: Axiom's drops, the rolls and the event's gear are the
+    # same in every run, and the event's credits are written where the loot's are.
+    GroupRun.loot_seed!(20_261_112)
+    GroupRun.db_store!()
+    {zone, clients, final} = run(ctx, &GroupRun.enter_by_command(&1, @world))
     clients = GroupRun.assert_paid(zone, @event, clients, ctx.players)
     assert_gold(zone)
+
+    # The rewards: the event's credits and gear for the gold medal, then Axiom's own loot, rolled for and taken.
+    medals = GroupRun.public_event(zone, @event).medals
+    {clients, paid} = GroupRun.assert_event_reward(clients, ctx.players, @event, medals, final.levels, final.gold)
+    {clients, _loot} = GroupRun.take_boss_loot(clients, ctx.players, final.guid, @axiom, final.level, paid)
 
     clients = GroupRun.leave_by_command(clients)
     Enum.each(clients, &TestClient.close/1)

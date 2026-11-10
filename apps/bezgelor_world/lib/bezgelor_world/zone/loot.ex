@@ -71,7 +71,7 @@ defmodule BezgelorWorld.Zone.Loot do
   }
 
   alias BezgelorWorld.Group.Manager, as: Groups
-  alias BezgelorWorld.Loot.{Config, DropLog, Profile, Roller, Rules}
+  alias BezgelorWorld.Loot.{Config, DropLog, Profile, Roller, Rules, Seed}
   alias BezgelorWorld.Zone.Creatures
 
   require Logger
@@ -281,7 +281,8 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp drop_for_party(state, party, profile, creature, config) do
     classes = for g <- party.members, c = char_field(state, g, :class), do: c
-    drops = Roller.roll(profile, config: config, classes: classes)
+    # (the process's own generator, unless a test build has fixed the loot seed: BezgelorWorld.Loot.Seed)
+    drops = Roller.roll(profile, config: config, classes: classes, rand: Seed.rand({:kill, creature.creature_id}))
     place_drops(state, party, drops, creature, config, profile)
   end
 
@@ -585,7 +586,8 @@ defmodule BezgelorWorld.Zone.Loot do
     with {:ok, entry} <- fetch(state, loot_id),
          true <- guid in entry.members || {:error, :not_in_party},
          need_ok = need_allowed?(state, guid, entry),
-         {:ok, entry, taken} <- Rules.choose(entry, guid, action, need_ok, &:rand.uniform/0) do
+         rand = Seed.rand({:roll, entry.creature_id, entry.drop.item_id, Enum.find_index(entry.members, &(&1 == guid))}),
+         {:ok, entry, taken} <- Rules.choose(entry, guid, action, need_ok, rand) do
       state = put_drop(state, entry)
       broadcast(state, entry.members, %ServerLootRoll{
         loot_unit_id: entry.id,
@@ -881,7 +883,7 @@ defmodule BezgelorWorld.Zone.Loot do
   # ---------------------------------------------------------------------------
 
   defp resolve_roll(state, entry) do
-    {winner, rolls} = Rules.decide(entry, &:rand.uniform/0)
+    {winner, rolls} = Rules.decide(entry, Seed.rand({:decide, entry.creature_id, entry.drop.item_id}))
 
     encoded = fn {guid, action, value} ->
       v = if action == :pass, do: 0, else: ServerLootWinner.roll_value(action, value)

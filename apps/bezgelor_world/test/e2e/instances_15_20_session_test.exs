@@ -24,6 +24,7 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
 
   alias BezgelorProtocol.{PacketWriter, TcpListener}
   alias BezgelorWorld.{GroupRun, Instances, TestClient}
+  alias BezgelorWorld.Matching.{Core, Manager}
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 400_000
@@ -225,16 +226,61 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
     end
   end
 
-  # The five of a run, by command, in Stormtalon's Lair (382): their instance and its key.
-  defp instance_of(players) do
+  # The five of a run in `world` (Stormtalon's Lair, 382, by default): their instance and its key.
+  defp instance_of(players, world \\ 382) do
     ids = for p <- players, do: p.character.id
 
     keys =
       for id <- ids,
           do: Enum.find_value(Instances.list(), &(Map.has_key?(&1.occupants, id) && &1.key))
 
-    assert [{382, instance_id}] = Enum.uniq(keys)
-    {382, instance_id}
+    assert [{^world, instance_id}] = Enum.uniq(keys)
+    {world, instance_id}
+  end
+
+  # All five die (`!death kill`) and are revived (`!death revive`) inside the run.
+  defp wipe(zone, clients, players) do
+    guids = for p <- players, do: BezgelorCore.EntityId.player(p.character.id)
+    clients = for c <- clients, do: GroupRun.chat(c, "!death kill")
+    for g <- guids, do: GroupRun.until(fn -> dead?(zone, g) end, "a player down")
+    clients = for c <- clients, do: GroupRun.chat(c, "!death revive")
+    for g <- guids, do: GroupRun.until(fn -> not dead?(zone, g) end, "a player up again")
+    clients
+  end
+
+  defp match_of(cid), do: Core.match_of(Manager.state(), cid)
+
+  # Every one of the five presses the finder's Leave button: MatchLeft, and back to the open world (426) it queued from.
+  defp leave_all_by_finder(clients) do
+    for {c, i} <- Enum.with_index(clients, 1) do
+      c = TestClient.send_packet(c, :client_matching_match_leave, <<>>)
+      {c, _} = TestClient.expect(c, :server_matching_match_left, 15_000)
+      {c, world} = GroupRun.change_world(c)
+
+      assert world == 426,
+             "member #{i} goes back to the open world it queued from (426), not #{world}"
+
+      GroupRun.loaded(c)
+    end
+  end
+
+  # Nothing of the run is left for the five: no place in an instance, no lockout, no queue entry, no match (and so no match
+  # left open for the instance).
+  defp assert_nothing_left(players, zone) do
+    Manager.sync()
+    occupied = for i <- Instances.list(), do: Map.keys(i.occupants)
+
+    for p <- players do
+      refute Enum.any?(occupied, &(p.character.id in &1)),
+             "#{p.character.name} still has a place in a run"
+
+      assert BezgelorDb.Instances.lockouts(p.character.id) == []
+      assert Core.queued_types(Manager.state(), p.character.id) == []
+      assert match_of(p.character.id) == nil, "#{p.character.name} is still in a match"
+    end
+
+    refute Enum.any?(Map.values(Manager.state().matches), &(&1.instance == zone)),
+           "a match is left open for the run"
   end
 
   defp dead?(zone, guid) do
@@ -314,6 +360,182 @@ defmodule BezgelorWorld.E2E.Instances1520SessionTest do
              end)
 
       clients = GroupRun.leave_by_command([l | others] ++ [back])
+      Enum.each(clients, &TestClient.close/1)
+    end
+  end
+
+  describe "Stormtalon's Lair by the group finder: a wipe, a logout, a member who leaves and comes back" do
+    test "five matched into the Lair all die, are revived and leave by the Leave button: the match closes, nothing is left",
+         ctx do
+      players = GroupRun.players("Fwipe", 20)
+      {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+
+      clients =
+        GroupRun.enter_by_finder(
+          [leader | members],
+          players,
+          @stormtalon_type,
+          @stormtalon_map,
+          382
+        )
+
+      zone = instance_of(players)
+      [p1 | _] = players
+      assert %{status: :in_progress, instance: ^zone} = match_of(p1.character.id)
+
+      clients = wipe(zone, clients, players)
+
+      # A wipe does not end a dungeon run: the match is still in progress, the five still its members, inside.
+      match = match_of(p1.character.id)
+      assert %{status: :in_progress} = match
+      assert map_size(match.members) == 5
+      assert Enum.all?(Map.values(match.members), & &1.in_instance)
+
+      clients = leave_all_by_finder(clients)
+      assert_nothing_left(players, zone)
+      Enum.each(clients, &TestClient.close/1)
+    end
+
+    test "a member matched into the Lair drops the connection: its place in the match is kept, and on login it is back in the run",
+         ctx do
+      players = GroupRun.players("Fghost", 20)
+      {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+
+      [l | rest] =
+        GroupRun.enter_by_finder(
+          [leader | members],
+          players,
+          @stormtalon_type,
+          @stormtalon_map,
+          382
+        )
+
+      zone = instance_of(players)
+      [_, p1 | _] = players
+      [m1 | others] = rest
+      TestClient.close(m1)
+
+      GroupRun.until(
+        fn -> not Enum.any?(Instances.list(), &Map.has_key?(&1.occupants, p1.character.id)) end,
+        "the member's place in the instance is gone"
+      )
+
+      # The finder keeps the place for a relog: still a member of the match, not inside; the match goes on.
+      Manager.sync()
+      assert %{status: :in_progress, instance: ^zone} = match = match_of(p1.character.id)
+      assert %{in_instance: false} = match.members[p1.character.id]
+
+      # Back: the login puts it in the run again; the client is told its match (MatchJoined) and that it entered it
+      # (MatchEntered), and the finder counts it inside.
+      back = GroupRun.enter(ctx.port, p1, keep: true)
+
+      {back, <<joined::little-16>>} =
+        TestClient.expect(back, :server_matching_match_joined, 15_000)
+
+      assert Bitwise.band(joined, 0x3FFF) == @stormtalon_map
+      {back, _} = TestClient.expect(back, :server_matching_match_entered, 15_000)
+
+      assert Enum.any?(
+               Instances.list(),
+               &(&1.key == zone and Map.has_key?(&1.occupants, p1.character.id))
+             )
+
+      Manager.sync()
+      assert %{in_instance: true} = match_of(p1.character.id).members[p1.character.id]
+
+      # Where it goes when it leaves is still where it queued from (the open world, 426), not the run it logged back into.
+      assert %{world_id: 426} = BezgelorDb.Instances.get_return(p1.character.id)
+
+      # (the login's own ChangeWorld into the run is still in the kept inbox: dropped before the Leave button)
+      clients = leave_all_by_finder([l, TestClient.clear(back) | others])
+      assert_nothing_left(players, zone)
+      Enum.each(clients, &TestClient.close/1)
+    end
+
+    test "a member matched into the Lair leaves it by command (MatchExited) and comes back by the finder's transfer",
+         ctx do
+      players = GroupRun.players("Fback", 20)
+      {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+
+      [l, m1 | others] =
+        GroupRun.enter_by_finder(
+          [leader | members],
+          players,
+          @stormtalon_type,
+          @stormtalon_map,
+          382
+        )
+
+      zone = instance_of(players)
+      [_, p1 | _] = players
+
+      # Out by `!instance leave`: the client is told it exited the match's instance; a dungeon run can be re-entered, so
+      # the place in the match is kept.
+      m1 = GroupRun.chat(m1, "!instance leave")
+      {m1, 426} = GroupRun.change_world(m1)
+      m1 = GroupRun.loaded_keeping(m1)
+      {m1, _} = TestClient.expect(m1, :server_matching_match_exited, 15_000)
+      m1 = TestClient.clear(m1)
+      Manager.sync()
+      assert %{status: :in_progress, instance: ^zone} = match = match_of(p1.character.id)
+      assert %{in_instance: false} = match.members[p1.character.id]
+
+      # Back by the finder (ClientMatchingTransferIntoMatch): into the same instance, MatchEntered.
+      m1 = TestClient.send_packet(m1, :client_matching_transfer_into_match, <<>>)
+      {m1, 382} = GroupRun.change_world(m1)
+      {m1, _} = TestClient.expect(m1, :server_instance_settings)
+      m1 = GroupRun.loaded_keeping(m1)
+      {m1, _} = TestClient.expect(m1, :server_matching_match_entered, 15_000)
+      assert instance_of(players) == zone
+      Manager.sync()
+      assert %{in_instance: true} = match_of(p1.character.id).members[p1.character.id]
+
+      clients = leave_all_by_finder([l, m1 | others])
+      assert_nothing_left(players, zone)
+      Enum.each(clients, &TestClient.close/1)
+    end
+  end
+
+  describe "Infestation: a wipe and leaving" do
+    test "five matched into Infestation (map 74) all die, are revived and leave by the Leave button: nothing is left",
+         ctx do
+      players = GroupRun.players("Infwipe", 20)
+      {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+
+      clients =
+        GroupRun.enter_by_finder(
+          [leader | members],
+          players,
+          @expedition_type,
+          @expedition_map,
+          1232
+        )
+
+      zone = instance_of(players, 1232)
+      [p1 | _] = players
+      clients = wipe(zone, clients, players)
+
+      # The expedition goes on after a wipe: event 95 still active, the match in progress with the five inside.
+      assert %{status: :active} = GroupRun.public_event(zone, 95)
+      assert %{status: :in_progress} = match = match_of(p1.character.id)
+      assert Enum.all?(Map.values(match.members), & &1.in_instance)
+
+      clients = leave_all_by_finder(clients)
+      assert_nothing_left(players, zone)
+      Enum.each(clients, &TestClient.close/1)
+    end
+
+    test "five in Infestation by command all die, are revived and leave by `!instance leave`: nothing is left",
+         ctx do
+      players = GroupRun.players("Infleave", 20)
+      {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+      clients = GroupRun.enter_by_command([leader | members], 1232)
+      zone = instance_of(players, 1232)
+      clients = wipe(zone, clients, players)
+      assert %{status: :active} = GroupRun.public_event(zone, 95)
+
+      clients = GroupRun.leave_by_command(clients)
+      assert_nothing_left(players, zone)
       Enum.each(clients, &TestClient.close/1)
     end
   end

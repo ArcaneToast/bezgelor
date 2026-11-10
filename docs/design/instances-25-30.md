@@ -51,7 +51,9 @@ Completion: the end of 214 returns `{:match, :finish, :success}`; the end of 213
 (ServerPublicEventEnd) and paid (ServerExperienceGained), the medal is bronze for finishing, silver for at least half of the optionals,
 gold for all (designed, `PublicEvent.medal_tier/2`). No lockout (instance data: period none, reference).
 
-Rewards: experience through the public event, a medal per member. Loot, credits and gear are not asserted anywhere for this instance.
+Rewards: experience through the public event, a medal per member. Since 2026-11-10 the by-command run asserts the event's credits
+and gear and Axiom's loot (drops, rolls, winner, credits shares) under a test-only loot seed ([instances-15-20.md](instances-15-20.md),
+"Wire gaps pass").
 
 Status: **a five-character run from the finder (and from the door) to Axiom's death exists and passes.**
 
@@ -71,7 +73,9 @@ Not covered:
   the GM interface, as in the zone test. Axiom is killed, not fought; the Ragebots' and Axiom's abilities are not cast against clients.
 * The timer (4704, 25 minutes) is satisfied by a run of about 30 s, against a retail 25 to 35 minutes.
 * The veteran mode (map 82, level 50) and wipes, deaths and resurrection.
-* Loot, credits and the gear reward are not asserted.
+* Loot, credits and the gear reward: asserted since 2026-11-10 for Axiom and the event's reward in the by-command run (above); the
+  run now raises the five's health again after each move into the same instance (the move gives them their normal health back, and a
+  member the Ragebots killed left objective 786 unfinished now and then).
 * A member who is loading (a ChangeWorld into the same instance) when the event ends misses the end packet and the payment, as in Evil from
   the Ether; the run waits for all five to be members again before it advances the last objectives.
 

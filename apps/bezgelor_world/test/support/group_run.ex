@@ -5,16 +5,23 @@ defmodule BezgelorWorld.GroupRun do
   Medic, Esper, Stalker, Spellslinger), their logins over the wire, the group,
   the way in by command or by the group finder (party queue, role check, ready
   check, MatchJoined, ChangeWorld, MatchEntered), and the checks at the end
-  (event end, experience, medals, MatchFinished, no lockout).
+  (event end, experience, medals, MatchFinished, no lockout), and, under a
+  fixed loot seed, the rewards: the event's credits and gear, and a boss's
+  drops rolled for and taken over the wire (`loot_seed!/1`,
+  `assert_event_reward/6`, `take_boss_loot/6`).
 
   Every function takes and returns `TestClient`s; the tests keep to the
   pattern of `stormtalons_lair_session_test.exs` and `infestation_session_test.exs`.
   """
   import ExUnit.Assertions
 
+  alias BezgelorCore.EntityId
   alias BezgelorDb.{Accounts, Characters, Realms}
-  alias BezgelorProtocol.PacketWriter
-  alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorProtocol.{PacketReader, PacketWriter}
+  alias BezgelorProtocol.Packets.World.LootItem
+  alias BezgelorWorld.{Instances, SupplySatchel, TestClient}
+  alias BezgelorWorld.Loot.{Config, Profile, Roller, Rules, Seed}
+  alias BezgelorWorld.PublicEvent.Rewards
   alias BezgelorWorld.Zone.Instance
 
   @northern_wilds {4150.8, -724.1, -5382.8}
@@ -77,7 +84,11 @@ defmodule BezgelorWorld.GroupRun do
         do: player(prefix, n, class, level, faction_id)
       )
 
-  def enter(port, p) do
+  @doc """
+  Log `p` in and enter the world: the client, its inbox cleared. With `keep: true` the inbox keeps what came on the way in
+  (the finder's MatchJoined and MatchEntered for a character that logs back into its run).
+  """
+  def enter(port, p, opts \\ []) do
     client =
       port
       |> TestClient.connect()
@@ -93,7 +104,7 @@ defmodule BezgelorWorld.GroupRun do
 
     client = TestClient.send_packet(client, :client_character_select, select)
     {client, _} = TestClient.expect(client, :server_player_create, 60_000)
-    loaded(client)
+    if Keyword.get(opts, :keep, false), do: loaded_keeping(client), else: loaded(client)
   end
 
   def loaded(client), do: client |> loaded_keeping() |> TestClient.clear()
@@ -387,6 +398,383 @@ defmodule BezgelorWorld.GroupRun do
     else
       clients
     end
+  end
+
+  # -- loot and rewards -------------------------------------------------------------------------------------------------------------
+
+  @doc """
+  A fixed loot seed for this test (`BezgelorWorld.Loot.Seed`, test builds only), removed when the test ends: what a kill
+  drops, every need or greed value and the gear of a public event's reward are the same in every run.
+  """
+  def loot_seed!(seed) do
+    Seed.put!(seed)
+    ExUnit.Callbacks.on_exit(fn -> Seed.clear() end)
+    seed
+  end
+
+  @doc """
+  The quest store of a live server (`BezgelorWorld.Quest.DbStore`) for this test, before anyone logs in: a reward's credits
+  are written to the database, where the loot's credits are (the suite's default keeps quest state in memory). Restored when
+  the test ends.
+  """
+  def db_store! do
+    saved = Application.fetch_env(:bezgelor_world, :quest_store)
+    Application.put_env(:bezgelor_world, :quest_store, BezgelorWorld.Quest.DbStore)
+
+    ExUnit.Callbacks.on_exit(fn ->
+      case saved do
+        {:ok, store} -> Application.put_env(:bezgelor_world, :quest_store, store)
+        :error -> Application.delete_env(:bezgelor_world, :quest_store)
+      end
+    end)
+  end
+
+  @doc """
+  What the seed makes `creature_id` at `level` drop for the five (`players`; their classes in unit-id order, as the zone
+  orders a party): `Roller.roll/2` with the kill's random source.
+  """
+  def seeded_drops(creature_id, level, players) do
+    config = Config.get()
+    classes = players |> Enum.sort_by(& &1.character.id) |> Enum.map(& &1.character.class)
+    profile = Profile.for_creature(creature_id, level, config)
+    Roller.roll(profile, config: config, classes: classes, rand: Seed.rand({:kill, creature_id}))
+  end
+
+  @doc "The level a unit of the zone has now (a creature, or a player before a reward)."
+  def level_of(zone, guid) do
+    case Instance.get_entity(zone, guid) do
+      {:ok, entity} ->
+        entity.level
+
+      :error ->
+        zone
+        |> Instance.creatures_in_range({0.0, 0.0, 0.0}, 100_000.0, false)
+        |> Enum.find_value(&(&1.entity.guid == guid && &1.entity.level)) ||
+          flunk("no unit #{guid} in #{inspect(zone)}")
+    end
+  end
+
+  @doc "Each of the five's level in the zone now and its credits on record: `{%{cid => level}, %{cid => credits}}`."
+  def levels_and_gold(zone, players) do
+    levels =
+      Map.new(players, &{&1.character.id, level_of(zone, EntityId.player(&1.character.id))})
+
+    gold = Map.new(players, &{&1.character.id, BezgelorDb.Inventory.get_currency(&1.character.id, :gold)})
+    {levels, gold}
+  end
+
+  @doc "A ServerLootNotify: `{owner_unit_id, [%{id, type, item_id, amount, can_loot, requires_roll}]}`."
+  def loot_notify(data) do
+    r = PacketReader.new(data)
+    {:ok, owner, r} = PacketReader.read_bits(r, 32)
+    {:ok, _parent_and_explosion, r} = PacketReader.read_bits(r, 32 + 1)
+    {:ok, count, r} = PacketReader.read_bits(r, 32)
+
+    {items, _} =
+      Enum.map_reduce(1..count//1, r, fn _, r ->
+        {:ok, id, r} = PacketReader.read_bits(r, 32)
+        {:ok, type, r} = PacketReader.read_bits(r, 32)
+        {:ok, item_id, r} = PacketReader.read_bits(r, 32)
+        {:ok, amount, r} = PacketReader.read_bits(r, 32)
+        {:ok, can_loot, r} = PacketReader.read_bits(r, 1)
+        {:ok, requires_roll, r} = PacketReader.read_bits(r, 1)
+        {:ok, _, r} = PacketReader.read_bits(r, 2 + 32 + 64 + 32 + 32)
+        {:ok, masters, r} = PacketReader.read_bits(r, 32)
+        r = if masters > 0, do: elem(PacketReader.read_bits(r, 78 * masters), 2), else: r
+
+        {%{
+           id: id,
+           type: type,
+           item_id: item_id,
+           amount: amount,
+           can_loot: can_loot == 1,
+           requires_roll: requires_roll == 1
+         }, r}
+      end)
+
+    {owner, items}
+  end
+
+  # The first ServerLootNotify whose owner is `owner` (the notifies of other kills on the way are dropped).
+  defp expect_loot_of(client, owner) do
+    {client, data} = TestClient.expect(client, :server_loot_notify, 30_000)
+
+    case loot_notify(data) do
+      {^owner, items} -> {client, items}
+      _ -> expect_loot_of(client, owner)
+    end
+  end
+
+  # The first packet of `opcode` whose decoded form passes `pick` (others of that opcode on the way are dropped).
+  defp expect_where(client, opcode, decode, pick, seen \\ []) do
+    {client, data} =
+      try do
+        TestClient.expect(client, opcode, 30_000)
+      rescue
+        e in ExUnit.AssertionError ->
+          flunk(
+            "no #{opcode} as wanted; those seen: #{inspect(Enum.reverse(seen))} (#{e.message |> String.slice(0, 200)})"
+          )
+      end
+
+    value = decode.(data)
+
+    if pick.(value),
+      do: {client, value},
+      else: expect_where(client, opcode, decode, pick, [value | seen])
+  end
+
+  # The payloads of `opcode` in the client's inbox, oldest first.
+  defp drain(client, opcode), do: for({^opcode, data} <- client.inbox, do: data)
+
+  defp combat_reward(data) do
+    r = PacketReader.new(data)
+    {:ok, stat, r} = PacketReader.read_bits(r, 5)
+    {:ok, value, _} = PacketReader.read_bits(r, 64)
+    {stat, value}
+  end
+
+  defp channel_update_loot(data) do
+    r = PacketReader.new(data)
+    {:ok, currency, r} = PacketReader.read_bits(r, 4)
+    {:ok, amount, _} = PacketReader.read_bits(r, 64)
+    {currency, amount}
+  end
+
+  # LootUnitId 32, the winner's RealmId 14, Id 64, Value 32.
+  defp loot_winner(data) do
+    r = PacketReader.new(data)
+    {:ok, loot_id, r} = PacketReader.read_bits(r, 32)
+    {:ok, _realm, r} = PacketReader.read_bits(r, 14)
+    {:ok, character_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, value, _} = PacketReader.read_bits(r, 32)
+    {loot_id, character_id, value}
+  end
+
+  defp loot_grant(data) do
+    <<owner::little-32, looter::little-32, _::binary>> = data
+    {owner, looter}
+  end
+
+  @credits_stat 0
+
+  @doc """
+  The boss `boss_guid` (creature `creature_id`) has died at `level` with every member near it, under a fixed seed
+  (`loot_seed!/1`). Every member is told of its drops (ServerLootNotify, owner the corpse), and they are exactly what the seed
+  makes the boss drop for the five (`seeded_drops/3`). Every item is rolled for (the group's default rules: need before greed
+  from the lowest quality): each member greeds it over the wire (ClientLootRollAction); every member hears the five choices
+  (ServerLootRoll) and the winner (ServerLootWinner), which is the member the seed's roll values name, and the item is granted
+  to that member (ServerLootGrant to all; in its bags unless it is a material, which goes to the supply satchel). The credits
+  are free for all: the leader takes them with the Vacuum key (ClientLootVacuum) and every member is told its share
+  (ServerChannelUpdateLoot); its last total (ServerCombatReward, and on record) is `credits_before` plus every share it was
+  told of (the key also takes the cash of the run's earlier kills).
+
+  Returns `{clients, %{credits: total_credits, items: [{item_id, winner_character_id}]}}`.
+  """
+  def take_boss_loot(clients, players, boss_guid, creature_id, level, credits_before \\ %{}) do
+    expected = seeded_drops(creature_id, level, players)
+    assert expected != [], "the seed gives creature #{creature_id} at level #{level} no drops"
+
+    {clients, seen} = clients |> Enum.map(&expect_loot_of(&1, boss_guid)) |> Enum.unzip()
+    [items | _] = seen
+    ids = Enum.map(items, & &1.id) |> Enum.sort()
+
+    for other <- seen,
+        do:
+          assert(
+            Enum.map(other, & &1.id) |> Enum.sort() == ids,
+            "every member sees the same drops"
+          )
+
+    cash = LootItem.type_id(:cash)
+    wire = items |> Enum.map(&{&1.type == cash, &1.item_id, &1.amount}) |> Enum.sort()
+    seeded = expected |> Enum.map(&{&1.kind == :cash, &1.item_id, &1.count}) |> Enum.sort()
+
+    assert wire == seeded,
+           "the boss's drops are the seed's: #{inspect(wire)} against #{inspect(seeded)}"
+
+    {cash_items, rolled} = Enum.split_with(items, &(&1.type == cash))
+    assert [%{amount: credits}] = cash_items
+
+    for list <- seen do
+      for i <- list do
+        if i.type == cash,
+          do: assert(i.can_loot and not i.requires_roll, "credits are free for all"),
+          else: assert(i.requires_roll and not i.can_loot, "item #{i.item_id} is rolled for")
+      end
+    end
+
+    # Every member greeds every item.
+    clients =
+      for c <- clients do
+        Enum.reduce(rolled, c, fn i, c ->
+          payload =
+            PacketWriter.new()
+            |> PacketWriter.write_uint32(boss_guid)
+            |> PacketWriter.write_uint32(i.id)
+            |> PacketWriter.write_bits(1, 2)
+            |> PacketWriter.to_binary()
+
+          TestClient.send_packet(c, :client_loot_roll_action, payload)
+        end)
+      end
+
+    cids = players |> Enum.map(& &1.character.id) |> Enum.sort()
+    expected_winner = Map.new(rolled, &{&1.id, seeded_winner(creature_id, &1.item_id, cids)})
+
+    clients =
+      for c <- clients do
+        c =
+          Enum.reduce(1..(5 * length(rolled))//1, c, fn _, c ->
+            elem(TestClient.expect(c, :server_loot_roll, 30_000), 0)
+          end)
+
+        Enum.reduce(rolled, c, fn i, c ->
+          {c, {_, winner, value}} =
+            expect_where(c, :server_loot_winner, &loot_winner/1, &(elem(&1, 0) == i.id))
+
+          assert winner == expected_winner[i.id], "the seed's winner of item #{i.item_id}"
+          assert value in 1..100, "a greed roll"
+
+          {c, {_, looter}} =
+            expect_where(c, :server_loot_grant, &loot_grant/1, fn {owner, looter} ->
+              owner == boss_guid and looter == EntityId.player(winner)
+            end)
+
+          assert looter == EntityId.player(winner)
+          c
+        end)
+      end
+
+    for i <- rolled, SupplySatchel.material_id(i.item_id) == nil do
+      winner = expected_winner[i.id]
+
+      until(
+        fn ->
+          Enum.any?(BezgelorDb.Inventory.get_items(winner, :bag), &(&1.item_id == i.item_id))
+        end,
+        "item #{i.item_id} in the winner's bags"
+      )
+    end
+
+    # The credits: the leader vacuums; each member is paid its share (the leader also the remainder). The Vacuum key takes
+    # every lootable cash pinata of the party at any distance, so the credits of the run's other kills come with it: each
+    # member's last total is what it had plus every share it was told of (ServerChannelUpdateLoot).
+    leader_cid = hd(players).character.id
+    share = div(credits, 5)
+    remainder = credits - share * 5
+    clients = [TestClient.send_packet(hd(clients), :client_loot_vacuum, <<>>) | tl(clients)]
+
+    clients =
+      for {c, p} <- Enum.zip(clients, players) do
+        paid = if p.character.id == leader_cid, do: share + remainder, else: share
+
+        assert drain(c, :server_channel_update_loot) == [],
+               "no credits were taken before the vacuum"
+
+        shares_of = fn c ->
+          for d <- drain(c, :server_channel_update_loot), do: channel_update_loot(d)
+        end
+
+        c =
+          Enum.reduce_while(1..100, c, fn _, c ->
+            {c, _} = TestClient.collect(c, 100)
+            if {1, paid} in shares_of.(c), do: {:halt, c}, else: {:cont, c}
+          end)
+
+        assert {1, paid} in shares_of.(c), "the boss's share #{paid}: #{inspect(shares_of.(c))}"
+        {c, _} = TestClient.collect(c, 1_000)
+        shares = for {1, amount} <- shares_of.(c), do: amount
+
+        totals =
+          for d <- drain(c, :server_combat_reward), {@credits_stat, v} = combat_reward(d), do: v
+
+        total = Map.get(credits_before, p.character.id, 0) + Enum.sum(shares)
+
+        assert List.last(totals) == total,
+               "the credits total told is #{total}: #{inspect(totals)}"
+
+        assert BezgelorDb.Inventory.get_currency(p.character.id, :gold) == total
+
+        %{
+          c
+          | inbox:
+              Enum.reject(c.inbox, fn {op, _} ->
+                op in [:server_channel_update_loot, :server_combat_reward]
+              end)
+        }
+      end
+
+    {clients, %{credits: credits, items: Enum.map(rolled, &{&1.item_id, expected_winner[&1.id]})}}
+  end
+
+  # The member (character id) the seed's greed values make the winner of a drop: the zone's own decision
+  # (`Rules.choose/5` per member in unit-id order, `Rules.decide/2`) with the same random sources.
+  defp seeded_winner(creature_id, item_id, cids) do
+    guids = Enum.map(cids, &EntityId.player/1)
+    entry = %{state: :rolling, rollers: MapSet.new(guids), rolls: %{}}
+
+    entry =
+      guids
+      |> Enum.with_index()
+      |> Enum.reduce(entry, fn {g, i}, e ->
+        {:ok, e, :greed} =
+          Rules.choose(e, g, :greed, true, Seed.rand({:roll, creature_id, item_id, i}))
+
+        e
+      end)
+
+    {winner, _} = Rules.decide(entry, Seed.rand({:decide, creature_id, item_id}))
+    Enum.at(cids, Enum.find_index(guids, &(&1 == winner)))
+  end
+
+  @doc """
+  The public event `event_id` has paid each of the five its reward for its medal (`medals`, character id => tier, as the
+  event holds them; `BezgelorWorld.PublicEvent.Rewards`):
+  the credits (ServerCombatReward with the new total: `gold_before`, each member's credits before, plus the event's) and, under
+  the fixed seed, exactly the gear the seed gives each member's class (in its bags). `levels` is each member's level when the
+  event ended. Returns `{clients, %{character_id => credits now}}`.
+  """
+  def assert_event_reward(clients, players, event_id, medals, levels, gold_before \\ %{}) do
+    {clients, credits} =
+      clients
+      |> Enum.zip(players)
+      |> Enum.map(fn {c, p} ->
+        level = Map.fetch!(levels, p.character.id)
+        tier = Map.fetch!(medals, p.character.id)
+        class = p.character.class
+
+        assert [{:xp, _, _}, {:currency, 1, credits}] = Rewards.for_event(tier, level)
+        total = Map.get(gold_before, p.character.id, 0) + credits
+
+        {c, {@credits_stat, ^total}} =
+          expect_where(
+            c,
+            :server_combat_reward,
+            &combat_reward/1,
+            &(&1 == {@credits_stat, total})
+          )
+
+        gear =
+          Rewards.loot(:event, tier, level, class, Seed.rand({:event_reward, event_id, class}))
+
+        for {:item, item_id, 1} <- gear do
+          until(
+            fn ->
+              Enum.any?(
+                BezgelorDb.Inventory.get_items(p.character.id, :bag),
+                &(&1.item_id == item_id)
+              )
+            end,
+            "the event's gear #{item_id} in #{p.character.name}'s bags"
+          )
+        end
+
+        {c, {p.character.id, total}}
+      end)
+      |> Enum.unzip()
+
+    {clients, Map.new(credits)}
   end
 
   def leave_by_finder([leader | members]) do

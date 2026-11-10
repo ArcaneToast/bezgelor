@@ -260,7 +260,8 @@ defmodule BezgelorWorld.Zone.PlayerChallenges do
     p = players(state)[guid]
     level = (state.entities[guid] && state.entities[guid].level) || 1
     class = state.player_info |> Map.get(guid, %{}) |> Map.get(:character, %{}) |> Map.get(:class)
-    actions = Rewards.for_challenge(tiers, level) ++ Rewards.loot(:challenge, tiers, level, class)
+    gear = Rewards.loot(:challenge, tiers, level, class, BezgelorWorld.Loot.Seed.rand({:challenge_reward, id, class}))
+    actions = Rewards.for_challenge(tiers, level) ++ gear
     if p,
       do:
         Bezgelor.Events.emit(:challenge_completed, %{

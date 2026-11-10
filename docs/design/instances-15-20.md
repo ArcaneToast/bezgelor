@@ -28,6 +28,7 @@ What the over-the-wire clear does **not** cover:
   the wire; the test enters by command or by the finder. The portal level gate (17) and the finder gate for map 10 (20) are
   not exercised for Stormtalon; the gate itself is exercised for Infestation (below).
 * Boss loot, credits and gear from the event reward are not asserted (only the experience packet and the medal record).
+  Covered since 2026-11-10 for Stormtalon himself in the by-command clear (see "Wire gaps pass" below).
 * Only one of the two optional minibosses appears per run (random); both are covered by the simulator only.
 * Wipes, deaths and resurrection, the timer bonus, the five side challenges, the veteran and prime modes are not run.
 * Run length: about 32 s, not the retail 25 to 35 minutes (bosses fall to GM damage).
@@ -89,8 +90,9 @@ medal for each of the five. Over the wire, the leader's inbox over the whole run
 and ServerCombatReward (seen in a run of 2026-11-06; the counts are of the whole run, so they include the fights, and
 the reward alone was not isolated). **Not asserted:** which items or credits a boss grants, and whether the final boss's
 loot arrives. Pinning them needs a fixed loot seed or a per-boss loot table check; left uncovered (owner choice, below).
+Done on 2026-11-10 with a test-only loot seed: see "Wire gaps pass" below.
 
-### Still uncovered
+### Still uncovered (all four wire items closed on 2026-11-10, see "Wire gaps pass" below, except the fights)
 
 * The finder path of the wipe: a group that queued, entered, wiped and left by the finder (MatchFinished, no match left
   open). The by-command wipe has no matching state, so the "no stuck match" check of the finder is not done here.
@@ -123,3 +125,103 @@ loot arrives. Pinning them needs a fixed loot seed or a per-boss loot table chec
   manager to leave the zone the player is in; when the destination is that same instance, the leave cleared the
   reservation the destination had made, and the player came in as nobody's. Fix: `leave_map/2` skips the leave when the
   target key is the session's zone key. Test: the same ghost test.
+
+## Wire gaps pass (2026-11-10, branch `instance-wire-gaps`)
+
+Closes the three lists of "Still uncovered" above that are about the wire: boss loot and rewards, the group finder's wipe,
+logout and leave, and Infestation's wipe and leave. The bez-2kmr behaviours (the portal's maximum level, Infestation's door
+at 17 against the finder's 19) are not touched.
+
+### A fixed loot seed (test builds only)
+
+`BezgelorWorld.Loot.Seed` gives every random draw of the loot framework its source: the drops of a kill
+(`{:kill, creature_id}`), each member's need or greed value (`{:roll, creature_id, item_id, member_index}`), the draw that
+breaks a tie (`{:decide, creature_id, item_id}`) and the gear of a public event's or a challenge's reward
+(`{:event_reward, event_id, class_id}`, `{:challenge_reward, challenge_id, class_id}`). Without a seed the source is
+`&:rand.uniform/0`, exactly as before. A seed can be set only in a `MIX_ENV=test` build (as `BezgelorCore.TimeScale`): in
+any other build `Seed.seed/0` is nil and the application environment is not read. A seeded source is a generator of its
+own, so the zone's own random draws are left alone. Unit test: `test/loot/seed_test.exs`. The test helper is
+`GroupRun.loot_seed!/1`.
+
+### Boss loot and rewards over the wire
+
+The by-command run of three instances now asserts, under a fixed seed and with the live quest store (`GroupRun.db_store!/0`,
+so a reward's credits are written to the database as on a live server; the suite's default keeps quest state in memory):
+
+| Instance (band) | Test | Boss |
+|---|---|---|
+| Stormtalon's Lair (15 to 20) | `stormtalons_lair_session_test.exs`, "... enter ... by command and clear it" | Stormtalon (17163, group Prime) |
+| Ruins of Kel Voreth (20 to 25) | `kel_voreth_group_session_test.exs`, "... by command and clear it" | Forgemaster Trogun (32531, group Prime) |
+| Rage Logic (25 to 30) | `rage_logic_group_session_test.exs`, "... by command and play it to Axiom" | Axiom (32326, solo Superior), killed by the leader's GM damage over the wire |
+
+Each checks (`GroupRun.assert_event_reward/6`, `GroupRun.take_boss_loot/6`):
+
+* the event's reward for each member's medal: the credits (ServerCombatReward with the new total) and exactly the gear the
+  seed gives the member's class, found in its bags;
+* the boss's drops: every member gets ServerLootNotify for the corpse, and the drops are exactly what the seed makes the boss
+  drop for the five (`Roller.roll/2` with the same source);
+* every item is rolled for (the group's default rules are need before greed): the five greed it over the wire
+  (ClientLootRollAction), each member hears the five rolls (ServerLootRoll) and the winner (ServerLootWinner), which is the
+  member the seed's values name, and every member sees ServerLootGrant to the winner; the item is in the winner's bags (a
+  material goes to the supply satchel);
+* the credits are free for all: the leader presses the Vacuum key (ClientLootVacuum); each member is told its share of the
+  boss's credits (ServerChannelUpdateLoot) and a total (ServerCombatReward) that is its credits before plus every share it was
+  told of; the total is the one on record.
+
+Observed (not changed): the Vacuum key takes every lootable cash pinata of the party at any distance (the client offers it so,
+see `Zone.Loot`), so the leader's press at the end of a run collects the credits of all the run's kills; each is split
+between the members within 100 m of that pinata, and the members who had walked on get nothing of the earlier ones.
+Whether a far vacuum should still share with the whole party is an owner question.
+
+### The group finder: a wipe, a logout, a member who leaves and comes back (Stormtalon's Lair)
+
+In `instances_15_20_session_test.exs`, five level 20 characters matched into map 10:
+
+* **Wipe and leave.** All five die (`!death kill`) and are revived (`!death revive`); the match is still in progress with the
+  five inside; each presses the Leave button (MatchLeft, ChangeWorld back to world 426). Afterwards no place in an instance,
+  no lockout, no queue entry, no match for any of the five and no match left open for the instance.
+* **Logout and rejoin.** A member drops the connection: its place in the instance is gone at once, the finder keeps it a
+  member of the match (not inside). It logs in again: back in the run, told MatchJoined (map 10) and MatchEntered, counted
+  inside; its return location is still world 426. The five leave by the Leave button; nothing is left.
+* **Leave and come back.** A member leaves by `!instance leave`: MatchExited, back in world 426, still a member (a dungeon
+  run can be re-entered). It comes back with the finder's transfer (ClientMatchingTransferIntoMatch): ChangeWorld into the
+  same instance, MatchEntered. The five leave by the Leave button; nothing is left.
+
+### Infestation: its own wipe and leave
+
+* **By the finder** (map 74, five level 20): all five die and are revived; event 95 is still active, the match in progress
+  with the five inside; each presses the Leave button; nothing is left (no place, lockout, queue entry or match).
+* **By command** (`!instance enter 1232`): the same wipe; the five leave by `!instance leave`; nothing is left.
+
+### Server fixes
+
+None: every new test passed against the server as it was, once the test was right. What the tests needed:
+
+* The suite keeps quest state, and so a public event's credits, in memory (`test_helper.exs`), while loot credits are written
+  to the database; a run that checks both totals uses the live quest store.
+* Rage Logic's two moves into the same instance give each member its normal health back (the zone loads it again), and the
+  run had raised it only once; a member killed by the Ragebots could not stand in the factory door's trigger volume and
+  objective 786 stayed active now and then. The run raises health again after each move.
+* A player logging back into its run gets the login's own ChangeWorld (into the run); a kept inbox must drop it before the
+  next move is read.
+
+### Still uncovered
+
+* The Stormtalon, Kel Voreth and Rage Logic fights and boss mechanics (GM damage, as before).
+* Loot of the other instances of the bands (War of the Wilds, Evil from the Ether, the Siege, Infestation's Cyclopean
+  Parasite), master loot, round robin, need rolls, and a roll left to time out.
+* The finder's wipe and logout for an expedition with teleports inside it (Evil from the Ether, Rage Logic), and a member who
+  logs back in after the relog grace.
+
+### Test results of this pass
+
+Run from `apps/bezgelor_world` with `MIX_ENV=test`, output to a file:
+
+* The instance set (the session files of Stormtalon's Lair, Infestation, the 15-20 gates, Kel Voreth (both), War of the Wilds
+  (both), Evil from the Ether, Rage Logic, the Siege (both), the 25-30 portals, `instance_session`, `matching_session`,
+  `shiphand_session`, `group_session`, `client_session`, with `test/shiphand`, `test/matching`, `test/instances` and
+  `test/loot`): 307 tests, 0 failures (770 s).
+* `test/quest`: 5 properties, 567 tests, 0 failures (312 s).
+* `test/e2e/day_one_test.exs --include day_one` (warrior, fast): 1 test, 0 failures (2432 s).
+* Alone, repeated: `rage_logic_group_session` 3 runs of 3 tests, 0 failures; the five new tests of
+  `instances_15_20_session` in a fixed order, 0 failures.

@@ -21,7 +21,7 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
   alias BezgelorDb.{Accounts, Characters, Realms}
   alias BezgelorProtocol.{PacketWriter, TcpListener}
-  alias BezgelorWorld.{Instances, TestClient}
+  alias BezgelorWorld.{GroupRun, Instances, TestClient}
   alias BezgelorWorld.Zone.Instance
 
   @moduletag timeout: 900_000
@@ -299,6 +299,11 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     leader = damage(leader, st, 11)
     until(fn -> state_of(zone, st, stormtalon).eye end, "Eye of the Storm")
+
+    # The others walk in too, so the five stand by the boss when he falls (his loot is the group's who are near).
+    members = Enum.map(members, &move(&1, {x + 5.0, y, z}))
+    {levels, gold} = GroupRun.levels_and_gold(zone, players)
+    final = %{guid: st, level: GroupRun.level_of(zone, st), levels: levels, gold: gold}
     leader = damage(leader, st, 100)
 
     # The event ends in success for every member, with a medal.
@@ -331,7 +336,7 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
     for p <- players, do: assert(BezgelorDb.Instances.lockouts(p.character.id) == [])
 
     [leader | members] = all
-    {leader, members}
+    {leader, members, final}
   end
 
   defp group_up(leader, members, others) do
@@ -343,6 +348,10 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
   end
 
   test "five headless clients group up, enter Stormtalon's Lair by command and clear it", ctx do
+    # A fixed loot seed (test builds only) and the live quest store: Stormtalon's drops, the rolls and the event's gear
+    # are the same in every run, and the event's credits are written where the loot's are.
+    GroupRun.loot_seed!(20_261_110)
+    GroupRun.db_store!()
     [p1 | others] = ctx.players
     leader = enter(ctx.port, p1)
     members = for p <- others, do: enter(ctx.port, p)
@@ -359,7 +368,12 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     [leader | members] = clients
     zone = instance_zone(ctx)
-    {leader, members} = clear(zone, ctx.players, leader, members)
+    {leader, members, final} = clear(zone, ctx.players, leader, members)
+
+    # The rewards: the event's credits and gear for each medal, then Stormtalon's own loot, rolled for and taken.
+    medals = Instance.scripts(zone, :public_events)[145].medals
+    {clients, paid} = GroupRun.assert_event_reward([leader | members], ctx.players, 145, medals, final.levels, final.gold)
+    {[leader | members], _loot} = GroupRun.take_boss_loot(clients, ctx.players, final.guid, 17_163, final.level, paid)
 
     # The leader leaves by the exit portal; the others by command.
     [portal] = wait_alive(zone, [40_770])
@@ -424,7 +438,7 @@ defmodule BezgelorWorld.E2E.StormtalonsLairSessionTest do
 
     zone = instance_zone(ctx)
     [leader | members] = all
-    {leader, members} = clear(zone, ctx.players, leader, members)
+    {leader, members, _final} = clear(zone, ctx.players, leader, members)
 
     # The finder tells everyone the run is over; the leader leaves with the Leave button.
     all = for c <- [leader | members], do: elem(TestClient.expect(c, :server_matching_match_finished, 15_000), 0)

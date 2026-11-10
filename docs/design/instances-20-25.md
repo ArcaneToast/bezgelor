@@ -47,7 +47,9 @@ Not covered:
   gold medal (all optionals, the bonus and the four challenges) is not earned over the wire.
 * Entry by walking into the portal in Auroria (InstancePortal 26, levels 22 to 25) is not done over the wire, nor the portal's level
   gate; `!instance enter` has no level check. The finder's gate (25) is exercised.
-* Veteran and Prime modes, wipes and resurrection, boss loot and credits are not asserted (the single-client test sees loot on the floor).
+* Veteran and Prime modes, wipes and resurrection are not run. Boss loot and credits: since 2026-11-10 the by-command clear asserts
+  Trogun's drops, the five's rolls and the winner, the credits shares and the event's reward under a test-only loot seed
+  ([instances-15-20.md](instances-15-20.md), "Wire gaps pass"); the other bosses' loot is not asserted.
 * Run length: a few minutes of wall time at most, against a retail 40 to 60 minutes (bosses fall to GM damage).
 
 ## War of the Wilds
