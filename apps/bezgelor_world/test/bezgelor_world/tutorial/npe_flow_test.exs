@@ -262,7 +262,7 @@ defmodule BezgelorWorld.Tutorial.NpeFlowTest do
     # The Exile lane spot the owner named (bez-shn8), with a Dorian beside it: the kill-five area
     # itself (51739) dropped the player among the beasts, and the retail camera spot (51615) is
     # on the ridge, out of sight of the lane (bez-0wb3). The lane's captured Dorian is 364 m away.
-    assert combat.world_id == 3460 and combat.position == {-173.1, -881.5, 263.1}
+    assert combat.world_id == 3460 and combat.position == {-173.1, -879.5, 263.1}
     await_state(id, 10_529, 1)
     # The cinematic waits for the arrival: nothing is played in the old sub-zone, where its
     # packets would reach the client during the loading screen (before ClientEnteredWorld).

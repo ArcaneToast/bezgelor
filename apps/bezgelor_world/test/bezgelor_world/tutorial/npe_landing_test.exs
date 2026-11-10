@@ -100,7 +100,7 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     assert flat(dominion.position, dominion_area) < flat(dominion.position, exile_area)
 
     # The Exile arrival: the spot the owner named (bez-shn8), facing Dorian (not the retail camera spot, 51615).
-    assert exile.position == {-173.1, -881.5, 263.1}
+    assert exile.position == {-173.1, -879.5, 263.1}
   end
 
   # Every creature of the world as the retail capture placed it: {creature_id, faction, position}.
@@ -173,13 +173,15 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     assert min(turn, 2 * :math.pi() - turn) < 0.05
   end
 
-  test "the Exile arrival stands on the ground of the lane", %{spec: spec} do
+  test "the Exile arrival stands on the landing pad, 2 m above the terrain under it", %{spec: spec} do
+    # The pad is an object on the terrain: the owner's retest (bez-shn8) put the character inside
+    # it at the terrain height and on it at the height he stood (-879.5).
     {_, y, _} = position = combat_landing(spec, @exile).position
     {x, _, z} = position
 
     case BezgelorData.Terrain.height("NewPlayerExperience", x, z) do
       nil -> :ok
-      ground -> assert abs(ground - y) < 1.0
+      ground -> assert_in_delta y - ground, 2.0, 0.5
     end
   end
 

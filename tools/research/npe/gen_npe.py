@@ -62,10 +62,10 @@ LOCATIONS = {
     'start': loc(51596, 'Rider\'s Reef cryo start (new characters)', 'derived',
                  'NF character_create (creationStart 4, every race) = WorldLocation2 51596, zone 6009'),
     'combat_exile': dict(loc(51615, 'Warfare Woods, Exile simulation arrival', 'guess', '', yaw=180.0),
-                         position=[-173.1, -881.5, 263.1], basis=(
+                         position=[-173.1, -879.5, 263.1], basis=(
                              'The owner stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / '
                              'bez-rp7a) and says the player should warp in there. Owner-observed position, not a retail WorldLocation2, '
-                             'so it is a guess (the owner's height -879.5 is 2 m above the terrain, -881.5, which is used). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
+                             'so it is a guess (the height is the owner's -879.5, the top of the landing pad; the terrain under it is -881.5 and landing there puts the character inside the pad, bez-shn8 retest). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
                              'the 200 m view range (179 m from the old landing), so Dorian is also placed (spawn e_dorian_arrival) 12 m '
                              'ahead of this spot. The cinematic keeps its own camera spot')),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',

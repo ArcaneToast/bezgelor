@@ -805,7 +805,7 @@ defmodule BezgelorWorld.E2E.NpeSessionTest do
     # The combat simulation, entered on the Exile lane's valley floor in view of Dorian and
     # the Virtual Battle Beasts, clear of them (owner reports: landed among them and killed
     # at once; landed on the ridge, seeing the Dominion lane, bez-0wb3).
-    assert {:ok, %{position: {-173.1, -881.5, 263.1}}} = Instance.get_entity(zone, guid)
+    assert {:ok, %{position: {-173.1, -879.5, 263.1}}} = Instance.get_entity(zone, guid)
     client = await_quest(client, 10_529, 1)
     dorian = {-167.5, -847.9, 625.6}
     # As for Artemis: the client can't talk to Dorian at this step; coming up to him does it.
