@@ -1,0 +1,477 @@
+defmodule BezgelorWorld.E2E.BossAbilities2025SessionTest do
+  @moduledoc """
+  The bosses of the Ruins of Kel Voreth (world 1336), War of the Wilds (world 1393) and Evil from the Ether
+  (world 3404) fight a group of five clients over the wire (Warrior, Medic, Esper, Stalker, Spellslinger): the
+  group stands at each boss, one client pulls it, and every client's packets are read while the boss runs its
+  rotation at the data's own timings. Each client must see the boss start its abilities (ServerSpellStart),
+  their damage land on the group (ServerCombatLog), the units the mechanics bring (ServerEntityCreate) and the
+  phases change what it casts.
+
+  The clients do not fight back: the group's health is raised, the boss's health is taken with the GM damage
+  command to reach its next phase, and the steps of the events between the bosses are advanced as the
+  `*_group_session_test.exs` runs advance them. The abilities' cadences are guesses (the instance data labels
+  them); what is checked is that the server casts what the data says, when it says, over the wire. See
+  `docs/design/boss-abilities-wire.md`.
+  """
+  # (not DataCase: a boss run outlasts the sandbox's default ownership timeout of two minutes)
+  use ExUnit.Case, async: false
+
+  alias BezgelorWorld.{BossWire, GroupRun, Instances, TestClient}
+  alias BezgelorWorld.Zone.Instance
+
+  import GroupRun, only: [chat: 2, damage: 3, until: 2, until: 3, wait_alive: 2, wait_alive: 3]
+
+  @moduletag :database
+  @moduletag timeout: 900_000
+
+  @kv 1336
+  @kv_event 161
+  @grond 32_534
+  @flea 33_837
+  @gurka 33_049
+  @drokk 32_536
+  @trogun 32_531
+  @hazard 56_572
+  @gurka_at {718.45, -858.71, 719.6}
+  @drokk_at {596.36, -882.84, 976.53}
+  @trogun_at {-24.77, -736.46, 990.32}
+
+  @wotw 1393
+  @wotw_event 158
+
+  @ether 3404
+  @ether_event 781
+
+  setup_all do
+    {:ok, _} =
+      BezgelorProtocol.TcpListener.start_link(
+        port: 0,
+        handler: BezgelorProtocol.Connection,
+        handler_opts: [connection_type: :world],
+        name: :e2e_boss_20_25_listener
+      )
+
+    on_exit(fn -> BezgelorProtocol.TcpListener.stop(:e2e_boss_20_25_listener) end)
+    {:ok, port: BezgelorProtocol.TcpListener.get_port(:e2e_boss_20_25_listener)}
+  end
+
+  setup do
+    owner =
+      Ecto.Adapters.SQL.Sandbox.start_owner!(BezgelorDb.Repo,
+        shared: true,
+        ownership_timeout: 900_000
+      )
+
+    Application.put_env(:bezgelor_world, :gm_commands_for_all, true)
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :gm_commands_for_all)
+      Application.delete_env(:bezgelor_world, :wotw_team)
+      for i <- Instances.list(), do: Instances.force_reset(i.key)
+      Ecto.Adapters.SQL.Sandbox.stop_owner(owner)
+    end)
+
+    :ok
+  end
+
+  defp group_in(ctx, prefix, level, world, event) do
+    players = GroupRun.players(prefix, level)
+    {leader, members} = GroupRun.logged_in_group(ctx.port, players)
+    clients = GroupRun.enter_by_command([leader | members], world)
+    zone = GroupRun.instance_zone(world, players, event)
+    {players, BossWire.guids(players), clients, zone}
+  end
+
+  defp phase(zone, guid, name), do: BossWire.state_of(zone, guid, name).phase
+
+  defp kill(zone, killer, ids),
+    do:
+      for(
+        c <- GroupRun.alive(zone, ids),
+        do: Instance.damage_creature(zone, c.entity.guid, killer, 1_000_000_000)
+      )
+
+  # -- the Ruins of Kel Voreth ---------------------------------------------------------------------------------------------------
+
+  test "the Ruins of Kel Voreth: Grond, Gurka, Drokk and Trogun cast their kits at a group of five clients",
+       ctx do
+    {_players, group, clients, zone} = group_in(ctx, "Kelw", 25, @kv, @kv_event)
+    killer = hd(group)
+
+    assert until(
+             fn -> GroupRun.objective_status(zone, @kv_event, 1695) == :succeeded end,
+             "the briefing"
+           )
+
+    wait_alive(zone, [51_068, 50_991], 3)
+    kill(zone, killer, [51_068, 50_991])
+
+    until(
+      fn -> GroupRun.objective_status(zone, @kv_event, 445) == :succeeded end,
+      "objective 445"
+    )
+
+    # -- Grond, phase 1: Buck (9 s), Thrash (12 s), Headbutt (21 s), Scratch Itch (24 s: three Corpse Fleas come
+    # with it and go for a player). Bellow (17 s) is the veteran mode's only and is not cast here.
+    [grond] = wait_alive(zone, [@grond])
+    g = grond.entity.guid
+    kit = [40_118, 37_315, 40_117, 58_769]
+
+    {clients, seen} =
+      BossWire.pull_and_watch(clients, g, grond.entity.position, 40_000, distance: 5.0, for: kit)
+
+    BossWire.assert_cast(seen, g, kit, "Grond phase 1")
+    BossWire.assert_created(seen, [@flea], "Scratch Itch's fleas")
+    BossWire.assert_hurt(seen, g, group, "Grond phase 1", BossWire.autos(@grond))
+    refute 37_585 in BossWire.cast_ids(hd(seen), g), "Bellow is the veteran mode's"
+
+    # Below 40%: the frenzy cry and Mutilate (4 s).
+    [leader | members] = clients
+    leader = damage(leader, g, 60)
+    until(fn -> phase(zone, g, "Grond") == 2 end, "Grond's frenzy")
+    {clients, seen} = BossWire.watch_for([leader | members], g, [37_223], 15_000)
+    BossWire.assert_cast(seen, g, [37_223], "Mutilate")
+    assert 37_223 in BossWire.assert_hurt(seen, g, group, "Mutilate")
+    [leader | members] = clients
+    leader = damage(leader, g, 100)
+
+    until(
+      fn -> GroupRun.objective_status(zone, @kv_event, 444) == :succeeded end,
+      "objective 444"
+    )
+
+    clients = [leader | members]
+
+    # -- Darkwitch Gurka: Deadly Defilement (7 s: a circle under every player, cast by a unit on each), Blinding
+    # Dark (15 s), Afflicted Soil (18 s).
+    clients = Enum.map(clients, &GroupRun.move(&1, @gurka_at))
+    [gu] = wait_alive(zone, [@gurka])
+    gu_guid = gu.entity.guid
+
+    done? = fn per ->
+      Enum.all?(
+        per,
+        &([44_315, 44_303] -- BossWire.cast_ids(&1, gu_guid) == [] and
+            44_304 in BossWire.cast_ids(&1))
+      )
+    end
+
+    clients = BossWire.gather(clients, gu.entity.position, 5.0)
+    [leader | members] = clients
+    leader = damage(leader, gu_guid, 1)
+    {clients, seen} = BossWire.watch([leader | members], 30_000, done?)
+    {clients, more} = BossWire.watch(clients, 3_000)
+    seen = Enum.zip_with(seen, more, &(&1 ++ &2))
+    BossWire.assert_cast(seen, gu_guid, [44_315, 44_303], "Gurka")
+    BossWire.assert_cast(seen, :any, [44_304], "Deadly Defilement")
+    BossWire.assert_created(seen, [@hazard], "Deadly Defilement's units")
+    [leader | members] = clients
+    leader = damage(leader, gu_guid, 100)
+    until(fn -> GroupRun.alive(zone, @gurka) == [] end, "Gurka down")
+    clients = [leader | members]
+
+    # -- Slavemaster Drokk, phase 1: Homing Barrage (8 s, a unit on a random player). At 80% he vanishes
+    # (invulnerable) and three Bombshells (35538) are placed; 14 s later he is back (phase 3) with Enslave (10 s:
+    # the tethers, 35418) and Suppression Wave (22 s). At 40% Reorient: the chasers (35424) and its cast (63237).
+    clients = Enum.map(clients, &GroupRun.move(&1, @drokk_at))
+    [dr] = wait_alive(zone, [@drokk])
+    d = dr.entity.guid
+    clients = BossWire.gather(clients, dr.entity.position, 5.0)
+    [leader | members] = clients
+    leader = damage(leader, d, 1)
+
+    {clients, seen} =
+      BossWire.watch([leader | members], 15_000, fn per ->
+        Enum.all?(per, &(39_342 in BossWire.cast_ids(&1)))
+      end)
+
+    BossWire.assert_cast(seen, :any, [39_342], "Homing Barrage")
+
+    [leader | members] = clients
+    leader = damage(leader, d, 21)
+    until(fn -> phase(zone, d, "Drokk") == "2" end, "Drokk's Bombshells")
+    {clients, seen} = BossWire.watch([leader | members], 2_000)
+    BossWire.assert_created(seen, [35_538], "the Bombshells")
+    until(fn -> phase(zone, d, "Drokk") == "3" end, "Drokk back", 200)
+    {clients, seen} = BossWire.watch_for(clients, d, [39_201, 59_041], 30_000)
+    BossWire.assert_cast(seen, d, [39_201, 59_041], "Drokk phase 3")
+    BossWire.assert_created(seen, [35_418], "Enslave's tethers")
+
+    [leader | members] = clients
+    leader = damage(leader, d, 41)
+    until(fn -> phase(zone, d, "Drokk") == "4" end, "Reorient")
+    {clients, seen} = BossWire.watch_for([leader | members], d, [63_237, 74_965], 22_000)
+    BossWire.assert_cast(seen, d, [63_237, 74_965], "Drokk phase 4")
+    BossWire.assert_created(seen, [35_424], "the chasers")
+
+    # He stays out of reach until the interlude ends by itself (50 s), then he can be killed.
+    {clients, _} = BossWire.watch(clients, 60_000, fn _ -> phase(zone, d, "Drokk") == "5" end)
+    assert phase(zone, d, "Drokk") == "5", "Drokk back after Reorient"
+    [leader | members] = clients
+    leader = damage(leader, d, 100)
+    until(fn -> GroupRun.alive(zone, @drokk) == [] end, "Drokk down", 300)
+    clients = [leader | members]
+
+    # -- Forgemaster Trogun: the opening (Exanite Weapon 38802, invulnerable 17.6 s), then Volcanic Strike (8 s),
+    # Inferno (14 s), Forgemaster's Call (20 s: six spheres, 53854). At 60% the forge again (38802), then Molten
+    # Breath; from 4 on, Exanite Shards (12 s).
+    clients = Enum.map(clients, &GroupRun.move(&1, @trogun_at))
+    [tr] = wait_alive(zone, [@trogun])
+    t = tr.entity.guid
+
+    {clients, seen} =
+      BossWire.pull_and_watch(clients, t, tr.entity.position, 60_000,
+        distance: 6.0,
+        for: [38_802, 51_970, 51_991, 52_512]
+      )
+
+    BossWire.assert_cast(seen, t, [38_802, 51_970, 51_991, 52_512], "Trogun")
+    BossWire.assert_created(seen, [53_854], "Forgemaster's Call's spheres")
+    BossWire.assert_hurt(seen, t, group, "Trogun", BossWire.autos(@trogun))
+
+    [leader | members] = clients
+    leader = damage(leader, t, 41)
+    until(fn -> phase(zone, t, "Trogun") == 3 end, "Trogun's second forge")
+    {clients, seen} = BossWire.watch_for([leader | members], t, [38_802, 53_077], 12_000)
+    BossWire.assert_cast(seen, t, [38_802, 53_077], "Trogun phase 3")
+    until(fn -> phase(zone, t, "Trogun") == 4 end, "Trogun's last phase", 300)
+    {clients, seen} = BossWire.watch_for(clients, t, [51_860], 20_000)
+    BossWire.assert_cast(seen, t, [51_860], "Exanite Shards")
+
+    [leader | members] = clients
+    leader = damage(leader, t, 100)
+
+    until(
+      fn -> match?(%{status: :success}, GroupRun.public_event(zone, @kv_event)) end,
+      "event 161",
+      300
+    )
+
+    Enum.each([leader | members], &TestClient.close/1)
+  end
+
+  # -- War of the Wilds ----------------------------------------------------------------------------------------------------------
+
+  @shrine_kits %{
+    # Lord Hoarfrost: Rock Throw (6 s, a unit on a player), Unearthing Smash (11 s), Devastation (16 s).
+    25_967 => {[66_137, 66_135], [69_192]},
+    # The Frozen Corrupter: Ravage (6 s), Strain Overgrowth (12 s, a unit on a player), Call of Darkness (18 s).
+    25_970 => {[66_180, 45_390], [62_882]},
+    # Glaciax: Ground Slam (6 s), Heavy Rain (11 s, a unit on a player), Maelstrom (16 s).
+    25_968 => {[66_096, 66_133], [66_167]}
+  }
+
+  test "War of the Wilds: the three shrine bosses cast their kits at a group of five clients",
+       ctx do
+    Application.put_env(:bezgelor_world, :wotw_team, [
+      "warrior",
+      "medic",
+      "esper_cc",
+      "slinger_dps",
+      "stalker_ganker"
+    ])
+
+    {_players, group, [leader | members], zone} = group_in(ctx, "Wildw", 25, @wotw, @wotw_event)
+    until(fn -> wotw_state(zone).phase == :intro end, "the intro")
+    leader = chat(leader, "!script signal skip_intro")
+    until(fn -> wotw_state(zone).phase == :war end, "the war", 200)
+    clients = [leader | members]
+
+    clients =
+      Enum.reduce(wotw_state(zone).st.shrines, clients, fn {key, %{boss: guid}}, clients ->
+        boss = Instance.get_creature(zone, guid)
+        id = boss.entity.creature_id
+        {direct, hazard} = Map.fetch!(@shrine_kits, id)
+
+        done? = fn per ->
+          Enum.all?(
+            per,
+            &(direct -- BossWire.cast_ids(&1, guid) == [] and
+                hazard -- BossWire.cast_ids(&1) == [])
+          )
+        end
+
+        clients = BossWire.gather(clients, boss.entity.position, 6.0)
+        [leader | members] = clients
+        leader = damage(leader, guid, 1)
+        {clients, seen} = BossWire.watch([leader | members], 35_000, done?)
+        {clients, more} = BossWire.watch(clients, 3_000)
+        seen = Enum.zip_with(seen, more, &(&1 ++ &2))
+        BossWire.assert_cast(seen, guid, direct, "shrine boss #{key}")
+        BossWire.assert_cast(seen, :any, hazard, "shrine boss #{key}'s unit")
+        BossWire.assert_created(seen, [@hazard], "shrine boss #{key}'s unit")
+        BossWire.assert_hurt(seen, guid, group, "shrine boss #{key}", BossWire.autos(id))
+
+        # The Frozen Corrupter's Call of Darkness brings Wilds Shadowlings when it starts.
+        if id == 25_970,
+          do: BossWire.assert_created(seen, [46_709], "Call of Darkness's Shadowlings")
+
+        [leader | members] = clients
+        leader = damage(leader, guid, 100)
+
+        until(
+          fn -> wotw_state(zone).st.shrines[key].state == :open end,
+          "shrine #{key} open",
+          200
+        )
+
+        [leader | members]
+      end)
+
+    Enum.each(clients, &TestClient.close/1)
+  end
+
+  defp wotw_state(zone) do
+    id = Enum.find(Instance.scripts(zone, :list), &(&1.name == "WarOfTheWilds")).id
+    {:ok, state} = Instance.scripts(zone, {:state, id})
+    state
+  end
+
+  # -- Evil from the Ether -------------------------------------------------------------------------------------------------------
+
+  test "Evil from the Ether: Kondovich and Katja Zarkhov cast their kits at a group of five clients",
+       ctx do
+    {_players, group, clients, zone} = group_in(ctx, "Etherw", 22, @ether, @ether_event)
+    killer = hd(group)
+    pacify(zone, killer)
+
+    # The walk of `evil_from_the_ether_group_session_test.exs` as far as the medbay, where Security Chief
+    # Kondovich stands.
+    advance(zone, 4895)
+    ether_status(zone, 4908, :active)
+    wait_count(zone, 71_003, 1)
+    clients = gather_at(clients, 50_278)
+    ether_status(zone, 4908, :succeeded)
+    wait_count(zone, 71_283, 1)
+    advance(zone, 4937)
+    wait_count(zone, 71_322, 3)
+    advance(zone, 4956, 3)
+    ether_status(zone, 4957, :active)
+    wait_count(zone, 71_323, 1)
+    advance(zone, 4957)
+    wait_count(zone, 71_371, 1)
+    advance(zone, 4938)
+
+    # -- Kondovich: Security Sweep (9 s: a whirlwind). (His cry when pulled is not asserted: the yell action runs,
+    # but no ServerChat reached the clients in these runs; see docs/design/boss-abilities-wire.md.)
+    [kon] = wait_alive(zone, [71_287])
+    k = kon.entity.guid
+
+    {clients, seen} =
+      BossWire.pull_and_watch(clients, k, kon.entity.position, 20_000,
+        distance: 4.0,
+        for: [87_229]
+      )
+
+    BossWire.assert_cast(seen, k, [87_229], "Security Sweep")
+    BossWire.assert_hurt(seen, k, group, "Kondovich", BossWire.autos(71_287))
+
+    advance(zone, 4939)
+    kill(zone, killer, [71_287])
+
+    # The rest of the ship to Katja: the corridor of lasers, the power plant, the crew quarters, the teleport up.
+    wait_count(zone, 71_311, 22)
+    clients = gather_at(clients, 50_631)
+    ether_status(zone, 4940, :succeeded)
+    wait_count(zone, 71_374, 1)
+    advance(zone, 4941, 2)
+    ether_status(zone, 4974, :active)
+    clients = gather_at(clients, 50_622)
+    ether_status(zone, 4974, :succeeded)
+    wait_count(zone, 71_621, 1)
+    advance(zone, 4975)
+    clients = gather_at(clients, 50_623)
+    ether_status(zone, 4976, :succeeded)
+    wait_count(zone, 71_628, 2)
+    advance(zone, 4977, 2)
+    wait_count(zone, 71_631, 1)
+    advance(zone, 4978)
+    clients = gather_at(clients, 50_632)
+    ether_status(zone, 4979, :succeeded)
+
+    clients =
+      for c <- clients do
+        {c, @ether} = GroupRun.change_world(c)
+        {c, _} = TestClient.expect(c, :server_instance_settings)
+        GroupRun.loaded(c)
+      end
+
+    until(
+      fn -> GroupRun.public_event(zone, @ether_event).members == 5 end,
+      "the five on the upper deck"
+    )
+
+    pacify(zone, killer)
+    clients = gather_at(clients, 50_348)
+    ether_status(zone, 4920, :succeeded)
+    wait_count(zone, 71_132, 1)
+    advance(zone, 4921)
+    ether_status(zone, 4922, :active)
+    clients = gather_at(clients, 50_349)
+    ether_status(zone, 4922, :succeeded)
+    wait_count(zone, 71_221, 3)
+    advance(zone, 4923, 3)
+    wait_count(zone, 71_228, 1)
+    advance(zone, 4924)
+
+    # -- Katja Zarkhov, phase 1: Etheric Burst (8 s: a portal, 71132, opens on a player and bursts). At half
+    # health she turns ravenous (690850, the transformation 81706), Ravenous Burst (6 s) joins.
+    [katja] = wait_alive(zone, [71_037])
+    kt = katja.entity.guid
+
+    {clients, seen} =
+      clients
+      |> BossWire.gather(katja.entity.position, 5.0)
+      |> then(fn [l | m] -> [damage(l, kt, 1) | m] end)
+      |> BossWire.watch(20_000, fn per -> Enum.all?(per, &(81_986 in BossWire.cast_ids(&1))) end)
+
+    BossWire.assert_cast(seen, :any, [81_986], "Etheric Burst")
+    BossWire.assert_created(seen, [71_132], "Etheric Burst's portal")
+
+    [leader | members] = clients
+    leader = damage(leader, kt, 51)
+    until(fn -> phase(zone, kt, "Katja") == 2 end, "Katja ravenous")
+    {clients, seen} = BossWire.watch_for([leader | members], kt, [81_706, 82_855], 15_000)
+    BossWire.assert_cast(seen, kt, [81_706, 82_855], "Katja phase 2")
+
+    # Ravenous Burst has no damage of its own (Spell4 82855: a knockback and crowd control): the group is knocked
+    # down (ServerEntityCCStateSet on a member).
+    for {packets, i} <- Enum.with_index(seen, 1) do
+      cc = for {:server_entity_cc_state_set, <<unit::little-32, _::binary>>} <- packets, do: unit
+
+      assert Enum.any?(cc, &(&1 in group)),
+             "client #{i}: nobody of the group was knocked down (#{inspect(cc)})"
+    end
+
+    kill(zone, killer, [71_037])
+    ether_status(zone, 4925, :succeeded)
+    Enum.each(clients, &TestClient.close/1)
+  end
+
+  @hostile [71_025, 71_040, 71_042, 71_066, 71_068, 71_074, 71_466, 71_467, 71_468, 71_469]
+  defp pacify(zone, killer), do: kill(zone, killer, @hostile)
+
+  defp wl(id) do
+    {:ok, w} = BezgelorData.get_world_location(id)
+    {w.position0 / 1, w.position1 / 1, w.position2 / 1}
+  end
+
+  defp gather_at(clients, place), do: Enum.map(clients, &GroupRun.move(&1, wl(place)))
+
+  defp advance(zone, id, n \\ 1),
+    do: assert(:ok = Instance.activity(zone, {:advance, @ether_event, id, n}))
+
+  defp ether_status(zone, id, wanted),
+    do:
+      until(
+        fn -> GroupRun.objective_status(zone, @ether_event, id) == wanted end,
+        "objective #{id} #{wanted}: #{inspect(GroupRun.objective_status(zone, @ether_event, id))}"
+      )
+
+  defp wait_count(zone, id, n),
+    do:
+      until(
+        fn -> length(GroupRun.alive(zone, id)) == n end,
+        "#{n} of creature #{id}, have #{length(GroupRun.alive(zone, id))}"
+      )
+end

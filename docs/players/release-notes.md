@@ -6,6 +6,13 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-11-10: Boss fights in Stormtalon's Lair and the Ruins of Kel Voreth
+
+### Server
+
+- A boss's area attacks no longer hit the creatures on its own side, such as Blade-Wind's Electrostatic Pulse striking his Static Wisps and the Thundercall Sentinels in Stormtalon's Lair.
+- Slavemaster Drokk in the Ruins of Kel Voreth now marks a player when he reorients below 40% health, and his chasers go after that player, as the fight intends.
+
 ## 2026-11-05: Quest kills and casts count for more creatures
 
 ### Server

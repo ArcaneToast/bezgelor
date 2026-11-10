@@ -71,12 +71,16 @@ defmodule BezgelorWorld.Faction do
   @level_popular 8
   @level_beloved 10
 
-  @doc "Disposition of a unit of faction `own` towards faction `target`."
+  @doc """
+  Disposition of a unit of faction `own` towards faction `target`. With no row either way, a unit is friendly
+  towards its own faction (the client's Beloved, `client_level/3`; NexusForever answers neutral, which let a
+  boss's area spell hurt its own adds) and neutral towards any other.
+  """
   @spec disposition(non_neg_integer(), non_neg_integer()) :: disposition()
   def disposition(own, target) do
     with :error <- friendship_up(target, own),
          :error <- friendship_up(own, target) do
-      :neutral
+      if own == target, do: :friendly, else: :neutral
     else
       {:ok, level} -> level_disposition(level)
     end

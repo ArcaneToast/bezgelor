@@ -247,7 +247,7 @@ defmodule BezgelorWorld.Script.Encounter do
     if state(ctx).phase do
       Logger.info("[Script] #{args(ctx).name} enrages", zone_id: ctx.world_id)
       emit(:encounter_enrage, ctx)
-      args(ctx).enrage.actions
+      resolve_actions(args(ctx).enrage.actions, :target, ctx)
     end
   end
 
@@ -347,7 +347,8 @@ defmodule BezgelorWorld.Script.Encounter do
       emit(:encounter_phase, ctx, %{phase: phase.id, from_phase: state.phase})
     end
 
-    {stop ++ start ++ phase.on_enter, %{state | phase: phase.id, entered: MapSet.put(state.entered, phase.id)}}
+    {stop ++ start ++ resolve_actions(phase.on_enter, :target, ctx),
+     %{state | phase: phase.id, entered: MapSet.put(state.entered, phase.id)}}
   end
 
   defp active_in?(%{phases: nil}, _phase), do: true
@@ -410,13 +411,24 @@ defmodule BezgelorWorld.Script.Encounter do
   defp hazard_scale(_hazard, _tag), do: []
 
   # An ability's own actions; `:ability_target` / `:random_player` in a fixate are the player it was aimed at / any.
-  defp extra(%{actions: actions}, target, ctx) do
+  defp extra(%{actions: actions}, target, ctx), do: resolve_actions(actions, target, ctx)
+
+  @picked [:random_player, :random_other, :nearest, :farthest, :all_players]
+
+  # The targets the spec names by kind (a phase's `on_enter`, an ability's or the enrage's actions): a cast or a
+  # fixate at `:random_player` and the like gets its player when the action runs, as an ability's own cast does
+  # (the zone resolves units, not kinds: unresolved, Drokk's Reorient cast and his chasers' fixate failed).
+  defp resolve_actions(actions, ability_target, ctx) do
     Enum.map(actions, fn
-      {:fixate, who, :ability_target, ms} -> {:fixate, who, aimed(target, ctx), ms}
-      {:fixate, who, :random_player, ms} -> {:fixate, who, aimed(resolve_target(:random_player, ctx), ctx), ms}
+      {:fixate, who, :ability_target, ms} -> {:fixate, who, aimed(ability_target, ctx), ms}
+      {:fixate, who, kind, ms} when kind in @picked -> {:fixate, who, aimed(resolve_target(kind, ctx), ctx), ms}
+      {:cast, who, spell, kind} when kind in @picked -> {:cast, who, spell, cast_target(resolve_target(kind, ctx))}
       other -> other
     end)
   end
+
+  defp cast_target(target) when is_list(target), do: :target
+  defp cast_target(target), do: target
 
   defp aimed(guid, _ctx) when is_integer(guid), do: guid
   defp aimed([guid | _], _ctx) when is_integer(guid), do: guid

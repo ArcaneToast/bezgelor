@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-10",
+    "title": "Boss fights in Stormtalon's Lair and the Ruins of Kel Voreth",
+    "server": [
+      "A boss's area attacks no longer hit the creatures on its own side, such as Blade-Wind's Electrostatic Pulse striking his Static Wisps and the Thundercall Sentinels in Stormtalon's Lair.",
+      "Slavemaster Drokk in the Ruins of Kel Voreth now marks a player when he reorients below 40% health, and his chasers go after that player, as the fight intends."
+    ]
+  },
+  {
     "date": "2026-11-05",
     "title": "Quest kills and casts count for more creatures",
     "server": [

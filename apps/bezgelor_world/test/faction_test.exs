@@ -180,5 +180,14 @@ defmodule BezgelorWorld.FactionTest do
       refute Faction.units_hostile?(%{type: :creature, faction: 1441}, %{type: :creature, faction: 219})
       assert Faction.units_hostile?(%{type: :creature, faction: 170}, %{type: :creature, faction: 171})
     end
+
+    # Found over the wire (test/e2e/boss_abilities_15_20_session_test.exs): Blade-Wind's Electrostatic Pulse
+    # hurt his own Static Wisps and the Thundercall Sentinels, all of Stormtalon's faction 586, which has no
+    # relationship row towards itself. The client's rule: Beloved towards its own faction.
+    test "between creatures, a unit's own faction with no row is friendly: a boss's area spell spares its own adds" do
+      assert Faction.disposition(586, 586) == :friendly
+      refute Faction.can_attack?(586, 586)
+      refute Faction.units_hostile?(%{type: :creature, faction: 586}, %{type: :creature, faction: 586})
+    end
   end
 end

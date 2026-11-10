@@ -1018,6 +1018,17 @@ Within each area the most gameplay-relevant entries come first.
   `spell/caster.ex` `can_damage?/2`; `spell/aura_effects.ex`,
   `spell/support_effects.ex`, `zone/pets.ex`, `why/target.ex`. Status:
   reference (client rule), designed (where it applies).
+- **Between creatures, a unit's own faction is friendly when no relationship
+  row says otherwise** (2026-11-10). NexusForever's `GetDispositionTo` answers
+  neutral when neither faction has a row towards the other, even for the same
+  faction (its own comment: "client does a few more checks"); the client's
+  `CFactionTable::GetFactionLevel` gives Beloved for the unit's own faction.
+  With the neutral answer a boss's area spell hurt its own adds: Blade-Wind's
+  Electrostatic Pulse hit his Static Wisps and the Thundercall Sentinels, all
+  of Stormtalon's Lair's faction 586, which has no row towards itself (found by
+  `test/e2e/boss_abilities_15_20_session_test.exs`). Different factions with no
+  row stay neutral, as in NexusForever. Where: `faction.ex` `disposition/2`.
+  Status: reference (the client's own-faction rule), bug fix.
 - **A neutral service NPC can't be fought by players.** A creature the player
   sees as neutral (above) that gives or receives quests (Creature2
   `questIdGiven00..24` / `questIdReceive00..24`) or is a vendor takes no player
