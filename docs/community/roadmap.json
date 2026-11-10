@@ -734,14 +734,15 @@
       "track": "pve",
       "title": "Levels 16 to 30",
       "range": "Levels 16 to 30",
-      "summary": "The next milestone, and the first with no validated levels yet. Each level is checked off as the six classes validate it in both factions, and each zone, dungeon and expedition of the band as it is tested.",
+      "summary": "The next milestone. Each level is checked off as the six classes validate it in both factions, and each zone, dungeon and expedition of the band as it is tested.",
       "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
-      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. A group of five characters enters and clears Stormtalon's Lair over the wire.",
+      "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each played through by a group of five characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
       "challenges": [
-        "Class abilities past level 15 are not yet built.",
-        "Quest and gear audits for levels 16 to 20 are not done.",
+        "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The effects of the AMPs that change other spells are not yet applied.",
+        "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them: Farside and Coralus have no creatures placed for theirs, and no class has head armour at levels 16 to 22.",
+        "Instance boss abilities are tested by simulation only. Boss loot and credits, wipes and deaths are not yet tested over the wire.",
         "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
-        "Galeras has been partly played; most of the band is untested."
+        "The zones of the band are not yet rated complete: the levelling runs pass through them, but some quests no run has finished."
       ],
       "components": [
         {
@@ -1078,16 +1079,16 @@
               "source": {
                 "kind": "hand"
               },
-              "state": "untested",
-              "note": "Abilities past level 15 are not yet built."
+              "state": "in progress",
+              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The effects of the AMPs that change other spells are not yet applied."
             },
             {
-              "title": "Quest and gear audit, levels 16 to 20",
+              "title": "Quest and gear audit, levels 16 to 30",
               "source": {
                 "kind": "hand"
               },
-              "state": "untested",
-              "note": "Not yet done."
+              "state": "in progress",
+              "note": "The audits are done: 237 quests at levels 16 to 20 (212 pass), 439 at 21 to 25 (237 pass) and 190 at 26 to 30 (66 pass). Quests that fail remain, and there is no head armour at levels 16 to 22."
             }
           ]
         }

@@ -9,6 +9,25 @@ defmodule BezgelorPortalWeb.News do
 
   @posts [
     %{
+      id: "levels-16-to-30",
+      date: ~D[2026-11-10],
+      category: "Development",
+      tone: :orange,
+      title: "Levels 16 to 30 now play end to end",
+      paragraphs: [
+        [
+          "Automated test characters have now levelled from 15 to 30 for all six classes in both factions: twelve of twelve lanes reached levels 20, 25 and 30. They take the quests a player would and fight in the gear the game gives them."
+        ],
+        [
+          "The class abilities and AMPs for levels 16 to 30 are built and tested, and seven instances play through with a group of five characters over the wire, with their level gates tested: Stormtalon's Lair, Infestation, Ruins of Kel Voreth, War of the Wilds, Evil from the Ether, Rage Logic and the Siege of Tempest Refuge."
+        ],
+        [
+          "The Instance testing page lists what each instance's tests cover and what is left."
+        ]
+      ],
+      link: {"/community/docs/instance-testing", "Read the Instance testing page →"}
+    },
+    %{
       id: "every-route-reaches-level-15",
       date: ~D[2026-10-27],
       category: "Development",
