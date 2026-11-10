@@ -22,18 +22,18 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 | Class | Faction | Start level | Highest evidenced level | Missing transitions | Gear of the evidence | Latest evidence | Newest full climb | Lane |
 |---|---|---:|---:|---|---|---|---|---|
-| Warrior | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Warrior | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Engineer | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Engineer | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Esper | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Esper | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Medic | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Medic | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Stalker | Exile | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
-| Stalker | Dominion | 3 | 15 | none | levelling | 2026-11-04, bot 15 | 2026-11-04, bot 15 | clear |
+| Warrior | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Warrior | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Engineer | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Engineer | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Esper | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Esper | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Medic | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Medic | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Spellslinger | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Spellslinger | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Stalker | Exile | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
+| Stalker | Dominion | 3 | 15 | none | levelling | 2026-11-05, bot 15 | 2026-11-04, bot 15 | clear |
 
 **2. Confirming runs.** Each of the 12 levelling lanes (6 classes on 2 factions) then has one full run that reaches level 15 within a time budget of 8 h, at the final release candidate. A lane that does not is acceptable only when each miss is attributed, with evidence, to the test bot, the test hosts or the time budget, never to the game and never left unexplained. Runs with a shorter budget, such as the 4 h regression check, do not count toward this part.
 
@@ -93,18 +93,18 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 | Class | Faction | Segments | Bot revision | Verdict |
 |---|---|---|---:|---|
-| Warrior | Exile | 15-20 reached | 15 | missing 3-15 |
-| Warrior | Dominion | 15-20 reached | 15 | missing 3-15 |
-| Engineer | Exile | 15-20 reached | 15 | missing 3-15 |
-| Engineer | Dominion | 15-20 reached | 15 | missing 3-15 |
-| Esper | Exile | 15-20 reached | 15 | missing 3-15 |
-| Esper | Dominion | 15-20 reached | 15 | missing 3-15 |
-| Medic | Exile | 15-20 reached | 15 | missing 3-15 |
-| Medic | Dominion | 15-20 reached | 15 | missing 3-15 |
-| Spellslinger | Exile | 3-6 reached on bot revision 14, 6-9 reached on bot revision 14, 9-12 reached on bot revision 14, 12-15 reached on bot revision 14, 15-20 reached | 15 | missing 3-15 |
-| Spellslinger | Dominion | 15-20 stopped short | 15 | missing 3-15 |
-| Stalker | Exile | 15-20 reached | 15 | missing 3-15 |
-| Stalker | Dominion | 15-20 reached | 15 | missing 3-15 |
+| Warrior | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Warrior | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Engineer | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Engineer | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Esper | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Esper | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Medic | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Medic | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Spellslinger | Exile | 3-6 reached on bot revision 14, 6-9 reached on bot revision 14, 9-12 reached on bot revision 14, 12-15 reached on bot revision 14, 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Spellslinger | Dominion | 15-20 stopped short, 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Stalker | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Stalker | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
 
 <!-- testing-status:generated:end -->
 

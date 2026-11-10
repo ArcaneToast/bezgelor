@@ -114,8 +114,8 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 | Class | Faction | Segments | Bot revision | Verdict |
 |---|---|---|---:|---|
-| Esper | Exile | 15-20 reached | 15 | missing 3-15 |
-| Esper | Dominion | 15-20 reached | 15 | missing 3-15 |
+| Esper | Exile | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Esper | Dominion | 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
 
 ## Records
 

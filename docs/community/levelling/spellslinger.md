@@ -115,8 +115,8 @@ A lane run as segments is proven from level 3 to 15 when each contiguous segment
 
 | Class | Faction | Segments | Bot revision | Verdict |
 |---|---|---|---:|---|
-| Spellslinger | Exile | 3-6 reached on bot revision 14, 6-9 reached on bot revision 14, 9-12 reached on bot revision 14, 12-15 reached on bot revision 14, 15-20 reached | 15 | missing 3-15 |
-| Spellslinger | Dominion | 15-20 stopped short | 15 | missing 3-15 |
+| Spellslinger | Exile | 3-6 reached on bot revision 14, 6-9 reached on bot revision 14, 9-12 reached on bot revision 14, 12-15 reached on bot revision 14, 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
+| Spellslinger | Dominion | 15-20 stopped short, 15-20 reached, 20-25 reached, 25-30 reached | 15 | missing 3-15 |
 
 ## Records
 

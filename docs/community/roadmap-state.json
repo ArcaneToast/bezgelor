@@ -17,8 +17,8 @@
   "working_on": "We are working on: Levels 16 to 30, with PvP in parallel.",
   "validated_through": {
     "start_level": 3,
-    "level": 19,
-    "note": "Levels 3 to 19 are validated by the automated runs. Levels 1 and 2 are the new player experience and are not yet in those runs."
+    "level": 30,
+    "note": "Levels 3 to 30 are validated by the automated runs. Levels 1 and 2 are the new player experience and are not yet in those runs."
   },
   "tracks": {
     "pve": "Levels and content",
@@ -1233,7 +1233,7 @@
           "label": "races played through in the levelling runs"
         },
         {
-          "value": "222",
+          "value": "258",
           "label": "published day-one levelling reports"
         }
       ],
@@ -1259,10 +1259,10 @@
         "The zones of the band are not yet rated complete: the levelling runs pass through them, but some quests no run has finished."
       ],
       "progress": {
-        "untested": 10,
-        "in progress": 14,
+        "untested": 0,
+        "in progress": 7,
         "simulated": 5,
-        "validated": 4,
+        "validated": 21,
         "total": 33
       },
       "components": [
@@ -1299,79 +1299,79 @@
             },
             {
               "title": "Level 20",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Reached by some classes and factions, not yet by every one. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 21",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 22",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 23",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 24",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 25",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 26",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 27",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 28",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 29",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             },
             {
               "title": "Level 30",
-              "state": "untested",
-              "state_label": "Untested",
-              "note": "No class has reached this level yet. Not tested yet.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Reached by every class in both factions. Played through by test characters or people.",
               "link": "/community/docs/levelling"
             }
           ]
@@ -1381,44 +1381,44 @@
           "items": [
             {
               "title": "Warrior",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-warrior"
             },
             {
               "title": "Engineer",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-engineer"
             },
             {
               "title": "Esper",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-esper"
             },
             {
               "title": "Medic",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-medic"
             },
             {
               "title": "Spellslinger",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-spellslinger"
             },
             {
               "title": "Stalker",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far.",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people.",
               "link": "/community/docs/levelling-stalker"
             }
           ]
@@ -1527,14 +1527,14 @@
         }
       ],
       "next": {
-        "title": "Level 20",
-        "component": "Levels"
+        "title": "Galeras",
+        "component": "Zones"
       },
       "highlights": [],
       "poster": [
         {
           "name": "Levels",
-          "state": "in progress",
+          "state": "validated",
           "items": [
             {
               "label": "16",
@@ -1567,127 +1567,127 @@
             {
               "label": "20",
               "title": "Level 20",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "Reached by some classes and factions, not yet by every one. Partly tested so far."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "21",
               "title": "Level 21",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "22",
               "title": "Level 22",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "23",
               "title": "Level 23",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "24",
               "title": "Level 24",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "25",
               "title": "Level 25",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "26",
               "title": "Level 26",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "27",
               "title": "Level 27",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "28",
               "title": "Level 28",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "29",
               "title": "Level 29",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             },
             {
               "label": "30",
               "title": "Level 30",
-              "state": "untested",
+              "state": "validated",
               "link": "/community/docs/levelling",
-              "note": "No class has reached this level yet. Not tested yet."
+              "note": "Reached by every class in both factions. Played through by test characters or people."
             }
           ]
         },
         {
           "name": "Classes",
-          "state": "in progress",
+          "state": "validated",
           "items": [
             {
               "label": "Warrior",
               "title": "Warrior",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-warrior",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Engineer",
               "title": "Engineer",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-engineer",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Esper",
               "title": "Esper",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-esper",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Medic",
               "title": "Medic",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-medic",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Spellslinger",
               "title": "Spellslinger",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-spellslinger",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             },
             {
               "label": "Stalker",
               "title": "Stalker",
-              "state": "in progress",
+              "state": "validated",
               "link": "/community/docs/levelling-stalker",
-              "note": "Exile: in progress. Dominion: in progress. Partly tested so far."
+              "note": "Exile: validated. Dominion: validated. Played through by test characters or people."
             }
           ]
         },
