@@ -1252,7 +1252,7 @@
       "covers": "Levels 16 to 30 for all six classes in both factions. Race is not varied above level 15: the classes and factions vary. The zones Galeras, Auroria and Whitevale, the dungeons and adventures of the band (Stormtalon's Lair among them) and its expeditions.",
       "how_tested": "Levelling runs from level 15 through the band, one run per class and faction. Dungeons and adventures by headless group tests and encounter simulator reports. The seven instances of the band are each played through by a group of five characters over the wire, by command and through the group finder, with their level gates tested. Class abilities and AMPs are tested level by level over the wire. Quests and gear are audited from the game data.",
       "challenges": [
-        "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The effects of the AMPs that change other spells are not yet applied.",
+        "Class abilities for levels 16 to 30 are built and tested for all six classes; levels 26 to 30 add no new class ability in the client data. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied.",
         "The quest and gear audits for levels 16 to 30 are done, and some quests still fail them: Farside and Coralus have no creatures placed for theirs, and no class has head armour at levels 16 to 22.",
         "Instance boss abilities are tested by simulation only. Boss loot and credits, wipes and deaths are not yet tested over the wire.",
         "Dungeon entry follows the client's level ranges, so a character must level into each instance.",
@@ -1515,7 +1515,7 @@
               "title": "Class abilities for levels 16 to 30",
               "state": "in progress",
               "state_label": "In progress",
-              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The effects of the AMPs that change other spells are not yet applied."
+              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied."
             },
             {
               "title": "Quest and gear audit, levels 16 to 30",
@@ -1788,7 +1788,7 @@
               "title": "Class abilities for levels 16 to 30",
               "state": "in progress",
               "link": null,
-              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The effects of the AMPs that change other spells are not yet applied."
+              "note": "Built and tested over the wire for all six classes in both factions, at every level from 16 to 30. Levels 26 to 30 add no new class ability in the client data, and the first pair of AMP-gated abilities can be taken at level 29. The cooldown, Focus-cost and healing effects of AMPs are applied; the effects that rewrite other spells' numbers are not yet applied."
             },
             {
               "label": "Quest and gear audit, levels 16 to 30",
