@@ -456,26 +456,6 @@
   },
   {
    "check": "b",
-   "evidence": "objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 16443,
-   "quest": 9097,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Basic Rune Crafting"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 16445,
-   "quest": 9101,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Basic Rune Crafting"
-  },
-  {
-   "check": "b",
    "evidence": "objective type 5: location objective without a map marker (the bot reports `{:unsupported, ...}`)",
    "known": [],
    "objective": 13059,
@@ -558,6 +538,26 @@
   },
   {
    "check": "b",
+   "evidence": "objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 16443,
+   "quest": 9097,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Basic Rune Crafting"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 16445,
+   "quest": 9101,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Basic Rune Crafting"
+  },
+  {
+   "check": "b",
    "evidence": "text names creature 16615, which has no spawn in `creature_spawns.json` or `designed_spawns.json`; 22346, 22347, 22348, 22349 do (of the 5 the objective credits)",
    "known": [],
    "objective": 6153,
@@ -575,16 +575,6 @@
    "rule": "named-no-spawn",
    "severity": "warning",
    "title": "Abandoned Tech"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 16604; TargetGroup 4654 credits 16595",
-   "known": [],
-   "objective": 6159,
-   "quest": 4508,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Taken Away"
   },
   {
    "check": "b",
@@ -649,26 +639,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Detonator Duplicates"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 29400; TargetGroup 8089 credits 29057",
-   "known": [],
-   "objective": 9916,
-   "quest": 6440,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Dominion Reserves"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 29401; TargetGroup 8090 credits 29058",
-   "known": [],
-   "objective": 9917,
-   "quest": 6440,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Dominion Reserves"
   },
   {
    "check": "b",
@@ -939,46 +909,6 @@
    "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
    "known": [],
    "objective": null,
-   "quest": 9438,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "I'll Vouch for Your Skills"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 9448,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Vouchers: What Are They Good For?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 9449,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Vouchers: What Are They Good For?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 9469,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "I'll Vouch for Your Skills"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
    "quest": 9583,
    "rule": "no-xp",
    "severity": "note",
@@ -1115,46 +1045,6 @@
    "rule": "no-money",
    "severity": "note",
    "title": "Taking by Storm"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 18: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 9438,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "I'll Vouch for Your Skills"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 18: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 9448,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Vouchers: What Are They Good For?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 18: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 9449,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Vouchers: What Are They Good For?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 18: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 9469,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "I'll Vouch for Your Skills"
   },
   {
    "check": "c",
@@ -6009,10 +5899,8 @@
     "money": 4406,
     "xp": 3925
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Taken Away",
    "type": 0,
    "zone": "Galeras"
@@ -13777,7 +13665,7 @@
     "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Basic Rune Crafting",
    "type": 5,
    "zone": "Thayd"
@@ -13846,7 +13734,7 @@
     "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Basic Rune Crafting",
    "type": 5,
    "zone": "Illium"
@@ -13991,10 +13879,7 @@
     "money": 0,
     "xp": 0
    },
-   "rules": [
-    "no-money",
-    "no-xp"
-   ],
+   "rules": [],
    "status": "pass",
    "title": "I'll Vouch for Your Skills",
    "type": 5,
@@ -14053,10 +13938,7 @@
     "money": 0,
     "xp": 0
    },
-   "rules": [
-    "no-money",
-    "no-xp"
-   ],
+   "rules": [],
    "status": "pass",
    "title": "Vouchers: What Are They Good For?",
    "type": 5,
@@ -14089,10 +13971,7 @@
     "money": 0,
     "xp": 0
    },
-   "rules": [
-    "no-money",
-    "no-xp"
-   ],
+   "rules": [],
    "status": "pass",
    "title": "Vouchers: What Are They Good For?",
    "type": 5,
@@ -14118,10 +13997,7 @@
     "money": 0,
     "xp": 0
    },
-   "rules": [
-    "no-money",
-    "no-xp"
-   ],
+   "rules": [],
    "status": "pass",
    "title": "I'll Vouch for Your Skills",
    "type": 5,
@@ -14657,10 +14533,10 @@
     "quests": 11
    },
    "no-money": {
-    "findings": 18,
+    "findings": 14,
     "known": 1,
-    "new": 17,
-    "quests": 18
+    "new": 13,
+    "quests": 14
    },
    "no-receiver": {
     "findings": 11,
@@ -14681,10 +14557,10 @@
     "quests": 3
    },
    "no-xp": {
-    "findings": 22,
+    "findings": 18,
     "known": 1,
-    "new": 21,
-    "quests": 22
+    "new": 17,
+    "quests": 18
    },
    "objective-unsupported": {
     "findings": 17,
@@ -14705,10 +14581,10 @@
     "quests": 2
    },
    "text-names-other": {
-    "findings": 11,
+    "findings": 8,
     "known": 2,
-    "new": 9,
-    "quests": 8
+    "new": 6,
+    "quests": 7
    },
    "unfightable-target": {
     "findings": 1,
@@ -14722,19 +14598,19 @@
    "untitled": 108
   },
   "failing_known": 14,
-  "failing_new": 11,
+  "failing_new": 8,
   "findings": {
-   "blocker": 45,
-   "note": 54,
-   "warning": 13
+   "blocker": 43,
+   "note": 48,
+   "warning": 10
   },
   "gear_cells": 60,
   "gear_cells_complete": 12,
   "quests": 237,
   "status": {
-   "fail": 15,
-   "pass": 212,
-   "warn": 10
+   "fail": 13,
+   "pass": 215,
+   "warn": 9
   }
  },
  "vendor_source": "vendor_inventories.json",

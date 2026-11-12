@@ -3116,42 +3116,6 @@
   },
   {
    "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [
-    "plan master #183 (crafting follow-ups: work orders)"
-   ],
-   "objective": 14786,
-   "quest": 8277,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Purple-Star-Pillow-Piler"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [
-    "plan master #183 (crafting follow-ups: work orders)"
-   ],
-   "objective": 14789,
-   "quest": 8295,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Pillow Talk"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [
-    "plan master #183 (crafting follow-ups: work orders)"
-   ],
-   "objective": 14822,
-   "quest": 8313,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Ready, Set, Locker"
-  },
-  {
-   "check": "b",
    "evidence": "objective type 31: objective type 31, data 383, TargetGroup 0 (the bot reports `{:unsupported, ...}`)",
    "known": [
     "plan master #183 (crafting follow-ups: work orders)"
@@ -3318,6 +3282,42 @@
   },
   {
    "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [
+    "plan master #183 (crafting follow-ups: work orders)"
+   ],
+   "objective": 14786,
+   "quest": 8277,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Purple-Star-Pillow-Piler"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [
+    "plan master #183 (crafting follow-ups: work orders)"
+   ],
+   "objective": 14789,
+   "quest": 8295,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Pillow Talk"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [
+    "plan master #183 (crafting follow-ups: work orders)"
+   ],
+   "objective": 14822,
+   "quest": 8313,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Ready, Set, Locker"
+  },
+  {
+   "check": "b",
    "evidence": "text names creature 34846; TargetGroup 2787 credits 25575",
    "known": [],
    "objective": 8895,
@@ -3355,16 +3355,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Truth to Light"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 42151; data 42162 credits 42162",
-   "known": [],
-   "objective": 15028,
-   "quest": 8213,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "The Hard Truth"
   },
   {
    "check": "b",
@@ -3561,42 +3551,6 @@
     "Quest2Difficulty 6 (tradeskill quests pay by the table)"
    ],
    "objective": null,
-   "quest": 8277,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Purple-Star-Pillow-Piler"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 8295,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Pillow Talk"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 8313,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Ready, Set, Locker"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
    "quest": 8767,
    "rule": "no-xp",
    "severity": "note",
@@ -3688,186 +3642,6 @@
   },
   {
    "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10148,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10154,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10173,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10183,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10193,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10203,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10221,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10231,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10241,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10251,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10261,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10271,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 8277,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Purple-Star-Pillow-Piler"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 8295,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Pillow Talk"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 8313,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Ready, Set, Locker"
-  },
-  {
-   "check": "c",
    "evidence": "Quest2 difficulty 6, conLevel 28: the credit formula gives 0",
    "known": [
     "Quest2Difficulty 6 (tradeskill quests pay by the table)"
@@ -3913,150 +3687,6 @@
    "rule": "no-money",
    "severity": "note",
    "title": "Venture into Farside!"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10148,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10154,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10173,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10183,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10193,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10203,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10221,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10231,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10241,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10251,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10261,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 30: the credit formula gives 0",
-   "known": [
-    "Quest2Difficulty 6 (tradeskill quests pay by the table)"
-   ],
-   "objective": null,
-   "quest": 10271,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Journeyman Capstone Armor"
   },
   {
    "check": "e",
@@ -8146,7 +7776,7 @@
    "ref": "plan master #183 (crafting follow-ups: work orders)"
   },
   {
-   "findings_covered": 44,
+   "findings_covered": 14,
    "note": "Quest2Difficulty 6 has xpMultiplier 0 and a credit formula of 0, and these quests carry no `reward_xpOverride`: the client table pays no experience and no credits for a tradeskill, delivery or crafting quest, and the server reads the same table (`Quest.Info.reward_experience/1`, `reward_money/1`). Whether retail paid them by an item reward alone is not checked here.",
    "path_quests_in_band": [],
    "quests": [
@@ -13843,8 +13473,7 @@
    "rules": [
     "no-giver",
     "no-receiver",
-    "no-spawn",
-    "text-names-other"
+    "no-spawn"
    ],
    "status": "fail",
    "title": "The Hard Truth",
@@ -14286,9 +13915,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -14325,9 +13952,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -14363,11 +13988,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Ready, Set, Locker",
    "type": 5,
    "zone": "Wilderrun"
@@ -15529,9 +15152,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15569,9 +15190,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15609,9 +15228,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15649,9 +15266,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15689,9 +15304,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15729,9 +15342,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15769,9 +15380,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15809,9 +15418,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15849,9 +15456,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15889,9 +15494,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15929,9 +15532,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -15969,9 +15570,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -16182,10 +15781,10 @@
     "quests": 48
    },
    "no-money": {
-    "findings": 19,
-    "known": 19,
+    "findings": 4,
+    "known": 4,
     "new": 0,
-    "quests": 19
+    "quests": 4
    },
    "no-receiver": {
     "findings": 54,
@@ -16212,10 +15811,10 @@
     "quests": 3
    },
    "no-xp": {
-    "findings": 25,
-    "known": 25,
+    "findings": 10,
+    "known": 10,
     "new": 0,
-    "quests": 25
+    "quests": 10
    },
    "objective-unsupported": {
     "findings": 22,
@@ -16230,10 +15829,10 @@
     "quests": 2
    },
    "text-names-other": {
-    "findings": 7,
+    "findings": 6,
     "known": 0,
-    "new": 7,
-    "quests": 7
+    "new": 6,
+    "quests": 6
    },
    "type-not-implemented": {
     "findings": 12,
@@ -16246,19 +15845,19 @@
    "internal": 0,
    "untitled": 36
   },
-  "failing_known": 121,
-  "failing_new": 8,
+  "failing_known": 120,
+  "failing_new": 7,
   "findings": {
-   "blocker": 279,
-   "note": 58,
-   "warning": 7
+   "blocker": 276,
+   "note": 31,
+   "warning": 6
   },
   "gear_cells": 60,
   "gear_cells_complete": 60,
   "quests": 190,
   "status": {
-   "fail": 122,
-   "pass": 66,
+   "fail": 121,
+   "pass": 67,
    "warn": 2
   }
  },

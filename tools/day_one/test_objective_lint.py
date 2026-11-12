@@ -135,7 +135,7 @@ class RealDataTest(unittest.TestCase):
         self.assertTrue(self.has('marker-world', 3770, 4869))
 
     def test_text_names_a_creature_the_group_does_not_hold(self):
-        self.assertTrue(self.has('text-names-other', 10073, 19176))
+        self.assertTrue(self.has('text-names-other', 4766, 7525))
 
     def test_zone_with_another_zone_inside_its_place(self):
         self.assertTrue(self.has('zone-split', 6969, 12714))
@@ -156,6 +156,41 @@ class RealDataTest(unittest.TestCase):
         self.assertEqual(page, Path(ol.DOC).read_text(encoding='utf-8'))
         self.assertNotIn('tmp/', page)
         self.assertIsNone(re.search(r'\bbez-[a-z0-9]{4}\b', page))
+
+
+class TextNamesOtherTest(unittest.TestCase):
+    """`text_names_other` compares the name the player reads, not the name text id."""
+
+    TEXTS = {501: 'Research Assistant Jayna', 502: 'Research Assistant Jayna', 503: 'Boss Xagg'}
+
+    def run_rule(self, named, credited):
+        texts = self.TEXTS
+
+        class G:
+            quests = {1: {}}
+            objectives = {}
+            givers, receivers = {}, {}
+            creature_ids = {10, 11, 12}
+            creature_name = {10: 501, 11: 502, 12: 503}
+            spawn_worlds = {}
+
+            def text(self, text_id):
+                return '$(creature=%d)' % named if text_id == 900 else texts.get(text_id, '') if text_id else ''
+
+            def title(self, qid):
+                return 'q'
+
+        lint = ol.Lint.__new__(ol.Lint)
+        lint.g, lint.findings = G(), []
+        o = {'ID': 5, 'localizedTextIdFull': 900, 'localizedTextIdShort': 0, 'targetGroupIdRewardPane': 0, 'data': 0}
+        lint.text_names_other(1, o, set(credited))
+        return lint.findings
+
+    def test_two_rows_with_one_name_string_are_one_character(self):
+        self.assertEqual(self.run_rule(10, [11]), [])
+
+    def test_a_different_name_is_still_flagged(self):
+        self.assertEqual([f['rule'] for f in self.run_rule(10, [12])], ['text-names-other'])
 
 
 if __name__ == '__main__':

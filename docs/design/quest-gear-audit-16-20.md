@@ -17,13 +17,13 @@ Findings the tracker or a design note already describes carry a **known** refere
 | | Quests |
 |---|---:|
 | Audited | 237 |
-| Pass (no blocker, no warning) | 212 |
-| Warn (warnings only) | 10 |
-| Fail (at least one blocker) | 15 |
-| With a blocker or warning not already known | 11 |
+| Pass (no blocker, no warning) | 215 |
+| Warn (warnings only) | 9 |
+| Fail (at least one blocker) | 13 |
+| With a blocker or warning not already known | 8 |
 | With a blocker or warning already known | 14 |
 
-Findings: 45 blockers, 13 warnings, 54 notes. Gear: 12 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
+Findings: 43 blockers, 10 warnings, 48 notes. Gear: 12 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
 
 ## Findings by rule
 
@@ -35,11 +35,11 @@ Findings: 45 blockers, 13 warnings, 54 notes. Gear: 12 of 60 faction, class and 
 | b | `no-spawn` | blocker | 4 | 3 | 0 | 4 | No creature of the objective has a spawn |
 | b | `objective-unsupported` | blocker | 17 | 15 | 9 | 8 | The day-one bot sorts the objective as unsupported |
 | b | `named-no-spawn` | warning | 2 | 2 | 2 | 0 | The creature the text names has no spawn |
-| b | `text-names-other` | warning | 11 | 8 | 9 | 2 | The text names a creature the objective does not credit |
+| b | `text-names-other` | warning | 8 | 7 | 6 | 2 | The text names a creature the objective does not credit |
 | b | `unfightable-target` | blocker | 1 | 1 | 1 | 0 | The objective asks for a kill the player cannot make |
 | b | `collect-no-source` | blocker | 6 | 4 | 0 | 6 | Nothing gives the item to collect |
-| c | `no-xp` | warning | 22 | 22 | 21 | 1 | The quest gives no experience |
-| c | `no-money` | note | 18 | 18 | 17 | 1 | The quest gives no credits |
+| c | `no-xp` | warning | 18 | 18 | 17 | 1 | The quest gives no experience |
+| c | `no-money` | note | 14 | 14 | 13 | 1 | The quest gives no credits |
 | e | `prerequisite-other-side` | blocker | 2 | 2 | 0 | 2 | The quest needs a quest of another faction or class |
 | e | `prerequisite-unmet` | blocker | 2 | 2 | 0 | 2 | The quest's prerequisite cannot be met |
 
@@ -62,10 +62,10 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | Zone | Quests | Pass | Warn | Fail | Level 16 | Level 20 |
 |---|---:|---:|---:|---:|---:|---:|
 | Auroria | 118 | 113 | 5 | 0 | 25 | 15 |
-| Galeras | 89 | 84 | 5 | 0 | 20 | 24 |
+| Galeras | 89 | 85 | 4 | 0 | 20 | 24 |
 | Unplaced (no zone, no spawn, no marker) | 13 | 3 | 0 | 10 | 0 | 12 |
-| Illium | 4 | 3 | 0 | 1 | 0 | 0 |
-| Thayd | 4 | 3 | 0 | 1 | 0 | 0 |
+| Illium | 4 | 4 | 0 | 0 | 0 | 0 |
+| Thayd | 4 | 4 | 0 | 0 | 0 | 0 |
 | World 825 (no zone) | 3 | 0 | 0 | 3 | 0 | 3 |
 | Stormtalon's Lair | 2 | 2 | 0 | 0 | 0 | 2 |
 | Expedition: Infestation | 1 | 1 | 0 | 0 | 0 | 1 |
@@ -79,8 +79,8 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 |---:|---:|---:|---:|---:|---:|---:|
 | 16 | 45 | 20 | 25 | 44 | 1 | 0 |
 | 17 | 45 | 15 | 30 | 45 | 0 | 0 |
-| 18 | 43 | 17 | 26 | 38 | 3 | 2 |
-| 19 | 44 | 17 | 27 | 39 | 4 | 1 |
+| 18 | 43 | 17 | 26 | 40 | 3 | 0 |
+| 19 | 44 | 17 | 27 | 40 | 3 | 1 |
 | 20 | 60 | 41 | 34 | 46 | 2 | 12 |
 
 ## Failing quests
@@ -92,8 +92,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
 |---|---:|---|---|---|---:|---|---|
 | 6346 Detonator Duplicates | 18 | D | warning | `text-names-other` | 9754 | text names creature 29059; data 29491 credits 29491 | - |
-| 6440 Dominion Reserves | 18 | D | warning | `text-names-other` | 9916 | text names creature 29400; TargetGroup 8089 credits 29057 | - |
-| 6440 Dominion Reserves | 18 | D | warning | `text-names-other` | 9917 | text names creature 29401; TargetGroup 8090 credits 29058 | - |
 | 6440 Dominion Reserves | 18 | D | warning | `text-names-other` | 9918 | text names creature 29059; data 28231 credits 28231 | - |
 | 6331 The Ground Beneath Your Feet | 19 | D | warning | `text-names-other` | 9879 | text names creature 27411; data 28137 credits 28137 | - |
 | 6540 Abandoned Tech | 19 | D | warning | `named-no-spawn` | 10147 | text names creature 28641, which has no spawn in `creature_spawns.json` or `designed_spawns.json`; 27856, 27857, 35446 do (of the 5 the objective credits) | - |
@@ -106,7 +104,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 4799 Leave No Man Behind | 16 | E | warning | `text-names-other` | 6693 | text names creature 17799; data 17917 credits 17917 | - |
 | 4516 Boss Xagg's Due | 18 | E | warning | `text-names-other` | 7638 | text names creature 16707; TargetGroup 7630 credits 23758 | - |
 | 4507 Establish a Perimeter | 19 | E | warning | `named-no-spawn` | 6153 | text names creature 16615, which has no spawn in `creature_spawns.json` or `designed_spawns.json`; 22346, 22347, 22348, 22349 do (of the 5 the objective credits) | - |
-| 4508 Taken Away | 19 | E | warning | `text-names-other` | 6159 | text names creature 16604; TargetGroup 4654 credits 16595 | - |
 | 4670 Storm the Gates | 20 | E | warning | `text-names-other` | 6424 | text names creature 17195; TargetGroup 2300 credits 22373, 22374, 61710 | bez-q66x |
 | 4670 Storm the Gates | 20 | E | warning | `text-names-other` | 6540 | text names creature 17195; TargetGroup 8641 credits 17333 | bez-q66x |
 
@@ -142,18 +139,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 4651 Savior of Deathwood Ranch | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
 | 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-giver` | - | creature 17044 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-krfn |
 | 4652 I Always Wanted a Hog | 20 | E/D | blocker | `no-receiver` | - | creature 17044 receive it but none stands in a world | bez-krfn |
-
-### Illium
-
-| Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
-|---|---:|---|---|---|---:|---|---|
-| 9101 Basic Rune Crafting | 18 | D | blocker | `objective-unsupported` | 16445 | objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`) | - |
-
-### Thayd
-
-| Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
-|---|---:|---|---|---|---:|---|---|
-| 9097 Basic Rune Crafting | 18 | E | blocker | `objective-unsupported` | 16443 | objective type 33: tradeskill objective (type 33) (the bot reports `{:unsupported, ...}`) | - |
 
 ### World 825 (no zone)
 

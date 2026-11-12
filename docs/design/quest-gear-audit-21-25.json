@@ -2480,176 +2480,6 @@
   },
   {
    "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14780,
-   "quest": 8274,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14781,
-   "quest": 8275,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14782,
-   "quest": 8276,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Give It Your Best Medishot"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14783,
-   "quest": 8292,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14784,
-   "quest": 8293,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14785,
-   "quest": 8294,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Coral History"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14816,
-   "quest": 8310,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14817,
-   "quest": 8311,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14818,
-   "quest": 8312,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Coral History"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14823,
-   "quest": 8314,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Fancy Dresser"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14824,
-   "quest": 8315,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "The Great Divider"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14819,
-   "quest": 8328,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14820,
-   "quest": 8329,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14821,
-   "quest": 8330,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Give It your Best Medishot"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14825,
-   "quest": 8331,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "Locker Stocker"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14826,
-   "quest": 8332,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "A Place to Lay One's Cards"
-  },
-  {
-   "check": "b",
-   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`)",
-   "known": [],
-   "objective": 14827,
-   "quest": 8333,
-   "rule": "objective-unsupported",
-   "severity": "blocker",
-   "title": "The Great Divider"
-  },
-  {
-   "check": "b",
    "evidence": "objective type 4: CollectItem 27373 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`)",
    "known": [],
    "objective": 17651,
@@ -2912,6 +2742,176 @@
   },
   {
    "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14780,
+   "quest": 8274,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Shot Caller"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14781,
+   "quest": 8275,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Sending Priority Coralscale"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14782,
+   "quest": 8276,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Give It Your Best Medishot"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14783,
+   "quest": 8292,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Scaling Up"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14784,
+   "quest": 8293,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Coralscale Values"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14785,
+   "quest": 8294,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Coral History"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14816,
+   "quest": 8310,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Scaling Up"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14817,
+   "quest": 8311,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Coralscale Values"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14818,
+   "quest": 8312,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Coral History"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14823,
+   "quest": 8314,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Fancy Dresser"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14824,
+   "quest": 8315,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "The Great Divider"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14819,
+   "quest": 8328,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Shot Caller"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14820,
+   "quest": 8329,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Sending Priority Coralscale"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14821,
+   "quest": 8330,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Give It your Best Medishot"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14825,
+   "quest": 8331,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "Locker Stocker"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14826,
+   "quest": 8332,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "A Place to Lay One's Cards"
+  },
+  {
+   "check": "b",
+   "evidence": "objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`; the server advances it from a craft or the bags)",
+   "known": [],
+   "objective": 14827,
+   "quest": 8333,
+   "rule": "objective-unsupported",
+   "severity": "note",
+   "title": "The Great Divider"
+  },
+  {
+   "check": "b",
    "evidence": "objective type 5: location objective without a map marker (the bot reports `{:unsupported, ...}`)",
    "known": [],
    "objective": 15607,
@@ -2982,16 +2982,6 @@
   },
   {
    "check": "b",
-   "evidence": "text names creature 19936; TargetGroup 5951 credits 20357",
-   "known": [],
-   "objective": 7237,
-   "quest": 5064,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Truffle Sniffer"
-  },
-  {
-   "check": "b",
    "evidence": "text names creature 19936; TargetGroup 7548 credits 20356",
    "known": [],
    "objective": 7238,
@@ -2999,36 +2989,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Truffle Sniffer"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 20305; data 19924 credits 19924",
-   "known": [],
-   "objective": 7460,
-   "quest": 5070,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "The Black Hoods"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 21525; TargetGroup 7601 credits 19965",
-   "known": [],
-   "objective": 7272,
-   "quest": 5074,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Bug Sweep"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 21525; TargetGroup 7602 credits 21524",
-   "known": [],
-   "objective": 7491,
-   "quest": 5074,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Bug Sweep"
   },
   {
    "check": "b",
@@ -3052,16 +3012,6 @@
   },
   {
    "check": "b",
-   "evidence": "text names creature 20999; TargetGroup 7593 credits 21678",
-   "known": [],
-   "objective": 7655,
-   "quest": 5263,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "The Emissary"
-  },
-  {
-   "check": "b",
    "evidence": "text names creature 22368; TargetGroup 6335 credits 14598, 14600, 22355, 22356, 22381, 48838, 61713",
    "known": [],
    "objective": 7829,
@@ -3079,16 +3029,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Toxin Feeders"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 22935; TargetGroup 4918 credits 39119",
-   "known": [],
-   "objective": 14362,
-   "quest": 5353,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Data Recovery"
   },
   {
    "check": "b",
@@ -3122,16 +3062,6 @@
   },
   {
    "check": "b",
-   "evidence": "text names creature 19874; TargetGroup 4120 credits 22643, 61861",
-   "known": [],
-   "objective": 7885,
-   "quest": 5358,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Power of a Frozen Heart"
-  },
-  {
-   "check": "b",
    "evidence": "text names creature 23522; data 2457 credits 23527, 23528, 23529",
    "known": [],
    "objective": 7847,
@@ -3149,26 +3079,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Burn the Vermin Out"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 23174; TargetGroup 7610 credits 23175, 23476, 23477, 23478",
-   "known": [],
-   "objective": 8074,
-   "quest": 5362,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Missing in Action"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 23174; data 23498 credits 23498",
-   "known": [],
-   "objective": 8075,
-   "quest": 5362,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Missing in Action"
   },
   {
    "check": "b",
@@ -3229,16 +3139,6 @@
    "rule": "text-names-other",
    "severity": "warning",
    "title": "Tear Gas"
-  },
-  {
-   "check": "b",
-   "evidence": "text names creature 24177; data 25413 credits 25413",
-   "known": [],
-   "objective": 8685,
-   "quest": 5578,
-   "rule": "text-names-other",
-   "severity": "warning",
-   "title": "Portside of Starboard"
   },
   {
    "check": "b",
@@ -3405,656 +3305,6 @@
    "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
    "known": [],
    "objective": null,
-   "quest": 8205,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "You Platinum, You Bought 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8206,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum Crisis"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8207,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "A Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8223,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Striking Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8224,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "It Won't Ever Rust"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8225,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum P.I."
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8226,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "You Can Do Leather, If You Try"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8227,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Gotta Get That Leather, Man"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8228,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Never Say Leather"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8229,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Threading On a Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8230,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Filled to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8231,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Four Sheets to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8274,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8275,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8276,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Give It Your Best Medishot"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8280,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Silver Linings"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8281,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum If You Got 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8282,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Comfortably Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8283,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Plat On Your Back"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8284,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8285,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Good as Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8286,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Lovely Leather, Isn't It?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8287,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Forester's Delight"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8288,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Take Them to the Foresters"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8289,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Retaining Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8290,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "An Allowance of Fiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8291,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "One Hundred Percent Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8292,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8293,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8294,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Coral History"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8298,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Silver Linings"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8299,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum If You Got 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8300,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Comfortably Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8301,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Plat On Your Back"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8302,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8303,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Good as Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8304,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Lovely Leather, Isn't It?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8305,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Forester's Delight"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8306,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Take Them to the Foresters"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8307,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Retaining Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8308,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "An Allowance of Fiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8309,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "100% Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8310,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8311,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8312,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Coral History"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8314,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Fancy Dresser"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8315,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "The Great Divider"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8316,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "You Platinum, You Bought 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8317,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum Crisis"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8318,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "A Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8319,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Striking Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8320,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "It Won't Ever Rust"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8321,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Platinum P.I."
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8322,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "You Can Do Leather, If You Try"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8323,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Gotta Get That Leather, Man"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8324,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Never Say Leather"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8325,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Threading On a Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8326,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Filled to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8327,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Four Sheets to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8328,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8329,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8330,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Give It your Best Medishot"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8331,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Locker Stocker"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8332,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "A Place to Lay One's Cards"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 8333,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "The Great Divider"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
    "quest": 8836,
    "rule": "no-xp",
    "severity": "note",
@@ -4122,126 +3372,6 @@
   },
   {
    "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10163,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10164,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10172,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10182,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10192,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10202,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10220,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10230,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10240,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10250,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10260,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2Difficulty 6 has xpMultiplier 0 and the quest has no `reward_xpOverride`: it pays no experience by the table (a tradeskill or crafting quest)",
-   "known": [],
-   "objective": null,
-   "quest": 10270,
-   "rule": "no-xp",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
    "evidence": "Quest2 difficulty 6, conLevel 23: the credit formula gives 0",
    "known": [],
    "objective": null,
@@ -4249,646 +3379,6 @@
    "rule": "no-money",
    "severity": "note",
    "title": "Speak to the Matria"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8205,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "You Platinum, You Bought 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8206,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum Crisis"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8207,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "A Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8223,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Striking Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8224,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "It Won't Ever Rust"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8225,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum P.I."
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8226,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "You Can Do Leather, If You Try"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8227,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Gotta Get That Leather, Man"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8228,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Never Say Leather"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8229,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Threading On a Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8230,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Filled to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8231,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Four Sheets to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8274,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8275,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8276,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Give It Your Best Medishot"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8280,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Silver Linings"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8281,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum If You Got 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8282,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Comfortably Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8283,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Plat On Your Back"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8284,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8285,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Good as Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8286,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Lovely Leather, Isn't It?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8287,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Forester's Delight"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8288,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Take Them to the Foresters"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8289,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Retaining Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8290,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "An Allowance of Fiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8291,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "One Hundred Percent Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8292,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8293,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8298,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Silver Linings"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8299,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum If You Got 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8300,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Comfortably Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8301,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Plat On Your Back"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8302,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8303,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Good as Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8304,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Lovely Leather, Isn't It?"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8305,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Forester's Delight"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8306,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Take Them to the Foresters"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8307,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Retaining Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8308,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "An Allowance of Fiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8309,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "100% Whimfiber"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8310,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Scaling Up"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8311,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Coralscale Values"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8312,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Coral History"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8314,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Fancy Dresser"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8315,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "The Great Divider"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8316,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "You Platinum, You Bought 'Em"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8317,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum Crisis"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8318,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "A Heart of Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8319,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Striking Platinum"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8320,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "It Won't Ever Rust"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8321,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Platinum P.I."
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8322,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "You Can Do Leather, If You Try"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8323,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Gotta Get That Leather, Man"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8324,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Never Say Leather"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8325,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Threading On a Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8326,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Filled to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8327,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Four Sheets to the Whim"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8328,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Shot Caller"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8329,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Sending Priority Coralscale"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8330,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Give It your Best Medishot"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8331,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Locker Stocker"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8332,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "A Place to Lay One's Cards"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 8333,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "The Great Divider"
   },
   {
    "check": "c",
@@ -4959,126 +3449,6 @@
    "rule": "no-money",
    "severity": "note",
    "title": "Venture into Whitevale!"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10163,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10164,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10172,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10182,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10192,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10202,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10220,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10230,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Training Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10240,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10250,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Prototype Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10260,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
-  },
-  {
-   "check": "c",
-   "evidence": "Quest2 difficulty 6, conLevel 25: the credit formula gives 0",
-   "known": [],
-   "objective": null,
-   "quest": 10270,
-   "rule": "no-money",
-   "severity": "note",
-   "title": "Work Order: Apprentice Capstone Armor"
   }
  ],
  "gear": [
@@ -10373,10 +8743,8 @@
     "money": 1061,
     "xp": 1824
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "The Black Hoods",
    "type": 0,
    "zone": "Whitevale"
@@ -10420,10 +8788,8 @@
     "money": 4247,
     "xp": 3648
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Bug Sweep",
    "type": 0,
    "zone": "Whitevale"
@@ -11800,10 +10166,9 @@
     "xp": 5472
    },
    "rules": [
-    "objective-unsupported",
-    "text-names-other"
+    "objective-unsupported"
    ],
-   "status": "warn",
+   "status": "pass",
    "title": "The Emissary",
    "type": 1,
    "zone": "Whitevale"
@@ -12591,10 +10956,8 @@
     "money": 4247,
     "xp": 3648
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Data Recovery",
    "type": 11,
    "zone": "Whitevale"
@@ -12781,10 +11144,8 @@
     "money": 4247,
     "xp": 3648
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Power of a Frozen Heart",
    "type": 11,
    "zone": "Whitevale"
@@ -12978,10 +11339,8 @@
     "money": 1061,
     "xp": 1824
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Missing in Action",
    "type": 0,
    "zone": "Whitevale"
@@ -15561,10 +13920,8 @@
     "money": 12472,
     "xp": 12310
    },
-   "rules": [
-    "text-names-other"
-   ],
-   "status": "warn",
+   "rules": [],
+   "status": "pass",
    "title": "Portside of Starboard",
    "type": 0,
    "zone": "Whitevale"
@@ -18048,9 +16405,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "You Platinum, You Bought 'Em",
@@ -18078,9 +16433,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum Crisis",
@@ -18108,9 +16461,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "A Heart of Platinum",
@@ -18138,9 +16489,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Striking Platinum",
@@ -18168,9 +16517,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "It Won't Ever Rust",
@@ -18198,9 +16545,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum P.I.",
@@ -18228,9 +16573,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "You Can Do Leather, If You Try",
@@ -18258,9 +16601,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Gotta Get That Leather, Man",
@@ -18288,9 +16629,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Never Say Leather",
@@ -18318,9 +16657,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Threading On a Whim",
@@ -18348,9 +16685,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Filled to the Whim",
@@ -18378,9 +16713,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Four Sheets to the Whim",
@@ -18416,9 +16749,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -18455,9 +16786,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -18494,9 +16823,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -18526,9 +16853,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
-    "no-receiver",
-    "no-xp"
+    "no-receiver"
    ],
    "status": "fail",
    "title": "Silver Linings",
@@ -18556,9 +16881,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum If You Got 'Em",
@@ -18586,9 +16909,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Comfortably Platinum",
@@ -18616,9 +16937,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Plat On Your Back",
@@ -18646,9 +16965,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Heart of Platinum",
@@ -18676,9 +16993,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Good as Platinum",
@@ -18706,9 +17021,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Lovely Leather, Isn't It?",
@@ -18736,9 +17049,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Forester's Delight",
@@ -18766,9 +17077,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Take Them to the Foresters",
@@ -18796,9 +17105,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Retaining Whimfiber",
@@ -18826,9 +17133,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "An Allowance of Fiber",
@@ -18856,9 +17161,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "One Hundred Percent Whimfiber",
@@ -18894,9 +17197,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -18933,9 +17234,7 @@
    },
    "rules": [
     "no-giver",
-    "no-money",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -18973,7 +17272,6 @@
    "rules": [
     "no-giver",
     "no-receiver",
-    "no-xp",
     "objective-unsupported"
    ],
    "status": "fail",
@@ -19002,9 +17300,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Silver Linings",
@@ -19032,9 +17328,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum If You Got 'Em",
@@ -19062,9 +17356,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Comfortably Platinum",
@@ -19092,9 +17384,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Plat On Your Back",
@@ -19122,9 +17412,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Heart of Platinum",
@@ -19152,9 +17440,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Good as Platinum",
@@ -19182,9 +17468,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Lovely Leather, Isn't It?",
@@ -19212,9 +17496,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Forester's Delight",
@@ -19242,9 +17524,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Take Them to the Foresters",
@@ -19272,9 +17552,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Retaining Whimfiber",
@@ -19302,9 +17580,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "An Allowance of Fiber",
@@ -19332,9 +17608,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "100% Whimfiber",
@@ -19369,11 +17643,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Scaling Up",
    "type": 5,
    "zone": "Wilderrun"
@@ -19406,11 +17678,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Coralscale Values",
    "type": 5,
    "zone": "Wilderrun"
@@ -19443,11 +17713,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Coral History",
    "type": 5,
    "zone": "Wilderrun"
@@ -19480,11 +17748,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Fancy Dresser",
    "type": 5,
    "zone": "Wilderrun"
@@ -19517,11 +17783,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "The Great Divider",
    "type": 5,
    "zone": "Wilderrun"
@@ -19547,9 +17811,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "You Platinum, You Bought 'Em",
@@ -19577,9 +17839,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum Crisis",
@@ -19607,9 +17867,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "A Heart of Platinum",
@@ -19637,9 +17895,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Striking Platinum",
@@ -19667,9 +17923,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "It Won't Ever Rust",
@@ -19697,9 +17951,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Platinum P.I.",
@@ -19727,9 +17979,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "You Can Do Leather, If You Try",
@@ -19757,9 +18007,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Gotta Get That Leather, Man",
@@ -19787,9 +18035,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Never Say Leather",
@@ -19817,9 +18063,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Threading On a Whim",
@@ -19847,9 +18091,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Filled to the Whim",
@@ -19877,9 +18119,7 @@
     "xp": 0
    },
    "rules": [
-    "no-giver",
-    "no-money",
-    "no-xp"
+    "no-giver"
    ],
    "status": "fail",
    "title": "Four Sheets to the Whim",
@@ -19914,11 +18154,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Shot Caller",
    "type": 5,
    "zone": "Wilderrun"
@@ -19951,11 +18189,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Sending Priority Coralscale",
    "type": 5,
    "zone": "Wilderrun"
@@ -19988,11 +18224,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Give It your Best Medishot",
    "type": 5,
    "zone": "Wilderrun"
@@ -20025,11 +18259,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "Locker Stocker",
    "type": 5,
    "zone": "Wilderrun"
@@ -20062,11 +18294,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "A Place to Lay One's Cards",
    "type": 5,
    "zone": "Wilderrun"
@@ -20099,11 +18329,9 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported"
    ],
-   "status": "fail",
+   "status": "pass",
    "title": "The Great Divider",
    "type": 5,
    "zone": "Wilderrun"
@@ -24202,8 +22430,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24240,8 +22466,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24278,8 +22502,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24316,8 +22538,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24354,8 +22574,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24392,8 +22610,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24430,8 +22646,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24468,8 +22682,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24506,8 +22718,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24544,8 +22754,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24582,8 +22790,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -24620,8 +22826,6 @@
     "xp": 0
    },
    "rules": [
-    "no-money",
-    "no-xp",
     "objective-unsupported",
     "type-not-implemented"
    ],
@@ -25259,10 +23463,10 @@
     "quests": 148
    },
    "no-money": {
-    "findings": 84,
+    "findings": 8,
     "known": 0,
-    "new": 84,
-    "quests": 84
+    "new": 8,
+    "quests": 8
    },
    "no-receiver": {
     "findings": 53,
@@ -25283,10 +23487,10 @@
     "quests": 2
    },
    "no-xp": {
-    "findings": 87,
+    "findings": 10,
     "known": 0,
-    "new": 87,
-    "quests": 87
+    "new": 10,
+    "quests": 10
    },
    "objective-unsupported": {
     "findings": 47,
@@ -25301,10 +23505,10 @@
     "quests": 1
    },
    "text-names-other": {
-    "findings": 29,
+    "findings": 19,
     "known": 0,
-    "new": 29,
-    "quests": 21
+    "new": 19,
+    "quests": 14
    },
    "type-not-implemented": {
     "findings": 12,
@@ -25318,19 +23522,19 @@
    "untitled": 25
   },
   "failing_known": 126,
-  "failing_new": 81,
+  "failing_new": 57,
   "findings": {
-   "blocker": 250,
-   "note": 190,
-   "warning": 30
+   "blocker": 233,
+   "note": 54,
+   "warning": 20
   },
   "gear_cells": 60,
   "gear_cells_complete": 36,
   "quests": 439,
   "status": {
-   "fail": 180,
-   "pass": 238,
-   "warn": 21
+   "fail": 169,
+   "pass": 256,
+   "warn": 14
   }
  },
  "vendor_source": "vendor_inventories.json",

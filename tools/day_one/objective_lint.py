@@ -295,7 +295,10 @@ class Lint:
         if not named:
             return
         names = {g.creature_name.get(c) for c in creatures} - {None, 0}
-        if all(g.creature_name.get(c) in names for c in named):
+        # Two creature rows of one character (a placeholder and its quest variant) carry two name text ids with the same
+        # string: the name the text shows is the name of a credited creature.
+        shown = {g.text(n).strip() for n in names} - {''}
+        if all(g.creature_name.get(c) in names or g.text(g.creature_name.get(c)).strip() in shown for c in named):
             return
         involved = set(g.givers.get(qid, [])) | set(g.receivers.get(qid, []))
         if named & involved or not named & set(g.creature_ids):

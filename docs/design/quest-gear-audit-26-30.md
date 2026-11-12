@@ -17,13 +17,13 @@ Findings the tracker or a design note already describes carry a **known** refere
 | | Quests |
 |---|---:|
 | Audited | 190 |
-| Pass (no blocker, no warning) | 66 |
+| Pass (no blocker, no warning) | 67 |
 | Warn (warnings only) | 2 |
-| Fail (at least one blocker) | 122 |
-| With a blocker or warning not already known | 8 |
-| With a blocker or warning already known | 121 |
+| Fail (at least one blocker) | 121 |
+| With a blocker or warning not already known | 7 |
+| With a blocker or warning already known | 120 |
 
-Findings: 279 blockers, 7 warnings, 58 notes. Gear: 60 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
+Findings: 276 blockers, 6 warnings, 31 notes. Gear: 60 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
 
 ## Findings by rule
 
@@ -35,10 +35,10 @@ Findings: 279 blockers, 7 warnings, 58 notes. Gear: 60 of 60 faction, class and 
 | b | `no-spawn` | blocker | 146 | 87 | 3 | 143 | No creature of the objective has a spawn |
 | b | `no-target` | blocker | 3 | 3 | 0 | 3 | The objective names no creature |
 | b | `objective-unsupported` | blocker | 22 | 22 | 1 | 21 | The day-one bot sorts the objective as unsupported |
-| b | `text-names-other` | warning | 7 | 7 | 7 | 0 | The text names a creature the objective does not credit |
+| b | `text-names-other` | warning | 6 | 6 | 6 | 0 | The text names a creature the objective does not credit |
 | b | `type-not-implemented` | blocker | 12 | 12 | 0 | 12 | The server does not implement the objective type |
-| c | `no-xp` | warning | 25 | 25 | 0 | 25 | The quest gives no experience |
-| c | `no-money` | note | 19 | 19 | 0 | 19 | The quest gives no credits |
+| c | `no-xp` | warning | 10 | 10 | 0 | 10 | The quest gives no experience |
+| c | `no-money` | note | 4 | 4 | 0 | 4 | The quest gives no credits |
 | e | `prerequisite-unmet` | blocker | 4 | 2 | 0 | 4 | The quest's prerequisite cannot be met |
 
 ## Known gaps, cross-referenced
@@ -57,7 +57,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | designed-values.md (Farside, zones 936 and 1413) | zone 936, 1413: 96 quests in the band | 166 | Farside (WorldZones 936 and 1413, world 1421): the data places no creature there, so its givers, receivers and objective targets have no spawn, and what depends on them has no giver (docs/design/designed-values.md, 'The band reaches level 30': the level-30 Farside quests are not given guessed units... |
 | designed-values.md (Coralus, zone 1480; 26-30) | zone 1480: 31 quests in the band | 94 | WorldZone 1480 (the Coralus family) is a world with no spawn data (the same cause and the same inference as the 21-25 row). Here it also leaves VirtualCollect objectives (type 32) whose TargetGroup lists no creature, location objectives with no map marker, and quests whose prerequisite is a Coralus... |
 | plan master #183 (crafting follow-ups: work orders) | 8277 (level 30), 8295 (level 30), 8313 (level 30), 10148 (level 30), 10154 (level 30), 10173 (level 30), 10183 (level 30), 10193 (level 30), 10203 (level 30), 10221 (level 30), 10231 (level 30), 10241 (level 30), 10251 (level 30), 10261 (level 30), 10271 (level 30) | 27 | Tradeskill quests: the Journeyman work orders (objective type 31, 'Unknown31', no consumer in the server) and the type 38 tradeskill objectives; work orders and the other crafting follow-ups are item D of docs/plans/2026-10-10-master-plan.md (#183). |
-| Quest2Difficulty 6 (tradeskill quests pay by the table) | 5837 (level 26), 8017 (level 30), 8277 (level 30), 8295 (level 30), 8313 (level 30), 8767 (level 28), 8768 (level 28), 8838 (level 30), 9105 (level 26), 9106 (level 30), 9419 (level 26), 9421 (level 26), 9457 (level 29), 10148 (level 30), 10154 (level 30), 10173 (level 30), 10183 (level 30), 10193 (level 30), 10203 (level 30), 10221 (level 30), 10231 (level 30), 10241 (level 30), 10251 (level 30), 10261 (level 30), 10271 (level 30) | 44 | Quest2Difficulty 6 has xpMultiplier 0 and a credit formula of 0, and these quests carry no `reward_xpOverride`: the client table pays no experience and no credits for a tradeskill, delivery or crafting quest, and the server reads the same table (`Quest.Info.reward_experience/1`, `reward_money/1`). ... |
+| Quest2Difficulty 6 (tradeskill quests pay by the table) | 5837 (level 26), 8017 (level 30), 8277 (level 30), 8295 (level 30), 8313 (level 30), 8767 (level 28), 8768 (level 28), 8838 (level 30), 9105 (level 26), 9106 (level 30), 9419 (level 26), 9421 (level 26), 9457 (level 29), 10148 (level 30), 10154 (level 30), 10173 (level 30), 10183 (level 30), 10193 (level 30), 10203 (level 30), 10221 (level 30), 10231 (level 30), 10241 (level 30), 10251 (level 30), 10261 (level 30), 10271 (level 30) | 14 | Quest2Difficulty 6 has xpMultiplier 0 and a credit formula of 0, and these quests carry no `reward_xpOverride`: the client table pays no experience and no credits for a tradeskill, delivery or crafting quest, and the server reads the same table (`Quest.Info.reward_experience/1`, `reward_money/1`). ... |
 
 ## Per zone
 
@@ -69,7 +69,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | Galeras | 2 | 2 | 0 | 0 | 0 | 2 |
 | Illium | 1 | 1 | 0 | 0 | 0 | 0 |
 | Thayd | 1 | 1 | 0 | 0 | 0 | 0 |
-| Wilderrun | 1 | 0 | 0 | 1 | 0 | 1 |
+| Wilderrun | 1 | 1 | 0 | 0 | 0 | 1 |
 
 ## Per level and faction
 
@@ -79,7 +79,7 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 | 27 | 12 | 6 | 6 | 12 | 0 | 0 |
 | 28 | 42 | 34 | 34 | 31 | 2 | 9 |
 | 29 | 71 | 37 | 37 | 1 | 0 | 70 |
-| 30 | 49 | 30 | 29 | 6 | 0 | 43 |
+| 30 | 49 | 30 | 29 | 7 | 0 | 42 |
 
 ## Failing quests
 
@@ -232,10 +232,8 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 7745 Surveyor Support | 30 | D | blocker | `no-spawn` | 14266 | creatures 38709: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | designed-values.md (Farside, zones 936 and 1413) |
 | 8277 Purple-Star-Pillow-Piler | 30 | E | blocker | `no-giver` | - | creature 32280 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Farside, zones 936 and 1413) |
 | 8277 Purple-Star-Pillow-Piler | 30 | E | blocker | `no-receiver` | - | creature 40987 receive it but none stands in a world | designed-values.md (Farside, zones 936 and 1413) |
-| 8277 Purple-Star-Pillow-Piler | 30 | E | blocker | `objective-unsupported` | 14786 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | plan master #183 (crafting follow-ups: work orders) |
 | 8295 Pillow Talk | 30 | D | blocker | `no-giver` | - | creature 32281 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Farside, zones 936 and 1413) |
 | 8295 Pillow Talk | 30 | D | blocker | `no-receiver` | - | creature 41056 receive it but none stands in a world | designed-values.md (Farside, zones 936 and 1413) |
-| 8295 Pillow Talk | 30 | D | blocker | `objective-unsupported` | 14789 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | plan master #183 (crafting follow-ups: work orders) |
 | 10148 Work Order: Journeyman Training Armor | 30 | E | blocker | `no-giver` | - | creature 32280 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Farside, zones 936 and 1413) |
 | 10148 Work Order: Journeyman Training Armor | 30 | E | blocker | `no-receiver` | - | creature 32280 receive it but none stands in a world | designed-values.md (Farside, zones 936 and 1413) |
 | 10148 Work Order: Journeyman Training Armor | 30 | E | blocker | `objective-unsupported` | 19418 | objective type 31: objective type 31, data 383, TargetGroup 0 (the bot reports `{:unsupported, ...}`) | plan master #183 (crafting follow-ups: work orders) |
@@ -332,7 +330,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8213 The Hard Truth | 29 | E/D | blocker | `no-receiver` | - | no creature has it in `questIdReceive` | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8213 The Hard Truth | 29 | E/D | blocker | `no-spawn` | 15028 | creatures 42162: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8213 The Hard Truth | 29 | E/D | blocker | `no-spawn` | 15033 | creatures 42181: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | designed-values.md (Coralus, zone 1480; 26-30) |
-| 8213 The Hard Truth | 29 | E/D | warning | `text-names-other` | 15028 | text names creature 42151; data 42162 credits 42162 | - |
 | 8221 A New Beginning | 29 | E/D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8221 A New Beginning | 29 | E/D | blocker | `no-receiver` | - | no creature has it in `questIdReceive` | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8269 Seeking Wisdom, Finding Death | 29 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Coralus, zone 1480; 26-30) |
@@ -384,12 +381,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8189 So Many Others | 30 | E/D | blocker | `no-spawn` | 15241 | creatures 42481: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8838 Sim Core: The Siege of Tempest Refuge | 30 | E/D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | designed-values.md (Coralus, zone 1480; 26-30) |
 | 8838 Sim Core: The Siege of Tempest Refuge | 30 | E/D | blocker | `no-receiver` | - | no creature has it in `questIdReceive` | designed-values.md (Coralus, zone 1480; 26-30) |
-
-### Wilderrun
-
-| Quest | Level | Faction | Status | Rule | Objective | Reason | Known |
-|---|---:|---|---|---|---:|---|---|
-| 8313 Ready, Set, Locker | 30 | E | blocker | `objective-unsupported` | 14822 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | plan master #183 (crafting follow-ups: work orders) |
 
 ## Gear by class and level
 

@@ -19,14 +19,14 @@ Severities: **blocker** is a required objective, or a quest, that no player can 
 | `marker-world` | 6 warning | 6 | 5 | The map marker is in a world where the creatures do not stand |
 | `named-no-spawn` | 2 warning | 2 | 2 | The creature the text names has no spawn |
 | `zone-split` | 2 warning | 2 | 2 | Another zone lies inside the place the objective enters |
-| `text-names-other` | 63 warning | 63 | 51 | The text names a creature the objective does not credit |
+| `text-names-other` | 38 warning | 38 | 33 | The text names a creature the objective does not credit |
 | `unfightable-target` | 7 blocker | 7 | 7 | The objective asks for a kill the player cannot make |
 | `collect-no-source` | 12 blocker | 12 | 8 | Nothing gives the item to collect |
 | `type-not-implemented` | 1 blocker | 1 | 1 | The server does not implement the objective type |
 | `no-giver` | 61 blocker | 61 | 61 | Nobody can give the quest |
 | `prerequisite-other-side` | 3 blocker | 3 | 3 | The quest needs a quest of another faction or class |
 | `prerequisite-unmet` | 44 blocker | 44 | 44 | The quest's prerequisite cannot be met |
-| **Total** | | 278 | 233 | |
+| **Total** | | 253 | 216 | |
 
 ## `no-spawn`: No creature of the objective has a spawn
 
@@ -161,16 +161,7 @@ The objective text names a creature (`$(creature=N)`) that is not among the crea
 | 4520 Tremor Ridge Kidnappings | 7381 | warning | text names creature 20264; TargetGroup 7243 credits 20263 |
 | 4755 Aggressive Reconnaissance | 6598 | warning | text names creature 20275, 20277; data 4278 credits 35262 |
 | 4762 This Little Land of Mines | 6611 | warning | text names creature 18720, 19387; TargetGroup 2075 credits 17576 |
-| 4766 Show and Tell | 6637 | warning | text names creature 17620; data 22274 credits 22274 |
 | 4766 Show and Tell | 7525 | warning | text names creature 17620, 18400; TargetGroup 6360 credits 22274 |
-| 4926 Calling the Arkship | 6960 | warning | text names creature 18617; data 18761 credits 18761 |
-| 4944 Unlikely Heroes | 7149 | warning | text names creature 19197; TargetGroup 1980 credits 18876, 18878, 18879 |
-| 4945 Thorn in Our Side | 7035 | warning | text names creature 18888; TargetGroup 7800 credits 52088 |
-| 4961 Double Trouble | 7396 | warning | text names creature 20275, 20277; TargetGroup 8534 credits 17173, 17532, 20230 |
-| 4967 Battlefield Promotion | 7252 | warning | text names creature 20049; data 18679 credits 18679 |
-| 5207 Evacuate Tempest Refuge | 7562 | warning | text names creature 20404; TargetGroup 7619 credits 21039, 21041, 21053 |
-| 5552 An Equivar Named Lucy | 8440 | warning | text names creature 13054; data 25455 credits 25455 |
-| 5622 An Uninviting Situation | 8742 | warning | text names creature 24351; data 25771 credits 25771 |
 | 5625 Small Modifications | 8388 | warning | text names creature 24268; TargetGroup 8493 credits 24266, 24795, 25451, 38565, 38567, 41216, 50855, 61555 |
 | 5641 Trial and Error | 8338 | warning | text names creature 25351; data 24444 credits 24444 |
 | 5641 Trial and Error | 8339 | warning | text names creature 25352; data 24443 credits 24443 |
@@ -184,23 +175,15 @@ The objective text names a creature (`$(creature=N)`) that is not among the crea
 | 6045 Hunting the Mercenary | 9197 | warning | text names creature 52587; data 26968 credits 26968 |
 | 6072 Leave No Leaf Unturned | 9253 | warning | text names creature 33767; data 3014 credits 27135, 27136, 27184, 27185, 27358, 50893, 61590 |
 | 6584 Tracking Mistclaw | 14166 | warning | text names creature 30928; data 32369 credits 32369 |
-| 6588 Fair Trade | 10421 | warning | text names creature 30507; TargetGroup 7575 credits 31223 |
-| 6591 The Face of Justice | 10256 | warning | text names creature 30256; TargetGroup 6299 credits 51440 |
-| 6591 The Face of Justice | 16170 | warning | text names creature 30256; TargetGroup 6299 credits 51440 |
 | 6623 Stitched Together | 10298 | warning | text names creature 48395; TargetGroup 3556 credits 31009, 31010 |
 | 6665 Vegging Out | 10465 | warning | text names creature 30920, 31245; TargetGroup 6204 credits 45216 |
 | 6672 Greenbough Guardian | 10392 | warning | text names creature 51696; TargetGroup 3636 credits 30840 |
 | 6881 An Eerie Eldan Glow | 12613 | warning | text names creature 32526; TargetGroup 3833 credits 32833 |
-| 6995 Primal Extraction | 12700 | warning | text names creature 36175; data 36182 credits 36182 |
-| 6995 Primal Extraction | 12701 | warning | text names creature 36175; data 36181 credits 36181 |
 | 7003 Swapping Troubles | 12729 | warning | text names creature 32895; TargetGroup 3831 credits 33159 |
 | 7018 Seizing the Saboteur | 19185 | warning | text names creature 51115, 71176; TargetGroup 14045 credits 71182 |
-| 7597 A Repugnant Position | 13845 | warning | text names creature 24351; data 25771 credits 25771 |
 | 7635 Augmentation Case Study | 13909 | warning | text names creature 37542; TargetGroup 7566 credits 37594 |
 | 7635 Augmentation Case Study | 13910 | warning | text names creature 37543; TargetGroup 7567 credits 37596 |
 | 7635 Augmentation Case Study | 13911 | warning | text names creature 37544; TargetGroup 7568 credits 37598 |
-| 8785 Undermining Operation | 15744 | warning | text names creature 45720; TargetGroup 6665 credits 52373 |
-| 8785 Undermining Operation | 15761 | warning | text names creature 52383; TargetGroup 7881 credits 52384 |
 | 8785 Undermining Operation | 15896 | warning | text names creature 45905; TargetGroup 6666 credits 45978 |
 | 8816 Unwinding Webs | 15829 | warning | text names creature 46664; TargetGroup 6475 credits 46710 |
 | 8986 A Dangerous Discovery | 16186 | warning | text names creature 51695; data 51673 credits 51673 |
@@ -209,15 +192,7 @@ The objective text names a creature (`$(creature=N)`) that is not among the crea
 | 9315 A Hop, Skip, and Jump | 18072 | warning | text names creature 53661; data 6921 credits 6921 |
 | 9400 By Eldan Design | 17906 | warning | text names creature 58351; TargetGroup 8735 credits 58989 |
 | 9902 Illium Tour: Travel and Trade | 18912 | warning | text names creature 69791; TargetGroup 12582 credits 69820, 69821, 69822, 69823, 69824, 69825, 69826, 69827 and 1 more |
-| 10070 Support Training: Tanking | 19170 | warning | text names creature 70968; TargetGroup 14054 credits 70975 (all are Combat Training Room dummies, credited by the room's script) |
-| 10071 Support Training: Tanking | 19172 | warning | text names creature 70968; TargetGroup 14054 credits 70975 (all are Combat Training Room dummies, credited by the room's script) |
-| 10073 Support Training: Healing | 19176 | warning | text names creature 70967; TargetGroup 14055 credits 70966 (all are Combat Training Room dummies, credited by the room's script) |
-| 10074 Support Training: Healing | 19178 | warning | text names creature 70967; TargetGroup 14055 credits 70966 (all are Combat Training Room dummies, credited by the room's script) |
 | 10518 The Face of the Enemy | 21318 | warning | text names creature 73668; data 5968 credits 5968 |
-| 10519 Servicing Circuitry | 21345 | warning | text names creature 73498; data 74745 credits 74745 |
-| 10519 Servicing Circuitry | 21346 | warning | text names creature 73498; data 74746 credits 74746 |
-| 10522 Servicing Circuitry | 21359 | warning | text names creature 73498; data 74745 credits 74745 |
-| 10522 Servicing Circuitry | 21360 | warning | text names creature 73498; data 74746 credits 74746 |
 | 10524 The Face of the Enemy | 21314 | warning | text names creature 73667; data 73494 credits 73494 |
 
 ## `unfightable-target`: The objective asks for a kill the player cannot make

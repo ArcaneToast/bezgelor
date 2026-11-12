@@ -17,13 +17,13 @@ Findings the tracker or a design note already describes carry a **known** refere
 | | Quests |
 |---|---:|
 | Audited | 439 |
-| Pass (no blocker, no warning) | 238 |
-| Warn (warnings only) | 21 |
-| Fail (at least one blocker) | 180 |
-| With a blocker or warning not already known | 81 |
+| Pass (no blocker, no warning) | 256 |
+| Warn (warnings only) | 14 |
+| Fail (at least one blocker) | 169 |
+| With a blocker or warning not already known | 57 |
 | With a blocker or warning already known | 126 |
 
-Findings: 250 blockers, 30 warnings, 190 notes. Gear: 36 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
+Findings: 233 blockers, 20 warnings, 54 notes. Gear: 36 of 60 faction, class and level cells have a weapon and all six armour slots at the level.
 
 ## Findings by rule
 
@@ -35,11 +35,11 @@ Findings: 250 blockers, 30 warnings, 190 notes. Gear: 36 of 60 faction, class an
 | b | `no-spawn` | blocker | 2 | 2 | 1 | 1 | No creature of the objective has a spawn |
 | b | `objective-unsupported` | blocker | 47 | 41 | 41 | 6 | The day-one bot sorts the objective as unsupported |
 | b | `target-other-world` | warning | 1 | 1 | 1 | 0 | The credited creatures stand in no world the quest is done in |
-| b | `text-names-other` | warning | 29 | 21 | 29 | 0 | The text names a creature the objective does not credit |
+| b | `text-names-other` | warning | 19 | 14 | 19 | 0 | The text names a creature the objective does not credit |
 | b | `collect-no-source` | blocker | 1 | 1 | 1 | 0 | Nothing gives the item to collect |
 | b | `type-not-implemented` | blocker | 12 | 12 | 12 | 0 | The server does not implement the objective type |
-| c | `no-xp` | warning | 87 | 87 | 87 | 0 | The quest gives no experience |
-| c | `no-money` | note | 84 | 84 | 84 | 0 | The quest gives no credits |
+| c | `no-xp` | warning | 10 | 10 | 10 | 0 | The quest gives no experience |
+| c | `no-money` | note | 8 | 8 | 8 | 0 | The quest gives no credits |
 
 ## Known gaps, cross-referenced
 
@@ -62,9 +62,9 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 
 | Zone | Quests | Pass | Warn | Fail | Level 21 | Level 25 |
 |---|---:|---:|---:|---:|---:|---:|
-| Whitevale | 205 | 168 | 20 | 17 | 0 | 76 |
+| Whitevale | 205 | 175 | 13 | 17 | 0 | 76 |
 | Unplaced (no zone, no spawn, no marker) | 114 | 17 | 0 | 97 | 0 | 1 |
-| Wilderrun | 35 | 0 | 0 | 35 | 0 | 35 |
+| Wilderrun | 35 | 11 | 0 | 24 | 0 | 35 |
 | Auroria | 30 | 30 | 0 | 0 | 28 | 0 |
 | Farside | 30 | 0 | 0 | 30 | 0 | 30 |
 | Galeras | 19 | 17 | 1 | 1 | 18 | 0 |
@@ -80,9 +80,9 @@ Rows already in the tracker or the design notes (`tools/levelling/quest_gear_aud
 |---:|---:|---:|---:|---:|---:|---:|
 | 21 | 46 | 18 | 28 | 44 | 1 | 1 |
 | 22 | 57 | 32 | 26 | 16 | 0 | 41 |
-| 23 | 163 | 86 | 80 | 111 | 19 | 33 |
+| 23 | 163 | 86 | 80 | 117 | 13 | 33 |
 | 24 | 27 | 7 | 20 | 2 | 0 | 25 |
-| 25 | 146 | 87 | 88 | 65 | 1 | 80 |
+| 25 | 146 | 87 | 88 | 77 | 0 | 69 |
 
 ## Failing quests
 
@@ -97,25 +97,16 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 5044 To the Botcave! | 23 | E | warning | `text-names-other` | 7274 | text names creature 44752; data 44738 credits 44738 | - |
 | 5044 To the Botcave! | 23 | E | warning | `text-names-other` | 7275 | text names creature 44753; data 44739 credits 44739 | - |
 | 5046 Warm Bodies in Thermock Hold | 23 | E | blocker | `no-giver` | - | creature 21861 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | bez-l6wl |
-| 5064 Truffle Sniffer | 23 | E | warning | `text-names-other` | 7237 | text names creature 19936; TargetGroup 5951 credits 20357 | - |
 | 5064 Truffle Sniffer | 23 | E | warning | `text-names-other` | 7238 | text names creature 19936; TargetGroup 7548 credits 20356 | - |
-| 5070 The Black Hoods | 23 | E | warning | `text-names-other` | 7460 | text names creature 20305; data 19924 credits 19924 | - |
-| 5074 Bug Sweep | 23 | E | warning | `text-names-other` | 7272 | text names creature 21525; TargetGroup 7601 credits 19965 | - |
-| 5074 Bug Sweep | 23 | E | warning | `text-names-other` | 7491 | text names creature 21525; TargetGroup 7602 credits 21524 | - |
 | 5080 Kill the Double Agent | 23 | E | blocker | `no-spawn` | 7409 | creatures 19959: no spawn in `creature_spawns.json`, `designed_spawns.json` or the instance definitions; 19959 not in the Creature2 table | - |
 | 5080 Kill the Double Agent | 23 | E | warning | `text-names-other` | 7409 | text names creature 20305, 20306; data 19959 credits 19959 | - |
 | 5112 Escape from Junction Snowshadow | 23 | E | warning | `text-names-other` | 7357 | text names creature 20096; data 52811 credits 52811 | - |
-| 5263 The Emissary | 23 | E | warning | `text-names-other` | 7655 | text names creature 20999; TargetGroup 7593 credits 21678 | - |
 | 5347 Toxin Feeders | 23 | D | warning | `text-names-other` | 7898 | text names creature 23301, 23302; data 2351 credits 22680, 22681 | - |
-| 5353 Data Recovery | 23 | D | warning | `text-names-other` | 14362 | text names creature 22935; TargetGroup 4918 credits 39119 | - |
 | 5357 Miner Cutoff | 23 | D | warning | `text-names-other` | 7845 | text names creature 22664; TargetGroup 2413 credits 45043 | - |
 | 5357 Miner Cutoff | 23 | D | warning | `text-names-other` | 7846 | text names creature 22664; TargetGroup 2414 credits 45046 | - |
 | 5357 Miner Cutoff | 23 | D | warning | `text-names-other` | 7884 | text names creature 22664; TargetGroup 2415 credits 45047 | - |
-| 5358 Power of a Frozen Heart | 23 | D | warning | `text-names-other` | 7885 | text names creature 19874; TargetGroup 4120 credits 22643, 61861 | - |
 | 5359 In Every Corner | 23 | D | warning | `text-names-other` | 7847 | text names creature 23522; data 2457 credits 23527, 23528, 23529 | - |
 | 5360 Burn the Vermin Out | 23 | D | warning | `text-names-other` | 7848 | text names creature 22675; TargetGroup 7608 credits 22696, 22697, 22698, 22699 | - |
-| 5362 Missing in Action | 23 | D | warning | `text-names-other` | 8074 | text names creature 23174; TargetGroup 7610 credits 23175, 23476, 23477, 23478 | - |
-| 5362 Missing in Action | 23 | D | warning | `text-names-other` | 8075 | text names creature 23174; data 23498 credits 23498 | - |
 | 5372 Every Contingency | 23 | D | warning | `text-names-other` | 7913 | text names creature 22884; data 22907 credits 22907 | - |
 | 5374 Finish at the Top | 23 | D | warning | `text-names-other` | 8144 | text names creature 22884; TargetGroup 4123 credits 23694 | - |
 | 5387 Underground | 23 | D | warning | `text-names-other` | 8028 | text names creature 37372; data 37379 credits 37379 | - |
@@ -123,7 +114,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 5389 Patrol | 23 | D | warning | `text-names-other` | 7937 | text names creature 22604; data 4624 credits 22588, 37626, 37628 | - |
 | 5489 Tear Gas | 23 | D | warning | `text-names-other` | 13904 | text names creature 37464; TargetGroup 4607 credits 22587, 23097, 23098, 37421, 37423, 37428, 37430, 37431 and 3 more | - |
 | 10114 Expedition: Evil from the Ether! | 23 | E/D | warning | `target-other-world` | 19332 | creatures 32326 stand in world 51, 1627, the quest is done in world 3404 | - |
-| 5578 Portside of Starboard | 25 | E/D | warning | `text-names-other` | 8685 | text names creature 24177; data 25413 credits 25413 | - |
 | 5727 Mutually Assured Destruction | 25 | D | blocker | `objective-unsupported` | 13692 | objective type 5: location objective without a map marker (the bot reports `{:unsupported, ...}`) | - |
 | 9212 Wigwalli Treasure | 25 | E/D | blocker | `objective-unsupported` | 17651 | objective type 4: CollectItem 27373 without a TargetGroup (gathering, salvage or crafting) (the bot reports `{:unsupported, ...}`) | - |
 | 9212 Wigwalli Treasure | 25 | E/D | blocker | `collect-no-source` | 17651 | item 27373: no TargetGroup; no designed drop with a spawn (`designed_collect_drops.json`), not pushed on accept, no quest reward, no vendor | - |
@@ -314,11 +304,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8307 Retaining Whimfiber | 25 | E | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8308 An Allowance of Fiber | 25 | E | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8309 100% Whimfiber | 25 | E | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
-| 8310 Scaling Up | 25 | E | blocker | `objective-unsupported` | 14816 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8311 Coralscale Values | 25 | E | blocker | `objective-unsupported` | 14817 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8312 Coral History | 25 | E | blocker | `objective-unsupported` | 14818 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8314 Fancy Dresser | 25 | E | blocker | `objective-unsupported` | 14823 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8315 The Great Divider | 25 | E | blocker | `objective-unsupported` | 14824 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8316 You Platinum, You Bought 'Em | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8317 Platinum Crisis | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8318 A Heart of Platinum | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
@@ -331,12 +316,6 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8325 Threading On a Whim | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8326 Filled to the Whim | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
 | 8327 Four Sheets to the Whim | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | - |
-| 8328 Shot Caller | 25 | D | blocker | `objective-unsupported` | 14819 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8329 Sending Priority Coralscale | 25 | D | blocker | `objective-unsupported` | 14820 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8330 Give It your Best Medishot | 25 | D | blocker | `objective-unsupported` | 14821 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8331 Locker Stocker | 25 | D | blocker | `objective-unsupported` | 14825 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8332 A Place to Lay One's Cards | 25 | D | blocker | `objective-unsupported` | 14826 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
-| 8333 The Great Divider | 25 | D | blocker | `objective-unsupported` | 14827 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 
 ### Farside
 
@@ -356,13 +335,10 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8231 Four Sheets to the Whim | 25 | E | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8274 Shot Caller | 25 | E | blocker | `no-giver` | - | creature 32280 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8274 Shot Caller | 25 | E | blocker | `no-receiver` | - | creature 40987 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8274 Shot Caller | 25 | E | blocker | `objective-unsupported` | 14780 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8275 Sending Priority Coralscale | 25 | E | blocker | `no-giver` | - | creature 32280 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8275 Sending Priority Coralscale | 25 | E | blocker | `no-receiver` | - | creature 28963 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8275 Sending Priority Coralscale | 25 | E | blocker | `objective-unsupported` | 14781 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8276 Give It Your Best Medishot | 25 | E | blocker | `no-giver` | - | creature 32280 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8276 Give It Your Best Medishot | 25 | E | blocker | `no-receiver` | - | creature 40993 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8276 Give It Your Best Medishot | 25 | E | blocker | `objective-unsupported` | 14782 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8280 Silver Linings | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8280 Silver Linings | 25 | D | blocker | `no-receiver` | - | creature 41056 receive it but none stands in a world | plan #309 (Farside has no spawns) |
 | 8281 Platinum If You Got 'Em | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
@@ -378,13 +354,10 @@ Every quest with a blocker or a warning, with the exact reason. Notes are in the
 | 8291 One Hundred Percent Whimfiber | 25 | D | blocker | `no-giver` | - | no creature has it in `questIdGiven`; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8292 Scaling Up | 25 | D | blocker | `no-giver` | - | creature 32281 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8292 Scaling Up | 25 | D | blocker | `no-receiver` | - | creature 41056 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8292 Scaling Up | 25 | D | blocker | `objective-unsupported` | 14783 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8293 Coralscale Values | 25 | D | blocker | `no-giver` | - | creature 32281 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8293 Coralscale Values | 25 | D | blocker | `no-receiver` | - | creature 28971 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8293 Coralscale Values | 25 | D | blocker | `objective-unsupported` | 14784 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 | 8294 Coral History | 25 | D | blocker | `no-giver` | - | creature 32281 give it but none stands in a world; no communicator call and no starter item delivers it, and it is not a task | plan #309 (Farside has no spawns) |
 | 8294 Coral History | 25 | D | blocker | `no-receiver` | - | creature 41063 receive it but none stands in a world | plan #309 (Farside has no spawns) |
-| 8294 Coral History | 25 | D | blocker | `objective-unsupported` | 14785 | objective type 38: tradeskill objective (type 38) (the bot reports `{:unsupported, ...}`) | - |
 
 ### Galeras
 
