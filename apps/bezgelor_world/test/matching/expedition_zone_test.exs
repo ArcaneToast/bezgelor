@@ -244,6 +244,31 @@ defmodule BezgelorWorld.Matching.ExpeditionZoneTest do
       assert %{4942 => :failed, 4947 => :active} = event(zone, 781)[:bonus] || Map.get(hd(Map.values(activity(zone, :public_events).finished |> Map.new(&{&1.id, &1}))), :bonus)
     end
 
+    test "an Etheric Burst that hits a player loses the don't-get-hit medal once the bridge has begun, and only then" do
+      zone = efte_zone()
+      player = enter(zone, connection(), position: wl(50_210), id: 7_701, health: 100_000_000)
+      flush()
+      assert eventually(fn -> event(zone, 781) end, 3_000)
+      caster = %{type: :creature, guid: 1}
+
+      # Before the bridge the medal is not armed: a burst on a player (Katja's portals come after the bridge) does not fail it.
+      :ok = map_trigger(zone, :on_creature_spell, [caster, 81_986, [player]])
+      assert %{status: :active} = objective(zone, 781, 4942)
+
+      :ok = map_trigger(zone, :on_signal, [:bridge, nil])
+
+      # A burst that hits nobody (its telegraph was empty) and a veteran burst that hits nobody keep it.
+      :ok = map_trigger(zone, :on_creature_spell, [caster, 81_986, []])
+      :ok = map_trigger(zone, :on_creature_spell, [caster, 82_773, [9_999_999]])
+      assert %{status: :active} = objective(zone, 781, 4942)
+
+      # Another spell that hits a player does not fail it; the veteran burst on a player does.
+      :ok = map_trigger(zone, :on_creature_spell, [caster, 12_345, [player]])
+      assert %{status: :active} = objective(zone, 781, 4942)
+      :ok = map_trigger(zone, :on_creature_spell, [caster, 82_773, [player]])
+      await_status(zone, 781, 4942, :failed)
+    end
+
     test "when the event finishes the map script reports the match as over" do
       zone = efte_zone()
       enter(zone, connection(), position: wl(50_210))

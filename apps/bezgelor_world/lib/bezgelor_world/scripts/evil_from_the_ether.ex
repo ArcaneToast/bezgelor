@@ -13,14 +13,20 @@ defmodule BezgelorWorld.Scripts.EvilFromTheEther do
   finishes, the group finder is told (`{:match, :finish, result}`): members get
   MatchFinished, the instance closes after the match's close timer.
 
-  The "don't get hit" medal (objective 4942) is lost when a player dies once
-  the Shade's bridge phase has begun (designed stand-in: the exploding portals
-  of the retail fight are not built).
+  The "don't get hit" medal (objective 4942) is lost when a player is hit by one of
+  Katja Zarkhov's exploding portals (Etheric Burst, 81986, and its veteran 82773) once
+  the Shade's bridge phase has begun. A player who dies after the bridge has begun
+  loses it too: a death is a hit by something, and the portal is not the only
+  damage on the bridge.
   """
   use BezgelorWorld.Script, map: 3404
 
+  alias BezgelorWorld.Script.Context
+
   @public_event 781
   @dont_get_hit 4942
+  # Etheric Burst (Spell4 81986) and its veteran version (82773): the portal's burst, cast by the portal on itself.
+  @etheric_burst [81_986, 82_773]
 
   @doc "The expedition's public event."
   def public_event, do: @public_event
@@ -49,6 +55,17 @@ defmodule BezgelorWorld.Scripts.EvilFromTheEther do
   end
 
   def on_unit_death(_unit, _killer, _ctx), do: :ok
+
+  @impl true
+  def on_creature_spell(_caster, spell4_id, hit, ctx) when spell4_id in @etheric_burst do
+    hit_a_player? = Enum.any?(hit, &(Context.player(ctx, &1) != nil))
+
+    if hit_a_player? and (state(ctx) || %{})[:bridge],
+      do: [{:public_event, :fail, @public_event, @dont_get_hit}],
+      else: :ok
+  end
+
+  def on_creature_spell(_caster, _spell4_id, _hit, _ctx), do: :ok
 end
 
 defmodule BezgelorWorld.Scripts.EvilFromTheEther.Event do

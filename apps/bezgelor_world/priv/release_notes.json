@@ -5,7 +5,8 @@
     "server": [
       "The Cooldown Reduction AMPs now shorten the cooldown of the abilities you cast, five percent per rank.",
       "The AMPs that lower Focus costs now take their share off what your abilities cost in Focus, two percent per rank.",
-      "The AMPs that raise the healing you give or receive now change what your heals restore."
+      "The AMPs that raise the healing you give or receive now change what your heals restore.",
+      "In Evil from the Ether, the \"don't get hit\" bonus is lost when Katja Zarkhov's exploding portals burst on a player once the bridge has begun, not only when a player dies."
     ]
   },
   {

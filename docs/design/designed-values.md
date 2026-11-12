@@ -7053,10 +7053,13 @@ Expeditions (`Scripts.Expedition`, `public_event_expeditions.json`,
 - **The medal of an expedition is bronze for finishing, silver for at least
   half of the bonus objectives, gold for all (`medal: bonus`); a timed bonus
   holds if the event finishes in time; "don't get hit" / "defend" hold unless
-  failed; Evil from the Ether's "don't get hit" is lost by a player dying
-  after the bridge phase begins.** Basis: the client's dungeon-medals window
-  lists the Optional and Challenge objectives as passed or failed. Where:
-  `PublicEvent.medal_tier/2`, `Scripts.EvilFromTheEther`. Status: designed.
+  failed; Evil from the Ether's "don't get hit" is lost by a player hit by an
+  Etheric Burst (81986, veteran 82773, the exploding portals) after the bridge
+  phase begins, or by a player dying after it begins.** Basis: the client's
+  dungeon-medals window lists the Optional and Challenge objectives as passed or
+  failed; the portal burst is the spell the medal names (Spell4 81986). Where:
+  `PublicEvent.medal_tier/2`, `Scripts.EvilFromTheEther` (`on_creature_spell`).
+  Status: designed (the death rule stays; a death is a hit).
 - **Phase 16 teleports the group to WorldLocation2 50343 (the upper deck),
   phase 25 back to the start (50210); Drive Schematics (71821) drop where
   Katja stood.** Status: designed.
