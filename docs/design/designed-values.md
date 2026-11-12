@@ -202,6 +202,19 @@ Within each area the most gameplay-relevant entries come first.
   global cooldowns aren't matched by selector 3. Where:
   `spell/cooldown_modifier.ex`, `spell/caster.ex` `modify_cooldowns/3`. Status:
   from the client (modes, selectors 0-2), derived (selector 3's columns).
+- **AMP property effects on other spells** (`docs/design/amp-spell-effects.md`).
+  Four UnitProperty2 values that AMP augment spells modify are read by the spell
+  system, each a multiplier that defaults to 1.0 (so no AMP, no change):
+  136 CooldownReductionModifier scales a spell's own Spell4 cooldown (rounded;
+  0 starts none; not the global cooldown, charges or ModifySpellCooldown);
+  135 FocusCostModifier scales Focus costs only (the client's Character window
+  shows it times 100); 162 HealingMultiplierOutgoing (healer) and 163
+  HealingMultiplierIncoming (healed unit) scale what a Heal effect restores,
+  after the crit (not HealShields or absorbs). Which spells each applies to is
+  our reading of the property names; no table or client text lists them. Where:
+  `spell/caster.ex` `start_cooldown/4`, `spell/vital.ex` `scale_costs/2`,
+  `spell/damage_calculator.ex` `heal/4`. Status: designed (values from the
+  tables, scope ours).
 - **Spell search margin: 20 units** beyond a telegraph's radius when
   collecting candidate targets. Where: `spell/caster.ex` `@search_margin`.
   Status: designed, to tune.

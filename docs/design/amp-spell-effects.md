@@ -1,0 +1,97 @@
+# AMP effects that change other spells
+
+Which effects an AMP's augment spell carries that change what other spells do, which of them the server applies, and which
+it does not. This answers the roadmap sentence "The effects of the AMPs that change other spells are not yet applied" with
+the data. Counts are over the AMPs a class can take (`EldanAugmentation` categories 1 to 6, 908 rows) that have an augment
+spell (781). An AMP in the active set has its augment spell on the player as a lasting aura
+(`BezgelorWorld.Zone.SpecHooks.aura_spells/3`); what that aura does depends on its `Spell4Effects` rows.
+
+## The kinds, and where each stands
+
+| Kind (effect type) | AMPs | What it changes | Before | After |
+|---|---|---|---|---|
+| UnitPropertyModifier (11), Assault and Support Rating, crit, avoid, armour pierce, `DamageDealtMultiplier` Physical, Tech, Magic (141 to 143), crit severity, shield, health, ... | most of the 441 rows | the caster's numbers, which every spell's damage reads | applied (`Spell.PropertyModifiers`, read by `Spell.DamageCalculator`) | unchanged |
+| UnitPropertyModifier 136 `CooldownReductionModifier` | 18 (-0.05 per rank on a 1.0 default) | the cooldown of the caster's spells | **not read** | **applied**: the spell's own cooldown times the property |
+| UnitPropertyModifier 135 `FocusCostModifier` | 9 (-0.02 per rank) | what spells cost in Focus | **not read** | **applied**: Focus costs times the property |
+| UnitPropertyModifier 162 `HealingMultiplierOutgoing` | 2 (x1.01) | what a Heal restores, by the healer | **not read** | **applied** |
+| UnitPropertyModifier 163 `HealingMultiplierIncoming` | 4 (+0.02, +0.1) | what a Heal restores, to the healed unit | **not read** | **applied** |
+| UnitPropertyModifier 165 `CCDurationModifier` | 18 (-0.05 per rank) | crowd-control duration | not read | not read (needs a decision) |
+| UnitPropertyModifier 117 `SpellMechanicEnergyRegenOrDecayMultiplier` | 1 (-0.2) | a class resource's decay | not read | not read (needs a decision) |
+| UnitPropertyModifier 138, 139, 140 `DamageDealtMultiplier` Melee, Ranged, Spell | 3 | damage dealt, by weapon kind | not read (the calculator reads 141 to 143 only) | not read (needs a decision) |
+| Proc (14) | 63 AMPs hold a handled trigger, 175 an unhandled one (some both) | an extra spell cast when something happens | 63 AMPs: triggers 0, 12, 16, 44, 51, 217, 218 run; 175 AMPs hold triggers nobody has named | unchanged (needs a decision) |
+| Proxy (26), Fluff (17), Damage (8), VitalModifier (1) | 33, 83, 8, 5 | a cast of another spell, visuals, own damage | applied | unchanged |
+| ModifySpell (55) | 8 (211 to 213, 277, 612, 852 to 854) | a number of another spell, through `Spell4Modification` | not run | not run (needs a decision) |
+| ModifySpellEffect (56) | 13 (104, 401 to 403, 568 to 570, 574 to 576, 609 to 611) | a number of another spell's effect, through `Spell4EffectModification` | not run | not run (needs a decision) |
+| ModifySpellCooldown (73), lasting | 1 (881, Stalker) | cooldowns, while the AMP is active | runs once on running cooldowns at the cast of the aura, then nothing | unchanged (needs a decision) |
+| DelayDeath (121) | 6 (71, 409, 489, 822, 925, 926) | the holder survives a killing blow for a time | not run | not run (needs a decision) |
+
+The first four property kinds are the "AMP effect that changes other spells" that the data defines without a guess: the
+property's name, its default (1.0) and the sign of the AMP's value (a negative amount on a multiplier that defaults to 1.0)
+say what it is. The client shows 135 as a percentage in its Character window (`Character.lua`, "Utility", the value times
+100) and reads 136 through `Unit:GetCooldownReductionModifier`.
+
+## What now happens
+
+* **Cooldown (136).** When a cast starts a spell's own cooldown, the table's `Spell4.cooldown` is multiplied by the caster's
+  property 136 and rounded. Three ranks (AMPs 95, 96, 97) leave 0.85: Warrior Atomic Surge's 20 s becomes 17 s, and
+  `ServerSpellCooldownStart` carries 17000. A result of 0 starts no cooldown. The global cooldown, ability charge
+  recharge and `ModifySpellCooldown` effects are not scaled. A charge-release spell (Charged Shot) whose window is closed by
+  the clock rather than a release keeps the table's cooldown (the close has no caster unit to read the property from).
+* **Focus cost (135).** A Focus cost is multiplied by the property when the cast is checked and when it is paid. Other
+  vitals are not scaled: the property's name says Focus and no table says it reaches the class resources.
+* **Healing (162, 163).** What a Heal effect restores is multiplied by the healer's 162 and the healed unit's 163 after the
+  crit. Shield heals (HealShields) and absorbs are left alone.
+
+All three are the identity at the 1.0 default, so a character with none of these AMPs casts as before. Where: `Spell.Caster`
+(`start_cooldown/4`, the cast's `costs`), `Spell.Vital.scale_costs/2`, `Spell.DamageCalculator.heal/4`. Tests:
+`test/spell/amp_property_effects_test.exs` (the calculation; 7 of its 9 fail without the change, the other two are the
+identity controls) and `test/e2e/amp_spell_modifiers_session_test.exs` (over the wire: a level 15 Warrior with AMPs 95 to 97
+casts Atomic Surge and is told 17000; without them 20000).
+
+## Needs a decision
+
+1. **ModifySpell (55) and ModifySpellEffect (56).** The numbers are not in `Spell4Effects`. They hang off the effect row in two
+   client tables the extractor does not yet write: `Spell4Modification` (331 rows) and `Spell4EffectModification` (417 rows),
+   both in `client-data/DB`. Read for this note (not committed): a `Spell4Modification` row has `spell4EffectsId` (the 55
+   row), `modificationParameterEnum`, `priority`, `modificationTypeEnum` and `data00` to `data03`. The AMP rows are:
+
+   | AMP | `dataBits01` | parameter, type | data00, 01, 02, 03 |
+   |---|---|---|---|
+   | 211, 212, 213 (shared, Support) | 27 | 13, 2 | 0.98, 0.96, 0.94 |
+   | 852, 853, 854 (shared, Utility) | 327 | 8, 1 | 0.98, 0.96, 0.94, then 1, 1, 0 |
+   | 277 (Spellslinger inlaid) | 458 | 3, 0 | 0.83, 0, 0, 1 |
+   | 612 (Engineer, deprecated) | 452 | 3, 0 | 0.8, 0, 0, 1 |
+
+   The ModifySpellEffect rows (`Spell4EffectModification`: `effectTypeEnum`, parameter 7, 8 or 9, type 0) carry 1.0 and a
+   step of 0.01 to 0.02 with a cap of 1.1 to 5.0 (Toughness, Provocation Boost, Empowered Eradication, Hardened Armor) and
+   0.8 on parameters 7 and 8 for effect type 1 (Can't Stop, Won't Stop). What is not established from any source we have:
+   what `dataBits01` (27, 327, 458, 452) or `dataBits00` of the 56 row (104981 is not a `Spell4Effects` id) selects, what
+   the parameter enum values mean, and how type 0 to 2 combine `data00` to `data03`. `docs/research/2026-10-28-nexusforeverbots-review.md`
+   gives a reading ("parameter enum 0 to 21; type 0 adds `(d0 - 1) x base + d1`, 1 multiplies, 2 clamps, 3 sets") that is not
+   checked against the client. A search of the Ghidra workspace for the evaluator (the manager's maps at `+0x6d8` and `+0x6f8`,
+   filled by `FUN_1405666e0` and `FUN_140566810`, keyed by the effect id) did not find the reader; it is still to be found.
+   * Extract both tables, find the evaluator in the client and implement the 21 AMP rows (and the roughly 250 + 90 rows of ability
+     tiers that use the same tables, which would then change spells for everyone).
+   * Leave them: the sentence on the roadmap stays true for these 16 AMPs.
+2. **ModifySpellCooldown (73), lasting.** AMP 881 (Stalker, selector 3, shared cooldown 182, mode 2, -3000 ms) is a lasting
+   row. `docs/design/designed-values.md` records that the client keeps a lasting row on the unit and applies it to cooldowns as
+   they start. 79 other rows are lasting too (rune specials, stances, "cast time" helper rows), so making the mechanism general
+   changes more than AMPs.
+   * Implement it generally, in `Spell.AuraEffects`, with the cooldown start reading it.
+   * Implement it for AMP augment spells only.
+3. **DelayDeath (121).** Six AMPs; each row names a spell (`dataBits01`) and a time (`dataBits02`, 6000 or 3000 or 2000 ms).
+   Nothing says the holder is kept at 1 health (or what the named spell does); the semantics need the client or a capture.
+4. **CCDurationModifier (165).** The value is a multiplier near 1.0 and the AMPs lower it by 5% per rank, but the data does
+   not say whether it shortens the crowd control the holder suffers (a defensive stat, as the Character window lists it
+   beside Cooldown Reduction) or the CC the holder applies. The CC code has no duration scaling at all today.
+5. **Proc triggers.** 175 AMPs hold a proc whose trigger (`dataBits00`) the server does not know: 87 (9 AMPs), 10 (14), 145
+   (13), 20 (18), 27 (10), 40 (9), 124 (11) and 49 more. No source names them (see `spell/procs.ex`). Evidence from the
+   spells each proc casts, or the client, would name them.
+6. **Weapon-kind damage multipliers (138, 139, 140)** and **resource decay (117)**: which attacks count as Melee, Ranged or
+   Spell, and which class resource the decay multiplier scales, are not in the tables.
+
+## Rerunning the survey
+
+The tables above are computed from `EldanAugmentation.json`, `Spell4Effects.json` and `UnitProperty2.json`; the property
+rows are the type 11 rows of each AMP's `spell4IdAugment`, read as `dataBits00` (property), `dataBits02` (percentage) and
+`dataBits03` (flat), the same fields `Spell.PropertyModifiers.from_effect/1` reads.

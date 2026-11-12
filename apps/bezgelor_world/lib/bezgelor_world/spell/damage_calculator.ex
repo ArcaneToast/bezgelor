@@ -254,6 +254,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     {amount, result} =
       if Keyword.get(opts, :crit, true), do: crit(caster, %{}, amount, random), else: {amount, @hit}
 
+    amount = healing_scaled(caster, target, effect, amount)
+
     %{
       damage_type: @heal_damage_type,
       combat_result: result,
@@ -264,6 +266,23 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       absorbed_amount: 0,
       glance_amount: 0
     }
+  end
+
+  # UnitProperty2 162 HealingMultiplierOutgoing (on the healer) and 163 HealingMultiplierIncoming
+  # (on the one healed), both defaulting to 1.0. AMPs add to or scale them (the Support rows of the
+  # Warrior's Bolstering ranks and the shared "Healing" ranks). They scale what a Heal effect
+  # restores, after the crit; shield heals and absorbs are not "healing" in the tables' words and are
+  # left alone.
+  @healing_outgoing 162
+  @healing_incoming 163
+
+  defp healing_scaled(caster, target, effect, amount) do
+    if field(effect, :effectType) == @heal do
+      factor = max(property(caster, @healing_outgoing), 0.0) * max(property(target, @healing_incoming), 0.0)
+      if factor == 1.0, do: amount, else: trunc(amount * factor)
+    else
+      amount
+    end
   end
 
   @doc """

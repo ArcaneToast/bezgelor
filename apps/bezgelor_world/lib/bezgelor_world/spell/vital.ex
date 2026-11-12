@@ -143,6 +143,40 @@ defmodule BezgelorWorld.Spell.Vital do
         }
   end
 
+  # UnitProperty2 135 FocusCostModifier: default 1.0, a multiplier on what a spell costs in Focus.
+  # The client's Character window shows it times 100 as a percentage, and the 9 AMPs that carry it
+  # (Esper, Medic, Spellslinger "efficiency" ranks) add -0.02 to the 1.0 default. Only Focus costs
+  # follow it: its name says Focus, and no table says it reaches the class resources.
+  @property_focus_cost_modifier 135
+
+  @doc """
+  `costs` with the unit's FocusCostModifier (property 135, 1.0 when it has none) applied to a
+  Focus cost. Other vitals are left alone, and so is the EMM extra of a Focus cost.
+  """
+  @spec scale_costs([map()], map()) :: [map()]
+  def scale_costs(costs, unit) do
+    factor = property_factor(unit, @property_focus_cost_modifier)
+
+    if factor == 1.0 do
+      costs
+    else
+      Enum.map(costs, fn %{vital: vital, amount: amount} = cost ->
+        if canonical(vital, Map.get(unit, :class)) == {:ok, @focus},
+          do: %{cost | amount: amount * factor},
+          else: cost
+      end)
+    end
+  end
+
+  @doc "A unit property used as a plain multiplier: its value (1.0 when the unit has none), never below 0."
+  @spec property_factor(map(), non_neg_integer()) :: float()
+  def property_factor(unit, property) do
+    case (Map.get(unit, :properties) || %{}) |> Map.get(property) do
+      value when is_number(value) -> max(value / 1, 0.0)
+      _ -> 1.0
+    end
+  end
+
   @doc """
   A Spell4Thresholds row's vital costs (`vitalEnumCostType00/01`,
   `vitalCostValue00/01`) as `[%{vital, amount}]`: the row's non-zero costs. A

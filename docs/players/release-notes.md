@@ -6,6 +6,14 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-11-11: AMPs that change your other abilities
+
+### Server
+
+- The Cooldown Reduction AMPs now shorten the cooldown of the abilities you cast, five percent per rank.
+- The AMPs that lower Focus costs now take their share off what your abilities cost in Focus, two percent per rank.
+- The AMPs that raise the healing you give or receive now change what your heals restore.
+
 ## 2026-11-10: Boss fights in Stormtalon's Lair and the Ruins of Kel Voreth
 
 ### Server

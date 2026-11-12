@@ -809,7 +809,7 @@ defmodule BezgelorWorld.Spell.Caster do
     row = Enum.at(open.rows, open.index)
 
     # Closed first, so the stage cast isn't taken for another press.
-    {caster, close_actions} = close_threshold(caster, open, now)
+    {caster, close_actions} = close_threshold(caster, open, now, unit)
 
     request =
       Map.merge(open.request, %{
@@ -829,7 +829,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # until-removed Fluff on the caster (34718, flag 0x2, no duration) would
   # otherwise hold its Finish for good, and the client stays in the charge
   # pose until the Finish (which ends the buffs its ServerSpellGo listed).
-  defp close_threshold(caster, open, now) do
+  defp close_threshold(caster, open, now, unit \\ nil) do
     spell4 = open.spell4
     caster = %{caster | thresholds: Map.delete(caster.thresholds, spell4.id)}
 
@@ -837,7 +837,7 @@ defmodule BezgelorWorld.Spell.Caster do
       {:to_caster, :server_spell_threshold_clear,
        encode(%ServerSpellThresholdClear{spell4_id: spell4.id, process_cooldown: true})}
 
-    {caster, cooldown_actions} = start_cooldown(caster, spell4, now)
+    {caster, cooldown_actions} = start_cooldown(caster, spell4, now, unit)
     {caster, finish} = release_hold(caster, Map.get(open, :cast_id))
     {caster, [clear | cooldown_actions] ++ end_window_auras(caster, open) ++ finish}
   end
@@ -857,16 +857,29 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp end_window_auras(_caster, _open), do: []
 
-  defp start_cooldown(caster, %{cooldown: cooldown} = spell4, now)
+  # The spell's own cooldown, scaled by the caster's CooldownReductionModifier (UnitProperty2 136,
+  # default 1.0: a multiplier on the cooldown time; the 18 AMPs that carry it add -0.05 per rank).
+  # Only the Spell4 cooldown follows it, not the global cooldown. A cooldown scaled to nothing
+  # starts none. Without the unit (a threshold window closed by the clock) the table value stands.
+  @property_cooldown_reduction 136
+
+  defp start_cooldown(caster, %{cooldown: cooldown} = spell4, now, unit)
        when is_integer(cooldown) and cooldown > 0 do
-    {%{caster | cooldowns: Map.put(caster.cooldowns, spell4.id, now + cooldown)},
-     [
-       {:to_caster, :server_spell_cooldown_start,
-        encode(%ServerSpellCooldownStart{spell4_id: spell4.id, time_remaining_ms: cooldown})}
-     ]}
+    cooldown =
+      if unit, do: round(cooldown * Vital.property_factor(unit, @property_cooldown_reduction)), else: cooldown
+
+    if cooldown > 0 do
+      {%{caster | cooldowns: Map.put(caster.cooldowns, spell4.id, now + cooldown)},
+       [
+         {:to_caster, :server_spell_cooldown_start,
+          encode(%ServerSpellCooldownStart{spell4_id: spell4.id, time_remaining_ms: cooldown})}
+       ]}
+    else
+      {caster, []}
+    end
   end
 
-  defp start_cooldown(caster, _spell4, _now), do: {caster, []}
+  defp start_cooldown(caster, _spell4, _now, _unit), do: {caster, []}
 
   # Queue a cast blocked by global cooldown `channel`. Only the first queued
   # cast schedules the wake-up; later presses replace the request.
@@ -1109,7 +1122,7 @@ defmodule BezgelorWorld.Spell.Caster do
         # others on their first execution.
         {caster, cooldown_actions} =
           if index == 0 and thresholds(spell4) == [],
-            do: start_cooldown(caster, spell4, now),
+            do: start_cooldown(caster, spell4, now, unit),
             else: {caster, []}
 
         # Player telegraphs are placed at execution, at the caster's current
@@ -1731,7 +1744,7 @@ defmodule BezgelorWorld.Spell.Caster do
     with false <- active?(Map.get(caster.cooldowns, spell4.id), now),
          true <- Charges.available?(caster.charges, spell4) || :no_charges,
          :ok <- Vital.check_requirements(unit, requirements),
-         :ok <- Vital.check_costs(unit, Vital.costs(spell4)) do
+         :ok <- Vital.check_costs(unit, Vital.scale_costs(Vital.costs(spell4), unit)) do
       check_global_cooldown(caster, spell4, request, now)
     else
       true -> {:error, @cast_result_spell_cooldown, spell4.id}
@@ -1825,7 +1838,7 @@ defmodule BezgelorWorld.Spell.Caster do
       kind: schedule.kind,
       steps: schedule.steps,
       step: 0,
-      costs: Vital.costs(spell4),
+      costs: Vital.scale_costs(Vital.costs(spell4), unit),
       telegraphs: if(start_telegraphs == [], do: nil, else: start_telegraphs),
       # ClientSideInteraction casts (castMethod 5): waiting for the client's answer
       # until `csi_deadline` (the client's start answer moves it).

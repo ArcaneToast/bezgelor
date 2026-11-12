@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-11-11",
+    "title": "AMPs that change your other abilities",
+    "server": [
+      "The Cooldown Reduction AMPs now shorten the cooldown of the abilities you cast, five percent per rank.",
+      "The AMPs that lower Focus costs now take their share off what your abilities cost in Focus, two percent per rank.",
+      "The AMPs that raise the healing you give or receive now change what your heals restore."
+    ]
+  },
+  {
     "date": "2026-11-10",
     "title": "Boss fights in Stormtalon's Lair and the Ruins of Kel Voreth",
     "server": [
