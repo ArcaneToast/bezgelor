@@ -2,7 +2,7 @@ defmodule BezgelorData.ClientTextTest do
   @moduledoc """
   The committed data files must not carry the WildStar client's text: a name is an id
   (`name_text_id`, a creature/item/zone id) that `BezgelorData.Names` resolves at load
-  (`apps/bezgelor_data/priv/provenance.json`, "client text in committed files").
+  (the maintainers' data map, "client text in committed files").
 
   This guard reads the extracted `texts.json` (so it needs the client data, not tagged
   `:no_client_data`) and fails when a string in one of the in-scope files is a client text of

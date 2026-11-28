@@ -3,7 +3,7 @@ defmodule BezgelorData.Names do
   The one way to name a thing by its id.
 
   The data files committed to this repository carry ids, not the client's text
-  (`apps/bezgelor_data/priv/provenance.json`, "client text in committed files"): a creature id,
+  (the maintainers' data map, "client text in committed files"): a creature id,
   an item id, a zone id, and for records whose name has no table id a
   `*_text_id`. The text itself is in the extracted `texts.json`; this module
   looks it up and falls back to a neutral placeholder when it is absent.
