@@ -97,7 +97,7 @@ else
   bad "Field Kit download answers ${code:-no answer} (want a zip, 200)"
 fi
 installer="$(curl -sS --max-time 30 "$URL/downloads/bezgelor-linux.sh" 2>/dev/null || true)"
-if printf '%s' "$installer" | grep -qF "BAKED_SERVER=\"$HOST\""; then
+if grep -qF "BAKED_SERVER=\"$HOST\"" <<<"$installer"; then  # a here-string: a pipe into grep -q breaks under pipefail (SIGPIPE)
   pass "Linux installer names $HOST as its server"
 else
   bad "Linux installer does not name $HOST as its server (the download's host handling)"
@@ -120,7 +120,7 @@ done
 if [ -n "$SSH_TARGET" ]; then
   health="$(ssh -o BatchMode=yes -o ConnectTimeout=10 "$SSH_TARGET" \
     "curl -sf --max-time 5 http://127.0.0.1:4002/health" 2>/dev/null || true)"
-  if printf '%s' "$health" | grep -q '"status"'; then
+  if grep -q '"status"' <<<"$health"; then
     status="$(printf '%s' "$health" | sed -n 's/.*"status" *: *"\([a-z]*\)".*/\1/p' | head -n1)"
     pass "server /health answers (status: ${status:-unknown}); instance $INSTANCE"
     case "${status:-}" in ok | up) ;; *) bad "server /health status is ${status:-unknown}, not ok or up" ;; esac
