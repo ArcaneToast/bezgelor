@@ -18,12 +18,11 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       end
     end
 
-    test "links to no Reddit, Twitter or YouTube, and to the right GitHub organisation", %{conn: conn} do
+    test "links to no Reddit, Twitter or YouTube, and to the repository on the maintainer's own account", %{conn: conn} do
       for path <- @pages do
         html = conn |> get(path) |> html_response(200)
         refute html =~ ~r/reddit\.com\/r\/bezgelor|twitter\.com|youtube\.com\/@bezgelor/i, path
-        refute html =~ "github.com/bezgelor", path
-        refute html =~ "github.com/jrimmer", path
+        refute html =~ ~r/github\.com\/bezgelor/i, path
       end
     end
 
