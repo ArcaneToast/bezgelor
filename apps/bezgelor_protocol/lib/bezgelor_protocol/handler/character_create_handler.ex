@@ -16,7 +16,9 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
   - Name format (3-24 characters, alphanumeric + spaces)
   - Name availability (case-insensitive)
   - Valid character creation template
-  - Character slot limit (12 per account)
+  - Character slots: the account's slots as the client counts them (the base 2 plus the
+    BaseCharacterSlots entitlement, `CharacterListHandler.account_slots/1`; 14 for a
+    Signature account), against the characters on this realm (the ones the client lists)
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -31,6 +33,7 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
   alias BezgelorDb.{Characters, Inventory}
   alias BezgelorCore.Zone
   alias BezgelorProtocol.CreationStart
+  alias BezgelorProtocol.Handler.CharacterListHandler
 
   require Logger
 
@@ -149,9 +152,12 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
         Map.get(creation_entry, :characterCreationStartEnum) ||
         4
 
-    case CreationStart.reserve(creation_entry, account_id) do
-      :ok ->
-        create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start)
+    slots = CharacterListHandler.account_slots(account_id)
+
+    with :ok <- check_slots(account_id, slots),
+         :ok <- CreationStart.reserve(creation_entry, account_id) do
+      create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start, slots)
+    else
 
       {:error, reason} ->
         Logger.warning(
@@ -163,7 +169,15 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     end
   end
 
-  defp create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start) do
+  # The account's slots as the client counts them (CharacterListHandler.account_slots/1),
+  # against the characters it is shown: the realm's.
+  defp check_slots(account_id, slots) do
+    if Characters.count_characters(account_id, BezgelorCore.Realm.id()) >= slots,
+      do: {:error, :max_characters},
+      else: :ok
+  end
+
+  defp create_with_start(account_id, packet, creation_entry, state, race, class, sex, faction_id, creation_start, slots) do
     # The start type's location (the Veteran start depends on the race) and the
     # template's experience (Veteran rows carry level 3's, Level 50 rows level 50's).
     spawn = Zone.starting_location(creation_start, faction_id, race)
@@ -206,7 +220,7 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
     visuals = compute_visuals(race, sex, packet.labels, packet.values)
     customization_attrs = Map.put(customization_attrs, :visuals, visuals)
 
-    result = Characters.create_character(account_id, character_attrs, customization_attrs)
+    result = Characters.create_character(account_id, character_attrs, customization_attrs, max_characters: slots)
     if not match?({:ok, _}, result), do: CreationStart.refund(creation_entry, account_id)
 
     case result do

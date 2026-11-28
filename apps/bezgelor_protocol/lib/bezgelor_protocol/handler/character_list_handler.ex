@@ -60,15 +60,56 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
   def combination_entitlements(false), do: %{}
 
   @doc """
-  The total character slots of an account. The client's character select shows
-  'Unlock additional character slots' while the most the tier can reach
-  (the base 2 plus the BaseCharacterSlots entitlement's maxCount, `Entitlement.tbl`
-  id 12) is above the account's slots (CharacterSelect.lua `bCanGetNewSlot`), so a
-  Signature account gets that maximum and the button goes away.
+  The total character slots a tier gives. The client's character select shows
+  'Unlock additional character slots' while the most the tier can reach is above the
+  account's slots (CharacterSelect.lua `bCanGetNewSlot`), so a Signature account gets
+  that maximum and the button goes away.
+
+  How the client counts (WildStar64.exe, decompiled): `GetStaticRewardPropertyForTier`
+  (0x1404e7650) reads one of two per-tier maps built from RewardPropertyPremiumModifier
+  (0x140436310, 0x1403aaba0). The maximum (`bBase` false) adds every row, a row tied to an
+  entitlement counting as that entitlement's maxCount: row 117 (2) plus row 118
+  (Entitlement 12, maxCount 12) is 14. The base (`bBase` true) leaves entitlement rows
+  out: 2. Both rows have flag 1, which copies them to every higher tier (0x140436700),
+  so tier 0 and tier 1 give the same 2 and 14. The Lua then shows
+  2 + the account's BaseCharacterSlots count as the account's slots.
   """
   @spec character_slots(boolean()) :: pos_integer()
   def character_slots(true), do: @base_slots + slot_entitlement_max()
   def character_slots(false), do: @base_slots
+
+  @doc """
+  The account entitlements sent at character select (ServerAccountEntitlements): the
+  stored ones, with what the tier gives as a floor. A stored count below the tier's
+  (a BaseCharacterSlots grant to a Signature account) never takes slots away.
+  """
+  @spec account_entitlements(integer(), boolean()) :: %{non_neg_integer() => non_neg_integer()}
+  def account_entitlements(account_id, has_signature) do
+    granted =
+      %{
+        # BaseCharacterSlots: the client adds this to the base 2.
+        @slot_entitlement => character_slots(has_signature) - @base_slots,
+        # EconomyParticipation (15): the commodity exchange, auction house and CREDD refuse a
+        # guest account without it (Lua `MarketplaceCommodity`); every account here is a full one.
+        15 => 1
+      }
+      |> Map.merge(combination_entitlements(has_signature))
+
+    account_id
+    |> BezgelorDb.Entitlements.list_account()
+    |> Map.merge(granted, fn _id, stored, tier -> max(stored, tier) end)
+  end
+
+  @doc """
+  The character slots an account has, as the client counts them: the base 2 plus the
+  BaseCharacterSlots count it is sent. Character creation refuses a character beyond them
+  (CreateFailed_AccountFull), so the server and the client's 'Create' button agree.
+  """
+  @spec account_slots(integer()) :: pos_integer()
+  def account_slots(account_id) do
+    has_signature = Authorization.has_permission?(account_id, "account.signature")
+    @base_slots + Map.get(account_entitlements(account_id, has_signature), @slot_entitlement, 0)
+  end
 
   defp slot_entitlement_max do
     case BezgelorData.Store.get_entitlement(@slot_entitlement) do
@@ -111,36 +152,21 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
       has_signature = Authorization.has_permission?(account_id, "account.signature")
       account_tier = if has_signature, do: 1, else: 0
 
-      # Signature gets every slot the client can show (character_slots/1); free gets 2
-      total_slots = character_slots(has_signature)
-      remaining_slots = max(0, total_slots - length(characters))
-
       # Build all the pre-character-list packets
       # The account layer (BezgelorWorld.Account): currency balances and the
       # unlocked dyes. NexusForever CharacterListManager sends them here.
       currency_set = BezgelorWorld.Account.Currencies.list_packet(account_id)
       unlock_list = BezgelorWorld.Account.Unlocks.list_packet(account_id)
 
-      # EntitlementType.BaseCharacterSlots = 12
-      # Client adds entitlement value to base 2 slots, so send (total - 2)
-      entitlement_slots = max(0, total_slots - @base_slots)
-
-      # The account's stored entitlements (BezgelorDb.Entitlements) with the
-      # character slots the tier gives (a stored count of its own wins).
-      stored = BezgelorDb.Entitlements.list_account(account_id)
+      # The stored entitlements (BezgelorDb.Entitlements) with the tier's as a floor: the
+      # BaseCharacterSlots count (EntitlementType 12) is what the client adds to the base 2.
+      account_entitlements = account_entitlements(account_id, has_signature)
+      total_slots = @base_slots + Map.get(account_entitlements, @slot_entitlement, 0)
+      remaining_slots = max(0, total_slots - length(characters))
 
       entitlements = %ServerAccountEntitlements{
         entitlements:
-          stored
-          |> Map.put_new(12, entitlement_slots)
-          # EconomyParticipation (15): the commodity exchange, auction house and CREDD refuse a
-          # guest account without it (Lua `MarketplaceCommodity`); every account here is a full one.
-          |> Map.put_new(15, 1)
-          |> then(fn ents ->
-            Enum.reduce(combination_entitlements(has_signature), ents, fn {id, n}, acc ->
-              Map.put_new(acc, id, n)
-            end)
-          end)
+          account_entitlements
           |> Enum.sort()
           |> Enum.map(fn {id, count} -> %ServerAccountEntitlements.Entitlement{type: id, count: count} end)
       }
@@ -159,10 +185,14 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
       # The creation rows the client may offer (its IsCharacterCreationStartAllowed
       # checks this set): every enabled CharacterCreation row (CreationStart).
+      enabled_ids = BezgelorProtocol.CreationStart.enabled_ids()
+
       character_list =
         characters
         |> ServerCharacterList.from_characters(remaining_slots, %{gear: gear_by_character})
-        |> Map.put(:enabled_character_creation_ids, BezgelorProtocol.CreationStart.enabled_ids())
+        |> Map.put(:enabled_character_creation_ids, enabled_ids)
+
+      log_sent(account_id, account_tier, total_slots, length(characters), account_entitlements, enabled_ids)
 
       # Send all packets as encrypted world packets
       responses = [
@@ -176,6 +206,22 @@ defmodule BezgelorProtocol.Handler.CharacterListHandler do
 
       {:reply_multi_world_encrypted, responses, state}
     end
+  end
+
+  # One line per character list: what decides the client's slot count, its 'Unlock
+  # additional character slots' button (shown while 14 > slots) and the classes its
+  # creation screen offers on the Novice start.
+  defp log_sent(account_id, tier, slots, characters, entitlements, enabled_ids) do
+    offered = BezgelorProtocol.CreationStart.offered(enabled_ids, entitlements)
+
+    Logger.info(
+      "[CharacterList] account #{account_id}: tier #{tier}, slots #{slots} " <>
+        "(base #{@base_slots} + BaseCharacterSlots #{Map.get(entitlements, @slot_entitlement, 0)}, " <>
+        "client maximum #{character_slots(true)}), characters #{characters}, " <>
+        "entitlements #{inspect(entitlements |> Enum.sort())}, " <>
+        "enabled creation ids #{length(enabled_ids)}, novice classes #{inspect(offered.classes)}, " <>
+        "held back #{inspect(offered.blocked)}"
+    )
   end
 
   defp encode_packet(%ServerAccountCurrencySet{} = packet) do

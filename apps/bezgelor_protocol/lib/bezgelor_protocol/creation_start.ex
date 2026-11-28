@@ -98,6 +98,33 @@ defmodule BezgelorProtocol.CreationStart do
     end
   end
 
+  @doc """
+  What the creation screen offers for one start type (Novice, 4, by default), worked out
+  as the client does (WildStar64.exe 0x140021d40, the set `bEnabled` reads): a row is
+  offered when it is enabled (in the table or in `enabled_ids`) and its
+  `entitlementIdRequired` is 0 or held with a count above 0 (`bHasEntitlement`,
+  0x140025070). Returns the class ids with at least one offered row and the
+  `{race, class, entitlement}` combinations held back by a missing entitlement.
+  """
+  @spec offered([non_neg_integer()], %{non_neg_integer() => non_neg_integer()}, non_neg_integer()) ::
+          %{classes: [non_neg_integer()], blocked: [{non_neg_integer(), non_neg_integer(), non_neg_integer()}]}
+  def offered(enabled_ids, entitlements, start \\ 4) do
+    enabled = MapSet.new(enabled_ids)
+
+    rows =
+      for row <- Store.get_all_character_creations(),
+          field(row, :characterCreationStartEnum) == start,
+          MapSet.member?(enabled, field(row, :ID) || field(row, :id)),
+          do: {field(row, :raceId), field(row, :classId), field(row, :entitlementIdRequired) || 0}
+
+    {held, blocked} = Enum.split_with(rows, fn {_, _, ent} -> ent == 0 or Map.get(entitlements, ent, 0) > 0 end)
+
+    %{
+      classes: held |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> Enum.sort(),
+      blocked: blocked |> Enum.uniq() |> Enum.sort()
+    }
+  end
+
   @doc "The row's account currency cost `{currency_id, amount}`, or nil."
   @spec cost(map()) :: {pos_integer(), pos_integer()} | nil
   def cost(entry) do

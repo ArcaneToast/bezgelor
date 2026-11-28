@@ -27,7 +27,10 @@ defmodule BezgelorDb.Characters do
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{Character, CharacterAppearance, CharacterCurrency}
 
-  @max_characters 12
+  # The most character slots an account can have: the base 2 plus the BaseCharacterSlots
+  # entitlement's maxCount, 12 (Entitlement.tbl 12; its client text: "a total of 14 total
+  # character slots"). The world server passes the account's own slots (`:max_characters`).
+  @max_characters 14
   @min_name_length 3
   @max_name_length 24
 
@@ -146,10 +149,10 @@ defmodule BezgelorDb.Characters do
   - `{:error, :invalid_faction}` - Race doesn't match faction
   - `{:error, changeset}` - Other validation error
   """
-  @spec create_character(integer(), map(), map()) ::
+  @spec create_character(integer(), map(), map(), keyword()) ::
           {:ok, Character.t()} | {:error, atom() | Ecto.Changeset.t()}
-  def create_character(account_id, attrs, appearance_attrs \\ %{}) do
-    with :ok <- check_character_limit(account_id),
+  def create_character(account_id, attrs, appearance_attrs \\ %{}, opts \\ []) do
+    with :ok <- check_character_limit(account_id, attrs, Keyword.get(opts, :max_characters, @max_characters)),
          :ok <- validate_name_format(attrs[:name] || attrs["name"]),
          :ok <- check_name_available(attrs[:name] || attrs["name"]),
          :ok <- validate_race_faction(attrs) do
@@ -444,8 +447,16 @@ defmodule BezgelorDb.Characters do
     {min(new_level, max_level), new_level > current_level}
   end
 
-  defp check_character_limit(account_id) do
-    if count_characters(account_id) >= @max_characters do
+  # Counted on the character's realm when it has one: the client lists (and counts) the
+  # realm's characters only.
+  defp check_character_limit(account_id, attrs, limit) do
+    count =
+      case attrs[:realm_id] || attrs["realm_id"] do
+        nil -> count_characters(account_id)
+        realm_id -> count_characters(account_id, realm_id)
+      end
+
+    if count >= limit do
       {:error, :max_characters}
     else
       :ok

@@ -3928,6 +3928,15 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   100 customisations, 200 bones in [-10, 10]. Where:
   `handler/character_create_handler.ex`. Status: designed (name rules are not
   the client's).
+- **Character slots: 2 plus the BaseCharacterSlots entitlement (12), counted against the
+  realm's characters.** A Signature account is sent the entitlement's maxCount (12, so 14
+  slots, the client's own maximum: RewardPropertyPremiumModifier rows 117 and 118); a stored
+  count is kept when higher. Creation refuses a character beyond the slots
+  (CreateFailed_AccountFull). The count is the realm's characters because the client counts
+  the realm's character list; whether retail counted slots per realm or per account is not
+  known. Where: `character_list_handler.ex` `account_entitlements/2`, `account_slots/1`;
+  `character_create_handler.ex`; `characters.ex` `@max_characters` (14). Status: reference
+  (14 and the client's count), designed (per realm).
 - **Expected client build 16042**; realm id 1, group 21; the realm list is
   always this one realm. Where: `connection.ex`, `handler/realm_auth_handler.ex`.
   Status: NF-default.

@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-28",
+    "title": "Character slots on a Signature account",
+    "server": [
+      "A Signature account now has all 14 character slots at character select, so the offer to unlock more slots no longer appears, also on an account that was given an extra character slot.",
+      "A Signature account can now create its thirteenth and fourteenth characters. An account that has used all its slots is told that the account is full."
+    ]
+  },
+  {
     "date": "2026-11-11",
     "title": "AMPs that change your other abilities",
     "server": [

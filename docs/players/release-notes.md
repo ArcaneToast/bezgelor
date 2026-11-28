@@ -6,6 +6,13 @@ What changed in Bezgelor and in the Field Kit add-on, release by release, newest
 server changes and its Field Kit changes are listed separately. The Field Kit's News tab and the
 `/c news` command in the game show the latest of these.
 
+## 2026-11-28: Character slots on a Signature account
+
+### Server
+
+- A Signature account now has all 14 character slots at character select, so the offer to unlock more slots no longer appears, also on an account that was given an extra character slot.
+- A Signature account can now create its thirteenth and fourteenth characters. An account that has used all its slots is told that the account is full.
+
 ## 2026-11-11: AMPs that change your other abilities
 
 ### Server

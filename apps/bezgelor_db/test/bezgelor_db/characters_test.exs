@@ -408,7 +408,7 @@ defmodule BezgelorDb.CharactersTest do
 
   describe "max_characters/0" do
     test "returns character limit" do
-      assert Characters.max_characters() == 12
+      assert Characters.max_characters() == 14
     end
   end
 
