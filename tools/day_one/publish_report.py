@@ -13,7 +13,7 @@ form in docs/community/test-reports/:
                                        same date, class, mode and commit
                                        replaces its earlier entry)
 
-Blockers are matched to their GitHub issues (Bezgelor/bezgelor) by the rules
+Blockers are matched to their GitHub issues (jrimmer/bezgelor) by the rules
 in ISSUES below; add a rule when a new issue is filed.
 
 Usage:
