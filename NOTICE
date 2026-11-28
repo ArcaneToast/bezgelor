@@ -1,0 +1,29 @@
+Bezgelor
+Copyright 2025-2026 Jason Rimmer and contributors
+
+Licence
+-------
+Bezgelor is free software, licensed under the GNU Affero General Public
+License, version 3 (see the LICENSE file). If you run a modified version of
+the server for other people to use over a network, that licence requires you
+to offer them the source of your version.
+
+Work this project is built on
+-----------------------------
+NexusForever (https://github.com/NexusForever/NexusForever), AGPL-3.0.
+Bezgelor is built on the work of the NexusForever project and its
+contributors. Its message models and names, the design of its script hooks,
+and the captured world data it published (creature spawns, entity splines and
+entity vendors, in apps/bezgelor_data/priv/data) are the foundation of this
+server. That work stays under the AGPL-3.0, and so does anything derived from
+it here.
+
+Game files and trademarks
+-------------------------
+This repository does not contain WildStar's game client, its files, or game
+data extracted from them. You need your own legitimately obtained copy of the
+final live client (build 16042), and you extract the data you need from it on
+your own machine.
+
+Bezgelor is an unofficial fan project. It is not affiliated with or endorsed
+by NCSOFT or Carbine Studios. WildStar is a trademark of NCSOFT.

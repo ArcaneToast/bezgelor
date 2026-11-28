@@ -1,6 +1,6 @@
 # Bezgelor Content Overview
 
-This document provides an overview of all game content data available in Bezgelor, extracted from the WildStar client and imported from community databases.
+This document provides an overview of the game content data Bezgelor works with: tables extracted on your own machine from a WildStar client you own (they are not shipped in this repository), captured world data from the NexusForever project, and data we designed or derived.
 
 ## Data Summary
 
