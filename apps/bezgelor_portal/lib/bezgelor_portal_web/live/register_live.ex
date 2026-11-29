@@ -30,14 +30,15 @@ defmodule BezgelorPortalWeb.RegisterLive do
       form = to_form(%{"email" => "", "password" => "", "password_confirmation" => "", "terms_accepted" => "false"}, as: :registration)
 
       # Store client IP during mount for rate limiting (can only access connect_info in mount)
-      client_ip = if connected?(socket) do
-        case get_connect_info(socket, :peer_data) do
-          %{address: addr} -> format_ip(addr)
-          _ -> "unknown"
+      client_ip =
+        if connected?(socket) do
+          BezgelorPortalWeb.ClientIp.from_connect_info(
+            get_connect_info(socket, :peer_data),
+            get_connect_info(socket, :x_headers)
+          )
+        else
+          "unknown"
         end
-      else
-        "unknown"
-      end
 
       {:ok,
        assign(socket,
@@ -357,9 +358,4 @@ defmodule BezgelorPortalWeb.RegisterLive do
     end
   end
 
-  defp format_ip(ip_tuple) when is_tuple(ip_tuple) do
-    ip_tuple |> Tuple.to_list() |> Enum.join(".")
-  end
-
-  defp format_ip(_), do: "unknown"
 end
