@@ -113,7 +113,8 @@ defmodule BezgelorWorld.Zone.Creatures do
         designed = BezgelorWorld.DesignedSpawns.for_world(world_id)
         # Checklist units without a captured QuestChecklistIdx get distinct ones.
         defs = BezgelorWorld.Quest.ChecklistIndex.assign(zone_data.creature_spawns ++ collectables(zone_data) ++ designed)
-        {:ok, defs, designed}
+        # Captured units on a world prop the capture didn't bind them to (BezgelorWorld.PropBindings).
+        {:ok, BezgelorWorld.PropBindings.apply(defs, world_id), designed}
 
       :error ->
         :error

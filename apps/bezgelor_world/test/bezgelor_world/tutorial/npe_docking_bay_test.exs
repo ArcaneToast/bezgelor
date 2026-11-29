@@ -9,8 +9,11 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
   drawn with PRP_DestinationScreen_Housing_000.m3, whose sequences are Default_Stand and
   AP_State0-3_Idle. The client plays the idle of the unit's StandState (WildStar64.exe
   0x14046e720); a unit created without one is in Stand and plays Default_Stand, the blank
-  screen. Each is now created in the state its Creature2 description names. The monitors
-  stand where the world file has the destination screen props (the capture's ActivePropIds).
+  screen. Each is now created in the state its Creature2 description names. Every one of them
+  stands on a PRP_DestinationScreen prop of the bay's layout: the capture binds the monitors to
+  theirs (ActivePropId), and `BezgelorWorld.PropBindings` binds the wall screens, so the client
+  draws the unit in place of the prop rather than under the prop's dark screen (retest on build
+  0a211fd208: the wall screens' picture showed for a moment, then went dark; the monitors held).
 
   Reading a description (74922/74923, a 1 s "Reading" cast of 52152, Generic Quest Spell -
   Instant Activate: one Activate effect, the player's typing animation, no quest objective,
@@ -37,6 +40,11 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
   @description_everstar 74_923
   @terminal_everstar 73_605
   @terminal_levian 74_773
+
+  # The wall screens' props in the docking bay layout (PRP_DestinationScreen_Exile_000 11761/11763,
+  # _Exile_001 11764/11828, _Housing_000 11809) and the layout word of its ActivePropIds.
+  @screen_props [11_761, 11_763, 11_764, 11_809, 11_828]
+  @layout_word 0x006CC10A
 
   # The Exile docking bay (zone 5998): the arrival and the departure gallery.
   @exile_bay {-4329.78, -446.27, -4104.64}
@@ -166,11 +174,21 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
             "screen #{s.entity.guid} is created in #{inspect(stand_state(s))}, not State3"
           )
 
+    # Each is drawn in place of the world's screen prop it stands on (retest on build 0a211fd208:
+    # unbound, its picture showed for a moment and the prop's dark screen covered it). The props
+    # of the bay's layout (prop_bindings.json): unique id << 32 | the layout word 0x006cc10a.
+    props = for s <- screens, do: ServerEntityCreate.from_creature(s).active_prop_id
+
+    assert Enum.sort(props) ==
+             Enum.sort(for uid <- @screen_props, do: Bitwise.bsl(uid, 32) + @layout_word)
+
     # The two destination monitors past the door, each bound to the world's own screen prop.
-    for creature_id <- [@monitor_northern_wilds, @monitor_everstar] do
+    for {creature_id, uid} <- [{@monitor_northern_wilds, 13_620}, {@monitor_everstar, 13_983}] do
       [monitor] = creatures_of(zone, creature_id, @everstar_description_at, 30.0)
       assert stand_state(monitor) == @state0
-      assert ServerEntityCreate.from_creature(monitor).active_prop_id > 0
+
+      assert ServerEntityCreate.from_creature(monitor).active_prop_id ==
+               Bitwise.bsl(uid, 32) + @layout_word
     end
 
     # The description consoles (the "Read ... Description" units) and the terminals are not

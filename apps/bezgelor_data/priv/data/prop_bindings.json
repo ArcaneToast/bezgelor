@@ -1,0 +1,75 @@
+{
+ "generated_by": "tools/research/npe/prop_bindings.py",
+ "bindings": [
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "position": [
+    -4261.931,
+    -435.24097,
+    -4156.986
+   ],
+   "active_prop_id": 50513117495562,
+   "prop": 11761,
+   "prop_model": "PRP_DestinationScreen_Exile_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 376 stands 0.001 m from prop 11761 (PRP_DestinationScreen_Exile_000.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "position": [
+    -4314.0674,
+    -437.88516,
+    -4028.596
+   ],
+   "active_prop_id": 50521707430154,
+   "prop": 11763,
+   "prop_model": "PRP_DestinationScreen_Exile_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 375 stands 0.000 m from prop 11763 (PRP_DestinationScreen_Exile_000.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "position": [
+    -4328.2837,
+    -437.88516,
+    -4038.5132
+   ],
+   "active_prop_id": 50526002397450,
+   "prop": 11764,
+   "prop_model": "PRP_DestinationScreen_Exile_001.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 374 stands 0.001 m from prop 11764 (PRP_DestinationScreen_Exile_001.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "position": [
+    -4261.5776,
+    -438.1253,
+    -4105.0166
+   ],
+   "active_prop_id": 50719275925770,
+   "prop": 11809,
+   "prop_model": "PRP_DestinationScreen_Housing_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 373 stands 0.001 m from prop 11809 (PRP_DestinationScreen_Housing_000.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "position": [
+    -4261.931,
+    -435.24097,
+    -4052.4927
+   ],
+   "active_prop_id": 50800880304394,
+   "prop": 11828,
+   "prop_model": "PRP_DestinationScreen_Exile_001.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 377 stands 0.001 m from prop 11828 (PRP_DestinationScreen_Exile_001.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  }
+ ]
+}
