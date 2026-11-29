@@ -51,12 +51,33 @@ defmodule BezgelorWorld.PropBindings do
     a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) * (x - y) end) |> Enum.sum() |> :math.sqrt()
   end
 
+  @doc """
+  The designed units of a world (`designed_units`): a unit put on a world prop the capture has
+  no unit for, bound to it, as spawn definitions flagged `designed: true`. The eight
+  PRP_DestinationScreen props of the Destiny's docking bay (dressing 1 of its layout) each get
+  the Exile bay's wall screen, Creature2 74908, so they show a picture instead of staying dark.
+  """
+  @spec designed_spawns(non_neg_integer()) :: [map()]
+  def designed_spawns(world_id), do: Map.get(designed(), world_id, [])
+
+  defp designed do
+    case :persistent_term.get({__MODULE__, :designed}, nil) do
+      nil ->
+        units = load() |> elem(1)
+        :persistent_term.put({__MODULE__, :designed}, units)
+        units
+
+      units ->
+        units
+    end
+  end
+
   @doc "Every world's bindings: `%{world_id => [%{creature_id, position, active_prop_id}]}`."
   @spec all() :: %{non_neg_integer() => [map()]}
   def all do
     case :persistent_term.get({__MODULE__, :all}, nil) do
       nil ->
-        bindings = load()
+        bindings = load() |> elem(0)
         :persistent_term.put({__MODULE__, :all}, bindings)
         bindings
 
@@ -81,16 +102,45 @@ defmodule BezgelorWorld.PropBindings do
 
   def parse(_), do: %{}
 
+  @doc false
+  def parse_designed(%{"designed_units" => units}) do
+    units
+    |> Enum.map(fn u ->
+      %{
+        world_id: u["world_id"],
+        entity_type: u["entity_type"] || 10,
+        creature_id: u["creature_id"],
+        quest_checklist_idx: nil,
+        position: Enum.map(u["position"], &(&1 * 1.0)),
+        rotation: Enum.map(u["rotation"] || [0.0, 0.0, 0.0], &(&1 * 1.0)),
+        area_id: 0,
+        display_info: u["display_info"] || 0,
+        outfit_info: 0,
+        faction1: 219,
+        faction2: 219,
+        respawn_time_ms: 0,
+        patrol_path_id: nil,
+        active_prop_id: u["active_prop_id"],
+        designed: true,
+        label: u["basis"]
+      }
+    end)
+    |> Enum.group_by(& &1.world_id)
+  end
+
+  def parse_designed(_), do: %{}
+
+  # {bindings, designed units}, each by world.
   defp load do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)
 
     with {:ok, body} <- File.read(path),
          {:ok, json} <- Jason.decode(body) do
-      parse(json)
+      {parse(json), parse_designed(json)}
     else
       error ->
         Logger.warning("[Spawns] No prop bindings (#{path}): #{inspect(error)}")
-        %{}
+        {%{}, %{}}
     end
   end
 end

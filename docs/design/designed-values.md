@@ -2914,6 +2914,20 @@ and why.
   prerequisite gaps, the objectives that name no creature or have no map
   marker, and the handful of givers, receivers and targets left `unplaced`
   above. Status: designed values, tasks tracked in the coverage audit.
+- **The Destiny's docking bay screens** (New Player Experience, Dominion; 2026-11-28, owner reports
+  bez-2mpm, bez-r6kx: "the TV above me here is blank"). The capture has no unit in the Dominion
+  docking bay, whose PRP_DestinationScreen props are drawn dark (no unit drives them). Each of the
+  eight such props of the bay's dressing (dressing 1, "Arkship_Dominion_Tutorial", of
+  STR_Layout_DominionArkship_DockingBay_001: props 2701, 2702, 2704, 2999, 7634, 7635, 8323, 8324)
+  gets a Creature2 74908 "Screen" ("NPEU - Screen - Flavor - State3"), created in State3 and bound to
+  the prop (ActivePropId prop << 32 | 0x006cc0fc), as the Exile bay's captured wall screens are.
+  Basis: the prop positions are the layout's records placed by its PROp record (the same method
+  agrees with the Exile bay's twelve captured bindings); the two reported TVs stand 3 to 6 m
+  (horizontally) from props 2704 and 8323. Guess: which unit retail put on each (the Dominion
+  monitors 74909/74917 and their description consoles have no known place, and the door TV prop
+  8190 belongs to another dressing). Where: `tools/research/npe/prop_bindings.py`
+  (`designed_units` of `prop_bindings.json`), `BezgelorWorld.PropBindings.designed_spawns/1`.
+  Status: designed, client check pending.
 
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 

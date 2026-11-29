@@ -197,5 +197,175 @@
    "provenance": "derived",
    "basis": "capture spawn 325 stands 0.000 m from the map prop 7150772 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
   }
+ ],
+ "designed_units": [
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3608.471,
+    -421.809,
+    -4052.913
+   ],
+   "rotation": [
+    1.5574,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 11600713793788,
+   "prop": 2701,
+   "prop_model": "PRP_DestinationScreen_Dominion_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2701 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3608.437,
+    -421.793,
+    -4157.391
+   ],
+   "rotation": [
+    1.5574,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 11605008761084,
+   "prop": 2702,
+   "prop_model": "PRP_DestinationScreen_Dominion_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2702 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3608.575,
+    -421.715,
+    -4408.194
+   ],
+   "rotation": [
+    1.5572,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 11613598695676,
+   "prop": 2704,
+   "prop_model": "PRP_DestinationScreen_Dominion_001.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2704 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3659.498,
+    -429.536,
+    -4089.836
+   ],
+   "rotation": [
+    -0.7455,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 12880614047996,
+   "prop": 2999,
+   "prop_model": "PRP_DestinationScreen_Housing_001.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2999 (PRP_DestinationScreen_Housing_001.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3702.967,
+    -432.259,
+    -4239.888
+   ],
+   "rotation": [
+    -3.1416,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 32787787464956,
+   "prop": 7634,
+   "prop_model": "PRP_DestinationScreen_Dominion_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 7634 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3702.986,
+    -432.238,
+    -4221.28
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 32792082432252,
+   "prop": 7635,
+   "prop_model": "PRP_DestinationScreen_Dominion_001.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 7635 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3609.108,
+    -433.252,
+    -4313.915
+   ],
+   "rotation": [
+    1.9084,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 35747019931900,
+   "prop": 8323,
+   "prop_model": "PRP_DestinationScreen_Dominion_001.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 8323 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 74908,
+   "entity_type": 10,
+   "display_info": 31525,
+   "position": [
+    -3609.158,
+    -433.629,
+    -4293.56
+   ],
+   "rotation": [
+    1.2694,
+    0.0,
+    0.0
+   ],
+   "active_prop_id": 35751314899196,
+   "prop": 8324,
+   "prop_model": "PRP_DestinationScreen_Dominion_000.m3",
+   "provenance": "guess",
+   "basis": "Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 8324 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of STR_Layout_DominionArkship_DockingBay_001_STR_Layout_DominionArkship_DockingBay_001.dgn, placed at the layout's PROp record (word 0x006cc0fc); the unit is the Exile bay's wall screen, Creature2 74908 \"NPEU - Screen - Flavor - State3\", which stands on such props there"
+  }
  ]
 }

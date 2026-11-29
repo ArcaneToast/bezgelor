@@ -239,6 +239,46 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
     assert landing.world_id == 990
   end
 
+  # The Destiny bay's PRP_DestinationScreen props (dressing 1 of its layout, word 0x006cc0fc) and
+  # where they stand: the designed screens of prop_bindings.json. 2704 and 8323 are the two TVs of
+  # owner reports bez-2mpm (-3614.0, -437.5, -4408.9) and bez-r6kx (-3612.2, -437.2, -4312.9).
+  @destiny_word 0x006CC0FC
+  @destiny_screens [
+    {2701, {-3608.47, -421.81, -4052.91}},
+    {2702, {-3608.44, -421.79, -4157.39}},
+    {2704, {-3608.58, -421.72, -4408.19}},
+    {2999, {-3659.50, -429.54, -4089.84}},
+    {7634, {-3702.97, -432.26, -4239.89}},
+    {7635, {-3702.99, -432.24, -4221.28}},
+    {8323, {-3609.11, -433.25, -4313.92}},
+    {8324, {-3609.16, -433.63, -4293.56}}
+  ]
+
+  test "Dominion: the Destiny bay's screens are designed 74908 screens on its screen props, in State3",
+       %{id: id, zone: zone} do
+    at_bon_voyage(id, @dominion_chain, 10_530)
+
+    _guid =
+      enter(zone, connection(),
+        id: id,
+        position: {-3612.2, -437.2, -4312.9},
+        character: [faction_id: 166, race: 12, class: 1]
+      )
+
+    for {uid, at} <- @destiny_screens do
+      assert [screen] = creatures_of(zone, @screen, at, 0.5), "no screen on prop #{uid}"
+      assert stand_state(screen) == @state3
+
+      assert ServerEntityCreate.from_creature(screen).active_prop_id ==
+               Bitwise.bsl(uid, 32) + @destiny_word
+
+      assert screen.spawn_def[:designed] == true
+    end
+
+    # The Exile bay keeps its five captured screens and nothing else.
+    assert length(creatures_of(zone, @screen, @exile_bay, 120.0)) == 5
+  end
+
   test "Dominion: the Levian Bay departure from the Destiny's docking bay still goes", %{
     id: id,
     zone: zone
