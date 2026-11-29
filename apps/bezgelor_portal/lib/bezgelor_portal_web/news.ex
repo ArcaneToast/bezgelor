@@ -19,26 +19,42 @@ defmodule BezgelorPortalWeb.News do
           "WildStar was shut down on 28 November 2018. Eight years later, to the day, Bezgelor 1.0 is out: an open-source community server for the game."
         ],
         [
-          "Version 1.0 is levels 1 to 15 on both factions, with all six classes and every path, and the Exile and Dominion starting experiences from the arkship to your first zone. Test characters have levelled every class on both factions to level 15, and the maintainers have played both starts through on a real client."
+          "Bezgelor 1.0 is a playable game: both factions, all six classes and every path, from the Exile and Dominion starting experiences on the arkship to the dungeons, with every level and instance open to you. The levels we have tested end to end are 1 to 15: test characters have levelled every class on both factions to level 15, and the maintainers have played both starts through on a real client."
         ],
         [
-          "To play you need your own copy of the WildStar client, build 16042. Nothing here includes it. Make an account, download the launcher for Windows or the installer for Linux from the ",
+          "To play you need your own copy of the WildStar client, build 16042. Nothing here includes it. ",
+          {:link, "/register", "Create an account"},
+          ", download the launcher for Windows or the installer for Linux from the ",
           {:link, "/download", "Download page"},
-          ", and add the Field Kit to report bugs from inside the game."
+          ", and add the Field Kit addon to report bugs from inside the game."
         ],
         [
           "The code is public at ",
           {:link, "https://github.com/jrimmer/bezgelor", "github.com/jrimmer/bezgelor"},
-          " under the AGPL-3.0 licence. It is built on the work of the NexusForever project, and we are grateful to its authors. What we know and what we guessed are written down: the ",
-          {:link, "/community/docs/fidelity-map", "Fidelity map"},
-          " says which parts are tested and which are not."
+          " under the AGPL-3.0 licence. It is built on the work of the NexusForever project, and we are grateful to its authors. What we know and what we guessed are written down in the ",
+          {:link, "/community/docs/fidelity-map", "Fidelity Map"},
+          "."
         ],
         [
-          "Everything in the game is open to play, and what is there is there. Version 1.0 is the part we have tested end to end. The ",
+          "We are also proud of the community resources on our ",
+          {:link, "/community", "community pages"},
+          ", because they are for everyone who loves this game, not only for Bezgelor. A few highlights from the ",
+          {:link, "/community/docs", "community documents"},
+          ": a bit-exact reference for all 1,132 messages the client sends and receives, each checked against the client's own code; a reference for every function and event of the client's Lua UI API; and a client oracle that lets any server test its packet encoders against the client's own parser. None of it contains client code or data files, and all of it can make any WildStar server better."
+        ],
+        [
+          "We are excited to level and run dungeons with everyone. The ",
           {:link, "/community/docs/roadmap", "Roadmap"},
-          " lists what exists beyond level 15, how well each part has been tested, and what is coming next. Tell us what you find with ",
+          " has up-to-date status on what is available and what is tested, and the future is bright: we see no obstacles to creating an awesome MMORPG. Tell us what you find with ",
           {:code, "/c bug"},
-          " in the game or on GitHub."
+          " in the game or on GitHub, and find support and the community on our ",
+          {:discord, "Discord server"},
+          "."
+        ],
+        [
+          "It is also just cool to hear ",
+          {:link, "https://www.jeffkurtenacker.com/", "Jeff Kurtenacker"},
+          "'s music again! We hope to see you on Nexus!"
         ]
       ],
       link: {"/download", "Get started on the Download page →"}

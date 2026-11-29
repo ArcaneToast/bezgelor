@@ -51,19 +51,10 @@ defmodule BezgelorPortalWeb.SiteComponents do
   attr :class, :string, default: "text-white/70 mb-4"
 
   def news_body(assigns) do
+    # No whitespace between the parts of a paragraph: a space after a link or code
+    # span would show before the punctuation that follows it ("name ;").
     ~H"""
-    <p :for={parts <- @post.paragraphs} class={@class}>
-      <%= for part <- parts do %>
-        <%= case part do %>
-          <% {:code, text} -> %>
-            <code>{text}</code>
-          <% {:link, href, text} -> %>
-            <a href={href} class="text-[var(--gaming-cyan)] underline">{text}</a>
-          <% text -> %>
-            {text}
-        <% end %>
-      <% end %>
-    </p>
+    <p :for={parts <- @post.paragraphs} class={@class}><%= for part <- parts do %><%= case part do %><% {:code, text} -> %><code>{text}</code><% {:link, href, text} -> %><a href={href} class="text-[var(--gaming-cyan)] underline">{text}</a><% {:discord, text} -> %><%= if Community.discord?() do %><a href={Community.discord_url()} target="_blank" rel="noopener" class="text-[var(--gaming-cyan)] underline">{text}</a><% else %>{text}<% end %><% text -> %>{text}<% end %><% end %></p>
     """
   end
 
