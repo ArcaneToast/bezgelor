@@ -383,6 +383,22 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "December 2024"
     end
 
+    test "the privacy policy says what gameplay data is for, that it is not commercial, and what is not built", %{conn: conn} do
+      html = conn |> get("/privacy") |> html_response(200)
+      assert html =~ ~s(id="gameplay-data")
+
+      for phrase <- ["defect reports", "economy tracker", "detect cheating and abuse",
+                     "nothing to do with anything", "commercial", "not used for advertising",
+                     "It is not anonymous while we hold it", "tied to your account and characters",
+                     "Only what is shared or published outside the project is anonymised"] do
+        assert html =~ phrase, "privacy policy does not mention #{phrase}"
+      end
+
+      # the economy tracker is not finished: the page says so (it promises to say what is not running)
+      assert html =~ "being built"
+      assert html =~ "Draft of November 29, 2026."
+    end
+
     test "the terms are a labelled draft covering resets, open data and age", %{conn: conn} do
       html = conn |> get("/terms") |> html_response(200)
       assert html =~ ~s(id="draft-banner")
@@ -392,6 +408,15 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "unfinished"
       assert html =~ "reset"
       assert html =~ ~s(id="open-data")
+      # the template wraps its lines: compare the text with its whitespace collapsed
+      text = Regex.replace(~r/\s+/, html, " ")
+      assert text =~ "tied to your account and characters (it is not anonymous inside the project)"
+      assert text =~ "only data that is anonymised first is shared or published outside the project"
+      assert text =~ "to improve defect reporting"
+      assert text =~ "the economy tracker"
+      assert text =~ "detect cheating and abuse"
+      assert text =~ "never for anything commercial"
+      assert html =~ ~s(href="/privacy#gameplay-data")
       assert html =~ "at least 13 years old, or the age of digital consent"
       refute html =~ "December 2024"
     end

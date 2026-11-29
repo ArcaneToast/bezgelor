@@ -14,7 +14,7 @@
     <div class="max-w-3xl mx-auto">
       <SiteComponents.draft_banner />
       <div class="card-gaming p-8 prose prose-invert max-w-none">
-        <p class="text-white/70 text-sm mb-6">Draft of October 13, 2026.</p>
+        <p class="text-white/70 text-sm mb-6">Draft of November 29, 2026.</p>
 
         <p class="text-white/70 mb-4">
           Bezgelor is a fan project. This page says what the server and this website record about you, what
@@ -61,14 +61,29 @@
           </li>
         </ul>
 
-        <h3 class="text-lg font-bold text-white mt-4 mb-2">The event stream</h3>
+        <h3 id="gameplay-data" class="text-lg font-bold text-white mt-4 mb-2">Gameplay data: the event stream</h3>
         <p class="text-white/70 mb-4">
           The server records a stream of game events: logins and connections, entering zones, kills, deaths,
           quests, items and currency gained or spent, trades, group and guild actions, and what the abuse checks
-          see. Each event carries your account and character ids and a precise time. It is used for debugging,
-          balance, finding cheating and abuse, and measuring how the game is played. It is never published as it is.
-          Chat text is not in it. Raw IP addresses are kept for 30 days and then removed, keeping only a salted
-          hash. Detailed debug records are kept for 14 days. Other events and per-minute counters are kept.
+          see. Each event carries your account and character ids and a precise time, so that a bug report or a cheat
+          can be traced to the account that caused it. Chat text is not in it. Raw IP addresses are kept for 30
+          days and then removed, keeping only a salted hash. Detailed debug records are kept for 14 days. Other events and per-minute counters are kept.
+        </p>
+        <p class="text-white/70 mb-4">
+          <strong class="text-white">It is not anonymous while we hold it.</strong> Inside the project, gameplay
+          data is tied to your account and characters (and, for 30 days, your IP address), because a cheat or a bug
+          report cannot be dealt with otherwise. Only what is shared or published outside the project is anonymised
+          (section 3).
+        </p>
+        <p class="text-white/70 mb-4">
+          <strong class="text-white">What it is for.</strong> We collect gameplay data to make
+          <strong class="text-white">defect reports</strong> useful (a report can show what happened just before
+          it), to balance the game, to support game features that need to see the whole game, such as the
+          <strong class="text-white">economy tracker</strong> (being built; the item and currency events it needs
+          are already recorded), which follows where items and currency come from and go, and to
+          <strong class="text-white">detect cheating and abuse</strong>. It has nothing to do with anything
+          commercial: it is not sold, not used for advertising and not shared with anyone for either. It is never
+          published as it is.
         </p>
 
         <h3 class="text-lg font-bold text-white mt-4 mb-2">Bug reports</h3>
@@ -90,8 +105,9 @@
         <ul class="list-disc list-inside text-white/70 mb-4 space-y-2">
           <li>To run the game and this website, and to let you log in.</li>
           <li>To protect accounts (2-Step Verification, lockouts) and to find cheating and abuse.</li>
-          <li>To fix bugs, balance the game and check our work against how WildStar behaved.</li>
-          <li>To publish anonymised data and test reports (next section).</li>
+          <li>To fix bugs (defect reports), balance the game and check our work against how WildStar behaved.</li>
+          <li>To build and run the economy tracker, which follows where items and currency come from and go.</li>
+          <li>To publish data, anonymised first, and test reports (next section). Never for anything commercial.</li>
           <li>To send mail about your account, such as verification.</li>
         </ul>
 
@@ -129,7 +145,7 @@
 
         <h2 id="sharing" class="text-xl font-bold text-white mt-8 mb-4">5. Who sees it</h2>
         <p class="text-white/70 mb-4">
-          We do not sell your data. Staff can see account and character data in the admin area according to their
+          We do not sell your data or use it for advertising, and nothing about the project is commercial. Staff can see account and character data in the admin area according to their
           role, and their actions are logged. We may share data if the law requires it or to protect people or the
           project. The anonymised data above is public.
         </p>
