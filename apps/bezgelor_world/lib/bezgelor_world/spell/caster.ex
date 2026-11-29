@@ -1138,6 +1138,9 @@ defmodule BezgelorWorld.Spell.Caster do
         telegraphs = Enum.filter(telegraphs, &CastMethod.in_phase?(&1.telegraph_damage, step.phase))
         {targets, missed} = select_targets(cast, unit, telegraphs, world)
 
+        if Map.get(cast, :telegraphs) && Map.get(unit, :type) == :creature,
+          do: log_telegraph_hit(unit, cast_id, cast, telegraphs, targets, world)
+
         log_zero_targets(spell4, unit, targets, step.phase, emm, {telegraphs, world})
 
         params = %{
@@ -1919,10 +1922,13 @@ defmodule BezgelorWorld.Spell.Caster do
 
     # A creature's telegraphed cast: it turns to the facing its telegraphs were placed with, and
     # holds it until the cast is done (`Zone.CreatureCombat.hold_facing/2`). The client draws a
-    # caster-placed row (TelegraphDamage targetTypeFlags 0x1) from where it sees the caster when
-    # the start arrives (0x140546e60), so the turn goes out first; without it the client drew it
-    # along whatever way it last saw the creature face, while the hit was tested along the yaw sent.
+    # caster-placed row (TelegraphDamage targetTypeFlags 0x1) on the caster each frame along its
+    # current heading (0x140546e60 -> 0x14054b1b0 -> 0x1405b42d0), so the turn goes out first and
+    # holds; without it the client drew it along whatever way it saw the creature face, while the
+    # hit was tested along the yaw sent. A turret is not turned: the client aims it itself
+    # (`Zone.CreatureCombat` `unturned/2`).
     hold = if start_telegraphs != [], do: [{:hold_facing, yaw(unit)}], else: []
+    if start_telegraphs != [], do: log_telegraph_start(unit, cast_id, spell4, request, start_telegraphs)
 
     {caster,
      hold ++
@@ -3386,6 +3392,57 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp player_guid(%{type: :player, guid: guid}), do: guid
   defp player_guid(_unit), do: nil
+
+  # One line when a creature's telegraphed cast starts and one when it goes off, at info level, for
+  # reading a playtest from the server log: where the telegraphs were placed and sent (position,
+  # yaw: the yaw the creature is turned to, unless it is a turret, which is never turned), where
+  # the target stood, and at the end where the target stood in each hit area's frame (`along` its
+  # facing, `across` it, `up`) and whether it was inside.
+  defp log_telegraph_start(unit, cast_id, spell4, request, telegraphs) do
+    shapes = Enum.map_join(telegraphs, " ", &"#{&1.telegraph_damage.id}@#{tfmt(&1.position)}/yaw #{tfmt(&1.yaw)}")
+
+    Logger.info(
+      "[Telegraph] start creature #{unit.guid} (#{Map.get(unit, :creature_id)}, entity type #{Map.get(unit, :entity_type)}) " <>
+        "cast #{cast_id} spell4 #{spell4.id} at #{tfmt(unit.position)} yaw #{tfmt(yaw(unit))}" <>
+        if(Map.get(unit, :entity_type) == 13, do: " (turret: not turned, aims itself)", else: " (turned)") <>
+        " target #{Map.get(request, :target_id, 0)} at #{tfmt(Map.get(request, :target_position))}; telegraphs #{shapes}"
+    )
+  end
+
+  defp log_telegraph_hit(unit, cast_id, cast, telegraphs, targets, world) do
+    target_id = Map.get(cast, :target_id, 0)
+
+    target =
+      with id when is_integer(id) and id > 0 <- target_id,
+           lookup when is_function(lookup, 1) <- Map.get(world || %{}, :unit),
+           %{position: {_, _, _}} = t <- lookup.(id),
+           do: t,
+           else: (_ -> nil)
+
+    frames =
+      for t <- TelegraphRows.hit_areas(telegraphs), target != nil do
+        {tx, ty, tz} = t.position
+        {px, py, pz} = target.position
+        {dx, dz} = {px - tx, pz - tz}
+        # Forward is (-sin yaw, -cos yaw); across is perpendicular to it.
+        along = -dx * :math.sin(t.yaw) - dz * :math.cos(t.yaw)
+        across = -dx * :math.cos(t.yaw) + dz * :math.sin(t.yaw)
+        inside = Telegraph.inside?(t, target.position, Map.get(target, :hit_radius, 1.0))
+        "#{t.telegraph_damage.id}: along #{tfmt(along)} across #{tfmt(across)} up #{tfmt(py - ty)} inside #{inside}"
+      end
+
+    hit = Enum.uniq(for %{unit: %{guid: g}} <- targets, g != unit.guid, do: g)
+
+    Logger.info(
+      "[Telegraph] fire creature #{unit.guid} cast #{cast_id} spell4 #{cast.spell4.id} at #{tfmt(unit.position)}: " <>
+        "targets #{inspect(hit)}; target #{target_id} at #{tfmt(target && target.position)} #{Enum.join(frames, "; ")}"
+    )
+  end
+
+  defp tfmt(nil), do: "-"
+  defp tfmt({x, y, z}), do: "(#{tfmt(x)}, #{tfmt(y)}, #{tfmt(z)})"
+  defp tfmt(n) when is_float(n), do: :erlang.float_to_binary(n, decimals: 2)
+  defp tfmt(n), do: to_string(n)
 
   defp interrupted(cast_id, result) do
     {:to_caster, :server_spell_interrupted1,

@@ -644,13 +644,29 @@ Within each area the most gameplay-relevant entries come first.
   telegraphs, it is turned (SetRotation, before ServerSpellStart) to the yaw they were placed with
   (towards its target when the cast starts, for a script's cast and for a telegraphed attack alike)
   and holds that facing until it stands no more for the cast: no SetRotationFaceUnit or other turn
-  in between, then it faces its target again. The client draws a caster-placed row
-  (targetTypeFlags 0x1) from where it sees the caster as the start arrives and does not turn it
-  after (0x140546e60; playtest), so model, drawn telegraph and hit test agree. NF: telegraphs placed
-  once at the start, "non-player entities will be stood still to cast". Whether retail turned some
-  creatures during a cast is not settled. Where: `spell/caster.ex` `start/6` (`{:hold_facing, yaw}`),
+  in between, then it faces its target again once the cast has gone off and finished
+  (ServerSpellFinish) and 250 ms more, but at most 2.5 s after it went off, standing meanwhile;
+  a cast that never reports going off is let go 3 s past its cast bar, an instant cast's at once
+  (playtest: a turn as the cast bar ended swung the line back onto a player who had left it, right
+  as it fired). The client draws a caster-placed row
+  (targetTypeFlags 0x1) on the caster each frame, at its position and its current heading
+  (0x140546e60 -> 0x14054b1b0 -> 0x1405b42d0, unit +0x12c0), so holding the facing holds the
+  telegraph, and model, drawn telegraph and hit test agree. NF: telegraphs placed once at the
+  start, "non-player entities will be stood still to cast". Whether retail turned some creatures
+  during a cast is not settled. Where: `spell/caster.ex` `start/6` (`{:hold_facing, yaw}`),
   `zone/creature_combat.ex` `hold_facing/2`, `zone/instance.ex` `aim_creature_cast/4`.
-  Status: designed (client test).
+  Status: designed (client test: confirmed for the NPE Legionnaires and the Dominion lane's
+  turrets, which the instance data spawns as entity type 0).
+- **A turret (EntityType 13) is never sent a turn.** No SetRotation or SetRotationFaceUnit, ever.
+  The client aims a turret itself (unit +0x135c, set by 0x140467f50 for entity type 13 with its
+  model's aim feature): it keeps an aim vector at the turret's target unit and draws the turret's
+  telegraphs along it (0x1405b42d0: atan2(-aim.x, -aim.z), clamped round the body by Creature2
+  aimYawConstraint), holding it while a telegraph is up (0x14045ae10); once the body has turned,
+  the aim is reset to the body's +Z row, which points behind it (0x14046cdc0). The server's
+  telegraph faces the target as the cast starts, where the client's aim then is. Playtest: the
+  Exile lane's captured turrets (73494, entity type 13) drew their line straight away from the
+  player while it hit; the Dominion lane's (entity type 0) did not. Where:
+  `zone/creature_combat.ex` `unturned/2`. Status: reference (client code), client test pending.
 - **A creature that dies mid-cast ends its casts on the client with CastResult CasterMovement
   (0x22).** ServerSpellInterrupted1 to its viewers, for each cast under way: the client ends every
   telegraph of a spell only for that result (0x14053e1b0), and leaves the others to fill on for

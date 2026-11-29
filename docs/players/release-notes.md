@@ -19,6 +19,8 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - A creature that dies while its telegraph is filling now clears the telegraph at once.
 - In the Dominion combat simulation of the New Player Experience, the Virtual Defense Dagun now stand on the ground. Before, some of them started up to five metres underground and attacked from below until they moved.
 - The wall screens of that docking bay now keep their displays instead of going dark after a moment.
+- The Sim-Turrets in the Exile lane of the new player combat simulation now draw their line toward the player they fire at, not away from them.
+- A creature no longer turns its telegraph back onto a player who stepped out of it as the attack fires; it keeps its aim until the attack is over.
 
 ## 2026-11-11: AMPs that change your other abilities
 

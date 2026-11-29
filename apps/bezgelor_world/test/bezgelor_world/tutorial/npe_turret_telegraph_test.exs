@@ -7,10 +7,11 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTelegraphTest do
 
   The turret's Charging (86978 here, 85469 in the Exile lane: an 8 s cast, one Spell4Telegraph row,
   TelegraphDamage 16212, a Rectangle 3 / 10 / 30 with targetTypeFlags 0x1) is placed on the caster.
-  The client draws such a row itself, from where it sees the caster when ServerSpellStart arrives
-  (0x140546e60; docs/research/2026-10-13-telegraph-rows.md), and keeps it there: it does not follow
-  the caster's later turns. The server places it at the cast's start along the yaw to the target and
-  tests it there at the end. So:
+  The client draws such a row itself, on the caster each frame along its current heading
+  (0x140546e60 -> 0x14054b1b0 -> 0x1405b42d0). The server places it at the cast's start along the
+  yaw to the target and tests it there at the end. These turrets are spawned by the instance data
+  as entity type 0, so the client turns them as any creature (the Exile lane's captured turrets,
+  entity type 13, are aimed by the client instead: `NpeExileTurretAimTest`). So:
 
     * the creature is turned to that yaw (a SetRotation) before the start goes out, which also ends
       the client's turning it to its target (SetRotationFaceUnit, sent when it took the player on);
@@ -166,7 +167,10 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTelegraphTest do
     end
   end
 
-  test "the turret holds its facing through the wind-up while the player walks round it, then faces the player again",
+  # Playtest (Dominion lane): "They aim at me, telegraph starts, I move out of the telegraph, then
+  # right as they fire the telegraph re-aims at me and hits." The turn back to the player went out
+  # as the cast bar ended, before or with the shot, and the client swung the line with the turret.
+  test "a player who leaves the line during the wind-up is not hit, and the turret turns to them only after the cast has finished",
        %{zone: zone, guid: guid, turret: turret} do
     collect_packets(0)
     me = offset(@turret_spot, {0.0, 0.0, 20.0})
@@ -175,35 +179,67 @@ defmodule BezgelorWorld.Tutorial.NpeTurretTelegraphTest do
     {:server_spell_start, start} = List.last(packets)
     %{server_unique_id: cast_id, telegraphs: [%{yaw: yaw}]} = SpellPacketDecode.start(start)
     started = now()
+    {:ok, %{health: before}} = Instance.get_entity(zone, guid)
 
-    # A quarter of the way round towards its east side (+x), 14 m off the line, in two steps while it
-    # charges (farther round, the terrain comes between them and it lets the player go).
-    for step <- 1..2 do
-      a = step * :math.pi() / 8
-      stand(zone, guid, offset(@turret_spot, {20.0 * :math.sin(a), 0.0, 20.0 * :math.cos(a)}))
-      Process.sleep(400)
-    end
+    # Out of the line, 4.5 m to its side, while it charges.
+    aside = offset(me, {4.5, 0.0, 0.0})
+    stand(zone, guid, aside)
 
     # The server keeps the yaw it will test with.
     assert {rotation_yaw, _, _} = Instance.get_creature(zone, turret).entity.rotation
     assert same_angle?(rotation_yaw, yaw)
 
-    # Through the cast (until its ServerSpellGo) no command turns it. (Packets in the order they
-    # were sent: the oracle's check of each can make them arrive here late.)
-    packets = collect_packets(max(9_500 - (now() - started), 0))
-    {during, after_cast} = Enum.split_while(packets, &(not go_of?(&1, cast_id)))
-    assert after_cast != [], "no ServerSpellGo of the Charging"
+    # It fires and misses (checked as the zone has it, before its next charge, aimed at the player
+    # where they now stand, can land).
+    until = charging_until(zone, turret) || flunk("not charging")
+    Process.sleep(until - now() + 800)
+    assert {:ok, %{health: ^before}} = Instance.get_entity(zone, guid)
 
-    assert turns(during, turret) == [],
-           "turned during its cast: #{inspect(turns(during, turret))}"
+    # Through the cast, its shot (ServerSpellGo) and on to its ServerSpellFinish no command turns it,
+    # unless its next charge has begun by then (every 10 s, 2 s after the shot, as the finish waits
+    # for its 2 s Fluff row). (Packets in the order they were sent: the oracle's check of each can
+    # make them arrive here late.)
+    packets = collect_packets(max(12_500 - (now() - started), 0))
+    {to_go, from_go} = Enum.split_while(packets, &(not go_of?(&1, cast_id)))
+    assert from_go != [], "no ServerSpellGo of the Charging"
 
-    # It fired along its line (the second turret, now within 30 m of the player, may hit them:
-    # the miss is the next test's); then it faces the player again.
+    {window, rest} =
+      Enum.split_while(packets, &(not (finish_of?(&1, cast_id) or charging_start_of?(&1, turret, cast_id))))
+
+    assert rest != [], "neither a ServerSpellFinish nor a next charge"
+    assert length(to_go) < length(window)
+
+    # The next charge's own turn goes out just before its start: that one is not a re-aim of this one.
+    {early, next_turn} =
+      case {Enum.reverse(turns(window, turret)), hd(rest)} do
+        {[{:set_rotation, y} | earlier], {:server_spell_start, d}} ->
+          %{telegraphs: [%{yaw: next_yaw}]} = SpellPacketDecode.start(d)
+          if same_angle?(y, next_yaw), do: {Enum.reverse(earlier), [{:set_rotation, y}]}, else: {turns(window, turret), []}
+
+        _ ->
+          {turns(window, turret), []}
+      end
+
+    assert early == [], "turned before its cast finished: #{inspect(early)}"
     refute Enum.any?(interrupted(packets), &(elem(&1, 0) == cast_id))
 
-    assert {:face_unit, guid} == hd(turns(after_cast, turret) ++ [nil]),
-           "not facing the player after the cast: #{inspect(turns(after_cast, turret))}"
+    # Then it turns to the player again: to face them, or to aim its next charge at them.
+
+    case next_turn ++ turns(rest, turret) do
+      [{:face_unit, ^guid} | _] -> :ok
+      [{:set_rotation, y} | _] -> assert same_angle?(y, Telegraph.angle_to(@turret_spot, aside))
+      other -> flunk("not turned to the player after the cast: #{inspect(other)}")
+    end
   end
+
+  defp charging_start_of?({:server_spell_start, data}, turret, cast_id) do
+    match?(%{caster_id: ^turret, spell4_id: @charging}, s = SpellPacketDecode.start(data)) and s.server_unique_id != cast_id
+  end
+
+  defp charging_start_of?(_packet, _turret, _cast_id), do: false
+
+  defp finish_of?({:server_spell_finish, <<id::little-32, _::binary>>}, cast_id), do: id == cast_id
+  defp finish_of?(_packet, _cast_id), do: false
 
   defp go_of?({:server_spell_go, data}, cast_id),
     do: SpellPacketDecode.go(data).server_unique_id == cast_id

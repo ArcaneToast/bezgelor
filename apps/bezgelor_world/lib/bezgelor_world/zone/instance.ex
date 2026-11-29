@@ -3636,6 +3636,15 @@ defmodule BezgelorWorld.Zone.Instance do
   # later (`{:creature_spell_impact, ...}`).
   defp perform_creature_actions(state, guid, actions) do
     Enum.reduce(actions, state, fn
+      # A cast finished: a facing held for it goes shortly after (CreatureCombat.cast_finished/2).
+      {:to_all, :server_spell_finish, data}, state ->
+        send_to_players(state, :server_spell_finish, data, nil)
+
+        %{
+          state
+          | zone_creatures: Creatures.update(state.zone_creatures, guid, &BezgelorWorld.Zone.CreatureCombat.cast_finished(&1, now()))
+        }
+
       {:to_all, opcode, data}, state ->
         send_to_players(state, opcode, data, nil)
         state
@@ -3687,6 +3696,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
       # The cast ran to its end, not interrupted: the creature's scripts' on_cast_completed.
       {:spell_completed, spell4_id, hit}, state ->
+        # A held facing is let go a moment after the cast has gone off (CreatureCombat.cast_done/2).
+        state = %{
+          state
+          | zone_creatures: Creatures.update(state.zone_creatures, guid, &BezgelorWorld.Zone.CreatureCombat.cast_done(&1, now()))
+        }
+
         ScriptHooks.creature_cast_completed(state, guid, spell4_id, hit, &script_effect/2)
 
       action, state when elem(action, 0) in @aura_actions ->

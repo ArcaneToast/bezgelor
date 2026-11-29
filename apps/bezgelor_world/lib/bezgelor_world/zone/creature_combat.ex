@@ -455,7 +455,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         cond do
           # A script's cast in progress (a boss ability): stand, face the
           # target, no swings, no chase (NF: NPCs stand still to cast).
-          casting?(c, now) ->
+          # And a moment after it, holding the cast's facing (`cast_done/2`).
+          casting?(c, now) or Map.has_key?(c, :facing_held) ->
             {c |> stop(position, target_guid) |> touch(target_guid, now), []}
 
           not in_reach? ->
@@ -731,8 +732,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   whole cast. The SetRotation also ends the client's turning to the unit it faces
   (SetRotationFaceUnit). Designed (NexusForever: "non-player entities will be stood still to
   cast", its telegraphs placed once at the start): the creature does not turn after its target
-  during the wind-up; it faces the target again on the first tick after the cast
-  (`release_facing/3`).
+  during the wind-up; it faces the target again once the cast has gone off and settled
+  (`cast_done/2`, `release_facing/3`).
   """
   @spec hold_facing(map(), float()) :: map()
   def hold_facing(c, yaw) do
@@ -742,16 +743,68 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     c
     |> put_in([:entity, Access.key(:rotation)], {yaw, 0.0, 0.0})
     |> Map.put(:facing_held, yaw)
+    |> Map.delete(:facing_release_at)
   end
 
-  # The cast is done (no longer standing for it): face the target again.
+  # When a creature lets go of a held facing (designed). Its client draws the telegraph on its
+  # heading each frame, so a turn as the cast bar ends swung the line onto the player who had left
+  # it, right as it fired (playtest, Dominion lane turrets). So it holds the facing until its cast
+  # has gone off and finished (ServerSpellFinish) and `@facing_settle_ms` more, but not longer than
+  # `@facing_cap_ms` after it went off (a cast whose finish waits for a long aura); and past its
+  # cast bar it waits `@facing_fallback_ms` for a cast that never reports going off (dropped).
+  @facing_settle_ms 250
+  @facing_cap_ms 2_500
+  @facing_fallback_ms 3_000
+
+  @doc """
+  A creature's cast went off (its last execution ran, `{:spell_completed, ...}`): a facing it
+  holds for a cast it stood for (a cast bar) is let go when the cast finishes (`cast_finished/2`)
+  or #{@facing_cap_ms} ms from now, whichever is first (`release_facing/3`), not as its cast bar
+  ends; it stands meanwhile. An instant cast's is let go at once.
+  """
+  @spec cast_done(map(), integer()) :: map()
+  def cast_done(c, now) do
+    cond do
+      not Map.has_key?(c, :facing_held) -> c
+      stood_for_cast?(c, now) -> Map.put(c, :facing_release_at, now + @facing_cap_ms)
+      true -> Map.put(c, :facing_release_at, now)
+    end
+  end
+
+  @doc "A creature's cast finished (its ServerSpellFinish went out): a held facing goes shortly after."
+  @spec cast_finished(map(), integer()) :: map()
+  def cast_finished(c, now) do
+    case Map.get(c, :facing_release_at) do
+      at when is_integer(at) -> Map.put(c, :facing_release_at, min(at, now + @facing_settle_ms))
+      _ -> c
+    end
+  end
+
+  # Its cast bar ran until now or a moment ago (the execution follows the bar, plus the spell's
+  # effect delay).
+  defp stood_for_cast?(c, now) do
+    case Map.get(c, :casting_until) do
+      until when is_integer(until) -> until >= now - 1_000
+      _ -> false
+    end
+  end
+
+  # The cast has gone off and settled (or was interrupted or cancelled: no cast bar left, or one
+  # long over): face the target again.
   defp release_facing(c, target_guid, now) do
-    if Map.has_key?(c, :facing_held) and not casting?(c, now) do
-      c = Map.delete(c, :facing_held)
+    if Map.has_key?(c, :facing_held) and not casting?(c, now) and facing_settled?(c, now) do
+      c = c |> Map.delete(:facing_held) |> Map.delete(:facing_release_at)
       send_commands(c, turn_commands(c, target_guid))
       c
     else
       c
+    end
+  end
+
+  defp facing_settled?(c, now) do
+    case Map.get(c, :facing_release_at) do
+      at when is_integer(at) -> now >= at
+      _ -> now >= (Map.get(c, :casting_until) || 0) + @facing_fallback_ms
     end
   end
 
@@ -1055,14 +1108,35 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     do: Connection.send_packet(connection, module.opcode(), encode(packet))
 
   defp send_commands(c, commands) do
-    case CreatureViewers.viewers(guid(c)) do
-      [] ->
+    case {CreatureViewers.viewers(guid(c)), unturned(c, commands)} do
+      {[], _} ->
         :ok
 
-      viewers ->
+      {_, []} ->
+        :ok
+
+      {viewers, commands} ->
         data = CreatureMovement.encode(guid(c), commands)
         Enum.each(viewers, &Connection.send_packet(&1, :server_entity_command, data))
     end
+  end
+
+  # A turret (EntityType 13) is never sent a turn. The client aims a turret itself: a unit of
+  # entity type 13 (unit +0x80 == 0xd, with its model's aim feature: 0x140467f50 sets +0x135c)
+  # keeps an aim vector (+0x1360) at its target unit (+0x108), held while it has a telegraph up
+  # (0x14045ae10) or is held by crowd control (0x14045e6d0), and draws its telegraphs along that
+  # aim (0x14054b1b0 -> 0x1405b42d0: atan2(-aim.x, -aim.z), clamped round the body's heading by its
+  # aim yaw constraint). Once the body has turned away from the facing the aim started from, the
+  # aim is reset to the body's +Z row (+0x1140), which points behind it, and stays there
+  # (0x14046cdc0, the +0x1354 branch). The SetRotationFaceUnit sent when it took a player on, and
+  # the SetRotation of a held cast, did exactly that: the Sim-Turrets drew their line straight away
+  # from the player they were firing at.
+  @entity_type_turret 13
+
+  defp unturned(c, commands) do
+    if get_in(c, [Access.key(:spawn_def, %{}), :entity_type]) == @entity_type_turret,
+      do: Enum.reject(commands, &(&1.type in [:set_rotation, :set_rotation_face_unit])),
+      else: commands
   end
 
   defp encode(%module{} = packet) do
