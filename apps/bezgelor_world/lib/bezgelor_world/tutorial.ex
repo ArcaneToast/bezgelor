@@ -153,6 +153,35 @@ defmodule BezgelorWorld.Tutorial do
     }
   end
 
+  @doc """
+  Is QuestObjective `objective_id` one a tutorial credits when the player uses a unit (the sim-mines,
+  `objectives.mines` of a faction in any tutorial's instance data)? Such a step is the unit's, never a
+  place: "Detonate the Bigger Explosive Sim-Mine" (21340) has no `data` and a map marker on the mine
+  (WorldLocation2 51663), which `BezgelorWorld.Quest.ObjectiveRules.location_objective?/1` would
+  otherwise read as a place to reach. Done on the walk up, the step stops the client offering the mine
+  (its prerequisiteIdAnimState 41828: IsObjectiveActive of that step), so it never goes off.
+  """
+  @spec unit_objective?(non_neg_integer()) :: boolean()
+  def unit_objective?(objective_id), do: MapSet.member?(unit_objectives(), objective_id)
+
+  defp unit_objectives do
+    case :persistent_term.get({__MODULE__, :unit_objectives}, nil) do
+      nil ->
+        ids =
+          for %{"tutorial" => %{"factions" => %{} = factions}} <- BezgelorData.Instances.all(),
+              {_key, %{"objectives" => %{"mines" => %{} = mines}}} <- factions,
+              {_creature, objective} <- mines,
+              into: MapSet.new(),
+              do: objective
+
+        :persistent_term.put({__MODULE__, :unit_objectives}, ids)
+        ids
+
+      ids ->
+        ids
+    end
+  end
+
   @doc "The spec's faction key for a Faction2 id (`\"exile\"` or `\"dominion\"`)."
   def faction_key(@dominion), do: "dominion"
   def faction_key(_), do: "exile"

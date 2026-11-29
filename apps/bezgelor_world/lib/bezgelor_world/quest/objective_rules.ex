@@ -453,12 +453,16 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   Bloodfire Village to enter the Combat Training Room", QuestObjective 19137: marker
   WorldLocation2 50307 on the teleporter in Deradune, `data` WorldZone 4820, the
   room in world 3406).
+
+  Neither is a step a tutorial credits from a unit (`BezgelorWorld.Tutorial.unit_objective?/1`: the
+  NPE's Bigger Explosive Sim-Mine, 21340, a data-less ActivateEntity whose marker is the mine).
   """
   def location_objective?(objective) do
     # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
     # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
     Map.get(objective, :locations, []) != [] and
       not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
+      not BezgelorWorld.Tutorial.unit_objective?(Map.get(objective, :id)) and
       (objective.type == @enter_area or
          (objective.type == @enter_zone and destination_zone(objective) == nil) or
          (objective.type == @activate_entity and

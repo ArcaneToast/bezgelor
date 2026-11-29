@@ -102,6 +102,31 @@ defmodule BezgelorWorld.TutorialTest do
     assert ClientActivation.dialog(74_861, Map.merge(log, %{10_533 => {3, [1]}, 10_524 => {3, []}})) == [{:new, 10_526}]
   end
 
+  test "The Face of the Enemy has nothing a client could offer it with: it is pushed, in both lanes" do
+    # Owner report (vm1, f34a9012e1): the quest was accepted without a word from Dorian. The client
+    # builds a quest offer itself (no server packet carries one: `ServerDialogStart`), from a giver's
+    # Creature2 questIdGiven or a call's questIdDelivered, and shows the quest's own offer texts. The
+    # combat quest and its "accept the quest from" step have none of these, unlike the quests the guides
+    # do give (Servicing Circuitry 10519, A Claim to Stake 10525/10526).
+    alias BezgelorWorld.Quest.{Info, Relations}
+
+    delivered = MapSet.new(BezgelorData.Store.list(:communicator_messages), &Map.get(&1, :questIdDelivered, 0))
+
+    for quest <- [10_529, 10_518, 10_533, 10_524] do
+      assert Relations.givers(quest) == [], "#{quest} has a giver"
+      refute MapSet.member?(delivered, quest), "#{quest} is delivered by a call"
+      assert Info.field(elem(Info.get(quest), 1), :localizedTextIdText) == 0, "#{quest} has offer text"
+    end
+
+    for quest <- [10_519, 10_525, 10_526] do
+      assert Relations.givers(quest) != []
+      assert Info.field(elem(Info.get(quest), 1), :localizedTextIdText) != 0
+    end
+
+    refute 10_518 in Relations.given_by(73_491)
+    refute 10_524 in Relations.given_by(74_861)
+  end
+
   test "each manifestation passed through gives its Primal Power buff, obj0/1/2 in order", %{spec: spec} do
     # The zone credits the pass (Zone.PassThrough); the objective's new progress picks the buff.
     for {progress, buff} <- [{1, 85_708}, {2, 86_888}, {3, 86_889}] do
