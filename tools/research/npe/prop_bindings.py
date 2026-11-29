@@ -203,6 +203,108 @@ def designed_screens(index_path, area):
     return out
 
 
+# -- the Combat Training Room teleporters ---------------------------------------------------------
+#
+# The teleporter units at the M.A.C.s of Deradune and Algoroc (Creature2 71103, 71122, 71123, 71124)
+# are drawn with PRP_Quest_Teleporter_000, the model of the map's own teleporter props. The captured
+# ones (71122 in world 22, 71123/71124 in world 51) stand exactly on such a prop and carry its id.
+# Deradune's Tanking pads (71103) are designed spawns at the quest marker, 0.4-0.6 m off the prop, so
+# the client drew them as a second pad beside the map's. Each is bound to the nearest pad prop within
+# PAD_NEAR and moved onto it (`move_to`, `yaw`): the prop is where the client draws the pad. (The
+# Combat Training Room's exits, 70970, stand 0.6 m from the room layout's pad props too, but are
+# drawn invisible on purpose so the room's own pad is the one seen; binding one would replace that
+# pad with the invisible model, so they are left as they are.)
+
+PAD_MODEL = 'PRP_Quest_Teleporter_000.m3'
+PAD_UNITS = {71103, 71122, 71123, 71124}
+PAD_NEAR = 1.0
+PAD_WORLDS = {22: 'map/western/western.', 51: 'map/eastern/eastern.'}
+DESIGNED = os.path.join(ROOT, 'apps/bezgelor_data/priv/data/designed_spawns.json')
+
+
+def area_records(index, archive, names):
+    """{prop id: (position, model, dressing, yaw)} of the PROp records of the named area files.
+    Records: scale +0x1c, rotation quaternion (x, y, z, w) +0x20, position +0x30, id +0x5c."""
+    entries = {e.path.lower(): e for e in index.entries}
+    out = {}
+    for n in sorted(names):
+        e = entries.get(n)
+        if not e:
+            continue
+        b = b''.join(unpack.file_data(archive, e))
+        i = b.find(b'pORP')
+        while i >= 0:
+            size, = struct.unpack_from('<I', b, i + 4)
+            c = b[i + 8:i + 8 + size]
+            cnt, = struct.unpack_from('<I', c, 0)
+            for k in range(cnt):
+                o = 4 + k * 0x68
+                if o + 0x68 > len(c):
+                    break
+                noff, = struct.unpack_from('<I', c, o + 0x14)
+                qx, qy, qz, qw = struct.unpack_from('<4f', c, o + 0x20)
+                pos = struct.unpack_from('<3f', c, o + 0x30)
+                pid, dressing = struct.unpack_from('<II', c, o + 0x5c)
+                end = noff
+                while end + 1 < len(c) and c[end:end + 2] != b'\x00\x00':
+                    end += 2
+                model = c[noff:end].decode('utf-16le', 'replace').split('\\')[-1]
+                out[pid] = (pos, model, dressing, yaw(qy, qw), (qx, qy, qz, qw))
+            i = b.find(b'pORP', i + 8)
+    return out
+
+
+def cells(prefix, points):
+    """The area files around `points` (both name orders, the neighbouring cells too)."""
+    names = set()
+    for x, _y, z in points:
+        cx, cz = int((x + 32768) // 512), int((z + 32768) // 512)
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                names.add('%s%02x%02x.area' % (prefix, cz + dz, cx + dx))
+                names.add('%s%02x%02x.area' % (prefix, cx + dx, cz + dz))
+    return names
+
+
+def pad_binding(world, s, pads, why):
+    """The binding of spawn `s` to the nearest pad prop within PAD_NEAR: pads = {id: (pos, yaw, label)}."""
+    near = sorted((math.dist(pos, s['position']), pid) for pid, (pos, _y, _l) in pads.items())
+    if not near or near[0][0] > PAD_NEAR or (len(near) > 1 and near[1][0] <= PAD_NEAR):
+        return None
+    d, pid = near[0]
+    pos, y, label = pads[pid]
+    return {'world_id': world, 'creature_id': s['creature_id'], 'position': s['position'],
+            'active_prop_id': pid, 'prop': pid >> 32 if pid >= 2 ** 32 else pid, 'prop_model': PAD_MODEL,
+            'move_to': [round(v, 3) for v in pos], 'yaw': y, 'provenance': 'derived',
+            'basis': '%s; it stands %.2f m from the teleporter prop %s, the model it is drawn with, so it is '
+                     'bound to it and moved onto it. The captured pads stand exactly on such props, by their id'
+                     % (why, d, label)}
+
+
+def pad_bindings(index_path):
+    index = unpack.Index(index_path)
+    archive = unpack.ArchiveData(unpack.archive_path_for(index_path))
+    zones = {z['world_id']: z for z in json.load(open(SPAWNS))['zone_spawns'] if z['world_id'] in PAD_WORLDS}
+    designed = [s for s in json.load(open(DESIGNED))['spawns'] if s['world_id'] in PAD_WORLDS and s['creature_id'] in PAD_UNITS]
+    out = []
+    for world, prefix in sorted(PAD_WORLDS.items()):
+        captured = [s for s in zones[world]['creature_spawns'] + zones[world].get('object_spawns', [])
+                    if s['creature_id'] in PAD_UNITS]
+        mine = [s for s in designed if s['world_id'] == world]
+        records = area_records(index, archive, cells(prefix, [s['position'] for s in captured + mine]))
+        pads = {pid: (r[0], r[3], '%d (%s)' % (pid, os.path.basename(prefix.rstrip('.')))) for pid, r in records.items()
+                if r[1] == PAD_MODEL}
+        for s in captured:
+            pid = s.get('active_prop_id') or 0
+            if pid not in pads or math.dist(pads[pid][0], s['position']) > NEAR:
+                sys.exit('captured pad %s in world %d is not on the prop of its id' % (s['creature_id'], world))
+        for s in mine:
+            b = pad_binding(world, s, pads, 'Designed spawn of %d (quest %s marker)' % (s['creature_id'], s.get('quest_id')))
+            if b:
+                out.append(b)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--index', default=os.path.join(os.environ.get('XDG_DATA_HOME', os.path.expanduser('~/.local/share')),
@@ -211,7 +313,8 @@ def main():
     a = ap.parse_args()
     spawns = next(z['creature_spawns'] for z in json.load(open(SPAWNS))['zone_spawns'] if z['world_id'] == WORLD)
     area = read_area_props(a.index)
-    found = bindings(read_layout(a.index, LAYOUT), spawns, placement(area, LAYOUT)) + area_bindings(area, spawns)
+    found = (bindings(read_layout(a.index, LAYOUT), spawns, placement(area, LAYOUT)) + area_bindings(area, spawns)
+             + pad_bindings(a.index))
     doc = {'generated_by': 'tools/research/npe/prop_bindings.py', 'bindings': found,
            'designed_units': designed_screens(a.index, area)}
     text = json.dumps(doc, indent=1) + '\n'

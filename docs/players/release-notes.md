@@ -16,6 +16,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The Linux launcher command is now called bezgelor-launcher, and its menu entry Bezgelor. Running the installer again replaces an earlier bezgelor-wildstar install with it.
 - In the Exile arkship docking bay, reading the Northern Wilds or Everstar Grove description now shows a short description of that destination in your chat window.
 - The account dashboard now starts with how to play: what you need, where to download the launcher, and how to sign in to the game.
+- In Deradune, the lit teleporter to the Combat Training Room for Support Training: Tanking now replaces the pad that stands there instead of being drawn beside it.
 
 ## 2026-11-28: Character slots on a Signature account
 

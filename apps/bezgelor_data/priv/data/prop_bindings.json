@@ -196,6 +196,46 @@
    "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
    "provenance": "derived",
    "basis": "capture spawn 325 stands 0.000 m from the map prop 7150772 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 71103,
+   "position": [
+    -5629.34,
+    -982.012,
+    -870.078
+   ],
+   "active_prop_id": 7027376,
+   "prop": 7027376,
+   "prop_model": "PRP_Quest_Teleporter_000.m3",
+   "move_to": [
+    -5629.381,
+    -981.85,
+    -869.554
+   ],
+   "yaw": -2.6377,
+   "provenance": "derived",
+   "basis": "Designed spawn of 71103 (quest 10037 marker); it stands 0.55 m from the teleporter prop 7027376 (western), the model it is drawn with, so it is bound to it and moved onto it. The captured pads stand exactly on such props, by their id"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 71103,
+   "position": [
+    -2609.13,
+    -780.961,
+    -3475.31
+   ],
+   "active_prop_id": 7027422,
+   "prop": 7027422,
+   "prop_model": "PRP_Quest_Teleporter_000.m3",
+   "move_to": [
+    -2608.861,
+    -781.137,
+    -3475.112
+   ],
+   "yaw": -1.9598,
+   "provenance": "derived",
+   "basis": "Designed spawn of 71103 (quest 10069 marker); it stands 0.38 m from the teleporter prop 7027422 (western), the model it is drawn with, so it is bound to it and moved onto it. The captured pads stand exactly on such props, by their id"
   }
  ],
  "designed_units": [

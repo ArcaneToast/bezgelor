@@ -40,12 +40,19 @@ defmodule BezgelorWorld.PropBindings do
              &(&1.creature_id == creature_id and distance(&1.position, position) <= @near)
            ) do
         nil -> spawn_def
-        b -> Map.put(spawn_def, :active_prop_id, b.active_prop_id)
+        b -> spawn_def |> Map.put(:active_prop_id, b.active_prop_id) |> move(b)
       end
     end
   end
 
   defp bind(spawn_def, _bindings), do: spawn_def
+
+  # A unit placed by rule beside its prop (Deradune's Tanking teleporters, 71103, designed at the
+  # quest marker) stands where the prop is, facing as it does.
+  defp move(spawn_def, %{move_to: [_, _, _] = to, yaw: yaw}),
+    do: %{spawn_def | position: to} |> Map.put(:rotation, [yaw, 0.0, 0.0])
+
+  defp move(spawn_def, _binding), do: spawn_def
 
   defp distance(a, b) do
     a |> Enum.zip(b) |> Enum.map(fn {x, y} -> (x - y) * (x - y) end) |> Enum.sum() |> :math.sqrt()
@@ -94,7 +101,9 @@ defmodule BezgelorWorld.PropBindings do
         world_id: b["world_id"],
         creature_id: b["creature_id"],
         position: Enum.map(b["position"], &(&1 * 1.0)),
-        active_prop_id: b["active_prop_id"]
+        active_prop_id: b["active_prop_id"],
+        move_to: b["move_to"] && Enum.map(b["move_to"], &(&1 * 1.0)),
+        yaw: (b["yaw"] || 0) * 1.0
       }
     end)
     |> Enum.group_by(& &1.world_id)

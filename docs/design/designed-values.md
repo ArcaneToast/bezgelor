@@ -2949,6 +2949,15 @@ and why.
   8190 belongs to another dressing). Where: `tools/research/npe/prop_bindings.py`
   (`designed_units` of `prop_bindings.json`), `BezgelorWorld.PropBindings.designed_spawns/1`.
   Status: designed, client check pending.
+- **Deradune's Tanking teleporters stand on the map's pad** (2026-11-29, owner report bez-r3f0: the
+  lit teleporter of Support Training: Tanking drawn offset from the real one). The two designed
+  spawns of Creature2 71103 (quests 10037 and 10069, at the quest marker) stand 0.55 m and 0.38 m from
+  the map's PRP_Quest_Teleporter_000 props 0x6b3ab0 and 0x6b3ade, the model the unit is drawn with.
+  The zone binds each to its prop (ActivePropId) and puts it at the prop's position and facing, as the
+  captured Healing pads 71122 and Algoroc's 71123/71124 stand on theirs. The designed entries keep
+  the marker position; the binding (`prop_bindings.json`, a `move_to` entry written by
+  `tools/research/npe/prop_bindings.py`) moves the unit. Status: derived from the map, client check
+  pending.
 - **Docking bay destination texts** (New Player Experience; 2026-11-29, owner request after
   reports bez-0642, bez-xke6: "Read ... Description" did nothing visible). The consoles (Creature2
   74922 Northern Wilds, 74923 Everstar Grove; 74920 Levian Bay and 74921 Crimson Isle exist but are
