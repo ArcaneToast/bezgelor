@@ -4,7 +4,8 @@
     "title": "Solitude of Secrets circuits and the Dominion docking bay",
     "server": [
       "In the Solitude of Secrets, the Eldan circuits of Servicing Circuitry are no longer drawn as loose pieces you walk through.",
-      "The screens of the Dominion arkship docking bay now show pictures instead of staying blank."
+      "The screens of the Dominion arkship docking bay now show pictures instead of staying blank.",
+      "The Windows launcher now downloads from bezgelor.com, so you no longer have to go to GitHub for it."
     ]
   },
   {

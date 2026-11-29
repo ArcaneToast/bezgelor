@@ -255,7 +255,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       assert html =~ "build 16042"
       assert html =~ "Install your own copy of the WildStar client"
       assert html =~ "-ExecutionPolicy Bypass"
-      assert html =~ "https://github.com/jrimmer/bezgelor/raw/main/tools/Wildstar%20-%20Bezgelor.bat"
+      assert html =~ ~s(href="/downloads/bezgelor-launcher.bat")
       assert html =~ "will be updated when the public realm opens"
       assert html =~ "no real-money shop"
       assert html =~ "/c bug"

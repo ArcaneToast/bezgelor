@@ -10,6 +10,7 @@ defmodule BezgelorPortalWeb.DownloadController do
 
   alias BezgelorPortal.FieldKit
   alias BezgelorPortal.LinuxInstaller
+  alias BezgelorPortal.WindowsLauncher
 
   def field_kit(conn, _params) do
     with {:ok, zip} <- FieldKit.zip(), {:ok, sha256} <- FieldKit.sha256() do
@@ -46,6 +47,27 @@ defmodule BezgelorPortalWeb.DownloadController do
       |> send_download({:binary, script},
         filename: LinuxInstaller.file_name(),
         content_type: "text/x-shellscript"
+      )
+    else
+      {:error, _reason} ->
+        conn
+        |> put_status(:not_found)
+        |> put_view(html: BezgelorPortalWeb.ErrorHTML)
+        |> render("404.html")
+    end
+  end
+
+  @doc """
+  `/downloads/bezgelor-launcher.bat`: the Windows launcher, exactly as `tools/Wildstar - Bezgelor.bat`
+  is in the repository. The SHA-256 of the bytes sent is in `X-Checksum-Sha256`.
+  """
+  def windows_launcher(conn, _params) do
+    with {:ok, bat} <- WindowsLauncher.bytes(), {:ok, sha256} <- WindowsLauncher.sha256() do
+      conn
+      |> put_resp_header("x-checksum-sha256", sha256)
+      |> send_download({:binary, bat},
+        filename: WindowsLauncher.file_name(),
+        content_type: "application/x-msdos-program"
       )
     else
       {:error, _reason} ->

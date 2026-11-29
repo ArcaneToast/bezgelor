@@ -12,6 +12,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 
 - In the Solitude of Secrets, the Eldan circuits of Servicing Circuitry are no longer drawn as loose pieces you walk through.
 - The screens of the Dominion arkship docking bay now show pictures instead of staying blank.
+- The Windows launcher now downloads from bezgelor.com, so you no longer have to go to GitHub for it.
 
 ## 2026-11-28: Character slots on a Signature account
 

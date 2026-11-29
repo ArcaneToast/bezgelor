@@ -86,7 +86,7 @@ defmodule BezgelorPortalWeb.DownloadPlatformsTest do
 
     assert windows =~ "C:\\Program Files (x86)\\NCSOFT\\WildStar\\Client64"
     assert windows =~ "Download Launcher"
-    assert windows =~ "Wildstar%20-%20Bezgelor.bat"
+    assert windows =~ ~s(href="/downloads/bezgelor-launcher.bat")
     assert windows =~ ~s(href="/downloads/field-kit.zip")
   end
 

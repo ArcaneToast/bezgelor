@@ -39,6 +39,7 @@ defmodule BezgelorPortalWeb.Router do
     get "/download", ContentController, :download
     get "/downloads/field-kit.zip", DownloadController, :field_kit
     get "/downloads/bezgelor-linux.sh", DownloadController, :linux_installer
+    get "/downloads/bezgelor-launcher.bat", DownloadController, :windows_launcher
     get "/community", ContentController, :community
     get "/community/docs", DocsController, :index
     get "/community/docs/reports/:name", DocsController, :report
