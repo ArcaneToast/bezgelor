@@ -70,6 +70,132 @@
    "prop_model": "PRP_DestinationScreen_Exile_001.m3",
    "provenance": "derived",
    "basis": "capture spawn 377 stands 0.001 m from prop 11828 (PRP_DestinationScreen_Exile_001.m3) of STR_Layout_ExilesArkShip_Tutorial_DockingBay_001_STR_Layout_ExilesArkShip_Tutorial_DockingBay_001.4.dgn; layout word 0x006cc10a and offset from the 12 captured ActivePropIds of the layout"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73739,
+   "position": [
+    507.58566,
+    -425.9504,
+    280.06277
+   ],
+   "active_prop_id": 7150748,
+   "prop": 7150748,
+   "prop_model": "PRP_Floor_Circuit_LongWalkway_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 330 stands 0.000 m from the map prop 7150748 (PRP_Floor_Circuit_LongWalkway_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73739,
+   "position": [
+    506.50623,
+    -425.95026,
+    264.72607
+   ],
+   "active_prop_id": 7150750,
+   "prop": 7150750,
+   "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 331 stands 0.000 m from the map prop 7150750 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73738,
+   "position": [
+    532.1235,
+    -425.95026,
+    256.05945
+   ],
+   "active_prop_id": 7150754,
+   "prop": 7150754,
+   "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 327 stands 0.000 m from the map prop 7150754 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 75128,
+   "position": [
+    546.79144,
+    -425.9503,
+    269.46225
+   ],
+   "active_prop_id": 7150760,
+   "prop": 7150760,
+   "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 334 stands 0.000 m from the map prop 7150760 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73738,
+   "position": [
+    522.3785,
+    -425.95023,
+    256.74597
+   ],
+   "active_prop_id": 7150762,
+   "prop": 7150762,
+   "prop_model": "PRP_Floor_Circuit_LongWalkway_001.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 329 stands 0.000 m from the map prop 7150762 (PRP_Floor_Circuit_LongWalkway_001.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73737,
+   "position": [
+    556.5365,
+    -425.9503,
+    268.7758
+   ],
+   "active_prop_id": 7150764,
+   "prop": 7150764,
+   "prop_model": "PRP_Floor_Circuit_LongWalkway_001.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 326 stands 0.000 m from the map prop 7150764 (PRP_Floor_Circuit_LongWalkway_001.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 75128,
+   "position": [
+    572.40875,
+    -425.95032,
+    260.79565
+   ],
+   "active_prop_id": 7150766,
+   "prop": 7150766,
+   "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 333 stands 0.000 m from the map prop 7150766 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 75128,
+   "position": [
+    571.72217,
+    -425.95044,
+    251.05057
+   ],
+   "active_prop_id": 7150769,
+   "prop": 7150769,
+   "prop_model": "PRP_Floor_Circuit_LongWalkway_001.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 332 stands 0.000 m from the map prop 7150769 (PRP_Floor_Circuit_LongWalkway_001.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
+  },
+  {
+   "world_id": 3460,
+   "creature_id": 73737,
+   "position": [
+    571.0356,
+    -425.95035,
+    241.30553
+   ],
+   "active_prop_id": 7150772,
+   "prop": 7150772,
+   "prop_model": "PRP_Floor_Circuit_Corner_000.m3",
+   "provenance": "derived",
+   "basis": "capture spawn 325 stands 0.000 m from the map prop 7150772 (PRP_Floor_Circuit_Corner_000.m3); a map prop's ActivePropId is its id, as for the 6 captured units bound to one"
   }
  ]
 }

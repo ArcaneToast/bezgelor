@@ -21,6 +21,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The wall screens of that docking bay now keep their displays instead of going dark after a moment.
 - The Sim-Turrets in the Exile lane of the new player combat simulation now draw their line toward the player they fire at, not away from them.
 - A creature no longer turns its telegraph back onto a player who stepped out of it as the attack fires; it keeps its aim until the attack is over.
+- In the Solitude of Secrets, the Eldan circuits of Servicing Circuitry are no longer drawn as loose pieces you walk through.
 
 ## 2026-11-11: AMPs that change your other abilities
 

@@ -8,7 +8,9 @@ defmodule BezgelorWorld.PropBindings do
   in place of that prop of its world; an unbound unit is drawn with the prop still there. The
   five wall screens of the New Player Experience's Exile docking bay (Creature2 74908) stand on
   PRP_DestinationScreen props: unbound, their picture showed for a moment and the prop's dark
-  screen covered it.
+  screen covered it. The nine Circuit units of the Solitude of Secrets (73737, 73738, 73739,
+  75128) stand on its circuit floor props: unbound, each drew a loose walkway piece the player
+  walked through.
 
   `apply/2` sets `active_prop_id` on the spawn definitions of a world that a binding names
   (same creature, within 0.05 m) and that have none. Missing file: no bindings.
