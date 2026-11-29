@@ -666,7 +666,28 @@ Within each area the most gameplay-relevant entries come first.
   telegraph faces the target as the cast starts, where the client's aim then is. Playtest: the
   Exile lane's captured turrets (73494, entity type 13) drew their line straight away from the
   player while it hit; the Dominion lane's (entity type 0) did not. Where:
-  `zone/creature_combat.ex` `unturned/2`. Status: reference (client code), client test pending.
+  `zone/creature_combat.ex` `unturned/2`. Status: reference (client code); not enough on its own
+  (next entry).
+- **WORKAROUND: the NPE Exile Sim-Turrets are sent as entity type 0.** In world 3460 the Exile
+  lane's Sim-Turret (Creature2 73494; captured spawns 196 at (-105.66, -864.76, 502.46) and 197 at
+  (-112.69, -864.69, 470.82), EntityType 13 in `creature_spawns.json`) is spawned and sent as entity
+  type 0, as the instance data already spawns the Dominion lane's twin (74862). Why: as entity
+  type 13, even never turned, the client drew its Charging line roughly south, away from the
+  player, while the server's line hit the player (in-game reports 71 and 72, player at
+  (-128.5, -865.2, 451.1)). The client draws a type-13 unit's telegraph along its turret aim
+  (`+0x1360`, 0x1405b42d0), and updates that aim towards its target (`+0x108`, set by
+  ServerEntityTargetUnit, which the server sends when the turret takes the player on: 0x1403db7f0)
+  only past gates in 0x14046cdc0: its relation `+0x10c` (0x14045a950) not 2, a flag on the target
+  clear, not in some states, 0x140466b90, and no telegraph up or crowd control. Unproven theory:
+  Friendly To All (faction 219, Faction2 flags 3; 219's own view is Beloved) makes the relation
+  friendly (2), so the client never aims the turret. The Dominion twins (type 0) draw along their
+  body, which a held cast turns to the target, and playtest showed them drawing correctly. What
+  would settle the real cause: the Exile turret's nameplate or target-frame colour for an Exile
+  player (green: the relation gate), else whether its line points the same way from two spots in
+  front of it (due south: an aim never set; 30 degrees east of south: the body's back row). Where:
+  `zone/instance_hooks.ex` `@entity_type_workarounds` (`%{3460 => %{73494 => 0}}`, world id then
+  Creature2 id; no other world or creature changes), applied by `Zone.Creatures.load_spawns/2`
+  (`entity_types:`). Status: workaround, client test pending; remove it with the real fix.
 - **A creature that dies mid-cast ends its casts on the client with CastResult CasterMovement
   (0x22).** ServerSpellInterrupted1 to its viewers, for each cast under way: the client ends every
   telegraph of a spell only for that result (0x14053e1b0), and leaves the others to fill on for

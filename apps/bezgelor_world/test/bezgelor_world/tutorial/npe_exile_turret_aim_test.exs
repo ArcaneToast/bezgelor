@@ -1,19 +1,19 @@
 defmodule BezgelorWorld.Tutorial.NpeExileTurretAimTest do
   @moduledoc """
-  The Exile lane's Sim-Turrets (73494, world 3460's captured spawns, EntityType 13: a turret on the
-  client) drew their Charging line straight away from the player while hitting the player
-  (playtest on the real client, twice, both turrets).
+  The Exile lane's Sim-Turrets (Creature2 73494, world 3460's captured spawns 196 and 197,
+  EntityType 13 in the capture) drew their Charging line away from the player while the server's
+  line hit the player (playtests on the real client: first build, then with the turret never
+  turned, in-game reports 71 and 72).
 
-  The client aims a turret itself (`Zone.CreatureCombat`, `unturned/2`): it keeps an aim vector
-  at the turret's target and draws its telegraphs along it (0x14054b1b0 -> 0x1405b42d0:
-  atan2(-aim.x, -aim.z)), holding it while a telegraph is up (0x14045ae10). Turning the turret's
-  body (SetRotationFaceUnit when it took the player on, SetRotation for a held cast) resets the aim
-  to the body's +Z row, which points behind it (0x14046cdc0). So:
+  As entity type 13 the client draws a turret's telegraph along its own aim, and its aim gates
+  (0x14046cdc0) kept that aim off the player; the real cause is not settled. The workaround
+  (`Zone.InstanceHooks`, keyed by world 3460 and Creature2 73494; docs/design/designed-values.md)
+  sends them as entity type 0, as the instance data already spawns the Dominion lane's twin
+  (74862), which the playtest showed drawing correctly. The client then draws the line along the
+  body, which the held cast turns to its target first (`Zone.CreatureCombat.hold_facing/2`).
 
-    * the turret is never sent a turn, before, during or after its cast;
-    * its telegraph is placed along the yaw to its target in the client's convention,
-      atan2(-dx, -dz), here at an oblique angle so that a sign or half-turn error cannot hide;
-    * a player on that line when it fires is hit, and one who stepped 4.5 m off it is not.
+  The geometry is report 72's: the player south-west of the lane's first turret (spawn 197),
+  25 m away at an oblique angle, so that a sign or half-turn error cannot hide.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -21,14 +21,14 @@ defmodule BezgelorWorld.Tutorial.NpeExileTurretAimTest do
   alias BezgelorWorld.Script.{Encounter, EncounterSpec}
   alias BezgelorWorld.Scripts.TutorialMap
   alias BezgelorWorld.Test.SpellPacketDecode
+  alias BezgelorWorld.Zone.{Creatures, InstanceHooks}
 
   @turret 73_494
   @charging 85_469
-  # The lane's first turret (captured spawn 197, yaw 0.52).
+  # The lane's first turret (captured spawn 197, yaw 0.52) and report 72's position.
   @turret_spot {-112.69, -864.691, 470.817}
+  @report_72 {-128.5, -865.2, 451.1}
   @far {-150.0, -860.0, 380.0}
-  # 20 m from it, south-east of its axis: (12, -16).
-  @offset {12.0, 0.0, -16.0}
 
   setup do
     id = 63_000 + System.unique_integer([:positive])
@@ -54,18 +54,14 @@ defmodule BezgelorWorld.Tutorial.NpeExileTurretAimTest do
       eventually(fn -> match?([_ | _], l = creatures_of(zone, @turret, @turret_spot, 3.0)) && l end, 2_000) ||
         flunk("no turret")
 
-    assert turret.spawn_def.entity_type == 13
     # A captured spawn's viewers are registered by the player's own connection as its view syncs
     # (the client's ServerEntityCreate); this test connection is made one by hand.
     BezgelorWorld.CreatureViewers.add(turret.entity.guid, conn)
     on_exit(fn -> BezgelorWorld.CreatureViewers.remove(turret.entity.guid, conn) end)
-    {:ok, zone: zone, guid: guid, turret: turret.entity.guid}
+    {:ok, zone: zone, guid: guid, turret: turret}
   end
 
-  defp offset({x, y, z}, {dx, dy, dz}), do: {x + dx, y + dy, z + dz}
-
-  defp stand(zone, guid, at) do
-    {x, _, z} = at
+  defp stand(zone, guid, {x, _, z} = at) do
     {tx, _, tz} = @turret_spot
     Instance.player_moved(zone, guid, at, {:math.atan2(-(tx - x), -(tz - z)), 0.0, 0.0})
     _ = Instance.info(zone)
@@ -88,70 +84,94 @@ defmodule BezgelorWorld.Tutorial.NpeExileTurretAimTest do
         do: command
   end
 
-  test "the turret is never turned, and its telegraph is placed along the client's yaw to the player",
-       %{zone: zone, guid: guid, turret: turret} do
-    collect_packets(0)
-    me = offset(@turret_spot, @offset)
-    stand(zone, guid, me)
+  defp same_angle?(a, b), do: abs(:math.fmod(a - b + 3 * :math.pi(), 2 * :math.pi()) - :math.pi()) < 0.01
 
-    # Its first Charging and the rest of it (packets in the order sent).
-    eventually(fn -> charging_until(zone, turret) end, 6_000) || flunk("no charge")
-    packets = collect_packets(10_000)
-
-    starts =
-      for {:server_spell_start, d} <- packets,
-          %{caster_id: ^turret, spell4_id: @charging} = s <- [SpellPacketDecode.start(d)],
-          do: s
-
-    assert [%{telegraphs: [%{telegraph_id: 16_212, yaw: yaw, position: at}]} | _] = starts
-
-    # The direction to the player in the client's convention (yaw 0 faces -z): atan2(-dx, -dz).
-    {dx, _, dz} = @offset
-    want = :math.atan2(-dx, -dz)
-    turn = abs(:math.fmod(yaw - want + 3 * :math.pi(), 2 * :math.pi()) - :math.pi())
-    assert turn < 0.01, "telegraph yaw #{yaw}, the player is at #{want}"
-    {ax, _, az} = at
+  # The direction from the turret to `at` in the client's convention (yaw 0 faces -z).
+  defp client_yaw({x, _, z}) do
     {tx, _, tz} = @turret_spot
-    assert abs(ax - tx) < 0.01 and abs(az - tz) < 0.01
+    :math.atan2(-(x - tx), -(z - tz))
+  end
 
-    assert turns(packets, turret) == [], "the turret was turned: #{inspect(turns(packets, turret))}"
+  test "the Exile Sim-Turrets are sent as entity type 0, and no other creature changes", %{turret: turret} do
+    assert turret.spawn_def.entity_type == 0
+    [{:server_entity_create, create} | _] = BezgelorProtocol.CreatureView.packets_for(turret)
+    assert %{entity_type: 0, creature_id: @turret} = SpellPacketDecode.entity_create(create)
+
+    # The other creatures of world 3460 keep their captured entity type, and a turret of another
+    # world (Creature2 32512 in world 22, entity type 13) stays a turret.
+    {_, npe} = InstanceHooks.load_spawns(%{zone_id: 3460, zone_data: %{}, zone_creatures: Creatures.new(3460)})
+    {:ok, captured} = BezgelorData.Store.get_creature_spawns(3460)
+    captured_types = Map.new(captured.creature_spawns, &{{&1.creature_id, &1.position}, &1.entity_type})
+
+    checked =
+      for {_, c} <- npe.creatures, c.entity.creature_id != @turret,
+          type = captured_types[{c.entity.creature_id, c.spawn_def.position}],
+          type != nil do
+        assert c.spawn_def.entity_type == type, "creature #{c.entity.creature_id} changed"
+      end
+
+    assert length(checked) > 100
+
+    {_, other} = InstanceHooks.load_spawns(%{zone_id: 22, zone_data: %{}, zone_creatures: Creatures.new(22)})
+    assert Enum.any?(Map.values(other.creatures), &(&1.entity.creature_id == 32_512 and &1.spawn_def.entity_type == 13))
+  end
+
+  test "at report 72's spot the turret turns to the player before its Charging, and the telegraph is placed along that facing",
+       %{zone: zone, guid: guid, turret: %{entity: %{guid: turret}}} do
+    collect_packets(0)
+    stand(zone, guid, @report_72)
+    eventually(fn -> charging_until(zone, turret) end, 6_000) || flunk("no charge")
+    packets = collect_packets(2_000)
+
+    {before_start, [{:server_spell_start, start} | _]} =
+      Enum.split_while(packets, fn {op, d} ->
+        not (op == :server_spell_start and match?(%{caster_id: ^turret, spell4_id: @charging}, SpellPacketDecode.start(d)))
+      end)
+
+    want = client_yaw(@report_72)
+    %{telegraphs: [%{telegraph_id: 16_212, yaw: yaw}]} = SpellPacketDecode.start(start)
+    assert same_angle?(yaw, want), "telegraph yaw #{yaw}, the player is at #{want}"
+
+    # The body (which the client now draws the line along) is turned to that facing first.
+    assert {:set_rotation, turned} = List.last(turns(before_start, turret)), "not turned: #{inspect(turns(before_start, turret))}"
+    assert same_angle?(turned, want)
+  end
+
+  test "at report 72's spot a player on the line when it fires is hit; one who stepped 4.5 m off it is not",
+       %{zone: zone, guid: guid, turret: %{entity: %{guid: turret}}} do
+    stand(zone, guid, @report_72)
+    until = eventually(fn -> charging_until(zone, turret) end, 6_000) || flunk("no charge")
+    {:ok, %{health: before}} = Instance.get_entity(zone, guid)
+
+    # Square to the line (from the turret towards the player, (-0.626, -0.780)): (0.780, -0.626).
+    {x, y, z} = @report_72
+    stand(zone, guid, {x + 0.780 * 4.5, y, z - 0.626 * 4.5})
+    Process.sleep(until - now() + 800)
+    assert {:ok, %{health: ^before}} = Instance.get_entity(zone, guid)
+
+    # Back on it for the next charge: hit.
+    stand(zone, guid, @report_72)
+
+    assert eventually(fn -> match?({:ok, %{health: h}} when h < before, Instance.get_entity(zone, guid)) end, 12_000),
+           "not hit on the line"
   end
 
   # The playtest's evidence: one line when the cast starts, one when it goes off (info level, which
   # the deployed server logs).
   test "the server logs where it placed the telegraph and where the target stood when it fired",
-       %{zone: zone, guid: guid, turret: turret} do
+       %{zone: zone, guid: guid, turret: %{entity: %{guid: turret}}} do
     level = Logger.level()
     Logger.configure(level: :info)
     on_exit(fn -> Logger.configure(level: level) end)
 
     log =
       ExUnit.CaptureLog.capture_log([level: :info], fn ->
-        stand(zone, guid, offset(@turret_spot, @offset))
+        stand(zone, guid, @report_72)
         until = eventually(fn -> charging_until(zone, turret) end, 6_000) || flunk("no charge")
         Process.sleep(until - now() + 800)
       end)
 
-    assert log =~ ~r/\[Telegraph\] start creature #{turret} \(73494, entity type 13\) cast \d+ spell4 85469 at .* \(turret: not turned, aims itself\) target #{guid} at .*telegraphs 16212@/
-    assert log =~ ~r/\[Telegraph\] fire creature #{turret} cast \d+ spell4 85469 .*targets \[#{guid}\]; target #{guid} at .* 16212: along 20\.\d+ across -?0\.\d+ up -?\d+\.\d+ inside true/
-  end
-
-  test "a player on the oblique line when it fires is hit; one who stepped 4.5 m off it is not",
-       %{zone: zone, guid: guid, turret: turret} do
-    me = offset(@turret_spot, @offset)
-    stand(zone, guid, me)
-    until = eventually(fn -> charging_until(zone, turret) end, 6_000) || flunk("no charge")
-    {:ok, %{health: before}} = Instance.get_entity(zone, guid)
-
-    # Off the line, square to it: the line runs along (0.6, -0.8), so (0.8, 0.6) is across it.
-    stand(zone, guid, offset(me, {0.8 * 4.5, 0.0, 0.6 * 4.5}))
-    Process.sleep(until - now() + 800)
-    assert {:ok, %{health: ^before}} = Instance.get_entity(zone, guid)
-
-    # Back on it for the next charge: hit.
-    stand(zone, guid, me)
-
-    assert eventually(fn -> match?({:ok, %{health: h}} when h < before, Instance.get_entity(zone, guid)) end, 12_000),
-           "not hit on the line"
+    assert log =~ ~r/\[Telegraph\] start creature #{turret} \(73494, entity type 0\) cast \d+ spell4 85469 at .* \(turned\) target #{guid} at .*telegraphs 16212@/
+    assert log =~ ~r/\[Telegraph\] fire creature #{turret} cast \d+ spell4 85469 .*targets \[#{guid}\]; target #{guid} at .* 16212: along 25\.\d+ across -?0\.\d+ up -?\d+\.\d+ inside true/
   end
 end

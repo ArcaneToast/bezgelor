@@ -52,7 +52,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   Options (instanced maps, BezgelorWorld.Instances): `spawns:` a list of spawn
   definitions to use instead of the world's (an instance's own spawns),
   `exclude:` Creature2 ids not to spawn (encounters already defeated in a
-  saved instance).
+  saved instance), `entity_types:` `%{creature_id => entity_type}` to send those creatures as
+  instead of their spawns' (`InstanceHooks`' NPE turret workaround).
   """
   @spec load_spawns(t(), keyword()) :: {non_neg_integer(), t()}
   def load_spawns(cs, opts \\ [])
@@ -62,19 +63,32 @@ defmodule BezgelorWorld.Zone.Creatures do
     case Keyword.fetch(opts, :spawns) do
       {:ok, spawns} ->
         spawns = BezgelorWorld.Quest.ChecklistIndex.assign(spawns)
-        {count, cs} = spawn_from_definitions(cs, excluding(spawns, opts[:exclude]))
+        spawns = spawns |> excluding(opts[:exclude]) |> with_entity_types(opts[:entity_types])
+        {count, cs} = spawn_from_definitions(cs, spawns)
         Logger.info("Loaded #{count} instance spawns for world #{cs.world_id}")
         {count, %{cs | loaded: true}}
 
       :error ->
-        load_world_spawns(cs, opts[:exclude])
+        load_world_spawns(cs, opts[:exclude], opts[:entity_types])
     end
   end
 
   defp excluding(spawns, nil), do: spawns
   defp excluding(spawns, exclude), do: Enum.reject(spawns, &MapSet.member?(exclude, &1.creature_id))
 
-  defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude) do
+  defp with_entity_types(spawns, nil), do: spawns
+  defp with_entity_types(spawns, types) when map_size(types) == 0, do: spawns
+
+  defp with_entity_types(spawns, types) do
+    Enum.map(spawns, fn s ->
+      case Map.fetch(types, s.creature_id) do
+        {:ok, type} -> Map.put(s, :entity_type, type)
+        :error -> s
+      end
+    end)
+  end
+
+  defp load_world_spawns(%__MODULE__{world_id: world_id} = cs, exclude, entity_types) do
     case world_spawn_defs(world_id) do
       {:ok, defs, designed} ->
         # A designed spawn on a captured one of its creature, or a capture twice, would be two
@@ -89,7 +103,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           )
         end
 
-        {count, cs} = spawn_from_definitions(cs, excluding(defs, exclude))
+        {count, cs} = spawn_from_definitions(cs, defs |> excluding(exclude) |> with_entity_types(entity_types))
         Logger.info("Loaded #{count} creature spawns for world #{world_id} (#{length(designed)} designed)")
         {count, %{cs | loaded: true}}
 

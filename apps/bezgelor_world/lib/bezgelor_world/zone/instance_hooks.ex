@@ -39,12 +39,21 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
     }
   end
 
+  # WORKAROUND (docs/design/designed-values.md, "NPE Exile Sim-Turrets sent as entity type 0"):
+  # the New Player Experience instance (world 3460) sends the Exile lane's Sim-Turret (Creature2
+  # 73494, the two captured spawns 196 and 197, EntityType 13 in creature_spawns.json) as entity
+  # type 0, as the instance data already spawns the Dominion lane's twin (74862). As entity type 13
+  # the client draws its telegraph along its own turret aim, which it never pointed at the player
+  # (0x14046cdc0's aim gates); as type 0 it draws along the body, which a held cast turns to the
+  # target. Keyed by world id and Creature2 id: no other world, and no other creature, changes.
+  @entity_type_workarounds %{3460 => %{73_494 => 0}}
+
   @doc "Load the zone's creatures: the open world's, or the instance's."
   @spec load_spawns(map()) :: {non_neg_integer(), Creatures.t()}
   def load_spawns(state) do
     case instance(state) do
       nil ->
-        Creatures.load_spawns(state.zone_creatures)
+        Creatures.load_spawns(state.zone_creatures, entity_types: Map.get(@entity_type_workarounds, state.zone_id, %{}))
 
       instance ->
         doc = Data.for_world(state.zone_id)
@@ -56,6 +65,8 @@ defmodule BezgelorWorld.Zone.InstanceHooks do
           else
             [exclude: exclude]
           end
+
+        opts = Keyword.put(opts, :entity_types, Map.get(@entity_type_workarounds, state.zone_id, %{}))
 
         {count, creatures} = Creatures.load_spawns(state.zone_creatures, opts)
 
