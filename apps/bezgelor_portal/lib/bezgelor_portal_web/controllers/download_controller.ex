@@ -58,7 +58,7 @@ defmodule BezgelorPortalWeb.DownloadController do
   end
 
   @doc """
-  `/downloads/bezgelor-launcher.bat`: the Windows launcher, exactly as `tools/Wildstar - Bezgelor.bat`
+  `/downloads/bezgelor-launcher.bat`: the Windows launcher, exactly as `tools/Bezgelor Launcher.bat`
   is in the repository. The SHA-256 of the bytes sent is in `X-Checksum-Sha256`.
   """
   def windows_launcher(conn, _params) do

@@ -4,9 +4,9 @@ defmodule BezgelorPortalWeb.WindowsLauncherTest do
   alias BezgelorPortal.WindowsLauncher
 
   # The Windows launcher is downloaded from the site, not from GitHub: the bytes served are the file
-  # `tools/Wildstar - Bezgelor.bat` as it is in the repository.
+  # `tools/Bezgelor Launcher.bat` as it is in the repository.
 
-  @repo_file Path.expand("../../../../../tools/Wildstar - Bezgelor.bat", __DIR__)
+  @repo_file Path.expand("../../../../../tools/Bezgelor Launcher.bat", __DIR__)
 
   test "the launcher is available from the repository source" do
     assert WindowsLauncher.available?()
@@ -23,7 +23,7 @@ defmodule BezgelorPortalWeb.WindowsLauncherTest do
     assert [disposition] = get_resp_header(conn, "content-disposition")
     assert disposition =~ "attachment"
     # the name is percent-encoded in the header; a browser saves it as the decoded name
-    assert URI.decode(disposition) =~ "Wildstar - Bezgelor.bat"
+    assert URI.decode(disposition) =~ "Bezgelor Launcher.bat"
     assert [sha] = get_resp_header(conn, "x-checksum-sha256")
     assert sha == :crypto.hash(:sha256, body) |> Base.encode16(case: :lower)
   end
@@ -32,6 +32,6 @@ defmodule BezgelorPortalWeb.WindowsLauncherTest do
     html = conn |> get("/download") |> html_response(200)
 
     assert html =~ ~s(href="/downloads/bezgelor-launcher.bat")
-    refute html =~ "raw/main/tools/Wildstar"
+    refute html =~ "raw/main/tools/"
   end
 end

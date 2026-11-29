@@ -184,7 +184,7 @@ WildStar64.exe /auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelo
 They log in with the email and password of the account made on the website and pick the realm. The login
 server (6600) hands the client the realm server (23115), which hands it `WORLD_PUBLIC_ADDRESS` and the world
 port (24000), so the A record and `WORLD_PUBLIC_ADDRESS` must name the same address. The website's Get Started
-page and `tools/Wildstar - Bezgelor.bat` do the same for a client in its default folder. Whether the stock client
+page and `tools/Bezgelor Launcher.bat` do the same for a client in its default folder. Whether the stock client
 needs anything from the `/patcher` host is open (production-go-live.md, section 11, item 1): test it with a real
 client before announcing.
 

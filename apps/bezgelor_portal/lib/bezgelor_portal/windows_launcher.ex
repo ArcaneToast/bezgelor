@@ -1,6 +1,6 @@
 defmodule BezgelorPortal.WindowsLauncher do
   @moduledoc """
-  The Windows launcher (`tools/Wildstar - Bezgelor.bat`) as a download from the site, so a player
+  The Windows launcher (`tools/Bezgelor Launcher.bat`) as a download from the site, so a player
   never has to go to GitHub for it.
 
   The file is read when this module is compiled, so a release carries exactly the version it was
@@ -9,14 +9,14 @@ defmodule BezgelorPortal.WindowsLauncher do
   sent as `X-Checksum-Sha256`.
   """
 
-  @path Path.expand("../../../../tools/Wildstar - Bezgelor.bat", __DIR__)
+  @path Path.expand("../../../../tools/Bezgelor Launcher.bat", __DIR__)
   @external_resource @path
 
   @bat (if File.regular?(@path), do: File.read!(@path), else: nil)
 
   @doc "The download's file name."
   @spec file_name() :: String.t()
-  def file_name, do: "Wildstar - Bezgelor.bat"
+  def file_name, do: "Bezgelor Launcher.bat"
 
   @doc "The address of the download on the site."
   @spec path_on_site() :: String.t()

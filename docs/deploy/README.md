@@ -350,7 +350,7 @@ server with command-line arguments, from the client's `Client64` folder:
 WildStar64.exe /auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelor.com /SettingsKey WildStar /realmDataCenterId 9
 ```
 
-[`tools/Wildstar - Bezgelor.bat`](../../tools/Wildstar%20-%20Bezgelor.bat), served from the website at `/downloads/bezgelor-launcher.bat` and linked from the website's
+[`tools/Bezgelor Launcher.bat`](../../tools/Bezgelor%20Launcher.bat), served from the website at `/downloads/bezgelor-launcher.bat` and linked from the website's
 Get Started page, does exactly this for a client in the default folder. They log in with the email and
 password of the account they made on the website and pick the realm (`REALM_NAME`). The firewall must let
 them reach 6600, 23115 and the world port over TCP.
