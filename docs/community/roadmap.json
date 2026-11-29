@@ -1863,6 +1863,7 @@
       "stage": "later"
     }
   ],
-  "reached_signoff": false,
+  "reached_signoff": true,
+  "reached_signed_on": "2026-11-28",
   "_reached_signoff_comment": "The maintainer's go for the release. A milestone is reached when every item is validated (derived from the evidence) and, for release 1.0, when this is true. Set it to true only when the maintainer signs off."
 }

@@ -507,6 +507,26 @@ class TestingStatus(Fixtures):
         for word in ('docs/' + 'private', 'beads', 'master-plan', 'Cl' + 'aude'):
             self.assertNotIn(word, text)
 
+    def test_a_recorded_signoff_marks_conditions_three_and_four_met(self):
+        signoff = {'no_blockers': {'met': True, 'date': '2026-11-28'},
+                   'manual_retest': {'met': True, 'date': '2026-11-28'}}
+        text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage(), signoff=signoff))
+        self.assertEqual(text.count('**Where it stands:** Met, recorded by the maintainers on 28 November 2026.'), 2)
+        self.assertEqual(text.count('**Where it stands:** not yet recorded on this page.'), 0)
+        # the sign-off alone does not meet the release: this fixture's lanes have no confirming run
+        self.assertIn('**State:** release 1.0 is not yet met.', text)
+
+    def test_only_a_met_and_dated_entry_counts_as_signed_off(self):
+        for entry in ({'met': False, 'date': '2026-11-28'}, {'met': True}, {'met': 'yes', 'date': '2026-11-28'}, None, 'x'):
+            text = '\n'.join(gen.testing_status_block(self.lanes(set()), coverage=self.coverage(),
+                                                       signoff={'no_blockers': entry}))
+            self.assertEqual(text.count('**Where it stands:** not yet recorded on this page.'), 2, entry)
+
+    def test_the_committed_signoff_file_is_readable(self):
+        data = gen.load_signoff()
+        self.assertEqual(sorted(k for k in data if not k.startswith('_')), ['manual_retest', 'no_blockers'])
+        self.assertEqual(gen.load_signoff('/nonexistent/release-signoff.json'), {})
+
     def test_without_matrix_data_the_page_says_so(self):
         text = '\n'.join(gen.testing_status_block(self.lanes(set())))
         self.assertIn('the coverage matrix is not available to this page', text)

@@ -4,15 +4,15 @@
   "preview": false,
   "release": {
     "milestone": "1-15",
-    "bar_met": false,
+    "bar_met": true,
     "parts": {
       "levelling": true,
       "confirming": true,
-      "signoff": false
+      "signoff": true
     },
-    "status": "release candidate",
-    "label": "Release candidate, final verification",
-    "reached_on": null
+    "status": "reached",
+    "label": "Reached",
+    "reached_on": "2026-11-28"
   },
   "working_on": "We are working on: Levels 16 to 30, with PvP in parallel.",
   "validated_through": {
@@ -35,9 +35,9 @@
       "stage": "release",
       "title": "Levels 1 to 15",
       "range": "Levels 1 to 15",
-      "status": "release candidate",
-      "status_label": "Release candidate, final verification",
-      "reached_on": null,
+      "status": "reached",
+      "status_label": "Reached",
+      "reached_on": "2026-11-28",
       "summary": "Release 1.0 means levels 1 to 15 are validated to work, to the best of our understanding, for both factions and all six classes. It is not a cap. Everything in the game is open to play; the validated level is a statement about testing.",
       "covers": "Both factions and all six classes, the New Player Experience (levels 1 and 2), the start and levelling zones, the two capitals, the dungeons, adventures and expeditions of levels 1 to 15, and the core game systems.",
       "how_tested": "Automated levelling runs: a scripted character for each class and faction runs from level 3 to 15, takes quests, fights, loots and equips upgrades, and every quest it cannot finish is recorded. Full playthroughs of each class and faction within an eight-hour budget. Headless group tests of the dungeons and expeditions in range. Races are covered in levels 1 to 15 by the race lanes. Manual play in the real client checks what automation cannot.",

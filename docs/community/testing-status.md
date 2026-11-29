@@ -8,7 +8,7 @@ from the published test reports each time they change.
 
 Strict runs of the current bot, one per lane. The latest round used a time budget of 8 h per lane. The newest run is dated 4 November 2026.
 
-**State:** release 1.0 is not yet met. 12 of 12 lanes can level from level 3 to 15; 12 of 12 lanes have a confirming run that reached level 15 within 8 h.
+**State:** release 1.0 is met. 12 of 12 lanes can level from level 3 to 15; 12 of 12 lanes have a confirming run that reached level 15 within 8 h.
 
 ### The release bar for 1.0
 
@@ -41,11 +41,11 @@ The evidence is pooled across runs of all bot versions, and the newest run behin
 
 **3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the only way forward in a level band. The second condition is covered by part 1, where it shows as a lane gap.
 
-**Where it stands:** not yet recorded on this page.
+**Where it stands:** Met, recorded by the maintainers on 28 November 2026.
 
 **4. Manual retest.** The maintainers' manual client retest of quests, combat and travel is clean.
 
-**Where it stands:** not yet recorded on this page.
+**Where it stands:** Met, recorded by the maintainers on 28 November 2026.
 
 **Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are attempted and stuck in the [coverage matrix](coverage-matrix.md) and that no run has completed, per faction. The matrix lists them under "Known broken quests (bug budget)". The matrix itself is detailed evidence and is not the release bar.
 

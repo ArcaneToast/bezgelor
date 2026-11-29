@@ -1,0 +1,11 @@
+{
+ "_comment": "The maintainers' recorded sign-off of release conditions 3 and 4 (docs/community/testing-status.md). A condition is met only when its entry has met true and a date; docs/community/roadmap.json holds the separate sign-off (reached_signoff) for the release itself.",
+ "no_blockers": {
+  "met": true,
+  "date": "2026-11-28"
+ },
+ "manual_retest": {
+  "met": true,
+  "date": "2026-11-28"
+ }
+}

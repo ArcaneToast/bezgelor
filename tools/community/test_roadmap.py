@@ -112,12 +112,28 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertFalse(met)
         self.assertTrue(parts['signoff'])
 
+    def test_the_signoff_day_sets_the_release_date_when_it_is_later(self):
+        class D:
+            bar_lanes = {}
+        self.assertIsNone(rm.release_date(D(), {'reached_signed_on': None}))
+        self.assertEqual(rm.release_date(D(), {'reached_signed_on': '2026-11-28'}), '2026-11-28')
+
+    def test_the_committed_release_is_dated_at_the_signoff(self):
+        import json
+        with open(rm.STATE_PATH if hasattr(rm, 'STATE_PATH') else
+                  __import__('os').path.join(__import__('os').path.dirname(rm.__file__), '..', '..', 'docs',
+                                             'community', 'roadmap-state.json'), encoding='utf-8') as f:
+            state = json.load(f)
+        self.assertEqual(state['release']['status'], 'reached')
+        self.assertEqual(state['release']['reached_on'], '2026-11-28')
+
     def test_the_signoff_must_be_true_or_false(self):
         with self.assertRaises(rm.RoadmapError):
             rm.release_parts({'reached_signoff': 'yes'}, self.Fake())
 
-    def test_the_committed_signoff_is_false(self):
-        self.assertIs(rm.load_source()['reached_signoff'], False)
+    def test_the_committed_signoff_is_the_maintainers_go(self):
+        # Set to true on 2026-11-28 at the maintainer's go for release 1.0 (levels 1 to 15).
+        self.assertIs(rm.load_source()['reached_signoff'], True)
 
     def test_preview_needs_an_output_file(self):
         self.assertEqual(rm.main(['roadmap.py', '--preview-reached']), 2)

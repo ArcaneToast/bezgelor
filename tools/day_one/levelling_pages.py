@@ -1191,10 +1191,32 @@ def date_span(first, last):
     return long_date(first) if first == last else '%s to %s' % (long_date(first), long_date(last))
 
 
-def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, assembly=None):
+SIGNOFF = os.path.join(DOCS, 'release-signoff.json')
+
+
+def load_signoff(path=None):
+    """The recorded sign-off of release conditions 3 and 4 (release-signoff.json): {key: {met, date}}, or {}."""
+    try:
+        with open(path or SIGNOFF, encoding='utf-8') as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def signoff_words(signoff, key):
+    """'Met, recorded by the maintainers on 28 November 2026.' when KEY is signed off, else the not-recorded line."""
+    e = signoff.get(key)
+    if isinstance(e, dict) and e.get('met') is True and e.get('date'):
+        return 'Met, recorded by the maintainers on %s.' % long_date(e['date'])
+    return 'not yet recorded on this page.'
+
+
+def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, assembly=None, signoff=None):
     """The generated part of testing-status.md: the state, the bar and the lane table. `coverage` is the
     coverage matrix data (see load_coverage); `evidence` the reports behind part 1 (see level_evidence), by default
     `runs`."""
+    signoff = signoff or {}
     rr = latest_round_runs(runs, band)
     lines = []
     if not rr:
@@ -1238,7 +1260,9 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
     state = ['%d of %d lanes can level from level %d to %d' % (clear, total, first, last),
              '%d of %d lanes have a confirming run that reached level %d within %s%s' % (
                  confirmed, total, target, bar_hours, assembled_words(len(extra)))]
-    lines += ['**State:** release 1.0 is not yet met. ' + '; '.join(state) + '.', '']
+    met = (clear == total and confirmed == total and signoff_words(signoff, 'no_blockers').startswith('Met')
+           and signoff_words(signoff, 'manual_retest').startswith('Met'))
+    lines += ['**State:** release 1.0 is %s. ' % ('met' if met else 'not yet met') + '; '.join(state) + '.', '']
 
     lines += ['### The release bar for 1.0', '',
               'Release 1.0 is met when each of the four parts below is true. A bug budget, reported after them, is '
@@ -1294,10 +1318,10 @@ def testing_status_block(runs, band=DEFAULT_BAND, coverage=None, evidence=None, 
     lines += ['**3. No blockers.** No open priority-one server bug, and no stuck quest that is the main story or the '
               'only way forward in a level band. The second condition is covered by part 1, where it shows as a lane '
               'gap.', '',
-              '**Where it stands:** not yet recorded on this page.', '',
+              '**Where it stands:** %s' % signoff_words(signoff, 'no_blockers'), '',
               "**4. Manual retest.** The maintainers' manual client retest of quests, combat and travel is clean.",
               '',
-              '**Where it stands:** not yet recorded on this page.', '']
+              '**Where it stands:** %s' % signoff_words(signoff, 'manual_retest'), '']
     lines += ['**Bug budget (information, not a condition).** The number of quests on the 1 to 15 path that are '
               'attempted and stuck in the [coverage matrix](coverage-matrix.md) and that no run has completed, per '
               'faction. The matrix lists them under "Known broken quests (bug budget)". The matrix itself is detailed '
@@ -1366,7 +1390,7 @@ def build(reports_dir=REPORTS):
     existing = open(PAGE, encoding='utf8').read() if os.path.exists(PAGE) else None
     out = {PAGE: render_levelling(existing, block)}
     testing = open(TESTING_PAGE, encoding='utf8').read() if os.path.exists(TESTING_PAGE) else None
-    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs, coverage=load_coverage(), evidence=level_evidence(), assembly=assembly)), TESTING_START, TESTING_END,
+    out[TESTING_PAGE] = render_block(testing, '\n'.join(testing_status_block(runs, coverage=load_coverage(), evidence=level_evidence(), assembly=assembly, signoff=load_signoff())), TESTING_START, TESTING_END,
                                      '# Testing status\n\n%s' % TESTING_PLACEHOLDER)
     for cls in CLASSES:
         out[os.path.join(CLASS_DIR, '%s.md' % cls)] = class_page(runs, cls, assembly=assembly)

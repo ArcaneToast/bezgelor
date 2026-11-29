@@ -9,6 +9,81 @@ defmodule BezgelorPortalWeb.News do
 
   @posts [
     %{
+      id: "bezgelor-1-0",
+      date: ~D[2026-11-28],
+      category: "Announcement",
+      tone: :cyan,
+      title: "Bezgelor 1.0 is out",
+      paragraphs: [
+        [
+          "WildStar was shut down on 28 November 2018. Eight years later, to the day, Bezgelor 1.0 is out: an open-source community server for the game."
+        ],
+        [
+          "Version 1.0 is levels 1 to 15 on both factions, with all six classes and every path, and the Exile and Dominion starting experiences from the arkship to your first zone. Test characters have levelled every class on both factions to level 15, and the maintainers have played both starts through on a real client."
+        ],
+        [
+          "To play you need your own copy of the WildStar client, build 16042. Nothing here includes it. Make an account, download the launcher for Windows or the installer for Linux from the ",
+          {:link, "/download", "Download page"},
+          ", and add the Field Kit to report bugs from inside the game."
+        ],
+        [
+          "The code is public at ",
+          {:link, "https://github.com/jrimmer/bezgelor", "github.com/jrimmer/bezgelor"},
+          " under the AGPL-3.0 licence. It is built on the work of the NexusForever project, and we are grateful to its authors. What we know and what we guessed are written down: the ",
+          {:link, "/community/docs/fidelity-map", "Fidelity map"},
+          " says which parts are tested and which are not."
+        ],
+        [
+          "Everything in the game is open to play, and what is there is there. Version 1.0 is the part we have tested end to end. The ",
+          {:link, "/community/docs/roadmap", "Roadmap"},
+          " lists what exists beyond level 15, how well each part has been tested, and what is coming next. Tell us what you find with ",
+          {:code, "/c bug"},
+          " in the game or on GitHub."
+        ]
+      ],
+      link: {"/download", "Get started on the Download page →"}
+    },
+    %{
+      id: "a-smoother-first-hour",
+      date: ~D[2026-11-28],
+      category: "Fixes",
+      tone: :magenta,
+      title: "A smoother first hour on both factions",
+      paragraphs: [
+        [
+          "We played both starting experiences through on a real client and fixed what we found. The Exile arrival now puts you on the landing pad with Dorian in view, and Artemis Zin now stands where a Dominion character can see her."
+        ],
+        [
+          "In the combat simulation, the middle Sim-Mine can now be used like the other two. A creature that starts a telegraphed attack now turns to face it and keeps that aim until the attack fires, and its telegraph clears at once if it dies. The Exile Sim-Turrets now draw their line at you, and a player who steps out of a line is no longer hit. The Dominion beasts no longer attack from under the ground."
+        ],
+        [
+          "On the arkship, the wall screens and the destination monitors now show pictures and keep them, in both docking bays. Reading the Northern Wilds or Everstar Grove description now tells you about the place. In the Solitude of Secrets, the Eldan circuits are solid floor, not loose pieces you walk through."
+        ]
+      ],
+      link: {"/community/docs/testing-status", "Read the Testing status page →"}
+    },
+    %{
+      id: "accounts-downloads-and-abilities",
+      date: ~D[2026-11-28],
+      category: "Fixes",
+      tone: :magenta,
+      title: "Character slots, downloads and abilities",
+      paragraphs: [
+        [
+          "A Signature account now has all 14 character slots, so the offer to unlock more slots no longer appears, and it can create its thirteenth and fourteenth characters. Creating a Medic works."
+        ],
+        [
+          "The Windows launcher and the Field Kit now download from this site, and the Linux installer already did, so nobody has to go to GitHub for them. The Linux launcher command is now ",
+          {:code, "bezgelor-launcher"},
+          "; running the installer again replaces an earlier install."
+        ],
+        [
+          "AMPs now change the abilities they name: cooldown reductions, lower Focus costs and stronger healing apply when you cast. The AMPs that rewrite another spell's numbers are not applied yet."
+        ]
+      ],
+      link: {"/download", "Go to the Download page →"}
+    },
+    %{
       id: "levels-16-to-30",
       date: ~D[2026-11-10],
       category: "Development",

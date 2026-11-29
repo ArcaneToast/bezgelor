@@ -528,7 +528,7 @@ def build(source, d, preview=False):
         progress['total'] = len(all_items)
         status, label = stage_status(ms, bar_met)
         if ms['id'] == source['release_milestone']:
-            reached_on = release_date(d) if bar_met else None
+            reached_on = release_date(d, source) if bar_met else None
         else:
             reached_on = None
             if ms['stage'] == 'done':
@@ -554,7 +554,7 @@ def build(source, d, preview=False):
         'preview': preview,
         'release': {'milestone': source['release_milestone'], 'bar_met': bar_met, 'parts': parts,
                     'status': release['status'], 'label': release['status_label'],
-                    'reached_on': release_date(d) if bar_met else None},
+                    'reached_on': release_date(d, source) if bar_met else None},
         'working_on': working_on_text(milestones),
         'validated_through': validated_through(milestones, source),
         'tracks': source['tracks'],
@@ -576,8 +576,13 @@ def release_parts(source, d):
     return met, parts
 
 
-def release_date(d):
+def release_date(d, source=None):
+    """The day the release was reached: the newest confirming run, or the day of the maintainer's sign-off
+    (`reached_signed_on` in roadmap.json) when that is later."""
     dates = [lp.assembled_stamp(r)[0] if how == 'assembled' else lp.report_date(r) for how, r in d.bar_lanes.values()]
+    signed = (source or {}).get('reached_signed_on')
+    if signed:
+        dates.append(signed)
     return max(dates) if dates else None
 
 

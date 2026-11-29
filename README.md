@@ -34,16 +34,16 @@ not a level cap.
 | Part | State | What it rests on |
 |---|---|---|
 | Levels 1 and 2 (new player experience) | Validated | Short runs of a new level 1 character of every class and faction, up to level 3 |
-| Levels 3 to 15 | Validated; release 1.0 candidate | All six classes on both factions reach level 15. Each of the twelve routes (class and faction) reached level 15 in a confirming run within an eight-hour budget (newest round: 4 November 2026) |
+| Levels 3 to 15 | Validated; released as 1.0 | All six classes on both factions reach level 15. Each of the twelve routes (class and faction) reached level 15 in a confirming run within an eight-hour budget (newest round: 4 November 2026) |
 | Levels 16 to 30 | Levels validated; band in progress | All six classes on both factions reached every level, in runs of five levels each (15 to 20, 20 to 25, 25 to 30) |
 | Instances of levels 16 to 30 | Five simulated, two partly tested | Seven instances (dungeons, adventures and expeditions), each played through by a group of five test characters over the wire; boss abilities are tested by simulation only |
 | Levels 31 to 50 | Not yet tested | |
 | Level 50 raids, dungeons and world bosses | Simulated | Headless group tests and encounter simulations; level 50 characters, gear and attunement are not validated |
 | PvP | In progress | Duels validated; battlegrounds and the Slaughterdome arena play over the wire; rated play is not built |
 
-Release 1.0 is levels 1 to 15 for both factions, every class and every path. It is a release candidate: the
-levelling and confirming-run conditions are met, and the no-blockers and manual-retest conditions are not yet
-recorded ([testing status](docs/community/testing-status.md)).
+Release 1.0 is levels 1 to 15 for both factions, every class and every path. It was released on 28 November 2026,
+after the levelling and confirming-run conditions were met and the maintainers signed off the other two
+([testing status](docs/community/testing-status.md)).
 
 No zone is rated Complete yet. Known gaps, from the [roadmap](https://bezgelor.com/community/docs/roadmap) and the
 [fidelity map](docs/community/fidelity-map.md):

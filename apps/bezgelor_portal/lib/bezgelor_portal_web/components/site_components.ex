@@ -197,7 +197,7 @@ defmodule BezgelorPortalWeb.SiteComponents do
       <p class="text-[var(--gaming-orange)] font-bold">Draft, pending legal review</p>
       <p class="text-white/70 text-sm mt-1">
         This text describes what the server does today, in plain words. It has not been reviewed by a
-        lawyer and may change before the public realm opens. If something here worries you, ask via
+        lawyer and may change. If something here worries you, ask via
         <.contact_links bug={false} />.
       </p>
     </div>
