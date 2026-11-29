@@ -94,6 +94,51 @@ defmodule BezgelorWorld.Test.SpellPacketDecode do
     %{guid: guid, entity_type: entity_type, creature_id: creature_id}
   end
 
+  @doc """
+  ServerEntityCommand: `%{guid, commands}`, the commands in order as `{:set_rotation, yaw}`,
+  `{:face_unit, unit_id}`, `{:set_position, position}` or the command id of any other (the reading
+  stops at the first command it does not know the size of).
+  """
+  def entity_command(bin) do
+    r = PacketReader.new(bin)
+    {:ok, guid, r} = PacketReader.read_uint32(r)
+    {:ok, _time, r} = PacketReader.read_uint32(r)
+    {:ok, _reset, r} = PacketReader.read_bits(r, 1)
+    {:ok, _server_controlled, r} = PacketReader.read_bits(r, 1)
+    {:ok, count, r} = PacketReader.read_bits(r, 5)
+    %{guid: guid, commands: commands(r, count)}
+  end
+
+  defp commands(_r, 0), do: []
+
+  defp commands(r, n) do
+    {:ok, id, r} = PacketReader.read_bits(r, 5)
+
+    case id do
+      14 ->
+        {{yaw, _, _}, r} = position(r)
+        {:ok, _blend, r} = PacketReader.read_bits(r, 1)
+        [{:set_rotation, yaw} | commands(r, n - 1)]
+
+      18 ->
+        {:ok, unit, r} = PacketReader.read_uint32(r)
+        {:ok, _blend, r} = PacketReader.read_bits(r, 1)
+        [{:face_unit, unit} | commands(r, n - 1)]
+
+      2 ->
+        {at, r} = position(r)
+        {:ok, _blend, r} = PacketReader.read_bits(r, 1)
+        [{:set_position, at} | commands(r, n - 1)]
+
+      id when id in [13, 26, 10, 29, 21] ->
+        {:ok, _flag, r} = PacketReader.read_bits(r, 1)
+        [id | commands(r, n - 1)]
+
+      other ->
+        [other]
+    end
+  end
+
   defp target_info(r) do
     {:ok, unit_id, r} = PacketReader.read_uint32(r)
     {:ok, _ndx, r} = PacketReader.read_bits(r, 8)
@@ -146,9 +191,12 @@ defmodule BezgelorWorld.Test.SpellPacketDecode do
       {:ok, attached, r} = PacketReader.read_uint32(r)
       {:ok, _flags, r} = PacketReader.read_bits(r, 8)
       {position, r} = position(r)
-      {:ok, _yaw, r} = PacketReader.read_float32(r)
+      {:ok, yaw, r} = PacketReader.read_float32(r)
       {:ok, _pitch, r} = PacketReader.read_float32(r)
-      {acc ++ [%{telegraph_id: telegraph, attached_unit_id: attached, position: position}], r}
+
+      {acc ++
+         [%{telegraph_id: telegraph, attached_unit_id: attached, position: position, yaw: yaw}],
+       r}
     end)
   end
 

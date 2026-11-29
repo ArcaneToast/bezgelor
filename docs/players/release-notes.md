@@ -15,6 +15,8 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - A Dominion character who finishes the hoverboard course now sees Artemis Zin a few steps ahead of the arrival in Warfare Woods, so The Face of the Enemy can be started. Before, she stood too far away to be seen.
 - In the Exile combat simulation of the New Player Experience, the Bigger Explosive Sim-Mine can now be detonated. Walking up to it no longer marks its step done and leaves it unusable.
 - In the arkship docking bay at the end of the New Player Experience, the wall screens and the Northern Wilds and Everstar Grove destination screens now show their displays instead of staying blank.
+- A creature that starts a telegraphed attack now turns to face it and holds that facing until it fires, so the telegraph is drawn where the attack lands, such as the Sim-Turrets' line in the new player combat simulation.
+- A creature that dies while its telegraph is filling now clears the telegraph at once.
 
 ## 2026-11-11: AMPs that change your other abilities
 

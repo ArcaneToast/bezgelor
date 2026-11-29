@@ -443,7 +443,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       true ->
         target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
-        c = retarget(c, target_guid, target)
+        c = c |> retarget(target_guid, target) |> release_facing(target_guid, now)
         profile = profile(c)
         reach = profile.range + profile.hit_radius + target.hit_radius
 
@@ -585,8 +585,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     send_to(target.connection, %ServerEntityAggroSwitch{unit_id: guid(c), target_id: target_guid})
     c = %{c | ai: %{c.ai | target_guid: target_guid}} |> Map.put(:announced_target, target_guid)
 
-    # Already in reach (not moving): turn to the new target.
-    if Map.get(c, :move) == nil,
+    # Already in reach (not moving): turn to the new target, unless it holds a cast's facing
+    # (`hold_facing/2`; it turns when the cast is done).
+    if Map.get(c, :move) == nil and not Map.has_key?(c, :facing_held),
       do: send_commands(c, [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}])
 
     c
@@ -709,13 +710,48 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         c
 
       _move ->
-        send_commands(
-          c,
-          CreatureMovement.stop_commands(position) ++
-            [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}]
-        )
-
+        send_commands(c, CreatureMovement.stop_commands(position) ++ turn_commands(c, target_guid))
         c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    end
+  end
+
+  # Face the target (the client keeps turning it to the unit), or, during a telegraphed cast, the
+  # facing the cast's telegraphs were placed with (`hold_facing/2`).
+  defp turn_commands(c, target_guid) do
+    case Map.get(c, :facing_held) do
+      nil -> [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}]
+      yaw -> CreatureMovement.face_commands({yaw, 0.0, 0.0}, false)
+    end
+  end
+
+  @doc """
+  A creature starts a telegraphed cast (`Spell.Caster`'s `{:hold_facing, yaw}`): it turns to
+  `yaw`, the facing its telegraphs were placed with, and holds it until the cast is done, so its
+  model, the telegraph its viewers' clients draw from it and the server's hit test agree for the
+  whole cast. The SetRotation also ends the client's turning to the unit it faces
+  (SetRotationFaceUnit). Designed (NexusForever: "non-player entities will be stood still to
+  cast", its telegraphs placed once at the start): the creature does not turn after its target
+  during the wind-up; it faces the target again on the first tick after the cast
+  (`release_facing/3`).
+  """
+  @spec hold_facing(map(), float()) :: map()
+  def hold_facing(c, yaw) do
+    yaw = yaw / 1
+    send_commands(c, CreatureMovement.face_commands({yaw, 0.0, 0.0}, false))
+
+    c
+    |> put_in([:entity, Access.key(:rotation)], {yaw, 0.0, 0.0})
+    |> Map.put(:facing_held, yaw)
+  end
+
+  # The cast is done (no longer standing for it): face the target again.
+  defp release_facing(c, target_guid, now) do
+    if Map.has_key?(c, :facing_held) and not casting?(c, now) do
+      c = Map.delete(c, :facing_held)
+      send_commands(c, turn_commands(c, target_guid))
+      c
+    else
+      c
     end
   end
 
@@ -795,6 +831,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       |> Map.put(:announced_target, nil)
       |> Map.put(:next_attack_at, nil)
       |> Map.put(:casting_until, nil)
+      |> Map.delete(:facing_held)
       |> Map.delete(:threat_seen)
       |> Map.delete(:progress_mark)
     home = Map.get(c, :leash_position) || c.spawn_position

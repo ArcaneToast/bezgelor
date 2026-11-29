@@ -640,6 +640,22 @@ Within each area the most gameplay-relevant entries come first.
   hits its primary target** (the Bruiser Bot's Crush channel, targetFlags 4,
   no Spell4Telegraph row). NF would hit nothing; players keep the strict
   reading. Where: `spell/caster.ex` `select_targets/4`. Status: designed.
+- **A creature holds its facing for a telegraphed cast.** When a creature's cast places
+  telegraphs, it is turned (SetRotation, before ServerSpellStart) to the yaw they were placed with
+  (towards its target when the cast starts, for a script's cast and for a telegraphed attack alike)
+  and holds that facing until it stands no more for the cast: no SetRotationFaceUnit or other turn
+  in between, then it faces its target again. The client draws a caster-placed row
+  (targetTypeFlags 0x1) from where it sees the caster as the start arrives and does not turn it
+  after (0x140546e60; playtest), so model, drawn telegraph and hit test agree. NF: telegraphs placed
+  once at the start, "non-player entities will be stood still to cast". Whether retail turned some
+  creatures during a cast is not settled. Where: `spell/caster.ex` `start/6` (`{:hold_facing, yaw}`),
+  `zone/creature_combat.ex` `hold_facing/2`, `zone/instance.ex` `aim_creature_cast/4`.
+  Status: designed (client test).
+- **A creature that dies mid-cast ends its casts on the client with CastResult CasterMovement
+  (0x22).** ServerSpellInterrupted1 to its viewers, for each cast under way: the client ends every
+  telegraph of a spell only for that result (0x14053e1b0), and leaves the others to fill on for
+  ServerSpellFinish or nothing. The cast never landed (a dead creature's execution is dropped).
+  Where: `zone/instance.ex` `stop_dead_creature_casts/2`. Status: designed (client test).
 - **Class pets:** the pet appears 2 m behind its owner, on the owner's
   faction and level; it attacks the owner's hostile creature target with its
   model's auto-attack and otherwise follows within 5 m (stops 2.5 m short);

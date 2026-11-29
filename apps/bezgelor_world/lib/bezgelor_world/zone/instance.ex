@@ -52,6 +52,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerPlayerHealthUpdate,
     ServerResurrectionState,
     ServerSpellCastResult,
+    ServerSpellInterrupted1,
     ServerUnitEnteredCombat
   }
 
@@ -2669,7 +2670,9 @@ defmodule BezgelorWorld.Zone.Instance do
           cancel_creature_casts(state, guid)
 
         {guid, request}, state ->
-          update_creature_caster(state, guid, &Caster.cast(&1, request, &2, now))
+          state
+          |> aim_creature_cast(guid, request, now)
+          |> update_creature_caster(guid, &Caster.cast(&1, request, &2, now))
       end)
 
     state = ScriptHooks.creatures_ticked(state, @creature_tick_ms, now, &script_effect/2)
@@ -3316,6 +3319,7 @@ defmodule BezgelorWorld.Zone.Instance do
             Loot.damaged(%{state | zone_creatures: zone_creatures}, target_guid, attacker_guid)
 
           creature = get_in(state.zone_creatures.creatures, [target_guid, :entity])
+          state = stop_dead_creature_casts(state, target_guid)
 
           {result,
            credit_kill(
@@ -3605,6 +3609,29 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A creature's attack with a telegraph (a script's auto-attack list, a GM's override) is placed
+  # facing its target, as a script's cast is (`ScriptHooks`' creature_cast): its rotation is turned
+  # to the target first. Before, the telegraph was placed along whatever rotation the creature had
+  # last been given (its spawn facing, or a cast before), while its model faced the target.
+  defp aim_creature_cast(state, guid, %{spell4_id: spell4_id, target_id: target}, now)
+       when is_integer(target) and target > 0 and target != guid do
+    with [_ | _] <- BezgelorData.Store.get_spell4_telegraphs(spell4_id),
+         %{entity: _} = c <- Creatures.get(state.zone_creatures, guid, now),
+         %{position: {_, _, _} = at} <- unit_of(state, target, now) do
+      yaw = BezgelorCore.Telegraph.angle_to(BezgelorWorld.Zone.CreatureCombat.current_position(c, now), at)
+
+      %{
+        state
+        | zone_creatures:
+            Creatures.update(state.zone_creatures, guid, &put_in(&1, [:entity, Access.key(:rotation)], {yaw, 0.0, 0.0}))
+      }
+    else
+      _ -> state
+    end
+  end
+
+  defp aim_creature_cast(state, _guid, _request, _now), do: state
+
   # The actions of a creature's cast (update_creature_caster/3), and the hits its missiles land
   # later (`{:creature_spell_impact, ...}`).
   defp perform_creature_actions(state, guid, actions) do
@@ -3616,6 +3643,14 @@ defmodule BezgelorWorld.Zone.Instance do
       {:schedule, delay_ms, cast_id}, state ->
         Process.send_after(self(), {:creature_spell_execute, guid, cast_id}, max(delay_ms, 0))
         state
+
+      # A telegraphed cast: the creature turns to its telegraphs' facing and holds it.
+      {:hold_facing, yaw}, state ->
+        %{
+          state
+          | zone_creatures:
+              Creatures.update(state.zone_creatures, guid, &BezgelorWorld.Zone.CreatureCombat.hold_facing(&1, yaw))
+        }
 
       {:schedule_finish, delay_ms, cast_id}, state ->
         Process.send_after(self(), {:creature_spell_finish, guid, cast_id}, max(delay_ms, 0))
@@ -3961,6 +3996,43 @@ defmodule BezgelorWorld.Zone.Instance do
           | creature_casters: Map.put(state.creature_casters, guid, caster),
             zone_creatures:
               Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
+        }
+
+      _ ->
+        state
+    end
+  end
+
+  # A creature died with casts under way: they stop at once, so no telegraph keeps filling over
+  # its corpse. Its viewers get ServerSpellInterrupted1 for each with CastResult CasterMovement
+  # (0x22): the client's end of a spell (0x1405a5550 -> 0x14053e1b0) ends every telegraph of the
+  # spell only for that result, and otherwise only the rows flagged to end with it, leaving the
+  # rest to fill to their end (as ServerSpellFinish did, and the death itself does nothing to
+  # them); any other result than 8 (Finish) also stops the cast's visuals. The cast would not
+  # have landed anyway (`Caster.execute/5` drops a dead creature's cast); this tells the client.
+  @cast_result_caster_movement 0x22
+  defp stop_dead_creature_casts(state, guid) do
+    case Map.get(state.creature_casters, guid) do
+      %{pending: pending} = caster when map_size(pending) > 0 ->
+        {caster, _actions} = Caster.interrupt(caster, @cast_result_caster_movement, guid)
+
+        for id <- Map.keys(pending) do
+          packet = %ServerSpellInterrupted1{
+            server_unique_id: id,
+            cast_result: @cast_result_caster_movement,
+            caster_unit_id: guid,
+            cancel_cast: true
+          }
+
+          {:ok, writer} = ServerSpellInterrupted1.write(packet, PacketWriter.new())
+          send_to_players(state, :server_spell_interrupted1, PacketWriter.to_binary(writer), nil)
+        end
+
+        %{
+          state
+          | creature_casters: Map.put(state.creature_casters, guid, caster),
+            zone_creatures:
+              Creatures.update(state.zone_creatures, guid, &(&1 |> Map.put(:casting_until, nil) |> Map.delete(:facing_held)))
         }
 
       _ ->

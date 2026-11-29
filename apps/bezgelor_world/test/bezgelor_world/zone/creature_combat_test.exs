@@ -394,6 +394,67 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
     assert conn in CreatureViewers.viewers(guid)
   end
 
+  # A creature's telegraphed attack with a cast time (here the NPE Sim-Turret's Charging, 86978: an
+  # 8 s cast, a 30 m line placed on the caster) is placed facing its target, and the creature holds
+  # that facing until it has fired: no command turns it after the player who walks round it during
+  # the wind-up, so its model faces where the line is drawn and tested (playtest: a mob kept
+  # turning to the player while its telegraph stayed put, and its blow went off to the side).
+  # Then it faces the player again.
+  test "a creature holds a telegraphed cast's facing while its target walks round it, then turns back",
+       %{zone: zone, world_id: w} do
+    conn = connection()
+    guid = snowstalker(w, {1004.0, 10.0, 1000.0})
+    :ok = Instance.update_creature(zone, guid, &(&1 |> Map.put(:attack_override, 86_978) |> put_in([:entity, Access.key(:health)], 100_000)))
+    CreatureViewers.add(guid, conn)
+    enter(zone, conn)
+
+    # Its cast as the zone has it (the packets can reach the test late: see the Kick test).
+    casting? = fn ->
+      case CreatureManager.get_creature(guid) do
+        %{casting_until: until} when is_integer(until) -> until > System.monotonic_time(:millisecond)
+        _ -> false
+      end
+    end
+
+    assert eventually(casting?, 6_000)
+    {yaw, _, _} = CreatureManager.get_creature(guid).entity.rotation
+    {cx, _, cz} = CreatureManager.get_creature(guid).entity.position
+    assert_in_delta yaw, BezgelorCore.Telegraph.angle_to({cx, 10.0, cz}, @player_pos), 0.05
+
+    # Round it, a quarter turn in four steps.
+    for step <- 1..4 do
+      a = :math.pi() + step * :math.pi() / 8
+      Instance.player_moved(zone, @player, {cx + 4.0 * :math.cos(a), 10.0, cz + 4.0 * :math.sin(a)}, nil)
+      Process.sleep(300)
+    end
+
+    # Its facing commands, its Charging start and the Go that follows, in the order sent.
+    facing =
+      for {op, data} <- collect_for(9_000), item <- facing_items(op, data, guid), do: item
+
+    # From its start to its Go nothing turns it; the last turn before the start is to the cast's yaw.
+    {before_start, [:start | rest]} = Enum.split_while(facing, &(&1 != :start))
+    {during, [:go | after_go]} = Enum.split_while(rest, &(&1 != :go))
+    assert {:set_rotation, sent_yaw} = List.last(before_start)
+    assert_in_delta sent_yaw, yaw, 0.01
+    assert during == [], "turned during its cast: #{inspect(during)}"
+    assert {:face_unit, @player} in after_go, "not facing the player after the cast: #{inspect(after_go)}"
+    CreatureViewers.remove(guid, conn)
+  end
+
+  defp facing_items(:server_entity_command, data, guid) do
+    case BezgelorWorld.Test.SpellPacketDecode.entity_command(data) do
+      %{guid: ^guid, commands: commands} -> Enum.filter(commands, &(match?({:set_rotation, _}, &1) or match?({:face_unit, _}, &1)))
+      _ -> []
+    end
+  end
+
+  defp facing_items(:server_spell_start, data, _guid),
+    do: if(BezgelorWorld.Test.SpellPacketDecode.start(data).spell4_id == 86_978, do: [:start], else: [])
+
+  defp facing_items(:server_spell_go, _data, _guid), do: [:go]
+  defp facing_items(_op, _data, _guid), do: []
+
   # Kick (Spell4 58591): Damage plus CCStateSet Knockdown (CCState 8) for 3 s
   # on the creatures in its telegraph.
   test "Kick knocks a creature down for 3 s: it stops fighting, then recovers", %{zone: zone, world_id: w} do

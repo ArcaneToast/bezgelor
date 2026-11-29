@@ -65,6 +65,31 @@ defmodule BezgelorCore.TelegraphTest do
     refute Telegraph.inside?(rect, {0.0, 6.0, -5.0}, 0.0)
   end
 
+  # The NPE Sim-Turret's Charging line (TelegraphDamage 16212: Rectangle, param00 3, param01 10,
+  # param02 30, no offsets), cast by a turret on a stair above or below the player: the box reaches
+  # 3 m each side of its axis (plus half the unit's hit radius), 30 m ahead and nothing behind,
+  # whichever way it faces, and 10 m up and down from the caster's height.
+  test "the Sim-Turret's 30 m line (telegraph 16212): its sides, its back and its height" do
+    td = %{id: 16_212, damageShapeEnum: 7, param00: 3.0, param01: 10.0, param02: 30.0}
+    yaw = Telegraph.angle_to(@origin, {20.0, 0.0, 20.0})
+    t = Telegraph.new(td, @origin, yaw)
+    along = fn d, side -> {(d + side) / :math.sqrt(2), 0.0, (d - side) / :math.sqrt(2)} end
+
+    assert Telegraph.inside?(t, along.(20.0, 0.0), 1.0)
+    assert Telegraph.inside?(t, along.(20.0, 3.4), 1.0)
+    refute Telegraph.inside?(t, along.(20.0, 3.6), 1.0)
+    refute Telegraph.inside?(t, along.(20.0, -3.6), 1.0)
+    refute Telegraph.inside?(t, along.(31.0, 0.0), 1.0)
+    # Behind it: the same line facing the other way misses.
+    refute Telegraph.inside?(t, along.(-20.0, 0.0), 1.0)
+    refute Telegraph.inside?(Telegraph.new(td, @origin, yaw + :math.pi()), along.(20.0, 0.0), 1.0)
+    # A stair 4 m below or above is in; 11 m is out.
+    {x, _, z} = along.(20.0, 0.0)
+    assert Telegraph.inside?(t, {x, -4.0, z}, 1.0)
+    assert Telegraph.inside?(t, {x, 4.0, z}, 1.0)
+    refute Telegraph.inside?(t, {x, -11.0, z}, 1.0)
+  end
+
   # Report 58 (2026-10-22): Mending Probes' TelegraphDamage 2312, a 21.2 m square turned 45
   # degrees round the caster, has its corners on the caster's x and z lines. A unit due east or
   # west of the caster on exactly its z (M.A.C. of the Combat Training Room stands on the

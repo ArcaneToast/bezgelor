@@ -327,6 +327,7 @@ defmodule BezgelorWorld.Spell.Caster do
           | {:to_others, atom(), binary()}
           | {:schedule, non_neg_integer(), pos_integer()}
           | {:schedule_finish, non_neg_integer(), pos_integer()}
+          | {:hold_facing, float()}
           | {:damage, non_neg_integer(), non_neg_integer()}
           | {:modify_vital, non_neg_integer(), non_neg_integer(), integer()}
           | {:schedule_queued, non_neg_integer(), channel()}
@@ -1916,8 +1917,16 @@ defmodule BezgelorWorld.Spell.Caster do
     # The field unit is created first: the client looks the primary target up as the start arrives.
     spawn = if own_field?, do: [{:spawn_field_unit, field}], else: []
 
+    # A creature's telegraphed cast: it turns to the facing its telegraphs were placed with, and
+    # holds it until the cast is done (`Zone.CreatureCombat.hold_facing/2`). The client draws a
+    # caster-placed row (TelegraphDamage targetTypeFlags 0x1) from where it sees the caster when
+    # the start arrives (0x140546e60), so the turn goes out first; without it the client drew it
+    # along whatever way it last saw the creature face, while the hit was tested along the yaw sent.
+    hold = if start_telegraphs != [], do: [{:hold_facing, yaw(unit)}], else: []
+
     {caster,
-     spawn ++
+     hold ++
+       spawn ++
        start_packets(start_request, cast_id, unit, start_telegraphs, start_packet) ++
        started ++ [{:schedule, if(csi?, do: @csi_open_limit_ms, else: hd(schedule.steps).at), cast_id}]}
   end
