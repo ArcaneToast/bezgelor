@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-11-29",
+    "title": "Solitude of Secrets circuits and the Dominion docking bay",
+    "server": [
+      "In the Solitude of Secrets, the Eldan circuits of Servicing Circuitry are no longer drawn as loose pieces you walk through.",
+      "The screens of the Dominion arkship docking bay now show pictures instead of staying blank."
+    ]
+  },
+  {
     "date": "2026-11-28",
     "title": "Character slots on a Signature account",
     "server": [
@@ -13,9 +21,7 @@
       "In the Dominion combat simulation of the New Player Experience, the Virtual Defense Dagun now stand on the ground. Before, some of them started up to five metres underground and attacked from below until they moved.",
       "The wall screens of that docking bay now keep their displays instead of going dark after a moment.",
       "The Sim-Turrets in the Exile lane of the new player combat simulation now draw their line toward the player they fire at, not away from them.",
-      "A creature no longer turns its telegraph back onto a player who stepped out of it as the attack fires; it keeps its aim until the attack is over.",
-      "In the Solitude of Secrets, the Eldan circuits of Servicing Circuitry are no longer drawn as loose pieces you walk through.",
-      "The screens of the Dominion arkship docking bay now show pictures instead of staying blank."
+      "A creature no longer turns its telegraph back onto a player who stepped out of it as the attack fires; it keeps its aim until the attack is over."
     ]
   },
   {
