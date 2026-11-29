@@ -12,6 +12,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 
 - A Signature account now has all 14 character slots at character select, so the offer to unlock more slots no longer appears, also on an account that was given an extra character slot.
 - A Signature account can now create its thirteenth and fourteenth characters. An account that has used all its slots is told that the account is full.
+- A Dominion character who finishes the hoverboard course now sees Artemis Zin a few steps ahead of the arrival in Warfare Woods, so The Face of the Enemy can be started. Before, she stood too far away to be seen.
 
 ## 2026-11-11: AMPs that change your other abilities
 

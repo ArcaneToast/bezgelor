@@ -205,6 +205,11 @@ SPAWNS = (
               '12 m ahead of the Exile arrival (owner-observed -173.1 -879.5 263.1), so the guide is in view and in reach on '
               'arrival: the retail Dorian of the lane (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past the 200 m '
               'view range (bez-rp7a). Height is the terrain's there', faction='exile', group='always'),
+        spawn('d_artemis_arrival', 'Artemis Zin', 74861, [30.22, -877.9, 239.54], 'guess',
+              '12 m ahead of the Dominion lane start (25.59 -877.18 228.47), facing it, so the guide is in view and in reach on '
+              'arrival: the retail Artemis of the lane (objective 21358 marker, 52904: 142.5 -849.5 544.8) is 338 m from it, past the '
+              'client\'s 200 m view range, so no Dominion character saw her (the Exile twin is e_dorian_arrival). Height is the '
+              'terrain\'s there', faction='dominion', group='always', yaw=22.7),
         spawn('d_elite_1', 'Virtual Elite Exile', 73473, 52920, 'guess',
               'TargetGroup 14402 (objective 21317); unreferenced WorldLocation2 in the Dominion kill area 53015',
               faction='dominion', group='combat_final', role='add'),

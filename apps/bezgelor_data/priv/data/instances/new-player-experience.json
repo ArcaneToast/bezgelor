@@ -642,6 +642,24 @@
    "provenance": "guess"
   },
   {
+   "id": "d_artemis_arrival",
+   "label": "Artemis Zin",
+   "creature_id": {
+    "normal": 74861
+   },
+   "position": [
+    30.22,
+    -877.9,
+    239.54
+   ],
+   "yaw": 22.7,
+   "role": "flavour",
+   "faction": "dominion",
+   "group": "always",
+   "basis": "12 m ahead of the Dominion lane start (25.59 -877.18 228.47), facing it, so the guide is in view and in reach on arrival: the retail Artemis of the lane (objective 21358 marker, 52904: 142.5 -849.5 544.8) is 338 m from it, past the client's 200 m view range, so no Dominion character saw her (the Exile twin is e_dorian_arrival). Height is the terrain's there",
+   "provenance": "guess"
+  },
+  {
    "id": "d_elite_1",
    "label": "Virtual Elite Exile",
    "creature_id": {

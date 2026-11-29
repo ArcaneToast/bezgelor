@@ -185,6 +185,36 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     end
   end
 
+  test "the Dominion arrival has Artemis Zin a few steps ahead, in view and facing it", %{spec: spec} do
+    # The retail Artemis of the lane stands 338 m from the arrival, past the client's 200 m view range, so
+    # no Dominion character saw her and "Accept the Quest from Artemis Zin" could not start.
+    landing = combat_landing(spec, @dominion)
+
+    near =
+      for s <- spec.spawns,
+          s.creature_id == 74_861,
+          s.faction in ["dominion", "both"],
+          dist(landing.position, s.position) < @view_range,
+          do: s
+
+    assert [artemis] = near
+    d = dist(landing.position, artemis.position)
+
+    # Past the talk range (she is not met on arrival), but a few steps away.
+    assert d > Tutorial.talk_range() and d < 20.0
+
+    # She faces the arrival (the client's yaw is atan2(-dx, -dz); the loaded spec holds radians).
+    {ax, _, az} = artemis.position
+    {px, _, pz} = landing.position
+    want = :math.atan2(-(px - ax), -(pz - az))
+    yaw = artemis.yaw
+    turn = :math.fmod(abs(yaw - want), 2 * :math.pi())
+    assert min(turn, 2 * :math.pi() - turn) < 0.05
+
+    # The landing itself is unchanged.
+    assert landing.position == {25.59, -877.18, 228.47}
+  end
+
   test "a death in the combat lane wakes at the faction's lane arrival, not the cryo start", %{
     spec: spec,
     doc: doc
