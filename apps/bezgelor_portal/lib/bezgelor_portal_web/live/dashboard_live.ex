@@ -29,6 +29,33 @@ defmodule BezgelorPortalWeb.DashboardLive do
         </div>
       </div>
 
+      <section id="start-playing" class="card bg-base-100 shadow-md border border-primary/40 mb-6">
+        <div class="card-body">
+          <h2 class="card-title text-xl">Start playing</h2>
+          <p class="text-base-content/70">
+            Your account is ready. To play you need three things:
+          </p>
+          <ol class="list-decimal ml-6 space-y-2">
+            <li>
+              Your own copy of the WildStar client, build 16042. Nothing on this site includes it.
+            </li>
+            <li>
+              The launcher. On Windows,
+              <a class="link link-primary" href="/downloads/bezgelor-launcher.bat">download the launcher</a>
+              and save it anywhere. On Linux, the Steam Deck or macOS, follow your platform's guide on the
+              <a class="link link-primary" href="/download">Download page</a>.
+            </li>
+            <li>
+              Start the game with the launcher and sign in with <strong>{@current_account.email}</strong>
+              and your password. Then make a character and play.
+            </li>
+          </ol>
+          <div class="card-actions mt-2">
+            <a class="btn btn-primary btn-sm" href="/download">All platforms, the Field Kit and step-by-step guides</a>
+          </div>
+        </div>
+      </section>
+
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <.dashboard_card
           title="Characters"

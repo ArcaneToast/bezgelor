@@ -26,6 +26,17 @@ defmodule BezgelorPortalWeb.SignedInPagesTest do
     c
   end
 
+  test "the dashboard tells a new player how to start playing", %{conn: conn, admin: admin} do
+    {:ok, _view, html} = live(conn, ~p"/dashboard")
+
+    assert html =~ "Start playing"
+    assert html =~ "build 16042"
+    assert html =~ ~s(href="/downloads/bezgelor-launcher.bat")
+    assert html =~ ~s(href="/download")
+    assert html =~ admin.email
+    assert html =~ "sign in with"
+  end
+
   test "the currencies tab shows what the character holds, not zeros", %{conn: conn, admin: admin} do
     mine = character(admin.id)
     {:ok, _} = Inventory.modify_currency(mine.id, :gold, 12_345)
