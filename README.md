@@ -1,13 +1,15 @@
 # Bezgelor
 
-Bezgelor is a community server for WildStar, the MMORPG that NCSOFT shut down in November 2018. It is written in
+Bezgelor is a community server for WildStar, the MMORPG that NCSOFT shut down on 28 November 2018. It is written in
 [Elixir](docs/community/why-elixir.md) and runs on the Erlang virtual machine (OTP). The goal is to be as close to
 retail WildStar as the surviving evidence allows. Where that evidence runs out, the code and the docs say so and
-label the guess.
+label the guess. This repository is published on the anniversary of the shutdown.
 
 Bezgelor is built on the work of the [NexusForever](https://github.com/NexusForever/NexusForever) project (C#).
 Its message models, names and captured world data are the foundation of this server. We are grateful to its
 authors and contributors, and we offer what we find back in the same spirit.
+
+Website: [bezgelor.com](https://bezgelor.com).
 
 > ## Read this first: game files and legal notice
 >
@@ -16,69 +18,59 @@ authors and contributors, and we offer what we find back in the same spirit.
 >   are not distributed with the public repository.
 > * **You need your own copy of the WildStar client**, the final live build (16042), obtained legitimately. Nothing in
 >   this project downloads it. The server needs data extracted from that copy to run.
-> * Data in the repository falls into three kinds: tables extracted from a client you own (not in the public
+> * The server's data falls into three kinds: tables extracted from a client you own (not in the public
 >   repository), captured world data from the NexusForever project, and data we designed or derived. Each generated
 >   record is labelled *reference*, *derived* or *guess*, with its basis ([provenance](docs/design/provenance.md)).
 > * **Bezgelor is an unofficial fan project.** It is not affiliated with or endorsed by NCSOFT or Carbine Studios.
 >   WildStar is a trademark of NCSOFT.
 
-## Where it stands
+## Status
 
-Bezgelor is a work in progress. Automated test characters have played all six classes on both factions from level 3
-to level 15, and a confirming run of up to eight hours reached level 15 on each of the twelve routes. The new player
-experience (levels 1 and 2) is covered by short runs of a new level 1 character of every class and faction.
+Bezgelor is a work in progress. Test characters play the game over the real protocol, the same messages a client
+sends ([how we test levelling](docs/community/levelling.md)). A level counts as validated when every class on both
+factions has reached it. Everything in the game is open to play; the validated level is a statement about testing,
+not a level cap.
 
-Release 1.0 covers levels 1 to 15 for both factions, every class and every path. It has not been declared yet,
-because some of its conditions are not yet recorded. Nothing beyond level 15 has been tested.
+| Part | State | What it rests on |
+|---|---|---|
+| Levels 1 and 2 (new player experience) | Validated | Short runs of a new level 1 character of every class and faction, up to level 3 |
+| Levels 3 to 15 | Validated; release 1.0 candidate | All six classes on both factions reach level 15. Each of the twelve routes (class and faction) reached level 15 in a confirming run within an eight-hour budget (newest round: 4 November 2026) |
+| Levels 16 to 30 | Levels validated; band in progress | All six classes on both factions reached every level, in runs of five levels each (15 to 20, 20 to 25, 25 to 30) |
+| Instances of levels 16 to 30 | Five simulated, two partly tested | Seven instances (dungeons, adventures and expeditions), each played through by a group of five test characters over the wire; boss abilities are tested by simulation only |
+| Levels 31 to 50 | Not yet tested | |
+| Level 50 raids, dungeons and world bosses | Simulated | Headless group tests and encounter simulations; level 50 characters, gear and attunement are not validated |
+| PvP | In progress | Duels validated; battlegrounds and the Slaughterdome arena play over the wire; rated play is not built |
 
-The numbers change with every published round, so they live on the pages that are rebuilt from the test reports:
+Release 1.0 is levels 1 to 15 for both factions, every class and every path. It is a release candidate: the
+levelling and confirming-run conditions are met, and the no-blockers and manual-retest conditions are not yet
+recorded ([testing status](docs/community/testing-status.md)).
 
-* [Testing status](docs/community/testing-status.md): the release bar, the test rounds and the platform status.
-* [Where Bezgelor stands](docs/community/status.md): what the data check and the play-through found, zone by zone.
-* [Fidelity map](docs/community/fidelity-map.md): every system and zone rated on one scale, with the evidence.
-* [Roadmap](docs/community/roadmap.md).
+No zone is rated Complete yet. Known gaps, from the [roadmap](https://bezgelor.com/community/docs/roadmap) and the
+[fidelity map](docs/community/fidelity-map.md):
 
-## What is in the repository
+* Farside has no spawn data: the client has its 270 quests, but only one world boss is placed. The level 50 zones
+  have no spawn data either.
+* Instance boss abilities are tested by simulation only. Boss loot, wipes and deaths are not yet tested over the wire.
+* Open-world creatures use only their family's auto-attack; their archived abilities are not built yet.
+* Of the 115 open-world public events the client places in the zones of levels 1 to 15, the server runs 18.
+* 18 quests on the level 1 to 15 path have been attempted by test characters and none has completed them (Exile 7,
+  Dominion 11). Quest audits for levels 16 to 30 still fail some quests, and no class has head armour at levels 16
+  to 22.
+* AMP effects that rewrite other spells' numbers are not applied yet.
 
-The umbrella apps, under `apps/`:
+The live pages are rebuilt from the published test reports:
+[roadmap](https://bezgelor.com/community/docs/roadmap),
+[fidelity map](https://bezgelor.com/community/docs/fidelity-map),
+[testing status](https://bezgelor.com/community/docs/testing-status) and
+[instance testing](https://bezgelor.com/community/docs/instance-testing). Their sources are in
+[docs/community](docs/community/README.md).
 
-| App | What it is |
-|---|---|
-| `bezgelor_core` | Game logic as pure functions: entities, spells, combat, AI, experience, loot |
-| `bezgelor_crypto` | SRP6 authentication and packet encryption |
-| `bezgelor_protocol` | The binary protocol: packets, framing, handlers and the TCP listeners |
-| `bezgelor_db` | Ecto schemas, migrations and the context modules, which are the database API |
-| `bezgelor_data` | Static game data, loaded into ETS tables when the server starts |
-| `bezgelor_auth` | The auth server (STS), port 6600 |
-| `bezgelor_realm` | The realm server, where characters are selected, port 23115 |
-| `bezgelor_world` | The world server, port 24000: zones, creatures, players, quests and combat |
-| `bezgelor_api` | The REST and health API |
-| `bezgelor_portal` | The website: player pages, the admin console and the community docs (Phoenix LiveView) |
-| `bezgelor_events` | The game event stream that the admin event pages read |
-| `bezgelor_dev` | Packet capture for development. It is not part of the release |
+## Play
 
-Other parts of the repository:
-
-* `addons/BezgelorFieldKit`: the Field Kit, a client add-on for bug reports, quest help and a testers' panel.
-  See the [Field Kit guide](docs/players/field-kit.md).
-* `tools/botkit`: a Python library for bots that play through the real protocol (MIT licence, see its `LICENSE`).
-* `tools/day_one`, `tools/community`: generators for the levelling, coverage and fidelity pages and the protocol and
-  Lua API references. Most have a `--check` mode that fails when their output is stale.
-* `tools/extract`, `tools/tbl_extractor`, `tools/terrain`, `tools/ground_truth`: tools that read data from your own
-  client and from archived sources. See [tools/extract](tools/extract/README.md).
-* `deploy/` and [docs/deploy](docs/deploy/README.md): the deployment scripts. A server is rebuilt from scripts, and
-  logic-only changes can be [hot-deployed](docs/deploy/hot-deploy.md) into a running server without a restart.
-* `docs/community`: the community pages, including the protocol reference, the Lua API reference, the test reports
-  and the [Architecture walkthrough](docs/community/architecture/README.md).
-
-## Play on the community server
-
-1. Install your own WildStar client, build 16042.
-2. Follow the platform steps on the [download page](https://bezgelor.com/download). It has the launchers and the
-   Field Kit download.
-3. Log in with your Bezgelor account, choose the realm and create a character.
-
-Platform status, as recorded on the [testing status](docs/community/testing-status.md) page:
+The [download page](https://bezgelor.com/download) has the steps for each platform, the launcher and the Field Kit,
+an optional in-game add-on for bug reports and quest help. In short: install your own client (build 16042),
+register an account on the website, then start the client with the Bezgelor launcher on Windows, or by the
+platform guide on Linux, Steam Deck or macOS, and log in with that account.
 
 | Platform | Status | Guide |
 |---|---|---|
@@ -87,161 +79,114 @@ Platform status, as recorded on the [testing status](docs/community/testing-stat
 | Steam Deck | Untested | [Steam Deck guide](docs/community/steam-deck.md) |
 | macOS (Wine) | Untested | [macOS guide](docs/community/macos.md) |
 
-*Supported* means fully tested. *In testing* means the platform works on the configurations listed and more reports
-are wanted. *Untested* means it has not yet been run.
+*Supported* means fully tested. *In testing* means it works on the configurations listed and more reports are
+wanted. *Untested* means it has not yet been run.
 
 ## Run your own server
 
-### What you need
+You need:
 
-* **Your own WildStar client**, build 16042, to extract the game data. See the legal notice above.
-* **Erlang 28 and Elixir 1.19**, with the exact versions pinned in [`mise.toml`](mise.toml). `mise install` sets them up.
-* **PostgreSQL 16.** [`docker-compose.yml`](docker-compose.yml) starts one on port 5433. Any other PostgreSQL 16 works
-  through the `POSTGRES_*` variables.
-* **Python 3** (standard library only) for the extractor.
-* **Memory:** the server uses about 1.8 GB idle with the open-world zones started. A public server should have 8 GB or more.
+* **Your own WildStar client**, build 16042, to extract the game data.
+* **Erlang 28.5.0.7 and Elixir 1.19.6 (OTP 28)**, pinned in [`mise.toml`](mise.toml). `mise install` sets them up.
+* **PostgreSQL 16.** [`docker-compose.yml`](docker-compose.yml) starts one on port 5433, and `scripts/setup.sh`
+  uses Docker for it. Another PostgreSQL 16 works through the `POSTGRES_*` variables (see `.env.example`).
+* **Python 3.8 or newer**, standard library only, for the extractor.
+* **Memory:** about 1.8 GB idle with the open-world zones started. A public server wants 8 GB or more.
 
-### Quick Start
-
-1. **Get the code and the toolchain.**
-
-   ```bash
-   git clone https://github.com/jrimmer/bezgelor.git
-   cd bezgelor
-   mise install
-   eval "$(mise env -s bash)"
-   ```
-
-2. **Extract the game data from your client.** This takes a few minutes. Point `--client-dir` at the `Patch` folder
-   of your install. The tool's options are in [tools/extract](tools/extract/README.md).
-
-   ```bash
-   python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" --out ~/.local/share/bezgelor/data
-   ```
-
-   The server reads that folder by default. Set `BEZGELOR_DATA_DIR` to use another one. The output is the game's own
-   data, so keep it as you keep the client.
-
-3. **Set up the database and the dependencies.** If game clients will connect from another machine, set
-   `WORLD_PUBLIC_ADDRESS` to this machine's IPv4 address first. The realm list is seeded with it.
-
-   ```bash
-   ./scripts/setup.sh
-   ```
-
-   The script starts PostgreSQL in Docker, runs `mix deps.get`, and creates and migrates the database.
-
-4. **Start the servers** and create an account at http://localhost:4000/register.
-
-   ```bash
-   ./scripts/start.sh
-   ```
-
-5. **Connect a client.** On Windows, see the [download page](https://bezgelor.com/download). On Linux, Steam Deck or
-   macOS, follow the guide for that platform (see [Play on the community server](#play-on-the-community-server)).
-   To make an account an administrator, see the [self-hosting guide](docs/community/self-hosting/README.md) and its
-   [admin commands](docs/community/self-hosting/admin-commands.md).
-
-The [self-hosting guide](docs/community/self-hosting/README.md) has the full steps and the settings.
-
-### Running the Server
-
-The servers come up together, in one release:
-
-| Service | Port | What it does |
-|---|---|---|
-| Portal (website) | 4000 | Player pages, admin console and community docs |
-| Auth server (STS) | 6600 | Client login |
-| Realm server | 23115 | Character selection |
-| World server | 24000 | The game world |
-| PostgreSQL (development) | 5433 | The database, from `docker-compose.yml` |
-
-Scripts in `scripts/`:
-
-| Script | What it does |
-|---|---|
-| `setup.sh` | First-time setup: the database, dependencies and migrations |
-| `start.sh` | Start the database if needed and the servers, interactively |
-| `start-bg.sh` / `stop.sh` | Start the servers in the background / stop them |
-| `db-up.sh` / `reset-db.sh` | Start only the database / drop, create, migrate and seed it again |
-
-The main settings are environment variables. The full list is in the [self-hosting guide](docs/community/self-hosting/README.md).
-
-| Variable | Default | What it sets |
-|---|---|---|
-| `WORLD_PUBLIC_ADDRESS` | `127.0.0.1` | The address clients are told to reach the world server on |
-| `BEZGELOR_DATA_DIR` | `~/.local/share/bezgelor/data` | The data you extracted from your client |
-| `POSTGRES_HOST`, `POSTGRES_PORT` | `localhost`, `5433` | Where the database is |
-| `DISCORD_INVITE_URL` | unset | A Discord invite on the website; unset hides the Discord links |
-
-## Build and test
+The steps:
 
 ```bash
-mix deps.get
-mix compile                             # the umbrella, from the repository root
-scripts/test_all.sh                     # every app, in order, with a summary table
-scripts/test_all.sh --no-oracle         # without the client-oracle tests
-scripts/test_all.sh --no-db             # skip the database tests
-scripts/test_all.sh --only protocol,world
-cd apps/bezgelor_world && mix test      # one app
-mix test apps/bezgelor_world/test/quest/zone_quest_test.exs         # one file, from the repository root
-mix test apps/bezgelor_world/test/quest/zone_quest_test.exs:174    # one test, by line
+git clone https://github.com/jrimmer/bezgelor.git
+cd bezgelor
+mise install && eval "$(mise env -s bash)"
+
+# Extract the game data from your client's Patch folder (a few minutes).
+python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" --out ~/.local/share/bezgelor/data
+
+./scripts/setup.sh   # starts PostgreSQL in Docker, runs mix deps.get, creates, migrates and seeds the database
+./scripts/start.sh   # starts every server in one interactive session
 ```
 
-* Tests run in `MIX_ENV=test` against their own database, `bezgelor_test`. They never touch the development database.
-  Each app with a database has a `test` alias that creates and migrates it first.
-* Database tests run when PostgreSQL answers. Set `REQUIRE_DATABASE=1` to make a missing database an error, as CI
-  should. `--exclude database` opts out.
-* Tests that need your client are skipped, with a notice, when it is absent. The client-oracle tests need your own
-  client and a reverse-engineering workspace. The client-data tests need the tables you extracted.
-  `scripts/test_all.sh --no-client-data` runs only the tests that need neither.
-* **The suites are large.** Every app except `bezgelor_world` finishes in about a minute. The world suite takes
-  minutes, more with the oracle. Give it time rather than shortening its timeouts.
-* Before you finish a change to the portal, run `mix precommit` in `apps/bezgelor_portal`. Run `mix format` on the
-  code you touched.
+Then create an account at http://localhost:4000/register. If clients connect from another machine, set
+`WORLD_PUBLIC_ADDRESS` to this machine's IPv4 address before `setup.sh`; the realm list is seeded with it. The server
+reads the extracted data from `~/.local/share/bezgelor/data`, or from `BEZGELOR_DATA_DIR`. The output is the game's
+own data, so keep it as you keep the client. The extractor's options are in [tools/extract](tools/extract/README.md).
 
-Full rules are in [AGENTS.md](AGENTS.md), which also lists the machine-local variables (`WILDSTAR_CLIENT_EXE`,
-`BEZGELOR_TERRAIN_DIR` and others).
+| Service | Port |
+|---|---|
+| Portal (website, admin console, community docs) | 4000 |
+| Auth server (STS) | 6600 |
+| Realm server | 23115 |
+| World server | 24000 |
+| PostgreSQL (development) | 5433 |
 
-## How it is built and verified
+`scripts/` also has `start-bg.sh` and `stop.sh` (background start and stop), `db-up.sh` (only the database) and
+`reset-db.sh` (drop, create, migrate and seed again). The [self-hosting guide](docs/community/self-hosting/README.md)
+has the full settings, and its [admin commands](docs/community/self-hosting/admin-commands.md) page explains how to
+make an account an administrator. Deployment scripts are in `deploy/` ([docs/deploy](docs/deploy/README.md)).
 
-The server is one OTP application made of many small processes: one for each connected player and each active zone.
-Processes talk by message passing, and a failing process is restarted by its supervisor. This is why the server is
-written in Elixir. [Why Elixir and OTP](docs/community/why-elixir.md) explains the choice for readers who have not
-used it.
+## Repository layout
 
-The protocol is bit-packed. The client-oracle tests run the client's own message reader on the server's packet
-bytes, and the automated levelling runs check every server message the same way. Behaviour is checked against the
-surviving evidence: the client's tables and code, captured world data, archived community pages and the test runs.
-The rules for doing this are in:
+| App (`apps/`) | What it is |
+|---|---|
+| `bezgelor_core` | Game logic as pure functions: entities, spells, combat, AI, experience, loot |
+| `bezgelor_crypto` | SRP6 authentication and packet encryption |
+| `bezgelor_protocol` | The binary protocol: packets, framing, handlers and the TCP listeners |
+| `bezgelor_db` | Ecto schemas, migrations and the context modules, which are the database API |
+| `bezgelor_data` | Static game data, loaded into ETS tables when the server starts |
+| `bezgelor_auth` | The auth server (STS) |
+| `bezgelor_realm` | The realm server, where characters are selected |
+| `bezgelor_world` | The world server: zones, creatures, players, quests and combat |
+| `bezgelor_api` | The REST and health API |
+| `bezgelor_portal` | The website: player pages, the admin console and the community docs (Phoenix LiveView) |
+| `bezgelor_events` | The game event stream that the admin event pages read |
+| `bezgelor_dev` | Packet capture for development; not part of the release |
 
-* [How we work](docs/community/how-we-work.md): how a change moves from a report to a published result.
-* [Architecture walkthrough](docs/community/architecture/README.md): how the server fits together.
-* [Fidelity map](docs/community/fidelity-map.md): how close each part is to WildStar, and the evidence for each rating.
-* [Testing status](docs/community/testing-status.md): what has and has not been tested for release 1.0.
-* [Ground truth](docs/community/ground-truth.md) and the [WildStar delta](docs/community/wildstar-delta.md): what
-  survives of the original game, and where Bezgelor differs from it and how sure we are of each difference.
-* [Roadmap](docs/community/roadmap.md).
+* `tools/`: the extractors that read your own client (`tools/extract`, `tools/tbl_extractor`, `tools/terrain`),
+  the generators for the community pages (`tools/community`, `tools/day_one`), and `tools/botkit`, a Python library
+  for bots that play through the real protocol (MIT licence).
+* `addons/BezgelorFieldKit`: the Field Kit add-on ([guide](docs/players/field-kit.md)).
+* `docs/`: the community pages (`docs/community`), the player help pages (`docs/players`), design notes and
+  research. The [architecture walkthrough](docs/community/architecture/README.md) explains how the server fits
+  together.
+* `scripts/`: the setup, start, reset and test scripts.
 
-## Report a bug
+## Tests
 
-* **In the game:** type `/c bug` in chat and answer the questions. The [Field Kit](docs/players/field-kit.md) has a
-  report window that does the same.
-* **On the website:** the [reporting page](https://bezgelor.com/help/reporting-bugs) explains what to include.
+```bash
+scripts/test_all.sh                    # every app, in order, with a summary table
+scripts/test_all.sh --no-oracle        # without the client-oracle tests
+scripts/test_all.sh --no-db            # skip the database tests
+scripts/test_all.sh --no-client-data   # only the tests that pass without extracted client data
+cd apps/bezgelor_world && mix test     # one app
+```
+
+Tests run in `MIX_ENV=test` against their own database and never touch the development one. Database tests run
+when PostgreSQL answers. Tests that need client data are skipped, with a notice, when it is absent: the client-data
+tests need the tables you extracted, and the client-oracle tests need your own client and a reverse-engineering
+workspace that is not part of this repository. Every app except `bezgelor_world` finishes in about a minute; the
+world suite takes several minutes. [AGENTS.md](AGENTS.md) has the full details.
+
+## Contributing and reporting bugs
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the tests, the conventions, release notes and how to cite
+the evidence for a change. If you played WildStar, your memories of how the game behaved are useful; the
+[ground truth](docs/community/ground-truth.md) page says how to share them.
+
+* **In the game:** type `/c bug` in chat and answer the questions, or use the Field Kit's report window. The
+  [reporting page](https://bezgelor.com/help/reporting-bugs) explains what to include.
 * **On GitHub:** open an [issue](https://github.com/jrimmer/bezgelor/issues) with what you did, what you expected
   and what happened. Name the character, zone or quest if you can.
 
-## Contribute
+## Licence and credits
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It covers the tests, the conventions, release notes and how to
-describe the evidence for a change. [AGENTS.md](AGENTS.md) has the build, test and layout details for tools and
-scripts. If you played WildStar, your memories of how the game behaved are useful, and the
-[ground truth](docs/community/ground-truth.md) page says how to share them.
+The code is licensed under the [GNU Affero General Public License v3.0](LICENSE); see also [NOTICE](NOTICE). If you
+run a modified version of the server for other people, the licence requires you to make its source available to
+them. The [`tools/botkit`](tools/botkit/LICENSE) library is licensed under the MIT licence.
 
-## Licence
+Bezgelor is built on the work of the [NexusForever](https://github.com/NexusForever/NexusForever) project and its
+contributors (AGPL-3.0). The game data the server needs is not distributed here: each operator extracts it from
+their own copy of the client.
 
-The code is licensed under the [GNU Affero General Public License v3.0](LICENSE). If you run a modified version of
-the server for other people, the licence requires you to make its source available to them. The
-[`tools/botkit`](tools/botkit/LICENSE) library is licensed under the MIT licence.
-
-WildStar is a trademark of NCSOFT. Bezgelor is not affiliated with or endorsed by NCSOFT or Carbine Studios.
+WildStar is a trademark of NCSOFT. Bezgelor is an unofficial fan project and is not affiliated with or endorsed by
+NCSOFT or Carbine Studios.
