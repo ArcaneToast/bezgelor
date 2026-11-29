@@ -45,10 +45,18 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       end
     end
 
-    test "the home page says plainly that this is a work in progress; no status boxes elsewhere", %{conn: conn} do
+    test "the home page says plainly what release 1.0 opens and links the roadmap; no status boxes elsewhere", %{conn: conn} do
       html = conn |> get("/") |> html_response(200)
-      assert html =~ ~s(id="work-in-progress")
-      assert html =~ "in active development"
+      [_, note] = String.split(html, ~s(id="release-note"), parts: 2)
+      [note | _] = String.split(note, "</p>", parts: 2)
+      assert note =~ "Release 1.0"
+      assert note =~ "Every level and instance is open to play."
+      assert note =~ ~s(href="/community/docs/roadmap")
+      assert note =~ "says how well each part is tested."
+      refute html =~ ~s(id="work-in-progress")
+      refute html =~ "Work in progress"
+      refute html =~ "in active development"
+      refute html =~ "some features are missing"
 
       for path <- ~w(/ /features /features/combat /features/classes /features/races /features/paths /features/housing /features/dungeons /download) do
         html = conn |> get(path) |> html_response(200)
