@@ -153,7 +153,7 @@ assert_has "steamos: nothing to install" "Nothing to install" "$steam_out"
 assert_has "dry run changes nothing" "Dry run: nothing is changed" "$arch_out"
 assert_has "dry run asks no question and says so" "yes (dry run)" "$arch_out"
 assert_has "dry run writes the config text" 'SERVER="play.example"' "$arch_out"
-assert_has "dry run shows the desktop entry" "bezgelor-wildstar.desktop" "$arch_out"
+assert_has "dry run shows the desktop entry" "bezgelor-launcher.desktop" "$arch_out"
 
 # a dry run leaves the home folder empty
 H=$(new_home)
@@ -215,7 +215,7 @@ assert_lacks "report: computer name in a crash file" "NEXUS-SIX" "$rep"
 H=$(new_home)
 run_fn "$H" arch "" -- "SERVER=''; CLIENT_DIR='$CLIENT'; config_write play.example '$CLIENT' \"\$STATE_DIR/prefix\"; mkdir -p \"\$BIN_DIR\"; : >\"\$LAUNCHER\"" >/dev/null
 run_fn "$H" arch "" -- "cmd_uninstall --yes" >/dev/null 2>&1
-assert_eq "uninstall removed the launcher" "no" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+assert_eq "uninstall removed the launcher" "no" "$([[ -e $H/.local/bin/bezgelor-launcher ]] && echo yes || echo no)"
 assert_eq "uninstall removed the configuration" "no" "$([[ -e $H/.config/bezgelor/linux.conf ]] && echo yes || echo no)"
 assert_eq "uninstall keeps the client folder" "yes" "$([[ -f $CLIENT/Client64/WildStar64.exe ]] && echo yes || echo no)"
 
@@ -251,22 +251,36 @@ piped() { # home script args...: run the script from a pipe, in a clean environm
 
 H=$(new_home)
 out=$(piped "$H" "$BAKED" install --dry-run --client-dir "$CLIENT")
-assert_has "piped dry run starts" "Bezgelor WildStar installer for Linux" "$out"
+assert_has "piped dry run starts" "Bezgelor installer for Linux" "$out"
 assert_has "piped dry run uses the baked server" "Server:   play.example" "$out"
-assert_has "piped dry run downloads the launcher" "+ download $URL to $H/.local/bin/bezgelor-wildstar" "$out"
+assert_has "piped dry run downloads the launcher" "+ download $URL to $H/.local/bin/bezgelor-launcher" "$out"
 assert_eq "piped dry run creates no files" "" "$(find "$H" -mindepth 1 | head -n 1)"
 
 : >"$LIB32/ld-linux.so.2"
 printf '\177ELF\001\001\001' >"$LIB32/libvulkan_intel.so"
 H=$(new_home)
 out=$(piped "$H" "$BAKED" install --yes --no-packages --no-warmup --client-dir "$CLIENT")
-assert_has "piped install downloads the launcher" "launcher downloaded: $H/.local/bin/bezgelor-wildstar" "$out"
-assert_eq "piped install: the launcher is executable" "yes" "$([[ -x $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+assert_has "piped install downloads the launcher" "launcher downloaded: $H/.local/bin/bezgelor-launcher" "$out"
+assert_eq "piped install: the launcher is executable" "yes" "$([[ -x $H/.local/bin/bezgelor-launcher ]] && echo yes || echo no)"
 assert_eq "piped install: the launcher is the served script" "yes" \
-  "$(cmp -s "$H/.local/bin/bezgelor-wildstar" "$SERVE/downloads/bezgelor-linux.sh" && echo yes || echo no)"
-assert_has "piped install: menu entry" "Name=Bezgelor WildStar" "$(cat "$H/.local/share/applications/bezgelor-wildstar.desktop")"
+  "$(cmp -s "$H/.local/bin/bezgelor-launcher" "$SERVE/downloads/bezgelor-linux.sh" && echo yes || echo no)"
+assert_has "piped install: menu entry" "Name=Bezgelor" "$(cat "$H/.local/share/applications/bezgelor-launcher.desktop")"
 assert_has "piped install: config" 'SERVER="play.example"' "$(cat "$H/.config/bezgelor/linux.conf")"
 assert_has "piped install: doctor ran" "passed," "$out"
+rm -f "$LIB32/ld-linux.so.2"
+
+# an install made under the game's name (bezgelor-wildstar) is replaced, not duplicated
+: >"$LIB32/ld-linux.so.2"
+printf '\177ELF\001\001\001' >"$LIB32/libvulkan_intel.so"
+H=$(new_home)
+mkdir -p "$H/.local/bin" "$H/.local/share/applications"
+printf '#!/bin/sh\n' >"$H/.local/bin/bezgelor-wildstar"
+printf '[Desktop Entry]\n' >"$H/.local/share/applications/bezgelor-wildstar.desktop"
+out=$(piped "$H" "$BAKED" install --yes --no-packages --no-warmup --client-dir "$CLIENT")
+assert_has "legacy install: the old launcher is reported removed" "removed the old launcher file: $H/.local/bin/bezgelor-wildstar" "$out"
+assert_eq "legacy install: the old launcher is gone" "gone" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo kept || echo gone)"
+assert_eq "legacy install: the old menu entry is gone" "gone" "$([[ -e $H/.local/share/applications/bezgelor-wildstar.desktop ]] && echo kept || echo gone)"
+assert_eq "legacy install: the new launcher is there" "yes" "$([[ -x $H/.local/bin/bezgelor-launcher ]] && echo yes || echo no)"
 rm -f "$LIB32/ld-linux.so.2"
 
 # the launcher download refuses something that is not this installer
@@ -275,7 +289,7 @@ printf '#!/usr/bin/env bash\necho hello\n' >"$SERVE/other/x.sh"
 H=$(new_home)
 out=$(run_fn "$H" arch "" -- "BEZGELOR_INSTALLER_URL=${URL%/downloads/*}/other/x.sh; fetch_launcher" 2>&1)
 assert_has "launcher download rejects another script" "did not return this installer" "$out"
-assert_eq "no launcher was installed" "no" "$([[ -e $H/.local/bin/bezgelor-wildstar ]] && echo yes || echo no)"
+assert_eq "no launcher was installed" "no" "$([[ -e $H/.local/bin/bezgelor-launcher ]] && echo yes || echo no)"
 out=$(run_fn "$(new_home)" arch "" -- "BEZGELOR_INSTALLER_URL=''; fetch_launcher" 2>&1)
 assert_has "no file and no address is reported" "no file and no download address" "$out"
 
@@ -287,7 +301,7 @@ out=$(piped "$H" "$WORK/cut-last.sh" install --yes --client-dir "$CLIENT")
 assert_eq "script without its final call does nothing" "" "$out"
 head -n $((total / 2)) "$BAKED" >"$WORK/cut-half.sh" # cut in the middle
 out=$(piped "$H" "$WORK/cut-half.sh" install --yes --client-dir "$CLIENT" || true)
-assert_lacks "script cut in the middle does not start" "Bezgelor WildStar installer for Linux" "$out"
+assert_lacks "script cut in the middle does not start" "Bezgelor installer for Linux" "$out"
 assert_eq "cut scripts create no files" "" "$(find "$H" -mindepth 1 | head -n 1)"
 head -n $((total / 2)) "$BAKED" >"$WORK/cut-half2.sh"
 if run_fn "$H" arch "" -- "is_installer_script '$WORK/cut-half2.sh'" >/dev/null 2>&1; then bad "a half script passes is_installer_script"; else ok; fi

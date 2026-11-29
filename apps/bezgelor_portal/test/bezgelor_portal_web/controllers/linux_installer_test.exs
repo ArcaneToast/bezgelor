@@ -137,9 +137,9 @@ defmodule BezgelorPortalWeb.LinuxInstallerTest do
       assert linux =~ "once, for the administrator password"
       assert linux =~ "You can read the script before you run it."
       assert linux =~ "Client64"
-      assert linux =~ "Bezgelor WildStar"
-      assert linux =~ "bezgelor-wildstar play"
-      assert linux =~ "bezgelor-wildstar doctor"
+      assert linux =~ "Bezgelor"
+      assert linux =~ "bezgelor-launcher play"
+      assert linux =~ "bezgelor-launcher doctor"
       assert linux =~ ~s(data-copy-target="#linux-play-command")
       assert linux =~ ~s(data-copy-target="#linux-doctor-command")
     end

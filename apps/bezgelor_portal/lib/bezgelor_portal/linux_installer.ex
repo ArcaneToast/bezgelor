@@ -4,7 +4,7 @@ defmodule BezgelorPortal.LinuxInstaller do
 
   The script is read when this module is compiled, so a release carries the version it was built
   from and nothing has to be copied into `priv/`. It sets up the WildStar client on Linux, installs
-  the `bezgelor-wildstar` launcher and checks the setup with `bezgelor-wildstar doctor`.
+  the `bezgelor-launcher` launcher and checks the setup with `bezgelor-launcher doctor`.
 
   The script has two lines the download fills in: `BAKED_SERVER=""` gets the host the player
   fetched it from, so the installer needs no `--server` argument, and `BEZGELOR_INSTALLER_URL=""`

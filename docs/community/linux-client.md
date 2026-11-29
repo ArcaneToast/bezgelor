@@ -40,10 +40,10 @@ copy of the WildStar client, build 16042; this project does not distribute the c
    | `--no-packages` | Print the package commands but do not run them. |
    | `--gpu intel\|amd\|nvidia` | Choose the 32-bit graphics driver when the card is not detected. |
 
-4. **Start the game.** Open **Bezgelor WildStar** from the application menu, or run:
+4. **Start the game.** Open **Bezgelor** from the application menu, or run:
 
    ```bash
-   bezgelor-wildstar play
+   bezgelor-launcher play
    ```
 
    The client asks for its display language and shows the WildStar user agreement. Read and accept it yourself.
@@ -53,16 +53,16 @@ copy of the WildStar client, build 16042; this project does not distribute the c
 6. **If anything goes wrong**, run:
 
    ```bash
-   bezgelor-wildstar doctor
+   bezgelor-launcher doctor
    ```
 
    Every line is `PASS`, `WARN` or `FAIL`, and a line that is not `PASS` says how to fix it. See
    [Troubleshooting](#troubleshooting).
 
-If `bezgelor-wildstar` is not found, `~/.local/bin` is not in your `PATH`. The installer prints the line that
+If `bezgelor-launcher` is not found, `~/.local/bin` is not in your `PATH`. The installer prints the line that
 adds it. The installer is also available in the repository as `tools/linux/bezgelor-linux.sh`.
 
-To remove what the installer created, run `bezgelor-wildstar uninstall`. It asks before it removes the Wine
+To remove what the installer created, run `bezgelor-launcher uninstall`. It asks before it removes the Wine
 prefix and never removes the client folder.
 
 ## Without the installer
@@ -102,14 +102,14 @@ cd <client>/Client64 && umu-run ~/wildstar-start.exe
 ```
 
 `tools/linux/wildstar-proton.sh bezgelor.com` does the link, the starter and the start in one command, with
-`WILDSTAR_CLIENT_DIR=<client>` set. It is the same code as `bezgelor-wildstar play`.
+`WILDSTAR_CLIENT_DIR=<client>` set. It is the same code as `bezgelor-launcher play`.
 
 **Steam, Lutris or Heroic.** Add `wildstar-start.exe` as a non-Steam game, force a Proton-GE compatibility
 tool, and use a prefix with the install folder link from step 3.
 
 ## Troubleshooting
 
-Run `bezgelor-wildstar doctor` first. Each entry below names the line that detects it.
+Run `bezgelor-launcher doctor` first. Each entry below names the line that detects it.
 
 ### The window closes right after the user agreement
 
@@ -119,7 +119,7 @@ The 32-bit libraries or the 32-bit Vulkan driver are missing. `NcPlatform.log` i
 `Fatal error (6): Logging threads`, and the Proton log (`PROTON_LOG=1`, written to
 `~/.local/share/bezgelor/logs/`) contains `DxvkInstance::createInstance: Failed to create Vulkan instance`.
 Fix: install the packages in [Without the installer](#without-the-installer), step 1; the `Fix:` line of the
-doctor shows the command for your distribution. Then run `bezgelor-wildstar doctor` again.
+doctor shows the command for your distribution. Then run `bezgelor-launcher doctor` again.
 
 ### The launcher copies 14 GB, or a launcher window with a Play button and a black area opens
 
@@ -127,7 +127,7 @@ Detected by: `FAIL  Install folder link`.
 
 The client was not found at `C:\Program Files (x86)\NCSOFT\WildStar` inside the prefix, so the 32-bit launcher
 started and copies the client. Stop it. If the doctor reports a real folder in place of the link, remove it
-(`rm -rf` on the path the doctor prints) and run `bezgelor-wildstar install` again. See
+(`rm -rf` on the path the doctor prints) and run `bezgelor-launcher install` again. See
 [Why the install folder is a link](#why-the-install-folder-is-a-link).
 
 ### A black window
@@ -138,7 +138,7 @@ Detected by: `FAIL  Vulkan driver (32) ...`, `WARN  vulkaninfo`, `WARN  Session`
 * A black game window: confirm that `vulkaninfo --summary` lists your graphics card and not only `llvmpipe`
   (a software renderer). Install `vulkan-tools` to get `vulkaninfo`.
 * On Wayland the client runs under XWayland. If the window stays black or does not take input, start it with
-  `PROTON_ENABLE_WAYLAND=0 bezgelor-wildstar play`.
+  `PROTON_ENABLE_WAYLAND=0 bezgelor-launcher play`.
 
 ### The client closes with an access violation, or the log names another server
 
@@ -146,7 +146,7 @@ Detected by: `WARN  Client crash reports`, `WARN  NcPlatform.log`.
 
 The doctor prints the newest file in `<client>/Errors` and its first line. An access violation in
 `StsConnLib64.MT.dll` after `Auth: Using NCPlatform address 0.0.0.0:6600` means the client was started
-without the starter program, so it used the original service's addresses. Start it with `bezgelor-wildstar play`
+without the starter program, so it used the original service's addresses. Start it with `bezgelor-launcher play`
 or the menu entry, not by running `WildStar64.exe` directly. See
 [Why the starter program](#why-the-starter-program).
 
@@ -157,14 +157,14 @@ Detected by: `FAIL  Server Auth port 6600`, `FAIL  Server Realm port 23115`, `FA
 The line names the port that did not answer within 3 seconds. Check the server address in
 `~/.config/bezgelor/linux.conf` (`SERVER=`), your network connection, and that no firewall or router blocks
 the port. `Server Portal port 4000` concerns the website only; the game does not use it. Running
-`bezgelor-wildstar install --server HOST` again changes the address.
+`bezgelor-launcher install --server HOST` again changes the address.
 
 ### No sound
 
 Not checked by the doctor. The client plays sound through the PulseAudio interface. On PipeWire this is the
 `pipewire-pulse` service (`pactl info` shows `Server Name: PulseAudio (on PipeWire ...)`). If other programs
 play sound and the game does not, set the output device in the desktop's sound settings before the game starts
-and run the game again. A report with the output of `bezgelor-wildstar doctor --report` and the name of the
+and run the game again. A report with the output of `bezgelor-launcher doctor --report` and the name of the
 sound server helps.
 
 ### The wrong graphics card is used
@@ -173,8 +173,8 @@ Detected by: `PASS  Graphics card ...` shows the cards found; `WARN  vulkaninfo`
 
 On a computer with an integrated and a dedicated card, the system picks one. The client log may name a
 different card than yours: DXVK reports a well-known card to the game. Use `vulkaninfo --summary` to see the
-real devices. To use the dedicated card, start the game with `DRI_PRIME=1 bezgelor-wildstar play` (Mesa) or
-`__NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only bezgelor-wildstar play` (NVIDIA). These
+real devices. To use the dedicated card, start the game with `DRI_PRIME=1 bezgelor-launcher play` (Mesa) or
+`__NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only bezgelor-launcher play` (NVIDIA). These
 variables are standard for the drivers; they have not been tested with the client.
 
 ### The first start waits a long time
@@ -208,7 +208,7 @@ game with the Field Kit's Report a problem or `/c bug`, or as a
 
 * the distribution and version,
 * the graphics card and driver,
-* the output of `bezgelor-wildstar doctor --report`, which removes your home folder, user name, computer name
+* the output of `bezgelor-launcher doctor --report`, which removes your home folder, user name, computer name
   and every IP address except the server's.
 
 ## How it works
@@ -228,7 +228,7 @@ line exactly as given:
 WildStar64.exe /auth bezgelor.com /authNc bezgelor.com /lang en /patcher bezgelor.com /SettingsKey WildStar /realmDataCenterId 9
 ```
 
-This is the command line of the Windows launcher file. `bezgelor-wildstar play` writes the starter again at
+This is the command line of the Windows launcher file. `bezgelor-launcher play` writes the starter again at
 each start, so a changed server address takes effect.
 
 ### Why the install folder is a link
@@ -252,15 +252,15 @@ i386-linux-gnu`), DXVK finds no Vulkan device, and the game stops after the user
 definitions with a single call on its last line, so a download that breaks off part-way runs nothing. Its
 questions are read from the terminal (`/dev/tty`), not from the pipe, and the programs it starts get no
 standard input. A script that arrives through a pipe has no file to copy, so it downloads the launcher
-(`bezgelor-wildstar`) from the address it was served from, which the portal writes into it, and checks that
+(`bezgelor-launcher`) from the address it was served from, which the portal writes into it, and checks that
 the download is a complete copy of the same version before installing it.
 
 ### Files
 
 | Path | Content |
 | --- | --- |
-| `~/.local/bin/bezgelor-wildstar` | The installed copy of the script (`play`, `doctor`, `uninstall`). |
-| `~/.local/share/applications/bezgelor-wildstar.desktop` | The application menu entry. |
+| `~/.local/bin/bezgelor-launcher` | The installed copy of the script (`play`, `doctor`, `uninstall`). |
+| `~/.local/share/applications/bezgelor-launcher.desktop` | The application menu entry. |
 | `~/.config/bezgelor/linux.conf` | `SERVER`, `CLIENT_DIR` and `PREFIX`. |
 | `~/.local/share/bezgelor/prefix` | The Wine prefix, with the link to the client folder. |
 | `~/.local/share/bezgelor/wildstar-start.exe` | The starter program. |
@@ -277,7 +277,7 @@ On a headless computer the client can run in a virtual X server. With the softwa
 
 ```bash
 Xvfb :77 -screen 0 1280x800x24 &
-DISPLAY=:77 PROTON_ENABLE_WAYLAND=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json bezgelor-wildstar play
+DISPLAY=:77 PROTON_ENABLE_WAYLAND=0 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json bezgelor-launcher play
 ```
 
 ### Tests of the installer

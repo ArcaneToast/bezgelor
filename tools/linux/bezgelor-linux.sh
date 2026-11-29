@@ -3,9 +3,9 @@
 # against a Bezgelor server. Run it with --help for the commands:
 #
 #   bezgelor-linux.sh install     set everything up (packages, umu-launcher, prefix, launcher, menu entry)
-#   bezgelor-wildstar play        start the game (the installed copy of this script)
-#   bezgelor-wildstar doctor      check the setup and say how to fix what is wrong
-#   bezgelor-wildstar uninstall   remove what install created
+#   bezgelor-launcher play        start the game (the installed copy of this script)
+#   bezgelor-launcher doctor      check the setup and say how to fix what is wrong
+#   bezgelor-launcher uninstall   remove what install created
 #
 # The client files are not part of this project and are not downloaded: use your own copy.
 # Source of truth: tools/linux/bezgelor-linux.sh in the repository. The portal serves this file with the
@@ -85,8 +85,8 @@ init_paths() {
   STATE_DIR=$DATA_HOME/bezgelor
   LOG_DIR=${WILDSTAR_LOG_DIR:-$STATE_DIR/logs}
   BIN_DIR=$HOME/.local/bin
-  LAUNCHER=$BIN_DIR/bezgelor-wildstar
-  DESKTOP_FILE=$DATA_HOME/applications/bezgelor-wildstar.desktop
+  LAUNCHER=$BIN_DIR/bezgelor-launcher
+  DESKTOP_FILE=$DATA_HOME/applications/bezgelor-launcher.desktop
   OS_RELEASE=${BEZGELOR_OS_RELEASE:-/etc/os-release}
   LIBDIRS32=${BEZGELOR_LIBDIRS32:-"/usr/lib32 /lib32 /usr/lib/i386-linux-gnu /usr/lib/i686-linux-gnu /usr/lib"}
   LIBDIRS64=${BEZGELOR_LIBDIRS64:-"/usr/lib /usr/lib64 /usr/lib/x86_64-linux-gnu /lib/x86_64-linux-gnu"}
@@ -106,7 +106,7 @@ config_get() {
 
 # config_text SERVER CLIENT_DIR PREFIX: the text of the configuration file.
 config_text() {
-  printf '# Written by bezgelor-wildstar install. Change a value and run: bezgelor-wildstar doctor\n'
+  printf '# Written by bezgelor-launcher install. Change a value and run: bezgelor-launcher doctor\n'
   printf 'SERVER="%s"\nCLIENT_DIR="%s"\nPREFIX="%s"\n' "$1" "$2" "$3"
 }
 
@@ -643,7 +643,7 @@ Usage: bezgelor-linux.sh install [options]
 
 Sets up the WildStar client on Linux: the 32-bit system libraries and Vulkan driver for your graphics
 card, umu-launcher with Proton-GE, a Wine prefix, the install folder link, the starter program, a
-launcher command (bezgelor-wildstar) and an application menu entry (Bezgelor WildStar). Safe to run again.
+launcher command (bezgelor-launcher) and an application menu entry (Bezgelor). Safe to run again.
 
 Options:
   --server HOST       the Bezgelor server address (default: the address this script was downloaded from)
@@ -684,7 +684,7 @@ cmd_install() {
   load_settings
   local own_prefix="$PREFIX"
   [[ $DRY_RUN -eq 0 ]] || say "Dry run: nothing is changed; the commands that would run are printed with a leading +."
-  say "${C_BOLD}Bezgelor WildStar installer for Linux${C_OFF} (version $BEZGELOR_LINUX_VERSION)"
+  say "${C_BOLD}Bezgelor installer for Linux${C_OFF} (version $BEZGELOR_LINUX_VERSION)"
 
   # 1. system
   step "Checking the system"
@@ -784,8 +784,8 @@ cmd_install() {
   doctor_run || worst=$?
   say ""
   if [[ $worst -eq 0 && $PROBLEMS -eq 0 ]]; then
-    local shown=bezgelor-wildstar
-    have bezgelor-wildstar || shown=$LAUNCHER
+    local shown=bezgelor-launcher
+    have bezgelor-launcher || shown=$LAUNCHER
     if find_proton >/dev/null; then
       say "${C_OK}Installed.${C_OFF}"
     else
@@ -935,7 +935,7 @@ warm_prefix() {
     return 0
   fi
   if [[ $NO_WARMUP -eq 1 ]]; then
-    note "Skipped (--no-warmup): the first 'bezgelor-wildstar play' downloads Proton-GE (about 700 MB) and creates the prefix."
+    note "Skipped (--no-warmup): the first 'bezgelor-launcher play' downloads Proton-GE (about 700 MB) and creates the prefix."
     return 0
   fi
   note "The first run downloads Proton-GE and the Steam Linux Runtime (about 700 MB). This takes a few minutes."
@@ -974,6 +974,7 @@ fetch_launcher() {
     return 0
   fi
   install -m 755 "$tmp" "$LAUNCHER"
+  remove_legacy_launcher
   rm -f "$tmp"
   note "launcher downloaded: $LAUNCHER"
   write_desktop_entry
@@ -992,7 +993,7 @@ write_desktop_entry() {
   [[ $exec_path != *" "* ]] || exec_path="\"$exec_path\""
   desktop_text "$exec_path" >"$DESKTOP_FILE"
   have update-desktop-database && update-desktop-database "$(dirname "$DESKTOP_FILE")" >/dev/null 2>&1 || true
-  note "menu entry: Bezgelor WildStar ($DESKTOP_FILE)"
+  note "menu entry: Bezgelor ($DESKTOP_FILE)"
   path_hint
 }
 
@@ -1000,10 +1001,21 @@ path_hint() {
   case ":$PATH:" in
     *":$BIN_DIR:"*) ;;
     *)
-      note "Warning: $BIN_DIR is not in your PATH, so 'bezgelor-wildstar' alone will not be found."
+      note "Warning: $BIN_DIR is not in your PATH, so 'bezgelor-launcher' alone will not be found."
       note "Add it with: echo 'export PATH=\"\$HOME/.local/bin:\$PATH\"' >> ~/.profile   (then log in again)"
       ;;
   esac
+}
+
+# remove_legacy_launcher: an earlier install put the launcher and its menu entry under the game's name
+# (bezgelor-wildstar); this version names them bezgelor-launcher, so the old two are removed to leave one.
+remove_legacy_launcher() {
+  local old_bin=$BIN_DIR/bezgelor-wildstar old_desktop=$DATA_HOME/applications/bezgelor-wildstar.desktop f
+  for f in "$old_bin" "$old_desktop"; do
+    if [[ -e $f || -L $f ]]; then
+      rm -f "$f" && note "removed the old launcher file: $f"
+    fi
+  done
 }
 
 install_launcher() {
@@ -1014,11 +1026,13 @@ install_launcher() {
     return 0
   fi
   if [[ $DRY_RUN -eq 1 ]]; then
+    note "+ remove the old bezgelor-wildstar launcher and menu entry if present"
     note "+ copy $self to $LAUNCHER"
     note "+ write $DESKTOP_FILE"
     return 0
   fi
   mkdir -p "$BIN_DIR" "$(dirname "$DESKTOP_FILE")"
+  remove_legacy_launcher
   if [[ $(readlink -f "$LAUNCHER" 2>/dev/null || true) != "$self" ]]; then
     cp "$self" "$LAUNCHER"
   else
@@ -1033,7 +1047,7 @@ desktop_text() {
   cat <<EOF
 [Desktop Entry]
 Type=Application
-Name=Bezgelor WildStar
+Name=Bezgelor
 Comment=Play WildStar on a Bezgelor server
 Exec=$1 play
 Terminal=false
@@ -1047,7 +1061,7 @@ EOF
 
 usage_play() {
   cat <<'EOF'
-Usage: bezgelor-wildstar play [options] [-- extra client arguments]
+Usage: bezgelor-launcher play [options] [-- extra client arguments]
 
 Starts the WildStar client through Proton-GE and connects it to the Bezgelor server from the
 configuration (~/.config/bezgelor/linux.conf). The first start asks for a display language and shows
@@ -1088,15 +1102,15 @@ cmd_play() {
     printf '\n--- %s ---\n' "$(date '+%F %T')"
   fi
   local umu
-  umu=$(find_umu) || die "umu-run not found. Run: bezgelor-wildstar doctor"
-  client_ok "$CLIENT_DIR" || die "WildStar client not found in $CLIENT_DIR (Client64/WildStar64.exe is missing). Run: bezgelor-wildstar doctor"
+  umu=$(find_umu) || die "umu-run not found. Run: bezgelor-launcher doctor"
+  client_ok "$CLIENT_DIR" || die "WildStar client not found in $CLIENT_DIR (Client64/WildStar64.exe is missing). Run: bezgelor-launcher doctor"
   if ! has_ld32 && [[ -z ${WILDSTAR_SKIP_32BIT_CHECK:-} ]]; then
-    die "no 32-bit loader (ld-linux.so.2): the game is a 32-bit program and would close after the user agreement. Run: bezgelor-wildstar doctor"
+    die "no 32-bit loader (ld-linux.so.2): the game is a 32-bit program and would close after the user agreement. Run: bezgelor-launcher doctor"
   fi
   local rc=0
   mkdir -p "$PREFIX" "$LOG_DIR" "$STATE_DIR"
   ensure_link || rc=$?
-  [[ $rc -ne 2 ]] || die "$(install_dir) is a copy of the client, not a link. Remove it and run the installer again: bezgelor-wildstar doctor"
+  [[ $rc -ne 2 ]] || die "$(install_dir) is a copy of the client, not a link. Remove it and run the installer again: bezgelor-launcher doctor"
 
   local cmdline
   cmdline=$(client_cmdline "$SERVER")
@@ -1120,7 +1134,7 @@ cmd_play() {
 
 usage_doctor() {
   cat <<'EOF'
-Usage: bezgelor-wildstar doctor [--report]
+Usage: bezgelor-launcher doctor [--report]
 
 Checks the installation without changing anything. Every line is PASS, WARN or FAIL; a line that is not
 PASS says how to fix it. The exit status is 1 when there is a FAIL.
@@ -1242,7 +1256,7 @@ doctor_umu() {
   if proton=$(find_proton); then
     result PASS "GE-Proton" "$(basename "$proton")"
   else
-    result WARN "GE-Proton" "not downloaded yet (about 700 MB, downloaded by the installer or the first start)" "run: bezgelor-wildstar play"
+    result WARN "GE-Proton" "not downloaded yet (about 700 MB, downloaded by the installer or the first start)" "run: bezgelor-launcher play"
   fi
 }
 
@@ -1256,7 +1270,7 @@ doctor_files() {
   if [[ -d $PREFIX/drive_c ]]; then
     result PASS "Prefix" "$PREFIX"
   else
-    result WARN "Prefix" "$PREFIX does not exist yet" "run the installer, or start the game once: bezgelor-wildstar play"
+    result WARN "Prefix" "$PREFIX does not exist yet" "run the installer, or start the game once: bezgelor-launcher play"
   fi
   if client_ok "$CLIENT_DIR" && [[ -f $CLIENT_DIR/Patch/ClientData.archive ]]; then
     result PASS "Client folder" "$CLIENT_DIR (Client64/WildStar64.exe, Patch/ClientData.archive)"
@@ -1285,7 +1299,7 @@ doctor_files() {
   if [[ -s $STATE_DIR/wildstar-start.exe ]]; then
     result PASS "Starter program" "$STATE_DIR/wildstar-start.exe"
   else
-    result WARN "Starter program" "wildstar-start.exe is missing (written at each start)" "run: bezgelor-wildstar play"
+    result WARN "Starter program" "wildstar-start.exe is missing (written at each start)" "run: bezgelor-launcher play"
   fi
   local probe=$PREFIX avail
   while [[ ! -d $probe && $probe != / ]]; do probe=$(dirname "$probe"); done
@@ -1446,7 +1460,7 @@ cmd_doctor() {
 
 usage_uninstall() {
   cat <<'EOF'
-Usage: bezgelor-wildstar uninstall [--remove-prefix] [--yes] [--dry-run]
+Usage: bezgelor-launcher uninstall [--remove-prefix] [--yes] [--dry-run]
 
 Removes what install created: the launcher command, the application menu entry, the configuration and
 the starter program. The Wine prefix (several GB, with your game settings) is kept unless you answer yes
@@ -1468,7 +1482,7 @@ cmd_uninstall() {
     esac
   done
   load_settings
-  confirm "Remove the Bezgelor WildStar launcher, menu entry and configuration? Your client folder is not touched." y || {
+  confirm "Remove the Bezgelor launcher, menu entry and configuration? Your client folder is not touched." y || {
     say "Nothing removed."
     return 0
   }
@@ -1507,12 +1521,12 @@ bezgelor-linux.sh: install, start and check the WildStar client on Linux.
 
 Usage:
   bezgelor-linux.sh install [--server HOST] [--client-dir DIR] [--yes]   set everything up
-  bezgelor-wildstar play [-- client arguments]                           start the game
-  bezgelor-wildstar doctor [--report]                                    check the setup
-  bezgelor-wildstar uninstall                                            remove what install created
+  bezgelor-launcher play [-- client arguments]                           start the game
+  bezgelor-launcher doctor [--report]                                    check the setup
+  bezgelor-launcher uninstall                                            remove what install created
   <command> --help                                                       options of a command
 
-`bezgelor-wildstar` is the installed copy of this script (~/.local/bin/bezgelor-wildstar).
+`bezgelor-launcher` is the installed copy of this script (~/.local/bin/bezgelor-launcher).
 The client files are your own copy; they are not downloaded.
 EOF
 }
