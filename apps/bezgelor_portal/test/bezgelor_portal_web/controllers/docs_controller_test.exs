@@ -352,6 +352,32 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
              "",
              []
            ) == "/community/docs/ground-truth-reconciliation#coverage"
+
+    # A link to a page of this site stays on the site; it is not a file in the repository.
+    for href <- ["/download#platform-windows", "/help/reporting-bugs", "/downloads/field-kit.zip"] do
+      assert BezgelorPortalWeb.CommunityDocs.Markdown.rewrite_href(href, "", []) == href
+    end
+  end
+
+  test "site links in the Markdown pages stay on the site", %{conn: conn} do
+    testing = conn |> get("/community/docs/testing-status") |> html_response(200)
+    assert testing =~ ~s(href="/download#platform-windows")
+    assert testing =~ ~s(href="/help/reporting-bugs")
+
+    for path <- [
+          "/community/docs/testing-status",
+          "/community/docs/self-hosting",
+          "/community/docs/self-hosting-admin-commands",
+          "/help/field-kit"
+        ] do
+      html = conn |> get(path) |> html_response(200)
+
+      refute html =~ ~r{github\.com/jrimmer/bezgelor/blob/main/(download|downloads|help)/},
+             "#{path} sends a site link to the repository"
+    end
+
+    assert conn |> get("/help/field-kit") |> html_response(200) =~
+             ~s(href="/downloads/field-kit.zip")
   end
 
   test "every chip on the roadmap page is one height, and every icon sits at the same centre", %{

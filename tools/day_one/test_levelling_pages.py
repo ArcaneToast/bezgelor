@@ -568,7 +568,10 @@ class Bands(Fixtures):
         self.write(run('medic', 'Exile', '2026-10-19', reached_at=3000.0, deaths=2))
         block = gen.generated_block(self.load())
         self.assertIn('## Levels 16\u201330', block)
-        self.assertIn('No runs yet: this band comes after the first release.', block)
+        self.assertIn('No full runs of this band yet. The [roadmap](roadmap.md) shows how far it has been tested.',
+                      block)
+        # release 1.0 is out: no band is described as coming after it
+        self.assertNotIn('after the first release', block)
 
     def test_both_level_fields_are_read(self):
         self.assertEqual(gen.level_of({'level_reached': 12, 'final_level': 3}), 12)

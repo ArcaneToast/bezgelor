@@ -93,9 +93,10 @@ def build():
     w = out.append
     w('# Where Bezgelor stands')
     w('')
-    w('Bezgelor is a work in progress. This page is rebuilt from our automated tests each time they are '
-      'published, so it says what the tests saw, not what we hope. It covers the first release: levels 1 to %d, '
-      'both factions, every class and every path.' % max_level)
+    w('This page is rebuilt from our automated tests each time they are published, so it says what the tests '
+      'saw, not what we hope. It covers levels 1 to %d, the end-to-end tested part of release 1.0: both factions, '
+      'every class and every path. What exists beyond, and how well it is tested, is on the '
+      '[roadmap](roadmap.md).' % max_level)
     w('')
     w('Two kinds of test feed it:')
     w('')

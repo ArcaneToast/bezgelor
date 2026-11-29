@@ -25,7 +25,7 @@ counted as a failure, even if the bot could have coped with it.
 
 We test in bands: levels 1–15, 16–30 and 31–50, then the endgame content. A band is a stretch of the game a new
 player can get through in an evening or two, and it is also how we plan the work (see the
-[roadmap](roadmap.md)). The first release is 1–15, on both factions, for every class and path. The bots have also
+[roadmap](roadmap.md)). Release 1.0 was tested end to end over 1–15, on both factions, for every class and path. The bots have also
 played 16–30 on both factions in runs of five levels each, and that band is validated by level; 31–50 is next, and the
 leaderboards below get a new section as each band is played.
 
@@ -153,11 +153,11 @@ Across these runs: 2282 quests completed, 5834 creatures killed, 78.4 h played.
 
 ## Levels 16–30
 
-No runs yet: this band comes after the first release.
+No full runs of this band yet. The [roadmap](roadmap.md) shows how far it has been tested.
 
 ## Levels 31–50
 
-No runs yet: this band comes after the first release.
+No full runs of this band yet. The [roadmap](roadmap.md) shows how far it has been tested.
 
 ## The classes
 

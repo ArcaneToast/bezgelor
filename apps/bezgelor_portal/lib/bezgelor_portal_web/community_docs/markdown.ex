@@ -13,7 +13,9 @@ defmodule BezgelorPortalWeb.CommunityDocs.Markdown do
   def rewrite_href(href, base, slugs) do
     uri = URI.parse(href)
 
-    if uri.scheme != nil or uri.host != nil or String.starts_with?(href, "#") do
+    # A link that starts with "/" is a page of this site (/download, /help/...), not a path in the
+    # repository: it stays as written.
+    if uri.scheme != nil or uri.host != nil or String.starts_with?(href, ["#", "/"]) do
       href
     else
       abs = Path.expand(uri.path || "", Path.join("/docs/community", base))

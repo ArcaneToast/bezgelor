@@ -699,7 +699,7 @@ def fun_facts_lines(runs, band=DEFAULT_BAND, prefix=''):
 def band_section(runs, band):
     lines = ['## Levels %s' % band_label(band), '']
     if not runs_in(runs, band):
-        lines += ['No runs yet: this band comes after the first release.', '']
+        lines += ['No full runs of this band yet. The [roadmap](roadmap.md) shows how far it has been tested.', '']
         return lines
 
     if not round_has_runs(runs, band):

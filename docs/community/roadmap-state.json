@@ -3086,7 +3086,7 @@
               "title": "Warplots",
               "state": "untested",
               "state_label": "Untested",
-              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content (master plan, Tier 5).",
+              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content.",
               "link": "/community/docs/fidelity-map",
               "fidelity": "0"
             }
@@ -3108,7 +3108,7 @@
               "title": "Warplots",
               "state": "untested",
               "link": "/community/docs/fidelity-map",
-              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content (master plan, Tier 5)."
+              "note": "Not tested yet. Rests on: Not built; only a hand-written plug list exists. Missing: Built after the levelling and group content."
             }
           ]
         }

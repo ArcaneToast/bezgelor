@@ -100,7 +100,7 @@ Where our data differs from retail, and how sure we are of each piece, is in [Be
 | Duels | 1 | Challenge, accept, fight to 1 health, forfeit by leaving, and refusals, over the wire, with rules read from the client. | [duel session](../../apps/bezgelor_world/test/e2e/duel_session_test.exs), [research](../research/2026-10-11-duels.md) | A rules audit against the retail record. How to help: [#71](https://github.com/jrimmer/bezgelor/issues/71). |
 | Battlegrounds | 1 | A GM-started one-against-one match of Walatiki Temple and of Halls of the Bloodsworn plays from preparation to result and reward over the wire; full teams through the queue have not been run headless. 22 of their 45 chosen values are guesses. | [battleground](../../apps/bezgelor_world/test/e2e/battleground_session_test.exs), [Halls](../../apps/bezgelor_world/test/e2e/halls_session_test.exs), [#138](https://github.com/jrimmer/bezgelor/issues/138), [#155](https://github.com/jrimmer/bezgelor/issues/155) | Values to confirm ([#126](https://github.com/jrimmer/bezgelor/issues/126)), Walatiki details ([#124](https://github.com/jrimmer/bezgelor/issues/124)), Halls positions and ejectors ([#144](https://github.com/jrimmer/bezgelor/issues/144), [#145](https://github.com/jrimmer/bezgelor/issues/145)), rated play ([#123](https://github.com/jrimmer/bezgelor/issues/123)). |
 | Arenas | 1 | The Slaughterdome plays as the final client's team deathmatch over the wire, from the queue through respawns and elimination to the result. The second arena and rated arena teams are not built. | [Slaughterdome](../../apps/bezgelor_world/test/e2e/slaughterdome_session_test.exs), [#191](https://github.com/jrimmer/bezgelor/issues/191) | The Cryo-Plex ([#186](https://github.com/jrimmer/bezgelor/issues/186)), arena teams and ratings ([#187](https://github.com/jrimmer/bezgelor/issues/187)), [#188](https://github.com/jrimmer/bezgelor/issues/188) to [#190](https://github.com/jrimmer/bezgelor/issues/190). |
-| Warplots | 0 | Not built; only a hand-written plug list exists. | [master plan](../plans/2026-10-10-master-plan.md), [guesses](wildstar-delta.md#warplots-and-arenas) | Built after the levelling and group content (master plan, Tier 5). |
+| Warplots | 0 | Not built; only a hand-written plug list exists. | [guesses](wildstar-delta.md#warplots-and-arenas) | Built after the levelling and group content. |
 
 ## Zones
 
@@ -230,13 +230,11 @@ These are the levels of [the instance page](instance-testing.md), copied by `too
 
 <!-- instances:end -->
 
-The instance page does not list everything yet. From the [master plan](../plans/2026-10-10-master-plan.md): the Genetic Archives raid is Level 1 throughout, with all six bosses at Level 2 and four at Level 3 ([#241](https://github.com/jrimmer/bezgelor/issues/241)); Gargantua, Grendelus, King Honeygrave and Mechathorn are Level 2 ([#288](https://github.com/jrimmer/bezgelor/issues/288)); King Plush, Zoetic, Tower-Engineer Renhakul and Sulak the Xenophage have a Level 2 client test open ([#304](https://github.com/jrimmer/bezgelor/issues/304)) and are listed on the instance page as researched only.
-
 ## How ratings change
 
 * **Only evidence moves a rating.** A new headless run, a fix with its test, a differential against the client's code, a harvested retail fact, or a finding from a client test. A rating that turns out too high is lowered, and the row says why.
 * **Zone ratings are checked by the script.** It works out the level each zone's numbers give, by the zone tests of [the scale](#the-scale), and refuses any other rating.
-* **System ratings are kept by hand,** against the system tests of [the scale](#the-scale). They are reviewed when a feature merges or an audit, registry or ground-truth report changes; the master plan's status section links here.
+* **System ratings are kept by hand,** against the system tests of [the scale](#the-scale). They are reviewed when a feature merges or an audit, registry or ground-truth report changes.
 * **The numbers are automatic.** The zone and instance tables are updated from the game data and the test reports, and a rating that differs from what its numbers give is refused.
 
 <!-- Regenerating: `python3 -I tools/community/fidelity_map.py` rewrites the generated sections; `--check` exits with an error when the page is stale or a rating differs from what its numbers give. -->

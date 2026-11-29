@@ -1,8 +1,9 @@
 # Testing status
 
-Release 1.0 is intended to be a solid levels 1 to 15 experience for both factions and all six classes.
-This page states how far that has been tested, the bar the release must meet, and how to help. The figures are rebuilt
-from the published test reports each time they change.
+Release 1.0 came out on 28 November 2026. Levels 1 to 15 are its end-to-end tested part, for both factions and all six
+classes; every level and instance is open to play, and the [roadmap](roadmap.md) says what exists beyond level 15 and
+how well each part is tested. This page states how far levels 1 to 15 have been tested, the bar the release had to
+meet, and how to help. The figures are rebuilt from the published test reports each time they change.
 
 <!-- testing-status:generated:start -->
 
@@ -126,7 +127,7 @@ character, takes it to each quest and plays the quest to the hand-in. The result
 [where we stand](status.md) page.
 
 **Manual play.** The maintainers play the game in the real WildStar client on a test server to check quests, combat
-and travel.
+and travel. Both starting experiences, Exile and Dominion, have been played through this way.
 
 ### What automation does not cover
 

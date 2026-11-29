@@ -41,7 +41,7 @@ not a level cap.
 | Level 50 raids, dungeons and world bosses | Simulated | Headless group tests and encounter simulations; level 50 characters, gear and attunement are not validated |
 | PvP | In progress | Duels validated; battlegrounds and the Slaughterdome arena play over the wire; rated play is not built |
 
-Release 1.0 is levels 1 to 15 for both factions, every class and every path. It was released on 28 November 2026,
+Release 1.0 was tested end to end from level 1 to 15 for both factions, every class and every path. It was released on 28 November 2026,
 after the levelling and confirming-run conditions were met and the maintainers signed off the other two
 ([testing status](docs/community/testing-status.md)).
 

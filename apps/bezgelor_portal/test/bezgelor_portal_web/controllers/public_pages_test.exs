@@ -264,6 +264,49 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     end
   end
 
+  describe "after release 1.0" do
+    test "the download FAQ says every level is open and points at the roadmap", %{conn: conn} do
+      html = conn |> get("/download") |> html_response(200)
+      [_, faq] = String.split(html, ~s(id="faq-content"), parts: 2)
+      [faq | _] = String.split(faq, "</p>", parts: 2)
+      assert faq =~ "Every level and instance is open to play."
+      assert faq =~ "Levels 1 to 15 are tested end to end"
+      assert faq =~ ~s(href="/community/docs/roadmap")
+      refute html =~ "under active development"
+    end
+
+    test "the Workshop pages no longer speak of release 1.0 as still to come", %{conn: conn} do
+      stale = %{
+        "/community/docs" => ["the first release"],
+        "/community/docs/testing-status" => ["is intended to be", "the release must meet"],
+        "/community/docs/status" => ["work in progress", "the first release"],
+        "/community/docs/levelling" => ["after the first release", "The first release is"],
+        "/community/docs/how-we-work" => [~r/come after that\s+release/, "The scope today is a solid"],
+        "/community/docs/self-hosting" => ["work in progress"]
+      }
+
+      for {path, phrases} <- stale do
+        text = conn |> get(path) |> html_response(200) |> String.replace(~r/<[^>]+>/, " ")
+
+        for phrase <- phrases do
+          refute text =~ phrase, "#{path} still says #{inspect(phrase)}"
+        end
+      end
+
+      testing = conn |> get("/community/docs/testing-status") |> html_response(200)
+      assert testing =~ "Release 1.0 came out on 28 November 2026"
+      assert testing =~ "Both starting experiences, Exile and Dominion, have been played through this way."
+    end
+
+    test "the fidelity map links no unpublished plan and does not contradict its instance table", %{conn: conn} do
+      html = conn |> get("/community/docs/fidelity-map") |> html_response(200)
+      refute html =~ "master-plan"
+      refute html =~ "master plan"
+      refute html =~ "does not list everything yet"
+      refute html =~ "researched only"
+    end
+  end
+
   describe "other content pages" do
     test "about credits NexusForever and frames the project honestly", %{conn: conn} do
       html = conn |> get("/about") |> html_response(200)

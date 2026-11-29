@@ -5,8 +5,8 @@ network, or as a public server. This page is the shortest path from a fresh copy
 the game client and making yourself an administrator. [Admin commands](admin-commands.md), the next page, lists
 everything an administrator can type in the game.
 
-Bezgelor is a work in progress. Before you start, see [Where we stand](../status.md), which lists what works
-today, zone by zone.
+Before you start, see [Where we stand](../status.md), which lists what works today, zone by zone, and the
+[roadmap](../roadmap.md), which says how well each part of the game is tested.
 
 The steps below come from the repository's own [README](../../../README.md), [AGENTS.md](../../../AGENTS.md)
 and the [deployment notes](../../deploy/README.md), which have more detail.

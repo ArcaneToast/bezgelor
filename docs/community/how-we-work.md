@@ -34,10 +34,10 @@ Everything starts with somebody playing. Maintainers and players test together i
 looks wrong is reported from inside the game, with `/c bug` or the Report a Bug window (see
 [reporting a bug](../players/reporting-bugs.md)). Those reports land in a tracker.
 
-Triage turns reports into issues and decides what each one is really about. The scope today is a solid
-experience from level 1 to 15, for both factions, every class and every path. Higher levels come after that
-release, and nothing is sped up to get there sooner. A bug at level 40 is written down, not forgotten, but it
-waits.
+Triage turns reports into issues and decides what each one is really about. The scope follows the
+[roadmap](roadmap.md): release 1.0 was tested end to end from level 1 to 15 for both factions, every class and
+every path, and the work now is levels 16 to 30, with PvP in parallel. Higher levels come after that, and nothing
+is sped up to get there sooner. A bug at level 40 is written down, not forgotten, but it waits.
 
 An issue then goes through a written spec and an isolated branch. Before anyone reviews it, the change has to pass
 its tests: the test suites, including the new tests the spec named, and the client oracle, which runs every packet
