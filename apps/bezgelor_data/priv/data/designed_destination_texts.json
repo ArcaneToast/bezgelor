@@ -1,0 +1,57 @@
+{
+ "_comment": [
+  "Designed text (not retail): what a New Player Experience docking bay \"Read ... Description\" console tells the player",
+  "when its Reading cast completes, as a System chat line (BezgelorWorld.Tutorial.DestinationTexts). The client tables",
+  "have no description text for these consoles. Each text keeps to facts of the client's own quest text, cited in",
+  "`sources` by Quest2 id (Bon Voyage, and the Welcome quest offered at the landing the departure goes to).",
+  "Edit `text` freely; keep it plain, with no markup. docs/design/designed-values.md, \"Docking bay destination texts\"."
+ ],
+ "texts": [
+  {
+   "id": "northern_wilds",
+   "creature_id": 74922,
+   "faction": "exile",
+   "destination": "Northern Wilds",
+   "text": "Northern Wilds: An Exile ship has gone down in the Northern Wilds, and the Granok and Exile humans are running the rescue. Transports land at the Granok landing site, where Commander Durek already has his operation up and running. Dress warmly: between the blizzard and the yeti, every pair of hands counts.",
+   "sources": [
+    "Quest2 10528 Bon Voyage (text 749395): the Granok and Exile humans' rescue operation in Northern Wilds",
+    "Quest2 10528 more info (text 749400): a ship crashed in Northern Wilds; the people there need help",
+    "Quest2 9112 Welcome to Northern Wilds: the Granok landing site; Commander Durek (Creature2 11061) and his operation at the Landing Site; the yeti and the blizzard, and the call for help"
+   ]
+  },
+  {
+   "id": "everstar_grove",
+   "creature_id": 74923,
+   "faction": "exile",
+   "destination": "Everstar Grove",
+   "text": "Everstar Grove: A forest of rare beauty, where Queen Myala Everstar means to settle the Aurin, with the Mordesh going along. The forest does not seem happy about the company. Transports set down in Greenleaf Glade, where Fenra Skytree needs help calming the trees.",
+   "sources": [
+    "Quest2 10528 Bon Voyage (text 749395): the Aurin and Mordesh go to Everstar Grove",
+    "Quest2 10528 more info (text 749402): the grove is a forest paradise; Myala Everstar, the Aurin queen, plans a settlement there; the forest is not happy about it",
+    "Quest2 9113 Welcome to Everstar Grove: the arrival in Greenleaf Glade; Fenra Skytree (Creature2 27755) needs help to soothe its forests"
+   ]
+  },
+  {
+   "id": "levian_bay",
+   "creature_id": 74920,
+   "faction": "dominion",
+   "destination": "Levian Bay",
+   "text": "Levian Bay: Artemis Zin leads this expedition herself. Transports touch down at Stormcaller Landing, a gloomy place where the lightning hits hard. Report to Pilot Icarios, who is working out the supply lines to Zin's camp.",
+   "sources": [
+    "Quest2 10530 Bon Voyage: the expedition to Levian Bay goes with Artemis Zin, who says she leads it (more info)",
+    "Quest2 9126 Welcome to Levian Bay: Stormcaller Landing, a gloomy location; the lightning there (more info); Pilot Icarios (Creature2 26024) works out the supply lines to Artemis Zin's camp"
+   ]
+  },
+  {
+   "id": "crimson_isle",
+   "creature_id": 74921,
+   "faction": "dominion",
+   "destination": "Crimson Isle",
+   "text": "Crimson Isle: General Warbringer and Mondo Zax are taking Crimson Isle from the Exiles, Eldan treasures and all. Transports land at Mondo's Beachhead, where the Zax and his Chua soldiers have plenty of work waiting. Choose this one to start in the middle of the fighting.",
+   "sources": [
+    "Quest2 10530 Bon Voyage: the attack on Crimson Isle; General Warbringer and the Zax invade it against the Exiles, for those who want combat at once (more info)",
+    "Quest2 9127 Welcome to Crimson Isle: Mondo's Beachhead; Mondo Zax (Creature2 24187) leads Chua soldiers to take Crimson Isle and its Eldan treasures from the Exiles, with plenty of work in store"
+   ]
+  }
+ ]
+}

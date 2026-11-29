@@ -14,6 +14,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - The screens of the Dominion arkship docking bay now show pictures instead of staying blank.
 - The Windows launcher now downloads from bezgelor.com, so you no longer have to go to GitHub for it.
 - The Linux launcher command is now called bezgelor-launcher, and its menu entry Bezgelor. Running the installer again replaces an earlier bezgelor-wildstar install with it.
+- In the Exile arkship docking bay, reading the Northern Wilds or Everstar Grove description now shows a short description of that destination in your chat window.
 
 ## 2026-11-28: Character slots on a Signature account
 

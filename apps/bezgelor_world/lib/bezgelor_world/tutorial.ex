@@ -91,7 +91,9 @@ defmodule BezgelorWorld.Tutorial do
       faction_only:
         Map.new(t["faction_only"] || %{}, fn {k, list} -> {k, Enum.map(list, & &1["creature_id"])} end),
       spawns: Enum.map(doc["spawns"] || [], &spawn_def/1),
-      prompts: Enum.map(t["prompts"] || [], &prompt/1)
+      prompts: Enum.map(t["prompts"] || [], &prompt/1),
+      # The docking bay's "Read ... Description" consoles (designed text).
+      descriptions: BezgelorWorld.Tutorial.DestinationTexts.by_creature()
     }
   end
 
@@ -428,6 +430,11 @@ defmodule BezgelorWorld.Tutorial do
         if kind != :interact,
           do: [{:advance_objective, player.guid, objective, 1} | prompts(spec, player, :mine)],
           else: []
+
+      # A docking bay "Read ... Description" console: its Reading cast (52152) completed. The
+      # destination's text (designed, BezgelorWorld.Tutorial.DestinationTexts) as a System line.
+      kind == :activate and Map.has_key?(Map.get(spec, :descriptions, %{}), id) ->
+        [{:packet, player.guid, BezgelorProtocol.Packets.World.Chat.ServerChat.system(spec.descriptions[id])}]
 
       # A plain activation (ClientActivateUnit) credits what a cast activation
       # does through the quest rules (the combat projector, the hoverboard and

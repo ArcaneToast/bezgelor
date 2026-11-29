@@ -38,6 +38,7 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
   @monitor_northern_wilds 74_918
   @monitor_everstar 74_919
   @description_everstar 74_923
+  @description_northern_wilds 74_922
   @terminal_everstar 73_605
   @terminal_levian 74_773
 
@@ -237,6 +238,71 @@ defmodule BezgelorWorld.Tutorial.NpeDockingBayTest do
     [terminal] = creatures_of(zone, @terminal_everstar, @everstar_terminal_at, 5.0)
     landing = depart(zone, guid, terminal.entity.guid)
     assert landing.world_id == 990
+  end
+
+  # ServerChat (the writer's layout): channel 14, chat id 64, three flags, realm 14, id 64, two
+  # names, presence 3, then the text. `{channel, text}`.
+  defp chat(data) do
+    r = PacketReader.new(data)
+    {:ok, channel, r} = PacketReader.read_bits(r, 14)
+    {:ok, _chat_id, r} = PacketReader.read_bits(r, 64)
+    {:ok, _flags, r} = PacketReader.read_bits(r, 3)
+    {:ok, _realm, r} = PacketReader.read_bits(r, 14)
+    {:ok, _from, r} = PacketReader.read_bits(r, 64)
+    {:ok, _name, r} = PacketReader.read_wide_string(r)
+    {:ok, _realm_name, r} = PacketReader.read_wide_string(r)
+    {:ok, _presence, r} = PacketReader.read_bits(r, 3)
+    {:ok, text, _} = PacketReader.read_wide_string(r)
+    {channel, text}
+  end
+
+  # Read a console (its 1 s Reading cast to the end): the System chat lines the player was sent.
+  defp read(zone, guid, console, cast_id) do
+    Instance.activate_unit(zone, guid, console, :cast, cast_id)
+    await_packet(:server_spell_go, 2_500)
+    for {:server_chat, data} <- collect_packets(800), {2, text} <- [chat(data)], do: text
+  end
+
+  defp text_of(creature_id),
+    do: Map.fetch!(BezgelorWorld.Tutorial.DestinationTexts.by_creature(), creature_id)
+
+  test "Exile: each Read Description console tells the player its destination once per completed read",
+       %{id: id, zone: zone} do
+    at_bon_voyage(id, @exile_chain, 10_528)
+    {x, y, z} = @everstar_description_at
+    guid = enter(zone, connection(), id: id, position: {x + 1.0, y, z})
+    _ = collect_packets(300)
+
+    [everstar] = creatures_of(zone, @description_everstar, @everstar_description_at, 5.0)
+    assert read(zone, guid, everstar.entity.guid, 11) == [text_of(@description_everstar)]
+    # A second read, a second line.
+    assert read(zone, guid, everstar.entity.guid, 12) == [text_of(@description_everstar)]
+
+    # The Northern Wilds console, beside its monitor.
+    [northern] = creatures_of(zone, @description_northern_wilds, @everstar_description_at, 30.0)
+    {nx, ny, nz} = northern.entity.position
+    Instance.player_moved(zone, guid, {nx + 1.0, ny, nz}, nil)
+    _ = Instance.info(zone)
+    _ = collect_packets(200)
+    assert read(zone, guid, northern.entity.guid, 13) == [text_of(@description_northern_wilds)]
+
+    # Another console with the same Reading cast (a holotable of the bay): no line.
+    [holotable] = creatures_of(zone, 73_679, @exile_bay, 60.0)
+    {hx, hy, hz} = holotable.entity.position
+    Instance.player_moved(zone, guid, {hx + 1.0, hy, hz}, nil)
+    _ = Instance.info(zone)
+    _ = collect_packets(200)
+    assert read(zone, guid, holotable.entity.guid, 14) == []
+  end
+
+  test "the four destination texts are plain sentences, one per console (the Dominion ones not placed yet)" do
+    texts = BezgelorWorld.Tutorial.DestinationTexts.by_creature()
+    assert Map.keys(texts) |> Enum.sort() == [74_920, 74_921, 74_922, 74_923]
+
+    for {_console, text} <- texts do
+      assert String.length(text) in 80..500
+      refute text =~ ~r/[<>{}\[\]$]/
+    end
   end
 
   # The Destiny bay's PRP_DestinationScreen props (dressing 1 of its layout, word 0x006cc0fc) and

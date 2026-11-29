@@ -2949,6 +2949,18 @@ and why.
   8190 belongs to another dressing). Where: `tools/research/npe/prop_bindings.py`
   (`designed_units` of `prop_bindings.json`), `BezgelorWorld.PropBindings.designed_spawns/1`.
   Status: designed, client check pending.
+- **Docking bay destination texts** (New Player Experience; 2026-11-29, owner request after
+  reports bez-0642, bez-xke6: "Read ... Description" did nothing visible). The consoles (Creature2
+  74922 Northern Wilds, 74923 Everstar Grove; 74920 Levian Bay and 74921 Crimson Isle exist but are
+  not placed) cast 52152, a plain Activate with a 1 s Reading bar, and no client text describes
+  the destinations. When the read completes the player is sent the destination's text as a System
+  chat line (`BezgelorWorld.Tutorial.activated/5`). The texts are designed (a guess, not retail):
+  2 to 3 sentences each, built only from facts of the client's own quest text (Bon Voyage
+  10528/10530 and its more-info answers, the Welcome quests 9112, 9113, 9126, 9127 offered at the
+  landings), each cited in the entry's `sources`. Where: `apps/bezgelor_data/priv/data/
+  designed_destination_texts.json` (one entry per destination: `id`, `creature_id`, `faction`,
+  `destination`, `text`, `sources`); edit `text` there, plain text with no markup, and restart the
+  world server. Status: designed, owner review pending.
 
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 
