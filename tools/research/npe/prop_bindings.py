@@ -33,6 +33,16 @@ word 0x006cc10a, dressing 4), which is the check for the Destiny's bay (placemen
 -523.724, -4230.307, word 0x006cc0fc, dressing 1 "Arkship_Dominion_Tutorial"). The capture has no
 unit there, so `designed_units` puts a 74908 Screen (the Exile bay's wall screen, State3) on each
 of that dressing's eight PRP_DestinationScreen props, bound to it: a designed set (provenance guess).
+
+The same area rule runs around each Veteran start (`ARRIVALS`, within the 200 m the arriving player
+is sent). It binds one unit: Everstar Grove's "GC035 - Aurin Arrival - Aurin Ship" (48242, drawn
+with Cine_EverstarGrove_AurinArrival_CameraShip) on the map prop 3349258,
+Cine_EverstarGrove_AurinArrival_collision, a textured copy of the same ship with the same four
+sequences (its Default_Stand the arrival's last frame: landed). Unbound, the client drew the map's
+landed ship through the arrival cinematic, which hides every world unit (ServerCinematicActorVisibility,
+unit 0) but not a prop, while the cinematic's own 48242 landed in its place. Crimson Isle's "Cinematic
+Active Prop Controller 1" (34156) stands on its arrival prop (Cine_CrimsonIsle_ChuaArrival) the same
+way, bound by the capture; Northern Wilds' drop pod (13649) is bound to its pod prop by the capture.
 """
 import argparse, json, math, os, struct, sys
 
@@ -51,6 +61,14 @@ AREA_PREFIX = 'map/newplayerexperience/newplayerexperience.'
 DOMINION_ROOT = ('Art/Structure/Model/Cities/ArkShip_Dominion/Layouts/STR_Layout_DominionArkship_DockingBay_001_'
                  'STR_Layout_DominionArkship_DockingBay_001.dgn')
 SCREEN = 74908
+# The Veteran starts (BezgelorCore.Zone.veteran_start/2): world, its map (World.assetPath), start.
+ARRIVALS = [
+    (426, 'eastern', (4110.71, -658.6249, -5145.48)),     # Northern Wilds: Exile Human, Granok
+    (990, 'eastern', (-771.823, -904.2852, -2269.56)),    # Everstar Grove: Exile Aurin, Mordesh
+    (1387, 'western', (-3835.341, -980.2174, -6050.524)),  # Levian Bay: Dominion Cassian, Mechari
+    (870, 'western', (-8261.398, -995.471, -242.3648)),   # Crimson Isle: Dominion Draken, Chua
+]
+ARRIVAL_RANGE = 200.0  # BezgelorProtocol.CreatureView's view range
 
 
 def read_layout(index_path, path):
@@ -91,14 +109,14 @@ def placement(area, layout_path):
     return hits[0]
 
 
-def read_area_props(index_path):
-    """{prop id: ((x, y, z), model)} of every PROp record of the world's area files."""
+def read_area_props(index_path, prefix=AREA_PREFIX, names=None):
+    """{prop id: ((x, y, z), model)} of every PROp record of the world's area files (`names`: only these)."""
     index = unpack.Index(index_path)
     archive = unpack.ArchiveData(unpack.archive_path_for(index_path))
     props = {}
     for e in index.entries:
         path = e.path.lower()
-        if not (path.startswith(AREA_PREFIX) and path.endswith('.area')):
+        if not (path.startswith(prefix) and path.endswith('.area')) or (names is not None and path not in names):
             continue
         b = b''.join(unpack.file_data(archive, e))
         i = b.find(b'pORP')
@@ -121,11 +139,16 @@ def read_area_props(index_path):
     return props
 
 
-def area_bindings(props, spawns):
-    bound = [s for s in spawns if 0 < (s.get('active_prop_id') or 0) < 2 ** 32]
+def area_bindings(props, spawns, world=WORLD, strict=True):
+    """`strict`: there are captured units bound to map props, and every one stands on its prop; else
+    only those whose prop id is a PROp record here must (around a Veteran start, Northern Wilds' NPC
+    drop pod 13747 names a prop 324134 that no area file of Map\\Eastern has; Levian Bay's start
+    has no bound unit)."""
+    bound = [s for s in spawns if 0 < (s.get('active_prop_id') or 0) < 2 ** 32
+             and (strict or s['active_prop_id'] in props)]
     bad = [s['id'] for s in bound
            if s['active_prop_id'] not in props or math.dist(props[s['active_prop_id']][0], s['position']) > NEAR]
-    if not bound or bad:
+    if (strict and not bound) or bad:
         sys.exit('the captured map-prop bindings do not stand on their props: %s' % bad)
     out = []
     for s in spawns:
@@ -135,13 +158,29 @@ def area_bindings(props, spawns):
             d = math.dist(pos, s['position'])
             if d <= NEAR:
                 out.append({
-                    'world_id': WORLD, 'creature_id': s['creature_id'], 'position': s['position'],
+                    'world_id': world, 'creature_id': s['creature_id'], 'position': s['position'],
                     'active_prop_id': pid, 'prop': pid, 'prop_model': model, 'provenance': 'derived',
                     'basis': "capture spawn %d stands %.3f m from the map prop %d (%s); a map prop's "
                              'ActivePropId is its id, as for the %d captured units bound to one'
                              % (s['id'], d, pid, model, len(bound)),
                 })
     return sorted(out, key=lambda e: e['prop'])
+
+
+def arrival_bindings(index_path, zones):
+    """The area rule around each Veteran start (the units its player is sent on arrival)."""
+    out = []
+    for world, map_name, start in ARRIVALS:
+        names = set()
+        for dx in (-ARRIVAL_RANGE, 0, ARRIVAL_RANGE):
+            for dz in (-ARRIVAL_RANGE, 0, ARRIVAL_RANGE):
+                gx = math.floor((start[0] + dx + 64 * 512) / 512)
+                gz = math.floor((start[2] + dz + 64 * 512) / 512)
+                names.add('map/%s/%s.%02x%02x.area' % (map_name, map_name, gz, gx))
+        props = read_area_props(index_path, 'map/%s/%s.' % (map_name, map_name), names)
+        near = [s for s in zones[world] if math.dist(s['position'], start) <= ARRIVAL_RANGE]
+        out += area_bindings(props, near, world, strict=False)
+    return out
 
 
 def bindings(props, spawns, place):
@@ -311,10 +350,11 @@ def main():
                                                     'bezgelor/client/Patch/ClientData.index'))
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
-    spawns = next(z['creature_spawns'] for z in json.load(open(SPAWNS))['zone_spawns'] if z['world_id'] == WORLD)
+    zones = {z['world_id']: z['creature_spawns'] for z in json.load(open(SPAWNS))['zone_spawns']}
+    spawns = zones[WORLD]
     area = read_area_props(a.index)
     found = (bindings(read_layout(a.index, LAYOUT), spawns, placement(area, LAYOUT)) + area_bindings(area, spawns)
-             + pad_bindings(a.index))
+             + pad_bindings(a.index) + arrival_bindings(a.index, zones))
     doc = {'generated_by': 'tools/research/npe/prop_bindings.py', 'bindings': found,
            'designed_units': designed_screens(a.index, area)}
     text = json.dumps(doc, indent=1) + '\n'
