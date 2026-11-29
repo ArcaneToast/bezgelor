@@ -47,9 +47,9 @@
       ],
       "progress": {
         "untested": 2,
-        "in progress": 25,
+        "in progress": 24,
         "simulated": 3,
-        "validated": 42,
+        "validated": 43,
         "total": 72
       },
       "components": [
@@ -592,11 +592,12 @@
           "name": "New player experience and tools",
           "items": [
             {
-              "title": "New player experience (Exile)",
-              "state": "in progress",
-              "state_label": "In progress",
-              "note": "The server-driven tutorial and the Exile arkship play over the wire. The Dominion tutorial is not yet recorded on the fidelity map.",
-              "link": "/community/docs/fidelity-map"
+              "title": "New player experience",
+              "state": "validated",
+              "state_label": "Validated",
+              "note": "Played through by test characters or people. Rests on: The New Player Experience plays over the wire for both factions, from character creation to the landing in the starting zone at level 3. Missing: An audit of the tutorial against the retail record or the client's code.",
+              "link": "/community/docs/fidelity-map",
+              "fidelity": "1"
             },
             {
               "title": "In-game bug reporter (/c bug and the Field Kit)",
@@ -1162,10 +1163,10 @@
           "items": [
             {
               "label": "New player experience",
-              "title": "New player experience (Exile)",
-              "state": "in progress",
+              "title": "New player experience",
+              "state": "validated",
               "link": "/community/docs/fidelity-map",
-              "note": "The server-driven tutorial and the Exile arkship play over the wire. The Dominion tutorial is not yet recorded on the fidelity map."
+              "note": "Played through by test characters or people. Rests on: The New Player Experience plays over the wire for both factions, from character creation to the landing in the starting zone at level 3. Missing: An audit of the tutorial against the retail record or the client's code."
             },
             {
               "label": "In-game bug reporter",

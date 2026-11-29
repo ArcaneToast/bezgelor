@@ -648,13 +648,11 @@
           "name": "New player experience and tools",
           "items": [
             {
-              "title": "New player experience (Exile)",
+              "title": "",
               "source": {
-                "kind": "hand"
-              },
-              "state": "in progress",
-              "note": "The server-driven tutorial and the Exile arkship play over the wire. The Dominion tutorial is not yet recorded on the fidelity map.",
-              "link": "/community/docs/fidelity-map"
+                "kind": "system",
+                "row": "New player experience"
+              }
             },
             {
               "title": "In-game bug reporter (/c bug and the Field Kit)",

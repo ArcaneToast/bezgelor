@@ -313,6 +313,20 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "does not list everything yet"
       refute html =~ "researched only"
     end
+
+    test "the new player experience is stated for both factions, and only the retired arkship as not built", %{conn: conn} do
+      text = conn |> get("/community/docs/fidelity-map") |> html_response(200) |> String.replace(~r/<[^>]+>/, " ")
+      assert text =~ "The New Player Experience plays over the wire for both factions"
+      assert text =~ "tutorials have been played through in the WildStar client."
+      assert text =~ "launch-era arkship tutorials"
+      refute text =~ "1 (Exile)"
+      refute text =~ "The Dominion arkship is not built."
+
+      roadmap = conn |> get("/community/docs/roadmap") |> html_response(200)
+      refute roadmap =~ "New player experience (Exile)"
+      refute roadmap =~ "The Dominion tutorial is not yet recorded"
+      assert roadmap =~ "plays over the wire for both factions"
+    end
   end
 
   describe "other content pages" do
