@@ -86,4 +86,11 @@ defmodule BezgelorPortalWeb.News10Test do
     refute html =~ "discord.gg"
     refute html =~ ~s(>Discord server</a>)
   end
+
+  test "the Features page does not say only the Exile starts were played through", %{conn: conn} do
+    html = conn |> get("/features") |> html_response(200)
+
+    refute html =~ "Only Exile starts"
+    assert html =~ "played through both the Exile and the Dominion starts"
+  end
 end
