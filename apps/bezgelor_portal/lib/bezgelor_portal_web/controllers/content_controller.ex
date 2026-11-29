@@ -17,7 +17,7 @@ defmodule BezgelorPortalWeb.ContentController do
       conn,
       :terms,
       "Terms of Service",
-      "Draft terms for playing on Bezgelor, an unfinished, unofficial WildStar fan server."
+      "Draft terms for playing on Bezgelor, an unofficial WildStar fan server that is still in development."
     )
   end
 

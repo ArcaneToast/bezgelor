@@ -371,6 +371,10 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
         assert html =~ phrase, "privacy policy does not mention #{phrase}"
       end
 
+      # the public realm is open: no sentence waits for it to open
+      refute html =~ "once that realm is open"
+      assert html =~ "will be published in anonymised form."
+
       # theme is local storage, not a cookie; DMCA has a real way to reach us
       refute html =~ "Theme preferences"
       assert html =~ ~s(id="dmca")
@@ -382,7 +386,10 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
     test "the terms are a labelled draft covering resets, open data and age", %{conn: conn} do
       html = conn |> get("/terms") |> html_response(200)
       assert html =~ ~s(id="draft-banner")
-      assert html =~ "unfinished"
+      assert html =~ "still in development"
+      assert html =~ ~s(<meta name="description" content="Draft terms for playing on Bezgelor, an unofficial WildStar fan server that is still in development.")
+      assert html =~ "We are not affiliated with or endorsed by NCSOFT or Carbine Studios."
+      refute html =~ "unfinished"
       assert html =~ "reset"
       assert html =~ ~s(id="open-data")
       assert html =~ "at least 13 years old, or the age of digital consent"
