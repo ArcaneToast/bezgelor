@@ -25,8 +25,9 @@ counted as a failure, even if the bot could have coped with it.
 
 We test in bands: levels 1–15, 16–30 and 31–50, then the endgame content. A band is a stretch of the game a new
 player can get through in an evening or two, and it is also how we plan the work (see the
-[roadmap](roadmap.md)). The first release is 1–15, on both factions, for every class and path, so that's the band the
-bots play today. When 1–15 is solid we move on to 16–30, and the leaderboards below get a new section.
+[roadmap](roadmap.md)). The first release is 1–15, on both factions, for every class and path. The bots have also
+played 16–30 on both factions in runs of five levels each, and that band is validated by level; 31–50 is next, and the
+leaderboards below get a new section as each band is played.
 
 Nothing is closed above level 15: the band says how far we have validated the game, not how far you can play.
 Races are covered in 1–15 by the race lanes (every race has been played through), so from level 16 the bots vary
