@@ -198,7 +198,7 @@ defmodule BezgelorPortal.Notifier do
         </div>
         <div class="footer">
           <p>If you didn't create an account, you can safely ignore this email.</p>
-          <p>&copy; Bezgelor WildStar Server Emulator</p>
+          <p>&copy; Bezgelor</p>
         </div>
       </div>
     </body>
@@ -219,7 +219,7 @@ defmodule BezgelorPortal.Notifier do
     If you didn't create an account, you can safely ignore this email.
 
     --
-    Bezgelor WildStar Server Emulator
+    Bezgelor
     """
   end
 
@@ -256,7 +256,7 @@ defmodule BezgelorPortal.Notifier do
         </div>
         <div class="footer">
           <p>If you didn't request a password reset, you can safely ignore this email.</p>
-          <p>&copy; Bezgelor WildStar Server Emulator</p>
+          <p>&copy; Bezgelor</p>
         </div>
       </div>
     </body>
@@ -277,7 +277,7 @@ defmodule BezgelorPortal.Notifier do
     If you didn't request a password reset, you can safely ignore this email.
 
     --
-    Bezgelor WildStar Server Emulator
+    Bezgelor
     """
   end
 
@@ -315,7 +315,7 @@ defmodule BezgelorPortal.Notifier do
         </div>
         <div class="footer">
           <p>If you didn't request this change, you can safely ignore this email.</p>
-          <p>&copy; Bezgelor WildStar Server Emulator</p>
+          <p>&copy; Bezgelor</p>
         </div>
       </div>
     </body>
@@ -338,7 +338,7 @@ defmodule BezgelorPortal.Notifier do
     If you didn't request this change, you can safely ignore this email.
 
     --
-    Bezgelor WildStar Server Emulator
+    Bezgelor
     """
   end
 end
