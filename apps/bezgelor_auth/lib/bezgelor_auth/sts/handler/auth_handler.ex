@@ -16,13 +16,29 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
   alias BezgelorAuth.Sts.{Packet, Session, TwoStep}
   alias BezgelorDb.Accounts
 
+  # STS error code 3320 at /Auth/LoginStart: the client's LoginStart callback
+  # (decompiled 0x1400b2f20) turns it into login event 0x22, whose handler
+  # (0x140037220) shows text 758613, "The email address associated with this
+  # NCSOFT account has not yet been verified. Please follow the directions in
+  # the verification email sent to you at the time of account creation.", with
+  # the same form reset as the 3002 refusal (docs/research/2026-10-11-game-2fa.md,
+  # the error-text table).
+  @error_email_not_verified 3320
+
   @doc """
   Handle /Auth/LoginStart
 
   Request body contains email.
   Response contains salt and B as base64-encoded binary.
+
+  Refused before any SRP exchange: an unknown email (3002), a banned or
+  suspended account (3002), and an account whose email is not verified yet
+  (3320, the client's "email address ... has not yet been verified" text).
   """
-  @spec handle_login_start(Packet.t(), Session.t()) :: {:ok, binary(), Session.t()} | {:error, integer(), String.t(), Session.t()}
+  @spec handle_login_start(Packet.t(), Session.t()) ::
+          {:ok, binary(), Session.t()}
+          | {:error, integer(), String.t(), Session.t()}
+          | {:error, integer(), String.t(), integer(), Session.t()}
   def handle_login_start(packet, session) do
   # :login_start / :key_exchanged / :authenticated: the client restarting the
   # login on the same connection - back at its login form after a refused
@@ -63,10 +79,23 @@ defmodule BezgelorAuth.Sts.Handler.AuthHandler do
                   {:error, 403, "Account suspended", session}
 
                 :ok ->
-                  {:ok, new_session, salt, public_b} = Session.start_login(session, account)
-                  new_session = %{new_session | typed_email: email}
-                  response = build_login_start_response(salt, public_b)
-                  {:ok, response, new_session}
+                  case Accounts.check_email_verified(account) do
+                    :ok ->
+                      {:ok, new_session, salt, public_b} = Session.start_login(session, account)
+                      new_session = %{new_session | typed_email: email}
+                      response = build_login_start_response(salt, public_b)
+                      {:ok, response, new_session}
+
+                    {:error, :email_not_verified} ->
+                      # Refused here, before the password proof: no SRP exchange, no session
+                      # key and no game token, and the reply is the same whatever password
+                      # was typed, so it tells nothing about the password. The client shows
+                      # its own text for 3320 at LoginStart (text 758613: "The email address
+                      # associated with this NCSOFT account has not yet been verified...").
+                      Logger.info("[STS] login refused: email not verified", account_id: account.id)
+                      failed(session, :email_not_verified, %{account_id: account.id})
+                      {:error, 403, "Email not verified", @error_email_not_verified, session}
+                  end
               end
           end
 

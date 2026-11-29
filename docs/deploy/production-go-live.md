@@ -282,7 +282,8 @@ SMOKE_EMAIL=smoke@example.com SMOKE_PASSWORD='the password' \
 The smoke test checks the website and its HTTPS redirect, the Field Kit and the Linux installer downloads, the
 three game ports and the closed ones, the server's own `/health` through SSH, and one login through the bot kit
 (in `tools/botkit`) with the smoke account. Create the smoke account on the website with an address that is
-not the owner's, and use it only for these checks. It is a player account on the live server.
+not the owner's, verify it with the link in its sign-up mail (an unverified account cannot log in), and use it
+only for these checks. It is a player account on the live server.
 
 Then one real test with a WildStar client, on a Windows machine with the client installed, from the client folder:
 

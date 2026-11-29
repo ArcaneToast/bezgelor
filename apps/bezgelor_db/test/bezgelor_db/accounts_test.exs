@@ -162,6 +162,76 @@ defmodule BezgelorDb.AccountsTest do
 
       assert changeset.errors[:email] != nil
     end
+
+    # Administrative, test and bot accounts must be able to sign in, and signing in needs a
+    # verified email.
+    test "makes an account whose email is verified" do
+      {:ok, account} = Accounts.create_account("v#{System.unique_integer([:positive])}@example.com", "password")
+      assert Accounts.email_verified?(account)
+      assert Accounts.check_email_verified(account) == :ok
+      assert %DateTime{microsecond: {0, 0}} = account.email_verified_at
+      assert Accounts.email_verified?(Accounts.get_by_id(account.id))
+    end
+
+    test "the DataCase fixture makes a verified account" do
+      assert Accounts.email_verified?(create_account("fixture"))
+    end
+  end
+
+  describe "email verification" do
+    test "register_account/2 (website sign-up) leaves the email unverified until verify_email/1" do
+      {:ok, account} = Accounts.register_account("r#{System.unique_integer([:positive])}@example.com", "password")
+      refute Accounts.email_verified?(account)
+      assert Accounts.check_email_verified(account) == {:error, :email_not_verified}
+
+      {:ok, verified} = Accounts.verify_email(account)
+      assert Accounts.check_email_verified(verified) == :ok
+    end
+
+    # The new address was confirmed by the link sent to it; clearing the date would lock the
+    # player out.
+    test "a confirmed email change keeps the account verified" do
+      {:ok, account} = Accounts.create_account("old#{System.unique_integer([:positive])}@example.com", "password")
+      new_email = "New#{System.unique_integer([:positive])}@example.com"
+      {:ok, changed} = Accounts.update_email(account, new_email)
+      assert changed.email == String.downcase(new_email)
+      assert Accounts.email_verified?(Accounts.get_by_id(account.id))
+    end
+  end
+
+  # The migration that grandfathers accounts made before verification was required
+  # (priv/repo/migrations/20261129090000_grandfather_email_verification.exs).
+  describe "grandfather migration" do
+    @migration Path.expand("../../priv/repo/migrations/20261129090000_grandfather_email_verification.exs", __DIR__)
+
+    defp migration do
+      mod = BezgelorDb.Repo.Migrations.GrandfatherEmailVerification
+      unless Code.ensure_loaded?(mod), do: Code.require_file(@migration)
+      mod
+    end
+
+    test "sets a NULL date to now (UTC, whole seconds) and leaves a set date alone" do
+      {:ok, pending} = Accounts.register_account("g#{System.unique_integer([:positive])}@example.com", "password")
+      {:ok, done} = Accounts.register_account("d#{System.unique_integer([:positive])}@example.com", "password")
+      earlier = ~U[2026-01-02 03:04:05Z]
+      {:ok, done} = done |> Ecto.Changeset.change(email_verified_at: earlier) |> Repo.update()
+      assert pending.email_verified_at == nil
+
+      before = DateTime.utc_now() |> DateTime.truncate(:second)
+      count = migration().grandfather(Repo)
+      later = DateTime.utc_now()
+
+      assert count >= 1
+      stamped = Accounts.get_by_id(pending.id).email_verified_at
+      assert %DateTime{microsecond: {0, 0}} = stamped
+      assert DateTime.compare(stamped, before) != :lt
+      assert DateTime.compare(stamped, later) != :gt
+      assert Accounts.get_by_id(done.id).email_verified_at == earlier
+
+      # Running it again changes nothing.
+      assert migration().grandfather(Repo) == 0
+      assert Accounts.get_by_id(pending.id).email_verified_at == stamped
+    end
   end
 
   # Helper to create test accounts

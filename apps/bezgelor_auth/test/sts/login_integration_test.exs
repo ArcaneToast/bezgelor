@@ -91,6 +91,69 @@ defmodule BezgelorAuth.Sts.LoginIntegrationTest do
     end
   end
 
+  # A new account (website sign-up) cannot log in until its email is verified. The refusal
+  # comes at LoginStart, before the password proof: STS error 3320, which the client shows as
+  # text 758613 ("The email address associated with this NCSOFT account has not yet been
+  # verified..."). No SRP exchange, no session key, no game token, and the reply does not
+  # depend on the password.
+  describe "email verification" do
+    defp unverified_account do
+      email = "unverified#{System.unique_integer([:positive])}@test.local"
+      {:ok, account} = Accounts.register_account(email, @password)
+      refute Accounts.email_verified?(account)
+      {email, account}
+    end
+
+    defp login_start(c, email),
+      do: StsClient.request(c, "/Auth/LoginStart", "<Request>\n<LoginName>#{email}</LoginName>\n</Request>\n")
+
+    test "an unverified account is refused at LoginStart with 3320 and gets no game token", %{port: port} do
+      {email, account} = unverified_account()
+      c = StsClient.connect(port)
+      {c, 403, body} = login_start(c, email)
+      assert body =~ ~s(code="3320")
+      refute body =~ "<KeyData>"
+
+      # Nothing was started: no password proof is possible, no finish, no token.
+      {c, 400, _} = StsClient.request(c, "/Auth/KeyData", "<Request><KeyData>AAAA</KeyData></Request>")
+      {c, 401, _} = StsClient.request(c, "/Auth/LoginFinish", @empty)
+      {_c, 401, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      assert game_token(account) == nil
+    end
+
+    test "the refusal is the same whatever the password, and its letter case does not get around it", %{port: port} do
+      {email, _account} = unverified_account()
+      c = StsClient.connect(port)
+      {c, 403, first} = login_start(c, email)
+      {_c, 403, again} = login_start(c, String.upcase(email))
+      assert first == again
+    end
+
+    test "a verified account logs in; the same account logs in once its email is verified", %{port: port, email: email} do
+      # create_account (tests, bots, administration) makes verified accounts.
+      assert Accounts.email_verified?(Accounts.get_by_email(email))
+      {c, 200, _} = login_to_finish(port, email)
+      {_c, 200, token} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      assert token =~ "<Token>"
+
+      {new_email, account} = unverified_account()
+      {:ok, _} = Accounts.verify_email(account)
+      {c, 200, finish} = login_to_finish(port, new_email)
+      assert finish =~ "<AccessMask>1</AccessMask>"
+      {_c, 200, token} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+      assert token =~ "<Token>"
+      assert game_token(account)
+    end
+
+    test "a banned unverified account is refused as banned (3002)", %{port: port} do
+      {email, account} = unverified_account()
+      {:ok, _} = Accounts.create_suspension(account, "test", nil)
+      c = StsClient.connect(port)
+      {_c, 403, body} = login_start(c, email)
+      assert body =~ ~s(code="3002")
+    end
+  end
+
   describe "with 2FA" do
     test "keypad, code, second LoginFinish, game token", %{port: port, email: email, account: account} do
       {secret, _} = enable_2fa(account)

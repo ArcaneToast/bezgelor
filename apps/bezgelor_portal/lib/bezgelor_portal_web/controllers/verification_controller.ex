@@ -26,13 +26,13 @@ defmodule BezgelorPortalWeb.VerificationController do
           account ->
             if Accounts.email_verified?(account) do
               conn
-              |> put_flash(:info, "Your email has already been verified. You can log in.")
+              |> put_flash(:info, "Your email address is already verified. You can sign in.")
               |> redirect(to: ~p"/login")
             else
               case Accounts.verify_email(account) do
                 {:ok, _account} ->
                   conn
-                  |> put_flash(:info, "Email verified successfully! You can now log in.")
+                  |> put_flash(:info, "Your email address is verified. You can now sign in, on this website and in the game.")
                   |> redirect(to: ~p"/login")
 
                 {:error, _changeset} ->
@@ -45,7 +45,7 @@ defmodule BezgelorPortalWeb.VerificationController do
 
       {:error, :token_expired} ->
         conn
-        |> put_flash(:error, "This verification link has expired. Please request a new one.")
+        |> put_flash(:error, "This verification link has expired. Use Send the verification email again on this page to get a new one.")
         |> redirect(to: ~p"/login")
 
       {:error, :invalid_token} ->

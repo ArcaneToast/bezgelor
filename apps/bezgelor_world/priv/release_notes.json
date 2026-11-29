@@ -9,7 +9,8 @@
       "The Linux launcher command is now called bezgelor-launcher, and its menu entry Bezgelor. Running the installer again replaces an earlier bezgelor-wildstar install with it.",
       "In the Exile arkship docking bay, reading the Northern Wilds or Everstar Grove description now shows a short description of that destination in your chat window.",
       "The account dashboard now starts with how to play: what you need, where to download the launcher, and how to sign in to the game.",
-      "In Deradune, the lit teleporter to the Combat Training Room for Support Training: Tanking now replaces the pad that stands there instead of being drawn beside it."
+      "In Deradune, the lit teleporter to the Combat Training Room for Support Training: Tanking now replaces the pad that stands there instead of being drawn beside it.",
+      "A new account must verify its email address, with the link in the email sent at sign-up, before it can sign in on the website or in the game. The sign-in page can send that email again. Accounts made before this change are not affected."
     ]
   },
   {

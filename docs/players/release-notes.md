@@ -17,6 +17,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - In the Exile arkship docking bay, reading the Northern Wilds or Everstar Grove description now shows a short description of that destination in your chat window.
 - The account dashboard now starts with how to play: what you need, where to download the launcher, and how to sign in to the game.
 - In Deradune, the lit teleporter to the Combat Training Room for Support Training: Tanking now replaces the pad that stands there instead of being drawn beside it.
+- A new account must verify its email address, with the link in the email sent at sign-up, before it can sign in on the website or in the game. The sign-in page can send that email again. Accounts made before this change are not affected.
 
 ## 2026-11-28: Character slots on a Signature account
 

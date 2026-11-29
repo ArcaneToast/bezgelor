@@ -4247,6 +4247,23 @@ decompiled client, the values below are ours.
   Where: `BezgelorDb.Accounts.consume_game_token/3`,
   `config :bezgelor_db, :game_token_ttl_seconds`, migration
   `game_token_issued_at`. Status: designed, to check in the client (reconnects).
+- **Signing in needs a verified email (2026-11-29).** An account made by the
+  website sign-up cannot sign in until the link in its verification email is
+  clicked. Website: refused after the password with a plain message and a
+  "Send the verification email again" form (3 per address per hour, the same
+  answer for any address). Game login: refused at LoginStart, before the
+  password proof, with STS 3320, which the client shows as text 758613 ("The
+  email address associated with this NCSOFT account has not yet been
+  verified..."); no session key or game token, and the answer does not depend
+  on the password. Accounts that existed before were marked verified by the
+  migration `grandfather_email_verification`; accounts made with
+  `Accounts.create_account/2` (administration, tests, bots) are verified; an
+  administrator with `users.reset_password` can mark an account verified
+  (audit action `user.verify_email`). Why: against mass account creation;
+  3320 is the client's own code for this refusal. Where:
+  `BezgelorDb.Accounts.check_email_verified/1`,
+  `BezgelorAuth.Sts.Handler.AuthHandler`, `BezgelorPortal.Auth`,
+  `BezgelorPortalWeb.LoginLive`. Status: designed.
 ## Economy
 
 - **Storefront mode toggle** (`config :bezgelor_world, :storefront_mode`),

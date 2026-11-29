@@ -398,7 +398,9 @@ defmodule BezgelorDb.Accounts do
 
   Generates SRP6 salt and verifier from the password - the password
   itself is never stored. Assigns the default Player role which includes
-  Signature tier features.
+  Signature tier features. The email is marked verified: this is the
+  administrative, testing and seeding path (players sign up with
+  `register_account/2`).
 
   ## Parameters
 
@@ -416,16 +418,18 @@ defmodule BezgelorDb.Accounts do
   """
   @spec create_account(String.t(), String.t()) :: {:ok, Account.t()} | {:error, Ecto.Changeset.t()}
   def create_account(email, password) do
-    # Note: This function creates accounts without requiring email verification.
-    # It is intended for administrative/testing use only (e.g., seeding test data).
-    # Production accounts must be created via register_account/2 through the
-    # web portal, which requires email verification.
+    # Administrative, testing and seeding use only (the bot kit, the end-to-end tests,
+    # the smoke account): the account is created with its email already verified, since
+    # signing in (website and game) requires a verified email. Players sign up through
+    # register_account/2 on the website, which leaves the email unverified until the
+    # link in the verification email is clicked.
     {salt, verifier} = BezgelorCrypto.Password.generate_salt_and_verifier(email, password)
 
     Repo.transaction(
       fn ->
         case %Account{}
              |> Account.changeset(%{email: email, salt: salt, verifier: verifier})
+             |> Ecto.Changeset.put_change(:email_verified_at, now_utc_second())
              |> Repo.insert() do
           {:ok, account} ->
             assign_default_role(account)
@@ -443,8 +447,9 @@ defmodule BezgelorDb.Accounts do
   Register a new account (for web portal).
 
   Creates an account with `email_verified_at: nil`. The account exists but
-  should not be allowed to play until email is verified. Assigns the default
-  Player role which includes Signature tier features.
+  cannot sign in, on the website or in the game, until the email is verified
+  (`verify_email/1`, through the link in the verification email). Assigns the
+  default Player role which includes Signature tier features.
 
   ## Parameters
 
@@ -497,10 +502,22 @@ defmodule BezgelorDb.Accounts do
   @spec verify_email(Account.t()) :: {:ok, Account.t()} | {:error, Ecto.Changeset.t()}
   def verify_email(account) do
     account
-    |> Ecto.Changeset.change(%{
-      email_verified_at: DateTime.utc_now() |> DateTime.truncate(:second)
-    })
+    |> Ecto.Changeset.change(%{email_verified_at: now_utc_second()})
     |> Repo.update()
+  end
+
+  defp now_utc_second, do: DateTime.utc_now() |> DateTime.truncate(:second)
+
+  @doc """
+  Whether an account may sign in as far as its email is concerned: `:ok` when the
+  email is verified, `{:error, :email_not_verified}` when it is not.
+
+  Both sign-in paths call it: the website (`BezgelorPortal.Auth.authenticate/2`)
+  and the game login (`BezgelorAuth.Sts.Handler.AuthHandler`, at LoginStart).
+  """
+  @spec check_email_verified(Account.t()) :: :ok | {:error, :email_not_verified}
+  def check_email_verified(%Account{} = account) do
+    if email_verified?(account), do: :ok, else: {:error, :email_not_verified}
   end
 
   @doc """
@@ -690,6 +707,11 @@ defmodule BezgelorDb.Accounts do
   @doc """
   Update an account's email address.
 
+  The only caller applies a change the player confirmed by clicking the link sent
+  to the new address (`BezgelorPortalWeb.EmailChangeController`), so the new address
+  is verified by that click and `email_verified_at` is set to now. Leaving it unset
+  would lock the player out, since signing in requires a verified email.
+
   ## Parameters
 
   - `account` - The account to update
@@ -711,7 +733,7 @@ defmodule BezgelorDb.Accounts do
     account
     |> Ecto.Changeset.change(%{
       email: String.downcase(new_email),
-      email_verified_at: nil  # Require re-verification
+      email_verified_at: now_utc_second()
     })
     |> Ecto.Changeset.unique_constraint(:email)
     |> Repo.update()

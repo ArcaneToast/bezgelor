@@ -69,8 +69,9 @@ The live pages are rebuilt from the published test reports:
 
 The [download page](https://bezgelor.com/download) has the steps for each platform, the launcher and the Field Kit,
 an optional in-game add-on for bug reports and quest help. In short: install your own client (build 16042),
-register an account on the website, then start the client with the Bezgelor launcher on Windows, or by the
-platform guide on Linux, Steam Deck or macOS, and log in with that account.
+register an account on the website and verify your email address with the link we send, then start the client
+with the Bezgelor launcher on Windows, or by the platform guide on Linux, Steam Deck or macOS, and log in with that
+account.
 
 | Platform | Status | Guide |
 |---|---|---|
@@ -107,7 +108,8 @@ python3 -I tools/extract/extract_all.py --client-dir "/path/to/WildStar/Patch" -
 ./scripts/start.sh   # starts every server in one interactive session
 ```
 
-Then create an account at http://localhost:4000/register. If clients connect from another machine, set
+Then create an account at http://localhost:4000/register and verify it with the link that waits at
+http://localhost:4000/dev/mailbox (signing in needs a verified email). If clients connect from another machine, set
 `WORLD_PUBLIC_ADDRESS` to this machine's IPv4 address before `setup.sh`; the realm list is seeded with it. The server
 reads the extracted data from `~/.local/share/bezgelor/data`, or from `BEZGELOR_DATA_DIR`. The output is the game's
 own data, so keep it as you keep the client. The extractor's options are in [tools/extract](tools/extract/README.md).

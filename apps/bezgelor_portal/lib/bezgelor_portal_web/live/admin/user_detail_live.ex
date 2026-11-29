@@ -12,6 +12,9 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
   - Role management
   - Two-factor authentication: status (backup codes left, lockout, trusted
     IPs for game login) and an audited reset (`users.reset_2fa`)
+  - Mark the email address verified (`users.reset_password`, audited as
+    `user.verify_email`): signing in needs a verified email, so this is the
+    support path when the verification email does not arrive
   """
   use BezgelorPortalWeb, :live_view
 
@@ -150,6 +153,18 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
               >
                 <.icon name="hero-shield-exclamation" class="size-4" />
                 Reset 2FA
+              </button>
+
+              <button
+                :if={"users.reset_password" in @permissions and is_nil(@user.email_verified_at)}
+                type="button"
+                class="btn btn-outline btn-sm"
+                phx-click="mark_email_verified"
+                id="mark-email-verified"
+                data-confirm="Mark this account's email address as verified? The account can then sign in on the website and in the game. Only do this after confirming that the owner controls the address."
+              >
+                <.icon name="hero-envelope-open" class="size-4" />
+                Mark Email Verified
               </button>
 
               <%= if @active_suspension do %>
@@ -545,6 +560,41 @@ defmodule BezgelorPortalWeb.Admin.UserDetailLive do
 
           {:error, _} ->
             {:noreply, put_flash(socket, :error, "Failed to reset two-factor authentication.")}
+        end
+    end
+  end
+
+  # Support path for a player whose verification email does not arrive: signing in (website
+  # and game) needs a verified email. Same permission as the password reset, the other
+  # account-recovery action, and audited like the other account actions.
+  @impl true
+  def handle_event("mark_email_verified", _, socket) do
+    admin = socket.assigns.current_account
+    user = socket.assigns.user
+
+    cond do
+      "users.reset_password" not in socket.assigns.permissions ->
+        {:noreply, put_flash(socket, :error, "You don't have permission to mark an email address verified.")}
+
+      user.email_verified_at != nil ->
+        {:noreply, put_flash(socket, :info, "The email address is already verified.")}
+
+      true ->
+        case Accounts.verify_email(user) do
+          {:ok, _} ->
+            Authorization.log_action(admin, "user.verify_email", "account", user.id, %{
+              email: user.email
+            })
+
+            {:ok, user} = load_user(Integer.to_string(user.id))
+
+            {:noreply,
+             socket
+             |> assign(user: user)
+             |> put_flash(:info, "Email address of #{user.email} marked verified.")}
+
+          {:error, _} ->
+            {:noreply, put_flash(socket, :error, "Failed to mark the email address verified.")}
         end
     end
   end

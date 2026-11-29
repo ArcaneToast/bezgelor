@@ -96,10 +96,13 @@ Open `http://<server>:4000/register` and sign up with an email address and a pas
 setup no email is sent; the verification message waits at `http://<server>:4000/dev/mailbox`. The link in it
 starts with `http://localhost:4000`; from another machine, put your server's address in its place.
 
-You do not have to verify the email to play. Only the website asks for it; the game login (STS), the realm
-server and the world server never look at it, so an account that has not been verified can log in with the client
-and make characters. If you run a release without working mail delivery, people can play all the same; to mark an
-account verified by hand, run `UPDATE accounts SET email_verified_at = now() WHERE email = '...';` in `psql`.
+Verify the email before you sign in. An account whose email is not verified cannot sign in on the website, and
+the game login refuses it with the client's message that the email address has not yet been verified. The sign-in
+page can send the verification email again. If you run a release without working mail delivery, mark accounts
+verified by hand: an administrator can press Mark Email Verified on the account's page under Admin, Users, or run
+`UPDATE accounts SET email_verified_at = now() WHERE email = '...';` in `psql`. Accounts made with
+`BezgelorDb.Accounts.create_account/2` (the bot kit's `tools/botkit/scripts/create_test_account.exs`, the tests)
+are verified when they are created.
 
 ## 6. Point the client at your server
 

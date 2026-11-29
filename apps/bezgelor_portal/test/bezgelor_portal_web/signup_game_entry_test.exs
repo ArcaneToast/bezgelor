@@ -9,7 +9,9 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
   2. the player clicks the link in the email: the token is read from the
      Swoosh test mailbox (delivery itself is the stubbed boundary) and the
      real `/verify/:token` route marks the email verified;
-  3. the player launches the client: a real STS login (SRP6 over TCP, RC4)
+  3. the player launches the client: before the email is verified, STS
+     refuses the login (error 3320, the client's "email address ... has not
+     yet been verified" text); after, a real STS login (SRP6 over TCP, RC4)
      with the email and password typed into the signup form issues a game
      token;
   4. the client hands that token to the realm listener (ClientHelloAuth over
@@ -103,11 +105,13 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
      email: email, sts_port: sts_port, realm_port: TcpListener.get_port(:signup_realm_listener)}
   end
 
-  # bez-bss: in development no mail is delivered (the link waits in /dev/mailbox), so
-  # what an account that never verified its email can do matters. Nothing past the
-  # website looks at `email_verified_at`: the portal login, STS and the realm all let
-  # it through. This pins that, so a gate added later is a decision and not an accident.
-  test "an account that never verified its email still logs into the game", ctx do
+  # Signing in needs a verified email (owner decision 2026-11-29, against mass account
+  # creation). Until the link in the verification email is clicked, the website refuses the
+  # password and the game login (STS) refuses the account at LoginStart with error 3320,
+  # which the client shows as "The email address associated with this NCSOFT account has
+  # not yet been verified...". No game token is issued. (Before, bez-bss pinned the
+  # opposite: nothing past the website looked at `email_verified_at`.)
+  test "an account that never verified its email cannot sign in, on the website or in the game", ctx do
     {:ok, view, _html} = live(build_conn(), ~p"/register")
 
     params = %{
@@ -127,38 +131,22 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
     account = Accounts.get_by_email(ctx.email)
     refute Accounts.email_verified?(account)
 
-    # The website accepts the password.
-    assert {:ok, _} = BezgelorPortal.Auth.authenticate(ctx.email, @password)
+    # The website refuses the right password with the not-verified answer.
+    assert {:error, :email_not_verified} = BezgelorPortal.Auth.authenticate(ctx.email, @password)
 
-    # STS issues a game token.
+    # STS refuses at LoginStart, before the password proof, and issues no game token.
     sts = StsClient.connect(ctx.sts_port)
-    {sts, 200, _key_data} = StsClient.srp_login(sts, ctx.email, @password)
-    {sts, 200, _finish} = StsClient.request(sts, "/Auth/LoginFinish", "<Request></Request>\n")
 
-    {sts, 200, token_reply} =
-      StsClient.request(sts, "/Auth/RequestGameToken", "<Request></Request>\n")
+    {sts, 403, body} =
+      StsClient.request(sts, "/Auth/LoginStart", "<Request>\n<LoginName>#{ctx.email}</LoginName>\n</Request>\n")
 
+    assert body =~ ~s(code="3320")
+    {sts, 401, _} = StsClient.request(sts, "/Auth/RequestGameToken", "<Request></Request>\n")
     StsClient.close(sts)
-    [_, guid] = Regex.run(~r/<Token>([0-9a-f-]{36})<\/Token>/, token_reply)
-    <<guid_bin::16-bytes, _::binary>> = guid |> String.split("-") |> guid_to_raw()
 
-    # The realm accepts the token and names the world.
-    {:ok, socket} = :gen_tcp.connect(~c"localhost", ctx.realm_port, [:binary, active: false])
-    assert :server_hello = recv_plain(socket)
-    auth = ClientPackets.client_hello_auth(email: ctx.email, game_token: guid_bin)
-
-    :ok =
-      :gen_tcp.send(
-        socket,
-        Framing.frame_packet(Opcode.to_integer(:client_hello_auth_realm), auth)
-      )
-
-    assert {:server_auth_accepted, _} = recv_encrypted(socket)
-    assert {:server_realm_messages, _} = recv_encrypted(socket)
-    assert {:server_realm_info, _} = recv_encrypted(socket)
-    :ok = :gen_tcp.close(socket)
-
-    refute Accounts.email_verified?(Accounts.get_by_email(ctx.email))
+    account = Accounts.get_by_email(ctx.email)
+    assert account.game_token == nil
+    refute Accounts.email_verified?(account)
   end
 
   test "an account created on the website gets into the game", ctx do
@@ -191,6 +179,15 @@ defmodule BezgelorPortalWeb.SignupGameEntryTest do
     refute Accounts.email_verified?(account)
     assert account.salt
     assert account.verifier
+
+    # Not verified yet: the game login is refused at LoginStart (3320) with no token.
+    sts = StsClient.connect(ctx.sts_port)
+
+    {sts, 403, refused} =
+      StsClient.request(sts, "/Auth/LoginStart", "<Request>\n<LoginName>#{ctx.email}</LoginName>\n</Request>\n")
+
+    assert refused =~ ~s(code="3320")
+    StsClient.close(sts)
 
     # -- 2. email verification (the link a real player clicks) ----------------
     # Boundary: delivery is stubbed (Swoosh local adapter); the token is read

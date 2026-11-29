@@ -16,6 +16,7 @@ defmodule BezgelorPortal.Auth do
         {:error, :invalid_credentials} -> # wrong email or password
         {:error, :account_banned} -> # permanently banned
         {:error, {:account_suspended, days}} -> # temporarily suspended
+        {:error, :email_not_verified} -> # right password, email not verified yet
       end
 
       # Get current user from session
@@ -30,8 +31,10 @@ defmodule BezgelorPortal.Auth do
   @doc """
   Authenticate a user by email and password.
 
-  Verifies the password against stored SRP6 credentials and checks
-  for any active suspensions or bans.
+  Verifies the password against stored SRP6 credentials, checks
+  for any active suspensions or bans, then that the email is verified.
+  The verification check comes after the password, so only someone who
+  knows the password learns that the address is not verified yet.
 
   ## Parameters
 
@@ -44,16 +47,20 @@ defmodule BezgelorPortal.Auth do
   - `{:error, :invalid_credentials}` if email not found or password wrong
   - `{:error, :account_banned}` if account is permanently banned
   - `{:error, {:account_suspended, days}}` if account is temporarily suspended
+  - `{:error, :email_not_verified}` if the password is right but the email
+    has not been verified yet (the link in the verification email)
   """
   @spec authenticate(String.t(), String.t()) ::
           {:ok, Account.t()}
           | {:error, :invalid_credentials}
           | {:error, :account_banned}
           | {:error, {:account_suspended, float()}}
+          | {:error, :email_not_verified}
   def authenticate(email, password) when is_binary(email) and is_binary(password) do
     with {:ok, account} <- find_account(email),
          :ok <- verify_password(account, password),
-         :ok <- check_suspension(account) do
+         :ok <- check_suspension(account),
+         :ok <- Accounts.check_email_verified(account) do
       {:ok, account}
     end
   end

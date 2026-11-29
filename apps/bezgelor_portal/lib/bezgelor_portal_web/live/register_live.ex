@@ -2,7 +2,9 @@ defmodule BezgelorPortalWeb.RegisterLive do
   @moduledoc """
   LiveView for new user registration.
 
-  Handles account creation with email verification.
+  Handles account creation with email verification: the new account cannot
+  sign in, on the website or in the game, until the link in the verification
+  email is clicked.
   """
   use BezgelorPortalWeb, :live_view
 
@@ -51,6 +53,11 @@ defmodule BezgelorPortalWeb.RegisterLive do
   def render(assigns) do
     ~H"""
     <h2 class="card-title text-2xl justify-center mb-6">Create Account</h2>
+
+    <p id="verify-notice" class="text-sm text-base-content/70 mb-4">
+      After you create the account we send a message to your email address. Click the link in it to verify
+      the address before you sign in, on this website or in the game.
+    </p>
 
     <.form for={@form} phx-change="validate" phx-submit="register" class="space-y-4">
       <.input
@@ -250,7 +257,11 @@ defmodule BezgelorPortalWeb.RegisterLive do
 
           {:noreply,
            socket
-           |> put_flash(:info, "Account created! Please check your email to verify your account.")
+           |> put_flash(
+             :info,
+             "Account created. We sent a message to your email address. " <>
+               "Click the link in it to verify your address, then sign in."
+           )
            |> push_navigate(to: ~p"/login")}
 
         {:error, %Ecto.Changeset{} = changeset} ->
