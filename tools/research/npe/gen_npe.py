@@ -65,7 +65,7 @@ LOCATIONS = {
                          position=[-173.1, -879.5, 263.1], basis=(
                              'The owner stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / '
                              'bez-rp7a) and says the player should warp in there. Owner-observed position, not a retail WorldLocation2, '
-                             'so it is a guess (the height is the owner's -879.5, the top of the landing pad; the terrain under it is -881.5 and landing there puts the character inside the pad, bez-shn8 retest). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
+                             'so it is a guess (the height is the owner\'s -879.5, the top of the landing pad; the terrain under it is -881.5 and landing there puts the character inside the pad, bez-shn8 retest). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
                              'the 200 m view range (179 m from the old landing), so Dorian is also placed (spawn e_dorian_arrival) 12 m '
                              'ahead of this spot. The cinematic keeps its own camera spot')),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',
@@ -159,15 +159,22 @@ EXILE_BEASTS = [(-100.1, 352.6), (-101.0, 327.0), (-106.9, 310.9), (-111.9, 365.
                 (-171.9, 314.1), (-172.3, 364.0), (-178.0, 331.3), (-84.2, 334.8)]
 
 
+# The terrain's height under each Dagun (BezgelorData.Terrain.height("NewPlayerExperience", x, z), measured
+# 2026-11-28): the anchor's flat -875.49 put them up to 5.1 m underground, where a player is attacked from below
+# the ground until they move (owner report, Dominion lane).
+DAGUN_GROUND = [-873.63, -873.1, -874.6, -873.22, -871.75, -874.35, -874.47, -876.74, -873.88, -873.64, -873.09, -873.33, -871.05, -871.11, -872.14, -870.39]
+
+
 def dominion_daguns():
     dx = D_BEAST_CENTER['position0'] - E_BEAST_CENTER['position0']
     dz = D_BEAST_CENTER['position2'] - E_BEAST_CENTER['position2']
     out = []
     for i, (x, z) in enumerate(EXILE_BEASTS):
         out.append(spawn('dagun_%02d' % (i + 1), 'Virtual Defense Dagun', 73465,
-                         [x + dx, D_BEAST_CENTER['position1'], z + dz], 'guess',
+                         [x + dx, DAGUN_GROUND[i], z + dz], 'guess',
                          'The Exile lane\'s Virtual Battle Beast %d (NF capture) translated by the offset between the two '
                          '"kill five" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312'
+                         '; height is the terrain\'s at that spot (the anchor\'s flat height put some of them up to 5 m underground)'
                          % (i + 1), faction='dominion', role='add'))
     return out
 
@@ -204,7 +211,7 @@ SPAWNS = (
         spawn('e_dorian_arrival', 'Dorian Walker', 73491, [-173.1, -881.5, 275.1], 'guess',
               '12 m ahead of the Exile arrival (owner-observed -173.1 -879.5 263.1), so the guide is in view and in reach on '
               'arrival: the retail Dorian of the lane (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past the 200 m '
-              'view range (bez-rp7a). Height is the terrain's there', faction='exile', group='always'),
+              'view range (bez-rp7a). Height is the terrain\'s there', faction='exile', group='always'),
         spawn('d_artemis_arrival', 'Artemis Zin', 74861, [30.22, -877.9, 239.54], 'guess',
               '12 m ahead of the Dominion lane start (25.59 -877.18 228.47), facing it, so the guide is in view and in reach on '
               'arrival: the retail Artemis of the lane (objective 21358 marker, 52904: 142.5 -849.5 544.8) is 338 m from it, past the '

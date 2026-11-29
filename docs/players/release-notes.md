@@ -17,6 +17,7 @@ server changes and its Field Kit changes are listed separately. The Field Kit's 
 - In the arkship docking bay at the end of the New Player Experience, the wall screens and the Northern Wilds and Everstar Grove destination screens now show their displays instead of staying blank.
 - A creature that starts a telegraphed attack now turns to face it and holds that facing until it fires, so the telegraph is drawn where the attack lands, such as the Sim-Turrets' line in the new player combat simulation.
 - A creature that dies while its telegraph is filling now clears the telegraph at once.
+- In the Dominion combat simulation of the New Player Experience, the Virtual Defense Dagun now stand on the ground. Before, some of them started up to five metres underground and attacked from below until they moved.
 
 ## 2026-11-11: AMPs that change your other abilities
 

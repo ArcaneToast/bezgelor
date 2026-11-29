@@ -73,14 +73,14 @@
    },
    "position": [
     68.89,
-    -875.49,
+    -873.63,
     308.4
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 1 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 1 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -91,14 +91,14 @@
    },
    "position": [
     67.99,
-    -875.49,
+    -873.1,
     282.8
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 2 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 2 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -109,14 +109,14 @@
    },
    "position": [
     62.09,
-    -875.49,
+    -874.6,
     266.7
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 3 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 3 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -127,14 +127,14 @@
    },
    "position": [
     57.09,
-    -875.49,
+    -873.22,
     321.0
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 4 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 4 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -145,14 +145,14 @@
    },
    "position": [
     43.09,
-    -875.49,
+    -871.75,
     325.1
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 5 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 5 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -163,14 +163,14 @@
    },
    "position": [
     38.09,
-    -875.49,
+    -874.35,
     312.1
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 6 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 6 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -181,14 +181,14 @@
    },
    "position": [
     33.59,
-    -875.49,
+    -874.47,
     296.3
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 7 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 7 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -199,14 +199,14 @@
    },
    "position": [
     28.69,
-    -875.49,
+    -876.74,
     252.1
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 8 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 8 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -217,14 +217,14 @@
    },
    "position": [
     22.29,
-    -875.49,
+    -873.88,
     314.6
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 9 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 9 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -235,14 +235,14 @@
    },
    "position": [
     10.89,
-    -875.49,
+    -873.64,
     264.7
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 10 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 10 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -253,14 +253,14 @@
    },
    "position": [
     9.39,
-    -875.49,
+    -873.09,
     304.8
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 11 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 11 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -271,14 +271,14 @@
    },
    "position": [
     3.89,
-    -875.49,
+    -873.33,
     280.5
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 12 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 12 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -289,14 +289,14 @@
    },
    "position": [
     -2.91,
-    -875.49,
+    -871.05,
     269.9
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 13 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 13 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -307,14 +307,14 @@
    },
    "position": [
     -3.31,
-    -875.49,
+    -871.11,
     319.8
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 14 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 14 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -325,14 +325,14 @@
    },
    "position": [
     -9.01,
-    -875.49,
+    -872.14,
     287.1
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 15 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 15 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {
@@ -343,14 +343,14 @@
    },
    "position": [
     84.79,
-    -875.49,
+    -870.39,
     290.6
    ],
    "yaw": 0.0,
    "role": "add",
    "faction": "dominion",
    "group": "always",
-   "basis": "The Exile lane's Virtual Battle Beast 16 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312",
+   "basis": "The Exile lane's Virtual Battle Beast 16 (NF capture) translated by the offset between the two \"kill five\" objective areas (WorldLocation2 51739 -> 52898); Face of the Enemy 10524 objective 21312; height is the terrain's at that spot (the anchor's flat height put some of them up to 5 m underground)",
    "provenance": "guess"
   },
   {

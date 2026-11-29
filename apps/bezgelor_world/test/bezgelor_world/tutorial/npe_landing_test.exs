@@ -215,6 +215,20 @@ defmodule BezgelorWorld.Tutorial.NpeLandingTest do
     assert landing.position == {25.59, -877.18, 228.47}
   end
 
+  test "the Dominion lane's beasts stand on the terrain, none below it", %{spec: spec} do
+    # The anchor's flat height put some of the 16 Dagun up to 5 m underground: a player was attacked from
+    # below the ground until the creature moved and took the terrain's height (owner report, Dominion lane).
+    daguns = for s <- spec.spawns, s.creature_id == 73_465, s.faction in ["dominion", "both"], do: s
+    assert length(daguns) == 16
+
+    for %{position: {x, y, z}} = s <- daguns do
+      case BezgelorData.Terrain.height("NewPlayerExperience", x, z) do
+        nil -> :ok
+        ground -> assert_in_delta y, ground, 0.5, "#{inspect(s.id)} stands #{Float.round(y - ground, 2)} m off the ground"
+      end
+    end
+  end
+
   test "a death in the combat lane wakes at the faction's lane arrival, not the cryo start", %{
     spec: spec,
     doc: doc
