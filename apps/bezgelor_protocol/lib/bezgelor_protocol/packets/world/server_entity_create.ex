@@ -1214,7 +1214,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
               {@stat_health, @stat_type_integer, health},
               {@stat_level, @stat_type_integer, level},
               {@stat_sheathed, @stat_type_integer, 0}
-            ]
+            ] ++
+              case named_stand_state(creature_id) do
+                nil -> []
+                state -> [{@stat_stand_state, @stat_type_data, state}]
+              end
         end,
         spawn_def[:stat_overrides]
       )
@@ -1282,6 +1286,35 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
       if spawn_def[:faction2] && spawn_def[:faction2] > 0, do: spawn_def[:faction2], else: faction
 
     {faction, faction2}
+  end
+
+  # StandState values of the animated-prop states (NexusForever StandState; the client picks
+  # AP_State0_Idle 1118, AP_State1_Idle 1120, AP_State2_Idle 1122 and AP_State3_Idle 6670 for
+  # them, WildStar64.exe 0x14046e720 cases 3, 4, 5 and 0xb).
+  @prop_stand_states %{"0" => 3, "1" => 4, "2" => 5, "3" => 11}
+
+  @doc """
+  The StandState a creature is created in when its Creature2 description names one
+  ("NPEU - Screen - Flavor - State3 - KLW", "Active Prop (State0)"), else nil.
+
+  An animated prop's model shows one look per state: the New Player Experience's
+  destination screens (PRP_DestinationScreen_*.m3) have Default_Stand and AP_State0-3_Idle,
+  each on its own stretch of the model's timeline. A unit created with no StandState
+  stat is in Stand (0), which the client plays as Default_Stand: the blank screen. Eight
+  Creature2 rows name a state this way (the docking bays' screens and monitors among them);
+  "Dead-State 2" (20725) is a corpse pose, not a prop state, and is not read.
+  """
+  @spec named_stand_state(non_neg_integer()) :: non_neg_integer() | nil
+  def named_stand_state(creature_id) do
+    with {:ok, %{description: description}} when is_binary(description) <- BezgelorData.get_creature(creature_id),
+         [_, n] <- Regex.run(~r/\bState(\d)\b/, description) do
+      Map.get(@prop_stand_states, n)
+    else
+      _ -> nil
+    end
+  rescue
+    # (the creature table not loaded)
+    ArgumentError -> nil
   end
 
   # NexusForever NonPlayerEntity sets HasInteractionPrereq for vendors.
