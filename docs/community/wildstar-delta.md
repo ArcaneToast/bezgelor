@@ -13,7 +13,7 @@ Of the **22,749** pieces of generated data on this page, **984** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,892 | 52.3% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,873 | 43.4% |
 
-Besides the data, 1,781 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 511 of them are guesses or still to be tuned.
+Besides the data, 1,782 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 512 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -103,7 +103,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 193 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 161 | 198 | 288 | 44.5% | 26 / 161 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 972 | 143 | 12.7% | 23 / 114 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 972 | 143 | 12.7% | 24 / 115 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 243 | 3 | 2,585 | 91.3% | 22 / 184 |
@@ -111,7 +111,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 0 | 0.0% | 306 / 628 |
-| **All** | 984 | 11,892 | 9,873 | 43.4% | 511 / 1,781 |
+| **All** | 984 | 11,892 | 9,873 | 43.4% | 512 / 1,782 |
 
 ## Combat and classes
 
@@ -834,13 +834,13 @@ The guesses, from `taxi_vehicles.json`:
 
 ### Open world and spawns: chosen in code
 
-114 entries in the [designed-values register](../design/designed-values.md): 23 guess or to tune, 73 designed with a stated basis, 7 deviations from NexusForever, 11 taken from the client.
+115 entries in the [designed-values register](../design/designed-values.md): 24 guess or to tune, 73 designed with a stated basis, 7 deviations from NexusForever, 11 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Designed spawns (#102) | 32 | 6 | 24 | 0 | 2 |
 | Mounts | 6 | 0 | 4 | 2 | 0 |
-| Public events | 40 | 9 | 24 | 4 | 3 |
+| Public events | 41 | 10 | 24 | 4 | 3 |
 | Travel and taxis | 21 | 3 | 14 | 1 | 3 |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 15 | 5 | 7 | 0 | 3 |
 
@@ -856,6 +856,7 @@ The guesses and the values still to tune:
 | Designed spawns (#102) | A captured unit no player can reach is moved where it can be used | designed (a guess at where the deck put them) |
 | Designed spawns (#102) | The same move for the ship controls of Camp Icefury | designed (a guess at where the ship put them) |
 | Public events | Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusk... | guess |
+| Public events | The Last Resistance (142): the Contractors stand on a 8 m ring and the Mercs on a 12 m ring, both centred 7.4 m east and 4.8 m south of the event anchor; the... | guess (placement; tested only against captured creature positions, not in a client) |
 | Public events | A Rockgnasher Canimid kill counts 5 towards Pikefall's 60 (50 drills or kills) | guess |
 | Public events | Pikefall Expedition's (49) area is a 75 m circle round the kill objectives' WorldLocation2 16309 (radius 72.5), 126 m south of the event's own WorldLocation2... | guess |
 | Public events | The generated open-world definitions (public_event_open_world.json): proximity start 100 units or more round the anchor, 5 minutes between runs, the steps in... | guess |
