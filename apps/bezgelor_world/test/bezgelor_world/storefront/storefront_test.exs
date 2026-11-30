@@ -187,16 +187,14 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
       assert length(AccountItems.list(ctx.account_id)) == 1
     end
 
-    test "a quantity above the limit is refused with the quantity in the log", %{ctx: ctx, offer: offer} do
-      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 1_000, "gm")
-
-      log =
-        ExUnit.CaptureLog.capture_log(fn ->
-          {packets, _} = Shop.purchase(ctx, request(offer, %{quantity: 11}))
-          assert %{success: false} = result(packets)
-        end)
-
-      assert log =~ "refused: generic (quantity 11 is not 1..10;"
+    test "an unrelated quantity on a single item (76, as the client sent for Title: Smart Shopper) buys one", %{
+      ctx: ctx,
+      offer: offer
+    } do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{quantity: 76}))
+      assert %{success: true} = result(packets)
+      assert length(AccountItems.list(ctx.account_id)) == 1
     end
 
     test "Title: Smart Shopper costs 1 Omnibit or 1 coin and is bought for the account (Learning to Shop)", %{ctx: ctx} do

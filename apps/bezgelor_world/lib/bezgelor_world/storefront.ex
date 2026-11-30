@@ -337,12 +337,10 @@ defmodule BezgelorWorld.Storefront do
 
   defp quantity(%{quantity: q}) when q in 1..@max_quantity, do: {:ok, q}
 
-  # The client's purchase body carries a quantity for every offer; 0 means "not applicable" for the
-  # single items (a title), which are bought once (bez-y95j: Title: Smart Shopper was refused).
-  defp quantity(%{quantity: 0}), do: {:ok, 1}
-
-  defp quantity(request),
-    do: {:error, {:generic, "quantity #{inspect(Map.get(request, :quantity))} is not 1..#{@max_quantity}"}}
+  # The client's purchase body carries a quantity for every offer, but only a stack offer means it: for a
+  # single item (a title) it sends 0 or an unrelated number (76 for Title: Smart Shopper, vm1 2026-11-30,
+  # bez-y95j), and such an offer is bought once.
+  defp quantity(_request), do: {:ok, 1}
 
   # The client may pay in either of an offer's currencies; its price must be the current one
   # (for one item, or the total for the quantity).
