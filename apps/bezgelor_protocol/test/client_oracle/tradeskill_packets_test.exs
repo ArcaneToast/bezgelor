@@ -279,6 +279,27 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))
     end
 
+    test "ServerItemAdd of rune gear: the client reads the circuit-present marker (top byte of RandomCircuitData)" do
+      alias BezgelorProtocol.Packets.World.ServerItemAdd
+
+      # Rune Rundown shoulders (Item2 family 1): without the marker the client clears the slot types
+      # of an armour item and "add slot" crashes (bez-x8q7); see network_item_rune_circuit_test.exs.
+      stored = %{id: 93, item_id: 84_804, container_type: :bag, slot: 1, quantity: 1, charges: 0, durability: 100}
+      packet = ServerItemAdd.from_db(stored)
+      assert packet.random_circuit_data == Bitwise.bsl(1, 56)
+
+      payload = ClientOracle.encode(ServerItemAdd, packet)
+      assert {:ok, %{struct: struct}} = ClientOracle.unpack(:server_item_add, payload)
+
+      # The client's message struct: RandomCircuitData at +0x28 (8 bytes), RandomGlyphData at +0x30.
+      <<_::binary-size(0x28), circuit::little-unsigned-64, glyph::little-unsigned-32, _::binary>> =
+        Base.decode16!(struct, case: :lower)
+
+      assert circuit == Bitwise.bsl(1, 56)
+      assert glyph == Bitwise.bsl(6, 7)
+      assert :ok = ClientOracle.accepts?(:server_item_add, payload)
+    end
+
     test "supply satchel: ClientItemMoveToSupplySatchel (0x012A), ClientItemMoveFromSupplySatchel (0x0184)" do
       assert {:ok, %{item_guid: 99, amount: 20}} =
                ClientTradeskills.read(:client_item_move_to_supply_satchel, bin([{99, 64}, {20, 32}]))

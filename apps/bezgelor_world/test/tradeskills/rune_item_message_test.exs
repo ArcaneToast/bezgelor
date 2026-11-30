@@ -32,6 +32,7 @@ defmodule BezgelorWorld.RuneItemMessageTest do
     :guid,
     :item_id,
     :random_glyph_data,
+    :random_circuit_data,
     :glyphs,
     :charges,
     :durability,
@@ -51,6 +52,7 @@ defmodule BezgelorWorld.RuneItemMessageTest do
 
       # The rune fields are not empty: the item has slot types and one glyph entry per slot.
       assert add.random_glyph_data != 0 and add.glyphs != []
+      assert Bitwise.bsr(add.random_circuit_data, 56) >= 1
     end
   end
 

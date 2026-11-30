@@ -176,7 +176,33 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     }
     |> Map.merge(circuit_fields(Map.get(item, :circuit)))
     |> Map.merge(rune_fields(item))
+    |> mark_circuit_present()
   end
+
+  # The client keeps an item's rune slots only if the item's circuit data counts as present: the top
+  # byte (bits 56-63) of RandomCircuitData is at least 1. It starts at 0 for armour and weapons
+  # (Item2 family 1 and 2) that carry no circuit, and then the client clears the item's slot types
+  # when it merges the item, so the rune window lists no runes and "add slot" reads a null pointer
+  # and crashes (bez-x8q7, bez-78a2; docs/research/2026-11-30-rune-crash-circuit-count.md). Any other
+  # family counts as present from the start. The other seven bytes (the circuit's properties) are
+  # left as they are, so a plain item still has none.
+  @circuit_present Bitwise.bsl(1, 56)
+
+  @doc false
+  @spec mark_circuit_present(map()) :: map()
+  def mark_circuit_present(%{random_glyph_data: glyphs, item_id: item_id} = item)
+      when is_integer(glyphs) and glyphs != 0 do
+    case BezgelorData.Store.get(:items, item_id) do
+      {:ok, %{family_id: family}} when family in [1, 2] ->
+        data = Map.get(item, :random_circuit_data, 0)
+        Map.put(item, :random_circuit_data, Bitwise.bor(data, @circuit_present))
+
+      _ ->
+        item
+    end
+  end
+
+  def mark_circuit_present(item), do: item
 
   @doc """
   The item message fields of an item's rune slots (`BezgelorData.Runes`):
