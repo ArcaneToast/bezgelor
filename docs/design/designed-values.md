@@ -3000,6 +3000,16 @@ and why.
   missing. Where: `apps/bezgelor_data/priv/data/designed_spawn_moves.json` (hand-written: the captured spawn by
   creature and position within 5 cm, where it goes, the basis), `DesignedSpawns.apply_moves/2`, applied in
   `Zone.Creatures.world_spawn_defs/1`. Status: designed (a guess at where the deck put them).
+- **The same move for the ship controls of Camp Icefury** (2026-11-30, production report 22, bez-ujtb). In "More
+  Important Than Revenge" (quest 3963, objective 5201, Northern Wilds 426) the two ship controls (Creature2 27196)
+  were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
+  saw. One of them now stands on the ground at the height the reporting player stood, 1.6 m away (y -700.2; the
+  client terrain says -700.25). The other is left where it was: nothing but the terrain says where the ground is
+  there, and the objective needs only one ship. The ships, and the fence door that should lower (16799), are still
+  missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
+  terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
+  not the unit's own position) agree within 1.5 m; a unit less than 4.5 m above the ground stays, since the
+  client's 5 m reach still gets to it. Status: designed (a guess at where the ship put them).
 
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 
