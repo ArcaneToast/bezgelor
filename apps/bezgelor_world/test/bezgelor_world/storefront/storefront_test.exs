@@ -313,6 +313,7 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
     ids = MapSet.new(categories, & &1.category_id)
 
     assert Enum.map(top, & &1.name) == [
+             "Beginner Basics",
              "Mounts",
              "Pets",
              "Style",

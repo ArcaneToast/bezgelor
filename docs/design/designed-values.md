@@ -6564,6 +6564,16 @@ rules**; everything below is ours.
   Costume Kits 42, Titles 43, Disguises 44, Housing 50-53, Account 60-62, Fun and
   Utility 70); an offer's kind comes from its Item2 type id. Where:
   `Storefront.Catalog` (`@categories`, `@type_kinds`). Status: designed.
+- **Beginner Basics (category 80, the first tab) holds Title: Smart Shopper (AccountItem 875)
+  for 1 Omnibit and 1 premium coin.** Learning to Shop (10510, objective 21267) has the player
+  buy it "with your OmniBit from the Beginner Basics section of the In-Game Store"; priced as any
+  title it cost 800 Omnibits (production report 6, bez-y95j). The only Omnibit quest reward in
+  the client data is 1 Omnibit from A Claim to Stake (10525 Exile, 10526 Dominion, level 2), so a
+  character reaches Learning to Shop with exactly 1. Only that offer is in the category: no quest
+  names another. Its premium price of 1 also makes it the Featured Items title (the cheapest).
+  Where: `Storefront.Pricing.beginner_basics/0`, `Storefront.Catalog` (`@beginner_basics`).
+  Status: derived (the 1 Omnibit price and the category name, from the quest text and rewards);
+  designed (category id 80, the premium price of 1).
 - **Featured Items (category 76, the client's home page): one cheapest active offer of each
   of ten kinds** (mount, pet, dye bag, costume kit, toy, title, mount flair, boost, costume
   piece, dye, in that page order; the lowest premium price, then the lowest id), plus on the
