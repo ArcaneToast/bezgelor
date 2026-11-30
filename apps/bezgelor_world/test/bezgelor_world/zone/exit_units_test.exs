@@ -8,6 +8,8 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
   use BezgelorWorld.ScriptCase, async: false
   @moduletag :no_client_data
 
+  import ExUnit.CaptureLog
+
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.Instance
 
@@ -71,5 +73,28 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
     # zone 1569, was 158 m away in another zone).
     assert location.world_zone == 1558
     assert location.position == {883.349, -908.834, -3116.26}
+  end
+
+  test "using a unit is logged with the unit and its creature (nothing else says a click arrived)",
+       %{id: id} do
+    MemoryStore.save_quest(id, %{id: 6844, state: 1, flags: 2, objectives: [0], reset: nil})
+    zone = start_zone(world_id: 990, instance_id: 800_000 + System.unique_integer([:positive]))
+    at = {652.0, -957.6, -3287.0}
+    guid = enter(zone, connection(), id: id, position: at, character: [level: 4], health: 10_000)
+    collect_packets(200)
+    portal = unit(zone, 32269, at)
+
+    previous = Logger.level()
+    Logger.configure(level: :info)
+    on_exit(fn -> Logger.configure(level: previous) end)
+
+    log =
+      capture_log(fn ->
+        press(zone, guid, portal)
+        # The activation completes with the cast: the move is what says it did.
+        assert_receive {:teleport_to, _}, 6_000
+      end)
+
+    assert log =~ "[Activate] player #{guid} used unit #{portal} (creature 32269)"
   end
 end
