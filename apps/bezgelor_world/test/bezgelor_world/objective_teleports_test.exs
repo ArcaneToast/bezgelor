@@ -1,0 +1,77 @@
+defmodule BezgelorWorld.ObjectiveTeleportsTest do
+  @moduledoc """
+  Quest steps that move the player where nothing in the client data does
+  (`BezgelorWorld.ObjectiveTeleports`, bez-8ta3), from production reports:
+  17 (Enter the Station, bez-6d35), 7 and 9 (Last Resistance, bez-in1x), 16 (The Path to
+  Celestion, bez-pcj2).
+  """
+  use ExUnit.Case, async: true
+
+  alias BezgelorWorld.ObjectiveTeleports
+
+  defp log(quests),
+    do: %{
+      quests:
+        Map.new(quests, fn {id, objectives} -> {id, %{state: 1, objectives: objectives}} end)
+    }
+
+  defp dist({ax, ay, az}, {bx, by, bz}),
+    do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
+
+  test "completing 'Use the Teleporter' (9206) of Enter the Station moves the player into the Elder Vault (zone 2599)" do
+    assert [entry] =
+             ObjectiveTeleports.completed(log([{5868, [1, 0, 0]}]), log([{5868, [1, 1, 0]}]))
+
+    assert entry.objective == 9206
+    assert entry.to.world_id == 1387
+    assert entry.to.world_zone == 2599
+    assert entry.to.position == {-2712.117, -1322.585, -5896.122}
+    # The zone is not part of the teleport (the client's ClientZoneChange credits EnterZone).
+    refute Map.has_key?(entry.to, :zone_id)
+
+    # The quest's receiver (WorldLocation2 19370) is in view of the arrival (the 200 m view range).
+    {:ok, receiver} = BezgelorData.Store.get_world_location(19370)
+
+    assert dist(entry.to.position, {receiver.position0, receiver.position1, receiver.position2}) <
+             200.0
+  end
+
+  test "an objective moves the player once: not again while it stays complete, not for other progress" do
+    done = log([{5868, [1, 1, 0]}])
+    assert ObjectiveTeleports.completed(done, log([{5868, [1, 1, 1]}])) == []
+    assert ObjectiveTeleports.completed(log([{5868, [0, 0, 0]}]), log([{5868, [1, 0, 0]}])) == []
+    assert ObjectiveTeleports.completed(nil, nil) == []
+  end
+
+  test "Lost in the Fog's teleporter (9255) comes out at the surface pad of Star-Comm Station" do
+    assert [entry] = ObjectiveTeleports.completed(log([{5865, [0, 0]}]), log([{5865, [1, 0]}]))
+    assert entry.to.world_id == 1387
+    assert entry.to.world_zone == 1306
+    assert_in_delta elem(entry.to.position, 1), -1027.1, 0.1
+  end
+
+  test "launching the transport ship (8366) of Last Resistance takes the player to Deradune" do
+    assert [entry] =
+             ObjectiveTeleports.completed(log([{5594, [1, 1, 0]}]), log([{5594, [1, 1, 1]}]))
+
+    assert entry.to.world_id == 22
+    assert entry.to.world_zone == 484
+  end
+
+  test "the Portal to Celestion moves a player on The Path to Celestion into Greenbough Glen, and nobody else" do
+    entry = ObjectiveTeleports.exit_unit(32269, log([{6844, [0]}]))
+    assert entry.to.world_id == 51
+    # Glenview's Bulwark (1569) lies in Greenbough Glen (1558), the zone objective 12559 asks for.
+    assert entry.to.world_zone == 1569
+    assert ObjectiveTeleports.exit_unit(32269, log([])) == nil
+    assert ObjectiveTeleports.exit_unit(32269, nil) == nil
+    assert ObjectiveTeleports.exit_unit(12_345, log([{6844, [0]}])) == nil
+  end
+
+  test "every entry of the table has a destination" do
+    table = ObjectiveTeleports.all()
+    entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
+    assert length(entries) == 4
+    for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
+  end
+end

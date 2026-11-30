@@ -2970,7 +2970,6 @@ and why.
   designed_destination_texts.json` (one entry per destination: `id`, `creature_id`, `faction`,
   `destination`, `text`, `sources`); edit `text` there, plain text with no markup, and restart the
   world server. Status: designed, owner review pending.
-
 - **A captured unit no player can reach is moved where it can be used** (2026-11-29, production reports 7 and 9,
   bez-in1x). The Ship Controls of "Last Resistance" (Creature2 39962, quest 5594, objective 8366 "Launch the
   Transport Ship", Crimson Isle 870) were captured 6 m above the Megatech Station dock, on the deck of a transport
@@ -3511,6 +3510,23 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   once per journey. Where: `test/support/day_one/knowledge.ex` `door/4`. Status: designed (test tooling).
 - **No pad for the Bio-Mech Complex (quest 6878).** The data has no teleporter there: the complex is entered by
   a "Strange Panel" and a lift the data does not describe. Status: open question.
+- **Objective teleports: quest steps that move the player where nothing in the client data does** (2026-11-29,
+  production reports 7, 9, 16 and 17; bez-8ta3). A "Use the Teleporter" step whose pad has no partner in
+  `eldan_teleporters.json`, Ship Controls that launch a ship, a portal whose activate spell is Activate only: the
+  retail server moved the player, and nothing in the client data says so. One table, keyed by an objective (the
+  move happens when it completes for the player, whatever completed it) or by an exit unit (when the unit's
+  activation succeeds, only while the entry's quest is in the log); each entry gives a WorldLocation2 or an
+  explicit world, zone, position and yaw, and says how it was derived. The destination's zone is not part of the
+  teleport, so the client's zone report credits EnterZone objectives on arrival. The first entries:
+  "Enter the Station" 5868 / 9206 to the Elder Vault hub pad's arrival (the one the Surfskitter Cave door uses,
+  zone 2599), "Lost in the Fog" 5865 / 9255 to the surface pad at Star-Comm Station (QuestDirection 12's outside
+  entry, WorldLocation2 19317), "Last Resistance" 5594 / 8366 to Deradune (the client's "Teleport to Deradune from
+  Skymap", Spell4 39106, WorldLocation2 20092), and the Portal to Celestion (Creature2 32269, quest 6844) to the
+  quest's receiver location 23560 in Greenbough Glen. The move is immediate, with no departure effect. About 30
+  more such steps at levels 1-15 are bez-8ta3 (the generator and a coverage test). Where:
+  `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
+  `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
+  (destinations from client data), designed (that these steps move the player, and when).
 
 ## Groups
 

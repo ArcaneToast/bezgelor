@@ -1,0 +1,53 @@
+{
+ "_comment": "Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, 'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or by an exit unit (the move happens when the unit's activation succeeds, only while `quest` is in the log). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees). `derived` says how the destination was found; `provenance` is derived or designed. Hand-written for now; the generator and the world-wide coverage test are bez-8ta3.",
+ "teleports": [
+  {
+   "objective": 9206,
+   "quest": 5868,
+   "label": "Enter the Station: 'Use the Teleporter to follow Creature2 26025 into Star-Comm Station' (Levian Bay surface pad 47103 at marker 19318)",
+   "to": {
+    "world_id": 1387,
+    "zone_id": 2599,
+    "position": [
+     -2712.117,
+     -1322.585,
+     -5896.122
+    ],
+    "yaw": 0.0
+   },
+   "provenance": "derived",
+   "derived": "the Elder Vault hub pad's arrival, the one the Surfskitter Cave door uses (eldan_teleporters.json wl19336-wl20473:in, the map marker 20473 of the pad inside); the quest's receiver (WorldLocation2 19370) stands 54 m from it, in view. Production report 17, bez-6d35."
+  },
+  {
+   "objective": 9255,
+   "quest": 5865,
+   "label": "Lost in the Fog: 'Use the Eldan Teleporter to access the cave to the surface' (pad 26007 at marker 20585)",
+   "to": {
+    "world_location": 19317
+   },
+   "provenance": "derived",
+   "derived": "QuestDirection 12 (the objective's direction): inside the vault it points at the pad (20585), outside at WorldLocation2 19317, the surface pad at Star-Comm Station; that surface end is the arrival. bez-6d35."
+  },
+  {
+   "objective": 8366,
+   "quest": 5594,
+   "label": "Last Resistance: 'Launch the Transport Ship' (Ship Controls 39962, 'Exit to Deradune')",
+   "to": {
+    "world_location": 20092
+   },
+   "provenance": "derived",
+   "derived": "the Deradune arrival of the client's own 'Teleport to Deradune from Skymap' spell (Spell4 39106, its Teleport effect's WorldLocation2 20092, Bloodfire Village); the controls' name says the ship goes to Deradune. Production reports 7 and 9, bez-in1x."
+  },
+  {
+   "creature": 32269,
+   "quest": 6844,
+   "objective": 12559,
+   "label": "The Path to Celestion: the Portal to Celestion in Everstar Grove (its activation, Spell4 33983, is Activate only)",
+   "to": {
+    "world_location": 23560
+   },
+   "provenance": "derived",
+   "derived": "the quest's receiver location (WorldLocation2IdReceiver 23560, Glenview's Bulwark, zone 1569), inside Greenbough Glen (1558), the zone objective 12559 asks the player to enter, so arriving credits it. Production report 16, bez-pcj2."
+  }
+ ]
+}

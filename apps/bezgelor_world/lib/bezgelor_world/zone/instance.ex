@@ -56,7 +56,7 @@ defmodule BezgelorWorld.Zone.Instance do
     ServerUnitEnteredCombat
   }
 
-  alias BezgelorWorld.{KillExperience, Progress, VehicleRoutes, WorldManager}
+  alias BezgelorWorld.{KillExperience, ObjectiveTeleports, Progress, VehicleRoutes, WorldManager}
   alias BezgelorWorld.Zone.Loot
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
@@ -5042,6 +5042,7 @@ defmodule BezgelorWorld.Zone.Instance do
       end)
 
       state = ScriptHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
+      state = objective_teleports(state, guid, old_quests, info[:quests])
       state = PathHooks.quests_changed(state, guid, old_quests, info[:quests], &script_effect/2)
       state = QuestFoes.quests_changed(state, guid, old_quests, info[:quests])
       state = refresh_hidden(state, guid)
@@ -5266,6 +5267,49 @@ defmodule BezgelorWorld.Zone.Instance do
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
     |> portal_activated(guid, unit_id)
+    |> exit_unit_activated(guid, unit_id)
+  end
+
+  # A quest step that moves the player where nothing in the client data does
+  # (BezgelorWorld.ObjectiveTeleports, bez-8ta3): its objective completed.
+  defp objective_teleports(state, _guid, same, same), do: state
+
+  defp objective_teleports(state, guid, old_log, new_log) do
+    old_log
+    |> ObjectiveTeleports.completed(new_log)
+    |> Enum.reduce(state, &carry_to(&2, guid, &1))
+  end
+
+  # An exit unit (the Portal to Celestion) used while its quest is in the log.
+  defp exit_unit_activated(state, guid, unit_id) do
+    with %{} = info <- state.player_info[guid],
+         creature when not is_nil(creature) <- Creatures.get(state.zone_creatures, unit_id, now()),
+         creature_id when is_integer(creature_id) <- creature_id_of(creature),
+         %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, info[:quests]) do
+      carry_to(state, guid, entry)
+    else
+      _ -> state
+    end
+  end
+
+  defp carry_to(state, guid, entry) do
+    case state.player_info[guid] do
+      %{connection: connection} = info when is_pid(connection) ->
+        name = Map.get(info[:character] || %{}, :name) || guid
+
+        key =
+          if entry.creature, do: "unit #{entry.creature}", else: "objective #{entry.objective}"
+
+        Logger.info(
+          "[Teleport] #{name}: #{key} of quest #{entry.quest} moves them to world #{entry.to.world_id} (#{entry.label})"
+        )
+
+        send(connection, {:teleport_to, Map.put(entry.to, :source, :objective)})
+        state
+
+      _ ->
+        state
+    end
   end
 
   # A clickable instance portal (InstancePortal type 1 or 3) the player used, with its activate
