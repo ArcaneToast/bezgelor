@@ -4401,6 +4401,22 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # An Eldan Teleporter's effect on the player it carries (Zone.TeleporterHooks), cast as a
   # speed pad's boost is.
+  # The level-up animation, effect and sound (bez-mfde): Spell4Base 53378 "Animation, PFX and Sounds
+  # displayed at level up", tiers 1-49, at tier `level - 1` (77398 at level 2, 77455 at 50). The tier
+  # rule is NexusForever's ClientReplayLevelHandler (the client's GameLib.ReplayLevelUp asks the
+  # server to play a level's effect again); that the server casts it on the level up itself is our
+  # reading, as no other code path in the client data shows the effect (designed-values.md).
+  @level_up_visual_base 53_378
+
+  defp level_up_visual(state, guid, level) when is_integer(level) and level > 1 do
+    case BezgelorData.Abilities.tier_spell4(@level_up_visual_base, level - 1) do
+      nil -> state
+      spell4_id -> cast_for(state, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}, now())
+    end
+  end
+
+  defp level_up_visual(state, _guid, _level), do: state
+
   defp teleporter_cast(state, guid, spell4_id) do
     Logger.debug("[Teleporter] #{guid}: effect spell #{spell4_id}")
     cast_for(state, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}, now())
@@ -5102,6 +5118,8 @@ defmodule BezgelorWorld.Zone.Instance do
         %ServerEntityHealthUpdate{unit_id: guid, health: entity.health},
         guid
       )
+
+      state = level_up_visual(state, guid, character.level)
 
       SocialHooks.level_changed(character)
       SpecHooks.leveled_up(state, guid, old_level)

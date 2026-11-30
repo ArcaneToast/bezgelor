@@ -1363,6 +1363,17 @@ docs/research/2026-10-14-death-and-flavour.md.
   1710 = level 3); NF's would round any other value up. Where:
   `bezgelor_protocol/handler/character_create_handler.ex` `starting_progress/1`.
   Status: NF deviation (found by the day-one run).
+- **A level up casts the level-up effect on the player: Spell4Base 53378 ("Animation, PFX and
+  Sounds displayed at level up", tiers 1-49) at tier new level - 1**, so 77398 at level 2 and
+  77455 at 50. Each tier is one FullScreenEffect (95) of 5 s, a client look only. The tier rule is
+  NexusForever's: its ClientReplayLevelHandler casts 53378 at tier level - 1 when the client's
+  `GameLib.ReplayLevelUp` asks to see a level's effect again. NexusForever casts nothing on the
+  level up itself (XpManager.GrantLevel), so casting it there is our reading; the older single-tier
+  1219 and 53234 (NexusForever's path level-up spell) and 61029 ("30-50") are not used. Spell 410
+  ("Full restore granted at level up") is not cast: nothing shows retail used it, and health keeps
+  its fraction of the new maximum. Why: production report 13 (bez-mfde), no animation or sound on
+  level up. Where: `Zone.Instance` `level_up_visual/3`. Status: derived (spell and tier, from
+  NexusForever and the spell names); designed (cast on the level up).
 ## Loot
 
 Tables are generated from the client tables (`tools/loot/generate_loot_tables.py`
