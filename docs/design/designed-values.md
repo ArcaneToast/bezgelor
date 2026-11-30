@@ -5497,9 +5497,34 @@ salvaged (Salvage and SalvageException) and the crit chance
 - **Salvaging a stack takes one item; materials go to the satchel while it
   has room, the rest to the bags, and a full bag cancels the whole order.**
   Where: `Crafting.Salvage.salvage/3`. Status: designed.
-- **The client's salvage message is unidentified** (the Salvage button and
-  "salvage all" are native confirm-button actions); salvage is run by
-  `!tradeskill salvage <itemId>` until it is found. Status: open.
+- **The Salvage button and a loot bag's right-click are read as
+  ClientItemUseLootBag (0x015E: ItemLocation, then a 64-bit field taken as the
+  item guid).** The name is the message table's; the NexusForeverBots review
+  reads it as the Salvage button; the item is taken from the location, or by
+  the guid when that slot is empty. `!tradeskill salvage <itemId>` still works.
+  Where: `Crafting.Salvage.use_item/2`, `Handler.TradeskillHandler`. Status:
+  derived; client check (what the button sends for ordinary gear, and what the
+  64-bit field holds).
+
+### Loot bags
+
+No client table says what a loot bag (Item2Type 449) holds. Only the bags
+below have contents; any other keeps the ordinary salvage.
+
+- **Protostar's Revolutionary Rucksack 1-10 (80875-80884) each give the next
+  rucksack and 25 x the bag's required level squared copper** (225 copper at
+  level 3, 6 gold 25 silver at level 50: twenty kills of the bag's level at
+  the 1.25 x level^2 kill credits); the tenth gives credits only. A bag above
+  the character's level stays shut. Every new character gets the first
+  (CharacterCreation), so this is the first loot bag players open (production
+  report 3). Where: `Crafting.LootBags`. Status: designed guess; retail
+  contents unknown.
+- **The first rucksack also gives the two provisional mount licences**
+  (Velocirex 49854, Equivar 49979). Basis: the 2016 patch notes say the
+  rucksack gives provisional licences at level 3
+  (`docs/research/2026-10-28-patch-notes-archive-review.md`, T094); which
+  licences and how many is designed. Where: `Crafting.LootBags`. Status:
+  derived.
 
 ### Runecrafting (#115)
 

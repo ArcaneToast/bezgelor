@@ -250,6 +250,13 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
       assert {:error, _} = ClientTradeskills.read(:client_crafting_rune_install, bin([{77, 64}, {99, 32}]))
     end
 
+    test "ClientItemUseLootBag (0x015E): ItemLocation (location 9, bag index u32), then the item guid u64" do
+      assert {:ok, %{location: 1, bag_index: 12, item_guid: 4_401}} =
+               ClientTradeskills.read(:client_item_use_loot_bag, bin([{1, 9}, {12, 32}, {4_401, 64}]))
+
+      assert {:error, _} = ClientTradeskills.read(:client_item_use_loot_bag, bin([{1, 9}]))
+    end
+
     test "ServerItemAdd (0x0111) of engraved gear: slot types in RandomGlyphData, the runes in Glyphs" do
       alias BezgelorProtocol.Packets.World.ServerItemAdd
 

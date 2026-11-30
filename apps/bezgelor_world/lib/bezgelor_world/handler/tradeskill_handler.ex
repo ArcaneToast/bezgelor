@@ -27,6 +27,7 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   - crafting: `BezgelorWorld.Crafting` (auto-craft, start, additive,
     complete, abandon);
   - the supply satchel: `BezgelorWorld.SupplySatchel.Moves`;
+  - salvage and loot bags (ClientItemUseLootBag): `BezgelorWorld.Crafting.Salvage.use_item/2`;
   - talents (ClientTradeskillPickTalent / ResetTalents):
     `BezgelorWorld.Tradeskills.pick_talent/3`, `reset_talents/2`.
   """
@@ -35,6 +36,7 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
 
   alias BezgelorProtocol.Packets.World.ClientTradeskills
   alias BezgelorWorld.{Crafting, Housing, Runecrafting, Tradeskills}
+  alias BezgelorWorld.Crafting.Salvage
   alias BezgelorWorld.SupplySatchel.Moves
 
   require Logger
@@ -54,6 +56,7 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   message(RuneSlotReroll, :client_crafting_rune_slot_reroll)
   message(MoveToSatchel, :client_item_move_to_supply_satchel)
   message(MoveFromSatchel, :client_item_move_from_supply_satchel)
+  message(UseLootBag, :client_item_use_loot_bag)
 
   @doc "Every opcode this handler serves, with its module (for HandlerRegistration)."
   def registrations do
@@ -72,7 +75,8 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
       {:client_crafting_rune_slot_add, RuneSlotAdd},
       {:client_crafting_rune_slot_reroll, RuneSlotReroll},
       {:client_item_move_to_supply_satchel, MoveToSatchel},
-      {:client_item_move_from_supply_satchel, MoveFromSatchel}
+      {:client_item_move_from_supply_satchel, MoveFromSatchel},
+      {:client_item_use_loot_bag, UseLootBag}
     ]
   end
 
@@ -124,6 +128,13 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   def run(ctx, :client_crafting_rune_slot_reroll, message), do: ctx |> Runecrafting.reroll(message) |> rune_reply(ctx)
   def run(ctx, :client_item_move_to_supply_satchel, message), do: Moves.to_satchel(ctx.character, message)
   def run(ctx, :client_item_move_from_supply_satchel, message), do: Moves.from_satchel(ctx.character, message)
+
+  def run(ctx, :client_item_use_loot_bag, message) do
+    case Salvage.use_item(ctx.character, message) do
+      {:ok, packets, _yield} -> {:ok, packets}
+      {:error, _} = error -> error
+    end
+  end
 
   # A refused completion still ends the client's craft (its window waits for
   # ServerCraftingFinish): a fail with no item and no XP (designed).

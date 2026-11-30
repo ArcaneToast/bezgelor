@@ -166,6 +166,56 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert count(cid, 14_700) == 0
     end
 
+    # Production report 3: Protostar's Revolutionary Rucksack (a loot bag every new character gets)
+    # could not be opened. Opening it gives the next rucksack, credits and (the first) the two
+    # provisional mount licences, not materials (Crafting.LootBags, designed).
+    test "a Protostar rucksack opens into the next one, credits and the provisional licences", %{c: c, cid: cid} do
+      c3 = Map.put(c, :level, 3)
+      give(cid, 80_875)
+      gold = BezgelorDb.Inventory.get_currency(cid, :gold)
+
+      assert {:ok, packets, yield} = Salvage.salvage(c3, guid(cid, 80_875))
+      assert Enum.sort(yield) == [{49_854, 1}, {49_979, 1}, {80_876, 1}]
+      assert count(cid, 80_875) == 0
+      assert count(cid, 80_876) == 1 and count(cid, 49_854) == 1 and count(cid, 49_979) == 1
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == gold + 25 * 3 * 3
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerItemDelete{reason: :salvage}, &1))
+      assert Enum.any?(packets, &match?(%BezgelorProtocol.Packets.World.ServerCombatReward{}, &1))
+
+      for p <- packets do
+        {op, bin} = BezgelorWorld.Housing.encode(p)
+        assert is_atom(op) and is_binary(bin)
+      end
+
+      # the last one holds only credits
+      give(cid, 80_884)
+      assert {:ok, _, []} = Salvage.salvage(Map.put(c, :level, 50), guid(cid, 80_884))
+      assert BezgelorDb.Inventory.get_currency(cid, :gold) == gold + 25 * 9 + 25 * 50 * 50
+    end
+
+    test "a rucksack above the character's level stays shut", %{c: c, cid: cid} do
+      give(cid, 80_876)
+      assert {:error, :level_too_low} = Salvage.salvage(Map.put(c, :level, 4), guid(cid, 80_876))
+      assert count(cid, 80_876) == 1
+      assert count(cid, 80_877) == 0
+    end
+
+    test "ClientItemUseLootBag: the item at the location the client names, or by its guid", %{c: c, cid: cid} do
+      c3 = Map.put(c, :level, 3)
+      give(cid, 80_875)
+      item = cid |> Inventory.load() |> Inventory.items() |> Enum.find(&(&1.item_id == 80_875))
+
+      assert {:ok, _, _} = Salvage.use_item(c3, %{location: item.location, bag_index: item.index, item_guid: 0})
+      assert count(cid, 80_875) == 0 and count(cid, 80_876) == 1
+
+      # an empty slot: the guid names it
+      give(cid, @sword)
+      assert {:ok, _, [{81_821, _} | _]} = Salvage.use_item(c3, %{location: 1, bag_index: 999, item_guid: guid(cid, @sword)})
+      assert count(cid, @sword) == 0
+
+      assert {:error, :no_item} = Salvage.use_item(c3, %{location: 1, bag_index: 999, item_guid: 0})
+    end
+
     test "conservation: the items that leave and arrive are exactly the item and the rolled yield", %{c: c, cid: cid} do
       before = for id <- [@light, @medium, @heavy, @sword, @support, @decor], into: %{}, do: {id, 0}
 

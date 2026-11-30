@@ -36,19 +36,31 @@ defmodule BezgelorWorld.Crafting.Salvage do
   Salvaging is one atomic order like a craft: the item (one of a stack) goes,
   the materials arrive in the supply satchel while it has room and in the bags
   after, and nothing changes if the bags have no room for the rest.
+
+  **Loot bags.** A bag with designed contents (`BezgelorWorld.Crafting.LootBags`,
+  e.g. Protostar's Revolutionary Rucksack) gives those contents and credits
+  instead of materials, once the character has the bag's required level.
+
+  **The client's message.** The Salvage button and a right-click on a loot bag
+  send ClientItemUseLootBag (0x015E: ItemLocation, then a 64-bit field read as
+  the item's guid); `use_item/2` serves it. The `/c tradeskill salvage` command
+  calls `salvage/3` directly.
   """
 
   alias BezgelorData.Store
   alias BezgelorData.Tradeskills, as: Data
   alias BezgelorDb.Repo
   alias BezgelorDb.Tradeskills, as: Db
+  alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.{EconomyEvents, Inventory, SupplySatchel}
+  alias BezgelorWorld.Crafting.LootBags
   alias BezgelorWorld.Harvest.Yields
   alias Bezgelor.Events
 
   require Logger
 
   @inventory 1
+  @currency_credits 1
 
   @light_armor 1..6
   @medium_armor 8..13
@@ -151,7 +163,8 @@ defmodule BezgelorWorld.Crafting.Salvage do
   `%{id, name}`; `opts[:rand]` replaces the random source. Returns `{:ok,
   packets, yield}` (the item's delete or stack update, the materials' item and
   satchel packets) or `{:error, reason}` (`:no_item`, `:not_in_bags`,
-  `:not_salvageable`, `:item_inventory_full`).
+  `:not_salvageable`, `:item_inventory_full`, `:level_too_low` for a loot bag
+  above the character's level).
   """
   @spec salvage(map(), term(), keyword()) :: {:ok, [struct()], [{non_neg_integer(), pos_integer()}]} | {:error, atom()}
   def salvage(%{id: cid} = character, guid, opts \\ []) do
@@ -164,12 +177,14 @@ defmodule BezgelorWorld.Crafting.Salvage do
         satchel = SupplySatchel.load(cid)
 
         with {:ok, item, info} <- find(model, guid),
-             yield = roll(info, rand),
+             {:ok, yield, credits} <- yield_of(character, item, info, rand),
              model = remove_one(model, item),
              {:ok, model, satchel2} <- add_yield(model, satchel, yield),
+             {:ok, credit_packets} <- pay_out(cid, credits),
              {:ok, packets} <- Inventory.commit(model, emit: false) do
           satchel_packets = SupplySatchel.save(cid, satchel, satchel2)
-          %{model: model, satchel: satchel, satchel2: satchel2, packets: packets ++ satchel_packets, yield: yield, item: item, info: info}
+          packets = packets ++ satchel_packets ++ credit_packets
+          %{model: model, satchel: satchel, satchel2: satchel2, packets: packets, yield: yield, item: item, info: info}
         else
           {:error, reason} -> Repo.rollback(reason)
         end
@@ -187,6 +202,57 @@ defmodule BezgelorWorld.Crafting.Salvage do
     end
   end
 
+  @doc """
+  ClientItemUseLootBag: salvage (or open, for a loot bag) the item at
+  `location`/`bag_index`, or the one with `item_guid` when that slot is empty.
+  Returns what `salvage/3` returns.
+  """
+  @spec use_item(map(), %{location: non_neg_integer(), bag_index: non_neg_integer(), item_guid: non_neg_integer()}) ::
+          {:ok, [struct()], [{non_neg_integer(), pos_integer()}]} | {:error, atom()}
+  def use_item(%{id: cid} = character, %{location: location, bag_index: index, item_guid: guid}) do
+    model = Inventory.load(cid)
+
+    case Inventory.get_item(model, location, index) || Inventory.get_item_by_guid(model, guid) do
+      nil -> {:error, :no_item}
+      item -> salvage(character, item.id)
+    end
+  end
+
+  # A designed loot bag gives its contents and credits; anything else its rolled materials.
+  defp yield_of(character, item, info, rand) do
+    case LootBags.contents(item.item_id) do
+      nil ->
+        {:ok, roll(info, rand), 0}
+
+      bag ->
+        if level(character) >= LootBags.required_level(item.item_id),
+          do: {:ok, bag.items, bag.credits},
+          else: {:error, :level_too_low}
+    end
+  end
+
+  defp level(%{level: level}) when is_integer(level), do: level
+
+  defp level(%{id: cid}) do
+    case BezgelorDb.Characters.get_character(cid) do
+      %{level: level} when is_integer(level) -> level
+      _ -> 1
+    end
+  end
+
+  defp pay_out(_cid, 0), do: {:ok, []}
+
+  defp pay_out(cid, credits) do
+    case BezgelorDb.Inventory.modify_currency(cid, :gold, credits) do
+      {:ok, currency} ->
+        EconomyEvents.currency(cid, @currency_credits, credits, currency.gold, :salvage)
+        {:ok, [ServerCombatReward.currency(@currency_credits, currency.gold)]}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
+  end
+
   defp find(model, guid) do
     case Inventory.get_item_by_guid(model, guid) do
       nil ->
@@ -194,7 +260,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
 
       %{location: @inventory} = item ->
         info = item_row(item.item_id)
-        if salvageable?(info), do: {:ok, item, info}, else: {:error, :not_salvageable}
+        if salvageable?(info) or LootBags.contents(item.item_id) != nil, do: {:ok, item, info}, else: {:error, :not_salvageable}
 
       _ ->
         {:error, :not_in_bags}
