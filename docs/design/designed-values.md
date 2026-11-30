@@ -5643,6 +5643,21 @@ schematics (their cost in credits is not charged).
   engraving station (`IsAtEngravingStation`, Runecrafting.lua); a station check
   here refused installs in Settler's Reach (production report 4). Where:
   `Runecrafting`. Status: derived.
+- **"Add rune slot" goes up to the client's own limit, fixed-socket gear
+  included.** The limit is the item's rune instance's `socketCountMax` when
+  non-zero, else its quality's `maxRunes`, plus one for item flag bit 12
+  (`0x1000`; no item in this client has it), at most 8; the add check leaves
+  out slots that RandomGlyphData bits 0-2 mark as not counting (sent as 0
+  here), unsigned. The server refused every add on fixed-socket gear, while the
+  client offered it: the Rune Rundown shoulders (84804-84806, one fixed Life
+  socket, instance 139 with `socketCountMax` 0, quality 3 with `maxRunes` 2)
+  now take one more slot (production report 5, bez-x8q7). Of 431 fixed-socket
+  items, 185 gain an addable slot. Rerolling a fixed socket stays refused.
+  Basis: the client's limit function `0x14040efb0` and its add-info check
+  (`0x1405a20d0`), read from the disassembly of WildStar64.exe 16042 on
+  2026-11-30 (owner decision the same day). Where: `Runes.add_limit/1`,
+  `Runes.may_add_slot?/3`, `Runecrafting.add_slot/2`. Status: derived from the
+  client's limit function, medium confidence; to be confirmed in a client.
 - **A slot index in Clear and Reroll is read as 0-based (1-based when that
   names no valid slot).** The Lua passes 1-based numbers; the native
   conversion is not known. Status: open; client check.
