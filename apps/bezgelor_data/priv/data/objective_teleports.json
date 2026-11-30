@@ -1,5 +1,5 @@
 {
- "_comment": "Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, 'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or by an exit unit (the move happens when the unit's activation succeeds, only while `quest` is in the log). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees). `derived` says how the destination was found; `provenance` is derived or designed. Hand-written for now; the generator and the world-wide coverage test are bez-8ta3.",
+ "_comment": "Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, 'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or by an exit unit (`creature`: the move happens when the unit's activation succeeds, only while `quest` is in the log; `used_unit` names the unit a player uses for a step a script credits, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `to: null` is a known gap (`unknown` says why), which the server skips. `derived` says how the destination was found; `provenance` is derived or guess. Entries without `generated` are hand-written; tools/objective_teleports/generate.py keeps them and rewrites the rest, `skipped`, `covered` (what moves the player at each covered step of levels 1-15) and `above_level_15`. objective_teleports_coverage_test.exs checks every teleporter step of levels 1-15 has a mover.",
  "teleports": [
   {
    "objective": 9206,
@@ -36,7 +36,8 @@
     "world_location": 20092
    },
    "provenance": "derived",
-   "derived": "the Deradune arrival of the client's own 'Teleport to Deradune from Skymap' spell (Spell4 39106, its Teleport effect's WorldLocation2 20092, Bloodfire Village); the controls' name says the ship goes to Deradune. Production reports 7 and 9, bez-in1x."
+   "derived": "the Deradune arrival of the client's own 'Teleport to Deradune from Skymap' spell (Spell4 39106, its Teleport effect's WorldLocation2 20092, Bloodfire Village); the controls' name says the ship goes to Deradune. Production reports 7 and 9, bez-in1x.",
+   "used_unit": 39962
   },
   {
    "creature": 32269,
@@ -48,6 +49,409 @@
    },
    "provenance": "derived",
    "derived": "the quest's receiver location (WorldLocation2IdReceiver 23560, Glenview's Bulwark, zone 1569), inside Greenbough Glen (1558), the zone objective 12559 asks the player to enter, so arriving credits it. Production report 16, bez-pcj2."
+  },
+  {
+   "objective": 11518,
+   "quest": 6794,
+   "label": "The Sunken Temple [GROUP 2+]: 'Enter the Transporter in the Water Temple'",
+   "generated": true,
+   "to": null,
+   "provenance": "guess",
+   "rule": "unknown",
+   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 24445 in zone 402, WorldLocation2 24552 in zone 0."
+  },
+  {
+   "objective": 12812,
+   "quest": 6882,
+   "label": "Blinding Light: 'Activate the Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN in the Bio-Mech AH47 Complex'",
+   "generated": true,
+   "creature": 33443,
+   "to": {
+    "world_location": 25084
+   },
+   "provenance": "guess",
+   "rule": "next_direction",
+   "derived": "Creature2 33443 'Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN' is an exit teleporter in zone 331 (the step's direction entry for that zone, WorldLocation2 26013, is 0.3 units from its spawn). The next objective 12845 'Leave the Recombination Chamber in the Bio-Mech AH47 Complex' leads, by its direction, from zone 331 into zone 407, where it points at WorldLocation2 25084 (zone 1702): the panel's teleporter leads into zone 407 and the player lands on that marker. A guess: no table names where the panel sends the player."
+  },
+  {
+   "objective": 13949,
+   "quest": 6960,
+   "label": "Revealing the Source: 'Use the teleporter to return to Darkwhisper Enclave'",
+   "generated": true,
+   "to": {
+    "world_location": 26686
+   },
+   "provenance": "derived",
+   "rule": "next_enter_zone",
+   "derived": "the quest's next objective 13950 'Return to Darkwhisper Enclave' (EnterZone 304) has the map marker WorldLocation2 26686 (world 51, zone 304); the step leads there, and arriving credits it."
   }
- ]
+ ],
+ "skipped": [
+  {
+   "world": 1537,
+   "reason": "The Exile arkship tutorial (Gambler's Ruin): every Arkship CharacterCreation row is disabled, players start in the New Player Experience (3460); its own table (instances/exile-arkship.json) moves the four steps of its route."
+  },
+  {
+   "world": 1634,
+   "reason": "The Dominion arkship tutorial (Destiny): not offered at character creation (every Arkship CharacterCreation row is disabled); players start in the New Player Experience."
+  },
+  {
+   "quest": 9527,
+   "reason": "Pillar Hop: Grimvault (world 1061) content; the quest's conLevel 1 is a placeholder, not a level-1 quest."
+  }
+ ],
+ "covered": [
+  {
+   "objective": 8083,
+   "quest": 4829,
+   "by": "eldan",
+   "ids": [
+    "wl20384-wl37190:out",
+    "wl20384-wl37190:in"
+   ]
+  },
+  {
+   "objective": 8366,
+   "quest": 5594,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 8519,
+   "quest": 5714,
+   "by": "eldan",
+   "ids": [
+    "wl18545-wl20522:in"
+   ]
+  },
+  {
+   "objective": 8609,
+   "quest": 5758,
+   "by": "eldan",
+   "ids": [
+    "wl18762-wl20521:in"
+   ]
+  },
+  {
+   "objective": 9018,
+   "quest": 5859,
+   "by": "eldan",
+   "ids": [
+    "wl20560-wl20474:in",
+    "wl19336-wl20473:in"
+   ]
+  },
+  {
+   "objective": 15842,
+   "quest": 5859,
+   "by": "eldan",
+   "ids": [
+    "wl20560-wl20474:out",
+    "wl20560-wl20474:in",
+    "wl19336-wl20473:in"
+   ]
+  },
+  {
+   "objective": 9255,
+   "quest": 5865,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 9206,
+   "quest": 5868,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 9148,
+   "quest": 5905,
+   "by": "eldan",
+   "ids": [
+    "wl24941-wl20223:in"
+   ]
+  },
+  {
+   "objective": 9022,
+   "quest": 5959,
+   "by": "eldan",
+   "ids": [
+    "wl19932-wl20475:in",
+    "wl19336-wl20473:in"
+   ]
+  },
+  {
+   "objective": 9025,
+   "quest": 5959,
+   "by": "eldan",
+   "ids": [
+    "wl19932-wl20475:out"
+   ]
+  },
+  {
+   "objective": 9088,
+   "quest": 5992,
+   "by": "eldan",
+   "ids": [
+    "wl24937-wl24938:in"
+   ]
+  },
+  {
+   "objective": 9092,
+   "quest": 5992,
+   "by": "eldan",
+   "ids": [
+    "wl24937-wl24938:in"
+   ]
+  },
+  {
+   "objective": 9093,
+   "quest": 5993,
+   "by": "eldan",
+   "ids": [
+    "wl24935-wl24936:in"
+   ]
+  },
+  {
+   "objective": 9872,
+   "quest": 6426,
+   "by": "unit",
+   "creatures": [
+    23765
+   ]
+  },
+  {
+   "objective": 12559,
+   "quest": 6844,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 12960,
+   "quest": 6979,
+   "by": "own_unit",
+   "creatures": [
+    33052
+   ]
+  },
+  {
+   "objective": 13782,
+   "quest": 7574,
+   "by": "unit",
+   "creatures": [
+    36642,
+    51805
+   ]
+  },
+  {
+   "objective": 16199,
+   "quest": 8989,
+   "by": "portal",
+   "creatures": [
+    23765
+   ],
+   "world": 1319
+  },
+  {
+   "objective": 16205,
+   "quest": 8991,
+   "by": "unit",
+   "creatures": [
+    51805
+   ]
+  },
+  {
+   "objective": 19137,
+   "quest": 10037,
+   "by": "unit",
+   "creatures": [
+    71103,
+    71122
+   ]
+  },
+  {
+   "objective": 19142,
+   "quest": 10043,
+   "by": "unit",
+   "creatures": [
+    71123,
+    71124
+   ]
+  },
+  {
+   "objective": 19167,
+   "quest": 10069,
+   "by": "unit",
+   "creatures": [
+    71103,
+    71122
+   ]
+  },
+  {
+   "objective": 19169,
+   "quest": 10070,
+   "by": "unit",
+   "creatures": [
+    71124,
+    71123
+   ]
+  },
+  {
+   "objective": 19171,
+   "quest": 10071,
+   "by": "unit",
+   "creatures": [
+    71124,
+    71123
+   ]
+  },
+  {
+   "objective": 19173,
+   "quest": 10072,
+   "by": "unit",
+   "creatures": [
+    71123,
+    71124
+   ]
+  },
+  {
+   "objective": 19175,
+   "quest": 10073,
+   "by": "unit",
+   "creatures": [
+    71122,
+    71103
+   ]
+  },
+  {
+   "objective": 19177,
+   "quest": 10074,
+   "by": "unit",
+   "creatures": [
+    71122,
+    71103
+   ]
+  }
+ ],
+ "above_level_15": {
+  "reason": "Out of the day-one scope (levels 1-15) of bez-8ta3; pinned so a fix or a new gap shows in the diff. Regenerate with tools/objective_teleports/generate.py.",
+  "objectives": [
+   {
+    "objective": 9621,
+    "quest": 6273,
+    "level": 50
+   },
+   {
+    "objective": 10025,
+    "quest": 6483,
+    "level": 50
+   },
+   {
+    "objective": 12646,
+    "quest": 6943,
+    "level": 48
+   },
+   {
+    "objective": 13526,
+    "quest": 7438,
+    "level": 50
+   },
+   {
+    "objective": 13533,
+    "quest": 7440,
+    "level": 50
+   },
+   {
+    "objective": 14382,
+    "quest": 7768,
+    "level": 40
+   },
+   {
+    "objective": 14210,
+    "quest": 7856,
+    "level": 29
+   },
+   {
+    "objective": 14381,
+    "quest": 7857,
+    "level": 29
+   },
+   {
+    "objective": 14597,
+    "quest": 8003,
+    "level": 45
+   },
+   {
+    "objective": 14599,
+    "quest": 8080,
+    "level": 45
+   },
+   {
+    "objective": 15134,
+    "quest": 8173,
+    "level": 35
+   },
+   {
+    "objective": 15323,
+    "quest": 8173,
+    "level": 35
+   },
+   {
+    "objective": 15771,
+    "quest": 8793,
+    "level": 32
+   },
+   {
+    "objective": 15773,
+    "quest": 8794,
+    "level": 32
+   },
+   {
+    "objective": 16355,
+    "quest": 9063,
+    "level": 50
+   },
+   {
+    "objective": 16364,
+    "quest": 9063,
+    "level": 50
+   },
+   {
+    "objective": 16623,
+    "quest": 9063,
+    "level": 50
+   },
+   {
+    "objective": 16347,
+    "quest": 9068,
+    "level": 50
+   },
+   {
+    "objective": 16477,
+    "quest": 9122,
+    "level": 50
+   },
+   {
+    "objective": 16478,
+    "quest": 9122,
+    "level": 50
+   },
+   {
+    "objective": 16579,
+    "quest": 9122,
+    "level": 50
+   },
+   {
+    "objective": 18150,
+    "quest": 9229,
+    "level": 50
+   },
+   {
+    "objective": 18219,
+    "quest": 9501,
+    "level": 50
+   },
+   {
+    "objective": 18220,
+    "quest": 9502,
+    "level": 50
+   }
+  ]
+ }
 }

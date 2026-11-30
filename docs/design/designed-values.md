@@ -3553,11 +3553,38 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   zone 2599), "Lost in the Fog" 5865 / 9255 to the surface pad at Star-Comm Station (QuestDirection 12's outside
   entry, WorldLocation2 19317), "Last Resistance" 5594 / 8366 to Deradune (the client's "Teleport to Deradune from
   Skymap", Spell4 39106, WorldLocation2 20092), and the Portal to Celestion (Creature2 32269, quest 6844) to the
-  quest's receiver location 23560 in Greenbough Glen. The move is immediate, with no departure effect. About 30
-  more such steps at levels 1-15 are bez-8ta3 (the generator and a coverage test). Where:
+  quest's receiver location 23560 in Greenbough Glen. The move is immediate, with no departure effect. Where:
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
+- **Objective teleports, generated (2026-11-30, bez-8ta3).** `tools/objective_teleports/generate.py` reads every
+  teleporter step (an objective whose text, creature links spelled out, says to use, take, enter, ride, launch, go
+  through or activate a teleporter, transporter, portal, teleport pad or transport ship) and keeps the hand-written
+  entries. A step is covered by an Eldan teleporter whose pad is within 30 units of the step's places (map markers
+  and direction markers, not the direction's "anywhere else" entry), by a moving unit (a Teleport-type activate
+  spell or an instance portal; for an EnterZone step a portal counts only into the zone's world) within 30 units,
+  by its own unit, or by a hand entry. Uncovered steps of levels 1-15 get a generated entry:
+  * "Revealing the Source" 6960 / 13949 ("Use the teleporter to return to Darkwhisper Enclave") to WorldLocation2
+    26686, the map marker of the next objective, "Return to Darkwhisper Enclave" (rule `next_enter_zone`). Status:
+    derived.
+  * "Blinding Light" 6882 / 12812, the Exit Teleporter Panel (Creature2 33443) in the Recombination Chamber, to
+    WorldLocation2 25084 in the complex's Level Two, where the next objective's direction ("Leave the Recombination
+    Chamber") points from the chamber's zone onward (rule `next_direction`). Status: guess.
+  * "The Sunken Temple" 6794 / 11518 ("Enter the Transporter in the Water Temple"): unknown. The direction points at
+    the transporter (WorldLocation2 24445, Boon of Hydris) and the next objectives stay in the same zone at the same
+    height, so nothing says where it leads, or whether it is needed at all. Written as `to: null`, which the server
+    skips; the coverage test lists it as a known gap. Status: open question.
+  Skipped on purpose: the two arkship tutorials (worlds 1537, 1634; not offered at character creation) and "Pillar
+  Hop" 9527 (Grimvault, its conLevel 1 a placeholder). The 24 uncovered steps above level 15 are pinned in the file
+  (`above_level_15`). Where: `objective_teleports.json`, `objective_teleports_coverage_test.exs`. Status: as above.
+- **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
+  when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
+  Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as
+  the other `quest_direction` doors). New rule `objective_shaft`: an objective naming a teleporter whose map marker
+  stands straight above or below a marker of its own direction (within 5 units sideways, at least 40 apart in
+  height) is a shaft between the two ("Precision Strike" 4829 / 8083, "Go through the teleporter to exit Exo-Lab
+  14": from the Annihilator Control Room's marker 20384 up to the objective's marker 37190, 153 units above).
+  Status: guess.
 
 ## Groups
 

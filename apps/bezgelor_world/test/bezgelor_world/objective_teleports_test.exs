@@ -68,10 +68,13 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     assert ObjectiveTeleports.exit_unit(12_345, log([{6844, [0]}])) == nil
   end
 
-  test "every entry of the table has a destination" do
+  test "every entry of the table with a destination loads; a known gap (to: null) does not" do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
-    assert length(entries) == 4
+
+    # The four hand-written entries and the two generated ones with a destination (13949, the panel 33443).
+    assert length(entries) == 6
+    refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
   end
 end
