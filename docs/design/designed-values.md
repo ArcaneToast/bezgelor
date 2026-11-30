@@ -3015,9 +3015,11 @@ and why.
   Important Than Revenge" (quest 3963, objective 5201, Northern Wilds 426) the two ship controls (Creature2 27196)
   were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
   saw. One of them now stands on the ground at the height the reporting player stood, 1.6 m away (y -700.2; the
-  client terrain says -700.25). The other is left where it was: nothing but the terrain says where the ground is
-  there, and the objective needs only one ship. The ships, and the fence door that should lower (16799), are still
-  missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
+  client terrain says -700.25). The other stood 6.3 m up at (4518.0, -694.9, -5164.1) and was left at first (nothing
+  but the terrain said where the ground is there); on 2026-11-30 the owner found a control panel floating a few
+  metres above his head and not clickable on vm1 (retest item 5d), which can only be this one, so it now stands at
+  the terrain's height under it (y -701.125). The ships, and the fence door that should lower (16799, no captured
+  spawn), are still missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
   not the unit's own position) agree within 1.5 m; a unit less than 4.5 m above the ground stays, since the
   client's 5 m reach still gets to it. Status: designed (a guess at where the ship put them).
@@ -3574,7 +3576,9 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   zone 2599), "Lost in the Fog" 5865 / 9255 to the surface pad at Star-Comm Station (QuestDirection 12's outside
   entry, WorldLocation2 19317), "Last Resistance" 5594 / 8366 to Deradune (the client's "Teleport to Deradune from
   Skymap", Spell4 39106, WorldLocation2 20092), and the Portal to Celestion (Creature2 32269, quest 6844) to the
-  quest's receiver location 23560 in Greenbough Glen. The move is immediate, with no departure effect. Where:
+  spot in Greenbough Glen (world 51, zone 1558, 883.349 -908.834 -3116.26, yaw -3.0928) where the owner stood on
+  vm1 and logged out, read from his character row (the quest's receiver location 23560, Glenview's Bulwark, zone
+  1569, lay 158 m away in another zone; the owner's recollection of retail, not a capture). The move is immediate, with no departure effect. Where:
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).

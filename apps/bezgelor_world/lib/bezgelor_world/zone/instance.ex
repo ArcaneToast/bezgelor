@@ -3601,13 +3601,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The units this player's client is not sent (`hidden_units/2`): kept out by a visibility gate,
-  # or used up or held back by the zone.
+  # used up or held back by the zone, or taken out of their view by a script (`{:hide_from, ...}`:
+  # the landed transport of Levian Bay until the arrival cinematic ends). The zone-entry sync reads
+  # this set, so a unit a script hid as the player entered is not sent with the rest.
   defp unseen_units(info),
     do:
-      MapSet.union(
-        Map.get(info, :gated_units) || MapSet.new(),
-        Map.get(info, :hidden_units) || MapSet.new()
-      )
+      [:gated_units, :hidden_units, :script_hidden]
+      |> Enum.map(&(Map.get(info, &1) || MapSet.new()))
+      |> Enum.reduce(&MapSet.union/2)
 
   # Run a Caster function for a creature (given its caster and spell unit) and
   # perform the actions: packets to the zone's players, scheduled execution and
@@ -5303,6 +5304,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # yes is the same spell succeeding), or the unit has no activate spell. Lore, quests, paths,
   # activities, scripts.
   defp unit_activated(state, guid, unit_id) do
+    log_activation(state, guid, unit_id)
     state = LoreHooks.activated(state, guid, unit_id, :cast)
 
     activated = fn credit ->
@@ -6131,6 +6133,17 @@ defmodule BezgelorWorld.Zone.Instance do
     :ok
   rescue
     _ -> :ok
+  end
+
+  # One line per activation that reaches the zone: which unit (and creature) a player used. A unit
+  # nothing is wired to (the Barrier Control Panel of Camp Icefury, 12653, whose fence door has no
+  # spawn) is otherwise silent, and the tester's click is all there is to go on.
+  defp log_activation(state, guid, unit_id) do
+    creature_id = state.zone_creatures |> Creatures.get(unit_id, now()) |> creature_id_of()
+
+    Logger.info(
+      "[Activate] player #{guid} used unit #{unit_id} (creature #{creature_id || "unknown"})"
+    )
   end
 
   defp visible_creature_id(state, entity, unit_id) do
