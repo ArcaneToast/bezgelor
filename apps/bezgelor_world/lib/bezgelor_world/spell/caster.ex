@@ -947,7 +947,13 @@ defmodule BezgelorWorld.Spell.Caster do
       %{csi: :waiting} = cast ->
         if now >= Map.get(cast, :csi_deadline, 0) do
           log_ended(unit, cast_id, cast, "its client-side interaction got no answer in time")
-          drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
+
+          drop(
+            caster,
+            cast_id,
+            cast,
+            ended_early(cast_id, @cast_result_csi_fail, Map.get(unit, :guid))
+          )
         else
           {caster, []}
         end
@@ -1038,7 +1044,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
     for {id, cast} <- cancelled, do: log_ended(unit, id, cast, "a new activation replaced it")
 
-    actions = for {id, _cast} <- cancelled, do: interrupted(id, @cast_result_spell_cancelled)
+    actions =
+      Enum.flat_map(cancelled, fn {id, _cast} ->
+        ended_early(id, @cast_result_spell_cancelled, Map.get(unit, :guid))
+      end)
+
     {%{caster | pending: Map.new(kept)}, actions}
   end
 
@@ -1098,11 +1108,22 @@ defmodule BezgelorWorld.Spell.Caster do
           "its client-side interaction was cancelled before it started"
         )
 
-        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_spell_cancelled)])
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(cast_id, @cast_result_spell_cancelled, Map.get(unit, :guid))
+        )
 
       {%{csi: :waiting} = cast, :failed} ->
         log_ended(unit, cast_id, cast, "its client-side interaction failed")
-        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_csi_fail)])
+
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(cast_id, @cast_result_csi_fail, Map.get(unit, :guid))
+        )
 
       _ ->
         {caster, []}
@@ -1119,7 +1140,13 @@ defmodule BezgelorWorld.Spell.Caster do
     cond do
       index == 0 and target_gone?(cast, unit, world) ->
         log_ended(unit, cast_id, cast, "its target #{cast.target_id} is gone")
-        drop(caster, cast_id, cast, [interrupted(cast_id, @cast_result_target_unknown)])
+
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(cast_id, @cast_result_target_unknown, Map.get(unit, :guid))
+        )
 
       true ->
         execute_paid_step(
@@ -1173,9 +1200,16 @@ defmodule BezgelorWorld.Spell.Caster do
       {:error, vital} ->
         log_ended(unit, cast_id, cast, "the caster can't pay vital #{vital}")
 
-        drop(caster, cast_id, cast, [
-          interrupted(cast_id, Vital.cast_result(vital, Map.get(unit, :class)))
-        ])
+        drop(
+          caster,
+          cast_id,
+          cast,
+          ended_early(
+            cast_id,
+            Vital.cast_result(vital, Map.get(unit, :class)),
+            Map.get(unit, :guid)
+          )
+        )
 
       {:ok, cost_actions, emm} ->
         pending =
@@ -1736,7 +1770,9 @@ defmodule BezgelorWorld.Spell.Caster do
           )
 
     actions =
-      Enum.map(cancelled, fn {id, _cast} -> interrupted(id, @cast_result_caster_movement) end)
+      Enum.flat_map(cancelled, fn {id, _cast} ->
+        ended_early(id, @cast_result_caster_movement, guid)
+      end)
 
     release_parents(
       %{caster | pending: Map.new(kept)},
@@ -1819,9 +1855,11 @@ defmodule BezgelorWorld.Spell.Caster do
       {cast, pending} ->
         log_ended(guid, cast_id, cast, "the client cancelled it (ClientSpellStopCast)")
 
-        release_parents(%{caster | pending: pending}, [cast], [
-          interrupted(cast_id, @cast_result_spell_cancelled)
-        ])
+        release_parents(
+          %{caster | pending: pending},
+          [cast],
+          ended_early(cast_id, @cast_result_spell_cancelled, guid)
+        )
     end
   end
 
@@ -1834,7 +1872,7 @@ defmodule BezgelorWorld.Spell.Caster do
     why = "interrupted (CastResult 0x#{Integer.to_string(cast_result, 16)})"
     for {id, cast} <- pending, do: log_ended(guid, id, cast, why)
 
-    actions = Enum.map(pending, fn {id, _cast} -> interrupted(id, cast_result) end)
+    actions = Enum.flat_map(pending, fn {id, _cast} -> ended_early(id, cast_result, guid) end)
     release_parents(%{caster | pending: %{}}, Map.values(pending), actions)
   end
 
@@ -3762,6 +3800,32 @@ defmodule BezgelorWorld.Spell.Caster do
        cast_result: result,
        cancel_cast: true
      })}
+  end
+
+  # A cast that ends before running to its end (cancelled by moving, interrupted, the caster
+  # dead, an activation replaced, a failed client-side interaction, a cost it can't pay, its
+  # target gone): the caster gets ServerSpellInterrupted1 as before, and everyone else who was
+  # sent its ServerSpellStart (every pending cast was, `start_packets/5`) gets one too, naming
+  # the caster. Before, only the caster was told, so the others' clients kept the spell object,
+  # its cast animation and its particles until the caster left their view (bez-s052: a Medic
+  # whose Discharge was cancelled by moving kept casting for everyone nearby). The others get
+  # CastResult CasterMovement (0x22), as a dead creature's viewers do (`Zone.Instance`
+  # `stop_dead_creature_casts/2`): the client's end of a spell (0x1405a5550 -> 0x14053e1b0)
+  # ends every telegraph of the spell only for that result, and any result but 8 (Finish)
+  # stops the cast's visuals. A creature's casts ignore the second packet (its zone path has
+  # its own viewer packets).
+  @cast_result_ended_for_viewers 0x22
+  defp ended_early(cast_id, result, caster_guid) do
+    [
+      interrupted(cast_id, result),
+      {:to_others, :server_spell_interrupted1,
+       encode(%ServerSpellInterrupted1{
+         server_unique_id: cast_id,
+         cast_result: @cast_result_ended_for_viewers,
+         caster_unit_id: caster_guid || 0,
+         cancel_cast: true
+       })}
+    ]
   end
 
   defp initial_position(unit), do: %{unit_id: unit.guid, position: unit.position, yaw: yaw(unit)}
