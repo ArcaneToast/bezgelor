@@ -52,8 +52,9 @@ defmodule BezgelorPortalWeb.Router do
     get "/qa", QaController, :index
     get "/qa/:id", QaController, :show
 
-    # Auth callback (not LiveView)
-    get "/auth/callback", AuthController, :callback
+    # Auth callback (not LiveView): a POST from the sign-in and two-factor pages, so the
+    # token is in the body, never in a URL (AuthController.callback/2)
+    post "/auth/callback", AuthController, :callback
   end
 
   # Auth LiveView routes with auth layout
@@ -75,7 +76,8 @@ defmodule BezgelorPortalWeb.Router do
     get "/verify/:token", VerificationController, :verify
     get "/verify-email-change/:token", EmailChangeController, :verify
     delete "/logout", AuthController, :logout
-    get "/logout", AuthController, :logout  # Also allow GET for simple links
+    # Also allow GET for simple links
+    get "/logout", AuthController, :logout
   end
 
   # Authenticated routes
