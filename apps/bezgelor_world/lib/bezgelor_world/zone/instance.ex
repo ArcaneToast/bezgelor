@@ -1890,6 +1890,7 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:activate_unit, guid, unit_id, :plain, _client_cast_id}, state) do
     log_reach(state, guid, unit_id, :activate)
+    log_unknown_unit(state, guid, unit_id, :plain)
 
     {:noreply,
      state
@@ -1912,6 +1913,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # for the client's answer (ServerSpellStart opens its window, Zone.ClientSideInteractions).
   def handle_cast({:activate_unit, guid, unit_id, :cast, client_cast_id}, state) do
     log_reach(state, guid, unit_id, :activate)
+    log_unknown_unit(state, guid, unit_id, :cast)
 
     if Creatures.busy?(state.zone_creatures, unit_id, guid) do
       # SetBusy (Spell.UnitEffects): another player is using the unit.
@@ -6115,6 +6117,19 @@ defmodule BezgelorWorld.Zone.Instance do
   # The Creature2 id of a creature unit the player can see, or nil.
   # Log-only (bez-8ta3, `Zone.ReachLog`): a use from farther than the client would offer it is
   # written as a [Reach] warning; nothing is refused and the state is not touched.
+  # A unit the client pressed that is not in this zone (a client-side prop, a unit that
+  # despawned, another instance's guid): nothing can credit it, so the press would otherwise
+  # vanish without a trace (the Pilfering Pearls clams, 2026-11-30).
+  defp log_unknown_unit(state, guid, unit_id, mode) do
+    if Creatures.get(state.zone_creatures, unit_id, now()) == nil do
+      Logger.info("[Activate] #{guid} pressed unit #{unit_id} (#{mode}), which is not in zone #{inspect(state.zone_id)}: ignored")
+    end
+
+    :ok
+  rescue
+    _ -> :ok
+  end
+
   defp log_reach(state, guid, unit_id, kind) do
     with %Entity{position: player_at} when not is_nil(player_at) <- Map.get(state.entities, guid),
          %{entity: %{position: unit_at} = unit} when not is_nil(unit_at) <-
