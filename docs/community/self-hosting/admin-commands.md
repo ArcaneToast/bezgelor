@@ -286,6 +286,7 @@ when several quests match you get a numbered list, and `/c quest <form> <number>
 | `/c quest complete <id or title>` | `quests.modify` | Finishes all its objectives, ready to hand in |
 | `/c quest finish <id or title>` | `quests.modify` | Hands it in with its rewards (finishing the objectives first if needed) |
 | `/c quest reset <id or title>` | `quests.modify` | Takes it out of your quest log and history so it can be taken again |
+| `/c quest step <id or title> <step>` | `quests.modify` | Puts the quest at that step (0 is the first): gives it if needed and marks the steps before it done, so you can test one step |
 | `/c quest list` | `characters.view` | Your active quests with their numbers and progress |
 | `/c quest info <id or title>` | `characters.view` | Its title, level, the level it needs, its zone, who gives it and where you stand with it |
 | `/c quest setup <id or title> [reset] [level [n]] [prep\|add] [go\|next]` | `quests.modify` | Several of the above in the order a tester needs them: reset, raise your level (to `n`, or to the level the quest needs; never lowered), prep or add, then go to its giver (`go`) or its next step (`next`). Each step also needs its own command's permission (`characters.modify_level` for the level, `characters.teleport` for going); a step that fails stops the rest |

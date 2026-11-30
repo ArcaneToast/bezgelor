@@ -192,6 +192,7 @@ defmodule BezgelorWorld.CommandPermissions do
     ["quest", "complete"],
     ["quest", "finish"],
     ["quest", "reset"],
+    ["quest", "step"],
     ["quest", "setup"],
     ["teleport", "quest"],
     ["teleport", "next"],

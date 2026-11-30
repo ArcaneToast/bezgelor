@@ -18,7 +18,10 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   instance portal is checked up to the click (shown, in reach, `Instances.portal/1` into the step's world):
   the click itself is the connection's (`Instances.portal_interact/2`), outside the zone.
 
-  `DRILL_ONLY=8366` runs one step (by objective id); `DRILL_VERBOSE=1` prints every case.
+  `DRILL_ONLY=8366` runs one step (by objective id); `DRILL_VERBOSE=1` prints every case; `DRILL_PLAN=<file>`
+  writes what each case did (where the player stood or walked, the unit used, where it must land) for
+  `tools/objective_teleports/network_drill.py`, which plays the same steps over the network against a
+  running server.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -89,6 +92,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
           do: "#{c.objective} (quest #{c.quest}, #{c.kind}): #{why}"
 
     IO.puts("drill: #{length(results)} steps, #{length(failures)} failed")
+    write_plan(results)
     assert results != []
     assert failures == [], Enum.join(failures, "\n")
   end
@@ -251,6 +255,15 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   defp walk_and_expect(world, place, id, c, index, to) do
     zone = zone_for(world)
     {px, py, pz} = place
+
+    plan(c, index, %{
+      action: "walk",
+      world: world,
+      start: {px + 12.0, py, pz},
+      path: [{px + 6.0, py, pz}, place],
+      to: to
+    })
+
     {guid, _} = enter_at(zone, id, {px + 12.0, py, pz})
     Instance.player_moved(zone, guid, {px + 6.0, py, pz}, nil)
     _ = Instance.info(zone)
@@ -267,6 +280,16 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
       with {:ok, unit, unit_at} <- live_unit(zone, creature_id, near_at),
            {:ok, stand} <- standing_spot(world, unit_at, creature_id),
            :ok <- in_reach(creature_id, stand, unit_at) do
+        plan(c, index, %{
+          action: "use",
+          world: world,
+          stand: stand,
+          creature_id: creature_id,
+          unit_at: unit_at,
+          reach: reach(creature_id),
+          to: to
+        })
+
         {guid, shown_ids} = enter_at(zone, id, stand)
 
         with :ok <- shown(shown_ids, creature_id) do
@@ -289,6 +312,15 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
           w == t.world_id,
           Enum.all?(pads, &(dist(&1.position, p) > 8.0)),
           do: p
+
+    plan(c, index, %{
+      action: "pad",
+      world: t.world_id,
+      start: {x + 15.0, y, z},
+      path: before ++ [{x + 15.0, y, z}, {x + 10.0, y, z}, t.position],
+      pad: Map.get(t, :id),
+      to: t.to
+    })
 
     {guid, _} = enter_at(zone, id, {x + 15.0, y, z})
 
@@ -341,6 +373,16 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
 
           if walk_in do
             {ux, uy, uz} = unit_at
+
+            plan(c, index, %{
+              action: "portal_walk",
+              world: world,
+              start: {ux + 15.0, uy, uz},
+              path: [{ux + 10.0, uy, uz}, unit_at],
+              creature_id: cid,
+              into: into
+            })
+
             {guid, shown_ids} = enter_at(zone, id, {ux + 15.0, uy, uz})
 
             with :ok <- shown(shown_ids, cid) do
@@ -356,6 +398,16 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
               end
             end
           else
+            plan(c, index, %{
+              action: "portal_click",
+              world: world,
+              stand: stand,
+              creature_id: cid,
+              unit_at: unit_at,
+              reach: reach(cid),
+              into: into
+            })
+
             {_guid, shown_ids} = enter_at(zone, id, stand)
 
             with :ok <- in_reach(cid, stand, unit_at), :ok <- shown(shown_ids, cid) do
@@ -581,6 +633,47 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     end)
     |> Enum.frequencies()
   end
+
+  # ---- DRILL_PLAN: the cases as data, for the network drill ---------------------------------------
+
+  defp plan(c, index, entry) do
+    if System.get_env("DRILL_PLAN") do
+      step =
+        Map.merge(
+          %{objective: c.objective, quest: c.quest, index: index, kind: c.kind},
+          entry
+        )
+
+      Process.put(:drill_plan, [jsonable(step) | Process.get(:drill_plan, [])])
+    end
+
+    :ok
+  end
+
+  defp write_plan(results) do
+    if path = System.get_env("DRILL_PLAN") do
+      outcome = Map.new(results, fn {c, r} -> {{c.objective, c.kind}, r == :ok} end)
+
+      steps =
+        for s <- Enum.reverse(Process.get(:drill_plan, [])),
+            do:
+              Map.put(
+                s,
+                "passed_in_zone",
+                Map.get(outcome, {s["objective"], String.to_atom(s["kind"])})
+              )
+
+      File.write!(path, Jason.encode!(%{steps: steps}, pretty: true))
+      IO.puts("drill plan: #{length(steps)} entries written to #{path}")
+    end
+  end
+
+  defp jsonable(%{__struct__: _} = s), do: s |> Map.from_struct() |> jsonable()
+  defp jsonable(m) when is_map(m), do: Map.new(m, fn {k, v} -> {to_string(k), jsonable(v)} end)
+  defp jsonable(t) when is_tuple(t), do: t |> Tuple.to_list() |> Enum.map(&jsonable/1)
+  defp jsonable(l) when is_list(l), do: Enum.map(l, &jsonable/1)
+  defp jsonable(a) when is_atom(a) and a not in [nil, true, false], do: Atom.to_string(a)
+  defp jsonable(v), do: v
 
   defp dist({ax, ay, az}, {bx, by, bz}),
     do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
