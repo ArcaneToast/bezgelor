@@ -197,6 +197,7 @@ defmodule BezgelorWorld.CommandPermissions do
     ["teleport", "quest"],
     ["teleport", "next"],
     ["teleport", "npc"],
+    ["teleport", "challenge"],
     ["character", "level"],
     ["character", "xp"],
     ["death", "revive"],

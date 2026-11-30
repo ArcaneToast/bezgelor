@@ -193,6 +193,37 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert BezgelorDb.Inventory.get_currency(cid, :gold) == gold + 25 * 9 + 25 * 50 * 50
     end
 
+    # The log is the only record of how many requests opened how many rucksacks (vm1, 2026-11-30: five of
+    # the chain in 75 seconds, which the player remembered as one).
+    test "a loot bag open is logged with its credits and where the request pointed", %{c: c, cid: cid} do
+      previous = Logger.level()
+      Logger.configure(level: :info)
+      on_exit(fn -> Logger.configure(level: previous) end)
+
+      c3 = Map.put(c, :level, 3)
+      give(cid, 80_875)
+      item = cid |> Inventory.load() |> Inventory.items() |> Enum.find(&(&1.item_id == 80_875))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, _, _} = Salvage.use_item(c3, %{location: item.location, bag_index: item.index, item_guid: 0})
+        end)
+
+      assert log =~ "opened loot bag 80875 into 1 x 80876, 1 x 49854, 1 x 49979, 225 credits"
+      assert log =~ "(location #{item.location} slot #{item.index}, guid 0)"
+
+      # An ordinary item is salvaged, with no credits to say.
+      give(cid, @sword)
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, _, _} = Salvage.salvage(c3, guid(cid, @sword))
+        end)
+
+      assert log =~ "salvaged item #{@sword} into "
+      refute log =~ "credits"
+    end
+
     test "a rucksack above the character's level stays shut", %{c: c, cid: cid} do
       give(cid, 80_876)
       assert {:error, :level_too_low} = Salvage.salvage(Map.put(c, :level, 4), guid(cid, 80_876))

@@ -539,17 +539,57 @@ defmodule BezgelorWorld.Challenge do
   def event(%__MODULE__{} = s, what, now, ctx \\ %{}) do
     {s, out} = maybe_auto_start(s, what, now, ctx)
 
-    Enum.reduce(Map.values(s.active), {s, out}, fn run, {s, out} ->
-      info = info(run.id)
+    {s, out, counted} =
+      Enum.reduce(Map.values(s.active), {s, out, []}, fn run, {s, out, counted} ->
+        info = info(run.id)
 
-      if counts?(info, what) do
-        {s, more} = progress(s, run.id, 1, now)
-        {s, out ++ more}
-      else
-        {s, out}
-      end
-    end)
+        if counts?(info, what) do
+          {s, more} = progress(s, run.id, 1, now)
+          {s, out ++ more, [run.id | counted]}
+        else
+          {s, out, counted}
+        end
+      end)
+
+    {s, out ++ use_log(s, what, Enum.sort(counted))}
   end
+
+  # A used unit that a challenge of the player's takes is logged, counted or not, so that "the
+  # clams do nothing" (Pilfering Pearls, 2026-11-30) can be told from "never reached the server":
+  # which challenges counted the use, or which unlocked ones would have taken it if started.
+  defp use_log(s, {:activate, cid, groups}, counted) do
+    waiting =
+      for {id, %{unlocked: true}} <- s.records,
+          id not in counted,
+          not Map.has_key?(s.active, id),
+          info = info(id),
+          info != nil,
+          takes_use?(info, groups),
+          do: id
+
+    cond do
+      counted != [] ->
+        [{:log, :info, "used creature #{cid}: counted for #{inspect(counted)}"}]
+
+      waiting != [] ->
+        [
+          {:log, :info,
+           "used creature #{cid}: not counted, #{inspect(Enum.sort(waiting))} unlocked but not started (start it from the challenge log)"}
+        ]
+
+      true ->
+        []
+    end
+  end
+
+  defp use_log(_s, _what, _counted), do: []
+
+  defp takes_use?(%{type: t, reward_pane: tg}, groups) when t in [@type_item, @type_collect] and tg > 0,
+    do: tg in groups
+
+  defp takes_use?(%{type: @type_checklist, target: tg}, groups), do: tg in groups
+  defp takes_use?(%{type: @type_general, target: t}, groups) when t > 0, do: t in groups
+  defp takes_use?(_info, _groups), do: false
 
   defp counts?(%{type: @type_combat, target: tg}, {:kill, _cid, groups}), do: tg in groups
 
