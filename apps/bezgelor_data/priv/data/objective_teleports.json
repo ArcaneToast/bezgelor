@@ -58,6 +58,7 @@
    "to": null,
    "provenance": "guess",
    "rule": "unknown",
+   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
    "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 24445 in zone 402, WorldLocation2 24552 in zone 0."
   },
   {
@@ -71,6 +72,7 @@
    },
    "provenance": "guess",
    "rule": "next_direction",
+   "basis": "the destination is read from the next objective's direction entries (see derived); no table names where the panel sends the player",
    "derived": "Creature2 33443 'Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN' is an exit teleporter in zone 331 (the step's direction entry for that zone, WorldLocation2 26013, is 0.3 units from its spawn). The next objective 12845 'Leave the Recombination Chamber in the Bio-Mech AH47 Complex' leads, by its direction, from zone 331 into zone 407, where it points at WorldLocation2 25084 (zone 1702): the panel's teleporter leads into zone 407 and the player lands on that marker. A guess: no table names where the panel sends the player."
   },
   {

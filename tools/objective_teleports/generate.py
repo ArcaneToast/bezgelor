@@ -259,6 +259,8 @@ def main():
                     m = wl[nxt['worldLocation2Id']]
                     return dict(base, creature=o['data'], to={'world_location': m['ID']}, provenance='guess',
                                 rule='next_direction',
+                                basis='the destination is read from the next objective\'s direction entries (see derived); '
+                                      'no table names where the panel sends the player',
                                 derived="Creature2 %d '%s' is an exit teleporter in zone %d (the step's direction entry for that "
                                         "zone, WorldLocation2 %d, is %.1f units from its spawn). The next objective %d '%s' "
                                         "leads, by its direction, from zone %d into zone %d, where it points at WorldLocation2 "
@@ -269,6 +271,7 @@ def main():
                                            objective_text(after).strip(), zone, nxt['worldZoneId'], m['ID'],
                                            m['worldZoneId'], nxt['worldZoneId']))
         return dict(base, to=None, provenance='guess', rule='unknown',
+                    basis='no rule derives the destination (see unknown); to is null, so the server skips the step',
                     unknown='no rule derives the destination: no EnterZone objective follows with a map marker, and the '
                             "step's unit is not an exit teleporter with a direction onward. Directions: %s."
                             % ', '.join('WorldLocation2 %d in zone %d' % (e['worldLocation2Id'], e['worldZoneId'])
