@@ -2971,6 +2971,15 @@ and why.
   `destination`, `text`, `sources`); edit `text` there, plain text with no markup, and restart the
   world server. Status: designed, owner review pending.
 
+- **A captured unit no player can reach is moved where it can be used** (2026-11-29, production reports 7 and 9,
+  bez-in1x). The Ship Controls of "Last Resistance" (Creature2 39962, quest 5594, objective 8366 "Launch the
+  Transport Ship", Crimson Isle 870) were captured 6 m above the Megatech Station dock, on the deck of a transport
+  ship the world data does not have; their activation reaches 5 m, so the client never offered the click. They now
+  stand on the dock at the height two reporting players stood (y -926.6), same x and z. The ship itself is still
+  missing. Where: `apps/bezgelor_data/priv/data/designed_spawn_moves.json` (hand-written: the captured spawn by
+  creature and position within 5 cm, where it goes, the basis), `DesignedSpawns.apply_moves/2`, applied in
+  `Zone.Creatures.world_spawn_defs/1`. Status: designed (a guess at where the deck put them).
+
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 
 The Exile quest "Boss Xagg's Due" (Galeras, level 14 to 18) sends the player
