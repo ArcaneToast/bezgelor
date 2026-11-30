@@ -1531,6 +1531,17 @@ table or NF data has drop rates) and **to tune**.
   items. Status: derived (absence of evidence).
 - **Quest items unchanged:** CollectItem drops still go straight into the bag
   (`PlayerQuests.quest_drops/2`), not as pinatas. Status: designed.
+- **Discoveries: uncovering one turns up a chest with loot** (2026-11-29, production report 12, bez-wb66). The
+  "Discovery - Tier N - Indicator" units (Creature2 11254, 11255, 11256, 11257; about 250 captured) cast
+  "Uncovering Discovery" (Spell4 7105, Tier 2 83956: Activate, PathXpModify under prerequisite 35845 (Explorer), a
+  30 s Fluff, and for Tier 2 a DespawnUnit 6 s later); nothing summons a chest, and the chest units (15847-15849,
+  18021) have no captured spawn, so retail placed it server-side. Designed (a guess): the Generic Discovery Chest
+  (18021) appears at the indicator for 2 minutes and the uncovering player's loot drops at it as a creature's does,
+  rolled as a solo Challenger humanoid of the player's level for Tier 1 and a solo Superior for Tiers 2-4; an
+  Explorer also gets 100, 200, 300 or 400 path XP by tier (the spell's PathXpModify has no amount the server can
+  read); a player uncovers an indicator once while their session lasts (Tiers 1 and 4 do not despawn). Where:
+  `Zone.Discoveries` (`profile/2`, `chest_ms/0`, `path_xp/1`), `Zone.Instance.discovery_uncovered/3`; logs
+  `[Discovery]`. Status: designed.
 
 ## Classes and resources
 

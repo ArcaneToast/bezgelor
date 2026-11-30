@@ -75,6 +75,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PassThrough
   alias BezgelorWorld.Zone.PlayerPaths
+  alias BezgelorWorld.Zone.Discoveries
   alias BezgelorWorld.Zone.SpeedPads
   alias BezgelorWorld.Zone.Summons
   alias BezgelorWorld.Zone.Traps
@@ -2518,6 +2519,10 @@ defmodule BezgelorWorld.Zone.Instance do
   # The global cooldown a queued cast was waiting for ended.
   @impl true
   def handle_info({:recheck_hidden, guid}, state), do: {:noreply, refresh_hidden(state, guid)}
+
+  # A discovery's chest goes when its time is up (Zone.Discoveries).
+  def handle_info({:discovery_chest_expired, chest}, state),
+    do: {:noreply, ScriptHooks.despawn_unit(state, chest, &script_effect/2)}
 
   # A freed captive's cheer is over (`passed_unit_spent/5`).
   def handle_info({:captive_freed, guid, captive_id, traps}, state),
@@ -5286,6 +5291,47 @@ defmodule BezgelorWorld.Zone.Instance do
     |> path_unit(guid, unit_id)
     |> portal_activated(guid, unit_id)
     |> exit_unit_activated(guid, unit_id)
+    |> discovery_uncovered(guid, unit_id)
+  end
+
+  # A discovery indicator uncovered (Zone.Discoveries, bez-wb66): a chest with the player's loot,
+  # and path XP for an Explorer; once per indicator per player.
+  defp discovery_uncovered(state, guid, unit_id) do
+    with %{} = info <- state.player_info[guid],
+         %{entity: %Entity{position: position} = indicator} = creature <-
+           Creatures.get(state.zone_creatures, unit_id, now()),
+         creature_id when is_integer(creature_id) <- creature_id_of(creature),
+         tier when is_integer(tier) <- Discoveries.tier(creature_id),
+         discovered = Map.get(info, :discovered, MapSet.new()),
+         false <- MapSet.member?(discovered, unit_id) do
+      character = Map.get(info, :character) || %{}
+      {yaw, _, _} = indicator.rotation || {0.0, 0.0, 0.0}
+      state = put_in(state.player_info[guid][:discovered], MapSet.put(discovered, unit_id))
+
+      {state, chest} =
+        ScriptHooks.spawn_unit(state, Discoveries.chest(), position, %{yaw: yaw}, &script_effect/2)
+
+      Logger.info(
+        "[Discovery] #{Map.get(character, :name) || guid} uncovers a tier #{tier} discovery (unit #{unit_id}): chest #{inspect(chest)}"
+      )
+
+      state =
+        case chest && Creatures.get(state.zone_creatures, chest, now()) do
+          %{entity: %Entity{} = chest_entity} ->
+            Process.send_after(self(), {:discovery_chest_expired, chest}, Discoveries.chest_ms())
+            drops = Discoveries.roll(tier, Map.get(character, :level) || 1, Map.get(character, :class))
+            Loot.harvested(state, guid, chest_entity, drops)
+
+          _ ->
+            state
+        end
+
+      if Discoveries.explorer?(Map.get(character, :active_path)),
+        do: update_quests(state, guid, &PlayerPaths.add_xp(&1, Discoveries.path_xp(tier))),
+        else: state
+    else
+      _ -> state
+    end
   end
 
   # A quest step that moves the player where nothing in the client data does
