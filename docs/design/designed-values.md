@@ -1502,6 +1502,17 @@ table or NF data has drop rates) and **to tune**.
   assignments are announced with ServerLootWinner value 0xFFFFFFFF. Where:
   `Loot.Config` `roll_time_ms`, `round_robin_ffa_after_ms`,
   `master_ffa_after_ms`, `group_range`; `Loot.Rules`. Status: designed.
+- **A new group's loot rules:** items below green (grey and white) are free for
+  all, green and up (threshold 3, ItemQuality Good) need before greed, harvest
+  first tagger. The client's meaning (GroupLib.SetLootRules(eNormalRule,
+  eThresholdRule, eThresholdQuality, eHarvestRule): the normal rule for items
+  under the threshold, the threshold rule at and above it) is from the addons
+  (RaidFrameMasterLoot, GroupFrame); the default is not: no retail default is
+  in evidence (client, addons, archived pages), and NexusForever's
+  Group.Initialise rolls everything, which made a party roll need or greed on
+  grey vendor trash (production report 25, bez-uooz). The leader can change
+  all four as before. Where: `Group.Core` (new group), `Loot.Rules.rule_for/2`.
+  Status: designed (guess).
 - **Bags full: the item comes by system mail** ("Loot: your bags were full",
   sender "Loot", default 30-day expiry), sent synchronously from the zone.
   Where: `Zone.Loot` `overflow/4`. Status: designed.
