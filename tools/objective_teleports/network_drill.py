@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import math
 import sys
@@ -40,7 +41,7 @@ from bezgelor_botkit import client_messages as cm
 from bezgelor_botkit import events as ev
 from bezgelor_botkit import opcodes as op
 from bezgelor_botkit.bitstream import BitWriter
-from bezgelor_botkit.client import Bot
+from bezgelor_botkit.client import Bot, BotError
 
 REPO = Path(__file__).resolve().parents[2]
 QUESTS = REPO / "apps/bezgelor_data/priv/data/quests.json"
@@ -54,6 +55,11 @@ CSI_STARTED, CSI_SUCCEEDED = 3, 1
 
 def dist(a, b) -> float:
     return math.sqrt(sum((x - y) ** 2 for x, y in zip(a, b)))
+
+
+def flat(a, b) -> float:
+    """Horizontal distance (a GM teleport puts the player on the floor under the point)."""
+    return math.hypot(a[0] - b[0], a[2] - b[2])
 
 
 def quest_factions() -> dict[int, str]:
@@ -78,6 +84,9 @@ class Drill:
         self.verbose = verbose
         self.chat: list[str] = []
         self.cast_id = 1000
+        # The last position the server put the player at (a server-controlled SetPosition: a teleport).
+        self.put_at: tuple | None = None
+        self.puts: list[tuple] = []
 
     def log(self, text: str) -> None:
         if self.verbose:
@@ -96,12 +105,45 @@ class Drill:
         return ""
 
     async def collect_chat(self) -> None:
-        async for event in self.bot.events():
+        async for event in self.bot.events(messages=True):
             if isinstance(event, ev.ChatReceived):
                 self.chat.append(event.message.text or "")
+                self.log(f"chat: {event.message.text}")
+            elif isinstance(event, ev.MessageReceived) and event.name == "ServerEntityCommand":
+                m, me = event.decoded, self.bot.me
+                if m is not None and me is not None and m.guid == me.guid and m.server_controlled:
+                    for c in m.commands:
+                        if c.command == 2 and "vector" in c.fields:  # SetPosition
+                            self.put_at = tuple(c.fields["vector"])
+                            self.puts.append(self.put_at)
+                            # The client takes the server's position for its own unit (an in-world
+                            # teleport: ServerLoadingScreen without a world change); the kit keeps the
+                            # unit where it walked, so it would walk on from the old spot.
+                            me.position = self.put_at
+            if isinstance(event, ev.MessageReceived) and self.verbose:
+                if any(k in event.name for k in ("MovementControl", "LoadingScreen", "ChangeWorld", "Teleport", "EntityCommand", "SetPosition")):
+                    me = self.bot.me
+                    mine = me is not None and str(me.guid) in repr(event.decoded)
+                    if mine or "EntityCommand" not in event.name:
+                        self.log(f"msg {event.name}: {repr(event.decoded)[:1200]}")
+
+    async def settle(self, timeout: float = 20.0) -> None:
+        """Wait until the player stops moving (an Eldan pad flies the player along a path; a world loads)."""
+        deadline = time.monotonic() + timeout
+        last, since = None, time.monotonic()
+        while time.monotonic() < deadline:
+            me = self.bot.me
+            if self.bot.in_world and me is not None:
+                if last is None or dist(me.position, last) > 0.3:
+                    last, since = me.position, time.monotonic()
+                elif time.monotonic() - since >= 1.5:
+                    return
+            await asyncio.sleep(0.2)
 
     async def go(self, world: int, at) -> str | None:
         """Teleport to `at` in `world`; None when there, else why not."""
+        await self.settle()
+        self.put_at = None
         x, y, z = at
         here = self.bot.me
         moving_world = self.bot.world.world_id != world
@@ -110,8 +152,13 @@ class Drill:
         deadline = time.monotonic() + (60 if moving_world else 15)
         while time.monotonic() < deadline:
             me = self.bot.me
-            if me is not None and self.bot.in_world and self.bot.world.world_id == world and dist(me.position, at) < 3.0:
-                await asyncio.sleep(2.0)  # the units around the spot are created
+            arrived = any(flat(p, at) < 3.0 for p in self.puts)
+            if me is not None and self.bot.in_world and self.bot.world.world_id == world and (arrived or flat(me.position, at) < 3.0):
+                await asyncio.sleep(2.5)  # the units around the spot are created
+                # Arriving there can itself be the step (walking into a wide EnterArea): the server then
+                # moves the player on at once.
+                if self.put_at is not None and flat(self.put_at, at) > 8.0:
+                    return "triggered"
                 return None
             await asyncio.sleep(0.2)
         if entered is not None:
@@ -144,8 +191,21 @@ class Drill:
         return None
 
     async def walk(self, path) -> None:
+        """Walk the path; stop the moment the server puts the player somewhere else (a pad's teleport):
+        a client does not walk on toward where it was going."""
         for p in path:
-            await self.bot.move_to(tuple(p), timeout=30)
+            if not self.bot.in_world or self.put_at is not None:
+                return
+            walk = asyncio.create_task(self.bot.move_to(tuple(p), timeout=15))
+            while not walk.done():
+                if self.put_at is not None or not self.bot.in_world:
+                    walk.cancel()
+                    with contextlib.suppress(BaseException):
+                        await walk
+                    return
+                await asyncio.sleep(0.05)
+            with contextlib.suppress(BotError):
+                walk.result()
 
     async def click_portal(self, step) -> str | None:
         unit = self.unit_near(step["creature_id"], step["unit_at"])
@@ -165,19 +225,27 @@ class Drill:
             return False, f"the quest could not be put at step {index}: {reply or 'no reply'}"
 
         start = step.get("stand") or step.get("start")
-        why = await self.go(step["world"], start)
-        if why:
-            return False, why
-
-        before_world = self.bot.world.world_id
-        origin = self.bot.me.position
         credited = self.bot.expect(
             lambda e: isinstance(e, ev.QuestChanged) and e.quest_id == quest and e.objective_index == index and (e.progress or 0) > 0
         )
+        self.puts = []
+        why = await self.go(step["world"], start)
+        if why not in (None, "triggered"):
+            credited.cancel()
+            return False, why
+
+        before_world = self.bot.world.world_id
+        origin = tuple(start)
         changed = self.bot.expect(lambda e: isinstance(e, ev.WorldChanged))
 
         action = step["action"]
-        if action == "use":
+        if why == "triggered":
+            pass  # arriving at the spot played the step
+        else:
+            self.put_at = None
+        if why == "triggered":
+            pass
+        elif action == "use":
             why = await self.use(step)
         elif action in ("walk", "pad", "portal_walk"):
             await self.walk(step["path"])
@@ -186,7 +254,7 @@ class Drill:
             why = await self.click_portal(step)
         else:
             why = f"no network play for {action!r}"
-        if why:
+        if why and why != "triggered":
             credited.cancel()
             changed.cancel()
             return False, why
@@ -200,8 +268,11 @@ class Drill:
                 await asyncio.sleep(0)
             me = self.bot.me
             if self.bot.in_world and me is not None:
-                if self.bot.world.world_id != before_world or (dist(me.position, last_walked) > 8.0 and dist(me.position, origin) > 8.0):
+                if self.bot.world.world_id != before_world:
                     moved = (self.bot.world.world_id, me.position)
+                    break
+                if self.put_at is not None and dist(self.put_at, last_walked) > 8.0 and dist(self.put_at, origin) > 8.0:
+                    moved = (self.bot.world.world_id, self.put_at)
                     break
             await asyncio.sleep(0.2)
         changed.cancel()
@@ -212,9 +283,11 @@ class Drill:
         world, at = moved
         to = step.get("to")
         into = step.get("into")
+        await self.settle()
+        world = self.bot.world.world_id
+        # Where the server put the player (its SetPosition), else the client's position after a world load.
+        at = self.put_at if (world == before_world and self.put_at is not None) else self.bot.me.position
         if isinstance(to, dict) and "world_id" in to and "position" in to:
-            await asyncio.sleep(1.0)
-            at = self.bot.me.position
             world = self.bot.world.world_id
             if world != to["world_id"]:
                 credited.cancel()
@@ -255,7 +328,10 @@ async def run_faction(args, faction: str, steps: list[dict], results: dict) -> N
             for key, candidates in group(steps).items():
                 outcome = None
                 for step in candidates:
-                    ok, why = await drill.play(step)
+                    try:
+                        ok, why = await drill.play(step)
+                    except Exception as error:  # one step's trouble must not end the run
+                        ok, why = False, f"{type(error).__name__}: {error}"
                     outcome = (ok, why, step)
                     if ok:
                         break
