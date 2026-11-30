@@ -34,8 +34,8 @@ stand more than 2 m above the terrain; 36 creatures more than 4.5 m.
     transport ship (16635, 16765, 16766) that the capture never saw;
   - the Protostar Crash Victim quest giver (50747), Tremor Ridge, perhaps on the same ship;
   - Levian Bay's Shuttle Navigation zone exit console (46980, quest 5866), perhaps on a shuttle;
-  - Camp Icefury's second ship controls (27196 at 4518.0, -694.9, -5164.1): nothing but the
-    terrain says where the ground is there; the objective needs only one ship.
+  - Camp Icefury's second ship controls (27196 at 4518.0, -694.9, -5164.1): moved to the terrain
+    (y -701.125) on 2026-11-30 after the owner met a floating, unclickable panel on vm1 (retest 5d).
 
 ## The client's own map props near both places
 

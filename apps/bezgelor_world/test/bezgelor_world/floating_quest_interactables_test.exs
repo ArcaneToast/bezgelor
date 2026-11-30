@@ -77,9 +77,6 @@ defmodule BezgelorWorld.FloatingQuestInteractablesTest do
     {51, 53_848} => {:by_design, "Thayd relic display (Q9147): Thayd stands on structures"},
     {51, 53_877} => {:by_design, "Thayd relic display: Thayd stands on structures"},
     {51, 63_228} => {:unverified, "Sinister Effigy (Q9588, Q9589)"},
-    {426, 27_196} =>
-      {:needs_evidence,
-       "Camp Icefury ship controls (Q3963): one moved onto the ground (report 22); nothing independent says where the ground is under the other"},
     {426, 50_977} => {:unverified, "lone flower, quest giver (Q8962)"},
     {870, 24_482} => {:unverified, "Control Panel of Last Resistance (Q5594), Megatech Station"},
     {990, 28_080} => {:unverified, "Espernetic Interface (Q6302), Everstar Grove"},
@@ -145,9 +142,21 @@ defmodule BezgelorWorld.FloatingQuestInteractablesTest do
   test "the moved Camp Icefury controls stand within the client's reach of report 22's player", %{
     units: units
   } do
-    assert [moved] = for(u <- units, u.world_id == 426, u.creature_id == 27_196, u.moved, do: u)
+    # Both ships' controls were lowered: the first beside report 22's player, the second to the
+    # terrain under it (the owner found it floating on vm1, 2026-11-30).
+    assert [first, second] =
+             for(
+               u <- units,
+               u.world_id == 426,
+               u.creature_id == 27_196,
+               u.moved,
+               do: u
+             )
+             |> Enum.sort_by(&hd(&1.position), :desc)
+
     {x, y, z} = @icefury_reporter
-    assert dist(moved.position, [x, y, z]) < @client_reach
+    assert dist(first.position, [x, y, z]) < @client_reach
+    assert second.above < 1.0
   end
 
   # -- the quest objects ----------------------------------------------------------------------

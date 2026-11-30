@@ -61,8 +61,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
   test "the Portal to Celestion moves a player on The Path to Celestion into Greenbough Glen, and nobody else" do
     entry = ObjectiveTeleports.exit_unit(32269, log([{6844, [0]}]))
     assert entry.to.world_id == 51
-    # Glenview's Bulwark (1569) lies in Greenbough Glen (1558), the zone objective 12559 asks for.
-    assert entry.to.world_zone == 1569
+    # The spot the owner stood at in Greenbough Glen (1558), the zone objective 12559 asks for; it
+    # replaced the quest's receiver, Glenview's Bulwark (1569), 158 m away in another zone.
+    assert entry.to.world_zone == 1558
+    assert entry.to.position == {883.349, -908.834, -3116.26}
     assert ObjectiveTeleports.exit_unit(32269, log([])) == nil
     assert ObjectiveTeleports.exit_unit(32269, nil) == nil
     assert ObjectiveTeleports.exit_unit(12_345, log([{6844, [0]}])) == nil

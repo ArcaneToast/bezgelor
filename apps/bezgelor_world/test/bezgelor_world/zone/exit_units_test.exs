@@ -67,6 +67,9 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
 
     assert_receive {:teleport_to, location}, 6_000
     assert location.world_id == 51
-    assert location.world_zone == 1569
+    # Greenbough Glen, where the owner stood on vm1 (the quest's receiver, Glenview's Bulwark in
+    # zone 1569, was 158 m away in another zone).
+    assert location.world_zone == 1558
+    assert location.position == {883.349, -908.834, -3116.26}
   end
 end
