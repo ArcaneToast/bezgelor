@@ -3310,6 +3310,15 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   TSMBar button sends is a guess (the quest tracker's TSQBar sends 0x009D).
   Where: `zone/player_paths.ex` `mission_shortcuts/1`, `sync_shortcuts/2`;
   `zone/instance.ex` `cast_objective_ability`. Status: derived / guess.
+- **Settler fire pits: a Settler lights an exhausted pit** (2026-11-29, production report 8, bez-0v7c). The
+  exhausted pits ("Generic Minfrastructure - Settler", Creature2 34127 Gray Rock and 27391 Brown Rock; 62 captured
+  in worlds 51, 22, 1061 and 426) cast only Activate (Spell4 1817, "Setting Fire"), and the lit "Fire Pit - Cooking
+  Fire" (27394) has no captured spawn, so retail swapped them server-side; the rest of Settler minfrastructure is not
+  built. Designed (a guess at the retail rules): only a Settler (active path 1) lights a pit; the lit fire replaces it
+  for 10 minutes, then the exhausted pit comes back; while it burns every living player within 10 m gets the client's
+  own Settler's Campfire buff "Back in Action" (Spell4 32766, UnitPropertyModifier property 7 x1.03 for an hour)
+  when it is lit and every 30 s. Where: `Scripts.SettlerFirePits` (`burn_ms/0`, `pulse_ms/0`, `reach/0`); logs
+  `[FirePit]`. Status: designed (duration, reach, buff choice), derived (the units and the buff spell).
 
 ## Travel and taxis
 
