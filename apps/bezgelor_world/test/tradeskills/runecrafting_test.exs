@@ -130,7 +130,8 @@ defmodule BezgelorWorld.RunecraftingTest do
       %{c: %{id: character.id, name: character.name}, cid: character.id}
     end
 
-    defp ctx(c, extra \\ %{}), do: Map.merge(%{character: c, session: %{}, station_near?: fn _ -> true end}, extra)
+    # No station in reach: the session has no world (engraving gear needs none, production report 4).
+    defp ctx(c, extra \\ %{}), do: Map.merge(%{character: c, session: %{}}, extra)
 
     defp give(cid, item_id, count \\ 1, attrs \\ %{}) do
       {:ok, model} = cid |> Inventory.load() |> Inventory.create(item_id, count, :admin, attrs: attrs)
@@ -183,7 +184,6 @@ defmodule BezgelorWorld.RunecraftingTest do
       assert {:error, :invalid_item} = Runecrafting.install(ctx(c), %{item_guid: guid, rune_item_ids: [@fire_crit, 14_426, 0]})
       assert {:error, :invalid_item} = Runecrafting.install(ctx(c), %{item_guid: stored(cid, 14_426).id, rune_item_ids: [0]})
       assert {:error, :invalid_item} = Runecrafting.install(ctx(c), %{item_guid: 999_999_999, rune_item_ids: [0]})
-      assert {:error, :missing_engraving_station} = Runecrafting.install(ctx(c, %{station_near?: fn _ -> false end}), %{item_guid: guid, rune_item_ids: [@fire_crit, @water, 0]})
 
       assert count(cid, @water) == 1 and count(cid, @fire_reflect) == 1
       assert stored(cid, @gear).runes == before
@@ -300,14 +300,19 @@ defmodule BezgelorWorld.RunecraftingTest do
   end
 
   describe "the item message" do
-    test "gear with default slots sends their types; fixed sockets send installed runes only" do
+    test "gear with default slots sends their types; fixed sockets send theirs too" do
       f = NetworkItem.rune_fields(%{id: 5, item_id: @gear})
       assert length(f.glyphs) == 2
       assert f.random_glyph_data != 0
       assert NetworkItem.rune_fields(%{id: 5, item_id: @gear}) == f
 
       fixed = NetworkItem.rune_fields(%{id: 6, item_id: @fixed, runes: %{"slots" => [6, 5, 7], "installed" => [@life, 0, 0]}})
-      assert fixed == %{random_glyph_data: 0, glyphs: [@life, 0, 0]}
+      # Life 6, Logic 5, Fusion 7 from bit 7 (production report 4: a fixed Life socket sent 0 listed no rune).
+      assert fixed == %{random_glyph_data: Bitwise.bsl(6, 7) + Bitwise.bsl(5, 10) + Bitwise.bsl(7, 13), glyphs: [@life, 0, 0]}
+
+      # The Rune Rundown shoulders (one fixed Life socket), never engraved: their default slots.
+      assert %{random_glyph_data: rgd} = NetworkItem.rune_fields(%{id: 8, item_id: 84_804})
+      assert rgd == Bitwise.bsl(6, 7)
       assert NetworkItem.rune_fields(%{id: 7, item_id: 14_426}) == %{}
     end
   end

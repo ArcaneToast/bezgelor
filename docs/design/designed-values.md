@@ -5530,8 +5530,11 @@ schematics (their cost in credits is not charged).
 - **A rune of the same item twice on one item is refused (DuplicateRune);**
   an occupied slot must be cleared first (RuneExists). Basis: the result
   codes exist. Where: `Runecrafting.plan_install/3`. Status: derived.
-- **The messages name no station: any crafting or engraving station within
-  reach counts.** Where: `Runecrafting.near_station?/1`. Status: designed.
+- **Engraving gear (install, clear, add slot, reroll) needs no station.** The
+  client's Runecrafting window disables only rune creation away from an
+  engraving station (`IsAtEngravingStation`, Runecrafting.lua); a station check
+  here refused installs in Settler's Reach (production report 4). Where:
+  `Runecrafting`. Status: derived.
 - **A slot index in Clear and Reroll is read as 0-based (1-based when that
   names no valid slot).** The Lua passes 1-based numbers; the native
   conversion is not known. Status: open; client check.

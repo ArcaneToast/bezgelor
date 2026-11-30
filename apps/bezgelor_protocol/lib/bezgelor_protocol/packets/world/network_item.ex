@@ -182,8 +182,11 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
   The item message fields of an item's rune slots (`BezgelorData.Runes`):
 
     * `RandomGlyphData`: the slot types, three bits each from bit 7 (the
-      client reads eight, `FUN_14056a430`); 0 for an item whose sockets are
-      fixed by its ItemRuneInstance (the client knows those);
+      client reads eight, `FUN_14056a430`), for every item, fixed sockets
+      (ItemRuneInstance) included: the client decodes them from here whatever
+      the item (a fixed-socket item sent 0 read as eight empty types). Bits
+      0-2, 3-5 and 6 are three more fields the client decodes (meaning not
+      traced); they are sent as 0;
     * `Glyphs`: the rune item in each slot (0 for empty), one entry per slot.
 
   The slots are the stored ones (`item.runes`, once the item was engraved) or
@@ -195,8 +198,6 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
     with {:ok, row} <- BezgelorData.Store.get(:items, item_id),
          row = Map.put(row, :id, item_id),
          true <- BezgelorData.Runes.max_for(row) > 0 do
-      fixed? = BezgelorData.Runes.fixed_sockets(item_id) != nil
-
       {slots, installed} =
         case Map.get(item, :runes) do
           %{"slots" => slots, "installed" => installed} -> {slots, installed}
@@ -204,11 +205,7 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
         end
 
       glyph_data =
-        if fixed? do
-          0
-        else
-          slots |> Enum.take(8) |> Enum.with_index() |> Enum.reduce(0, fn {t, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(t, 7), 7 + 3 * i)) end)
-        end
+        slots |> Enum.take(8) |> Enum.with_index() |> Enum.reduce(0, fn {t, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(t, 7), 7 + 3 * i)) end)
 
       %{random_glyph_data: glyph_data, glyphs: Enum.take(installed, 8)}
     else

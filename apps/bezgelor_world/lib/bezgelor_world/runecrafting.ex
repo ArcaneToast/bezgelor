@@ -28,8 +28,9 @@ defmodule BezgelorWorld.Runecrafting do
   Rules of a slot (`BezgelorData.Runes`): a rune fits its element's slot, a
   Fusion slot takes any rune, a Fusion rune any slot; the same rune twice on
   one item is refused (DuplicateRune); the item must be gear that can carry
-  runes; the player must stand at a crafting or engraving station (none of
-  these messages names one, so any station within reach counts).
+  runes. No station is needed: the client's Runecrafting window disables only
+  rune creation away from an engraving station (`CraftingLib.IsAtEngravingStation`,
+  Runecrafting.lua); editing equipment works anywhere.
 
   Installed runes give their properties through `BezgelorWorld.ItemProperties`
   while the item is equipped (the same stat system as any item; set bonuses
@@ -42,7 +43,7 @@ defmodule BezgelorWorld.Runecrafting do
   alias BezgelorDb.Tradeskills, as: Db
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorProtocol.Packets.World.Tradeskills, as: P
-  alias BezgelorWorld.{EconomyEvents, Inventory, Interaction}
+  alias BezgelorWorld.{EconomyEvents, Inventory}
   alias Bezgelor.Events
 
   require Logger
@@ -242,17 +243,16 @@ defmodule BezgelorWorld.Runecrafting do
   # -- the order ----------------------------------------------------------------------------
 
   # One atomic engraving: the character locked, the item found among the
-  # equipped items and the bags, a station in reach; `fun` returns `{:ok,
+  # equipped items and the bags; `fun` returns `{:ok,
   # model, cost, info}` or `{:error, reason}`. The credits are paid and the
   # model committed together.
-  defp order(%{character: %{id: cid} = character} = ctx, kind, guid, fun) do
+  defp order(%{character: %{id: cid} = character}, kind, guid, fun) do
     result =
       BezgelorDb.WriteBehind.transaction(cid, fn ->
         Db.lock_character!(cid)
         model = Inventory.load(cid)
 
-        with :ok <- station(ctx),
-             {:ok, item} <- find(model, guid),
+        with {:ok, item} <- find(model, guid),
              st = state(%{id: item.id, item_id: item.item_id}, item.stored.runes),
              :ok <- (if st.max > 0, do: :ok, else: {:error, :invalid_item}),
              {:ok, model, cost, info} <- fun.(model, item, st),
@@ -305,24 +305,6 @@ defmodule BezgelorWorld.Runecrafting do
       {:error, _} ->
         {:error, :insufficient_fund}
     end
-  end
-
-  # Any station in reach (the messages name none): `ctx.station_near?` replaces the test.
-  defp station(ctx) do
-    near? = Map.get(ctx, :station_near?, &near_station?/1)
-    if near?.(ctx.session), do: :ok, else: {:error, :missing_engraving_station}
-  end
-
-  defp near_station?(session) do
-    with world_id when not is_nil(world_id) <- session[:world_id],
-         %{position: position} <- session[:entity] do
-      BezgelorWorld.Zone.Instance.creatures_in_range({world_id, session[:instance_id] || 1}, position, Interaction.range())
-      |> Enum.any?(fn c -> Data.station(c.entity.creature_id) != nil end)
-    else
-      _ -> false
-    end
-  catch
-    :exit, _ -> false
   end
 
   defp after_commit(%{id: cid} = character, kind, done) do
