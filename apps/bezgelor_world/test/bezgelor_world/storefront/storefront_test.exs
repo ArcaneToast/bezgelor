@@ -139,6 +139,82 @@ defmodule BezgelorWorld.Storefront.StorefrontTest do
       assert id == character.id
     end
 
+    # Production report 6 / vm1 2026-11-30: "Title: Smart Shopper" (Learning to Shop) was refused "generic"
+    # with 1 Omnibit and 1 coin in the wallet and the right price.
+    test "the identity the client names may be the character's unit id in the world", %{ctx: ctx, offer: offer, character: character} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      unit_id = BezgelorCore.EntityId.player(character.id)
+
+      {packets, _} = Shop.purchase(ctx, request(offer, %{character_id: unit_id}))
+      assert %{success: true} = result(packets)
+      assert [%{character_id: id}] = AccountItems.list(ctx.account_id)
+      assert id == character.id
+    end
+
+    test "an identity that is none of the account's characters is the character in play, never another account's",
+         %{ctx: ctx, offer: offer, character: character} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {_other_account, other} = account_with_character()
+
+      for named <- [other.id, 987_654_321] do
+        {packets, _} = Shop.purchase(ctx, request(offer, %{character_id: named}))
+        assert %{success: true} = result(packets)
+      end
+
+      assert [%{character_id: a}, %{character_id: b}] = AccountItems.list(ctx.account_id)
+      assert a == character.id and b == character.id
+    end
+
+    test "with no character in play such an identity is refused, and the log says why", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      ctx = %{ctx | character_id: nil, character: nil}
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {packets, _} = Shop.purchase(ctx, request(offer, %{character_id: 987_654_321}))
+          assert %{success: false, reason: 4} = result(packets)
+        end)
+
+      assert log =~ "refused: generic (character 987654321 is none of account #{ctx.account_id}'s, and none is in play;"
+      assert AccountItems.list(ctx.account_id) == []
+      assert Currencies.balances(ctx.account_id)[@protobucks] == 100
+    end
+
+    test "a quantity of 0 (a single item) buys one", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 100, "gm")
+      {packets, _} = Shop.purchase(ctx, request(offer, %{quantity: 0}))
+      assert %{success: true} = result(packets)
+      assert length(AccountItems.list(ctx.account_id)) == 1
+    end
+
+    test "a quantity above the limit is refused with the quantity in the log", %{ctx: ctx, offer: offer} do
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 1_000, "gm")
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          {packets, _} = Shop.purchase(ctx, request(offer, %{quantity: 11}))
+          assert %{success: false} = result(packets)
+        end)
+
+      assert log =~ "refused: generic (quantity 11 is not 1..10;"
+    end
+
+    test "Title: Smart Shopper costs 1 Omnibit or 1 coin and is bought for the account (Learning to Shop)", %{ctx: ctx} do
+      offer = Catalog.offers() |> Enum.find(&(&1.id == 875))
+      assert offer.premium_price == 1 and offer.alternative_price == 1
+
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @omnibits, 5, "gm")
+      {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 5, "gm")
+
+      for {currency, left} <- [{@omnibits, 4}, {@protobucks, 4}] do
+        {packets, _} = Shop.purchase(ctx, request(offer, %{currency_id: currency, price: 1.0, quantity: 1}))
+        assert %{success: true} = result(packets)
+        assert Currencies.balances(ctx.account_id)[currency] == left
+      end
+
+      assert [%{account_item_id: 875}, %{account_item_id: 875}] = AccountItems.list(ctx.account_id)
+    end
+
     test "two purchases at once can't spend the same coins", %{ctx: ctx, offer: offer} do
       {:ok, _, _} = Currencies.grant(ctx.account_id, @protobucks, 18, "gm")
       parent = self()
