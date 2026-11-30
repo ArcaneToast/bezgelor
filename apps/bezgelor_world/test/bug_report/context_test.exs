@@ -231,4 +231,23 @@ defmodule BezgelorWorld.BugReport.ContextTest do
   test "LogBuffer.redact removes e-mail and IPv4 addresses" do
     assert LogBuffer.redact("mail a.b+c@x-y.example.org and 10.0.0.255 ok") == "mail <email> and <ip> ok"
   end
+
+  test "LogBuffer.redact removes a percent-encoded e-mail, secret query values and Phoenix tokens" do
+    # The portal's navigate warning logs a whole callback URL (report 21 stored one).
+    url =
+      ~s(navigate event to "https://example.test/auth/callback?email=someone%40example.com&token=SFMyNTY.g2gDYT1u_bAA-9.xyz-1" failed)
+
+    redacted = LogBuffer.redact(url)
+    assert redacted == ~s(navigate event to "https://example.test/auth/callback?email=<redacted>&token=<redacted>" failed)
+    refute redacted =~ "someone"
+    refute redacted =~ "SFMyNTY"
+
+    # An encoded address outside a query value, a bare token, and the totp callback.
+    assert LogBuffer.redact("mail a.b%40x.example.org ok") == "mail <email> ok"
+    assert LogBuffer.redact("sent SFMyNTY.g2gD.abc_d to the client") == "sent <token> to the client"
+    assert LogBuffer.redact("/auth/callback?totp_verified=7&token=abc") == "/auth/callback?totp_verified=<redacted>&token=<redacted>"
+
+    # Ordinary lines are left alone, including a percent sign and a key in a log line.
+    assert LogBuffer.redact("discount 50%40 off, key=value, a=b&c=d") == "discount 50%40 off, key=value, a=b&c=d"
+  end
 end

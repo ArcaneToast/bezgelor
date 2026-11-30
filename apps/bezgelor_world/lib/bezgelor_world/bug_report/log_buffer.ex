@@ -104,10 +104,17 @@ defmodule BezgelorWorld.BugReport.LogBuffer do
   defp same_zone?(_zone, nil, _instance_id), do: true
   defp same_zone?({world_id, instance_id}, zone_id, inst), do: zone_id == world_id and (inst == nil or inst == instance_id)
 
-  @doc "E-mail addresses and IPv4 addresses out of a log line."
+  @doc """
+  E-mail addresses (also percent-encoded, as in a URL), IPv4 addresses and secrets out of a log line:
+  the value of a token, e-mail, password, key or code query parameter, and any Phoenix token
+  (they start with `SFMyNTY.`). The portal's navigate warning logs a whole `/auth/callback` URL.
+  """
   @spec redact(String.t()) :: String.t()
   def redact(text) do
     text
+    |> String.replace(~r/([?&](?:token|email|password|passwd|secret|key|code|totp_verified)=)[^&\s"'<>]+/i, "\\1<redacted>")
+    |> String.replace(~r/\bSFMyNTY\.[A-Za-z0-9_\-.]+/, "<token>")
+    |> String.replace(~r/[A-Za-z0-9._+\-]+%40[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/iu, "<email>")
     |> String.replace(~r/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/u, "<email>")
     |> String.replace(~r/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/, "<ip>")
   end
