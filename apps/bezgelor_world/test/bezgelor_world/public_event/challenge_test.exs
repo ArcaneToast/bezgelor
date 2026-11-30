@@ -266,6 +266,46 @@ defmodule BezgelorWorld.ChallengeTest do
     assert written_progress(before) == {100, 1}
   end
 
+  # 328 "Pilfering Pearls": Collect, reward pane TargetGroup 6418 = the Seaspine Mollusk (26462), a
+  # challenge object (creation type 8) that is used, never killed; one tier of 6; area 1305.
+  @pearls 328
+  @mollusk 26_462
+
+  test "a Collect challenge counts the use of its challenge object (Pilfering Pearls, bez-8brj)" do
+    info = Challenge.info(@pearls)
+    assert %{type: 5, reward_pane: 6418, tiers: [6], restriction_zone: 1305} = info
+    groups = Challenge.creature_groups(@mollusk)
+    assert 6418 in groups
+
+    s = unlocked(@pearls)
+    {s, _} = Challenge.activate(s, @pearls, 0, %{force: true})
+    use = {:activate, @mollusk, groups}
+
+    {s, out} = Challenge.event(s, use, 1_000, %{zones: [1305]})
+    assert [%{current_count: 1, goal_count: 6}] = updates(out)
+
+    {s, out} =
+      Enum.reduce(2..6, {s, []}, fn n, {s, _} ->
+        Challenge.event(s, use, 1_000 + n, %{zones: [1305]})
+      end)
+
+    assert {8, 1} in results(out)
+    assert Enum.any?(out, &match?({:reward, @pearls, 1, _}, &1))
+    refute Challenge.active?(s, @pearls)
+  end
+
+  test "a Combat challenge still counts kills only, never a use of its target" do
+    s = unlocked(@gronyx)
+    {s, _} = Challenge.activate(s, @gronyx, 0, %{zones: [786, 13]})
+
+    {s, out} = Challenge.event(s, {:activate, 21_001, [@gronyx_tg]}, 1_000, %{zones: [786]})
+    assert out == []
+    assert s.active[@gronyx].count == 0
+
+    {s, _} = Challenge.event(s, {:kill, 21_001, [@gronyx_tg]}, 2_000, %{zones: [786]})
+    assert s.active[@gronyx].count == 1
+  end
+
   test "login: every unlocked challenge in one ServerChallengeUpdate" do
     s =
       %Challenge{}

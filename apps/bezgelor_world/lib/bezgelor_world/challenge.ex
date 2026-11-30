@@ -27,8 +27,13 @@ defmodule BezgelorWorld.Challenge do
     * what counts, by type: Combat (0) kills of the TargetGroup `target`;
       Ability (1) casts of Spell4 `target`; General (2) a Spell4 or TargetGroup
       target like the others, or with target 0 reaching its indicator
-      location; Item (4) and Collect (5) kills of creatures in
-      `targetGroupIdRewardPane` (designed: a drop each); ChecklistActivate (7)
+      location; Item (4) and Collect (5) kills or uses (activations) of the
+      units in `targetGroupIdRewardPane` (designed: a drop each). The panes say
+      which: of the 75 Collect challenges, 36 panes hold only challenge objects
+      (Creature2 creation type 8, such as Pilfering Pearls' Seaspine Mollusk, used
+      and never killed) and 18 only creatures ("by killing Slateface Gronyx");
+      11 have no pane and are not counted (their `target` is the collected
+      virtual item, whose source the tables do not give); ChecklistActivate (7)
       activations of the TargetGroup `target`;
     * unlocking on entering the challenge's area (`worldZoneIdRestriction`,
       else its zone); starting from the log (Activate), within 30 units of
@@ -549,6 +554,10 @@ defmodule BezgelorWorld.Challenge do
   defp counts?(%{type: @type_combat, target: tg}, {:kill, _cid, groups}), do: tg in groups
 
   defp counts?(%{type: t, reward_pane: tg}, {:kill, _cid, groups})
+       when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
+
+  # A challenge object is used, not killed (Pilfering Pearls: the Seaspine Mollusk, bez-8brj).
+  defp counts?(%{type: t, reward_pane: tg}, {:activate, _cid, groups})
        when t in [@type_item, @type_collect] and tg > 0, do: tg in groups
 
   defp counts?(%{type: @type_checklist, target: tg}, {:activate, _cid, groups}), do: tg in groups
