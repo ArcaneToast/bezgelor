@@ -36,6 +36,18 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
              200.0
   end
 
+  # Report 199 (Secrets of the Falkrin, 5515): "the air cannon that should send me there does not work".
+  # The whirlwind (Creature2 25652) has no activate spell; the step 'Use the whirlwind' (8197) is
+  # credited at the tower, and the nest is the map marker of the kill step after it (WorldLocation2 19137).
+  test "using the whirlwind of Secrets of the Falkrin (8197) carries the player to Mother Falkrin's nest" do
+    assert [entry] = ObjectiveTeleports.completed(log([{5515, [1, 0, 0]}]), log([{5515, [1, 1, 0]}]))
+    assert entry.objective == 8197
+    assert entry.to.world_id == 22
+
+    {:ok, nest} = BezgelorData.Store.get_world_location(19137)
+    assert dist(entry.to.position, {nest.position0, nest.position1, nest.position2}) < 1.0
+  end
+
   test "an objective moves the player once: not again while it stays complete, not for other progress" do
     done = log([{5868, [1, 1, 0]}])
     assert ObjectiveTeleports.completed(done, log([{5868, [1, 1, 1]}])) == []
@@ -78,10 +90,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The five hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
-    # controls, the Celestion portal) and the two generated ones with a destination (13949, the
-    # panel 33443).
-    assert length(entries) == 7
+    # The six hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
+    # controls, the Celestion portal, the whirlwind of 5515) and the two generated ones with a
+    # destination (13949, the panel 33443).
+    assert length(entries) == 8
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
   end

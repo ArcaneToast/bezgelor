@@ -2871,6 +2871,17 @@ and why.
   6880 and 6881 at 329 and 344 m) or on the other continent (9153's receiver in Algoroc, its
   hand-in in Northern Wilds). Basis: the quest's own receiver location (derived).
   Status: designed.
+- **A receiver the client shows only for this hand-in stands at the receiver location** (2026-11-30, production
+  reports 45, 94, 104 and 111, "Waking Elderoot" 6302): the in-view rule above is satisfied by any receiver within
+  200 m, but Elderoot (36247) stands 33 m from the quest's marker, which is the espernetic interface itself, and the
+  receiver of this hand-in, the Mini Holo Elderoot (72021, visibility prerequisite 38934: 6302 achieved or completed
+  and 8784 not yet), had no spawn. When a quest's receiver has a visibility prerequisite that names the quest
+  (directly or through the prerequisites it combines) and none of those gated receivers stands within **10 m** of the
+  receiver location, one is placed there. Six quests gain one: 6302 (72021), 4696 (17053), 5204 (19262), 5610
+  (46873), 10611 (75901), 10613 (75902). The gate hides each until the quest's state shows it
+  (`Zone.VisibilityGates`). Where: `tools/designed_spawns/generate.py` (`gate_names_quest`, `GATED_RANGE`),
+  `test/bezgelor_world/zone/elderoot_hand_in_test.exs`. Status: derived (the client's own prerequisite), placement
+  at the marker designed.
 - **An activation objective is topped up to its `count` on its own markers**
   (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
   counts once until it respawns, so to have `count` distinct units alive the
@@ -3538,6 +3549,13 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   a door's two ends are each the other's destination, so a player who arrives on the pad must not be sent
   back. Walking off by radius + margin arms it. Where: `Teleporters` `@default_rearm_margin`; config
   `:teleporter_rearm_margin`. Status: designed.
+- **A door whose map marker is more than 6 units from its trigger has a second trigger on the marker** (2026-11-30,
+  production report 136, Exo-Lab 78): the outside end of a quest-direction door is the invisible unit within 30 units
+  of the quest's marker, and the unit can stand across the pad from the marker (Exo-Lab 78 14 units, Exo-Lab 79 17,
+  A37's Security Station 26 and Information Station 20, A37's way out 29; the player in report 136 stood 1.3 units
+  from the marker and nothing happened). The quest and the map send the player to the marker, so the marker is a
+  trigger too (id `<door>@marker`, same destination, same arming rule); the pairs themselves are unchanged. Where:
+  `Teleporters.marker_triggers/0`, `test/teleporters_test.exs`. Status: designed.
 - **Arrival on top of the destination pad**, facing as its marker or unit (WorldLocation2 facing, or the captured
   unit's rotation). A captured pad unit stands at the foot of its pad: where an end's map marker stands on its pad
   (within 2 units sideways: 10 ends, the Exo-Lab A37 hall, the Elder Vault's three pads, the Arboretum, Sim Core
@@ -3602,6 +3620,11 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
+- **Objective teleports: the whirlwind of Secrets of the Falkrin (5515)** (2026-11-30, production report 199): "Use the
+  whirlwind to get to Mother Falkrin's nest" (8197) is credited at the tower marker (the whirlwind unit 25652 stands
+  there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
+  19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
+  Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
 - **Objective teleports, generated (2026-11-30, bez-8ta3).** `tools/objective_teleports/generate.py` reads every
   teleporter step (an objective whose text, creature links spelled out, says to use, take, enter, ride, launch, go
   through or activate a teleporter, transporter, portal, teleport pad or transport ship) and keeps the hand-written

@@ -919,12 +919,33 @@ def main():
     # no one there.
     VIEW_RANGE = 200.0
 
-    def receiver_in_view(rec, loc):
+    # How close a receiver shown only for its quest's hand-in stands to the receiver location
+    # (report 45, 94, 104, 111: "Waking Elderoot" 6302 is handed in at the espernetic interface, and
+    # Elderoot himself stands 33 m off; the Mini Holo that appears at the location had no spawn).
+    GATED_RANGE = 10.0
+
+    def receiver_in_view(rec, loc, within=VIEW_RANGE):
         world = loc['worldId']
         at = (loc['position0'], loc['position1'], loc['position2'])
         spots = [tuple(p) for cid in rec for p in live_in_world[world].get(cid, [])]
         spots += [tuple(e['position']) for e in out if e['world_id'] == world and e['creature_id'] in rec]
-        return any(math.dist(p, at) <= VIEW_RANGE for p in spots)
+        return any(math.dist(p, at) <= within for p in spots)
+
+    def gate_names_quest(cid, qid, depth=3):
+        """Does Creature2 `cid`'s visibility prerequisite name quest `qid` (a Quest condition, type 6, or
+        an objective state, type 43, directly or through the prerequisites it combines, type 11)?"""
+        def walk(pid, d):
+            p = prerequisites.get(pid or 0)
+            if not p or d < 0:
+                return False
+            for i in range(5):
+                t, o = p.get('prerequisiteTypeId%d' % i), p.get('objectId%d' % i)
+                if t in (6, 43) and o == qid:
+                    return True
+                if t == 11 and walk(o, d - 1):
+                    return True
+            return False
+        return walk(creatures[cid].get('prerequisiteIdVisibility'), depth)
 
     def in_scope_with_designed(qid, q):
         # The sweep's scope, counting the givers' and receivers' designed spawns too (a quest
@@ -943,7 +964,20 @@ def main():
                 continue
             qrec = [c for c in receivers.get(qid, []) if c in creatures and c not in TRAINING_ROOM]
             locs = receiver_locations(q)
-            if not qrec or not locs or any(receiver_in_view(qrec, w) for w in locs):
+            if not qrec or not locs:
+                continue
+            if any(receiver_in_view(qrec, w) for w in locs):
+                # In view is not at the hand-in: a receiver the client shows only for this hand-in
+                # (its visibility prerequisite names the quest) stands at the receiver location,
+                # and the quest's other receiver standing some way off does not stand in for it.
+                gated = [c for c in qrec if gate_names_quest(c, qid)]
+                w = locs[0]
+                if not gated or any(receiver_in_view(gated, w, GATED_RANGE) for w in locs):
+                    continue
+                place_on(w['worldId'], min(gated), [w], 0, 1, qid, 'receiver',
+                         'quest %d receiver location (WorldLocation2 %d): the copy shown for this hand-in '
+                         '(visibility prerequisite %d names the quest) has none within %d m of it'
+                         % (qid, w['ID'], creatures[min(gated)].get('prerequisiteIdVisibility', 0), GATED_RANGE), 0)
                 continue
             w = locs[0]
             place_on(w['worldId'], receiver_for(qid, qrec), [w], 0, 1, qid, 'receiver',
