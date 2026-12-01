@@ -108,9 +108,11 @@ defmodule BezgelorPortalWeb.HolotableLiveTest do
   test "the front page lists every instance, with the tagline", %{conn: conn} do
     {:ok, view, html} = conn |> signed_in() |> live("/holotable")
 
-    quote = "“Little thing called cartography, people. Look into it.”"
-    assert has_element?(view, "#ht-tagline blockquote", quote)
-    assert has_element?(view, "#ht-tagline figcaption", "A holographic cab driver")
+    tagline = view |> element("#ht-tagline") |> render() |> String.replace(~r/<[^>]*>/, "")
+
+    assert tagline |> String.split() |> Enum.join(" ") ==
+             "“Little thing called cartography, people. Look into it.” - A holographic cab driver"
+
     assert length(Holotable.instances()) == 24
 
     for instance <- Holotable.instances() do
