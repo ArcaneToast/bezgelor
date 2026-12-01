@@ -589,6 +589,56 @@
   },
   {
    "world_id": 22,
+   "creature_id": 9799,
+   "entity_type": 0,
+   "position": [
+    -5396.47,
+    -993.139,
+    56.896
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 26571,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 8,
+   "respawn_time_ms": 60000,
+   "quest_id": 3166,
+   "role": "kill",
+   "basis": "objective 7882 has no marker: at the holder Creature2 9885 of the quest's \"free\" objective (kill of 1): guess",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 9611,
+   "entity_type": 0,
+   "position": [
+    -5610.407,
+    -978.251,
+    -683.183
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 484,
+   "display_info": 26524,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 7,
+   "respawn_time_ms": 0,
+   "quest_id": 3170,
+   "role": "receiver",
+   "basis": "quest 3170 receiver location (WorldLocation2 6845): no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 10334,
    "entity_type": 0,
    "position": [
@@ -1409,7 +1459,7 @@
    "respawn_time_ms": 0,
    "quest_id": 3664,
    "role": "receiver",
-   "basis": "quest 3664 receiver location (WorldLocation2 8759): no receiver of the quest within 200 m of it",
+   "basis": "quest 3664 receiver location (WorldLocation2 8759): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -2060,6 +2110,31 @@
    "quest_id": 5607,
    "role": "activate",
    "basis": "objective 8295 marker WorldLocation2 6982 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 7030,
+   "entity_type": 0,
+   "position": [
+    -2479.137,
+    -878.19,
+    -1836.947
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 38,
+   "display_info": 21574,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 15,
+   "respawn_time_ms": 0,
+   "quest_id": 5621,
+   "role": "receiver",
+   "basis": "quest 5621 receiver location (WorldLocation2 19181): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -2759,7 +2834,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5696,
    "role": "receiver",
-   "basis": "quest 5696 receiver location (WorldLocation2 49447): no receiver of the quest within 200 m of it",
+   "basis": "quest 5696 receiver location (WorldLocation2 49447): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -3109,7 +3184,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6037,
    "role": "receiver",
-   "basis": "quest 6037 receiver location (WorldLocation2 8759): no receiver of the quest within 200 m of it",
+   "basis": "quest 6037 receiver location (WorldLocation2 8759): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -4664,6 +4739,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 30343,
+   "entity_type": 0,
+   "position": [
+    -2413.902,
+    -780.426,
+    -3525.788
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1911,
+   "display_info": 26826,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 8,
+   "respawn_time_ms": 0,
+   "quest_id": 6605,
+   "role": "receiver",
+   "basis": "quest 6605 receiver location (WorldLocation2 24827): no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 30843,
    "entity_type": 8,
    "position": [
@@ -4685,6 +4785,31 @@
    "quest_id": 6609,
    "role": "activate",
    "basis": "objective 10397 marker WorldLocation2 23956 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 31164,
+   "entity_type": 0,
+   "position": [
+    -2497.412,
+    -803.643,
+    -3661.847
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 327,
+   "display_info": 26075,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 10,
+   "respawn_time_ms": 0,
+   "quest_id": 6609,
+   "role": "receiver",
+   "basis": "quest 6609 receiver location (WorldLocation2 27974): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -5134,7 +5259,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6641,
    "role": "receiver",
-   "basis": "quest 6641 receiver location (WorldLocation2 27291): no receiver of the quest within 200 m of it",
+   "basis": "quest 6641 receiver location (WorldLocation2 27291): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -5509,7 +5634,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6794,
    "role": "receiver",
-   "basis": "quest 6794 receiver location (WorldLocation2 24552): no receiver of the quest within 200 m of it",
+   "basis": "quest 6794 receiver location (WorldLocation2 24552): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -5567,6 +5692,31 @@
    "creature_id": 32509,
    "entity_type": 0,
    "position": [
+    -2943.994,
+    -856.355,
+    -2603.06
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1696,
+   "display_info": 24762,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 11,
+   "respawn_time_ms": 0,
+   "quest_id": 6878,
+   "role": "receiver",
+   "basis": "quest 6878 receiver location (WorldLocation2 25375): no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32509,
+   "entity_type": 0,
+   "position": [
     -3126.076,
     -943.937,
     -2428.514
@@ -5584,7 +5734,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6880,
    "role": "receiver",
-   "basis": "quest 6880 receiver location (WorldLocation2 25387): no receiver of the quest within 200 m of it",
+   "basis": "quest 6880 receiver location (WorldLocation2 25387): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -5609,7 +5759,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6881,
    "role": "receiver",
-   "basis": "quest 6881 receiver location (WorldLocation2 25496): no receiver of the quest within 200 m of it",
+   "basis": "quest 6881 receiver location (WorldLocation2 25496): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -6434,7 +6584,7 @@
    "respawn_time_ms": 0,
    "quest_id": 8768,
    "role": "receiver",
-   "basis": "quest 8768 receiver location (WorldLocation2 37193): no receiver of the quest within 200 m of it",
+   "basis": "quest 8768 receiver location (WorldLocation2 37193): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -6459,7 +6609,7 @@
    "respawn_time_ms": 0,
    "quest_id": 8785,
    "role": "receiver",
-   "basis": "quest 8785 receiver location (WorldLocation2 47590): no receiver of the quest within 200 m of it",
+   "basis": "quest 8785 receiver location (WorldLocation2 47590): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -7259,7 +7409,7 @@
    "respawn_time_ms": 0,
    "quest_id": 9439,
    "role": "receiver",
-   "basis": "quest 9439 receiver location (WorldLocation2 45098): no receiver of the quest within 200 m of it",
+   "basis": "quest 9439 receiver location (WorldLocation2 45098): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -7459,7 +7609,7 @@
    "respawn_time_ms": 0,
    "quest_id": 9970,
    "role": "receiver",
-   "basis": "quest 9970 receiver location (WorldLocation2 49862): no receiver of the quest within 200 m of it",
+   "basis": "quest 9970 receiver location (WorldLocation2 49862): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -9359,7 +9509,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4676,
    "role": "receiver",
-   "basis": "quest 4676 receiver location (WorldLocation2 12629): no receiver of the quest within 200 m of it",
+   "basis": "quest 4676 receiver location (WorldLocation2 12629): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -11585,6 +11735,31 @@
    "quest_id": 4853,
    "role": "receiver",
    "basis": "quest 4853 receiver location (WorldLocation2 13433)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 18409,
+   "entity_type": 0,
+   "position": [
+    4872.33,
+    -1063.542,
+    -4231.952
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 786,
+   "display_info": 24983,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 4899,
+   "role": "receiver",
+   "basis": "quest 4899 receiver location (WorldLocation2 37190): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -14984,7 +15159,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5204,
    "role": "receiver",
-   "basis": "quest 5204 receiver location (WorldLocation2 14050): the copy shown for this hand-in (visibility prerequisite 6832 names the quest) has none within 10 m of it",
+   "basis": "quest 5204 receiver location (WorldLocation2 14050): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -15069,7 +15244,7 @@
    "position": [
     4872.068,
     -1063.542,
-    -4231.964
+    -4225.964
    ],
    "rotation": [
     0.0,
@@ -15092,9 +15267,9 @@
    "creature_id": 35249,
    "entity_type": 10,
    "position": [
-    4872.068,
+    4874.094,
     -1063.542,
-    -4225.964
+    -4226.752
    ],
    "rotation": [
     0.0,
@@ -18134,7 +18309,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5574,
    "role": "receiver",
-   "basis": "quest 5574 receiver location (WorldLocation2 17936): no receiver of the quest within 200 m of it",
+   "basis": "quest 5574 receiver location (WorldLocation2 17936): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -18684,7 +18859,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5825,
    "role": "receiver",
-   "basis": "quest 5825 receiver location (WorldLocation2 19462): no receiver of the quest within 200 m of it",
+   "basis": "quest 5825 receiver location (WorldLocation2 19462): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -18709,7 +18884,7 @@
    "respawn_time_ms": 0,
    "quest_id": 5826,
    "role": "receiver",
-   "basis": "quest 5826 receiver location (WorldLocation2 19463): no receiver of the quest within 200 m of it",
+   "basis": "quest 5826 receiver location (WorldLocation2 19463): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -20234,7 +20409,7 @@
    "respawn_time_ms": 0,
    "quest_id": 6968,
    "role": "receiver",
-   "basis": "quest 6968 receiver location (WorldLocation2 25235): no receiver of the quest within 200 m of it",
+   "basis": "quest 6968 receiver location (WorldLocation2 25235): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -22484,7 +22659,7 @@
    "respawn_time_ms": 0,
    "quest_id": 9153,
    "role": "receiver",
-   "basis": "quest 9153 receiver location (WorldLocation2 40430): no receiver of the quest within 200 m of it",
+   "basis": "quest 9153 receiver location (WorldLocation2 40430): no receiver of the quest within 50 m of it",
    "provenance": "derived"
   },
   {
@@ -24364,12 +24539,6 @@
   }
  ],
  "unplaced": [
-  {
-   "creature_id": 9799,
-   "role": "kill",
-   "quest_id": 3166,
-   "reason": "objective 7882 has no map marker in a world the server spawns"
-  },
   {
    "creature_id": 11285,
    "role": "giver",

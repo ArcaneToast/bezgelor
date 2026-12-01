@@ -2882,6 +2882,20 @@ and why.
   (`Zone.VisibilityGates`). Where: `tools/designed_spawns/generate.py` (`gate_names_quest`, `GATED_RANGE`),
   `test/bezgelor_world/zone/elderoot_hand_in_test.exs`. Status: derived (the client's own prerequisite), placement
   at the marker designed.
+- **A receiver more than 50 m from its receiver location gets a second spawn there** (2026-11-30, production report 158,
+  "Blood for Blood" 3170, "Kezzia gone"): the in-view rule above (200 m) left Huntress Kezzia (9611) in the village
+  110 m from the map's "1", so a player standing on the marker found nobody. The distance a receiver may stand from
+  the marker is now **50 m** (`MARKER_RANGE`); beyond it the receiver the location is for gets a second spawn at the
+  marker. Six quests gain one: 3170 (9611), 5621 (7030), 6605 (30343), 6609 (31164), 6878 (32509, Calidor) and 4899
+  (18409). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
+  `tools/designed_spawns/generate.py` (`MARKER_RANGE`), `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
+  Status: designed.
+- **A kill target with no marker stands at the holder the quest has the player open** (2026-11-30, production report
+  167, "Maintaining One's Honor" 3166): the player frees Firewalker Jarrok (9799) from Mercenary Prison Cage 9885
+  (a type 12 objective whose `data` is the cage) and then slays him; he has no capture and his objective has no map
+  marker, so there was nothing to fight. He is placed at the cage's spawn (the tool's `freed_from_markers`). One quest
+  uses the rule. Where: `tools/designed_spawns/generate.py`, `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
+  Status: designed (guess: no table says where he comes out).
 - **An activation objective is topped up to its `count` on its own markers**
   (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
   counts once until it respawns, so to have `count` distinct units alive the
