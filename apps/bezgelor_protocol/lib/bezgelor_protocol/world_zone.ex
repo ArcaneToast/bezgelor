@@ -85,7 +85,28 @@ defmodule BezgelorProtocol.WorldZone do
     session = state.session_data
     current = session[:zone_id]
 
+    # An interior the map can't show, seen from the markers alone: the client reports a zone only when
+    # it changes, and after a teleport into another world its report came before the world entry (the
+    # server had no world then and ignored it), so the server cannot wait for the report.
+    interior =
+      case interior_at(session[:world_id], position, zone_id) do
+        {:ok, interior_id} -> interior_id
+        :none -> nil
+      end
+
     cond do
+      interior != nil and current == interior ->
+        state
+
+      # The client has already reported a zone inside the interior (the Arboretum's 2571 is inside 1477), or
+      # the interior the server found lies inside the one it reported.
+      interior != nil and is_integer(current) and current > 0 and
+          (interior in ancestors(current) or current in ancestors(interior)) ->
+        state
+
+      interior != nil ->
+        change(state, interior, :server_marker)
+
       current == zone_id ->
         state
 
@@ -211,7 +232,7 @@ defmodule BezgelorProtocol.WorldZone do
     |> put_in([Access.key(:session_data), :zone_id], zone_id)
     |> put_in(
       [Access.key(:session_data), :zone_interior],
-      source in [:client_subzone, :client_marker]
+      source in [:client_subzone, :client_marker, :server_marker]
     )
     |> entered(zone_id)
   end
@@ -313,6 +334,69 @@ defmodule BezgelorProtocol.WorldZone do
   end
 
   def marker_here?(_world_id, _zone_id, _position), do: false
+
+  # The interior's marker must be about level with the player: the cavern lies below the terrain, a marker of
+  # a cavern 40 m under the player's feet does not put the player in it.
+  @interior_height 15.0
+
+  @doc """
+  The interior zone the markers put the player in at `position`, under the map's `map_zone`, or `:none`.
+
+  An interior is a zone the terrain map cannot show: a marker (WorldLocation2) of zone Z stands where the
+  map says another zone M that Z is not a parent of (the Arboretum, 1477/2571, under Elderoot Refuge, 1416).
+  The player is in Z when the nearest zoned marker in the world, within #{trunc(@nearest_marker_reach)} m and
+  #{trunc(@interior_height)} m of height, is one of those, and the map puts the player in the same M as it puts
+  that marker. The client's report of such a zone is taken the same way (`marker_here?/3`); this is the
+  server working it out without a report, at world entry and after a teleport.
+  """
+  @spec interior_at(term(), term(), term()) :: {:ok, pos_integer()} | :none
+  def interior_at(world_id, {px, py, pz}, map_zone)
+      when is_integer(world_id) and is_integer(map_zone) do
+    nearest =
+      Enum.min_by(
+        zoned_markers(world_id),
+        fn {x, y, z, _zone, _map_zone, _hidden} ->
+          (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2
+        end,
+        fn -> nil end
+      )
+
+    with {x, y, z, zone, ^map_zone, true} <- nearest,
+         true <- (x - px) ** 2 + (y - py) ** 2 + (z - pz) ** 2 <= @nearest_marker_reach ** 2,
+         true <- abs(y - py) <= @interior_height do
+      {:ok, zone}
+    else
+      _ -> :none
+    end
+  end
+
+  def interior_at(_world_id, _position, _map_zone), do: :none
+
+  # Every zoned marker of the world with the zone the map gives at it and whether it is an interior (a zone
+  # the map cannot show at the marker): worked out once per world.
+  defp zoned_markers(world_id) do
+    key = {__MODULE__, :zoned_markers, world_id}
+
+    case :persistent_term.get(key, nil) do
+      nil ->
+        markers =
+          for location <- Store.get_world_locations_for_world(world_id),
+              is_integer(location.worldZoneId) and location.worldZoneId > 0,
+              position = {location.position0, location.position1, location.position2},
+              {:ok, map_zone} <- [ZoneMap.zone_at(world_id, position)] do
+            {x, y, z} = position
+            zone = location.worldZoneId
+            hidden = zone != map_zone and zone not in ancestors(map_zone)
+            {x, y, z, zone, map_zone, hidden}
+          end
+
+        :persistent_term.put(key, markers)
+        markers
+
+      markers ->
+        markers
+    end
+  end
 
   defp who(session) do
     name = session[:character_name] || get_in(session, [:character, Access.key(:name)])
