@@ -3669,6 +3669,17 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
   19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
   Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **Objective teleports: the way back from Celestion to Everstar Grove** (2026-12-01, a player report after 1.1.0,
+  world 51 zone 2447). The portal beside the Celestion arrival (Creature2 37049, the same model as the Portal to
+  Celestion 32269) casts Spell4 44214, a yes/no whose effects are Activate and a RavelSignal for retail's script, so
+  nothing moved the player. It is an exit unit now, with the gate of the way there (quest 6844 in the log, achieved
+  or done: whoever can come back can go again, and nobody lands in Everstar Grove without a portal back). It lands
+  on WorldLocation2 38678 (world 990, Everstar Passage, zone 2432, 666.234 -956.92 -3300.236, yaw -77.5 degrees from
+  its facing), a marker no table uses, 19.2 m out from 32269 and facing 21.5 degrees off straight away from it: the
+  mirror of WorldLocation2 24933 and 38008 in Celestion, 23.7 m out from 37049 and 21.7 degrees off, 5.9 m from the
+  arrival the owner placed. Provenance guess; a retail recording of the trip, or the owner standing where he
+  remembers arriving, would settle it. The plain fallback is the portal's own marker, WorldLocation2 24930. Where:
+  `objective_teleports.json` (hand-written entry), `ObjectiveTeleports.exit_unit/2`. Status: designed.
 - **Spatial Anomaly (5684): finished on the ground** (2026-11-30, production reports 26, 114, 126, 182, bez-012g):
   the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside Researcher Zum
   (creature 25378, captured at y -864.3) 75 m above the terrain; no ramp, creature or anomaly in the client data

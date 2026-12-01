@@ -74,6 +74,65 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
     assert location.position == {883.349, -908.834, -3116.26}
   end
 
+  # The report after 1.1.0: "Portal from Everstar Grove does not take you back" (world 51, zone 2447).
+  # The portal beside the Celestion arrival (Creature2 37049) casts Spell4 44214, a yes/no whose only
+  # effects are Activate and a RavelSignal for retail's script: nothing in the client data moves the player.
+  describe "the Portal from Everstar Grove in Celestion" do
+    # Beside the portal (its activation reaches 2 m).
+    @celestion_portal {883.5, -909.8, -3133.6}
+    # WorldLocation2 38678, 19 m out from the Portal to Celestion in Everstar Passage.
+    @everstar_arrival {666.234, -956.92, -3300.236}
+
+    for {name, quest} <- [
+          {"on The Path to Celestion",
+           %{id: 6844, state: 1, flags: 2, objectives: [1], reset: nil}},
+          {"after The Path to Celestion",
+           %{id: 6844, state: 3, flags: 2, objectives: [1], reset: nil}}
+        ] do
+      test "takes a player #{name} back to Everstar Grove", %{id: id} do
+        MemoryStore.save_quest(id, unquote(Macro.escape(quest)))
+        zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
+
+        guid =
+          enter(zone, connection(),
+            id: id,
+            position: @celestion_portal,
+            character: [level: 5],
+            health: 10_000
+          )
+
+        collect_packets(200)
+
+        press(zone, guid, unit(zone, 37049, @celestion_portal))
+
+        assert_receive {:teleport_to, location}, 6_000
+        assert location.world_id == 990
+        assert location.world_zone == 2432
+        assert location.position == @everstar_arrival
+      end
+    end
+
+    # The Portal to Celestion takes only players with The Path to Celestion in their log; the way back
+    # has the same gate, so nobody arrives in Everstar Grove without a portal to return by.
+    test "does not move a player who never took The Path to Celestion", %{id: id} do
+      zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
+
+      guid =
+        enter(zone, connection(),
+          id: id,
+          position: @celestion_portal,
+          character: [level: 5],
+          health: 10_000
+        )
+
+      collect_packets(200)
+
+      press(zone, guid, unit(zone, 37049, @celestion_portal))
+
+      refute_receive {:teleport_to, _}, 1_500
+    end
+  end
+
   test "using a unit is logged with the unit and its creature (nothing else says a click arrived)",
        %{id: id} do
     MemoryStore.save_quest(id, %{id: 6844, state: 1, flags: 2, objectives: [0], reset: nil})
