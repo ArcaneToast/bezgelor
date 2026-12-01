@@ -7588,6 +7588,31 @@
    "provenance": "derived"
   },
   {
+   "world_id": 22,
+   "creature_id": 75902,
+   "entity_type": 0,
+   "position": [
+    -3655.26,
+    -871.464,
+    -533.61
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2193,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10613,
+   "role": "receiver",
+   "basis": "quest 10613 receiver location (WorldLocation2 53264): the copy shown for this hand-in (visibility prerequisite 44599 names the quest) has none within 10 m of it",
+   "provenance": "derived"
+  },
+  {
    "world_id": 51,
    "creature_id": 23104,
    "entity_type": 10,
@@ -9435,6 +9460,31 @@
    "quest_id": 4694,
    "role": "giver",
    "basis": "quest 4694 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 12649), after quest 4696",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17053,
+   "entity_type": 0,
+   "position": [
+    6207.08,
+    -888.474,
+    -2809.906
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 973,
+   "display_info": 26029,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 20,
+   "respawn_time_ms": 0,
+   "quest_id": 4696,
+   "role": "receiver",
+   "basis": "quest 4696 receiver location (WorldLocation2 17590): the copy shown for this hand-in (visibility prerequisite 6096 names the quest) has none within 10 m of it",
    "provenance": "derived"
   },
   {
@@ -14910,6 +14960,31 @@
    "quest_id": 5181,
    "role": "activate",
    "basis": "objective 7511 marker WorldLocation2 15419 (activate of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 19262,
+   "entity_type": 10,
+   "position": [
+    4746.343,
+    -840.317,
+    -2552.78
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1104,
+   "display_info": 24410,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 5204,
+   "role": "receiver",
+   "basis": "quest 5204 receiver location (WorldLocation2 14050): the copy shown for this hand-in (visibility prerequisite 6832 names the quest) has none within 10 m of it",
    "provenance": "derived"
   },
   {
@@ -22113,6 +22188,31 @@
    "provenance": "derived"
   },
   {
+   "world_id": 51,
+   "creature_id": 75901,
+   "entity_type": 0,
+   "position": [
+    3938.085,
+    -776.211,
+    -2335.851
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2548,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10611,
+   "role": "receiver",
+   "basis": "quest 10611 receiver location (WorldLocation2 53256): the copy shown for this hand-in (visibility prerequisite 44598 names the quest) has none within 10 m of it",
+   "provenance": "derived"
+  },
+  {
    "world_id": 426,
    "creature_id": 12484,
    "entity_type": 0,
@@ -22489,6 +22589,31 @@
   },
   {
    "world_id": 870,
+   "creature_id": 46873,
+   "entity_type": 0,
+   "position": [
+    -7662.747,
+    -942.948,
+    -671.901
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1227,
+   "display_info": 25202,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 5610,
+   "role": "receiver",
+   "basis": "quest 5610 receiver location (WorldLocation2 17803): the copy shown for this hand-in (visibility prerequisite 19051 names the quest) has none within 10 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 870,
    "creature_id": 24337,
    "entity_type": 0,
    "position": [
@@ -22735,6 +22860,31 @@
    "quest_id": 6297,
    "role": "activate",
    "basis": "objective 9666 marker WorldLocation2 21386 (activate of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 72021,
+   "entity_type": 0,
+   "position": [
+    -392.283,
+    -884.96,
+    -3258.846
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1966,
+   "display_info": 37971,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 6302,
+   "role": "receiver",
+   "basis": "quest 6302 receiver location (WorldLocation2 21407): the copy shown for this hand-in (visibility prerequisite 38934 names the quest) has none within 10 m of it",
    "provenance": "derived"
   },
   {

@@ -60,6 +60,17 @@
    "derived": "the owner stood at the intended landing spot in Greenbough Glen (zone 1558) on vm1 on 2026-11-30 and logged out; the position and yaw were read from his character row (Zhenya Kholirin, id 33). It replaces the quest's receiver WorldLocation 23560 (Glenview's Bulwark, zone 1569), 158 m away in another zone. The owner's recollection of retail, not a retail capture."
   },
   {
+   "objective": 8197,
+   "quest": 5515,
+   "label": "Secrets of the Falkrin: 'Use the whirlwind to get to Mother Falkrin's nest in Bloodtalon Perch' (Teleport Whirlwind 25652 at Bloodtalon Tower)",
+   "to": {
+    "world_location": 19137
+   },
+   "provenance": "guess",
+   "derived": "the step's own words say the whirlwind carries the player to the nest, and the next objective (8198, 'Kill Mother Falkrin inside Her Nest') has its map marker at WorldLocation2 19137 (world 22, zone 1703, 100 m above and 216 m from the tower marker 17720 of the step): the destination is that marker, where Mother Falkrin (24007) stands. The whirlwind unit has no activate spell, so the step is done by reaching the tower. Production report 199 ('the air cannon that should send me there does not work'); an unpublished recollection of retail would improve the landing spot.",
+   "basis": "the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it"
+  },
+  {
    "objective": 11518,
    "quest": 6794,
    "label": "The Sunken Temple [GROUP 2+]: 'Enter the Transporter in the Water Temple'",
