@@ -8,7 +8,8 @@
 //
 // HolotableDraft keeps the draft change file in this browser (localStorage, one per instance) and
 // gives it back to the page. HolotableFile reads a chosen file; HolotableCopy copies a text;
-// HolotableDrafts marks the instances that have a draft here.
+// HolotableDrafts marks the instances that have a draft here. HolotableVideo plays a YouTube
+// recording once the reader asks for it, and reports the current time.
 
 const MAX_ZOOM = 12
 const DRAG_START = 4 // pixels a pointer moves before it counts as a drag, not a click
@@ -206,5 +207,65 @@ export const HolotableDrafts = {
     this.el.querySelectorAll("[data-ht-draft]").forEach((badge) => {
       badge.hidden = !store.get(draftKey(badge.dataset.htDraft))
     })
+  },
+}
+
+// YouTube's player script, fetched the first time a reader loads a video.
+let youtubeApi = null
+const loadYouTube = () => {
+  if (window.YT && window.YT.Player) return Promise.resolve(window.YT)
+  if (youtubeApi) return youtubeApi
+  youtubeApi = new Promise((resolve, reject) => {
+    const before = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => {
+      if (before) before()
+      resolve(window.YT)
+    }
+    const script = document.createElement("script")
+    script.src = "https://www.youtube.com/iframe_api"
+    script.onerror = () => {
+      youtubeApi = null
+      script.remove()
+      reject(new Error("YouTube did not load"))
+    }
+    document.head.appendChild(script)
+  })
+  return youtubeApi
+}
+
+export const HolotableVideo = {
+  mounted() {
+    const mark = this.el.querySelector("[data-ht-mark]")
+    this.wanted = null
+    this.handleEvent("ht:seek", ({id, seconds}) => {
+      if (id !== this.el.dataset.id) return
+      if (this.ready) this.player.seekTo(seconds, true)
+      else this.wanted = seconds
+    })
+    mark.addEventListener("click", () => {
+      if (!this.ready) return
+      this.pushEvent("video_time", {id: this.el.dataset.id, seconds: Math.floor(this.player.getCurrentTime())})
+    })
+    loadYouTube().then((YT) => {
+      if (!this.el.isConnected) return
+      this.player = new YT.Player(this.el.querySelector("[data-ht-frame]"), {
+        host: "https://www.youtube-nocookie.com",
+        videoId: this.el.dataset.youtube,
+        width: "100%",
+        height: "100%",
+        events: {
+          onReady: () => {
+            this.ready = true
+            mark.disabled = false
+            if (this.wanted !== null) this.player.seekTo(this.wanted, true)
+          },
+        },
+      })
+    }).catch(() => {
+      mark.textContent = "The video could not be loaded: type the time instead"
+    })
+  },
+  destroyed() {
+    if (this.player && this.player.destroy) this.player.destroy()
   },
 }

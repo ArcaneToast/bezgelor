@@ -3,6 +3,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
   use BezgelorPortalWeb, :html
 
   alias BezgelorData.{Holotable, Names}
+  alias BezgelorPortal.Holotable.{Draft, Video}
 
   attr :item, :map, required: true
   attr :selected, :boolean, default: false
@@ -178,7 +179,97 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
     """
   end
 
+  attr :videos, :list, required: true
+  attr :video, :any, required: true
+  attr :playing, :any, required: true
+
+  def video_panel(assigns) do
+    ~H"""
+    <section id="ht-videos" class="card card-border bg-base-200">
+      <div class="card-body gap-2 p-4 text-sm">
+        <h2 class="font-semibold">Recording</h2>
+        <ul :if={@videos != []} class="space-y-2">
+          <li :for={video <- @videos} id={"ht-video-#{video["id"]}"} class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex min-w-0 items-center gap-1">
+                <input
+                  type="radio"
+                  name="ht-video-use"
+                  class="radio radio-xs"
+                  checked={@video == video["id"]}
+                  phx-click="video_use"
+                  phx-value-id={video["id"]}
+                />
+                <a href={video["url"]} target="_blank" rel="noopener noreferrer" class="link truncate">
+                  {video["url"]}
+                </a>
+              </label>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                phx-click="video_remove"
+                phx-value-id={video["id"]}
+              >
+                Remove
+              </button>
+            </div>
+            <%= if youtube = Video.youtube_id(video["url"]) do %>
+              <button
+                :if={video["id"] not in @playing}
+                type="button"
+                class="btn btn-xs"
+                phx-click="video_load"
+                phx-value-id={video["id"]}
+              >
+                Load video (from YouTube)
+              </button>
+              <div
+                :if={video["id"] in @playing}
+                id={"ht-player-#{video["id"]}-#{youtube}"}
+                phx-hook="HolotableVideo"
+                phx-update="ignore"
+                data-id={video["id"]}
+                data-youtube={youtube}
+                class="space-y-1"
+              >
+                <div class="aspect-video w-full overflow-hidden rounded">
+                  <div data-ht-frame></div>
+                </div>
+                <button type="button" class="btn btn-xs btn-primary" data-ht-mark disabled>
+                  Mark at current time
+                </button>
+              </div>
+            <% end %>
+          </li>
+        </ul>
+        <label :if={@videos != []} class="flex items-center gap-1">
+          <input
+            type="radio"
+            name="ht-video-use"
+            class="radio radio-xs"
+            checked={@video == nil}
+            phx-click="video_use"
+            phx-value-id=""
+          /> Cite no video
+        </label>
+        <form id="ht-video-add" phx-submit="video_add" class="flex gap-1">
+          <input
+            type="url"
+            name="url"
+            class="input input-sm w-full"
+            placeholder="https:// link to a recording"
+            aria-label="Video link"
+          />
+          <button type="submit" class="btn btn-sm">Add</button>
+        </form>
+      </div>
+    </section>
+    """
+  end
+
   attr :evidence, :map, required: true
+  attr :video, :any, required: true
+  attr :at, :string, required: true
 
   def how_you_know(assigns) do
     ~H"""
@@ -228,6 +319,25 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
           These go with each change you make. To record without our dots swaying you, switch a layer off first:
           your change then says so.
         </p>
+      </form>
+      <form
+        :if={@video}
+        id="ht-at"
+        phx-change="video_at"
+        phx-submit="video_at"
+        class="px-4 pb-4 text-sm"
+      >
+        <label class="flex items-center gap-2">
+          Seen in the chosen video at
+          <input
+            type="text"
+            name="at"
+            value={@at}
+            class="input input-xs w-24"
+            placeholder="3:34"
+            phx-debounce="300"
+          />
+        </label>
       </form>
     </section>
     """
@@ -373,6 +483,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
   attr :base, :map, required: true
   attr :problems, :list, required: true
   attr :summary, :any, required: true
+  attr :proposal, :any, required: true
 
   def draft_panel(assigns) do
     ~H"""
@@ -403,7 +514,19 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
             class="border-b border-base-300 pb-1"
           >
             <div class="flex justify-between gap-2">
-              <span>{describe(change, @base)}</span>
+              <span>
+                {describe(change, @base)}
+                <button
+                  :if={cited = cited(change, @draft)}
+                  type="button"
+                  class="link"
+                  phx-click="video_seek"
+                  phx-value-id={cited.id}
+                  phx-value-seconds={cited.seconds}
+                >
+                  at {Video.clock(cited.seconds)}
+                </button>
+              </span>
               <button
                 type="button"
                 class="btn btn-ghost btn-xs"
@@ -452,6 +575,39 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
             Copy
           </button>
         </details>
+
+        <div :if={@proposal} id="ht-propose" class="space-y-1 rounded border border-base-300 p-2">
+          <span class="font-semibold">Propose it</span>
+          <p :if={@proposal.filled}>
+            GitHub opens with the file filled in: choose “Propose changes”, then open the pull request.
+          </p>
+          <p :if={!@proposal.filled}>
+            This file is too long for a link: copy it, open GitHub, paste it in, then choose “Propose changes”.
+          </p>
+          <p class="text-base-content/70">Paste “What a reviewer reads” into the pull request.</p>
+          <pre id="ht-file" class="sr-only">{Draft.encode(@draft)}</pre>
+          <div class="flex flex-wrap gap-1">
+            <button
+              type="button"
+              id="ht-copy-file"
+              class="btn btn-xs"
+              phx-hook="HolotableCopy"
+              data-copy="#ht-file"
+            >
+              Copy the file
+            </button>
+            <a
+              id="ht-github"
+              class="btn btn-xs btn-primary"
+              href={@proposal.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Propose on GitHub
+            </a>
+          </div>
+          <p class="break-all text-xs text-base-content/50">{@proposal.path}</p>
+        </div>
 
         <div class="flex flex-wrap gap-1">
           <button
@@ -553,6 +709,13 @@ defmodule BezgelorPortalWeb.HolotableLive.Components do
       _ -> change["id"] || ""
     end
   end
+
+  # The video time a change cites, when it has one.
+  defp cited(%{"evidence" => %{"video" => id, "seconds" => seconds}}, draft)
+       when is_integer(seconds),
+       do: if(Map.has_key?(Holotable.videos(draft), id), do: %{id: id, seconds: seconds})
+
+  defp cited(_, _), do: nil
 
   defp needs_height?(%{"set" => %{"position" => [_, nil, _]}}), do: true
   defp needs_height?(_), do: false

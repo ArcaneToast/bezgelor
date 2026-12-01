@@ -14,7 +14,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
 
   alias BezgelorData.{Holotable, InstanceMaps}
   alias BezgelorPortal.Holotable, as: Pages
-  alias BezgelorPortal.Holotable.Draft
+  alias BezgelorPortal.Holotable.{Draft, Proposal, Video}
 
   @layers [spawn: "Spawns", door: "Doors", objective: "Objectives"]
   @evidence %{"seen" => "guess", "note" => "", "height" => ""}
@@ -41,6 +41,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
            page: page,
            problems: [],
            summary: nil,
+           proposal: nil,
            layers: MapSet.new(Keyword.keys(@layers)),
            selected_key: nil,
            level: nil,
@@ -50,7 +51,10 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
            pick: nil,
            query: "",
            results: [],
-           message: nil
+           message: nil,
+           video: nil,
+           at: "",
+           playing: MapSet.new()
          )}
     end
   end
@@ -128,6 +132,76 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
        assign(socket,
          adding: Map.merge(socket.assigns.adding, Map.take(params, Map.keys(@adding)))
        )}
+
+  # -- the recording ---------------------------------------------------------------
+
+  def handle_event("video_add", %{"url" => url}, socket) when is_binary(url) do
+    case Video.add(socket.assigns.draft, url) do
+      {:ok, draft, id} ->
+        {:noreply,
+         socket
+         |> changed(draft, socket.assigns.selected_key)
+         |> assign(video: id, at: "", message: nil)}
+
+      {:error, message} ->
+        {:noreply, assign(socket, message: message)}
+    end
+  end
+
+  # Which video the next changes cite ("" for none).
+  def handle_event("video_use", %{"id" => id}, socket) do
+    known = Holotable.videos(socket.assigns.draft)
+    {:noreply, assign(socket, video: if(Map.has_key?(known, id), do: id), at: "")}
+  end
+
+  def handle_event("video_remove", %{"id" => id}, socket) do
+    case Video.remove(socket.assigns.draft, id) do
+      {:ok, draft} ->
+        video = if socket.assigns.video == id, do: nil, else: socket.assigns.video
+
+        {:noreply,
+         socket
+         |> changed(draft, socket.assigns.selected_key)
+         |> assign(video: video, message: nil)}
+
+      {:error, message} ->
+        {:noreply, assign(socket, message: message)}
+    end
+  end
+
+  # The player is loaded only when asked for: until then nothing is fetched from YouTube.
+  def handle_event("video_load", %{"id" => id}, socket),
+    do: {:noreply, assign(socket, playing: MapSet.put(socket.assigns.playing, id), video: id)}
+
+  def handle_event("video_at", %{"at" => at}, socket) when is_binary(at),
+    do: {:noreply, assign(socket, at: at)}
+
+  # "Mark at current time": from the player. What is placed next was seen there.
+  def handle_event("video_time", %{"id" => id, "seconds" => seconds}, socket)
+      when is_number(seconds) do
+    if Map.has_key?(Holotable.videos(socket.assigns.draft), id) and seconds >= 0 do
+      {:noreply,
+       assign(socket,
+         video: id,
+         at: Video.clock(trunc(seconds)),
+         evidence: Map.put(socket.assigns.evidence, "seen", "reference"),
+         message: nil
+       )}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("video_seek", %{"id" => id, "seconds" => seconds}, socket) do
+    case Integer.parse(to_string(seconds)) do
+      {seconds, ""} ->
+        socket = assign(socket, video: id)
+        {:noreply, push_event(socket, "ht:seek", %{id: id, seconds: seconds})}
+
+      _ ->
+        {:noreply, socket}
+    end
+  end
 
   # -- choosing what to do -----------------------------------------------------------
 
@@ -294,8 +368,10 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
      })}
   end
 
-  def handle_event("discard", _params, socket),
-    do: {:noreply, changed(socket, Draft.new(socket.assigns.page.slug), nil)}
+  def handle_event("discard", _params, socket) do
+    socket = assign(socket, video: nil, at: "", playing: MapSet.new())
+    {:noreply, changed(socket, Draft.new(socket.assigns.page.slug), nil)}
+  end
 
   def handle_event(_event, _params, socket), do: {:noreply, socket}
 
@@ -381,10 +457,20 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
 
   defp height_message(_), do: nil
 
+  # What goes with the next change: how the author knows, and the video time if one is chosen.
   defp evidence(socket, kind) do
     %{"seen" => seen, "note" => note} = socket.assigns.evidence
     note = String.trim(note || "")
     limit = Holotable.settings()["limits"]["note"]
+    video = socket.assigns.video
+
+    cited =
+      case video && Video.seconds(socket.assigns.at) do
+        {:ok, nil} -> {:ok, %{"video" => video}}
+        {:ok, seconds} -> {:ok, %{"video" => video, "seconds" => seconds}}
+        :error -> :error
+        nil -> {:ok, %{}}
+      end
 
     cond do
       seen not in ["reference", "guess"] ->
@@ -393,14 +479,20 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
       String.length(note) > limit ->
         {:error, "A note is at most #{limit} characters."}
 
-      seen == "reference" and note == "" ->
-        {:error, "Name your source in the note: a recording, a page, the game."}
+      cited == :error ->
+        {:error, "A video time looks like 3:34."}
+
+      seen == "reference" and note == "" and video == nil ->
+        {:error, "Name your source: a video, or a note saying where you saw it."}
 
       true ->
-        base = %{
-          "seen" => seen,
-          "layer_hidden" => kind in [:spawn, :door] and kind not in socket.assigns.layers
-        }
+        {:ok, cited} = cited
+
+        base =
+          Map.merge(cited, %{
+            "seen" => seen,
+            "layer_hidden" => kind in [:spawn, :door] and kind not in socket.assigns.layers
+          })
 
         {:ok, if(note == "", do: base, else: Map.put(base, "note", note))}
     end
@@ -531,6 +623,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
     page = Pages.preview(base, draft)
     problems = if draft["changes"] == [], do: [], else: Holotable.problems(draft, base)
     summary = if draft["changes"] != [] and problems == [], do: Holotable.summary(draft, base)
+    proposal = if summary, do: Proposal.link(draft)
     level = socket.assigns.level && Enum.find(page.levels, &(&1.id == socket.assigns.level.id))
     text = if Draft.empty?(draft), do: nil, else: Draft.encode(draft)
 
@@ -540,6 +633,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
       page: page,
       problems: problems,
       summary: summary,
+      proposal: proposal,
       level: level,
       selected_key: selected_key
     )
@@ -687,7 +781,8 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
             results={@results}
             mode={@mode}
           />
-          <.how_you_know evidence={@evidence} />
+          <.video_panel videos={@draft["videos"]} video={@video} playing={@playing} />
+          <.how_you_know evidence={@evidence} video={@video} at={@at} />
           <.add_panel
             mode={@mode}
             adding={@adding}
@@ -696,7 +791,13 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
             results={@results}
             page={@page}
           />
-          <.draft_panel draft={@draft} base={@base} problems={@problems} summary={@summary} />
+          <.draft_panel
+            draft={@draft}
+            base={@base}
+            problems={@problems}
+            summary={@summary}
+            proposal={@proposal}
+          />
           <.objectives objectives={@page.objectives} />
         </aside>
       </div>

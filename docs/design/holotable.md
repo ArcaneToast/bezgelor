@@ -169,9 +169,11 @@ link, with the time typed by hand.
 The page offers:
 
 * **Download** the change file (also how a draft is moved between machines or sent to someone).
-* **Propose on GitHub:** opens GitHub's own new-file page for the right path, filled in, so the person's own
-  GitHub account makes the branch and pull request. Files too long for a link are downloaded and uploaded on
-  GitHub's upload page. The portal holds no GitHub credential.
+* **Propose on GitHub:** opens GitHub's own new-file page for the right path, with the file filled in, so the
+  person's own GitHub account makes the branch and pull request. A file too long for a link is copied and pasted
+  there instead. The portal holds no GitHub credential. Filling in the content through the link is GitHub
+  behaviour we rely on but its documentation names only the file name, so the page always offers a copy button
+  and the download as well.
 
 Pull requests go to `github.com/jrimmer/bezgelor`.
 
@@ -196,6 +198,8 @@ accepted only if they are `https`. Limits, colours, icons and the 30 m height ra
 |---|---|
 | `/holotable` | the instances, and drafts kept in this browser |
 | `/holotable/:instance` | the map and editor |
+
+Before release: a help guide, a News note, and a line on the Privacy page that loading a video contacts YouTube.
 
 LiveView renders the markers over the image; one JavaScript hook pans and zooms. No new dependencies, no new
 tables. A help guide

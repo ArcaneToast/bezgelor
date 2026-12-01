@@ -11,6 +11,7 @@ defmodule BezgelorPortalWeb.HolotableEditorTest do
 
   alias BezgelorData.{Holotable, InstanceMaps, Instances}
   alias BezgelorDb.Accounts
+  alias BezgelorPortal.Holotable.Video
 
   @moduletag :database
 
@@ -35,7 +36,7 @@ defmodule BezgelorPortalWeb.HolotableEditorTest do
     %{view: view, conn: conn, base: Instances.get("skullcano")}
   end
 
-  defp know(view, seen, note \\ "", height \\ ""),
+  defp know(view, seen, note, height \\ ""),
     do:
       view
       |> element("#ht-evidence")
@@ -307,6 +308,137 @@ defmodule BezgelorPortalWeb.HolotableEditorTest do
       view |> element("#ht-actions button", "Add a note") |> render_click()
 
       assert [%{"op" => "note", "target" => "objective:321"}] = changes(view)
+    end
+  end
+
+  describe "the recording" do
+    @video "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+
+    defp add_video(view, url),
+      do: view |> element("#ht-video-add") |> render_submit(%{"url" => url})
+
+    test "nothing is loaded from YouTube until asked", %{view: view} do
+      add_video(view, @video)
+
+      refute has_element?(view, "[phx-hook='HolotableVideo']")
+      view |> element("#ht-video-v1 button", "Load video") |> render_click()
+      assert has_element?(view, "[phx-hook='HolotableVideo'][data-youtube='dQw4w9WgXcQ']")
+    end
+
+    test "a time marked in the player goes with the next change", %{view: view, base: base} do
+      add_video(view, @video)
+      view |> element("#ht-video-v1 button", "Load video") |> render_click()
+
+      view
+      |> element("[phx-hook='HolotableVideo']")
+      |> render_hook("video_time", %{"id" => "v1", "seconds" => 214.7})
+
+      add_totem(view)
+      title(view, "From a recording")
+
+      {_, doc} = downloaded(view)
+      assert doc["videos"] == [%{"id" => "v1", "url" => @video}]
+
+      assert [%{"evidence" => %{"seen" => "reference", "video" => "v1", "seconds" => 214}}] =
+               doc["changes"]
+
+      assert Holotable.problems(doc, base) == []
+
+      view |> element("#ht-change-0 button", "at 3:34") |> render_click()
+      assert_push_event(view, "ht:seek", %{id: "v1", seconds: 214})
+    end
+
+    test "another site's link takes a typed time", %{view: view} do
+      add_video(view, "https://clips.example/run/42")
+      refute has_element?(view, "#ht-video-v1 button", "Load video")
+
+      view |> element("#ht-at") |> render_change(%{"at" => "1:02:03"})
+      add_totem(view)
+      assert [%{"evidence" => %{"video" => "v1", "seconds" => 3723}}] = changes(view)
+
+      view |> element("#ht-at") |> render_change(%{"at" => "soon"})
+      click_map(view)
+      assert has_element?(view, "#ht-message", "A video time looks like")
+    end
+
+    test "only https links, and a cited video stays", %{view: view} do
+      for url <- [
+            "http://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "javascript:alert(1)",
+            "not a link"
+          ] do
+        add_video(view, url)
+        assert has_element?(view, "#ht-message", "https://")
+        refute has_element?(view, "#ht-video-v1")
+      end
+
+      add_video(view, @video)
+      add_totem(view)
+      view |> element("#ht-video-v1 button", "Remove") |> render_click()
+      assert has_element?(view, "#ht-message", "A change cites that video")
+
+      view |> element("#ht-change-0 button", "Undo") |> render_click()
+      view |> element("#ht-video-v1 button", "Remove") |> render_click()
+      refute has_element?(view, "#ht-video-v1")
+    end
+
+    test "video links are read strictly" do
+      for url <- [
+            "https://youtu.be/dQw4w9WgXcQ",
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            @video <> "&t=3s"
+          ] do
+        assert Video.youtube_id(url) == "dQw4w9WgXcQ", url
+      end
+
+      for url <- [
+            "https://evil.example/watch?v=dQw4w9WgXcQ",
+            "https://www.youtube.com/watch?v=short",
+            "https://youtu.be/"
+          ] do
+        assert Video.youtube_id(url) == nil, url
+      end
+
+      assert Video.seconds("3:34") == {:ok, 214}
+      assert Video.seconds("") == {:ok, nil}
+      assert Video.seconds("3:99") == :error
+    end
+  end
+
+  describe "proposing" do
+    defp github_link(view) do
+      html = view |> element("#ht-github") |> render()
+      [_, href] = Regex.run(~r/href="([^"]+)"/, html)
+      URI.parse(String.replace(href, "&amp;", "&"))
+    end
+
+    test "a good draft links to GitHub's new-file page, filled in", %{view: view} do
+      add_totem(view)
+      refute has_element?(view, "#ht-propose")
+      title(view, "Totems & more")
+
+      uri = github_link(view)
+      query = URI.decode_query(uri.query, %{}, :rfc3986)
+
+      assert uri.host == "github.com"
+      assert uri.path == "/jrimmer/bezgelor/new/main"
+
+      assert query["filename"] =~
+               ~r"\Aapps/bezgelor_data/priv/data/instances/holotable/skullcano/\d{4}-\d\d-\d\d-[0-9a-f]{8}\.json\z"
+
+      {content, _} = downloaded(view)
+      assert query["value"] == content
+    end
+
+    test "a long draft links without the content", %{view: view} do
+      know(view, "guess", String.duplicate("long words ", 40))
+      start_adding(view, "spawn")
+      pick(view, @totem)
+      for n <- 1..20, do: click_map(view, {500.0 + n, -372.0})
+      title(view, "Many")
+
+      assert has_element?(view, "#ht-propose", "too long for a link")
+      refute Map.has_key?(URI.decode_query(github_link(view).query, %{}, :rfc3986), "value")
     end
   end
 
