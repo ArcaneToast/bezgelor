@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-01: 1.1.1: Fixes after 1.1.0
+## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features
 
@@ -18,15 +18,15 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### 🔧 Fixes
 
-- Sending money by mail without an item attached works again. Stand at a mailbox, as before.
-- Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
+- Camp Icefury: the Barrier Control Panel now opens the fence door in front of the Dominion ships. The door stays open for ten minutes after each use. (Reported by players)
+- The pit under the Arboretum lab now has the lift the original game had, so you can get out: stand on the platform on the pit floor, or at the lift's landing, and it carries you between the pit and the lab. (Reported by players)
+- A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
+- Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)
 - Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth. (Reported by players)
-- The pit under the Arboretum lab now has the lift the original game had, so you can get out: stand on the platform on the pit floor, or at the lift's landing, and it carries you between the pit and the lab. (Reported by players)
-- Camp Icefury: the Barrier Control Panel now opens the fence door in front of the Dominion ships. The door stays open for ten minutes after each use. (Reported by players)
-- A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
-- Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused. (Reported by players)
+- Sending money by mail without an item attached works again. Stand at a mailbox, as before.
+- Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
 
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 

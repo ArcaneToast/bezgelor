@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-01",
-    "title": "Fixes after 1.1.0",
+    "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",
     "new": [
       "The /roll chat command works: /roll gives a number from 1 to 100, /roll 6 from 1 to 6 and /roll 5 10 from 5 to 10, and you and everyone in your group see the result, wherever they are."
@@ -11,23 +11,12 @@
       "Which runes fit which slots, and which plant a farming node gives, no longer depend on the language of the server's game text. Nothing changes on a server that uses English text."
     ],
     "fixed": [
-      "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",
-      "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.",
-      "Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.",
       {
-        "text": "Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away.",
-        "credit": "Reported by players"
-      },
-      {
-        "text": "Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth.",
+        "text": "Camp Icefury: the Barrier Control Panel now opens the fence door in front of the Dominion ships. The door stays open for ten minutes after each use.",
         "credit": "Reported by players"
       },
       {
         "text": "The pit under the Arboretum lab now has the lift the original game had, so you can get out: stand on the platform on the pit floor, or at the lift's landing, and it carries you between the pit and the lab.",
-        "credit": "Reported by players"
-      },
-      {
-        "text": "Camp Icefury: the Barrier Control Panel now opens the fence door in front of the Dominion ships. The door stays open for ten minutes after each use.",
         "credit": "Reported by players"
       },
       {
@@ -37,7 +26,18 @@
       {
         "text": "Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused.",
         "credit": "Reported by players"
-      }
+      },
+      "Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.",
+      {
+        "text": "Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth.",
+        "credit": "Reported by players"
+      },
+      "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",
+      "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game."
     ]
   },
   {
