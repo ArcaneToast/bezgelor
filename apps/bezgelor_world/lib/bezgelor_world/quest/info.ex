@@ -182,8 +182,13 @@ defmodule BezgelorWorld.Quest.Info do
   # A designed place added to an objective that has markers of its own (`"also": true`).
   defp put_designed_area(%{type: @enter_area, locations: locations} = o) do
     case BezgelorWorld.Quest.DesignedAreas.get(o.id) do
-      %{also: true} = area -> Map.put(o, :locations, locations ++ area.world_locations)
-      _ -> o
+      # `travel_locations`: where `/c tp next` goes. Only the designed places, not the markers that
+      # stand high above the ground (Spatial Anomaly 5684), whichever is nearer to the player.
+      %{also: true} = area ->
+        o |> Map.put(:locations, area.world_locations ++ locations) |> Map.put(:travel_locations, area.world_locations)
+
+      _ ->
+        o
     end
   end
 
