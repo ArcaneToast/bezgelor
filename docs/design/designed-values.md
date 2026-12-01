@@ -4993,7 +4993,10 @@ Ported from NexusForever `MailManager`; see `docs/research/2026-10-11-mail.md`.
   mailbox unit named in the request, the player's session position and the
   mailbox's spawn in the player's zone. Items **and credits** need a mailbox
   (the client UI requires it for both; NF only checks for items). Text-only
-  mail needs none. Where: `Handler.MailHandler.mailbox_in_range?/2`,
+  mail needs none. The client names a mailbox in a send only when items are
+  attached; a send of credits alone carries unit 0, so it is checked against any
+  mailbox within the same reach. Where:
+  `Handler.MailHandler.mailbox_in_range?/2` and `any_mailbox_in_range?/1`,
   `Rules.check_send/2`. Status: client rule; credits check is an NF deviation.
 - **Send rate limit: 10 mails per 60 s per character** (a relog does not reset
   it), refused with `MailBusy`. NF has none. Where: `Rules.send_limit/0`

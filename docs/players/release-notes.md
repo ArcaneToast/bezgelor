@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-01: Mailing money
+
+### 🔧 Fixes
+
+- Sending money by mail without an item attached works again. Stand at a mailbox, as before.
+
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 
 ### ✨ New Features

@@ -106,6 +106,31 @@ defmodule BezgelorWorld.MailTest do
              ]
     end
 
+    # The client names a mailbox only when items are attached; credits alone come with unit 0.
+    test "credits alone are sent from beside a mailbox with unit 0", %{sender: s, receiver: r} do
+      assert [%ServerCombatReward{}, %ServerMailResult{action: 1, result: :ok}] =
+               Mail.send_mail(ctx(s), send_req(r, %{credits: 1_000, mailbox_unit_id: 0}))
+
+      assert [%{currency_amount: 1_000}] = Db.list_inbox(r.character.id)
+    end
+
+    test "credits alone are refused away from any mailbox", %{sender: s, receiver: r} do
+      assert [%ServerMailResult{result: :mail_mailbox_out_of_range}] =
+               Mail.send_mail(ctx(s, false), send_req(r, %{credits: 1_000, mailbox_unit_id: 0}))
+
+      assert credits(s) == 100_000
+      assert Db.count(r.character.id) == 0
+    end
+
+    test "items still need the mailbox the client names", %{sender: s, receiver: r} do
+      sword = give(s, @single, 1)
+
+      assert [%ServerMailResult{result: :mail_mailbox_out_of_range}] =
+               Mail.send_mail(ctx(s), send_req(r, %{item_guids: [sword.id], mailbox_unit_id: 0}))
+
+      assert Db.count(r.character.id) == 0
+    end
+
     test "unknown recipient, self, and bad items change nothing", %{sender: s, receiver: r} do
       sword = give(s, @single, 1)
 
