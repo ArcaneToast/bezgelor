@@ -643,7 +643,9 @@ defmodule BezgelorWorld.TeleportShortcuts do
   end
 
   defp marker_or_target_place(objective, me) do
-    markers = Map.get(objective, :locations, []) ++ Map.get(objective, :direction, [])
+    markers =
+      Map.get(objective, :travel_locations) ||
+        Map.get(objective, :locations, []) ++ Map.get(objective, :direction, [])
 
     case marker_place(markers, me) do
       {:ok, location} ->

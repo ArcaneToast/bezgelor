@@ -247,6 +247,24 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert {:error, :no_item} = Salvage.use_item(c3, %{location: 1, bag_index: 999, item_guid: 0})
     end
 
+    # Owner's retest 2026-11-30: a salvage with full bags was refused with nothing sent, so the item
+    # "returned to the inventory with no resulting items". The client now gets its inventory-full error.
+    test "ClientItemUseLootBag with no room tells the client the bags are full", %{c: c, cid: cid} do
+      give(cid, @decor, 2)
+      for _ <- 1..15, do: give(cid, 1, 1)
+      {satchel, _, 0} = SupplySatchel.add(%{}, 14_700, SupplySatchel.limit())
+      BezgelorDb.Tradeskills.put_satchel(cid, satchel)
+      guid = guid(cid, @decor)
+
+      result = Salvage.salvage(c, guid, rand: seq([0.9, 0.5, 0.9, 0.9]))
+      assert {:error, :item_inventory_full} = result
+
+      assert {:ok, [%BezgelorProtocol.Packets.World.ServerItemError{error_code: :item_inventory_full, item_guid: ^guid}]} =
+               BezgelorWorld.Handler.TradeskillHandler.loot_bag_result(result, %{session: nil}, %{item_guid: guid})
+
+      assert count(cid, @decor) == 2
+    end
+
     test "a quest's salvage item gives the items the quest collects (9048: Unusable Crafting Prototype)", %{c: c, cid: cid} do
       # Reports 129 and 149: the ordinary roll gave ore, so quests 9035/9044/9048/9049 never progressed
       assert BezgelorWorld.Crafting.QuestSalvage.contents(32_895) == [{32_896, 1}, {32_897, 1}]

@@ -34,7 +34,7 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
 
   import BezgelorWorld.Handler.TradeskillHandler.Macros
 
-  alias BezgelorProtocol.Packets.World.ClientTradeskills
+  alias BezgelorProtocol.Packets.World.{ClientTradeskills, ServerItemError}
   alias BezgelorWorld.{Crafting, Housing, Runecrafting, Tradeskills}
   alias BezgelorWorld.Crafting.Salvage
   alias BezgelorWorld.SupplySatchel.Moves
@@ -129,17 +129,24 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
   def run(ctx, :client_item_move_to_supply_satchel, message), do: Moves.to_satchel(ctx.character, message)
   def run(ctx, :client_item_move_from_supply_satchel, message), do: Moves.from_satchel(ctx.character, message)
 
-  def run(ctx, :client_item_use_loot_bag, message) do
-    case Salvage.use_item(ctx.character, message) do
-      # The bags changed: a quest collecting what the salvage gave (or the item it took) recounts
-      {:ok, packets, _yield} ->
-        BezgelorWorld.Tradeskills.QuestHooks.items_changed(ctx.session)
-        {:ok, packets}
+  def run(ctx, :client_item_use_loot_bag, message),
+    do: ctx.character |> Salvage.use_item(message) |> loot_bag_result(ctx, message)
 
-      {:error, _} = error ->
-        error
-    end
+  @doc false
+  # The answer to ClientItemUseLootBag from what `Salvage.use_item/2` returned.
+  def loot_bag_result({:ok, packets, _yield}, ctx, _message) do
+    # The bags changed: a quest collecting what the salvage gave (or the item it took) recounts
+    BezgelorWorld.Tradeskills.QuestHooks.items_changed(ctx.session)
+    {:ok, packets}
   end
+
+  # No room for what the salvage gives: the client's own "inventory full" message (as for a loot or
+  # mail reward), not silence. Without it the item seems to go and comes back with nothing
+  # (owner's retest 2026-11-30: 'the item is salvaged but just returns to the inventory').
+  def loot_bag_result({:error, :item_inventory_full}, _ctx, message),
+    do: {:ok, [%ServerItemError{item_guid: Map.get(message, :item_guid, 0), error_code: :item_inventory_full}]}
+
+  def loot_bag_result({:error, _} = error, _ctx, _message), do: error
 
   # A refused completion still ends the client's craft (its window waits for
   # ServerCraftingFinish): a fail with no item and no XP (designed).

@@ -117,17 +117,6 @@
    "provenance": "derived",
    "rule": "next_enter_zone",
    "derived": "the quest's next objective 13950 'Return to Darkwhisper Enclave' (EnterZone 304) has the map marker WorldLocation2 26686 (world 51, zone 304); the step leads there, and arriving credits it."
-  },
-  {
-   "objective": 8476,
-   "quest": 5684,
-   "label": "Spatial Anomaly: 'Follow the Spatial Anomaly and Try to Catch It' (the discovery spot at the foot of the plateau, then Researcher Zum atop it)",
-   "to": {
-    "world_location": 18214
-   },
-   "provenance": "guess",
-   "derived": "the step's own marker, WorldLocation2 18214 (-7690.9, -863.6, -596.6), 4 m from Researcher Zum on the plateau 75 m above the ground. Retail lifted the player with the quest's gravity buffs (Spell4 51694 'Gravitational Prevailing Upturn - Crimson Isle - Q5684' and 31091 'Gravitational Damping'), which nothing in the client data casts; the server has no fall damage, so the player can walk or jump back down. Production reports 26, 114, 126, bez-012g.",
-   "basis": "the step's own marker, WorldLocation2 18214 (-7690.9, -863.6, -596.6), 4 m from Researcher Zum on the plateau 75 m above the ground. Retail lifted the player with the quest's gravity buffs (Spell4 51694 'Gravitational Prevailing Upturn - Crimson Isle - Q5684' and 31091 'Gravitational Damping'), which nothing in the client data casts; the server has no fall damage, so the player can walk or jump back down. Production reports 26, 114, 126, bez-012g."
   }
  ],
  "skipped": [

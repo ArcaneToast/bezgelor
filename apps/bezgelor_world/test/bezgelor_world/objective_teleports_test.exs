@@ -40,7 +40,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
   # The whirlwind (Creature2 25652) has no activate spell; the step 'Use the whirlwind' (8197) is
   # credited at the tower, and the nest is the map marker of the kill step after it (WorldLocation2 19137).
   test "using the whirlwind of Secrets of the Falkrin (8197) carries the player to Mother Falkrin's nest" do
-    assert [entry] = ObjectiveTeleports.completed(log([{5515, [1, 0, 0]}]), log([{5515, [1, 1, 0]}]))
+    assert [entry] =
+             ObjectiveTeleports.completed(log([{5515, [1, 0, 0]}]), log([{5515, [1, 1, 0]}]))
+
     assert entry.objective == 8197
     assert entry.to.world_id == 22
 
@@ -90,10 +92,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The seven hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
-    # controls, the Celestion portal, the whirlwind of 5515, Spatial Anomaly's lift) and the two
+    # The six hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
+    # controls, the Celestion portal, the whirlwind of 5515) and the two
     # generated ones with a destination (13949, the panel 33443).
-    assert length(entries) == 9
+    assert length(entries) == 8
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
   end

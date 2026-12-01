@@ -102,9 +102,9 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 193 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 199 | 291 | 44.7% | 26 / 161 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 199 | 290 | 44.6% | 26 / 161 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 983 | 145 | 12.8% | 27 / 123 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 983 | 146 | 12.8% | 27 / 123 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 184 |
@@ -398,7 +398,7 @@ The creature that drops the item which starts a quest with no giver. 85 records 
 
 ### Teleporter steps
 
-10 records in 1 file: reference 0, derived 5, guess 5.
+9 records in 1 file: reference 0, derived 5, guess 4.
 
 The guesses, from `objective_teleports.json`:
 
@@ -409,7 +409,6 @@ The guesses, from `objective_teleports.json`:
 | `teleports[5]` | - | the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it |
 | `teleports[6]` | - | no rule derives the destination (see unknown); to is null, so the server skips the step |
 | `teleports[7]` | - | the destination is read from the next objective's direction entries (see derived); no table names where the panel sends the player |
-| `teleports[9]` | - | the step's own marker, WorldLocation2 18214 (-7690.9, -863.6, -596.6), 4 m from Researcher Zum on the plateau 75 m above the ground. Retail lifted the player with the quest's gravity buffs (Spell4 51694 'Gravitational Prevailing Upturn... |
 
 ### Quests, paths and progression: chosen in code
 
@@ -729,17 +728,17 @@ Open-world public events the server runs. 63 records in 2 files: reference 0, de
 
 ### Quest spawns
 
-Creatures we placed for quest objectives the client names but does not locate. 982 records in 3 files: reference 0, derived 920, guess 62.
+Creatures we placed for quest objectives the client names but does not locate. 983 records in 3 files: reference 0, derived 920, guess 63.
 
 | Name | Data file | Records | Reference | Derived | Guess | Basis, or what is guessed |
 |---|---|---:|---:|---:|---:|---|
-| [Designed spawns](#designed-spawns) | `designed_spawns.json` | 980 | 0 | 920 | 60 | mostly spawns 60 |
+| [Designed spawns](#designed-spawns) | `designed_spawns.json` | 981 | 0 | 920 | 61 | mostly spawns 61 |
 | [Designed scenery](#designed-scenery) | `designed_scenery.json` | 1 | 0 | 0 | 1 | mostly spawns 1 |
 | Designed spawn moves | `designed_spawn_moves.json` | 1 | 0 | 0 | 1 | Hand-chosen heights for captured units that stood out of reach (the deck of a ship our data lacks): each move names where a reporting player stood or the terrain under the unit; |
 
 #### Designed spawns
 
-`designed_spawns.json`: reference 0, derived 920, guess 60.
+`designed_spawns.json`: reference 0, derived 920, guess 61.
 
 <!-- guesses -->
 | Where | What | Basis |
@@ -790,6 +789,7 @@ Creatures we placed for quest objectives the client names but does not locate. 9
 | `spawns[873]` | Artemis Zin | beside the quest giver 53812 (no receiver location in Quest2): guess |
 | `spawns[874]` | Megadroid Positronic Chip Display | objective 16493 has no marker: around the quest giver 53812: guess |
 | `spawns[884]` | Wrathbone | objective 18782 has no marker: around the quest giver 68467: guess |
+| `spawns[911]` | Researcher Zum | quest 5684 receiver on the ground (WorldLocation2 24644, 3 m east): the receiver location stands 75 m above the terrain, where the client shows no floor: guess |
 
 #### Designed scenery
 
