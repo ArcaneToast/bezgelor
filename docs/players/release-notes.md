@@ -22,9 +22,12 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The pit under the Arboretum lab now has the lift the original game had, so you can get out: stand on the platform on the pit floor, or at the lift's landing, and it carries you between the pit and the lab. (Reported by players)
 - A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
 - Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused. (Reported by players)
+- Stitched Together, Seeing is Believing, Vigilance, Out For Lunch and Rescue Exile Prisoners can be finished. Binding at a Transmat Terminal counts for quests that ask for it, and captives you are sent to free can no longer be hurt. (Reported by players)
+- The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)
 - Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth. (Reported by players)
+- Espers and Engineers: clicking the basic attack quickly no longer makes it attack faster than its normal pace. (Reported by players)
 - Sending money by mail without an item attached works again. Stand at a mailbox, as before.
 - Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
 
