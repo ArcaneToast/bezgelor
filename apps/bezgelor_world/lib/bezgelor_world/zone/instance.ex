@@ -1491,8 +1491,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:refresh_equipment, guid}, state),
-    do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh(state, guid)}
+  def handle_cast({:refresh_equipment, guid}, state) do
+    state = BezgelorWorld.EquipmentRefresh.refresh(state, guid)
+    {:noreply, push_equipment_stats(state, guid)}
+  end
 
   @impl true
   def handle_cast({:appearance_effect, guid, kind, id}, state),
@@ -3428,6 +3430,31 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The player's properties (base: class and level; value: with equipment) and
   # health, after the zone has computed them.
+  # Equipment changed: the player's character sheet shows the new properties (every property, as at
+  # world entry and on a level-up: ServerEntityPropertiesUpdate), its maximum health follows
+  # BaseHealth, and the health it has now stays within it (NexusForever Inventory.ApplyProperties).
+  defp push_equipment_stats(state, guid) do
+    with %{properties: properties, character: character, connection: connection} = info <-
+           Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      max_health = player_max_health(properties, entity)
+      health = if entity.health == 0, do: 0, else: min(entity.health || max_health, max_health)
+      entity = %{entity | max_health: max_health, health: health}
+
+      send_player_stats(entity, character, properties, connection)
+
+      send_packet_to_players(
+        state,
+        %ServerEntityHealthUpdate{unit_id: guid, health: health},
+        guid
+      )
+
+      %{state | entities: Map.put(state.entities, guid, entity), player_info: Map.put(state.player_info, guid, info)}
+    else
+      _ -> state
+    end
+  end
+
   defp send_player_stats(entity, character, properties, connection, entering? \\ false) do
     base = PlayerProperties.base(Map.get(character, :class), entity.level || 1)
 
