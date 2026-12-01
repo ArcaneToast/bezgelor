@@ -268,9 +268,12 @@ defmodule BezgelorWorld.Runecrafting do
           type = :rand.uniform(6)
 
           model =
-            Inventory.set_attrs(model, item, %{
-              runes: %{"slots" => st.slots ++ [type], "installed" => st.installed ++ [0]}
-            })
+            Inventory.set_attrs(
+              model,
+              item,
+              %{runes: %{"slots" => st.slots ++ [type], "installed" => st.installed ++ [0]}},
+              rebuild: true
+            )
 
           {:ok, model, cost(:add, st, length(st.slots)), %{slot: length(st.slots), type: type}}
       end
@@ -300,12 +303,17 @@ defmodule BezgelorWorld.Runecrafting do
           type = Enum.random(Enum.to_list(1..6) -- [current])
 
           model =
-            Inventory.set_attrs(model, item, %{
-              runes: %{
-                "slots" => List.replace_at(st.slots, slot, type),
-                "installed" => st.installed
-              }
-            })
+            Inventory.set_attrs(
+              model,
+              item,
+              %{
+                runes: %{
+                  "slots" => List.replace_at(st.slots, slot, type),
+                  "installed" => st.installed
+                }
+              },
+              rebuild: true
+            )
 
           {:ok, model, cost(:reroll, st), %{slot: slot, type: type}}
       end
