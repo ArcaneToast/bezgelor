@@ -432,6 +432,25 @@ defmodule BezgelorWorld.RunecraftingTest do
 
       encodes!(packets)
       assert %{"slots" => [6, type], "installed" => [0, 0]} = stored(cid, @rundown).runes
+
+      # The client counts an item's slots from the item object it built; one bought slot is only
+      # seen when it builds a new one: the item is taken away and added again, in that order.
+      guid_ = guid
+      kinds = Enum.map(packets, fn %mod{} -> mod end)
+
+      delete_at =
+        Enum.find_index(
+          packets,
+          &match?(%BezgelorProtocol.Packets.World.ServerItemDelete{guid: ^guid_}, &1)
+        )
+
+      add_at =
+        Enum.find_index(
+          packets,
+          &match?(%BezgelorProtocol.Packets.World.ServerItemAdd{item_id: @rundown}, &1)
+        )
+
+      assert is_integer(delete_at) and is_integer(add_at) and delete_at < add_at, inspect(kinds)
       assert type in 1..6
       assert credits(cid) < 100_000
 
