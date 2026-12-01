@@ -1,8 +1,6 @@
 # Holotable: 1.0 specification
 
-> *“Little thing called cartography, people. Look into it.”*
->
-> A holographic cab driver
+> *“Little thing called cartography, people. Look into it.”* - A holographic cab driver
 
 ## What it is for
 
