@@ -4545,8 +4545,12 @@ trade. "Rules" is `BezgelorWorld.Trade.Rules`, "Core" the state machine
   ServerLootBindOnPickup dialog). Items bound before this rule are caught at
   the check, so the data needs no change. Where: `Mail.Rules.check_send/2`,
   `Marketplace.Rules.auctionable?/1`, `Guild.Bank` deposit. Status: designed,
-  with the same weak point as trade (the 0x08 bit is sampled, not named in
-  the client; bez-ckm1 still needs the in-game check).
+  with the same basis as trade. Evidence: the archived item pages in the ground-truth
+  cache show "Bind on pickup" on all 125 items that have 0x08, and on 5 items whose
+  flags are only 0x00 or 0x01, which is unexplained. None of the 130 pages carries
+  0x10 (no archived page shows bind on equip). The client names no bit, so the bits
+  are not confirmed in the client; the in-game check is still pending. Bind on equip
+  (0x10) is not refused here.
 - **Quest items can't be traded**: any item a quest pushes (Quest2
   `pushed_itemId*`) or collects (QuestObjective type 4 `data`). Where:
   `Rules.quest_items/0`. Status: designed.
