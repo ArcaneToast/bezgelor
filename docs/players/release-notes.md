@@ -23,6 +23,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
 - Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused. (Reported by players)
 - Stitched Together, Seeing is Believing, Vigilance, Out For Lunch and Rescue Exile Prisoners can be finished. Binding at a Transmat Terminal counts for quests that ask for it, and captives you are sent to free can no longer be hurt. (Reported by players)
+- Elderoot in Everstar Grove now appears once, as his own tree, and talking to him completes Everything You Ever Wanted to Know. (Reported by players)
 - The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)
