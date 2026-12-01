@@ -13,7 +13,7 @@ Of the **21,886** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,904 | 54.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,999 | 41.1% |
 
-Besides the data, 1,799 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 518 of them are guesses or still to be tuned.
+Besides the data, 1,800 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 518 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -110,9 +110,9 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 184 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 73 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
-| [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
+| [Social](#social) | 0 | 0 | 0 | - | 12 / 100 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 634 |
-| **All** | 983 | 11,904 | 8,999 | 41.1% | 518 / 1,799 |
+| **All** | 983 | 11,904 | 8,999 | 41.1% | 518 / 1,800 |
 
 ## Combat and classes
 
@@ -7183,12 +7183,12 @@ Chat, groups, guilds, friends, mail. The protocol is the client's; limits, timer
 
 ### Social: chosen in code
 
-99 entries in the [designed-values register](../design/designed-values.md): 12 guess or to tune, 71 designed with a stated basis, 14 deviations from NexusForever, 2 taken from the client.
+100 entries in the [designed-values register](../design/designed-values.md): 12 guess or to tune, 72 designed with a stated basis, 14 deviations from NexusForever, 2 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Chat and GM commands | 10 | 0 | 8 | 1 | 1 |
-| Groups | 7 | 1 | 3 | 3 | 0 |
+| Groups | 8 | 1 | 4 | 3 | 0 |
 | Guilds | 37 | 5 | 29 | 3 | 0 |
 | Mail | 25 | 5 | 14 | 5 | 1 |
 | Social: friends, ignore, presence, chat channels, /who, moderation | 20 | 1 | 17 | 2 | 0 |

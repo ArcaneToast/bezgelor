@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-01: Changes since 1.1.0
+
+### ✨ New Features
+
+- The /roll chat command works: /roll gives a number from 1 to 100, /roll 6 from 1 to 6 and /roll 5 10 from 5 to 10, and you and everyone in your group see the result, wherever they are.
+
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 
 ### ✨ New Features

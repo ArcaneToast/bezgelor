@@ -3711,6 +3711,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
 
 ## Groups
 
+- **`/roll` is shown to the roller and the whole group, wherever they are.** The server draws
+  the number, both ends included (`/roll` 1-100, `/roll max` 1 to max, `/roll min max`), and
+  sends ServerRandomRollResponse to the roller and to every online member of the roller's group,
+  in any zone or instance, with no distance test. A range with min above max or max above
+  1,000,000 is refused and nothing is sent (the client refuses it too). Basis: the client prints
+  the line only for its own character or for a member of its current group (it matches realm id
+  and character id against its group, with no distance or unit needed); the whole group is the
+  plain reading of that, and whether retail's server limited it further (same zone, say) cannot
+  be told from the client. NexusForever's draw leaves out max; the client's text "(min-max)"
+  suggests both ends. The message counts in the chat rate-limit family (5/s, burst 20; the log
+  mode by default). A muted character's roll is not held back. Where:
+  `handler/random_roll_handler.ex`, `RateLimit.family/1`. Status: designed.
+
 - **Group kill credit:** everyone on the threat list, plus their group
   members in the same zone instance who are alive and within **100 units** of
   the creature, get full kill XP (no split) and quest credit. Loot follows
