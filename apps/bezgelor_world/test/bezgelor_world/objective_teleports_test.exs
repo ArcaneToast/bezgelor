@@ -65,6 +65,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # replaced the quest's receiver, Glenview's Bulwark (1569), 158 m away in another zone.
     assert entry.to.world_zone == 1558
     assert entry.to.position == {883.349, -908.834, -3116.26}
+    # The facing the owner stood in (-3.0928 rad). The data's yaw is in degrees, so a radian value
+    # there (the first attempt) turned the player the wrong way (vm1 2026-11-30).
+    {yaw, 0.0, 0.0} = entry.to.rotation
+    assert_in_delta yaw, -3.0928, 0.001
     assert ObjectiveTeleports.exit_unit(32269, log([])) == nil
     assert ObjectiveTeleports.exit_unit(32269, nil) == nil
     assert ObjectiveTeleports.exit_unit(12_345, log([{6844, [0]}])) == nil
