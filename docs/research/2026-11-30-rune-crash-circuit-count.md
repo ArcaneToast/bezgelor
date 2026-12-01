@@ -71,3 +71,35 @@ item still has none, a crafted item keeps its properties. Items of other familie
 2. The second slot / "add slot": no crash; the window offers one more slot (client limit 2 for quality 3).
 3. An ordinary item: `/c item add 66464` (armour, random slots, quality 4): slot types show, add slot works.
 4. Tooltips and character stats of armour with and without rune data look as before.
+
+## Follow-up: a bought slot is counted in RandomGlyphData bits 3-5
+
+After the circuit marker, vm1 showed slot 1 working but a bought second slot (stored slots `[6,4]`,
+installed `[78250,0]`) still drawn as "needs to be purchased", and the add button refused.
+
+The window (`Runecrafting.lua` `BuildRunes`) draws one entry per element of `item:GetRuneSlots().arRuneSlots`
+and an add button for the rest up to `nMaximum`. The native `GetRuneSlots` (0x41b8d0 → 0x673b80) loops
+`for i < slotCount` where `slotCount` is **computed by the client**, not read from the message: the
+slot types come from the glyph block (RandomGlyphData bits 7+), the installed runes from the Glyphs array,
+and the count from 0x40cf90-0x40d034:
+
+    A = rune instance definedSocketCount, else quality defaultRunes   (+1 for item flag bit 12)
+    B = rune instance socketCountMax if non-zero, else quality maxRunes (+1 flag), at most 8;  A = min(A, B)
+    slotCount = min( min(A + bits 3-5, B) + bits 0-2, B )
+
+So the slots a player bought exist in the message only as the 3-bit number in **bits 3-5** of
+RandomGlyphData; bits 0-2 are extra slots that do not count toward the limit. We sent 0 in both, so
+`[6,4]` was read as one slot with a second type that nobody drew. The emulator
+(`tools/research/rune_glyph_block.py`, items with `base` and `limit`) gives, for 84804 (A 1, B 2):
+
+| RandomGlyphData | client slot count |
+|---|---|
+| 768 (6 << 7), as before | 1 |
+| 4872 = 6 << 7, 4 << 10, 1 << 3 (after add slot) | 2 (1 with bits 3-5 cleared, the old message) |
+
+The same holds for random-slot gear (66464: base 2, one bought slot: 3 instead of 2).
+
+Change: `NetworkItem.rune_fields/1` writes `max(0, slots - Runes.base_slots(item))` (at most 7) into bits 3-5;
+`Runes.base_slots/1` is the client's A above. A and B as read from 0x40efb0 are inputs from data
+(rune instance and quality tables), not run on the real tables; the count arithmetic itself is run.
+Slot 2 of an already-bought item appears after the next item message (relog or the add-slot reply).
