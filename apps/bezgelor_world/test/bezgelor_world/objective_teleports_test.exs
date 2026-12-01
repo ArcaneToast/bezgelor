@@ -88,14 +88,33 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     assert ObjectiveTeleports.exit_unit(12_345, log([{6844, [0]}])) == nil
   end
 
+  # "Portal from Everstar Grove does not take you back to Everstar Grove from Celestion": the portal
+  # beside the Celestion arrival (Creature2 37049) casts Spell4 44214, Activate and a RavelSignal only.
+  test "the Portal from Everstar Grove in Celestion takes a player of The Path to Celestion back, and nobody else" do
+    entry = ObjectiveTeleports.exit_unit(37049, log([{6844, [1]}]))
+    assert entry.objective == nil
+    assert entry.to.world_id == 990
+    # WorldLocation2 38678 in Everstar Passage (2432), 19 m out from the Portal to Celestion
+    assert entry.to.world_zone == 2432
+    assert entry.to.position == {666.234, -956.92, -3300.236}
+    {yaw, 0.0, 0.0} = entry.to.rotation
+    assert_in_delta yaw, -1.3527, 0.001
+    # The Portal to Celestion has the same gate: whoever can come back can go again.
+    assert ObjectiveTeleports.exit_unit(32269, log([{6844, [1]}])) != nil
+    assert ObjectiveTeleports.exit_unit(37049, log([])) == nil
+
+    # Never an objective move: the entry is keyed by the unit only.
+    assert ObjectiveTeleports.completed(log([{6844, [0]}]), log([{6844, [1]}])) == []
+  end
+
   test "every entry of the table with a destination loads; a known gap (to: null) does not" do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The six hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
-    # controls, the Celestion portal, the whirlwind of 5515) and the two
+    # The seven hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
+    # controls, the Celestion portal and the way back from Celestion, the whirlwind of 5515) and the two
     # generated ones with a destination (13949, the panel 33443).
-    assert length(entries) == 8
+    assert length(entries) == 9
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
   end

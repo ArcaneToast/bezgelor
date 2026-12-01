@@ -27,6 +27,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Preceptor Alpha now waits at Mozyk Henge to take Positive Probability once Golthox is destroyed. (Reported by players)
 - The cage doors of the Moodie pen in Grimveil Enclave now open when used, so Information Extraction can be done. (Reported by players)
 - The Eldan teleporter at Star-Comm Station in Levian Bay now takes you into the Elder Vault every time you step on it, also after Enter the Station is done or when you come back later. (Reported by players)
+- The portal in Celestion now takes you back to Everstar Grove. (Reported by players)
 - The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)

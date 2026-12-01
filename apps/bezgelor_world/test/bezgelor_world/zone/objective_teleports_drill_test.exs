@@ -52,8 +52,11 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     # The unit a player uses for a step a script credits (`used_unit`: the Ship Controls of 8366).
     used = Map.new(table["teleports"], &{&1["objective"], &1["used_unit"]})
 
+    # An exit unit that serves no step (the way back from Celestion, 37049) is tested on its own
+    # (Zone.ExitUnitsTest): the drill plays steps.
     entries =
-      for e <- List.flatten(Map.values(parsed.by_quest)) ++ Map.values(parsed.units) do
+      for e <- List.flatten(Map.values(parsed.by_quest)) ++ Map.values(parsed.units),
+          e.objective != nil do
         kind = if e.creature, do: :exit_unit, else: :objective
 
         %{
