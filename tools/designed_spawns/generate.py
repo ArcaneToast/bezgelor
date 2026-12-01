@@ -52,7 +52,9 @@ placements can be read, argued with and edited; docs/design/designed-values.md
 
 Usage (from the repository root; needs the client tables for display ids):
 
-    python3 tools/designed_spawns/generate.py [--client-db $XDG_DATA_HOME/bezgelor/client-data/DB]
+    python3 tools/designed_spawns/generate.py [--client-db $XDG_DATA_HOME/bezgelor/client-data/DB] [--check]
+
+`--check` writes nothing and exits 1 when the checked-in file differs from what the tool would write.
 """
 import argparse
 import collections
@@ -198,6 +200,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--client-db', default=os.path.join(DATA_HOME, 'client-data', 'DB'))
     ap.add_argument('--out', default=DATA + 'designed_spawns.json')
+    ap.add_argument('--check', action='store_true', help='exit 1 when --out differs from what the tool would write')
     args = ap.parse_args()
 
     entries = display_entries(args.client_db)
@@ -1140,6 +1143,22 @@ def main():
                     % (count, o['ID'], m['_direction'][0], m['_direction'][1], m['ID']))
         return 'top-up to count %d for objective %d (marker WorldLocation2 %d)' % (count, o['ID'], m['ID'])
 
+    # Top-ups placed by hand where the ring round the marker is not floor: objective -> [(position, where)],
+    # one unit per spot, in order. A cave marker's ring has no data saying it is walkable; each spot here
+    # stands 1.5 m from a unit the capture saw there, at its height, towards another captured unit, and no
+    # two share one. Rescue Exile Prisoners (3668, objective 4745): players found the three Imprisoned
+    # Survivors (14124) of the 12 m ring round marker 8858 inside the walls of Coldburrow Cavern (production
+    # reports 73, 81, 223). The capture has two prisoners; deeper in the cave no captured unit gives the
+    # floor's height. The cave walls are model geometry no table here holds, so only a client visit
+    # confirms a spot.
+    TOP_UP_SPOTS = {
+        4745: [
+            ((4921.3, -709.1, -5671.4), 'Skeech Scratcher 11910 at (4919.9, -709.1, -5670.8)'),
+            ((4899.6, -709.5, -5684.1), 'Xenobite 15728 at (4899.3, -709.5, -5682.6)'),
+            ((4930.4, -709.2, -5675.5), 'Xenobite Egg 12836 at (4931.8, -709.2, -5676.1)'),
+        ],
+    }
+
     def place_top_ups():
         before = len(out)
         for qid in sorted(quests):
@@ -1192,6 +1211,14 @@ def main():
                     continue
                 # Members with no spawn yet first, then the rest in order.
                 ordered = [i for i in ids if live_count(i) == 0] + [i for i in ids if live_count(i) > 0]
+                if o['ID'] in TOP_UP_SPOTS:
+                    m0 = mk[0]
+                    for j, (spot, where) in enumerate(TOP_UP_SPOTS[o['ID']][:needed]):
+                        point = dict(point_marker(spot, 0.0, m0.get('worldZoneId', 0)), worldId=m0['worldId'])
+                        place_on(m0['worldId'], ordered[j % len(ordered)], [point], 0, 1, qid, role,
+                                 '%s: 1.5 m from the captured %s, not on the ring players found inside the cave walls: guess' % (top_up_label(o, count, m0), where),
+                                 RESPAWN_MS, repeat=True)
+                    continue
                 # Ring slots the rules above already used for this objective (one unit of
                 # each member placed so far); the top-up continues after them so it does
                 # not land on the same spot and drop a unit to the 1 m check.
@@ -1291,7 +1318,16 @@ def main():
         'worlds': sorted(set(WORLDS) | set(s['world_id'] for s in out)), 'max_level': MAX_LEVEL, 'spawns': out,
         'unplaced': unplaced,
     }
-    json.dump(doc, open(args.out, 'w'), indent=1)
+    text = json.dumps(doc, indent=1)
+    if args.check:
+        current = open(args.out).read() if os.path.exists(args.out) else None
+        if current != text:
+            print('%s is stale: run python3 -I tools/designed_spawns/generate.py' % args.out)
+            sys.exit(1)
+        print('%s is up to date' % args.out)
+        return
+    with open(args.out, 'w') as f:
+        f.write(text)
     by_quest = collections.Counter(e['quest_id'] for e in out)
     print('%d spawns for %d quests -> %s' % (len(out), len(by_quest), args.out))
     print('%d creatures unplaced' % len(unplaced))
