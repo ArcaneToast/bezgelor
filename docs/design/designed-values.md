@@ -4127,8 +4127,11 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   designed gap.
 - **Recall to house is a hook** (`config :bezgelor_world,
   :house_destination_fun`); without it the answer is "You don't have a residence
-  to recall to." The free-suicide unstuck (`RecallDeath`) is not supported.
-  Where: `recall.ex`, `handler/services_handler.ex`. Status: designed gap.
+  to recall to." Where: `recall.ex`, `handler/services_handler.ex`. Status: designed gap.
+- **The Stuck window's resurrect (`RecallDeath`) runs `/c stuck`** (2026-12-01, reports 142, 233): the same wait,
+  refusals and chat lines. The server does not cast spell 52577 (it would kill the player) and sends no cast
+  result for its cast id, since a failed one would show the client's cast-failure text. Where:
+  `handler/services_handler.ex`. Status: designed.
 - **Admin actions on an online character run inside its connection process**
   (`{:run, from, ref, fun}`), serialised with the player's own item messages and
   with the packets sent at once; an offline character's stored data is edited.

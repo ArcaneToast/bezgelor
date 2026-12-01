@@ -584,6 +584,24 @@ defmodule BezgelorWorld.E2E.ServicesSessionTest do
     TestClient.close(client)
   end
 
+  # -- the Stuck window's third choice (player reports 142, 233) --------------------------------
+
+  @tag timeout: 600_000
+  test "the Stuck window's RecallDeath starts the /c stuck wait, told in System chat", ctx do
+    p = player(@far)
+    client = enter(ctx.port, p)
+
+    # ClientStuck action 3: the "free suicide" unstuck the window offers.
+    client = stuck(client, 3, 13)
+    {client, _} = TestClient.expect(client, :server_chat)
+    {client, packets} = TestClient.collect(client, 1_000)
+    refute Enum.any?(packets, fn {op, _} -> op == :server_spell_cast_result end)
+
+    guid = BezgelorCore.EntityId.player(p.character.id)
+    assert BezgelorWorld.Zone.Instance.stuck_cancel({51, 1}, guid) == :cancelled
+    TestClient.close(client)
+  end
+
   @tag timeout: 600_000
   test "admin actions on an online character run in its connection and reach its client", ctx do
     p = player(@armorer)
