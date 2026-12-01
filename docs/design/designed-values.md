@@ -3063,6 +3063,22 @@ and why.
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
   confirm in a client (position, facing and whether the hull hides the controls).
+- **Camp Icefury's craft is a small dropship** (2026-11-30, owner retest round 2 on build c8f6ce1570: the ship "is a
+  HUGE model overtaking other level geometry. If you can find something else to use"). The cruiser's model
+  (`PRP_Ship_Imperium_Transport_000`, scale 1.0) is replaced by creature 8398, "Imperium Warbot Dropship - Auroria -
+  Flavor Object" (display 22376, model scale 0.7, a troop dropship, entity kind 10 like the cruiser): the smallest
+  Imperium craft the client data names as a flavor object; the server cannot set a scale (the entity's scale is sent as
+  1.0 and the client applies the creature's own). Position unchanged (15 m east of the remaining panel). Which model
+  retail used is not in the data. Status: guess; if still too big, the next candidates are 10762 (Exile Dropship, 0.7)
+  and 8589 (Crashed Dropship, 0.7), or no ship at all.
+- **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, owner retest round 2: arriving at Tremor
+  Ridge by the Camp Icefury exit "there's a Captain Thokov in the camp now attacking me"). Quest 3770 "Finish Him!"
+  has its kill objective (4869, Thokov 13147) marked in world 930 (the Skull's Eye, an instance the captures never
+  saw), so the generator's rule put him "around the quest giver" in the town square, hostile (faction 797, level 8),
+  6 m from Brightland and the exit's landing point. `tools/designed_spawns/generate.py` now keeps such a target
+  apart (`KILL_APART`): Thokov stands at the Deadstar attack site north of the town (3847.5, -1013.9, -4605.2, where a
+  Deceased Deadstar lies), 40 m from Brightland, so the exit's landing and the hand-in are in a quiet square. Status:
+  guess (retail's Thokov was aboard his ship; where he stood here is not in the data).
 - **Camp Icefury has one set of ship controls** (2026-11-30, owner retest on vm1 build 799e2ec464: "please fix the
   duplicate ships and panels"). The capture holds two ship-control units (Creature2 27196, spawns 595 and 596, quest
   checklist indices 0 and 1, 36 m apart); the quest text says "inside one of the Dominion ships". The owner reads the

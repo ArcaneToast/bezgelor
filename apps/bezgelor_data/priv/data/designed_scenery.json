@@ -3,7 +3,7 @@
  "spawns": [
   {
    "world_id": 426,
-   "creature_id": 20990,
+   "creature_id": 8398,
    "entity_type": 10,
    "position": [
     4533.0,
@@ -16,14 +16,14 @@
     0.0
    ],
    "area_id": 602,
-   "display_info": 24401,
+   "display_info": 22376,
    "faction1": 219,
    "faction2": 219,
    "level": 1,
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "scenery",
-   "basis": "Dominion Icestalker Cruiser of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. The owner (2026-11-30 retests) found two ships and two sets of controls crowding the screen and reads the camp as a one-ship landing area, so ONE ship (the first of the two creatures, 20990, model PRP_Ship_Imperium_Transport_000) stands 15 m east of the one remaining control panel (4518.0, -5164.1), facing as the panel does; the second cruiser (20991) is not placed and the second control unit is retired (designed_spawn_moves.json)",
+   "basis": "Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. The owner (2026-11-30 retests) read the camp as a one-ship landing area and found the first guess, the Icestalker Cruiser 20990 (model PRP_Ship_Imperium_Transport_000, scale 1.0), a HUGE model overtaking the level geometry, so ONE smaller Imperium craft stands 15 m east of the one remaining control panel: creature 8398 'Imperium Warbot Dropship - Auroria - Flavor Object' (display 22376, model scale 0.7), a troop dropship rather than a transport. The second cruiser (20991) is not placed and the second control unit is retired (designed_spawn_moves.json). Which model retail used is not in the data: guess",
    "provenance": "guess"
   }
  ]

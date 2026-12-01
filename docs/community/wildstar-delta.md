@@ -13,7 +13,7 @@ Of the **21,886** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,904 | 54.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,999 | 41.1% |
 
-Besides the data, 1,797 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 516 of them are guesses or still to be tuned.
+Besides the data, 1,799 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 518 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -104,7 +104,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 193 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 161 | 199 | 290 | 44.6% | 26 / 161 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 983 | 146 | 12.8% | 27 / 124 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 983 | 146 | 12.8% | 29 / 126 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 184 |
@@ -112,7 +112,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 634 |
-| **All** | 983 | 11,904 | 8,999 | 41.1% | 516 / 1,797 |
+| **All** | 983 | 11,904 | 8,999 | 41.1% | 518 / 1,799 |
 
 ## Combat and classes
 
@@ -764,7 +764,7 @@ Creatures we placed for quest objectives the client names but does not locate. 9
 | `spawns[282]` | Leg Bone of Shala-Boog Display | objective 16488 has no marker: around the quest giver 53681: guess |
 | `spawns[283]` | Warhammer of Ugreth Foe-Breaker Display | objective 16499 has no marker: around the quest giver 53840: guess |
 | `spawns[297, 886]` (2) | Freight Supervisor Lola | beside the quest giver 68637 (no receiver location in Quest2): guess |
-| `spawns[332]` | Captain Thokov | objective 4869 has no marker: around the quest giver 16622: guess |
+| `spawns[332]` | Captain Thokov | objective 4869 has no marker in this world: Captain Thokov at the Deadstar attack site north of Tremor Ridge (a Deceased Deadstar lies there), 40 m from the quest giver: guess |
 | `spawns[333]` | Skull's Eye Escape Pod Terminal | objective 4871 has no marker: around the quest giver 16622: guess |
 | `spawns[353]` | Boss Xagg | objective 6189 has no marker: around the quest giver 16597: guess |
 | `spawns[354]` | Dust Stalker's Bridge Controls | objective 7637 has no marker: around the quest giver 16597: guess |
@@ -798,7 +798,7 @@ Creatures we placed for quest objectives the client names but does not locate. 9
 <!-- guesses -->
 | Where | What | Basis |
 |---|---|---|
-| `spawns[0]` | - | Dominion Icestalker Cruiser of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. |
+| `spawns[0]` | Dominion Warbot Dropship 1 | Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. |
 
 ### Quest vehicle routes
 
@@ -849,11 +849,11 @@ The guesses, from `taxi_vehicles.json`:
 
 ### Open world and spawns: chosen in code
 
-124 entries in the [designed-values register](../design/designed-values.md): 27 guess or to tune, 78 designed with a stated basis, 7 deviations from NexusForever, 12 taken from the client.
+126 entries in the [designed-values register](../design/designed-values.md): 29 guess or to tune, 78 designed with a stated basis, 7 deviations from NexusForever, 12 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
-| Designed spawns (#102) | 38 | 9 | 26 | 0 | 3 |
+| Designed spawns (#102) | 40 | 11 | 26 | 0 | 3 |
 | Mounts | 6 | 0 | 4 | 2 | 0 |
 | Public events | 41 | 10 | 24 | 4 | 3 |
 | Travel and taxis | 21 | 3 | 14 | 1 | 3 |
@@ -872,6 +872,8 @@ The guesses and the values still to tune:
 | Designed spawns (#102) | A captured unit no player can reach is moved where it can be used | designed (a guess at where the deck put them) |
 | Designed spawns (#102) | The same move for the ship controls of Camp Icefury | designed (a guess at where the ship put them) |
 | Designed spawns (#102) | Camp Icefury's Dominion ship stands in the camp | designed, a guess to confirm in a client (position, facing and whether the hull hides the controls) |
+| Designed spawns (#102) | Camp Icefury's craft is a small dropship | guess; if still too big, the next candidates are 10762 (Exile Dropship, 0.7) and 8589 (Crashed Dropship, 0.7), or no... |
+| Designed spawns (#102) | Captain Thokov no longer stands beside Deadeye Brightland | guess (retail's Thokov was aboard his ship; where he stood here is not in the data) |
 | Designed spawns (#102) | The Camp Icefury ship controls take the player to Tremor Ridge | derived (the destination), guess (that the player lands on the receiver) |
 | Public events | Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusk... | guess |
 | Public events | The Last Resistance (142): the Contractors stand on a 8 m ring and the Mercs on a 12 m ring, both centred 7.4 m east and 4.8 m south of the event anchor; the... | guess (placement; tested only against captured creature positions, not in a client) |

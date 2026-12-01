@@ -11,6 +11,9 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
 
   @ship_controls 27196
   @cruisers [20990, 20991]
+  # The camp's one craft: a small Imperium troop dropship (the cruisers were huge, owner retest 2026-11-30).
+  @dropship 8398
+  @thokov 13_147
 
   defp log(quests),
     do: %{
@@ -39,17 +42,19 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
     assert ObjectiveTeleports.completed(nil, nil) == []
   end
 
-  test "one Dominion cruiser and one set of ship controls stand in Camp Icefury, the ship clear of the panel, with its model" do
+  test "one small Dominion craft and one set of ship controls stand in Camp Icefury, the craft clear of the panel, with its model" do
     {:ok, defs, designed} = Creatures.world_spawn_defs(426)
     controls = for d <- defs, d.creature_id == @ship_controls, do: d.position
     # The capture holds two control units; the second is retired (the owner's "duplicate panels").
     assert length(controls) == 1
 
-    # The owner read the camp as a one-ship landing area (retest 2026-11-30): one ship, not two.
-    assert [ship] = for(d <- defs, d.creature_id in @cruisers, do: d)
-    assert ship.creature_id == 20_990
+    # No cruiser: the transport models were far too big (owner retest, round 2).
+    assert for(d <- defs, d.creature_id in @cruisers, do: d) == []
+
+    # The owner read the camp as a one-ship landing area: one craft, a dropship at 0.7 scale.
+    assert [ship] = for(d <- defs, d.creature_id == @dropship, do: d)
     assert ship in designed
-    assert ship.display_info == 24_401
+    assert ship.display_info == 22_376
     assert ship.designed
 
     # Near the controls, but not on top of them: the panel stays in view and in reach.
@@ -57,5 +62,22 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
       assert dist(c, ship.position) > 8.0
       assert dist(c, ship.position) < 25.0
     end
+  end
+
+  test "nobody hostile waits where the exit lands: Captain Thokov stands apart from Deadeye Brightland" do
+    assert [entry] = ObjectiveTeleports.completed(log([{3963, [0]}]), log([{3963, [1]}]))
+    {x, y, z} = entry.to.position
+
+    {:ok, defs, _} = Creatures.world_spawn_defs(51)
+
+    # Thokov (kill target of quest 3770) was placed 6 m from Brightland, so arriving Exiles were attacked.
+    assert [thokov] = for(d <- defs, d.creature_id == @thokov, do: d)
+    assert dist([x, y, z], thokov.position) > 30.0
+
+    # No hostile (Deadstar, faction 797) designed spawn within 30 m of the landing.
+    hostile =
+      for d <- defs, Map.get(d, :designed), d.faction1 == 797, dist([x, y, z], d.position) <= 30.0, do: d.creature_id
+
+    assert hostile == []
   end
 end

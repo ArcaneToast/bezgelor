@@ -480,6 +480,17 @@ def main():
         })
         return True
 
+    # A hostile kill target whose objective marker lies in another world (an instance) stands, by the
+    # rule below, beside the quest giver: in a town square that puts a hostile next to the NPC the player
+    # must return to (Captain Thokov, quest 3770 "Finish Him!", beside Deadeye Brightland in Tremor Ridge:
+    # the owner was attacked on arriving by the Camp Icefury exit, 2026-11-30). These stand apart instead:
+    # creature -> (position, reason).
+    KILL_APART = {
+        13147: ((3847.5, -1013.9, -4605.2),
+                'Captain Thokov at the Deadstar attack site north of Tremor Ridge (a Deceased Deadstar lies there), '
+                '40 m from the quest giver'),
+    }
+
     def ring(center, radius, j, n):
         if n <= 1:
             return list(center)
@@ -636,6 +647,9 @@ def main():
                             place_on(world, cid, mk, j, n, qid, role,
                                      lambda m, o=o, role=role, n=n: objective_label(o, role, n, m),
                                      respawn, repeat='_direction' in mk[0])
+                        elif cid in KILL_APART:
+                            place_on(world, cid, [point_marker(KILL_APART[cid][0], 4.0)], j, n, qid, role,
+                                     'objective %d has no marker in this world: %s: guess' % (o['ID'], KILL_APART[cid][1]), respawn)
                         else:
                             point = (giver_pos[0] + 6.0, giver_pos[1], giver_pos[2]) if n == 1 else (giver_pos[0], giver_pos[1], giver_pos[2])
                             place_on(world, cid, [point_marker(point, 20.0)], j, n, qid, role,
