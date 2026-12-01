@@ -798,7 +798,7 @@ Creatures we placed for quest objectives the client names but does not locate. 9
 <!-- guesses -->
 | Where | What | Basis |
 |---|---|---|
-| `spawns[0]` | Dominion Warbot Dropship 1 | Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. |
+| `spawns[0]` | Imperial Fighter | Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. |
 
 ### Quest vehicle routes
 
@@ -872,7 +872,7 @@ The guesses and the values still to tune:
 | Designed spawns (#102) | A captured unit no player can reach is moved where it can be used | designed (a guess at where the deck put them) |
 | Designed spawns (#102) | The same move for the ship controls of Camp Icefury | designed (a guess at where the ship put them) |
 | Designed spawns (#102) | Camp Icefury's Dominion ship stands in the camp | designed, a guess to confirm in a client (position, facing and whether the hull hides the controls) |
-| Designed spawns (#102) | Camp Icefury's craft is a small dropship | guess; if still too big, the next candidates are 10762 (Exile Dropship, 0.7) and 8589 (Crashed Dropship, 0.7), or no... |
+| Designed spawns (#102) | Camp Icefury's craft is a small Dominion fighter | guess; if it is still too big or shows wrong, the other models the archive has are `PRP_Ship_ExileFighter_000.m3`... |
 | Designed spawns (#102) | Captain Thokov no longer stands beside Deadeye Brightland | guess (retail's Thokov was aboard his ship; where he stood here is not in the data) |
 | Designed spawns (#102) | The Camp Icefury ship controls take the player to Tremor Ridge | derived (the destination), guess (that the player lands on the receiver) |
 | Public events | Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusk... | guess |

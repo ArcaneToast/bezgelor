@@ -11,8 +11,12 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
 
   @ship_controls 27196
   @cruisers [20990, 20991]
-  # The camp's one craft: a small Imperium troop dropship (the cruisers were huge, owner retest 2026-11-30).
-  @dropship 8398
+  # The camp's one craft: a small Dominion attack ship, 'Imperial Fighter - Wilderrun' (the cruisers were huge and
+  # creature 8398's model file is not in the client's archive, owner retests 2026-11-30).
+  @fighter 50_464
+  @fighter_display 27_843
+  # Dropships whose model file the client does not have: nothing to draw.
+  @modelless [8398, 8589]
   @thokov 13_147
 
   defp log(quests),
@@ -51,10 +55,11 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
     # No cruiser: the transport models were far too big (owner retest, round 2).
     assert for(d <- defs, d.creature_id in @cruisers, do: d) == []
 
-    # The owner read the camp as a one-ship landing area: one craft, a dropship at 0.7 scale.
-    assert [ship] = for(d <- defs, d.creature_id == @dropship, do: d)
+    # The owner read the camp as a one-ship landing area: one craft.
+    assert for(d <- defs, d.creature_id in @modelless, do: d) == []
+    assert [ship] = for(d <- defs, d.creature_id == @fighter, do: d)
     assert ship in designed
-    assert ship.display_info == 22_376
+    assert ship.display_info == @fighter_display
     assert ship.designed
 
     # Near the controls, but not on top of them: the panel stays in view and in reach.
@@ -62,6 +67,20 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
       assert dist(c, ship.position) > 8.0
       assert dist(c, ship.position) < 25.0
     end
+  end
+
+  test "the craft is one a client draws: the same creature and display are captured in the world, with the scenery faction" do
+    {:ok, defs, _} = Creatures.world_spawn_defs(22)
+
+    # A captured spawn of the same creature (Auroria's Fort Vigilance flavor fighter) carries this display.
+    assert captured =
+             Enum.find(defs, &(&1.creature_id == @fighter and not Map.get(&1, :designed, false)))
+
+    assert captured.display_info == @fighter_display
+
+    {:ok, defs426, _} = Creatures.world_spawn_defs(426)
+    assert [ship] = for(d <- defs426, d.creature_id == @fighter, do: d)
+    assert {ship.faction1, ship.faction2} == {captured.faction1, captured.faction2}
   end
 
   test "nobody hostile waits where the exit lands: Captain Thokov stands apart from Deadeye Brightland" do
