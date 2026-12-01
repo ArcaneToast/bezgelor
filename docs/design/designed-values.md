@@ -2685,6 +2685,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   client table link (derived). **Our choice:** Defender Velio 31830 breaks up the fight of 11553 by talk or use,
   and a kill of the Webwood Cocoon 32512 counts for 12584. No client data says so. Where:
   `quest/objective_rules.ex`, `faction.ex`. Status: designed.
+- **Friendly To All units a quest asks you to free or use are not kill targets** (2026-12-01, reports 84, 168). A
+  Faction2 219 creature with an activate spell that an ActivateEntity (5) objective names is left out of the quest
+  kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
+  credits. A challenge, public event or holdout can still make it a target. Basis: 139 creatures reviewed. Where:
+  `faction.ex` `freed_by_use?/1`, `quest/foes.ex`. Status: designed.
 
 ## Designed spawns (#102)
 
