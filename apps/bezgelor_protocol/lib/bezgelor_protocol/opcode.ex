@@ -91,7 +91,12 @@ defmodule BezgelorProtocol.Opcode do
     {:client_storefront_request_history, 0x082E, "ClientStorefrontRequestHistory"},
     {:server_store_error, 0x098A, "ServerStoreError"},
     {:server_store_purchase_offer_result, 0x098C, "ServerStorePurchaseOfferResult"},
-    {:server_store_purchase_history, 0x098E, "ServerStorePurchaseHistory"}
+    {:server_store_purchase_history, 0x098E, "ServerStorePurchaseHistory"},
+    # An item's rune slots changed in place (docs/research/2026-12-01-item-rune-update.md): the
+    # client's handler for 0x056D (0x1403eef96) finds the held item by guid, stores the new
+    # RandomGlyphData and installed runes in it, rebuilds its glyph block (0x14056a430) and raises
+    # the Lua event ItemModified for the same item object.
+    {:server_item_rune_update, 0x056D, "ServerItemRuneUpdate"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.
