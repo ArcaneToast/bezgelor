@@ -5617,9 +5617,21 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
 - **Harvest yields** (no client loot data): primary material of the node's
   tradeskill and tier 2-4 always, secondary 25% (1), rare 5% (1); Mining:
   chunk / crystal / gem; Relic Hunter: Omni-Plasm / Eldan part / reclaimed
-  relic (tiers 2-5); Survivalist: wood; Farmer: the plant named like the node
-  ("Overgrown" nodes 3-6). Basis: TradeskillMaterial categories and order.
-  Where: `Harvest.Yields`. Status: designed; to tune.
+  relic (tiers 2-5); Survivalist: wood; Farmer: the plant of the node's look
+  (its Creature2 display group, one per plant; the twenty groups are a table in
+  `Harvest.Yields`), 3-6 for the overgrown nodes (TradeskillHarvestingInfo
+  169-188, one per plant; the "Giant Growth" nodes) and 2-4 for the others.
+  Basis: TradeskillMaterial categories and order; the plant of each display
+  group was matched through the English node and item names (derived: all 60
+  plant nodes, 20 plain pairs and 20 overgrown, agree with the node's name).
+  No name is read, so the language of the server's text table does not change
+  a yield; mushroom nodes (Growthshroom, Harvestshroom, Renewshroom) give
+  nothing. Where: `Harvest.Yields`. Status: designed; to tune.
+- **A rune item's element is read from its Item2Type id, not its name**
+  (352-358 and 419-425 the single elements, 404-418 and 426-441 the fifteen
+  combinations, 432 no rune): all 2,264 items of the rune family (1,331 runes
+  and 933 that are none) get the same result as from the English type names. Where: `BezgelorData.Runes` `@type_elements`.
+  Status: derived (the pairs follow the English type names).
 - **A gathered node is gone for everyone and returns after 3-5 minutes**
   (random). Where: `Zone.Harvest:@respawn_ms`. Status: designed; to tune.
 - **The gatherer alone owns the yield** (the group HarvestLootRule is not

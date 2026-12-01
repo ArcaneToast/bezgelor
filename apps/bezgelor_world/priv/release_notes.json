@@ -4,7 +4,8 @@
     "title": "Fixes after 1.1.0",
     "version": "1.1.1",
     "improved": [
-      "Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it."
+      "Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.",
+      "Which runes fit which slots, and which plant a farming node gives, no longer depend on the language of the server's game text. Nothing changes on a server that uses English text."
     ],
     "fixed": [
       "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",

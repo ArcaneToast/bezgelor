@@ -10,6 +10,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 ### ⬆️ Improvements
 
 - Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.
+- Which runes fit which slots, and which plant a farming node gives, no longer depend on the language of the server's game text. Nothing changes on a server that uses English text.
 
 ### 🔧 Fixes
 

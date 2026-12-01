@@ -13,7 +13,7 @@ Of the **21,887** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,904 | 54.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,000 | 41.1% |
 
-Besides the data, 1,806 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 519 of them are guesses or still to be tuned.
+Besides the data, 1,807 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 519 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -108,11 +108,11 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 185 |
-| [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 73 |
+| [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 74 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 636 |
-| **All** | 983 | 11,904 | 9,000 | 41.1% | 519 / 1,806 |
+| **All** | 983 | 11,904 | 9,000 | 41.1% | 519 / 1,807 |
 
 ## Combat and classes
 
@@ -7134,11 +7134,11 @@ Tradeskills, gathering and crafting. Recipes and schematics come from the client
 
 ### Crafting: chosen in code
 
-73 entries in the [designed-values register](../design/designed-values.md): 13 guess or to tune, 35 designed with a stated basis, 0 deviations from NexusForever, 25 taken from the client.
+74 entries in the [designed-values register](../design/designed-values.md): 13 guess or to tune, 35 designed with a stated basis, 0 deviations from NexusForever, 26 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
-| Tradeskills, gathering and crafting | 73 | 13 | 35 | 0 | 25 |
+| Tradeskills, gathering and crafting | 74 | 13 | 35 | 0 | 26 |
 
 The guesses and the values still to tune:
 
