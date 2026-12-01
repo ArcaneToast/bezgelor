@@ -3709,6 +3709,27 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   14": from the Annihilator Control Room's marker 20384 up to the objective's marker 37190, 153 units above).
   Status: guess.
 
+- **Lifts: the Arboretum's pit lift (2026-12-01, production reports 142, 143, 148, 231, 233, 328, 330, 331).** The
+  pit under Exo-Lab 71 (world 990, floor y -1156, the lab floor y -1119) had no way out: a player who jumped in could
+  not leave, and the Stuck window's recall lands about 1,100 units away, outside the lab. Retail had a lift there:
+  Creature2 36162, "Everstar Grove - Exolab lift platform elevator", a Platform unit (CreationTypeEnum 11), captured
+  parked on the pit floor at -191.3209 -1154.89 -3214.109 with no spline (the NexusForever world data names it "Eldan
+  Lift"), and the client's own Spline2 10881 (world 990) starts 0.15 m from that capture, rises 35.2 m to the lab floor
+  (y -1119.6) in 3.87 s, and carries the capture's facing to the digit (Spline2 10883 is the same path facing the
+  other way). The zone never spawned a Platform unit, so the lift was missing. It is spawned now and moved with one
+  SetPositionSpline (mode 0 up, mode 3 down, speed -1: timed by the nodes' frameTime). What no data says is what
+  makes the lift move and how long it waits; chosen: it rests at the bottom as captured; a player standing on it, or
+  at the landing where it is not, for 1.5 s calls it (a call from the other end brings it to the player); it waits
+  4 s after arriving, then carries whoever is aboard to the other end; with nobody aboard it returns to the bottom
+  after 15 s, so the pit always has its lift. The reach is 2.5 m horizontally and from 2.5 m below to 3 m above the
+  platform's place. A rider's positions arrive relative to the platform (the client's SetPlatform); the server turns
+  them into the zone's, by the platform's place plus the offset turned by its yaw (the turn's sign is not read from
+  the client; the error is at most the rider's distance from the platform's centre and ends when the player steps
+  off). Only this lift is spawned: the world data holds 491 more Platform units (118 kinds, in worlds 22, 51, 426,
+  870, 1061, 1387 and 3404), which stay unspawned: nothing here says how each one moves. Where: `designed_lifts.json`, `Zone.Lifts`,
+  `EntityCommandHandler`. Provenance guess (the movement), reference and derived (the unit, its place and its path).
+  Status: designed; not yet tried in a client.
+
 ## Groups
 
 - **Group kill credit:** everyone on the threat list, plus their group

@@ -98,6 +98,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.LoreHooks
   alias BezgelorWorld.Zone.TeleporterHooks
   alias BezgelorWorld.Zone.PortalPads
+  alias BezgelorWorld.Zone.Lifts
   alias BezgelorWorld.Zone.ClientSideInteractions
 
   alias BezgelorWorld.Spell.{
@@ -432,6 +433,30 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def player_moved({zone_id, instance_id}, guid, position, rotation) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:player_moved, guid, position, rotation})
+  end
+
+  @doc """
+  A player's client says it stands on the unit `unit_id` (SetPlatform; 0: on none), the way it
+  does on a lift (`BezgelorWorld.Zone.Lifts`). Non-blocking.
+  """
+  @spec player_platform({non_neg_integer(), instance_id()}, non_neg_integer(), non_neg_integer()) :: :ok
+  def player_platform({zone_id, instance_id}, guid, unit_id) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:player_platform, guid, unit_id})
+  end
+
+  @doc """
+  A position relative to the lift `unit_id` as the zone's: `{:ok, position}`, or `:error` when the
+  unit is no lift of this zone (a mount or a vehicle: the caller leaves its position alone).
+  """
+  @spec platform_to_world(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          Entity.position()
+        ) :: {:ok, Entity.position()} | :error
+  def platform_to_world({zone_id, instance_id}, unit_id, relative) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:platform_to_world, unit_id, relative}, @call_timeout)
+  catch
+    :exit, _ -> :error
   end
 
   @doc """
@@ -1285,6 +1310,9 @@ defmodule BezgelorWorld.Zone.Instance do
         portal_pads: PortalPads.index(zone_creatures)
     }
 
+    # The lifts players ride (Zone.Lifts).
+    state = Map.put(state, :lifts, Lifts.index(zone_creatures))
+
     state = ActivityHooks.zone_loaded(state)
     # A residence's instance loads its residence (BezgelorWorld.Zone.HousingHooks).
     state = BezgelorWorld.Zone.HousingHooks.zone_loaded(state)
@@ -1566,6 +1594,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
     {:noreply, TeleporterHooks.landed(state, guid, &teleporter_cast(&1, guid, &2))}
   end
+
+  def handle_cast({:player_platform, guid, unit_id}, state),
+    do: {:noreply, Lifts.platform_changed(state, guid, unit_id)}
 
   def handle_cast({:player_moved, guid, position, rotation}, state) do
     ghost = get_in(state.player_info, [guid, :ghost])
@@ -2530,6 +2561,16 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
+  def handle_call({:platform_to_world, unit_id, relative}, _from, state) do
+    reply =
+      case Lifts.get(state, unit_id) do
+        nil -> :error
+        lift -> {:ok, Lifts.to_world(lift, now(), relative)}
+      end
+
+    {:reply, reply, state}
+  end
+
   def handle_call(:info, _from, state) do
     info = %{
       zone_id: state.zone_id,
@@ -2690,6 +2731,8 @@ defmodule BezgelorWorld.Zone.Instance do
     {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
     # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
     state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
+    # The lifts go where the players on them want (Zone.Lifts).
+    state = Lifts.tick(state, now)
 
     state =
       Enum.reduce(trap_casts, state, fn {owner, request}, state ->
