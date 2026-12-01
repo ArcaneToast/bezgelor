@@ -184,6 +184,10 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_set_sprint_state: Handler.SprintStateHandler,
       # Settings/Options
       client_options: Handler.OptionsHandler,
+      # Combat options, kept in the session: all three at once (sent after every world change), and each alone
+      client_combat_options: Handler.OptionsHandler.CombatOptions,
+      client_combat_log_disable_others: Handler.OptionsHandler.CombatLogDisableOthers,
+      client_combat_log_disables: Handler.OptionsHandler.CombatLogDisables,
       # Keybindings (bez-wk8o): request, save (BiInputKeySet from the client), choose a set
       client_request_input_key_set: Handler.InputKeySetHandler,
       bi_input_key_set: Handler.InputKeySetHandler.Save,
@@ -197,9 +201,6 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_request_owned_item_auctions: Handler.ItemAuctionsHandler,
       # Unknown opcodes (for investigation)
       client_unknown_0x0269: Handler.Unknown0x0269Handler,
-      client_unknown_0x00D5: Handler.OptionsHandler.CombatOptions,
-      client_combat_log_disable_others: Handler.OptionsHandler.CombatLogDisableOthers,
-      client_combat_log_disables: Handler.OptionsHandler.CombatLogDisables,
       client_unknown_0x00FB: Handler.Unknown0x00FBHandler,
       # The client's acknowledgement of a ServerMovementControl (named Server0635 in NexusForever)
       client_unknown_0x0635: Handler.MovementControlAckHandler
