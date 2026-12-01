@@ -10,6 +10,10 @@
       {
         "text": "Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away.",
         "credit": "Reported by players"
+      },
+      {
+        "text": "Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth.",
+        "credit": "Reported by players"
       }
     ]
   },
