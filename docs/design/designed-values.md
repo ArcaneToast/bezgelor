@@ -2886,8 +2886,9 @@ and why.
   "Blood for Blood" 3170, "Kezzia gone"): the in-view rule above (200 m) left Huntress Kezzia (9611) in the village
   110 m from the map's "1", so a player standing on the marker found nobody. The distance a receiver may stand from
   the marker is now **50 m** (`MARKER_RANGE`); beyond it the receiver the location is for gets a second spawn at the
-  marker. Six quests gain one: 3170 (9611), 5621 (7030), 6605 (30343), 6609 (31164), 6878 (32509, Calidor) and 4899
-  (18409). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
+  marker. Five quests gain one: 3170 (9611), 5621 (7030), 6605 (30343), 6609 (31164) and 4899 (18409). An escort quest
+  keeps the 200 m test: 6878's Calidor (32509) is the escorted unit and walks to the hand-in himself, and a standing
+  copy 112 m from his route showed two of him (`escort_test`). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
   `tools/designed_spawns/generate.py` (`MARKER_RANGE`), `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
   Status: designed.
 - **A kill target with no marker stands at the holder the quest has the player open** (2026-11-30, production report

@@ -940,6 +940,7 @@ def main():
     # at the first one. A quest handed in over the communicator (Quest2 flags 0x0008) needs
     # no one there.
     VIEW_RANGE = 200.0
+    escort_quests = {r['quest_id'] for r in json.load(open(DATA + 'escort_routes.json'))['escort_routes']}
 
     # How close a receiver shown only for its quest's hand-in stands to the receiver location
     # (report 45, 94, 104, 111: "Waking Elderoot" 6302 is handed in at the espernetic interface, and
@@ -995,7 +996,11 @@ def main():
             locs = receiver_locations(q)
             if not qrec or not locs:
                 continue
-            if any(receiver_in_view(qrec, w, MARKER_RANGE) for w in locs):
+            # An escort's receiver is the escorted unit, which walks to the hand-in itself: a second,
+            # standing copy at the marker would show two of him (Deciphering the Unknown 6878's Calidor,
+            # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test.
+            reach = VIEW_RANGE if qid in escort_quests else MARKER_RANGE
+            if any(receiver_in_view(qrec, w, reach) for w in locs):
                 # Near the marker is not at the hand-in: a receiver the client shows only for this hand-in
                 # (its visibility prerequisite names the quest) stands at the receiver location,
                 # and the quest's other receiver standing some way off does not stand in for it.
