@@ -1966,10 +1966,15 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:path, guid, request}, state) do
     state = update_quests(state, guid, &PlayerPaths.request(&1, request))
 
+    # The zone's path spawns (a Settler's resource nodes and depots) are made when the player enters
+    # the zone, and again when it takes up a path in the zone it is standing in: a Settler who picks
+    # the path (or a tester who runs `/c path activate settler`) has its nodes at once, not after the
+    # next zone change. `PathHooks.entered/3` skips what stands already.
     state =
-      if match?({:zone, _}, request),
-        do: PathHooks.entered(state, guid, &script_effect/2),
-        else: state
+      if match?({:zone, _}, request) or match?({:change, _, _}, request) or
+           match?({:force_change, _}, request),
+         do: PathHooks.entered(state, guid, &script_effect/2),
+         else: state
 
     {:noreply, state}
   end
