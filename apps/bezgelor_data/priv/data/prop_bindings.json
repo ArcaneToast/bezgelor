@@ -250,6 +250,26 @@
    "prop_model": "Cine_EverstarGrove_AurinArrival_collision.m3",
    "provenance": "derived",
    "basis": "capture spawn 1142 stands 0.001 m from the map prop 3349258 (Cine_EverstarGrove_AurinArrival_collision.m3); a map prop's ActivePropId is its id, as for the 2 captured units bound to one"
+  },
+  {
+   "world_id": 990,
+   "creature_id": 36247,
+   "position": [
+    -366.12,
+    -868.609,
+    -3268.831
+   ],
+   "active_prop_id": 1616496,
+   "prop": 1616496,
+   "prop_model": "Cine_EverstarGrove_ElderrootAwakened_EXPORT_elderoot.m3",
+   "move_to": [
+    -338.654,
+    -909.635,
+    -3263.055
+   ],
+   "yaw": -3.1416,
+   "provenance": "derived",
+   "basis": "Designed spawn of 36247 (quest 7540 giver is its receiver and has no spawn: at the receiver location (WorldLocation2 40355), after quest 6302); the unit is drawn as the whole tree and the map prop 1616496 (Cine_EverstarGrove_ElderrootAwakened_EXPORT_elderoot.m3), 49.7 m away, is that tree: it is bound to it and moved onto it, so the client draws one tree, the unit"
   }
  ],
  "designed_units": [
