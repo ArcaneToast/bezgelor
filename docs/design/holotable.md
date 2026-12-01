@@ -53,8 +53,8 @@ Each map level is the client file `UI/Maps/<folder>/UI_CRB_Revealed.tex`, where 
 joined to an instance's world by `MapZoneWorldJoin`. All 97 levels have this file: 2048 by 2048, DXT1, with or
 without smaller copies after a 112-byte header.
 
-`tools/extract/extract_maps.py` writes `<data>/maps/<folder>.png` and `<data>/maps/maps.json` (folder, instance,
-level, bounds). Standard library only, like the other extractors. The images are the game's: they are never
+`tools/extract/extract_maps.py` writes `<data>/maps/<folder>.png`; the bounds come from the tables the server
+already loads. Standard library only, like the other extractors. The images are the game's: they are never
 committed, and a test fails if an image appears under the committed data directory. The portal serves them from
 `BEZGELOR_DATA_DIR`. A server without them shows a plain grid and says the maps have not been extracted;
 everything else works.
@@ -79,12 +79,12 @@ positions that are partly our own placements. The error in metres has not been m
 
 ### Levels
 
-A change records the level it was made on. Existing spawns have no level, and the client's hex groups, which
-would assign one, are absent for most instance maps. Milestone 0 settles the rule, in this order:
-
-1. the zone id at the position, read from the client's area files, matched to the level's `worldZoneId`;
-2. where that gives nothing, a small hand-kept file of boxes (instance, level, x, y, z ranges);
-3. a spawn that neither places is shown on the main level and marked "level unknown".
+A change records the level it was made on. For existing spawns, the level is that of the nearest client
+`WorldLocation2` within 100 m (heights counted twice) whose world zone belongs to a level. Locations have a
+height, so a cave under another level is told apart. The client's hex groups are absent for most instance maps,
+and the terrain's zone ids cannot see under the ground, so neither is used. A spawn near no such location is
+shown on the main level and marked "level unknown" (135 of the current 3,778); if that proves to matter, a small
+hand-kept file of boxes can place them.
 
 ### Height
 
@@ -218,4 +218,4 @@ explains the page, and the release gets a News note.
 | 2 | Editing, change files, check, server applies them | B1, B2, B4, B5, B6, C1 |
 | 3 | Video and "Propose on GitHub" | D1 |
 
-Deploying needs the extracted images copied to the server (about 4 MB each).
+Deploying needs the extracted images copied to the server (about 130 MB).

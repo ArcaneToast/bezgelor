@@ -1,0 +1,5 @@
+{
+  "_comment": "Holotable's chosen values (docs/design/holotable.md, docs/design/designed-values.md).",
+  "level_radius_m": 100,
+  "level_vertical_weight": 2
+}

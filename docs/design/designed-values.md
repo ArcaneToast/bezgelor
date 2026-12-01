@@ -9309,3 +9309,12 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   error naming the setting. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test server and logs a warning
   at every boot; dev logs one warning, so a server started with the dev config by mistake shows it. Where:
   `BezgelorWorld.GmGuard`, called from `BezgelorWorld.Application`. Status: designed.
+
+## Holotable
+
+- **A position's map level comes from the nearest client location, within 100 m, heights counted twice.** The
+  client's hex groups name no level on most instance maps, and the terrain's zone ids cannot tell a cave from the
+  ground above it. A `WorldLocation2` has a height and a world zone. 100 m and the doubled height are our choice:
+  on Skullcano they put each cave's spawns on the cave's map, and about 4% of instance spawns get no level. Where:
+  `designed_holotable.json` (`level_radius_m`, `level_vertical_weight`), `BezgelorData.InstanceMaps`. Status:
+  designed.
