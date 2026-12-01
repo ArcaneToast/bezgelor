@@ -3048,15 +3048,16 @@ and why.
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
   not the unit's own position) agree within 1.5 m; a unit less than 4.5 m above the ground stays, since the
   client's 5 m reach still gets to it. Status: designed (a guess at where the ship put them).
-- **Camp Icefury's two Dominion ships stand in the camp** (2026-11-30, production reports 47, 53, 58, 59, 85, 89, 141,
+- **Camp Icefury's Dominion ship stands in the camp** (2026-11-30, production reports 47, 53, 58, 59, 85, 89, 141,
   bez-ujtb). The objective says "Activate the ship controls inside one of the Dominion ships"; the client's tables
   name the ships (Creature2 20990 and 20991, "[PH] Icestalker Cruiser - Flavor - Q3963", models
   `PRP_Ship_Imperium_Transport_000/001`, display infos 24401/24402) but the captures never saw them and the area's map
-  props have none, so they were server units. Each now stands on the ground 13 m east of one of the two ship controls,
-  with the control's yaw (cruiser 1 at 4531.0, -701.1, -5164.1; cruiser 2 at 4544.0, -700.3, -5196.1). Basis: nothing
-  states where the hull stood or how far the deck was from the ground, only that the controls were 6 m above the
-  ground "inside" a ship. East (away from the fence, which runs along x 4488-4500) and 13 m are guesses, chosen so
-  the hull stands beside the controls rather than over them.
+  props have none, so they were server units. The first version stood one beside each of the two controls (13 m
+  east); the owner's retest on vm1 (2026-11-30) found two ships crowding the screen and read the camp as a
+  one-ship landing area. Now ONE ship, 20990 (the `_000` model), stands 20 m east of the midpoint between the two
+  control panels (4544.4, -700.7, -5180.1), clear of both; 20991 is not placed. Basis: nothing states where the hull
+  stood or how many ships there were (two creature rows, "one of the Dominion ships"), only that the controls were
+  6 m above the ground "inside" a ship; one ship and 20 m are the owner's reading and a guess.
   The ships stay when the controls are used; the player is carried off by the step's teleport (below), so nobody who
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
@@ -9404,3 +9405,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   `BezgelorData.Holotable.summary/2`. Status: designed.
 - **Change file limits:** 1,000 changes, 256 KiB, 500 characters a note, 200 a title, 20 videos. Where: `limits`.
   Status: designed.
+
+- **Scripted achievements** (2026-11-30, production reports 47, 53, 58, 59, 85, 89, 141, bez-ujtb). The Camp Icefury
+  ship controls (Creature2 27196) carry `prerequisiteIdAnimState` 12979 = achievement 1296 ("Warbot Wrangler: You
+  defeated the Dominion Ultrabot in Northern Wilds", Achievement type 12, a scripted one nothing in the event stream
+  completes) AND not in the Depart interaction (Prerequisite type 170, the interaction 266). No character could ever
+  have 1296, so the client's own check of the controls never passed (the owner's vm1 characters have neither 1296
+  nor the Celestion portal's 1724; the portal's prerequisite 11752 also accepts "objective 6844 active", the
+  controls' 12979 is an AND). `Progress.ScriptedAwards` awards 1296 when the Warbot guarding the ships (creature 12526,
+  the kill of quest 3487) dies, when 3487 is handed in, and when 3963 is accepted (a GM `quest add`, a character that
+  did 3487 before). Status: derived for which events award it (achievement text, quest data); that this check is
+  what stopped the click is inferred, not proven in a client (a GM test: `/c achievement grant 1296`).

@@ -5,8 +5,16 @@
    "world_id": 426,
    "creature_id": 20990,
    "entity_type": 10,
-   "position": [4531.0, -701.125, -5164.074],
-   "rotation": [-2.356194, 0.0, 0.0],
+   "position": [
+    4544.4,
+    -700.7,
+    -5180.1
+   ],
+   "rotation": [
+    -2.356194,
+    0.0,
+    0.0
+   ],
    "area_id": 602,
    "display_info": 24401,
    "faction1": 219,
@@ -15,24 +23,7 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "scenery",
-   "basis": "Dominion Icestalker Cruiser 1 of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship; 13 m east of the first control (4518.0, -5164.1) on the ground, facing as that control does",
-   "provenance": "guess"
-  },
-  {
-   "world_id": 426,
-   "creature_id": 20991,
-   "entity_type": 10,
-   "position": [4544.0, -700.25, -5196.129],
-   "rotation": [-0.9075707, 0.0, 0.0],
-   "area_id": 602,
-   "display_info": 24402,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 0,
-   "quest_id": 0,
-   "role": "scenery",
-   "basis": "Dominion Icestalker Cruiser 2 of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship; 13 m east of the second control (4530.8, -5196.1) on the ground, facing as that control does",
+   "basis": "Dominion Icestalker Cruiser of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. The owner (2026-11-30 retest) found two ships crowding the screen and read the camp as a one-ship landing area, so ONE ship (the first of the two creatures, 20990, model PRP_Ship_Imperium_Transport_000) stands 20 m east of the midpoint between the two control panels (4524.4, -5180.1), clear of both; the second cruiser (20991) is not placed",
    "provenance": "guess"
   }
  ]
