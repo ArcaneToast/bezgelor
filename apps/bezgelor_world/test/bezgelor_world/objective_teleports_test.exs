@@ -90,10 +90,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The six hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
-    # controls, the Celestion portal, the whirlwind of 5515) and the two generated ones with a
-    # destination (13949, the panel 33443).
-    assert length(entries) == 8
+    # The seven hand-written entries (Enter the Station's two, Last Resistance, Camp Icefury's ship
+    # controls, the Celestion portal, the whirlwind of 5515, Spatial Anomaly's lift) and the two
+    # generated ones with a destination (13949, the panel 33443).
+    assert length(entries) == 9
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
   end

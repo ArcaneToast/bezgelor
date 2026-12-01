@@ -3639,6 +3639,15 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
   19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
   Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **Objective teleports: Spatial Anomaly (5684), a lift to the plateau** (2026-11-30, production reports 26, 114,
+  126, bez-012g): the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside
+  Researcher Zum 75 m above the ground; no ramp, creature or anomaly in the client data leads there (the quest's own
+  buffs, Spell4 51694 "Gravitational Prevailing Upturn - Crimson Isle" and 31091 "Gravitational Damping", have no
+  caster in the data). Designed: standing within 15 m of WorldLocation2 24644 (the Tier 1 discovery spot at the foot of
+  the plateau, where the reporters stood) also completes the step (`designed_quest_areas.json`, `"also": true`), and
+  an objective teleport then puts the player on the plateau marker (18214), 4 m from Zum, so the hand-in works; the
+  server has no fall damage, so the way down is free. Provenance guess (retail's lift is not in the data). Where:
+  `designed_quest_areas.json`, `objective_teleports.json`, `Quest.DesignedAreas`, `Quest.Info`. Status: designed.
 - **Objective teleports, generated (2026-11-30, bez-8ta3).** `tools/objective_teleports/generate.py` reads every
   teleporter step (an objective whose text, creature links spelled out, says to use, take, enter, ride, launch, go
   through or activate a teleporter, transporter, portal, teleport pad or transport ship) and keeps the hand-written
