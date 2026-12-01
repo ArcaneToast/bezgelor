@@ -48,6 +48,7 @@ defmodule BezgelorPortalWeb.Router do
     get "/downloads/bezgelor-linux.sh", DownloadController, :linux_installer
     get "/downloads/bezgelor-launcher.bat", DownloadController, :windows_launcher
     get "/community", ContentController, :community
+    get "/community/release-notes", ContentController, :release_notes
     get "/community/docs", DocsController, :index
     get "/community/docs/reports/:name", DocsController, :report
     get "/community/docs/:slug", DocsController, :show

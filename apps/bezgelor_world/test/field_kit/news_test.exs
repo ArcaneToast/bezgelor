@@ -148,8 +148,10 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
     assert first.field_kit_version == hd(shipped).field_kit_version
 
     lines = News.chat_lines(state.session_data)
-    assert "  #{hd(shipped).date} #{hd(shipped).title}" in lines
-    assert "    Server:" in lines
+    heading = BezgelorWorld.BugReport.ReleaseNotes.heading(hd(shipped))
+    assert "  #{hd(shipped).date} #{heading}" in lines
+    assert "    #{hd(hd(shipped).sections).label}:" in lines
+    refute "    Server:" in lines
   end
 
   test "the chat lines say what to answer and show the notes", %{
