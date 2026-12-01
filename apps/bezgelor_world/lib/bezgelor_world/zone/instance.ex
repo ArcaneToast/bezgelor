@@ -3396,6 +3396,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:dealt_crit, _, _, _}), do: true
   defp state_action?({:dealt_heal, _, _, _}), do: true
   defp state_action?({:damage, _, _, _}), do: true
+  defp state_action?({:dealt_multi_hit, _, _, _}), do: true
   defp state_action?({:apply_aura, _, _}), do: true
   defp state_action?({:spell_success, _, _}), do: true
   defp state_action?({:quest_advance_step, _, _, _, _}), do: true
@@ -3664,6 +3665,10 @@ defmodule BezgelorWorld.Zone.Instance do
   # A heal landed: the healer's procs on a heal (Spell.Procs trigger 20).
   defp apply_state_action(state, _guid, {:dealt_heal, healer, target, source}),
     do: attacker_procs(state, healer, :dealt_heal, target, source)
+
+  # A Multi-Hit: the attacker's procs on a Multi-Hit (Spell.Procs).
+  defp apply_state_action(state, _guid, {:dealt_multi_hit, attacker, victim}),
+    do: fire_unit_procs(state, attacker, :dealt_multi_hit, victim)
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)
