@@ -3063,14 +3063,19 @@ and why.
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
   confirm in a client (position, facing and whether the hull hides the controls).
-- **Camp Icefury's craft is a small dropship** (2026-11-30, owner retest round 2 on build c8f6ce1570: the ship "is a
-  HUGE model overtaking other level geometry. If you can find something else to use"). The cruiser's model
-  (`PRP_Ship_Imperium_Transport_000`, scale 1.0) is replaced by creature 8398, "Imperium Warbot Dropship - Auroria -
-  Flavor Object" (display 22376, model scale 0.7, a troop dropship, entity kind 10 like the cruiser): the smallest
-  Imperium craft the client data names as a flavor object; the server cannot set a scale (the entity's scale is sent as
-  1.0 and the client applies the creature's own). Position unchanged (15 m east of the remaining panel). Which model
-  retail used is not in the data. Status: guess; if still too big, the next candidates are 10762 (Exile Dropship, 0.7)
-  and 8589 (Crashed Dropship, 0.7), or no ship at all.
+- **Camp Icefury's craft is a small Dominion fighter** (2026-11-30, owner retests on build c8f6ce1570: the cruiser is
+  "a HUGE model overtaking other level geometry"; on build d891a6b2d the replacement, creature 8398, "the ship's gone").
+  Creature 8398's display (22376) points at `Art/Prop/Constructed/Ship/PRP_Ship_DominionDropShip_WhiteGray_000.m3`,
+  and that file is not in the client's archive (its textures `PRP_Metal_DominionDropShip_*` are), so the client had
+  nothing to draw; the same holds for 8589's display (`PRP_Ship_ImperiumTransportCrash_WhiteGold_000.m3`). The craft is
+  now creature 50464, "Imperial Fighter - Wilderrun - 1 - Fort Vigilance Flavor" (display 27843, model
+  `PRP_attackship_dominion_000.m3`, 2.1 MB against the cruiser's 7.1 MB; entity kind 10, scenery faction 219, flags
+  49 like other flavor objects), which the captures place in Auroria (world 22) so a client does show it. The server
+  cannot set a scale (it is sent as 1.0 and the client applies the creature's own, 1.0 here). Position unchanged
+  (15 m east of the remaining panel). Which model retail used at the camp is not in the data (the Q3487 and Q3963
+  rows are "[PH] Icestalker Cruiser", the huge transports). Status: guess; if it is still too big or shows wrong, the
+  other models the archive has are `PRP_Ship_ExileFighter_000.m3` (creature 47590, 0.8) and
+  `PRP_Ship_SmugglerCruiser_White_000.m3`, or no ship at all.
 - **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, owner retest round 2: arriving at Tremor
   Ridge by the Camp Icefury exit "there's a Captain Thokov in the camp now attacking me"). Quest 3770 "Finish Him!"
   has its kill objective (4869, Thokov 13147) marked in world 930 (the Skull's Eye, an instance the captures never
