@@ -723,22 +723,39 @@ defmodule BezgelorWorld.Inventory do
   Change an item's stored state (`circuit`, `runes`): the model keeps it, the
   database is updated on commit and the client gets the item again (a
   ServerItemAdd for its guid replaces it, `ItemModified`).
+
+  `rune_update: true` (a change of the rune slots) tells the client with a ServerItemRuneUpdate
+  instead of the resend: the client updates the item object it holds, rebuilds its slot count
+  from the new RandomGlyphData and raises `ItemModified` for that same object, which is what an
+  open Runecrafting window redraws on (`docs/research/2026-12-01-item-rune-update.md`).
   """
   @spec set_attrs(t(), map(), map(), keyword()) :: t()
   def set_attrs(model, item, attrs, opts \\ []) do
     item = %{item | stored: Map.merge(item.stored, attrs)}
     model = put(model, item)
 
-    # `rebuild: true`: the client gets the item taken away and added again, so it builds a new
-    # object. The client counts an item's rune slots from the glyph block its item object made
-    # when it was built (bits 3-5 of RandomGlyphData), so a slot bought while the object lives
-    # shows as still to buy until the next login (production-style retest F1, 2026-11-30).
-    model =
-      if Keyword.get(opts, :rebuild, false),
-        do: push(model, %ServerItemDelete{guid: item.id, reason: :no_reason}),
-        else: model
+    if Keyword.get(opts, :rune_update, false),
+      do: push(model, {:item_rune_update, item.id}),
+      else: push(model, {:item_resend, item.id})
+  end
 
-    push(model, {:item_resend, item.id})
+  # ServerItemRuneUpdate for an item as it is now in the model: the same rune fields
+  # ServerItemAdd carries (RandomGlyphData and the installed runes).
+  defp rune_update(model, guid) do
+    item = get_item_by_guid(model, guid)
+
+    fields =
+      BezgelorProtocol.Packets.World.NetworkItem.rune_fields(%{
+        id: item.id,
+        item_id: item.item_id,
+        runes: Map.get(item.stored, :runes)
+      })
+
+    %BezgelorProtocol.Packets.World.ServerItemRuneUpdate{
+      item_guid: item.id,
+      random_glyph_data: Map.get(fields, :random_glyph_data, 0),
+      glyphs: Map.get(fields, :glyphs, [])
+    }
   end
 
   # ServerItemAdd for an item as it is now in the model.
@@ -972,6 +989,9 @@ defmodule BezgelorWorld.Inventory do
 
           {:item_resend, guid} ->
             resend(model, guid)
+
+          {:item_rune_update, guid} ->
+            rune_update(model, guid)
 
           packet ->
             packet

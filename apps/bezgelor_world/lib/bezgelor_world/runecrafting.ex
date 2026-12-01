@@ -272,7 +272,7 @@ defmodule BezgelorWorld.Runecrafting do
               model,
               item,
               %{runes: %{"slots" => st.slots ++ [type], "installed" => st.installed ++ [0]}},
-              rebuild: true
+              rune_update: true
             )
 
           {:ok, model, cost(:add, st, length(st.slots)), %{slot: length(st.slots), type: type}}
@@ -312,7 +312,7 @@ defmodule BezgelorWorld.Runecrafting do
                   "installed" => st.installed
                 }
               },
-              rebuild: true
+              rune_update: true
             )
 
           {:ok, model, cost(:reroll, st), %{slot: slot, type: type}}
