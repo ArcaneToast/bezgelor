@@ -27,9 +27,11 @@ defmodule BezgelorWorld.MailTest do
 
   @moduletag :database
 
-  # Item2 12886 stacks to 6; item 1 does not stack.
-  @stackable 12_886
-  @single 1
+  # Item2 6066 stacks to 6; 175 does not stack. Neither carries a bind bit (Item2 bind_flags 0).
+  # 12886 and 1, the items these tests used before, are bind-on-pickup (bind_flags 0x08), and
+  # mail refuses soulbound items.
+  @stackable 6_066
+  @single 175
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
