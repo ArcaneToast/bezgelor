@@ -39,22 +39,22 @@ defmodule BezgelorWorld.CampIcefuryExitTest do
     assert ObjectiveTeleports.completed(nil, nil) == []
   end
 
-  test "both Dominion cruisers stand in Camp Icefury, each beside a pair of ship controls, with their models" do
+  test "one Dominion cruiser stands in Camp Icefury, clear of both pairs of ship controls, with its model" do
     {:ok, defs, designed} = Creatures.world_spawn_defs(426)
     controls = for d <- defs, d.creature_id == @ship_controls, do: d.position
     assert length(controls) == 2
 
-    for id <- @cruisers do
-      assert [ship] = for(d <- defs, d.creature_id == id, do: d)
-      assert ship in designed
-      assert ship.display_info in [24_401, 24_402]
-      assert ship.designed
-      # Close enough to the controls to be "inside" the ship for a player at the controls.
-      assert Enum.any?(controls, &(dist(&1, ship.position) < 20.0))
-    end
+    # The owner read the camp as a one-ship landing area (retest 2026-11-30): one ship, not two.
+    assert [ship] = for(d <- defs, d.creature_id in @cruisers, do: d)
+    assert ship.creature_id == 20_990
+    assert ship in designed
+    assert ship.display_info == 24_401
+    assert ship.designed
 
-    # The two ships are two ships: one model each, not stacked.
-    [a, b] = for id <- @cruisers, d <- defs, d.creature_id == id, do: d.position
-    assert dist(a, b) > 10.0
+    # Near the controls, but not on top of either: the panels stay in view and in reach.
+    for c <- controls do
+      assert dist(c, ship.position) > 12.0
+      assert dist(c, ship.position) < 40.0
+    end
   end
 end

@@ -5692,31 +5692,6 @@
    "creature_id": 32509,
    "entity_type": 0,
    "position": [
-    -2943.994,
-    -856.355,
-    -2603.06
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1696,
-   "display_info": 24762,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 11,
-   "respawn_time_ms": 0,
-   "quest_id": 6878,
-   "role": "receiver",
-   "basis": "quest 6878 receiver location (WorldLocation2 25375): no receiver of the quest within 50 m of it",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 32509,
-   "entity_type": 0,
-   "position": [
     -3126.076,
     -943.937,
     -2428.514
