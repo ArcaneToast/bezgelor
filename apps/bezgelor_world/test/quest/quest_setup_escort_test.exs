@@ -46,7 +46,9 @@ defmodule BezgelorWorld.Quest.QuestSetupEscortTest do
       {:ok, route} = Escorts.route(12_598)
       zone = zone(22, escorts: true)
       world = for c <- creatures_of(zone, @calidor, hd(route.points), 1_000.0), do: c.entity.guid
-      assert length(world) == 3
+      # Three captured copies and the designed receiver spawn of 6878 at its own location (w22: a
+      # receiver more than 50 m from its marker gets a spawn there).
+      assert length(world) == 4
 
       guid =
         enter(zone, connection(),
