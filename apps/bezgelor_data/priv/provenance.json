@@ -170,6 +170,12 @@
     "overrides"
    ]
   },
+  "designed_food_buffs.json": {
+   "area": "Economy: Food buffs",
+   "sections": [
+    "buffs"
+   ]
+  },
   "loot/path.json": {
    "area": "Economy: Loot",
    "sections": [
