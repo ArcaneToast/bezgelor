@@ -160,6 +160,20 @@ defmodule BezgelorWorld.Mail.RulesTest do
                Rules.check_send(req(), facts(%{items: [item(1, %{stored: %{bound: true}})]}))
     end
 
+    test "bind-on-equip gear (Item2 bind bit 0x10) can be sent until it is equipped" do
+      boe =
+        Enum.find(
+          BezgelorData.Store.list(:items),
+          &(Bitwise.band(&1.bind_flags, 0x10) != 0 and Bitwise.band(&1.bind_flags, 0x08) == 0 and &1.flags == 0)
+        )
+
+      assert {:ok, _} =
+               Rules.check_send(
+                 req(),
+                 facts(%{items: [item(1, %{item_id: boe.id, stored: %{bound: false}})]})
+               )
+    end
+
     test "bind-on-pickup gear is refused although its row is not bound (Item2 bind_flags 0x08)" do
       items = BezgelorData.Store.list(:items)
       bop = Enum.find(items, &(Bitwise.band(&1.bind_flags, 0x08) != 0))

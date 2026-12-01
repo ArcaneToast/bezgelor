@@ -36,9 +36,11 @@ defmodule BezgelorWorld.MarketplaceTest do
 
   @moduletag :database
 
-  # Item2 15891 stacks to 99 (a crafting material); 13176 is a level 5 weapon.
+  # Item2 15891 stacks to 99 (a crafting material). 2772 is a weapon that is not soulbound
+  # (Item2 bind_flags without the bind-on-pickup bit 0x08). 13176, the weapon these tests used
+  # before, carries 0x08 and is refused by the auction house (bez-ckm1).
   @commodity 15_891
-  @weapon 13_176
+  @weapon 2_772
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
@@ -296,6 +298,19 @@ defmodule BezgelorWorld.MarketplaceTest do
                result(Marketplace.post_auction(mctx(s), %{item_guid: item.id, min_bid: 1, buyout: 0}), ServerAuctionPostResult)
 
       assert [_] = bag_items(s)
+    end
+
+    test "bind-on-equip gear is still listed (Item2 bind bit 0x10, not 0x08)", %{seller: s} do
+      boe =
+        Enum.find(
+          BezgelorData.Store.list(:items),
+          &(Bitwise.band(&1.bind_flags, 0x10) != 0 and Bitwise.band(&1.bind_flags, 0x08) == 0 and &1.flags == 0)
+        )
+
+      item = give(s, boe.id, 1, 1)
+
+      assert %{result: :ok} =
+               result(Marketplace.post_auction(mctx(s), %{item_guid: item.id, min_bid: 1, buyout: 0}), ServerAuctionPostResult)
     end
 
     test "refusals: no such item, no window, no money, too many", %{seller: s} do
