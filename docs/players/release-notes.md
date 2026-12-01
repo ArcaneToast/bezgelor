@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-01: A Fiery Escape
+
+### 🔧 Fixes
+
+- A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
+
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 
 ### ✨ New Features
