@@ -116,6 +116,15 @@ defmodule BezgelorPortalWeb.HolotableLiveTest do
     end
   end
 
+  test "the front page puts each kind of instance in its own section", %{conn: conn} do
+    {:ok, view, _html} = conn |> signed_in() |> live("/holotable")
+
+    for instance <- Holotable.instances() do
+      link = "#ht-kind-#{instance.kind} a[href='/holotable/#{instance.slug}']"
+      assert has_element?(view, link)
+    end
+  end
+
   test "an instance without a map page sends the reader back", %{conn: conn} do
     conn = signed_in(conn)
 

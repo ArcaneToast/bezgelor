@@ -14,44 +14,49 @@ defmodule BezgelorPortalWeb.HolotableLive.Index do
   @impl true
   def mount(_params, _session, socket) do
     instances = Enum.group_by(Holotable.instances(), & &1.kind)
-    groups = for {kind, heading} <- @headings, list = instances[kind], do: {heading, list}
+
+    groups =
+      for {kind, heading} <- @headings, list = instances[kind], do: {kind, heading, list}
+
     {:ok, assign(socket, page_title: "Holotable", groups: groups)}
   end
 
   @impl true
   def render(assigns) do
     ~H"""
-    <div id="ht-index" class="ht-page space-y-6" phx-hook="HolotableDrafts">
-      <div>
+    <div id="ht-index" class="ht-page space-y-10" phx-hook="HolotableDrafts">
+      <header>
         <h1 class="text-2xl font-bold">Holotable</h1>
         <p class="italic text-base-content/70">
           Little thing called cartography, people. Look into it.
         </p>
-        <p class="mt-2">
-          Every instance on the game's own maps, with what this server places there: creatures, doors and
-          objectives, and how sure we are of each. Change what is wrong, say how you know, and propose it as a
+        <p class="mt-3">
+          Pick an instance to see what this server places on its map. Fix what is wrong and propose it as a
           pull request.
         </p>
-      </div>
+      </header>
 
-      <section :for={{heading, instances} <- @groups} class="space-y-2">
-        <h2 class="text-lg font-semibold">{heading}</h2>
-        <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <section :for={{kind, heading, instances} <- @groups} id={"ht-kind-#{kind}"} class="space-y-4">
+        <h2 class="flex items-center gap-3 border-b-2 border-base-300 pb-2 text-xl font-bold">
+          {heading}
+          <span class="badge badge-neutral badge-sm">{length(instances)}</span>
+        </h2>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <li :for={instance <- instances}>
             <.link
               navigate={~p"/holotable/#{instance.slug}"}
-              class="card card-border bg-base-200 hover:bg-base-300"
+              class="card h-full border border-base-300 bg-base-100 shadow hover:border-primary hover:shadow-lg"
             >
-              <div class="card-body p-4">
-                <span class="font-medium">
+              <div class="card-body gap-1 p-4">
+                <h3 class="flex flex-wrap items-center gap-2 font-semibold">
                   {instance.name}
                   <span class="badge badge-sm badge-success" data-ht-draft={instance.slug} hidden>
                     draft here
                   </span>
-                </span>
-                <span class="text-sm text-base-content/70">
+                </h3>
+                <p class="text-sm text-base-content/60">
                   {count(instance.levels, "map level")}, {count(instance.spawns, "spawn")}
-                </span>
+                </p>
               </div>
             </.link>
           </li>
