@@ -26,7 +26,11 @@ defmodule BezgelorData.InstanceMapsTest do
   end
 
   test "top-level maps come first" do
-    assert [%{id: @skullcano_island, folder: "SkullcanoIsland", parent_id: 0}, %{id: @molten_cavern}, %{id: @golden_cave}] =
+    assert [
+             %{id: @skullcano_island, folder: "SkullcanoIsland", parent_id: 0},
+             %{id: @molten_cavern},
+             %{id: @golden_cave}
+           ] =
              InstanceMaps.levels(@skullcano)
   end
 
@@ -59,7 +63,9 @@ defmodule BezgelorData.InstanceMapsTest do
 
   test "a cave under the island is told apart by height" do
     for {zone, level} <- [{1270, @molten_cavern}, {1692, @golden_cave}] do
-      location = Enum.find(BezgelorData.world_locations_for_zone(zone), &(&1.worldId == @skullcano))
+      location =
+        Enum.find(BezgelorData.world_locations_for_zone(zone), &(&1.worldId == @skullcano))
+
       position = {location.position0, location.position1, location.position2}
 
       assert InstanceMaps.level_of(@skullcano, position) == {:ok, level}
@@ -87,7 +93,9 @@ defmodule BezgelorData.InstanceMapsTest do
 
   describe "image_path/1" do
     setup do
-      dir = Path.join(System.tmp_dir!(), "bezgelor_maps_test_#{System.unique_integer([:positive])}")
+      dir =
+        Path.join(System.tmp_dir!(), "bezgelor_maps_test_#{System.unique_integer([:positive])}")
+
       File.mkdir_p!(Path.join(dir, "maps"))
       File.write!(Path.join([dir, "maps", "SkullcanoIsland.png"]), "png")
       File.write!(Path.join(dir, "secret.png"), "png")
@@ -106,7 +114,8 @@ defmodule BezgelorData.InstanceMapsTest do
     end
 
     test "finds an extracted image", %{dir: dir} do
-      assert InstanceMaps.image_path("SkullcanoIsland") == {:ok, Path.join([dir, "maps", "SkullcanoIsland.png"])}
+      assert InstanceMaps.image_path("SkullcanoIsland") ==
+               {:ok, Path.join([dir, "maps", "SkullcanoIsland.png"])}
     end
 
     test "is an error when it was not extracted" do

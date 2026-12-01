@@ -65,18 +65,21 @@ defmodule BezgelorData.InstanceMaps do
 
   @doc "Where world `{x, z}` is on a level's image: `{u, v}`."
   @spec to_image(level(), {number(), number()}) :: {float(), float()}
-  def to_image(%{center: {cx, cz}, side: side}, {x, z}), do: {0.5 + (x - cx) / side, 0.5 + (z - cz) / side}
+  def to_image(%{center: {cx, cz}, side: side}, {x, z}),
+    do: {0.5 + (x - cx) / side, 0.5 + (z - cz) / side}
 
   @doc "The world `{x, z}` at image point `{u, v}` of a level."
   @spec to_world(level(), {number(), number()}) :: {float(), float()}
-  def to_world(%{center: {cx, cz}, side: side}, {u, v}), do: {cx + (u - 0.5) * side, cz + (v - 0.5) * side}
+  def to_world(%{center: {cx, cz}, side: side}, {u, v}),
+    do: {cx + (u - 0.5) * side, cz + (v - 0.5) * side}
 
   @doc """
   The level (MapZone id) a world position is on. A world with one level has no
   question to answer. Otherwise `:unknown` when no location of a level is within
   the radius (`level_radius_m`, heights counted `level_vertical_weight` times).
   """
-  @spec level_of(non_neg_integer(), {number(), number(), number()}) :: {:ok, pos_integer()} | :unknown
+  @spec level_of(non_neg_integer(), {number(), number(), number()}) ::
+          {:ok, pos_integer()} | :unknown
   def level_of(world_id, {_, _, _} = position) do
     case levels(world_id) do
       [] -> :unknown
@@ -133,7 +136,9 @@ defmodule BezgelorData.InstanceMaps do
   def image_path(folder) when is_binary(folder) do
     path = Path.join([DataDir.extracted(), "maps", folder <> ".png"])
 
-    if Regex.match?(~r/\A[A-Za-z0-9]+\z/, folder) and File.regular?(path), do: {:ok, path}, else: :error
+    if Regex.match?(~r/\A[A-Za-z0-9]+\z/, folder) and File.regular?(path),
+      do: {:ok, path},
+      else: :error
   end
 
   defp settings do
