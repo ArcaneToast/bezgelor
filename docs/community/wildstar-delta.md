@@ -13,7 +13,7 @@ Of the **21,887** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,904 | 54.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,000 | 41.1% |
 
-Besides the data, 1,800 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 518 of them are guesses or still to be tuned.
+Besides the data, 1,806 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 519 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -101,18 +101,18 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 193 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 199 | 290 | 44.6% | 26 / 161 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 194 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 199 | 290 | 44.6% | 27 / 163 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 983 | 147 | 12.9% | 29 / 127 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
-| [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 184 |
+| [Economy and items](#economy-and-items) | 242 | 3 | 1,705 | 87.4% | 22 / 185 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 73 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 634 |
-| **All** | 983 | 11,904 | 9,000 | 41.1% | 518 / 1,800 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 636 |
+| **All** | 983 | 11,904 | 9,000 | 41.1% | 519 / 1,806 |
 
 ## Combat and classes
 
@@ -120,13 +120,13 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-193 entries in the [designed-values register](../design/designed-values.md): 42 guess or to tune, 112 designed with a stated basis, 17 deviations from NexusForever, 22 taken from the client.
+194 entries in the [designed-values register](../design/designed-values.md): 42 guess or to tune, 113 designed with a stated basis, 17 deviations from NexusForever, 22 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Abilities: action sets, tiers, AMPs, stance | 17 | 3 | 9 | 2 | 3 |
 | Classes and resources | 8 | 3 | 5 | 0 | 0 |
-| Combat: creatures | 37 | 9 | 23 | 0 | 5 |
+| Combat: creatures | 38 | 9 | 24 | 0 | 5 |
 | Combat: player | 30 | 2 | 14 | 8 | 6 |
 | Death, corpses, respawn | 14 | 5 | 5 | 3 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
@@ -412,7 +412,7 @@ The guesses, from `objective_teleports.json`:
 
 ### Quests, paths and progression: chosen in code
 
-161 entries in the [designed-values register](../design/designed-values.md): 26 guess or to tune, 108 designed with a stated basis, 12 deviations from NexusForever, 15 taken from the client.
+163 entries in the [designed-values register](../design/designed-values.md): 27 guess or to tune, 108 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -421,7 +421,7 @@ The guesses, from `objective_teleports.json`:
 | Experience and progression | 7 | 0 | 3 | 3 | 1 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 28 | 7 | 19 | 0 | 2 |
-| Quests | 76 | 13 | 51 | 4 | 8 |
+| Quests | 78 | 14 | 51 | 4 | 9 |
 
 The guesses and the values still to tune:
 
@@ -452,6 +452,7 @@ The guesses and the values still to tune:
 | Quests | Communicator: each server-started call rings once per stay in a zone instance | guess; tune if retail rang calls again |
 | Quests | 8944 "Ability Training 101" is Mentioned by a designed call | guess (8944's zone and level) |
 | Quests | Flag-0x400 quests that no call delivers are left undelivered: 7016, 3618 and 3664 | guess (that they were cut) |
+| Quests | A creature that a type 9 TargetGroup lists sends its own id in the entity-create packet's third unknown structure | designed (client-derived mechanism; the value is a guess) |
 | Quests | A trail | guess (client check: does following the mist trail in Ellevar complete "Follow the mist trail" when the marker is... |
 | Quests | Consecutive sequential steps at one marker are credited together | guess |
 
@@ -7086,7 +7087,7 @@ Vendor types, prices and stock. 883 records in 3 files: reference 228, derived 1
 
 ### Economy and items: chosen in code
 
-184 entries in the [designed-values register](../design/designed-values.md): 22 guess or to tune, 126 designed with a stated basis, 17 deviations from NexusForever, 19 taken from the client.
+185 entries in the [designed-values register](../design/designed-values.md): 22 guess or to tune, 127 designed with a stated basis, 17 deviations from NexusForever, 19 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7097,7 +7098,7 @@ Vendor types, prices and stock. 883 records in 3 files: reference 228, derived 1
 | Loot | 26 | 6 | 16 | 0 | 4 |
 | Marketplace: commodity exchange (CX) and auction house (AH) | 23 | 2 | 19 | 0 | 2 |
 | Storefront, reward tracks and daily login | 42 | 5 | 33 | 0 | 4 |
-| Trade (player to player) | 21 | 2 | 18 | 0 | 1 |
+| Trade (player to player) | 22 | 2 | 19 | 0 | 1 |
 
 The guesses and the values still to tune:
 
@@ -7237,7 +7238,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-634 entries in the [designed-values register](../design/designed-values.md): 307 guess or to tune, 285 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
+636 entries in the [designed-values register](../design/designed-values.md): 307 guess or to tune, 287 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7250,7 +7251,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Event stream (F12) | 23 | 1 | 21 | 1 | 0 |
 | Flavour: communicator talking heads and death commentary | 7 | 3 | 3 | 0 | 1 |
 | Genetic Archives (raid, Levels 1-3) | 23 | 10 | 13 | 0 | 0 |
-| Holotable | 5 | 1 | 3 | 0 | 1 |
+| Holotable | 6 | 1 | 4 | 0 | 1 |
 | Initialization Core Y-83 (raid, Levels 1-3) | 18 | 13 | 5 | 0 | 0 |
 | Logging, testing and tooling | 2 | 0 | 2 | 0 | 0 |
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
@@ -7273,7 +7274,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | The Hycrest Insurrection (adventure, Level 1 and 2) | 25 | 11 | 13 | 0 | 1 |
 | The Malgrave Trail (adventure, Level 1 and 2) | 27 | 18 | 8 | 0 | 1 |
 | The Siege of Tempest Refuge (adventure, Level 1 and 2) | 26 | 19 | 2 | 0 | 5 |
-| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | 13 | 6 | 6 | 0 | 1 |
+| Trust checks: movement, zone, message rates (bez-6kch, bez-rsud, bez-49xy) | 14 | 6 | 7 | 0 | 1 |
 | Ultimate Protogames (dungeon, Level 1 and 2) | 18 | 15 | 3 | 0 | 0 |
 | War of the Wilds (adventure, Level 1 and 2) | 26 | 22 | 0 | 0 | 4 |
 | World bosses: Kraggar (Level 3) | 10 | 4 | 5 | 0 | 1 |

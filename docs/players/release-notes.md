@@ -7,6 +7,10 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ## 2026-12-01: 1.1.1: Fixes after 1.1.0
 
+### ⬆️ Improvements
+
+- Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.
+
 ### 🔧 Fixes
 
 - Sending money by mail without an item attached works again. Stand at a mailbox, as before.

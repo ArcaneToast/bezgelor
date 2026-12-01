@@ -525,7 +525,8 @@ defmodule BezgelorWorld.Zone.Creatures do
               busy_by: nil,
               incarnation: System.unique_integer([:positive, :monotonic]),
               casting_until: nil,
-              fixate: nil
+              fixate: nil,
+              threat_sent: nil
             }
           )
         )
@@ -650,7 +651,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       creature_state
       |> then(&%{&1 | entity: %{&1.entity | position: position}})
       |> Map.merge(%{move: nil, leash_position: nil, announced_target: nil, auras: %{}})
-      |> Map.delete(:threat_seen)
+      |> Map.drop([:threat_seen, :threat_sent])
 
     broadcast_to_viewers(guid, death_state(guid, true, 0))
 
