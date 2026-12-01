@@ -28,7 +28,7 @@ defmodule BezgelorPortalWeb.HolotableEditorTest do
     {:ok, account} =
       Accounts.create_account(
         "edit#{System.unique_integer([:positive])}@test.local",
-        "correct horse battery"
+        "holotable pass"
       )
 
     conn = Phoenix.ConnTest.init_test_session(conn, %{current_account_id: account.id})

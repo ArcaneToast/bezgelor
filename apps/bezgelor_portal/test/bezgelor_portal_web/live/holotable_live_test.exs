@@ -55,7 +55,7 @@ defmodule BezgelorPortalWeb.HolotableLiveTest do
   defp account(verified?) do
     email = "holo#{System.unique_integer([:positive])}@test.local"
     create = if verified?, do: &Accounts.create_account/2, else: &Accounts.register_account/2
-    {:ok, account} = create.(email, "correct horse battery")
+    {:ok, account} = create.(email, "holotable pass")
     assert Accounts.email_verified?(account) == verified?
     account
   end
