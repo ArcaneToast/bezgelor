@@ -96,6 +96,19 @@ defmodule BezgelorPortalWeb.LoginVerificationTest do
       assert get_session(conn, :current_account_id) == account.id
     end
 
+    test "an address typed with capital letters still signs in" do
+      # Production report: "Schryan78@gmail.com" was bounced back to the sign-in page, because the
+      # old callback compared the typed address with the stored lower-case one.
+      account = verified()
+      typed = String.upcase(String.first(account.email)) <> String.slice(account.email, 1..-1//1)
+      {view, _html} = login(typed)
+      assert has_element?(view, "#login-callback[phx-trigger-action]")
+
+      conn = follow_trigger_action(form(view, "#login-callback"), build_conn())
+      assert redirected_to(conn) == ~p"/dashboard"
+      assert get_session(conn, :current_account_id) == account.id
+    end
+
     test "a verified account with 2FA still goes to the code page" do
       account = verified()
       {:ok, _} = TwoFactor.enable(account, Totp.new_secret(), [])
