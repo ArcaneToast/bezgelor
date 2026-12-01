@@ -91,7 +91,8 @@ defmodule BezgelorData.InstanceMaps do
       by_zone = for l <- levels, l.world_zone_id > 0, into: %{}, do: {l.world_zone_id, l.id}
 
       for loc <- BezgelorData.world_locations_for_world(world_id),
-          id = level_of_zone(loc.worldZoneId, by_zone, 0),
+          id <- [level_of_zone(loc.worldZoneId, by_zone, 0)],
+          id != nil,
           do: {{loc.position0, loc.position1, loc.position2}, id}
     end)
   end
