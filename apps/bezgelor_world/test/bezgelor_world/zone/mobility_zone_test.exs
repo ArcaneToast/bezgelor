@@ -161,6 +161,12 @@ defmodule BezgelorWorld.Zone.MobilityZoneTest do
     assert vital(zone, 16) > 0.0
   end
 
+  test "a ClientDash grants no movement allowance by itself (only the zone's start does)" do
+    dash = PacketWriter.new() |> PacketWriter.write_bits(1, 3) |> PacketWriter.to_binary()
+    state = %{session_data: %{world_id: 1, entity_guid: 2, move_check: %{budget: 0.0, at: 0, speed: 10.0}}}
+    assert {:ok, ^state} = BezgelorProtocol.Handler.DashHandler.handle(dash, state)
+  end
+
   test "a dash is granted to its connection only when its cast starts", %{zone: zone} do
     enter(zone, connection())
     collect_until(&stat_is?(&1, @stat_dash, fn v -> v == 200.0 end))
