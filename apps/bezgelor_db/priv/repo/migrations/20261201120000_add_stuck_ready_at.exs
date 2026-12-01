@@ -5,7 +5,7 @@ defmodule BezgelorDb.Repo.Migrations.AddStuckReadyAt do
   # cooldown ends, so that logging out or changing zone does not reset it. Null means ready.
   def change do
     alter table(:characters) do
-      add :stuck_ready_at, :utc_datetime
+      add(:stuck_ready_at, :utc_datetime)
     end
   end
 end
