@@ -12,7 +12,13 @@ defmodule BezgelorWorld.Zone.UnstuckZoneTest do
   @cast_ms 10_000
 
   defp ask(zone, guid, cast_id \\ 1) do
-    Instance.cast_spell(zone, guid, %{spell4_id: @free, on_cooldown_spell4_id: @paid, tier: 1, target_id: 0, client_cast_id: cast_id})
+    Instance.cast_spell(zone, guid, %{
+      spell4_id: @free,
+      on_cooldown_spell4_id: @paid,
+      tier: 1,
+      target_id: 0,
+      client_cast_id: cast_id
+    })
   end
 
   defp health(zone, guid) do
@@ -20,7 +26,18 @@ defmodule BezgelorWorld.Zone.UnstuckZoneTest do
     entity.health
   end
 
-  test "a calm player dies where it stands when the cast ends, not before" do
+  test "a calm player dies when the cast ends, not before, and wakes at a Holo-Crypt at once" do
+    test = self()
+
+    :telemetry.attach_many(
+      "unstuck-zone-test",
+      [[:bezgelor, :death, :died], [:bezgelor, :death, :resurrected]],
+      fn event, _measurements, meta, _ -> send(test, {:death_event, List.last(event), meta}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach("unstuck-zone-test") end)
+
     zone = start_zone(world_id: 426, instance_id: 800_000 + System.unique_integer([:positive]))
     guid = enter(zone, connection(), position: {10.0, 0.0, 10.0})
     collect_packets(200)
@@ -28,8 +45,11 @@ defmodule BezgelorWorld.Zone.UnstuckZoneTest do
     ask(zone, guid)
     Process.sleep(1_000)
     assert health(zone, guid) > 0
+    refute_received {:death_event, :died, _}
 
-    assert eventually(fn -> health(zone, guid) == 0 end, @cast_ms + 4_000)
+    assert_receive {:death_event, :died, _}, @cast_ms + 4_000
+    assert_receive {:death_event, :resurrected, %{method: :holocrypt, forced: true}}, 2_000
+    assert eventually(fn -> health(zone, guid) > 0 end, 2_000)
   end
 
   test "in combat it is refused with a chat line, and nothing dies" do

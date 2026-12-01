@@ -5092,7 +5092,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp unstuck_spell(request, _caster, _now), do: request
 
   # The unstuck's SupportStuck effect (a state action, `apply_state_action/3`): the player dies where
-  # it stands, to wake at a resurrection point; the free one spares its equipment the death's
+  # it stands and wakes at a Holo-Crypt at once; the free one spares its equipment the death's
   # durability loss.
   defp unstuck_death(state, target, free?) do
     with %{health: health} when is_integer(health) and health > 0 <- state.entities[target],
@@ -5103,7 +5103,10 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
       state = if free?, do: update_player_info(state, target, &Map.put(&1, :no_death_loss, true)), else: state
-      damage_player(state, target, health, nil)
+
+      # A way out: the death wakes at a Holo-Crypt at once (no Wake Here, which would leave the
+      # player where it was stuck).
+      state |> damage_player(target, health, nil) |> DeathHooks.release_now(target)
     else
       {:error, reason} -> UnstuckHooks.refused(state, target, reason, landed: true)
       _ -> state

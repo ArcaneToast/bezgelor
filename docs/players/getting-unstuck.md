@@ -44,8 +44,8 @@ While you wait:
 ## The Stuck window
 
 The game's own Stuck window (the Stuck button, or `/stuck`) has a third choice besides Bind and Home:
-**Death**. After a ten second cast you die where you stand, and the death window offers to wake you at a
-Holo-Crypt, which takes you out of wherever you were caught. It is free once every twenty minutes; if you
+**Death**. After a ten second cast you die where you stand and wake at once at a Holo-Crypt, which
+takes you out of wherever you were caught. It is free once every twenty minutes; if you
 use it again sooner, the death costs some durability on your equipment.
 
 Like `/c stuck`, it will not start while you are dead, in combat, in a battleground, or in an instance

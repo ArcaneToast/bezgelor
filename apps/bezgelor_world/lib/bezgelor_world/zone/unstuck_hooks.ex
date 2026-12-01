@@ -57,8 +57,11 @@ defmodule BezgelorWorld.Zone.UnstuckHooks do
 
     if Keyword.get(opts, :landed, false) do
       update_in(state.player_info[guid], fn
-        %{caster: caster} = info -> %{info | caster: %{caster | cooldowns: Map.delete(caster.cooldowns, free_spell())}}
-        info -> info
+        %{caster: caster} = info ->
+          %{info | caster: %{caster | cooldowns: Map.delete(caster.cooldowns, free_spell())}}
+
+        info ->
+          info
       end)
     else
       state

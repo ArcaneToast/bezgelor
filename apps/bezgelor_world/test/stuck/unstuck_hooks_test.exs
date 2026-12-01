@@ -21,7 +21,14 @@ defmodule BezgelorWorld.Zone.UnstuckHooksTest do
       %{
         zone_id: @open_world,
         entities: %{guid => %Entity{guid: guid, type: :player, position: {1.0, 2.0, 3.0}}},
-        player_info: %{guid => %{character: %{id: 7}, connection: self(), ghost: nil, caster: %Caster{cooldowns: %{@free => 123}}}},
+        player_info: %{
+          guid => %{
+            character: %{id: 7},
+            connection: self(),
+            ghost: nil,
+            caster: %Caster{cooldowns: %{@free => 123}}
+          }
+        },
         players_in_combat: MapSet.new()
       },
       overrides
@@ -34,7 +41,11 @@ defmodule BezgelorWorld.Zone.UnstuckHooksTest do
     test "the free spell, its paid variant and a request that names either are one rule" do
       fighting = state(%{players_in_combat: MapSet.new([guid()])})
 
-      for request <- [%{spell4_id: @free}, %{spell4_id: @paid}, %{spell4_id: @free, on_cooldown_spell4_id: @paid}] do
+      for request <- [
+            %{spell4_id: @free},
+            %{spell4_id: @paid},
+            %{spell4_id: @free, on_cooldown_spell4_id: @paid}
+          ] do
         assert {:error, :combat} = UnstuckHooks.gate(fighting, guid(), request)
         assert :ok = UnstuckHooks.gate(state(), guid(), request)
       end
@@ -51,8 +62,18 @@ defmodule BezgelorWorld.Zone.UnstuckHooksTest do
       assert {:error, :dead} = UnstuckHooks.gate(dead, guid(), %{spell4_id: @free})
 
       other_fighting = MapSet.new([EntityId.player(1)])
-      assert {:error, :encounter} = UnstuckHooks.gate(state(%{zone_id: 382, players_in_combat: other_fighting}), guid(), %{spell4_id: @free})
-      assert :ok = UnstuckHooks.gate(state(%{players_in_combat: other_fighting}), guid(), %{spell4_id: @free})
+
+      assert {:error, :encounter} =
+               UnstuckHooks.gate(
+                 state(%{zone_id: 382, players_in_combat: other_fighting}),
+                 guid(),
+                 %{spell4_id: @free}
+               )
+
+      assert :ok =
+               UnstuckHooks.gate(state(%{players_in_combat: other_fighting}), guid(), %{
+                 spell4_id: @free
+               })
     end
   end
 
@@ -66,14 +87,23 @@ defmodule BezgelorWorld.Zone.UnstuckHooksTest do
       assert %{player_info: %{} = info} = UnstuckHooks.refused(state(), guid(), :combat)
       assert info[guid()].caster.cooldowns == %{@free => 123}
 
-      assert %{player_info: %{} = info} = UnstuckHooks.refused(state(), guid(), :combat, landed: true)
+      assert %{player_info: %{} = info} =
+               UnstuckHooks.refused(state(), guid(), :combat, landed: true)
+
       assert info[guid()].caster.cooldowns == %{}
     end
   end
 
   describe "pending/1" do
     test "lists the unstuck casts a caster has under way, and nothing else" do
-      caster = %Caster{pending: %{1 => %{spell4: %{id: @free}}, 2 => %{spell4: %{id: 49_881}}, 3 => %{spell4: %{id: @paid}}}}
+      caster = %Caster{
+        pending: %{
+          1 => %{spell4: %{id: @free}},
+          2 => %{spell4: %{id: 49_881}},
+          3 => %{spell4: %{id: @paid}}
+        }
+      }
+
       assert Enum.sort(UnstuckHooks.pending(caster)) == [1, 3]
       assert UnstuckHooks.pending(%Caster{}) == []
     end
