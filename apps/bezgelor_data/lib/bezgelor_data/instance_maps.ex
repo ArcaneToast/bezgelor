@@ -36,7 +36,10 @@ defmodule BezgelorData.InstanceMaps do
 
   @doc "The levels of a world, top-level maps first; `[]` when it has none."
   @spec levels(non_neg_integer()) :: [level()]
-  def levels(world_id) do
+  def levels(world_id),
+    do: cached({:levels, world_id}, fn -> load_levels(world_id) end)
+
+  defp load_levels(world_id) do
     for(j <- Store.list(:map_zone_world_joins), j.worldId == world_id, do: j.mapZoneId)
     |> Enum.uniq()
     |> Enum.map(&Lore.map_zone/1)

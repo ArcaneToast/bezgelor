@@ -184,7 +184,8 @@ accepted only if they are `https`. Limits, colours, icons and the 30 m height ra
 | `/holotable` | the instances, and drafts kept in this browser |
 | `/holotable/:instance` | the map and editor |
 
-LiveView with one JavaScript hook drawing SVG over the image. No new dependencies, no new tables. A help guide
+LiveView renders the markers over the image; one JavaScript hook pans and zooms. No new dependencies, no new
+tables. A help guide
 explains the page, and the release gets a News note.
 
 ## Acceptance

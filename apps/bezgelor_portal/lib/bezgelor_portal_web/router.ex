@@ -13,6 +13,13 @@ defmodule BezgelorPortalWeb.Router do
     plug BezgelorPortalWeb.Plugs.FetchCurrentAccount
   end
 
+  # An image behind the sign-in: the session and the account, no HTML negotiation or layout.
+  pipeline :holotable_image do
+    plug :fetch_session
+    plug :put_secure_browser_headers
+    plug BezgelorPortalWeb.Plugs.FetchCurrentAccount
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -96,6 +103,25 @@ defmodule BezgelorPortalWeb.Router do
       live "/settings/totp/setup", TotpSetupLive, :index
       live "/settings/totp/disable", TotpDisableLive, :index
     end
+  end
+
+  # Holotable: the instances on the client's maps (docs/design/holotable.md). Signed in, with a
+  # verified email, for the pages and for every map image.
+  live_session :holotable,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_verified}],
+    layout: {BezgelorPortalWeb.Layouts, :app} do
+    scope "/holotable", BezgelorPortalWeb do
+      pipe_through :browser
+
+      live "/", HolotableLive.Index, :index
+      live "/:slug", HolotableLive.Show, :show
+    end
+  end
+
+  scope "/holotable", BezgelorPortalWeb do
+    pipe_through :holotable_image
+
+    get "/maps/:file", HolotableMapController, :show
   end
 
   # Admin routes
