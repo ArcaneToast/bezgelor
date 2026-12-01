@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-11-30",
+    "title": "1.1.0: Holotable, ways out that work, runes, salvage and shops",
+    "server": [
+      "New: Holotable, a signed-in website page with maps of the game's instances, where you can move, add and remove creatures and propose your change on GitHub.",
+      "Improved: you can buy rune slots up to the game's own limit. After placing a rune or buying a slot, close and reopen the Runecrafting window to see it.",
+      "Improved: Settlers can light fire pits and their resource nodes stand on the ground, though some cannot be collected yet. Discoveries give loot, and Explorers path experience.",
+      "Improved: vendors now sell from the shop lists seen in the retail game, with thanks to Jabbithole.",
+      "Fixed: ways out that moved nobody now work, among them Enter the Station, Lost in the Fog, The Last Resistance, the Portal to Celestion, Exo-Lab pads and the Falkrin whirlwind. Reported by players.",
+      "Fixed: at Camp Icefury the ship controls stand on the ground and take you to Algoroc. The fence door there still does not open. Reported by players.",
+      "Fixed: The Serum is the Life can be accepted, the Spatial Anomaly quest can be finished, quest salvage items give what the quest collects, and missing quest characters are in place. Reported by players.",
+      "Fixed: The Last Resistance event counts kills and keeps its enemies in reach, and challenges count the objects you use and show their progress and points. Reported by players.",
+      "Fixed: the Salvage button, Protostar's Rucksack and Sell Junk work, full bags show an error, and a new group rolls for loot only on green items and better. Reported by players.",
+      "Fixed: adding a rune slot no longer crashes the game, fixed rune slots list their runes, and engraving gear no longer needs a station. The Smart Shopper title can be bought. Reported by players.",
+      "Fixed: key bindings are saved, health updates when you change gear, level ups show their effect, interrupted casts stop for others too, and Gamma Rays hits the right number of times. Reported by players.",
+      "Fixed: tighter handling of sign-in details, password length limits and what bug report logs keep."
+    ]
+  },
+  {
     "date": "2026-11-29",
     "title": "Solitude of Secrets circuits and the Dominion docking bay",
     "server": [
