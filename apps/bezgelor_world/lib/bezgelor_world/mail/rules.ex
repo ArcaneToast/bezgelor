@@ -303,7 +303,7 @@ defmodule BezgelorWorld.Mail.Rules do
       Enum.any?(items, &(&1.item == nil or &1.item.location != 1)) ->
         {:error, :mail_invalid_inventory_slot}
 
-      Enum.any?(items, &bound?(&1.item)) ->
+      Enum.any?(items, &soulbound?(&1.item)) ->
         {:error, :mail_cannot_transfer_item}
 
       true ->
@@ -311,8 +311,9 @@ defmodule BezgelorWorld.Mail.Rules do
     end
   end
 
-  defp bound?(%{stored: %{bound: true}}), do: true
-  defp bound?(_), do: false
+  # The row's `bound` or the item's bind-on-pickup bit (Trade.Rules.soulbound?/2).
+  defp soulbound?(%{item_id: item_id, stored: stored}),
+    do: BezgelorWorld.Trade.Rules.soulbound?(item_id, Map.get(stored, :bound) == true)
 
   defp check_inbox(count),
     do: if(count >= max_inbox(), do: {:error, :mail_failed_to_create}, else: :ok)

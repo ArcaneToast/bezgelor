@@ -1,9 +1,11 @@
 [
   {
     "date": "2026-12-01",
-    "title": "Mailing money",
+    "title": "Fixes after 1.1.0",
+    "version": "1.1.1",
     "fixed": [
-      "Sending money by mail without an item attached works again. Stand at a mailbox, as before."
+      "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",
+      "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game."
     ]
   },
   {

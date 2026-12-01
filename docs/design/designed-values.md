@@ -4536,6 +4536,21 @@ trade. "Rules" is `BezgelorWorld.Trade.Rules`, "Core" the state machine
   pickup) and 0x10 on crafted and bind-on-equip gear, which therefore trades
   until equipping sets `bound` (nothing sets it yet). Where: `Rules.tradable/1`.
   Status: designed, **basis weak: check in the client (see the research doc)**.
+- **Soulbound items can't be mailed, auctioned or put in the guild bank** (bez-ckm1):
+  the same test as trade (`Trade.Rules.soulbound?/2`): the row's `bound`, or the
+  Item2 bind-on-pickup bit 0x08. Basis: the client's own gates refuse anything
+  that is not always or account tradeable (Mail.lua 1054/1103, GuildBank.lua
+  460) and the auction house lists only items that are not soulbound
+  (MarketplaceCommodity.lua 308); bind-on-pickup binds when looted (the
+  ServerLootBindOnPickup dialog). Items bound before this rule are caught at
+  the check, so the data needs no change. Where: `Mail.Rules.check_send/2`,
+  `Marketplace.Rules.auctionable?/1`, `Guild.Bank` deposit. Status: designed,
+  with the same basis as trade. Evidence: the archived item pages in the ground-truth
+  cache show "Bind on pickup" on all 125 items that have 0x08, and on 5 items whose
+  flags are only 0x00 or 0x01, which is unexplained. None of the 130 pages carries
+  0x10 (no archived page shows bind on equip). The client names no bit, so the bits
+  are not confirmed in the client; the in-game check is still pending. Bind on equip
+  (0x10) is not refused here.
 - **Quest items can't be traded**: any item a quest pushes (Quest2
   `pushed_itemId*`) or collects (QuestObjective type 4 `data`). Where:
   `Rules.quest_items/0`. Status: designed.
