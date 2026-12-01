@@ -22,6 +22,10 @@
       {
         "text": "Camp Icefury: the Barrier Control Panel now opens the fence door in front of the Dominion ships. The door stays open for ten minutes after each use.",
         "credit": "Reported by players"
+      },
+      {
+        "text": "A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character.",
+        "credit": "Reported by players"
       }
     ]
   },

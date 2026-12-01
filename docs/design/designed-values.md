@@ -2362,6 +2362,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   creatures; its 51 objective uses name those creatures ("Rescue Trapped
   Aurin", 3665 = Frazzle). NF leaves both unexpanded. Where:
   `quest/relations.ex`. Status: designed (found by the day-one run).
+- **A creature that a type 9 TargetGroup lists sends its own id in the entity-create packet's third
+  unknown structure** (type 1, 32-bit value 0, 18-bit value the creature id). Basis: the client
+  matches a type 9 group against `unit+0x140` (0x1403b4960), which the unit takes from that
+  structure's 18-bit value (0x140456960; 0 when the structure is of type 0, which we always sent),
+  and offers the talk of a TalkToTargetGroup objective only when that match holds (0x140553110:
+  "Rescue Trapped Aurin" of A Fiery Escape, group 3665 = Frazzle 30923, never offered a talk).
+  Which value retail sent is in no table or capture we have; the creature's own id is the designed
+  reading, because 790 of the 1,223 members of type 9 groups are Creature2 ids and the groups of
+  the objectives that use them name those creatures. The 32-bit value stays 0 (the client also
+  registers a unit under it, 0x14045ad90). Where: `BezgelorData.UnitNameGroups`,
+  `ServerEntityCreate.from_creature/1`. Status: designed (client-derived mechanism; the value is
+  a guess).
 - **ActivateEntity counts a member of its TargetGroup** whatever `data` names
   (NF matches `data` only). Basis: the client's marker matcher (0x140550c50)
   ignores `data` for ActivateEntity; "By Leaps and Bounds" (5076) names a
