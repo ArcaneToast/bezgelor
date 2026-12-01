@@ -2677,6 +2677,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   vendor page of Vern Virius lists "Oxian Oil, Quest Item, 1c" and the quest under "Objective of
   quests"; the tables do not link the two. Where: `quest/objective_rules.ex` `purchase_matches?/3`,
   `vendor.ex` `item_at/1`. Status: designed.
+- **A unit the client ties to a quest step stands in for that step's own units** (2026-12-01, reports 185, 189,
+  194, 201, 251, 253). A unit with an activate spell whose Creature2 `questAnimStateId`/`questAnimObjectiveIndex`
+  names an ActivateEntity or VirtualCollect objective counts for it when none of the objective's own units has an
+  activate spell. Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 27
+  units for 23 objectives, among them 10298 (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
+  client table link (derived). **Our choice:** Defender Velio 31830 breaks up the fight of 11553 by talk or use,
+  and a kill of the Webwood Cocoon 32512 counts for 12584. No client data says so. Where:
+  `quest/objective_rules.ex`, `faction.ex`. Status: designed.
 
 ## Designed spawns (#102)
 

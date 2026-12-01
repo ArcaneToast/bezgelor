@@ -221,6 +221,7 @@ defmodule BezgelorWorld.Faction do
       nil ->
         set =
           quest_kill_targets()
+          |> MapSet.union(BezgelorWorld.Quest.ObjectiveRules.designed_kill_units())
           |> MapSet.union(challenge_kill_targets())
           |> MapSet.union(event_kill_targets())
           |> MapSet.union(BezgelorData.Paths.holdout_attackers())
