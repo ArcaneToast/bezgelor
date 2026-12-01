@@ -40,6 +40,17 @@
    "used_unit": 39962
   },
   {
+   "objective": 5201,
+   "quest": 3963,
+   "label": "More Important Than Revenge: 'Activate the Ship Controls inside one of the Dominion ships in Camp Icefury' (Ship Controls 27196, 'Depart Northern Wilds')",
+   "to": {
+    "world_location": 12354
+   },
+   "provenance": "derived",
+   "derived": "the quest's own completion text, 'Report to Deadeye Brightland (16622) at Tremor Ridge in Algoroc', links WorldLocation2 12354 (Tremor Ridge, world 51 zone 23), 0.2 m from Brightland's captured spawn; the controls' activate spell is 'Depart Northern Wilds - Yes/No CSI' (Spell4 32386) and has an Activate effect only, so nothing in the client data moves the player: without this entry the step completes and the player stays in the Northern Wilds (production reports 47, 53, 58, 59, 85, 89, 141, bez-ujtb).",
+   "used_unit": 27196
+  },
+  {
    "creature": 32269,
    "quest": 6844,
    "objective": 12559,
@@ -124,6 +135,11 @@
   {
    "objective": 8366,
    "quest": 5594,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 5201,
+   "quest": 3963,
    "by": "objective_teleports"
   },
   {

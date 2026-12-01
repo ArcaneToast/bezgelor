@@ -17,6 +17,7 @@ defmodule BezgelorWorld.DesignedSpawns do
   require Logger
 
   @file_name "designed_spawns.json"
+  @scenery_file "designed_scenery.json"
 
   @doc "Spawn definitions of the designed spawns in `world_id`."
   @spec for_world(non_neg_integer()) :: [map()]
@@ -165,13 +166,28 @@ defmodule BezgelorWorld.DesignedSpawns do
 
     with {:ok, body} <- File.read(path),
          {:ok, json} <- Jason.decode(body) do
-      spawns = parse(json)
+      spawns = Map.merge(parse(json), load_scenery(), fn _world, a, b -> a ++ b end)
       Logger.info("[Spawns] #{Enum.sum(for {_, l} <- spawns, do: length(l))} designed spawns")
       spawns
     else
       error ->
         Logger.warning("[Spawns] No designed spawns (#{path}): #{inspect(error)}")
         %{}
+    end
+  end
+
+  # `designed_scenery.json`: units the client's world shows that neither the captures nor the
+  # generator have, written by hand (the Dominion ships of Camp Icefury), in the generator's
+  # entry shape. A separate file, so regenerating `designed_spawns.json` cannot drop them.
+  # Missing file: none.
+  defp load_scenery do
+    path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @scenery_file)
+
+    with {:ok, body} <- File.read(path),
+         {:ok, json} <- Jason.decode(body) do
+      parse(json)
+    else
+      _ -> %{}
     end
   end
 end
