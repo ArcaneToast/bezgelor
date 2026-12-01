@@ -920,7 +920,9 @@ defmodule BezgelorWorld.Spell.Caster do
     actions =
       if Map.has_key?(caster.queued, channel),
         do: [],
-        else: [{:schedule_queued, max(caster.global_cooldowns[channel] - now, 0), channel}]
+        else: [
+          {:schedule_queued, max((caster.global_cooldowns[channel] || now) - now, 0), channel}
+        ]
 
     {%{caster | queued: Map.put(caster.queued, channel, request)}, actions}
   end
@@ -1322,6 +1324,14 @@ defmodule BezgelorWorld.Spell.Caster do
         # proxies have finished (`schedule_finish/6`): they carry its cast id.
         tracked? = last? and Map.get(cast, :kind, :single) == :single
         parent = if tracked?, do: %{parent_cast_id: cast_id}, else: %{}
+
+        # The builder a pacing default attack casts holds the attack's channel
+        # (`paces_builder?/2`).
+        parent =
+          case Map.get(cast, :paces_channel) do
+            nil -> parent
+            channel -> Map.put(parent, :holds_channel, channel)
+          end
 
         # Proxy effects: the caster casts the proxied spell (at the target the
         # proxy hit, if not itself), which runs through the same loop (not
@@ -1943,9 +1953,17 @@ defmodule BezgelorWorld.Spell.Caster do
     channel = blocking_channel(spell4)
 
     if user_initiated?(request) and not ignores_global_cooldown?(request) and channel != nil and
-         active?(Map.get(caster.global_cooldowns, channel), now),
+         (active?(Map.get(caster.global_cooldowns, channel), now) or
+            pacing_attack_pending?(caster, channel)),
        do: {:error, @cast_result_spell_global_cooldown, channel},
        else: :ok
+  end
+
+  # A default attack that paces by its builder (`paces_builder?/2`) and hasn't executed yet:
+  # its builder's hold on the channel is about to start, so a second press handled before
+  # that execution (two attack packets in one read) waits for it as well.
+  defp pacing_attack_pending?(caster, channel) do
+    Enum.any?(caster.pending, fn {_id, cast} -> Map.get(cast, :paces_channel) == channel end)
   end
 
   # GlobalCooldownEnum ("this isn't entirely correct, research
@@ -1967,6 +1985,47 @@ defmodule BezgelorWorld.Spell.Caster do
   # The channel a cast's global cooldown starts on.
   defp starting_channel(%{global_cooldown_enum: @gcd_own}), do: @gcd_own
   defp starting_channel(_spell4), do: @gcd_abilities
+
+  # The Esper's and the Engineer's default attacks (Psyblade Strike 960, Heavy Shot 40510:
+  # the Class table's spell4IdAttackPrimary00) are the only class default attacks with no
+  # global cooldown id (Spell4 globalCooldownId 0, GlobalCooldownEnum 2); every other
+  # class's has one (Sword Strike 129, 1000 ms). Each attack only proxies the class's
+  # builder on the action set, or a fallback hit at the target, and those proxies start no
+  # global cooldown here (`check_global_cooldown/4`), so clicking fast cast one builder per
+  # click (reports 247 and 258). Such an attack holds its own channel for as long as a
+  # press of the builder's key would take to come round again: the builder's cast bar or
+  # its global cooldown, the longer (`builder_hold/1`). Designed: the client's own pacing
+  # of these attacks is not read; see docs/design/designed-values.md.
+  defp paces_builder?(spell4, request) do
+    user_initiated?(request) and not ignores_global_cooldown?(request) and
+      Map.get(spell4, :global_cooldown_enum) == @gcd_own and
+      Map.get(spell4, :global_cooldown_id, 0) in [0, nil] and
+      class_default_attack?(spell4.id)
+  end
+
+  @class_attack_fields [
+    :spell4IdAttackPrimary00,
+    :spell4IdAttackPrimary01,
+    :spell4IdAttackUnarmed00,
+    :spell4IdAttackUnarmed01
+  ]
+
+  defp class_default_attack?(spell4_id) do
+    Enum.any?(Store.list(:classes), fn class ->
+      Enum.any?(@class_attack_fields, &(Map.get(class, &1) == spell4_id))
+    end)
+  end
+
+  # How long a builder cast by a pacing default attack holds the attack's channel.
+  defp builder_hold(spell4) do
+    global_cooldown =
+      case Store.get_spell_cooldown_time(Map.get(spell4, :global_cooldown_id, 0)) do
+        ms when is_integer(ms) and ms > 0 -> ms
+        _ -> 0
+      end
+
+    max(global_cooldown, CastMethod.duration(spell4))
+  end
 
   defp start(caster, spell4, request, unit, now, cast_id) do
     spell4 = with_activate_cast_time(spell4, request)
@@ -2027,7 +2086,10 @@ defmodule BezgelorWorld.Spell.Caster do
       parent_cast_id: Map.get(request, :parent_cast_id),
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
-      origin_unit: Map.get(request, :origin_unit)
+      origin_unit: Map.get(request, :origin_unit),
+      # A default attack paced by its builder (`paces_builder?/2`): the channel the builders
+      # it proxies hold.
+      paces_channel: if(paces_builder?(spell4, request), do: @gcd_own)
     }
 
     channel = starting_channel(spell4)
@@ -2041,6 +2103,11 @@ defmodule BezgelorWorld.Spell.Caster do
             later(Map.get(caster.global_cooldowns, channel), now + global_cooldown)
           ),
         else: caster.global_cooldowns
+
+    global_cooldowns =
+      global_cooldowns
+      |> hold_channel(cast.paces_channel, now + first_step_at(schedule))
+      |> hold_channel(Map.get(request, :holds_channel), now + builder_hold(spell4))
 
     caster = %{
       caster
@@ -3700,6 +3767,15 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp later(nil, time), do: time
   defp later(current, time), do: max(current, time)
+
+  # Hold global cooldown `channel` until at least `until` (nothing for a nil channel).
+  defp hold_channel(global_cooldowns, nil, _until), do: global_cooldowns
+
+  defp hold_channel(global_cooldowns, channel, until),
+    do: Map.put(global_cooldowns, channel, later(Map.get(global_cooldowns, channel), until))
+
+  defp first_step_at(%{steps: [%{at: at} | _]}) when is_integer(at), do: at
+  defp first_step_at(_schedule), do: 0
 
   defp cast_result(client_cast_id, spell4_id, result) do
     {:to_caster, :server_spell_cast_result,

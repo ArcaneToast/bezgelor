@@ -232,6 +232,12 @@ Within each area the most gameplay-relevant entries come first.
   `spell4IdAttackPrimary00` with a weapon in slot 16, else
   `spell4IdAttackUnarmed00`. NF reads the packet and does nothing. Where:
   `spell/default_attack.ex`. Status: designed (from client decomp).
+- **Esper and Engineer default attacks hold their own cooldown** (2026-12-01, reports 247, 258). Spell4 960 and
+  40510 have no global cooldown id, so each holds its own global cooldown channel (enum 2) for the longer of the
+  cast builder's global cooldown and its cast bar (1250 ms; Psychic Frenzy 750 ms). A press inside the hold is
+  queued without a reply. Basis: the other classes' default attacks share their builder's global cooldown id; the
+  client's own pacing of these two is not read. Where: `spell/caster.ex` `paces_builder?/2`, `builder_hold/1`.
+  Status: designed.
 - **UnderSpell (15) and Spell221 prerequisites:** 221 is read as "on the
   Limited Action Set" (from the Warrior auto-attack's proxy chain); UnderSpell
   reads the unit's auras (the aura framework, see "Spells: auras and
