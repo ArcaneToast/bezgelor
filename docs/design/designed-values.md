@@ -2354,6 +2354,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   active or completed; valid **5 minutes**; accepting needs no giver in sight,
   prerequisites still apply. NF checks shareability and stops at a TODO. Where:
   `group/quest_share.ex` `@offer_ms`. Status: designed.
+- **A quest with Quest2 flag 0x10000 can be handed in by communicator**, as well as one with
+  flag 0x08 (NexusForever's reading). Basis: the client shows a call that delivers a quest the
+  player has Accepted or Achieved only when the quest has flag 0x10000 (0x14043bf30), and that
+  call's hand-in sends ClientQuestComplete with the communicator bit (0x140557000: the bit is "a
+  call dialog is open"). All 31 such quests have a call whose condition is the quest Achieved ("Contact
+  with Thayd" 3673 call 1281, "Tactical Demolitions" 5604 call 4501, "Scientific Method" 6650 call
+  3168); only 4 also have flag 0x08. Where: `Quest.Info.call_turn_in?/1`, `Quest.QuestLog`.
+  Status: client-derived.
 - **Quest view range 200 units** for givers/receivers and interactions. Where:
   `zone/instance.ex` `@quest_view_range`. Status: designed.
 - **TargetGroup type 9 is a creature list** (like CreatureIdGroup 1) and
