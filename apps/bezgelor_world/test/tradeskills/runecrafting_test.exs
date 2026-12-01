@@ -451,6 +451,22 @@ defmodule BezgelorWorld.RunecraftingTest do
         )
 
       assert is_integer(delete_at) and is_integer(add_at) and delete_at < add_at, inspect(kinds)
+
+      # The open engraving window holds the old item object and redraws only for that object
+      # (Runecrafting.lua OnItemModified), so the player is told to reopen it, before the result.
+      notice_at =
+        Enum.find_index(
+          packets,
+          &match?(
+            %BezgelorProtocol.Packets.World.Chat.ServerChat{
+              text: "The item's rune slots changed" <> _
+            },
+            &1
+          )
+        )
+
+      assert is_integer(notice_at) and notice_at > add_at, inspect(kinds)
+      assert %P.ServerTradeskillSigilResult{result: 0} = List.last(packets)
       assert type in 1..6
       assert credits(cid) < 100_000
 

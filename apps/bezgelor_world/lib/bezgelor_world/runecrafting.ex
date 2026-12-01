@@ -353,7 +353,9 @@ defmodule BezgelorWorld.Runecrafting do
     case result do
       {:ok, done} ->
         after_commit(character, kind, done)
-        {:ok, done.packets ++ [result_packet(:success)], done.item.location == @equipped}
+
+        {:ok, done.packets ++ reopen_notice(kind) ++ [result_packet(:success)],
+         done.item.location == @equipped}
 
       {:error, reason} ->
         Logger.warning(
@@ -371,6 +373,19 @@ defmodule BezgelorWorld.Runecrafting do
         {:error, if(is_atom(reason), do: reason, else: :unknown_error)}
     end
   end
+
+  # The engraving window keeps the item object it was opened with and redraws only for an
+  # ItemModified of that very object (Runecrafting.lua OnItemModified compares the item). A bought or
+  # rerolled slot comes with the item deleted and added again (a new object, so the client counts
+  # the slots anew), so the open window still holds the old one: the player reopens it.
+  defp reopen_notice(kind) when kind in [:add_slot, :reroll],
+    do: [
+      BezgelorProtocol.Packets.World.Chat.ServerChat.system(
+        "The item's rune slots changed: close and reopen the Runecrafting window to use them."
+      )
+    ]
+
+  defp reopen_notice(_kind), do: []
 
   defp find(model, guid) do
     case Inventory.get_item_by_guid(model, guid) do
