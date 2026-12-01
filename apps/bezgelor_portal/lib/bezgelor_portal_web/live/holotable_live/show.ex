@@ -1,33 +1,57 @@
 defmodule BezgelorPortalWeb.HolotableLive.Show do
   @moduledoc """
   One instance on its maps: a level at a time, the server's spawns, doors and
-  objectives as layers, and the details of the one selected. The `Holotable`
-  JavaScript hook pans and zooms; everything else is rendered here.
+  objectives as layers, the details of the one selected, and the draft of a
+  change file (`BezgelorPortal.Holotable.Draft`).
+
+  The draft lives in this page's state and in the browser's storage; the server
+  keeps nothing. The `Holotable` JavaScript hook pans, zooms and reports clicks
+  on the map; `HolotableDraft` saves and restores the draft.
   """
   use BezgelorPortalWeb, :live_view
 
-  alias BezgelorPortal.Holotable
+  import BezgelorPortalWeb.HolotableLive.Components
+
+  alias BezgelorData.{Holotable, InstanceMaps}
+  alias BezgelorPortal.Holotable, as: Pages
+  alias BezgelorPortal.Holotable.Draft
 
   @layers [spawn: "Spawns", door: "Doors", objective: "Objectives"]
+  @evidence %{"seen" => "guess", "note" => "", "height" => ""}
+  @adding %{"role" => "", "encounter" => "", "yaw" => "", "opens_on_objective" => ""}
 
   @impl true
   def mount(%{"slug" => slug}, _session, socket) do
-    case Holotable.page(slug) do
-      {:ok, page} ->
-        {:ok,
-         assign(socket,
-           page_title: "Holotable: #{page.name}",
-           page: page,
-           layers: MapSet.new(Keyword.keys(@layers)),
-           selected: nil,
-           level: nil
-         )}
-
-      :error ->
+    case Pages.instance(slug) do
+      nil ->
         {:ok,
          socket
          |> put_flash(:error, "Holotable has no map for that.")
          |> push_navigate(to: ~p"/holotable")}
+
+      base ->
+        draft = Draft.new(slug)
+        page = Pages.preview(base, draft)
+
+        {:ok,
+         assign(socket,
+           page_title: "Holotable: #{page.name}",
+           base: base,
+           draft: draft,
+           page: page,
+           problems: [],
+           summary: nil,
+           layers: MapSet.new(Keyword.keys(@layers)),
+           selected_key: nil,
+           level: nil,
+           mode: nil,
+           evidence: @evidence,
+           adding: @adding,
+           pick: nil,
+           query: "",
+           results: [],
+           message: nil
+         )}
     end
   end
 
@@ -40,6 +64,8 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
   end
 
   def handle_params(_params, _uri, socket), do: {:noreply, socket}
+
+  # -- looking ---------------------------------------------------------------------
 
   @impl true
   def handle_event("layer", %{"layer" => name}, socket) do
@@ -65,7 +91,15 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
         {:noreply, socket}
 
       item ->
-        socket = assign(socket, selected: item)
+        socket =
+          assign(socket,
+            selected_key: item.key,
+            mode: nil,
+            pick: nil,
+            query: "",
+            results: [],
+            message: nil
+          )
 
         # An objective chosen from the list may be on another level: go there.
         if item.level_id && level && item.level_id != level.id,
@@ -76,19 +110,488 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
     end
   end
 
-  def handle_event("close", _params, socket), do: {:noreply, assign(socket, selected: nil)}
+  def handle_event("close", _params, socket),
+    do: {:noreply, assign(socket, selected_key: nil, mode: nil, message: nil)}
+
+  # -- how you know ------------------------------------------------------------------
+
+  def handle_event("evidence", params, socket),
+    do:
+      {:noreply,
+       assign(socket,
+         evidence: Map.merge(socket.assigns.evidence, Map.take(params, Map.keys(@evidence)))
+       )}
+
+  def handle_event("adding", params, socket),
+    do:
+      {:noreply,
+       assign(socket,
+         adding: Map.merge(socket.assigns.adding, Map.take(params, Map.keys(@adding)))
+       )}
+
+  # -- choosing what to do -----------------------------------------------------------
+
+  def handle_event("mode", %{"mode" => name}, socket) do
+    mode =
+      case name do
+        "spawn" -> {:add, "spawn"}
+        "door" -> {:add, "door"}
+        "note" -> :note
+        "move" -> if editable(socket), do: :move
+        _ -> nil
+      end
+
+    selected = if mode == :move, do: socket.assigns.selected_key
+
+    {:noreply,
+     assign(socket,
+       mode: mode,
+       selected_key: selected,
+       pick: nil,
+       query: "",
+       results: [],
+       message: nil
+     )}
+  end
+
+  def handle_event("search", %{"q" => query}, socket),
+    do:
+      {:noreply,
+       assign(socket, query: query, results: Pages.search_creatures(query, socket.assigns.base))}
+
+  def handle_event("pick", %{"id" => id}, socket) do
+    case Enum.find(socket.assigns.results, fn {found, _} -> to_string(found) == id end) do
+      nil -> {:noreply, socket}
+      pick -> {:noreply, assign(socket, pick: pick, results: [], query: "", message: nil)}
+    end
+  end
+
+  # -- changing ------------------------------------------------------------------------
+
+  # A click on the map while placing: `u` and `v` are across the level's image.
+  def handle_event("place", %{"u" => u, "v" => v}, socket) when is_number(u) and is_number(v) do
+    %{mode: mode, level: level} = socket.assigns
+
+    if mode == nil or level == nil or u < 0 or u > 1 or v < 0 or v > 1 do
+      {:noreply, socket}
+    else
+      {x, z} = InstanceMaps.to_world(level.map, {u, v})
+      {:noreply, place(socket, mode, {round2(x), round2(z)})}
+    end
+  end
+
+  def handle_event("edit", params, socket) do
+    with %{} = item <- editable(socket),
+         {:ok, set, height} <- edit_set(item, params, socket.assigns.pick),
+         {:ok, evidence} <- evidence(socket, item.kind) do
+      draft =
+        Draft.edit(
+          socket.assigns.draft,
+          target(item),
+          set,
+          item.level_id,
+          Map.merge(evidence, height)
+        )
+
+      {:noreply, socket |> changed(draft, key_after(draft, item)) |> assign(pick: nil)}
+    else
+      {:error, message} -> {:noreply, assign(socket, message: message)}
+      nil -> {:noreply, socket}
+    end
+  end
+
+  def handle_event(action, _params, socket) when action in ["remove", "confirm"] do
+    with %{} = item <- editable(socket),
+         {:ok, evidence} <- evidence(socket, item.kind) do
+      case action do
+        "remove" ->
+          {:noreply,
+           changed(socket, Draft.remove(socket.assigns.draft, target(item), evidence), nil)}
+
+        # Confirming means looking at what we show: it is never made blind.
+        "confirm" ->
+          draft =
+            Draft.confirm(socket.assigns.draft, target(item), %{
+              evidence
+              | "layer_hidden" => false
+            })
+
+          {:noreply, changed(socket, draft, item.key)}
+      end
+    else
+      {:error, message} -> {:noreply, assign(socket, message: message)}
+      nil -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("note_item", _params, socket) do
+    with %{} = item <- selected(socket.assigns),
+         {:ok, evidence} <- evidence(socket, :note),
+         :ok <- worded(evidence) do
+      draft = Draft.note(socket.assigns.draft, item.key, item.position, item.level_id, evidence)
+      {:noreply, changed(socket, draft, item.key)}
+    else
+      {:error, message} -> {:noreply, assign(socket, message: message)}
+      nil -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("undo", %{"index" => index}, socket) do
+    case Integer.parse(to_string(index)) do
+      {index, ""} -> {:noreply, changed(socket, Draft.undo(socket.assigns.draft, index), nil)}
+      _ -> {:noreply, socket}
+    end
+  end
+
+  def handle_event("height", %{"index" => index, "y" => y}, socket) do
+    with {index, ""} <- Integer.parse(to_string(index)),
+         {:ok, y} when is_number(y) <- number(y) do
+      {:noreply,
+       changed(
+         socket,
+         Draft.set_height(socket.assigns.draft, index, y),
+         socket.assigns.selected_key
+       )}
+    else
+      _ -> {:noreply, assign(socket, message: "A height is a number.")}
+    end
+  end
+
+  def handle_event("title", %{"title" => title}, socket) when is_binary(title) do
+    draft =
+      Map.put(
+        socket.assigns.draft,
+        "title",
+        String.slice(title, 0, Holotable.settings()["limits"]["title"])
+      )
+
+    {:noreply, changed(socket, draft, socket.assigns.selected_key)}
+  end
+
+  # -- the file --------------------------------------------------------------------------
+
+  # The browser's saved draft, or a file chosen by the reader.
+  def handle_event(action, %{"text" => text}, socket)
+      when action in ["restore", "load"] and is_binary(text) do
+    case Draft.load(text, socket.assigns.page.slug) do
+      {:ok, draft} ->
+        {:noreply, socket |> changed(draft, nil) |> assign(message: nil)}
+
+      {:error, reason} ->
+        what = if action == "restore", do: "The draft saved in this browser", else: "That file"
+        {:noreply, assign(socket, message: "#{what} was not loaded: #{reason}.")}
+    end
+  end
+
+  def handle_event("download", _params, socket) do
+    draft = socket.assigns.draft
+
+    {:noreply,
+     push_event(socket, "download", %{
+       filename: Draft.file_name(draft),
+       content: Draft.encode(draft),
+       content_type: "application/json"
+     })}
+  end
+
+  def handle_event("discard", _params, socket),
+    do: {:noreply, changed(socket, Draft.new(socket.assigns.page.slug), nil)}
+
+  def handle_event(_event, _params, socket), do: {:noreply, socket}
+
+  # -- placing ---------------------------------------------------------------------------
+
+  defp place(socket, {:add, kind}, {x, z}) do
+    %{pick: pick, adding: adding, level: level, base: base} = socket.assigns
+
+    with {:ok, id} <- picked(pick),
+         {:ok, extras} <- extras(kind, adding),
+         {:ok, evidence} <- evidence(socket, if(kind == "door", do: :door, else: :spawn)) do
+      {y, height} = height(socket, level.id, {x, z})
+      set = Map.merge(%{"creature_id" => pair(base, id), "position" => [x, y, z]}, extras)
+      draft = Draft.add(socket.assigns.draft, kind, set, level.id, Map.merge(evidence, height))
+      added = List.last(draft["changes"])
+
+      # The mode stays, so several of a kind go down click after click.
+      socket |> changed(draft, Pages.change_key(added)) |> assign(message: height_message(height))
+    else
+      {:error, message} -> assign(socket, message: message)
+    end
+  end
+
+  defp place(socket, :move, {x, z}) do
+    with %{} = item <- editable(socket),
+         {:ok, evidence} <- evidence(socket, item.kind) do
+      level = socket.assigns.level
+      {y, height} = height(socket, level.id, {x, z})
+      evidence = Map.merge(evidence, height)
+
+      draft =
+        Draft.edit(
+          socket.assigns.draft,
+          target(item),
+          %{"position" => [x, y, z]},
+          level.id,
+          evidence
+        )
+
+      socket
+      |> changed(draft, key_after(draft, item))
+      |> assign(mode: nil, message: height_message(height))
+    else
+      {:error, message} -> assign(socket, message: message)
+      nil -> assign(socket, mode: nil)
+    end
+  end
+
+  defp place(socket, :note, {x, z}) do
+    with {:ok, evidence} <- evidence(socket, :note),
+         :ok <- worded(evidence) do
+      level = socket.assigns.level
+      {y, _} = height(socket, level.id, {x, z})
+      draft = Draft.note(socket.assigns.draft, nil, [x, y, z], level.id, evidence)
+      socket |> changed(draft, nil) |> assign(mode: nil, message: nil)
+    else
+      {:error, message} -> assign(socket, message: message)
+    end
+  end
+
+  # A typed height, else the nearest known one on the level; never a made-up one.
+  defp height(socket, level_id, point) do
+    case number(socket.assigns.evidence["height"]) do
+      {:ok, y} when is_number(y) ->
+        {y, %{"height_source" => "typed"}}
+
+      _ ->
+        case Holotable.height_near(socket.assigns.base, level_id, point) do
+          {:ok, y, away} -> {y, %{"height_source" => "nearby", "height_from_m" => away}}
+          :none -> {nil, %{"height_source" => "none"}}
+        end
+    end
+  end
+
+  defp height_message(%{"height_source" => "none"}),
+    do:
+      "No known height within reach: type one in the list of changes, or the change cannot be applied."
+
+  defp height_message(%{"height_from_m" => away}) do
+    if away > Holotable.settings()["height_check_m"],
+      do: "Height borrowed from #{away} m away: check it, or type one read in game."
+  end
+
+  defp height_message(_), do: nil
+
+  defp evidence(socket, kind) do
+    %{"seen" => seen, "note" => note} = socket.assigns.evidence
+    note = String.trim(note || "")
+    limit = Holotable.settings()["limits"]["note"]
+
+    cond do
+      seen not in ["reference", "guess"] ->
+        {:error, "Say whether you saw it or are guessing."}
+
+      String.length(note) > limit ->
+        {:error, "A note is at most #{limit} characters."}
+
+      seen == "reference" and note == "" ->
+        {:error, "Name your source in the note: a recording, a page, the game."}
+
+      true ->
+        base = %{
+          "seen" => seen,
+          "layer_hidden" => kind in [:spawn, :door] and kind not in socket.assigns.layers
+        }
+
+        {:ok, if(note == "", do: base, else: Map.put(base, "note", note))}
+    end
+  end
+
+  defp picked({id, _name}), do: {:ok, id}
+  defp picked(nil), do: {:error, "Pick a creature first."}
+
+  defp worded(%{"note" => _}), do: :ok
+  defp worded(_), do: {:error, "Write the note under “How you know” first."}
+
+  # The optional fields of an addition.
+  defp extras("spawn", adding) do
+    case number(adding["yaw"]) do
+      {:ok, yaw} ->
+        {:ok,
+         compact(%{
+           "role" => blank(adding["role"]),
+           "encounter" => blank(adding["encounter"]),
+           "yaw" => yaw
+         })}
+
+      :error ->
+        {:error, "Facing is a number of degrees."}
+    end
+  end
+
+  defp extras("door", adding) do
+    with {:ok, yaw} <- number(adding["yaw"]),
+         {:ok, objective} <- integer(adding["opens_on_objective"]) do
+      {:ok, compact(%{"yaw" => yaw, "opens_on_objective" => objective})}
+    else
+      :error -> {:error, "Facing and objective are numbers."}
+    end
+  end
+
+  # The fields of the edit form that differ from what is shown.
+  defp edit_set(item, params, pick) do
+    [x, old_y, z] = item.position
+
+    with {:ok, new_x} <- number(params["x"]),
+         {:ok, new_y} <- number(params["y"]),
+         {:ok, new_z} <- number(params["z"]),
+         {:ok, yaw} <- number(params["yaw"]),
+         {:ok, objective} <- integer(params["opens_on_objective"]) do
+      # A draft placement without a height is drawn at 0, which is not its height.
+      old_y = if item.needs_height, do: nil, else: old_y
+      position = [new_x || x, new_y || old_y, new_z || z]
+
+      fields =
+        case item.kind do
+          :spawn ->
+            %{
+              "role" => blank(params["role"]),
+              "encounter" => blank(params["encounter"]),
+              "yaw" => yaw
+            }
+
+          :door ->
+            %{"yaw" => yaw, "opens_on_objective" => objective}
+        end
+
+      # Untouched and absent stays absent.
+      fields =
+        Map.reject(fields, fn {field, value} -> is_nil(value) and is_nil(item.entry[field]) end)
+
+      moved? = not same_position?(position, [x, old_y, z])
+      fields = if moved?, do: Map.put(fields, "position", position), else: fields
+
+      fields =
+        case pick do
+          {id, _} -> Map.put(fields, "creature_id", id)
+          nil -> fields
+        end
+
+      typed? = new_y != nil and (old_y == nil or new_y != old_y)
+      {:ok, fields, if(typed?, do: %{"height_source" => "typed"}, else: %{})}
+    else
+      :error -> {:error, "Positions, facing and objective are numbers."}
+    end
+  end
+
+  defp same_position?(a, b), do: Enum.all?(Enum.zip(a, b), fn {x, y} -> x == y end)
+
+  # A creature the instance already places comes with its normal and veteran rows.
+  defp pair(base, id) do
+    Enum.find_value(base["spawns"] || [], id, fn
+      %{"creature_id" => %{} = ids} -> if id in Map.values(ids), do: ids
+      _ -> nil
+    end)
+  end
+
+  defp number(nil), do: {:ok, nil}
+
+  defp number(text) when is_binary(text) do
+    trimmed = String.trim(text)
+
+    case Float.parse(trimmed) do
+      {value, ""} when abs(value) <= 100_000 ->
+        {:ok, if(value == trunc(value), do: trunc(value), else: value)}
+
+      _ ->
+        if trimmed == "", do: {:ok, nil}, else: :error
+    end
+  end
+
+  defp number(_), do: :error
+
+  defp integer(text) do
+    case number(text) do
+      {:ok, value} when is_nil(value) or (is_integer(value) and value > 0) -> {:ok, value}
+      _ -> :error
+    end
+  end
+
+  defp blank(value) when value in [nil, ""], do: nil
+  defp blank(value), do: value
+
+  defp compact(map), do: Map.reject(map, fn {_, value} -> is_nil(value) end)
+
+  defp round2(value), do: Float.round(value / 1, 2)
+
+  # -- state -----------------------------------------------------------------------------
+
+  # Every change goes through here: redraw, check, and have the browser keep it.
+  defp changed(socket, draft, selected_key) do
+    base = socket.assigns.base
+    page = Pages.preview(base, draft)
+    problems = if draft["changes"] == [], do: [], else: Holotable.problems(draft, base)
+    summary = if draft["changes"] != [] and problems == [], do: Holotable.summary(draft, base)
+    level = socket.assigns.level && Enum.find(page.levels, &(&1.id == socket.assigns.level.id))
+    text = if Draft.empty?(draft), do: nil, else: Draft.encode(draft)
+
+    socket
+    |> assign(
+      draft: draft,
+      page: page,
+      problems: problems,
+      summary: summary,
+      level: level,
+      selected_key: selected_key
+    )
+    |> push_event("ht:draft", %{slug: page.slug, text: text})
+  end
+
+  defp selected(%{selected_key: nil}), do: nil
+  defp selected(%{page: page, selected_key: key}), do: Enum.find(page.items, &(&1.key == key))
+
+  # The selected spawn or door, unless the draft removes it.
+  defp editable(socket) do
+    item = selected(socket.assigns)
+    if editable_item?(item), do: item
+  end
+
+  defp editable_item?(%{kind: kind, state: state}),
+    do: kind in [:spawn, :door] and state != :removed
+
+  defp editable_item?(_), do: false
+
+  defp target(item), do: {Atom.to_string(item.kind), item.entry}
+
+  # A moved door gets a new key: find it through the change that now makes it.
+  defp key_after(draft, %{kind: :door} = item) do
+    case Enum.find(
+           Enum.reverse(draft["changes"]),
+           &(&1["kind"] == "door" and &1["op"] in ~w(add update))
+         ) do
+      nil -> item.key
+      change -> Pages.change_key(change)
+    end
+  end
+
+  defp key_after(_draft, item), do: item.key
+
+  # -- page ------------------------------------------------------------------------------
 
   @impl true
   def render(assigns) do
+    selected = selected(assigns)
+
     assigns =
       assign(assigns,
         layer_names: @layers,
         shown: shown(assigns.page, assigns.level, assigns.layers),
-        unknown: unknown(assigns.page, assigns.level)
+        unknown: unknown(assigns.page, assigns.level),
+        selected: selected,
+        editable: editable_item?(selected)
       )
 
     ~H"""
-    <div class="ht-page space-y-3">
+    <div id="ht-page" class="ht-page space-y-3" phx-hook="HolotableDraft" data-slug={@page.slug}>
       <div class="flex flex-wrap items-baseline justify-between gap-2">
         <h1 class="text-2xl font-bold">{@page.name}</h1>
         <.link navigate={~p"/holotable"} class="link">All instances</.link>
@@ -122,18 +625,10 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
           />
           {label}
         </label>
-        <ul id="ht-legend" class="flex flex-wrap gap-x-3 gap-y-1 text-base-content/70">
-          <li><span class="ht-key ht-boss"></span> boss</li>
-          <li><span class="ht-key ht-miniboss"></span> miniboss</li>
-          <li><span class="ht-key ht-spawn"></span> other creature</li>
-          <li><span class="ht-key ht-door"></span> door</li>
-          <li><span class="ht-key ht-objective"></span> objective</li>
-          <li>dashed edge: our guess</li>
-          <li>faded: level unknown</li>
-        </ul>
+        <.legend />
       </div>
 
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div class="space-y-2">
           <p :if={@level && !@level.image?} id="ht-no-image" class="alert alert-warning text-sm">
             This level's map image has not been extracted on this server
@@ -142,8 +637,21 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
           <p :if={!@level} id="ht-no-level" class="alert alert-warning text-sm">
             The client has no map for this instance.
           </p>
+          <p :if={@mode} id="ht-mode" class="alert alert-info text-sm">
+            {mode_text(@mode, @pick)}
+            <button type="button" class="btn btn-xs" phx-click="mode" phx-value-mode="none">
+              Done
+            </button>
+          </p>
 
-          <div :if={@level} id="ht-map" class="ht-map" phx-hook="Holotable" data-level={@level.id}>
+          <div
+            :if={@level}
+            id="ht-map"
+            class={["ht-map", @mode && "ht-placing"]}
+            phx-hook="Holotable"
+            data-level={@level.id}
+            data-placing={to_string(@mode != nil)}
+          >
             <div class={["ht-stage", !@level.image? && "ht-grid"]} data-ht-stage>
               <img
                 :if={@level.image?}
@@ -151,23 +659,11 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
                 alt={"Map of #{@level.name}"}
                 draggable="false"
               />
-              <button
+              <.marker
                 :for={item <- @shown}
-                type="button"
-                class={[
-                  "ht-item",
-                  marker_class(item),
-                  item.provenance == "guess" && "ht-guess",
-                  item.unknown_level && "ht-unknown",
-                  @selected && @selected.key == item.key && "ht-selected"
-                ]}
-                style={"left:#{percent(item.u)}%;top:#{percent(item.v)}%"}
-                title={item.name}
-                aria-label={item.name}
-                phx-click="select"
-                phx-value-key={item.key}
-              >
-              </button>
+                item={item}
+                selected={@selected != nil && @selected.key == item.key}
+              />
             </div>
             <button type="button" class="btn btn-xs ht-reset" data-ht-reset>Reset view</button>
           </div>
@@ -179,66 +675,29 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
         </div>
 
         <aside class="space-y-4">
-          <section id="ht-detail" class="card card-border bg-base-200">
-            <div class="card-body p-4 text-sm">
-              <p :if={!@selected} class="text-base-content/70">
-                Select something on the map to see what it is.
-              </p>
-              <div :if={@selected} class="space-y-2">
-                <div class="flex justify-between gap-2">
-                  <h2 class="font-semibold">{@selected.name}</h2>
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-xs"
-                    phx-click="close"
-                    aria-label="Close details"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-                  <dt class="text-base-content/70">What</dt>
-                  <dd>{what(@selected)}</dd>
-                  <%= for {label, id} <- @selected.creature_ids do %>
-                    <dt class="text-base-content/70">{label}</dt>
-                    <dd>{id}</dd>
-                  <% end %>
-                  <dt class="text-base-content/70">Position</dt>
-                  <dd class="tabular-nums">{Enum.join(@selected.position, ", ")}</dd>
-                  <%= for {label, value} <- @selected.facts do %>
-                    <dt class="text-base-content/70">{label}</dt>
-                    <dd class="break-words">{value}</dd>
-                  <% end %>
-                  <dt class="text-base-content/70">How sure</dt>
-                  <dd>{sure(@selected.provenance)}</dd>
-                </dl>
-                <p :if={@selected.unknown_level} class="text-warning">Its map level is unknown.</p>
-                <p :if={@selected.basis} class="break-words text-base-content/70">
-                  {@selected.basis}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section :if={@page.objectives != []} id="ht-objectives">
-            <h2 class="font-semibold">Objectives</h2>
-            <ul class="max-h-96 overflow-y-auto text-sm">
-              <li :for={objective <- @page.objectives} class="border-b border-base-300 py-1">
-                <button
-                  :if={objective.position}
-                  type="button"
-                  class="link text-left"
-                  phx-click="select"
-                  phx-value-key={objective.key}
-                >
-                  {objective.text}
-                </button>
-                <span :if={!objective.position}>
-                  {objective.text} <span class="text-base-content/50">(no position)</span>
-                </span>
-              </li>
-            </ul>
-          </section>
+          <p :if={@message} id="ht-message" class="alert alert-warning text-sm" role="status">
+            {@message}
+          </p>
+          <.detail
+            selected={@selected}
+            editable={@editable}
+            page={@page}
+            pick={@pick}
+            query={@query}
+            results={@results}
+            mode={@mode}
+          />
+          <.how_you_know evidence={@evidence} />
+          <.add_panel
+            mode={@mode}
+            adding={@adding}
+            pick={@pick}
+            query={@query}
+            results={@results}
+            page={@page}
+          />
+          <.draft_panel draft={@draft} base={@base} problems={@problems} summary={@summary} />
+          <.objectives objectives={@page.objectives} />
         </aside>
       </div>
     </div>
@@ -247,29 +706,24 @@ defmodule BezgelorPortalWeb.HolotableLive.Show do
 
   defp shown(_page, nil, _layers), do: []
 
+  # What the draft touches stays in view when its layer is off: it is yours.
   defp shown(page, level, layers),
-    do: Enum.filter(page.items, &(&1.level_id == level.id and &1.kind in layers))
+    do:
+      Enum.filter(
+        page.items,
+        &(&1.level_id == level.id and (&1.kind in layers or &1.state in [:draft, :removed]))
+      )
 
   defp unknown(_page, nil), do: 0
 
   defp unknown(page, level),
     do: Enum.count(page.items, &(&1.level_id == level.id and &1.unknown_level))
 
-  defp marker_class(%{kind: :spawn, role: role}) when role in ["boss", "miniboss"],
-    do: "ht-#{role}"
+  defp mode_text({:add, kind}, nil), do: "Adding a #{kind}: pick a creature, then click the map."
 
-  defp marker_class(%{kind: kind}), do: "ht-#{kind}"
+  defp mode_text({:add, kind}, {_, name}),
+    do: "Adding a #{kind} (#{name}): click the map where it stands."
 
-  # Three decimals of a percent is 2 mm on the widest map.
-  defp percent(fraction), do: Float.round(fraction * 100, 3)
-
-  defp what(%{kind: :spawn, role: nil}), do: "Spawn"
-  defp what(%{kind: :spawn, role: role}), do: "Spawn (#{role})"
-  defp what(%{kind: :door}), do: "Door"
-  defp what(%{kind: :objective}), do: "Objective"
-
-  defp sure("reference"), do: "reference: taken from a retail source"
-  defp sure("derived"), do: "derived: worked out from client data"
-  defp sure("guess"), do: "guess: our own placement"
-  defp sure(_), do: "not stated"
+  defp mode_text(:move, _), do: "Click the map where it should stand."
+  defp mode_text(:note, _), do: "Click the map where the note belongs."
 end

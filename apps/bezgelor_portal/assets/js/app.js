@@ -24,13 +24,13 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/bezgelor_portal"
 import topbar from "../vendor/topbar"
-import {Holotable} from "./holotable"
+import {Holotable, HolotableDraft, HolotableFile, HolotableCopy, HolotableDrafts} from "./holotable"
 
 const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
-  hooks: {...colocatedHooks, Holotable},
+  hooks: {...colocatedHooks, Holotable, HolotableDraft, HolotableFile, HolotableCopy, HolotableDrafts},
 })
 
 // Show progress bar on live navigation and form submits

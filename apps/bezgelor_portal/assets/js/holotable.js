@@ -1,7 +1,14 @@
-// Holotable: pan and zoom of an instance map (docs/design/holotable.md). The map and its markers
-// are rendered by the server; this only moves the stage they sit on. Wheel or pinch zooms about the
-// pointer, dragging moves, "Reset view" and a change of level start over. The zoom is given to CSS as
-// --ht-inverse so markers keep their size on screen.
+// Holotable (docs/design/holotable.md).
+//
+// Holotable: pan and zoom of an instance map. The map and its markers are rendered by the server; this
+// only moves the stage they sit on. Wheel or pinch zooms about the pointer, dragging moves, "Reset
+// view" and a change of level start over. The zoom is given to CSS as --ht-inverse so markers keep
+// their size on screen. While the page is placing something (data-placing), a click reports where on
+// the image it landed.
+//
+// HolotableDraft keeps the draft change file in this browser (localStorage, one per instance) and
+// gives it back to the page. HolotableFile reads a chosen file; HolotableCopy copies a text;
+// HolotableDrafts marks the instances that have a draft here.
 
 const MAX_ZOOM = 12
 const DRAG_START = 4 // pixels a pointer moves before it counts as a drag, not a click
@@ -60,6 +67,15 @@ export const Holotable = {
         event.preventDefault()
         event.stopPropagation()
         this.dragged = false
+      } else if (this.el.dataset.placing === "true") {
+        // Placing: a click anywhere on the map, on a marker too, says "here".
+        event.preventDefault()
+        event.stopPropagation()
+        const box = this.el.querySelector("[data-ht-stage]").getBoundingClientRect()
+        this.pushEvent("place", {
+          u: (event.clientX - box.left) / box.width,
+          v: (event.clientY - box.top) / box.height,
+        })
       }
     }, true)
 
@@ -110,5 +126,85 @@ export const Holotable = {
     this.view.y = clamp(this.view.y)
     stage.style.transform = `translate(${this.view.x}px, ${this.view.y}px) scale(${this.view.zoom})`
     stage.style.setProperty("--ht-inverse", String(1 / this.view.zoom))
+  },
+}
+
+const draftKey = (slug) => `bezgelor-holotable:${slug}`
+
+// Storage may be blocked or full; the draft then lasts as long as the page, and Download keeps it.
+const store = {
+  get(key) {
+    try { return window.localStorage.getItem(key) } catch (_error) { return null }
+  },
+  set(key, value) {
+    try {
+      value === null ? window.localStorage.removeItem(key) : window.localStorage.setItem(key, value)
+      return true
+    } catch (_error) {
+      return false
+    }
+  },
+}
+
+export const HolotableDraft = {
+  mounted() {
+    this.handleEvent("ht:draft", ({slug, text}) => {
+      if (slug === this.el.dataset.slug) store.set(draftKey(slug), text)
+    })
+    this.restore()
+  },
+  // A new server process (a restart, a lost connection) starts without the draft.
+  reconnected() {
+    this.restore()
+  },
+  restore() {
+    const text = store.get(draftKey(this.el.dataset.slug))
+    if (text) this.pushEvent("restore", {text})
+  },
+}
+
+const MAX_FILE = 262144
+
+export const HolotableFile = {
+  mounted() {
+    this.el.addEventListener("change", async () => {
+      const file = this.el.files[0]
+      this.el.value = ""
+      if (!file) return
+      if (this.el.dataset.busy === "true" && !window.confirm("Replace your changes with this file?")) return
+      // One byte over is enough for the server to say it is too large.
+      this.pushEvent("load", {text: await file.slice(0, MAX_FILE + 1).text()})
+    })
+  },
+}
+
+export const HolotableCopy = {
+  mounted() {
+    this.el.addEventListener("click", async () => {
+      const source = document.querySelector(this.el.dataset.copy)
+      if (!source) return
+      try {
+        await navigator.clipboard.writeText(source.textContent)
+        this.el.textContent = "Copied"
+      } catch (_error) {
+        // Without clipboard access (plain http), select the text for a manual copy.
+        window.getSelection().selectAllChildren(source)
+        this.el.textContent = "Selected: copy it"
+      }
+    })
+  },
+}
+
+export const HolotableDrafts = {
+  mounted() {
+    this.mark()
+  },
+  updated() {
+    this.mark()
+  },
+  mark() {
+    this.el.querySelectorAll("[data-ht-draft]").forEach((badge) => {
+      badge.hidden = !store.get(draftKey(badge.dataset.htDraft))
+    })
   },
 }

@@ -13,7 +13,7 @@ Of the **22,750** pieces of generated data on this page, **984** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,893 | 52.3% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,873 | 43.4% |
 
-Besides the data, 1,782 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 511 of them are guesses or still to be tuned.
+Besides the data, 1,785 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 512 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -111,8 +111,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 73 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 99 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 306 / 629 |
-| **All** | 984 | 11,893 | 9,873 | 43.4% | 511 / 1,782 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 632 |
+| **All** | 984 | 11,893 | 9,873 | 43.4% | 512 / 1,785 |
 
 ## Combat and classes
 
@@ -7216,7 +7216,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-629 entries in the [designed-values register](../design/designed-values.md): 306 guess or to tune, 282 designed with a stated basis, 2 deviations from NexusForever, 39 taken from the client.
+632 entries in the [designed-values register](../design/designed-values.md): 307 guess or to tune, 284 designed with a stated basis, 2 deviations from NexusForever, 39 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7229,7 +7229,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Event stream (F12) | 23 | 1 | 21 | 1 | 0 |
 | Flavour: communicator talking heads and death commentary | 7 | 3 | 3 | 0 | 1 |
 | Genetic Archives (raid, Levels 1-3) | 23 | 10 | 13 | 0 | 0 |
-| Holotable | 1 | 0 | 1 | 0 | 0 |
+| Holotable | 4 | 1 | 3 | 0 | 0 |
 | Initialization Core Y-83 (raid, Levels 1-3) | 18 | 13 | 5 | 0 | 0 |
 | Logging, testing and tooling | 2 | 0 | 2 | 0 | 0 |
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
@@ -7319,6 +7319,7 @@ The guesses and the values still to tune:
 | Genetic Archives (raid, Levels 1-3) | Ohmna: adds' health: leeches and tentacles 200,000, Genetic Mutations 150,000, Ravenous Maws 1,000,000; a leech every 25 s drains its core 1 a second (an unt... | guess / designed |
 | Genetic Archives (raid, Levels 1-3) | Trash: twelve packs placed on 4 m rings between the encounter anchors; event rooms' units on rings around their anchors | guess |
 | Genetic Archives (raid, Levels 1-3) | Exit portal 54969 at WorldLocation2 46459 when Ohmna dies | guess |
+| Holotable | A placement borrows its height from within 30 m, and a borrow over 10 m is flagged. | designed, to tune |
 | Initialization Core Y-83 (raid, Levels 1-3) | Start in the External Access Chamber at WorldLocation2 45914 (1269.3, -762.69, 1372.2); an Exit Panel (70392) 6 m from it and one in the boss room after the ... | guess (client check) |
 | Initialization Core Y-83 (raid, Levels 1-3) | Six Control Panels alternate sides of the Central Access Corridor, each activated once; six unlock the Quarantine Door; the door opens when activated (the cl... | guess |
 | Initialization Core Y-83 (raid, Levels 1-3) | Four packs in the corridor (Freebots, Drillbots, Infested Corpses) on 4 m rings; the kits are the Spell4 rows of the role, assigned by the abilities Jabbitho... | guess |

@@ -21,7 +21,7 @@ defmodule BezgelorPortalWeb.HolotableLive.Index do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="ht-page space-y-6">
+    <div id="ht-index" class="ht-page space-y-6" phx-hook="HolotableDrafts">
       <div>
         <h1 class="text-2xl font-bold">Holotable</h1>
         <p class="italic text-base-content/70">
@@ -29,7 +29,8 @@ defmodule BezgelorPortalWeb.HolotableLive.Index do
         </p>
         <p class="mt-2">
           Every instance on the game's own maps, with what this server places there: creatures, doors and
-          objectives, and how sure we are of each.
+          objectives, and how sure we are of each. Change what is wrong, say how you know, and propose it as a
+          pull request.
         </p>
       </div>
 
@@ -42,7 +43,12 @@ defmodule BezgelorPortalWeb.HolotableLive.Index do
               class="card card-border bg-base-200 hover:bg-base-300"
             >
               <div class="card-body p-4">
-                <span class="font-medium">{instance.name}</span>
+                <span class="font-medium">
+                  {instance.name}
+                  <span class="badge badge-sm badge-success" data-ht-draft={instance.slug} hidden>
+                    draft here
+                  </span>
+                </span>
                 <span class="text-sm text-base-content/70">
                   {count(instance.levels, "map level")}, {count(instance.spawns, "spawn")}
                 </span>

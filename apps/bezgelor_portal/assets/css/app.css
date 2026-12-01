@@ -1812,7 +1812,13 @@ li.qa-item.qa-unverified { border-left: 4px solid #e3b341; padding-left: 0.5rem;
 .ht-guess { border: 1.5px dashed #fff; }
 .ht-objective.ht-guess { border: 3px dashed #e04dff; }
 .ht-unknown { opacity: 0.45; }
-.ht-selected { outline: 3px solid #fff; outline-offset: 2px; opacity: 1; z-index: 4; }
+/* The draft: what it adds or changes, what it removes, what it confirms. */
+.ht-draft { box-shadow: 0 0 0 3px #3dff7a; opacity: 1; z-index: 4; }
+.ht-confirmed { box-shadow: 0 0 0 2px #3dff7a; }
+.ht-removed { box-shadow: 0 0 0 3px #ff2d55; opacity: 0.5; }
+.ht-needs-height { box-shadow: 0 0 0 3px #ffb020; }
+.ht-selected { outline: 3px solid #fff; outline-offset: 2px; opacity: 1; z-index: 5; }
+.ht-placing, .ht-placing:active, .ht-placing .ht-item { cursor: crosshair; }
 .ht-key {
   display: inline-block;
   width: 0.7rem;

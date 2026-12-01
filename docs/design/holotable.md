@@ -89,9 +89,17 @@ hand-kept file of boxes can place them.
 ### Height
 
 The server needs `y`, and a click on a flat map gives only `x` and `z`. A new or moved thing takes `y` from the
-nearest known position on the same level within 30 m (`height_source: "nearby"`). It can also be typed, for
-example from a position read in game (`"typed"`). With neither, the change is kept in the file but cannot be
-applied, and the page says so. A height is never invented.
+nearest known position on the same level within 30 m: what the instance places, or a client `WorldLocation2`
+(`height_source: "nearby"`, with the distance in `height_from_m`). A borrow from more than 10 m away is flagged
+on the page and in the summary. A height can also be typed, for example from a position read in game
+(`"typed"`). With neither, the change is kept in the file but cannot be applied, and the page says so. A height
+is never invented.
+
+How much this covers, measured on 2026-11-30 over the instances' map art (an estimate from the images, with 25 of
+the levels' drawings left out as unreadable): 14% of it is within 30 m of something already placed, 27% with
+client locations added. Between neighbouring client locations, a height borrowed from within 30 m is within 3 m
+of the truth about three times in four; from within 10 m, five times in six. The terrain files agree with only
+about half of the client's locations inside instances, so they are not used.
 
 ## The change file
 
@@ -127,7 +135,9 @@ only added, so two proposals never collide in Git, and regenerating an instance 
 | `confirm` | it does stand where the server puts it | none; kept as evidence |
 | `note` | words pinned to a place, event or objective | none |
 
-`kind` is `spawn` or `door` (`note` needs none). The fields are those of the instance files. Ids and numbers only:
+`kind` is `spawn` or `door` (`note` needs none). A spawn is named by its `id`; a door has none, so `was` names it
+by `creature_id` and `position`. `map_zone_id` is the level the change was made on. The fields are those of the
+instance files. Ids and numbers only:
 no client text is stored. `seen` is `reference` (seen in a recording or in the retail game, cited) or `guess`; it
 becomes the entry's `provenance`, and the video link, time and note become its `basis`. A `reference` change
 needs a video link or a note naming the source.
@@ -136,8 +146,10 @@ needs a video link or a note naming the source.
 
 The map shows where the server puts things today, and a person who sees a dot tends to agree with it. So each
 change records whether the server layer was hidden when it was placed (`layer_hidden`). The summary counts a
-`confirm`, or a placement that lands on an existing one, as **independent** only when the layer was hidden, and
-compares positions flat: a height borrowed from nearby never counts as agreement.
+placement that lands on an existing one as **independent** only when the layer was hidden, and compares positions
+flat: a height borrowed from nearby never counts as agreement. "It is right" on the page selects something shown,
+so its `confirm` is never independent. The flag says the layer was off at that moment; it cannot know what the
+person saw earlier.
 
 ### How the server applies files
 
@@ -165,7 +177,8 @@ Pull requests go to `github.com/jrimmer/bezgelor`.
 
 ## Check
 
-`mix bezgelor.holotable.check [files]` (all committed files by default, and part of the test suite) fails on: a
+`mix bezgelor.holotable.check [files]` (all committed files by default; the test suite also checks every committed
+file) fails on: a
 wrong format or version, a field the kind does not have, an unknown target, a `was` that no longer matches, a
 creature id that does not exist (when client tables are present), a position outside every level of the
 instance, a missing height, or a `reference` change with no source. It writes a Markdown summary: what is added,

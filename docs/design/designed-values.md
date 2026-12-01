@@ -9318,3 +9318,11 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   on Skullcano they put each cave's spawns on the cave's map, and about 4% of instance spawns get no level. Where:
   `designed_holotable.json` (`level_radius_m`, `level_vertical_weight`), `BezgelorData.InstanceMaps`. Status:
   designed.
+- **A placement borrows its height from within 30 m, and a borrow over 10 m is flagged.** The known positions are
+  what the instance places and the client's world locations. Between neighbouring client locations, a height
+  borrowed from within 30 m is within 3 m of the truth about three times in four. Where: `height_radius_m`,
+  `height_check_m`, `BezgelorData.Holotable.height_near/3`. Status: designed, to tune.
+- **A placement agrees with the server's within 10 m, flat.** Where: `match_radius_m`,
+  `BezgelorData.Holotable.summary/2`. Status: designed.
+- **Change file limits:** 1,000 changes, 256 KiB, 500 characters a note, 200 a title, 20 videos. Where: `limits`.
+  Status: designed.
