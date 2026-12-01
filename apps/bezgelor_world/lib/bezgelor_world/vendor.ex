@@ -7,8 +7,8 @@ defmodule BezgelorWorld.Vendor do
 
   Vendor stock, in order of authority: NexusForever's world database
   (`BezgelorData.Store.get_entity_vendor/1`, keyed by creature id; retail
-  captures, one vendor), then the lists of `vendor_inventories.json` (built by
-  `tools/vendor_inventory_generator.py`): an archived retail page (provenance
+  captures, one vendor), then the lists of `vendor_stock.json` (built by
+  `tools/vendor_inventory_generator.py`): an archived Jabbithole page (provenance
   `reference`), and where there is no page the filtered generated list
   (provenance `guess`). A vendor with none opens an empty shop.
 
@@ -250,7 +250,7 @@ defmodule BezgelorWorld.Vendor do
   end
 
   @doc """
-  The stock of a vendor from `vendor_inventories.json` (or `vendor_stock.json`), as a shop (`{:ok, vendor}`), or `:error`
+  The stock of a vendor from `vendor_stock.json`, as a shop (`{:ok, vendor}`), or `:error`
   when the vendor has no usable list. The archived retail pages (`reference`) and their derivatives
   (`derived`) are offered as they are, and a `guess` record offers its filtered generated stock: the
   generator has dropped the client rows retail never sold ("Deprecated", "zz", "TEST", "[PH]") and

@@ -122,12 +122,6 @@
     "soldier_missions"
    ]
   },
-  "vendor_inventories.json": {
-   "area": "Economy: Vendors",
-   "sections": [
-    "vendor_inventories"
-   ]
-  },
   "vendor_stock.json": {
    "area": "Economy: Vendors",
    "sections": [
