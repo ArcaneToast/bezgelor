@@ -3023,6 +3023,26 @@ and why.
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
   not the unit's own position) agree within 1.5 m; a unit less than 4.5 m above the ground stays, since the
   client's 5 m reach still gets to it. Status: designed (a guess at where the ship put them).
+- **Camp Icefury's two Dominion ships stand in the camp** (2026-11-30, production reports 47, 53, 58, 59, 85, 89, 141,
+  bez-ujtb). The objective says "Activate the ship controls inside one of the Dominion ships"; the client's tables
+  name the ships (Creature2 20990 and 20991, "[PH] Icestalker Cruiser - Flavor - Q3963", models
+  `PRP_Ship_Imperium_Transport_000/001`, display infos 24401/24402) but the captures never saw them and the area's map
+  props have none, so they were server units. Each now stands on the ground 13 m east of one of the two ship controls,
+  with the control's yaw (cruiser 1 at 4531.0, -701.1, -5164.1; cruiser 2 at 4544.0, -700.3, -5196.1). Basis: nothing
+  states where the hull stood or how far the deck was from the ground, only that the controls were 6 m above the
+  ground "inside" a ship. East (away from the fence, which runs along x 4488-4500) and 13 m are guesses, chosen so
+  the hull stands beside the controls rather than over them.
+  The ships stay when the controls are used; the player is carried off by the step's teleport (below), so nobody who
+  uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
+  generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
+  confirm in a client (position, facing and whether the hull hides the controls).
+- **The Camp Icefury ship controls take the player to Tremor Ridge** (2026-11-30, bez-ujtb). The controls' activate
+  spell (32386, "Depart Northern Wilds - Yes/No CSI") has an Activate effect only, as the Celestion portal's, so using
+  them completed 3963 and left the player in the Northern Wilds: no step teleport covered objective 5201 ("This also
+  stops you leaving the Northern Wilds", report 89). The step now moves the player to WorldLocation2 12354 (Tremor
+  Ridge, Algoroc, world 51 zone 23), the place named in the quest's own text, 0.2 m from the quest's receiver, Deadeye
+  Brightland (16622). Where: `objective_teleports.json` (objective 5201). Status: derived (the destination), guess (that
+  the player lands on the receiver).
 
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 
