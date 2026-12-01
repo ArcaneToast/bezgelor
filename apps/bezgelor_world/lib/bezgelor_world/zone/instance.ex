@@ -828,6 +828,22 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
   @doc """
+  The player used unit `unit_id` by a message of its own rather than an activation: a bind to a
+  Transmat Terminal (ClientCastBindPointSpell, `BezgelorWorld.Handler.BindHandler`). The quest
+  objectives that count the unit's activation count it, once per unit, as for an activation
+  (`PlayerQuests.activated/4`); nothing else an activation does (lore, paths, scripts, hiding a
+  spent unit) happens.
+  """
+  @spec credit_activation(
+          {non_neg_integer(), instance_id()},
+          non_neg_integer(),
+          non_neg_integer()
+        ) ::
+          :ok
+  def credit_activation({zone_id, instance_id}, guid, unit_id),
+    do: GenServer.cast(via_tuple(zone_id, instance_id), {:credit_activation, guid, unit_id})
+
+  @doc """
   ClientSpellClientSideInteraction: the player answered the client-side
   interaction of cast `cast_id` (the CSIResponse: 3 started, then 1 success,
   0 failure or 2 cancelled before the start; `ClientSideInteractions.answer/1`).
@@ -1961,6 +1977,9 @@ defmodule BezgelorWorld.Zone.Instance do
       activate_unit_cast(state, guid, unit_id, client_cast_id)
     end
   end
+
+  def handle_cast({:credit_activation, guid, unit_id}, state),
+    do: {:noreply, use_unit(state, guid, unit_id)}
 
   def handle_cast({:client_side_interaction, guid, cast_id, response}, state) do
     answer = ClientSideInteractions.answer(response)

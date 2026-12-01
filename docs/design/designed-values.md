@@ -4132,6 +4132,9 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   refusals and chat lines. The server does not cast spell 52577 (it would kill the player) and sends no cast
   result for its cast id, since a failed one would show the client's cast-failure text. Where:
   `handler/services_handler.ex`. Status: designed.
+- **Binding at a terminal counts as using it for quests** (2026-12-01, report 255): the client sends only the bind
+  message, so a successful bind gives activation credit; a refused bind gives none. Where:
+  `handler/services_handler.ex`, `zone/instance.ex` `credit_activation/3`. Status: designed.
 - **Admin actions on an online character run inside its connection process**
   (`{:run, from, ref, fun}`), serialised with the player's own item messages and
   with the packets sent at once; an offline character's stored data is edited.

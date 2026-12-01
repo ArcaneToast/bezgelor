@@ -145,6 +145,10 @@ defmodule BezgelorWorld.Handler.BindHandler do
       client has no bind message of its own, and a System chat line alone went
       unnoticed in the client test (bug report 4).
 
+  A successful bind also counts as a use of the terminal for quests
+  (`BezgelorWorld.Zone.Instance.credit_activation/3`): an objective whose units
+  include the terminal advances, as an activation would advance it.
+
   A refusal (too far, wrong faction, not a terminal) is a System chat line and
   changes nothing.
   """
@@ -163,6 +167,7 @@ defmodule BezgelorWorld.Handler.BindHandler do
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
   alias BezgelorWorld.Handler.InventoryHandler
   alias BezgelorWorld.{BindPoint, Recall}
+  alias BezgelorWorld.Zone.Instance, as: ZoneInstance
 
   require Logger
 
@@ -190,6 +195,7 @@ defmodule BezgelorWorld.Handler.BindHandler do
       })
 
       state = update_character(state, bind_point.id)
+      credit_quests(session, request.unit_id)
 
       InventoryHandler.reply(success_packets(bind_point.id), state)
     else
@@ -222,6 +228,17 @@ defmodule BezgelorWorld.Handler.BindHandler do
     case AbilityPackets.recall_bind_base() do
       nil -> []
       base -> [%ServerSpellUpdate{spell4_base_id: base, tier_index: 1, activated: true}]
+    end
+  end
+
+  # The bind is the terminal's use: a quest objective that asks for it ("Bind at the Transmat
+  # Terminal", quest 9875's objective 18910: ActivateEntity, TargetGroup 8393 = the Bloodfire
+  # Village terminal 10817) counts it as an activation. The client sends no activation for a
+  # terminal, only this message.
+  defp credit_quests(session, unit_id) do
+    with world_id when not is_nil(world_id) <- session[:world_id],
+         guid when not is_nil(guid) <- session[:entity_guid] do
+      ZoneInstance.credit_activation({world_id, session[:instance_id] || 1}, guid, unit_id)
     end
   end
 
