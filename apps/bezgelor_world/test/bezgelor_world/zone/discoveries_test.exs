@@ -4,7 +4,6 @@ defmodule BezgelorWorld.Zone.DiscoveriesTest do
   discovery indicator now turns up a chest with the player's loot (`BezgelorWorld.Zone.Discoveries`).
   """
   use BezgelorWorld.ScriptCase, async: false
-  @moduletag :no_client_data
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.{Discoveries, Instance}

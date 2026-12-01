@@ -6,6 +6,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
   """
   use BezgelorDb.DataCase, async: false
   @moduletag no_client_data: :database
+  @needs_client_data not BezgelorData.DataDir.available?() && "needs the extracted client data"
 
   alias BezgelorDb.Authorization.Sync
   alias BezgelorDb.{BugReports, Notices, Repo}
@@ -208,6 +209,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
     r
   end
 
+  @tag skip: @needs_client_data
   test "the fix rows say what was written, what it was about and when it was filed", %{
     account: account,
     character: character,
@@ -261,6 +263,7 @@ defmodule BezgelorWorld.FieldKit.NewsTest do
     assert q.category == "Quest"
   end
 
+  @tag skip: @needs_client_data
   test "the chat lines show the same facts, and say so when nothing was written", %{
     account: account,
     character: character,

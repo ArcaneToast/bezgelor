@@ -1,6 +1,7 @@
 defmodule BezgelorPortalWeb.DocsControllerTest do
   use BezgelorPortalWeb.ConnCase
   @moduletag :no_client_data
+  @needs_client_data not BezgelorData.DataDir.available?() && "needs the extracted client data"
 
   alias BezgelorPortalWeb.CommunityDocs
 
@@ -241,6 +242,7 @@ defmodule BezgelorPortalWeb.DocsControllerTest do
     assert landing =~ "Where Bezgelor is going"
   end
 
+  @tag skip: @needs_client_data
   test "the coverage matrix page renders, and it and the objective lint are current", %{
     conn: conn
   } do

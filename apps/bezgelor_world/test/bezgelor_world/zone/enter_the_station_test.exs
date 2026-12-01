@@ -6,7 +6,6 @@ defmodule BezgelorWorld.Zone.EnterTheStationTest do
   (`BezgelorWorld.ObjectiveTeleports`).
   """
   use BezgelorWorld.ScriptCase, async: false
-  @moduletag :no_client_data
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Zone.Instance

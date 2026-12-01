@@ -5,6 +5,7 @@ defmodule BezgelorWorld.Scripts.SettlerFirePitsTest do
   """
   use BezgelorWorld.ScriptCase, async: false
   @moduletag :no_client_data
+  @needs_client_data not BezgelorData.DataDir.available?() && "needs the extracted client data"
 
   alias BezgelorWorld.Quest.MemoryStore
   alias BezgelorWorld.Scripts.SettlerFirePits
@@ -35,6 +36,7 @@ defmodule BezgelorWorld.Scripts.SettlerFirePitsTest do
 
   defp pit(zone, creature_id), do: creatures_of(zone, creature_id, @pit, 1.0)
 
+  @tag skip: @needs_client_data
   test "a Settler lights the pit: the lit fire stands in its place and the player gets Back in Action",
        %{id: id, zone: zone} do
     guid =
@@ -65,6 +67,7 @@ defmodule BezgelorWorld.Scripts.SettlerFirePitsTest do
     assert pit(zone, @lit) == []
   end
 
+  @tag skip: @needs_client_data
   test "a player of another path does not light it", %{id: id, zone: zone} do
     guid =
       enter(zone, connection(),

@@ -6,7 +6,6 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
   (`BezgelorWorld.ObjectiveTeleports`).
   """
   use BezgelorWorld.ScriptCase, async: false
-  @moduletag :no_client_data
 
   import ExUnit.CaptureLog
 

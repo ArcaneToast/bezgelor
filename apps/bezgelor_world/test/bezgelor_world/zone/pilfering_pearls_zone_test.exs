@@ -9,6 +9,7 @@ defmodule BezgelorWorld.Zone.PilferingPearlsZoneTest do
   """
   use BezgelorWorld.ScriptCase, async: false
   @moduletag :no_client_data
+  @needs_client_data not BezgelorData.DataDir.available?() && "needs the extracted client data"
 
   import ExUnit.CaptureLog
 
@@ -47,6 +48,7 @@ defmodule BezgelorWorld.Zone.PilferingPearlsZoneTest do
     end
   end
 
+  @tag skip: @needs_client_data
   test "using a mollusk after starting Pilfering Pearls counts, tells the client and is logged" do
     {zone, player} = enter_levian_bay()
     assert :ok = activity(zone, {:challenge, player, :unlock, @pearls, 1})
@@ -62,9 +64,11 @@ defmodule BezgelorWorld.Zone.PilferingPearlsZoneTest do
         assert :server_challenge_update in ops
       end)
 
-    assert log =~ ~r/\[Challenge\] Character \d+ used creature #{@mollusk}: counted for \[#{@pearls}\]/
+    assert log =~
+             ~r/\[Challenge\] Character \d+ used creature #{@mollusk}: counted for \[#{@pearls}\]/
   end
 
+  @tag skip: @needs_client_data
   test "a mollusk used before the challenge was started is logged as unlocked but not started" do
     {zone, player} = enter_levian_bay()
     assert :ok = activity(zone, {:challenge, player, :unlock, @pearls, 1})
@@ -78,6 +82,7 @@ defmodule BezgelorWorld.Zone.PilferingPearlsZoneTest do
 
     assert log =~
              ~r/\[Challenge\] Character \d+ used creature #{@mollusk}: not counted, \[#{@pearls}\] unlocked but not started/
+
     assert activity(zone, {:player_challenges, player}).challenges.active == %{}
   end
 
