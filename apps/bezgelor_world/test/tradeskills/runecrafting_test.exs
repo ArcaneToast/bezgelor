@@ -433,35 +433,24 @@ defmodule BezgelorWorld.RunecraftingTest do
       encodes!(packets)
       assert %{"slots" => [6, type], "installed" => [0, 0]} = stored(cid, @rundown).runes
 
-      # The open engraving window holds the item object it was opened with and redraws only when
-      # that same object is updated (Runecrafting.lua OnItemModified): the item is updated in place
-      # with ServerItemRuneUpdate (0x056D: guid, RandomGlyphData, installed runes), never taken
-      # away and added again (a new object leaves the open window stale).
+      # The client counts an item's slots from the item object it built; one bought slot is only
+      # seen when it builds a new one: the item is taken away and added again, in that order.
       guid_ = guid
       kinds = Enum.map(packets, fn %mod{} -> mod end)
 
-      refute Enum.any?(
-               packets,
-               &match?(%BezgelorProtocol.Packets.World.ServerItemDelete{guid: ^guid_}, &1)
-             ),
-             inspect(kinds)
+      delete_at =
+        Enum.find_index(
+          packets,
+          &match?(%BezgelorProtocol.Packets.World.ServerItemDelete{guid: ^guid_}, &1)
+        )
 
-      assert %BezgelorProtocol.Packets.World.ServerItemRuneUpdate{
-               item_guid: ^guid_,
-               random_glyph_data: glyph_data,
-               glyphs: [0, 0]
-             } =
-               Enum.find(
-                 packets,
-                 &match?(%BezgelorProtocol.Packets.World.ServerItemRuneUpdate{}, &1)
-               ),
-             inspect(kinds)
+      add_at =
+        Enum.find_index(
+          packets,
+          &match?(%BezgelorProtocol.Packets.World.ServerItemAdd{item_id: @rundown}, &1)
+        )
 
-      # the slot types are three bits each from bit 7: Life (6), then the bought slot's type
-      assert Bitwise.band(Bitwise.bsr(glyph_data, 7), 7) == 6
-      assert Bitwise.band(Bitwise.bsr(glyph_data, 10), 7) == type
-      # bits 3-5: the number of bought slots (the client counts base + this, up to its limit)
-      assert Bitwise.band(Bitwise.bsr(glyph_data, 3), 7) >= 1
+      assert is_integer(delete_at) and is_integer(add_at) and delete_at < add_at, inspect(kinds)
 
       # The open engraving window holds the old item object and redraws only for that object
       # (Runecrafting.lua OnItemModified), so the player is told to reopen it, before the result.
@@ -476,15 +465,7 @@ defmodule BezgelorWorld.RunecraftingTest do
           )
         )
 
-      update_at =
-        Enum.find_index(
-          packets,
-          &match?(%BezgelorProtocol.Packets.World.ServerItemRuneUpdate{}, &1)
-        )
-
-      assert is_integer(notice_at) and is_integer(update_at) and notice_at > update_at,
-             inspect(kinds)
-
+      assert is_integer(notice_at) and notice_at > add_at, inspect(kinds)
       assert %P.ServerTradeskillSigilResult{result: 0} = List.last(packets)
       assert type in 1..6
       assert credits(cid) < 100_000
