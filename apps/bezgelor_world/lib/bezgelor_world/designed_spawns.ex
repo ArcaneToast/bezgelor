@@ -96,19 +96,27 @@ defmodule BezgelorWorld.DesignedSpawns do
   (`designed_spawn_moves.json`): a captured unit no player can reach where the capture put it,
   because what it stood on is not in the world data, stands where the player can use it. The
   Ship Controls of "Last Resistance" (39962) stood 6 m above the dock, on a transport ship the
-  world data lacks (bez-in1x). Missing file: no moves.
+  world data lacks (bez-in1x). A move marked `"retire": true` takes the captured unit out of the
+  world instead (a duplicate the capture holds twice, Camp Icefury's second ship controls).
+  Missing file: no moves.
   """
   @spec apply_moves([map()], non_neg_integer(), %{non_neg_integer() => [map()]}) :: [map()]
   def apply_moves(defs, world_id, all \\ moves()) do
     case Map.get(all, world_id, []) do
-      [] -> defs
-      moves -> Enum.map(defs, &move(&1, moves))
+      [] ->
+        defs
+
+      moves ->
+        defs
+        |> Enum.map(&move(&1, moves))
+        |> Enum.reject(&(&1 == :retired))
     end
   end
 
   defp move(%{creature_id: id, position: [_, _, _] = position} = spawn_def, moves) do
     case Enum.find(moves, &(&1.creature_id == id and near?(&1.from, position))) do
       nil -> spawn_def
+      %{retire: true} -> :retired
       m -> %{spawn_def | position: m.to}
     end
   end
@@ -142,7 +150,8 @@ defmodule BezgelorWorld.DesignedSpawns do
         world_id: m["world_id"],
         creature_id: m["creature_id"],
         from: Enum.map(m["from"], &(&1 * 1.0)),
-        to: Enum.map(m["to"], &(&1 * 1.0))
+        to: Enum.map(m["to"] || m["from"], &(&1 * 1.0)),
+        retire: m["retire"] == true
       }
     end)
     |> Enum.group_by(& &1.world_id)

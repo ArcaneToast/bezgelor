@@ -48,4 +48,18 @@ defmodule BezgelorWorld.DesignedSpawnMovesTest do
 
     assert DesignedSpawns.apply_moves([named], 2, moves) == [named]
   end
+
+  test "a move marked retire takes the captured spawn out of the world" do
+    moves =
+      DesignedSpawns.parse_moves(%{
+        "moves" => [
+          %{"world_id" => 1, "creature_id" => 5, "from" => [0, 0, 0], "retire" => true}
+        ]
+      })
+
+    named = %{creature_id: 5, position: [0.0, 0.0, 0.0]}
+    elsewhere = %{creature_id: 5, position: [3.0, 0.0, 0.0]}
+
+    assert DesignedSpawns.apply_moves([named, elsewhere], 1, moves) == [elsewhere]
+  end
 end

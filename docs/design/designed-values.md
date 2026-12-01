@@ -3063,6 +3063,13 @@ and why.
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
   confirm in a client (position, facing and whether the hull hides the controls).
+- **Camp Icefury has one set of ship controls** (2026-11-30, owner retest on vm1 build 799e2ec464: "please fix the
+  duplicate ships and panels"). The capture holds two ship-control units (Creature2 27196, spawns 595 and 596, quest
+  checklist indices 0 and 1, 36 m apart); the quest text says "inside one of the Dominion ships". The owner reads the
+  camp as a one-ship landing area, so the second unit (4530.8, -694.3, -5196.1) is retired
+  (`designed_spawn_moves.json`, `"retire": true`, a new option of `DesignedSpawns.apply_moves/3`) and the one ship (20990)
+  stands 15 m east of the remaining panel (4518.0, -701.1, -5164.1). Whether retail had two ships with a panel each is
+  open: the evidence (two units, "one of") would allow it. Status: designed (the owner's reading), not a capture.
 - **The Camp Icefury ship controls take the player to Tremor Ridge** (2026-11-30, bez-ujtb). The controls' activate
   spell (32386, "Depart Northern Wilds - Yes/No CSI") has an Activate effect only, as the Celestion portal's, so using
   them completed 3963 and left the player in the Northern Wilds: no step teleport covered objective 5201 ("This also

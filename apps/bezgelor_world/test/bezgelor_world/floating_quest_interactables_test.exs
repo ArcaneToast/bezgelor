@@ -139,24 +139,21 @@ defmodule BezgelorWorld.FloatingQuestInteractablesTest do
     end
   end
 
-  test "the moved Camp Icefury controls stand within the client's reach of report 22's player", %{
+  test "Camp Icefury keeps one set of ship controls, lowered to the terrain; the second was retired", %{
     units: units
   } do
-    # Both ships' controls were lowered: the first beside report 22's player, the second to the
-    # terrain under it (the owner found it floating on vm1, 2026-11-30).
-    assert [first, second] =
+    # The capture holds two control units; the owner asked for the duplicate panels to go
+    # (retest 2026-11-30), so the second is retired and the first was lowered to the terrain under it.
+    assert [only] =
              for(
                u <- units,
                u.world_id == 426,
                u.creature_id == 27_196,
-               u.moved,
                do: u
              )
-             |> Enum.sort_by(&hd(&1.position), :desc)
 
-    {x, y, z} = @icefury_reporter
-    assert dist(first.position, [x, y, z]) < @client_reach
-    assert second.above < 1.0
+    assert only.moved
+    assert only.above < 1.0
   end
 
   # -- the quest objects ----------------------------------------------------------------------
@@ -171,12 +168,14 @@ defmodule BezgelorWorld.FloatingQuestInteractablesTest do
         (level = Map.get(levels, s.creature_id)) != nil,
         level <= @max_level,
         captured = Enum.map(s.position, &(&1 * 1.0)),
-        [moved_def] =
-          DesignedSpawns.apply_moves(
-            [%{creature_id: s.creature_id, position: captured}],
-            world_id,
-            moves
-          ),
+        [moved_def] <-
+          [
+            DesignedSpawns.apply_moves(
+              [%{creature_id: s.creature_id, position: captured}],
+              world_id,
+              moves
+            )
+          ],
         [x, y, z] = moved_def.position,
         ground = Terrain.height_at(world_id, x, z),
         ground != nil do
