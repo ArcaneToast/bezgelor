@@ -3841,9 +3841,9 @@ stated.
   the older generated `npc_vendors.json` only decides which creatures get the
   interaction flag. Where: `vendor.ex`, `entity_vendors.json`. Status: designed.
 - **A vendor with an archived retail page sells exactly that list** (Jabbithole,
-  2014-2017, ground truth `jabbithole_vendors.json`; issue 213); the page's order
+  2014-2017, with thanks; issue 213); the page's order
   is the window's order and its position the purchase index. Where:
-  `tools/vendor_inventory_generator.py`, `vendor_inventories.json` (provenance
+  `tools/vendor_inventory_generator.py`, `vendor_stock.json` (provenance
   reference), `vendor.ex` `stock/1`. Status: reference (era: the pages
   were seen in game versions Drop 4 to live; a vendor whose stock changed with a
   patch may differ from our client's build).
@@ -3852,7 +3852,7 @@ stated.
   "DEPRECATED", "zz", "TEST", "[PH]") and the rows with no client price and
   no calculated value, and the basis records that filter, so the shop is
   plausible rather than empty. Where: `tools/vendor_inventory_generator.py`,
-  `vendor_inventories.json` (provenance guess), `vendor.ex` `stock/1`. Status:
+  `vendor_stock.json` (provenance guess), `vendor.ex` `stock/1`. Status:
   guess (replaced vendor by vendor as pages are found).
 - **Archived stock carries no categories**: the page names none, so the window
   gets no tabs and the client files every item under "General" (the client's
@@ -3864,7 +3864,7 @@ stated.
   purchases cost what `buy_price/1` says (the item's own Item2 price where it has
   one, else the calculated value). The archived price is kept beside each item as
   `retail_price_copper`. Price multipliers are 1.0 as for the captured vendor.
-  Where: `vendor_inventories.json`, `vendor.ex`. Status: designed.
+  Where: `vendor_stock.json`, `vendor.ex`. Status: designed.
 - **Prices:** buy `floor(7.5 x PL^2 x quality x multipliers)`, sell x 0.15,
   credits x `ceil(BuyPriceMultiplier)` (NF ItemInfo / GameFormula 1078, 1026).
   Status: NF-default.
