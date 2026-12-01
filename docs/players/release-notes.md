@@ -15,7 +15,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 - You can buy rune slots up to the game's own limit. After placing a rune or buying a slot, close and reopen the Runecrafting window to see it.
 - Settlers can light fire pits and their resource nodes stand on the ground, though some cannot be collected yet. Discoveries give loot, and Explorers path experience.
-- Vendors now sell from the shop lists seen in the retail game. (Thanks to Jabbithole)
+- Vendors now sell from the shop lists seen in the retail game.
 
 ### 🔧 Fixes
 
