@@ -83,6 +83,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   @entity_type_taxi 9
   @entity_type_collectable_unit 8
   @entity_type_simple 10
+  # Platform: a unit players stand on and the server moves, a lift (NexusForever PlatformEntity;
+  # its model is the NonPlayer one, {CreatureId(18), QuestChecklistIdx(8)})
+  @entity_type_platform 11
   @entity_type_mailbox 12
   @entity_type_ai_turret 13
   # InstancePortal: the way into (or out of) an instanced map (NexusForever InstancePortalEntity)
@@ -112,6 +115,9 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   @doc "Entity types spawnable through the creature pipeline (share the NonPlayer model)."
   def unit_model_types, do: @unit_model_types
+
+  @doc "EntityType Platform: a lift players stand on (`BezgelorWorld.Zone.Lifts`)."
+  def platform_type, do: @entity_type_platform
 
   @doc """
   EntityType MailBox: spawned through the creature pipeline too, but its model
@@ -416,6 +422,11 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
 
   # Branch entity model writing based on entity type
   defp write_entity_model(writer, %{entity_type: type} = packet) when type in @unit_model_types do
+    write_nonplayer_entity_model(writer, packet)
+  end
+
+  # NexusForever PlatformEntityModel: CreatureId 18 bits, QuestChecklistIdx 8 (the NonPlayer layout).
+  defp write_entity_model(writer, %{entity_type: @entity_type_platform} = packet) do
     write_nonplayer_entity_model(writer, packet)
   end
 
@@ -1187,6 +1198,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
     mailbox? =
       spawn_def[:entity_type] in [
         @entity_type_mailbox,
+        @entity_type_platform,
         @entity_type_bind_point,
         @entity_type_instance_portal,
         @entity_type_harvest_unit
@@ -1346,6 +1358,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         if (spawn_def[:unit_vehicle_id] || 0) > 0, do: type, else: @entity_type_nonplayer
 
       @entity_type_mailbox -> @entity_type_mailbox
+      @entity_type_platform -> @entity_type_platform
       @entity_type_pet -> @entity_type_pet
       @entity_type_door -> @entity_type_door
       @entity_type_bind_point -> @entity_type_bind_point

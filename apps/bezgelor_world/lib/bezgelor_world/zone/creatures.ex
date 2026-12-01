@@ -124,7 +124,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   def world_spawn_defs(world_id) do
     case Store.get_creature_spawns(world_id) do
       {:ok, zone_data} ->
-        designed = BezgelorWorld.DesignedSpawns.for_world(world_id) ++ BezgelorWorld.PropBindings.designed_spawns(world_id)
+        designed =
+          BezgelorWorld.DesignedSpawns.for_world(world_id) ++
+            BezgelorWorld.PropBindings.designed_spawns(world_id) ++ BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
+
         # Checklist units without a captured QuestChecklistIdx get distinct ones.
         defs =
           (zone_data.creature_spawns ++ collectables(zone_data) ++ designed)
@@ -148,8 +151,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # ServerEntityCreate writes them with their own model (just the creature id).
   # BindPoint objects (entity type 19, the Transmat Terminals) are spawned the
   # same way: the player binds to them (`BezgelorWorld.BindPoint`).
-  # Other object-only types (doors, platforms, portals) have models of their own
-  # and stay unspawned.
+  # Other object-only types (doors, portals) have models of their own and stay unspawned.
+  # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts).
   @collectable_unit 8
   @mailbox 12
   @bind_point 19

@@ -54,6 +54,12 @@
     "spawns"
    ]
   },
+  "designed_lifts.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "sections": [
+    "lifts"
+   ]
+  },
   "designed_quest_areas.json": {
    "area": "Quests: Area objectives",
    "sections": [
