@@ -25,6 +25,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Stitched Together, Seeing is Believing, Vigilance, Out For Lunch and Rescue Exile Prisoners can be finished. Binding at a Transmat Terminal counts for quests that ask for it, and captives you are sent to free can no longer be hurt. (Reported by players)
 - Elderoot in Everstar Grove now appears once, as his own tree, and talking to him completes Everything You Ever Wanted to Know. (Reported by players)
 - Preceptor Alpha now waits at Mozyk Henge to take Positive Probability once Golthox is destroyed. (Reported by players)
+- The cage doors of the Moodie pen in Grimveil Enclave now open when used, so Information Extraction can be done. (Reported by players)
 - The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)

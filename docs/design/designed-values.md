@@ -9600,3 +9600,13 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Fence" and the quest text "disable the barrier around those ships"; no retail capture of the click), and that it
   stays open 10 minutes (`open_ms/0`), renewed by every use, then closes. Status: designed; that State1 lets the
   client through is derived from NexusForever's door entity and not tried in a client.
+
+- **Grimveil cage doors** (2026-12-01, player reports on Information Extraction 6660). The two Cage Doors of the
+  Moodie pen in Grimveil Enclave (Creature2 31974, CreationTypeEnum 4 Door, activate spell 116 with one Activate effect,
+  3 m, activation prompt text 283692) are in the captured data as object spawns of entity type 4 bound to the props 1337397 and
+  1337398; the zone loader skipped every door, so the client kept its closed props and there was nothing to open.
+  `Zone.Creatures` now spawns these two doors shut (`@scripted_doors`) and `Scripts.GrimveilCageDoors` opens a door
+  when its own activation succeeds (StandState State1, as NexusForever's `DoorEntity`). Our choice: it stays open
+  10 minutes (`open_ms/0`), renewed by every use, then shuts, and opens again the same way. Status: designed; that the
+  door's own activation opens it is read from its Creature2 row, and that State1 lets the client through is derived
+  from NexusForever's door entity, not tried in a client.
