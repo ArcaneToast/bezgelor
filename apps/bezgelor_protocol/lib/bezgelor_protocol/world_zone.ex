@@ -68,7 +68,7 @@ defmodule BezgelorProtocol.WorldZone do
       state = put_in(state.session_data[:zone_probe], {world_id, position})
 
       case ZoneMap.zone_at(world_id, position) do
-        {:ok, zone_id} -> follow(state, zone_id)
+        {:ok, zone_id} -> follow(state, zone_id, position)
         _none_or_unknown -> state
       end
     else
@@ -81,14 +81,27 @@ defmodule BezgelorProtocol.WorldZone do
 
   defp probe?(_probe, _world_id, _position), do: true
 
-  defp follow(state, zone_id) do
-    current = state.session_data[:zone_id]
+  defp follow(state, zone_id, position) do
+    session = state.session_data
+    current = session[:zone_id]
 
     cond do
-      current == zone_id -> state
+      current == zone_id ->
+        state
+
       # A subzone the client reported (an interior the map doesn't show) inside this zone.
-      is_integer(current) and current > 0 and zone_id in ancestors(current) -> state
-      true -> change(state, zone_id, :server)
+      is_integer(current) and current > 0 and zone_id in ancestors(current) ->
+        state
+
+      # An interior the client reported that is not under the map's zone but beside it (the Arboretum, 1477,
+      # is a zone of Everstar Grove, the map says Elderoot Refuge, 1416, above it): kept while the
+      # interior's markers still put the player in it, else the next step would put the map's zone back.
+      session[:zone_interior] == true and is_integer(current) and current > 0 and
+          marker_here?(session[:world_id], current, position) ->
+        state
+
+      true ->
+        change(state, zone_id, :server)
     end
   end
 
@@ -196,6 +209,10 @@ defmodule BezgelorProtocol.WorldZone do
     state
     |> put_in([Access.key(:session_data), :previous_zone_id], session[:zone_id])
     |> put_in([Access.key(:session_data), :zone_id], zone_id)
+    |> put_in(
+      [Access.key(:session_data), :zone_interior],
+      source in [:client_subzone, :client_marker]
+    )
     |> entered(zone_id)
   end
 
@@ -250,26 +267,52 @@ defmodule BezgelorProtocol.WorldZone do
   # How near (m, in three dimensions) a marker of an interior must be for the player to be in it.
   @marker_reach 10.0
 
-  # Is the player at `position` within reach of a WorldLocation2 marker of WorldZone `zone_id` or of a
-  # zone inside it, in world `world_id`? The map's zone is the terrain's; a marker is placed in the
-  # interior itself, so this is how the server sees an interior the map does not show.
-  defp marker_here?(world_id, zone_id, {px, py, pz})
-       when is_integer(world_id) and is_integer(zone_id) do
-    world_id
-    |> Store.get_world_locations_for_world()
-    |> Enum.any?(fn location ->
-      distance =
-        :math.sqrt(
-          (location.position0 - px) ** 2 + (location.position1 - py) ** 2 +
-            (location.position2 - pz) ** 2
-        )
+  # A cavern is larger than the reach of its markers: the Arboretum (Exo-Lab 71, zone 1477) has a marker
+  # every 30 to 40 m and its quest giver stands 12 to 14 m from the nearest one (report 113, 148, 169:
+  # "The Serum is the Life" refused as "a condition we don't fully understand yet" while the client
+  # was in zone 1477 and the map said 1416). So the interior is also taken when the NEAREST zoned marker
+  # in the world, within this reach, belongs to it: a marker of the terrain above is far away in
+  # three dimensions (the interior lies below the terrain), so the nearest marker is the interior's own.
+  @nearest_marker_reach 40.0
 
-      distance <= @marker_reach and
-        (location.worldZoneId == zone_id or zone_id in ancestors(location.worldZoneId))
-    end)
+  @doc """
+  Is the player at `position` in WorldZone `zone_id` (an interior the terrain map cannot show), going by
+  the WorldLocation2 markers of world `world_id`? True when a marker of the zone (or of a zone inside it)
+  stands within #{trunc(@marker_reach)} m, or when the nearest zoned marker, within #{trunc(@nearest_marker_reach)} m,
+  is one of them. A marker is placed in the interior itself, so this is how the server sees it.
+  """
+  @spec marker_here?(term(), term(), term()) :: boolean()
+  def marker_here?(world_id, zone_id, {px, py, pz})
+      when is_integer(world_id) and is_integer(zone_id) do
+    zoned =
+      for location <- Store.get_world_locations_for_world(world_id),
+          is_integer(location.worldZoneId) and location.worldZoneId > 0 do
+        distance =
+          :math.sqrt(
+            (location.position0 - px) ** 2 + (location.position1 - py) ** 2 +
+              (location.position2 - pz) ** 2
+          )
+
+        {distance, location.worldZoneId}
+      end
+
+    in_zone? = fn world_zone_id ->
+      world_zone_id == zone_id or zone_id in ancestors(world_zone_id)
+    end
+
+    Enum.any?(zoned, fn {distance, world_zone_id} ->
+      distance <= @marker_reach and in_zone?.(world_zone_id)
+    end) or
+      case Enum.min_by(zoned, &elem(&1, 0), fn -> nil end) do
+        {distance, world_zone_id} ->
+          distance <= @nearest_marker_reach and in_zone?.(world_zone_id)
+
+        nil ->
+          false
+      end
   end
 
-  defp marker_here?(_world_id, _zone_id, _position), do: false
+  def marker_here?(_world_id, _zone_id, _position), do: false
 
   defp who(session) do
     name = session[:character_name] || get_in(session, [:character, Access.key(:name)])
