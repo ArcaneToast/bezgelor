@@ -44,6 +44,10 @@
         "credit": "Reported by players"
       },
       {
+        "text": "The Eldan teleporter at Star-Comm Station in Levian Bay now takes you into the Elder Vault every time you step on it, also after Enter the Station is done or when you come back later.",
+        "credit": "Reported by players"
+      },
+      {
         "text": "The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes.",
         "credit": "Reported by players"
       },
