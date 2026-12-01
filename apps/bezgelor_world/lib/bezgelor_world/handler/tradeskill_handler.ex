@@ -131,8 +131,13 @@ defmodule BezgelorWorld.Handler.TradeskillHandler do
 
   def run(ctx, :client_item_use_loot_bag, message) do
     case Salvage.use_item(ctx.character, message) do
-      {:ok, packets, _yield} -> {:ok, packets}
-      {:error, _} = error -> error
+      # The bags changed: a quest collecting what the salvage gave (or the item it took) recounts
+      {:ok, packets, _yield} ->
+        BezgelorWorld.Tradeskills.QuestHooks.items_changed(ctx.session)
+        {:ok, packets}
+
+      {:error, _} = error ->
+        error
     end
   end
 

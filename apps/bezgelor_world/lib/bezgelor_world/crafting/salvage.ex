@@ -53,7 +53,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
   alias BezgelorDb.Tradeskills, as: Db
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.{EconomyEvents, Inventory, SupplySatchel}
-  alias BezgelorWorld.Crafting.LootBags
+  alias BezgelorWorld.Crafting.{LootBags, QuestSalvage}
   alias BezgelorWorld.Harvest.Yields
   alias Bezgelor.Events
 
@@ -231,7 +231,11 @@ defmodule BezgelorWorld.Crafting.Salvage do
   defp yield_of(character, item, info, rand) do
     case LootBags.contents(item.item_id) do
       nil ->
-        {:ok, roll(info, rand), 0}
+        # A quest's own salvage item gives the items the quest collects (QuestSalvage), not materials
+        case QuestSalvage.contents(item.item_id) do
+          nil -> {:ok, roll(info, rand), 0}
+          items -> {:ok, items, 0}
+        end
 
       bag ->
         if level(character) >= LootBags.required_level(item.item_id),

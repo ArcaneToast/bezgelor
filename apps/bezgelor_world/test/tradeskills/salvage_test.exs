@@ -247,6 +247,23 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert {:error, :no_item} = Salvage.use_item(c3, %{location: 1, bag_index: 999, item_guid: 0})
     end
 
+    test "a quest's salvage item gives the items the quest collects (9048: Unusable Crafting Prototype)", %{c: c, cid: cid} do
+      # Reports 129 and 149: the ordinary roll gave ore, so quests 9035/9044/9048/9049 never progressed
+      assert BezgelorWorld.Crafting.QuestSalvage.contents(32_895) == [{32_896, 1}, {32_897, 1}]
+      give(cid, 32_895)
+      assert {:ok, _packets, yield} = Salvage.salvage(c, guid(cid, 32_895))
+      assert yield == [{32_896, 1}, {32_897, 1}]
+      assert count(cid, 32_895) == 0
+      assert total(cid, 32_896) == 1
+      assert total(cid, 32_897) == 1
+    end
+
+    test "only an exception item that a quest pushes is a quest salvage" do
+      all = BezgelorWorld.Crafting.QuestSalvage.all()
+      assert Map.keys(all) == [32_895]
+      assert BezgelorWorld.Crafting.QuestSalvage.contents(@sword) == nil
+    end
+
     test "conservation: the items that leave and arrive are exactly the item and the rolled yield", %{c: c, cid: cid} do
       before = for id <- [@light, @medium, @heavy, @sword, @support, @decor], into: %{}, do: {id, 0}
 
