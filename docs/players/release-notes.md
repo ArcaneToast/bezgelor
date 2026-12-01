@@ -7,6 +7,10 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ## 2026-12-01: 1.1.1: Fixes after 1.1.0
 
+### ✨ New Features
+
+- The /roll chat command works: /roll gives a number from 1 to 100, /roll 6 from 1 to 6 and /roll 5 10 from 5 to 10, and you and everyone in your group see the result, wherever they are.
+
 ### ⬆️ Improvements
 
 - Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.
