@@ -36,11 +36,11 @@ defmodule BezgelorWorld.MarketplaceTest do
 
   @moduletag :database
 
-  # Item2 15891 stacks to 99 (a crafting material). 2772 is a weapon that is not soulbound
-  # (Item2 bind_flags without the bind-on-pickup bit 0x08). 13176, the weapon these tests used
-  # before, carries 0x08 and is refused by the auction house (bez-ckm1).
+  # Item2 15891 stacks to 99 (a crafting material). 50873 is a level 5 weapon without the
+  # bind-on-pickup bit 0x08 (Item2 bind_flags 16). 13176, the weapon these tests used before
+  # (level 5), carries 0x08 and the auction house refuses it (bez-ckm1).
   @commodity 15_891
-  @weapon 2_772
+  @weapon 50_873
 
   setup do
     :ok = Ecto.Adapters.SQL.Sandbox.checkout(Repo)
