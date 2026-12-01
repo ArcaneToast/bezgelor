@@ -27,9 +27,12 @@ defmodule BezgelorPortalWeb.HolotableLive.Index do
     <div id="ht-index" class="ht-page space-y-10" phx-hook="HolotableDrafts">
       <header>
         <h1 class="text-2xl font-bold">Holotable</h1>
-        <p class="italic text-base-content/70">
-          Little thing called cartography, people. Look into it.
-        </p>
+        <figure id="ht-tagline" class="text-base-content/70">
+          <blockquote class="italic">
+            “Little thing called cartography, people. Look into it.”
+          </blockquote>
+          <figcaption class="text-sm">A holographic cab driver</figcaption>
+        </figure>
         <p class="mt-3">
           Pick an instance to see what this server places on its map. Fix what is wrong and propose it as a
           pull request.
