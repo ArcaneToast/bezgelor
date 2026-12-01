@@ -8317,9 +8317,9 @@
    "creature_id": 13147,
    "entity_type": 0,
    "position": [
-    3839.011,
-    -1018.094,
-    -4642.355
+    3850.5,
+    -1013.9,
+    -4605.2
    ],
    "rotation": [
     0.0,
@@ -8334,7 +8334,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 3770,
    "role": "kill",
-   "basis": "objective 4869 has no marker: around the quest giver 16622: guess",
+   "basis": "objective 4869 has no marker in this world: Captain Thokov at the Deadstar attack site north of Tremor Ridge (a Deceased Deadstar lies there), 40 m from the quest giver: guess",
    "provenance": "guess"
   },
   {
@@ -8342,7 +8342,7 @@
    "creature_id": 13306,
    "entity_type": 0,
    "position": [
-    3842.011,
+    3839.011,
     -1018.094,
     -4642.355
    ],
