@@ -211,8 +211,10 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
       client reads eight, `FUN_14056a430`), for every item, fixed sockets
       (ItemRuneInstance) included: the client decodes them from here whatever
       the item (a fixed-socket item sent 0 read as eight empty types). Bits
-      0-2, 3-5 and 6 are three more fields the client decodes (meaning not
-      traced); they are sent as 0;
+      3-5 count the slots bought beyond the item's base count
+      (`BezgelorData.Runes.base_slots/1`): the client's slot count is the base
+      plus these, so without them a bought slot is drawn as still to buy.
+      Bits 0-2 (slots that do not count toward the limit) and 6 are sent as 0;
     * `Glyphs`: the rune item in each slot (0 for empty), one entry per slot.
 
   The slots are the stored ones (`item.runes`, once the item was engraved) or
@@ -230,8 +232,13 @@ defmodule BezgelorProtocol.Packets.World.NetworkItem do
           _ -> slots = BezgelorData.Runes.default_slots(row, Map.get(item, :id, 0)); {slots, List.duplicate(0, length(slots))}
         end
 
-      glyph_data =
+      types =
         slots |> Enum.take(8) |> Enum.with_index() |> Enum.reduce(0, fn {t, i}, acc -> Bitwise.bor(acc, Bitwise.bsl(Bitwise.band(t, 7), 7 + 3 * i)) end)
+
+      # The client works out an item's slot count itself (its base count plus bits 3-5 of this
+      # field, `Runes.base_slots/1`), so the slots the player bought go in bits 3-5.
+      added = slots |> length() |> Kernel.-(BezgelorData.Runes.base_slots(row)) |> max(0) |> min(7)
+      glyph_data = Bitwise.bor(types, Bitwise.bsl(added, 3))
 
       %{random_glyph_data: glyph_data, glyphs: Enum.take(installed, 8)}
     else

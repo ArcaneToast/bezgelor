@@ -73,4 +73,28 @@ defmodule BezgelorProtocol.NetworkItemRuneCircuitTest do
     assert item.random_circuit_data == Bitwise.bor(base, @present)
     assert (item.random_circuit_data &&& 0x00FF_FFFF_FFFF_FFFF) == base
   end
+
+  describe "bought slots (bits 3-5 of RandomGlyphData)" do
+    # The client's slot count is the item's base count plus RandomGlyphData bits 3-5
+    # (0x14040cff6-0x14040d034): a slot the player bought is drawn only if it is counted there.
+    test "an item with its base slots sends none" do
+      assert NetworkItem.from_db(stored(@rundown)).random_glyph_data == 6 <<< 7
+      assert (NetworkItem.from_db(stored(@armour)).random_glyph_data >>> 3 &&& 7) == 0
+    end
+
+    test "Rune Rundown shoulders after add slot: types 6 and 4, one bought slot" do
+      item = NetworkItem.from_db(stored(@rundown, %{runes: %{"slots" => [6, 4], "installed" => [78_250, 0]}}))
+      assert item.random_glyph_data == (6 <<< 7) + (4 <<< 10) + (1 <<< 3)
+      assert item.glyphs == [78_250, 0]
+    end
+
+    test "armour with random slots counts the slots beyond its quality's default" do
+      {:ok, row} = BezgelorData.Store.get(:items, @armour)
+      base = BezgelorData.Runes.base_slots(Map.put(row, :id, @armour))
+      assert base == 2
+      slots = List.duplicate(2, base + 1)
+      item = NetworkItem.from_db(stored(@armour, %{runes: %{"slots" => slots, "installed" => List.duplicate(0, base + 1)}}))
+      assert (item.random_glyph_data >>> 3 &&& 7) == 1
+    end
+  end
 end

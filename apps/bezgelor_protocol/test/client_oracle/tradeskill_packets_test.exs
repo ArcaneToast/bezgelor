@@ -273,7 +273,9 @@ defmodule BezgelorProtocol.ClientOracle.TradeskillPacketsTest do
 
       packet = ServerItemAdd.from_db(stored)
       assert packet.glyphs == [78_240, 0, 0]
-      assert packet.random_glyph_data == Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13)
+      # 1219 starts with 2 slots (quality 4): the third was bought, bits 3-5 = 1.
+      assert packet.random_glyph_data ==
+               Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13) + Bitwise.bsl(1, 3)
       payload = ClientOracle.encode(ServerItemAdd, packet)
       assert :ok = ClientOracle.accepts?(:server_item_add, payload)
       assert {:error, _} = ClientOracle.accepts?(:server_item_add, cut(payload))

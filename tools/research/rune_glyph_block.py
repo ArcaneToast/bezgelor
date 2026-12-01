@@ -20,6 +20,11 @@ without a server build).
 
     python3 -I tools/research/rune_glyph_block.py items.json [--circuit 0100000000000001]
 
+A fourth piece, when the item has "base" and "limit": the client's slot count (0x40cffa-0x40d034),
+`min(min(base + bits 3-5, limit) + bits 0-2, limit)`, evaluated on the glyph struct the client decodes
+from RandomGlyphData, with the field as sent and with bits 3-5 cleared (how the server sent bought
+slots before bez-x8q7's slot fix).
+
 Needs the oracle directory of docs/testing/client-oracle.md (WILDSTAR_ORACLE_DIR, WILDSTAR_CLIENT_EXE).
 Never distribute the client binary or what this prints beyond what you need.
 """
@@ -33,7 +38,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'community', 'oracle'))
 import oracle  # noqa: E402
 from unicorn import Uc, UcError, UC_ARCH_X86, UC_MODE_64  # noqa: E402
 from unicorn.x86_const import (UC_X86_REG_RAX, UC_X86_REG_RBP, UC_X86_REG_RCX, UC_X86_REG_RDI,  # noqa: E402
-                               UC_X86_REG_RDX, UC_X86_REG_RSP, UC_X86_REG_R8, UC_X86_REG_R9,
+                               UC_X86_REG_RDX, UC_X86_REG_RSP, UC_X86_REG_RBX, UC_X86_REG_R8, UC_X86_REG_R9,
                                UC_X86_REG_R13, UC_X86_REG_R14, UC_X86_REG_R15, UC_X86_REG_RSI)
 
 B = 0x140000000
@@ -69,6 +74,20 @@ def run(uc, start, stop, regs):
         return None
     except UcError as e:
         return str(e)
+
+
+def slot_count(client, glyph, base, limit):
+    uc = emu(client)
+    GL = SCRATCH + 0x4000
+    R = SCRATCH + 0x5000
+    uc.mem_write(ITEM + 0xdc, struct.pack('<I', glyph))
+    uc.mem_write(ITEM + 0x60, struct.pack('<Q', GL))
+    run(uc, 0x56a631, 0x56a6ba, {UC_X86_REG_RDI: ITEM, UC_X86_REG_R14: 0, UC_X86_REG_R15: 1})
+    uc.mem_write(R + 0xa0, struct.pack('<Q', GL))
+    uc.mem_write(R + 0xd0, struct.pack('<II', limit, limit))
+    uc.mem_write(R + 0x100, struct.pack('<I', base))
+    run(uc, 0x40cffa, 0x40d034, {UC_X86_REG_RBX: R, UC_X86_REG_RDI: R + 0x100, UC_X86_REG_RSI: R + 0xd4})
+    return struct.unpack('<I', uc.mem_read(R + 0x100, 4))[0]
 
 
 def analyse(client, table, label, payload_hex, circuit_override, family):
@@ -122,6 +141,14 @@ def analyse(client, table, label, payload_hex, circuit_override, family):
     return out
 
 
+def counts(client, it):
+    msg = bytes.fromhex(client.unpack(oracle.load_table(os.path.join(os.environ.get('WILDSTAR_ORACLE_DIR') or os.path.expanduser('~/.local/share/bezgelor/re/ghidra'), 'message_table.csv'))[0x111], bytes.fromhex(it['payload_hex']))['struct'])
+    glyph = struct.unpack_from('<I', msg, 0x30)[0]
+    return {'label': it['label'], 'RandomGlyphData': glyph, 'base': it['base'], 'limit': it['limit'],
+            'client slot count as sent': slot_count(client, glyph, it['base'], it['limit']),
+            'client slot count with bits 3-5 cleared': slot_count(client, glyph & ~0x38, it['base'], it['limit'])}
+
+
 def main():
     exe = os.environ.get('WILDSTAR_CLIENT_EXE') or os.path.expanduser(
         '~/.local/share/bezgelor/client/Client64/WildStar64.exe')
@@ -135,6 +162,9 @@ def main():
         args = [a for a in args if a != sys.argv[sys.argv.index('--circuit') + 1]]
     items = json.load(open(args[0]))
     for it in items:
+        if 'base' in it:
+            print(json.dumps(counts(client, it), indent=1))
+            continue
         o = analyse(client, table, it['label'], it['payload_hex'], circuit, it.get('family', 1))
         print(json.dumps(o, indent=1))
 

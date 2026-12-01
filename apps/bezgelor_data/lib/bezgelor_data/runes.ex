@@ -191,6 +191,27 @@ defmodule BezgelorData.Runes do
   end
 
   @doc """
+  The slots the client counts for an item before any slot was bought: its rune instance's
+  `definedSocketCount` (an item with an instance), else its quality's `defaultRunes`, plus one for
+  item flag bit 12, at most `add_limit/1` (the client's limit function `0x14040efb0`: A =
+  that count, B = the add limit, A = min(A, B)). The client's slot count is
+  `min(min(A + RandomGlyphData bits 3-5, B) + bits 0-2, B)` (0x14040cff6-0x14040d034), so a slot
+  the player bought must be sent as one more in bits 3-5; the types and installed runes alone
+  do not make the client draw it (bez-x8q7).
+  """
+  @spec base_slots(map()) :: non_neg_integer()
+  def base_slots(%{id: id} = item) do
+    base =
+      case rune_instance(id) do
+        %{definedSocketCount: n} when is_integer(n) -> n
+        _ -> Map.get(Store.get(:item_qualities, item.quality_id) |> ok_or(%{}), :defaultRunes, 0)
+      end
+
+    flag = if Bitwise.band(Map.get(item, :flags) || 0, 0x1000) != 0, do: 1, else: 0
+    min(base + flag, add_limit(item))
+  end
+
+  @doc """
   May an item with `slot_count` slots get one more? The client's add check compares
   the slot count, less the slots that do not count toward the limit (RandomGlyphData
   bits 0-2, `free`; this server sends 0), with `add_limit/1`, unsigned: more free
