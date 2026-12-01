@@ -24,7 +24,8 @@ defmodule BezgelorWorld.ArboretumZoneTest do
   @giver {-173.3, -1119.0, -3175.7}
   @report_113 {-174.1, -1118.9, -3174.0}
   # The forest above the cavern: Elderoot Refuge on the map, no interior marker anywhere near.
-  @forest {650.4, -957.7, -3288.8}
+  # (128 m from the nearest zoned marker; 650.4, -957.7, -3288.8 is itself a marker of zone 2432, a zone beside it.)
+  @forest {750.4, -957.7, -3438.8}
 
   defp state(position, zone_id \\ @elderoot) do
     %{
@@ -82,6 +83,59 @@ defmodule BezgelorWorld.ArboretumZoneTest do
       refute WorldZone.marker_here?(@world, @arboretum, @forest)
       after_report = WorldZone.reported(state(@forest, 1420), 1420, @arboretum)
       assert after_report.session_data.zone_id == 1420
+    end
+  end
+
+  # Anton, a fresh Exile on vm1 (retest 2026-11-30 21:15): a teleport from another world. The client's one zone
+  # report came before the world entry, when the session had no world, and was dropped as "no zone map for
+  # world nil"; nothing was reported after. The server's own lookup at the world entry gave Elderoot
+  # Refuge, so the quest was refused ("only in Exo-Lab 71: The Arboretum").
+  defp in_arboretum?(zone_id),
+    do: zone_id == @arboretum or @arboretum in WorldZone.ancestors(zone_id)
+
+  @tag :terrain
+  test "arriving at the giver from another world puts the player in the Arboretum with no client report" do
+    if map?() do
+      arrival = state(@giver, nil)
+      arrival = update_in(arrival.session_data, &Map.delete(&1, :zone_probe))
+      after_entry = WorldZone.moved(arrival, @giver)
+      assert in_arboretum?(after_entry.session_data.zone_id)
+      assert Prerequisite.met?(14_313, %{world_zone_id: after_entry.session_data.zone_id})
+    end
+  end
+
+  @tag :terrain
+  test "teleporting within the world to the giver, from the forest above, does the same" do
+    if map?() do
+      in_forest = WorldZone.moved(state(@forest, 0), @forest)
+      assert in_forest.session_data.zone_id == 1420
+
+      at_giver = WorldZone.moved(in_forest, @giver)
+      assert in_arboretum?(at_giver.session_data.zone_id)
+    end
+  end
+
+  @tag :terrain
+  test "the client's later report of 2571 keeps the interior, and walking about in it too" do
+    if map?() do
+      at_giver = WorldZone.moved(state(@giver, nil), @giver)
+      reported = WorldZone.reported(at_giver, @elderoot, 2571)
+      assert in_arboretum?(reported.session_data.zone_id)
+
+      stepped = WorldZone.moved(reported, {-170.0, -1119.0, -3170.0})
+      assert in_arboretum?(stepped.session_data.zone_id)
+    end
+  end
+
+  @tag :terrain
+  test "walking out of the cavern gives the map's zone back, and the forest above never reads as the Arboretum" do
+    if map?() do
+      in_cavern = WorldZone.moved(state(@giver, nil), @giver)
+      assert in_arboretum?(in_cavern.session_data.zone_id)
+      assert :none = WorldZone.interior_at(@world, @forest, 1420)
+
+      outside = WorldZone.moved(in_cavern, @forest)
+      assert outside.session_data.zone_id == 1420
     end
   end
 
