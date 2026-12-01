@@ -4273,6 +4273,17 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   Status: designed.
 ## Network and session
 
+- **The client's combat options are kept in the session and not used.** ClientCombatOptions
+  (0x00D5, 19 bits: casting options 4, hide other players 1, hidden combat log categories 14),
+  ClientCombatLogDisableOthers (0x0248) and ClientCombatLogDisables (0x0249) (a uint32 each) are
+  read and stored in `session_data[:options]` (key 0 for the casting options, as ClientOptions;
+  `:combat_log_disable_others` 0 or 1; `:combat_log_disables`); a message that cannot be read is
+  logged as a warning. Nothing is persisted and the server does not filter the combat log by
+  them. Basis: the client filters its own combat log (its filter tests its own copy of the
+  values) and sends them again after every world change and when they change, so session state is
+  enough; whether retail's server also filtered is not known, and sending the log entries anyway
+  costs only bandwidth. Where: `handler/options_handler.ex` (`CombatOptions`,
+  `CombatLogDisableOthers`, `CombatLogDisables`). Status: designed.
 - **Creature visibility: send at 200 units, forget at 220**, re-check after
   moving 8 units or 1 s. Where: `bezgelor_protocol/creature_view.ex`
   `@view_range`, `@forget_range`, `@sync_distance`, `@sync_interval_ms`.
