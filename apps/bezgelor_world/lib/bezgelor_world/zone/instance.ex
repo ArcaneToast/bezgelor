@@ -2166,6 +2166,13 @@ defmodule BezgelorWorld.Zone.Instance do
         with %Entity{} = other_entity <- Map.get(state.entities, guid),
              {:ok, data} <- player_create_packet(other_entity, other.character) do
           Connection.send_packet(connection, :server_entity_create, data)
+
+          # One already in stealth stays stealthed for the newcomer (the client takes the state
+          # from this message, or a create flag, not from the aura).
+          if PlayerAuras.stealthed?(other) do
+            {:to_all, opcode, bin} = PlayerAuras.stealth_packet(guid, true)
+            Connection.send_packet(connection, opcode, bin)
+          end
         end
       end)
 
