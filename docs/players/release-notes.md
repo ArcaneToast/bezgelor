@@ -12,6 +12,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Sending money by mail without an item attached works again. Stand at a mailbox, as before.
 - Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
+- Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)
 
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 

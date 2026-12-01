@@ -6,7 +6,11 @@
     "fixed": [
       "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",
       "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.",
-      "Accepting a resurrection from another player, such as a Medic's or an Esper's, works again."
+      "Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.",
+      {
+        "text": "Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away.",
+        "credit": "Reported by players"
+      }
     ]
   },
   {
