@@ -9,7 +9,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### ✨ New Features
 
-- Holotable, a signed-in website page with maps of the game's instances, where you can move, add and remove creatures and propose your change on GitHub.
+- Holotable, a signed-in website page with maps of the game's instances, where you can move, add and remove creatures and propose your change on GitHub. (Suggested by players)
 
 ### ⬆️ Improvements
 
@@ -19,14 +19,18 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### 🔧 Fixes
 
-- Ways out that moved nobody now work, among them Enter the Station, Lost in the Fog, The Last Resistance, the Portal to Celestion, Exo-Lab pads and the Falkrin whirlwind. (Reported by players)
-- At Camp Icefury the ship controls stand on the ground and take you to Algoroc. The fence door there still does not open. (Reported by players)
-- The Serum is the Life can be accepted, the Spatial Anomaly quest can be finished, quest salvage items give what the quest collects, and missing quest characters are in place. (Reported by players)
-- The Last Resistance event counts kills and keeps its enemies in reach, and challenges count the objects you use and show their progress and points. (Reported by players)
-- The Salvage button, Protostar's Rucksack and Sell Junk work, full bags show an error, and a new group rolls for loot only on green items and better. (Reported by players)
-- Adding a rune slot no longer crashes the game, fixed rune slots list their runes, and engraving gear no longer needs a station. The Smart Shopper title can be bought. (Reported by players)
-- Key bindings are saved, health updates when you change gear, level ups show their effect, interrupted casts stop for others too, and Gamma Rays hits the right number of times. (Reported by players)
-- Tighter handling of sign-in details, password length limits and what bug report logs keep.
+- Leaving the Northern Wilds: the ship controls at Camp Icefury now stand on the ground and take you on to Algoroc. The camp's fence door still does not open. (Reported by players)
+- Teleports that did nothing now move you: the Levian Bay pad, the Portal to Celestion, the Exo-Lab doors, the Falkrin whirlwind, and travel steps in Lost in the Fog and The Last Resistance. (Reported by players)
+- Quests that got stuck now work: Waking Elderoot can be handed in, The Serum is the Life can be accepted, and Spatial Anomaly can be finished. (Reported by players)
+- Characters you need for a quest now stand where your map points, so you can find them and turn the quest in. (Reported by players)
+- Quests that ask you to salvage an item (break it down for parts) now give the parts they ask for, and the game tells you when your bags are too full. (Reported by players)
+- In The Last Resistance your kills count, enemies stay within reach, a Warbot destroyed too early is replaced, and the ship controls can be used. (Reported by players)
+- Challenges (optional timed goals) now count the objects you use, show your progress as you play, and show the points you earned. (Reported by players)
+- The Salvage button works, the free Protostar's Rucksack every new character gets now opens, and a vendor's Sell Junk button sells your junk. (Reported by players)
+- The Smart Shopper title now costs 1 OmniBit and can be bought, so Learning to Shop can be finished. (Reported by players)
+- Runes (upgrades you slot into gear): adding a rune slot no longer crashes the game, built-in slots list their runes, and you no longer need an engraving station. (Reported by players)
+- Your key settings are saved, health updates as soon as you change gear, level ups show their effect, cancelled spells stop for onlookers, and Gamma Rays hits once per beam. (Reported by players)
+- Sign-in details are handled more carefully, password length limits apply everywhere, and bug reports keep fewer private details.
 
 ## 2026-11-29: Solitude of Secrets circuits and the Dominion docking bay
 
