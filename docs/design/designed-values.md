@@ -9314,3 +9314,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   error naming the setting. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test server and logs a warning
   at every boot; dev logs one warning, so a server started with the dev config by mistake shows it. Where:
   `BezgelorWorld.GmGuard`, called from `BezgelorWorld.Application`. Status: designed.
+
+- **The combat step's final group is topped up while the step is open.** The three Virtual Legionnaires
+  (Exile, objective 21290) or Virtual Elite Exiles (Dominion, 21317) are spawned once on entering the
+  instance; one that dies before the step counts used to stay dead, leaving the quest at 2/3 (player
+  reports 92, 125, 146). The tutorial script now spawns the missing ones again at the group's spawn
+  points once they have been missing 3 s while the combat quest is accepted and the kill is not done.
+  Where: `Tutorial.refill/4`, `Scripts.TutorialMap.update/2`. Status: designed.
