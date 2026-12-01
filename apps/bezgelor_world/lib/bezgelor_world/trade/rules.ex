@@ -56,10 +56,9 @@ defmodule BezgelorWorld.Trade.Rules do
   @spec tradable(map()) :: :ok | {:error, :soulbound | :quest_item | :unknown_item}
   def tradable(%{item_id: item_id} = row) do
     case Store.get(:items, item_id) do
-      {:ok, item} ->
+      {:ok, _item} ->
         cond do
-          Map.get(row, :bound) == true -> {:error, :soulbound}
-          Bitwise.band(Map.get(item, :bind_flags) || 0, setting(:bop_mask)) != 0 -> {:error, :soulbound}
+          soulbound?(item_id, Map.get(row, :bound) == true) -> {:error, :soulbound}
           quest_item?(item_id) -> {:error, :quest_item}
           true -> :ok
         end
@@ -67,6 +66,21 @@ defmodule BezgelorWorld.Trade.Rules do
       :error ->
         {:error, :unknown_item}
     end
+  end
+
+  @doc """
+  Is an item soulbound: its row is `bound`, or its Item2 `bind_flags` carries the
+  bind-on-pickup bit. Mail, the auction house and the guild bank refuse these
+  too (the client does the same: Mail.lua and GuildBank.lua accept only items
+  that are always or account tradeable). An unknown item is not soulbound here.
+  """
+  @spec soulbound?(non_neg_integer(), boolean()) :: boolean()
+  def soulbound?(item_id, bound \\ false) do
+    bound == true or
+      case Store.get(:items, item_id) do
+        {:ok, item} -> Bitwise.band(Map.get(item, :bind_flags) || 0, setting(:bop_mask)) != 0
+        :error -> false
+      end
   end
 
   @doc "Is `item_id` an item some quest pushes or collects?"

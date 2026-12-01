@@ -160,6 +160,24 @@ defmodule BezgelorWorld.Mail.RulesTest do
                Rules.check_send(req(), facts(%{items: [item(1, %{stored: %{bound: true}})]}))
     end
 
+    test "bind-on-pickup gear is refused although its row is not bound (Item2 bind_flags 0x08)" do
+      items = BezgelorData.Store.list(:items)
+      bop = Enum.find(items, &(Bitwise.band(&1.bind_flags, 0x08) != 0))
+      plain = Enum.find(items, &(Bitwise.band(&1.bind_flags, 0x18) == 0 and &1.flags == 0))
+
+      assert {:error, :mail_cannot_transfer_item} =
+               Rules.check_send(
+                 req(),
+                 facts(%{items: [item(1, %{item_id: bop.id, stored: %{bound: false}})]})
+               )
+
+      assert {:ok, _} =
+               Rules.check_send(
+                 req(),
+                 facts(%{items: [item(1, %{item_id: plain.id, stored: %{bound: false}})]})
+               )
+    end
+
     test "at most ten attachments" do
       many = for i <- 1..11, do: item(i)
 

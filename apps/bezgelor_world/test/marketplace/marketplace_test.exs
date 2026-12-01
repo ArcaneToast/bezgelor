@@ -288,6 +288,16 @@ defmodule BezgelorWorld.MarketplaceTest do
       assert credits(s) == 100_000 - fee
     end
 
+    test "bind-on-pickup gear is refused although its row is not bound", %{seller: s} do
+      bop = Enum.find(BezgelorData.Store.list(:items), &(Bitwise.band(&1.bind_flags, 0x08) != 0))
+      item = give(s, bop.id, 1, 1)
+
+      assert %{result: :item_bad_id} =
+               result(Marketplace.post_auction(mctx(s), %{item_guid: item.id, min_bid: 1, buyout: 0}), ServerAuctionPostResult)
+
+      assert [_] = bag_items(s)
+    end
+
     test "refusals: no such item, no window, no money, too many", %{seller: s} do
       assert %{result: :item_bad_id} = result(Marketplace.post_auction(mctx(s), %{item_guid: 999_999, min_bid: 1, buyout: 0}), ServerAuctionPostResult)
 

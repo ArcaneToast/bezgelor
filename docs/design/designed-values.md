@@ -4536,6 +4536,17 @@ trade. "Rules" is `BezgelorWorld.Trade.Rules`, "Core" the state machine
   pickup) and 0x10 on crafted and bind-on-equip gear, which therefore trades
   until equipping sets `bound` (nothing sets it yet). Where: `Rules.tradable/1`.
   Status: designed, **basis weak: check in the client (see the research doc)**.
+- **Soulbound items can't be mailed, auctioned or put in the guild bank** (bez-ckm1):
+  the same test as trade (`Trade.Rules.soulbound?/2`): the row's `bound`, or the
+  Item2 bind-on-pickup bit 0x08. Basis: the client's own gates refuse anything
+  that is not always or account tradeable (Mail.lua 1054/1103, GuildBank.lua
+  460) and the auction house lists only items that are not soulbound
+  (MarketplaceCommodity.lua 308); bind-on-pickup binds when looted (the
+  ServerLootBindOnPickup dialog). Items bound before this rule are caught at
+  the check, so the data needs no change. Where: `Mail.Rules.check_send/2`,
+  `Marketplace.Rules.auctionable?/1`, `Guild.Bank` deposit. Status: designed,
+  with the same weak point as trade (the 0x08 bit is sampled, not named in
+  the client; bez-ckm1 still needs the in-game check).
 - **Quest items can't be traded**: any item a quest pushes (Quest2
   `pushed_itemId*`) or collects (QuestObjective type 4 `data`). Where:
   `Rules.quest_items/0`. Status: designed.
