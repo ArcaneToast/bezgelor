@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-01",
+    "title": "Changes since 1.1.0",
+    "improved": [
+      "Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it."
+    ]
+  },
+  {
     "date": "2026-11-30",
     "title": "Holotable, ways out that work, runes, salvage and shops",
     "version": "1.1.0",

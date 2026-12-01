@@ -1486,6 +1486,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
       info ->
         target = if target_guid > 0, do: target_guid
+        # A creature in a fight: its threat list now, which the client did not keep while it
+        # was not the target.
+        with %{} = creature <- Map.get(state.zone_creatures.creatures, target),
+             do: BezgelorWorld.Zone.CreatureCombat.show_threat_list(creature, info.connection)
+
         {:noreply, put_in(state.player_info[guid], %{info | target: target})}
     end
   end
@@ -3345,6 +3350,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
           creature = get_in(state.zone_creatures.creatures, [target_guid, :entity])
           state = stop_dead_creature_casts(state, target_guid)
+          # Its threat list is gone, and a dead creature is not ticked again.
+          BezgelorWorld.Zone.CreatureCombat.clear_threat_list(target_guid, state.player_info)
 
           {result,
            credit_kill(
@@ -3626,6 +3633,7 @@ defmodule BezgelorWorld.Zone.Instance do
          alive?: (entity.health || 0) > 0,
          level: entity.level || 1,
          connection: info.connection,
+         target: info.target,
          stealthed?: PlayerAuras.stealthed?(info),
          # What its client is not shown, and the world for line of sight (BezgelorWorld.Sight).
          unseen: unseen_units(info),

@@ -752,6 +752,17 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: creatures
 
+- **A creature's threat list is sent to the players who target it** (ServerEntityThreatListUpdate
+  0x0909: five unit ids and five values, highest threat first, equal values by unit id). It goes
+  on the creature's combat tick (250 ms) when the list or the creature's target differs from the
+  last one, at once to a player who selects a creature in combat, and empty when the creature
+  evades or dies. The values are the server's own threat numbers, limited to 0 and 2^32 - 1.
+  Basis: the client keeps the list only for the player's current target (case 0x1403ed6c1) and
+  drops it for any other unit, then raises `TargetThreatListUpdated`; no window of the stock
+  interface registers that event, so add-ons show it. NexusForever also sends only to the
+  targeting players. Retail's cadence and the scale of its values are not in the client. Where:
+  `zone/creature_combat.ex` `sync_threat_list/2`, `show_threat_list/2`, `clear_threat_list/2`.
+  Status: designed.
 - **A creature fights only a player whose client is shown it, and it can see**
   (owner reports 36, 37 and 51, "something invisible is hitting me"). One rule,
   either way between a player and a creature:

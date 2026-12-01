@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-01: Changes since 1.1.0
+
+### ⬆️ Improvements
+
+- Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.
+
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 
 ### ✨ New Features
