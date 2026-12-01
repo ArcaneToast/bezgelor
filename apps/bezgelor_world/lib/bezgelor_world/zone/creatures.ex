@@ -151,8 +151,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   # ServerEntityCreate writes them with their own model (just the creature id).
   # BindPoint objects (entity type 19, the Transmat Terminals) are spawned the
   # same way: the player binds to them (`BezgelorWorld.BindPoint`).
-  # Other object-only types (doors, portals) have models of their own and stay unspawned.
+  # Other object-only types (portals) have models of their own and stay unspawned.
   # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts).
+  # Doors stay unspawned too, except the ones a script opens (`@scripted_doors`): a door is
+  # shut on spawn (StandState State0) and the client blocks the way where the door's world
+  # prop stands (its ActivePropId) until a unit of the door says open, so a door nothing
+  # opens would close its place for good.
   @collectable_unit 8
   @mailbox 12
   @bind_point 19
@@ -163,6 +167,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   # InstancePortal objects (entity type 14): the way into an instanced map
   # (Stormtalon's Lair's in Galeras) or out of it (BezgelorWorld.Instances).
   @instance_portal 14
+  @door 4
+  # Door units a script opens: the Icefury Fence Door (16799), opened by the Barrier Control
+  # Panel (BezgelorWorld.Scripts.CampIcefuryBarrier).
+  @scripted_doors [16_799]
   @plain_object_types [@mailbox, @bind_point, @instance_portal, @harvest_unit]
 
   defp collectables(zone_data) do
@@ -171,10 +179,13 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     for s <- Map.get(zone_data, :object_spawns, []),
         Map.get(s, :entity_type) in [@collectable_unit, @mailbox, @bind_point, @instance_portal, @harvest_unit] or
-          crafting_station?(s),
+          scripted_door?(s) or crafting_station?(s),
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
         do: if(crafting_station?(s), do: Map.put(s, :plain, true), else: s)
   end
+
+  defp scripted_door?(%{entity_type: @door, creature_id: id}), do: id in @scripted_doors
+  defp scripted_door?(_), do: false
 
   # Crafting stations (Simple objects, entity type 10, whose creature has a
   # Creature2.tradeSkillIdStation: the Crafting Stations and Cooking Grills of the

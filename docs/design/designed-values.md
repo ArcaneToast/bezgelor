@@ -9491,3 +9491,16 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   the kill of quest 3487) dies, when 3487 is handed in, and when 3963 is accepted (a GM `quest add`, a character that
   did 3487 before). Status: derived for which events award it (achievement text, quest data); that this check is
   what stopped the click is inferred, not proven in a client (a GM test: `/c achievement grant 1296`).
+
+- **Camp Icefury fence** (2026-12-01, production reports 22, 36, 58, 59, 145, 308, bez-ujtb). The Barrier Control
+  Panel (Creature2 12653, activate spell 1817 "Deactivating Fence") did nothing because nothing joined it to the
+  Icefury Fence Door (16799, an invisible door unit, entity type 4). The door IS in the captured data (4488.4, -701.5,
+  -5188.6, `ActivePropId` 870542, 6.4 m from the panel); the zone loader skipped every door, so no unit stood in place
+  of the client's own world prop and the prop kept its closed state. The client draws a unit that carries an
+  `ActivePropId` in place of that prop (`ServerEntityCreate` WorldPlacement), and NexusForever's `DoorEntity` starts
+  closed (StandState State0) and opens with State1. `Zone.Creatures` now spawns this one door (the list
+  `@scripted_doors`; other doors stay unspawned because nothing opens them) and `Scripts.CampIcefuryBarrier` opens it
+  when the panel is used. Our choices: that the panel opens it (read from the unit names, the cast text "Deactivating
+  Fence" and the quest text "disable the barrier around those ships"; no retail capture of the click), and that it
+  stays open 10 minutes (`open_ms/0`), renewed by every use, then closes. Status: designed; that State1 lets the
+  client through is derived from NexusForever's door entity and not tried in a client.
