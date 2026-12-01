@@ -16,6 +16,11 @@ defmodule BezgelorProtocol.Handler.MobilityHandlersTest do
     for direction <- 1..4, do: assert({:ok, ^direction} = DashHandler.read(bits(direction, 3)))
   end
 
+  test "ClientDash grants no movement allowance itself: only the zone's acceptance does" do
+    state = %{session_data: %{world_id: 1, entity_guid: 2, move_check: %{budget: 0.0, at: 0, speed: 10.0}}}
+    assert {:ok, ^state} = DashHandler.handle(bits(1, 3), state)
+  end
+
   test "ClientSetSprintState: one bit" do
     assert {:ok, true} = SprintStateHandler.read(bits(1, 1))
     assert {:ok, false} = SprintStateHandler.read(bits(0, 1))

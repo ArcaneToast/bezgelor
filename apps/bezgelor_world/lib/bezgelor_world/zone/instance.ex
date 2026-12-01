@@ -4452,17 +4452,36 @@ defmodule BezgelorWorld.Zone.Instance do
         {info, actions} = Mobility.request(info, ctx, request)
         state = put_in(state.player_info[guid], info)
 
-        Enum.reduce(actions, state, fn
-          {:cast, spell4_id}, state ->
-            cast_for(state, guid, %{spell4_id: spell4_id}, now())
+        {state, started?} =
+          Enum.reduce(actions, {state, false}, fn
+            {:cast, spell4_id}, {state, started?} ->
+              request = %{spell4_id: spell4_id, user_initiated: false}
 
-          {:remove, spells}, state ->
-            change_player_auras(
-              state,
-              guid,
-              &PlayerAuras.remove(&1, guid, fn a -> a.spell4_id in spells end, :cancelled)
-            )
-        end)
+              {state, cast_actions} =
+                update_caster_actions(state, guid, fn caster, unit, info ->
+                  Caster.cast(caster, SpecHooks.with_tier(request, info), unit, now())
+                end)
+
+              started = Enum.any?(cast_actions || [], &match?({:to_all, :server_spell_start, _}, &1))
+              {state, started? or started}
+
+            {:remove, spells}, {state, started?} ->
+              {change_player_auras(
+                 state,
+                 guid,
+                 &PlayerAuras.remove(&1, guid, fn a -> a.spell4_id in spells end, :cancelled)
+               ), started?}
+          end)
+
+        # A dash the zone accepted (its cast started; a refused one starts nothing) is
+        # allowed its distance by the connection's movement check.
+        with {:dash, _} <- request,
+             true <- started?,
+             %{connection: connection} when is_pid(connection) <- state.player_info[guid] do
+          send(connection, {:dash_granted})
+        end
+
+        state
     end
   end
 

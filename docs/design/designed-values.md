@@ -4275,6 +4275,11 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   (no mount or ghost base speed traced). Status: guess, to tune.
 - **A ClientDash allows `dash_m` 15 m beyond the budget.** Basis: guess (the dash
   spells' distances aren't in the extracted Spell4Effects columns). Status: guess.
+- **A dash allowance is granted only when the zone starts the dash's cast** (the
+  zone's `{:dash_granted}` to the connection; a dead, mounted, bad-direction or
+  out-of-energy dash grants nothing), and allowances do not stack: the budget
+  is held to the cap plus one `dash_m` (bez-us1o). Basis: designed (a refused
+  dash must not move the player). Status: designed.
 - **After a change of the controlled unit (death, resurrection, mount) the next
   position within `reanchor_ms` 5 s is taken as is.** Basis: designed (the client
   jumps between the body and the ghost). Status: designed.
