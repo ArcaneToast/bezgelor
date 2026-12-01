@@ -369,9 +369,9 @@ defmodule BezgelorWorld.Zone.PathHooks do
          creature when is_integer(creature) <- PathData.resource_node(item) do
       places = Settler.node_places(hub, depot_positions(state), &BezgelorData.Terrain.height_at(state.zone_id, &1, &2))
 
-      Logger.debug(
-        "[Path] Settler hub #{hub_id}: #{length(places)} resource nodes of item #{item}"
-      )
+      # Info, not debug: vm1 and production log from info up, and a retest ("F does nothing", E1
+      # 2026-11-30) needs to see whether the zone made the nodes at all.
+      Logger.info("[Path] Settler hub #{hub_id}: #{length(places)} resource nodes of item #{item}")
 
       Enum.reduce(places, state, &spawn_resource_node(&2, creature, item, &1, effect))
     else
