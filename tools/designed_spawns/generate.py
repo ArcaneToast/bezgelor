@@ -1017,6 +1017,16 @@ def main():
             # standing copy at the marker would show two of him (Deciphering the Unknown 6878's Calidor,
             # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test.
             reach = VIEW_RANGE if qid in escort_quests else MARKER_RANGE
+            # The hand-in the map marks is the quest's own receiver location (WorldLocation2IdReceiver);
+            # an alternate receiver standing at an alternate location does not stand in for it (reports
+            # on Positive Probability 5843: Preceptor Alpha 13746 waits at the alternate location 9796 in
+            # the hub, 490 m away, and nobody at Mozyk Henge, 42622, where Golthox falls; 26070, the
+            # Preceptor Alpha of this hand-in, had no spawn). The alternates count only when the quest's
+            # own location is in no spawned world.
+            at_alternate = any(receiver_in_view(qrec, w, reach) for w in locs)
+            primary = wl.get(q.get('WorldLocation2IdReceiver', 0))
+            if primary in locs:
+                locs = [primary]
             if any(receiver_in_view(qrec, w, reach) for w in locs):
                 # Near the marker is not at the hand-in: a receiver the client shows only for this hand-in
                 # (its visibility prerequisite names the quest) stands at the receiver location,
@@ -1031,7 +1041,16 @@ def main():
                          % (qid, w['ID'], creatures[min(gated)].get('prerequisiteIdVisibility', 0), GATED_RANGE), 0)
                 continue
             w = locs[0]
-            place_on(w['worldId'], receiver_for(qid, qrec), [w], 0, 1, qid, 'receiver',
+            # A quest whose receiver stands only at an alternate location gets, at its own location, a
+            # receiver the client shows there: one with no visibility prerequisite, or one whose prerequisite
+            # names the quest (Setting Up Camp 3671's Camp Icefury Deadeye Brightland 12959 shows only once
+            # 3673 is done, and would stand there unseen), and none when there is no such receiver.
+            shown = qrec
+            if at_alternate:
+                shown = [c for c in qrec if not creatures[c].get('prerequisiteIdVisibility') or gate_names_quest(c, qid)]
+                if not shown:
+                    continue
+            place_on(w['worldId'], receiver_for(qid, shown), [w], 0, 1, qid, 'receiver',
                      'quest %d receiver location (WorldLocation2 %d): no receiver of the quest within %d m of it'
                      % (qid, w['ID'], MARKER_RANGE), 0)
         return len(out) - before
