@@ -53,7 +53,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
   alias BezgelorDb.Tradeskills, as: Db
   alias BezgelorProtocol.Packets.World.ServerCombatReward
   alias BezgelorWorld.{EconomyEvents, Inventory, SupplySatchel}
-  alias BezgelorWorld.Crafting.LootBags
+  alias BezgelorWorld.Crafting.{LootBags, QuestSalvage}
   alias BezgelorWorld.Harvest.Yields
   alias Bezgelor.Events
 
@@ -184,7 +184,16 @@ defmodule BezgelorWorld.Crafting.Salvage do
              {:ok, packets} <- Inventory.commit(model, emit: false) do
           satchel_packets = SupplySatchel.save(cid, satchel, satchel2)
           packets = packets ++ satchel_packets ++ credit_packets
-          %{model: model, satchel: satchel, satchel2: satchel2, packets: packets, yield: yield, item: item, info: info}
+          %{
+            model: model,
+            satchel: satchel,
+            satchel2: satchel2,
+            packets: packets,
+            yield: yield,
+            credits: credits,
+            item: item,
+            info: info
+          }
         else
           {:error, reason} -> Repo.rollback(reason)
         end
@@ -192,7 +201,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
 
     case result do
       {:ok, done} ->
-        after_commit(character, done)
+        after_commit(character, done, Keyword.get(opts, :request))
         {:ok, done.packets, done.yield}
 
       {:error, reason} ->
@@ -214,7 +223,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
 
     case Inventory.get_item(model, location, index) || Inventory.get_item_by_guid(model, guid) do
       nil -> {:error, :no_item}
-      item -> salvage(character, item.id)
+      item -> salvage(character, item.id, request: "location #{location} slot #{index}, guid #{guid}")
     end
   end
 
@@ -222,7 +231,11 @@ defmodule BezgelorWorld.Crafting.Salvage do
   defp yield_of(character, item, info, rand) do
     case LootBags.contents(item.item_id) do
       nil ->
-        {:ok, roll(info, rand), 0}
+        # A quest's own salvage item gives the items the quest collects (QuestSalvage), not materials
+        case QuestSalvage.contents(item.item_id) do
+          nil -> {:ok, roll(info, rand), 0}
+          items -> {:ok, items, 0}
+        end
 
       bag ->
         if level(character) >= LootBags.required_level(item.item_id),
@@ -294,7 +307,7 @@ defmodule BezgelorWorld.Crafting.Salvage do
     end)
   end
 
-  defp after_commit(%{id: cid} = character, done) do
+  defp after_commit(%{id: cid} = character, done, request) do
     satchel_deltas = for {item_id, _} <- done.yield, material = SupplySatchel.material_id(item_id), diff = Map.get(done.satchel2, material, 0) - Map.get(done.satchel, material, 0), diff > 0, do: {item_id, diff}
     EconomyEvents.items(cid, merge(Inventory.item_deltas(done.model) ++ satchel_deltas), :salvage)
 
@@ -313,10 +326,30 @@ defmodule BezgelorWorld.Crafting.Salvage do
     :telemetry.execute([:bezgelor, :craft, :salvaged], %{count: 1, materials: Enum.sum(Enum.map(done.yield, &elem(&1, 1)))}, %{type_id: done.info.type_id})
 
     Logger.info(
-      "[Salvage] #{character[:name] || cid} salvaged item #{done.item.item_id} into " <>
-        Enum.map_join(done.yield, ", ", fn {item, n} -> "#{n} x #{item}" end),
+      "[Salvage] #{character[:name] || cid} #{what(done)} #{done.item.item_id} into " <>
+        yield_text(done) <> if(request, do: " (#{request})", else: ""),
       character_id: cid
     )
+  end
+
+  # "salvaged item 1463", or "opened loot bag 80875" for a designed loot bag. The rucksacks' chain (80875 to
+  # 80884) is one request per rucksack, and the log is the only record of the requests (2026-11-30: five of
+  # them went through in 75 seconds on vm1, while the player remembered one).
+  defp what(%{item: %{item_id: item_id}}) do
+    case LootBags.contents(item_id) do
+      nil -> "salvaged item"
+      _ -> "opened loot bag"
+    end
+  end
+
+  defp yield_text(done) do
+    items = Enum.map_join(done.yield, ", ", fn {item, n} -> "#{n} x #{item}" end)
+
+    case {items, done.credits} do
+      {items, 0} -> items
+      {"", credits} -> "#{credits} credits"
+      {items, credits} -> "#{items}, #{credits} credits"
+    end
   end
 
   defp merge(deltas) do

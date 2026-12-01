@@ -367,7 +367,7 @@ defmodule BezgelorWorld.Zone.PathHooks do
     with %{} = hub <- PathData.row(:settler_hub, hub_id),
          [item | _] <- Settler.node_items(hub),
          creature when is_integer(creature) <- PathData.resource_node(item) do
-      places = Settler.node_places(hub, depot_positions(state))
+      places = Settler.node_places(hub, depot_positions(state), &BezgelorData.Terrain.height_at(state.zone_id, &1, &2))
 
       Logger.debug(
         "[Path] Settler hub #{hub_id}: #{length(places)} resource nodes of item #{item}"

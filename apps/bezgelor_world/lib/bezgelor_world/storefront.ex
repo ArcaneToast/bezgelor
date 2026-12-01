@@ -323,6 +323,7 @@ defmodule BezgelorWorld.Storefront do
          {:ok, bound} <- bound_character(ctx, request, gift) do
       run_purchase(ctx, request, offer, quantity, currency, unit_price, gift, bound)
     else
+      {:error, {reason, detail}} -> refuse(ctx, request, reason, detail)
       {:error, reason} -> refuse(ctx, request, reason)
     end
   end
@@ -335,7 +336,11 @@ defmodule BezgelorWorld.Storefront do
   end
 
   defp quantity(%{quantity: q}) when q in 1..@max_quantity, do: {:ok, q}
-  defp quantity(_), do: {:error, :generic}
+
+  # The client's purchase body carries a quantity for every offer, but only a stack offer means it: for a
+  # single item (a title) it sends 0 or an unrelated number (76 for Title: Smart Shopper, vm1 2026-11-30,
+  # bez-y95j), and such an offer is bought once.
+  defp quantity(_request), do: {:ok, 1}
 
   # The client may pay in either of an offer's currencies; its price must be the current one
   # (for one item, or the total for the quantity).
@@ -346,10 +351,10 @@ defmodule BezgelorWorld.Storefront do
 
         if sent_matches?(sent, unit, quantity),
           do: {:ok, request.currency_id, unit},
-          else: {:error, :invalid_price}
+          else: {:error, {:invalid_price, "the client sent #{sent} for currency #{request.currency_id}, the price is #{unit} (x#{quantity})"}}
 
       :error ->
-        {:error, :invalid_price}
+        {:error, {:invalid_price, "the offer has no price in currency #{request.currency_id}"}}
     end
   end
 
@@ -376,7 +381,7 @@ defmodule BezgelorWorld.Storefront do
 
       # Entitlements and currency are not giftable; a joke stays with whoever bought it.
       offer.kind in [:entitlement, :currency, :joke] ->
-        {:error, :generic}
+        {:error, {:generic, "a #{offer.kind} offer cannot be a gift (to #{inspect(name)})"}}
 
       true ->
         case Characters.get_character_by_name(name) do
@@ -389,17 +394,46 @@ defmodule BezgelorWorld.Storefront do
     end
   end
 
-  # `ClientStorefrontPurchaseCharacter`: the item is bound to one of the buyer's characters.
+  # `ClientStorefrontPurchaseCharacter`: the item is bound to one of the buyer's characters. The
+  # identity the client names is the character's id, or its unit id in the world (0x2000_0000 +
+  # the character id, `BezgelorCore.EntityId.player/1`); one that is neither of this account's
+  # characters is the character in play when there is one (a buyer cannot bind to anyone else's,
+  # and the purchase is the buyer's own), else it is refused with the id in the log.
   defp bound_character(_ctx, _request, gift) when not is_nil(gift), do: {:ok, nil}
 
   defp bound_character(ctx, %{character_id: character_id}, _gift) when character_id not in [0, nil] do
-    case Characters.get_character(ctx.account_id, character_id) do
-      %{id: id} -> {:ok, id}
-      _ -> {:error, :generic}
+    candidates = Enum.uniq([character_id, unit_id_character(character_id)]) |> Enum.reject(&is_nil/1)
+
+    case Enum.find_value(candidates, fn id ->
+           case Characters.get_character(ctx.account_id, id) do
+             %{id: found} -> found
+             _ -> nil
+           end
+         end) do
+      nil -> bound_in_play(ctx, character_id)
+      id -> {:ok, id}
     end
   end
 
   defp bound_character(_ctx, _request, _gift), do: {:ok, nil}
+
+  defp unit_id_character(id) do
+    if BezgelorCore.EntityId.type(id) == :player, do: id - 0x2000_0000
+  end
+
+  defp bound_in_play(%{character_id: in_play} = ctx, named) when is_integer(in_play) do
+    case Characters.get_character(ctx.account_id, in_play) do
+      %{id: id} ->
+        Logger.info("[Store] the purchase names character #{named}, which is none of account #{ctx.account_id}'s; bound to the character in play, #{id}")
+        {:ok, id}
+
+      _ ->
+        {:error, {:generic, "character #{named} is none of account #{ctx.account_id}'s, and the character in play is not either"}}
+    end
+  end
+
+  defp bound_in_play(ctx, named),
+    do: {:error, {:generic, "character #{named} is none of account #{ctx.account_id}'s, and none is in play"}}
 
   defp run_purchase(ctx, request, offer, quantity, currency, unit_price, gift, bound) do
     mode = Mode.current()
@@ -435,7 +469,7 @@ defmodule BezgelorWorld.Storefront do
 
       {:error, reason} ->
         Logger.error("[Store] purchase of offer #{offer.id} failed: #{inspect(reason)}", account_id: ctx.account_id)
-        refuse(ctx, request, :generic)
+        refuse(ctx, request, :generic, "the purchase failed: #{inspect(reason)}")
     end
   end
 
@@ -539,8 +573,10 @@ defmodule BezgelorWorld.Storefront do
     ineligible_recipient: @err_ineligible_recipient
   }
 
-  defp refuse(ctx, request, reason) do
-    Logger.warning("[Store] purchase of offer #{request.offer_id} refused: #{reason}",
+  defp refuse(ctx, request, reason, detail \\ nil) do
+    Logger.warning(
+      "[Store] purchase of offer #{request.offer_id} refused: #{reason}" <>
+        if(detail, do: " (#{detail}; request #{inspect(Map.take(request, [:currency_id, :price, :category_id, :quantity, :character_id, :gift_name]))})", else: ""),
       account_id: ctx.account_id,
       character_id: ctx[:character_id]
     )

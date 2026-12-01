@@ -1491,8 +1491,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @impl true
-  def handle_cast({:refresh_equipment, guid}, state),
-    do: {:noreply, BezgelorWorld.EquipmentRefresh.refresh(state, guid)}
+  def handle_cast({:refresh_equipment, guid}, state) do
+    state = BezgelorWorld.EquipmentRefresh.refresh(state, guid)
+    {:noreply, push_equipment_stats(state, guid)}
+  end
 
   @impl true
   def handle_cast({:appearance_effect, guid, kind, id}, state),
@@ -1890,6 +1892,7 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:activate_unit, guid, unit_id, :plain, _client_cast_id}, state) do
     log_reach(state, guid, unit_id, :activate)
+    log_unknown_unit(state, guid, unit_id, :plain)
 
     {:noreply,
      state
@@ -1912,6 +1915,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # for the client's answer (ServerSpellStart opens its window, Zone.ClientSideInteractions).
   def handle_cast({:activate_unit, guid, unit_id, :cast, client_cast_id}, state) do
     log_reach(state, guid, unit_id, :activate)
+    log_unknown_unit(state, guid, unit_id, :cast)
 
     if Creatures.busy?(state.zone_creatures, unit_id, guid) do
       # SetBusy (Spell.UnitEffects): another player is using the unit.
@@ -3426,6 +3430,31 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The player's properties (base: class and level; value: with equipment) and
   # health, after the zone has computed them.
+  # Equipment changed: the player's character sheet shows the new properties (every property, as at
+  # world entry and on a level-up: ServerEntityPropertiesUpdate), its maximum health follows
+  # BaseHealth, and the health it has now stays within it (NexusForever Inventory.ApplyProperties).
+  defp push_equipment_stats(state, guid) do
+    with %{properties: properties, character: character, connection: connection} = info <-
+           Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      max_health = player_max_health(properties, entity)
+      health = if entity.health == 0, do: 0, else: min(entity.health || max_health, max_health)
+      entity = %{entity | max_health: max_health, health: health}
+
+      send_player_stats(entity, character, properties, connection)
+
+      send_packet_to_players(
+        state,
+        %ServerEntityHealthUpdate{unit_id: guid, health: health},
+        guid
+      )
+
+      %{state | entities: Map.put(state.entities, guid, entity), player_info: Map.put(state.player_info, guid, info)}
+    else
+      _ -> state
+    end
+  end
+
   defp send_player_stats(entity, character, properties, connection, entering? \\ false) do
     base = PlayerProperties.base(Map.get(character, :class), entity.level || 1)
 
@@ -3601,13 +3630,14 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The units this player's client is not sent (`hidden_units/2`): kept out by a visibility gate,
-  # or used up or held back by the zone.
+  # used up or held back by the zone, or taken out of their view by a script (`{:hide_from, ...}`:
+  # the landed transport of Levian Bay until the arrival cinematic ends). The zone-entry sync reads
+  # this set, so a unit a script hid as the player entered is not sent with the rest.
   defp unseen_units(info),
     do:
-      MapSet.union(
-        Map.get(info, :gated_units) || MapSet.new(),
-        Map.get(info, :hidden_units) || MapSet.new()
-      )
+      [:gated_units, :hidden_units, :script_hidden]
+      |> Enum.map(&(Map.get(info, &1) || MapSet.new()))
+      |> Enum.reduce(&MapSet.union/2)
 
   # Run a Caster function for a creature (given its caster and spell unit) and
   # perform the actions: packets to the zone's players, scheduled execution and
@@ -5303,6 +5333,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # yes is the same spell succeeding), or the unit has no activate spell. Lore, quests, paths,
   # activities, scripts.
   defp unit_activated(state, guid, unit_id) do
+    log_activation(state, guid, unit_id)
     state = LoreHooks.activated(state, guid, unit_id, :cast)
 
     activated = fn credit ->
@@ -6115,6 +6146,19 @@ defmodule BezgelorWorld.Zone.Instance do
   # The Creature2 id of a creature unit the player can see, or nil.
   # Log-only (bez-8ta3, `Zone.ReachLog`): a use from farther than the client would offer it is
   # written as a [Reach] warning; nothing is refused and the state is not touched.
+  # A unit the client pressed that is not in this zone (a client-side prop, a unit that
+  # despawned, another instance's guid): nothing can credit it, so the press would otherwise
+  # vanish without a trace (the Pilfering Pearls clams, 2026-11-30).
+  defp log_unknown_unit(state, guid, unit_id, mode) do
+    if Creatures.get(state.zone_creatures, unit_id, now()) == nil do
+      Logger.info("[Activate] #{guid} pressed unit #{unit_id} (#{mode}), which is not in zone #{inspect(state.zone_id)}: ignored")
+    end
+
+    :ok
+  rescue
+    _ -> :ok
+  end
+
   defp log_reach(state, guid, unit_id, kind) do
     with %Entity{position: player_at} when not is_nil(player_at) <- Map.get(state.entities, guid),
          %{entity: %{position: unit_at} = unit} when not is_nil(unit_at) <-
@@ -6131,6 +6175,17 @@ defmodule BezgelorWorld.Zone.Instance do
     :ok
   rescue
     _ -> :ok
+  end
+
+  # One line per activation that reaches the zone: which unit (and creature) a player used. A unit
+  # nothing is wired to (the Barrier Control Panel of Camp Icefury, 12653, whose fence door has no
+  # spawn) is otherwise silent, and the tester's click is all there is to go on.
+  defp log_activation(state, guid, unit_id) do
+    creature_id = state.zone_creatures |> Creatures.get(unit_id, now()) |> creature_id_of()
+
+    Logger.info(
+      "[Activate] player #{guid} used unit #{unit_id} (creature #{creature_id || "unknown"})"
+    )
   end
 
   defp visible_creature_id(state, entity, unit_id) do

@@ -40,15 +40,46 @@
    "used_unit": 39962
   },
   {
+   "objective": 5201,
+   "quest": 3963,
+   "label": "More Important Than Revenge: 'Activate the Ship Controls inside one of the Dominion ships in Camp Icefury' (Ship Controls 27196, 'Depart Northern Wilds')",
+   "to": {
+    "world_location": 12354
+   },
+   "provenance": "derived",
+   "derived": "the quest's own completion text, 'Report to Deadeye Brightland (16622) at Tremor Ridge in Algoroc', links WorldLocation2 12354 (Tremor Ridge, world 51 zone 23), 0.2 m from Brightland's captured spawn; the controls' activate spell is 'Depart Northern Wilds - Yes/No CSI' (Spell4 32386) and has an Activate effect only, so nothing in the client data moves the player: without this entry the step completes and the player stays in the Northern Wilds (production reports 47, 53, 58, 59, 85, 89, 141, bez-ujtb).",
+   "used_unit": 27196
+  },
+  {
    "creature": 32269,
    "quest": 6844,
    "objective": 12559,
    "label": "The Path to Celestion: the Portal to Celestion in Everstar Grove (its activation, Spell4 33983, is Activate only)",
    "to": {
-    "world_location": 23560
+    "world_id": 51,
+    "zone_id": 1558,
+    "position": [
+     883.349,
+     -908.834,
+     -3116.26
+    ],
+    "yaw": -177.2
    },
-   "provenance": "derived",
-   "derived": "the quest's receiver location (WorldLocation2IdReceiver 23560, Glenview's Bulwark, zone 1569), inside Greenbough Glen (1558), the zone objective 12559 asks the player to enter, so arriving credits it. Production report 16, bez-pcj2."
+   "provenance": "guess",
+   "basis": "owner-placed: the position where the owner stood on vm1 at the intended landing spot, read from his character row after logout (2026-11-30); a recollection of retail, not a capture",
+   "note": "replaces WorldLocation2 23560 (Glenview's Bulwark, zone 1569), 158 m away in another zone",
+   "derived": "the owner stood at the intended landing spot in Greenbough Glen (zone 1558) on vm1 on 2026-11-30 and logged out; the position and yaw were read from his character row (Zhenya Kholirin, id 33). It replaces the quest's receiver WorldLocation 23560 (Glenview's Bulwark, zone 1569), 158 m away in another zone. The owner's recollection of retail, not a retail capture."
+  },
+  {
+   "objective": 8197,
+   "quest": 5515,
+   "label": "Secrets of the Falkrin: 'Use the whirlwind to get to Mother Falkrin's nest in Bloodtalon Perch' (Teleport Whirlwind 25652 at Bloodtalon Tower)",
+   "to": {
+    "world_location": 19137
+   },
+   "provenance": "guess",
+   "derived": "the step's own words say the whirlwind carries the player to the nest, and the next objective (8198, 'Kill Mother Falkrin inside Her Nest') has its map marker at WorldLocation2 19137 (world 22, zone 1703, 100 m above and 216 m from the tower marker 17720 of the step): the destination is that marker, where Mother Falkrin (24007) stands. The whirlwind unit has no activate spell, so the step is done by reaching the tower. Production report 199 ('the air cannon that should send me there does not work'); an unpublished recollection of retail would improve the landing spot.",
+   "basis": "the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it"
   },
   {
    "objective": 11518,
@@ -86,6 +117,17 @@
    "provenance": "derived",
    "rule": "next_enter_zone",
    "derived": "the quest's next objective 13950 'Return to Darkwhisper Enclave' (EnterZone 304) has the map marker WorldLocation2 26686 (world 51, zone 304); the step leads there, and arriving credits it."
+  },
+  {
+   "objective": 8476,
+   "quest": 5684,
+   "label": "Spatial Anomaly: 'Follow the Spatial Anomaly and Try to Catch It' (the discovery spot at the foot of the plateau, then Researcher Zum atop it)",
+   "to": {
+    "world_location": 18214
+   },
+   "provenance": "guess",
+   "derived": "the step's own marker, WorldLocation2 18214 (-7690.9, -863.6, -596.6), 4 m from Researcher Zum on the plateau 75 m above the ground. Retail lifted the player with the quest's gravity buffs (Spell4 51694 'Gravitational Prevailing Upturn - Crimson Isle - Q5684' and 31091 'Gravitational Damping'), which nothing in the client data casts; the server has no fall damage, so the player can walk or jump back down. Production reports 26, 114, 126, bez-012g.",
+   "basis": "the step's own marker, WorldLocation2 18214 (-7690.9, -863.6, -596.6), 4 m from Researcher Zum on the plateau 75 m above the ground. Retail lifted the player with the quest's gravity buffs (Spell4 51694 'Gravitational Prevailing Upturn - Crimson Isle - Q5684' and 31091 'Gravitational Damping'), which nothing in the client data casts; the server has no fall damage, so the player can walk or jump back down. Production reports 26, 114, 126, bez-012g."
   }
  ],
  "skipped": [
@@ -115,6 +157,11 @@
   {
    "objective": 8366,
    "quest": 5594,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 5201,
+   "quest": 3963,
    "by": "objective_teleports"
   },
   {

@@ -48,6 +48,12 @@
     "spawns"
    ]
   },
+  "designed_scenery.json": {
+   "area": "Open world and spawns: Quest spawns",
+   "sections": [
+    "spawns"
+   ]
+  },
   "designed_quest_areas.json": {
    "area": "Quests: Area objectives",
    "sections": [

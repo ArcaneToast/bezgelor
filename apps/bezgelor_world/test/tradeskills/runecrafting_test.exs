@@ -272,7 +272,9 @@ defmodule BezgelorWorld.RunecraftingTest do
 
       assert add.glyphs == [@fire_crit, @water, 0]
       # three bits per slot from bit 7: Fire 4, Water 2, Fusion 7
-      assert add.random_glyph_data == Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13)
+      # and the slot bought beyond the gear's 2 default ones in bits 3-5
+      assert add.random_glyph_data ==
+               Bitwise.bsl(4, 7) + Bitwise.bsl(2, 10) + Bitwise.bsl(7, 13) + Bitwise.bsl(1, 3)
     end
 
     test "refusals change nothing", %{c: c, cid: cid} do
@@ -436,7 +438,11 @@ defmodule BezgelorWorld.RunecraftingTest do
       # the item message now carries both slots, so the client's slot count matches
       item = stored(cid, @rundown)
       f = NetworkItem.rune_fields(%{id: item.id, item_id: @rundown, runes: item.runes})
-      assert f == %{random_glyph_data: Bitwise.bsl(6, 7) + Bitwise.bsl(type, 10), glyphs: [0, 0]}
+      # the bought slot is counted in bits 3-5 (bez-x8q7): the client's count is base + these
+      assert f == %{
+               random_glyph_data: Bitwise.bsl(6, 7) + Bitwise.bsl(type, 10) + Bitwise.bsl(1, 3),
+               glyphs: [0, 0]
+             }
 
       # at 2 the limit is reached; nothing changes and nothing is charged
       before = credits(cid)

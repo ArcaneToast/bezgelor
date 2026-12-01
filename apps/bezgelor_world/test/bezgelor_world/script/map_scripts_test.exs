@@ -128,9 +128,15 @@ defmodule BezgelorWorld.Script.MapScriptsTest do
     await_packet(:server_cinematic_complete)
     refute_received {:connection_message, {:unhide_creature, ^ship}}
 
+    # The zone-entry view reads `hidden_units/2`: a player entering the zone is not sent the ship
+    # with the rest of the creatures in range (vm1, 2026-11-30: a new Dominion character saw the
+    # landed transport already standing there, because that set left out a script's hides).
+    assert MapSet.member?(Instance.hidden_units(zone, guid), ship)
+
     # The client reports the cinematic ended: the ship is back for this player.
     Instance.cinematic_state(zone, guid, 3)
     assert_receive {:connection_message, {:unhide_creature, ^ship}}, 3_000
+    refute MapSet.member?(Instance.hidden_units(zone, guid), ship)
   end
 
   test "Levian Bay: a player who already has Lighting the Way sees the landed transport at once" do

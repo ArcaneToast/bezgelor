@@ -32,6 +32,22 @@
    ],
    "label": "ship controls - q3963 northern wilds (quest 3963 More Important Than Revenge, objective 5201 'Activate the ship controls inside one of the Dominion ships', Camp Icefury)",
    "basis": "designed: the capture stands these controls 6 m above the ground, inside a Dominion ship (the Icestalker Cruisers 20990/20991) the capture never saw; the activation reach is 5 m, so no player could use them (production report 22, bez-ujtb). Lowered onto the ground at the height the reporting player stood (-700.2, 1.6 m away), which the client terrain agrees with (-700.25), same x and z. The other ship's controls (4518.0, -694.9, -5164.1) are left: no independent evidence of the ground there, and the objective needs only one ship."
+  },
+  {
+   "world_id": 426,
+   "creature_id": 27196,
+   "from": [
+    4518.046,
+    -694.8517,
+    -5164.074
+   ],
+   "to": [
+    4518.046,
+    -701.125,
+    -5164.074
+   ],
+   "label": "ship controls - q3963 northern wilds, the second ship (quest 3963 More Important Than Revenge, objective 5201 'Activate the ship controls inside one of the Dominion ships', Camp Icefury)",
+   "basis": "designed: like the first ship's controls, the capture stands these 6.3 m above the ground inside a Dominion ship (an Icestalker Cruiser) the capture never saw, beyond the 5 m activation reach. On 2026-11-30 the owner stood at Camp Icefury on vm1 with the first controls already lowered and found a control panel floating a few metres above his head, not clickable (retest sheet item 5d), which can only be this one. Lowered onto the ground at the client terrain's height under it (-701.125), same x and z."
   }
  ]
 }

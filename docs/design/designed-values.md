@@ -2871,6 +2871,31 @@ and why.
   6880 and 6881 at 329 and 344 m) or on the other continent (9153's receiver in Algoroc, its
   hand-in in Northern Wilds). Basis: the quest's own receiver location (derived).
   Status: designed.
+- **A receiver the client shows only for this hand-in stands at the receiver location** (2026-11-30, production
+  reports 45, 94, 104 and 111, "Waking Elderoot" 6302): the in-view rule above is satisfied by any receiver within
+  200 m, but Elderoot (36247) stands 33 m from the quest's marker, which is the espernetic interface itself, and the
+  receiver of this hand-in, the Mini Holo Elderoot (72021, visibility prerequisite 38934: 6302 achieved or completed
+  and 8784 not yet), had no spawn. When a quest's receiver has a visibility prerequisite that names the quest
+  (directly or through the prerequisites it combines) and none of those gated receivers stands within **10 m** of the
+  receiver location, one is placed there. Six quests gain one: 6302 (72021), 4696 (17053), 5204 (19262), 5610
+  (46873), 10611 (75901), 10613 (75902). The gate hides each until the quest's state shows it
+  (`Zone.VisibilityGates`). Where: `tools/designed_spawns/generate.py` (`gate_names_quest`, `GATED_RANGE`),
+  `test/bezgelor_world/zone/elderoot_hand_in_test.exs`. Status: derived (the client's own prerequisite), placement
+  at the marker designed.
+- **A receiver more than 50 m from its receiver location gets a second spawn there** (2026-11-30, production report 158,
+  "Blood for Blood" 3170, "Kezzia gone"): the in-view rule above (200 m) left Huntress Kezzia (9611) in the village
+  110 m from the map's "1", so a player standing on the marker found nobody. The distance a receiver may stand from
+  the marker is now **50 m** (`MARKER_RANGE`); beyond it the receiver the location is for gets a second spawn at the
+  marker. Six quests gain one: 3170 (9611), 5621 (7030), 6605 (30343), 6609 (31164), 6878 (32509, Calidor) and 4899
+  (18409). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
+  `tools/designed_spawns/generate.py` (`MARKER_RANGE`), `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
+  Status: designed.
+- **A kill target with no marker stands at the holder the quest has the player open** (2026-11-30, production report
+  167, "Maintaining One's Honor" 3166): the player frees Firewalker Jarrok (9799) from Mercenary Prison Cage 9885
+  (a type 12 objective whose `data` is the cage) and then slays him; he has no capture and his objective has no map
+  marker, so there was nothing to fight. He is placed at the cage's spawn (the tool's `freed_from_markers`). One quest
+  uses the rule. Where: `tools/designed_spawns/generate.py`, `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
+  Status: designed (guess: no table says where he comes out).
 - **An activation objective is topped up to its `count` on its own markers**
   (2026-10-17, the coverage audit's `target_too_few_spawns`): a used unit
   counts once until it respawns, so to have `count` distinct units alive the
@@ -3015,12 +3040,34 @@ and why.
   Important Than Revenge" (quest 3963, objective 5201, Northern Wilds 426) the two ship controls (Creature2 27196)
   were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
   saw. One of them now stands on the ground at the height the reporting player stood, 1.6 m away (y -700.2; the
-  client terrain says -700.25). The other is left where it was: nothing but the terrain says where the ground is
-  there, and the objective needs only one ship. The ships, and the fence door that should lower (16799), are still
-  missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
+  client terrain says -700.25). The other stood 6.3 m up at (4518.0, -694.9, -5164.1) and was left at first (nothing
+  but the terrain said where the ground is there); on 2026-11-30 the owner found a control panel floating a few
+  metres above his head and not clickable on vm1 (retest item 5d), which can only be this one, so it now stands at
+  the terrain's height under it (y -701.125). The ships, and the fence door that should lower (16799, no captured
+  spawn), are still missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
   not the unit's own position) agree within 1.5 m; a unit less than 4.5 m above the ground stays, since the
   client's 5 m reach still gets to it. Status: designed (a guess at where the ship put them).
+- **Camp Icefury's two Dominion ships stand in the camp** (2026-11-30, production reports 47, 53, 58, 59, 85, 89, 141,
+  bez-ujtb). The objective says "Activate the ship controls inside one of the Dominion ships"; the client's tables
+  name the ships (Creature2 20990 and 20991, "[PH] Icestalker Cruiser - Flavor - Q3963", models
+  `PRP_Ship_Imperium_Transport_000/001`, display infos 24401/24402) but the captures never saw them and the area's map
+  props have none, so they were server units. Each now stands on the ground 13 m east of one of the two ship controls,
+  with the control's yaw (cruiser 1 at 4531.0, -701.1, -5164.1; cruiser 2 at 4544.0, -700.3, -5196.1). Basis: nothing
+  states where the hull stood or how far the deck was from the ground, only that the controls were 6 m above the
+  ground "inside" a ship. East (away from the fence, which runs along x 4488-4500) and 13 m are guesses, chosen so
+  the hull stands beside the controls rather than over them.
+  The ships stay when the controls are used; the player is carried off by the step's teleport (below), so nobody who
+  uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
+  generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
+  confirm in a client (position, facing and whether the hull hides the controls).
+- **The Camp Icefury ship controls take the player to Tremor Ridge** (2026-11-30, bez-ujtb). The controls' activate
+  spell (32386, "Depart Northern Wilds - Yes/No CSI") has an Activate effect only, as the Celestion portal's, so using
+  them completed 3963 and left the player in the Northern Wilds: no step teleport covered objective 5201 ("This also
+  stops you leaving the Northern Wilds", report 89). The step now moves the player to WorldLocation2 12354 (Tremor
+  Ridge, Algoroc, world 51 zone 23), the place named in the quest's own text, 0.2 m from the quest's receiver, Deadeye
+  Brightland (16622). Where: `objective_teleports.json` (objective 5201). Status: derived (the destination), guess (that
+  the player lands on the receiver).
 
 ## The Dust Stalker (quest 4516, "Boss Xagg's Due")
 
@@ -3516,6 +3563,13 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   a door's two ends are each the other's destination, so a player who arrives on the pad must not be sent
   back. Walking off by radius + margin arms it. Where: `Teleporters` `@default_rearm_margin`; config
   `:teleporter_rearm_margin`. Status: designed.
+- **A door whose map marker is more than 6 units from its trigger has a second trigger on the marker** (2026-11-30,
+  production report 136, Exo-Lab 78): the outside end of a quest-direction door is the invisible unit within 30 units
+  of the quest's marker, and the unit can stand across the pad from the marker (Exo-Lab 78 14 units, Exo-Lab 79 17,
+  A37's Security Station 26 and Information Station 20, A37's way out 29; the player in report 136 stood 1.3 units
+  from the marker and nothing happened). The quest and the map send the player to the marker, so the marker is a
+  trigger too (id `<door>@marker`, same destination, same arming rule); the pairs themselves are unchanged. Where:
+  `Teleporters.marker_triggers/0`, `test/teleporters_test.exs`. Status: designed.
 - **Arrival on top of the destination pad**, facing as its marker or unit (WorldLocation2 facing, or the captured
   unit's rotation). A captured pad unit stands at the foot of its pad: where an end's map marker stands on its pad
   (within 2 units sideways: 10 ends, the Exo-Lab A37 hall, the Elder Vault's three pads, the Arboretum, Sim Core
@@ -3574,10 +3628,26 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   zone 2599), "Lost in the Fog" 5865 / 9255 to the surface pad at Star-Comm Station (QuestDirection 12's outside
   entry, WorldLocation2 19317), "Last Resistance" 5594 / 8366 to Deradune (the client's "Teleport to Deradune from
   Skymap", Spell4 39106, WorldLocation2 20092), and the Portal to Celestion (Creature2 32269, quest 6844) to the
-  quest's receiver location 23560 in Greenbough Glen. The move is immediate, with no departure effect. Where:
+  spot in Greenbough Glen (world 51, zone 1558, 883.349 -908.834 -3116.26, yaw -3.0928) where the owner stood on
+  vm1 and logged out, read from his character row (the quest's receiver location 23560, Glenview's Bulwark, zone
+  1569, lay 158 m away in another zone; the owner's recollection of retail, not a capture). The move is immediate, with no departure effect. Where:
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
+- **Objective teleports: the whirlwind of Secrets of the Falkrin (5515)** (2026-11-30, production report 199): "Use the
+  whirlwind to get to Mother Falkrin's nest" (8197) is credited at the tower marker (the whirlwind unit 25652 stands
+  there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
+  19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
+  Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **Objective teleports: Spatial Anomaly (5684), a lift to the plateau** (2026-11-30, production reports 26, 114,
+  126, bez-012g): the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside
+  Researcher Zum 75 m above the ground; no ramp, creature or anomaly in the client data leads there (the quest's own
+  buffs, Spell4 51694 "Gravitational Prevailing Upturn - Crimson Isle" and 31091 "Gravitational Damping", have no
+  caster in the data). Designed: standing within 15 m of WorldLocation2 24644 (the Tier 1 discovery spot at the foot of
+  the plateau, where the reporters stood) also completes the step (`designed_quest_areas.json`, `"also": true`), and
+  an objective teleport then puts the player on the plateau marker (18214), 4 m from Zum, so the hand-in works; the
+  server has no fall damage, so the way down is free. Provenance guess (retail's lift is not in the data). Where:
+  `designed_quest_areas.json`, `objective_teleports.json`, `Quest.DesignedAreas`, `Quest.Info`. Status: designed.
 - **Objective teleports, generated (2026-11-30, bez-8ta3).** `tools/objective_teleports/generate.py` reads every
   teleporter step (an objective whose text, creature links spelled out, says to use, take, enter, ride, launch, go
   through or activate a teleporter, transporter, portal, teleport pad or transport ship) and keeps the hand-written
@@ -4805,6 +4875,7 @@ it is designed.
 - `An event nobody is in ends quietly after 3 minutes (units despawned)` — open-world events must not run forever; NF finishes an event when its last member leaves — definition `idle_reset_ms` — designed (NF deviation)
 - `Timer events: Marauders every 20-30 min (first after 10), Crushing Waves every 30-40 min (first after 15), only with players in the world` — no client data on schedules — definitions 147, 437 — designed
 - `Spawned event units for events without spawn data: Megatech Contractors x5 and Mercs x8 (142), Redmoon Marauders x8 (147), Bloodfire Arena waves of Stonetusks (100), the Tidal Lord (437), Demonroot Stumpkins x15 and Rockgnasher Canimids x10 (49)` — creatures named by the objective texts, placed in a circle around the anchor — definitions — guess
+- `The Last Resistance (142): the Contractors stand on a 8 m ring and the Mercs on a 12 m ring, both centred 7.4 m east and 4.8 m south of the event anchor; the Warbot is spawned at its captured spot when its step starts if none of its unit stands (spec `if_missing`)` — the first rings (18 m, 24 m round the anchor) put units under the raised deck 25-36 m south-west of the anchor (captured creatures 38727 and 24482 at y -933), out of a player's reach, and the captured Warbot is killed by anyone fighting the first two steps, which left the last one unwinnable; the objectives' failure timers (90 s, 120 s, 120 s) are the client table's — definition 142 `objective_spawns`, `PublicEvent.then_activate/3` — guess (placement; tested only against captured creature positions, not in a client)
 - `A Rockgnasher Canimid kill counts 5 towards Pikefall's 60 (50 drills or kills)` — the drills aren't built — definition 49 `credit` — guess
 - `Pikefall Expedition's (49) area is a 75 m circle round the kill objectives' WorldLocation2 16309 (radius 72.5), 126 m south of the event's own WorldLocation2 15672, where "Loftite" Pike stands; the spawned Stumpkins and Canimids keep their places and the Stalagmight (47 m from the centre) stays inside` — with the event's location as anchor and a 150 m radius every player at Pike was a member while the event ran, and "Mining Opportunity" (5284, Prerequisite 7127: PublicEvent 49 NotEqual) was refused to everyone (Pike stood 12.6 m from the anchor). No retail source we have says how a player joined Pikefall (the client tables give no area, NexusForever runs no open-world events, the archived pages and patch notes are silent), so this is a Bezgelor choice. A capture, recording or guide showing where players joined the event, or that taking 5284 started it, would replace it — definition 49 `anchor`, `radius`, `spawns` — guess
 - `A quest refused to members of an event (Prerequisite type 117, NotEqual) has its giver outside that event's area, beyond the leave distance (1.25 x the radius); one that needs the event (Equal) has its giver inside the join radius` — otherwise a player at the giver can never take the quest while the event runs (5284 above); checked for every quest and every area event the server defines — `public_event/event_prerequisite_givers_test.exs`, `Zone.PublicEvents.area/1` — designed
@@ -9309,6 +9380,13 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   error naming the setting. `BEZGELOR_ALLOW_GM_FOR_ALL=1` allows it for a private test server and logs a warning
   at every boot; dev logs one warning, so a server started with the dev config by mistake shows it. Where:
   `BezgelorWorld.GmGuard`, called from `BezgelorWorld.Application`. Status: designed.
+
+- **The combat step's final group is topped up while the step is open.** The three Virtual Legionnaires
+  (Exile, objective 21290) or Virtual Elite Exiles (Dominion, 21317) are spawned once on entering the
+  instance; one that dies before the step counts used to stay dead, leaving the quest at 2/3 (player
+  reports 92, 125, 146). The tutorial script now spawns the missing ones again at the group's spawn
+  points once they have been missing 3 s while the combat quest is accepted and the kill is not done.
+  Where: `Tutorial.refill/4`, `Scripts.TutorialMap.update/2`. Status: designed.
 
 ## Holotable
 

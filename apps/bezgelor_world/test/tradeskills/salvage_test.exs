@@ -193,6 +193,37 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert BezgelorDb.Inventory.get_currency(cid, :gold) == gold + 25 * 9 + 25 * 50 * 50
     end
 
+    # The log is the only record of how many requests opened how many rucksacks (vm1, 2026-11-30: five of
+    # the chain in 75 seconds, which the player remembered as one).
+    test "a loot bag open is logged with its credits and where the request pointed", %{c: c, cid: cid} do
+      previous = Logger.level()
+      Logger.configure(level: :info)
+      on_exit(fn -> Logger.configure(level: previous) end)
+
+      c3 = Map.put(c, :level, 3)
+      give(cid, 80_875)
+      item = cid |> Inventory.load() |> Inventory.items() |> Enum.find(&(&1.item_id == 80_875))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, _, _} = Salvage.use_item(c3, %{location: item.location, bag_index: item.index, item_guid: 0})
+        end)
+
+      assert log =~ "opened loot bag 80875 into 1 x 80876, 1 x 49854, 1 x 49979, 225 credits"
+      assert log =~ "(location #{item.location} slot #{item.index}, guid 0)"
+
+      # An ordinary item is salvaged, with no credits to say.
+      give(cid, @sword)
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {:ok, _, _} = Salvage.salvage(c3, guid(cid, @sword))
+        end)
+
+      assert log =~ "salvaged item #{@sword} into "
+      refute log =~ "credits"
+    end
+
     test "a rucksack above the character's level stays shut", %{c: c, cid: cid} do
       give(cid, 80_876)
       assert {:error, :level_too_low} = Salvage.salvage(Map.put(c, :level, 4), guid(cid, 80_876))
@@ -214,6 +245,23 @@ defmodule BezgelorWorld.Crafting.SalvageTest do
       assert count(cid, @sword) == 0
 
       assert {:error, :no_item} = Salvage.use_item(c3, %{location: 1, bag_index: 999, item_guid: 0})
+    end
+
+    test "a quest's salvage item gives the items the quest collects (9048: Unusable Crafting Prototype)", %{c: c, cid: cid} do
+      # Reports 129 and 149: the ordinary roll gave ore, so quests 9035/9044/9048/9049 never progressed
+      assert BezgelorWorld.Crafting.QuestSalvage.contents(32_895) == [{32_896, 1}, {32_897, 1}]
+      give(cid, 32_895)
+      assert {:ok, _packets, yield} = Salvage.salvage(c, guid(cid, 32_895))
+      assert yield == [{32_896, 1}, {32_897, 1}]
+      assert count(cid, 32_895) == 0
+      assert total(cid, 32_896) == 1
+      assert total(cid, 32_897) == 1
+    end
+
+    test "only an exception item that a quest pushes is a quest salvage" do
+      all = BezgelorWorld.Crafting.QuestSalvage.all()
+      assert Map.keys(all) == [32_895]
+      assert BezgelorWorld.Crafting.QuestSalvage.contents(@sword) == nil
     end
 
     test "conservation: the items that leave and arrive are exactly the item and the rolled yield", %{c: c, cid: cid} do
