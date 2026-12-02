@@ -9,12 +9,12 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### ✨ New Features
 
-- The /roll chat command works: /roll gives a number from 1 to 100, /roll 6 from 1 to 6 and /roll 5 10 from 5 to 10, and you and everyone in your group see the result, wherever they are.
+- The /roll chat command works: /roll gives a number from 1 to 100, /roll 6 from 1 to 6 and /roll 5 10 from 5 to 10, and you and everyone in your group see the result, wherever they are. (Community contribution)
 
 ### ⬆️ Improvements
 
-- Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it.
-- Which runes fit which slots, and which plant a farming node gives, no longer depend on the language of the server's game text. Nothing changes on a server that uses English text.
+- Threat meter add-ons now receive the threat list of the creature you target. The game's own interface does not show it. (Community contribution)
+- Which runes fit which slots, and which plant a farming node gives, no longer depend on the language of the server's game text. Nothing changes on a server that uses English text. (Community contribution)
 
 ### 🔧 Fixes
 
@@ -36,7 +36,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)
 - Stalkers: the game now knows when you are in stealth, so Analyze Weakness can be cast from stealth. (Reported by players)
 - Espers and Engineers: clicking the basic attack quickly no longer makes it attack faster than its normal pace. (Reported by players)
-- Sending money by mail without an item attached works again. Stand at a mailbox, as before.
+- Sending money by mail without an item attached works again. Stand at a mailbox, as before. (Reported by players)
 - Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
 
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
