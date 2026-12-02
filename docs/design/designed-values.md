@@ -59,12 +59,18 @@ Within each area the most gameplay-relevant entries come first.
   DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row carries it as its
   EffectInfo DelayTime (the client shows such a result after DelayTime plus its own part,
   docs/research/2026-10-22-hit-timing.md), and a proxy and ServerSpellFinish wait for it too.
-  Creatures are unchanged. Side effects, by at most the effect delay (about 0.27 s): the
-  cast's auras and crowd control apply at the Go, the cooldown starts then, and a player's
-  telegraph targets are taken then. Basis: checked in game on a level 3 Warrior (the trail and
-  the sound play with the swing). Where: `spell/caster.ex` `start/6`, `early_go?/1`,
-  `go_timing/3`, `target_infos/4`; `config :bezgelor_world, player_go_waits_for_effect_delay: true`
-  restores the old timing. Status: designed.
+  Creatures are unchanged. Side effects, by at most the effect delay of a pressed ability
+  (Kick 166 ms to Smackdown 433 ms): the cast's auras and crowd control apply at the Go, the
+  cooldown starts then, and a player's telegraph targets are taken then. Only a player's own
+  press goes early: a spell set off for the player (a proxy, a periodic proxy, a proc, a
+  designed link: `user_initiated: false`) has no swing of its own, and its delay is when it is
+  due (Core Decay 3 s, the Series C heals 5 s, Insight's suit power removal 5 s, Remove
+  Offense Stance 300 ms); in 1.1.1 every row of such a spell but its hits, heals and proxies
+  landed the whole delay early, so it waits for its delay as before. Basis: checked in game on
+  a level 3 Warrior (the trail and the sound play with the swing). Where: `spell/caster.ex`
+  `start/6`, `early_go?/2`, `go_timing/3`, `target_infos/4`;
+  `config :bezgelor_world, player_go_waits_for_effect_delay: true` makes a press wait too, as
+  before 1.1.1. Status: designed.
 - **A missile's hit lands when the missile arrives**: a Damage, Heal,
   DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row
   with Spell4Effects flags 0x1, of a spell with a first client missile, takes
