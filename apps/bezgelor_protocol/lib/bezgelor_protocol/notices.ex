@@ -27,9 +27,12 @@ defmodule BezgelorProtocol.Notices do
   # At most this many notices in game per login, so a long list never floods the chat.
   @in_world_limit 5
 
-  # The strings of a realm message are indexed by the client's language (English 0, French 2).
-  # Notices are not translated, so every language gets the title.
-  @client_languages 3
+  # The strings of a realm message are indexed by the client's language: its Language table ID
+  # minus one (DB/Language.tbl: en-US 0, de-DE 1, fr-FR 2, zh-CN 4; ID 4 is unused). The client
+  # reads that index with no bounds check, so every row up to the highest ID needs a string.
+  # Notices are not translated, so every language gets the title (an empty string would also
+  # fall back to the first, but a copy does not depend on that).
+  @client_languages 5
 
   def character_select_limit, do: @character_select_limit
   def in_world_limit, do: @in_world_limit

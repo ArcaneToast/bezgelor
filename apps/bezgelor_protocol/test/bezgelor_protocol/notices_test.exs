@@ -21,7 +21,8 @@ defmodule BezgelorProtocol.NoticesTest do
 
   test "character select: each title is sent once per client language (the client indexes by language)" do
     packet = Notices.realm_messages([n(1), n(2)])
-    assert Enum.map(packet.messages, & &1.messages) == [["T1", "T1", "T1"], ["T2", "T2", "T2"]]
+    # One string for every Language.tbl row up to zh-CN (index 4).
+    assert Enum.map(packet.messages, & &1.messages) == [List.duplicate("T1", 5), List.duplicate("T2", 5)]
 
     assert {:ok, writer} = ServerRealmMessages.write(packet, PacketWriter.new())
     reader = PacketReader.new(PacketWriter.to_binary(writer))
@@ -29,9 +30,9 @@ defmodule BezgelorProtocol.NoticesTest do
 
     Enum.reduce([{0, "T1"}, {1, "T2"}], reader, fn {index, title}, reader ->
       assert {:ok, ^index, reader} = PacketReader.read_bits(reader, 32)
-      assert {:ok, 3, reader} = PacketReader.read_bits(reader, 8)
+      assert {:ok, 5, reader} = PacketReader.read_bits(reader, 8)
 
-      Enum.reduce(1..3, reader, fn _, reader ->
+      Enum.reduce(1..5, reader, fn _, reader ->
         assert {:ok, ^title, reader} = PacketReader.read_wide_string(reader)
         reader
       end)
