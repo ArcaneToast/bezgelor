@@ -146,6 +146,7 @@ defmodule BezgelorWorld.Spell.Caster do
     EffectCoverage,
     FieldUnit,
     HitTiming,
+    Missile,
     Prerequisite,
     Summons,
     SupportEffects,
@@ -1254,7 +1255,8 @@ defmodule BezgelorWorld.Spell.Caster do
           taxi_node: Map.get(cast, :taxi_node),
           phase: step.phase,
           emm: emm,
-          root_spell4_id: root_spell4_id(cast, spell4)
+          root_spell4_id: root_spell4_id(cast, spell4),
+          go_shift: Map.get(cast, :go_shift, 0)
         }
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
@@ -1328,7 +1330,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # user-initiated, parented to this spell).
         {caster, proxy_actions, children} =
           Enum.reduce(proxies ++ designed, {caster, [], 0}, fn proxied, {caster, acc, children} ->
-            delay = Map.get(proxied, :proxy_delay_ms, 0)
+            # A player's early Go (`go_shift`): the proxy still goes off when it did.
+            delay = Map.get(proxied, :proxy_delay_ms, 0) + Map.get(cast, :go_shift, 0)
 
             request =
               proxied
@@ -1357,7 +1360,7 @@ defmodule BezgelorWorld.Spell.Caster do
           encode(%ServerSpellGo{
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
-            target_infos: target_infos(targets, spell4, unit.guid),
+            target_infos: target_infos(targets, spell4, unit.guid, Map.get(cast, :go_shift, 0)),
             initial_positions: [initial_position(unit)],
             telegraph_positions: Enum.map(telegraphs, &telegraph_position(&1, unit)),
             phase: step.phase
@@ -1551,7 +1554,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # it lands.
     hold =
       Enum.max([
-        finish_hold(spell4)
+        min(finish_hold(spell4) + Map.get(cast, :go_shift, 0), @max_finish_hold)
         | for({:impact, ms, _, _, _} <- effect_actions, do: min(ms, @max_finish_hold))
       ])
 
@@ -1978,8 +1981,15 @@ defmodule BezgelorWorld.Spell.Caster do
         _ -> 0
       end
 
-    schedule = CastMethod.schedule(spell4, spell4.cast_time + effect_delay(spell4))
     csi? = CastMethod.of(spell4) == @client_side_interaction
+
+    # A player's cast goes off (ServerSpellGo, on which the client plays the swing's weapon
+    # trail and sound) without waiting for the effect delay; its effects still land when they
+    # did when the Go waited (`go_shift`, `go_timing/3`). A creature's cast still waits.
+    held = effect_delay(spell4)
+    early = if early_go?(unit) and not csi?, do: held, else: 0
+    schedule = CastMethod.schedule(spell4, spell4.cast_time + held - early)
+    go_shift = if schedule.kind == :single, do: early, else: 0
 
     # NexusForever Spell.Cast: a non-player caster's telegraphs are placed when
     # the cast starts ("non-player entities will be stood still to cast") and
@@ -2007,6 +2017,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
       started_at: now,
+      # How much earlier than the effect delay a player's Go went out (`start/6`): what the
+      # effects, the proxies and the Finish add back.
+      go_shift: go_shift,
       # Executions (CastMethod.schedule/2) and the innate costs each pays.
       kind: schedule.kind,
       steps: schedule.steps,
@@ -2225,11 +2238,52 @@ defmodule BezgelorWorld.Spell.Caster do
   # swing (2026-10-10 client test). Execution, and with it ServerSpellGo and
   # the effects, waits for the earliest effect's delay; effects with later
   # delays aren't staggered further.
+  #
+  # A player's ServerSpellGo no longer waits (`early_go?/1`): the client plays
+  # the spell's Go visuals (the weapon trail, the swing sound) when the Go
+  # arrives, so a Go held for the delay put them a quarter second behind the
+  # swing animation the ServerSpellConfirmCast had already started. The cast
+  # keeps the delay as `go_shift`: the hits land that much later (`go_timing/3`),
+  # ServerSpellGo tells the client to hold their numbers back as long (EffectInfo
+  # DelayTime, `target_infos/4`), and proxies and the Finish wait for it too, so
+  # the damage comes exactly when it did.
   defp effect_delay(spell4) do
     spell4.id
     |> Store.get_spell4_effects()
     |> Enum.map(&(Map.get(&1, :delayTime) || 0))
     |> Enum.min(fn -> 0 end)
+  end
+
+  # Does this caster's ServerSpellGo go out at once rather than after the effect delay? Players
+  # only; `config :bezgelor_world, player_go_waits_for_effect_delay: true` restores the wait.
+  defp early_go?(%{type: :player}),
+    do: Application.get_env(:bezgelor_world, :player_go_waits_for_effect_delay, false) != true
+
+  defp early_go?(_unit), do: false
+
+  # A row's hit timing (`HitTiming.timing/3`, `move_delay/2`) after an early Go (`go_shift`): a
+  # row already timed waits the shift longer, and an instant hit or heal the client holds back
+  # by its DelayTime (`go_delayed_row?/1`) waits the shift; the rest land at the Go, as before.
+  defp go_timing(timing, effect, params) do
+    case Map.get(params, :go_shift, 0) do
+      shift when is_integer(shift) and shift > 0 ->
+        cond do
+          timing != nil -> %{timing | animation_ms: timing.animation_ms + shift}
+          go_delayed_row?(effect) -> %{missile: nil, animation_ms: shift}
+          true -> nil
+        end
+
+      _ ->
+        timing
+    end
+  end
+
+  # A row whose result the client shows after its EffectInfo DelayTime (Spell.HitTiming): an
+  # instant (not periodic) Damage, Heal, DistanceDependentDamage, DistributedDamage, HealShields
+  # or DamageShields.
+  defp go_delayed_row?(effect) do
+    Map.get(effect, :effectType) in Missile.timed_types() and
+      (Map.get(effect, :tickTime) || 0) == 0
   end
 
   # A ground cast's field unit (Spell.FieldUnit): the client sends its missiles there (0x140545760)
@@ -2846,7 +2900,7 @@ defmodule BezgelorWorld.Spell.Caster do
       type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
-        timing = HitTiming.timing(effect, spell4, caster_unit)
+        timing = go_timing(HitTiming.timing(effect, spell4, caster_unit), effect, params)
 
         targets
         |> Enum.with_index()
@@ -2877,7 +2931,12 @@ defmodule BezgelorWorld.Spell.Caster do
       type in support_effects and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
-        timing = HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4)
+        timing =
+          go_timing(
+            HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4),
+            effect,
+            params
+          )
 
         targets
         |> Enum.with_index()
@@ -3587,8 +3646,10 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # NexusForever SendSpellGo: targets with effects; targets whose every effect
-  # was dropped (deflected) are left out; proxy effects aren't listed.
-  defp target_infos(targets, spell4, caster_guid) do
+  # was dropped (deflected) are left out; proxy effects aren't listed. After a
+  # player's early Go (`go_shift`), a hit or heal the client times carries the
+  # shift as its DelayTime, so the client shows the number when the server lands it.
+  defp target_infos(targets, spell4, caster_guid, go_shift) do
     self_target? = self_target?(spell4)
 
     targets
@@ -3608,6 +3669,7 @@ defmodule BezgelorWorld.Spell.Caster do
             %{
               spell4_effect_id: e.entry.id,
               effect_unique_id: e.effect_unique_id,
+              delay_time: if(go_shift > 0 and go_delayed_row?(e.entry), do: go_shift, else: 0),
               time_remaining: Map.get(e, :time_remaining, -1),
               damage: Map.get(e, :damage)
             }
