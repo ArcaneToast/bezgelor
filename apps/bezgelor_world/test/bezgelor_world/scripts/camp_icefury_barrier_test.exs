@@ -4,6 +4,11 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
   Icefury did nothing and the invisible fence door was never spawned, so the client kept its
   own closed prop in the camp's perimeter. The door is now spawned from the captured data,
   shut, and using the panel opens it (`BezgelorWorld.Scripts.CampIcefuryBarrier`).
+
+  The panel is two map props back to back on the fence line (1121016 and 866696); the capture
+  has a unit for the first only, so the face on the players' side was a bare prop no one could
+  select (release candidate 1.1.1 retest). A designed unit now stands on the second
+  (`designed_scenery.json`).
   """
   use BezgelorWorld.ScriptCase, async: false
   @moduletag :no_client_data
@@ -15,6 +20,10 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
   @panel 12_653
   @door 16_799
   @panel_at {4488.759, -700.9755, -5182.195}
+  # The other face of the panel: map prop 866696, on the side the camp's players stand.
+  @near_panel_at {4488.677, -700.975, -5182.163}
+  @near_prop 866_696
+  @far_prop 1_121_016
   @door_at {4488.422, -701.4929, -5188.58}
   @beside {4488.0, -701.0, -5180.0}
 
@@ -43,7 +52,7 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
     guid = enter(zone, connection(), id: id, position: @beside, health: 10_000)
     collect_packets(200)
 
-    assert [%{entity: %{guid: panel}}] = creatures_of(zone, @panel, @panel_at, 1.0)
+    assert [%{entity: %{guid: panel}}] = creatures_of(zone, @panel, @panel_at, 0.05)
     assert [%{entity: %{guid: door}}] = creatures_of(zone, @door, @door_at, 1.0)
     refute open?(zone, door)
 
@@ -60,7 +69,7 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
     guid = enter(zone, connection(), id: id, position: @beside, health: 10_000)
     collect_packets(200)
 
-    assert [%{entity: %{guid: panel}}] = creatures_of(zone, @panel, @panel_at, 1.0)
+    assert [%{entity: %{guid: panel}}] = creatures_of(zone, @panel, @panel_at, 0.05)
     assert [%{entity: %{guid: door}}] = creatures_of(zone, @door, @door_at, 1.0)
 
     Instance.activate_unit(zone, guid, panel)
@@ -70,6 +79,29 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
     trigger(zone, "CampIcefuryBarrier", :on_timer, [:close, 0])
     Process.sleep(500)
     assert open?(zone, door)
+  end
+
+  @tag skip: @needs_client_data
+  test "both faces of the panel are units, each drawn in place of its own map prop" do
+    {:ok, defs, _designed} = BezgelorWorld.Zone.Creatures.world_spawn_defs(426)
+    panels = Enum.filter(defs, &(&1.creature_id == @panel))
+
+    assert panels |> Enum.map(& &1[:active_prop_id]) |> Enum.sort() == [@near_prop, @far_prop]
+    assert BezgelorWorld.Zone.SpawnOverlap.overlaps(panels) == []
+  end
+
+  @tag skip: @needs_client_data
+  test "the panel on the players' side of the fence opens the door", %{id: id, zone: zone} do
+    guid = enter(zone, connection(), id: id, position: @beside, health: 10_000)
+    collect_packets(200)
+
+    assert [%{entity: %{guid: panel}} = unit] = creatures_of(zone, @panel, @near_panel_at, 0.05)
+    assert unit.spawn_def[:active_prop_id] == @near_prop
+    assert [%{entity: %{guid: door}}] = creatures_of(zone, @door, @door_at, 1.0)
+    refute open?(zone, door)
+
+    Instance.activate_unit(zone, guid, panel)
+    assert eventually(fn -> open?(zone, door) end, 5_000)
   end
 
   test "the script is bound to Northern Wilds" do
