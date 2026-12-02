@@ -3746,9 +3746,10 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   on WorldLocation2 38678 (world 990, Everstar Passage, zone 2432, 666.234 -956.92 -3300.236, yaw -77.5 degrees from
   its facing), a marker no table uses, 19.2 m out from 32269 and facing 21.5 degrees off straight away from it: the
   mirror of WorldLocation2 24933 and 38008 in Celestion, 23.7 m out from 37049 and 21.7 degrees off, 5.9 m from the
-  arrival the owner placed. Provenance guess; a retail recording of the trip, or the owner standing where he
-  remembers arriving, would settle it. The plain fallback is the portal's own marker, WorldLocation2 24930. Where:
-  `objective_teleports.json` (hand-written entry), `ObjectiveTeleports.exit_unit/2`. Status: designed.
+  outbound portal's arrival. Provenance guess: a guess by symmetry with the outbound portal's arrival, not taken
+  from retail; a retail recording of the trip would settle it. The plain fallback is the portal's own marker,
+  WorldLocation2 24930. Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports.exit_unit/2`.
+  Status: designed.
 - **Spatial Anomaly (5684): finished on the ground** (2026-11-30, production reports 26, 114, 126, 182, bez-012g):
   the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside Researcher Zum
   (creature 25378, captured at y -864.3) 75 m above the terrain; no ramp, creature or anomaly in the client data

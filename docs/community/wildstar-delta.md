@@ -406,7 +406,7 @@ The guesses, from `objective_teleports.json`:
 | Where | What | Basis |
 |---|---|---|
 | `teleports[4]` | - | owner-placed: the position where the owner stood on vm1 at the intended landing spot, read from his character row after logout (2026-11-30); a recollection of retail, not a capture |
-| `teleports[5]` | - | no table names where the portal sends the player; the landing spot is the Everstar Grove marker that mirrors the Celestion one (see derived). Settled by a retail recording of the trip, or by the owner standing where he remembers arriving |
+| `teleports[5]` | - | no table names where the portal sends the player; the landing spot is a guess by symmetry with the outbound portal's arrival (see derived), not taken from retail. A retail recording of the trip would settle it |
 | `teleports[6]` | - | the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it |
 | `teleports[7]` | - | no rule derives the destination (see unknown); to is null, so the server skips the step |
 | `teleports[8]` | - | the destination is read from the next objective's direction entries (see derived); no table names where the panel sends the player |
