@@ -234,7 +234,7 @@ def designed_screens(index_path, area):
             'position': [round(pos[i] + pos0[i], 3) for i in range(3)], 'rotation': [y, 0.0, 0.0],
             'active_prop_id': (uid << 32) | word, 'prop': uid, 'prop_model': model, 'provenance': 'guess',
             'basis': 'Designed: the capture has no unit in the Destiny docking bay, whose screens are dark '
-                     '(owner reports bez-2mpm, bez-r6kx). Prop %d (%s) of dressing %d of %s, placed at the '
+                     '(test reports bez-2mpm, bez-r6kx). Prop %d (%s) of dressing %d of %s, placed at the '
                      "layout's PROp record (word 0x%08x); the unit is the Exile bay's wall screen, Creature2 "
                      '74908 "NPEU - Screen - Flavor - State3", which stands on such props there'
                      % (uid, model, dressing, os.path.basename(DOMINION_ROOT), word),

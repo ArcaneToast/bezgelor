@@ -770,7 +770,7 @@ Within each area the most gameplay-relevant entries come first.
   `zone/creature_combat.ex` `sync_threat_list/2`, `show_threat_list/2`, `clear_threat_list/2`.
   Status: designed.
 - **A creature fights only a player whose client is shown it, and it can see**
-  (owner reports 36, 37 and 51, "something invisible is hitting me"). One rule,
+  (test reports 36, 37 and 51, "something invisible is hitting me"). One rule,
   either way between a player and a creature:
   - *In view*: within the view range the client is sent creatures at
     (`BezgelorProtocol.CreatureView`, 200 units) and not kept from that player
@@ -1016,7 +1016,7 @@ Within each area the most gameplay-relevant entries come first.
   parameter): nine families have only old rows whose damage effects carry no
   value, which the client's formula makes 0 (Moodie, Grund, Kurg, Murgh,
   Oghra, Osun, Pell, Protostar, Ikthian Claws; the Darkloam Moodies hit for 0,
-  owner reports 55 and 56). Those take the shared "(ct)" attack of the weapon
+  test reports 55 and 56). Those take the shared "(ct)" attack of the weapon
   their spell names (Unarmed 5649, 1H 5960, 2H 32867, Pistols 27545, Rifle
   2764, Claws 2605), else 2605; a boss's own attack is never a family's.
   Where: `tools/tbl_extractor/extract_game_data.py` (`HUMANOID_AUTO_ATTACK`,
@@ -1207,7 +1207,7 @@ Within each area the most gameplay-relevant entries come first.
   wake-up. Where: `zone/instance.ex` `cancel_casts_on_death/2`. Status:
   designed.
 - **Death: the corpse. A dead player stays in control of its own body, which lies
-  as a corpse from its death until it wakes; there is no ghost unit.** The owner,
+  as a corpse from its death until it wakes; there is no ghost unit.** A test report,
   2026-10-21: "when I'm dead a zombie stands in my place. I should just be the
   corpse on the ground." NexusForever's `Player.OnDeath` adds a GhostEntity (the
   owner's name, race, sex and gear, at the body) and gives it control; the client
@@ -1680,7 +1680,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
   bez-95d). Creature2 `prerequisiteIdVisibility` names the quest state a unit is for: Artemis Zin of the Levian
   Bay Exo-Lab is 26072 until "The Elder Cube" (8826) and 50949 ("Post Q8826") from then on, whose prerequisite
-  19189 is 8826 achieved, completed, or its objective done. The owner, with 8826 not taken, saw 50949 beside
+  19189 is 8826 achieved, completed, or its objective done. A test character that had not taken 8826 saw 50949 beside
   26072, so the client does not hide such a unit by itself (an earlier note, 2026-10-13 player commands, said it
   did). The zone keeps a unit out of a player's view while their quest log does not meet its gate, and brings it
   back when it does (`Zone.VisibilityGates`, `Zone.Instance` `refresh_gates/2`, `CreatureView.enter_world/3`).
@@ -1691,7 +1691,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   loads (scripts) are not gated unless their creature has a spawn at load. Basis: the client table (derived);
   that the server, not the client, hides them is inferred from the report. Open: 26072 has no gate, so once 8826
   is achieved both copies stand there (what retail did with the earlier copy is not
-  in the tables). Status: derived; client test: the owner sees one Artemis Zin at the Exo-Lab before taking 8826,
+  in the tables). Status: derived; client test: a character sees one Artemis Zin at the Exo-Lab before taking 8826,
   and 50949 appears beside her once it is achieved.
 
   **Our choice: where the zone has no copy for the player's step, the copy it has stands in** (2026-10-21,
@@ -1879,7 +1879,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   outside that zone, at the way in: the teleporter in Bloodfire Village for "enter
   the Combat Training Room" (19137, `data` 4820 in world 3406), the taxi kiosk in
   Gallow for "fly to Thayd" (7669, `data` 122), a ship's dock for an expedition. The
-  marker rule credited those at the departure (owner report 2026-10-21, quest 10037).
+  marker rule credited those at the departure (test report 2026-10-21, quest 10037).
   The quest's receiver stands in the destination in the 1-15 cases checked (taxis,
   expeditions, The Path to Celestion, Auroria Deployment), so arriving is needed
   anyway. A player who is already in the zone (or one inside it) when the quest or
@@ -2056,7 +2056,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Every quest vehicle spawned in 1-15 is a Taxi (the Stinger 20169, the Fire
   Suppressor 30875, the Hoverbikes 34026 and 34027, the tour Grinders and Hot
   Rods 69653-69655, 69795, 69796); seated as the Stinger's pilot with their own
-  movement, an owner walked off while the client kept its camera on the
+  movement, a test character walked off while the client kept its camera on the
   Stinger (2026-10-21). The passenger-first order for a Taxi and the 5 s ride
   are ours (retail's ride flew a route; bez-2m8 found them for these vehicles). Basis: the client's
   activation table (0x140c48150) entry 27 "Vehicle" is set for a vehicle unit
@@ -2097,7 +2097,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the client drove a ground vehicle at its run or walk speed (walkLand 3) or
   a scripted speed, and the taxi speed for a route with no `speed` (no
   terrain file for the world, or no model). **The end of
-  the route** is not the taxi's (owner report on 4767, 2026-10-21: the Stinger
+  the route** is not the taxi's (test report on 4767, 2026-10-21: the Stinger
   "touched the landing pad diagonally, waited/froze for a few seconds then
   exploded": it came down still facing along Spline2 5470's last segment, a
   38 m dive onto Tempest Refuge's platform, waited the taxi model's 3.4 s
@@ -2216,9 +2216,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   end; a ride: its vehicle), not the objective's marker, which is where the
   escort ends; `/c tp quest` (and `quest setup ... go`) goes to a giver spawn
   that stands for this quest, captured or designed for it, and to one designed
-  for another quest only when there is no other: the owner's `quest setup 6878
+  for another quest only when there is no other: a test's `quest setup 6878
   reset add go` (2026-10-22) landed at the Calidor designed for the hand-in of
-  6880, 260 m from his escort's start, and "Calidor's not moving". Status:
+  6880, 260 m from the escort's start, and "Calidor's not moving". Status:
   guess (the start, wait, fail and park values; one copy per player), derived
   (the routes, the speeds).
 - **A datacube's objectives count when it is pressed** (bez-c57): a unit with a
@@ -2829,7 +2829,7 @@ and why.
   id is the first entry of the creature's display group; no outfit. Status:
   designed.
 - **The entity type is the one Creature2 `CreationTypeEnum` names** (2026-10-21,
-  owner report 49): in the 97,188 captured creature and object spawns each
+  test report 49): in the 97,188 captured creature and object spawns each
   creation type is one entity type, the same number but for 20
   (SimpleCollidable 32) and 18 (BindPoint 19). A designed spawn takes it when
   it is a unit kind the creature pipeline spawns (NonPlayer 0, CollectableUnit
@@ -2873,7 +2873,7 @@ and why.
   text names a vehicle, and the ride objective after it with the same
   TargetGroup, has that vehicle alone: "Hop on $(creature=69791) for a tour of
   Illium", 18912, whose TargetGroup holds only the tour's sights. The sights are
-  seen from the ride and no table places them; until the owner's retest of
+  seen from the ride and no table places them; until a retest of
   2026-10-22 all nine stood in a ring round the Hot Rod, and Thayd's ten round
   the Grinder, with quest markers over them and the vehicle hidden among them);
   a path mission target at the mission's own location
@@ -2969,7 +2969,7 @@ and why.
   `target_too_few_spawns: activate` fell from 37 quests to 15 (the rest name no
   marker in a spawned world or are instances the top-up cannot reach).
 - **A kill objective in an area the capture never saw is topped up to its
-  `count` too** (2026-10-21, owner report 50): where no captured creature
+  `count` too** (2026-10-21, test report 50): where no captured creature
   (NonPlayer) stands within 40 units of the edge of any of the objective's
   markers, nothing tells us retail's density, so the tool places the
   objective's targets on its markers until `count` of them (at most 12) stand
@@ -2978,7 +2978,7 @@ and why.
   kill target respawns and is fought, not used once). Skeech Incursion (5960):
   "Kill Skeech" (9027, count 7, 1000/7 per kill) had only the five Skeech that
   "Collect Eldan Access Key Fragments from Skeech" (5959, 9024) placed on the
-  same three markers of Engineering Sublevel Theta, and the owner found three of
+  same three markers of Engineering Sublevel Theta, and a test found three of
   them; now seven. Seizing Control (5859, 8787: count 5, the remains of Eldan
   Constructs in Security Hub Sigma) had none in Sigma at all and gets five.
   Status: designed.
@@ -3031,7 +3031,7 @@ and why.
   uses), and a single-point placement offsets onto a small ring around its point
   once the point is taken, so no rule loses its unit to a taken spot. Each retry
   turns by the golden angle (137.5 degrees) from the place before (2026-10-21,
-  owner report 50: the next of 24 slots stood 2 units from the taken one, so
+  test report 50: the next of 24 slots stood 2 units from the taken one, so
   two of 5960's Skeech Burrows stood side by side on each of two markers and
   read as one; now 10 and 15 units apart; 35 of 569 units moved). Basis: two
   units in one place is wrong for any pair; a designed position is only good to
@@ -3048,7 +3048,7 @@ and why.
   prerequisite gaps, the objectives that name no creature or have no map
   marker, and the handful of givers, receivers and targets left `unplaced`
   above. Status: designed values, tasks tracked in the coverage audit.
-- **The Destiny's docking bay screens** (New Player Experience, Dominion; 2026-11-28, owner reports
+- **The Destiny's docking bay screens** (New Player Experience, Dominion; 2026-11-28, test reports
   bez-2mpm, bez-r6kx: "the TV above me here is blank"). The capture has no unit in the Dominion
   docking bay, whose PRP_DestinationScreen props are drawn dark (no unit drives them). Each of the
   eight such props of the bay's dressing (dressing 1, "Arkship_Dominion_Tutorial", of
@@ -3062,7 +3062,7 @@ and why.
   8190 belongs to another dressing). Where: `tools/research/npe/prop_bindings.py`
   (`designed_units` of `prop_bindings.json`), `BezgelorWorld.PropBindings.designed_spawns/1`.
   Status: designed, client check pending.
-- **Deradune's Tanking teleporters stand on the map's pad** (2026-11-29, owner report bez-r3f0: the
+- **Deradune's Tanking teleporters stand on the map's pad** (2026-11-29, test report bez-r3f0: the
   lit teleporter of Support Training: Tanking drawn offset from the real one). The two designed
   spawns of Creature2 71103 (quests 10037 and 10069, at the quest marker) stand 0.55 m and 0.38 m from
   the map's PRP_Quest_Teleporter_000 props 0x6b3ab0 and 0x6b3ade, the model the unit is drawn with.
@@ -3096,8 +3096,8 @@ and why.
   were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
   saw. One of them now stands on the ground at the height the reporting player stood, 1.6 m away (y -700.2; the
   client terrain says -700.25). The other stood 6.3 m up at (4518.0, -694.9, -5164.1) and was left at first (nothing
-  but the terrain said where the ground is there); on 2026-11-30 the owner found a control panel floating a few
-  metres above his head and not clickable on vm1 (retest item 5d), which can only be this one, so it now stands at
+  but the terrain said where the ground is there); on 2026-11-30 a retest on a test server found a control panel floating a few
+  metres above the character's head and not clickable (retest item 5d), which can only be this one, so it now stands at
   the terrain's height under it (y -701.125). The ships, and the fence door that should lower (16799, no captured
   spawn), are still missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
@@ -3108,16 +3108,16 @@ and why.
   name the ships (Creature2 20990 and 20991, "[PH] Icestalker Cruiser - Flavor - Q3963", models
   `PRP_Ship_Imperium_Transport_000/001`, display infos 24401/24402) but the captures never saw them and the area's map
   props have none, so they were server units. The first version stood one beside each of the two controls (13 m
-  east); the owner's retest on vm1 (2026-11-30) found two ships crowding the screen and read the camp as a
+  east); a retest on a test server (2026-11-30) found two ships crowding the screen and read the camp as a
   one-ship landing area. Now ONE ship, 20990 (the `_000` model), stands 20 m east of the midpoint between the two
   control panels (4544.4, -700.7, -5180.1), clear of both; 20991 is not placed. Basis: nothing states where the hull
   stood or how many ships there were (two creature rows, "one of the Dominion ships"), only that the controls were
-  6 m above the ground "inside" a ship; one ship and 20 m are the owner's reading and a guess.
+  6 m above the ground "inside" a ship; one ship and 20 m are the project's reading and a guess.
   The ships stay when the controls are used; the player is carried off by the step's teleport (below), so nobody who
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
   confirm in a client (position, facing and whether the hull hides the controls).
-- **Camp Icefury's craft is a small Dominion fighter** (2026-11-30, owner retests on build c8f6ce1570: the cruiser is
+- **Camp Icefury's craft is a small Dominion fighter** (2026-11-30, retests on build c8f6ce1570: the cruiser is
   "a HUGE model overtaking other level geometry"; on build d891a6b2d the replacement, creature 8398, "the ship's gone").
   Creature 8398's display (22376) points at `Art/Prop/Constructed/Ship/PRP_Ship_DominionDropShip_WhiteGray_000.m3`,
   and that file is not in the client's archive (its textures `PRP_Metal_DominionDropShip_*` are), so the client had
@@ -3130,7 +3130,7 @@ and why.
   rows are "[PH] Icestalker Cruiser", the huge transports). Status: guess; if it is still too big or shows wrong, the
   other models the archive has are `PRP_Ship_ExileFighter_000.m3` (creature 47590, 0.8) and
   `PRP_Ship_SmugglerCruiser_White_000.m3`, or no ship at all.
-- **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, owner retest round 2: arriving at Tremor
+- **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, retest round 2: arriving at Tremor
   Ridge by the Camp Icefury exit "there's a Captain Thokov in the camp now attacking me"). Quest 3770 "Finish Him!"
   has its kill objective (4869, Thokov 13147) marked in world 930 (the Skull's Eye, an instance the captures never
   saw), so the generator's rule put him "around the quest giver" in the town square, hostile (faction 797, level 8),
@@ -3138,13 +3138,13 @@ and why.
   apart (`KILL_APART`): Thokov stands at the Deadstar attack site north of the town (3847.5, -1013.9, -4605.2, where a
   Deceased Deadstar lies), 40 m from Brightland, so the exit's landing and the hand-in are in a quiet square. Status:
   guess (retail's Thokov was aboard his ship; where he stood here is not in the data).
-- **Camp Icefury has one set of ship controls** (2026-11-30, owner retest on vm1 build 799e2ec464: "please fix the
+- **Camp Icefury has one set of ship controls** (2026-11-30, a retest on a test server, build 799e2ec464: "please fix the
   duplicate ships and panels"). The capture holds two ship-control units (Creature2 27196, spawns 595 and 596, quest
-  checklist indices 0 and 1, 36 m apart); the quest text says "inside one of the Dominion ships". The owner reads the
+  checklist indices 0 and 1, 36 m apart); the quest text says "inside one of the Dominion ships". The project reads the
   camp as a one-ship landing area, so the second unit (4530.8, -694.3, -5196.1) is retired
   (`designed_spawn_moves.json`, `"retire": true`, a new option of `DesignedSpawns.apply_moves/3`) and the one ship (20990)
   stands 15 m east of the remaining panel (4518.0, -701.1, -5164.1). Whether retail had two ships with a panel each is
-  open: the evidence (two units, "one of") would allow it. Status: designed (the owner's reading), not a capture.
+  open: the evidence (two units, "one of") would allow it. Status: designed (the project's reading), not a capture.
 - **The Camp Icefury ship controls take the player to Tremor Ridge** (2026-11-30, bez-ujtb). The controls' activate
   spell (32386, "Depart Northern Wilds - Yes/No CSI") has an Activate effect only, as the Celestion portal's, so using
   them completed 3963 and left the player in the Northern Wilds: no step teleport covered objective 5201 ("This also
@@ -3228,7 +3228,7 @@ script.
   27559 (30081 for 70970) has hitRadius 2.0 and scale 1.0, so the hit radius is 2.0 and the radius 1.0. Stormtalon's
   Lair portals 23700 and 23701 have model info 3160 (hitRadius 1.0), so their radius is 0.5. One rule for every
   walk-in pad (`PortalPads.radius_of/1`, `Spell.Unit.hit_radius/1`), no margin added to the radius (the re-arm
-  margin is separate, `Teleporters.rearm_margin/0`). An owner report: the Combat Training pads fired at their
+  margin is separate, `Teleporters.rearm_margin/0`). A test report: the Combat Training pads fired at their
   perimeter, at the old radius 3.0 (the radius of the WorldLocation2 the pads stand on, taken as the trigger
   without evidence). The client's model bounds (PRP_Quest_Teleporter_000.m3) were not decoded, so the edge is
   not checked against the mesh. Where: `PortalPads` `@radius_fraction` (0.5). Status: derived (the hit radius
@@ -3263,7 +3263,7 @@ script.
   effect above it", oddly placed. Where: `instances/combat-training-room.json`
   (`exit_portal`, `exit-*` spawns). Status: derived (the place, the model in the
   map) / guess (70970 as the trigger, unseen); where the .dgn places the model
-  was not decoded, the owner's "the middle one is where you arrive" places it.
+  was not decoded, a test report's "the middle one is where you arrive" places it.
 - **M.A.C. (70967) stands 15 units from the Healing arrival, hurt to 25% of
   his health; healed to full (checked each second), everybody within 80 units
   gets the healing objectives (19143, 19174) and he is hurt again.** Basis: the
@@ -3506,7 +3506,7 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   control, at most 5 s.** The client answers ServerMovementControl with 0x0635 carrying its
   ticket (its handler 0x14057a630, the message switch's case at 0x1403ec7c9; NexusForever names it
   Server0635 and ignores it); what it sent before was sent from where it stood, and put the player
-  back on the Eldan Teleporter pad it had left, which fired a second time (owner report 45, each
+  back on the Eldan Teleporter pad it had left, which fired a second time (test report 45, each
   step carried twice). Where: `Teleport.relocate/2` (`:relocating`), `relocate_hold_ms/0` (config
   `:relocate_hold_ms`), `Handler.EntityCommandHandler`, `Handler.MovementControlAckHandler`.
   Status: derived (the acknowledgement) / designed (the 5 s ceiling).
@@ -3518,12 +3518,12 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
 - **ServerPlayerCreate is sent once, at login; a world change's map entry leaves it out**
   (NexusForever sends it on every map entry). Why: the client fires `CharacterCreated` on every
   ServerPlayerCreate (0x1403b5f80), which opened the Welcome window after every world change,
-  while retail showed it at login only (the owner played retail). ServerChangeWorld (0x1403b6de0)
+  while retail showed it at login only (a recollection of retail play, not a capture). ServerChangeWorld (0x1403b6de0)
   clears only world-bound state (Ability items, location 4; combat pets; action bar shortcuts)
   and keeps what ServerPlayerCreate sets; the loading screen drops on ServerInstanceSettings
   (0x1403b67e0), and the Ability items come back by ServerItemAdd on every entry. Where:
   `BezgelorProtocol.MapEntry.add_to_map/5` (`player_create: false` from
-  `BezgelorProtocol.Teleport`). Status: client rule (from the binary and the owner's memory of
+  `BezgelorProtocol.Teleport`). Status: client rule (from the binary and a recollection of
   retail; to confirm in the client).
 - **ServerQuestInit is sent once, at login; a world change's re-entry leaves it out**
   (NexusForever sends it on every map entry). Why: its handler (0x1405fb350) applies every quest
@@ -3658,7 +3658,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   unit's rotation). A captured pad unit stands at the foot of its pad: where an end's map marker stands on its pad
   (within 2 units sideways: 10 ends, the Exo-Lab A37 hall, the Elder Vault's three pads, the Arboretum, Sim Core
   N-12 and Grimvault's two contamination rooms), the marker is 3.9 to 4.7
-  units above the unit, and landing on the unit put the player under the Elder Vault's pad (owner report 45). So a
+  units above the unit, and landing on the unit put the player under the Elder Vault's pad (test report 45). So a
   player lands on that marker; at any other captured pad unit (10 ends: the doors of Exo-Lab 78 and 79 and of A37's
   Information Station, A37's inner pad, the six Malgrave and Ellevar pads) 4.66 units above it, the median height of a marker above its unit (the client drops
   the player onto what is below); at an end that is a marker, on it. The trigger stays at the unit (the band of 8
@@ -3727,9 +3727,9 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   zone 2599), "Lost in the Fog" 5865 / 9255 to the surface pad at Star-Comm Station (QuestDirection 12's outside
   entry, WorldLocation2 19317), "Last Resistance" 5594 / 8366 to Deradune (the client's "Teleport to Deradune from
   Skymap", Spell4 39106, WorldLocation2 20092), and the Portal to Celestion (Creature2 32269, quest 6844) to the
-  spot in Greenbough Glen (world 51, zone 1558, 883.349 -908.834 -3116.26, yaw -3.0928) where the owner stood on
-  vm1 and logged out, read from his character row (the quest's receiver location 23560, Glenview's Bulwark, zone
-  1569, lay 158 m away in another zone; the owner's recollection of retail, not a capture). The move is immediate, with no departure effect. Where:
+  spot in Greenbough Glen (world 51, zone 1558, 883.349 -908.834 -3116.26, yaw -3.0928) chosen by the project: the
+  saved position of a test character placed there on a test server (the quest's receiver location 23560, Glenview's
+  Bulwark, zone 1569, lay 158 m away in another zone; a designed value with no retail source, not a capture). The move is immediate, with no departure effect. Where:
   `apps/bezgelor_data/priv/data/objective_teleports.json`, `BezgelorWorld.ObjectiveTeleports`,
   `Zone.Instance` (`objective_teleports/4`, `exit_unit_activated/3`); logs `[Teleport]`. Status: derived
   (destinations from client data), designed (that these steps move the player, and when).
@@ -3754,7 +3754,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside Researcher Zum
   (creature 25378, captured at y -864.3) 75 m above the terrain; no ramp, creature or anomaly in the client data
   leads there (the quest's own buffs, Spell4 51694 and 31091, have no caster). The first design lifted the player
-  to that marker; the owner's retest on vm1 found no platform and no Zum to hand in to ("the client shows no
+  to that marker; a retest on a test server found no platform and no Zum to hand in to ("the client shows no
   floor"). Designed now, all on the ground: standing within 15 m of WorldLocation2 24644 (the Tier 1 discovery spot
   at the foot of the plateau, where the reporters stood) completes the step (`designed_quest_areas.json`,
   `"also": true`); Zum has a second spawn 3 m east of that spot, on the ground (`GROUND_RECEIVERS` in
@@ -4900,7 +4900,7 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   portal when the player steps into it, under the Eldan Teleporters' rule (not for a
   player who arrives on it; again after stepping off), and not while the player's
   quest state hides it (71103 shows only with 10037 or 10069). The radius is half the unit's hit radius
-  (see "Walk-in pad trigger radius" under "Instanced maps"; it was 3.0, the WorldLocation2 radius, until 2026-10-23). Owner report
+  (see "Walk-in pad trigger radius" under "Instanced maps"; it was 3.0, the WorldLocation2 radius, until 2026-10-23). Test report
   2026-10-21 (10037: "it didn't take me anywhere"). Where: `Zone.PortalPads`
   (config `:portal_pads`), `Connection` `{:use_portal, unit}`.
   Status: derived (no click) / designed (walking in, the radius).
@@ -4918,10 +4918,10 @@ The instance machinery (`BezgelorWorld.Instances`, `Instances.Rules`,
   lit look), and only when every such prerequisite is one the server reads from the quest
   log (`Zone.VisibilityGates.quest_gate?/1`; another pad fires as before). The same rule
   makes the Augmentor's Teleporter of the Defile (70314, Initialization Core Y-83) usable
-  only once 9960 is completed (1120 under 37335). Owner report 2026-10-22 (with 10043 turned
+  only once 9960 is completed (1120 under 37335). Test report 2026-10-22 (with 10043 turned
   in, the dim Tanking pad took an Exile Medic in). Where: `Zone.PortalPads` `lit_rule/1`,
   `lit?/2`. Status: derived (the condition is the client's look, read from its own tables);
-  that a dim pad does nothing is the owner's expectation, not checked against retail. The
+  that a dim pad does nothing is the project's expectation, not checked against retail. The
   client function that picks the sequence was not located; the reading is the one the
   Flingatron wreck and the Signal Flare (`Scripts.CallOfTheGuardian`,
   `PlayerQuests.checklist_shown?/3`) already rest on.
@@ -9608,7 +9608,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   ship controls (Creature2 27196) carry `prerequisiteIdAnimState` 12979 = achievement 1296 ("Warbot Wrangler: You
   defeated the Dominion Ultrabot in Northern Wilds", Achievement type 12, a scripted one nothing in the event stream
   completes) AND not in the Depart interaction (Prerequisite type 170, the interaction 266). No character could ever
-  have 1296, so the client's own check of the controls never passed (the owner's vm1 characters have neither 1296
+  have 1296, so the client's own check of the controls never passed (the test server's characters have neither 1296
   nor the Celestion portal's 1724; the portal's prerequisite 11752 also accepts "objective 6844 active", the
   controls' 12979 is an AND). `Progress.ScriptedAwards` awards 1296 when the Warbot guarding the ships (creature 12526,
   the kill of quest 3487) dies, when 3487 is handed in, and when 3963 is accepted (a GM `quest add`, a character that

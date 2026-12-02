@@ -405,7 +405,7 @@ The guesses, from `objective_teleports.json`:
 <!-- guesses -->
 | Where | What | Basis |
 |---|---|---|
-| `teleports[4]` | - | owner-placed: the position where the owner stood on vm1 at the intended landing spot, read from his character row after logout (2026-11-30); a recollection of retail, not a capture |
+| `teleports[4]` | - | chosen by the project: the saved position and facing of a test character placed at the intended landing spot (2026-11-30); a designed value with no retail source, not a capture |
 | `teleports[5]` | - | no table names where the portal sends the player; the landing spot is a guess by symmetry with the outbound portal's arrival (see derived), not taken from retail. A retail recording of the trip would settle it |
 | `teleports[6]` | - | the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it |
 | `teleports[7]` | - | no rule derives the destination (see unknown); to is null, so the server skips the step |
@@ -546,7 +546,7 @@ The tutorial map and its steps. 169 records in 2 files: reference 0, derived 63,
 | `spawns[28]` | e_legionnaire_1 | TargetGroup 14356 (objective 21290); the combat cinematic's Legionnaire actor stands here (WorldLocation2 52923) |
 | `spawns[29]` | e_legionnaire_2 | TargetGroup 14356; a cinematic Exile elite actor's spot (WorldLocation2 52925) |
 | `spawns[30]` | e_legionnaire_3 | TargetGroup 14356; centre of objective 21290's area (WorldLocation2 51740) |
-| `spawns[31]` | e_dorian_arrival | 12 m ahead of the Exile arrival (owner-observed -173.1 -879.5 263.1), so the guide is in view and in reach on arrival: the retail Dorian of the lane (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past the 200 m view range... |
+| `spawns[31]` | e_dorian_arrival | 12 m ahead of the Exile arrival (observed -173.1 -879.5 263.1), so the guide is in view and in reach on arrival: the retail Dorian of the lane (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past the 200 m view range... |
 | `spawns[32]` | d_artemis_arrival | 12 m ahead of the Dominion lane start (25.59 -877.18 228.47), facing it, so the guide is in view and in reach on arrival: the retail Artemis of the lane (objective 21358 marker, 52904: 142.5 -849.5 544.8) is 338 m from it, past the... |
 | `spawns[33]` | d_elite_1 | TargetGroup 14402 (objective 21317); unreferenced WorldLocation2 in the Dominion kill area 53015 (WorldLocation2 52920) |
 | `spawns[34]` | d_elite_2 | TargetGroup 14402; Dominion kill area anchor (WorldLocation2 52921) |
@@ -569,7 +569,7 @@ The tutorial map and its steps. 169 records in 2 files: reference 0, derived 63,
 | `encounters[4].script.encounter.abilities[0]` | Charging | no published value, extrapolated (name=Charging, spell4_id=86978, first_ms=1000, every_ms=10000, jitter_ms=0, target=target) |
 | `tutorial` | New Player Experience | The order and the server's part (which quests it starts and completes, the teleports) are read from the Quest2 chain: quests with no Creature2 giver are started by the server, quests with no receiver are completed by it, and each... |
 | `tutorial.barrier` | New Player Experience | Creature2 73610 "Barrier" (NF capture) between the movement circles and the jump platform; it goes when the first Navigating Nexus is done |
-| `tutorial.locations.combat_exile` | New Player Experience | The owner stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / bez-rp7a) and says the player should warp in there. |
+| `tutorial.locations.combat_exile` | New Player Experience | A test character stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / bez-rp7a), and the project chose that spot for the player to warp in. |
 | `tutorial.locations.combat_dominion` | New Player Experience | Unreferenced WorldLocation2 in zone 5967 at the same offset from the Virtual Defense Dagun objective area (52898) as 51668 is from the Exile one |
 | `tutorial.locations.skyplot` | New Player Experience | Unreferenced WorldLocation2 in zone 5969 facing into the skyplot, beside the hoverboard dispenser (74780) and Phineas T. Rotostar (73421); 51617/51622 are the cinematic anchors |
 | `tutorial.locations.solitude` | New Player Experience | Unreferenced WorldLocation2 in zone 5968, 12 units from Dorian Walker / Artemis Zin (the Lots in Store! receiver location 51743) |
@@ -632,14 +632,14 @@ The guesses, from `prop_bindings.json`:
 <!-- guesses -->
 | Where | What | Basis |
 |---|---|---|
-| `designed_units[0]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2701 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
-| `designed_units[1]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2702 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
-| `designed_units[2]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2704 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
-| `designed_units[3]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 2999 (PRP_DestinationScreen_Housing_001.m3) of dressing 1 of... |
-| `designed_units[4]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 7634 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
-| `designed_units[5]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 7635 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
-| `designed_units[6]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 8323 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
-| `designed_units[7]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (owner reports bez-2mpm, bez-r6kx). Prop 8324 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
+| `designed_units[0]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 2701 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
+| `designed_units[1]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 2702 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
+| `designed_units[2]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 2704 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
+| `designed_units[3]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 2999 (PRP_DestinationScreen_Housing_001.m3) of dressing 1 of... |
+| `designed_units[4]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 7634 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
+| `designed_units[5]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 7635 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
+| `designed_units[6]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 8323 (PRP_DestinationScreen_Dominion_001.m3) of dressing 1 of... |
+| `designed_units[7]` | Screen | Designed: the capture has no unit in the Destiny docking bay, whose screens are dark (test reports bez-2mpm, bez-r6kx). Prop 8324 (PRP_DestinationScreen_Dominion_000.m3) of dressing 1 of... |
 
 ### Public events
 
