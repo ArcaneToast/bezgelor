@@ -93,7 +93,11 @@
         "text": "Sending money by mail without an item attached works again. Stand at a mailbox, as before.",
         "credit": "Reported by players"
       },
-      "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game."
+      "Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.",
+      {
+        "text": "A player's weapon trail and swing sound now play with the attack instead of a moment after it.",
+        "credit": "Community contribution"
+      }
     ]
   },
   {

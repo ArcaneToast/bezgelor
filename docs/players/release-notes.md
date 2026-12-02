@@ -38,6 +38,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Espers and Engineers: clicking the basic attack quickly no longer makes it attack faster than its normal pace. (Reported by players)
 - Sending money by mail without an item attached works again. Stand at a mailbox, as before. (Reported by players)
 - Gear that binds when you pick it up can no longer be mailed, put up at the auction house or put in the guild bank, as in the retail game.
+- A player's weapon trail and swing sound now play with the attack instead of a moment after it. (Community contribution)
 
 ## 2026-11-30: 1.1.0: Holotable, ways out that work, runes, salvage and shops
 
