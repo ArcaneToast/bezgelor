@@ -11,6 +11,7 @@ for everyone").
 |---|---|---|
 | `!remember <text>` | Records how something worked in the original game, with where the player stood | `BezgelorWorld.Memory.*` |
 | `!stuck` | After 10 s standing still, moves the player to a safe place | `BezgelorWorld.Stuck`, `Zone.CommandHooks` |
+| `/c leave` | Out of the dungeon, adventure or expedition the player is in, at once, to where they entered | `BezgelorWorld.Instances.Leave` |
 | `!why [number \| words]` | Says in plain words why a quest, creature, object, ability or item does not work | `BezgelorWorld.Why.*` |
 | `!why quest [id] [step] [details]` | A quest step by step: what each step counts, what it waits for, where its units are, its known issues | `BezgelorWorld.Why.Objective` |
 | `!known [id]` | The known issues of the player's quests (beads staff marked `known-issue`) | `BezgelorWorld.BugReport.KnownIssues` |
@@ -99,6 +100,11 @@ if one agrees, the guess becomes `reference` with the source in `basis` and the 
   (`BezgelorCore.Zone.starts/0`), else the world's first WorldLocation2, else the faction's
   starting zone. **In an instance** the instance's start comes first: a bind point would take
   the player out of the dungeon and away from the group (a deviation from the order asked for).
+  **At the start** (within 15 units, `Stuck.instance_exit_radius/0`), or in an instance with no
+  start, the player leaves the instance for their return location instead (2026-12-02: players
+  were locked inside the Fragment Zero expedition, whose start was the trap). The zone cannot read
+  the return location, so it sends the connection `{:run, ..}` with `Instances.exit_instance/2`.
+  Battlegrounds, warplots and tutorials keep the old chain.
 * The move is the ordinary teleport: the zone sends `{:teleport_to, location}` to the player's
   connection (`source: :stuck`), which runs `BezgelorProtocol.Teleport` (ServerChangeWorld and the
   whole map-entry sequence). The e2e test runs it with every packet checked by the client oracle.
