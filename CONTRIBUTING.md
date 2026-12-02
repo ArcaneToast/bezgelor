@@ -43,7 +43,7 @@ The README's *Quick Start* and *Running the Server* sections explain how to run 
 ## Pull requests
 
 One change per pull request, committed with your own name and an email address (a GitHub no-reply address is
-fine), with its tests.
+fine), with its tests. When it is merged, you are added to [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ### Show that the game did it
 
