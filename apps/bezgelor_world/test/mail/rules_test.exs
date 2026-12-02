@@ -84,7 +84,20 @@ defmodule BezgelorWorld.Mail.RulesTest do
 
   describe "check_send/2" do
     test "a plain text mail passes and costs GameFormula 860" do
-      assert {:ok, %{speed: :hour, postage: 50}} = Rules.check_send(req(), facts())
+      assert {:ok, %{postage: 50}} = Rules.check_send(req(), facts())
+    end
+
+    test "the delivery speed applies to attachments only: text and credits go instantly" do
+      assert {:ok, %{speed: :instant}} = Rules.check_send(req(%{delivery_speed: 1}), facts())
+
+      assert {:ok, %{speed: :instant}} =
+               Rules.check_send(req(%{delivery_speed: 2, credits: 100}), facts())
+
+      assert {:ok, %{speed: :hour}} =
+               Rules.check_send(
+                 req(%{delivery_speed: 1, item_guids: [1]}),
+                 facts(%{items: [item(1)], sell_credits: [0]})
+               )
     end
 
     test "the delivery speed must be 0, 1 or 2" do
