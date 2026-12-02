@@ -358,6 +358,10 @@ defmodule BezgelorWorld.Spell.Auras do
   def cc_states(auras),
     do: for(%{cc_state: s} <- Map.values(auras), is_integer(s), uniq: true, do: s)
 
+  @doc "Where a unit's threat goes (ThreatTransfer auras): `[{caster_guid, share}]`."
+  def threat_transfers(auras),
+    do: for(%{threat_transfer: share, caster_guid: to} <- Map.values(auras), share > 0, do: {to, share})
+
   @doc "Proc auras listening for `trigger`."
   @spec procs(t(), non_neg_integer()) :: [aura()]
   def procs(auras, trigger),
