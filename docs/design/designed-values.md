@@ -2825,7 +2825,10 @@ and why.
   one creature per marker in turn, the objective's count of them (at most
   **12**), or one per creature when it names several; talk targets only one of
   each. Several on one marker stand on a ring of radius **half the marker's
-  radius, between 3 and 12 units**. An objective without a marker places its
+  radius, between 3 and 12 units**. A talk objective without a marker places its
+  creature at the **first location of its QuestDirection** in the world (the
+  client's arrow for the objective: "Meet with the Augmentation Avatar inside the
+  Augmentation Chamber", 6969, 2026-12-02). Any other objective without a marker places its
   creatures **around the quest giver** (ring of 20 units; labelled guess), only
   if the markered objectives of the quest haven't placed them already. Basis:
   the markers are where the quest log draws the objective; nothing says
@@ -3833,6 +3836,16 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   height) is a shaft between the two ("Precision Strike" 4829 / 8083, "Go through the teleporter to exit Exo-Lab
   14": from the Annihilator Control Room's marker 20384 up to the objective's marker 37190, 153 units above).
   Status: guess.
+- **The Camp Viridian pads (2026-12-02, player reports on "Making Contact" 6969 after 1.1.0 and 1.1.1).** Standing on
+  the green pad at Camp Viridian did nothing, and the Exile story stopped at level 10. New rule `pad_controller` in
+  `tools/teleporters/generate.py`: an EnterZone objective whose map marker stands on a captured unit described
+  "Q<quest> - Teleport Pad Controller" leads into the objective's zone; the marker is the pad outside and the zone's
+  WorldZone exit marker the pad inside, and a player arrives on the marker at either end. "Making Contact" 12714:
+  marker 25326 on Creature2 33001, into the Augmentation Chamber (WorldZone 376), exit marker 26540, 340 units below;
+  the chamber's own pad leads back. The same rule pairs the next two quests' pads, "Follow the Data" 6970 (Nanite
+  Repository, 378) and "A Taste of Augmentation" 6971 (Essential Reactor Entrance, 1780). The first rule leaves
+  them out because the chamber is a child of the camp's zone and the objectives name no teleporter. Status: derived
+  (the pad and the exit marker are the client's own; no table names the trip).
 
 - **Lifts: the Arboretum's pit lift (2026-12-01, production reports 142, 143, 148, 231, 233, 328, 330, 331).** The
   pit under Exo-Lab 71 (world 990, floor y -1156, the lab floor y -1119) had no way out: a player who jumped in could
