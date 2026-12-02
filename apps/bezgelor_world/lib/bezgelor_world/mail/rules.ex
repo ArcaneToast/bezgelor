@@ -244,9 +244,15 @@ defmodule BezgelorWorld.Mail.Rules do
          :ok <- check_inbox(facts[:recipient_mail_count] || 0),
          postage = postage(speed, facts[:sell_credits] || []),
          :ok <- check_funds(facts.credits, postage + req.credits) do
-      {:ok, %{speed: speed, postage: postage}}
+      {:ok, %{speed: effective_speed(speed, attach?), postage: postage}}
     end
   end
+
+  # The delivery speed applies to attached items only. Without attachments the
+  # client disables its speed buttons but still sends the default (Hour), and the
+  # postage is the text rate whatever the speed, so text and credits go instantly.
+  defp effective_speed(speed, true), do: speed
+  defp effective_speed(_speed, false), do: :instant
 
   defp check_speed(value) do
     case speed(value) do

@@ -116,6 +116,19 @@ defmodule BezgelorWorld.MailTest do
       assert [%{currency_amount: 1_000}] = Db.list_inbox(r.character.id)
     end
 
+    # With nothing attached the client disables its speed buttons but still sends
+    # its default, Hour (1); the mail must not wait an hour the sender never chose.
+    test "credits alone arrive at once even with the client's default Hour speed",
+         %{sender: s, receiver: r} do
+      assert [%ServerCombatReward{}, %ServerMailResult{action: 1, result: :ok}] =
+               Mail.send_mail(
+                 ctx(s),
+                 send_req(r, %{credits: 100, mailbox_unit_id: 0, delivery_speed: 1})
+               )
+
+      assert [%{currency_amount: 100, delivery_time: 0}] = Db.list_inbox(r.character.id)
+    end
+
     test "credits alone are refused away from any mailbox", %{sender: s, receiver: r} do
       assert [%ServerMailResult{result: :mail_mailbox_out_of_range}] =
                Mail.send_mail(ctx(s, false), send_req(r, %{credits: 1_000, mailbox_unit_id: 0}))
@@ -222,7 +235,8 @@ defmodule BezgelorWorld.MailTest do
     end
 
     test "a timed delivery is stored but not shown until it arrives", %{sender: s, receiver: r} do
-      Mail.send_mail(ctx(s), send_req(r, %{delivery_speed: 1}))
+      sword = give(s, @single, 1)
+      Mail.send_mail(ctx(s), send_req(r, %{delivery_speed: 1, item_guids: [sword.id]}))
       assert Db.count(r.character.id) == 1
       assert Db.list_inbox(r.character.id) == []
       later = DateTime.add(DateTime.utc_now(), 3601, :second)
