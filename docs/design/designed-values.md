@@ -755,6 +755,19 @@ Within each area the most gameplay-relevant entries come first.
   negative; player stats reach about 5,000, so only extreme creature stats
   could. We keep the full value. Where: `spell/damage_calculator.ex`
   `stat_part/2`. Status: designed (deliberate deviation).
+- **Food buffs: crafted food casts its buff when the meal ends.** Eating
+  crafted food is a channel (Smoked Cubacon, Item2 18489: Spell4 82357, 6 s,
+  a pulse each second after the first proxying the restore spell 82351). Its
+  tooltip promises a 30 minute buff after eating and prints that buff's
+  tooltip (Spell4 34816, two UnitPropertyModifier rows of 1,800,000 ms), but
+  no client table links the two. The link is derived from the tooltip by
+  `tools/food_buffs.py` (the rule is in its docstring: 16 channel spells, cast
+  by 267 items) into `apps/bezgelor_data/priv/data/designed_food_buffs.json`. The buff
+  is cast on the eater when the channel's last pulse executes; a meal stopped
+  earlier (cancelled, or interrupted where the spell is Stationary) gives none.
+  Basis: derived (the link), designed (the moment: the tooltip says the buff
+  comes after eating). Where: `spell/food_buffs.ex`, `spell/designed_links.ex`
+  `on_finish/1`. Status: derived, designed.
 
 ## Combat: creatures
 

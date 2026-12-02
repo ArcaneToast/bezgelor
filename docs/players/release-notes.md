@@ -30,6 +30,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The portal in Celestion now takes you back to Everstar Grove. (Reported by players)
 - When you win a Need or Greed roll, your own roll now shows in the loot log, and a pass no longer shows as a roll of 0. (Reported by players)
 - Creatures no longer drop retired items such as the old Sign of Air and Sign of Logic, or old leather, pelts and bones that no recipe uses; the current runecrafting signs drop at every level. (Reported by players)
+- Crafted food now gives its buff after you finish eating. (Reported by players)
 - The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes. (Reported by players)
 - Accepting a resurrection from another player, such as a Medic's or an Esper's, works again.
 - Scientists: the Scan button and key now make the scanbot scan your target. Before, they sent the scanbot away. (Reported by players)

@@ -60,6 +60,10 @@
         "credit": "Reported by players"
       },
       {
+        "text": "Crafted food now gives its buff after you finish eating.",
+        "credit": "Reported by players"
+      },
+      {
         "text": "The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes.",
         "credit": "Reported by players"
       },
