@@ -9580,6 +9580,23 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   itself could never use (it has no activate spell). Direction arrows (72051 "Hoverboard Race Direction Arrow",
   x29 in the NPE, x3 in Deradune) are not pads and are not in the file. Where:
   `apps/bezgelor_data/priv/data/speed_pads.json`. Status: derived.
+- **The Loftite Crystals of the Loftite Cliffs give a player on foot the cliffs' jump buff for 10 s (a guess)**
+  (2026-12-02, reports 543, 553; Troublesome Tremors, 4541, asks the player to scale the cliffs). Creature2 13120
+  "Loftite Crystal - Tremor Ridge - q3777" (56 spawns in Algoroc, no activate spell; quest 3777 collects one "by
+  jumping through it") -> Spell4 29931 "loftite aura - algoroc tract 1 - loftite cliffs jump buff", JumpHeight
+  (property 129, default 2.5) x8.0. The pair is read from the shared place name, so provenance guess. The record
+  says `on_foot: true`: these pads fire for a player who is not mounted (the hoverboard pads still need a mount).
+  The buff's row (effect 53368) has no duration and flags 0x2, which would last until removed, and nothing
+  removes it; 10000 ms is the other Algoroc Loftite jump boost's (27641, effect 47929), set in
+  `spell_effect_overrides.json`. The trigger is 2 m round the spawn point, twice the crystal model's hitRadius
+  (1265, 1.0), since the player's position is the feet. Not built: the crystal breaking and disappearing, and the
+  quest item of 3777 (6998) a crossing should give. Where: `speed_pads.json`, `SpeedPads.moved/5`. Status:
+  guess, to check in a client.
+- **Celestion's Jumpshrooms give a player on foot their jump spell** (2026-12-02, reports 302, 370): Creature2
+  37703 "Jumpshroom - Celestion - Tract 1, Tract 2, Tract 3 - KMS" -> Spell4 40649 "Jumpshroom Spell - Celestion -
+  Tract 1, Tract 2, Tract 3 - KMS" (the shared tag: derived), GravityMultiplier x0.5 and MoveSpeedMultiplier x2.0
+  for 7000 ms, `on_foot: true`. The trigger, 2.5 m round the spawn point, is a guess: the mushroom's mesh is not
+  extracted, so its cap's height is unknown. Where: `speed_pads.json`. Status: derived (pair), guess (trigger).
 - **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
   ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
   The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x
