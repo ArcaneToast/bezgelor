@@ -5555,7 +5555,13 @@ defmodule BezgelorWorld.Zone.Instance do
         )
 
         send(connection, {:teleport_to, Map.put(entry.to, :source, :objective)})
-        state
+
+        # The player is on its way: a pad the same movement update reached (checked after the
+        # quests) is disarmed, as at an arrival, instead of moving the player a second time. Enter
+        # the Station's move (9206) fires at the edge of its 15 m area, the Star-Comm surface pad
+        # 4 m from the same marker. Later updates are the connection's: it ignores the client's
+        # movement until the client acknowledges the move.
+        state |> TeleporterHooks.arrived(guid) |> PortalPads.arrived(guid)
 
       _ ->
         state

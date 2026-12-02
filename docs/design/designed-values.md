@@ -3694,7 +3694,9 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   could not get back in. The pad (`wl19318-wl20473:in`) carries anyone onto the hub pad's marker (20473), the
   arrival of the Surfskitter Cave door and of the 9206 move. It has no reverse (`one_way` says why): the hub pad
   is already the cave door's inner end, and which outside pad it led back to in retail is not in the data. The
-  9206 move stays: it fires at the edge of the step's 15 m area, before the player reaches the pad's sphere.
+  9206 move stays: it fires at the edge of the step's 15 m area, before the player reaches the pad's sphere. A
+  movement update that completes the step and reaches the pad together moves the player once: an objective move
+  disarms the pads the player stands in, as an arrival does (`Zone.Instance` `carry_to`).
   Where: `eldan_teleporters.json`, `tools/teleporters/generate.py`, `test/bezgelor_world/zone/enter_the_station_test.exs`.
   Status: derived (the door, the arrival) / designed (one way).
 - **A pad end is moved to the captured pad unit within 30 units** (the invisible unit "Generic Invisible Creature -

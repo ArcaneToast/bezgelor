@@ -13,6 +13,8 @@ defmodule BezgelorWorld.Zone.EnterTheStationTest do
   # The objective's marker (WorldLocation2 19318) on the surface pad, and a spot beside it.
   @marker {-2682.5, -1027.1, -5874.5}
   @beside {-2672.0, -1027.1, -5874.5}
+  # Outside the step's 15 m area.
+  @outside {-2662.0, -1027.1, -5874.5}
   @arrival {-2712.117, -1322.585, -5896.122}
 
   setup do
@@ -65,6 +67,40 @@ defmodule BezgelorWorld.Zone.EnterTheStationTest do
       MemoryStore.save_quest(id, quest(5865, 1, [1, 0]))
       assert_pad_carries(zone, id)
     end
+  end
+
+  # The step's move (9206, at the edge of its 15 m area) and the surface pad (4 m) both lead to the
+  # hub pad. A movement update that completes the step and reaches the pad together (11 m or more
+  # between two updates, or the step's earlier objective done while standing just off the pad) moved
+  # the player twice: the step's move at once, the pad's 500 ms later. Later updates need no test
+  # here: the connection ignores the client's movement after a move until the client acknowledges it
+  # (BezgelorProtocol.Teleport.relocate/2).
+  describe "the step's move and the surface pad move a player once" do
+    test "an update that completes the step on the pad", %{id: id, zone: zone} do
+      guid =
+        enter(zone, connection(),
+          id: id,
+          position: @outside,
+          character: [level: 3],
+          health: 10_000
+        )
+
+      collect_packets(200)
+
+      # (The first update after entering only disarms the pads the player stands in.)
+      Instance.player_moved(zone, guid, {-2663.0, -1027.1, -5874.5}, nil)
+      _ = Instance.info(zone)
+      Instance.player_moved(zone, guid, @marker, nil)
+      assert_one_move(id)
+    end
+  end
+
+  defp assert_one_move(id) do
+    assert_receive {:teleport_to, location}, 3_000
+    assert location.source == :objective
+    assert location.position == @arrival
+    refute_receive {:teleport_to, _}, BezgelorWorld.Teleporters.carry_delay_ms() + 500
+    assert get_in(MemoryStore.dump(id), [:quests, 5868, :objectives]) |> Enum.at(1) == 1
   end
 
   defp quest(id, state, objectives),
