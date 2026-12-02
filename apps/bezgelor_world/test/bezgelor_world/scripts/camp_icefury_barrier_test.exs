@@ -7,7 +7,7 @@ defmodule BezgelorWorld.Scripts.CampIcefuryBarrierTest do
 
   The panel is two map props back to back on the fence line (1121016 and 866696); the capture
   has a unit for the first only, so the face on the players' side was a bare prop no one could
-  select (release candidate 1.1.1 retest). A designed unit now stands on the second
+  select (found in a client test). A designed unit now stands on the second
   (`designed_scenery.json`).
   """
   use BezgelorWorld.ScriptCase, async: false

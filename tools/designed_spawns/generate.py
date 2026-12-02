@@ -1059,7 +1059,7 @@ def main():
 
     # A receiver the captures put high above the ground, where the player's client shows no floor
     # (Spatial Anomaly 5684: Researcher Zum stands 75 m above the terrain, 'No platform, no one to turn
-    # the quest into', owner's retest 2026-11-30): a second copy on the ground beside the ground place
+    # the quest into', a client test on 2026-11-30): a second copy on the ground beside the ground place
     # the step completes at (designed; quest -> (WorldLocation2 of that place, metres east of it)). The
     # captured spawn stays; the hand-in works at either.
     GROUND_RECEIVERS = {5684: (24644, 3.0)}

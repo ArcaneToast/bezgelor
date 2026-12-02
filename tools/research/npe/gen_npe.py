@@ -65,7 +65,7 @@ LOCATIONS = {
                          position=[-173.1, -879.5, 263.1], basis=(
                              'A test character stood at (-173.1, -879.5, 263.1) in the Exile lane (x, height, z; in-game reports bez-shn8 / '
                              'bez-rp7a), and the project chose that spot for the player to warp in. An observed position, not a retail WorldLocation2, '
-                             'so it is a guess (the height is the observed -879.5, the top of the landing pad; the terrain under it is -881.5 and landing there puts the character inside the pad, bez-shn8 retest). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
+                             'so it is a guess (the height is the observed -879.5, the top of the landing pad; the terrain under it is -881.5 and landing there puts the character inside the pad, found in a client test, bez-shn8). The retail Dorian Walker (capture spawn 198, -167.5 -847.9 625.6) is 364 m from it, past '
                              'the 200 m view range (179 m from the old landing), so Dorian is also placed (spawn e_dorian_arrival) 12 m '
                              'ahead of this spot. The cinematic keeps its own camera spot')),
     'combat_dominion': loc(52853, 'Warfare Woods, Dominion lane start', 'guess',

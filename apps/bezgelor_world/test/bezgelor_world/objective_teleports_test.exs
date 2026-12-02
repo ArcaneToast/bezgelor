@@ -75,12 +75,12 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
   test "the Portal to Celestion moves a player on The Path to Celestion into Greenbough Glen, and nobody else" do
     entry = ObjectiveTeleports.exit_unit(32269, log([{6844, [0]}]))
     assert entry.to.world_id == 51
-    # The spot the owner stood at in Greenbough Glen (1558), the zone objective 12559 asks for; it
+    # The spot a test character stood at in Greenbough Glen (1558), the zone objective 12559 asks for; it
     # replaced the quest's receiver, Glenview's Bulwark (1569), 158 m away in another zone.
     assert entry.to.world_zone == 1558
     assert entry.to.position == {883.349, -908.834, -3116.26}
-    # The facing the owner stood in (-3.0928 rad). The data's yaw is in degrees, so a radian value
-    # there (the first attempt) turned the player the wrong way (vm1 2026-11-30).
+    # The facing that character stood in (-3.0928 rad). The data's yaw is in degrees, so a radian value
+    # there (the first attempt) turned the player the wrong way (on a test server, 2026-11-30).
     {yaw, 0.0, 0.0} = entry.to.rotation
     assert_in_delta yaw, -3.0928, 0.001
     assert ObjectiveTeleports.exit_unit(32269, log([])) == nil
@@ -89,7 +89,7 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
   end
 
   # The portal beside the Celestion arrival (Creature2 37049, Spell4 44214: Activate and a RavelSignal)
-  # moved players back to Everstar Grove in a 1.1.1 candidate, and the client crashed after the move.
+  # moved players back to Everstar Grove in a test build, and the client crashed after the move.
   # Its entry is a known gap (to: null) until a client test shows a move that does not crash.
   test "the Portal from Everstar Grove in Celestion is a known gap: it moves nobody" do
     assert ObjectiveTeleports.exit_unit(37049, log([{6844, [1]}])) == nil

@@ -121,7 +121,7 @@ class GeneratedTables(unittest.TestCase):
         for pool, items in pools.items():
             retired = [i['id'] for i in items if flags[i['id']] & gen.ITEM_FLAG_DEPRECATED]
             self.assertEqual(retired, [], pool)
-        # Report 214: the first system's Sign of Air (29604) and Sign of Logic (29600) dropped
+        # A tester report: the first system's Sign of Air (29604) and Sign of Logic (29600) dropped
         # at level 15 and above; the signs that drop are the later seven, whatever the level.
         self.assertEqual(sorted(s['id'] for s in self.materials['signs']), list(range(78089, 78096)))
 

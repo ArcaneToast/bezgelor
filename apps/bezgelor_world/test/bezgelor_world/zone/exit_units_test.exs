@@ -68,7 +68,7 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
 
     assert_receive {:teleport_to, location}, 6_000
     assert location.world_id == 51
-    # Greenbough Glen, where the owner stood on vm1 (the quest's receiver, Glenview's Bulwark in
+    # Greenbough Glen, where a test character stood on a test server (the quest's receiver, Glenview's Bulwark in
     # zone 1569, was 158 m away in another zone).
     assert location.world_zone == 1558
     assert location.position == {883.349, -908.834, -3116.26}
@@ -77,8 +77,8 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
   # The report after 1.1.0: "Portal from Everstar Grove does not take you back" (world 51, zone 2447).
   # The portal beside the Celestion arrival (Creature2 37049) casts Spell4 44214, a yes/no whose only
   # effects are Activate and a RavelSignal for retail's script: nothing in the client data moves the player.
-  # A 1.1.1 candidate moved the player to Everstar Grove from it, and the client crashed after the move
-  # (sheet case M6); a dead portal is better than a crash, so it moves nobody until a client test shows
+  # A test build moved the player to Everstar Grove from it, and the client crashed after the move
+  # (in a client test); a dead portal is better than a crash, so it moves nobody until a client test shows
   # a move that does not crash (objective_teleports.json, the entry's `unknown`).
   describe "the Portal from Everstar Grove in Celestion" do
     # Beside the portal (its activation reaches 2 m).

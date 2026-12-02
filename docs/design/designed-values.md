@@ -1586,7 +1586,7 @@ table or NF data has drop rates) and **to tune**.
   with no world-data spawn. The shares are each item's share of a page's
   recorded drops, not a per-kill rate (see `loot/families.json`). One kill
   can drop several items or none, so the real per-kill chance may be higher or
-  lower; we use the share as the chance per kill. Retest whether a Settler
+  lower; we use the share as the chance per kill. A client test should check whether a Settler
   gathers parts fast enough (a tier-0 build needs 5) and tune. Where:
   `tools/loot/generate_loot_tables.py` `build_path_drops`,
   `Loot.Roller.path_resource_drops/2`. Status: reference (which creatures drop
@@ -2912,7 +2912,7 @@ and why.
   text names a vehicle, and the ride objective after it with the same
   TargetGroup, has that vehicle alone: "Hop on $(creature=69791) for a tour of
   Illium", 18912, whose TargetGroup holds only the tour's sights. The sights are
-  seen from the ride and no table places them; until a retest of
+  seen from the ride and no table places them; until a client test of
   2026-10-22 all nine stood in a ring round the Hot Rod, and Thayd's ten round
   the Grinder, with quest markers over them and the vehicle hidden among them);
   a path mission target at the mission's own location
@@ -3135,8 +3135,8 @@ and why.
   were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
   saw. One of them now stands on the ground at the height the reporting player stood, 1.6 m away (y -700.2; the
   client terrain says -700.25). The other stood 6.3 m up at (4518.0, -694.9, -5164.1) and was left at first (nothing
-  but the terrain said where the ground is there); on 2026-11-30 a retest on a test server found a control panel floating a few
-  metres above the character's head and not clickable (retest item 5d), which can only be this one, so it now stands at
+  but the terrain said where the ground is there); on 2026-11-30 a client test on a test server found a control panel floating a few
+  metres above the character's head and not clickable, which can only be this one, so it now stands at
   the terrain's height under it (y -701.125). The ships, and the fence door that should lower (16799, no captured
   spawn), are still missing. Rule for further moves (`floating_quest_interactables_test.exs`): a quest unit is moved only when the
   terrain and an independent source (where a player stood, a unit standing beside it, an objective marker that is
@@ -3147,7 +3147,7 @@ and why.
   name the ships (Creature2 20990 and 20991, "[PH] Icestalker Cruiser - Flavor - Q3963", models
   `PRP_Ship_Imperium_Transport_000/001`, display infos 24401/24402) but the captures never saw them and the area's map
   props have none, so they were server units. The first version stood one beside each of the two controls (13 m
-  east); a retest on a test server (2026-11-30) found two ships crowding the screen and read the camp as a
+  east); a client test on a test server (2026-11-30) found two ships crowding the screen and read the camp as a
   one-ship landing area. Now ONE ship, 20990 (the `_000` model), stands 20 m east of the midpoint between the two
   control panels (4544.4, -700.7, -5180.1), clear of both; 20991 is not placed. Basis: nothing states where the hull
   stood or how many ships there were (two creature rows, "one of the Dominion ships"), only that the controls were
@@ -3156,7 +3156,7 @@ and why.
   uses the controls watches a launch. Where: `apps/bezgelor_data/priv/data/designed_scenery.json` (hand-written, the
   generator's entry shape, loaded with `designed_spawns.json` by `DesignedSpawns`). Status: designed, a guess to
   confirm in a client (position, facing and whether the hull hides the controls).
-- **Camp Icefury's craft is a small Dominion fighter** (2026-11-30, retests on build c8f6ce1570: the cruiser is
+- **Camp Icefury's craft is a small Dominion fighter** (2026-11-30, client tests on build c8f6ce1570: the cruiser is
   "a HUGE model overtaking other level geometry"; on build d891a6b2d the replacement, creature 8398, "the ship's gone").
   Creature 8398's display (22376) points at `Art/Prop/Constructed/Ship/PRP_Ship_DominionDropShip_WhiteGray_000.m3`,
   and that file is not in the client's archive (its textures `PRP_Metal_DominionDropShip_*` are), so the client had
@@ -3169,7 +3169,7 @@ and why.
   rows are "[PH] Icestalker Cruiser", the huge transports). Status: guess; if it is still too big or shows wrong, the
   other models the archive has are `PRP_Ship_ExileFighter_000.m3` (creature 47590, 0.8) and
   `PRP_Ship_SmugglerCruiser_White_000.m3`, or no ship at all.
-- **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, retest round 2: arriving at Tremor
+- **Captain Thokov no longer stands beside Deadeye Brightland** (2026-11-30, a later client test: arriving at Tremor
   Ridge by the Camp Icefury exit "there's a Captain Thokov in the camp now attacking me"). Quest 3770 "Finish Him!"
   has its kill objective (4869, Thokov 13147) marked in world 930 (the Skull's Eye, an instance the captures never
   saw), so the generator's rule put him "around the quest giver" in the town square, hostile (faction 797, level 8),
@@ -3177,7 +3177,7 @@ and why.
   apart (`KILL_APART`): Thokov stands at the Deadstar attack site north of the town (3847.5, -1013.9, -4605.2, where a
   Deceased Deadstar lies), 40 m from Brightland, so the exit's landing and the hand-in are in a quiet square. Status:
   guess (retail's Thokov was aboard his ship; where he stood here is not in the data).
-- **Camp Icefury has one set of ship controls** (2026-11-30, a retest on a test server, build 799e2ec464: "please fix the
+- **Camp Icefury has one set of ship controls** (2026-11-30, a client test on a test server, build 799e2ec464: "please fix the
   duplicate ships and panels"). The capture holds two ship-control units (Creature2 27196, spawns 595 and 596, quest
   checklist indices 0 and 1, 36 m apart); the quest text says "inside one of the Dominion ships". The project reads the
   camp as a one-ship landing area, so the second unit (4530.8, -694.3, -5196.1) is retired
@@ -3788,7 +3788,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   outbound portal's arrival. Provenance guess: a guess by symmetry with the outbound portal's arrival, not taken
   from retail; a retail recording of the trip would settle it. The plain fallback is the portal's own marker,
   WorldLocation2 24930. Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports.exit_unit/2`.
-  Status: withdrawn (2026-12-01): in the client test of the 1.1.1 candidate (sheet case M6) the client crashed
+  Status: withdrawn (2026-12-01): in a client test the client crashed
   soon after the move arrived in Everstar Grove. The landing spot loads (a relog there, and a teleport from Celestion
   to 13 m from it, both work); the trip differs from the working Portal to Celestion only in the ServerSpellGo
   of 44214 just before the world change, which lists a RavelSignal (signal 10785; the client's parser accepts the
@@ -3798,7 +3798,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside Researcher Zum
   (creature 25378, captured at y -864.3) 75 m above the terrain; no ramp, creature or anomaly in the client data
   leads there (the quest's own buffs, Spell4 51694 and 31091, have no caster). The first design lifted the player
-  to that marker; a retest on a test server found no platform and no Zum to hand in to ("the client shows no
+  to that marker; a client test on a test server found no platform and no Zum to hand in to ("the client shows no
   floor"). Designed now, all on the ground: standing within 15 m of WorldLocation2 24644 (the Tier 1 discovery spot
   at the foot of the plateau, where the reporters stood) completes the step (`designed_quest_areas.json`,
   `"also": true`); Zum has a second spawn 3 m east of that spot, on the ground (`GROUND_RECEIVERS` in
@@ -9671,7 +9671,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Fence" and the quest text "disable the barrier around those ships"; no retail capture of the click), and that it
   stays open 10 minutes (`open_ms/0`), renewed by every use, then closes. Status: designed; that State1 lets the
   client through is derived from NexusForever's door entity and not tried in a client.
-  The panel's other face (release candidate 1.1.1 retest: "the barrier control panel on this side of the fence isn't
+  The panel's other face (a tester, in a client test: "the barrier control panel on this side of the fence isn't
   selectable, just the one on the opposite side"): the client map has the panel as two props back to back on the fence
   line, 1121016 and 866696 (both PRP_ControlPanel_Imperium_Base_Monitor_000, 9 cm apart, facing opposite ways); the
   capture's one unit of 12653 is bound to 1121016, so 866696 stayed a bare prop that cannot be selected. A second

@@ -141,7 +141,7 @@ defmodule BezgelorWorld.Zone.LiftsTest do
     test "it goes on the zone's own clock, which is negative (System.monotonic_time)" do
       # The zone times everything with System.monotonic_time(:millisecond), which the BEAM starts
       # far below zero (about -576_460_752_000 ms): a lift that only goes once `now` passes 0
-      # never goes. vm1, sheet case L1: a player stood on it for 40 s and no trip was sent.
+      # never goes. On a test server a player stood on it for 40 s and no trip was sent.
       now = System.monotonic_time(:millisecond)
       assert now < 0
 

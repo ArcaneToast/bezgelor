@@ -39,7 +39,7 @@ defmodule BezgelorData.LootTest do
     for s <- Loot.signs(), do: assert({:ok, %{category_id: 177}} = BezgelorData.get_item(s.id))
   end
 
-  # Item2.flags 0x4000 is the client's Item:IsDeprecated() (a retired item). Report 214: the
+  # Item2.flags 0x4000 is the client's Item:IsDeprecated() (a retired item). A tester report: the
   # first runecrafting system's Sign of Air (29604) and Sign of Logic (29600) dropped from
   # creatures of level 15 and above.
   test "no table drops a retired item; the signs are the seven current ones" do
