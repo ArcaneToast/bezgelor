@@ -56,6 +56,10 @@
         "credit": "Reported by players"
       },
       {
+        "text": "Creatures no longer drop retired items such as the old Sign of Air and Sign of Logic, or old leather, pelts and bones that no recipe uses; the current runecrafting signs drop at every level.",
+        "credit": "Reported by players"
+      },
+      {
         "text": "The Stuck window's option to die and respawn now works like the /c stuck command: hold still for 10 seconds and you are moved to a safe place without dying. It can be used once every 5 minutes.",
         "credit": "Reported by players"
       },

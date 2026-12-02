@@ -1448,6 +1448,17 @@ table or NF data has drop rates) and **to tune**.
   rule. Generic food tiers only (Tough/Tender/Choice Meat...), not other
   creatures' named meats. Where: `Loot.Config` `family_meat_chance`;
   generator `GENERIC_FOOD_ADJECTIVES`. Status: designed.
+- **No pool holds a retired item (Item2.flags 0x4000)**, junk, materials,
+  signs and gear alike; a material kind left with no tier (pelt, bone) is not
+  offered, so the material roll picks among the kinds that drop something.
+  Basis: the client's `Item:IsDeprecated()` returns that bit (WildStar64.exe
+  1.7.8.16042, 0x14041ca70) and NexusForever names it `ItemFlags.Depreciated`;
+  804 of the 834 "[DEP]" items carry it; the first runecrafting signs (29316-29607,
+  all Item2Type 340, no tooltip, no loot pinata) carry it and the seven later
+  signs (78089-78095, each with a loot pinata) do not; each flagged survivalist
+  material is used by no crafting schematic and each unflagged one by two or
+  more. Where: generator `ITEM_FLAG_DEPRECATED`, `deprecated/1`. Status:
+  derived (the flag) / designed (dropping empty kinds).
 - **Gear pool = Item2.itemSourceId 77, bind on equip, quality 3-6, not a quest
   reward** (the client's open-world random-drop set: "Bandit's ...",
   "Exceptional ..." blues, "Remarkable ..." purples). Required level within
