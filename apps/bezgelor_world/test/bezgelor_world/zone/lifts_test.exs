@@ -138,6 +138,26 @@ defmodule BezgelorWorld.Zone.LiftsTest do
       {_passing, nil} = Lifts.step(passing, 5_000 + lift.board_ms + 1, on_it)
     end
 
+    test "it goes on the zone's own clock, which is negative (System.monotonic_time)" do
+      # The zone times everything with System.monotonic_time(:millisecond), which the BEAM starts
+      # far below zero (about -576_460_752_000 ms): a lift that only goes once `now` passes 0
+      # never goes. vm1, sheet case L1: a player stood on it for 40 s and no trip was sent.
+      now = System.monotonic_time(:millisecond)
+      assert now < 0
+
+      lift = lift()
+      on_it = %{1 => at(lift)}
+
+      {lift, nil} = Lifts.step(lift, now, on_it)
+      assert {_lift, {:go, :top}} = Lifts.step(lift, now + lift.board_ms, on_it)
+
+      # Through the zone's tick, as the instance runs it.
+      {state, sent} = tick_state(lift(), on_it, [now, now + 1_500])
+      assert [commands] = sent
+      assert Enum.any?(commands, &match?(%{type: :set_position_spline, spline_id: @spline, mode: 0}, &1))
+      assert %{moving: %{to: :top}} = the_lift(state)
+    end
+
     test "a player on the pit floor beside it is on it; one on the lab floor above is not" do
       lift = lift()
       {x, y, z} = lift.bottom
