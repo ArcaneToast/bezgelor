@@ -73,8 +73,8 @@ defmodule BezgelorWorld.Zone.Lifts do
           reach: float(),
           at: :bottom | :top,
           moving: nil | %{to: :bottom | :top, started: integer(), duration_ms: float()},
-          ready_at: integer(),
-          idle_since: integer(),
+          ready_at: nil | integer(),
+          idle_since: nil | integer(),
           waiting: %{non_neg_integer() => integer()},
           platform_riders: MapSet.t(non_neg_integer())
         }
@@ -182,8 +182,10 @@ defmodule BezgelorWorld.Zone.Lifts do
          reach: (record["reach"] || 2.5) / 1,
          at: :bottom,
          moving: nil,
-         ready_at: 0,
-         idle_since: 0,
+         # nil until it first arrives: the zone's clock (System.monotonic_time) is negative, so
+         # no number stands for "long ago".
+         ready_at: nil,
+         idle_since: nil,
          waiting: %{},
          platform_riders: MapSet.new()
        }}
@@ -311,7 +313,7 @@ defmodule BezgelorWorld.Zone.Lifts do
     other_end = if lift.at == :bottom, do: :top, else: :bottom
 
     cond do
-      now < lift.ready_at ->
+      lift.ready_at != nil and now < lift.ready_at ->
         {lift, nil}
 
       aboard != [] and ready?.(aboard) ->
@@ -320,7 +322,8 @@ defmodule BezgelorWorld.Zone.Lifts do
       calling != [] and ready?.(calling) ->
         {lift, {:go, other_end}}
 
-      aboard == [] and calling == [] and lift.at == :top and now - lift.idle_since >= lift.return_ms ->
+      aboard == [] and calling == [] and lift.at == :top and lift.idle_since != nil and
+          now - lift.idle_since >= lift.return_ms ->
         {lift, {:go, :bottom}}
 
       true ->
