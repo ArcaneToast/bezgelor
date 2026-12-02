@@ -9666,6 +9666,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Fence" and the quest text "disable the barrier around those ships"; no retail capture of the click), and that it
   stays open 10 minutes (`open_ms/0`), renewed by every use, then closes. Status: designed; that State1 lets the
   client through is derived from NexusForever's door entity and not tried in a client.
+  The panel's other face (release candidate 1.1.1 retest: "the barrier control panel on this side of the fence isn't
+  selectable, just the one on the opposite side"): the client map has the panel as two props back to back on the fence
+  line, 1121016 and 866696 (both PRP_ControlPanel_Imperium_Base_Monitor_000, 9 cm apart, facing opposite ways); the
+  capture's one unit of 12653 is bound to 1121016, so 866696 stayed a bare prop that cannot be selected. A second
+  unit of 12653 stands exactly on 866696, bound to it (`designed_scenery.json`, `active_prop_id`), its rotation the
+  prop's quaternion in the convention that turns 1121016's into the captured unit's rotation (fitted to 1e-4); and
+  `Zone.SpawnOverlap` no longer counts two spawns bound to different props as one place. Status: derived from the
+  client map; that retail had a unit on that face too is inferred (the capture saw one), not tried in a client.
 
 - **Grimveil cage doors** (2026-12-01, player reports on Information Extraction 6660). The two Cage Doors of the
   Moodie pen in Grimveil Enclave (Creature2 31974, CreationTypeEnum 4 Door, activate spell 116 with one Activate effect,
