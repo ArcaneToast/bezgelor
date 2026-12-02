@@ -374,6 +374,32 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert c.thresholds == %{}
     end
 
+    # Quick Draw (Spellslinger, level 1): Spell4Base 27638, its Pistol Shots 43498 and 43499.
+    @quick_draw 27638
+
+    test "another ability can't be cast while it charges; once released it can" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+
+      # Quick Draw pressed while Charged Shot charges (player report, 2026-12-01): refused,
+      # for the client's object of the press, and the charge goes on.
+      press = %{spell4_base_id: @quick_draw, client_cast_id: 5, confirm_cast: true}
+      {c, actions} = Caster.cast(c, press, unit, 1_500)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+      refute Enum.any?(Map.values(c.pending), &(&1.spell4.base_spell_id == @quick_draw))
+      assert %{kind: :charge} = c.thresholds[34718]
+
+      # A held key's resend of it (continuous casting, no client object): nothing.
+      assert {^c, []} = Caster.cast(c, %{spell4_base_id: @quick_draw}, unit, 1_600)
+
+      # Let go: the charge fires, and Quick Draw casts again.
+      {c, _} = Caster.release(c, @charged_shot, unit, 2_000)
+      {c, _} = Caster.threshold_expired(c, 34718, unit, 2_200)
+      assert c.thresholds == %{}
+      {_c, actions} = Caster.cast(c, press, unit, 2_300)
+      assert {:to_caster, :server_spell_confirm_cast, _} = List.keyfind(actions, :to_caster, 0)
+    end
+
     test "a surged press spends its first stage's Spell Power and releases its stage" do
       # Spell Surge's buff (47439) and 100 Spell Power (vital 19, Resource4).
       unit = player(7, %{9 => 100.0}) |> Map.put(:auras, [47439])
