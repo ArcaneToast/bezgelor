@@ -3130,6 +3130,13 @@ and why.
   missing. Where: `apps/bezgelor_data/priv/data/designed_spawn_moves.json` (hand-written: the captured spawn by
   creature and position within 5 cm, where it goes, the basis), `DesignedSpawns.apply_moves/2`, applied in
   `Zone.Creatures.world_spawn_defs/1`. Status: designed (a guess at where the deck put them).
+  A moved unit keeps the height its move gives it (2026-12-02, production reports 473, 486, 488 and 521 on 1.1.0
+  and 1.1.1): it is sent with ServerEntityCreate's explicit state (`keep_height`, as scene props are), not
+  StateDefault, from which the client derives the ground bit 0x100 and draws the unit up to 2 m lower, towards the
+  terrain. The dock stands 14.3 m above the terrain (-940.9), so the moved controls were drawn 2 m inside it and
+  could not be clicked; no player ever used them. A move onto the terrain is drawn where it was either way. Where:
+  `DesignedSpawns.apply_moves/2`. Status: designed (the client's ground rule is read from its movement tick; the
+  controls on the dock not yet seen in a client).
 - **The same move for the ship controls of Camp Icefury** (2026-11-30, production report 22, bez-ujtb). In "More
   Important Than Revenge" (quest 3963, objective 5201, Northern Wilds 426) the two ship controls (Creature2 27196)
   were captured 6 m above the ground, inside the Dominion Icestalker Cruisers (20990, 20991) that the capture never
