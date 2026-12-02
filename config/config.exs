@@ -164,7 +164,11 @@ config :bezgelor_world,
   matching_cross_faction: true,
   # Unscripted creatures cast their listed abilities (creature_abilities.json) in a fight; false:
   # they only auto-attack. CREATURE_ABILITIES overrides it when the server starts (config/runtime.exs).
-  creature_abilities: true
+  creature_abilities: true,
+  # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
+  # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
+  # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).
+  player_channel_go_telegraphs: false
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).
