@@ -968,6 +968,38 @@ Within each area the most gameplay-relevant entries come first.
   `spell/unit.ex` `attackable?/1`, ServerEntityCreate `keep_height`. Status:
   derived (rule), guess (that retail made them untargetable; the client's
   other uiFlags bits are not traced).
+- **The dead laid out as scenery are not combatants.** A creature with all of
+  Creature2 `uiFlags` 0x1AF (the object display flags 0xAF and 0x100), no
+  visibility prerequisite, an archetype other than 29 and nothing to use (the
+  scene prop rule's list of fields), that no quest, challenge, public event or
+  holdout asks the player to kill, is a display: never attackable, so it never
+  aggroes, fights back or takes damage. Unlike a scene prop it keeps the usual
+  state, and a path mission may still name it (a scan does not need it to be
+  attackable).
+  Basis: 0x100 is on 65% of the 771 Creature2 rows named as dead (dead, corpse,
+  deceased, body) and on 1% of the others; the Dead Chua Scientists of
+  Celestion (31855) and the Firestorm Scouts lying in Everstar Grove (29903),
+  faction 170 and so the Exiles' enemies, aggroed, slid along the floor after
+  the player and died like creatures (reports 569 and 571). Matches 73 captured
+  creatures, 722 spawns, 63 of them named as dead; the others are flavour units
+  of scripted battles (Murgh Smasher fodder, Dominion Defenders and Blackheart
+  Rushers, Flamewing Herdsmen). Where: `zone/scene_props.ex` `display?/1`.
+  Status: derived (rule), guess (that retail made them untargetable; the
+  client's reading of 0x100 is not traced).
+- **Quest NPCs and guessed kill stand-ins do not start fights.** A service NPC
+  (it gives or receives quests, or sells) and a designed spawn of role "kill"
+  placed by a guess (its objective has no marker: beside the quest giver, or in
+  this world in place of a place the world data lacks) never aggro on sight;
+  they fight back when hit, and a quest can still ask for them. Basis: no quest
+  NPC is hostile to both factions; those hostile to one are the other side's
+  own (factions 170 and 171) where both share a place, such as Krag Studrok
+  (24654) and Huntress Kezzia (25026) 5 m apart in Whitevale, who attacked the
+  other faction on sight (report 628). Captain Thokov (13147), placed in the
+  Tremor Ridge settlement because "Finish Him!" (3770) sends the player aboard
+  the Skull's Eye (world 930, not run), attacked everyone in the settlement
+  (report 609). 23 designed spawns are such stand-ins. Where:
+  `zone/creature_combat.ex` `holds_fire?/1`, `designed_spawns.ex` `stand_in`.
+  Status: designed.
 - **A creature that stands where it was put turns back to its captured
   facing** when it gets home from a fight (blended SetRotation with the
   spawn's rotation after the stop commands) and when it respawns (not
