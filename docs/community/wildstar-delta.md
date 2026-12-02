@@ -407,7 +407,7 @@ The guesses, from `objective_teleports.json`:
 | Where | What | Basis |
 |---|---|---|
 | `teleports[4]` | - | chosen by the project: the saved position and facing of a test character placed at the intended landing spot (2026-11-30); a designed value with no retail source, not a capture |
-| `teleports[5]` | - | no table names where the portal sends the player; the landing spot is a guess by symmetry with the outbound portal's arrival (see derived), not taken from retail. A retail recording of the trip would settle it |
+| `teleports[5]` | - | to is null, so the server skips the unit and the portal moves nobody: moving the player crashed the client (see unknown) |
 | `teleports[6]` | - | the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it |
 | `teleports[7]` | - | no rule derives the destination (see unknown); to is null, so the server skips the step |
 | `teleports[8]` | - | the destination is read from the next objective's direction entries (see derived); no table names where the panel sends the player |
