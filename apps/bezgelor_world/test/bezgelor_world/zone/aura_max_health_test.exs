@@ -66,7 +66,16 @@ defmodule BezgelorWorld.Zone.AuraMaxHealthTest do
       max_health: 1000
     }
 
-    character = %{id: @id, name: "Stance", race: 1, sex: 0, class: 1, level: level, faction_id: 167}
+    character = %{
+      id: @id,
+      name: "Stance",
+      race: 1,
+      sex: 0,
+      class: 1,
+      level: level,
+      faction_id: 167
+    }
+
     :ok = Instance.enter(zone, player, character, connection())
     :sys.get_state(pid)
   end
@@ -88,7 +97,8 @@ defmodule BezgelorWorld.Zone.AuraMaxHealthTest do
     :sys.get_state(pid)
   end
 
-  # x1.05 is a float32 in the table (1.0499999523), so 2000 becomes 2099, not 2100.
+  # x1.05 is a float32 in the table (1.0499999523); the packet tests below check that the
+  # maximum kept is the one the client is sent.
   defp assert_raised(raised, base) do
     assert raised > base
     assert abs(raised - base * 1.05) <= 1, "#{raised} is not #{base} x 1.05"
@@ -106,8 +116,12 @@ defmodule BezgelorWorld.Zone.AuraMaxHealthTest do
   # ones of an equipment change or a level-up list many properties; an aura change sends one).
   defp sent_max_health_values(ms \\ 200) do
     receive do
-      {:sent, :server_entity_properties_update, <<_unit::little-32, count, rest::binary>>} when count > 1 ->
-        entries = for <<p, base::little-float-32, value::little-float-32 <- binary_part(rest, 0, count * 9)>>, do: {p, base, value}
+      {:sent, :server_entity_properties_update, <<_unit::little-32, count, rest::binary>>}
+      when count > 1 ->
+        entries =
+          for <<p, base::little-float-32,
+                value::little-float-32 <- binary_part(rest, 0, count * 9)>>, do: {p, base, value}
+
         value = for({@max_health, _base, value} <- entries, do: trunc(value)) |> List.first()
         [value | sent_max_health_values(ms)]
 
@@ -118,7 +132,10 @@ defmodule BezgelorWorld.Zone.AuraMaxHealthTest do
     end
   end
 
-  test "a Max Health aura: regeneration fills to the raised maximum; removal clamps", %{zone: zone, pid: pid} do
+  test "a Max Health aura: regeneration fills to the raised maximum; removal clamps", %{
+    zone: zone,
+    pid: pid
+  } do
     enter(zone, pid, 15)
     base = entity(pid).max_health
     assert entity(pid).health == base
@@ -159,7 +176,9 @@ defmodule BezgelorWorld.Zone.AuraMaxHealthTest do
     Instance.grant_xp_to(zone, @guid, 23_860, 0)
     assert wait_until(fn -> entity(pid).level == 10 end, 3_000)
     state = :sys.get_state(pid)
-    level_10_base = BezgelorWorld.Spell.PlayerProperties.max_health(state.player_info[@guid].properties)
+
+    level_10_base =
+      BezgelorWorld.Spell.PlayerProperties.max_health(state.player_info[@guid].properties)
 
     raised = entity(pid).max_health
     assert_raised(raised, level_10_base)
