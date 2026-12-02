@@ -50,6 +50,21 @@ Within each area the most gameplay-relevant entries come first.
   land with the animation (Kick 166 ms, Relentless Strikes 266 ms). NF ignores
   delayTime. Later delays are not staggered further. Where: `spell/caster.ex`
   `effect_delay/1`. Status: NF deviation.
+- **A player's ServerSpellGo goes out when the cast goes off**, not after the effect delay.
+  The client plays a spell's Go-stage visuals (the weapon trail, the swing sound) when
+  ServerSpellGo arrives, while ServerSpellConfirmCast had already started the animation, so a
+  Go held for the delay put them a quarter second behind the swing (Kick 166 ms, Relentless
+  Strikes 266 ms). The cast keeps the skipped delay as `go_shift` and adds it back everywhere
+  else, so the damage lands exactly when it did: hits land `go_shift` later, a Damage, Heal,
+  DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row carries it as its
+  EffectInfo DelayTime (the client shows such a result after DelayTime plus its own part,
+  docs/research/2026-10-22-hit-timing.md), and a proxy and ServerSpellFinish wait for it too.
+  Creatures are unchanged. Side effects, by at most the effect delay (about 0.27 s): the
+  cast's auras and crowd control apply at the Go, the cooldown starts then, and a player's
+  telegraph targets are taken then. Basis: checked in game on a level 3 Warrior (the trail and
+  the sound play with the swing). Where: `spell/caster.ex` `start/6`, `early_go?/1`,
+  `go_timing/3`, `target_infos/4`; `config :bezgelor_world, player_go_waits_for_effect_delay: true`
+  restores the old timing. Status: designed.
 - **A missile's hit lands when the missile arrives**: a Damage, Heal,
   DistanceDependentDamage, DistributedDamage, HealShields or DamageShields row
   with Spell4Effects flags 0x1, of a spell with a first client missile, takes
