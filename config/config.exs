@@ -150,7 +150,11 @@ config :bezgelor_world,
   # (horizontal) of where the caster stood when the grace ended.
   # Designed, to tune (docs/design/designed-values.md, Spells).
   stationary_cast_grace_ms: 1_000,
-  stationary_cast_drift_m: 1.0
+  stationary_cast_drift_m: 1.0,
+  # Creatures' hits on players (and players' pets) are multiplied by this (1.0 = unchanged,
+  # 2.0 = double). Designed, not retail (BezgelorWorld.Spell.DamageCalculator.creature_scaled/3).
+  # CREATURE_DAMAGE_MULTIPLIER overrides it when the server starts (config/runtime.exs).
+  creature_damage_multiplier: 1.0
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).
