@@ -2727,9 +2727,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   names an ActivateEntity or VirtualCollect objective counts for it when none of the objective's own units has an
   activate spell. Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 27
   units for 23 objectives, among them 10298 (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
-  client table link (derived). **Our choice:** Defender Velio 31830 breaks up the fight of 11553 by talk or use,
-  and a kill of the Webwood Cocoon 32512 counts for 12584. No client data says so. Where:
-  `quest/objective_rules.ex`, `faction.ex`. Status: designed.
+  client table link (derived). **Our choice:** a kill of the Webwood Cocoon 32512 counts for 12584. No client
+  data says so. Where: `quest/objective_rules.ex`, `faction.ex`. Status: designed.
+- **"Vigilance" (6604): the brawl is broken up by coming within 5 m of Cadet Catian** (2026-12-02, reports 434,
+  444, 619, 620). Objective 11553 is an ActivateEntity over TargetGroup 7574, Catian 31007 alone, whom a live
+  client can neither use (no activate spell, prompt or gossip), talk to, nor attack (Dominion NPC 170 is
+  Beloved to the Dominion player, Faction2Relationship 770). His row and that of Cadet Eborian 52474, 3 m away,
+  are a brawler's (flags 0x40804000, archetype 21, a weapon, CC immunities 511); Defender Velio 31830 calls the
+  player over to them (CommunicatorMessages 5142). No client row says how retail ended the brawl, so the
+  player's movement that enters a 5 m column about Catian's spawn credits the step, as a pass-through unit's
+  does. The radius reaches Velio and Eborian and every spot players reported from. It replaces 1.1.1's talk to
+  Velio, which the client does not send while the step is active. Where: `quest/objective_rules.ex`
+  `approach_radius/1`, `zone/instance.ex` `index_inert_units/1`. Status: designed, not yet checked in the
+  client.
 - **Friendly To All units a quest asks you to free or use are not kill targets** (2026-12-01, reports 84, 168). A
   Faction2 219 creature with an activate spell that an ActivateEntity (5) objective names is left out of the quest
   kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
