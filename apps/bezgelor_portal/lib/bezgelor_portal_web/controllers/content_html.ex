@@ -44,17 +44,15 @@ defmodule BezgelorPortalWeb.ContentHTML do
           <li :for={item <- section.items}>
             <span
               :if={item.field_kit}
-              class="mr-1 rounded border border-white/20 px-2 py-0.5 text-xs text-white/60"
-            >
-              Field Kit {item.field_kit}
-            </span>
+              class="mr-1 whitespace-nowrap rounded border border-white/20 px-2 py-0.5 text-xs text-white/60"
+            >Field Kit {item.field_kit}</span>
             {item.text}
+            <%!-- The text sits right against the tag's edges: a space inside the tag lets the line break
+                 after its left border and leave a sliver of the pill at the end of the line. --%>
             <span
               :if={item.credit}
               class="ml-1 whitespace-nowrap rounded-full border border-white/20 px-2 py-0.5 text-xs text-white/60"
-            >
-              {item.credit}
-            </span>
+            >{item.credit}</span>
           </li>
         </ul>
       </section>

@@ -105,6 +105,14 @@ defmodule BezgelorPortalWeb.HelpControllerTest do
     assert headings == entries |> Enum.map(&length(&1.sections)) |> Enum.sum()
   end
 
+  test "a tag after a release line has no space inside its edges, so it cannot break after its left border",
+       %{conn: conn} do
+    html = conn |> get("/community/release-notes") |> html_response(200)
+    assert html =~ ~r/>Reported by players<\/span>/
+    assert html =~ ~r/>Community contribution<\/span>/
+    refute html =~ ~r/>\s+Reported by players\s+<\/span>/
+  end
+
   test "the release notes page opens the newest three releases and folds the older ones away", %{conn: conn} do
     html = conn |> get("/community/release-notes") |> html_response(200)
     entries = BezgelorWorld.BugReport.ReleaseNotes.entries()
