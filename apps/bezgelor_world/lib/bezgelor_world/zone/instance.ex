@@ -3515,14 +3515,17 @@ defmodule BezgelorWorld.Zone.Instance do
   # world entry and on a level-up: ServerEntityPropertiesUpdate), its maximum health follows
   # BaseHealth, and the health it has now stays within it (NexusForever Inventory.ApplyProperties).
   defp push_equipment_stats(state, guid) do
-    with %{properties: properties, character: character, connection: connection} = info <-
+    with %{properties: _, character: character, connection: connection} = info <-
            Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
-      max_health = player_max_health(PlayerResources.effective_properties(info), entity)
+      # The values the client is sent carry the auras (a stance's Max Health), as the maximum
+      # the server keeps does; the base stays the class and level base.
+      effective = PlayerResources.effective_properties(info)
+      max_health = player_max_health(effective, entity)
       health = if entity.health == 0, do: 0, else: min(entity.health || max_health, max_health)
       entity = %{entity | max_health: max_health, health: health}
 
-      send_player_stats(entity, character, properties, connection)
+      send_player_stats(entity, character, effective, connection)
 
       send_packet_to_players(
         state,
@@ -4410,7 +4413,6 @@ defmodule BezgelorWorld.Zone.Instance do
     change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, :all, :removed))
   end
 
-  # A property a modifier aura changed: its base and current value, to the player.
   # An aura changed Max Health (property 7: Back in Action's x1.03): the player's maximum is the
   # value with its auras, which regeneration and heals fill up to; health above a lowered maximum
   # comes down to it.
@@ -4432,6 +4434,7 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A property a modifier aura changed: its base and current value, to the player.
   defp send_modified_property(state, guid, property) do
     with %{} = info <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do
@@ -5306,8 +5309,9 @@ defmodule BezgelorWorld.Zone.Instance do
       info = update_in(info.spells.abilities, &(&1 ++ new_abilities))
 
       properties = PlayerProperties.for_character(character)
-      max_health =
-        player_max_health(PlayerResources.effective_properties(%{info | properties: properties}), entity)
+      # With the auras, as on an equipment change: the maximum kept and the values sent agree.
+      effective = PlayerResources.effective_properties(%{info | properties: properties})
+      max_health = player_max_health(effective, entity)
 
       health = div((entity.health || 0) * max_health, max(entity.max_health || max_health, 1))
       entity = %{entity | max_health: max_health, health: min(max(health, 1), max_health)}
@@ -5318,7 +5322,7 @@ defmodule BezgelorWorld.Zone.Instance do
           player_info: Map.put(state.player_info, guid, %{info | properties: properties})
       }
 
-      send_player_stats(entity, character, properties, connection)
+      send_player_stats(entity, character, effective, connection)
 
       send_packet_to_players(
         state,
