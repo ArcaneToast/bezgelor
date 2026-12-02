@@ -72,13 +72,43 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     assert entry.to.world_zone == 484
   end
 
+  # Reports 344, 533 and 567: "After interacting with the ship's console, the cutscene does not play, and the
+  # player is not brought to Ellevar." The Navigation Controls (46980) cast 'Leave Levian Bay for Ellevar
+  # Confirmation' (Spell4 45616), an Activate effect only, so the step completed and nobody moved.
+  test "using the Navigation Controls (8999) of A Daring Escape takes the player out of Levian Bay to Ellevar" do
+    assert [entry] = ObjectiveTeleports.completed(log([{5866, [1, 0]}]), log([{5866, [1, 1]}]))
+    assert entry.objective == 8999
+
+    # The arrival of the client's 'Teleport to Ellevar from Skymap' (Spell4 39105): world 22, zone 1901
+    # (Eastern Highlands, Western Ellevar), not Levian Bay (world 1387).
+    assert entry.to.world_id == 22
+    assert entry.to.world_zone == 1901
+    {:ok, arrival} = BezgelorData.Store.get_world_location(24957)
+
+    assert dist(entry.to.position, {arrival.position0, arrival.position1, arrival.position2}) <
+             1.0
+
+    # The quest is handed in to Artemis Zin at Lightreach Mission (WorldLocation2 45329), a short walk away.
+    {:ok, receiver} = BezgelorData.Store.get_world_location(45329)
+    assert receiver.worldId == 22
+
+    assert dist(entry.to.position, {receiver.position0, receiver.position1, receiver.position2}) <
+             250.0
+
+    # Killing the warbot (8998) moves nobody; the controls move a player once.
+    assert ObjectiveTeleports.completed(log([{5866, [0, 0]}]), log([{5866, [1, 0]}])) == []
+    assert ObjectiveTeleports.completed(log([{5866, [1, 1]}]), log([{5866, [1, 1]}])) == []
+  end
+
   test "the Portal to Celestion moves a player on The Path to Celestion into Greenbough Glen, and nobody else" do
     entry = ObjectiveTeleports.exit_unit(32269, log([{6844, [0]}]))
     assert entry.to.world_id == 51
+
     # The spot a test character stood at in Greenbough Glen (1558), the zone objective 12559 asks for; it
     # replaced the quest's receiver, Glenview's Bulwark (1569), 158 m away in another zone.
     assert entry.to.world_zone == 1558
     assert entry.to.position == {883.349, -908.834, -3116.26}
+
     # The facing that character stood in (-3.0928 rad). The data's yaw is in degrees, so a radian value
     # there (the first attempt) turned the player the wrong way (on a test server, 2026-11-30).
     {yaw, 0.0, 0.0} = entry.to.rotation
@@ -103,10 +133,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The six hand-written entries with a destination (Enter the Station's two, Last Resistance, Camp
-    # Icefury's ship controls, the Celestion portal, the whirlwind of 5515) and the two generated ones
-    # (13949, the panel 33443). The way back from Celestion (37049) is a known gap.
-    assert length(entries) == 8
+    # The seven hand-written entries with a destination (Enter the Station's two, Last Resistance, A Daring
+    # Escape, Camp Icefury's ship controls, the Celestion portal, the whirlwind of 5515) and the two generated
+    # ones (13949, the panel 33443). The way back from Celestion (37049) is a known gap.
+    assert length(entries) == 9
     refute Enum.any?(entries, &(&1.creature == 37049))
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)

@@ -3777,6 +3777,16 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
   19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
   Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **Objective teleports: the way out of Levian Bay, "A Daring Escape" (5866)** (2026-12-02, production reports 344, 533
+  and 567): "Use the Navigation Controls aboard the Exile Transport Ship" (8999) is credited by using the controls
+  (Creature2 46980), whose activate spell, "Leave Levian Bay for Ellevar Confirmation" (Spell4 45616), is a yes/no
+  with an Activate effect only, so the step completed and the player stayed in Levian Bay. The step now carries the
+  player to the arrival of the client's "Teleport to Ellevar from Skymap" (Spell4 39105, WorldLocation2 24957, world
+  22, zone 1901 in Western Ellevar, 2.6 m above the terrain), the pair of the Deradune spell "Last Resistance" uses;
+  the quest is handed in to Artemis Zin (30240) at Lightreach Mission, 210 m away. Where: `objective_teleports.json`
+  (hand-written entry), `ObjectiveTeleports`. Status: derived (the destination), designed (that the step moves the
+  player). The gate before the ship (the object "Q5866 - Gate - Levian Bay - ACT III", 26859; reports 304 and 532)
+  is not changed by this entry.
 - **Objective teleports: the way back from Celestion to Everstar Grove** (2026-12-01, a player report after 1.1.0,
   world 51 zone 2447). The portal beside the Celestion arrival (Creature2 37049, the same model as the Portal to
   Celestion 32269) casts Spell4 44214, a yes/no whose effects are Activate and a RavelSignal for retail's script, so
