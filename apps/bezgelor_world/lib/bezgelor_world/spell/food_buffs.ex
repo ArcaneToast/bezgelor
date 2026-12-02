@@ -19,6 +19,10 @@ defmodule BezgelorWorld.Spell.FoodBuffs do
   @spec buff(non_neg_integer()) :: non_neg_integer() | nil
   def buff(spell4_id), do: Map.get(data(), spell4_id)
 
+  @doc "Whether `spell4_id` is one of the food buffs (a channel's buff, not the channel)."
+  @spec buff_spell?(non_neg_integer()) :: boolean()
+  def buff_spell?(spell4_id), do: spell4_id in Map.values(data())
+
   defp data do
     case :persistent_term.get({__MODULE__, :data}, nil) do
       nil ->

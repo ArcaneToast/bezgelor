@@ -5,6 +5,8 @@ defmodule BezgelorWorld.Spell.PropertyModifierBudgetTest do
   shows. Smoked Cubacon's (item 18489) buff 34816 holds its whole amount there (effects 69347,
   property 34 Rating_CritChanceIncrease, valuePerPoint 10, and 69348, property 7 BaseHealth,
   valuePerPoint 18, both x1.0); Omic's Roan Stew's (item 4730) buff effect 6403 is a flat +180.
+  Only the food buffs (Spell.FoodBuffs) get the amount for now; the other type 18 modifiers stay
+  as they were.
   """
   use ExUnit.Case, async: true
 
@@ -33,6 +35,21 @@ defmodule BezgelorWorld.Spell.PropertyModifierBudgetTest do
   test "Omic's Roan Stew stays a flat +180 Max Health at any level" do
     assert %{7 => 1380.0} = eat([6403], 3, %{7 => 1200.0})
     assert %{7 => 1380.0} = eat([6403], 50, %{7 => 1200.0})
+  end
+
+  test "a type 18 modifier of a spell that is not a food buff stays as it was" do
+    # Effect 61177 (Spell4 32466): an ItemBudget parameter, not a food buff.
+    e = effect(61177)
+    assert e.parameterType00 == 18 and e.parameterValue00 != 0
+    refute BezgelorWorld.Spell.FoodBuffs.buff_spell?(e.spellId)
+
+    without = Map.drop(e, [:parameterType00, :parameterValue00])
+    property = e.dataBits00
+
+    for level <- [3, 50] do
+      assert PropertyModifiers.apply(%{property => 100.0}, [aura(e)], level) ==
+               PropertyModifiers.apply(%{property => 100.0}, [aura(without)], level)
+    end
   end
 
   test "parameters of other types still leave the modifier as it was" do

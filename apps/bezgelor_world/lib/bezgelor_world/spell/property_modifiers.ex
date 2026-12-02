@@ -12,7 +12,10 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
       level budget 0x14041f1b0, times valuePerPoint, row offset 0x20, for a
       type 11 effect; 0x140566ad0 case 0x12 multiplies it by the parameter
       value), rounded as the tooltip shows it. Smoked Cubacon's buff 34816
-      holds its whole amount there;
+      holds its whole amount there. Applied only to the food buffs
+      (`Spell.FoodBuffs`, 32 effects of 16 spells): the rule is confirmed
+      from the client code, but the other type 18 modifiers (187 effects)
+      are not yet released and stay as they were;
     * a modifier is flat (plus level scaling) when dataBits03 or an item
       budget amount is set, else a percentage when dataBits02 is; level
       scaling applies alongside either.
@@ -21,7 +24,7 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   """
 
   alias BezgelorData.Store
-  alias BezgelorWorld.Spell.DamageCalculator
+  alias BezgelorWorld.Spell.{DamageCalculator, FoodBuffs}
 
   # SpellEffectParameterType ItemBudget
   @item_budget 18
@@ -42,9 +45,14 @@ defmodule BezgelorWorld.Spell.PropertyModifiers do
   end
 
   # valuePerPoint x the summed ItemBudget parameter values (0.0 without one).
+  # Limited to the food buff spells: the general rule (client 0x1404de840)
+  # is confirmed but not yet released for the other type 18 modifiers.
   defp budget_scale(effect, property) do
+    food? = FoodBuffs.buff_spell?(Map.get(effect, :spellId, 0))
+
     values =
       for i <- 0..3,
+          food?,
           Map.get(effect, :"parameterType0#{i}") == @item_budget,
           do: (Map.get(effect, :"parameterValue0#{i}") || 0) / 1
 
