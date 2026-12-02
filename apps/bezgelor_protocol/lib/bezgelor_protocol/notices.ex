@@ -10,7 +10,8 @@ defmodule BezgelorProtocol.Notices do
     authentication. The client keeps them (`PreGameLib.GetLastRealmMessages`) and the character
     select screen lists them in its realm message box at the top left (Character.lua
     `HelperServerMessages`: one line per message, BurntYellow, the box at most 75 pixels high).
-    One message per notice, the title only.
+    One message per notice, the title only, once per client language: the client picks the
+    string by its own language, with no bounds check.
   * **In game:** ServerRealmBroadcast (0x03E1). Tier Low is a chat line; tier High opens the
     client's realm broadcast window (FloatTextPanel.lua `OnRealmBroadcastTierHigh`: a window with
     a close button, one per message) and adds the chat line.
@@ -26,6 +27,10 @@ defmodule BezgelorProtocol.Notices do
   # At most this many notices in game per login, so a long list never floods the chat.
   @in_world_limit 5
 
+  # The strings of a realm message are indexed by the client's language (English 0, French 2).
+  # Notices are not translated, so every language gets the title.
+  @client_languages 3
+
   def character_select_limit, do: @character_select_limit
   def in_world_limit, do: @in_world_limit
 
@@ -37,7 +42,13 @@ defmodule BezgelorProtocol.Notices do
       |> Enum.filter(& &1.show_at_character_select)
       |> Enum.take(@character_select_limit)
       |> Enum.with_index()
-      |> Enum.map(fn {n, i} -> %ServerRealmMessages.Message{index: i, message: n.title} end)
+      |> Enum.map(fn {n, i} ->
+        %ServerRealmMessages.Message{
+          index: i,
+          message: n.title,
+          messages: List.duplicate(n.title, @client_languages)
+        }
+      end)
 
     %ServerRealmMessages{messages: messages}
   end

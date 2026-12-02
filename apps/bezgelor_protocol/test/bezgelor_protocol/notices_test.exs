@@ -19,6 +19,25 @@ defmodule BezgelorProtocol.NoticesTest do
     assert Notices.realm_messages([]) == %ServerRealmMessages{messages: []}
   end
 
+  test "character select: each title is sent once per client language (the client indexes by language)" do
+    packet = Notices.realm_messages([n(1), n(2)])
+    assert Enum.map(packet.messages, & &1.messages) == [["T1", "T1", "T1"], ["T2", "T2", "T2"]]
+
+    assert {:ok, writer} = ServerRealmMessages.write(packet, PacketWriter.new())
+    reader = PacketReader.new(PacketWriter.to_binary(writer))
+    assert {:ok, 2, reader} = PacketReader.read_uint32(reader)
+
+    Enum.reduce([{0, "T1"}, {1, "T2"}], reader, fn {index, title}, reader ->
+      assert {:ok, ^index, reader} = PacketReader.read_bits(reader, 32)
+      assert {:ok, 3, reader} = PacketReader.read_bits(reader, 8)
+
+      Enum.reduce(1..3, reader, fn _, reader ->
+        assert {:ok, ^title, reader} = PacketReader.read_wide_string(reader)
+        reader
+      end)
+    end)
+  end
+
   test "in game: a window notice is the window at every login, seen or not; everything else a chat line" do
     notices = [n(1, %{delivery: "window", version: 2}), n(2, %{delivery: "window"}), n(3, %{delivery: "chat"})]
     seen = %{1 => 1, 2 => 1}
