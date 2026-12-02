@@ -22,7 +22,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The pit under the Arboretum lab now has the lift the original game had, so you can get out: stand on the platform on the pit floor, or at the lift's landing, and it carries you between the pit and the lab. (Reported by players)
 - A Fiery Escape: the trapped Aurin in the Embertrees can now be spoken to, so they can be rescued. The same fix applies to other quests that ask you to talk to a named character. (Reported by players)
 - Quests that end with a call on your communicator (Contact with Thayd, Tactical Demolitions, Scientific Method and others) can now be handed in from that call instead of being refused. (Reported by players)
-- Stitched Together, Seeing is Believing, Vigilance, Out For Lunch and Rescue Exile Prisoners can be finished. Binding at a Transmat Terminal counts for quests that ask for it, and captives you are sent to free can no longer be hurt. (Reported by players)
+- Stitched Together, Seeing is Believing, Out For Lunch and Rescue Exile Prisoners can be finished. Binding at a Transmat Terminal counts for quests that ask for it, and captives you are sent to free can no longer be hurt. (Reported by players)
 - Elderoot in Everstar Grove now appears once, as his own tree, and talking to him completes Everything You Ever Wanted to Know. (Reported by players)
 - Preceptor Alpha now waits at Mozyk Henge to take Positive Probability once Golthox is destroyed. (Reported by players)
 - The cage doors of the Moodie pen in Grimveil Enclave now open when used, so Information Extraction can be done. (Reported by players)
