@@ -77,11 +77,12 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
   # The report after 1.1.0: "Portal from Everstar Grove does not take you back" (world 51, zone 2447).
   # The portal beside the Celestion arrival (Creature2 37049) casts Spell4 44214, a yes/no whose only
   # effects are Activate and a RavelSignal for retail's script: nothing in the client data moves the player.
+  # A 1.1.1 candidate moved the player to Everstar Grove from it, and the client crashed after the move
+  # (sheet case M6); a dead portal is better than a crash, so it moves nobody until a client test shows
+  # a move that does not crash (objective_teleports.json, the entry's `unknown`).
   describe "the Portal from Everstar Grove in Celestion" do
     # Beside the portal (its activation reaches 2 m).
     @celestion_portal {883.5, -909.8, -3133.6}
-    # WorldLocation2 38678, 19 m out from the Portal to Celestion in Everstar Passage.
-    @everstar_arrival {666.234, -956.92, -3300.236}
 
     for {name, quest} <- [
           {"on The Path to Celestion",
@@ -89,7 +90,7 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
           {"after The Path to Celestion",
            %{id: 6844, state: 3, flags: 2, objectives: [1], reset: nil}}
         ] do
-      test "takes a player #{name} back to Everstar Grove", %{id: id} do
+      test "does not move a player #{name} (the move crashed the client)", %{id: id} do
         MemoryStore.save_quest(id, unquote(Macro.escape(quest)))
         zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
 
@@ -105,10 +106,10 @@ defmodule BezgelorWorld.Zone.ExitUnitsTest do
 
         press(zone, guid, unit(zone, 37049, @celestion_portal))
 
-        assert_receive {:teleport_to, location}, 6_000
-        assert location.world_id == 990
-        assert location.world_zone == 2432
-        assert location.position == @everstar_arrival
+        # The yes went through (the cast goes off, its Go accepted by the client's parser when the
+        # oracle is set up), and nothing moves the player.
+        assert_receive {:sent, :server_spell_go, _, :ok}, 6_000
+        refute_receive {:teleport_to, _}, 1_500
       end
     end
 

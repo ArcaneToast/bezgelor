@@ -3788,7 +3788,12 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   outbound portal's arrival. Provenance guess: a guess by symmetry with the outbound portal's arrival, not taken
   from retail; a retail recording of the trip would settle it. The plain fallback is the portal's own marker,
   WorldLocation2 24930. Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports.exit_unit/2`.
-  Status: designed.
+  Status: withdrawn (2026-12-01): in the client test of the 1.1.1 candidate (sheet case M6) the client crashed
+  soon after the move arrived in Everstar Grove. The landing spot loads (a relog there, and a teleport from Celestion
+  to 13 m from it, both work); the trip differs from the working Portal to Celestion only in the ServerSpellGo
+  of 44214 just before the world change, which lists a RavelSignal (signal 10785; the client's parser accepts the
+  packet). Inferred, not confirmed. The entry's destination is null (a known gap), so the portal moves nobody again
+  until a client test shows a move that does not crash.
 - **Spatial Anomaly (5684): finished on the ground** (2026-11-30, production reports 26, 114, 126, 182, bez-012g):
   the only step, "Follow the Spatial Anomaly and Try to Catch It" (8476), completes at a marker beside Researcher Zum
   (creature 25378, captured at y -864.3) 75 m above the terrain; no ramp, creature or anomaly in the client data
