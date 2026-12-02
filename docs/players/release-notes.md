@@ -27,7 +27,6 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Preceptor Alpha now waits at Mozyk Henge to take Positive Probability once Golthox is destroyed. (Reported by players)
 - The cage doors of the Moodie pen in Grimveil Enclave now open when used, so Information Extraction can be done. (Reported by players)
 - The Eldan teleporter at Star-Comm Station in Levian Bay now takes you into the Elder Vault every time you step on it, also after Enter the Station is done or when you come back later. (Reported by players)
-- The portal in Celestion now takes you back to Everstar Grove. (Reported by players)
 - When you win a Need or Greed roll, your own roll now shows in the loot log, and a pass no longer shows as a roll of 0. (Reported by players)
 - Creatures no longer drop retired items such as the old Sign of Air and Sign of Logic, or old leather, pelts and bones that no recipe uses; the current runecrafting signs drop at every level. (Reported by players)
 - Crafted food now gives its buff after you finish eating. (Reported by players)
