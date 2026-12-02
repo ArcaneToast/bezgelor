@@ -358,6 +358,9 @@ defmodule BezgelorWorld.Spell.Auras do
   def cc_states(auras),
     do: for(%{cc_state: s} <- Map.values(auras), is_integer(s), uniq: true, do: s)
 
+  @doc "The auras whose DelayDeath (`delay_death`) is held."
+  def delay_deaths(auras), do: for(%{delay_death: %{}} = aura <- Map.values(auras), do: aura)
+
   @doc "Proc auras listening for `trigger`."
   @spec procs(t(), non_neg_integer()) :: [aura()]
   def procs(auras, trigger),

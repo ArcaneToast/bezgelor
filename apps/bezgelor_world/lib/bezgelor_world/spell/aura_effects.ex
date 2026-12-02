@@ -69,6 +69,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   @effect_facility_modification 0x47
   @effect_spell_force_remove 0x50
   @effect_stealth 0x53
+  @effect_delay_death 0x79
   @effect_disguise 0x1F
   @effect_full_screen_effect 0x5F
   @effect_remove_stealth 0x54
@@ -83,6 +84,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
     @effect_unit_property_modifier,
     @effect_fluff,
     @effect_proc,
+    @effect_delay_death,
     @effect_modify_interrupt_armor,
     @effect_spell_effect_immunity,
     @effect_stealth,
@@ -272,6 +274,21 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
     lasting(effect, effect_id, t, index, spell4, caster, acc, %{proc: proc})
   end
+
+  # DelayDeath (121): while the aura lasts, a hit that would kill its holder leaves it at 1 health
+  # and nothing kills it for dataBits02 ms; the aura's caster casts dataBits01 on it. dataBits03 is
+  # the Prerequisite the holder must meet (the "once every N s" debuff the cast puts on it).
+  # dataBits00 (0, 1 or 2) does not change that: holders of a mode 2 one stay at 1 health too.
+  defp run(@effect_delay_death, effect, effect_id, t, index, spell4, caster, acc),
+    do:
+      lasting(effect, effect_id, t, index, spell4, caster, acc, %{
+        delay_death: %{
+          mode: Map.get(effect, :dataBits00, 0),
+          spell4_id: Map.get(effect, :dataBits01, 0),
+          hold_ms: Map.get(effect, :dataBits02, 0),
+          prerequisite: Map.get(effect, :dataBits03, 0)
+        }
+      })
 
   defp run(@effect_modify_interrupt_armor, effect, effect_id, t, index, spell4, caster, acc),
     do:

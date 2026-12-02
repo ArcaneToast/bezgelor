@@ -4532,6 +4532,9 @@ defmodule BezgelorWorld.Zone.Instance do
             state
 
           {outcome, health} ->
+            {state, health} =
+              if outcome == :defeated, do: {state, health}, else: delay_death(state, guid, health)
+
             state = dismount_player(state, guid, dismounted_by_damage: true)
             state = put_in(state.entities[guid], %{entity | health: health})
             # A creature's hit (its swing, a boss's area attack) is an exchange with the player
@@ -4572,6 +4575,59 @@ defmodule BezgelorWorld.Zone.Instance do
         state
     end
   end
+
+  # DelayDeath (Spell.AuraEffects): a hit that would kill a player holding one does not while its
+  # hold lasts. On the fatal hit, the first held DelayDeath whose Prerequisite the player meets
+  # casts its spell and the DelayDeath combat log goes out; the player stays at 1 health and nothing
+  # kills it for the hold time (every mode: units holding a mode 2 one stay at 1 health too).
+
+  defp delay_death(state, guid, 0) do
+    now = now()
+
+    with %{} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      if Map.get(info, :death_held_until, 0) > now do
+        {state, 1}
+      else
+        unit = spell_unit(state, entity, info)
+
+        info
+        |> Map.get(:auras, %{})
+        |> BezgelorWorld.Spell.Auras.delay_deaths()
+        |> Enum.find(&BezgelorWorld.Spell.Prerequisite.met?(&1.delay_death.prerequisite, unit))
+        |> case do
+          nil ->
+            {state, 0}
+
+          %{delay_death: d} = aura ->
+            # The aura's caster casts the spell on the saved player (a Medic's Mending Probes
+            # casts its heal on the ally), and the combat log names the saved player.
+            state =
+              if d.spell4_id > 0,
+                do:
+                  cast_for(
+                    state,
+                    aura.caster_guid,
+                    %{spell4_id: d.spell4_id, target_id: guid, user_initiated: false},
+                    now
+                  ),
+                else: state
+
+            send_packet_to_players(state, %BezgelorProtocol.Packets.World.ServerCombatLog{
+              entry:
+                {:delay_death,
+                 %{cast_data: %{caster_id: guid, target_id: 0, spell4_id: aura.spell4_id, combat_result: 8}}}
+            })
+
+            {put_in(state.player_info[guid][:death_held_until], now + d.hold_ms), 1}
+        end
+      end
+    else
+      _ -> {state, 0}
+    end
+  end
+
+  defp delay_death(state, _guid, health), do: {state, health}
 
   defp creature_hit_player(state, attacker, guid) do
     case state.zone_creatures.creatures do
