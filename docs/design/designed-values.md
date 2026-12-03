@@ -46,6 +46,16 @@ Within each area the most gameplay-relevant entries come first.
   and notes "research GlobalCooldownEnum"). Where: `spell/caster.ex`
   `@gcd_own`, `@gcd_abilities`. Status: designed (value from tables, channel
   split designed).
+- **A spell with GlobalCooldownEnum 3 starts no global cooldown**, whatever its
+  globalCooldownId, and does not wait for one: every class innate ability's
+  activate spell (the Warrior's Stance: Onslaught 46867, SpellCoolDown 109 =
+  1500 ms), 32 abilities the classes learn (SpellLevel: Kick, Grapple, Power
+  Link, Crush, Urgency, Preparation and the like, rows of 250 to 1500 ms) and
+  the spells other spells proxy. Basis: NF starts a global cooldown for enum 0
+  only; a player's account of retail (Rampage, Onslaught, Rampage with no
+  pause); the client's use of the enum is not read. Enum 1 (Bum Rush, the
+  dashes) still starts the abilities' channel: not researched. Where:
+  `spell/caster.ex` `starting_channel/1`, `@gcd_none`. Status: designed.
 - **Effect timing:** effects run at the earliest effect `delayTime`, so blows
   land with the animation (Kick 166 ms, Relentless Strikes 266 ms). NF ignores
   delayTime. Later delays are not staggered further. Where: `spell/caster.ex`

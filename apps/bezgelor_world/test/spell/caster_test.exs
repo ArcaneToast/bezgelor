@@ -146,6 +146,34 @@ defmodule BezgelorWorld.Spell.CasterTest do
     assert {^caster, []} = Caster.cast_queued(caster, 0, @unit, 800)
   end
 
+  describe "GlobalCooldownEnum 3: no global cooldown, whatever the spell's globalCooldownId" do
+    # Stance: Onslaught's active (Class spell4IdInnateAbilityActive00, Spell4 46867):
+    # globalCooldownId 109 (1500 ms). It refreshes the Warrior's abilities, and the next
+    # one is cast at once.
+    test "a class innate ability (Stance: Onslaught) starts none; the next ability is cast at once" do
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 46_867}, @unit, 0)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+      assert Caster.global_cooldown_until(caster) == nil
+
+      {caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 100)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+      assert Caster.global_cooldown_until(caster) == 850
+    end
+
+    # Kick (Spell4 58591): globalCooldownId 1250 ms.
+    test "a learned ability (Kick) starts none, and is cast during the abilities' global cooldown" do
+      {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+      assert Caster.global_cooldown_until(caster) == 750
+
+      {caster, actions} = Caster.cast(caster, %{spell4_base_id: @kick}, @unit, 100)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+      assert Caster.global_cooldown_until(caster) == 750
+
+      {_caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 750)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+    end
+  end
+
   test "a queued cast still blocked when woken is queued again" do
     {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
 
