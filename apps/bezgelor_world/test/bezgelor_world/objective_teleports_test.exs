@@ -169,8 +169,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     table = ObjectiveTeleports.all()
     entries = Enum.flat_map(table.by_quest, &elem(&1, 1)) ++ Map.values(table.units)
 
-    # The seven hand-written entries with a destination (Enter the Station's two, Last Resistance, A Daring
-    # Escape, Camp Icefury's ship controls, the Celestion portal, the whirlwind of 5515) and the two generated
+    # The eight hand-written entries with a destination (Enter the Station's two, Last Resistance, A Daring
+    # Escape, Camp Icefury's ship controls, the Celestion portal, the whirlwind of 5515, the Woodhaven
+    # hoverbike) and the two generated
     # ones (13949, the panel 33443), and five doors with their ways back (ten units: four Eastern, Deadrock
     # Prison's trap door), five more doors with theirs (ten units: the Slave Den, the Whitevale Geyser,
     # the Spider Burrow, the Exile War Room's levers, Viscera Enclave's vending machine) and the
@@ -179,7 +180,8 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # Lugwrench (15134; its way back is the ship's own unit), and two Explorer doors with their ways
     # back from the generator's `explorer_door` rule (four units: Fortune's Fool, Snow Sprout Farm into
     # Flurry's Pass). The way back from Celestion (37049) is a known gap.
-    assert length(entries) == 41
+    assert length(entries) == 42
+    assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     refute Enum.any?(entries, &(&1.creature == 37049))
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
