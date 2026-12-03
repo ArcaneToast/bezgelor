@@ -278,6 +278,15 @@ Within each area the most gameplay-relevant entries come first.
   placeholder, to replace (see inventory research TODO on
   ServerEntityPropertiesUpdate).
 
+- **A damage, transference or proxy row's target prerequisite is checked when every condition of it has a
+  rule (2026-12-02).** These rows never read `prerequisiteIdTargetApply` (2,631 damage rows carry one, 461 in
+  class spells), so both rows of a pair landed: the Stalker's Stagger hit "in front" (5734) and "not in front"
+  (5735), a bonus under 30% health came with the plain hit. The prerequisite is now evaluated on the target
+  with the caster as the other unit (`Prerequisite.met?/3`); one with a condition this server has no rule for
+  leaves the row applied, as before. Lasting effects already checked it; they now pass the caster too. Where:
+  `Spell.Caster.target_apply?/3`, `Spell.Prerequisite.handled?/1`, `Spell.AuraEffects.apply/7`. Status:
+  designed.
+
 - **Positional prerequisites (type 108) are cones round the unit, measured from straight behind it
   (2026-12-02).** PositionalRequirement row `objectId` (DB/PositionalRequirement.tbl, 52 rows: `angleCenter`,
   `angleRange`, `flags`): the other unit stands within `angleCenter` +- `angleRange` / 2 degrees of the
