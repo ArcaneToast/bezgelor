@@ -58,6 +58,9 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Guild leaders can add ranks again. (Community contribution)
 - Abilities that depend on where you stand, such as the Stalker's Impale from behind, and effects that count your own stacks on a target now follow those rules. (Community contribution)
 - Fissure only sets off your own Devastator Probes. (Community contribution)
+- Corpses lying in the world, such as the Fallen Soldiers and the Dead Crash Victims, no longer attack you. (Community contribution)
+- The avalanche sound that never stopped in Northern Wilds and Whitevale is gone. (Community contribution)
+- Gear that binds when equipped now binds the first time you put it on, and the game no longer asks again every time. (Community contribution)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 

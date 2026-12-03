@@ -146,6 +146,18 @@
       {
         "text": "Fissure only sets off your own Devastator Probes.",
         "credit": "Community contribution"
+      },
+      {
+        "text": "Corpses lying in the world, such as the Fallen Soldiers and the Dead Crash Victims, no longer attack you.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "The avalanche sound that never stopped in Northern Wilds and Whitevale is gone.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Gear that binds when equipped now binds the first time you put it on, and the game no longer asks again every time.",
+        "credit": "Community contribution"
       }
     ]
   },
