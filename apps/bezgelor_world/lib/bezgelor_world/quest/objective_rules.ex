@@ -429,11 +429,6 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # Units that count for an objective though nothing in the client data ties them to it: our choice, not
   # retail evidence (docs/design/designed-values.md, Quests). Objective id => [{event kinds, creature id}].
   @designed_credit_units %{
-    # "Break up the fighting at The Emperor's Blessing" (Vigilance 6604): TargetGroup 7574 holds Cadet Catian
-    # 31007; the other brawler, Defender Velio 31830 (the same Creature2 template "Pub Patron ... Q6604",
-    # 2.7 m from him, and the TalkTo of the next step, 10515), breaks it up too. Not by a kill: he stays at
-    # peace.
-    11_553 => [{[:activate, :interact], 31_830}],
     # "Rescue Webwood Captives from Webwood Cocoons" (Out For Lunch 6887): `data` and TargetGroup 4306 name
     # the cocoon 32512, which has nothing to press (no activate spell, prompt or datacube) and which both
     # factions can fight; a kill of it counts. The shape (an ActivateEntity whose `data` is an inert unit of
@@ -460,6 +455,39 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         into: MapSet.new(),
         do: id
   end
+
+  # -- units a step is done at by coming up to them ------------------------------------------
+
+  # Creature id => how near (metres, about its spawn point) the player comes to do the step. Our choice,
+  # not retail evidence (docs/design/designed-values.md, Quests): see `approach_radius/1`.
+  @designed_approach_units %{31_007 => 5.0}
+
+  @doc """
+  How near the player must come to `creature_id` for its activation to count (`Zone.Instance`
+  `inert_units_moved/4`, the column of `BezgelorWorld.Zone.PassThrough`), or nil when coming near
+  it does nothing. Our choice, for a step whose unit a live client can neither use, talk to nor
+  fight, and whose step the client data gives no other way to do.
+
+    * "Break up the fighting at The Emperor's Blessing" (Vigilance 6604, Dominion, level 6),
+      QuestObjective 11553: ActivateEntity (5), `data` 0, TargetGroup 7574 = Cadet Catian 31007 alone.
+      Catian has no activate spell, no activation prompt, no datacube and no gossip, so the client
+      offers no press, cast or talk on him; his faction, Dominion NPC 170, is Beloved to the Dominion
+      player (Faction2Relationship 770: 166 to 170, level 10), so the client will not attack him. His
+      Creature2 row is a brawler's (flags 0x40804000, archetype 21, a weapon in his right hand, every
+      CC immunity, 511), as is that of Cadet Eborian 52474 (the same row but for the name) 3.0 m from
+      him; Defender Velio 31830, 2.7 m away, rings the player when the step before is done
+      (CommunicatorMessages 5142, state 8 = objective 3 complete, WorldZone 2876): "These two drunk
+      fools are going to kill each other!" No Spell4, Creature2, TargetGroup or Prerequisite row says
+      how retail ended the brawl (the steps' prerequisites 11513 and 11535, objective 4 active, are
+      used by no row), so stepping in between the two cadets breaks it up: 5 m from Catian's spawn
+      point reaches Velio and Eborian's spot and every place the players who filed reports stood.
+  """
+  @spec approach_radius(non_neg_integer()) :: float() | nil
+  def approach_radius(creature_id), do: Map.get(@designed_approach_units, creature_id)
+
+  @doc "Is `creature_id` a unit whose step is done by coming up to it (`approach_radius/1`)?"
+  @spec approach_unit?(non_neg_integer()) :: boolean()
+  def approach_unit?(creature_id), do: Map.has_key?(@designed_approach_units, creature_id)
 
   defp unit_matches?(objective, {kind, creature_id}, groups) do
     data = objective.data
