@@ -28,6 +28,8 @@ where the quest says they are, from the client's own tables:
   * an activation objective with no marker in a spawned world that needs more units than
     exist: its QuestDirection's first location in a spawned world (the units stand on a ring
     there); with no direction either, a ring round the target's first captured spawn (guess);
+  * a talk objective with no marker in a spawned world: its QuestDirection's first location
+    there (the client's arrow for "Meet with ... inside the Augmentation Chamber");
   * path mission targets (Assassinate, Demolition, Rescue, SWAT, Explorer
     ActivateChecklist): the mission's own location rows (PathMission
     worldLocation2Id00-03);
@@ -639,6 +641,11 @@ def main():
                         continue
                     if not mk:
                         ids = [i for i in ids if not placed[(world, i)]]
+                    # A talk target without a marker stands where its QuestDirection points first ("Meet with
+                    # the Augmentation Avatar inside the Augmentation Chamber", 6969: in the chamber, not by the
+                    # quest giver 800 m away).
+                    if not mk and role == 'talk':
+                        mk = direction_markers(o, {world})
                     count = max(o.get('count', 1), 1) if role != 'talk' else 1
                     n = max(min(count, MAX_SPAWNS_PER_OBJECTIVE), len(ids)) if role != 'talk' else len(ids)
                     respawn = 0 if role == 'talk' else RESPAWN_MS
