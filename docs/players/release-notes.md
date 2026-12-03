@@ -14,6 +14,8 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 ### ⬆️ Improvements
 
 - Quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points. (Reported by players)
+- A Healing Hand: the Injured Radiant Guards, and other quest characters set around a marker, now stand on the ground instead of floating above it or sinking into it, so you can click them. (Reported by players)
+- Northern Wilds: the Granok mercenaries now land in drop pods at the Landing Site and run to the camp, as they did in the original game. (Community contribution)
 
 ### 🔧 Fixes
 
@@ -23,7 +25,9 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Levian Bay: Automated Repairs is offered again when you arrive in Security Hub Sigma. If you finished Seizing Control without it, take the teleporter into Security Hub Sigma again. (Reported by players)
 - Lost in the Fog: the Eldan Teleporter in the Elder Vault now takes you to the cave that leads up to the surface, instead of back to Star-Comm Station. (Reported by players)
 - Making Contact: the pad at Camp Viridian now takes you into the Augmentation Chamber and back. (Reported by players)
+- Making Contact: the N22 Extractors now attack in the Augmentation Chamber once you have met the Augmentation Avatar, so you can finish the step and go on with the story. (Reported by players)
 - The doors and ladders of The New Plague, The Truth Comes Out, The Ground Beneath Your Feet, Put Him Down and Underground now take you inside and back out. (Reported by players)
+- Underground: the trap door into the Deadrock hideout stays there after you go through it, so you can get back in if you climb out or die before defeating McManus. (Reported by players)
 - The Slave Den door in the Toiling Fields takes you inside and back out.
 - The Spider Burrow in the Verdant Vale takes you into Shadow Queen's Den and back.
 - The vending machine in the Abandoned Lodge takes you into Viscera Enclave and back.
@@ -59,10 +63,13 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Registering a guild updates your money at once. (Community contribution)
 - Guild leaders can add ranks again. (Community contribution)
 - Abilities that depend on where you stand, such as the Stalker's Impale from behind, and effects that count your own stacks on a target now follow those rules. (Community contribution)
+- Impale and other abilities used from behind now work from behind a creature that has wandered or patrolled away from where it started. (Reported by players)
 - Fissure only sets off your own Devastator Probes. (Community contribution)
 - Corpses lying in the world, such as the Fallen Soldiers and the Dead Crash Victims, no longer attack you. (Community contribution)
+- Corpses such as the Dead Crash Victim at the Landing Site lie on the ground again instead of floating above it. (Reported by players)
 - The avalanche sound that never stopped in Northern Wilds and Whitevale is gone. (Community contribution)
 - Gear that binds when equipped now binds the first time you put it on, and the game no longer asks again every time. (Community contribution)
+- Your sprint meter now refills in about 4 seconds, as in the original game, instead of 44. (Community contribution)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
