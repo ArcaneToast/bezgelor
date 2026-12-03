@@ -20942,16 +20942,16 @@
    "creature_id": 33119,
    "entity_type": 8,
    "position": [
-    2140.636,
-    -869.066,
-    -1290.715
+    2183.148,
+    -869.205,
+    -1170.465
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 301,
+   "area_id": 1429,
    "display_info": 27350,
    "faction1": 219,
    "faction2": 219,
@@ -20959,7 +20959,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 7005,
    "role": "activate",
-   "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25431)",
+   "basis": "top-up to count 8 for objective 12793 (marker WorldLocation2 25432)",
    "provenance": "derived"
   },
   {

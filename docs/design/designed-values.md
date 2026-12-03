@@ -3007,6 +3007,17 @@ and why.
   client draws the objective. Status: designed. The audit's
   `target_too_few_spawns: activate` fell from 37 quests to 15 (the rest name no
   marker in a spawned world or are instances the top-up cannot reach).
+  **The emptiest marker first** (2026-12-03, production report 829): with
+  several markers, the top-up serves first the marker holding the fewest of the
+  objective's units (captured or placed, within the marker's radius), then the
+  others in the client's order. Before, the markers took top-ups in turn
+  whatever stood on them: Risky Riches (7005, "Dig beneath Loose Rocks", 12793,
+  count 8) has six captured rocks on three markers and none within 78 m of the
+  middle one's centre (WorldLocation2 25432, radius 80); both top-ups went to
+  the other two, and a player reported finding three rocks. The rule moves that one unit
+  onto 25432's ring and changes no other designed spawn. Where:
+  `tools/designed_spawns/generate.py` (`emptiest_first`),
+  `test/quest/designed_spawns_test.exs`. Status: designed.
 - **A kill objective in an area the capture never saw is topped up to its
   `count` too** (2026-10-21, test report 50): where no captured creature
   (NonPlayer) stands within 40 units of the edge of any of the objective's
