@@ -43,6 +43,11 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   (85483) casts the highest Power Boost tier whose prerequisite the rider
   meets, as the spell data says.
 
+  **On foot.** A pad whose record says `on_foot: true` fires for a player who is not mounted too:
+  the Loftite Crystals of Algoroc's Loftite Cliffs (Creature2 13120), which give the cliffs' jump
+  buff (Spell4 29931, JumpHeight) to a player who jumps through one (a guess, see the record's
+  basis). Every other pad needs a mount.
+
   A pad fires at most once per `cooldown/1` per player, so one crossing casts
   once (a player who stops on a pad doesn't get a cast per movement packet).
   """
@@ -67,7 +72,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           position: {float(), float(), float()},
           radius: float(),
           cooldown_ms: non_neg_integer(),
-          kind: String.t() | nil
+          kind: String.t() | nil,
+          on_foot: boolean()
         }
 
   @doc "Is the feature on? `config :bezgelor_world, :speed_pads, false` turns it off."
@@ -185,7 +191,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           map()
   def moved(state, guid, from, to, cast) do
     with [_ | _] = pads <- Map.get(state, :speed_pads, []),
-         %{mount: mount, ghost: nil} = info when mount != nil <- Map.get(state.player_info, guid) do
+         %{ghost: nil} = info <- Map.get(state.player_info, guid),
+         [_ | _] = pads <- usable(pads, info) do
       now = System.monotonic_time(:millisecond)
       state = log_near_misses(state, guid, info, pads, from, to, now)
       info = state.player_info[guid]
@@ -197,6 +204,14 @@ defmodule BezgelorWorld.Zone.SpeedPads do
     else
       _ -> state
     end
+  end
+
+  # A rider may use every pad; a player on foot only the pads whose record says `on_foot` (the
+  # Loftite Crystals of the Loftite Cliffs).
+  defp usable(pads, info) do
+    if Map.get(info, :mount) != nil,
+      do: pads,
+      else: Enum.filter(pads, &Map.get(&1, :on_foot, false))
   end
 
   defp fire(state, guid, info, fired, cast) do
@@ -281,7 +296,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
         position: pad_position(creature, center_height(creature_id)),
         radius: radius(creature_id),
         cooldown_ms: cooldown(record[:spell4_id] || record[:spell4Id]),
-        kind: Map.get(record, :kind)
+        kind: Map.get(record, :kind),
+        on_foot: Map.get(record, :on_foot) == true
       }
     else
       _ -> nil
