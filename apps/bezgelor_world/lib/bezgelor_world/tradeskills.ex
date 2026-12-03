@@ -230,6 +230,7 @@ defmodule BezgelorWorld.Tradeskills do
     case Rules.learn(list(cid), tradeskill_id, 0, %{credits: 0}) do
       {:ok, result} ->
         Db.put_tradeskill(cid, tradeskill_id, Map.take(result.learned, [:xp, :active, :talent_points, :talents]))
+        refresh_tiers(cid)
 
         Events.emit(:tradeskill_learned, %{
           character_id: cid,
@@ -313,13 +314,25 @@ defmodule BezgelorWorld.Tradeskills do
     end
   end
 
-  # Tiers reached go to the progression feed (TradeskillTier ids).
+  # Tiers reached go to the progression feed (TradeskillTier ids), and the character's tiers to its
+  # player facts (`refresh_tiers/1`).
   defp publish_tiers(cid, tradeskill_id, from, to) do
     for tier <- Data.tiers(tradeskill_id), tier.tier >= from and tier.tier <= to,
         do: BezgelorWorld.Progress.publish(cid, {:tradeskill_tier, tier.id})
 
-    :ok
+    refresh_tiers(cid)
   end
+
+  @doc """
+  Hand the character's tradeskill tiers (`tiers/1`) to its progression tracker, which keeps them in
+  its player facts (`BezgelorWorld.Progress.PlayerCache`) for the Prerequisite type 19 checks: a quest
+  accept reads them there. "Beginner Tailor Materials" (10296, Tailor Wildspring in Thayd) needs
+  Tailor tier 1 (prerequisite 8860, TradeskillTier 66). Before this ran at world entry and after a
+  tradeskill was learned, granted or gained a tier, the facts held no tiers (only a salvage sent
+  them), so the accept was refused and the materials never came.
+  """
+  @spec refresh_tiers(integer()) :: :ok
+  def refresh_tiers(cid), do: BezgelorWorld.Progress.publish(cid, {:tradeskill_tiers, tiers(cid)})
 
   # -- talents ---------------------------------------------------------------------
 
