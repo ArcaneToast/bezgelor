@@ -307,7 +307,32 @@
       },
       "The Field Kit's News tab loads again. When the news is long, the oldest release notes are left out and the tab says how many more are on the website.",
       "The game no longer crashes when you arrive by teleport or portal in a zone where your path has progress.",
-      "Grave Robbery: entering Darkloam Hole now counts when you are in the cave. A recall or other teleport into a zone now puts you in that zone for its quests and calls, such as Helping Hamhorn in Celestion."
+      "Grave Robbery: entering Darkloam Hole now counts when you are in the cave. A recall or other teleport into a zone now puts you in that zone for its quests and calls, such as Helping Hamhorn in Celestion.",
+      {
+        "text": "Changing gear or gaining a level no longer slows you to running speed while you sprint, or slows your mount. Before, the sprint only came back after you switched the movement mode or mounted again.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Risky Riches: each of the three dig areas the map marks now has a Loose Rock, the middle one too. Quest objects the server adds to a step are now spread over every area the step marks.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Hearts To Grow: the Kick the Ball! ability now appears in your quest tracker, so you can kick the ball and finish the quest.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "A Visit to the Doctor: the Exile Hoverbike outside Woodhaven now takes you to Grimveil Enclave.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Beginner Tailor Materials, Beginner Weaponsmith Materials and the other beginner materials quests of the tradeskill trainers are no longer refused once you have learned the tradeskill, so you get the materials.",
+        "credit": "Reported by players"
+      },
+      "Holding down the key of a toggle ability, such as Augmented Blade, Power Link, Spell Surge or Stealth, now turns it on once and leaves it on, instead of switching it off and on again while the key is down.",
+      {
+        "text": "Undermining Operation: the Abandoned Protostar Tunnel in Ellevar now takes you into Prosperity Caverns, and the Tunnel inside takes you back out.",
+        "credit": "Reported by players"
+      }
     ]
   },
   {
