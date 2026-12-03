@@ -19,8 +19,8 @@ defmodule BezgelorWorld.Why.Target do
       at 1, returns from the builder (0x140479560) before adding any activation: no use, no
       talk, no path or door click, only targeting. The entry is evaluated for the player
       (0x14049bf10 passes the player unit). "Rowsdower at Stake" (7000, Celestion): the
-      Rowsdowers (33385) carry entry 18, base faction Dominion, so an Exile who holds the quest
-      by a GM command can select them but never pet them. Reported only when the server's
+      Rowsdowers (33385) carry entry 18, base faction Dominion, so an Exile (every holder of the
+      quest in production) can select them but never pet them: Exiles round them up with the quest ability (36312). Reported only when the server's
       evaluator decides the entry fails; an entry it cannot read adds nothing.
     * **A dead creature with no loot for the player**: whether its loot belongs to another
       party (the first player to hit a tough creature tags it).
