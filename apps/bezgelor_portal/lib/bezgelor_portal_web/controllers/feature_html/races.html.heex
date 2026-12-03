@@ -1,11 +1,9 @@
 <Layouts.gaming flash={@flash} current_account={@current_account}>
   <!-- Hero -->
   <section class="hero-gaming hero-sub gaming-bg-hero">
-    <div class="gaming-starfield"></div>
-    <div class="gaming-mesh"></div>
     <div class="hero-gaming-content">
       <h1 class="hero-gaming-title text-4xl md:text-5xl">
-        <span class="text-gradient-cyan text-glow-pulse">Playable Races</span>
+        <span class="text-gradient-cyan">Playable Races</span>
       </h1>
       <p class="hero-gaming-subtitle">
         Eight races across two factions battle for control of Nexus.
@@ -19,7 +17,7 @@
 
       <!-- Exiles -->
       <div class="mb-20">
-        <div class="section-header animate-on-scroll">
+        <div class="section-header">
           <h2 class="section-title text-white">
             The <span class="text-blue-400">Exiles</span>
           </h2>
@@ -29,14 +27,14 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 stagger-children">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           <.race_card :for={race <- @exiles} race={race} />
         </div>
       </div>
 
       <!-- Dominion -->
       <div>
-        <div class="section-header animate-on-scroll">
+        <div class="section-header">
           <h2 class="section-title text-white">
             The <span class="text-red-400">Dominion</span>
           </h2>
@@ -46,7 +44,7 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 stagger-children">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
           <.race_card :for={race <- @dominion} race={race} />
         </div>
       </div>
@@ -55,10 +53,9 @@
 
   <!-- CTA -->
   <section class="section-gaming gaming-bg-hero relative" style="padding: 5rem 2rem;">
-    <div class="gaming-mesh"></div>
     <div class="max-w-3xl mx-auto text-center relative z-10">
       <a href="/features" class="btn-gaming mr-4">Back to Features</a>
-      <a href="/register" class="btn-gaming btn-gaming-primary btn-shimmer">Choose Your Race</a>
+      <a href="/register" class="btn-gaming btn-gaming-primary">Choose Your Race</a>
     </div>
   </section>
 </Layouts.gaming>
