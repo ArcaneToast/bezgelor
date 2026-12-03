@@ -3636,13 +3636,30 @@ defmodule BezgelorWorld.Spell.Caster do
         {Map.put(info, :damage, d),
          [{:to_all, :server_combat_log, log} | consumed] ++
            [{:damage, victim.guid, dealt}] ++
-           threat(victim, caster_unit, effect, dealt) ++ crit_procs(d, caster_unit, victim)}
+           threat(victim, caster_unit, effect, dealt) ++
+           crit_procs(d, caster_unit, victim) ++ cc_breaks(victim, dealt)}
     end
   end
 
   # A critical hit (combat result 1): the attacker's procs on a critical hit (Spell.Procs trigger 145).
   defp crit_procs(%{combat_result: 1}, caster_unit, victim), do: [{:dealt_crit, caster_unit.guid, victim.guid}]
   defp crit_procs(_d, _caster_unit, _victim), do: []
+
+  # Crowd control that a hit breaks: CCStates.defaultBreakProbability is 1.0 for Sleep (CCState 1) and 0
+  # for the other 27 states, and the client's tooltips for Sleep say damage wakes (texts 14341, 77509, 192082).
+  # So a hit, or a damage-over-time tick, that takes health off a sleeping unit (player or creature: both
+  # snapshots carry `cc_states`) removes the Sleep effect, and only it: the cast's other lasting effects
+  # stay. A hit an absorb takes whole deals 0 and wakes no one (designed). Script damage
+  # (`Zone.Instance` `script_effect({:damage, ...})`) does not go through here and wakes no one either.
+  @cc_sleep 1
+
+  defp cc_breaks(victim, dealt) when dealt > 0 do
+    if @cc_sleep in Map.get(victim, :cc_states, []),
+      do: [{:remove_auras, victim.guid, {:cc_mask, Bitwise.bsl(1, @cc_sleep)}, :removed, [whole_application: false]}],
+      else: []
+  end
+
+  defp cc_breaks(_victim, _dealt), do: []
 
   # A creature's hit on a player, at debug: the numbers the combat log carries (dealt after the
   # absorb and shield, absorbed, shield-mitigated) and where the player was left, so a report of

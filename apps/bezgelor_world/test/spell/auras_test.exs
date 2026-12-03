@@ -126,6 +126,22 @@ defmodule BezgelorWorld.Spell.AurasTest do
       assert {^auras, []} = Auras.remove(auras, {:cc_mask, 1}, :removed)
     end
 
+    # A hit wakes a sleeper (`Caster` `cc_breaks/2`): only the Sleep effect (CCState 1) goes, not the
+    # cast's other lasting effects, and a stun (CCState 0) stays.
+    test "waking removes only the Sleep effect of an application" do
+      {auras, _} = add(%{}, aura(6232, id: 1, cast: 5, cc: 1))
+      {auras, _} = add(auras, aura(6232, id: 2, cast: 5, extra: %{effect_id: 2}))
+      {auras, _} = add(auras, aura(38017, id: 3, cast: 6, cc: 0))
+      sleep = {:cc_mask, Bitwise.bsl(1, 1)}
+
+      assert {%{2 => _, 3 => _} = left, [{:removed, %{effect_unique_id: 1}, :removed}]} =
+               Auras.remove(auras, sleep, :removed, whole_application: false)
+
+      assert Auras.cc_states(left) == [0]
+      # The default takes the whole application with it.
+      assert {%{3 => _}, [_, _]} = Auras.remove(auras, sleep, :removed)
+    end
+
     test "dispel by Spell4Base.spellClass, limited to a count of applications" do
       # Phantasmal Armor's class (BuffDispellable, 36) on two casts.
       class = Auras.spell_class(@phantasmal_armor)
