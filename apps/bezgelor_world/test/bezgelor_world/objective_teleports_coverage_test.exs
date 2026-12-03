@@ -51,10 +51,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
   # why, so the failure reads as a work list (docs/design/designed-values.md, "Objective teleports: the
   # steps still without a mover"). "No captured spawns" means the capture holds no unit in that world.
   @missing %{
-    11518 =>
-      "6794 The Sunken Temple (9): the direction points at the transporter (WorldLocation2 24445, " <>
-        "Boon of Hydris) and the next objectives stay in the same zone at the same height; where it " <>
-        "leads, or whether it moves the player at all, is not in the data",
     9621 =>
       "6273 Deadman's Landing (50): an EnterZone step (1457, credited on arrival) with no unit to key a " <>
         "move on: Halon Ring (world 1068) has no captured spawns, so the High Stakes teleporter " <>

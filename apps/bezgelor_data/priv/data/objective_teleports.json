@@ -398,17 +398,6 @@
    "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: ."
   },
   {
-   "objective": 11518,
-   "quest": 6794,
-   "label": "The Sunken Temple [GROUP 2+]: 'Enter the Transporter in the Water Temple'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 24445 in zone 402, WorldLocation2 24552 in zone 0."
-  },
-  {
    "objective": 12812,
    "quest": 6882,
    "label": "Blinding Light: 'Activate the Exit Teleporter Panel - Ellevar - T2E3 - Q6878 - JBN in the Bio-Mech AH47 Complex'",
@@ -765,6 +754,14 @@
    "by": "unit",
    "creatures": [
     23765
+   ]
+  },
+  {
+   "objective": 11518,
+   "quest": 6794,
+   "by": "eldan",
+   "ids": [
+    "cr31897-wl24444-wl24445:out"
    ]
   },
   {

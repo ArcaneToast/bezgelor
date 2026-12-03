@@ -3843,10 +3843,9 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   * "Blinding Light" 6882 / 12812, the Exit Teleporter Panel (Creature2 33443) in the Recombination Chamber, to
     WorldLocation2 25084 in the complex's Level Two, where the next objective's direction ("Leave the Recombination
     Chamber") points from the chamber's zone onward (rule `next_direction`). Status: guess.
-  * "The Sunken Temple" 6794 / 11518 ("Enter the Transporter in the Water Temple"): unknown. The direction points at
-    the transporter (WorldLocation2 24445, Boon of Hydris) and the next objectives stay in the same zone at the same
-    height, so nothing says where it leads, or whether it is needed at all. Written as `to: null`, which the server
-    skips; it fails the coverage test, as every gap does. Status: open question.
+  * "The Sunken Temple" 6794 / 11518 ("Enter the Transporter in the Water Temple"): was unknown (the direction points
+    at the transporter, WorldLocation2 24445, and the next objectives stay in the same zone at the same height).
+    Covered since 2026-12-02 by an Eldan pad pair (Teleporters, rule `twin_quest_pads`, below).
   Skipped on purpose: the two arkship tutorials (worlds 1537, 1634; not offered at character creation) and "Pillar
   Hop" 9527 (Grimvault, its conLevel 1 a placeholder). Since 2026-12-02 the reading and the coverage test span
   every level, and `next_enter_zone` needs the next objective's marker in another world or more than 20 units from
@@ -3882,10 +3881,25 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (hand-written entries). Status: designed.
 - **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
   now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
-  `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
-  1421, 1629, 2997, the arkship museums 3023, Murkmire), so there is neither a unit to key a move on nor a way back,
-  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) and "Solid Gold Gangster"
-  8173 are closed (below). The Megadroids 7768 is on its own branch (an Eldan pad pair into Primal Kinesis Lab 9's entry hall). Status: open.
+  `objective_teleports_coverage_test.exs`), and a way in without a way back is not written. Closed on 2026-12-02:
+  Psychic Rescue in Progress (9063, 9122), "Solid Gold Gangster" 8173 and "The Sunken Temple" 6794 (below). The 14
+  still open, and what would close each (units to capture in a client):
+  * no captured units in the step's world, so neither a unit to key a move on nor a way back: Deadman's Landing
+    (6273 / 9621, 6483 / 10025; Halon Ring 1068: the High Stakes teleporter at WorldLocation2 21262 and where it
+    lands); On Shaky Ground (6943 / 12646; world 1629: the Teleport Pad Console 33652, and whether the step moves the
+    player at all); Infiltrator's and Intruder's Demise (7438 / 13526, 7440 / 13533; world 2997: the Exo-Lab 22
+    Teleport Pads 36209 and 36210 and the landing inside); Glimmers of Life and Measuring Life (7856 / 14210, 7857 /
+    14381; Farside 1421: the landings are known, the forest ends 32457 and 32462, but the pads back up and the
+    step's targets are not captured); Expedition: The Starchaser (8793 / 15771, 8794 / 15773: the transport ships at
+    Sovereign's Landing and Touchdown Site Bravo, and the expedition Space Station Venture, WorldZone 2411); The
+    Arkship Heist (9501 / 18219, 9502 / 18220; world 3023: the Illium and Secret Ops Center teleporters 62122 and
+    62121, the arrival and the way back);
+  * a captured world but no unit and no landing: Occasionally, Power Uncorrupts (9068 / 16347: the Harmonious Portal
+    59643, where it lands on the Keeper's Sanctuary 76 m up, and the "way down" of the next step); Scorched Wings
+    (9229 / 18150: the Nursery Tower teleporter, its landing in Scorchwing's Landing 77 m up, and the way back);
+  * on another branch: The Megadroids (7768 / 14382), an Eldan pad pair into Primal Kinesis Lab 9's entry hall;
+    regenerating this table after it merges covers the step.
+  Status: open.
 - **Objective teleports: one exit unit, an entry per quest; Psychic Rescue in Progress** (2026-12-02). An exit unit
   has one entry per quest now (`ObjectiveTeleports` keys them by unit and quest): the entry of a quest in the
   player's log wins, else the unit's entry for anyone (`quest` null); the generator refuses two entries for one unit
@@ -3953,6 +3967,16 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   one other path settles it. Provenance derived (the table's pairs and markers; no table names the trip). Where:
   `tools/objective_teleports/generate.py` (`explorer_doors`), `objective_teleports.json` (generated entries),
   `Zone.QuestPortalsTest`. Status: designed; not yet tried in a client.
+- **The Water Temple's transporter (2026-12-02, rule `twin_quest_pads`).** `tools/teleporters/generate.py`: a
+  teleporter unit with exactly two spawns in one world, each standing on a marker the directions of one quest point at
+  (within 5 units sideways and 8 in height), is a pad pair between those two places, and the player lands on the other
+  pad's marker. Over every captured teleporter unit only one has the shape: the Eldan Teleporter 31897 of "The Sunken
+  Temple" (6794, Ellevar), at WorldLocation2 24445, where "Enter the Transporter in the Water Temple" (11518) points,
+  and at 24444, where "Return to the main room of the Water Temple" (18471) points: 114 units apart at one height,
+  with the quest's force shields (31958) between the rooms and the Augmented Bohemoth to kill 30 units from the far
+  pad. Both steps are EnterArea 3826, credited on the pad. The pads are captured as objects (Platform units the zone
+  does not spawn), so nothing is drawn there by the server; the pad is its trigger at the unit's place, as for the
+  Exo-Lab doors. Status: guess (no table names the destination); not yet tried in a client.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as
