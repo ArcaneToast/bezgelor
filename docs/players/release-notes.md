@@ -45,6 +45,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Provisionary mount licences keep working for their full time after you log out or change zones. (Reported by players)
 - Learning Your Trades, the tradeskill introduction in Deradune, Ellevar, Celestion and Algoroc, is offered again to characters of level 10 and above who have not yet learned a tradeskill. (Reported by players)
 - Store purchases now tell you in chat that the item is waiting in your Account Inventory and how to claim it, which is what completes Learning to Shop. (Reported by players)
+- Flush the Ambush: a Suspicious Bush counts once for the Decloaking Grenade and disappears after it is searched. (Reported by players)
 - Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight. (Reported by players)
 - The Amenities of Lightreach: the mailbox, taxi kiosk and Transmat Terminal steps now count, and two creatures that did not belong there are gone. (Reported by players)
 - Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault. (Reported by players)
