@@ -115,6 +115,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Beginner Tailor Materials, Beginner Weaponsmith Materials and the other beginner materials quests of the tradeskill trainers are no longer refused once you have learned the tradeskill, so you get the materials. (Reported by players)
 - Holding down the key of a toggle ability, such as Augmented Blade, Power Link, Spell Surge or Stealth, now turns it on once and leaves it on, instead of switching it off and on again while the key is down.
 - Undermining Operation: the Abandoned Protostar Tunnel in Ellevar now takes you into Prosperity Caverns, and the Tunnel inside takes you back out. (Reported by players)
+- The Ship to Whitevale terminals in Thayd and Illium now take you to Prosperity Junction instead of saying they are unable to transfer your character. (Reported by players)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 

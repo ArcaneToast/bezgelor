@@ -332,6 +332,10 @@
       {
         "text": "Undermining Operation: the Abandoned Protostar Tunnel in Ellevar now takes you into Prosperity Caverns, and the Tunnel inside takes you back out.",
         "credit": "Reported by players"
+      },
+      {
+        "text": "The Ship to Whitevale terminals in Thayd and Illium now take you to Prosperity Junction instead of saying they are unable to transfer your character.",
+        "credit": "Reported by players"
       }
     ]
   },
