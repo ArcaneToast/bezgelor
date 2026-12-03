@@ -2983,7 +2983,7 @@ defmodule BezgelorWorld.Spell.Caster do
         targets
         |> Enum.with_index()
         |> Enum.reduce({targets, actions, proxies}, fn {t, index}, acc ->
-          if Bitwise.band(t.flags, flags) != 0,
+          if Bitwise.band(t.flags, flags) != 0 and target_apply?(effect, t, caster_unit),
             do:
               on_impact(
                 acc,
@@ -3209,6 +3209,15 @@ defmodule BezgelorWorld.Spell.Caster do
     else
       acc
     end
+  end
+
+  # A damage, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
+  # checked with the caster as the other unit: Impale's and Stagger's positional rows (type 108)
+  # land only from where they ask. A prerequisite with a condition type `Spell.Prerequisite` has no
+  # rule for is not checked, so an unknown condition never stops a hit.
+  defp target_apply?(effect, t, caster_unit) do
+    id = Map.get(effect, :prerequisiteIdTargetApply, 0)
+    id in [0, nil] or not Prerequisite.handled?(id) or Prerequisite.met?(id, t.unit, caster_unit)
   end
 
   # A proxy makes the caster cast another spell (NexusForever has the *target*
