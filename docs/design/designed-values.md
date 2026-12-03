@@ -3835,14 +3835,23 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   * "The Sunken Temple" 6794 / 11518 ("Enter the Transporter in the Water Temple"): unknown. The direction points at
     the transporter (WorldLocation2 24445, Boon of Hydris) and the next objectives stay in the same zone at the same
     height, so nothing says where it leads, or whether it is needed at all. Written as `to: null`, which the server
-    skips; the coverage test lists it as a known gap. Status: open question.
+    skips; it fails the coverage test, as every gap does. Status: open question.
   Skipped on purpose: the two arkship tutorials (worlds 1537, 1634; not offered at character creation) and "Pillar
   Hop" 9527 (Grimvault, its conLevel 1 a placeholder). Since 2026-12-02 the reading and the coverage test span
   every level, and `next_enter_zone` needs the next objective's marker in another world or more than 20 units from
-  the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are known gaps
+  the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are gaps
   (`to: null`), among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
   the player already stands, in a zone that does not credit the EnterZone step. Where: `objective_teleports.json`,
   `objective_teleports_coverage_test.exs`. Status: as above.
+- **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
+  now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
+  `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
+  1421, 1629, 2997, the arkship museums 3023, Murkmire), so there is neither a unit to key a move on nor a way back,
+  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) needs `ObjectiveTeleports`
+  to key an exit unit per quest (one Psionic Portal, two return spots). "Solid Gold Gangster" 8173 needs a spawn of
+  'Enter the Transport Ship' (Creature2 42433, its own Spell4 42796 teleports) in Lady Lugwrench's Main Corridor
+  (WorldLocation2 34087); its way out is then covered by the unit and its way in can land on 34086 (Spell4 42795).
+  The Megadroids 7768 is on its own branch (an Eldan pad pair into Primal Kinesis Lab 9's entry hall). Status: open.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as
