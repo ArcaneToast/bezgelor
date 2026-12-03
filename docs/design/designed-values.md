@@ -2788,6 +2788,22 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Imprisoned Survivors stand 1.5 m from captured units (Skeech Scratcher 11910, Xenobite 15728, Xenobite Egg 12836)
   at their height, not on the 12 m ring round marker 8858, whose units players found inside the cave walls. Where:
   `tools/designed_spawns/generate.py` `TOP_UP_SPOTS`. Status: guess until checked in the client.
+- **Making Contact attackers** (2026-12-03, quest 6969, objective 12713, the attackers in the chamber). Nothing
+  spawned the step's N22 Extractor (Creature2 33184, the only unit of the objective's TargetGroup 3979; in no capture
+  and no spawn file), so the Exile story stopped at level 10. Evidence: 12713 is ActivateEntity of the Avatar (data
+  33183), count 1, reward pane TargetGroup 3979, QuestDirection 169 = WorldLocation2 25908 (radius 15, between the
+  chamber pad and the Avatar); the objective text links WorldLocation2 26629 (radius 35, the chamber). Archived
+  Jabbithole data has the extractor only in the Augmentation Chamber, a hostile level 10 minion players killed, an
+  objective of this quest. Nothing in the client tables, NexusForever or the archives gives the count, the positions
+  or the trigger. Our choices (`Scripts.MakingContact`): **count** 3 (guess); **positions** 6 m from the centre of
+  WorldLocation2 25908 at the floor height of the Avatar and the chamber pad (y -1303.3) (guess, anchored on derived
+  data); **trigger** a player in the chamber (within 35 m of WorldLocation2 26629) who has met the Avatar (index 3)
+  and not done 12713 (index 4) while no extractor is alive there, checked on that objective update, on any zone
+  entry and every 3 s (guess; retail's trigger is unknown); they attack the nearest player; **credit** the first
+  kill completes the step (the existing rule that a kill of the objective's TargetGroup counts for ActivateEntity;
+  retail's count of 1 fits a scripted credit and may have waited for the whole wave); **reset** the live extractors
+  leave when no live player is in the chamber, and a new wave comes for the next player at the step there (a relog,
+  a death, a trip out, a character already stuck). Status: guess until checked in a client.
 
 ## Designed spawns (#102)
 
