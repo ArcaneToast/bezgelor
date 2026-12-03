@@ -1663,13 +1663,27 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   200); NF also sets the stats to 500 / 200 in `Player.Initialise`. Where:
   `spell/vital.ex` `@regenerating`, `protocol/map_entry.ex` `entity_spawn/3`.
   Status: NF-default.
-- **Regeneration rates read as a share of the maximum per second:** Endurance
-  0.0225 (11.25 per second, 44 s from empty), Dash 0.045 (9 per second, one
-  dash back in about 11 s). The numbers are NF's seeds (properties 16 and 39);
-  reading them as "per second of the maximum" is ours, as for Suit Power.
-  Applied on the zone's 1 s resource tick, in and out of combat. Where:
+- **Endurance's base regeneration is a share of the maximum every 100 ms:**
+  NF's seed 0.0225 (property 16) of 500 is 11.25 every 100 ms, 112.5 a second
+  on the zone's 1 s resource tick, a full sprint meter from empty in about
+  4.4 s (five ticks). Basis: retail timing, not client data. Fuzznip timed the
+  server's refill at about 44 s from empty and old retail recordings at about
+  4.4 s ([PR 447 comment](https://github.com/jrimmer/bezgelor/pull/447#issuecomment-7369133747)).
+  Only the seed is read per 100 ms, before aura modifiers: flat modifiers keep
+  their per-second effect (Sprint Regeneration I, Spell4 56942, +0.07: 35 a
+  second, not about 460 a second as a per-100 ms reading would give), since
+  the timing covers the base meter only; percentages scale the whole rate;
+  Daze's flat -1.0 still stops it. The refill is faster than a held sprint
+  drains a full meter (5 s), as in the recordings. Where: `spell/vital.ex`
+  `regen_base/1`, `zone/player_resources.ex` `regen/5`. Status: reference
+  (the 4.4 s refill, a community timing of retail recordings); designed (the
+  1 s step, and the flat modifiers' per-second reading).
+- **Dash's regeneration rate read as a share of the maximum per second:** 0.045
+  (9 per second, one dash back in about 11 s). The number is NF's seed
+  (property 39); reading it as "per second of the maximum" is ours, as for Suit
+  Power. Applied on the zone's 1 s resource tick, in and out of combat. Where:
   `spell/vital.ex` `regen/5`, `zone/instance.ex` `regenerate_resources/1`.
-  Status: NF-default (rates), designed (reading), to tune against retail
+  Status: NF-default (rate), designed (reading), to tune against retail
   memory (a dash every 5-10 s?).
 - **Endurance and Dash stat updates go to the player only** (not the zone):
   only the player's sprint meter shows them, and they change every 250 ms while
