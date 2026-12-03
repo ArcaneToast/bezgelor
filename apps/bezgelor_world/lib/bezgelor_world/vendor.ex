@@ -15,8 +15,13 @@ defmodule BezgelorWorld.Vendor do
   The selected vendor and the buyback list live with the connection (the
   process dictionary of the connection process, where handlers run), like
   NexusForever's `Player.SelectedVendorInfo`. NexusForever keeps buyback per
-  character for the server's lifetime; here it lasts for the connection.
-  Items expire after 30 minutes, checked whenever the list is used.
+  character for the server's lifetime; here it lasts while one character is in
+  the world: a character select starts it empty (`reset_session/0`), as the
+  client starts its own list empty on every entry from character select (the
+  pre-game ServerChangeWorld builds a new client session), so the two lists
+  agree and one character never sees or buys back another's sales. A teleport
+  keeps it, on both sides. Items expire after 30 minutes, checked whenever the
+  list is used.
   """
 
   alias BezgelorData.Store
@@ -24,6 +29,7 @@ defmodule BezgelorWorld.Vendor do
 
   alias BezgelorProtocol.Packets.World.{
     ServerBuybackItemRemoved,
+    ServerBuybackItems,
     ServerBuybackItemUpdated,
     ServerCombatReward,
     ServerVendorItemsUpdated
@@ -199,6 +205,16 @@ defmodule BezgelorWorld.Vendor do
   def restore_session(session), do: put_session(session)
 
   @doc """
+  Forget the selected vendor and the buyback list: a character was selected and enters the
+  world (`BezgelorProtocol.Handler.CharacterSelectHandler`), with a client whose list is empty.
+  """
+  @spec reset_session() :: :ok
+  def reset_session do
+    Process.delete(@session_key)
+    :ok
+  end
+
+  @doc """
   Drop expired buyback items; returns the ServerBuybackItemRemoved packets
   (NexusForever `BuybackManager.Update`).
   """
@@ -207,6 +223,18 @@ defmodule BezgelorWorld.Vendor do
     {expired, live} = Enum.split_with(s.buyback, &(now - &1.sold_at >= @buyback_lifetime_ms))
     put_session(%{s | buyback: live})
     Enum.map(expired, &%ServerBuybackItemRemoved{unique_id: &1.unique_id})
+  end
+
+  @doc """
+  The whole buyback list for a vendor being opened (ServerBuybackItems), expired items dropped
+  first. The client replaces its list with this one; it is sent after ServerVendorItemsUpdated on
+  every vendor open. Expired items are not sent as ServerBuybackItemRemoved here: the client
+  fails on a removal for an item its list lacks and drops the player to the login screen.
+  """
+  @spec buyback_list(integer()) :: struct()
+  def buyback_list(now \\ System.monotonic_time(:millisecond)) do
+    _removed = expire_buyback(now)
+    %ServerBuybackItems{items: session().buyback}
   end
 
   # -- open ----------------------------------------------------------------------
