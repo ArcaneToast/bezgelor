@@ -2044,9 +2044,10 @@ defmodule BezgelorWorld.Spell.Caster do
 
     # A player's cast goes off (ServerSpellGo, on which the client plays the swing's weapon
     # trail and sound) without waiting for the effect delay; its effects still land when they
-    # did when the Go waited (`go_shift`, `go_timing/3`). A creature's cast still waits.
+    # did when the Go waited (`go_shift`, `go_timing/3`). A creature's cast still waits, and so
+    # does a spell the player's press did not start itself (`early_go?/2`).
     held = effect_delay(spell4)
-    early = if early_go?(unit) and not csi?, do: held, else: 0
+    early = if early_go?(unit, request) and not csi?, do: held, else: 0
     schedule = CastMethod.schedule(spell4, spell4.cast_time + held - early)
     go_shift = if schedule.kind == :single, do: early, else: 0
 
@@ -2306,7 +2307,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # the effects, waits for the earliest effect's delay; effects with later
   # delays aren't staggered further.
   #
-  # A player's ServerSpellGo no longer waits (`early_go?/1`): the client plays
+  # A player's ServerSpellGo no longer waits (`early_go?/2`): the client plays
   # the spell's Go visuals (the weapon trail, the swing sound) when the Go
   # arrives, so a Go held for the delay put them a quarter second behind the
   # swing animation the ServerSpellConfirmCast had already started. The cast
@@ -2321,12 +2322,22 @@ defmodule BezgelorWorld.Spell.Caster do
     |> Enum.min(fn -> 0 end)
   end
 
-  # Does this caster's ServerSpellGo go out at once rather than after the effect delay? Players
-  # only; `config :bezgelor_world, player_go_waits_for_effect_delay: true` restores the wait.
-  defp early_go?(%{type: :player}),
-    do: Application.get_env(:bezgelor_world, :player_go_waits_for_effect_delay, false) != true
+  # Does this cast's ServerSpellGo go out at once rather than after the effect delay? Only a
+  # player's own press (an ability the client animates from its ServerSpellConfirmCast, whose
+  # delay is the swing's time to its blow: Kick 166 ms, Smackdown 433 ms). A spell a press, an
+  # aura, a proc or the server sets off for the player (`user_initiated: false`: proxies, periodic
+  # proxies, procs, designed links) has no swing of its own, and its delay is when it is due:
+  # Core Decay 3 s, the Series C heals 5 s, Insight's suit power removal 5 s. Only its hits and
+  # heals and its proxies were held back for the shift, so an early Go put every other row (a
+  # vital change, an aura removed, crowd control) the whole delay early. Such a cast waits, as
+  # before 1.1.1. `config :bezgelor_world, player_go_waits_for_effect_delay: true` makes a press
+  # wait too.
+  defp early_go?(%{type: :player}, request),
+    do:
+      user_initiated?(request) and
+        Application.get_env(:bezgelor_world, :player_go_waits_for_effect_delay, false) != true
 
-  defp early_go?(_unit), do: false
+  defp early_go?(_unit, _request), do: false
 
   # A row's hit timing (`HitTiming.timing/3`, `move_delay/2`) after an early Go (`go_shift`): a
   # row already timed waits the shift longer, and an instant hit or heal the client holds back
