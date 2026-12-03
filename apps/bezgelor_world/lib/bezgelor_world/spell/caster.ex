@@ -93,9 +93,10 @@ defmodule BezgelorWorld.Spell.Caster do
   A player cast blocked only by the global cooldown is queued (one slot per
   global cooldown channel, the latest press wins) and cast when the global
   cooldown ends, instead of being rejected. The client expects this: it sends casts its own check reports as
-  Queued (CastResult 0x13D), and a held key is pressed again every 100 ms (by the
-  zone: the client sends only the key going down and coming up). NexusForever rejects them (SpellGlobalCooldown), which the
-  client shows as "You can't do that yet".
+  Queued (CastResult 0x13D). NexusForever rejects them (SpellGlobalCooldown), which the
+  client shows as "You can't do that yet". A held key is pressed again by the zone
+  (`Zone.Instance`, `:held_cast`): the client sends only the key going down and coming
+  up.
 
   All times are monotonic milliseconds supplied by the caller.
 
@@ -443,16 +444,16 @@ defmodule BezgelorWorld.Spell.Caster do
       {caster, threshold_actions} = advance_threshold(caster, threshold, cast_id, unit, now)
       {caster, cancel_actions ++ actions ++ charge_actions ++ threshold_actions}
     else
-      # A press while a ChargeRelease spell charges (continuous casting resends
-      # the held key): it keeps charging, and a release just before it (a
-      # resent press/release pair) is called off.
+      # A press while a ChargeRelease spell charges (a quick second tap, or the
+      # zone's repeat of a held key): it keeps charging, and a release just
+      # before it is called off.
       {:ignore, spell4_id} ->
         {cancel_release(caster, spell4_id), []}
 
       # A press of a spell the player is still casting (a double-tap of its key):
       # the cast goes on. The client's object for the press, if it made one, is
-      # dropped by the refusal; a continuous-casting resend (no client id) is
-      # ignored without a word.
+      # dropped by the refusal; a press with no client id (ClientCastSpellContinuous,
+      # or the zone's repeat of a held key) is ignored without a word.
       {:already_casting, spell4_id} when client_cast_id > 0 ->
         result = cast_result(client_cast_id, spell4_id, @cast_result_spell_already_casting)
         release_parents(caster, [request], [result])
@@ -606,6 +607,23 @@ defmodule BezgelorWorld.Spell.Caster do
       end)
 
     %{caster | queued: queued}
+  end
+
+  @doc """
+  Should the repeat of the held key of `spell4_base_id` wait (`Zone.Instance`,
+  `:held_cast`)? It does while a press of the player's own is queued behind a global
+  cooldown, or while the bar of a cast of another ability is still running (a cast
+  that is no proxy or threshold step of another: `root_spell4_id` 0): a repeat would
+  take the queued press's place, or start a cast that cuts the other one short. The
+  held ability's own cast is left to `cast/4`, which knows its taps and charges.
+  """
+  @spec held_repeat_waits?(t(), non_neg_integer(), integer()) :: boolean()
+  def held_repeat_waits?(%__MODULE__{} = caster, spell4_base_id, now) do
+    Enum.any?(caster.queued, fn {_channel, request} -> Map.get(request, :held_resend) != true end) or
+      Enum.any?(caster.pending, fn {_id, cast} ->
+        Map.get(cast.spell4, :base_spell_id) != spell4_base_id and Map.get(cast, :root_spell4_id, 0) == 0 and
+          Map.get(cast, :started_at, now) + CastMethod.duration(cast.spell4) > now
+      end)
   end
 
   @doc "An ability charge's recharge timer fired (`{:schedule_recharge, ...}`)."

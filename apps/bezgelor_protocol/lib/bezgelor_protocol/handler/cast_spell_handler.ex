@@ -30,8 +30,11 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   charging ChargeRelease spell (Charged Shot) and ends the hold of a key.
 
   The client sends ClientCastSpellContinuous once when an ability key goes down
-  and once when it comes up, and nothing in between. The press of a class ability
-  is therefore marked `hold: true`: the zone repeats it until the release
+  and once when it comes up, and nothing in between (its press function
+  0x1403bd3d0 returns early for a key already in its held list). The press of a
+  class ability is therefore marked `hold: true`, unless the player turned "Hold
+  down a key to continuously cast an ability" off (casting flag 0x2, see
+  `hold_to_continue_casting?/1`): the zone repeats it until the release
   (`Zone.Instance`, `:held_cast`).
   """
 
@@ -151,9 +154,10 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
 
       # A held class ability key (not a mount or a recall): the zone repeats the press.
       request =
-        if Map.get(cast, :continuous, false) and cast.bag_index < AbilityPackets.mount_slot_base(),
-          do: Map.put(request, :hold, true),
-          else: request
+        if Map.get(cast, :continuous, false) and cast.bag_index < AbilityPackets.mount_slot_base() and
+             hold_to_continue_casting?(session),
+           do: Map.put(request, :hold, true),
+           else: request
 
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, request)
     else
@@ -161,6 +165,32 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
     end
 
     {:ok, state}
+  end
+
+  # The casting options (ClientOptions type 0, ClientCombatOptions' first 4 bits). The
+  # client's setters (0x1403f7480, 0x1403f7580) write flag 0x2 to the cvar
+  # spell.holdToContinueCasting and 0x8 to spell.useButtonDownForAbilities: NexusForever's
+  # CastingOptionFlags names the two the other way round. The key's release goes out only
+  # while spell.holdToContinueCasting is on (0x1405c9900), so a hold starts only then; and
+  # turning spell.useButtonDownForAbilities off clears the client's held keys without
+  # releases. Both are on by default, so a session not told yet holds.
+  @hold_to_continue_casting 0x2
+  @button_down_for_abilities 0x8
+
+  @doc false
+  def hold_to_continue_casting?(session), do: casting_flag?(session, @hold_to_continue_casting)
+
+  @doc false
+  # Do the casting options keep the client's held keys (both flags on)? Without either the
+  # client sends no release for a held key.
+  def keeps_held_keys?(session),
+    do: casting_flag?(session, @hold_to_continue_casting) and casting_flag?(session, @button_down_for_abilities)
+
+  defp casting_flag?(session, flag) do
+    case get_in(session, [:options, 0]) do
+      value when is_integer(value) -> Bitwise.band(value, flag) != 0
+      _ -> true
+    end
   end
 
   # The client made its own spell object for a ClientCastSpell (it carries the object's id,
