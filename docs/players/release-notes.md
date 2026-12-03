@@ -5,6 +5,17 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-02: 1.1.2: A way out of dungeons and expeditions
+
+### ✨ New Features
+
+- The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it. (Reported by players)
+
+### 🔧 Fixes
+
+- They Came from Fragment Zero: the friendly Skeech now walks ahead of the group to the ambush, so following it there counts toward the step. Before, it stayed where it spawned. (Reported by players)
+- No one stays locked inside They Came from Fragment Zero or another instance: at the start of an instance, /c stuck and the Stuck window now take you out of it. (Reported by players)
+
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features

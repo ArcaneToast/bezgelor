@@ -11,6 +11,10 @@
     ],
     "fixed": [
       {
+        "text": "They Came from Fragment Zero: the friendly Skeech now walks ahead of the group to the ambush, so following it there counts toward the step. Before, it stayed where it spawned.",
+        "credit": "Reported by players"
+      },
+      {
         "text": "No one stays locked inside They Came from Fragment Zero or another instance: at the start of an instance, /c stuck and the Stuck window now take you out of it.",
         "credit": "Reported by players"
       }
