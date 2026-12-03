@@ -27,7 +27,8 @@
         "credit": "Community contribution"
       },
       "/c why on a character or object the game offers you no use of now says so and gives the reason.",
-      "/c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step."
+      "/c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step.",
+      "The website has a new look: the top of every page shows whether the server is online, how many players are on and the current release, and the home page opens on a different picture of Nexus each time."
     ],
     "fixed": [
       {
@@ -336,7 +337,20 @@
       {
         "text": "The Ship to Whitevale terminals in Thayd and Illium now take you to Prosperity Junction instead of saying they are unable to transfer your character.",
         "credit": "Reported by players"
-      }
+      },
+      {
+        "text": "Taking an ability with tier points off your action set, or swapping it for another, now saves at once, instead of the old bar coming back unless you first set the ability to tier 1.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Abilities an AMP gives you, such as Spectral Swarm, can be cast again after you switch action sets and back, without logging out.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "An ability an AMP gives you stays on the action set that has the AMP, with its tier points, while you switch to another set and back, and when you log in.",
+        "credit": "Reported by players"
+      },
+      "Earning Credits past 50 gold no longer shows the warning that you cannot earn any more."
     ]
   },
   {
