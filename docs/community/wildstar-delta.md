@@ -13,7 +13,7 @@ Of the **21,930** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,942 | 54.5% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,005 | 41.1% |
 
-Besides the data, 1,830 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 523 of them are guesses or still to be tuned.
+Besides the data, 1,831 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 523 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -103,7 +103,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 197 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 210 | 291 | 44.0% | 28 / 168 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 210 | 291 | 44.0% | 28 / 169 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 994 | 151 | 13.1% | 29 / 132 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
@@ -113,7 +113,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 100 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 310 / 642 |
-| **All** | 983 | 11,942 | 9,005 | 41.1% | 523 / 1,830 |
+| **All** | 983 | 11,942 | 9,005 | 41.1% | 523 / 1,831 |
 
 ## Combat and classes
 
@@ -414,7 +414,7 @@ The guesses, from `objective_teleports.json`:
 
 ### Quests, paths and progression: chosen in code
 
-168 entries in the [designed-values register](../design/designed-values.md): 28 guess or to tune, 112 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
+169 entries in the [designed-values register](../design/designed-values.md): 28 guess or to tune, 113 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -423,7 +423,7 @@ The guesses, from `objective_teleports.json`:
 | Experience and progression | 7 | 0 | 3 | 3 | 1 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 28 | 7 | 19 | 0 | 2 |
-| Quests | 83 | 15 | 55 | 4 | 9 |
+| Quests | 84 | 15 | 56 | 4 | 9 |
 
 The guesses and the values still to tune:
 
