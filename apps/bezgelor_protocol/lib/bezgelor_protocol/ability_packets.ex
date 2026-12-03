@@ -159,6 +159,25 @@ defmodule BezgelorProtocol.AbilityPackets do
 
   defp saved_amp_ids(character), do: active_amp_ids(load_state(character))
 
+  @doc """
+  Spell4Base ids of the AMP-gated SpellLevel rows within the character's level that the AMPs
+  `amp_ids` grant: the part of `abilities/2` an action set's own AMPs decide.
+  """
+  @spec amp_granted(map(), [non_neg_integer()]) :: [non_neg_integer()]
+  def amp_granted(%{class: class_id} = character, amp_ids) when is_list(amp_ids) and amp_ids != [] do
+    level = Map.get(character, :level) || 1
+
+    for entry <- Store.get_class_spell_levels(class_id),
+        entry.characterLevel <= level,
+        entry.prerequisiteId not in [0, nil],
+        gate_met?(entry.prerequisiteId, fn -> amp_ids end),
+        base = spell4_base_id(entry.spell4Id),
+        uniq: true,
+        do: base
+  end
+
+  def amp_granted(_character, _amp_ids), do: []
+
   @doc "The ids of the AMPs in the active set of an action set state."
   @spec active_amp_ids(ActionSets.state()) :: [non_neg_integer()]
   def active_amp_ids(state), do: get_in(state, [:sets, state.active, :amps]) || []
@@ -354,7 +373,9 @@ defmodule BezgelorProtocol.AbilityPackets do
   The character's saved Limited Action Set state (`BezgelorDb.ActionSets`) with
   the defaults filled in: set 0 gets the class's level-1 abilities when it was
   never saved, and abilities the character doesn't know are dropped from every
-  set (with their tiers). An unreachable database gives the default state.
+  set (with their tiers). An AMP-gated ability is known to the sets whose own
+  AMPs grant it: it stays on such a set's bar while another set is active, and
+  leaves any other set's. An unreachable database gives the default state.
   """
   @spec spec_state(map()) :: ActionSets.state()
   def spec_state(character), do: character |> load_state() |> with_defaults(character)
@@ -362,7 +383,9 @@ defmodule BezgelorProtocol.AbilityPackets do
   @doc "`spec_state/1` for a state already loaded (the zone's)."
   @spec with_defaults(ActionSets.state(), map()) :: ActionSets.state()
   def with_defaults(state, character) do
-    known = abilities(character, active_amp_ids(state))
+    active = active_amp_ids(state)
+    known = abilities(character, active)
+    ungated = known -- amp_granted(character, active)
 
     sets =
       Map.new(0..(@max_action_sets - 1), fn spec ->
@@ -373,7 +396,9 @@ defmodule BezgelorProtocol.AbilityPackets do
             saved -> saved
           end
 
-        slots = Map.filter(set.slots, fn {_slot, base} -> base in known end)
+        # A set keeps the gated abilities its own AMPs grant, whichever set is active.
+        allowed = if set.amps == active, do: known, else: ungated ++ amp_granted(character, set.amps)
+        slots = Map.filter(set.slots, fn {_slot, base} -> base in allowed end)
         placed = Map.values(slots)
         {spec, %{set | slots: slots, tiers: Map.filter(set.tiers, fn {base, _} -> base in placed end)}}
       end)

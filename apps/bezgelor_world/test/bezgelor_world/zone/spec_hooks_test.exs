@@ -340,6 +340,66 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
       settle(pid)
       refute @tremor_base in info(pid).spells.abilities
     end
+
+    test "the set with the AMP keeps the ability on its bar, at its tier, while another set is active",
+         %{zone: zone, pid: pid} do
+      # Set 1 holds the AMP and Tremor at tier 2 in its first slot; set 0 (active) has neither.
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 25, faction_id: 167}
+      state = Persistence.load(character)
+      set1 = %{Loadout.set(state, 1) | amps: [@tremor_amp], slots: %{0 => @tremor_base}, tiers: %{@tremor_base => 2}}
+      :ok = Persistence.save(@id, put_in(state.sets[1], set1))
+
+      # Entering with set 0 active keeps Tremor on set 1 (the login's defaults).
+      enter(zone, 25)
+      settle(pid)
+      assert info(pid).spec.sets[1].slots == %{0 => @tremor_base}
+      assert info(pid).spec.sets[1].tiers == %{@tremor_base => 2}
+
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      assert info(pid).spells.action_set == [@tremor_base]
+      assert Loadout.tier(info(pid).spec, @tremor_base) == 2
+
+      # Away to set 0: Tremor leaves the book, not set 1's bar or its tier.
+      clear_switch_cooldown(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 0})
+      settle(pid)
+      info = info(pid)
+      refute @tremor_base in BezgelorProtocol.AbilityPackets.present(info.spells.abilities)
+      assert info.spec.sets[1].slots == %{0 => @tremor_base}
+      assert info.spec.sets[1].tiers == %{@tremor_base => 2}
+      assert Persistence.load(character).sets[1].slots == %{0 => @tremor_base}
+
+      # And back: Tremor is on the bar at tier 2 again, with no edit of the set.
+      clear_switch_cooldown(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      info = info(pid)
+      assert @tremor_base in info.spells.abilities
+      assert info.spells.action_set == [@tremor_base]
+      assert Loadout.tier(info.spec, @tremor_base) == 2
+      assert Loadout.available_tier_points(info.spec, 1, 25) == Abilities.tier_points(25) - 1
+    end
+
+    test "respeccing the AMP out of a set takes its ability off that set's bar", %{zone: zone, pid: pid} do
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 25, faction_id: 167}
+      state = Persistence.load(character)
+      set1 = %{Loadout.set(state, 1) | amps: [@tremor_amp], slots: %{0 => @tremor_base}, tiers: %{@tremor_base => 2}}
+      :ok = Persistence.save(@id, %{put_in(state.sets[1], set1) | active: 1})
+      Wallet.set_memory(@id, 1_000_000)
+
+      enter(zone, 25)
+      settle(pid)
+      assert info(pid).spells.action_set == [@tremor_base]
+
+      Instance.spec_request(zone, @guid, {:respec, %ClientRespecAmps{spec_index: 1, respec_type: 2, value: @tremor_amp}})
+      settle(pid)
+      info = info(pid)
+      assert info.spec.sets[1].amps == []
+      assert info.spec.sets[1].slots == %{}
+      assert info.spec.sets[1].tiers == %{}
+      refute @tremor_base in BezgelorProtocol.AbilityPackets.present(info.spells.abilities)
+    end
   end
 
   describe "switching action sets" do
