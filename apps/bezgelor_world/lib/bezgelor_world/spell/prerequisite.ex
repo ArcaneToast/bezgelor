@@ -3,8 +3,10 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   Prerequisite.tbl evaluation for the spell pipeline, ported from NexusForever
   `PrerequisiteManager.Meets`: each entry has up to three conditions (type,
   comparison, objectId, value), combined with AND (flags 0) or OR (flags 1).
-  Conditions of type 0 are skipped; unhandled types and comparisons fail, as in
-  NexusForever.
+  Conditions of type 0 are skipped; unhandled comparisons, and handled types whose
+  data the unit doesn't carry, fail, as in NexusForever. A condition of a type with
+  no rule here fails when it is "equal" and holds when it is "not equal" (designed,
+  `resolved?/2`).
 
   Conditions are checked against a `BezgelorWorld.Spell.Unit` map. Handled types:
 
@@ -172,6 +174,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       percentage: only NotEqual holds, as a NaN compares. Spell 60902 (Medic Transfusion -
       Transfer) lasts while 24396 holds: health >= 30%. NexusForever names the type
       (`Health`) and has no check.
+    * 108 PositionalRequirement - the other unit (`met?/3`: the caster, for a row's target
+      prerequisite) stands within a cone around the unit (designed, 2026-12-02; the client's
+      function, 0x14049d940, is not read): the PositionalRequirement row `objectId`
+      (DB/PositionalRequirement.tbl: `angleCenter`, `angleRange`, degrees) measured from
+      straight behind the unit in the yaw's sense, so row 1 (0 +- 45) is the "90 Degrees
+      Rearward Cone" and row 53 (180 +- 70) the front the Stalker's Stagger rows test (5734 /
+      5735). Equal holds inside, NotEqual outside; with no other unit, or no row (the table not
+      extracted), Equal fails and NotEqual holds, the plain branch as before.
     * 133 Item2Family, 134 Item2Category and 137 item level (the item's power level)
       on a unit that carries an `:item` - the achievements for salvaging items of
       some family, category and level hold such a prerequisite as their objective.
@@ -222,6 +232,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_level 137
   @type_health 40
   @type_spell_stack 59
+  @type_positional 108
   @type_eldan_augmentation 227
 
   # Every type with a rule below (the semantic registry's consumers list,
@@ -259,6 +270,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_faction,
                    @type_base_faction,
                    @type_spell_stack,
+                   @type_positional,
                    @type_item_on_character,
                    @type_in_sub_zone,
                    @type_random_percent,
@@ -297,8 +309,45 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   is for)? The types that compare two units (130) read `other`; the rest are as `met?/2`.
   """
   @spec met?(non_neg_integer() | nil, map(), map() | nil) :: boolean()
-  def met?(id, unit, %{guid: guid}), do: met?(id, Map.put(unit, :prerequisite_other, guid))
+  def met?(id, unit, %{guid: guid} = other) do
+    unit =
+      unit
+      |> Map.put(:prerequisite_other, guid)
+      |> Map.put(:prerequisite_other_position, Map.get(other, :position))
+
+    met?(id, unit)
+  end
+
   def met?(id, unit, _other), do: met?(id, unit)
+
+  @doc """
+  Does every condition of prerequisite `id` have a rule here (`handled_types/0`)? False for an
+  unknown id. A row's target prerequisite is only checked when it does (`Spell.Caster`).
+  """
+  @spec handled?(non_neg_integer() | nil) :: boolean()
+  def handled?(id) when is_integer(id) and id > 0 do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        Enum.all?(0..2, &(Map.get(entry, :"prerequisiteTypeId#{&1}", 0) in [0 | @handled_types]))
+
+      _ ->
+        false
+    end
+  end
+
+  def handled?(_id), do: false
+
+  # A condition this module has no rule for counts as its default state: "is X" fails and "is not
+  # X" holds. Rows the data pairs on one condition, "= X" on one damage row and "!= X" on the other
+  # (Stalker Impale, Stagger and Shred: positional type 108, "Positional Req - 90 Degrees Rearward
+  # Cone"), then take their plain branch instead of neither: both used to fail, and those
+  # abilities dealt no damage. Designed; `conditions/2` still reports `:unhandled`.
+  defp resolved?({type, comparison, _object, _value} = condition, unit) do
+    case condition_met?(condition, unit) do
+      :unhandled -> comparison == @not_equal and type not in @handled_types
+      result -> result == true
+    end
+  end
 
   defp evaluate(id, unit) do
     case Store.get_prerequisite(id) do
@@ -313,8 +362,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
         # The client reads only bit 0 of flags (FUN_1404a1ca0): clear AND, set OR.
         case Bitwise.band(Map.get(entry, :flags, 0), 1) do
-          @eval_and -> Enum.all?(conditions, &(condition_met?(&1, unit) == true))
-          @eval_or -> Enum.any?(conditions, &(condition_met?(&1, unit) == true))
+          @eval_and -> Enum.all?(conditions, &resolved?(&1, unit))
+          @eval_or -> Enum.any?(conditions, &resolved?(&1, unit))
         end
 
       :error ->
@@ -382,6 +431,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :aura_stacks,
         :aura_casters,
         :prerequisite_other,
+        :prerequisite_other_position,
+        :position,
+        :rotation,
         :class,
         :vitals,
         :tradeskills,
@@ -446,6 +498,17 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     case comparison do
       @equal -> in_group?
       @not_equal -> not in_group?
+      _ -> :unhandled
+    end
+  end
+
+  # PositionalRequirement (108): the other unit within a cone around the unit (the moduledoc).
+  defp condition_met?({@type_positional, comparison, object_id, _value}, unit) do
+    inside? = positioned?(unit, Map.get(unit, :prerequisite_other_position), object_id)
+
+    case comparison do
+      @equal -> inside?
+      @not_equal -> not inside?
       _ -> :unhandled
     end
   end
@@ -788,6 +851,37 @@ defmodule BezgelorWorld.Spell.Prerequisite do
 
   defp client_quest_state(state) when state in [1, 2, 3], do: state
   defp client_quest_state(_state), do: 0
+
+  # Is `other` (a position) within PositionalRequirement `id`'s cone around the unit? A unit
+  # faces atan2(dx, dz) = yaw + pi, so straight behind it is the bearing `yaw`.
+  defp positioned?(%{position: {ux, _, uz}, rotation: {yaw, _, _}}, {ox, _, oz}, id)
+       when is_number(yaw) do
+    case positional_cone(id) do
+      {center, range} ->
+        bearing = (:math.atan2(ox - ux, oz - uz) - yaw) * 180 / :math.pi()
+        angle_apart(bearing, center) <= range / 2
+
+      nil ->
+        false
+    end
+  end
+
+  defp positioned?(_unit, _other_position, _id), do: false
+
+  # A cone with no row (the table not extracted yet) holds no one: Equal fails and NotEqual holds,
+  # as before positional checks existed, rather than a guessed cone that could invert a pair.
+  defp positional_cone(id) do
+    case Store.positional_requirement(id) do
+      %{angleCenter: center, angleRange: range} -> {center, range}
+      _ -> nil
+    end
+  end
+
+  defp angle_apart(a, b) do
+    d = :math.fmod(a - b, 360.0)
+    d = if d < 0, do: d + 360.0, else: d
+    min(d, 360.0 - d)
+  end
 
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set

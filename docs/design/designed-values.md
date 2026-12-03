@@ -278,6 +278,16 @@ Within each area the most gameplay-relevant entries come first.
   placeholder, to replace (see inventory research TODO on
   ServerEntityPropertiesUpdate).
 
+- **Positional prerequisites (type 108) are cones round the unit, measured from straight behind it
+  (2026-12-02).** PositionalRequirement row `objectId` (DB/PositionalRequirement.tbl, 52 rows: `angleCenter`,
+  `angleRange`, `flags`): the other unit stands within `angleCenter` +- `angleRange` / 2 degrees of the
+  bearing straight behind the unit (row 1, 0 +- 45, is the "90 Degrees Rearward Cone"; row 53, 180 +- 70, the
+  front the Stagger rows test). With no other unit, or no row (the table not extracted yet), Equal fails and
+  NotEqual holds: the plain branch, as before, never a guessed cone that could invert a pair. `flags` is not
+  read. A proc's condition gets the other unit of
+  its event. Where: `Spell.Prerequisite` (type 108), `BezgelorData.Store.positional_requirement/1`,
+  `tools/tbl_extractor/extract_game_data.py`. Status: designed (the client's function is not read).
+
 ## Spells: auras and effects
 
 - **Movement cancels only a Stationary cast:** a cast is cancelled by the
