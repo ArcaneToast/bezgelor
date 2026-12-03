@@ -7557,8 +7557,8 @@
       "routes": {
         "action": 1433,
         "gated": 2009,
-        "listed": 288,
-        "proxy": 13168
+        "listed": 346,
+        "proxy": 13110
       },
       "rows": 16929,
       "static_handled": 16929,
@@ -8882,8 +8882,8 @@
       "errors": [],
       "handled": 5262,
       "routes": {
-        "gated": 245,
-        "listed": 5017
+        "gated": 243,
+        "listed": 5019
       },
       "rows": 5262,
       "static_handled": 5262,

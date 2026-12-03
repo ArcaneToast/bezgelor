@@ -10,8 +10,8 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 31 | 12 | 180 | 50 | 35894 of 49184 (73%) | 0 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 5 |
+| Prerequisites | 273 | 31 | 12 | 180 | 50 | 36095 of 49184 (73%) | 0 |
 | Spell effects | 151 | 15 | 35 | 17 | 84 | 118577 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -31,7 +31,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **7754 of 10031** (77%);
 * rows of established or probable values: **7672 of 9648** (80%);
-* special cases: **3** registered; the lint finds 4 per-id code paths in the implementation (1 unlisted).
+* special cases: **3** registered; the lint finds 5 per-id code paths in the implementation (2 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -111,9 +111,10 @@ Handled means our code has a generic route that could complete the row; whether 
 | where | kind | ids | issue |
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:87` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:431` | id list attribute `@designed_credit_units` | 11_553, 31_830 | **unlisted** |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:917` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:924` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:431` | id list attribute `@designed_credit_units` | 12_584, 32_512 | **unlisted** |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:473` | id list attribute `@designed_approach_units` | 31_007 | **unlisted** |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:955` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:962` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
 
 ### Open questions: values the data uses whose meaning is unknown
 
@@ -135,7 +136,7 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **35894 of 49184** (73%);
+* all conditions: **36095 of 49184** (73%);
 * conditions of established or probable values: **35335 of 35555** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
@@ -197,7 +198,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 55 | Unknown55 | unknown | 4 | 0% |  |
 | 56 | Unknown56 | unknown | 124 | 0% |  |
 | 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 60 | Spell60 | hypothesis | 126 | 0% |  |
+| 60 | Spell60 | hypothesis | 126 | 100% |  |
 | 61 | PathMissionCount | hypothesis | 25 | 0% |  |
 | 62 | ScanCreature | hypothesis | 4 | 0% |  |
 | 63 | Unknown63 | unknown | 4 | 0% |  |
@@ -237,7 +238,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 105 | SpellEffect105 | hypothesis | 7 | 0% |  |
 | 106 | Unknown106 | hypothesis | 10 | 0% |  |
 | 107 | QuestObjective7 | hypothesis | 124 | 0% |  |
-| 108 | PositionalRequirement | hypothesis | 75 | 0% |  |
+| 108 | PositionalRequirement | hypothesis | 75 | 100% |  |
 | 109 | WorldRequirement | established | 232 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 110 | PlayerPathMissionCount | hypothesis | 47 | 0% |  |
 | 111 | HazardProperty111 | hypothesis | 47 | 0% |  |
