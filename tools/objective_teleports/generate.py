@@ -69,7 +69,7 @@ EXIT_TELEPORTER = re.compile(r'exit teleporter', re.I)
 COMMENT = ("Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, "
            "'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or "
            "by an exit unit (`creature`: the move happens when the unit's activation succeeds, only while `quest` is in "
-           "the log; `used_unit` names the unit a player uses for a step a script credits, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw "
+           "the log; `used_unit` names the unit a player uses for a step a script credits, for the drill; `used_from` the spot a player stands on to use it where the captures show no floor, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw "
            "(degrees); `to: null` is a known gap (`unknown` says why), which the server skips. `derived` says how the "
            "destination was found; `provenance` is derived or guess. Entries without `generated` are hand-written; "
            "tools/objective_teleports/generate.py keeps them and rewrites the rest, `skipped`, `covered` (what moves the player at each covered step of levels 1-15) and `above_level_15`. "

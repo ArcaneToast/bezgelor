@@ -52,6 +52,10 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     # The unit a player uses for a step a script credits (`used_unit`: the Ship Controls of 8366).
     used = Map.new(table["teleports"], &{&1["objective"], &1["used_unit"]})
 
+    # Where a player stood to use the unit, for a unit on a floor the captures do not show (`used_from`: the deck
+    # of the Exile Transport Ship of 8999, from the positions of players who used its controls).
+    used_from = Map.new(table["teleports"], &{&1["objective"], &1["used_from"]})
+
     # An exit unit that serves no step (the way back from Celestion, 37049) is tested on its own
     # (Zone.ExitUnitsTest): the drill plays steps.
     entries =
@@ -64,7 +68,8 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
           quest: e.quest,
           kind: kind,
           entry: e,
-          used_unit: used[e.objective]
+          used_unit: used[e.objective],
+          used_from: used_from[e.objective]
         }
       end
 
@@ -314,7 +319,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
 
       # The unit as the zone has it (designed moves applied), and the floor beside it.
       with {:ok, unit, unit_at} <- live_unit(zone, creature_id, near_at),
-           {:ok, stand} <- standing_spot(world, unit_at, creature_id),
+           {:ok, stand} <- standing_spot(c, world, unit_at, creature_id),
            :ok <- in_reach(creature_id, stand, unit_at) do
         plan(c, index, %{
           action: "use",
@@ -501,6 +506,12 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
       |> Enum.filter(&(elem(&1, 0) == w))
       |> Enum.map(&dist(elem(&1, 1), p))
       |> Enum.min(fn -> 1.0e9 end)
+
+  # The entry's own standing spot (`used_from`), where it has one.
+  defp standing_spot(%{used_from: [x, y, z]}, _world, _at, _creature_id),
+    do: {:ok, {x / 1, y / 1, z / 1}}
+
+  defp standing_spot(_c, world, at, creature_id), do: standing_spot(world, at, creature_id)
 
   # Where a player stands to use a unit at `at`: beside it, on the floor the captured standing creatures
   # within 20 m share (at or below the unit), else on the terrain, else at the unit's own height.

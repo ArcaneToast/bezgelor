@@ -1,5 +1,5 @@
 {
- "_comment": "Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, 'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or by an exit unit (`creature`: the move happens when the unit's activation succeeds, only while `quest` is in the log; `used_unit` names the unit a player uses for a step a script credits, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `to: null` is a known gap (`unknown` says why), which the server skips. `derived` says how the destination was found; `provenance` is derived or guess. Entries without `generated` are hand-written; tools/objective_teleports/generate.py keeps them and rewrites the rest, `skipped`, `covered` (what moves the player at each covered step of levels 1-15) and `above_level_15`. objective_teleports_coverage_test.exs checks every teleporter step of levels 1-15 has a mover.",
+ "_comment": "Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, 'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or by an exit unit (`creature`: the move happens when the unit's activation succeeds, only while `quest` is in the log; `used_unit` names the unit a player uses for a step a script credits, for the drill; `used_from` the spot a player stands on to use it where the captures show no floor, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `to: null` is a known gap (`unknown` says why), which the server skips. `derived` says how the destination was found; `provenance` is derived or guess. Entries without `generated` are hand-written; tools/objective_teleports/generate.py keeps them and rewrites the rest, `skipped`, `covered` (what moves the player at each covered step of levels 1-15) and `above_level_15`. objective_teleports_coverage_test.exs checks every teleporter step of levels 1-15 has a mover.",
  "teleports": [
   {
    "objective": 9206,
@@ -38,6 +38,21 @@
    "provenance": "derived",
    "derived": "the Deradune arrival of the client's own 'Teleport to Deradune from Skymap' spell (Spell4 39106, its Teleport effect's WorldLocation2 20092, Bloodfire Village); the controls' name says the ship goes to Deradune. Production reports 7 and 9, bez-in1x.",
    "used_unit": 39962
+  },
+  {
+   "objective": 8999,
+   "quest": 5866,
+   "label": "A Daring Escape: 'Use the Navigation Controls aboard the Exile Transport Ship in Greyshore' (Navigation Controls 46980, 'Leave Levian Bay for Ellevar Confirmation')",
+   "to": {
+    "world_location": 24957
+   },
+   "provenance": "derived",
+   "derived": "the Ellevar arrival of the client's own 'Teleport to Ellevar from Skymap' spell (Spell4 39105, its Teleport effect's WorldLocation2 24957, world 22 zone 1901 in Western Ellevar), the pair of the Deradune spell Last Resistance uses; the controls' activate spell is 'Leave Levian Bay for Ellevar Confirmation' (Spell4 45616), a yes/no with an Activate effect only, so nothing in the client data moves the player, and the quest is handed in to Artemis Zin (30240) at Lightreach Mission in Ellevar (WorldLocation2 45329, 210 m from the arrival). Without this entry the step completes and the player stays in Levian Bay (production reports 344, 533, 567).",
+   "used_from": [
+    -2541.8,
+    -952.0,
+    -4963.4
+   ]
   },
   {
    "objective": 5201,
