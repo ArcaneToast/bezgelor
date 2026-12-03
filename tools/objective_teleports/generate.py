@@ -13,7 +13,7 @@ A step is covered when something in the server already moves the player there:
     HousingEscape) or that is an instance portal (for an EnterZone step, a portal into another world only
     when the zone is in it); or, for an ActivateEntity objective, its own unit; or, for an EnterZone step into an
     instance's world, a portal into that world anywhere in the world the step starts in;
-  * a hand-written entry of `objective_teleports.json` (keyed by the objective or by its unit).
+  * a hand-written entry of `objective_teleports.json` (keyed by the objective, or by its unit and quest).
 
 For a step left uncovered, two rules derive a destination, in order:
 
@@ -71,7 +71,8 @@ EXIT_TELEPORTER = re.compile(r'exit teleporter', re.I)
 COMMENT = ("Quest steps that move the player where nothing in the client data does (docs/design/designed-values.md, "
            "'Objective teleports'; bez-8ta3). Keyed by an objective (the move happens when the objective completes) or "
            "by an exit unit (`creature`: the move happens when the unit's activation succeeds, only while `quest` is in "
-           "the log; `used_unit` names the unit a player uses for a step a script credits, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw "
+           "the log; one entry per unit and quest, and a unit's entry with `quest` null serves a player with none of its quests; "
+           "`used_unit` names the unit a player uses for a step a script credits, for the drill). `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw "
            "(degrees); `to: null` is a known gap (`unknown` says why), which the server skips. `derived` says how the "
            "destination was found; `provenance` is derived or guess. Entries without `generated` are hand-written; "
            "tools/objective_teleports/generate.py keeps them and rewrites the rest, `skipped` and `covered` (what moves the player at each covered step, all levels). "
@@ -182,13 +183,16 @@ def main():
         return [(wl[i]['worldId'], pos(wl[i])) for i in ids if i in wl]
 
     hand_objectives = {e.get('objective') for e in hand}
-    hand_units = {e.get('creature') for e in hand}
+    # An exit unit has one entry per quest (BezgelorWorld.ObjectiveTeleports: the Psionic Portal 52961 returns the
+    # players of 9063 and 9122 to different places); `quest` None serves anyone.
+    hand_units = {(e['creature'], e.get('quest')) for e in hand if e.get('creature') and e.get('to')}
     arkship_objectives = {t['objective'] for t in arkship.get('objective_teleports', [])}
 
     def covered(quest_id, o):
         if o['ID'] in hand_objectives or o['ID'] in arkship_objectives:
             return {'by': 'objective_teleports'} if o['ID'] in hand_objectives else {'by': 'arkship'}
-        if o['type'] == ACTIVATE_ENTITY and (o['data'] in hand_units or moves(o['data'])):
+        if o['type'] == ACTIVATE_ENTITY and ((o['data'], quest_id) in hand_units or (o['data'], None) in hand_units
+                                             or moves(o['data'])):
             return {'by': 'own_unit', 'creatures': [o['data']]}
         # Every candidate, nearest the step's first place first (its map marker, then its direction in
         # order): a town has several pads side by side, lit for different quests (the Combat Training
@@ -312,6 +316,12 @@ def main():
         if c.get('by') == 'objective_teleports' and c['objective'] in hand_objectives and c['objective'] not in found:
             at = [j for j, n in enumerate(coverage) if i and n['objective'] == old[i - 1]['objective']]
             coverage.insert(at[0] + 1 if at else min(i, len(coverage)), c)
+
+    # One entry per exit unit and quest: the server keys them so (a second would hide the first).
+    keys = collections.Counter((e['creature'], e.get('quest')) for e in hand + generated if e.get('creature'))
+    twice = sorted(k for k, n in keys.items() if n > 1)
+    if twice:
+        sys.exit('more than one entry for the exit unit and quest %s' % twice)
 
     out = {
         '_comment': COMMENT,

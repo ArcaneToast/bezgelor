@@ -3873,11 +3873,33 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
   `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
   1421, 1629, 2997, the arkship museums 3023, Murkmire), so there is neither a unit to key a move on nor a way back,
-  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) needs `ObjectiveTeleports`
-  to key an exit unit per quest (one Psionic Portal, two return spots). "Solid Gold Gangster" 8173 needs a spawn of
+  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) is closed (below: an exit
+  unit keyed per quest). "Solid Gold Gangster" 8173 needs a spawn of
   'Enter the Transport Ship' (Creature2 42433, its own Spell4 42796 teleports) in Lady Lugwrench's Main Corridor
   (WorldLocation2 34087); its way out is then covered by the unit and its way in can land on 34086 (Spell4 42795).
   The Megadroids 7768 is on its own branch (an Eldan pad pair into Primal Kinesis Lab 9's entry hall). Status: open.
+- **Objective teleports: one exit unit, an entry per quest; Psychic Rescue in Progress** (2026-12-02). An exit unit
+  has one entry per quest now (`ObjectiveTeleports` keys them by unit and quest): the entry of a quest in the
+  player's log wins, else the unit's entry for anyone (`quest` null); the generator refuses two entries for one unit
+  and quest, and claims a step's own unit only when the unit's entry serves the step's quest. "Psychic Rescue in
+  Progress" (Grimvault, Dominion 9063, Exile 9122) needed it: one Psionic Portal (Creature2 52961, Spell4 1817,
+  Activate only) leads out of the Mind of the Globellum for both, each back to its own side. **The way in** is keyed
+  on each faction's Psionic Portal Dynamo (60192 for 9063, 60193 for 9122; Spell4 56247 'Open Portal', a yes/no,
+  Activate only): the portal the dynamo opens stands at the next step's marker (41667, 42126; 3.9 and 5.3 m from the
+  dynamos) and is not captured, so the dynamo is the only unit there. One activation credits "Activate the dynamo"
+  (16355, 16477) and moves the player, only while that quest is in the log, to WorldLocation2 41631: the first marker
+  the way out's direction points at inside the Mind (zone 2890), where a captured exit portal stands. The Mind lies
+  320 m under the Hollow Trail, so the terrain map cannot show it; 41631 is a zone-2890 marker, and the server takes
+  the player into the zone from it (`BezgelorProtocol.WorldZone.interior_at/3`), which credits the EnterZone step
+  (16364, 16478). Not chosen: the zone's exit marker (WorldZone 2890 worldLocation2IdExit 42117), which is tagged zone
+  2889 (only the client's own zone report would credit the step there) and stands 29 m from the Absolute Terror (D5).
+  **The way out**: the portal (all three spawns inside) lands a player on 9063 on its last step's marker 41667 and a
+  player on 9122 on 42126, beside the faction's dynamo, and arriving credits the step (16623, 16579; EnterArea 7021);
+  anyone else (a player who dropped the quest inside) lands on 41667, the place both quests' last steps point to from
+  Blighthaven (their QuestDirection entry for zone 2227), so nobody is kept inside. Provenance derived (the units,
+  spells, markers and directions are the client's and the capture's; no table names either trip). Where:
+  `objective_teleports.json` (five hand-written entries), `ObjectiveTeleports.exit_unit/3`, `Zone.QuestPortalsTest`.
+  Status: designed; not yet tried in a client.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as

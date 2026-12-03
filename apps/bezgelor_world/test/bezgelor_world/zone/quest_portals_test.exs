@@ -1,0 +1,144 @@
+defmodule BezgelorWorld.Zone.QuestPortalsTest do
+  @moduledoc """
+  Quest portals whose activate spells are Activate only, played in the zone
+  (`BezgelorWorld.ObjectiveTeleports`; docs/design/designed-values.md, "Objective teleports").
+
+  "Psychic Rescue in Progress" (Dominion 9063, Exile 9122, Grimvault, world 1061): each faction's
+  Psionic Portal Dynamo opens the way into the Mind of the Globellum, and one Psionic Portal
+  (Creature2 52961) leads out for both, each quest back to its own dynamo.
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Zone.Instance
+
+  setup do
+    id = 70_000 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+    {:ok, id: id}
+  end
+
+  # ClientActivateUnitCast; a ClientSideInteraction prompt, if the spell has one, answered yes. An
+  # instant activate spell (Spell4 1817) goes off at once, with no spell start to answer.
+  defp press(zone, guid, unit) do
+    Instance.activate_unit(zone, guid, unit, :cast, 1)
+
+    receive do
+      {:sent, :server_spell_start, <<cast_id::little-32, _::binary>>, _} ->
+        Instance.client_side_interaction(zone, guid, cast_id, 3)
+        Instance.client_side_interaction(zone, guid, cast_id, 1)
+    after
+      2_000 -> :instant
+    end
+  end
+
+  defp unit(zone, creature_id, near) do
+    assert [creature | _] = creatures_of(zone, creature_id, near, 30.0)
+    creature.entity.guid
+  end
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2)
+
+  defp marker(id) do
+    {:ok, l} = BezgelorData.Store.get_world_location(id)
+    {l.position0 / 1, l.position1 / 1, l.position2 / 1}
+  end
+
+  defp quest(id, quest, objectives),
+    do:
+      MemoryStore.save_quest(id, %{
+        id: quest,
+        state: 1,
+        flags: 2,
+        objectives: objectives,
+        reset: nil
+      })
+
+  defp progress(id, quest), do: get_in(MemoryStore.dump(id), [:quests, quest, :objectives])
+
+  defp grimvault(id, at) do
+    zone = start_zone(world_id: 1061, instance_id: 800_000 + System.unique_integer([:positive]))
+
+    guid =
+      enter(zone, connection(), id: id, position: at, character: [level: 50], health: 100_000)
+
+    collect_packets(200)
+    {zone, guid}
+  end
+
+  # {faction, quest, its dynamo, where the player stands beside it}
+  for {name, quest, dynamo, at} <- [
+        {"Dominion", 9063, 60_192, {2210.5, -1090.9, -5129.8}},
+        {"Exile", 9122, 60_193, {2190.3, -1072.4, -5415.9}}
+      ] do
+    test "the #{name} dynamo credits its step and takes the player into the Mind of the Globellum",
+         %{id: id} do
+      quest(id, unquote(quest), [0, 0, 0, 0, 0])
+      at = unquote(Macro.escape(at))
+      {zone, guid} = grimvault(id, at)
+
+      press(zone, guid, unit(zone, unquote(dynamo), at))
+
+      assert_receive {:teleport_to, location}, 8_000
+      assert location.world_id == 1061
+      assert location.world_zone == 2890
+      assert distance(location.position, marker(41_631)) < 0.5
+      assert [1 | _] = progress(id, unquote(quest))
+
+      # The client arrives in the Mind of the Globellum: the EnterZone step is credited.
+      Instance.zone_entered(zone, guid, 2890)
+      _ = Instance.info(zone)
+      assert [1, 1 | _] = progress(id, unquote(quest))
+    end
+  end
+
+  # {faction, quest, where the portal returns it (the way-out step's marker)}
+  for {name, quest, home} <- [{"Dominion", 9063, 41_667}, {"Exile", 9122, 42_126}] do
+    test "the Psionic Portal in the Mind returns the #{name} quest to its own dynamo", %{id: id} do
+      quest(id, unquote(quest), [1, 1, 9, 9, 0])
+      at = marker(41_631)
+      {zone, guid} = grimvault(id, at)
+
+      press(zone, guid, unit(zone, 52_961, at))
+
+      assert_receive {:teleport_to, location}, 8_000
+      assert location.world_id == 1061
+      assert distance(location.position, marker(unquote(home))) < 0.5
+    end
+  end
+
+  test "a player with neither quest still gets out of the Mind by the portal", %{id: id} do
+    at = marker(42_113)
+    {zone, guid} = grimvault(id, at)
+
+    press(zone, guid, unit(zone, 52_961, at))
+
+    assert_receive {:teleport_to, location}, 8_000
+    assert distance(location.position, marker(41_667)) < 0.5
+  end
+
+  test "a dynamo does not move a player without its quest", %{id: id} do
+    at = {2210.5, -1090.9, -5129.8}
+    {zone, guid} = grimvault(id, at)
+
+    press(zone, guid, unit(zone, 60_192, at))
+    refute_receive {:teleport_to, _}, 1_500
+  end
+
+  # The landing is an interior the terrain map cannot show (the Mind lies 320 m under the
+  # Hollow Trail): the server takes the player into zone 2890 from the zone's own marker there.
+  @tag :terrain
+  test "the landing inside the Mind is in zone 2890 by the server's own reckoning" do
+    landing = marker(41_631)
+
+    case BezgelorData.ZoneMap.zone_at(1061, landing) do
+      {:ok, map_zone} ->
+        assert BezgelorProtocol.WorldZone.interior_at(1061, landing, map_zone) == {:ok, 2890}
+
+      other ->
+        flunk("no zone map for world 1061: #{inspect(other)}")
+    end
+  end
+end
