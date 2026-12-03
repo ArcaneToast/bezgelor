@@ -115,7 +115,8 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     properties = effective_properties(info)
     class = player_class(info)
     # Endurance's base rate counts per 100 ms; aura modifiers apply on top.
-    regen_properties = effective_properties(Map.update(info, :properties, %{}, &Vital.regen_base/1))
+    regen_properties =
+      effective_properties(Map.update(info, :properties, %{}, &Vital.regen_base/1))
 
     decay =
       if in_combat?,
