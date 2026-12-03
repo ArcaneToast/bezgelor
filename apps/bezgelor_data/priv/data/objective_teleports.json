@@ -292,6 +292,26 @@
    "derived": "WorldLocation2 16478, the map marker of 5373's 'Enter the Black Hoods enclave through the Abandoned Lodge' (7981) in the lodge, 4.4 m from the vending machine (Creature2 22832). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
   },
   {
+   "objective": 14597,
+   "quest": 8003,
+   "label": "Ikthian Expressway: 'Use the Teleporter to return to Nightwatch Enclave' (Halon Ring)",
+   "to": {
+    "world_location": 32273
+   },
+   "provenance": "derived",
+   "derived": "the quest's next and last objective, 14598 'Return to Nightwatch Enclave' (EnterArea 4801), has its map marker at WorldLocation2 32273 (world 1068, zone 2058 Nightwatch Enclave): the step leads there, and arriving credits it (the generator's next_enter_zone reading, for a next step that is an EnterArea). The step is credited by walking into the teleporter's area (EnterArea 4798, marker WorldLocation2 32270); the teleporter (Creature2 40279, 'Q8003/ Q8080 Teleporter - Halon Ring') has no activate spell and no capture."
+  },
+  {
+   "objective": 14599,
+   "quest": 8080,
+   "label": "Ikthian Expressway: 'Use the Teleporter to return to Mimicry Junction' (Halon Ring)",
+   "to": {
+    "world_location": 32272
+   },
+   "provenance": "derived",
+   "derived": "the quest's next and last objective, 14600 'Return to Mimicry Junction' (EnterArea 4802), has its map marker at WorldLocation2 32272 (world 1068, zone 2059 Mimicry Junction): the step leads there, and arriving credits it (the generator's next_enter_zone reading, for a next step that is an EnterArea). The step is credited by walking into the teleporter's area (EnterArea 4798, marker WorldLocation2 32270, the same as the Exile quest 8003's); the teleporter (Creature2 40279) has no activate spell and no capture."
+  },
+  {
    "objective": 9621,
    "quest": 6273,
    "label": "Deadman's Landing: 'Take the teleporter from High Stakes to Deadman's Landing'",
@@ -409,28 +429,6 @@
    "objective": 14381,
    "quest": 7857,
    "label": "Measuring Life: 'Use the teleporter to travel to Beryl Forest'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: ."
-  },
-  {
-   "objective": 14597,
-   "quest": 8003,
-   "label": "Ikthian Expressway: 'Use the Teleporter to return to Nightwatch Enclave'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: ."
-  },
-  {
-   "objective": 14599,
-   "quest": 8080,
-   "label": "Ikthian Expressway: 'Use the Teleporter to return to Mimicry Junction'",
    "generated": true,
    "to": null,
    "provenance": "guess",
@@ -774,6 +772,16 @@
     36642,
     51805
    ]
+  },
+  {
+   "objective": 14597,
+   "quest": 8003,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 14599,
+   "quest": 8080,
+   "by": "objective_teleports"
   },
   {
    "objective": 15935,

@@ -82,10 +82,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
       "7768 The Megadroids (40): the cave portal and its way back are an Eldan pad pair on the branch " <>
         "fix/megadroids-exit (eldan_teleporters.json, into the lab's entry hall at WorldLocation2 32466); " <>
         "regenerating this table after it merges covers the step",
-    14597 =>
-      "8003 Ikthian Expressway (45): no rule derives where the teleporter goes (the next step, 14598 " <>
-        "'Return to Nightwatch Enclave', is an EnterArea, and next_enter_zone reads only EnterZone)",
-    14599 => "8080 Ikthian Expressway (45): as 14597, to Mimicry Junction (14600)",
     15134 =>
       "8173 Solid Gold Gangster (35): the landing is in the client (Spell4 42795 'To the Alternator's " <>
         "Ship', WorldLocation2 34086), but the way back (15323) has no unit, so a way in alone would " <>

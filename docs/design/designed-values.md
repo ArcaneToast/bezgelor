@@ -3862,6 +3862,13 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   at all, so an entrance would land players in an empty ship with no way out. Provenance derived (markers, units and
   pairings are the client's and the capture's; no table names the trip). Where: `objective_teleports.json`
   (hand-written entries), `ObjectiveTeleports.exit_unit/2`, `Zone.QuestDoorsTest`. Status: designed.
+- **Objective teleports: the Ikthian Expressway's teleporter home** (2026-12-02). "Use the Teleporter to return to
+  Nightwatch Enclave" (8003 / 14597) and "... to Mimicry Junction" (8080 / 14599), both credited by walking into
+  the teleporter's area (EnterArea 4798 at WorldLocation2 32270; the teleporter, Creature2 40279, has no activate
+  spell and no capture), land on the marker of the quest's last step, "Return to Nightwatch Enclave" (32273) or
+  "Return to Mimicry Junction" (32272), and arriving credits it: the generator's `next_enter_zone` reading, for a
+  next step that is an EnterArea rather than an EnterZone. Provenance derived. Where: `objective_teleports.json`
+  (hand-written entries). Status: designed.
 - **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
   now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
   `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
