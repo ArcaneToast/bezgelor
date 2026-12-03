@@ -852,7 +852,7 @@ Facts harvested from archived retail sources; see [ground-truth-reconciliation.m
 |---|---|---|
 | `speed_pads[6]` | Loftite Crystal | Creature2 13120 is the Loftite Crystal of quest 3777 at Tremor Ridge (its 56 spawns stand on the Loftite Cliffs of Algoroc), with no activate spell; |
 | `speed_pads[6].trigger` | Loftite Crystal | The crystal's model (Creature2ModelInfo 1265) has hitRadius 1.0 and the player's position is its feet: 2 m lets a player whose body passes through the crystal, not only the feet, set it off. To tune from the near-miss log. |
-| `speed_pads[7].trigger` | Jumpshroom | The mushroom names the generic 1 m model 3344 and a display (26872) of hitRadius 1.0 whose mesh is not extracted, so its cap's size and height are unknown. |
+| `speed_pads[7].trigger` | Jumpshroom | Centred on the cap's top, 2.9 m above the spawn point, 3.2 m round: anywhere on the cap is inside, a player on the ground beside the stem is not (1.5 m from the stem's axis is 3.27 m from the centre). |
 
 #### Spell effect overrides
 

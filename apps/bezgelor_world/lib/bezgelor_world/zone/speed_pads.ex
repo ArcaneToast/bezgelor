@@ -30,8 +30,9 @@ defmodule BezgelorWorld.Zone.SpeedPads do
 
   A mounted rider whose segment passes within 3 times a pad's radius
   without firing it logs a `[SpeedPad] ... near miss` debug line with the
-  closest distance, once per `cooldown/1` per pad, so a client test can tune
-  a radius from the log.
+  closest distance, the player's position after the move and the trigger's
+  centre, once per `cooldown/1` per pad, so a client test can tune a radius
+  (or place a miss) from the log.
 
   The pad's spell is cast by the rider on itself: the boost spells target the
   caster (targetFlags 1: 82500, 88618, the holoring tiers) or the caster as
@@ -190,6 +191,44 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   @spec moved(map(), non_neg_integer(), tuple(), tuple(), (map(), non_neg_integer() -> map())) ::
           map()
   def moved(state, guid, from, to, cast) do
+    case state.player_info[guid] do
+      # Carried here by a teleport (`arrived/2`): the straight line from where it was is not a path it took.
+      %{speed_pad_arrived: true} = info ->
+        state = put_in(state.player_info[guid], Map.delete(info, :speed_pad_arrived))
+        check_move(state, guid, to, to, cast)
+
+      _ ->
+        check_move(state, guid, from, to, cast)
+    end
+  end
+
+  @doc """
+  Player `guid` was carried within the zone (an in-world teleport): its next move (the arrival) is
+  checked at the place it lands only, not along the straight line from where it stood, which could cross
+  a pad anywhere between the two (round 11: a teleport in Celestion logged a near miss on a Jumpshroom
+  it passed over).
+  """
+  @spec arrived(map(), non_neg_integer()) :: map()
+  def arrived(state, guid) do
+    case state.player_info[guid] do
+      %{} = info -> put_in(state.player_info[guid], Map.put(info, :speed_pad_arrived, true))
+      _ -> state
+    end
+  end
+
+  @doc "The arrival's move is done (or there was none): the mark `arrived/2` set goes."
+  @spec landed(map(), non_neg_integer()) :: map()
+  def landed(state, guid) do
+    case state.player_info[guid] do
+      %{speed_pad_arrived: _} = info ->
+        put_in(state.player_info[guid], Map.delete(info, :speed_pad_arrived))
+
+      _ ->
+        state
+    end
+  end
+
+  defp check_move(state, guid, from, to, cast) do
     with [_ | _] = pads <- Map.get(state, :speed_pads, []),
          %{ghost: nil} = info <- Map.get(state.player_info, guid),
          [_ | _] = pads <- usable(pads, info) do
@@ -250,13 +289,16 @@ defmodule BezgelorWorld.Zone.SpeedPads do
           Logger.debug(
             "[SpeedPad] #{guid} near miss #{pad.creature_id} at " <>
               "#{Float.round(distances[pad.guid] / 1, 2)} m (radius #{pad.radius}) " <>
-              "in world #{state.zone_id}"
+              "in world #{state.zone_id}: player at #{point(to)}, trigger at #{point(pad.position)}"
           )
         end
 
         put_in(state.player_info[guid], remember(info, :speed_pad_near_misses, logged))
     end
   end
+
+  defp point({x, y, z}),
+    do: "(#{Float.round(x / 1, 1)}, #{Float.round(y / 1, 1)}, #{Float.round(z / 1, 1)})"
 
   defp remember(info, key, entries) do
     Map.put(
