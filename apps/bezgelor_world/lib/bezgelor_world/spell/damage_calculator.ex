@@ -566,6 +566,14 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     @rating_glance_amount => {1271, @base_glance_amount}
   }
 
+  @doc """
+  A unit's lifesteal: the share (a fraction) of the damage it deals that heals it
+  (RatingLifesteal 25 over BaseLifesteal 137, GameFormula 1233: the value the
+  client's character sheet shows, `Unit:GetLifesteal`).
+  """
+  @spec lifesteal(map()) :: float()
+  def lifesteal(unit), do: rating_percent(unit, @rating_lifesteal)
+
   @doc "A unit's chance or amount (a fraction) for a rating property (`@rating_formulas`)."
   @spec rating_percent(map(), non_neg_integer()) :: float()
   def rating_percent(unit, rating) do
