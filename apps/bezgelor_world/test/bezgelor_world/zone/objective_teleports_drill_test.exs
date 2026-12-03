@@ -29,7 +29,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   alias BezgelorWorld.{Instances, ObjectiveTeleports, Teleporters}
   alias BezgelorWorld.Quest.{Info, MemoryStore}
   alias BezgelorWorld.Test.SpellPacketDecode
-  alias BezgelorWorld.Zone.Instance
+  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @moduletag timeout: 900_000
 
@@ -157,6 +157,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
         run(c, objective, index, id)
       after
         MemoryStore.reset(id)
+        stop_case_zones()
       end
     else
       _ -> {:error, "quest #{c.quest} has no objective #{c.objective}"}
@@ -263,10 +264,21 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     (o.locations ++ Map.get(o, :direction, [])) |> Enum.map(&location/1) |> Enum.reject(&is_nil/1)
   end
 
+  # A zone a case starts is stopped when the case ends. Kept alive, the zones of the whole drill add up
+  # (each world 22 zone loads its spawns and terrain), and the later steps' zones miss their 10 s
+  # start-up call under that load (19175 and 19177 of quest 10073/10074 failed that way in full runs).
   defp zone_for(world) do
     zone = start_zone(world_id: world, instance_id: 800_000 + System.unique_integer([:positive]))
+    Process.put(:drill_zones, [zone | Process.get(:drill_zones, [])])
     _ = Instance.info(zone)
     zone
+  end
+
+  defp stop_case_zones do
+    for {world_id, instance_id} <- Process.get(:drill_zones, []),
+        do: InstanceSupervisor.stop_instance(world_id, instance_id)
+
+    Process.put(:drill_zones, [])
   end
 
   # The player enters with a connection; what the client is shown is what the connection's view sync
@@ -338,31 +350,54 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     expect_move(id, c, index, to)
   end
 
+  # Each spawn of the unit, nearest the step's places first, until one of them is used and moves the
+  # player. The client shows every spawn and a player uses the one in reach; a spawn out of reach
+  # (above its floor) does not stop a step that another spawn takes the player through.
   defp use_and_expect(creature_id, o, id, c, index, to) do
-    with {:ok, world, near_at} <- unit_spot(creature_id, o),
-         :ok <- clickable(creature_id) do
-      zone = zone_for(world)
+    with :ok <- clickable(creature_id) do
+      case unit_spots(creature_id, o) do
+        [] ->
+          {:error, "no spawn of Creature2 #{creature_id}"}
 
-      # The unit as the zone has it (designed moves applied), and the floor beside it.
-      with {:ok, unit, unit_at} <- live_unit(zone, creature_id, near_at),
-           {:ok, stand} <- standing_spot(world, unit_at, creature_id),
-           :ok <- in_reach(creature_id, stand, unit_at) do
-        plan(c, index, %{
-          action: "use",
-          world: world,
-          stand: stand,
-          creature_id: creature_id,
-          unit_at: unit_at,
-          reach: reach(creature_id),
-          to: to
-        })
+        spots ->
+          Enum.reduce_while(spots, [], fn {world, near_at}, errors ->
+            reset_quest(id, c, o, index)
 
-        {guid, shown_ids, _conn} = enter_at(zone, id, stand)
+            case use_at(creature_id, world, near_at, id, c, index, to) do
+              :ok -> {:halt, :ok}
+              {:error, why} -> {:cont, errors ++ ["#{inspect(round3(near_at))}: #{why}"]}
+            end
+          end)
+          |> case do
+            :ok -> :ok
+            errors -> {:error, Enum.join(errors, "; ")}
+          end
+      end
+    end
+  end
 
-        with :ok <- shown(shown_ids, creature_id) do
-          press(zone, guid, unit)
-          expect_move(id, c, index, to)
-        end
+  defp use_at(creature_id, world, near_at, id, c, index, to) do
+    zone = zone_for(world)
+
+    # The unit as the zone has it (designed moves applied), and the floor beside it.
+    with {:ok, unit, unit_at} <- live_unit(zone, creature_id, near_at),
+         {:ok, stand} <- standing_spot(world, unit_at, creature_id),
+         :ok <- in_reach(creature_id, stand, unit_at) do
+      plan(c, index, %{
+        action: "use",
+        world: world,
+        stand: stand,
+        creature_id: creature_id,
+        unit_at: unit_at,
+        reach: reach(creature_id),
+        to: to
+      })
+
+      {guid, shown_ids, _conn} = enter_at(zone, id, stand)
+
+      with :ok <- shown(shown_ids, creature_id) do
+        press(zone, guid, unit)
+        expect_move(id, c, index, to)
       end
     end
   end
@@ -432,9 +467,29 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     end
   end
 
+  # Every spawn of the unit, nearest the step's places first. The client shows all of them and a player
+  # uses the one in reach, so the step is played when one of them takes the player through.
   defp portal_or_unit(cid, o, id, c, index) do
-    with {:ok, world, unit_at} <- unit_spot(cid, o),
-         {:ok, stand} <- standing_spot(world, unit_at, cid) do
+    case unit_spots(cid, o) do
+      [] ->
+        {:error, "no spawn of Creature2 #{cid}"}
+
+      spots ->
+        Enum.reduce_while(spots, [], fn {world, unit_at}, errors ->
+          case portal_at(cid, world, unit_at, o, id, c, index) do
+            :ok -> {:halt, :ok}
+            {:error, why} -> {:cont, errors ++ ["#{inspect(round3(unit_at))}: #{why}"]}
+          end
+        end)
+        |> case do
+          :ok -> :ok
+          errors -> {:error, Enum.join(errors, "; ")}
+        end
+    end
+  end
+
+  defp portal_at(cid, world, unit_at, o, id, c, index) do
+    with {:ok, stand} <- standing_spot(world, unit_at, cid) do
       case Instances.portal(cid) do
         {:ok, %{direction: :enter, world_id: into}} when is_integer(into) ->
           walk_in = BezgelorWorld.Zone.PortalPads.walk_in?(cid)
@@ -493,8 +548,8 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
 
   # ---- the client's rules ----------------------------------------------------------------------
 
-  # The spawn of `creature_id` nearest the step's places: {world, position}.
-  defp unit_spot(creature_id, o) do
+  # The spawns of `creature_id` nearest the step's places first: [{world, position}].
+  defp unit_spots(creature_id, o) do
     ps = places(o)
     worlds = ps |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
 
@@ -506,11 +561,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
           do: {w, List.to_tuple(Enum.map(s.position, &(&1 / 1)))}
 
     spots = spots ++ designed_spawns(creature_id, worlds)
-
-    case Enum.min_by(spots, fn {w, p} -> nearest(ps, w, p) end, fn -> nil end) do
-      nil -> {:error, "no spawn of Creature2 #{creature_id} in #{inspect(worlds)}"}
-      {w, p} -> {:ok, w, p}
-    end
+    Enum.sort_by(spots, fn {w, p} -> nearest(ps, w, p) end)
   end
 
   defp designed_spawns(creature_id, worlds) do
