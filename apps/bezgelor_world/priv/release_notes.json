@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-02",
+    "title": "Holding an ability key",
+    "fixed": [
+      "Holding down an ability key now casts the ability again as soon as it is ready, and steps through multi-tap abilities such as Relentless Strikes, until you let go of the key."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",

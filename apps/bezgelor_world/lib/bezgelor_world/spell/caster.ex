@@ -93,8 +93,8 @@ defmodule BezgelorWorld.Spell.Caster do
   A player cast blocked only by the global cooldown is queued (one slot per
   global cooldown channel, the latest press wins) and cast when the global
   cooldown ends, instead of being rejected. The client expects this: it sends casts its own check reports as
-  Queued (CastResult 0x13D), and with continuous casting it resends a held key
-  every ~100 ms. NexusForever rejects them (SpellGlobalCooldown), which the
+  Queued (CastResult 0x13D), and a held key is pressed again every 100 ms (by the
+  zone: the client sends only the key going down and coming up). NexusForever rejects them (SpellGlobalCooldown), which the
   client shows as "You can't do that yet".
 
   All times are monotonic milliseconds supplied by the caller.
@@ -554,10 +554,9 @@ defmodule BezgelorWorld.Spell.Caster do
   one the press named (the action bar's, which a Spell Surge alternate does
   not change), falling back to the cast spell's own base.
 
-  The grace is a guard: with continuous casting the client resends a held key
-  as press/release pairs about 100 ms apart (seen for Relentless Strikes,
-  2026-10-10); if it does that for ChargeRelease spells too, the presses call
-  each release off and the spell keeps charging until the key is really let go.
+  The grace is a guard: a press of the spell that comes within it (a quick
+  second tap) calls the release off and the spell keeps charging. The zone's
+  repeats of a held key (`Zone.Instance`, `:held_cast`) stop at the release.
   """
   @spec release(t(), non_neg_integer(), map(), integer()) :: {t(), [action()]}
   def release(%__MODULE__{} = caster, spell4_base_id, _unit, now) do
@@ -592,6 +591,21 @@ defmodule BezgelorWorld.Spell.Caster do
       _ ->
         caster
     end
+  end
+
+  @doc """
+  The held key of `spell4_base_id` came up: forget the casts its repeats
+  (`held_resend`, see `Zone.Instance`) queued behind a global cooldown. A queued
+  press of the player's own stays.
+  """
+  @spec drop_held_resends(t(), non_neg_integer()) :: t()
+  def drop_held_resends(%__MODULE__{} = caster, spell4_base_id) do
+    queued =
+      Map.reject(caster.queued, fn {_channel, request} ->
+        Map.get(request, :held_resend) == true and Map.get(request, :spell4_base_id) == spell4_base_id
+      end)
+
+    %{caster | queued: queued}
   end
 
   @doc "An ability charge's recharge timer fired (`{:schedule_recharge, ...}`)."

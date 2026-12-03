@@ -115,6 +115,21 @@ Within each area the most gameplay-relevant entries come first.
   NF starts a second cast. Where: `spell/caster.ex` `check_not_casting/5`,
   `spell/cast_method.ex` `repress_belongs_to_cast?/1`. Status: designed
   (client check read; window unread).
+- **A held class ability key is pressed again by the server: first after
+  250 ms, then every 100 ms**, until the key's release, the press of another
+  ability or the player leaving the zone. Each repeat is handled as a press
+  (ignored while the spell is still cast, queued behind the global cooldown,
+  the next tap of a RapidTap spell); a refused repeat sends no
+  ServerSpellCastResult, and the release drops a repeat still queued. Mount
+  and recall slots are not repeated. Basis: the client sends
+  ClientCastSpellContinuous once when the key goes down and once when it comes
+  up, and nothing in between (a server log of 2026-12-02: 250 packets in
+  strict press and release alternation, one key down for 0.9 s with no packet
+  until its release; the ButtonPressed bit was inferred from which packets
+  cast). The first delay is longer than a tap (median 64 ms in that log), so a
+  tap casts once. What retail did between the two packets is not known. Where:
+  `zone/instance.ex` `hold_cast/3`, `@held_first_ms`, `@held_repeat_ms`,
+  `spell/caster.ex` `drop_held_resends/2`. Status: designed.
 - **Proxied casts are not blocked by the global cooldown**; only the cast the
   player started is. NF blocks them. Where: `spell/caster.ex`
   `check_global_cooldown/4`. Status: NF deviation.

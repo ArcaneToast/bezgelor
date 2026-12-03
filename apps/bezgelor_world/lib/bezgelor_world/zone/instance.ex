@@ -134,6 +134,14 @@ defmodule BezgelorWorld.Zone.Instance do
   # Creature AI tick: combat every tick; idle movement (patrols, wandering)
   # every @idle_ticks ticks, the 1 s of the old shared tick.
   @creature_tick_ms 250
+
+  # The client says once that an ability key went down (ClientCastSpellContinuous with
+  # ButtonPressed) and once that it came up; it does not resend a held key. So the zone
+  # presses a held key again itself (`hold_cast/3`): first after `@held_first_ms` (longer
+  # than a tap, so a tap casts once), then every `@held_repeat_ms`, until the release of
+  # that ability, the press of another one, or the player leaving. Designed values.
+  @held_first_ms 250
+  @held_repeat_ms 100
   @idle_ticks 4
 
   # ResurrectionType
@@ -1431,14 +1439,17 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
+    {hold?, request} = Map.pop(request, :hold, false)
     # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
     state =
       if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
-    {:noreply,
-     update_caster(state, guid, fn caster, unit, info ->
-       traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
-     end)}
+    state =
+      update_caster(state, guid, fn caster, unit, info ->
+        traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+      end)
+
+    {:noreply, if(hold?, do: hold_cast(state, guid, request), else: state)}
   end
 
   @impl true
@@ -1591,6 +1602,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:release_spell, guid, base_id}, state) do
     now = System.monotonic_time(:millisecond)
+    state = release_held_cast(state, guid, base_id)
 
     {:noreply,
      update_caster(state, guid, fn caster, unit -> Caster.release(caster, base_id, unit, now) end)}
@@ -2629,6 +2641,31 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
+  # A held ability key (`hold_cast/3`): press it again, and again after `@held_repeat_ms`.
+  # The repeats go the way of any press (ignored while the spell is still cast, queued
+  # behind the global cooldown, the next tap of a RapidTap spell), but a refused one is
+  # not reported to the client: the first press was.
+  @impl true
+  def handle_info({:held_cast, guid, token}, state) do
+    case state.player_info do
+      %{^guid => %{held_cast: {^token, request}}} ->
+        now = System.monotonic_time(:millisecond)
+        request = Map.put(request, :held_resend, true)
+
+        state =
+          update_caster(state, guid, fn caster, unit, info ->
+            {caster, actions} = traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+            {caster, Enum.reject(actions, &match?({:to_caster, :server_spell_cast_result, _}, &1))}
+          end)
+
+        Process.send_after(self(), {:held_cast, guid, token}, @held_repeat_ms)
+        {:noreply, state}
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   # A threshold spell's window may have expired.
   @impl true
   def handle_info({:spell_threshold, guid, spell4_id}, state) do
@@ -3048,6 +3085,31 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
       :error
+  end
+
+  defp hold_cast(state, guid, request) do
+    case Map.get(state.player_info, guid) do
+      nil ->
+        state
+
+      info ->
+        token = make_ref()
+        Process.send_after(self(), {:held_cast, guid, token}, @held_first_ms)
+        %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :held_cast, {token, request}))}
+    end
+  end
+
+  # The key of `base_id` came up: no more repeats, and a repeat still waiting for the
+  # global cooldown is not cast.
+  defp release_held_cast(state, guid, base_id) do
+    case Map.get(state.player_info, guid) do
+      %{held_cast: {_token, %{spell4_base_id: ^base_id}}, caster: caster} = info ->
+        info = info |> Map.delete(:held_cast) |> Map.put(:caster, Caster.drop_held_resends(caster, base_id))
+        %{state | player_info: Map.put(state.player_info, guid, info)}
+
+      _ ->
+        state
+    end
   end
 
   # Run a Caster function for a player (given its caster, and optionally its

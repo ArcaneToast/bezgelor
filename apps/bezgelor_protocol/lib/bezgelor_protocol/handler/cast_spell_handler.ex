@@ -27,7 +27,12 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
 
   Like NexusForever, a release (ButtonPressed = false) doesn't cast; it goes to
   the zone as a release (`Zone.Instance.release_spell/3`), which fires a
-  charging ChargeRelease spell (Charged Shot) and is otherwise ignored.
+  charging ChargeRelease spell (Charged Shot) and ends the hold of a key.
+
+  The client sends ClientCastSpellContinuous once when an ability key goes down
+  and once when it comes up, and nothing in between. The press of a class ability
+  is therefore marked `hold: true`: the zone repeats it until the release
+  (`Zone.Instance`, `:held_cast`).
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -54,7 +59,7 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
 
   def read(:client_cast_spell_continuous, payload) do
     with {:ok, rest} <- read_common(PacketReader.new(payload)),
-         do: {:ok, Map.put(rest, :client_cast_id, 0)}
+         do: {:ok, rest |> Map.put(:client_cast_id, 0) |> Map.put(:continuous, true)}
   end
 
   def read(:client_move_to_cast, payload) do
@@ -143,6 +148,12 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
           %{ground_position: position} -> Map.put(request, :ground_position, position)
           _ -> request
         end
+
+      # A held class ability key (not a mount or a recall): the zone repeats the press.
+      request =
+        if Map.get(cast, :continuous, false) and cast.bag_index < AbilityPackets.mount_slot_base(),
+          do: Map.put(request, :hold, true),
+          else: request
 
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, request)
     else
