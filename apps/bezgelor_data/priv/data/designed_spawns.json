@@ -18,7 +18,7 @@
    "entity_type": 10,
    "position": [
     -2378.033,
-    -928.506,
+    -928.701,
     -1493.059
    ],
    "rotation": [
@@ -43,7 +43,7 @@
    "entity_type": 10,
    "position": [
     -2364.922,
-    -929.718,
+    -929.796,
     -1531.27
    ],
    "rotation": [
@@ -143,7 +143,7 @@
    "entity_type": 10,
    "position": [
     -4595.588,
-    -967.093,
+    -967.837,
     -260.985
    ],
    "rotation": [
@@ -293,7 +293,7 @@
    "entity_type": 10,
    "position": [
     -3346.496,
-    -800.263,
+    -801.278,
     -3434.18
    ],
    "rotation": [
@@ -318,7 +318,7 @@
    "entity_type": 0,
    "position": [
     -2658.191,
-    -790.499,
+    -790.618,
     -3786.961
    ],
    "rotation": [
@@ -368,7 +368,7 @@
    "entity_type": 0,
    "position": [
     -1357.623,
-    -974.53,
+    -973.742,
     -736.997
    ],
    "rotation": [
@@ -393,7 +393,7 @@
    "entity_type": 0,
    "position": [
     -1214.214,
-    -916.967,
+    -916.854,
     -893.449
    ],
    "rotation": [
@@ -418,7 +418,7 @@
    "entity_type": 10,
    "position": [
     -3311.901,
-    -739.097,
+    -739.125,
     -2669.766
    ],
    "rotation": [
@@ -443,7 +443,7 @@
    "entity_type": 10,
    "position": [
     -3323.901,
-    -739.097,
+    -738.979,
     -2657.766
    ],
    "rotation": [
@@ -468,7 +468,7 @@
    "entity_type": 10,
    "position": [
     -3335.901,
-    -739.097,
+    -739.012,
     -2669.766
    ],
    "rotation": [
@@ -493,7 +493,7 @@
    "entity_type": 10,
    "position": [
     -3323.901,
-    -739.097,
+    -739.125,
     -2681.766
    ],
    "rotation": [
@@ -518,7 +518,7 @@
    "entity_type": 10,
    "position": [
     -5696.448,
-    -999.34,
+    -998.819,
     120.746
    ],
    "rotation": [
@@ -543,7 +543,7 @@
    "entity_type": 10,
    "position": [
     -5677.155,
-    -999.34,
+    -998.724,
     120.746
    ],
    "rotation": [
@@ -668,7 +668,7 @@
    "entity_type": 0,
    "position": [
     -5642.281,
-    -978.142,
+    -979.032,
     -764.027
    ],
    "rotation": [
@@ -768,7 +768,7 @@
    "entity_type": 0,
    "position": [
     -4931.606,
-    -967.719,
+    -973.648,
     168.192
    ],
    "rotation": [
@@ -793,7 +793,7 @@
    "entity_type": 0,
    "position": [
     -4797.588,
-    -949.72,
+    -949.849,
     276.755
    ],
    "rotation": [
@@ -818,7 +818,7 @@
    "entity_type": 0,
    "position": [
     -4763.188,
-    -950.088,
+    -950.125,
     430.871
    ],
    "rotation": [
@@ -843,7 +843,7 @@
    "entity_type": 0,
    "position": [
     -4936.124,
-    -967.719,
+    -967.75,
     177.574
    ],
    "rotation": [
@@ -868,7 +868,7 @@
    "entity_type": 0,
    "position": [
     -4803.588,
-    -949.72,
+    -950.697,
     287.147
    ],
    "rotation": [
@@ -893,7 +893,7 @@
    "entity_type": 0,
    "position": [
     -4769.188,
-    -950.088,
+    -950.125,
     441.263
    ],
    "rotation": [
@@ -918,7 +918,7 @@
    "entity_type": 0,
    "position": [
     -4946.276,
-    -967.719,
+    -967.75,
     179.891
    ],
    "rotation": [
@@ -943,7 +943,7 @@
    "entity_type": 0,
    "position": [
     -4815.588,
-    -949.72,
+    -950.401,
     287.147
    ],
    "rotation": [
@@ -968,7 +968,7 @@
    "entity_type": 0,
    "position": [
     -4781.188,
-    -950.088,
+    -950.125,
     441.263
    ],
    "rotation": [
@@ -993,7 +993,7 @@
    "entity_type": 0,
    "position": [
     -4954.418,
-    -967.719,
+    -967.75,
     173.399
    ],
    "rotation": [
@@ -1018,7 +1018,7 @@
    "entity_type": 0,
    "position": [
     -4821.588,
-    -949.72,
+    -949.875,
     276.755
    ],
    "rotation": [
@@ -1043,7 +1043,7 @@
    "entity_type": 0,
    "position": [
     -4787.188,
-    -950.088,
+    -950.125,
     430.871
    ],
    "rotation": [
@@ -1068,7 +1068,7 @@
    "entity_type": 0,
    "position": [
     -4954.418,
-    -967.719,
+    -967.75,
     162.986
    ],
    "rotation": [
@@ -1093,7 +1093,7 @@
    "entity_type": 0,
    "position": [
     -4815.588,
-    -949.72,
+    -948.898,
     266.363
    ],
    "rotation": [
@@ -1118,7 +1118,7 @@
    "entity_type": 0,
    "position": [
     -4781.188,
-    -950.088,
+    -950.125,
     420.479
    ],
    "rotation": [
@@ -1143,7 +1143,7 @@
    "entity_type": 0,
    "position": [
     -4946.276,
-    -967.719,
+    -968.315,
     156.493
    ],
    "rotation": [
@@ -1168,7 +1168,7 @@
    "entity_type": 0,
    "position": [
     -4803.588,
-    -949.72,
+    -948.452,
     266.363
    ],
    "rotation": [
@@ -1193,7 +1193,7 @@
    "entity_type": 0,
    "position": [
     -4769.188,
-    -950.088,
+    -950.125,
     420.479
    ],
    "rotation": [
@@ -1218,7 +1218,7 @@
    "entity_type": 0,
    "position": [
     -4936.124,
-    -967.719,
+    -971.651,
     158.81
    ],
    "rotation": [
@@ -2068,7 +2068,7 @@
    "entity_type": 10,
    "position": [
     -4711.696,
-    -910.215,
+    -910.083,
     -1549.195
    ],
    "rotation": [
@@ -2368,7 +2368,7 @@
    "entity_type": 0,
    "position": [
     -4364.458,
-    -938.16,
+    -937.807,
     -957.609
    ],
    "rotation": [
@@ -2392,9 +2392,9 @@
    "creature_id": 13522,
    "entity_type": 0,
    "position": [
-    -1951.864,
-    -889.878,
-    -1377.991
+    -1957.076,
+    -890.708,
+    -1375.964
    ],
    "rotation": [
     0.0,
@@ -2493,32 +2493,7 @@
    "entity_type": 10,
    "position": [
     -2633.767,
-    -919.288,
-    -1533.926
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1232,
-   "display_info": 26808,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5666,
-   "role": "activate",
-   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 24666,
-   "entity_type": 10,
-   "position": [
-    -2633.767,
-    -919.288,
+    -919.35,
     -1530.4
    ],
    "rotation": [
@@ -2542,9 +2517,9 @@
    "creature_id": 24666,
    "entity_type": 10,
    "position": [
-    -2630.413,
-    -919.288,
-    -1535.016
+    -2633.767,
+    -919.144,
+    -1533.926
    ],
    "rotation": [
     0.0,
@@ -2568,7 +2543,7 @@
    "entity_type": 10,
    "position": [
     -2630.413,
-    -919.288,
+    -919.828,
     -1529.31
    ],
    "rotation": [
@@ -2592,8 +2567,33 @@
    "creature_id": 24666,
    "entity_type": 10,
    "position": [
+    -2630.413,
+    -919.25,
+    -1535.016
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1232,
+   "display_info": 26808,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5666,
+   "role": "activate",
+   "basis": "top-up to count 5 for objective 8434 (marker WorldLocation2 18112)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 24666,
+   "entity_type": 10,
+   "position": [
     -2628.34,
-    -919.288,
+    -919.687,
     -1532.163
    ],
    "rotation": [
@@ -3093,7 +3093,7 @@
    "entity_type": 0,
    "position": [
     -5093.89,
-    -975.32,
+    -975.411,
     -42.7
    ],
    "rotation": [
@@ -3118,7 +3118,7 @@
    "entity_type": 0,
    "position": [
     -5132.52,
-    -977.423,
+    -977.653,
     57.557
    ],
    "rotation": [
@@ -3193,7 +3193,7 @@
    "entity_type": 0,
    "position": [
     -4429.764,
-    -968.342,
+    -968.375,
     -620.995
    ],
    "rotation": [
@@ -3218,7 +3218,7 @@
    "entity_type": 0,
    "position": [
     -4427.73,
-    -968.342,
+    -968.375,
     -618.158
    ],
    "rotation": [
@@ -3243,7 +3243,7 @@
    "entity_type": 10,
    "position": [
     -4433.433,
-    -968.342,
+    -968.375,
     -619.459
    ],
    "rotation": [
@@ -3268,7 +3268,7 @@
    "entity_type": 10,
    "position": [
     -4431.398,
-    -968.342,
+    -968.375,
     -621.082
    ],
    "rotation": [
@@ -3293,7 +3293,7 @@
    "entity_type": 10,
    "position": [
     -4433.433,
-    -968.342,
+    -968.375,
     -616.856
    ],
    "rotation": [
@@ -3318,7 +3318,7 @@
    "entity_type": 10,
    "position": [
     -4428.86,
-    -968.342,
+    -968.375,
     -615.812
    ],
    "rotation": [
@@ -3343,7 +3343,7 @@
    "entity_type": 10,
    "position": [
     -4431.398,
-    -968.342,
+    -968.375,
     -615.233
    ],
    "rotation": [
@@ -3443,7 +3443,7 @@
    "entity_type": 10,
    "position": [
     -4420.377,
-    -967.511,
+    -967.166,
     35.893
    ],
    "rotation": [
@@ -3518,7 +3518,7 @@
    "entity_type": 8,
    "position": [
     -1667.118,
-    -918.966,
+    -920.714,
     -818.344
    ],
    "rotation": [
@@ -3543,7 +3543,7 @@
    "entity_type": 8,
    "position": [
     -1663.603,
-    -918.966,
+    -920.475,
     -826.829
    ],
    "rotation": [
@@ -3568,7 +3568,7 @@
    "entity_type": 8,
    "position": [
     -1663.603,
-    -918.966,
+    -919.899,
     -809.859
    ],
    "rotation": [
@@ -3593,32 +3593,7 @@
    "entity_type": 8,
    "position": [
     -1655.118,
-    -918.966,
-    -830.344
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1393,
-   "display_info": 21850,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 6198,
-   "role": "activate",
-   "basis": "top-up to count 8 for objective 9417 (marker WorldLocation2 21511)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 27499,
-   "entity_type": 8,
-   "position": [
-    -1655.118,
-    -918.966,
+    -920.976,
     -806.344
    ],
    "rotation": [
@@ -3642,9 +3617,9 @@
    "creature_id": 27499,
    "entity_type": 8,
    "position": [
-    -1646.633,
-    -918.966,
-    -826.829
+    -1655.118,
+    -919.438,
+    -830.344
    ],
    "rotation": [
     0.0,
@@ -3668,7 +3643,7 @@
    "entity_type": 8,
    "position": [
     -1646.633,
-    -918.966,
+    -920.349,
     -809.859
    ],
    "rotation": [
@@ -3692,8 +3667,33 @@
    "creature_id": 27499,
    "entity_type": 8,
    "position": [
+    -1646.633,
+    -918.488,
+    -826.829
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1393,
+   "display_info": 21850,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6198,
+   "role": "activate",
+   "basis": "top-up to count 8 for objective 9417 (marker WorldLocation2 21511)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 27499,
+   "entity_type": 8,
+   "position": [
     -1643.118,
-    -918.966,
+    -919.711,
     -818.344
    ],
    "rotation": [
@@ -3918,7 +3918,7 @@
    "entity_type": 0,
    "position": [
     -3293.041,
-    -786.207,
+    -791.47,
     -3823.222
    ],
    "rotation": [
@@ -3943,7 +3943,7 @@
    "entity_type": 0,
    "position": [
     -3216.31,
-    -807.462,
+    -808.269,
     -3574.802
    ],
    "rotation": [
@@ -3968,7 +3968,7 @@
    "entity_type": 0,
    "position": [
     -3287.217,
-    -797.089,
+    -796.299,
     -3690.496
    ],
    "rotation": [
@@ -3993,7 +3993,7 @@
    "entity_type": 0,
    "position": [
     -3192.31,
-    -807.462,
+    -809.086,
     -3574.802
    ],
    "rotation": [
@@ -4018,7 +4018,7 @@
    "entity_type": 0,
    "position": [
     -3263.217,
-    -797.089,
+    -798.05,
     -3690.496
    ],
    "rotation": [
@@ -4043,7 +4043,7 @@
    "entity_type": 0,
    "position": [
     -3317.041,
-    -786.207,
+    -784.391,
     -3823.222
    ],
    "rotation": [
@@ -4118,7 +4118,7 @@
    "entity_type": 10,
    "position": [
     -3388.316,
-    -774.672,
+    -776.424,
     -3266.293
    ],
    "rotation": [
@@ -4143,7 +4143,7 @@
    "entity_type": 10,
    "position": [
     -3382.316,
-    -774.672,
+    -776.579,
     -3255.901
    ],
    "rotation": [
@@ -4218,7 +4218,7 @@
    "entity_type": 10,
    "position": [
     -3406.316,
-    -774.672,
+    -773.605,
     -3255.901
    ],
    "rotation": [
@@ -4268,7 +4268,7 @@
    "entity_type": 10,
    "position": [
     -3388.316,
-    -774.672,
+    -775.2,
     -3245.508
    ],
    "rotation": [
@@ -4318,7 +4318,7 @@
    "entity_type": 10,
    "position": [
     -3400.316,
-    -774.672,
+    -774.872,
     -3266.293
    ],
    "rotation": [
@@ -4368,7 +4368,7 @@
    "entity_type": 10,
    "position": [
     -3400.316,
-    -774.672,
+    -773.98,
     -3245.508
    ],
    "rotation": [
@@ -4418,32 +4418,7 @@
    "entity_type": 8,
    "position": [
     -2551.736,
-    -800.194,
-    -3757.986
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1901,
-   "display_info": 22556,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 6587,
-   "role": "activate",
-   "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 30307,
-   "entity_type": 8,
-   "position": [
-    -2551.736,
-    -800.194,
+    -800.618,
     -3752.79
    ],
    "rotation": [
@@ -4467,8 +4442,33 @@
    "creature_id": 30307,
    "entity_type": 8,
    "position": [
+    -2551.736,
+    -799.661,
+    -3757.986
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1901,
+   "display_info": 22556,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 6587,
+   "role": "activate",
+   "basis": "top-up to count 3 for objective 11564 (marker WorldLocation2 24531)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 30307,
+   "entity_type": 8,
+   "position": [
     -2547.236,
-    -800.194,
+    -800.672,
     -3755.388
    ],
    "rotation": [
@@ -4493,7 +4493,7 @@
    "entity_type": 0,
    "position": [
     -2889.257,
-    -819.841,
+    -819.913,
     -3486.129
    ],
    "rotation": [
@@ -4543,7 +4543,7 @@
    "entity_type": 0,
    "position": [
     -2883.257,
-    -819.841,
+    -819.913,
     -3486.129
    ],
    "rotation": [
@@ -4593,7 +4593,7 @@
    "entity_type": 0,
    "position": [
     -2960.0,
-    -821.838,
+    -821.513,
     -3504.215
    ],
    "rotation": [
@@ -4618,7 +4618,7 @@
    "entity_type": 0,
    "position": [
     -2894.789,
-    -821.754,
+    -822.375,
     -3597.525
    ],
    "rotation": [
@@ -4643,7 +4643,7 @@
    "entity_type": 10,
    "position": [
     -2942.0,
-    -821.838,
+    -822.375,
     -3493.822
    ],
    "rotation": [
@@ -4668,7 +4668,7 @@
    "entity_type": 10,
    "position": [
     -2918.789,
-    -821.754,
+    -817.684,
     -3597.525
    ],
    "rotation": [
@@ -4693,7 +4693,7 @@
    "entity_type": 0,
    "position": [
     -2960.0,
-    -821.838,
+    -822.196,
     -3483.43
    ],
    "rotation": [
@@ -4993,7 +4993,7 @@
    "entity_type": 0,
    "position": [
     -1121.975,
-    -739.411,
+    -739.084,
     -3566.684
    ],
    "rotation": [
@@ -5243,7 +5243,7 @@
    "entity_type": 0,
    "position": [
     -1533.868,
-    -728.96,
+    -729.516,
     -3866.969
    ],
    "rotation": [
@@ -5293,7 +5293,7 @@
    "entity_type": 10,
    "position": [
     -1528.656,
-    -728.96,
+    -729.794,
     -3868.995
    ],
    "rotation": [
@@ -5318,7 +5318,7 @@
    "entity_type": 0,
    "position": [
     -1557.949,
-    -723.565,
+    -724.005,
     -3607.878
    ],
    "rotation": [
@@ -5343,7 +5343,7 @@
    "entity_type": 10,
    "position": [
     -1531.394,
-    -728.96,
+    -729.24,
     -3871.984
    ],
    "rotation": [
@@ -5418,7 +5418,7 @@
    "entity_type": 0,
    "position": [
     -2037.338,
-    -663.22,
+    -661.825,
     -2905.945
    ],
    "rotation": [
@@ -5468,7 +5468,7 @@
    "entity_type": 8,
    "position": [
     -1616.115,
-    -917.09,
+    -917.125,
     -209.41
    ],
    "rotation": [
@@ -5493,7 +5493,7 @@
    "entity_type": 8,
    "position": [
     -1592.115,
-    -917.09,
+    -917.125,
     -209.41
    ],
    "rotation": [
@@ -5518,7 +5518,7 @@
    "entity_type": 8,
    "position": [
     -1351.469,
-    -917.09,
+    -917.125,
     -203.861
    ],
    "rotation": [
@@ -5543,7 +5543,7 @@
    "entity_type": 8,
    "position": [
     -1348.621,
-    -917.09,
+    -917.125,
     -222.36
    ],
    "rotation": [
@@ -5568,7 +5568,7 @@
    "entity_type": 8,
    "position": [
     -1348.621,
-    -917.09,
+    -917.125,
     -201.575
    ],
    "rotation": [
@@ -5668,7 +5668,7 @@
    "entity_type": 0,
    "position": [
     -2607.328,
-    -797.617,
+    -797.545,
     -3732.61
    ],
    "rotation": [
@@ -5718,7 +5718,7 @@
    "entity_type": 0,
    "position": [
     -2302.304,
-    -924.313,
+    -924.348,
     -405.219
    ],
    "rotation": [
@@ -6093,7 +6093,7 @@
    "entity_type": 0,
    "position": [
     -3363.637,
-    -753.442,
+    -754.152,
     -2964.264
    ],
    "rotation": [
@@ -6193,7 +6193,7 @@
    "entity_type": 8,
    "position": [
     -3072.651,
-    -778.208,
+    -780.163,
     -2939.324
    ],
    "rotation": [
@@ -6218,7 +6218,7 @@
    "entity_type": 8,
    "position": [
     -3060.651,
-    -778.208,
+    -781.955,
     -2951.324
    ],
    "rotation": [
@@ -6243,7 +6243,7 @@
    "entity_type": 8,
    "position": [
     -3060.651,
-    -778.208,
+    -778.855,
     -2927.324
    ],
    "rotation": [
@@ -6268,7 +6268,7 @@
    "entity_type": 8,
    "position": [
     -3048.651,
-    -778.208,
+    -777.455,
     -2939.324
    ],
    "rotation": [
@@ -6293,7 +6293,7 @@
    "entity_type": 8,
    "position": [
     -2823.512,
-    -799.745,
+    -800.536,
     -3024.511
    ],
    "rotation": [
@@ -6318,7 +6318,7 @@
    "entity_type": 8,
    "position": [
     -2811.512,
-    -799.745,
+    -807.666,
     -3036.511
    ],
    "rotation": [
@@ -6343,7 +6343,7 @@
    "entity_type": 8,
    "position": [
     -2811.512,
-    -799.745,
+    -793.285,
     -3012.511
    ],
    "rotation": [
@@ -6368,7 +6368,7 @@
    "entity_type": 8,
    "position": [
     -2799.512,
-    -799.745,
+    -798.192,
     -3024.511
    ],
    "rotation": [
@@ -6393,7 +6393,7 @@
    "entity_type": 8,
    "position": [
     -2678.471,
-    -788.783,
+    -793.193,
     -3044.472
    ],
    "rotation": [
@@ -6418,7 +6418,7 @@
    "entity_type": 8,
    "position": [
     -2678.471,
-    -788.783,
+    -791.907,
     -3023.688
    ],
    "rotation": [
@@ -6443,7 +6443,7 @@
    "entity_type": 8,
    "position": [
     -2660.471,
-    -788.783,
+    -787.509,
     -3034.08
    ],
    "rotation": [
@@ -6468,7 +6468,7 @@
    "entity_type": 8,
    "position": [
     -2485.958,
-    -799.181,
+    -801.713,
     -3093.325
    ],
    "rotation": [
@@ -6493,7 +6493,7 @@
    "entity_type": 8,
    "position": [
     -2485.958,
-    -799.181,
+    -795.138,
     -3072.541
    ],
    "rotation": [
@@ -6518,7 +6518,7 @@
    "entity_type": 8,
    "position": [
     -2467.958,
-    -799.181,
+    -799.917,
     -3082.933
    ],
    "rotation": [
@@ -6643,7 +6643,7 @@
    "entity_type": 0,
    "position": [
     -2059.617,
-    -658.265,
+    -658.793,
     -2825.274
    ],
    "rotation": [
@@ -6668,32 +6668,7 @@
    "entity_type": 0,
    "position": [
     -2058.163,
-    -658.265,
-    -2827.35
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 37,
-   "display_info": 22855,
-   "faction1": 234,
-   "faction2": 234,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8785,
-   "role": "kill",
-   "basis": "objective 15744 marker WorldLocation2 47590 (kill of 3)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 22,
-   "creature_id": 52373,
-   "entity_type": 0,
-   "position": [
-    -2058.163,
-    -658.265,
+    -658.761,
     -2822.154
    ],
    "rotation": [
@@ -6717,8 +6692,33 @@
    "creature_id": 52373,
    "entity_type": 0,
    "position": [
+    -2058.163,
+    -658.352,
+    -2827.35
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 37,
+   "display_info": 22855,
+   "faction1": 234,
+   "faction2": 234,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8785,
+   "role": "kill",
+   "basis": "objective 15744 marker WorldLocation2 47590 (kill of 3)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 52373,
+   "entity_type": 0,
+   "position": [
     -2053.663,
-    -658.265,
+    -657.786,
     -2824.752
    ],
    "rotation": [
@@ -6743,7 +6743,7 @@
    "entity_type": 0,
    "position": [
     -2059.383,
-    -658.265,
+    -658.878,
     -2823.485
    ],
    "rotation": [
@@ -6768,7 +6768,7 @@
    "entity_type": 0,
    "position": [
     -2056.401,
-    -658.265,
+    -658.083,
     -2827.74
    ],
    "rotation": [
@@ -6793,7 +6793,7 @@
    "entity_type": 0,
    "position": [
     -2054.206,
-    -658.265,
+    -658.022,
     -2823.03
    ],
    "rotation": [
@@ -6818,7 +6818,7 @@
    "entity_type": 0,
    "position": [
     -2747.311,
-    -867.339,
+    -867.114,
     -1201.203
    ],
    "rotation": [
@@ -6843,7 +6843,7 @@
    "entity_type": 0,
    "position": [
     -2757.311,
-    -867.339,
+    -867.375,
     -1191.203
    ],
    "rotation": [
@@ -6868,7 +6868,7 @@
    "entity_type": 0,
    "position": [
     -2750.24,
-    -867.339,
+    -867.25,
     -1194.132
    ],
    "rotation": [
@@ -6893,7 +6893,7 @@
    "entity_type": 0,
    "position": [
     -2764.382,
-    -867.339,
+    -867.383,
     -1194.132
    ],
    "rotation": [
@@ -6918,7 +6918,7 @@
    "entity_type": 0,
    "position": [
     -2767.311,
-    -867.339,
+    -867.5,
     -1201.203
    ],
    "rotation": [
@@ -6943,7 +6943,7 @@
    "entity_type": 0,
    "position": [
     -2764.382,
-    -867.339,
+    -867.334,
     -1208.274
    ],
    "rotation": [
@@ -6968,7 +6968,7 @@
    "entity_type": 0,
    "position": [
     -2757.311,
-    -867.339,
+    -867.175,
     -1211.203
    ],
    "rotation": [
@@ -6993,7 +6993,7 @@
    "entity_type": 0,
    "position": [
     -2750.24,
-    -867.339,
+    -866.839,
     -1208.274
    ],
    "rotation": [
@@ -7193,7 +7193,7 @@
    "entity_type": 0,
    "position": [
     -2538.504,
-    -784.168,
+    -784.345,
     -3523.244
    ],
    "rotation": [
@@ -7793,7 +7793,7 @@
    "entity_type": 0,
    "position": [
     -3655.26,
-    -871.464,
+    -871.5,
     -533.61
    ],
    "rotation": [
@@ -7943,7 +7943,7 @@
    "entity_type": 0,
    "position": [
     3953.076,
-    -957.654,
+    -957.701,
     368.928
    ],
    "rotation": [
@@ -7993,7 +7993,7 @@
    "entity_type": 0,
    "position": [
     3947.076,
-    -957.654,
+    -957.942,
     368.928
    ],
    "rotation": [
@@ -8018,7 +8018,7 @@
    "entity_type": 0,
    "position": [
     4149.892,
-    -802.252,
+    -800.862,
     -2133.949
    ],
    "rotation": [
@@ -8043,7 +8043,7 @@
    "entity_type": 0,
    "position": [
     4198.916,
-    -801.248,
+    -801.318,
     -2053.326
    ],
    "rotation": [
@@ -8068,7 +8068,7 @@
    "entity_type": 0,
    "position": [
     4167.892,
-    -802.252,
+    -803.916,
     -2123.556
    ],
    "rotation": [
@@ -8093,7 +8093,7 @@
    "entity_type": 0,
    "position": [
     4198.916,
-    -801.248,
+    -801.6,
     -2058.522
    ],
    "rotation": [
@@ -8118,7 +8118,7 @@
    "entity_type": 0,
    "position": [
     4149.892,
-    -802.252,
+    -800.303,
     -2113.164
    ],
    "rotation": [
@@ -8143,7 +8143,7 @@
    "entity_type": 0,
    "position": [
     4203.416,
-    -801.248,
+    -800.663,
     -2055.924
    ],
    "rotation": [
@@ -8293,7 +8293,7 @@
    "entity_type": 10,
    "position": [
     5939.736,
-    -882.127,
+    -876.582,
     -1946.339
    ],
    "rotation": [
@@ -8393,7 +8393,7 @@
    "entity_type": 0,
    "position": [
     3850.5,
-    -1013.9,
+    -1013.606,
     -4605.2
    ],
    "rotation": [
@@ -8468,7 +8468,7 @@
    "entity_type": 0,
    "position": [
     3215.076,
-    -985.565,
+    -985.478,
     -4191.643
    ],
    "rotation": [
@@ -8493,7 +8493,7 @@
    "entity_type": 0,
    "position": [
     4106.934,
-    -1053.843,
+    -1054.0,
     -3927.511
    ],
    "rotation": [
@@ -8618,7 +8618,7 @@
    "entity_type": 0,
    "position": [
     5568.626,
-    -1011.652,
+    -1012.027,
     -2462.43
    ],
    "rotation": [
@@ -8643,7 +8643,7 @@
    "entity_type": 0,
    "position": [
     5569.39,
-    -1011.652,
+    -1012.025,
     -2461.597
    ],
    "rotation": [
@@ -8668,7 +8668,7 @@
    "entity_type": 0,
    "position": [
     5574.216,
-    -1011.652,
+    -1011.75,
     -2470.125
    ],
    "rotation": [
@@ -8693,7 +8693,7 @@
    "entity_type": 0,
    "position": [
     5577.671,
-    -1011.652,
+    -1012.351,
     -2465.369
    ],
    "rotation": [
@@ -8718,7 +8718,7 @@
    "entity_type": 0,
    "position": [
     5568.32,
-    -1011.652,
+    -1011.885,
     -2467.832
    ],
    "rotation": [
@@ -8743,7 +8743,7 @@
    "entity_type": 0,
    "position": [
     5494.219,
-    -1012.298,
+    -1011.488,
     -2033.016
    ],
    "rotation": [
@@ -8768,7 +8768,7 @@
    "entity_type": 0,
    "position": [
     5684.542,
-    -1009.564,
+    -1009.704,
     -1997.272
    ],
    "rotation": [
@@ -8793,7 +8793,7 @@
    "entity_type": 0,
    "position": [
     5518.219,
-    -1012.298,
+    -1012.435,
     -2033.016
    ],
    "rotation": [
@@ -8868,7 +8868,7 @@
    "entity_type": 0,
    "position": [
     5660.542,
-    -1009.564,
+    -1009.034,
     -1997.272
    ],
    "rotation": [
@@ -8943,7 +8943,7 @@
    "entity_type": 32,
    "position": [
     5440.997,
-    -997.389,
+    -996.969,
     -2806.751
    ],
    "rotation": [
@@ -8968,7 +8968,7 @@
    "entity_type": 10,
    "position": [
     5435.785,
-    -997.389,
+    -997.038,
     -2804.725
    ],
    "rotation": [
@@ -9068,7 +9068,7 @@
    "entity_type": 0,
    "position": [
     2978.994,
-    -819.096,
+    -818.938,
     -4978.87
    ],
    "rotation": [
@@ -9093,7 +9093,7 @@
    "entity_type": 0,
    "position": [
     2981.994,
-    -819.096,
+    -819.375,
     -4975.87
    ],
    "rotation": [
@@ -9118,7 +9118,7 @@
    "entity_type": 0,
    "position": [
     2978.994,
-    -819.096,
+    -819.179,
     -4972.87
    ],
    "rotation": [
@@ -9143,7 +9143,7 @@
    "entity_type": 0,
    "position": [
     2975.994,
-    -819.096,
+    -819.133,
     -4975.87
    ],
    "rotation": [
@@ -9218,7 +9218,7 @@
    "entity_type": 0,
    "position": [
     5609.129,
-    -1012.805,
+    -1012.781,
     -2465.82
    ],
    "rotation": [
@@ -9243,7 +9243,7 @@
    "entity_type": 0,
    "position": [
     5622.546,
-    -1012.805,
+    -1012.375,
     -2484.286
    ],
    "rotation": [
@@ -9268,7 +9268,7 @@
    "entity_type": 0,
    "position": [
     5630.837,
-    -1012.805,
+    -1012.27,
     -2472.874
    ],
    "rotation": [
@@ -9293,7 +9293,7 @@
    "entity_type": 0,
    "position": [
     5609.129,
-    -1012.805,
+    -1013.309,
     -2479.927
    ],
    "rotation": [
@@ -9318,7 +9318,7 @@
    "entity_type": 0,
    "position": [
     5622.546,
-    -1012.805,
+    -1013.557,
     -2461.461
    ],
    "rotation": [
@@ -9418,7 +9418,7 @@
    "entity_type": 0,
    "position": [
     6323.719,
-    -906.531,
+    -905.182,
     -2666.344
    ],
    "rotation": [
@@ -9443,32 +9443,7 @@
    "entity_type": 0,
    "position": [
     6335.719,
-    -906.531,
-    -2678.344
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 980,
-   "display_info": 21780,
-   "faction1": 226,
-   "faction2": 226,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 4670,
-   "role": "activate",
-   "basis": "top-up to count 4 for objective 6540 (marker WorldLocation2 12818)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 17333,
-   "entity_type": 0,
-   "position": [
-    6335.719,
-    -906.531,
+    -908.781,
     -2654.344
    ],
    "rotation": [
@@ -9492,8 +9467,33 @@
    "creature_id": 17333,
    "entity_type": 0,
    "position": [
+    6335.719,
+    -904.207,
+    -2678.344
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 980,
+   "display_info": 21780,
+   "faction1": 226,
+   "faction2": 226,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 4670,
+   "role": "activate",
+   "basis": "top-up to count 4 for objective 6540 (marker WorldLocation2 12818)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 17333,
+   "entity_type": 0,
+   "position": [
     6347.719,
-    -906.531,
+    -906.865,
     -2666.344
    ],
    "rotation": [
@@ -9668,7 +9668,7 @@
    "entity_type": 0,
    "position": [
     6207.08,
-    -888.474,
+    -888.885,
     -2809.906
    ],
    "rotation": [
@@ -9693,7 +9693,7 @@
    "entity_type": 0,
    "position": [
     6192.924,
-    -838.147,
+    -841.809,
     -3068.84
    ],
    "rotation": [
@@ -9718,7 +9718,7 @@
    "entity_type": 0,
    "position": [
     6269.375,
-    -820.08,
+    -819.99,
     -3154.906
    ],
    "rotation": [
@@ -9768,7 +9768,7 @@
    "entity_type": 0,
    "position": [
     6168.924,
-    -838.147,
+    -835.034,
     -3068.84
    ],
    "rotation": [
@@ -9793,7 +9793,7 @@
    "entity_type": 0,
    "position": [
     6293.375,
-    -820.08,
+    -820.201,
     -3154.906
    ],
    "rotation": [
@@ -10468,7 +10468,7 @@
    "entity_type": 0,
    "position": [
     5056.01,
-    -903.398,
+    -903.021,
     -2406.161
    ],
    "rotation": [
@@ -10493,7 +10493,7 @@
    "entity_type": 0,
    "position": [
     5069.426,
-    -903.398,
+    -901.375,
     -2424.627
    ],
    "rotation": [
@@ -10518,7 +10518,7 @@
    "entity_type": 0,
    "position": [
     5077.718,
-    -903.398,
+    -900.719,
     -2413.215
    ],
    "rotation": [
@@ -10543,7 +10543,7 @@
    "entity_type": 0,
    "position": [
     5056.01,
-    -903.398,
+    -903.357,
     -2420.268
    ],
    "rotation": [
@@ -10568,7 +10568,7 @@
    "entity_type": 0,
    "position": [
     5069.426,
-    -903.398,
+    -904.637,
     -2401.802
    ],
    "rotation": [
@@ -10818,7 +10818,7 @@
    "entity_type": 0,
    "position": [
     4555.92,
-    -856.92,
+    -856.825,
     -2265.439
    ],
    "rotation": [
@@ -11143,7 +11143,7 @@
    "entity_type": 10,
    "position": [
     4683.568,
-    -881.839,
+    -881.875,
     -3108.292
    ],
    "rotation": [
@@ -11168,7 +11168,7 @@
    "entity_type": 10,
    "position": [
     4690.985,
-    -881.839,
+    -881.875,
     -3108.292
    ],
    "rotation": [
@@ -11193,7 +11193,7 @@
    "entity_type": 10,
    "position": [
     4696.985,
-    -881.839,
+    -881.875,
     -3112.652
    ],
    "rotation": [
@@ -11218,7 +11218,7 @@
    "entity_type": 10,
    "position": [
     4699.276,
-    -881.839,
+    -881.875,
     -3119.705
    ],
    "rotation": [
@@ -11543,7 +11543,7 @@
    "entity_type": 0,
    "position": [
     5111.139,
-    -755.93,
+    -757.106,
     -3951.322
    ],
    "rotation": [
@@ -11593,7 +11593,7 @@
    "entity_type": 0,
    "position": [
     5064.206,
-    -763.154,
+    -762.381,
     -3968.873
    ],
    "rotation": [
@@ -11618,7 +11618,7 @@
    "entity_type": 0,
    "position": [
     5158.223,
-    -740.183,
+    -740.202,
     -3911.746
    ],
    "rotation": [
@@ -11643,7 +11643,7 @@
    "entity_type": 0,
    "position": [
     5059.706,
-    -763.154,
+    -763.449,
     -3966.274
    ],
    "rotation": [
@@ -11693,7 +11693,7 @@
    "entity_type": 0,
    "position": [
     5105.139,
-    -755.93,
+    -755.875,
     -3951.322
    ],
    "rotation": [
@@ -11718,7 +11718,7 @@
    "entity_type": 0,
    "position": [
     5152.223,
-    -740.183,
+    -740.25,
     -3911.746
    ],
    "rotation": [
@@ -11743,7 +11743,7 @@
    "entity_type": 0,
    "position": [
     5059.706,
-    -763.154,
+    -763.791,
     -3971.471
    ],
    "rotation": [
@@ -11868,7 +11868,7 @@
    "entity_type": 0,
    "position": [
     5564.337,
-    -1006.711,
+    -1006.533,
     -3024.636
    ],
    "rotation": [
@@ -11893,7 +11893,7 @@
    "entity_type": 0,
    "position": [
     5564.337,
-    -1006.711,
+    -1005.84,
     -3003.851
    ],
    "rotation": [
@@ -11918,7 +11918,7 @@
    "entity_type": 0,
    "position": [
     5582.337,
-    -1006.711,
+    -1007.376,
     -3014.244
    ],
    "rotation": [
@@ -11943,7 +11943,7 @@
    "entity_type": 0,
    "position": [
     5674.53,
-    -1004.093,
+    -1004.375,
     -3002.781
    ],
    "rotation": [
@@ -11968,7 +11968,7 @@
    "entity_type": 0,
    "position": [
     5674.53,
-    -1004.093,
+    -1004.375,
     -2981.997
    ],
    "rotation": [
@@ -11993,7 +11993,7 @@
    "entity_type": 0,
    "position": [
     5692.53,
-    -1004.093,
+    -1004.375,
     -2992.389
    ],
    "rotation": [
@@ -12018,7 +12018,7 @@
    "entity_type": 0,
    "position": [
     5695.163,
-    -997.094,
+    -996.294,
     -3079.301
    ],
    "rotation": [
@@ -12043,7 +12043,7 @@
    "entity_type": 0,
    "position": [
     5707.163,
-    -997.094,
+    -997.081,
     -3091.301
    ],
    "rotation": [
@@ -12068,7 +12068,7 @@
    "entity_type": 0,
    "position": [
     5707.163,
-    -997.094,
+    -995.892,
     -3067.301
    ],
    "rotation": [
@@ -12093,7 +12093,7 @@
    "entity_type": 0,
    "position": [
     5719.163,
-    -997.094,
+    -994.561,
     -3079.301
    ],
    "rotation": [
@@ -12143,7 +12143,7 @@
    "entity_type": 0,
    "position": [
     5248.396,
-    -882.455,
+    -882.082,
     -2349.491
    ],
    "rotation": [
@@ -12293,7 +12293,7 @@
    "entity_type": 0,
    "position": [
     4186.042,
-    -810.962,
+    -810.783,
     -2217.557
    ],
    "rotation": [
@@ -12318,7 +12318,7 @@
    "entity_type": 0,
    "position": [
     4201.042,
-    -810.962,
+    -811.0,
     -2226.217
    ],
    "rotation": [
@@ -12493,7 +12493,7 @@
    "entity_type": 0,
    "position": [
     3759.734,
-    -1025.07,
+    -1024.936,
     -4594.713
    ],
    "rotation": [
@@ -12543,7 +12543,7 @@
    "entity_type": 0,
    "position": [
     5118.131,
-    -892.742,
+    -892.875,
     -2638.886
    ],
    "rotation": [
@@ -12568,7 +12568,7 @@
    "entity_type": 0,
    "position": [
     5113.631,
-    -892.742,
+    -892.852,
     -2641.485
    ],
    "rotation": [
@@ -12593,7 +12593,7 @@
    "entity_type": 0,
    "position": [
     5113.631,
-    -892.742,
+    -892.666,
     -2636.288
    ],
    "rotation": [
@@ -12618,7 +12618,7 @@
    "entity_type": 0,
    "position": [
     3933.391,
-    -776.291,
+    -776.56,
     -2388.914
    ],
    "rotation": [
@@ -13293,7 +13293,7 @@
    "entity_type": 0,
    "position": [
     5230.562,
-    -970.842,
+    -970.875,
     -70.789
    ],
    "rotation": [
@@ -13318,7 +13318,7 @@
    "entity_type": 0,
    "position": [
     5235.774,
-    -970.842,
+    -970.875,
     -72.816
    ],
    "rotation": [
@@ -13343,7 +13343,7 @@
    "entity_type": 8,
    "position": [
     5254.919,
-    -955.242,
+    -953.221,
     -175.806
    ],
    "rotation": [
@@ -13368,8 +13368,8 @@
    "entity_type": 8,
    "position": [
     5260.919,
-    -955.242,
-    -186.198
+    -956.188,
+    -165.414
    ],
    "rotation": [
     0.0,
@@ -13393,32 +13393,7 @@
    "entity_type": 8,
    "position": [
     5260.919,
-    -955.242,
-    -165.414
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1100,
-   "display_info": 24279,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5064,
-   "role": "activate",
-   "basis": "top-up to count 6 for objective 7238 (marker WorldLocation2 40901)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 20356,
-   "entity_type": 8,
-   "position": [
-    5272.919,
-    -955.242,
+    -951.705,
     -186.198
    ],
    "rotation": [
@@ -13443,7 +13418,7 @@
    "entity_type": 8,
    "position": [
     5272.919,
-    -955.242,
+    -957.496,
     -165.414
    ],
    "rotation": [
@@ -13467,8 +13442,33 @@
    "creature_id": 20356,
    "entity_type": 8,
    "position": [
+    5272.919,
+    -954.836,
+    -186.198
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1100,
+   "display_info": 24279,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5064,
+   "role": "activate",
+   "basis": "top-up to count 6 for objective 7238 (marker WorldLocation2 40901)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 20356,
+   "entity_type": 8,
+   "position": [
     5278.919,
-    -955.242,
+    -956.911,
     -175.806
    ],
    "rotation": [
@@ -13518,7 +13518,7 @@
    "entity_type": 8,
    "position": [
     4990.548,
-    -942.663,
+    -939.439,
     -131.174
    ],
    "rotation": [
@@ -13543,7 +13543,7 @@
    "entity_type": 8,
    "position": [
     5014.548,
-    -942.663,
+    -944.655,
     -131.174
    ],
    "rotation": [
@@ -13568,7 +13568,7 @@
    "entity_type": 8,
    "position": [
     5145.752,
-    -973.039,
+    -968.045,
     37.791
    ],
    "rotation": [
@@ -13593,7 +13593,7 @@
    "entity_type": 8,
    "position": [
     5169.752,
-    -973.039,
+    -973.388,
     37.791
    ],
    "rotation": [
@@ -13618,7 +13618,7 @@
    "entity_type": 8,
    "position": [
     5219.75,
-    -913.642,
+    -924.563,
     -210.404
    ],
    "rotation": [
@@ -13643,7 +13643,7 @@
    "entity_type": 8,
    "position": [
     5243.75,
-    -913.642,
+    -912.034,
     -210.404
    ],
    "rotation": [
@@ -13693,7 +13693,7 @@
    "entity_type": 0,
    "position": [
     4686.096,
-    -938.502,
+    -938.25,
     -694.575
    ],
    "rotation": [
@@ -13768,7 +13768,7 @@
    "entity_type": 0,
    "position": [
     4650.245,
-    -939.16,
+    -939.125,
     -717.86
    ],
    "rotation": [
@@ -13793,7 +13793,7 @@
    "entity_type": 0,
    "position": [
     4650.245,
-    -939.16,
+    -938.969,
     -697.075
    ],
    "rotation": [
@@ -13818,7 +13818,7 @@
    "entity_type": 0,
    "position": [
     4668.245,
-    -939.16,
+    -938.76,
     -707.468
    ],
    "rotation": [
@@ -13918,7 +13918,7 @@
    "entity_type": 0,
    "position": [
     4480.864,
-    -879.5,
+    -880.5,
     -904.287
    ],
    "rotation": [
@@ -13943,7 +13943,7 @@
    "entity_type": 0,
    "position": [
     4480.864,
-    -879.5,
+    -880.5,
     -883.502
    ],
    "rotation": [
@@ -13968,7 +13968,7 @@
    "entity_type": 0,
    "position": [
     4498.864,
-    -879.5,
+    -880.5,
     -893.894
    ],
    "rotation": [
@@ -14018,7 +14018,7 @@
    "entity_type": 0,
    "position": [
     4337.381,
-    -943.932,
+    -944.914,
     -889.722
    ],
    "rotation": [
@@ -14043,7 +14043,7 @@
    "entity_type": 0,
    "position": [
     4361.381,
-    -943.932,
+    -945.8,
     -889.722
    ],
    "rotation": [
@@ -14068,32 +14068,7 @@
    "entity_type": 0,
    "position": [
     4516.567,
-    -916.09,
-    -829.778
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 240,
-   "display_info": 30354,
-   "faction1": 170,
-   "faction2": 170,
-   "level": 25,
-   "respawn_time_ms": 60000,
-   "quest_id": 5075,
-   "role": "kill",
-   "basis": "objective 7306 marker WorldLocation2 15861 (kill of 5)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 21599,
-   "entity_type": 0,
-   "position": [
-    4516.567,
-    -916.09,
+    -916.125,
     -808.993
    ],
    "rotation": [
@@ -14117,8 +14092,33 @@
    "creature_id": 21599,
    "entity_type": 0,
    "position": [
+    4516.567,
+    -915.435,
+    -829.778
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 240,
+   "display_info": 30354,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 25,
+   "respawn_time_ms": 60000,
+   "quest_id": 5075,
+   "role": "kill",
+   "basis": "objective 7306 marker WorldLocation2 15861 (kill of 5)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 21599,
+   "entity_type": 0,
+   "position": [
     4534.567,
-    -916.09,
+    -915.5,
     -819.386
    ],
    "rotation": [
@@ -14143,7 +14143,7 @@
    "entity_type": 0,
    "position": [
     4534.357,
-    -946.841,
+    -946.875,
     -630.253
    ],
    "rotation": [
@@ -14193,7 +14193,7 @@
    "entity_type": 0,
    "position": [
     4770.8,
-    -941.77,
+    -939.999,
     -651.87
    ],
    "rotation": [
@@ -14218,7 +14218,7 @@
    "entity_type": 0,
    "position": [
     4812.12,
-    -940.49,
+    -944.359,
     -532.86
    ],
    "rotation": [
@@ -14243,7 +14243,7 @@
    "entity_type": 0,
    "position": [
     4963.93,
-    -931.54,
+    -925.114,
     -593.73
    ],
    "rotation": [
@@ -14268,7 +14268,7 @@
    "entity_type": 10,
    "position": [
     4746.8,
-    -941.77,
+    -941.792,
     -651.87
    ],
    "rotation": [
@@ -14293,7 +14293,7 @@
    "entity_type": 10,
    "position": [
     4788.12,
-    -940.49,
+    -940.189,
     -532.86
    ],
    "rotation": [
@@ -14318,7 +14318,7 @@
    "entity_type": 10,
    "position": [
     4939.93,
-    -931.54,
+    -931.249,
     -593.73
    ],
    "rotation": [
@@ -14343,7 +14343,7 @@
    "entity_type": 0,
    "position": [
     4529.357,
-    -946.841,
+    -946.875,
     -638.913
    ],
    "rotation": [
@@ -14368,7 +14368,7 @@
    "entity_type": 0,
    "position": [
     4529.357,
-    -946.841,
+    -946.875,
     -621.592
    ],
    "rotation": [
@@ -14393,7 +14393,7 @@
    "entity_type": 0,
    "position": [
     4544.357,
-    -946.841,
+    -946.875,
     -630.253
    ],
    "rotation": [
@@ -14418,7 +14418,7 @@
    "entity_type": 0,
    "position": [
     4589.528,
-    -877.257,
+    -877.779,
     -2127.297
    ],
    "rotation": [
@@ -14593,7 +14593,7 @@
    "entity_type": 0,
    "position": [
     5445.615,
-    -947.741,
+    -949.14,
     84.608
    ],
    "rotation": [
@@ -14768,7 +14768,7 @@
    "entity_type": 10,
    "position": [
     5087.425,
-    -953.634,
+    -954.259,
     -67.11
    ],
    "rotation": [
@@ -14793,7 +14793,7 @@
    "entity_type": 10,
    "position": [
     5085.352,
-    -953.634,
+    -952.891,
     -64.257
    ],
    "rotation": [
@@ -14818,7 +14818,7 @@
    "entity_type": 10,
    "position": [
     5081.998,
-    -953.634,
+    -952.63,
     -65.347
    ],
    "rotation": [
@@ -14843,7 +14843,7 @@
    "entity_type": 10,
    "position": [
     5081.998,
-    -953.634,
+    -953.609,
     -68.874
    ],
    "rotation": [
@@ -14868,7 +14868,7 @@
    "entity_type": 10,
    "position": [
     5085.352,
-    -953.634,
+    -954.543,
     -69.964
    ],
    "rotation": [
@@ -14918,7 +14918,7 @@
    "entity_type": 10,
    "position": [
     5202.647,
-    -969.368,
+    -969.768,
     -115.67
    ],
    "rotation": [
@@ -14968,7 +14968,7 @@
    "entity_type": 0,
    "position": [
     5196.647,
-    -969.368,
+    -969.123,
     -115.67
    ],
    "rotation": [
@@ -14993,7 +14993,7 @@
    "entity_type": 0,
    "position": [
     6203.243,
-    -973.562,
+    -973.033,
     -589.403
    ],
    "rotation": [
@@ -15018,7 +15018,7 @@
    "entity_type": 0,
    "position": [
     4258.723,
-    -803.097,
+    -803.5,
     -2281.865
    ],
    "rotation": [
@@ -15218,7 +15218,7 @@
    "entity_type": 0,
    "position": [
     4695.102,
-    -933.841,
+    -933.875,
     -809.635
    ],
    "rotation": [
@@ -15393,7 +15393,7 @@
    "entity_type": 0,
    "position": [
     4644.229,
-    -917.146,
+    -916.506,
     -837.259
    ],
    "rotation": [
@@ -15493,7 +15493,7 @@
    "entity_type": 0,
    "position": [
     5086.481,
-    -875.472,
+    -874.886,
     -2936.103
    ],
    "rotation": [
@@ -15543,7 +15543,7 @@
    "entity_type": 10,
    "position": [
     3928.179,
-    -776.291,
+    -776.331,
     -2386.887
    ],
    "rotation": [
@@ -15693,7 +15693,7 @@
    "entity_type": 0,
    "position": [
     2697.675,
-    -975.096,
+    -975.023,
     -239.957
    ],
    "rotation": [
@@ -15718,7 +15718,7 @@
    "entity_type": 10,
    "position": [
     2294.51,
-    -979.624,
+    -979.625,
     -643.36
    ],
    "rotation": [
@@ -15743,7 +15743,7 @@
    "entity_type": 10,
    "position": [
     2306.51,
-    -979.624,
+    -980.048,
     -655.36
    ],
    "rotation": [
@@ -15768,7 +15768,7 @@
    "entity_type": 10,
    "position": [
     2306.51,
-    -979.624,
+    -979.79,
     -631.36
    ],
    "rotation": [
@@ -15793,7 +15793,7 @@
    "entity_type": 10,
    "position": [
     2318.51,
-    -979.624,
+    -981.721,
     -643.36
    ],
    "rotation": [
@@ -15818,7 +15818,7 @@
    "entity_type": 10,
    "position": [
     2490.29,
-    -998.483,
+    -1003.641,
     -493.741
    ],
    "rotation": [
@@ -15843,32 +15843,7 @@
    "entity_type": 10,
    "position": [
     2502.29,
-    -998.483,
-    -505.741
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1155,
-   "display_info": 37143,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5357,
-   "role": "activate",
-   "basis": "top-up to count 4 for objective 7846 (marker WorldLocation2 16339)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 45046,
-   "entity_type": 10,
-   "position": [
-    2502.29,
-    -998.483,
+    -1004.155,
     -481.741
    ],
    "rotation": [
@@ -15892,8 +15867,33 @@
    "creature_id": 45046,
    "entity_type": 10,
    "position": [
+    2502.29,
+    -996.629,
+    -505.741
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1155,
+   "display_info": 37143,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5357,
+   "role": "activate",
+   "basis": "top-up to count 4 for objective 7846 (marker WorldLocation2 16339)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 45046,
+   "entity_type": 10,
+   "position": [
     2514.29,
-    -998.483,
+    -1001.228,
     -493.741
    ],
    "rotation": [
@@ -15918,7 +15918,7 @@
    "entity_type": 10,
    "position": [
     2540.345,
-    -984.78,
+    -987.56,
     -348.621
    ],
    "rotation": [
@@ -15943,7 +15943,7 @@
    "entity_type": 10,
    "position": [
     2552.345,
-    -984.78,
+    -989.939,
     -360.621
    ],
    "rotation": [
@@ -15968,7 +15968,7 @@
    "entity_type": 10,
    "position": [
     2552.345,
-    -984.78,
+    -983.931,
     -336.621
    ],
    "rotation": [
@@ -15993,7 +15993,7 @@
    "entity_type": 10,
    "position": [
     2564.345,
-    -984.78,
+    -983.034,
     -348.621
    ],
    "rotation": [
@@ -16018,7 +16018,7 @@
    "entity_type": 0,
    "position": [
     2448.885,
-    -979.104,
+    -979.073,
     -116.289
    ],
    "rotation": [
@@ -16318,7 +16318,7 @@
    "entity_type": 0,
    "position": [
     2438.756,
-    -990.822,
+    -990.678,
     -282.577
    ],
    "rotation": [
@@ -16343,7 +16343,7 @@
    "entity_type": 0,
    "position": [
     2432.756,
-    -990.822,
+    -991.042,
     -282.577
    ],
    "rotation": [
@@ -16368,7 +16368,7 @@
    "entity_type": 0,
    "position": [
     2435.756,
-    -990.822,
+    -990.962,
     -285.577
    ],
    "rotation": [
@@ -16393,7 +16393,7 @@
    "entity_type": 0,
    "position": [
     2435.756,
-    -990.822,
+    -991.458,
     -279.577
    ],
    "rotation": [
@@ -16543,7 +16543,7 @@
    "entity_type": 0,
    "position": [
     3007.958,
-    -944.216,
+    -944.25,
     -786.99
    ],
    "rotation": [
@@ -16768,7 +16768,7 @@
    "entity_type": 8,
    "position": [
     2715.055,
-    -952.383,
+    -952.309,
     -931.334
    ],
    "rotation": [
@@ -16793,7 +16793,7 @@
    "entity_type": 0,
    "position": [
     1726.309,
-    -997.069,
+    -996.859,
     -143.942
    ],
    "rotation": [
@@ -16818,7 +16818,7 @@
    "entity_type": 0,
    "position": [
     1728.809,
-    -997.069,
+    -996.699,
     -139.612
    ],
    "rotation": [
@@ -16843,7 +16843,7 @@
    "entity_type": 0,
    "position": [
     1721.309,
-    -997.069,
+    -996.834,
     -135.282
    ],
    "rotation": [
@@ -16868,7 +16868,7 @@
    "entity_type": 0,
    "position": [
     1726.309,
-    -997.069,
+    -996.939,
     -135.282
    ],
    "rotation": [
@@ -16893,7 +16893,7 @@
    "entity_type": 0,
    "position": [
     1718.809,
-    -997.069,
+    -996.752,
     -139.612
    ],
    "rotation": [
@@ -16918,7 +16918,7 @@
    "entity_type": 0,
    "position": [
     1721.309,
-    -997.069,
+    -996.96,
     -143.942
    ],
    "rotation": [
@@ -16943,7 +16943,7 @@
    "entity_type": 0,
    "position": [
     1483.997,
-    -996.35,
+    -996.671,
     266.73
    ],
    "rotation": [
@@ -16968,7 +16968,7 @@
    "entity_type": 0,
    "position": [
     1489.997,
-    -996.35,
+    -997.375,
     285.196
    ],
    "rotation": [
@@ -16993,7 +16993,7 @@
    "entity_type": 0,
    "position": [
     1503.414,
-    -996.35,
+    -996.765,
     266.73
    ],
    "rotation": [
@@ -17018,7 +17018,7 @@
    "entity_type": 0,
    "position": [
     1505.706,
-    -996.35,
+    -996.393,
     273.784
    ],
    "rotation": [
@@ -17043,7 +17043,7 @@
    "entity_type": 0,
    "position": [
     1483.997,
-    -996.35,
+    -997.302,
     280.837
    ],
    "rotation": [
@@ -17068,7 +17068,7 @@
    "entity_type": 0,
    "position": [
     1489.997,
-    -996.35,
+    -996.195,
     262.371
    ],
    "rotation": [
@@ -17093,7 +17093,7 @@
    "entity_type": 0,
    "position": [
     1503.414,
-    -996.35,
+    -996.593,
     280.837
    ],
    "rotation": [
@@ -17118,7 +17118,7 @@
    "entity_type": 0,
    "position": [
     1481.706,
-    -996.35,
+    -996.486,
     273.784
    ],
    "rotation": [
@@ -17143,8 +17143,8 @@
    "entity_type": 0,
    "position": [
     1497.414,
-    -996.35,
-    262.371
+    -996.462,
+    285.196
    ],
    "rotation": [
     0.0,
@@ -17168,8 +17168,8 @@
    "entity_type": 0,
    "position": [
     1497.414,
-    -996.35,
-    285.196
+    -996.265,
+    262.371
    ],
    "rotation": [
     0.0,
@@ -17243,7 +17243,7 @@
    "entity_type": 0,
    "position": [
     2196.526,
-    -982.352,
+    -982.533,
     116.01
    ],
    "rotation": [
@@ -17393,7 +17393,7 @@
    "entity_type": 0,
    "position": [
     1465.498,
-    -983.737,
+    -983.816,
     -12.556
    ],
    "rotation": [
@@ -17418,7 +17418,7 @@
    "entity_type": 0,
    "position": [
     1467.105,
-    -983.737,
+    -984.091,
     -18.556
    ],
    "rotation": [
@@ -17443,7 +17443,7 @@
    "entity_type": 0,
    "position": [
     1467.105,
-    -983.737,
+    -983.535,
     -6.556
    ],
    "rotation": [
@@ -17468,7 +17468,7 @@
    "entity_type": 0,
    "position": [
     1471.498,
-    -983.737,
+    -984.25,
     -22.949
    ],
    "rotation": [
@@ -17493,7 +17493,7 @@
    "entity_type": 0,
    "position": [
     1471.498,
-    -983.737,
+    -983.292,
     -2.164
    ],
    "rotation": [
@@ -17518,7 +17518,7 @@
    "entity_type": 0,
    "position": [
     1477.498,
-    -983.737,
+    -984.378,
     -24.556
    ],
    "rotation": [
@@ -17543,7 +17543,7 @@
    "entity_type": 0,
    "position": [
     1477.498,
-    -983.737,
+    -983.344,
     -0.556
    ],
    "rotation": [
@@ -17568,7 +17568,7 @@
    "entity_type": 0,
    "position": [
     1483.498,
-    -983.737,
+    -984.403,
     -22.949
    ],
    "rotation": [
@@ -17593,7 +17593,7 @@
    "entity_type": 0,
    "position": [
     1483.498,
-    -983.737,
+    -983.385,
     -2.164
    ],
    "rotation": [
@@ -17643,7 +17643,7 @@
    "entity_type": 0,
    "position": [
     1487.89,
-    -983.737,
+    -984.0,
     -18.556
    ],
    "rotation": [
@@ -17668,7 +17668,7 @@
    "entity_type": 0,
    "position": [
     1487.89,
-    -983.737,
+    -983.535,
     -6.556
    ],
    "rotation": [
@@ -17718,7 +17718,7 @@
    "entity_type": 0,
    "position": [
     5614.08,
-    -1013.147,
+    -1012.505,
     -2436.631
    ],
    "rotation": [
@@ -17793,7 +17793,7 @@
    "entity_type": 0,
    "position": [
     4229.262,
-    -943.064,
+    -943.115,
     330.166
    ],
    "rotation": [
@@ -17818,7 +17818,7 @@
    "entity_type": 0,
    "position": [
     4223.262,
-    -943.064,
+    -943.042,
     330.166
    ],
    "rotation": [
@@ -17843,7 +17843,7 @@
    "entity_type": 0,
    "position": [
     3760.559,
-    -947.292,
+    -951.811,
     -698.089
    ],
    "rotation": [
@@ -17868,7 +17868,7 @@
    "entity_type": 0,
    "position": [
     3752.267,
-    -947.292,
+    -947.707,
     -686.677
    ],
    "rotation": [
@@ -17893,7 +17893,7 @@
    "entity_type": 0,
    "position": [
     3738.851,
-    -947.292,
+    -945.747,
     -691.036
    ],
    "rotation": [
@@ -17918,7 +17918,7 @@
    "entity_type": 0,
    "position": [
     3738.851,
-    -947.292,
+    -948.321,
     -705.143
    ],
    "rotation": [
@@ -17968,7 +17968,7 @@
    "entity_type": 0,
    "position": [
     3752.267,
-    -947.292,
+    -949.463,
     -709.502
    ],
    "rotation": [
@@ -18068,32 +18068,7 @@
    "entity_type": 8,
    "position": [
     3707.496,
-    -936.427,
-    -607.952
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1221,
-   "display_info": 24422,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 30,
-   "respawn_time_ms": 60000,
-   "quest_id": 5543,
-   "role": "activate",
-   "basis": "top-up to count 9 for objective 8208 (marker WorldLocation2 17926)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 24335,
-   "entity_type": 8,
-   "position": [
-    3707.496,
-    -936.427,
+    -936.468,
     -587.167
    ],
    "rotation": [
@@ -18117,8 +18092,33 @@
    "creature_id": 24335,
    "entity_type": 8,
    "position": [
+    3707.496,
+    -936.033,
+    -607.952
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1221,
+   "display_info": 24422,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 30,
+   "respawn_time_ms": 60000,
+   "quest_id": 5543,
+   "role": "activate",
+   "basis": "top-up to count 9 for objective 8208 (marker WorldLocation2 17926)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24335,
+   "entity_type": 8,
+   "position": [
     3725.496,
-    -936.427,
+    -931.962,
     -597.559
    ],
    "rotation": [
@@ -18143,7 +18143,7 @@
    "entity_type": 8,
    "position": [
     3772.383,
-    -942.652,
+    -944.104,
     -849.778
    ],
    "rotation": [
@@ -18168,7 +18168,7 @@
    "entity_type": 8,
    "position": [
     3772.383,
-    -942.652,
+    -941.412,
     -828.994
    ],
    "rotation": [
@@ -18193,7 +18193,7 @@
    "entity_type": 8,
    "position": [
     3790.383,
-    -942.652,
+    -942.264,
     -839.386
    ],
    "rotation": [
@@ -18318,7 +18318,7 @@
    "entity_type": 10,
    "position": [
     3603.281,
-    -936.475,
+    -936.545,
     -552.387
    ],
    "rotation": [
@@ -18418,7 +18418,7 @@
    "entity_type": 10,
    "position": [
     3912.496,
-    -939.882,
+    -940.257,
     -218.112
    ],
    "rotation": [
@@ -18443,7 +18443,7 @@
    "entity_type": 10,
    "position": [
     3804.104,
-    -934.144,
+    -931.343,
     -370.257
    ],
    "rotation": [
@@ -18468,7 +18468,7 @@
    "entity_type": 10,
    "position": [
     3648.877,
-    -936.484,
+    -938.247,
     -305.347
    ],
    "rotation": [
@@ -18493,7 +18493,7 @@
    "entity_type": 10,
    "position": [
     3770.845,
-    -936.395,
+    -935.761,
     -214.98
    ],
    "rotation": [
@@ -18518,7 +18518,7 @@
    "entity_type": 10,
    "position": [
     3894.496,
-    -939.882,
+    -938.379,
     -207.72
    ],
    "rotation": [
@@ -18543,7 +18543,7 @@
    "entity_type": 10,
    "position": [
     3786.104,
-    -934.144,
+    -934.339,
     -359.865
    ],
    "rotation": [
@@ -18568,7 +18568,7 @@
    "entity_type": 10,
    "position": [
     3624.877,
-    -936.484,
+    -936.997,
     -305.347
    ],
    "rotation": [
@@ -18593,7 +18593,7 @@
    "entity_type": 10,
    "position": [
     3746.845,
-    -936.395,
+    -935.388,
     -214.98
    ],
    "rotation": [
@@ -18618,7 +18618,7 @@
    "entity_type": 10,
    "position": [
     3894.496,
-    -939.882,
+    -942.002,
     -228.505
    ],
    "rotation": [
@@ -18643,7 +18643,7 @@
    "entity_type": 10,
    "position": [
     3786.104,
-    -934.144,
+    -933.158,
     -380.649
    ],
    "rotation": [
@@ -18718,7 +18718,7 @@
    "entity_type": 8,
    "position": [
     4155.853,
-    -973.253,
+    -973.146,
     -218.537
    ],
    "rotation": [
@@ -19043,7 +19043,7 @@
    "entity_type": 0,
    "position": [
     3003.164,
-    -1029.833,
+    -1030.757,
     712.384
    ],
    "rotation": [
@@ -19068,8 +19068,8 @@
    "entity_type": 0,
    "position": [
     3003.565,
-    -1029.833,
-    710.884
+    -1030.754,
+    713.884
    ],
    "rotation": [
     0.0,
@@ -19093,182 +19093,7 @@
    "entity_type": 0,
    "position": [
     3003.565,
-    -1029.833,
-    713.884
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3004.664,
-    -1029.833,
-    709.786
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3004.664,
-    -1029.833,
-    714.982
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3006.164,
-    -1029.833,
-    709.384
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3006.164,
-    -1029.833,
-    715.384
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3007.664,
-    -1029.833,
-    709.786
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3007.664,
-    -1029.833,
-    714.982
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 21436,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5835,
-   "role": "activate",
-   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26359,
-   "entity_type": 0,
-   "position": [
-    3008.762,
-    -1029.833,
+    -1030.469,
     710.884
    ],
    "rotation": [
@@ -19292,8 +19117,158 @@
    "creature_id": 26359,
    "entity_type": 0,
    "position": [
+    3004.664,
+    -1030.54,
+    714.982
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
+    3004.664,
+    -1030.044,
+    709.786
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
+    3006.164,
+    -1030.229,
+    715.384
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
+    3006.164,
+    -1029.594,
+    709.384
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
+    3007.664,
+    -1029.751,
+    714.982
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
+    3007.664,
+    -1029.203,
+    709.786
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
     3008.762,
-    -1029.833,
+    -1029.475,
     713.884
    ],
    "rotation": [
@@ -19317,8 +19292,33 @@
    "creature_id": 26359,
    "entity_type": 0,
    "position": [
+    3008.762,
+    -1029.188,
+    710.884
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 21436,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5835,
+   "role": "activate",
+   "basis": "top-up to count 22 for objective 8930 (marker WorldLocation2 19666)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26359,
+   "entity_type": 0,
+   "position": [
     3009.164,
-    -1029.833,
+    -1029.278,
     712.384
    ],
    "rotation": [
@@ -19368,7 +19368,7 @@
    "entity_type": 0,
    "position": [
     3020.707,
-    -1035.199,
+    -1035.681,
     760.89
    ],
    "rotation": [
@@ -19393,7 +19393,7 @@
    "entity_type": 0,
    "position": [
     3026.707,
-    -1035.199,
+    -1033.678,
     742.423
    ],
    "rotation": [
@@ -19418,7 +19418,7 @@
    "entity_type": 0,
    "position": [
     3040.124,
-    -1035.199,
+    -1035.931,
     760.89
    ],
    "rotation": [
@@ -19443,7 +19443,7 @@
    "entity_type": 0,
    "position": [
     3020.707,
-    -1035.199,
+    -1034.38,
     746.783
    ],
    "rotation": [
@@ -19468,7 +19468,7 @@
    "entity_type": 0,
    "position": [
     3026.707,
-    -1035.199,
+    -1035.875,
     765.249
    ],
    "rotation": [
@@ -19493,7 +19493,7 @@
    "entity_type": 0,
    "position": [
     3040.124,
-    -1035.199,
+    -1034.473,
     746.783
    ],
    "rotation": [
@@ -19518,7 +19518,7 @@
    "entity_type": 0,
    "position": [
     3042.416,
-    -1035.199,
+    -1035.027,
     753.836
    ],
    "rotation": [
@@ -19543,7 +19543,7 @@
    "entity_type": 0,
    "position": [
     3018.416,
-    -1035.199,
+    -1035.24,
     753.836
    ],
    "rotation": [
@@ -19568,32 +19568,7 @@
    "entity_type": 0,
    "position": [
     3034.124,
-    -1035.199,
-    742.423
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 1312,
-   "display_info": 23535,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 5837,
-   "role": "activate",
-   "basis": "top-up to count 10 for objective 8766 (marker WorldLocation2 19297)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 26668,
-   "entity_type": 0,
-   "position": [
-    3034.124,
-    -1035.199,
+    -1035.914,
     765.249
    ],
    "rotation": [
@@ -19610,6 +19585,31 @@
    "quest_id": 5837,
    "role": "activate",
    "basis": "objective 8766 marker WorldLocation2 19297 (activate of 10)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26668,
+   "entity_type": 0,
+   "position": [
+    3034.124,
+    -1033.928,
+    742.423
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1312,
+   "display_info": 23535,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 5837,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 8766 (marker WorldLocation2 19297)",
    "provenance": "derived"
   },
   {
@@ -19843,7 +19843,7 @@
    "entity_type": 0,
    "position": [
     1100.981,
-    -950.353,
+    -950.375,
     -2446.188
    ],
    "rotation": [
@@ -20043,7 +20043,7 @@
    "entity_type": 0,
    "position": [
     1571.969,
-    -879.082,
+    -879.204,
     -3033.37
    ],
    "rotation": [
@@ -20118,7 +20118,7 @@
    "entity_type": 0,
    "position": [
     3602.641,
-    -944.256,
+    -945.33,
     653.344
    ],
    "rotation": [
@@ -20143,7 +20143,7 @@
    "entity_type": 0,
    "position": [
     3582.641,
-    -944.256,
+    -944.459,
     653.344
    ],
    "rotation": [
@@ -20418,7 +20418,7 @@
    "entity_type": 0,
    "position": [
     1891.673,
-    -737.097,
+    -737.044,
     -3406.384
    ],
    "rotation": [
@@ -20568,7 +20568,7 @@
    "entity_type": 0,
    "position": [
     2663.06,
-    -931.555,
+    -931.75,
     -2505.924
    ],
    "rotation": [
@@ -20593,7 +20593,7 @@
    "entity_type": 10,
    "position": [
     2668.272,
-    -931.555,
+    -931.75,
     -2507.95
    ],
    "rotation": [
@@ -20693,7 +20693,7 @@
    "entity_type": 10,
    "position": [
     2479.82,
-    -784.776,
+    -785.592,
     -3143.087
    ],
    "rotation": [
@@ -20718,7 +20718,7 @@
    "entity_type": 10,
    "position": [
     2494.506,
-    -784.776,
+    -785.323,
     -3143.087
    ],
    "rotation": [
@@ -21568,7 +21568,7 @@
    "entity_type": 0,
    "position": [
     3710.371,
-    -982.749,
+    -983.644,
     420.191
    ],
    "rotation": [
@@ -21593,7 +21593,7 @@
    "entity_type": 0,
    "position": [
     3708.808,
-    -982.749,
+    -982.267,
     425.146
    ],
    "rotation": [
@@ -21618,7 +21618,7 @@
    "entity_type": 0,
    "position": [
     3712.169,
-    -982.749,
+    -983.402,
     420.349
    ],
    "rotation": [
@@ -21643,7 +21643,7 @@
    "entity_type": 0,
    "position": [
     3714.02,
-    -982.749,
+    -982.594,
     423.12
    ],
    "rotation": [
@@ -21693,7 +21693,7 @@
    "entity_type": 0,
    "position": [
     2188.484,
-    -907.997,
+    -907.72,
     -1919.475
    ],
    "rotation": [
@@ -22093,7 +22093,7 @@
    "entity_type": 8,
    "position": [
     6043.56,
-    -904.247,
+    -905.525,
     -2374.439
    ],
    "rotation": [
@@ -22118,7 +22118,7 @@
    "entity_type": 8,
    "position": [
     6065.268,
-    -904.247,
+    -903.053,
     -2367.385
    ],
    "rotation": [
@@ -22143,7 +22143,7 @@
    "entity_type": 8,
    "position": [
     6056.976,
-    -904.247,
+    -904.933,
     -2378.798
    ],
    "rotation": [
@@ -22168,7 +22168,7 @@
    "entity_type": 8,
    "position": [
     6056.976,
-    -904.247,
+    -902.936,
     -2355.973
    ],
    "rotation": [
@@ -22193,7 +22193,7 @@
    "entity_type": 8,
    "position": [
     6043.56,
-    -904.247,
+    -904.548,
     -2360.332
    ],
    "rotation": [
@@ -22518,7 +22518,7 @@
    "entity_type": 0,
    "position": [
     3738.19,
-    -929.3,
+    -928.653,
     -569.68
    ],
    "rotation": [
@@ -22543,7 +22543,7 @@
    "entity_type": 0,
    "position": [
     3938.085,
-    -776.211,
+    -776.25,
     -2335.851
    ],
    "rotation": [
@@ -22868,7 +22868,7 @@
    "entity_type": 0,
    "position": [
     4114.07,
-    -688.171,
+    -688.234,
     -5253.89
    ],
    "rotation": [
@@ -22893,7 +22893,7 @@
    "entity_type": 0,
    "position": [
     4108.858,
-    -688.171,
+    -687.26,
     -5251.864
    ],
    "rotation": [
@@ -22918,7 +22918,7 @@
    "entity_type": 0,
    "position": [
     4111.332,
-    -688.171,
+    -688.847,
     -5256.879
    ],
    "rotation": [
@@ -23068,7 +23068,7 @@
    "entity_type": 10,
    "position": [
     -7706.549,
-    -939.608,
+    -940.398,
     -655.995
    ],
    "rotation": [
@@ -23093,7 +23093,7 @@
    "entity_type": 0,
    "position": [
     -8233.64,
-    -996.671,
+    -998.065,
     -242.023
    ],
    "rotation": [
@@ -23118,7 +23118,7 @@
    "entity_type": 0,
    "position": [
     -8238.852,
-    -996.671,
+    -995.858,
     -239.997
    ],
    "rotation": [
@@ -23143,7 +23143,7 @@
    "entity_type": 0,
    "position": [
     -8236.377,
-    -996.671,
+    -995.619,
     -245.012
    ],
    "rotation": [
@@ -23168,7 +23168,7 @@
    "entity_type": 0,
    "position": [
     -451.462,
-    -950.668,
+    -950.577,
     -2364.844
    ],
    "rotation": [
@@ -23193,7 +23193,7 @@
    "entity_type": 0,
    "position": [
     -427.462,
-    -950.668,
+    -951.005,
     -2364.844
    ],
    "rotation": [
@@ -23218,7 +23218,7 @@
    "entity_type": 0,
    "position": [
     -484.389,
-    -960.937,
+    -962.929,
     -2501.623
    ],
    "rotation": [
@@ -23243,7 +23243,7 @@
    "entity_type": 0,
    "position": [
     -460.389,
-    -960.937,
+    -958.626,
     -2501.623
    ],
    "rotation": [
@@ -23643,7 +23643,7 @@
    "entity_type": 0,
    "position": [
     -758.414,
-    -904.556,
+    -905.061,
     -2282.9
    ],
    "rotation": [
@@ -23668,7 +23668,7 @@
    "entity_type": 0,
    "position": [
     -763.626,
-    -904.556,
+    -904.297,
     -2280.873
    ],
    "rotation": [
@@ -23693,7 +23693,7 @@
    "entity_type": 0,
    "position": [
     -761.152,
-    -904.556,
+    -904.895,
     -2285.888
    ],
    "rotation": [
@@ -24568,7 +24568,7 @@
    "entity_type": 0,
    "position": [
     -3820.92,
-    -980.217,
+    -980.25,
     -6055.97
    ],
    "rotation": [
@@ -24593,7 +24593,7 @@
    "entity_type": 0,
    "position": [
     -3826.132,
-    -980.217,
+    -980.25,
     -6053.944
    ],
    "rotation": [
@@ -24618,7 +24618,7 @@
    "entity_type": 0,
    "position": [
     -3823.658,
-    -980.217,
+    -980.19,
     -6058.959
    ],
    "rotation": [
