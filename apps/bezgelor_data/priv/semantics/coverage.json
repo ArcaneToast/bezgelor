@@ -5571,14 +5571,14 @@
     },
     "14": {
       "errors": [],
-      "handled": 405,
+      "handled": 407,
       "routes": {
-        "event": 400,
+        "event": 402,
         "spell_effect": 1,
         "undriven": 4
       },
       "rows": 426,
-      "unhandled_count": 21,
+      "unhandled_count": 19,
       "unhandled_sample": [
         1915,
         2889,
@@ -5590,10 +5590,8 @@
         6095,
         6298,
         6428,
-        6540,
         7032,
         8559,
-        11527,
         12698,
         13987,
         15894,
@@ -5761,7 +5759,8 @@
       "errors": [],
       "handled": 89,
       "routes": {
-        "event": 81,
+        "event": 80,
+        "quest_ability": 1,
         "spell_effect": 8
       },
       "rows": 96,
@@ -6162,9 +6161,9 @@
       "routes": {
         "equip": 12,
         "escort": 9,
-        "event": 547,
+        "event": 540,
         "follows_previous": 2,
-        "location": 323,
+        "location": 330,
         "redeem": 1,
         "reputation": 3,
         "ride": 9,
