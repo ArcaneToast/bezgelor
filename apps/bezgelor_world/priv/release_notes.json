@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Sprinting after a gear change",
+    "fixed": [
+      {
+        "text": "Changing gear or gaining a level no longer slows you to running speed while you sprint, or slows your mount. Before, the sprint only came back after you switched the movement mode or mounted again.",
+        "credit": "Reported by players"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",
