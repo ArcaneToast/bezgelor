@@ -136,6 +136,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
          index when is_integer(index) <- Enum.find_index(info.objectives, &(&1.id == c.objective)) do
       objective = Enum.at(info.objectives, index)
       id = 70_000 + System.unique_integer([:positive])
+
       # The character is of the quest's faction: a Dominion quest (questPlayerFactionEnum 1) is played by a
       # Dominion character (faction 166); the Exile default (167) is hostile to the Dominion guards of the Annex.
       Process.put(:drill_faction, quest_faction(info))
@@ -297,6 +298,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   # not keep from this player), registered for the connection as it would be.
   defp enter_at(zone, id, position) do
     conn = connection()
+
     guid =
       enter(zone, conn,
         id: id,
@@ -581,7 +583,6 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     spots = spots ++ designed_spawns(creature_id, worlds)
     Enum.sort_by(spots, fn {w, p} -> nearest(ps, w, p) end)
   end
-
 
   defp designed_spawns(creature_id, worlds) do
     for s <- designed_rows(), s["creature_id"] == creature_id, s["world_id"] in worlds do
