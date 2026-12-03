@@ -152,6 +152,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           player.alive?,
           # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
           not Map.get(player, :stealthed?, false),
+          # Still behind its loading screen (Zone.Arrival).
+          not Map.get(player, :arriving?, false),
           d = distance(position, player.position),
           d <= aggro_range + player.hit_radius + 2.0,
           # Its client must be shown the creature (BezgelorWorld.Sight).
