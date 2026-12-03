@@ -309,8 +309,17 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
                slot
              ) == nil
 
+      # The client keeps ability items apart from its other items: ServerItemDelete would leave
+      # the item in its Ability slot and the client would go on casting from that slot, which
+      # the server now ignores (the ability looked unusable until a relog). ServerAbilityRemove
+      # empties the slot.
       removed = sent()
-      assert :server_item_delete in opcodes(removed)
+      refute :server_item_delete in opcodes(removed)
+      assert [data] = for({:server_ability_remove, data} <- removed, do: data)
+      assert ability_remove_fields(data) == {4, slot}
+      # ServerAbilityBook only adds entries: the ability is unlearned in every set (index 4), or
+      # the builder would go on offering it and a set saved with it would be refused.
+      assert {@tremor_base, 0, 4, false} in for({:server_spell_update, d} <- removed, do: spell_update_fields(d))
       assert :server_ability_book in opcodes(removed)
       assert :server_action_set in opcodes(removed)
 
@@ -511,5 +520,23 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
     {Bitwise.band(b0, 7),
      Bitwise.bsr(b0, 3) + Bitwise.bsl(b1, 5) + Bitwise.bsl(b2, 13) + Bitwise.bsl(b3, 21) +
        Bitwise.bsl(Bitwise.band(b4, 7), 29)}
+  end
+
+  # ServerSpellUpdate: base 18 bits, tier 4, set index 3, activated 1 (LSB first).
+  defp spell_update_fields(data) do
+    reader = BezgelorProtocol.PacketReader.new(data)
+    {:ok, base, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 18)
+    {:ok, tier, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 4)
+    {:ok, spec, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 3)
+    {:ok, activated, _reader} = BezgelorProtocol.PacketReader.read_bits(reader, 1)
+    {base, tier, spec, activated == 1}
+  end
+
+  # ServerAbilityRemove: Location 9 bits, then BagIndex 32 bits (LSB first).
+  defp ability_remove_fields(data) do
+    reader = BezgelorProtocol.PacketReader.new(data)
+    {:ok, location, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 9)
+    {:ok, index, _reader} = BezgelorProtocol.PacketReader.read_bits(reader, 32)
+    {location, index}
   end
 end
