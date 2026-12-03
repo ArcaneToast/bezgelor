@@ -3862,6 +3862,17 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   at all, so an entrance would land players in an empty ship with no way out. Provenance derived (markers, units and
   pairings are the client's and the capture's; no table names the trip). Where: `objective_teleports.json`
   (hand-written entries), `ObjectiveTeleports.exit_unit/2`, `Zone.QuestDoorsTest`. Status: designed.
+- **Objective teleports: the Abandoned Protostar Tunnel into Prosperity Caverns** (2026-12-03). The same shape as
+  the doors above, for "Undermining Operation" 8785 in Ellevar (a player report after 1.1.1: the tunnel did
+  nothing). The tunnel (Creature2 47912, "Explorer Door (Alternate)", Activate only) lands on the client's exit
+  marker of WorldZone 2519 (WorldLocation2 37695), where the caverns' "Tunnel" (45987) and the quest's giver and
+  receiver (45745) stand; the way back, 45987, lands on 47590, the quest's marker 0.7 m from the tunnel and the
+  entry its directions give for anywhere outside the caverns. No PathExplorerDoorEntrance row names the alternate
+  door, so the `explorer_door` rule does not reach it. 45987 has no activate spell but an activation prompt, so the
+  client presses it with ClientActivateUnit; exit units now move the player on that press too, for a unit with no
+  activate spell only (a unit with one moves the player on its cast, never twice). No quest gate. Provenance
+  derived. Where: `objective_teleports.json` (hand-written entries), `Zone.Instance` (`plain_exit_unit/3`),
+  `Zone.ProsperityCavernsTunnelTest`. Status: designed.
 - **Objective teleports: the Ikthian Expressway's teleporter home** (2026-12-02). "Use the Teleporter to return to
   Nightwatch Enclave" (8003 / 14597) and "... to Mimicry Junction" (8080 / 14599), both credited by walking into
   the teleporter's area (EnterArea 4798 at WorldLocation2 32270; the teleporter, Creature2 40279, has no activate
