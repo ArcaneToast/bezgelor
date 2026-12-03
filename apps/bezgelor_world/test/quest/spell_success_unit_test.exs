@@ -47,8 +47,8 @@ defmodule BezgelorWorld.Quest.SpellSuccessUnitTest do
   end
 
   test "a grenade on the same bush counts once; another bush counts again" do
-    bush_a = {:unit, 101}
-    bush_b = {:unit, 102}
+    bush_a = {{@bush, :first}, 300_000}
+    bush_b = {{@bush, :second}, 300_000}
 
     {info, out} = PlayerQuests.spell_succeeded(info(), @grenade, [{@bush, bush_a, nil}])
     assert out != []
@@ -63,15 +63,18 @@ defmodule BezgelorWorld.Quest.SpellSuccessUnitTest do
   end
 
   test "a searched bush is spent for the player, so the zone takes it out of their view" do
-    bush = {:unit, 101}
+    bush = {{@bush, :first}, 300_000}
     refute PlayerQuests.unit_spent?(info(), @bush, bush)
 
     {info, _} = PlayerQuests.spell_succeeded(info(), @grenade, [{@bush, bush, nil}])
     assert PlayerQuests.unit_spent?(info, @bush, bush)
-    refute PlayerQuests.unit_spent?(info, @bush, {:unit, 102})
+    refute PlayerQuests.unit_spent?(info, @bush, {{@bush, :second}, 300_000})
   end
 
   test "a creature outside the TargetGroup credits nothing" do
-    assert {_, []} = PlayerQuests.spell_succeeded(info(), @grenade, [{30_600, {:unit, 7}, nil}])
+    assert {_, []} =
+             PlayerQuests.spell_succeeded(info(), @grenade, [
+               {30_600, {{30_600, :ambusher}, 300_000}, nil}
+             ])
   end
 end
