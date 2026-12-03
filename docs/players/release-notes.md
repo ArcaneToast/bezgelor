@@ -43,6 +43,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Challenges such as Arachnicide and Egg Smasher on Crimson Isle and Pilfering Pearls in Levian Bay now start by themselves when you walk into their area, unless they are on cooldown. (Reported by players)
 - Firestorm Fighter and other challenges that ask you to defeat a faction's forces now count your kills. (Reported by players)
 - Provisionary mount licences keep working for their full time after you log out or change zones. (Reported by players)
+- Learning Your Trades, the tradeskill introduction in Deradune, Ellevar, Celestion and Algoroc, is offered again to characters of level 10 and above who have not yet learned a tradeskill. (Reported by players)
 - Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight. (Reported by players)
 - The Amenities of Lightreach: the mailbox, taxi kiosk and Transmat Terminal steps now count, and two creatures that did not belong there are gone. (Reported by players)
 - Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault. (Reported by players)
