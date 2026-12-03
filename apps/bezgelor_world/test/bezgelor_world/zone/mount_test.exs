@@ -281,6 +281,30 @@ defmodule BezgelorWorld.Zone.MountTest do
     assert %{} = mount_of(zone, @rider)
   end
 
+  test "an equipment change while riding keeps the mount speed", %{zone: zone} do
+    enter(zone, connection(:rider), @rider, 81)
+    mount_up(zone)
+
+    Instance.refresh_equipment(zone, @rider)
+
+    {:server_entity_properties_update, <<_unit::32, _count, entries::binary>>} =
+      collect_until(
+        :rider,
+        &match?(
+          {:server_entity_properties_update, <<_::32, count, _::binary>>} when count > 1,
+          &1
+        )
+      )
+      |> List.last()
+
+    values =
+      for <<property, _base::little-float-32, value::little-float-32 <- entries>>,
+        into: %{},
+        do: {property, value}
+
+    assert values[191] == 1.5
+  end
+
   test "riding moves the mount and the pilot; disembarking removes it", %{zone: zone} do
     rider = connection(:rider)
     watcher = connection(:watcher)

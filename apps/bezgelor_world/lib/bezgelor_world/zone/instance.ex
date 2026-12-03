@@ -3789,7 +3789,7 @@ defmodule BezgelorWorld.Zone.Instance do
       health = if entity.health == 0, do: 0, else: min(entity.health || max_health, max_health)
       entity = %{entity | max_health: max_health, health: health}
 
-      send_player_stats(entity, character, properties, connection)
+      send_player_stats(entity, character, shown_properties(entity, info), connection)
 
       send_packet_to_players(
         state,
@@ -3806,6 +3806,12 @@ defmodule BezgelorWorld.Zone.Instance do
       _ -> state
     end
   end
+
+  # The properties the client is shown: the player's own with its auras' modifiers (a
+  # sprint's MoveSpeedMultiplier, the riding spells' MountSpeedMultiplier), as
+  # `send_modified_property/3` sends each one. A full update without them would put the
+  # client back at its base speed while the auras last.
+  defp shown_properties(entity, info), do: player_unit(entity, info).properties
 
   defp send_player_stats(entity, character, properties, connection, entering? \\ false) do
     base = PlayerProperties.base(Map.get(character, :class), entity.level || 1)
@@ -5630,7 +5636,12 @@ defmodule BezgelorWorld.Zone.Instance do
           player_info: Map.put(state.player_info, guid, %{info | properties: properties})
       }
 
-      send_player_stats(entity, character, properties, connection)
+      send_player_stats(
+        entity,
+        character,
+        shown_properties(entity, %{info | properties: properties}),
+        connection
+      )
 
       send_packet_to_players(
         state,
