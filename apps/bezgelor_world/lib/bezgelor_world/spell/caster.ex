@@ -3007,7 +3007,6 @@ defmodule BezgelorWorld.Spell.Caster do
       type in support_effects and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
-
         timing =
           go_timing(
             HitTiming.timing(effect, spell4, caster_unit) || move_delay(effect, spell4),
