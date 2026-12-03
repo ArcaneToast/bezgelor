@@ -21,8 +21,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
   use ExUnit.Case, async: true
 
   alias BezgelorData.Store
-  alias BezgelorWorld.{ObjectiveTeleports, Teleporters}
-  alias BezgelorWorld.Quest.Info
+  alias BezgelorWorld.{Instances, ObjectiveTeleports, Teleporters}
+  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Zone.VisibilityGates
 
   @max_level 50
   @near 30.0
@@ -93,10 +94,14 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
     end)
   end
 
+  # An instance portal moves a player only where the server knows where it leads (`Instances.portal/1`):
+  # any other portal row answers "instance not found" (the Truthbound Exo-Lab's 59861, the spaceport's
+  # transport terminals).
   defp moves?(creature_id) do
     case Store.get_creature_full(creature_id) do
       {:ok, c} ->
-        (Map.get(c, :instancePortalId) || 0) > 0 or
+        ((Map.get(c, :instancePortalId) || 0) > 0 and
+           match?({:ok, _}, Instances.portal(creature_id))) or
           Enum.any?(0..3, fn i ->
             spell = Map.get(c, String.to_atom("spell4IdActivate0#{i}")) || 0
 
@@ -167,6 +172,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
         not moves?(c) ->
           "Creature2 #{c} does not move the player"
 
+        not shown_at?(c, step) ->
+          "Creature2 #{c} is not shown to a player on this step (visibility prerequisite #{VisibilityGates.gate(c)})"
+
         not near?(spawns_of(c, worlds), places) ->
           "no spawn of Creature2 #{c} within #{@near} of the step"
 
@@ -174,6 +182,27 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
           nil
       end
     end)
+  end
+
+  # Does a player on the step (its quest accepted, the objectives before it done, no other quest) see the
+  # unit? A visibility gate the server applies (`Zone.VisibilityGates`) decides; Alpha Sanctum's portals
+  # (71609, 71610) show only on "Alpha Sanctum Expedition", not on the Drusera quests by whose marker they stand.
+  defp shown_at?(creature_id, step) do
+    case VisibilityGates.gate(creature_id) do
+      nil ->
+        true
+
+      gate ->
+        {:ok, info} = Info.get(step.quest)
+        index = Enum.find_index(info.objectives, &(&1.id == step.objective)) || 0
+
+        progress =
+          for {o, i} <- Enum.with_index(info.objectives),
+              do: if(i < index, do: max(Info.max_progress(o), 1), else: 0)
+
+        log = QuestLog.new([%{id: step.quest, state: 1, flags: 2, objectives: progress}])
+        VisibilityGates.shown?(gate, log)
+    end
   end
 
   defp refute_claim(%{"by" => "own_unit", "creatures" => [c]}, step) do
@@ -196,6 +225,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
 
       spawns_of(c, worlds) == [] ->
         "Creature2 #{c} does not stand in the step's world"
+
+      not shown_at?(c, step) ->
+        "Creature2 #{c} is not shown to a player on this step (visibility prerequisite #{VisibilityGates.gate(c)})"
 
       true ->
         nil
