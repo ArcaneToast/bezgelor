@@ -18,6 +18,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Northern Wilds: the Granok mercenaries now land in drop pods at the Landing Site and run to the camp, as they did in the original game. (Community contribution)
 - The combat log now shows crowd control: when a stun or knockdown lands, when it ends, and when interrupt armor, stacking or too many recent Taunts or Pacifies stop it. (Community contribution)
 - /c why on a character or object the game offers you no use of now says so and gives the reason.
+- /c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step.
 
 ### 🔧 Fixes
 
@@ -25,6 +26,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Daily Rewards: the Claim button now works; every day you have logged in so far can be claimed, and the rewards go to your Account Inventory. (Reported by players)
 - Levian Bay: the Navigation Controls aboard the transport ship now take you to Ellevar. (Reported by players)
 - Levian Bay: Automated Repairs is offered again when you arrive in Security Hub Sigma. If you finished Seizing Control without it, take the teleporter into Security Hub Sigma again. (Reported by players)
+- A Daring Escape: the gate to the Exile ship now opens once the Warbot is destroyed, so you can reach the Navigation Controls and leave Levian Bay. (Reported by players)
 - Lost in the Fog: the Eldan Teleporter in the Elder Vault now takes you to the cave that leads up to the surface, instead of back to Star-Comm Station. (Reported by players)
 - Making Contact: the pad at Camp Viridian now takes you into the Augmentation Chamber and back. (Reported by players)
 - Making Contact: the N22 Extractors now attack in the Augmentation Chamber once you have met the Augmentation Avatar, so you can finish the step and go on with the story. (Reported by players)
@@ -87,10 +89,13 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Revealing the Source and other quest steps that move you when you walk into an area now move you also when you arrive in that area by teleport.
 - Quest steps up to level 15 that ask you to listen to someone or look at something, such as Listen to Elderoot and Investigate the Ancient Tower, now count when you come up to them or reach the marked place. (Reported by players)
 - Quests that a call on your communicator offers, such as Yeti Extermination, The Watcher's Way, Protostar SOS and Research, Interrupted, are offered again: the call comes when you are in the quest's zone.
+- Communicator calls now ring one at a time when you enter a zone, so you hear each of them instead of only the last, and quests their givers offer in person no longer also arrive as a call.
 - A Narrow Escape: using the Ikthian Transport Controls now counts your escape from the Diluvian Depths, so you can go on to Illium.
 - Capture the Mercenary: the hidden step now completes when you win the fight, so the quest can be handed in and the next one taken. (Reported by players)
 - Touring Woodhaven and Bloodfire Village Amenities: the Transmat Terminal step now counts when you were bound there already. If you hold the quest with that step undone, it counts at your next login. (Reported by players)
 - They Came from Fragment Zero: the Cargo Crates can be collected, so the expedition's optional objective counts toward silver and gold. (Reported by players)
+- They Came from Fragment Zero: a Cargo Crate counts once and then disappears, instead of staying and counting again. Other objects used for a public event or a challenge, such as the Seaspine Mollusks of Pilfering Pearls, do the same.
+- They Came from Fragment Zero: the friendly Skeech now walks ahead of the group to the ambush, so following it there counts toward the step. Before, it stayed where it spawned. (Reported by players)
 - Arriving in an expedition now counts for the quest that sends you there, such as Expedition: Lost in the Ring for Fragment Zero. (Reported by players)
 - Characters no longer come out of character creation with a missing face, skin or ears when an appearance option their race cannot wear was chosen. Characters made before are repaired at character select. (Reported by players)
 - Bankers, auctioneers and commodity brokers now open the bank, auction house and commodities exchange instead of an empty vendor window. (Reported by players)
@@ -101,6 +106,8 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Rapid Transport now charges the fare the taxi map shows. (Reported by players)
 - Rowsdower at Stake: Exiles can round up the rowsdowers with the quest ability. (Reported by players)
 - The Field Kit's News tab loads again. When the news is long, the oldest release notes are left out and the tab says how many more are on the website.
+- The game no longer crashes when you arrive by teleport or portal in a zone where your path has progress.
+- Grave Robbery: entering Darkloam Hole now counts when you are in the cave. A recall or other teleport into a zone now puts you in that zone for its quests and calls, such as Helping Hamhorn in Celestion.
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
