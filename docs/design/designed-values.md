@@ -3967,8 +3967,18 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   entries. A step is covered by an Eldan teleporter whose pad is within 30 units of the step's places (map markers
   and direction markers, not the direction's "anywhere else" entry), by a moving unit (a Teleport-type activate
   spell or an instance portal; for an EnterZone step a portal counts only into the zone's world) within 30 units,
-  by its own unit, or by a hand entry. Uncovered steps get a generated entry (levels 1-15 at first; every level
-  since 2026-12-02):
+  by its own unit, or by a hand entry. Since 2026-12-02 a moving unit must also move the player on that step: an
+  instance portal counts only when the server knows where it leads (an exit, or a portal an instance's data lists;
+  `Instances.portal/1`), and a unit counts only when a player on the step's quest, and no other, is shown it (a
+  visibility prerequisite of QuestState conditions, as `Zone.VisibilityGates` applies it). Alpha Sanctum's Mysterious
+  Portals (71609, 71610, shown only on "Alpha Sanctum Expedition" and leading nowhere the server knows) stood as the
+  mover of the ten Drusera steps (quests 8869-8873, 9084-9090), the Truthbound Exo-Lab's portal 59861 (no
+  destination) of "The Ascendant Champion" 8051, and the spaceport transport terminals (no destinations) of "Just
+  the Beginning" 21196 and 21198; those thirteen steps are gaps now, and each gap's `unknown` names what stands there
+  and why it moves nobody, including a portal the client shows on the quest that has no spawn (the Drusera
+  instances' Mysterious Portals 50377/50402, 50431/50439, 50853/50854, 56258/56259, 56260/56261). Status: derived
+  (from the client's prerequisites and the server's portal data). Uncovered steps get a generated entry (levels
+  1-15 at first; every level since 2026-12-02):
   * "Revealing the Source" 6960 / 13949 ("Use the teleporter to return to Darkwhisper Enclave") to WorldLocation2
     26686, the map marker of the next objective, "Return to Darkwhisper Enclave" (rule `next_enter_zone`). Status:
     derived.
@@ -3982,7 +3992,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   Hop" 9527 (Grimvault, its conLevel 1 a placeholder). Since 2026-12-02 the reading and the coverage test span
   every level, and `next_enter_zone` needs the next objective's marker in another world or more than 20 units from
   the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are gaps
-  (`to: null`), among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
+  (`to: null`), each a failure of the coverage test until something moves the player, among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
   the player already stands, in a zone that does not credit the EnterZone step. Where: `objective_teleports.json`,
   `objective_teleports_coverage_test.exs`. Status: as above.
 - **Objective teleports: five more doors, in and out** (2026-12-02). Doors into interiors whose activate spells are
@@ -4012,10 +4022,11 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   next step that is an EnterArea rather than an EnterZone. Provenance derived. Where: `objective_teleports.json`
   (hand-written entries). Status: designed.
 - **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
-  now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
-  `objective_teleports_coverage_test.exs`), and a way in without a way back is not written. Closed on 2026-12-02:
-  Psychic Rescue in Progress (9063, 9122), "Solid Gold Gangster" 8173 and "The Sunken Temple" 6794 (below). The 14
-  still open, and what would close each (units to capture in a client):
+  now; it is not listed as known, and the test prints each gap with the `unknown` reason the file gives. A way in
+  without a way back is not written. Closed on 2026-12-02: Psychic Rescue in Progress (9063, 9122), "Solid Gold
+  Gangster" 8173, "The Sunken Temple" 6794 (below) and The Megadroids (7768 / 14382, an Eldan pad pair into Primal
+  Kinesis Lab 9's entry hall). Besides the thirteen steps whose claimed mover moves nobody (above: the Drusera steps,
+  8051, 21196 and 21198), the 13 still open, and what would close each (units to capture in a client):
   * no captured units in the step's world, so neither a unit to key a move on nor a way back: Deadman's Landing
     (6273 / 9621, 6483 / 10025; Halon Ring 1068: the High Stakes teleporter at WorldLocation2 21262 and where it
     lands); On Shaky Ground (6943 / 12646; world 1629: the Teleport Pad Console 33652, and whether the step moves the
@@ -4028,9 +4039,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
     62121, the arrival and the way back);
   * a captured world but no unit and no landing: Occasionally, Power Uncorrupts (9068 / 16347: the Harmonious Portal
     59643, where it lands on the Keeper's Sanctuary 76 m up, and the "way down" of the next step); Scorched Wings
-    (9229 / 18150: the Nursery Tower teleporter, its landing in Scorchwing's Landing 77 m up, and the way back);
-  * on another branch: The Megadroids (7768 / 14382), an Eldan pad pair into Primal Kinesis Lab 9's entry hall;
-    regenerating this table after it merges covers the step.
+    (9229 / 18150: the Nursery Tower teleporter, its landing in Scorchwing's Landing 77 m up, and the way back).
   Status: open.
 - **Objective teleports: one exit unit, an entry per quest; Psychic Rescue in Progress** (2026-12-02). An exit unit
   has one entry per quest now (`ObjectiveTeleports` keys them by unit and quest): the entry of a quest in the
