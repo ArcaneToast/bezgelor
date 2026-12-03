@@ -135,6 +135,19 @@ defmodule BezgelorWorld.Zone.Instance do
   # Creature AI tick: combat every tick; idle movement (patrols, wandering)
   # every @idle_ticks ticks, the 1 s of the old shared tick.
   @creature_tick_ms 250
+
+  # The client says once that an ability key went down (ClientCastSpellContinuous with
+  # ButtonPressed) and once that it came up; it does not resend a held key. So the zone
+  # presses a held key again itself (`hold_cast/3`): first after `@held_first_ms` (longer
+  # than a tap, so a tap casts once), then every `@held_repeat_ms`, until the release of
+  # that key. With several keys down the last one pressed repeats; when it comes up, the
+  # one before it goes on. Designed values.
+  @held_first_ms 250
+  @held_repeat_ms 100
+
+  # The mount key's press that comes this soon after the player left the mount
+  # (ClientVehicleDisembark) is the same toggle, not a new summon. Designed value.
+  @mount_key_toggle_ms 1_000
   @idle_ticks 4
 
   # ResurrectionType
@@ -368,6 +381,17 @@ defmodule BezgelorWorld.Zone.Instance do
           :ok
   def release_spell({zone_id, instance_id}, guid, spell4_base_id) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:release_spell, guid, spell4_base_id})
+  end
+
+  @doc """
+  The player turned off a casting option the held keys need (ClientOptions type 0: flag
+  0x8, spell.useButtonDownForAbilities, whose setter 0x1403f7580 clears the client's held
+  keys without releases; or 0x2, spell.holdToContinueCasting, without which no release is
+  sent), so every held key of the player is let go here.
+  """
+  @spec end_held_casts({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
+  def end_held_casts({zone_id, instance_id}, guid) do
+    GenServer.cast(via_tuple(zone_id, instance_id), {:end_held_casts, guid})
   end
 
   @doc "Change a player's class resource by `delta` (GM `/c character resource`)."
@@ -1434,17 +1458,56 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  # A ClientCastSpell with ButtonPressed false: a press made while no action bar button
+  # is down (the client's cast function 0x14039a040 sets the bit when the cvar
+  # spell.useButtonDownForAbilities is off or a bar button is held, +0x6364). The
+  # client's mount key sends its cast this way (seen 2026-12-02: Ability slot 256, a new
+  # ClientSpellCastUniqueId, the bit clear, once per press). It is cast, except:
+  #
+  #   * a charging ChargeRelease spell of that Spell4Base takes it as its release (as
+  #     before; the client sends no ClientCastSpell to release, so this is a guard);
+  #   * the mount key's press while mounted, or within `@mount_key_toggle_ms` of the
+  #     player leaving the mount (ClientVehicleDisembark), only dismounts. The key is
+  #     a toggle; whether the client also sends the disembark is not known, so either
+  #     order of the two packets leaves the player on foot instead of mounting again.
+  #
+  # `released` comes only from ClientCastSpell, never with a held key's `hold`.
   @impl true
+  def handle_cast({:cast_spell, guid, %{released: true} = request}, state) do
+    base = request.spell4_base_id
+    {mount_slot?, request} = Map.pop(request, :mount_slot, false)
+
+    case state.player_info[guid] do
+      %{caster: %Caster{} = caster} = info ->
+        cond do
+          Caster.charging?(caster, base) ->
+            handle_cast({:release_spell, guid, base}, state)
+
+          mount_slot? and mount_key_dismounts?(info) ->
+            {:noreply, dismount_player(state, guid)}
+
+          true ->
+            handle_cast({:cast_spell, guid, Map.delete(request, :released)}, state)
+        end
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
+    {hold?, request} = Map.pop(request, :hold, false)
     # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
     state =
       if Map.get(request, :user_initiated, true), do: dismount_player(state, guid), else: state
 
-    {:noreply,
-     update_caster(state, guid, fn caster, unit, info ->
-       traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
-     end)}
+    state =
+      update_caster(state, guid, fn caster, unit, info ->
+        traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+      end)
+
+    {:noreply, if(hold?, do: hold_cast(state, guid, request), else: state)}
   end
 
   @impl true
@@ -1517,6 +1580,17 @@ defmodule BezgelorWorld.Zone.Instance do
     # The vehicle's exit (ClientVehicleDisembark) leaves a world vehicle as well as a mount.
     state =
       if get_in(state.player_info, [guid, :vehicle]), do: leave_vehicle(state, guid), else: state
+
+    # When the player left a mount: the mount key's press that may follow is no summon
+    # (`mount_key_dismounts?/1`).
+    state =
+      case state.player_info[guid] do
+        %{mount: %{}} = info ->
+          put_in(state.player_info[guid], Map.put(info, :left_mount_at, now()))
+
+        _ ->
+          state
+      end
 
     {:noreply, dismount_player(state, guid)}
   end
@@ -1597,10 +1671,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:release_spell, guid, base_id}, state) do
     now = System.monotonic_time(:millisecond)
+    state = release_held_cast(state, guid, base_id)
 
     {:noreply,
      update_caster(state, guid, fn caster, unit -> Caster.release(caster, base_id, unit, now) end)}
   end
+
+  def handle_cast({:end_held_casts, guid}, state), do: {:noreply, let_go_held_keys(state, guid)}
 
   @impl true
   def handle_cast({:stop_cast, guid, cast_id}, state) do
@@ -2652,6 +2729,47 @@ defmodule BezgelorWorld.Zone.Instance do
      end)}
   end
 
+  # A held ability key (`hold_cast/3`): press the last key held again, and again after
+  # `@held_repeat_ms`. The repeats go the way of any press (ignored while the spell is
+  # still cast, queued behind the global cooldown, the next tap of a RapidTap spell), but
+  # a refused one is not reported to the client: the first press was. A repeat waits
+  # while another of the player's casts is under way or a press of the player's own is
+  # queued (`Caster.held_repeat_waits?/3`), so a click or a second key is not undone by
+  # it. Riding (a mount, a taxi, a vehicle seat) or dying ends the hold: a repeat would
+  # cast from the saddle, or right after resurrection.
+  @impl true
+  def handle_info({:held_cast, guid, token}, state) do
+    case state.player_info do
+      %{^guid => %{held_cast: %{token: ^token, keys: [request | _]}} = info} ->
+        if riding_or_dead?(info) do
+          {:noreply, let_go_held_keys(state, guid)}
+        else
+          now = System.monotonic_time(:millisecond)
+          # The press named the target of its moment; a repeat aims at the player's target of
+          # its own (ClientEntitySelect), or the press's when none is selected.
+          request =
+            request
+            |> Map.put(:held_resend, true)
+            |> Map.put(:target_id, Map.get(info, :target) || request.target_id)
+
+          state =
+            if Caster.held_repeat_waits?(info.caster, request.spell4_base_id, now),
+              do: state,
+              else:
+                update_caster(state, guid, fn caster, unit, info ->
+                  {caster, actions} = traced_cast(caster, SpecHooks.with_tier(request, info), unit, now)
+                  {caster, Enum.reject(actions, &match?({:to_caster, :server_spell_cast_result, _}, &1))}
+                end)
+
+          Process.send_after(self(), {:held_cast, guid, token}, @held_repeat_ms)
+          {:noreply, state}
+        end
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   # A threshold spell's window may have expired.
   @impl true
   def handle_info({:spell_threshold, guid, spell4_id}, state) do
@@ -3085,6 +3203,61 @@ defmodule BezgelorWorld.Zone.Instance do
 
       :error
   end
+
+  # A held key goes down: it is the one repeated from now (its first repeat after
+  # `@held_first_ms`), ahead of the keys already held, whose repeats still queued behind
+  # the global cooldown are dropped. A new token stops the old timer.
+  defp hold_cast(state, guid, request) do
+    case Map.get(state.player_info, guid) do
+      %{caster: caster} = info ->
+        token = make_ref()
+        base_id = request.spell4_base_id
+        held = for %{spell4_base_id: id} = r <- held_keys(info), id != base_id, do: r
+        caster = Enum.reduce(held, caster, &Caster.drop_held_resends(&2, &1.spell4_base_id))
+        Process.send_after(self(), {:held_cast, guid, token}, @held_first_ms)
+        put_held(state, guid, Map.put(info, :caster, caster), [request | held], token)
+
+      _ ->
+        state
+    end
+  end
+
+  # The key of `base_id` came up: it is not repeated any more, and a repeat of it still
+  # waiting for the global cooldown is not cast. A key held before it goes on.
+  defp release_held_cast(state, guid, base_id) do
+    case Map.get(state.player_info, guid) do
+      %{held_cast: %{token: token, keys: keys}, caster: caster} = info ->
+        info = Map.put(info, :caster, Caster.drop_held_resends(caster, base_id))
+        put_held(state, guid, info, Enum.reject(keys, &(&1.spell4_base_id == base_id)), token)
+
+      _ ->
+        state
+    end
+  end
+
+  # Every held key of the player is let go (`end_held_casts/2`, riding, death).
+  defp let_go_held_keys(state, guid) do
+    case Map.get(state.player_info, guid) do
+      %{held_cast: %{keys: keys}, caster: caster} = info ->
+        caster = Enum.reduce(keys, caster, &Caster.drop_held_resends(&2, &1.spell4_base_id))
+        put_held(state, guid, Map.put(info, :caster, caster), [], nil)
+
+      _ ->
+        state
+    end
+  end
+
+  defp held_keys(%{held_cast: %{keys: keys}}), do: keys
+  defp held_keys(_info), do: []
+
+  defp put_held(state, guid, info, [], _token),
+    do: %{state | player_info: Map.put(state.player_info, guid, Map.delete(info, :held_cast))}
+
+  defp put_held(state, guid, info, keys, token),
+    do: %{state | player_info: Map.put(state.player_info, guid, Map.put(info, :held_cast, %{token: token, keys: keys}))}
+
+  defp riding_or_dead?(info),
+    do: Map.get(info, :mount) != nil or Map.get(info, :taxi) != nil or Map.get(info, :vehicle) != nil or Map.get(info, :ghost) != nil
 
   # Run a Caster function for a player (given its caster, and optionally its
   # spell unit and player info) and perform the resulting actions.
@@ -6516,6 +6689,15 @@ defmodule BezgelorWorld.Zone.Instance do
       _ -> state
     end
   end
+
+  # The mount key toggles: its press while mounted, or just after the player left the
+  # mount (ClientVehicleDisembark, `left_mount_at`), dismounts and summons nothing.
+  defp mount_key_dismounts?(%{mount: %{}}), do: true
+
+  defp mount_key_dismounts?(%{left_mount_at: at}) when is_integer(at),
+    do: now() - at < @mount_key_toggle_ms
+
+  defp mount_key_dismounts?(_info), do: false
 
   # NexusForever Player.Dismount: the pilot leaves, the mount goes, control
   # returns to the player, who stands where the mount was.
