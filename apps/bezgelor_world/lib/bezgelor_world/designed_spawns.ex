@@ -108,14 +108,6 @@ defmodule BezgelorWorld.DesignedSpawns do
   world data lacks (bez-in1x). A move marked `"retire": true` takes the captured unit out of the
   world instead (a duplicate the capture holds twice, Camp Icefury's second ship controls).
   Missing file: no moves.
-
-  A moved unit keeps the height the move gives it (`keep_height`: ServerEntityCreate's explicit
-  state). With the usual StateDefault the client derives the Walk bit 0x100 and draws the unit up
-  to 2 m lower, towards the terrain (movement tick 0x1405b5070); the terrain has no docks or
-  buildings. The Megatech Station dock stands 14.3 m above the terrain, so the lowered Ship
-  Controls were drawn 2 m down, inside the dock, and no player ever used them (production
-  reports 473, 486, 488 and 521, on 1.1.0 and 1.1.1). A move onto the terrain (Camp Icefury) is
-  drawn where it was either way.
   """
   @spec apply_moves([map()], non_neg_integer(), %{non_neg_integer() => [map()]}) :: [map()]
   def apply_moves(defs, world_id, all \\ moves()) do
@@ -134,7 +126,7 @@ defmodule BezgelorWorld.DesignedSpawns do
     case Enum.find(moves, &(&1.creature_id == id and near?(&1.from, position))) do
       nil -> spawn_def
       %{retire: true} -> :retired
-      m -> spawn_def |> Map.put(:position, m.to) |> Map.put(:keep_height, true)
+      m -> %{spawn_def | position: m.to}
     end
   end
 
