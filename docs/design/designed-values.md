@@ -3824,7 +3824,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   entries. A step is covered by an Eldan teleporter whose pad is within 30 units of the step's places (map markers
   and direction markers, not the direction's "anywhere else" entry), by a moving unit (a Teleport-type activate
   spell or an instance portal; for an EnterZone step a portal counts only into the zone's world) within 30 units,
-  by its own unit, or by a hand entry. Uncovered steps of levels 1-15 get a generated entry:
+  by its own unit, or by a hand entry. Uncovered steps get a generated entry (levels 1-15 at first; every level
+  since 2026-12-02):
   * "Revealing the Source" 6960 / 13949 ("Use the teleporter to return to Darkwhisper Enclave") to WorldLocation2
     26686, the map marker of the next objective, "Return to Darkwhisper Enclave" (rule `next_enter_zone`). Status:
     derived.
@@ -3836,8 +3837,12 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
     height, so nothing says where it leads, or whether it is needed at all. Written as `to: null`, which the server
     skips; the coverage test lists it as a known gap. Status: open question.
   Skipped on purpose: the two arkship tutorials (worlds 1537, 1634; not offered at character creation) and "Pillar
-  Hop" 9527 (Grimvault, its conLevel 1 a placeholder). The 24 uncovered steps above level 15 are pinned in the file
-  (`above_level_15`). Where: `objective_teleports.json`, `objective_teleports_coverage_test.exs`. Status: as above.
+  Hop" 9527 (Grimvault, its conLevel 1 a placeholder). Since 2026-12-02 the reading and the coverage test span
+  every level, and `next_enter_zone` needs the next objective's marker in another world or more than 20 units from
+  the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are known gaps
+  (`to: null`), among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
+  the player already stands, in a zone that does not credit the EnterZone step. Where: `objective_teleports.json`,
+  `objective_teleports_coverage_test.exs`. Status: as above.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as
