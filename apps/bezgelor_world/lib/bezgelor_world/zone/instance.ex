@@ -3704,7 +3704,7 @@ defmodule BezgelorWorld.Zone.Instance do
          connection: info.connection,
          target: info.target,
          stealthed?: PlayerAuras.stealthed?(info),
-         aggro_immune?: BezgelorWorld.Spell.Auras.aggro_immune?(Map.get(info, :auras) || %{}),
+         aggro_immune?: PlayerAuras.aggro_immune?(info),
          # What its client is not shown, and the world for line of sight (BezgelorWorld.Sight).
          unseen: unseen_units(info),
          world_id: state.zone_id
