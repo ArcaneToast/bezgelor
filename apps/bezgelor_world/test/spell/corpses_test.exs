@@ -5,7 +5,6 @@ defmodule BezgelorWorld.Spell.CorpsesTest do
   """
   use ExUnit.Case, async: true
 
-
   describe "corpses (Zone.SceneProps)" do
     alias BezgelorWorld.Zone.SceneProps
 
