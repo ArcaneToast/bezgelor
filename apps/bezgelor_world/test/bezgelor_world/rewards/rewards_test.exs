@@ -146,6 +146,27 @@ defmodule BezgelorWorld.Rewards.RewardsTest do
       assert %{reward_ids: [276, _, _, _, _, _]} = Enum.find(tracks, &(&1.track_id == 9))
     end
 
+    # Report 780: the Contracts window indexes RewardTrackLib.GetActiveRewardTrackByType(type)
+    # for ContractPvP (0) and ContractPvE (1) without a nil check.
+    test "the login packet has both contract tracks, active, with no progress", %{ctx: ctx} do
+      %World.ServerRewardTracksReload{tracks: tracks} = Tracks.login_packet(ctx)
+      by_id = Map.new(tracks, &{&1.track_id, &1})
+
+      assert %{type: 0} = TrackRules.get(4)
+      assert %{type: 1} = TrackRules.get(5)
+      assert %{active: true, points: 0, claimed: 0} = by_id[4]
+      assert %{active: true, points: 0, claimed: 0} = by_id[5]
+      # Challenge tracks are not made active by it.
+      refute by_id[17].active
+    end
+
+    test "points given to a contract track keep it active", %{ctx: ctx} do
+      %{points: 250} = RewardTracks.add_points(ctx.account_id, ctx.character_id, 5, 250)
+      %World.ServerRewardTracksReload{tracks: tracks} = Tracks.login_packet(ctx)
+
+      assert %{active: true, points: 250} = Enum.find(tracks, &(&1.track_id == 5))
+    end
+
     test "a purchase's points are told to the client as track updates", %{ctx: ctx} do
       packets = Tracks.loyalty_changed(ctx.account_id, 3_900, 4_100, ctx)
       by_id = Map.new(packets, &{&1.track_id, &1})
