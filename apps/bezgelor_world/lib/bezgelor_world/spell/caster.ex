@@ -3200,6 +3200,15 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
+  # A damage, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
+  # checked with the caster as the other unit: Impale's and Stagger's positional rows (type 108)
+  # land only from where they ask. A prerequisite with a condition type `Spell.Prerequisite` has no
+  # rule for is not checked, so an unknown condition never stops a hit.
+  defp target_apply?(effect, t, caster_unit) do
+    id = Map.get(effect, :prerequisiteIdTargetApply, 0)
+    id in [0, nil] or not Prerequisite.handled?(id) or Prerequisite.met?(id, t.unit, caster_unit)
+  end
+
   # A proxy makes the caster cast another spell (NexusForever has the *target*
   # cast it; the tables disagree: spells proxied from telegraph targets put
   # their effects on the primary target or the caster, as Relentless Strikes'
@@ -3245,15 +3254,6 @@ defmodule BezgelorWorld.Spell.Caster do
       end
 
     {targets, actions, proxies}
-  end
-
-  # A damage, vital, transference or proxy row's prerequisite on its target (prerequisiteIdTargetApply),
-  # checked with the caster as the other unit: Impale's and Stagger's positional rows (type 108)
-  # land only from where they ask. A prerequisite with a condition type `Spell.Prerequisite` has no
-  # rule for is not checked, so an unknown condition never stops a hit.
-  defp target_apply?(effect, t, caster_unit) do
-    id = Map.get(effect, :prerequisiteIdTargetApply, 0)
-    id in [0, nil] or not Prerequisite.handled?(id) or Prerequisite.met?(id, t.unit, caster_unit)
   end
 
   # VitalModifier: change the target's Vital dataBits00 by dataBits01 (signed).
