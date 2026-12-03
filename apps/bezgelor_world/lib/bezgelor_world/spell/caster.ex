@@ -626,6 +626,72 @@ defmodule BezgelorWorld.Spell.Caster do
       end)
   end
 
+  @effect_spell_force_remove 0x50
+
+  @doc """
+  Is the pressed spell (`spell4_base_id` at its `tier`, or `spell4_id`) a toggle, one
+  press turning it on and the next one off? The zone does not repeat a toggle's held key
+  (`Zone.Instance`, `:held_cast`): a repeat after the cooldown would turn it off again.
+
+  No table names toggles; they are told by their rows (designed): every row but a
+  SpellForceRemove runs under a prerequisite, and a row under a caster prerequisite
+  removes, itself or through the spell it proxies, what the rows under another caster
+  prerequisite put on: the spell's own Spell4Base, a spell they proxy, or a spell group
+  of one. Among the player abilities that is Augmented Blade and Power Link (Warrior,
+  the Spell4Base and its proxy "Spell Remove"), Spell Surge (Spellslinger, group 615,
+  its buff) and the three Stealths (Stalker, "Stealth - Cancel" takes "Stealth - On"),
+  at every tier. A spell that also does something unconditionally (Smackdown's counter,
+  Quick Draw's refresh) is no toggle.
+  """
+  @spec toggle?(request()) :: boolean()
+  def toggle?(request) do
+    case fetch_spell4(request, Map.get(request, :tier, 1)) do
+      {:ok, spell4} -> toggle_rows?(spell4, Store.get_spell4_effects(spell4.id))
+      :error -> false
+    end
+  end
+
+  defp toggle_rows?(spell4, rows) do
+    Enum.all?(rows, &(effect_type(&1) == @effect_spell_force_remove or gated?(&1))) and
+      Enum.any?(rows, fn row ->
+        p = caster_prerequisite(row)
+
+        p > 0 and
+          (turns_off?(row, spell4, rows, p) or
+             (effect_type(row) == @effect_proxy and
+                Enum.any?(
+                  Store.get_spell4_effects(Map.get(row, :dataBits00, 0)),
+                  &turns_off?(&1, spell4, rows, p)
+                )))
+      end)
+  end
+
+  # A SpellForceRemove row under caster prerequisite `p` that takes what the rows under
+  # another caster prerequisite put on (dataBits00 1 a group, 2 a Spell4, 3 a Spell4Base).
+  defp turns_off?(row, spell4, rows, p) do
+    on = Enum.filter(rows, &(caster_prerequisite(&1) not in [0, p]))
+    off = Enum.filter(rows, &(caster_prerequisite(&1) == p))
+    put_on = MapSet.difference(MapSet.new([spell4.id | proxied(on)]), MapSet.new(proxied(off)))
+    object = Map.get(row, :dataBits01, 0)
+
+    effect_type(row) == @effect_spell_force_remove and on != [] and
+      case Map.get(row, :dataBits00, 0) do
+        3 -> object == Map.get(spell4, :base_spell_id)
+        2 -> object in put_on
+        1 -> Enum.any?(put_on, &(object in Store.get_spell4_groups(&1)))
+        _ -> false
+      end
+  end
+
+  defp proxied(rows),
+    do: for(row <- rows, effect_type(row) == @effect_proxy, do: Map.get(row, :dataBits00, 0))
+
+  defp effect_type(row), do: Map.get(row, :effectType, 0)
+  defp caster_prerequisite(row), do: Map.get(row, :prerequisiteIdCasterApply, 0) || 0
+
+  defp gated?(row),
+    do: caster_prerequisite(row) > 0 or (Map.get(row, :prerequisiteIdTargetApply, 0) || 0) > 0
+
   @doc "An ability charge's recharge timer fired (`{:schedule_recharge, ...}`)."
   @spec recharge(t(), non_neg_integer(), integer()) :: {t(), [action()]}
   def recharge(%__MODULE__{} = caster, spell4_id, _now) do
