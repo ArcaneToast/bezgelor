@@ -122,8 +122,17 @@ defmodule BezgelorWorld.Zone.MobilityTest do
     # (`Zone.Instance`, @idle_ticks x @creature_tick_ms): {ticks until full, Endurance after one tick}.
     defp refill(modifiers \\ []) do
       character = %BezgelorDb.Schema.Character{class: 1, level: 14}
-      auras = Map.new(Enum.with_index(modifiers, 1), fn {m, i} -> {i, %{spell4_id: 0, modifier: m}} end)
-      info = %{guid: 7, properties: PlayerProperties.base(1, 14), character: character, auras: auras}
+
+      auras =
+        Map.new(Enum.with_index(modifiers, 1), fn {m, i} -> {i, %{spell4_id: 0, modifier: m}} end)
+
+      info = %{
+        guid: 7,
+        properties: PlayerProperties.base(1, 14),
+        character: character,
+        auras: auras
+      }
+
       {info, _} = PlayerResources.enter(info, 7)
       {info, _} = PlayerResources.modify_vital(info, 7, Vital.endurance(), -500, 1)
       assert info.vitals[5] == 0.0
@@ -145,6 +154,7 @@ defmodule BezgelorWorld.Zone.MobilityTest do
       assert_in_delta 500 / per_second, 4.44, 0.01
       # On the 1 s tick: 450 after four ticks, full on the fifth.
       assert ticks == 5
+
       # Faster than a held sprint drains a full meter (25 every 250 ms: 5 s), as in the recordings.
       assert 500 / per_second < 500 / (25 * 4)
     end
