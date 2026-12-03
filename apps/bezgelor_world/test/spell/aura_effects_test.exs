@@ -349,4 +349,49 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     # Only the proxy's safe-fall (FallingDamageMultiplier, 134) lands, not the boost.
     assert [%{property: 134}] = for({_g, aura} <- auras(actions), do: aura.modifier)
   end
+
+  # CCStates.defaultBreakProbability: Sleep (CCState 1) 1.0, every other state 0 (the tooltips, texts 14341,
+  # 77509, 192082, say any damage wakes): a damage-over-time tick that takes health off a sleeper removes it.
+  describe "Sleep breaks on damage" do
+    # Spell4 20 "[TEST] Basic DoT instant spell": damage every 1.5 s, 10 Kinetic Energy.
+    defp dot_on(mob) do
+      warrior = player(1, vitals: %{6 => 100.0, 15 => 1000.0})
+      actions = run(%{spell4_id: 20, target_id: mob.guid}, warrior, [mob])
+      assert [{guid, %{periodic: _} = aura}] = auras(actions)
+      assert guid == mob.guid
+      aura
+    end
+
+    defp wakes(actions), do: for({:remove_auras, guid, selector, :removed, opts} <- actions, do: {guid, selector, opts})
+
+    test "a tick on a sleeper removes the Sleep effect alone; an awake or stunned unit is left be" do
+      mob = creature(1)
+      aura = dot_on(mob)
+
+      assert [{guid, {:cc_mask, 0b10}, [whole_application: false]}] =
+               wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, [0, 1])))
+
+      assert guid == mob.guid
+      assert wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, []))) == []
+      assert wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, [0]))) == []
+    end
+
+    test "a sleeping player wakes the same way" do
+      mob = creature(1)
+      aura = dot_on(mob)
+      sleeper = player(2, guid: 0x2000_0009) |> Map.put(:cc_states, [1]) |> Map.put(:faction, 171)
+
+      assert [{0x2000_0009, {:cc_mask, 0b10}, _}] = wakes(Caster.periodic_tick(aura, sleeper))
+    end
+
+    test "a tick an absorb takes whole wakes no one (designed)" do
+      mob = creature(1)
+      aura = dot_on(mob)
+      shielded = mob |> Map.put(:cc_states, [1]) |> Map.put(:absorb, 1_000_000)
+
+      actions = Caster.periodic_tick(aura, shielded)
+      assert [{:damage, _, 0}] = for({:damage, _, _} = d <- actions, do: d)
+      assert wakes(actions) == []
+    end
+  end
 end

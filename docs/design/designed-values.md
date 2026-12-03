@@ -280,6 +280,20 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **Sleep breaks on damage, other crowd control does not:** a hit or a
+  damage-over-time tick that takes health off a unit (player or creature)
+  under Sleep (CCState 1) removes that Sleep effect, and only it: the cast's
+  other lasting effects and any other crowd control stay. Basis: CCStates
+  `defaultBreakProbability` is 1.0 for Sleep and 0 for the other 27 states,
+  and the client's tooltips for Sleep, which say any damage wakes the target
+  (texts 14341, 77509 and 192082). Designed: a hit an absorb shield takes whole deals 0 and does not
+  wake (the tooltips can be read either way); script damage
+  (`zone/instance.ex` `script_effect({:damage, ...})`) bypasses the caster and
+  does not wake; the probability is not drawn (only 1.0 and 0 occur) and the
+  rule is coded for Sleep rather than read from CCStates. Where:
+  `spell/caster.ex` `cc_breaks/2`, `zone/instance.ex` `run_periodic_auras/2`.
+  Status: client table and text; absorbed hits and script damage designed.
+  First proposed in #451.
 - **Movement cancels only a Stationary cast:** a cast is cancelled by the
   caster's movement (CastResult CasterMovement) only when its spell has
   Spell4Casting propertyFlags 0x40, for every cast method: a single cast still

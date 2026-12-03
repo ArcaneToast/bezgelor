@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-03: Sleep breaks on damage
+
+### 🔧 Fixes
+
+- A creature or player put to sleep now wakes up as soon as it takes damage, from a hit or from damage over time, as the ability's tooltip says. A hit that a shield absorbs completely does not wake it. (Community contribution)
+
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features

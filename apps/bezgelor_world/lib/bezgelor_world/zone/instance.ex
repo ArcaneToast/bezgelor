@@ -3925,6 +3925,10 @@ defmodule BezgelorWorld.Zone.Instance do
             {:threat, _creature, _attacker, _change} = threat, state ->
               aura_action(state, aura.caster_guid, threat)
 
+            # A tick that wakes a sleeper (`Caster` `cc_breaks/2`).
+            {:remove_auras, _target, _selector, _reason, _opts} = action, state ->
+              aura_action(state, aura.caster_guid, action)
+
             {:proxy_tick, caster_guid, request}, state ->
               cast_for(state, caster_guid, request, now)
 

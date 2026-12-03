@@ -3529,16 +3529,17 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # Crowd control that a hit breaks: CCStates.defaultBreakProbability is 1.0 for Sleep (1) and 0 for every
-  # other state, so a sleeping unit wakes when it takes damage. A creature's snapshot lists its states; a
-  # player's does not, so the removal is asked for and finds nothing when the player is not asleep.
+  # Crowd control that a hit breaks: CCStates.defaultBreakProbability is 1.0 for Sleep (CCState 1) and 0
+  # for the other 27 states, and the client's tooltips for Sleep say damage wakes (texts 14341, 77509, 192082).
+  # So a hit, or a damage-over-time tick, that takes health off a sleeping unit (player or creature: both
+  # snapshots carry `cc_states`) removes the Sleep effect, and only it: the cast's other lasting effects
+  # stay. A hit an absorb takes whole deals 0 and wakes no one (designed). Script damage
+  # (`Zone.Instance` `script_effect({:damage, ...})`) does not go through here and wakes no one either.
   @cc_sleep 1
-  # (the CCState bit mask of those states)
-  @breaks_on_damage 0b10
 
   defp cc_breaks(victim, dealt) when dealt > 0 do
-    if Map.get(victim, :type) == :player or @cc_sleep in Map.get(victim, :cc_states, []),
-      do: [{:remove_auras, victim.guid, {:cc_mask, @breaks_on_damage}, :removed, []}],
+    if @cc_sleep in Map.get(victim, :cc_states, []),
+      do: [{:remove_auras, victim.guid, {:cc_mask, Bitwise.bsl(1, @cc_sleep)}, :removed, [whole_application: false]}],
       else: []
   end
 
