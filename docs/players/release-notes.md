@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-03: 1.1.2: Challenges start when you reach them
+
+### 🔧 Fixes
+
+- Challenges such as Arachnicide and Egg Smasher on Crimson Isle and Pilfering Pearls in Levian Bay now start by themselves when you walk into their area, unless they are on cooldown. (Reported by players)
+
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features
