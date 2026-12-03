@@ -222,6 +222,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_item_level 137
   @type_health 40
   @type_spell_stack 59
+  # 60: read as 59, the unit's stack count of the aura Spell4 `objectId` compared with `value`.
+  # All 126 type-60 conditions name a Spell4 and compare a count (< 2, = 2, >= 1, < 5): Polarity
+  # Field's damage at its aura's 2 stacks (50144), Electrocute's bounce under 5 (80425), Augmented
+  # Blade's Stack Removal while Kinetic Rage stacks are up (79757). Designed reading.
+  @type_spell_stack_60 60
   @type_eldan_augmentation 227
 
   # Every type with a rule below (the semantic registry's consumers list,
@@ -259,6 +264,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_faction,
                    @type_base_faction,
                    @type_spell_stack,
+                   @type_spell_stack_60,
                    @type_item_on_character,
                    @type_in_sub_zone,
                    @type_random_percent,
@@ -483,12 +489,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # Power Charge 42569, stacks < 2 to add one, Equal 2 to spend them).
   # :aura_stacks is the count; without it a listed aura counts 1 (an
   # unstacked aura and a unit the zone hasn't given the map to).
-  defp condition_met?({@type_spell_stack, comparison, spell4_id, value}, unit) do
+  defp condition_met?({type, comparison, spell4_id, value}, unit)
+       when type in [@type_spell_stack, @type_spell_stack_60] do
     stacks = Map.get(unit, :aura_stacks) || stacks_from_auras(unit)
     compare_value(comparison, Map.get(stacks, spell4_id, 0), value)
   end
-
-
 
   # Unknown64: objectId a resource slot (0..7, Vital Resource0 = 5 + slot),
   # value the amount: Spell Surge's buff persists while Spell Power (slot 4)
