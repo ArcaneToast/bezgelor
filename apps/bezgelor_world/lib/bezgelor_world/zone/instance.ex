@@ -3942,6 +3942,7 @@ defmodule BezgelorWorld.Zone.Instance do
          target: info.target,
          stealthed?: PlayerAuras.stealthed?(info),
          arriving?: Arrival.arriving?(info),
+         aggro_immune?: PlayerAuras.aggro_immune?(info),
          # What its client is not shown, and the world for line of sight (BezgelorWorld.Sight).
          unseen: unseen_units(info),
          world_id: state.zone_id
