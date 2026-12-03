@@ -136,6 +136,9 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
          index when is_integer(index) <- Enum.find_index(info.objectives, &(&1.id == c.objective)) do
       objective = Enum.at(info.objectives, index)
       id = 70_000 + System.unique_integer([:positive])
+      # The character is of the quest's faction: a Dominion quest (questPlayerFactionEnum 1) is played by a
+      # Dominion character (faction 166); the Exile default (167) is hostile to the Dominion guards of the Annex.
+      Process.put(:drill_faction, quest_faction(info))
       MemoryStore.reset(id)
 
       progress =
@@ -267,6 +270,14 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   # A zone a case starts is stopped when the case ends. Kept alive, the zones of the whole drill add up
   # (each world 22 zone loads its spawns and terrain), and the later steps' zones miss their 10 s
   # start-up call under that load (19175 and 19177 of quest 10073/10074 failed that way in full runs).
+  # Quest2 questPlayerFactionEnum: 0 Exile, 1 Dominion, anything else for both (faction 167 and 166).
+  defp quest_faction(info) do
+    case Info.field(info, :questPlayerFactionEnum) do
+      1 -> 166
+      _ -> 167
+    end
+  end
+
   defp zone_for(world) do
     zone = start_zone(world_id: world, instance_id: 800_000 + System.unique_integer([:positive]))
     Process.put(:drill_zones, [zone | Process.get(:drill_zones, [])])
@@ -286,7 +297,14 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   # not keep from this player), registered for the connection as it would be.
   defp enter_at(zone, id, position) do
     conn = connection()
-    guid = enter(zone, conn, id: id, position: position, character: [level: 15], health: 100_000)
+    guid =
+      enter(zone, conn,
+        id: id,
+        position: position,
+        character: [level: 15, faction_id: Process.get(:drill_faction, 167)],
+        health: 100_000
+      )
+
     _ = collect_packets(300)
     {guid, view(zone, guid, conn, position), conn}
   end
@@ -563,6 +581,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     spots = spots ++ designed_spawns(creature_id, worlds)
     Enum.sort_by(spots, fn {w, p} -> nearest(ps, w, p) end)
   end
+
 
   defp designed_spawns(creature_id, worlds) do
     for s <- designed_rows(), s["creature_id"] == creature_id, s["world_id"] in worlds do
