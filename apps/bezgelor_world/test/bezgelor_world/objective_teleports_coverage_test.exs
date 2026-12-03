@@ -264,7 +264,14 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
     units = Map.values(parsed.units)
 
     for e <- table["teleports"] do
-      assert {:ok, info} = Info.get(e["quest"]), "quest #{e["quest"]}"
+      # An exit unit with no quest (a door and its way back) serves anyone.
+      info =
+        if e["quest"] == nil and e["creature"] != nil and e["objective"] == nil do
+          nil
+        else
+          assert {:ok, info} = Info.get(e["quest"]), "quest #{e["quest"]}"
+          info
+        end
 
       if e["objective"],
         do:

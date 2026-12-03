@@ -107,6 +107,106 @@
    "basis": "the destination is the map marker of the kill step that follows (8198), where Mother Falkrin stands: a guess at the whirlwind's landing spot, no capture of it"
   },
   {
+   "creature": 24936,
+   "quest": null,
+   "label": "The Poxbrew Enclave: the Wishing Well ladder 'Poxbrew Enclave Entrance' (Auroria; 5616 'Use Access Code 5440 to enter the Poxbrew Enclave through the Wishing Well', and 5618, 5619 inside)",
+   "to": {
+    "world_location": 20403
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 20403, the client's exit marker of WorldZone 666 (Poxbrew Enclave, WorldZone.worldLocation2IdExit); the Enclave's exit unit 'Poxbrew Enclave Exit' (Creature2 34097) stands 3 m from it. The ladder's activate spells (Spell4 31005, 31591) are Activate only, so nothing moved the player and the ladder asked for the code again (player reports after 1.1.0: the door or ladder does nothing). No quest gate: the ladder's own prerequisites (8249, 3578: 5616 in the log or done) decide who can use it."
+  },
+  {
+   "creature": 34097,
+   "quest": null,
+   "label": "The Poxbrew Enclave, the way back: 'Poxbrew Enclave Exit' beside the Enclave's exit marker",
+   "to": {
+    "world_location": 9306
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 9306, the map marker of 5616's 'Use Access Code 5440 to enter the Poxbrew Enclave through the Wishing Well' (zone 1230), 4 m from the ladder (Creature2 24936). Its activate spell (Spell4 31722) is Activate only. No quest gate, so nobody is kept inside."
+  },
+  {
+   "creature": 28137,
+   "quest": null,
+   "label": "The Ground Beneath Your Feet (6331): the mound 'Malignant Burrow' (Malignant Burrow Entrance) in the Noxious Glade",
+   "to": {
+    "world_location": 21421
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 21421, the client's exit marker of WorldZone 1398 (Malignant Burrow), 74 m below the mound; the burrow's exit unit (Creature2 28149) stands 12 m from it and 6331's next objective (9695) is at WorldLocation2 26340 inside. The mound's activate spell (Spell4 1817) is Activate only (player reports after 1.1.0: the door or ladder does nothing). No quest gate."
+  },
+  {
+   "creature": 28149,
+   "quest": null,
+   "label": "The Malignant Burrow, the way back: 'Malignant Burrow' (Malignant Burrow Exit)",
+   "to": {
+    "world_location": 21433
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 21433, the map marker of 6331's 'Find the source' (9879) on the mound (Creature2 28137 stands 10 m from it). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
+  },
+  {
+   "creature": 25338,
+   "quest": null,
+   "label": "The Truth Comes Out (3753): 'Hycrest Basement Door' (outdoors) at the Hycrest Barracks",
+   "to": {
+    "world_location": 20465
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 20465, the client's exit marker of WorldZone 1363 (Hycrest Interrogation Center); the door's inside twin (Creature2 25339, 'HycrestCellarDoor_INDOORS') stands 1 m from it, and 3753's 'Enter the Interrogation Room' (4829) points at WorldLocation2 18851 inside, 34 m away. The door's activate spell (Spell4 1817) is Activate only (player reports after 1.1.0: the door or ladder does nothing). No quest gate."
+  },
+  {
+   "creature": 25339,
+   "quest": null,
+   "label": "The Hycrest Interrogation Center, the way back: 'Hycrest Basement Door' (indoors)",
+   "to": {
+    "world_location": 18850
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 18850, the entry of 3753's QuestDirection 434 for anywhere outside the Interrogation Center: the barracks door (Creature2 25338 stands 2 m from it). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
+  },
+  {
+   "creature": 28154,
+   "quest": null,
+   "label": "Put Him Down (6315): 'Clugg's Panic Room' (Clugg's Room Entrance) in Clugg's Manor",
+   "to": {
+    "world_location": 21354
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 21354, the client's exit marker of WorldZone 1427 (Clugg's Panic Room); the room's exit unit (Creature2 28158) stands 4 m from it and 6315's direction points at WorldLocation2 21355 inside. The entrance's activate spell (Spell4 1817) is Activate only (player reports after 1.1.0: the door or ladder does nothing). No quest gate."
+  },
+  {
+   "creature": 28158,
+   "quest": null,
+   "label": "Clugg's Panic Room, the way back: 'Clugg's Manor Room' (Clugg's Room Exit)",
+   "to": {
+    "world_location": 21353
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 21353, the map marker of 6315's 'Kill Clugg' (9635) in Clugg's Manor (zone 2257), 9 m from the entrance (Creature2 28154). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
+  },
+  {
+   "creature": 37378,
+   "quest": null,
+   "label": "Underground (5387): the 'Trap Door' to Professor McManus's Hideout in Deadrock Prison",
+   "to": {
+    "world_location": 29740
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 29740, the client's exit marker of WorldZone 2011 (Professor McManus's Hideout); the hideout's 'Escape Ladder' (Creature2 37578) stands 1 m from it, and 5387's kill step (13903) points at WorldLocation2 29549 inside, where McManus stands. The trap door's activate spell (Spell4 1817) is Activate only (player reports after 1.1.0: the door does nothing). No quest gate."
+  },
+  {
+   "creature": 37578,
+   "quest": null,
+   "label": "Professor McManus's Hideout, the way back: the 'Escape Ladder'",
+   "to": {
+    "world_location": 29509
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 29509, the map marker of 5387's 'Enter the Hideout' (13895) at the trap door (Creature2 37378 stands 2.5 m from it). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
+  },
+  {
    "objective": 11518,
    "quest": 6794,
    "label": "The Sunken Temple [GROUP 2+]: 'Enter the Transporter in the Water Temple'",

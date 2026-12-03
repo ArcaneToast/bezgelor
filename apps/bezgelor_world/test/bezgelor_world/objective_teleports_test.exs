@@ -135,8 +135,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
 
     # The seven hand-written entries with a destination (Enter the Station's two, Last Resistance, A Daring
     # Escape, Camp Icefury's ship controls, the Celestion portal, the whirlwind of 5515) and the two generated
-    # ones (13949, the panel 33443). The way back from Celestion (37049) is a known gap.
-    assert length(entries) == 9
+    # ones (13949, the panel 33443), and five doors with their ways back (ten units: four Eastern, Deadrock
+    # Prison's trap door). The way back from Celestion (37049) is a known gap.
+    assert length(entries) == 19
     refute Enum.any?(entries, &(&1.creature == 37049))
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
