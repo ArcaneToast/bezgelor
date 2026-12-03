@@ -749,9 +749,6 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # -- auras (lasting effects) ---------------------------------------------------
 
-  # CCStateApplyRulesResult of a crowd control that does not land.
-  @cc_diminishing_returns_cap 9
-
   @doc """
   A lasting effect lands on a creature (see `BezgelorWorld.Spell.Caster`
   `{:apply_aura, ...}`), by the stacking rules of `BezgelorWorld.Spell.Auras`;
@@ -774,7 +771,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp apply_diminished(cs, c, guid, aura, now) do
     case BezgelorWorld.Spell.DiminishingReturns.apply(Map.get(c, :cc_dr, %{}), aura[:cc_state], now) do
       {:immune, dr} ->
-        refuse_cc(guid, aura, @cc_diminishing_returns_cap)
+        refuse_cc(guid, aura, AuraPackets.cc_result(:diminishing_returns_trigger_cap))
         put(cs, Map.put(c, :cc_dr, dr))
 
       {:ok, factor, dr} ->

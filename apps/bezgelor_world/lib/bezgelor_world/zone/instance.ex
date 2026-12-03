@@ -102,6 +102,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.ClientSideInteractions
 
   alias BezgelorWorld.Spell.{
+    AuraPackets,
     Caster,
     DefaultAttack,
     FieldUnit,
@@ -4283,18 +4284,21 @@ defmodule BezgelorWorld.Zone.Instance do
 
     :telemetry.execute([:bezgelor, :spell, :interrupt_armor], %{count: 1}, %{cc: cc})
 
-    # The combat log: blocked by armor (Target_InterruptArmorReduced, 7), or by infinite armor
-    # (Target_InfiniteInterruptArmor, 4), the armor taking a point.
-    infinite? =
-      not Map.has_key?(state.player_info, target) and elem(Creatures.interrupt_armor(state.zone_creatures, target), 0) < 0
+    # The combat log: blocked by infinite armor (Target_InfiniteInterruptArmor, no point taken),
+    # or by armor that took a point (Target_InterruptArmorReduced, 1: the server takes one per
+    # hit). Sent where the unit's CC packets go: a player's to all, a creature's to its viewers.
+    player? = Map.has_key?(state.player_info, target)
+    infinite? = not player? and elem(Creatures.interrupt_armor(state.zone_creatures, target), 0) < 0
 
     {opcode, data} =
-      BezgelorWorld.Spell.AuraPackets.cc_log(target, caster, spell4_id, cc,
-        result: if(infinite?, do: 4, else: 7),
-        interrupt_armor: 1
+      AuraPackets.cc_log(target, caster, spell4_id, cc,
+        result: AuraPackets.cc_result(if(infinite?, do: :target_infinite_interrupt_armor, else: :target_interrupt_armor_reduced)),
+        interrupt_armor: if(infinite?, do: 0, else: 1)
       )
 
-    send_to_players(state, opcode, data, nil)
+    if player?,
+      do: send_to_players(state, opcode, data, nil),
+      else: for(c <- BezgelorWorld.CreatureViewers.viewers(target), do: Connection.send_packet(c, opcode, data))
 
     if Map.has_key?(state.player_info, target) do
       case PlayerAuras.interrupt_armor_hit(state.player_info[target], target) do

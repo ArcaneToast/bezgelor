@@ -783,6 +783,21 @@ Within each area the most gameplay-relevant entries come first.
   Basis: derived (the link), designed (the moment: the tooltip says the buff
   comes after eating). Where: `spell/food_buffs.ex`, `spell/designed_links.ex`
   `on_finish/1`. Status: derived, designed.
+- **Crowd control in the combat log (CombatLogCCState) carries two values of
+  ours.** An entry for a state that goes is sent with removed set and
+  CCStateApplyRulesResult 10: the client's enum ends at 9
+  (DiminishingReturns_TriggerCap; registered from 0x140753940, and
+  NexusForever's CCStateApplyRulesResult agrees), its Lua ignores the result
+  of a removal on oneself, and for another unit only 0 would float text. The
+  cast data's combat result is 8 (NexusForever lists 0-7; the client's use of
+  it in these entries was not found). The other results are the enum's: 0 a
+  state that landed, 4 infinite interrupt armor, 5 armor that took a point
+  (Target_InterruptArmorReduced), 7 a stacking refusal, 9 the Taunt and Pacify
+  cap. The interrupt armor field is 1 on a hit armor blocked (the server takes
+  one point per hit; CCStateSet `dataBits03` gives other counts, not read) and
+  0 otherwise. Where: `spell/aura_packets.ex` `cc_result/1`, `cc_log/5`;
+  `zone/instance.ex` `:interrupt_armor_hit`. Status: designed (10 and 8),
+  client (the rest).
 
 ## Combat: creatures
 

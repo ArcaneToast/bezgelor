@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Crowd control in the combat log",
+    "improved": [
+      {
+        "text": "The combat log now shows crowd control: when a stun or knockdown lands, when it ends, and when interrupt armor, stacking or too many recent Taunts or Pacifies stop it.",
+        "credit": "Community contribution"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",
