@@ -16,6 +16,8 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points. (Reported by players)
 - A Healing Hand: the Injured Radiant Guards, and other quest characters set around a marker, now stand on the ground instead of floating above it or sinking into it, so you can click them. (Reported by players)
 - Northern Wilds: the Granok mercenaries now land in drop pods at the Landing Site and run to the camp, as they did in the original game. (Community contribution)
+- The combat log now shows crowd control: when a stun or knockdown lands, when it ends, and when interrupt armor, stacking or too many recent Taunts or Pacifies stop it. (Community contribution)
+- /c why on a character or object the game offers you no use of now says so and gives the reason.
 
 ### 🔧 Fixes
 
@@ -36,7 +38,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The Ikthian Expressway teleporter returns you to Nightwatch Enclave or Mimicry Junction.
 - The Psionic Portal of Psychic Rescue in Progress takes you into the Mind of the Globellum and back to your own side.
 - The transport ship in the Lugwrench Loading Bay takes you to Lady Lugwrench and back.
-- The Water Temple's transporter in The Sunken Temple carries you to the Augmented Bohemoth and back.
+- The Water Temple's transporter in The Sunken Temple carries you to the Augmented Bohemoth and back, from anywhere on its pad.
 - The Fortune's Fool hull door and the Snow Sprout Farm door into Flurry's Pass take you in and back out.
 - The Megadroids: the cave portal under the Battlemound now takes you into Primal Kinesis Lab 9 and back out. (Reported by players)
 - Exo-Lab A37: the door from Leviathan's Rest now puts you on the pad inside, not in the wall. (Reported by players)
@@ -55,7 +57,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault. (Reported by players)
 - Rowsdower at Stake: the Rowsdowers you round up are now in Tanglewood Grove. (Reported by players)
 - Algoroc: jumping through a Loftite Crystal on the Loftite Cliffs now lets you jump much higher for ten seconds, so you can scale the cliffs for Troublesome Tremors. (Reported by players)
-- Celestion: landing on a Jumpshroom now makes you lighter and faster for a few seconds, so you can bounce high into the air. (Reported by players)
+- Celestion: landing on a Jumpshroom, on any part of its cap, now makes you lighter and faster for a few seconds, so you can bounce high into the air. (Reported by players)
 - Delayed effects set off by your abilities and passives happen when they should again, not at once.
 - The game no longer crashes at character select when it runs in French and the server shows a login notice there. (Community contribution)
 - Opening a vendor no longer disconnects you when you sold items more than 30 minutes earlier and went back to character select in between. Each character now starts with an empty buyback list when it enters the world from character select. (Community contribution)
@@ -70,6 +72,34 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The avalanche sound that never stopped in Northern Wilds and Whitevale is gone. (Community contribution)
 - Gear that binds when equipped now binds the first time you put it on, and the game no longer asks again every time. (Community contribution)
 - Your sprint meter now refills in about 4 seconds, as in the original game, instead of 44. (Community contribution)
+- Holding down an ability key now casts the ability again as soon as it is ready, and steps through multi-tap abilities such as Relentless Strikes, until you let go of the key. (Community contribution)
+- The mount key binding now summons your mount, and pressing it again while mounted dismounts you. Before, the key only dismounted, and the mount had to be summoned by clicking its button. (Community contribution)
+- Abilities that are off the global cooldown no longer hold up your next ability by up to a second and a half. This covers every class's innate ability, such as Stance: Onslaught, and abilities such as Kick, Grapple, Crush and Urgency. (Community contribution)
+- Abilities the game calls Mobile, such as Discharge, Electrocute, Flak Cannon and Quantum Cascade, keep going while you move instead of stopping at your first step. (Community contribution)
+- Casts the game calls Stationary, such as Gather Focus, Meditate, mount summons and many quest actions, stop when you walk away during them, as their tooltips say. Started on the run, they still go off if you stop within a second. (Community contribution)
+- Warriors: Breaching Strikes can be used. A critical hit makes it available for a few seconds, as its tooltip says; before, it could never be cast. (Community contribution)
+- A creature or player put to sleep now wakes up as soon as it takes damage, from a hit or from damage over time, as the ability's tooltip says. A hit that a shield absorbs completely does not wake it. (Community contribution)
+- Effects that keep creatures off you, such as the Holoring speed boosts and the quests' No Aggro effects, now stop idle creatures from starting a fight with you while they last. A fight already under way goes on. (Community contribution)
+- Abilities that fire in several phases, such as the Engineer's Bolt Caster and a surged Wild Barrage, now pay their cost once per cast instead of once per phase. (Reported by players)
+- AMP Power Upgrade items now give the extra AMP power they promise.
+- Taking an item from your Account Inventory into full bags now tells you your bags are full, and the item stays in your Account Inventory.
+- For a few seconds after you enter a zone or teleport, while your loading screen is up, creatures no longer start a fight with you and public events no longer start.
+- Revealing the Source and other quest steps that move you when you walk into an area now move you also when you arrive in that area by teleport.
+- Quest steps up to level 15 that ask you to listen to someone or look at something, such as Listen to Elderoot and Investigate the Ancient Tower, now count when you come up to them or reach the marked place. (Reported by players)
+- Quests that a call on your communicator offers, such as Yeti Extermination, The Watcher's Way, Protostar SOS and Research, Interrupted, are offered again: the call comes when you are in the quest's zone.
+- A Narrow Escape: using the Ikthian Transport Controls now counts your escape from the Diluvian Depths, so you can go on to Illium.
+- Capture the Mercenary: the hidden step now completes when you win the fight, so the quest can be handed in and the next one taken. (Reported by players)
+- Touring Woodhaven and Bloodfire Village Amenities: the Transmat Terminal step now counts when you were bound there already. If you hold the quest with that step undone, it counts at your next login. (Reported by players)
+- They Came from Fragment Zero: the Cargo Crates can be collected, so the expedition's optional objective counts toward silver and gold. (Reported by players)
+- Arriving in an expedition now counts for the quest that sends you there, such as Expedition: Lost in the Ring for Fragment Zero. (Reported by players)
+- Characters no longer come out of character creation with a missing face, skin or ears when an appearance option their race cannot wear was chosen. Characters made before are repaired at character select. (Reported by players)
+- Bankers, auctioneers and commodity brokers now open the bank, auction house and commodities exchange instead of an empty vendor window. (Reported by players)
+- The contract board opens the Contracts window without an error. (Reported by players)
+- Indigenous Mapping: the ability to release a mapjabbit now appears in your quest tracker, so the quest can be finished. (Reported by players)
+- Group members are no longer shown as being in another phase. (Reported by players)
+- You can now inspect another player and see their gear. (Reported by players)
+- Rapid Transport now charges the fare the taxi map shows. (Reported by players)
+- Rowsdower at Stake: Exiles can round up the rowsdowers with the quest ability. (Reported by players)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
