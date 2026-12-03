@@ -676,6 +676,15 @@
      ],
      "issue": "bez-83i0",
      "reason": "Designed stand-in, not retail evidence: \"The cure worked!\" (The New Plague 5618) completes with the step before it (QuestLog). Limited to the audited row: the shape holds 129 rows at every level, among them \"Use the Content Finder to complete a Prime Expedition\", which the step before must not complete."
+    },
+    {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@designed_approach_units",
+     "ids": [
+      31007
+     ],
+     "issue": "bez-budv",
+     "reason": "Designed approach radius, our choice and not retail evidence (docs/design/designed-values.md, Quests, 2026-12-02): walking within 5 m of Cadet Catian 31007 completes 11553 (Vigilance), the brawl's only step with nothing to press."
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
