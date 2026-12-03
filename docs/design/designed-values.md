@@ -420,11 +420,30 @@ Within each area the most gameplay-relevant entries come first.
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
   designed (from the tables).
 - **Proc triggers** (Spell4Effects 14 dataBits00): 0 holder died, 12 dealt
-  damage, 16 took damage, 44 left combat, 51 avoided an attack, 217 / 218
+  damage, 16 took damage, 44 left combat, 51 avoided an attack, 145 landed a
+  critical hit or heal (direct ones: periodic ticks do not fire it), 217 / 218
   entered / left stealth; other triggers never fire. Target dataBits03 4 is
   the event's other unit, else the holder; dataBits02 chance, 04 internal
-  cooldown, 05 charges (0 unlimited). Basis: proc and target spell names (see
-  `spell/procs.ex`). Where: `spell/procs.ex`. Status: designed.
+  cooldown, 05 charges (0 unlimited). The spell-group filter (dataBits07 2 =
+  Spell4GroupList, dataBits08 its row) is not read: a proc fires for any
+  spell. Basis: proc and target spell names (see `spell/procs.ex`); for 145,
+  the tooltips of the 117 rows that use it (Pyropulse, Probing Strike,
+  Reactive Armor: "critical hit or heal"). Where: `spell/procs.ex`. Status:
+  designed.
+- **Class On Start passives: only the Warrior's (46707) is cast**, on world
+  entry with the AMP and stance passives, and its procs are never used up
+  (dataBits05, 60 on its crit row, is not read as charges for it). Its
+  trigger-145 row gives Breaching Strikes' Fluff 54378, which the ability's
+  cast prerequisite 22726 asks for; nothing else grants 54378. The other
+  five (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634,
+  Spellslinger 69704) are not cast: their rows on triggers the server fires
+  (12, 51, 145) carry a spell-group filter it does not read, so they would
+  give every character a tier-8 or AMP effect (Gamma Rays' actuator, Mortar
+  Strike's modifier). Basis: Spell4 "<Class> - On Start" and Spell4Base
+  spellClass 40; that retail cast them on entry is not shown by any table or
+  capture (first proposed in #460, "retail packet data", not supplied).
+  Where: `zone/spec_hooks.ex` `@class_start`, `class_start_passive?/1`,
+  `spell/procs.ex`. Status: designed.
 - **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
   away (the caster backwards, others away from the caster); 9, 10 to the
   primary target (the caster) or pulled to the caster (others); 8, 13 pulled;

@@ -405,6 +405,19 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
       assert Persistence.load(%{id: @id, class: 1, level: 15}).innate == 1
     end
 
+    # The Warrior's "On Start" passive 46707: its Proc row gives Breaching Strikes' Fluff 54378 on
+    # a critical (trigger 145).
+    test "a Warrior enters with the class's On Start passive and its crit proc", %{zone: zone, pid: pid} do
+      enter(zone)
+      settle(pid)
+      assert 46_707 in aura_spells(pid)
+
+      assert Enum.any?(Map.values(info(pid).auras), fn
+               %{spell4_id: 46_707, proc: %{trigger: 145, spell4_id: 54_378}} -> true
+               _ -> false
+             end)
+    end
+
     test "a stance the class doesn't have is refused and the client is told the current one", %{zone: zone, pid: pid} do
       enter(zone)
       flush(pid)

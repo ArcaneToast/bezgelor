@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-03: Breaching Strikes
+
+### 🔧 Fixes
+
+- Warriors: Breaching Strikes can be used. A critical hit makes it available for a few seconds, as its tooltip says; before, it could never be cast. (Community contribution)
+
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features
