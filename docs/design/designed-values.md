@@ -10075,6 +10075,22 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   `Zone.SpawnOverlap` no longer counts two spawns bound to different props as one place. Status: derived from the
   client map; that retail had a unit on that face too is inferred (the capture saw one), not tried in a client.
 
+- **Landing Site drop pods** (2026-12-03, a community contribution). `Scripts.LandingSiteDropPods` lands a Granok NPC
+  Drop Pod (Creature2 13747) and its decal (14126) on each of four spots by the Landing Site camp in Northern Wilds every
+  68.3 s; the pod's StandState goes 3 (State0) then 0 (Stand) at 3.85 s, a Granok Mercenary (11467, its own faction
+  171) appears in it at 4 s, steps down at 7 s and runs at 10 m/s along its spot's spline (Spline2 3360 to 3363, world
+  426) and the camp's (2818) until it goes at 28 s; the pod goes at 25.7 s, the decal at 30 s; the spots start 0, 9.4,
+  10.9 and 12.2 s into the cycle. From the data: the splines (Spline2 rows of world 426 that start where each step
+  down ends), the run speed and the camp spline (the captured mercenary's patrol, `entity_splines.json`), the spots
+  of the first two pods and decals and the second spot's mercenary (captured spawns 477, 478, 493, 494, 102), and the
+  four spots (the pod door objects 13867, about 4 m above each pod). Not from any published source: the cycle, every
+  timing, the StandStates, the last two pods' positions, the yaws and the step-down paths, given by the contributor as
+  retail's. The capture's copies of these units at the Landing Site (four mercenaries, two pods, two decals, all within
+  65 m of the camp's own pod, which stays) are removed once at load, so the landing is the only source of them. Not
+  done: the pods' falling visual effect (no creature visual effects on main) and the pod doors (map props whose door
+  units the zone does not spawn). Status: guess for the timings and StandStates; that the pod is closed in State0 and
+  open in Stand is not tried in a client.
+
 - **Grimveil cage doors** (2026-12-01, player reports on Information Extraction 6660). The two Cage Doors of the
   Moodie pen in Grimveil Enclave (Creature2 31974, CreationTypeEnum 4 Door, activate spell 116 with one Activate effect,
   3 m, activation prompt text 283692) are in the captured data as object spawns of entity type 4 bound to the props 1337397 and
