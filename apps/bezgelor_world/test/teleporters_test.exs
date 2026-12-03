@@ -192,7 +192,9 @@ defmodule BezgelorWorld.TeleportersTest do
       pads = Teleporters.for_world(22)
       {nil, state} = Teleporters.step(pads, {-5340.0, -1002.4, -1760.0}, nil)
 
-      assert {%{id: "wl18762-wl20521:in@marker"} = fired, _} = Teleporters.step(pads, @lab_78_marker, state)
+      assert {%{id: "wl18762-wl20521:in@marker"} = fired, _} =
+               Teleporters.step(pads, @lab_78_marker, state)
+
       assert close?(destination_position(fired), {-5379.3, -1083.9, -1874.5}, 1.0)
 
       refute Enum.any?(all(), &String.contains?(&1.id, "@marker"))
@@ -276,6 +278,46 @@ defmodule BezgelorWorld.TeleportersTest do
       {nil, state} = Teleporters.step(pads, offset(door.position, 60.0), nil)
       {x, y, z} = door.position
       assert {nil, _} = Teleporters.step(pads, {x, y - 190.0, z}, state)
+    end
+  end
+
+  # Round 11, case B6: a player who walked onto the Water Temple's pad (WorldLocation2 24445, quest 6794 "The Sunken
+  # Temple") went nowhere. The pad's display (26221, hitRadius 15.0, the unit's modelScale 0.35) is 5.25 units round,
+  # its mesh about 12 across at that scale, and the trigger was the default 4: the outer part of the pad did nothing.
+  describe "the Water Temple's pads" do
+    test "their trigger is the pad's own size: 5.25 units round, from its display" do
+      pads = Enum.filter(Teleporters.for_world(22), &(&1.rule == "twin_quest_pads"))
+      assert length(pads) == 2
+      assert Enum.all?(pads, &(&1.radius == 5.25))
+    end
+
+    test "standing on the pad 5 units from its middle carries the player to the other pad" do
+      pads = Teleporters.for_world(22)
+      pad = Teleporters.get("cr31897-wl24444-wl24445:out")
+      # on the pad's top (its map marker's height), coming from 12 units west
+      {x, _, z} = pad.position
+      top = -858.5
+      {nil, state} = Teleporters.step(pads, {x - 12.0, top, z}, nil)
+
+      assert {%{id: "cr31897-wl24444-wl24445:out", to: to}, _} =
+               Teleporters.step(pads, {x - 5.0, top, z}, state)
+
+      # onto the other pad, by the Augmented Bohemoth
+      assert close?(to.position, {-2388.1, -858.4, -2884.6}, 0.5)
+    end
+
+    test "a player 6 units from the pad's middle is near it, not on it" do
+      pads = Teleporters.for_world(22)
+      pad = Teleporters.get("cr31897-wl24444-wl24445:out")
+      {x, _, z} = pad.position
+
+      assert [{%{id: "cr31897-wl24444-wl24445:out"}, d}] =
+               pads
+               |> Teleporters.near({x - 6.0, -858.5, z})
+               |> Enum.filter(&(elem(&1, 0).rule == "twin_quest_pads"))
+
+      assert_in_delta d, 6.0, 0.01
+      assert Teleporters.inside(pads, {x - 6.0, -858.5, z}) == []
     end
   end
 
