@@ -25,9 +25,11 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   A ClientCastSpell's cast is answered with ServerSpellConfirmCast rather than
   ServerSpellStart (`confirm_cast`, see `confirm_cast?/1`).
 
-  Like NexusForever, a release (ButtonPressed = false) doesn't cast; it goes to
-  the zone as a release (`Zone.Instance.release_spell/3`), which fires a
-  charging ChargeRelease spell (Charged Shot) and is otherwise ignored.
+  A ClientCastSpellContinuous release (ButtonPressed = false) doesn't cast, as in
+  NexusForever; it goes to the zone as a release (`Zone.Instance.release_spell/3`),
+  which fires a charging ChargeRelease spell (Charged Shot) and is otherwise
+  ignored. A ClientCastSpell with the bit clear is a cast unless that spell is
+  charging: the client's mount key sends its press that way (`released`).
   """
 
   @behaviour BezgelorProtocol.Handler
@@ -88,17 +90,29 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
   # Shared by CastSpellContinuousHandler (handlers aren't told their opcode).
   def handle_cast_packet(opcode, payload, state) do
     case read(opcode, payload) do
-      {:ok, %{button_pressed: false} = cast} ->
-        release(cast, state)
-
       {:ok, cast} ->
-        dispatch(cast, state)
+        case kind(cast) do
+          :press -> dispatch(cast, state)
+          :press_or_release -> dispatch(Map.put(cast, :released, true), state)
+          :release -> release(cast, state)
+        end
 
       {:error, reason} ->
         Logger.warning("[Cast] Failed to parse #{Opcode.name(opcode)}: #{inspect(reason)}")
         {:ok, state}
     end
   end
+
+  @doc """
+  What a parsed cast packet asks for. With ButtonPressed set it is a press. With it
+  clear, a packet without a cast id (ClientCastSpellContinuous) is a key's release;
+  a ClientCastSpell is a cast of the client's own spell object all the same (the mount
+  key sends its press so), which the zone tells from a charging spell's release.
+  """
+  @spec kind(map()) :: :press | :press_or_release | :release
+  def kind(%{button_pressed: true}), do: :press
+  def kind(%{client_cast_id: id}) when is_integer(id) and id > 0, do: :press_or_release
+  def kind(_cast), do: :release
 
   defp release(cast, state) do
     session = state.session_data
@@ -143,6 +157,8 @@ defmodule BezgelorProtocol.Handler.CastSpellHandler do
           %{ground_position: position} -> Map.put(request, :ground_position, position)
           _ -> request
         end
+
+      request = if cast[:released], do: Map.put(request, :released, true), else: request
 
       ZoneInstance.cast_spell({world_id, session[:instance_id] || 1}, guid, request)
     else

@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-02",
+    "title": "The mount key",
+    "fixed": [
+      "The mount key binding now summons your mount. Before, the key only dismounted, and the mount had to be summoned by clicking its button."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",

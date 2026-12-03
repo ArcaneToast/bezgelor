@@ -213,6 +213,27 @@ defmodule BezgelorWorld.Zone.MountTest do
              mount_of(zone, @rider)
   end
 
+  # The client's mount key sends its press as a ClientCastSpell with ButtonPressed
+  # clear (seen 2026-12-02: slot 256, a new cast id, once per press); the handler
+  # passes it on as `released`. It was dropped as a key release before.
+  test "a mount spell pressed with ButtonPressed clear (the mount key) is cast", %{zone: zone} do
+    enter(zone, connection(:rider), @rider, 81)
+    {:ok, %{base_spell_id: base}} = BezgelorData.Store.get(:spells, @equivar)
+
+    Instance.cast_spell(zone, @rider, %{
+      spell4_base_id: base,
+      tier: 1,
+      target_id: @rider,
+      client_cast_id: 1508,
+      confirm_cast: true,
+      released: true
+    })
+
+    collect_until(:rider, &mount_speed?/1)
+    assert_receive {:control, :rider, mount_guid} when is_integer(mount_guid), 1_000
+    assert %{guid: ^mount_guid} = mount_of(zone, @rider)
+  end
+
   test "riding moves the mount and the pilot; disembarking removes it", %{zone: zone} do
     rider = connection(:rider)
     watcher = connection(:watcher)

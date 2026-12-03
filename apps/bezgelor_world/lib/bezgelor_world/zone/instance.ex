@@ -1428,7 +1428,26 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  # A ClientCastSpell with ButtonPressed false: the release of a charging
+  # ChargeRelease spell, and otherwise a press. The client's mount key sends its
+  # cast this way (seen 2026-12-02: Ability slot 256, a new ClientSpellCastUniqueId,
+  # the bit clear, once per press), while a click sends the bit set and nothing
+  # when the mouse button is let go.
   @impl true
+  def handle_cast({:cast_spell, guid, %{released: true} = request}, state) do
+    base = request.spell4_base_id
+
+    case state.player_info[guid] do
+      %{caster: %Caster{} = caster} ->
+        if Caster.charging?(caster, base),
+          do: handle_cast({:release_spell, guid, base}, state),
+          else: handle_cast({:cast_spell, guid, Map.delete(request, :released)}, state)
+
+      _ ->
+        {:noreply, state}
+    end
+  end
+
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
     # NexusForever UnitEntity.CastSpell: a user-initiated cast dismounts first.
