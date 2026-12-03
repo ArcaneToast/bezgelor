@@ -111,8 +111,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # Prison's trap door), five more doors with theirs (ten units: the Slave Den, the Whitevale Geyser,
     # the Spider Burrow, the Exile War Room's levers, Viscera Enclave's vending machine) and the
     # Ikthian Expressway's two teleporters home, and the Abandoned Protostar Tunnel into Prosperity
-    # Caverns with its way back. The way back from Celestion (37049) is a known gap.
-    assert length(entries) == 32
+    # Caverns with its way back, and the capital ships to Whitevale (Thayd's and Illium's terminals).
+    # The way back from Celestion (37049) is a known gap.
+    assert length(entries) == 34
     refute Enum.any?(entries, &(&1.creature == 37049))
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)
