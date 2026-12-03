@@ -5,11 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-02: Holding an ability key
+## 2026-12-02: Holding an ability key, and the mount key
 
 ### 🔧 Fixes
 
 - Holding down an ability key now casts the ability again as soon as it is ready, and steps through multi-tap abilities such as Relentless Strikes, until you let go of the key.
+- The mount key binding now summons your mount. Before, the key only dismounted, and the mount had to be summoned by clicking its button.
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
