@@ -172,6 +172,32 @@ defmodule BezgelorWorld.Spell.CasterTest do
       {_caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 750)
       assert [{:to_all, :server_spell_start, _} | _] = actions
     end
+
+    # A press queued behind the abilities' global cooldown is woken when it ends, not later.
+    test "an enum 3 ability cast while a press is queued does not delay the queued press" do
+      {caster, _} = Caster.cast(Caster.new(), %{spell4_base_id: @relentless_strikes}, @unit, 0)
+
+      {caster, [{:schedule_queued, 250, 0}]} =
+        Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 500)
+
+      {caster, actions} = Caster.cast(caster, %{spell4_id: 46_867}, @unit, 600)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+      assert Caster.global_cooldown_until(caster) == 750
+
+      {_caster, actions} = Caster.cast_queued(caster, 0, @unit, 750)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+    end
+
+    # The client starts its global cooldown for enums 0 and 1 (0x14046afc0). Breaching
+    # Strikes (Spell4 32353, SpellLevel): enum 1, globalCooldownId 103 = 500 ms.
+    test "an enum 1 ability (Breaching Strikes) still starts the abilities' global cooldown" do
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 32_353}, @unit, 0)
+      assert [{:to_all, :server_spell_start, _} | _] = actions
+      assert Caster.global_cooldown_until(caster) == 500
+
+      {_caster, actions} = Caster.cast(caster, %{spell4_base_id: @relentless_strikes}, @unit, 100)
+      assert [{:schedule_queued, 400, 0}] = actions
+    end
   end
 
   test "a queued cast still blocked when woken is queued again" do
