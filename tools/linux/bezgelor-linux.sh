@@ -492,8 +492,8 @@ find_client() {
     [[ -n $c ]] && normalize_client "$c" && return 0
   done
   for c in "$sd" "$PWD" "$HOME/Games"; do
-    # never crawl the whole home folder or the launcher's own bin folder
-    [[ -n $c && $c != "$HOME" && $c != "$BIN_DIR" ]] && search_client "$c" && return 0
+    # never crawl the home folder, a folder above it (such as /home) or the launcher's own bin folder
+    [[ -n $c && $c != "$HOME" && $HOME != "$c"/* && $c != "$BIN_DIR" ]] && search_client "$c" && return 0
   done
   return 1
 }
@@ -501,81 +501,97 @@ find_client() {
 install_dir() { printf '%s/%s' "$PREFIX" "$INSTALL_REL"; }
 
 # ---------------------------------------------------------------------------------------------
-# File times of the patch index (Patch/Patch.index lists Client*.index with size, SHA-1 and the exact
-# last-write time; WildStar64.exe compares the time and opens the old patcher on any difference.
-# Clients that went through a zip/7z lose these times, usually by whole hours and the sub-seconds.)
+# File times of the patch index. Patch/Patch.index lists the Client*.index files with size, SHA-1 and
+# last-write time. WildStar64.exe requires a listed file it uses to have that size and a time within 2 s of
+# the listed one (checked in the client); otherwise it opens the old patcher. Clients that went through a
+# zip/7z lose these times, usually by whole hours and the sub-seconds.
+# Exit status: 0 all right, 1 a file the client would reject, 3 Patch.index unreadable or not understood.
 
 emit_fixtimes() {
   cat <<'FIXTIMES_PY'
-import hashlib, os, struct, sys
+import hashlib, os, re, stat, struct, sys
 
 client, mode = sys.argv[1], sys.argv[2]          # mode: check | fix
 patch = os.path.join(client, "Patch")
 idx = os.path.join(patch, "Patch.index")
-try:
+TOLERANCE_NS = 2_000_000_000                     # the client accepts up to 2 s difference
+PLAIN = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*\.index")
+
+def read_list():
     d = open(idx, "rb").read()
-except OSError as e:
+    u32 = lambda o: struct.unpack_from("<I", d, o)[0]
+    u64 = lambda o: struct.unpack_from("<Q", d, o)[0]
+    if d[:4] != b"KCAP":
+        raise ValueError("not a pack file")
+    table, count, aidx = u64(0x218), u64(0x220), u64(0x228)
+    if count > len(d) // 16 or aidx >= count:
+        raise ValueError("bad block table")
+    blocks = [(u64(table + 16 * i), u64(table + 16 * i + 8)) for i in range(count)]
+    a = blocks[aidx][0]
+    if d[a:a + 4] != b"XDIA":
+        raise ValueError("no index block")
+    root = blocks[u32(a + 12)][0]
+    ndirs, nfiles = u32(root), u32(root + 4)
+    ent = root + 8 + 8 * ndirs
+    names = ent + 56 * nfiles
+    if names > len(d):
+        raise ValueError("file table runs past the end")
+    out = []
+    for i in range(nfiles):
+        o = ent + 56 * i
+        name_off, _flags, ftime, size = struct.unpack_from("<IIQQ", d, o)
+        name = d[names + name_off:].split(b"\0", 1)[0].decode("ascii", "replace")
+        out.append((name, (ftime - 116444736000000000) * 100, size, d[o + 32:o + 52]))
+    return out
+
+try:
+    listed = read_list()
+except Exception as e:  # unreadable or not understood: say so, never "the client opens its patcher"
     print("cannot read %s: %s" % (idx, e)); sys.exit(3)
 
-def u32(o): return struct.unpack_from("<I", d, o)[0]
-def u64(o): return struct.unpack_from("<Q", d, o)[0]
-
-if d[:4] != b"KCAP":
-    print("Patch.index is not a pack file"); sys.exit(3)
-table, count, aidx = u64(0x218), u64(0x220), u64(0x228)
-blocks = [(u64(table + 16 * i), u64(table + 16 * i + 8)) for i in range(count)]
-a = blocks[aidx][0]
-if d[a:a + 4] != b"XDIA":
-    print("Patch.index has no index block"); sys.exit(3)
-root = blocks[u32(a + 12)][0]
-ndirs, nfiles = u32(root), u32(root + 4)
-ent = root + 8 + 8 * ndirs
-names = ent + 56 * nfiles
-
-# The client appears to tolerate up to this much drift before it opens the old patcher.
-TOLERANCE_NS = 2_000_000_000
-
 missing = wrong = fixed = 0
-for i in range(nfiles):
-    o = ent + 56 * i
-    name_off, _flags, ftime, size = struct.unpack_from("<IIQQ", d, o)
-    sha = d[o + 32:o + 52]
-    name = d[names + name_off:].split(b"\0", 1)[0].decode("ascii", "replace")
-    # Only act on a plain NAME.index in the patch folder: no path at all (so no "../" climbing out
-    # of it), and never through a symlink (so a patch index can't make this follow one elsewhere).
-    if name != os.path.basename(name) or not name.endswith(".index"):
+for name, want_ns, size, sha in listed:
+    # Only a plain NAME.index in the patch folder: no path separator, no "..", never a symlink.
+    if not PLAIN.fullmatch(name) or ".." in name:
         print("skip      %s: not a plain *.index name in the patch folder; not touched" % name)
         continue
     path = os.path.join(patch, name)
-    if os.path.islink(path):
-        print("skip      %s: is a symlink; not touched" % name)
-        continue
-    want_ns = (ftime - 116444736000000000) * 100
     try:
-        st = os.stat(path)
+        st = os.lstat(path)
     except OSError:
         # Patch.index lists every language's files; a client only has the ones it was shipped
-        # with (an English client has no deDE/frFR files, say). Absent is not wrong.
+        # with (an English client has no ClientDataDE.index, say). Absent is not wrong.
         print("missing   %s (not in this client, e.g. another language; not a mismatch)" % name)
         missing += 1; continue
-    have = st.st_mtime_ns // 100 * 100              # NTFS keeps 100 ns
-    if abs(have - want_ns) <= TOLERANCE_NS:
+    if not stat.S_ISREG(st.st_mode):
+        print("skip      %s: is a symlink or not a regular file; not touched" % name)
         continue
     if st.st_size != size:
         print("size      %s: %d bytes, the list says %d (a different file; not touched)" % (name, st.st_size, size))
         wrong += 1; continue
+    have = st.st_mtime_ns // 100 * 100              # NTFS keeps 100 ns
+    if abs(have - want_ns) <= TOLERANCE_NS:
+        continue
     h = hashlib.sha1()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
+    try:
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+    except OSError as e:
+        print("unread    %s: %s (not touched)" % (name, e.strerror))
+        wrong += 1; continue
     if h.digest() != sha:
         print("content   %s: checksum differs from the list (a different file; not touched)" % name)
         wrong += 1; continue
-    if mode == "fix":
-        os.utime(path, ns=(st.st_atime_ns, want_ns))
-        print("time      %s: set back to the listed time" % name); fixed += 1
-    else:
+    if mode != "fix":
         print("time      %s: off by %.0f s" % (name, (have - want_ns) / 1e9)); wrong += 1
+        continue
+    try:
+        os.utime(path, ns=(st.st_atime_ns, want_ns), follow_symlinks=False)
+    except (OSError, OverflowError, ValueError) as e:
+        print("time      %s: could not be set back (%s)" % (name, e)); wrong += 1
+        continue
+    print("time      %s: set back to the listed time" % name); fixed += 1
 print("RESULT missing=%d wrong=%d fixed=%d" % (missing, wrong, fixed))
 sys.exit(1 if wrong else 0)
 FIXTIMES_PY
@@ -592,6 +608,27 @@ fix_patch_times() {
   return "$rc"
 }
 
+# play_patch_times: before a start, set back the Patch/*.index times the client would reject. Silent when
+# everything is right; otherwise it says what it changes before changing it, and what it cannot fix.
+play_patch_times() {
+  [[ -f $CLIENT_DIR/Patch/Patch.index ]] || return 0
+  local pt rc=0 off
+  pt=$(fix_patch_times "$CLIENT_DIR" check) || rc=$?
+  [[ $rc -ne 0 ]] || return 0
+  if [[ $rc -ne 1 ]]; then
+    printf '%s\n' "$pt" | sed 's/^/      /'
+    note "The file times in Patch/ were not checked."
+    return 0
+  fi
+  off=$(printf '%s\n' "$pt" | grep '^time ') || off=""
+  if [[ -n $off ]]; then
+    note "Setting these file times in $CLIENT_DIR/Patch back to the ones in Patch/Patch.index (only the time changes; size and checksum match), or the client opens its patcher:"
+    printf '%s\n' "$off" | sed 's/^/      /'
+    fix_patch_times "$CLIENT_DIR" fix >/dev/null || true
+  fi
+  printf '%s\n' "$pt" | grep -E '^(size|content|unread) ' | sed 's/^/      /' || true
+}
+
 # ---------------------------------------------------------------------------------------------
 # The starter program (tools/linux/mkstart.py, embedded so this script is a single file)
 
@@ -600,7 +637,7 @@ emit_mkstart() {
 #!/usr/bin/env python3
 """Write a tiny Windows program that starts a program with an exact command line.
 
-    mkstart.py OUT.exe PROGRAM COMMAND_LINE [WORKING_DIR]
+    mkstart.py OUT.exe PROGRAM COMMAND_LINE
 
 The program calls CreateProcessW(PROGRAM, COMMAND_LINE, ...) and waits for it.  The command line is
 passed exactly as given, WITHOUT the program name in front.  WildStar64.exe needs that: it reads the
@@ -614,18 +651,14 @@ only CreateProcessW, WaitForSingleObject and ExitProcess from KERNEL32.dll).
 import struct
 import sys
 
-if len(sys.argv) not in (4, 5):
+if len(sys.argv) != 4:
     sys.exit(__doc__)
-out, program, cmdline = sys.argv[1:4]
-# the working folder of the started program; default: the folder the program is in (the retail
-# launcher started WildStar64.exe from Client64, and the client finds its files relative to it)
-workdir = sys.argv[4] if len(sys.argv) == 5 else program.rsplit("\\", 1)[0]
+out, program, cmdline = sys.argv[1:]
 
 SEC_RVA, SEC_SIZE, FILE_ALIGN = 0x1000, 0x1000, 0x200
-O_IMPORT, O_ILT, O_IAT, O_NAMES = 0x100, 0x140, 0x170, 0x1A0
-O_ENV1, O_ENV2 = 0xF00, 0xF40
-O_APP, O_CMD, O_SI, O_PI, O_DIR = 0x200, 0x400, 0xC00, 0xC80, 0xD00
-APP_MAX, CMD_MAX, DIR_MAX = 0x200, 0x800, 0x200
+O_IMPORT, O_ILT, O_IAT, O_NAMES = 0x100, 0x140, 0x160, 0x180
+O_APP, O_CMD, O_SI, O_PI = 0x200, 0x400, 0xC00, 0xC80
+APP_MAX, CMD_MAX = 0x200, 0x800
 
 sec = bytearray(SEC_SIZE)
 
@@ -643,15 +676,10 @@ def wide(s, limit):
 
 put(O_APP, wide(program, APP_MAX))
 put(O_CMD, wide(cmdline, CMD_MAX))
-put(O_DIR, wide(workdir, DIR_MAX))
-# Proton sets these Steam variables; the client does not need them, so the starter removes them before
-# starting it (harmless; they turned out not to be what sends the client to the patcher).
-put(O_ENV1, wide("SteamGameId", 0x40))
-put(O_ENV2, wide("SteamAppId", 0x40))
 put(O_SI, struct.pack("<I", 0x68))
 
 # imports: hint/name entries then the DLL name
-names = [b"CreateProcessW", b"WaitForSingleObject", b"ExitProcess", b"SetEnvironmentVariableW"]
+names = [b"CreateProcessW", b"WaitForSingleObject", b"ExitProcess"]
 pos = O_NAMES
 hn = []
 for n in names:
@@ -659,7 +687,6 @@ for n in names:
     hn.append(SEC_RVA + pos)
     pos += (2 + len(n) + 1 + 1) & ~1
 dll_off = pos
-assert dll_off + 13 <= O_APP
 put(dll_off, b"KERNEL32.dll\0")
 for i, rva in enumerate(hn):
     put(O_ILT + 8 * i, struct.pack("<Q", rva))
@@ -679,18 +706,12 @@ def rel(target):
 
 
 emit(b"\x48\x83\xEC\x58")                       # sub rsp,0x58
-for env in (O_ENV1, O_ENV2):
-    emit(b"\x48\x8D\x0D"); emit(rel(env))      # lea rcx,[name]
-    emit(b"\x31\xD2")                           # xor edx,edx  (NULL: remove the variable)
-    emit(b"\xFF\x15"); emit(rel(O_IAT + 24))   # call [SetEnvironmentVariableW]
 emit(b"\x48\x8D\x0D"); emit(rel(O_APP))         # lea rcx,[app]
 emit(b"\x48\x8D\x15"); emit(rel(O_CMD))         # lea rdx,[cmd]
 emit(b"\x45\x31\xC0")                           # xor r8d,r8d
 emit(b"\x45\x31\xC9")                           # xor r9d,r9d
 for off in (0x20, 0x28, 0x30, 0x38):
     emit(b"\x48\x83\x64\x24" + bytes([off, 0])) # and qword [rsp+off],0
-emit(b"\x48\x8D\x05"); emit(rel(O_DIR))         # lea rax,[dir]
-emit(b"\x48\x89\x44\x24\x38")                   # mov [rsp+0x38],rax  (lpCurrentDirectory)
 emit(b"\x48\x8D\x05"); emit(rel(O_SI))          # lea rax,[si]
 emit(b"\x48\x89\x44\x24\x40")                   # mov [rsp+0x40],rax
 emit(b"\x48\x8D\x05"); emit(rel(O_PI))          # lea rax,[pi]
@@ -717,7 +738,7 @@ opt = struct.pack(
     0x100000, 0x1000, 0x100000, 0x1000, 0, 16)
 dirs = bytearray(16 * 8)
 struct.pack_into("<II", dirs, 8, SEC_RVA + O_IMPORT, 40)       # import table
-struct.pack_into("<II", dirs, 12 * 8, SEC_RVA + O_IAT, 8 * len(names))  # IAT
+struct.pack_into("<II", dirs, 12 * 8, SEC_RVA + O_IAT, 24)      # IAT
 section = struct.pack("<8sIIIIIIHHI", b".text", SEC_SIZE, SEC_RVA, SEC_SIZE, 0x200, 0, 0, 0, 0, 0xE0000060)
 hdr = bytes(dos) + b"PE\0\0" + coff + opt + bytes(dirs) + section
 hdr = hdr.ljust(0x200, b"\0")
@@ -727,14 +748,10 @@ MKSTART_PY
 }
 
 write_starter() {
-  local out=$1 cmdline=$2 tmp exe='C:\Program Files (x86)\NCSOFT\WildStar\Client64\WildStar64.exe'
-  # WildStar64.exe requires the FIRST word of its command line to be /auth or -auth (checked right after
-  # CommandLineToArgvW), so the program name must not be in front. WILDSTAR_NAMED_CMDLINE=1 puts it in
-  # front anyway, for testing only.
-  [[ -z ${WILDSTAR_NAMED_CMDLINE:-} ]] || cmdline="\"$exe\" $cmdline"
+  local out=$1 cmdline=$2 tmp
   tmp=$(mktemp "${TMPDIR:-/tmp}/bezgelor-mkstart.XXXXXX")
   emit_mkstart >"$tmp"
-  python3 -I "$tmp" "$out" "$exe" "$cmdline"
+  python3 -I "$tmp" "$out" 'C:\Program Files (x86)\NCSOFT\WildStar\Client64\WildStar64.exe' "$cmdline"
   rm -f "$tmp"
 }
 
@@ -886,7 +903,14 @@ cmd_install() {
       die "'$arg_client' is not a WildStar client folder: it must contain Client64/WildStar64.exe."
   else
     found=$(find_client "${WILDSTAR_CLIENT_DIR:-}" "$cfg_client") || found=""
-    [[ -z $found ]] || note "Found the client automatically."
+    local before=${WILDSTAR_CLIENT_DIR:-$cfg_client}
+    if [[ -n $found && -n $before ]] && ! normalize_client "$before" >/dev/null; then
+      # never switch to another copy without saying so: its file times may be set back below
+      note "The client folder set before, $before, is not available (moved, or a drive not mounted)."
+      note "Using the client found in another place instead; pass --client-dir DIR to choose."
+    elif [[ -n $found ]]; then
+      note "Found the client automatically."
+    fi
   fi
   local tries=0
   while [[ -z $found ]]; do
@@ -923,14 +947,17 @@ cmd_install() {
     if [[ $DRY_RUN -eq 1 ]]; then
       note "+ set the file times listed in Patch/Patch.index back where size and checksum match"
     else
-      note "Setting file times in Patch/ back to the ones in Patch/Patch.index (only the time changes, and only where size and checksum already match)."
+      note "Setting file times in $CLIENT_DIR/Patch back to the ones in Patch/Patch.index (only the time changes, and only where size and checksum already match)."
       local pt rc=0
       pt=$(fix_patch_times "$CLIENT_DIR" fix) || rc=$?
       # rc, not grep's exit status, decides this: grep finds nothing to print (and so "fails") when
       # every time was already right, which is the common case, not a problem.
       printf '%s\n' "$pt" | grep -v '^RESULT' | sed 's/^/      /' || true
-      [[ $rc -eq 0 ]] ||
-        problem "some files in Patch/ differ from Patch/Patch.index (see above); the client would open its patcher."
+      case $rc in
+        0) ;;
+        1) problem "some files in Patch/ differ from Patch/Patch.index (see above); the client would open its patcher." ;;
+        *) note "Patch/Patch.index could not be read (see above); the file times were not checked." ;;
+      esac
     fi
   fi
   local rc=0
@@ -1285,22 +1312,27 @@ cmd_play() {
       *) extra+=("$1"); shift ;;
     esac
   done
-  local arg_client=$CLIENT_DIR
+  local arg_client=$CLIENT_DIR set_client=${WILDSTAR_CLIENT_DIR:-}
+  if [[ -z $set_client && -r $CONF_FILE ]]; then set_client=$(config_get "$CONF_FILE" CLIENT_DIR); fi
   load_settings
-  if [[ -z $arg_client ]] && ! client_ok "$CLIENT_DIR"; then
-    # the configured folder moved or was never set: look next to the script and in the current folder
-    local found
-    if found=$(find_client); then
-      printf 'Client not in %s; using %s (run the installer to save it).\n' "$CLIENT_DIR" "$found" >&2
-      CLIENT_DIR=$found
-    fi
-  fi
   [[ -n $SERVER ]] || die "no server address. Run the installer, or pass --server HOST."
   valid_host "$SERVER" || die "'$SERVER' is not a valid server address."
   if [[ ! -t 2 && $DRY_RUN -eq 0 ]]; then
     mkdir -p "$LOG_DIR"
     exec >>"$LOG_DIR/launcher.log" 2>&1
     printf '\n--- %s ---\n' "$(date '+%F %T')"
+  fi
+  # after the redirect, so a start from the menu records what happened here
+  if [[ -z $arg_client ]] && ! client_ok "$CLIENT_DIR"; then
+    local found=""
+    found=$(find_client) || found=""
+    if [[ -n $set_client && -n $found ]]; then
+      # a configured client that is missing (moved, a drive not mounted) is reported, never replaced
+      die "WildStar client not found in $CLIENT_DIR (moved, or a drive not mounted?). There is a client in $found; to use it, run: bezgelor-launcher install --client-dir '$found'"
+    elif [[ -n $found ]]; then
+      say "No client folder is set; using $found (run the installer to save it)."
+      CLIENT_DIR=$found
+    fi
   fi
   local umu
   umu=$(find_umu) || die "umu-run not found. Run: bezgelor-launcher doctor"
@@ -1325,11 +1357,8 @@ cmd_play() {
     say "+ cd $CLIENT_DIR/Client64 && $umu $STATE_DIR/wildstar-start.exe"
     return 0
   fi
-  # the client opens its old patcher when Patch/*.index times differ from Patch.index; set them back
-  if [[ -f $CLIENT_DIR/Patch/Patch.index ]]; then
-    note "Setting file times in Patch/ back to the ones in Patch/Patch.index (only the time changes)."
-    fix_patch_times "$CLIENT_DIR" fix | grep -v '^RESULT' | sed 's/^/      /' || true
-  fi
+  play_patch_times
+
   write_starter "$STATE_DIR/wildstar-start.exe" "$cmdline"
   cd "$CLIENT_DIR/Client64"
   exec "$umu" "$STATE_DIR/wildstar-start.exe"
@@ -1486,13 +1515,23 @@ doctor_files() {
     result FAIL "Client folder" "$CLIENT_DIR has no Client64/WildStar64.exe" "run the installer with your client folder: bezgelor-linux.sh install --client-dir DIR"
   fi
   if [[ -f $CLIENT_DIR/Patch/Patch.index ]]; then
-    local pt
-    if pt=$(fix_patch_times "$CLIENT_DIR" check 2>&1); then
-      result PASS "Patch index times" "Patch/*.index match Patch/Patch.index"
-    else
-      result FAIL "Patch index times" "$(printf '%s' "$pt" | grep -v '^RESULT' | grep -v '^missing' | head -n 1 | sed 's/  */ /g'); the client opens its patcher" \
-        "run: bezgelor-launcher play (it sets the times back), or the installer again"
-    fi
+    local pt prc=0 first
+    pt=$(fix_patch_times "$CLIENT_DIR" check 2>&1) || prc=$?
+    first=$(printf '%s\n' "$pt" | grep -E '^(time|size|content|unread|cannot) ' | head -n 1 | sed 's/  */ /g') || first=""
+    case $prc in
+      0) result PASS "Patch index times" "Patch/*.index match Patch/Patch.index" ;;
+      1)
+        if [[ $first == time* ]]; then
+          result FAIL "Patch index times" "$first; the client opens its patcher" \
+            "run: bezgelor-launcher play (it sets the times back), or the installer again"
+        else
+          result FAIL "Patch index times" "$first; the client opens its patcher" \
+            "copy this file again from the original client, keeping its times (cp -a)"
+        fi
+        ;;
+      *) result WARN "Patch index times" "not checked: ${first:-Patch/Patch.index could not be read}" \
+        "check that the client copy is complete" ;;
+    esac
   fi
   dir=$(install_dir)
   if [[ -L $dir ]]; then

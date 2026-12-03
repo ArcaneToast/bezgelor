@@ -314,7 +314,6 @@ run_fn "$H" arch "" -- "write_starter '$WORK/start.exe' \"\$(client_cmdline play
 starter_str() { python3 -I -c 'import sys; d=open(sys.argv[1],"rb").read()[0x200:]; o=int(sys.argv[2],16); print(d[o:o+0x800].decode("utf-16le").split("\0")[0])' "$WORK/start.exe" "$1"; }
 assert_eq "starter: /auth is the first word" \
   "/auth play.example /authNc play.example /lang en /patcher play.example /SettingsKey WildStar /realmDataCenterId 9" "$(starter_str 400)"
-assert_eq "starter: starts the client in Client64" 'C:\Program Files (x86)\NCSOFT\WildStar\Client64' "$(starter_str D00)"
 
 # ---- Patch/*.index times -------------------------------------------------------------------------
 # A small pack file like Patch/Patch.index, listing two files with size, SHA-1 and last-write time.
@@ -402,8 +401,7 @@ struct.pack_into("<Q", body, 0x228, 2)
 open(os.path.join(d, "Patch.index"), "wb").write(body)
 EOF
 touch -d '2018-09-17 23:01:46 UTC' "$PT/Patch/Present.index"  # 1 s off: within tolerance
-out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$PT' check" 2>&1)
-if [[ $? -eq 0 ]]; then ok; else bad "patch times: a 1 s drift still passes" "$out"; fi
+if out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$PT' check" 2>&1); then ok; else bad "patch times: a 1 s drift still passes" "$out"; fi
 assert_lacks "patch times: a 1 s drift is not reported as wrong" "Present.index: off by" "$out"
 assert_has "patch times: an absent listed file is reported" "missing   OtherLang.index" "$out"
 assert_has "patch times: an absent listed file counts as missing, not wrong" "RESULT missing=1 wrong=0 fixed=0" "$out"
@@ -483,7 +481,7 @@ EOF
 out=$(run_fn "$(new_home)" arch "" -- \
   "cmd_install --yes --no-packages --no-warmup --server test.example --client-dir '$IC1'" 2>&1 || true)
 assert_lacks "install: an already-correct Patch index raises no Problem" "Problem:" "$out"
-assert_has "install: the Patch index step still tells the player" "Setting file times in Patch/" "$out"
+assert_has "install: the Patch index step still tells the player" "Setting file times in $IC1/Patch" "$out"
 assert_has "install: doctor confirms the Patch index times" "Patch index times" "$out"
 
 IC2=$WORK/InstallClientLang
@@ -520,6 +518,120 @@ out=$(run_fn "$(new_home)" arch "" -- \
   "cmd_install --yes --no-packages --no-warmup --server test.example --client-dir '$IC2'" 2>&1 || true)
 assert_lacks "install: a missing language file raises no Problem" "Problem:" "$out"
 assert_has "install: doctor still passes with a missing language file" "PASS  Patch index times" "$out"
+
+# ---- Patch/*.index: a client like a retail English one, and the edges of the check ------------------
+# patch_client DIR NAME=STATE...: a client folder whose Patch/Patch.index lists NAME; STATE is ok (present,
+# listed time), absent, 1s or 9h (present, that far off), size (listed time, another size), or bad (no
+# valid Patch.index at all; then no NAME is needed).
+patch_client() {
+  local dir=$1
+  shift
+  mkdir -p "$dir/Client64" "$dir/Patch"
+  : >"$dir/Client64/WildStar64.exe"
+  : >"$dir/Patch/ClientData.archive"
+  python3 -I - "$dir/Patch" "$@" <<'EOF'
+import datetime, hashlib, os, struct, sys
+d, specs = sys.argv[1], [s.split("=", 1) for s in sys.argv[2:]]
+if specs == [["bad"]]:
+    open(os.path.join(d, "Patch.index"), "wb").write(b"KCAP" + b"\0" * 16); sys.exit(0)
+when = datetime.datetime(2018, 9, 17, 23, 1, 45, 142225)
+ft = (when - datetime.datetime(1601, 1, 1)) // datetime.timedelta(microseconds=1) * 10 + 8
+want_ns = (ft - 116444736000000000) * 100
+names, entries, off = b"", b"", 0
+for n, state in specs:
+    data = n.encode() * 7
+    entries += struct.pack("<IIQQQ", off, 1, ft, len(data), len(data)) + hashlib.sha1(data).digest() + b"\0" * 4
+    names += n.encode() + b"\0"
+    off += len(n) + 1
+    if state == "absent" or "/" in n:
+        continue
+    p = os.path.join(d, n)
+    open(p, "wb").write(data + (b"!" if state == "size" else b""))
+    t = want_ns + {"1s": 1_000_000_000, "9h": 9 * 3600 * 1_000_000_000}.get(state, 0)
+    os.utime(p, ns=(t, t))
+dirblk = struct.pack("<II", 0, len(specs)) + entries + names
+aidx = b"XDIA" + struct.pack("<III", 1, 16042, 1)
+body = bytearray(0x240)
+body[:4] = b"KCAP"
+aidx_off = len(body); body += aidx
+dir_off = len(body); body += dirblk
+table_off = len(body)
+for o, n in ((0, 0), (dir_off, len(dirblk)), (aidx_off, len(aidx))):
+    body += struct.pack("<QQ", o, n)
+struct.pack_into("<QQQQ", body, 0x208, len(body), 0, table_off, 3)
+struct.pack_into("<Q", body, 0x228, 2)
+open(os.path.join(d, "Patch.index"), "wb").write(body)
+EOF
+}
+install_out() { run_fn "$(new_home)" arch "" -- "cmd_install --yes --no-packages --no-warmup --server test.example --client-dir '$1'" 2>&1 || true; }
+
+# The retail list names six indexes; an English client has only three of them. It must install and pass.
+OWN=$WORK/OwnerStyle
+patch_client "$OWN" Bootstrap.index=ok ClientData.index=ok ClientDataEN.index=ok \
+  Client.index=absent ClientDataDE.index=absent ClientDataFR.index=absent
+out=$(install_out "$OWN")
+assert_lacks "english client: install raises no Problem" "Problem:" "$out"
+assert_has "english client: doctor passes the Patch index times" "PASS  Patch index times" "$out"
+assert_has "english client: absent languages are named, not counted" "missing   ClientDataDE.index" "$out"
+out=$(run_fn "$(new_home)" arch "" -- "CLIENT_DIR='$OWN'; play_patch_times" 2>&1)
+assert_eq "english client: play says nothing when every time is right" "" "$out"
+
+# 1 s off starts the game; 9 h off opens the patcher, and play sets it back, saying so first.
+OFF=$WORK/OffBy
+patch_client "$OFF" ClientData.index=1s ClientDataEN.index=9h
+out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$OFF' check" 2>&1 || true)
+assert_lacks "patch times: 1 s off is within the client's tolerance" "ClientData.index: off by" "$out"
+assert_has "patch times: 9 h off is reported" "ClientDataEN.index: off by 32400 s" "$out"
+sha_before=$(sha1sum "$OFF"/Patch/*.index)
+out=$(run_fn "$(new_home)" arch "" -- "CLIENT_DIR='$OFF'; play_patch_times" 2>&1)
+assert_has "play: says which times it sets back" "Setting these file times in $OFF/Patch" "$out"
+assert_has "play: names the file" "ClientDataEN.index: off by" "$out"
+if run_fn "$(new_home)" arch "" -- "fix_patch_times '$OFF' check" >/dev/null 2>&1; then ok; else bad "play did not set the 9 h time back"; fi
+assert_eq "play: only times change, never contents" "$sha_before" "$(sha1sum "$OFF"/Patch/*.index)"
+
+# A size that differs is what the client also rejects, even with the right time; it is never touched.
+SZ=$WORK/SizeOff
+patch_client "$SZ" ClientData.index=size
+out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$SZ' check" 2>&1 || true)
+assert_has "patch times: a wrong size with the right time is reported" "size      ClientData.index" "$out"
+
+# A Patch.index that cannot be read is not reported as the client opening its patcher.
+BAD=$WORK/BadIndex
+patch_client "$BAD" bad
+rc=0
+out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$BAD' check" 2>&1) || rc=$?
+assert_eq "patch times: an unreadable Patch.index exits 3" "3" "$rc"
+assert_has "patch times: an unreadable Patch.index says so" "cannot read" "$out"
+out=$(install_out "$BAD")
+assert_lacks "bad Patch.index: install raises no Problem" "Problem:" "$out"
+assert_has "bad Patch.index: doctor warns" "WARN  Patch index times" "$out"
+assert_lacks "bad Patch.index: never 'opens its patcher'" "opens its patcher" "$out"
+
+# Names in Patch.index must be plain NAME.index: no "..", no backslash, no path.
+NM=$WORK/Names
+patch_client "$NM" 'a..b.index=ok' 'C:\x.index=ok' '../up.index=absent' ClientData.index=ok
+out=$(run_fn "$(new_home)" arch "" -- "fix_patch_times '$NM' fix" 2>&1 || true)
+assert_has "patch times: a name with .. is skipped" "skip      a..b.index: not a plain" "$out"
+assert_has "patch times: a name with a backslash is skipped" 'skip      C:\x.index: not a plain' "$out"
+assert_has "patch times: a name with a path is skipped" "skip      ../up.index: not a plain" "$out"
+
+# ---- play reports a configured client that is missing; it never switches to another copy ----------
+H=$(new_home)
+mkdir -p "$H/.config/bezgelor"
+printf 'SERVER="play.example"\nCLIENT_DIR="%s"\nPREFIX="%s"\n' "$WORK/unmounted-drive/WildStar" "$H/prefix" >"$H/.config/bezgelor/linux.conf"
+out=$(run_fn "$H" arch "" -- "cd '$CLIENT' && UMU_RUN=umu-run cmd_play --dry-run" 2>&1 || true)
+assert_has "play: a missing configured client is reported" "WildStar client not found in $WORK/unmounted-drive/WildStar" "$out"
+assert_has "play: names the other client and how to use it" "install --client-dir '$CLIENT'" "$out"
+assert_lacks "play: does not start with the other client" "starter command line" "$out"
+
+# ---- Fedora atomic (rpm-ostree) ------------------------------------------------------------------
+: >"$WORK/ostree-booted"
+assert_eq "detect_family bazzite (rpm-ostree)" "immutable" \
+  "$(run_fn "$(new_home)" bazzite "" -- "BEZGELOR_OSTREE_BOOTED='$WORK/ostree-booted' detect_family \"\$OS_RELEASE\"")"
+assert_eq "detect_family bazzite without rpm-ostree" "fedora" \
+  "$(run_fn "$(new_home)" bazzite "" -- "BEZGELOR_OSTREE_BOOTED='$WORK/none' detect_family \"\$OS_RELEASE\"")"
+assert_has "rpm-ostree: the command is printed" "rpm-ostree install --idempotent --allow-inactive glibc.i686" \
+  "$(run_fn "$(new_home)" bazzite "" -- "pkg_commands immutable 'glibc.i686'" 2>&1)"
 
 # ---- the embedded starter program is the one in mkstart.py ----------------------------------------
 if python3 -I "$HERE/../embed_mkstart.py" --check; then ok; else bad "bezgelor-linux.sh embeds a stale mkstart.py: run python3 -I tools/linux/embed_mkstart.py"; fi
