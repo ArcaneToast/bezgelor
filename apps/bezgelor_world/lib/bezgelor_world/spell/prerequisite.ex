@@ -300,6 +300,35 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   def met?(id, unit, %{guid: guid}), do: met?(id, Map.put(unit, :prerequisite_other, guid))
   def met?(id, unit, _other), do: met?(id, unit)
 
+  @doc """
+  Does every condition of prerequisite `id` have a rule here, through the entries an
+  OtherPrerequisite (11) condition names? False for an unknown id. A damage or proxy row's
+  target prerequisite is only checked when it does (`Spell.Caster`): those rows landed
+  unconditionally before, so a condition with no rule keeps them landing rather than stopping
+  them (`met?/2` itself reads such a condition as false).
+  """
+  @spec handled?(non_neg_integer() | nil) :: boolean()
+  def handled?(id), do: handled?(id, 0)
+
+  # Nesting is shallow in the data; the depth guard only stops a cycle.
+  defp handled?(id, depth) when is_integer(id) and id > 0 and depth < 8 do
+    case Store.get_prerequisite(id) do
+      {:ok, entry} ->
+        Enum.all?(0..2, fn i ->
+          case Map.get(entry, :"prerequisiteTypeId#{i}", 0) do
+            0 -> true
+            @type_other_prerequisite -> handled?(Map.get(entry, :"objectId#{i}", 0), depth + 1)
+            type -> type in @handled_types
+          end
+        end)
+
+      _ ->
+        false
+    end
+  end
+
+  defp handled?(_id, _depth), do: false
+
   defp evaluate(id, unit) do
     case Store.get_prerequisite(id) do
       {:ok, entry} ->

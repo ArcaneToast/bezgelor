@@ -7605,8 +7605,8 @@
       "routes": {
         "action": 1433,
         "gated": 1647,
-        "listed": 288,
-        "proxy": 13530
+        "listed": 340,
+        "proxy": 13478
       },
       "rows": 16929,
       "static_handled": 16929,
