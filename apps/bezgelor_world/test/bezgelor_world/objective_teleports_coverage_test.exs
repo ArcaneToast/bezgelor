@@ -51,10 +51,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
   # why, so the failure reads as a work list (docs/design/designed-values.md, "Objective teleports: the
   # steps still without a mover"). "No captured spawns" means the capture holds no unit in that world.
   @missing %{
-    11518 =>
-      "6794 The Sunken Temple (9): the direction points at the transporter (WorldLocation2 24445, " <>
-        "Boon of Hydris) and the next objectives stay in the same zone at the same height; where it " <>
-        "leads, or whether it moves the player at all, is not in the data",
     9621 =>
       "6273 Deadman's Landing (50): an EnterZone step (1457, credited on arrival) with no unit to key a " <>
         "move on: Halon Ring (world 1068) has no captured spawns, so the High Stakes teleporter " <>
@@ -82,15 +78,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
       "7768 The Megadroids (40): the cave portal and its way back are an Eldan pad pair on the branch " <>
         "fix/megadroids-exit (eldan_teleporters.json, into the lab's entry hall at WorldLocation2 32466); " <>
         "regenerating this table after it merges covers the step",
-    15134 =>
-      "8173 Solid Gold Gangster (35): the landing is in the client (Spell4 42795 'To the Alternator's " <>
-        "Ship', WorldLocation2 34086), but the way back (15323) has no unit, so a way in alone would " <>
-        "keep players aboard",
-    15323 =>
-      "8173 Solid Gold Gangster (35): ActivateEntity of 'Enter the Transport Ship' (Creature2 42433), " <>
-        "whose own spell teleports (Spell4 42796 to WorldLocation2 34085), but Murkmire has no captured " <>
-        "spawns: the unit needs a spawn in the Main Corridor (QuestDirection 491's entry, WorldLocation2 " <>
-        "34087)",
     15771 =>
       "8793 Expedition: The Starchaser (32): the entrance to an expedition (Space Station Venture, " <>
         "WorldZone 2411, an instance with no data here); the transport ship at Sovereign's Landing " <>
@@ -101,21 +88,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
         "and no spell; no table names its landing on the Keeper's Sanctuary, 76 m up (WorldLocation2 " <>
         "41564, the id after the step's marker, is unused; 41565 is the boss), nor the way down (the " <>
         "next step, 18099 'Find a way down', has no mechanism in the data)",
-    16355 =>
-      "9063 Psychic Rescue in Progress (50): the Psionic Portal Dynamo (60192) opens the portal (Spell4 " <>
-        "56247 'Open Portal', Activate only); the portal at the dynamo is not captured, so the dynamo is " <>
-        "the only unit to key the way in on, and an entry names one objective (this or 16364)",
-    16364 =>
-      "9063 Psychic Rescue in Progress (50): the way into the Mind of the Globellum (EnterZone 2890) has " <>
-        "no zone-2890 landing named (the three Psionic Portals 52961 inside stand at WorldLocation2 " <>
-        "41631, 42113 and 42117, the last tagged zone 2889), and the way out cannot be written (16623)",
-    16477 => "9122 Psychic Rescue in Progress (50): as 16355 (the Exile dynamo, 60193)",
-    16478 => "9122 Psychic Rescue in Progress (50): as 16364",
-    16579 =>
-      "9122 Psychic Rescue in Progress (50): the way out is the Psionic Portal 52961, one creature for " <>
-        "both factions whose return spots differ (WorldLocation2 42126 for 9122, 41667 for 9063), and " <>
-        "ObjectiveTeleports keys an exit unit by its creature alone",
-    16623 => "9063 Psychic Rescue in Progress (50): as 16579 (returns to WorldLocation2 41667)",
     18150 =>
       "9229 Scorched Wings (50): no teleporter unit is captured in the Nursery Tower (WorldLocation2 " <>
         "45553), and no table names its landing in Scorchwing's Landing, 77 m up (45554, the id after " <>
@@ -260,11 +232,20 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
     end)
   end
 
+  # The step's own unit moves the player: by its activate spell, or as an exit unit of
+  # objective_teleports.json for a player on the step's quest (the Psionic Portal Dynamo of 9063).
   defp refute_claim(%{"by" => "own_unit", "creatures" => [c]}, step) do
+    log = %{quests: %{step.quest => %{state: 1}}}
+
     cond do
-      step.row.type != 12 or step.row.data != c -> "the step does not activate Creature2 #{c}"
-      not moves?(c) -> "Creature2 #{c} does not move the player"
-      true -> nil
+      step.row.type != 12 or step.row.data != c ->
+        "the step does not activate Creature2 #{c}"
+
+      not moves?(c) and ObjectiveTeleports.exit_unit(c, log) == nil ->
+        "Creature2 #{c} does not move the player"
+
+      true ->
+        nil
     end
   end
 
