@@ -3843,6 +3843,25 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (`to: null`), among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
   the player already stands, in a zone that does not credit the EnterZone step. Where: `objective_teleports.json`,
   `objective_teleports_coverage_test.exs`. Status: as above.
+- **Objective teleports: five more doors, in and out** (2026-12-02). Doors into interiors whose activate spells are
+  Activate only, chosen by the shape of the five doors above: each entrance is an exit unit for anyone that lands on
+  the client's exit marker of the zone it leads into (WorldZone.worldLocation2IdExit), beside that zone's own exit
+  unit, and each exit lands on the marker of the quest step at the entrance (or, where no quest names the door, the
+  marker the client's own pairing names). The Slave Den in the Toiling Fields (Creature2 27568, "Breaker of Bonds"
+  6188) to WorldLocation2 21293 and back by 28160 to 20987, the marker of 9405 "Investigate the slave den"; the Whitevale Geyser into Flurry's
+  Pass (24927, an Explorer door: PathExplorerDoorEntrance 44 pairs it with the inside geyser 24928, PathExplorerDoor
+  26's inside zone 1266) to 20737 and back by 24928 to 18684, the entrance row's surface marker; the Spider Burrow into
+  Shadow Queen's Den (47690, 8842 and 8853) to 38399 and back by 47691 to 15889's marker 38412; the Thayd lever to
+  the Exile War Room, the Secret Ops Center (62142, "Teleport to Exile War Room", Spell4 71917) to 45985 and back by
+  62159 ("Teleport FROM Exile War Room", 71918) to 46290, the Pilgrim's Promenade entry of the directions into the
+  War Room; and the Dusty Vending Machine of "Painting a Picture" 5373 (22832, "Micro Entrance") into Viscera
+  Enclave, 20732, and back by the Enclave Exit 22833 to 7981's marker 16478. Each unit has one spawn, and none is
+  housing content. No quest gate. Not adopted: the Fist of Azrion and Widowmaker entry consoles (38466, 46791) do
+  not pair with the Department YYZ and 5150 exit consoles (38481, 46797): those lead to the departments' entry
+  consoles inside the ships (38482, 46796), and the ships' main decks (WorldZone 2081, 2309) have no captured spawns
+  at all, so an entrance would land players in an empty ship with no way out. Provenance derived (markers, units and
+  pairings are the client's and the capture's; no table names the trip). Where: `objective_teleports.json`
+  (hand-written entries), `ObjectiveTeleports.exit_unit/2`, `Zone.QuestDoorsTest`. Status: designed.
 - **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
   now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
   `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
