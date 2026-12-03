@@ -2356,8 +2356,15 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   in Auroria) has only the communicator-only Director Kalea 25088 for a giver. Such a row rings
   on ClientZoneChange into the delivered quest's Quest2 `worldZoneId`, with the
   row's own conditions (world, faction, level, quest states, prerequisite,
-  deliverability) checked as for any call; a quest with no zone, or a test
-  quest (title starting "["), gets none. Basis: the quest's own zone is where
+  deliverability) checked as for any call; a quest with no zone, a test
+  quest (title starting "["), or a quest without flag 0x400 (its giver offers
+  it without a call: 66 rows, e.g. "Deadstar Annihilation" 3780's 2220) gets
+  none. At most one server call rings per ClientZoneChange, and none within
+  10 s of the last (`:communicator_call_gap_ms`; a call plays 8 to 9.5 s); the
+  rest ring at later ones of the stay: the client plays each call as it arrives and the
+  Datachron shows only the latest (a row with a delay arrives last), so
+  calls sent together hid each other (round 12: entering Algoroc rang 2220,
+  2083, 2089 and 2088 at once and only Deadstar Annihilation showed). Basis: the quest's own zone is where
   its story is; when retail's script rang is not known (guess). Where:
   `quest/communicator.ex` `call_zone/1`. Test: `test/quest/zoneless_calls_test.exs`
   fails for any level 1-15 quest only a server call offers that rings nowhere.
