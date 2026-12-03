@@ -3235,16 +3235,22 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A held key goes down: it is the one repeated from now (its first repeat after
   # `@held_first_ms`), ahead of the keys already held, whose repeats still queued behind
-  # the global cooldown are dropped. A new token stops the old timer.
+  # the global cooldown are dropped. A new token stops the old timer. A toggle's key
+  # (`Caster.toggle?/1`: Augmented Blade, Spell Surge, Stealth) is not repeated: its
+  # repeat after the cooldown would turn it off again. Keys held before it go on.
   defp hold_cast(state, guid, request) do
     case Map.get(state.player_info, guid) do
       %{caster: caster} = info ->
-        token = make_ref()
-        base_id = request.spell4_base_id
-        held = for %{spell4_base_id: id} = r <- held_keys(info), id != base_id, do: r
-        caster = Enum.reduce(held, caster, &Caster.drop_held_resends(&2, &1.spell4_base_id))
-        Process.send_after(self(), {:held_cast, guid, token}, @held_first_ms)
-        put_held(state, guid, Map.put(info, :caster, caster), [request | held], token)
+        if Caster.toggle?(SpecHooks.with_tier(request, info)) do
+          state
+        else
+          token = make_ref()
+          base_id = request.spell4_base_id
+          held = for %{spell4_base_id: id} = r <- held_keys(info), id != base_id, do: r
+          caster = Enum.reduce(held, caster, &Caster.drop_held_resends(&2, &1.spell4_base_id))
+          Process.send_after(self(), {:held_cast, guid, token}, @held_first_ms)
+          put_held(state, guid, Map.put(info, :caster, caster), [request | held], token)
+        end
 
       _ ->
         state
