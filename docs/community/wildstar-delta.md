@@ -13,7 +13,7 @@ Of the **22,843** pieces of generated data on this page, **983** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 12,825 | 56.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,035 | 39.6% |
 
-Besides the data, 1,845 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 526 of them are guesses or still to be tuned.
+Besides the data, 1,847 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 527 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -102,8 +102,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 198 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 232 | 316 | 44.6% | 29 / 170 |
+| [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 199 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 232 | 316 | 44.6% | 30 / 171 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 8 | 1,855 | 156 | 7.7% | 31 / 144 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
@@ -113,7 +113,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 100 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 310 / 642 |
-| **All** | 983 | 12,825 | 9,035 | 39.6% | 526 / 1,845 |
+| **All** | 983 | 12,825 | 9,035 | 39.6% | 527 / 1,847 |
 
 ## Combat and classes
 
@@ -121,7 +121,7 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 
 ### Combat and classes: chosen in code
 
-198 entries in the [designed-values register](../design/designed-values.md): 42 guess or to tune, 116 designed with a stated basis, 17 deviations from NexusForever, 23 taken from the client.
+199 entries in the [designed-values register](../design/designed-values.md): 42 guess or to tune, 116 designed with a stated basis, 17 deviations from NexusForever, 24 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -131,7 +131,7 @@ How fights, spells, abilities and classes behave. The client gives us the spell,
 | Combat: player | 32 | 2 | 16 | 8 | 6 |
 | Death, corpses, respawn | 14 | 5 | 5 | 3 | 1 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
-| Movement: sprint and dash | 11 | 1 | 10 | 0 | 0 |
+| Movement: sprint and dash | 12 | 1 | 10 | 0 | 1 |
 | Spells: auras and effects | 62 | 11 | 42 | 2 | 7 |
 
 The guesses and the values still to tune:
@@ -169,7 +169,7 @@ The guesses and the values still to tune:
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Open-world Holo-Crypts: the Holo-Crypt units of the retail spawn capture (Creature2 rows named "Holo-Crypt"; two in Auroria), else the Transmat Terminals the... | reference (units), guess (terminals) |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Instance Holo-Crypts: the start; a Holo-Crypt an objective names once it succeeded (Stormtalon's Lair 4867 "Enable the Invoker's Holocrypt"); the place of ev... | derived (named), guess (boss places) |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | Tutorial Holo-Crypts: in a tutorial instance (the New Player Experience) the arrival of each stage the player's faction uses (the instance data's tutorial.lo... | guess |
-| Movement: sprint and dash | Regeneration rates read as a share of the maximum per second | NF-default (rates), designed (reading), to tune against retail memory (a dash every 5-10 s?) |
+| Movement: sprint and dash | Dash's regeneration rate read as a share of the maximum per second | NF-default (rate), designed (reading), to tune against retail memory (a dash every 5-10 s?) |
 | Spells: auras and effects | A Stationary cast pressed while moving goes off | designed, to tune |
 | Spells: auras and effects | ServerSpellFinish for a single cast after its effects ran their course, its auras are gone and its threshold window closed | derived (when), guess (cap, margin, re-check, waiting for proxied casts) |
 | Spells: auras and effects | A player's own ability press is answered with ServerSpellConfirmCast, not ServerSpellStart | derived, to tune in the client (#396) |
@@ -414,7 +414,7 @@ The guesses, from `objective_teleports.json`:
 
 ### Quests, paths and progression: chosen in code
 
-170 entries in the [designed-values register](../design/designed-values.md): 29 guess or to tune, 113 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
+171 entries in the [designed-values register](../design/designed-values.md): 30 guess or to tune, 113 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -423,7 +423,7 @@ The guesses, from `objective_teleports.json`:
 | Experience and progression | 7 | 0 | 3 | 3 | 1 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 28 | 7 | 19 | 0 | 2 |
-| Quests | 84 | 15 | 56 | 4 | 9 |
+| Quests | 85 | 16 | 56 | 4 | 9 |
 
 The guesses and the values still to tune:
 
@@ -459,6 +459,7 @@ The guesses and the values still to tune:
 | Quests | A trail | guess (client check: does following the mist trail in Ellevar complete "Follow the mist trail" when the marker is... |
 | Quests | Consecutive sequential steps at one marker are credited together | guess |
 | Quests | Coldburrow Cavern prisoners | guess until checked in the client |
+| Quests | Making Contact attackers | guess until checked in a client |
 
 ## New player experience
 
