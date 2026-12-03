@@ -36,7 +36,13 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The Fortune's Fool hull door and the Snow Sprout Farm door into Flurry's Pass take you in and back out.
 - The Megadroids: the cave portal under the Battlemound now takes you into Primal Kinesis Lab 9 and back out. (Reported by players)
 - Exo-Lab A37: the door from Leviathan's Rest now puts you on the pad inside, not in the wall. (Reported by players)
-- Last Resistance: the Ship Controls on the Megatech Station dock can now be used to launch the transport ship and leave Crimson Isle. (Reported by players)
+- Deciphering the Unknown: the Ellevar Teleporter at Calidor's excavation now takes you into the Bio-Mech Complex. (Reported by players)
+- Last Resistance: the Ship Controls on the Megatech Station dock can now be used, so you can leave Crimson Isle for Deradune. If you already destroyed the Megatech Warbot, they work once you next enter another area of the island. (Reported by players)
+- Crimson Isle: the Megatech Warbot that returns during The Last Resistance is level 6 again, like the first one, instead of a random level as high as 50. (Reported by players)
+- Invisible units, such as the Falling Rock in Crimson Isle, no longer attack players. (Reported by players)
+- Challenges such as Arachnicide and Egg Smasher on Crimson Isle and Pilfering Pearls in Levian Bay now start by themselves when you walk into their area, unless they are on cooldown. (Reported by players)
+- Firestorm Fighter and other challenges that ask you to defeat a faction's forces now count your kills. (Reported by players)
+- Provisionary mount licences keep working for their full time after you log out or change zones. (Reported by players)
 - Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight. (Reported by players)
 - The Amenities of Lightreach: the mailbox, taxi kiosk and Transmat Terminal steps now count, and two creatures that did not belong there are gone. (Reported by players)
 - Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault. (Reported by players)
@@ -46,6 +52,11 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Delayed effects set off by your abilities and passives happen when they should again, not at once.
 - The game no longer crashes at character select when it runs in French and the server shows a login notice there. (Community contribution)
 - Opening a vendor no longer disconnects you when you sold items more than 30 minutes earlier and went back to character select in between. Each character now starts with an empty buyback list when it enters the world from character select. (Community contribution)
+- Your new guild shows in the Guild window straight away. (Community contribution)
+- Registering a guild updates your money at once. (Community contribution)
+- Guild leaders can add ranks again. (Community contribution)
+- Abilities that depend on where you stand, such as the Stalker's Impale from behind, and effects that count your own stacks on a target now follow those rules. (Community contribution)
+- Fissure only sets off your own Devastator Probes. (Community contribution)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 

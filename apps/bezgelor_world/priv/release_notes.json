@@ -63,6 +63,34 @@
         "credit": "Reported by players"
       },
       {
+        "text": "Deciphering the Unknown: the Ellevar Teleporter at Calidor's excavation now takes you into the Bio-Mech Complex.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Last Resistance: the Ship Controls on the Megatech Station dock can now be used, so you can leave Crimson Isle for Deradune. If you already destroyed the Megatech Warbot, they work once you next enter another area of the island.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Crimson Isle: the Megatech Warbot that returns during The Last Resistance is level 6 again, like the first one, instead of a random level as high as 50.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Invisible units, such as the Falling Rock in Crimson Isle, no longer attack players.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Challenges such as Arachnicide and Egg Smasher on Crimson Isle and Pilfering Pearls in Levian Bay now start by themselves when you walk into their area, unless they are on cooldown.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Firestorm Fighter and other challenges that ask you to defeat a faction's forces now count your kills.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Provisionary mount licences keep working for their full time after you log out or change zones.",
+        "credit": "Reported by players"
+      },
+      {
         "text": "Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight.",
         "credit": "Reported by players"
       },
@@ -93,6 +121,26 @@
       },
       {
         "text": "Opening a vendor no longer disconnects you when you sold items more than 30 minutes earlier and went back to character select in between. Each character now starts with an empty buyback list when it enters the world from character select.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Your new guild shows in the Guild window straight away.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Registering a guild updates your money at once.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Guild leaders can add ranks again.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Abilities that depend on where you stand, such as the Stalker's Impale from behind, and effects that count your own stacks on a target now follow those rules.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Fissure only sets off your own Devastator Probes.",
         "credit": "Community contribution"
       }
     ]
