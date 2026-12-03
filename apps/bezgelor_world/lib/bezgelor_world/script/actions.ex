@@ -81,8 +81,10 @@ defmodule BezgelorWorld.Script.Actions do
       scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
-    * `{:stand_state, who, state}` - any StandState to viewers (ServerEntityStandState): the
-      Northern Wilds drop pods go 3 (landing), 0 (open), their doors 3 and 4
+    * `{:stand_state, who, state}` - any StandState to those who see the unit now
+      (ServerEntityStandState; an animated prop plays its state's look, WildStar64
+      0x14046e720): the Landing Site drop pods go 3 (State0) then 0 (Stand, open). Not
+      remembered: a player who comes into view later sees the unit as created
 
   ## Players and quests
 
