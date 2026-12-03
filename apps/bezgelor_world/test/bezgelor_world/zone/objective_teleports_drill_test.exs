@@ -9,6 +9,10 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
       (an activate spell, or a portal). The floor is the height the captured standing creatures within
       20 m share, else the terrain. The levelling bots passed "Last Resistance" only because they sent the
       activation straight to the server: the Ship Controls stood 6 m above the dock (report 7).
+    * Reach and the floor are measured where the client draws the unit: its ServerEntityCreate read back,
+      with the client's own ground correction (up to 2 m down towards the terrain with StateDefault). A
+      unit drawn more than 1 m below a floor the terrain lacks is inside it: after the controls were moved
+      onto the dock they were still drawn 2 m into it (reports 473, 486, 488 and 521).
     * A pad is walked onto from beside it; an EnterArea step is walked into.
     * The move must come (`{:teleport_to, location}` to the connection, or `{:use_portal, unit}` for a
       walk-in instance portal), land where the data says, on the ground where the terrain is known, and
@@ -28,6 +32,7 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
   alias BezgelorData.Store
   alias BezgelorWorld.{Instances, ObjectiveTeleports, Teleporters}
   alias BezgelorWorld.Quest.{Info, MemoryStore}
+  alias BezgelorWorld.Test.ClientGround
   alias BezgelorWorld.Test.SpellPacketDecode
   alias BezgelorWorld.Zone.Instance
 
@@ -317,10 +322,13 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
          :ok <- clickable(creature_id) do
       zone = zone_for(world)
 
-      # The unit as the zone has it (designed moves applied), and the floor beside it.
+      # The unit as the zone has it (designed moves applied), the floor beside it, and where the client
+      # draws it: reach and the floor are measured from there, not from the server's position.
       with {:ok, unit, unit_at} <- live_unit(zone, creature_id, near_at),
            {:ok, stand} <- standing_spot(c, world, unit_at, creature_id),
-           :ok <- in_reach(creature_id, stand, unit_at) do
+           drawn = drawn_at(zone, world, creature_id, unit_at),
+           :ok <- not_in_floor(world, creature_id, stand, drawn),
+           :ok <- in_reach(creature_id, stand, drawn) do
         plan(c, index, %{
           action: "use",
           world: world,
@@ -562,6 +570,36 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
         {:error,
          "Creature2 #{creature_id} at #{inspect(round3(at))} is #{Float.round(d, 1)} m from the floor beside it " <>
            "#{inspect(round3(stand))}, past its reach (#{r} m): the client offers no click"}
+  end
+
+  # Where the client draws the unit: its ServerEntityCreate read back and the client's ground
+  # correction applied (`BezgelorWorld.Test.ClientGround`).
+  defp drawn_at(zone, world, creature_id, at) do
+    case creatures_of(zone, creature_id, at, 1.0) do
+      [c | _] -> ClientGround.drawn_position(world, c)
+      [] -> at
+    end
+  end
+
+  # A unit the client draws more than this far below the floor the player stands on is inside it, and
+  # the client gives nothing to click: the Ship Controls of 8366, sent with StateDefault on a dock 14.3 m
+  # above the terrain, were drawn 2 m down (reports 473, 486, 488 and 521). Checked only where the floor
+  # is a structure the terrain lacks (more than the client's 2 m correction above the terrain): nearer
+  # the terrain the floor guessed from captured units can't be told from the terrain itself.
+  @in_floor 1.0
+  @client_drop 2.0
+
+  defp not_in_floor(world, creature_id, {_, floor, _}, {x, y, z} = drawn) do
+    ground = BezgelorData.Terrain.height_at(world, x, z)
+    structure? = is_number(ground) and floor - ground > @client_drop
+
+    if not structure? or y >= floor - @in_floor,
+      do: :ok,
+      else:
+        {:error,
+         "the client draws Creature2 #{creature_id} at #{inspect(round3(drawn))}, " <>
+           "#{Float.round(floor - y, 1)} m below the floor the player stands on (#{Float.round(floor, 2)}): " <>
+           "inside it, nothing to click"}
   end
 
   defp clickable(creature_id) do
