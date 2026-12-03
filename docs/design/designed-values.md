@@ -6592,6 +6592,22 @@ recalls to the bind point). Everything here is our design, for players and for t
   stand in; in an instance a bind point would take the player out of the dungeon and away from
   the group. Where: `BezgelorWorld.Stuck.destination/1`. Status: designed (deviates from the
   order the user listed, for instances), to tune.
+- **At an instance's start, `/c stuck` leads out of the instance** (2026-12-02, reports 399, 600,
+  606: three players locked inside the Fragment Zero expedition): in an instance a player may leave
+  (`Instances.Rules.leavable?/1`: not a battleground, warplot or tutorial), a player within
+  **15 units** of the start, or in an instance with no start, goes to their return location
+  (`Instances.exit_instance/2`), as the exit portal does. The Stuck window's resurrect runs the same
+  flow. Why: the start was the last stop of the chain, so a player at a start that is itself the
+  trap (an expedition whose steps cannot be done) had no way out; 15 units is about the size of an
+  arrival platform. Where: `BezgelorWorld.Stuck.destination/1`, `instance_exit_radius/0`,
+  `Zone.CommandHooks`. Status: designed, to tune.
+- **`/c leave` leaves the instance at once**, for everyone: to the return location, refused only
+  outside an instance, while dead (the death window's "exit instance" applies), in battlegrounds and
+  warplots (a match has its own leave) and in the tutorials. Not refused in combat: leaving ends the
+  fight for the one who leaves, as the exit portal does. Why: a way out that works whatever state
+  the instance's script is in; the client's own leave controls belong to the group finder and are
+  absent for a group that came in through a door. Where: `BezgelorWorld.Instances.Leave`. Status:
+  designed.
 - **`player.unstuck` records both ends of every move** (world, zone, position), so places that
   trap players show up in the data as map bugs. Where: `BezgelorWorld.Zone.CommandHooks`.
   Status: user decision.

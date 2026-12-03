@@ -13,7 +13,7 @@ Of the **21,910** pieces of generated data on this page, **983** (4.5%) come str
 | **derived** | Worked out from client data by a rule we wrote | 11,923 | 54.4% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,004 | 41.1% |
 
-Besides the data, 1,821 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 520 of them are guesses or still to be tuned.
+Besides the data, 1,823 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 521 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -112,8 +112,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 74 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 100 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 307 / 638 |
-| **All** | 983 | 11,923 | 9,004 | 41.1% | 520 / 1,821 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 308 / 640 |
+| **All** | 983 | 11,923 | 9,004 | 41.1% | 521 / 1,823 |
 
 ## Combat and classes
 
@@ -7248,7 +7248,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-638 entries in the [designed-values register](../design/designed-values.md): 307 guess or to tune, 289 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
+640 entries in the [designed-values register](../design/designed-values.md): 308 guess or to tune, 290 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7269,7 +7269,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Observability (F9) | 8 | 0 | 8 | 0 | 0 |
 | Persistence: the client first, the database after (bez-7pn) | 10 | 2 | 7 | 1 | 0 |
 | Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
-| Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 14 | 5 | 9 | 0 | 0 |
+| Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 16 | 6 | 10 | 0 | 0 |
 | Protogames Academy (dungeon, Level 1 and 2) | 21 | 13 | 7 | 0 | 1 |
 | Provenance and the WildStar delta | 4 | 0 | 4 | 0 | 0 |
 | Redmoon Terror (raid, Levels 1-3) | 31 | 18 | 13 | 0 | 0 |
@@ -7377,6 +7377,7 @@ The guesses and the values still to tune:
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | The nearest boss of a memory | designed, to tune |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | "Moved" is more than 1.5 units from where the player asked. | designed, to tune |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | Where `!stuck` takes the player (Holo-Crypts since 2026-10-14) | designed (deviates from the order the user listed, for instances), to tune |
+| Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | At an instance's start, `/c stuck` leads out of the instance | designed, to tune |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | `!why` "nearby" | designed, to tune |
 | Protogames Academy (dungeon, Level 1 and 2) | Veteran health is 8 times normal. | guess, to tune |
 | Protogames Academy (dungeon, Level 1 and 2) | Kit health: Fire Totem 40,000 (invulnerable), Bomb-O-Tron 5,000, Frost Machine 40,000, Melee Mech 3,500, Botherbot 6,000, Energized Generator 12,000, Flameli... | guess |
