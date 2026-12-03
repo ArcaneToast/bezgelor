@@ -28342,16 +28342,16 @@
    "creature_id": 41486,
    "entity_type": 0,
    "position": [
-    187.74,
-    -934.625,
-    1793.727
+    193.164,
+    -893.939,
+    1569.998
    ],
    "rotation": [
     0.0,
     0.0,
     0.0
    ],
-   "area_id": 2251,
+   "area_id": 2359,
    "display_info": 22434,
    "faction1": 1138,
    "faction2": 1138,
@@ -28359,7 +28359,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 8214,
    "role": "activate",
-   "basis": "top-up to count 10 for objective 15133 (marker WorldLocation2 34079)",
+   "basis": "top-up to count 10 for objective 15133 (marker WorldLocation2 34081)",
    "provenance": "derived"
   },
   {
@@ -30142,6 +30142,31 @@
    "creature_id": 42142,
    "entity_type": 10,
    "position": [
+    170.842,
+    -893.939,
+    1571.456
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2359,
+   "display_info": 24252,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8246,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15038 (marker WorldLocation2 34081)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42142,
+   "entity_type": 10,
+   "position": [
     172.817,
     -925.173,
     2000.099
@@ -30210,6 +30235,31 @@
    "quest_id": 8246,
    "role": "activate",
    "basis": "objective 15038 marker WorldLocation2 34079 (activate of 10)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 42142,
+   "entity_type": 10,
+   "position": [
+    179.124,
+    -893.939,
+    1554.672
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2359,
+   "display_info": 24252,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 8246,
+   "role": "activate",
+   "basis": "top-up to count 10 for objective 15038 (marker WorldLocation2 34081)",
    "provenance": "derived"
   },
   {
@@ -30292,59 +30342,9 @@
    "creature_id": 42142,
    "entity_type": 10,
    "position": [
-    190.568,
-    -893.939,
-    1558.282
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2359,
-   "display_info": 24252,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8246,
-   "role": "activate",
-   "basis": "top-up to count 10 for objective 15038 (marker WorldLocation2 34081)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 42142,
-   "entity_type": 10,
-   "position": [
-    262.728,
-    -932.113,
-    1783.86
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2251,
-   "display_info": 24252,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 8246,
-   "role": "activate",
-   "basis": "top-up to count 10 for objective 15038 (marker WorldLocation2 33077)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 51,
-   "creature_id": 42142,
-   "entity_type": 10,
-   "position": [
-    262.728,
-    -931.454,
-    1804.644
+    256.728,
+    -933.959,
+    1794.252
    ],
    "rotation": [
     0.0,
@@ -43642,31 +43642,6 @@
    "creature_id": 60077,
    "entity_type": 8,
    "position": [
-    2469.665,
-    -1090.694,
-    -5307.907
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2889,
-   "display_info": 30290,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9149,
-   "role": "activate",
-   "basis": "top-up to count 6 for objective 16507 (marker WorldLocation2 41613)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 60077,
-   "entity_type": 8,
-   "position": [
     2572.255,
     -1078.845,
     -5568.099
@@ -43685,6 +43660,31 @@
    "quest_id": 9149,
    "role": "activate",
    "basis": "objective 16507 marker WorldLocation2 41614 (activate of 6)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 60077,
+   "entity_type": 8,
+   "position": [
+    2581.103,
+    -1076.196,
+    -5576.205
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 30290,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9149,
+   "role": "activate",
+   "basis": "top-up to count 6 for objective 16507 (marker WorldLocation2 41614)",
    "provenance": "derived"
   },
   {
@@ -43817,31 +43817,6 @@
    "creature_id": 53879,
    "entity_type": 8,
    "position": [
-    2459.768,
-    -1093.37,
-    -5287.847
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "area_id": 2889,
-   "display_info": 30290,
-   "faction1": 219,
-   "faction2": 219,
-   "level": 1,
-   "respawn_time_ms": 60000,
-   "quest_id": 9161,
-   "role": "activate",
-   "basis": "top-up to count 6 for objective 16573 (marker WorldLocation2 41613)",
-   "provenance": "derived"
-  },
-  {
-   "world_id": 1061,
-   "creature_id": 53879,
-   "entity_type": 8,
-   "position": [
     2461.866,
     -1090.006,
     -5311.755
@@ -43860,6 +43835,31 @@
    "quest_id": 9161,
    "role": "activate",
    "basis": "objective 16573 marker WorldLocation2 41613 (activate of 6)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 53879,
+   "entity_type": 8,
+   "position": [
+    2571.206,
+    -1076.169,
+    -5556.145
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 30290,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 60000,
+   "quest_id": 9161,
+   "role": "activate",
+   "basis": "top-up to count 6 for objective 16573 (marker WorldLocation2 41614)",
    "provenance": "derived"
   },
   {
