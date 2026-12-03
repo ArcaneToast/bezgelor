@@ -10009,8 +10009,16 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 - **Celestion's Jumpshrooms give a player on foot their jump spell** (2026-12-02, reports 302, 370): Creature2
   37703 "Jumpshroom - Celestion - Tract 1, Tract 2, Tract 3 - KMS" -> Spell4 40649 "Jumpshroom Spell - Celestion -
   Tract 1, Tract 2, Tract 3 - KMS" (the shared tag: derived), GravityMultiplier x0.5 and MoveSpeedMultiplier x2.0
-  for 7000 ms, `on_foot: true`. The trigger, 2.5 m round the spawn point, is a guess: the mushroom's mesh is not
-  extracted, so its cap's height is unknown. Where: `speed_pads.json`. Status: derived (pair), guess (trigger).
+  for 7000 ms, `on_foot: true`. **The trigger is on the cap** (2026-12-03, round 11 case D2: no effect on the
+  cap): the mushroom's mesh (display 26872, `PRP_Mushroom_JumpShroom_000.m3`, scale 1.0) is a cap about 6 m across
+  (bounds -2.94 to 3.08 by -2.99 to 3.05) whose top is 2.90 m above the spawn point, so a player standing on it is
+  2.9 to 4.2 m from the spawn point and the first trigger (2.5 m round the spawn point) could never fire for one. The
+  sphere is now centred 2.9 m up, on the cap's top, with a radius of 3.2 m, just over the cap's half width: anywhere
+  on the cap is inside, a player on the ground beside the stem is not. The bounds are read from the m3 header
+  (offset 0x4B0, min and max); that reading is ours, checked on the Water Temple's pad
+  (`PRP_Floor_Pod_Teleport_002.m3` at scale 0.35: its top 1.80 m above the pad unit, its map marker 1.79). The near-miss
+  log line now names the player's position and the trigger's centre, so a failure in a client can be placed. Where:
+  `speed_pads.json`. Status: derived (pair), guess (trigger).
 - **A pad fires when a mounted player's movement segment passes within its radius, not only when the movement
   ends on it.** A boosted board crosses a 2 m pad in about 0.1 s, so a point test would miss most crossings.
   The pad's radius is its model hit radius times its model scale (Creature2ModelInfo.hitRadius x

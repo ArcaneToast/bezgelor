@@ -115,6 +115,27 @@ defmodule BezgelorWorld.Zone.LoftiteCrystalsTest do
     assert_in_delta value, 20.0, 0.01
   end
 
+  # Round 11 (case D2): a teleport counted as a walk along the straight line between its two ends, so it logged a
+  # near miss on a Jumpshroom it passed over; one passing through a crystal would have cast its buff.
+  test "a teleport over a crystal is not a walk through it", %{zone: zone} do
+    %{position: {x, y, z}} = Enum.min_by(crystals(zone), &dist(&1.position, @report))
+    enter(zone, {x - 30.0, y, z})
+    Instance.player_moved(zone, @player, {x - 29.0, y, z}, {0.0, 0.0, 0.0})
+    Instance.player_relocated(zone, @player, {x + 30.0, y, z}, {0.0, 0.0, 0.0})
+    _ = Instance.spell_state(zone, @player)
+    Process.sleep(300)
+    assert jump_auras(zone) == []
+
+    # and the next step from where it landed is an ordinary move again
+    Instance.player_moved(zone, @player, {x + 29.0, y, z}, {0.0, 0.0, 0.0})
+    _ = Instance.spell_state(zone, @player)
+
+    refute Map.has_key?(
+             :sys.get_state(via(zone), 60_000).player_info[@player],
+             :speed_pad_arrived
+           )
+  end
+
   test "walking past a crystal, out of its reach, gives nothing", %{zone: zone} do
     %{position: {x, y, z}} = Enum.min_by(crystals(zone), &dist(&1.position, @report))
     enter(zone, {x - 6.0, y, z + 5.0})
@@ -124,32 +145,60 @@ defmodule BezgelorWorld.Zone.LoftiteCrystalsTest do
     assert jump_auras(zone) == []
   end
 
+  # The Jumpshroom's cap (display 26872's mesh): its top is 2.9 m above the spawn point, and it reaches about 3 m
+  # sideways. Round 11 (case D2): a player who jumped onto a cap got nothing, as the trigger was 2.5 m round the
+  # spawn point, under the cap.
+  @cap_top 2.9
+
+  defp shrooms(zone) do
+    crystals(zone)
+    Enum.filter(:sys.get_state(via(zone), 60_000).speed_pads, &(&1.creature_id == 37_703))
+  end
+
+  # The spawn point under a pad entry's trigger centre (the record's centre height above it).
+  defp spawn_y(center_y), do: center_y - SpeedPads.center_height(37_703)
+
+  defp shroom_cast?(zone, timeout) do
+    wait_until(
+      fn ->
+        Enum.any?(Instance.spell_state(zone, @player)[:auras] || [], &(&1.spell4_id == 40_649))
+      end,
+      timeout
+    )
+  end
+
   test "Celestion's Jumpshrooms are on-foot pads too: landing on one casts its jump spell", %{
     zone: zone
   } do
-    crystals(zone)
-
-    shrooms =
-      Enum.filter(:sys.get_state(via(zone), 60_000).speed_pads, &(&1.creature_id == 37_703))
-
+    shrooms = shrooms(zone)
     assert length(shrooms) > 10
     assert Enum.all?(shrooms, &(&1.on_foot and &1.spell4_id == 40_649))
 
-    %{position: {x, y, z}} = hd(shrooms)
+    %{position: {x, cy, z}} = hd(shrooms)
+    y = spawn_y(cy)
     enter(zone, {x, y + 6.0, z})
-    # Falling onto the cap.
-    Instance.player_moved(zone, @player, {x, y + 1.0, z}, {0.0, 0.0, 0.0})
+    # Falling onto the middle of the cap, and stopping there.
+    Instance.player_moved(zone, @player, {x, y + @cap_top, z}, {0.0, 0.0, 0.0})
 
-    assert wait_until(
-             fn ->
-               Enum.any?(
-                 Instance.spell_state(zone, @player)[:auras] || [],
-                 &(&1.spell4_id == 40_649)
-               )
-             end,
-             3_000
-           ),
-           "the Jumpshroom cast nothing"
+    assert shroom_cast?(zone, 3_000), "the Jumpshroom cast nothing"
+  end
+
+  test "landing near the edge of a Jumpshroom's cap casts its jump spell", %{zone: zone} do
+    %{position: {x, cy, z}} = hd(shrooms(zone))
+    y = spawn_y(cy)
+    enter(zone, {x + 2.6, y + 6.0, z})
+    Instance.player_moved(zone, @player, {x + 2.6, y + @cap_top - 0.2, z}, {0.0, 0.0, 0.0})
+
+    assert shroom_cast?(zone, 3_000), "a player on the cap's edge got nothing"
+  end
+
+  test "walking past a Jumpshroom's stem on the ground casts nothing", %{zone: zone} do
+    %{position: {x, cy, z}} = hd(shrooms(zone))
+    y = spawn_y(cy)
+    enter(zone, {x - 6.0, y, z + 1.6})
+    Instance.player_moved(zone, @player, {x + 6.0, y, z + 1.6}, {0.0, 0.0, 0.0})
+
+    refute shroom_cast?(zone, 2_000)
   end
 
   test "the record and the duration override are as designed" do

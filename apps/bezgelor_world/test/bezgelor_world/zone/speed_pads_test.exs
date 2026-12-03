@@ -117,7 +117,10 @@ defmodule BezgelorWorld.Zone.SpeedPadsTest do
       assert_in_delta by_property[130], 0.5, 0.001
       assert_in_delta by_property[100], 2.0, 0.001
       assert SpeedPads.cooldown(40_649) == 7_000
-      assert SpeedPads.radius(37_703) == 2.5
+
+      # The trigger sits on the cap's top, 2.9 m above the spawn point (the mesh's bounds), 3.2 m round.
+      assert SpeedPads.radius(37_703) == 3.2
+      assert SpeedPads.center_height(37_703) == 2.9
     end
 
     test "the Loftite Crystal's jump buff is JumpHeight x8.0, for 10 s (designed)" do
