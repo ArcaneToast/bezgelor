@@ -13,7 +13,7 @@ Of the **22,843** pieces of generated data on this page, **983** (4.3%) come str
 | **derived** | Worked out from client data by a rule we wrote | 12,825 | 56.1% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 9,035 | 39.6% |
 
-Besides the data, 1,848 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 528 of them are guesses or still to be tuned.
+Besides the data, 1,852 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 528 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -103,17 +103,17 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
 | [Combat and classes](#combat-and-classes) | 0 | 0 | 0 | - | 42 / 199 |
-| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 232 | 316 | 44.6% | 30 / 171 |
+| [Quests, paths and progression](#quests-paths-and-progression) | 161 | 232 | 316 | 44.6% | 30 / 173 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
-| [Open world and spawns](#open-world-and-spawns) | 8 | 1,855 | 156 | 7.7% | 31 / 144 |
+| [Open world and spawns](#open-world-and-spawns) | 8 | 1,855 | 156 | 7.7% | 31 / 145 |
 | [Instances and bosses](#instances-and-bosses) | 568 | 10,192 | 6,720 | 38.4% | 35 / 206 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 242 | 19 | 1,705 | 86.7% | 22 / 188 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 13 / 74 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 100 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 311 / 643 |
-| **All** | 983 | 12,825 | 9,035 | 39.6% | 528 / 1,848 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 311 / 644 |
+| **All** | 983 | 12,825 | 9,035 | 39.6% | 528 / 1,852 |
 
 ## Combat and classes
 
@@ -414,7 +414,7 @@ The guesses, from `objective_teleports.json`:
 
 ### Quests, paths and progression: chosen in code
 
-171 entries in the [designed-values register](../design/designed-values.md): 30 guess or to tune, 113 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
+173 entries in the [designed-values register](../design/designed-values.md): 30 guess or to tune, 115 designed with a stated basis, 12 deviations from NexusForever, 16 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -423,7 +423,7 @@ The guesses, from `objective_teleports.json`:
 | Experience and progression | 7 | 0 | 3 | 3 | 1 |
 | Lore, exploration and tutorials | 14 | 1 | 10 | 3 | 0 |
 | Paths | 28 | 7 | 19 | 0 | 2 |
-| Quests | 85 | 16 | 56 | 4 | 9 |
+| Quests | 87 | 16 | 58 | 4 | 9 |
 
 The guesses and the values still to tune:
 
@@ -881,7 +881,7 @@ The guesses, from `taxi_vehicles.json`:
 
 ### Open world and spawns: chosen in code
 
-144 entries in the [designed-values register](../design/designed-values.md): 31 guess or to tune, 89 designed with a stated basis, 7 deviations from NexusForever, 17 taken from the client.
+145 entries in the [designed-values register](../design/designed-values.md): 31 guess or to tune, 90 designed with a stated basis, 7 deviations from NexusForever, 17 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -889,7 +889,7 @@ The guesses, from `taxi_vehicles.json`:
 | Mounts | 7 | 0 | 5 | 2 | 0 |
 | Public events | 41 | 10 | 24 | 4 | 3 |
 | Travel and taxis | 21 | 3 | 14 | 1 | 3 |
-| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 31 | 6 | 19 | 0 | 6 |
+| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | 32 | 6 | 20 | 0 | 6 |
 
 The guesses and the values still to tune:
 
@@ -925,7 +925,7 @@ The guesses and the values still to tune:
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | Trigger radius 4.0 units | designed, to tune |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | The pairs: three rules, each record says its own provenance | derived / guess |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | Objective teleports, generated (2026-11-30, bez-8ta3). | derived (from the client's prerequisites and the server's portal data). Uncovered steps get a generated entry... |
-| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | The Water Temple's transporter (2026-12-02, rule `twin_quest_pads`). | guess (no table names the destination); not yet tried in a client |
+| Travel: Eldan Teleporters and the Exo-Lab doors (#383) | The Water Temple's transporter (2026-12-02, rule `twin_quest_pads`). | guess (no table names the destination; that the trigger's size was the cause); not yet tried in a client |
 | Travel: Eldan Teleporters and the Exo-Lab doors (#383) | Two more Eldan doors (2026-11-30, bez-8ta3). | guess |
 
 ## Instances and bosses
@@ -7265,13 +7265,14 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-643 entries in the [designed-values register](../design/designed-values.md): 311 guess or to tune, 290 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
+644 entries in the [designed-values register](../design/designed-values.md): 311 guess or to tune, 291 designed with a stated basis, 2 deviations from NexusForever, 40 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
 | Account security: 2-Step Verification (#21) | 13 | 1 | 12 | 0 | 0 |
 | Admin portal | 8 | 0 | 8 | 0 | 0 |
 | Arenas (the Slaughterdome) | 16 | 8 | 7 | 0 | 1 |
+| Arrival grace | 1 | 0 | 1 | 0 | 0 |
 | Codebase scope (F1 cleanup) | 7 | 0 | 7 | 0 | 0 |
 | Crimelords of Whitevale (adventure, Level 1 and 2) | 25 | 14 | 10 | 0 | 1 |
 | Datascape (raid, Levels 1-3) | 28 | 17 | 11 | 0 | 0 |
