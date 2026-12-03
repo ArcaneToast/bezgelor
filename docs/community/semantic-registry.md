@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7752 of 10031 (77%) | 5 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7752 of 10031 (77%) | 4 |
 | Prerequisites | 273 | 31 | 12 | 180 | 50 | 36095 of 49184 (73%) | 0 |
 | Spell effects | 151 | 15 | 36 | 17 | 83 | 118578 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -31,7 +31,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **7752 of 10031** (77%);
 * rows of established or probable values: **7670 of 9648** (79%);
-* special cases: **5** registered; the lint finds 5 per-id code paths in the implementation (0 unlisted).
+* special cases: **4** registered; the lint finds 4 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -112,9 +112,8 @@ Handled means our code has a generic route that could complete the row; whether 
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:87` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:431` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:473` | id list attribute `@designed_approach_units` | 31_007 | bez-budv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:955` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:962` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1189` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1196` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
 
 ### Open questions: values the data uses whose meaning is unknown
 
