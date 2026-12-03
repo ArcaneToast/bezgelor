@@ -370,7 +370,8 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
     case expect_move(id, c, index, t.to, credit?: false) do
       :ok ->
         # Arrival: the player stands where it landed (the client's position after the teleport).
-        arrive(t.to, guid, id)
+        {zone, guid} = arrive(t.to, guid, id)
+        walk_in(zone, guid, t.to, o)
         credited(id, c, index)
 
       error ->
@@ -391,7 +392,44 @@ defmodule BezgelorWorld.Zone.ObjectiveTeleportsDrillTest do
       do: Instance.zone_entered(zone, guid, zone_id)
 
     _ = Instance.info(zone)
+    {zone, guid}
+  end
+
+  # A landing on the door of the EnterZone step's zone leaves the player just outside it, and a player
+  # walks in from there. The door is the zone's own exit location (WorldZone `exitLocationId`): Exo-Lab 83
+  # (1118) exits at WorldLocation2 20386, the pad below the dig, a marker of the zone around it (1017), 57 m
+  # from the lab's first marker on the same floor. The client walks to the zone's nearest marker on that
+  # floor and is in the zone there: it reports it (ClientZoneChange to a subzone of the map's zone is taken),
+  # and the server finds it by the marker alone (`BezgelorProtocol.WorldZone.interior_at/3`, within 40 m and
+  # 15 m of height of the zone's nearest marker). Any other landing is judged where it is.
+  @interior_height 15.0
+
+  defp walk_in(zone, guid, %{world_id: world, position: p}, %{type: 17, data: zone_id})
+       when is_integer(zone_id) do
+    with {:ok, %{exit_location_id: door_id}} when is_integer(door_id) and door_id > 0 <-
+           Store.get(:zones, zone_id),
+         {^world, door} <- location(door_id),
+         true <- dist(door, p) <= 1.0,
+         {_, marker} <- nearest_marker_of(world, zone_id, p) do
+      Instance.player_moved(zone, guid, marker, nil)
+      Instance.zone_entered(zone, guid, zone_id)
+      _ = Instance.info(zone)
+    end
+
     :ok
+  end
+
+  defp walk_in(_zone, _guid, _to, _o), do: :ok
+
+  # The nearest WorldLocation2 of the zone (or of a zone inside it) in `world`, on the floor of `p`.
+  defp nearest_marker_of(world, zone_id, {_, py, _} = p) do
+    for l <- Store.get_world_locations_for_world(world),
+        l.worldZoneId == zone_id or zone_id in BezgelorProtocol.WorldZone.ancestors(l.worldZoneId),
+        at = {l.position0 / 1, l.position1 / 1, l.position2 / 1},
+        abs(elem(at, 1) - py) <= @interior_height do
+      {dist(at, p), at}
+    end
+    |> Enum.min_by(&elem(&1, 0), fn -> nil end)
   end
 
   defp zone_at(world, p) do
