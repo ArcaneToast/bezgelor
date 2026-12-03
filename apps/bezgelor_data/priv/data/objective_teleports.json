@@ -565,6 +565,54 @@
    "rule": "unknown",
    "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
    "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 46010 in zone 4368, WorldLocation2 46290 in zone 4235, WorldLocation2 46288 in zone 122."
+  },
+  {
+   "creature": 24827,
+   "quest": null,
+   "label": "Explorer door 25: Explorer Shiphand Hull Door - Whitevale - Tract 3 - Explorer path ENTER - KMS",
+   "to": {
+    "world_location": 18454
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only (no move effect). the surface entrance of PathExplorerDoorEntrance 42 (PathExplorerDoor 25, inside zone 1254) lands on WorldLocation2 18454, the marker of WorldZone 1254 (inside zone 1254) nearest it, 5.3 m from the inside unit Creature2 24834. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 24834,
+   "quest": null,
+   "label": "Explorer door 25: Explorer Shiphand Hull Door - Whitevale - Tract 3 - Explorer path EXIT - KMS",
+   "to": {
+    "world_location": 18870
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only (no move effect). the inside unit of PathExplorerDoorEntrance 42 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 18870, 9.3 m from the surface entrance Creature2 24827. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 24923,
+   "quest": null,
+   "label": "Explorer door 26: Whitevale - T3 - m1131 - Explorer Door Surface Entrance 1 - WG",
+   "to": {
+    "world_location": 18471
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only (no move effect). the surface entrance of PathExplorerDoorEntrance 43 (PathExplorerDoor 26, inside zone 1266) lands on WorldLocation2 18471, the marker of WorldZone 1266 (inside zone 1266) nearest it, 2.9 m from the inside unit Creature2 24926. No quest gate.",
+   "generated": true
+  },
+  {
+   "creature": 24926,
+   "quest": null,
+   "label": "Explorer door 26: Whitevale - T3 - m1131 - Explorer Door Surface Exit 1 - WG",
+   "to": {
+    "world_location": 18683
+   },
+   "provenance": "derived",
+   "rule": "explorer_door",
+   "derived": "Activate only (no move effect). the inside unit of PathExplorerDoorEntrance 43 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 18683, 1.9 m from the surface entrance Creature2 24923. No quest gate.",
+   "generated": true
   }
  ],
  "skipped": [

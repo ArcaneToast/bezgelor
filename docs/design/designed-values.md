@@ -3920,6 +3920,39 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   the bay (its giver and receiver; Murkmire has no captures), so the quest cannot yet be finished; the teleporter
   steps no longer stop it. Provenance derived. Where: `objective_teleports.json` (a hand-written entry),
   `designed_spawns.json`, `Zone.QuestPortalsTest`. Status: designed; not yet tried in a client.
+- **Objective teleports: Explorer doors, one rule from the client's own pairs** (2026-12-02, generator rule
+  `explorer_door`). The client's PathExplorerDoorEntrance table (53 rows) pairs a door's surface entrance
+  (creature2IdSurface) with the unit inside it (creature2IdMicro), and names the inside zone (its PathExplorerDoor's
+  worldZoneIdInsideMicro) and a surface marker (worldLocation2IdSurfaceRevealed). Their activate spells are
+  Activate only, so nothing moved the player. The rule writes each pair both ways or not at all: the surface unit
+  lands on the inside zone's exit marker (WorldZone worldLocation2IdExit) when it stands within **15 m** of the inside
+  unit, else on the marker of the inside zone (or a zone inside it) nearest the inside unit within 15 m; the inside
+  unit lands on the row's surface marker, which must stand within **10 m** of the surface unit (rows 38 and 54 name
+  the wrong marker, 360-712 m away). Each unit needs one spawn, both in one world, no move of its own, no
+  hand-written entry (the hand entry stays) and an activate spell. **Scored** as the earlier strategy audit scored
+  door rules (right within 20 m of the hand entry): on the one hand-made pair the table holds, the Whitevale Geyser
+  (24927 / 24928, row 44), both directions exact; the way-in half (land beside the other unit of the pair) on all ten
+  hand-made door pairs, both directions: 20 of 20 right, 16 exact, the furthest 19.4 m (the Malignant Burrow's
+  exit). **Written**: rows 42 (Fortune's Fool, Whitevale: the hull door 24827 into the crashed ship, WorldLocation2
+  18454, and back by 24834 to 18870) and 43 (Snow Sprout Farm, Whitevale: 24923 down into Flurry's Pass, 18471, and
+  back by 24926 to 18683). **Not written**: 20 rows have no unit pair and 7 lack a spawn of one unit (Halon Ring,
+  Farside, the test map 625, Ellevar's Strange Hole); rows 23, 38, 40 and 54 fail the surface-marker check; row 77
+  (Harehollow's rock and door switch, 31 m apart) has no surface marker near its rock and row 88 (the Old Loftite
+  Mine's rock and door control, 21 m apart) no inside marker near its inside unit: both open a door in place. 17 rows (Hidden Grotto, Nibben's Wine Cellar, the Abandoned Cache,
+  Cragshank Passage, the Lost Caverns, Feralplain Monitoring Station, the Groundswell Tunnels, Protostar Deep Storage,
+  the Necrohive, Grimhold's Hope, Mad Ernest Vern's Basement, Prosperity Caverns) pass every check but have a unit
+  with no activate spell: a client presses such a unit with ClientActivateUnit, which runs no exit unit, and the
+  drill's reading of the client offers no click on one; whether the client offers these doors at all is a client
+  question, so they are not written. **Who can use them**: the server sends the doors to every player
+  (`Zone.VisibilityGates` applies quest gates only, and the units have none) and puts no gate on their use (no
+  activation prerequisite on the units; Spell4 1817 has no caster requirement), so anyone can go through. What a
+  non-Explorer sees is the client's: the Geyser's and row 43's surface units carry `prerequisiteIdAnimState` 18454
+  (the Explorer path, Prerequisite type 52 value 3, or achievement 2861), the animation state the client shows an
+  Explorer (the door open or revealed); the inside units carry 1050 (type 39, not read by the server). Whether a
+  non-Explorer is offered the click on a door in its other state is not known; a client test with one Explorer and
+  one other path settles it. Provenance derived (the table's pairs and markers; no table names the trip). Where:
+  `tools/objective_teleports/generate.py` (`explorer_doors`), `objective_teleports.json` (generated entries),
+  `Zone.QuestPortalsTest`. Status: designed; not yet tried in a client.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as

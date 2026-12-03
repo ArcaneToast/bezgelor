@@ -34,6 +34,10 @@ test (`objective_teleports_coverage_test.exs`) lists as a known gap. Steps the s
 does not judge are under `skipped` (with a reason). Every level is read the same way. `covered` says, for each
 covered step, what moves the player; the coverage test checks each claim against the server's own data.
 
+Besides the steps, rule `explorer_door` (derived) writes the Explorer doors of the client's PathExplorerDoorEntrance
+table as exit units for anyone, each with its way back (`explorer_doors`); it prints, for every row, what it wrote
+or why not, and whether it agrees with a hand-written door the table also pairs.
+
 Hand-written entries (no `generated` key) are kept as they are; generated ones are rewritten. Every
 generated destination is a designed value (docs/design/designed-values.md, "Objective teleports").
 
@@ -87,6 +91,118 @@ SKIPPED = [
     {'quest': 9527, 'reason': "Pillar Hop: Grimvault (world 1061) content; the quest's conLevel 1 is a placeholder, "
                               'not a level-1 quest.'},
 ]
+
+
+# Explorer doors (rule `explorer_door`): how far a door's landing marker may stand from the unit it lands beside.
+DOOR_SURFACE_NEAR = 10.0      # the entrance row's surface marker from the surface unit
+DOOR_INSIDE_NEAR = 15.0       # the inside landing from the inside (micro) unit
+NO_UNIT = (0, 0xFFFFFFFF)
+
+
+def explorer_doors(creatures, units, moves, wl, wz, hand):
+    """Exit units for the Explorer doors of the client's PathExplorerDoorEntrance table (rule `explorer_door`).
+
+    A row pairs a door's surface entrance (creature2IdSurface) with the unit inside it (creature2IdMicro); its
+    PathExplorerDoor names the inside zone (worldZoneIdInsideMicro), and the row names the surface marker
+    (worldLocation2IdSurfaceRevealed). Both units' activate spells are Activate only, so nothing moves the player.
+    The rule writes the pair, both ways or not at all (no door without its way back):
+
+      * the surface unit lands on the inside zone's exit marker (WorldZone worldLocation2IdExit) when it stands
+        within DOOR_INSIDE_NEAR of the inside unit, else on the marker of the inside zone (or a zone inside it)
+        nearest the inside unit within that distance;
+      * the inside unit lands on the row's surface marker, which must stand within DOOR_SURFACE_NEAR of the surface
+        unit (two rows name the wrong one: 38 and 54);
+      * each unit has one spawn, both in one world, and an activate spell: the client offers a click on a unit
+        with one, and the server's activation then runs the exit unit (a unit without one is pressed with
+        ClientActivateUnit, which runs no exit unit; whether the client offers these doors to anyone is not known);
+      * neither unit moves the player already, and neither has a hand-written entry (the hand entry stays, and the
+        rule's answer for it is reported beside it: the Whitevale Geyser, 24927 / 24928, is one).
+
+    No quest gate. Returns (entries, report lines)."""
+    doors = {r['ID']: r for r in load('PathExplorerDoor.json')}
+    spots = collections.defaultdict(list)
+    for w, ps in units.items():
+        for cid, p in ps:
+            spots[cid].append((w, p))
+    hand_by_unit = {e['creature']: e for e in hand if e.get('creature') and e.get('to')}
+
+    def pos(r):
+        return (r['position0'], r['position1'], r['position2'])
+
+    def inside(zone):
+        family, grew = {zone}, True
+        while grew:
+            more = {z for z, r in wz.items() if r.get('parentZoneId') in family} - family
+            family |= more
+            grew = bool(more)
+        return family
+
+    def inside_landing(world, at, zone):
+        exit_id = wz.get(zone, {}).get('worldLocation2IdExit', 0)
+        if exit_id in wl and wl[exit_id]['worldId'] == world and math.dist(pos(wl[exit_id]), at) <= DOOR_INSIDE_NEAR:
+            return exit_id, 'the exit marker of WorldZone %d' % zone
+        family = inside(zone)
+        near = sorted((math.dist(pos(m), at), m['ID']) for m in wl.values()
+                      if m['worldId'] == world and m['worldZoneId'] in family and math.dist(pos(m), at) <= DOOR_INSIDE_NEAR)
+        if near:
+            return near[0][1], 'the marker of WorldZone %d (inside zone %d) nearest it' % (wl[near[0][1]]['worldZoneId'], zone)
+        return None, None
+
+    def has_spell(cid):
+        return any((creatures.get(cid) or {}).get('spell4IdActivate%02d' % i) for i in range(4))
+
+    entries, lines = [], []
+    for row in load('PathExplorerDoorEntrance.json'):
+        s, m, rid = row['creature2IdSurface'], row['creature2IdMicro'], row['ID']
+        zone = doors.get(row['pathExplorerDoorId'], {}).get('worldZoneIdInsideMicro', 0)
+
+        def skip(why):
+            lines.append((0, 0, rid, 'explorer door row %d (%s / %s): not written, %s' % (rid, s, m, why)))
+
+        if s in NO_UNIT or m in NO_UNIT or s == m:
+            skip('the row has no unit pair')
+            continue
+        if len(spots[s]) != 1 or len(spots[m]) != 1 or spots[s][0][0] != spots[m][0][0]:
+            skip('spawns: surface %d, inside %d (one each, in one world, needed)' % (len(spots[s]), len(spots[m])))
+            continue
+        (world, s_at), (_, m_at) = spots[s][0], spots[m][0]
+        if moves(s) or moves(m):
+            skip('a unit moves the player already')
+            continue
+        landing, how = inside_landing(world, m_at, zone)
+        surface = row['worldLocation2IdSurfaceRevealed']
+        if landing is None:
+            skip('no marker of inside zone %d within %.0f of the inside unit' % (zone, DOOR_INSIDE_NEAR))
+            continue
+        if surface not in wl or wl[surface]['worldId'] != world or math.dist(pos(wl[surface]), s_at) > DOOR_SURFACE_NEAR:
+            skip('the surface marker %d is not within %.0f of the surface unit' % (surface, DOOR_SURFACE_NEAR))
+            continue
+        pair = [
+            (s, landing, "the surface entrance of PathExplorerDoorEntrance %d (PathExplorerDoor %d, inside zone %d) lands "
+                         "on WorldLocation2 %d, %s, %.1f m from the inside unit Creature2 %d"
+             % (rid, row['pathExplorerDoorId'], zone, landing, how, math.dist(pos(wl[landing]), m_at), m)),
+            (m, surface, "the inside unit of PathExplorerDoorEntrance %d lands on the row's surface marker "
+                         "(worldLocation2IdSurfaceRevealed) WorldLocation2 %d, %.1f m from the surface entrance Creature2 %d"
+             % (rid, surface, math.dist(pos(wl[surface]), s_at), s)),
+        ]
+        if s in hand_by_unit or m in hand_by_unit:
+            agree = ['%d: rule %d, hand %s' % (u, to, (hand_by_unit.get(u) or {}).get('to')) for u, to, _ in pair]
+            same = all((hand_by_unit.get(u) or {}).get('to') == {'world_location': to} for u, to, _ in pair)
+            lines.append((0, 0, rid, 'explorer door row %d: hand-written, the rule %s (%s)'
+                          % (rid, 'agrees' if same else 'DIFFERS', '; '.join(agree))))
+            continue
+        if not (has_spell(s) and has_spell(m)):
+            skip('no activate spell on %s: the client offers no click by our reading, and pressing it runs no exit unit'
+                 % ' and '.join(str(u) for u in (s, m) if not has_spell(u)))
+            continue
+        for unit, to, why in pair:
+            name = (creatures.get(unit) or {}).get('description') or ''
+            entries.append({'creature': unit, 'quest': None,
+                            'label': 'Explorer door %d: %s' % (row['pathExplorerDoorId'], name),
+                            'to': {'world_location': to}, 'provenance': 'derived', 'rule': 'explorer_door',
+                            'derived': 'Activate only (no move effect). ' + why + '. No quest gate.', 'generated': True})
+        lines.append((0, 0, rid, 'explorer door row %d: written (%d -> %d, %d -> %d)' % (rid, s, landing, m, surface)))
+    return entries, lines
 
 
 def load(name):
@@ -316,6 +432,10 @@ def main():
         if c.get('by') == 'objective_teleports' and c['objective'] in hand_objectives and c['objective'] not in found:
             at = [j for j, n in enumerate(coverage) if i and n['objective'] == old[i - 1]['objective']]
             coverage.insert(at[0] + 1 if at else min(i, len(coverage)), c)
+
+    doors, door_report = explorer_doors(creatures, units, moves, wl, wz, hand)
+    generated += doors
+    report += door_report
 
     # One entry per exit unit and quest: the server keys them so (a second would hide the first).
     keys = collections.Counter((e['creature'], e.get('quest')) for e in hand + generated if e.get('creature'))

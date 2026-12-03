@@ -9,6 +9,10 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
 
   "Solid Gold Gangster" (8173, Murkmire, world 51): the transport ship from the Lugwrench Loading
   Bay to Lady Lugwrench and back, both landings the client's own spells (42795, 42796).
+
+  Explorer doors (Whitevale, world 51), written by the generator's `explorer_door` rule from the
+  client's PathExplorerDoorEntrance pairs: each surface entrance lands beside the unit inside, and
+  each inside unit on the row's surface marker.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -61,26 +65,32 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
 
   defp progress(id, quest), do: get_in(MemoryStore.dump(id), [:quests, quest, :objectives])
 
-  defp grimvault(id, at) do
+  @dominion 166
+  @exile 167
+
+  # The dynamos stand in each faction's camp, among its guards: a player of the other faction is
+  # attacked there (and the yes/no cast interrupted), so each player is of the quest's faction.
+  defp grimvault(id, at, faction) do
     zone = start_zone(world_id: 1061, instance_id: 800_000 + System.unique_integer([:positive]))
+    character = [level: 50, faction_id: faction]
 
     guid =
-      enter(zone, connection(), id: id, position: at, character: [level: 50], health: 100_000)
+      enter(zone, connection(), id: id, position: at, character: character, health: 100_000)
 
     collect_packets(200)
     {zone, guid}
   end
 
-  # {faction, quest, its dynamo, where the player stands beside it}
-  for {name, quest, dynamo, at} <- [
-        {"Dominion", 9063, 60_192, {2210.5, -1090.9, -5129.8}},
-        {"Exile", 9122, 60_193, {2190.3, -1072.4, -5415.9}}
+  # {faction, its id, quest, its dynamo, where the player stands beside it}
+  for {name, faction, quest, dynamo, at} <- [
+        {"Dominion", @dominion, 9063, 60_192, {2210.5, -1090.9, -5129.8}},
+        {"Exile", @exile, 9122, 60_193, {2190.3, -1072.4, -5415.9}}
       ] do
     test "the #{name} dynamo credits its step and takes the player into the Mind of the Globellum",
          %{id: id} do
       quest(id, unquote(quest), [0, 0, 0, 0, 0])
       at = unquote(Macro.escape(at))
-      {zone, guid} = grimvault(id, at)
+      {zone, guid} = grimvault(id, at, unquote(faction))
 
       press(zone, guid, unit(zone, unquote(dynamo), at))
 
@@ -97,12 +107,15 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
     end
   end
 
-  # {faction, quest, where the portal returns it (the way-out step's marker)}
-  for {name, quest, home} <- [{"Dominion", 9063, 41_667}, {"Exile", 9122, 42_126}] do
+  # {faction, its id, quest, where the portal returns it (the way-out step's marker)}
+  for {name, faction, quest, home} <- [
+        {"Dominion", @dominion, 9063, 41_667},
+        {"Exile", @exile, 9122, 42_126}
+      ] do
     test "the Psionic Portal in the Mind returns the #{name} quest to its own dynamo", %{id: id} do
       quest(id, unquote(quest), [1, 1, 9, 9, 0])
       at = marker(41_631)
-      {zone, guid} = grimvault(id, at)
+      {zone, guid} = grimvault(id, at, unquote(faction))
 
       press(zone, guid, unit(zone, 52_961, at))
 
@@ -114,7 +127,7 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
 
   test "a player with neither quest still gets out of the Mind by the portal", %{id: id} do
     at = marker(42_113)
-    {zone, guid} = grimvault(id, at)
+    {zone, guid} = grimvault(id, at, @exile)
 
     press(zone, guid, unit(zone, 52_961, at))
 
@@ -124,7 +137,7 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
 
   test "a dynamo does not move a player without its quest", %{id: id} do
     at = {2210.5, -1090.9, -5129.8}
-    {zone, guid} = grimvault(id, at)
+    {zone, guid} = grimvault(id, at, @dominion)
 
     press(zone, guid, unit(zone, 60_192, at))
     refute_receive {:teleport_to, _}, 1_500
@@ -188,5 +201,26 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
     # Its own Spell4 42796 'To the Playspace' lands on WorldLocation2 34085.
     assert distance(location.position, marker(34_085)) < 0.5
     BezgelorWorld.TestHelpers.wait_until(fn -> progress(id, 8173) == [1, 1, 1, 1, 1] end, 3_000)
+  end
+
+  # {name, creature, where the player stands, where it lands (the WorldLocation2)}
+  @explorer_doors [
+    {"the Fortune's Fool hull door into the ship", 24_827, {3906.2, -1181.1, -225.9}, 18_454},
+    {"the hull door inside Fortune's Fool back out", 24_834, {3900.9, -1111.6, -287.7}, 18_870},
+    {"the Snow Sprout Farm door into Flurry's Pass", 24_923, {3104.4, -926.4, -210.2}, 18_471},
+    {"the Flurry's Pass door back to Snow Sprout Farm", 24_926, {3696.8, -1057.0, -124.0}, 18_683}
+  ]
+
+  for {name, creature, at, to} <- @explorer_doors do
+    test "Explorer door: #{name} moves a player with no quest", %{id: id} do
+      at = unquote(Macro.escape(at))
+      {zone, guid} = eastern(id, at)
+
+      press(zone, guid, unit(zone, unquote(creature), at))
+
+      assert_receive {:teleport_to, location}, 8_000
+      assert location.world_id == 51
+      assert distance(location.position, marker(unquote(to))) < 0.5
+    end
   end
 end
