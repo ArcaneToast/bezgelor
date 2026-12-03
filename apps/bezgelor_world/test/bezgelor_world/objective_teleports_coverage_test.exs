@@ -147,6 +147,27 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
   defp dist({ax, ay, az}, {bx, by, bz}),
     do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
 
+  # Does a player on the step (its quest accepted, the objectives before it done, no other quest) see the
+  # unit? A visibility gate the server applies (`Zone.VisibilityGates`) decides; Alpha Sanctum's portals
+  # (71609, 71610) show only on "Alpha Sanctum Expedition", not on the Drusera quests by whose marker they stand.
+  defp shown_at?(creature_id, step) do
+    case VisibilityGates.gate(creature_id) do
+      nil ->
+        true
+
+      gate ->
+        {:ok, info} = Info.get(step.quest)
+        index = Enum.find_index(info.objectives, &(&1.id == step.objective)) || 0
+
+        progress =
+          for {o, i} <- Enum.with_index(info.objectives),
+              do: if(i < index, do: max(Info.max_progress(o), 1), else: 0)
+
+        log = QuestLog.new([%{id: step.quest, state: 1, flags: 2, objectives: progress}])
+        VisibilityGates.shown?(gate, log)
+    end
+  end
+
   # Why a coverage claim does not hold, or nil when it does. A claim lists its candidates (several pads or
   # portals can stand by a step: the Combat Training Room's four, lit for different quests); each must be
   # a real mover by the step, and the drill (Zone.ObjectiveTeleportsDrillTest) finds the one that works.
@@ -182,27 +203,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
           nil
       end
     end)
-  end
-
-  # Does a player on the step (its quest accepted, the objectives before it done, no other quest) see the
-  # unit? A visibility gate the server applies (`Zone.VisibilityGates`) decides; Alpha Sanctum's portals
-  # (71609, 71610) show only on "Alpha Sanctum Expedition", not on the Drusera quests by whose marker they stand.
-  defp shown_at?(creature_id, step) do
-    case VisibilityGates.gate(creature_id) do
-      nil ->
-        true
-
-      gate ->
-        {:ok, info} = Info.get(step.quest)
-        index = Enum.find_index(info.objectives, &(&1.id == step.objective)) || 0
-
-        progress =
-          for {o, i} <- Enum.with_index(info.objectives),
-              do: if(i < index, do: max(Info.max_progress(o), 1), else: 0)
-
-        log = QuestLog.new([%{id: step.quest, state: 1, flags: 2, objectives: progress}])
-        VisibilityGates.shown?(gate, log)
-    end
   end
 
   defp refute_claim(%{"by" => "own_unit", "creatures" => [c]}, step) do
