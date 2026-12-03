@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-02",
-    "title": "A way out of dungeons and expeditions",
+    "title": "A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes",
     "version": "1.1.2",
     "new": [
       {
@@ -9,10 +9,87 @@
         "credit": "Reported by players"
       }
     ],
+    "improved": [
+      {
+        "text": "Quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points.",
+        "credit": "Reported by players"
+      }
+    ],
     "fixed": [
       {
         "text": "No one stays locked inside They Came from Fragment Zero or another instance: at the start of an instance, /c stuck and the Stuck window now take you out of it.",
         "credit": "Reported by players"
+      },
+      {
+        "text": "Daily Rewards: the Claim button now works; every day you have logged in so far can be claimed, and the rewards go to your Account Inventory.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Levian Bay: the Navigation Controls aboard the transport ship now take you to Ellevar.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Levian Bay: Automated Repairs is offered again when you arrive in Security Hub Sigma. If you finished Seizing Control without it, take the teleporter into Security Hub Sigma again.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Lost in the Fog: the Eldan Teleporter in the Elder Vault now takes you to the cave that leads up to the surface, instead of back to Star-Comm Station.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Making Contact: the pad at Camp Viridian now takes you into the Augmentation Chamber and back.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "The doors and ladders of The New Plague, The Truth Comes Out, The Ground Beneath Your Feet, Put Him Down and Underground now take you inside and back out.",
+        "credit": "Reported by players"
+      },
+      "More doors take you inside and back out: the Slave Den in the Toiling Fields, the Spider Burrow in the Verdant Vale into Shadow Queen's Den, the vending machine in the Abandoned Lodge into Viscera Enclave, the geyser in Whitevale's Blasted Fields down into Flurry's Pass, and the lever on Pilgrim's Promenade to the Exile War Room.",
+      "The Ikthian Expressway teleporter returns you to Nightwatch Enclave or Mimicry Junction.",
+      {
+        "text": "The Megadroids: the cave portal under the Battlemound now takes you into Primal Kinesis Lab 9 and back out.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Exo-Lab A37: the door from Leviathan's Rest now puts you on the pad inside, not in the wall.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Last Resistance: the Ship Controls on the Megatech Station dock can now be used to launch the transport ship and leave Crimson Isle.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "The Amenities of Lightreach: the mailbox, taxi kiosk and Transmat Terminal steps now count, and two creatures that did not belong there are gone.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Rowsdower at Stake: the Rowsdowers you round up are now in Tanglewood Grove.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Algoroc: jumping through a Loftite Crystal on the Loftite Cliffs now lets you jump much higher for ten seconds, so you can scale the cliffs for Troublesome Tremors.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Celestion: landing on a Jumpshroom now makes you lighter and faster for a few seconds, so you can bounce high into the air.",
+        "credit": "Reported by players"
+      },
+      "Delayed effects set off by your abilities and passives happen when they should again, not at once.",
+      {
+        "text": "The game no longer crashes at character select when it runs in French and the server shows a login notice there.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Opening a vendor no longer disconnects you when you sold items more than 30 minutes earlier and went back to character select in between. Each character now starts with an empty buyback list when it enters the world from character select.",
+        "credit": "Community contribution"
       }
     ]
   },

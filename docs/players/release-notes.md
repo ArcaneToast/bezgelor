@@ -5,11 +5,39 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-02: Character select in French
+## 2026-12-02: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
+
+### ✨ New Features
+
+- The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it. (Reported by players)
+
+### ⬆️ Improvements
+
+- Quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points. (Reported by players)
 
 ### 🔧 Fixes
 
+- No one stays locked inside They Came from Fragment Zero or another instance: at the start of an instance, /c stuck and the Stuck window now take you out of it. (Reported by players)
+- Daily Rewards: the Claim button now works; every day you have logged in so far can be claimed, and the rewards go to your Account Inventory. (Reported by players)
+- Levian Bay: the Navigation Controls aboard the transport ship now take you to Ellevar. (Reported by players)
+- Levian Bay: Automated Repairs is offered again when you arrive in Security Hub Sigma. If you finished Seizing Control without it, take the teleporter into Security Hub Sigma again. (Reported by players)
+- Lost in the Fog: the Eldan Teleporter in the Elder Vault now takes you to the cave that leads up to the surface, instead of back to Star-Comm Station. (Reported by players)
+- Making Contact: the pad at Camp Viridian now takes you into the Augmentation Chamber and back. (Reported by players)
+- The doors and ladders of The New Plague, The Truth Comes Out, The Ground Beneath Your Feet, Put Him Down and Underground now take you inside and back out. (Reported by players)
+- More doors take you inside and back out: the Slave Den in the Toiling Fields, the Spider Burrow in the Verdant Vale into Shadow Queen's Den, the vending machine in the Abandoned Lodge into Viscera Enclave, the geyser in Whitevale's Blasted Fields down into Flurry's Pass, and the lever on Pilgrim's Promenade to the Exile War Room.
+- The Ikthian Expressway teleporter returns you to Nightwatch Enclave or Mimicry Junction.
+- The Megadroids: the cave portal under the Battlemound now takes you into Primal Kinesis Lab 9 and back out. (Reported by players)
+- Exo-Lab A37: the door from Leviathan's Rest now puts you on the pad inside, not in the wall. (Reported by players)
+- Last Resistance: the Ship Controls on the Megatech Station dock can now be used to launch the transport ship and leave Crimson Isle. (Reported by players)
+- Vigilance: walking up to the two brawling cadets in The Emperor's Blessing now breaks up the fight. (Reported by players)
+- The Amenities of Lightreach: the mailbox, taxi kiosk and Transmat Terminal steps now count, and two creatures that did not belong there are gone. (Reported by players)
+- Getting a Head: Analyst Spector now waits at every place the quest marker can point to, including inside the Elder Vault. (Reported by players)
+- Rowsdower at Stake: the Rowsdowers you round up are now in Tanglewood Grove. (Reported by players)
+- Algoroc: jumping through a Loftite Crystal on the Loftite Cliffs now lets you jump much higher for ten seconds, so you can scale the cliffs for Troublesome Tremors. (Reported by players)
+- Celestion: landing on a Jumpshroom now makes you lighter and faster for a few seconds, so you can bounce high into the air. (Reported by players)
+- Delayed effects set off by your abilities and passives happen when they should again, not at once.
 - The game no longer crashes at character select when it runs in French and the server shows a login notice there. (Community contribution)
+- Opening a vendor no longer disconnects you when you sold items more than 30 minutes earlier and went back to character select in between. Each character now starts with an empty buyback list when it enters the world from character select. (Community contribution)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
