@@ -2795,6 +2795,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   15 m, so one cast never counts twice (`spell_cast_hooks/4`). The follower
   (46151's script) is not modelled. Characters already holding the quest get the
   ability at their next world entry. Status: designed, client check pending.
+- **A spell whose sibling Proxy flies at an objective's units is its quest
+  ability (Hearts To Grow 6594, "Kick Ball at ...").** QuestObjectives 10326,
+  10259, 10547 and 10549 are ActivateEntity (data 0) on the TargetGroups of the
+  Darkwood Festers, the Stormseeker Totem (no activate spell), the Primal Water
+  Vessel and the Elder Brood-Mother. Basis: Spell4 34698 "Kick Ball - Q6594"
+  (tooltip "Kick the Ball!", only a RavelSignal, granted by no table) and its
+  sibling 34445 "Kick Ball Proxy - Q6594" (no tooltip, a missile, 20 m), whose
+  Spell4Base `targetGroupIdAoeGroup` 3498 holds those units. 34698 goes on the
+  tracker for the four steps (`tools/quest_zone_abilities.py`, fourth rule); a
+  cast counts the nearest unit of the open step within the Proxy's 20 m. The
+  units are aimed at, not used up (`spends_unit: false`): they stay in the
+  player's view, so the Brood-Mother can take the quest in. The lake step
+  (10548) is a place (its marker). The ball's flight (the Proxy) is not shown.
+  Status: designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with

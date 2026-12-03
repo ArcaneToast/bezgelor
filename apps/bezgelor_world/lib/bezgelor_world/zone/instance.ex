@@ -6090,9 +6090,17 @@ defmodule BezgelorWorld.Zone.Instance do
           "[Quest] #{guid}'s quest ability #{spell4_id} is for unit #{unit_id} (creature #{creature_id})"
         )
 
-        if ScriptHooks.spell_scripted?(state, spell4_id),
-          do: ScriptHooks.spell_cast(state, guid, spell4_id, [unit_id], &script_effect/2),
-          else: state |> use_unit(guid, unit_id) |> hide_spent_unit(guid, unit_id)
+        cond do
+          ScriptHooks.spell_scripted?(state, spell4_id) ->
+            ScriptHooks.spell_cast(state, guid, spell4_id, [unit_id], &script_effect/2)
+
+          # Aimed at, not used up (the ball of Hearts To Grow 6594): the unit stays in view.
+          not BezgelorWorld.Quest.ZoneAbilities.spends_unit?(spell4_id) ->
+            use_unit(state, guid, unit_id)
+
+          true ->
+            state |> use_unit(guid, unit_id) |> hide_spent_unit(guid, unit_id)
+        end
 
       nil ->
         ScriptHooks.spell_cast(state, guid, spell4_id, hit, &script_effect/2)
