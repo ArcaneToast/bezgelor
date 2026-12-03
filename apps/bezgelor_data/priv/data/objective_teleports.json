@@ -307,6 +307,26 @@
    "derived": "WorldLocation2 16478, the map marker of 5373's 'Enter the Black Hoods enclave through the Abandoned Lodge' (7981) in the lodge, 4.4 m from the vending machine (Creature2 22832). Activate only (Spell4 1817). No quest gate, so nobody is kept inside."
   },
   {
+   "creature": 47912,
+   "quest": null,
+   "label": "Undermining Operation (8785): the 'Abandoned Protostar Tunnel' (Explorer Door (Alternate)) in Ellevar into Prosperity Caverns",
+   "to": {
+    "world_location": 37695
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 37695, the client's exit marker of WorldZone 2519 (Prosperity Caverns), 517 m under the tunnel; the caverns' exit unit 'Tunnel' (Creature2 45987, the inside unit PathExplorerDoorEntrance 132 pairs with the Explorer's Mining Drill 47856) stands 3.9 m from it, and so does the quest's giver and receiver, Protostar Junior SRAC (45745). 8785's QuestDirections (2268 to 2271) point at the tunnel's marker (WorldLocation2 47590) from outside the caverns and at markers in zone 2519 inside. The tunnel's activate spell (Spell4 1817) is Activate only, and no PathExplorerDoorEntrance row names this alternate door, so neither the client data nor the explorer_door rule moves the player. No quest gate."
+  },
+  {
+   "creature": 45987,
+   "quest": null,
+   "label": "Prosperity Caverns, the way back: the 'Tunnel' (the Explorer door's inside unit)",
+   "to": {
+    "world_location": 47590
+   },
+   "provenance": "derived",
+   "derived": "WorldLocation2 47590, the marker 8785's directions give for anywhere outside the caverns (QuestDirectionEntry 3606) and its receiver location, 0.7 m from the tunnel (Creature2 47912). The unit has no activate spell but an activation prompt, so the client uses it with ClientActivateUnit, which runs exit units for such a unit. No quest gate, so nobody is kept inside."
+  },
+  {
    "objective": 14597,
    "quest": 8003,
    "label": "Ikthian Expressway: 'Use the Teleporter to return to Nightwatch Enclave' (Halon Ring)",

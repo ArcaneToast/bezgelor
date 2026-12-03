@@ -2069,7 +2069,8 @@ defmodule BezgelorWorld.Zone.Instance do
      |> path_unit(guid, unit_id)
      |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
      |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &plain_harvest_credit/3)
-     |> portal_activated(guid, unit_id)}
+     |> portal_activated(guid, unit_id)
+     |> plain_exit_unit(guid, unit_id)}
   end
 
   # ClientActivateUnitCast. The unit's activate spell is cast as the player's own cast and the
@@ -5892,6 +5893,19 @@ defmodule BezgelorWorld.Zone.Instance do
          creature_id when is_integer(creature_id) <- creature_id_of(creature),
          %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, info[:quests]) do
       carry_to(state, guid, entry)
+    else
+      _ -> state
+    end
+  end
+
+  # An exit unit with no activate spell but an activation prompt (the Prosperity Caverns 'Tunnel',
+  # Creature2 45987): the client uses it with ClientActivateUnit, so its move runs here. A unit with
+  # an activate spell moves the player from exit_unit_activated/3 on its cast, never twice.
+  defp plain_exit_unit(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         true <- BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) do
+      exit_unit_activated(state, guid, unit_id)
     else
       _ -> state
     end
