@@ -145,9 +145,10 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # Prison's trap door), five more doors with theirs (ten units: the Slave Den, the Whitevale Geyser,
     # the Spider Burrow, the Exile War Room's levers, Viscera Enclave's vending machine) and the
     # Ikthian Expressway's two teleporters home, and Psychic Rescue's five (each faction's dynamo in,
-    # the portal out for each quest and for anyone else). The way back from Celestion (37049) is a
-    # known gap.
-    assert length(entries) == 35
+    # the portal out for each quest and for anyone else), and Solid Gold Gangster's way onto Lady
+    # Lugwrench (15134; its way back is the ship's own unit). The way back from Celestion (37049) is
+    # a known gap.
+    assert length(entries) == 36
     refute Enum.any?(entries, &(&1.creature == 37049))
     refute Enum.any?(entries, &(&1.objective == 11_518))
     for e <- entries, do: assert(is_integer(e.to.world_id) and tuple_size(e.to.position) == 3)

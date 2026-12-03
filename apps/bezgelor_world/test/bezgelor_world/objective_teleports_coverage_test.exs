@@ -82,15 +82,6 @@ defmodule BezgelorWorld.ObjectiveTeleportsCoverageTest do
       "7768 The Megadroids (40): the cave portal and its way back are an Eldan pad pair on the branch " <>
         "fix/megadroids-exit (eldan_teleporters.json, into the lab's entry hall at WorldLocation2 32466); " <>
         "regenerating this table after it merges covers the step",
-    15134 =>
-      "8173 Solid Gold Gangster (35): the landing is in the client (Spell4 42795 'To the Alternator's " <>
-        "Ship', WorldLocation2 34086), but the way back (15323) has no unit, so a way in alone would " <>
-        "keep players aboard",
-    15323 =>
-      "8173 Solid Gold Gangster (35): ActivateEntity of 'Enter the Transport Ship' (Creature2 42433), " <>
-        "whose own spell teleports (Spell4 42796 to WorldLocation2 34085), but Murkmire has no captured " <>
-        "spawns: the unit needs a spawn in the Main Corridor (QuestDirection 491's entry, WorldLocation2 " <>
-        "34087)",
     15771 =>
       "8793 Expedition: The Starchaser (32): the entrance to an expedition (Space Station Venture, " <>
         "WorldZone 2411, an instance with no data here); the transport ship at Sovereign's Landing " <>

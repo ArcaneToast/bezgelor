@@ -2796,6 +2796,17 @@ and why.
   capture saw any of the creatures. The only way to put them in Galeras is to choose a place, which is a guess.
   Open question: where (if anywhere) does Deathwood Ranch stand in Galeras, or is the chain cut from the levelling
   path? The audit keeps naming them (`tools/levelling/quest_gear_audit_known.json`, bez-krfn). Status: open.
+- **The unit a teleporter step needs is placed whatever the quest's level** (2026-12-02, `TELEPORTER_UNITS` in
+  the generator): a teleporter step that moves nobody fails the coverage test of `objective_teleports.json`, and
+  where the step's own unit has a spell that teleports but no spawn, the unit is placed outside the band: on one of
+  its objective's QuestDirection locations, named in the table (creature, quest, objective, WorldLocation2) because
+  the direction's first entry is the way to the unit, not the unit. The generator checks that the location is one of
+  the objective's direction entries and that the unit's activate spell has a Teleport effect, and leaves a captured
+  unit alone. One entry: 'Enter the Transport Ship' (42433) of "Solid Gold Gangster" (8173, level 35, Murkmire,
+  nothing captured), at WorldLocation2 34087, the entry of 15323's direction for the Main Corridor of Lady Lugwrench
+  (zone 2315), 7.2 m from where the inbound ship lands (Spell4 42795, WorldLocation2 34086); its own Spell4 42796
+  takes the player back to the loading bay. The rest of the quest stays unplaced (it is above the band). Status:
+  designed (which entry), derived (the location and the spell).
 - **A creature is missing when it has no spawn in the quest's world.** The
   capture puts some on another continent (Frazzle and Frizz, the Trapped Aurin
   of "A Fiery Escape", are only in world 22). An objective with a marker in
@@ -3873,11 +3884,8 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   now; it is not listed as known. Each gap's lack is written beside it (`@missing` in
   `objective_teleports_coverage_test.exs`): mostly worlds the capture holds no unit in (Halon Ring 1068, Farside
   1421, 1629, 2997, the arkship museums 3023, Murkmire), so there is neither a unit to key a move on nor a way back,
-  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) is closed (below: an exit
-  unit keyed per quest). "Solid Gold Gangster" 8173 needs a spawn of
-  'Enter the Transport Ship' (Creature2 42433, its own Spell4 42796 teleports) in Lady Lugwrench's Main Corridor
-  (WorldLocation2 34087); its way out is then covered by the unit and its way in can land on 34086 (Spell4 42795).
-  The Megadroids 7768 is on its own branch (an Eldan pad pair into Primal Kinesis Lab 9's entry hall). Status: open.
+  and a way in without a way back is not written. Psychic Rescue in Progress (9063, 9122) and "Solid Gold Gangster"
+  8173 are closed (below). The Megadroids 7768 is on its own branch (an Eldan pad pair into Primal Kinesis Lab 9's entry hall). Status: open.
 - **Objective teleports: one exit unit, an entry per quest; Psychic Rescue in Progress** (2026-12-02). An exit unit
   has one entry per quest now (`ObjectiveTeleports` keys them by unit and quest): the entry of a quest in the
   player's log wins, else the unit's entry for anyone (`quest` null); the generator refuses two entries for one unit
@@ -3900,6 +3908,18 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   spells, markers and directions are the client's and the capture's; no table names either trip). Where:
   `objective_teleports.json` (five hand-written entries), `ObjectiveTeleports.exit_unit/3`, `Zone.QuestPortalsTest`.
   Status: designed; not yet tried in a client.
+- **Objective teleports: Solid Gold Gangster's transport ship to Lady Lugwrench and back** (2026-12-02). Both
+  landings are the client's own spells. "Take the transport ship in the Lugwrench Loading Bay to Lady Lugwrench in
+  orbit" (8173 / 15134) is credited by walking into the loading bay (EnterArea 5058 at WorldLocation2 34159) and now
+  moves the player to WorldLocation2 34086 in the ship's Main Corridor, where Spell4 42795 'To the Alternator's Ship'
+  lands (the activate spell of 'Enter the Transport Ship' 42432, which has no capture and no marker to stand on).
+  The way back, "Enter the Transport Ship to leave Lady Lugwrench" (15323), is the unit's own: 'Enter the Transport
+  Ship' 42433 has a designed spawn at WorldLocation2 34087 (below, Designed spawns), 7.2 m from that landing, and
+  its Spell4 42796 teleports to WorldLocation2 34085 at the loading bay, 5.9 m from 15134's marker. Open: nothing
+  else of the quest is captured or placed aboard (The Alternator 42437, the Propaganda Control Station 42439) or at
+  the bay (its giver and receiver; Murkmire has no captures), so the quest cannot yet be finished; the teleporter
+  steps no longer stop it. Provenance derived. Where: `objective_teleports.json` (a hand-written entry),
+  `designed_spawns.json`, `Zone.QuestPortalsTest`. Status: designed; not yet tried in a client.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts
   when another objective of the same quest names the teleporter ("Security Sync" 5992: the security level of
   Exo-Lab A37, pair `wl24937-wl24938`, from the wing's pad to Security Station's exit marker; status: derived, as

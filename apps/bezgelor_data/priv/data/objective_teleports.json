@@ -366,6 +366,16 @@
    "derived": "For a player with neither Psychic Rescue quest in the log (one dropped inside the Mind): WorldLocation2 41667, the place both quests' way-out steps (16623, 16579) direct a player to outside the Mind (their QuestDirection entry for zone 2227, Blighthaven). No quest gate, so nobody is kept inside."
   },
   {
+   "objective": 15134,
+   "quest": 8173,
+   "label": "Solid Gold Gangster: 'Take the transport ship in the Lugwrench Loading Bay to Lady Lugwrench in orbit.'",
+   "to": {
+    "world_location": 34086
+   },
+   "provenance": "derived",
+   "derived": "The client's own spell for this trip, Spell4 42795 'To the Alternator's Ship' (the activate spell of 'Enter the Transport Ship', Creature2 42432, which has no capture and no marker), teleports to WorldLocation2 34086 in Lady Lugwrench's Main Corridor (zone 2315). The step is credited by walking into the loading bay (EnterArea 5058 at WorldLocation2 34159, 5.9 m from where the way back lands, 34085). The way back is the designed spawn of 'Enter the Transport Ship' 42433 at WorldLocation2 34087, 7.2 m from this landing, whose own Spell4 42796 teleports to 34085."
+  },
+  {
    "objective": 9621,
    "quest": 6273,
    "label": "Deadman's Landing: 'Take the teleporter from High Stakes to Deadman's Landing'",
@@ -489,28 +499,6 @@
    "rule": "unknown",
    "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
    "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: ."
-  },
-  {
-   "objective": 15134,
-   "quest": 8173,
-   "label": "Solid Gold Gangster: 'Take the transport ship in the Lugwrench Loading Bay to Lady Lugwrench in orbit.'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: ."
-  },
-  {
-   "objective": 15323,
-   "quest": 8173,
-   "label": "Solid Gold Gangster: 'Enter the Transport Ship to leave Lady Lugwrench to return to the Lugwrench Botworks.'",
-   "generated": true,
-   "to": null,
-   "provenance": "guess",
-   "rule": "unknown",
-   "basis": "no rule derives the destination (see unknown); to is null, so the server skips the step",
-   "unknown": "no rule derives the destination: no EnterZone objective follows with a map marker, and the step's unit is not an exit teleporter with a direction onward. Directions: WorldLocation2 34088 in zone 2317, WorldLocation2 34089 in zone 2316, WorldLocation2 34087 in zone 2315."
   },
   {
    "objective": 15771,
@@ -770,6 +758,19 @@
    "objective": 14599,
    "quest": 8080,
    "by": "objective_teleports"
+  },
+  {
+   "objective": 15134,
+   "quest": 8173,
+   "by": "objective_teleports"
+  },
+  {
+   "objective": 15323,
+   "quest": 8173,
+   "by": "unit",
+   "creatures": [
+    42433
+   ]
   },
   {
    "objective": 15935,

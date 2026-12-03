@@ -6,6 +6,9 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
   "Psychic Rescue in Progress" (Dominion 9063, Exile 9122, Grimvault, world 1061): each faction's
   Psionic Portal Dynamo opens the way into the Mind of the Globellum, and one Psionic Portal
   (Creature2 52961) leads out for both, each quest back to its own dynamo.
+
+  "Solid Gold Gangster" (8173, Murkmire, world 51): the transport ship from the Lugwrench Loading
+  Bay to Lady Lugwrench and back, both landings the client's own spells (42795, 42796).
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -140,5 +143,50 @@ defmodule BezgelorWorld.Zone.QuestPortalsTest do
       other ->
         flunk("no zone map for world 1061: #{inspect(other)}")
     end
+  end
+
+  defp eastern(id, at) do
+    zone = start_zone(world_id: 51, instance_id: 800_000 + System.unique_integer([:positive]))
+
+    guid =
+      enter(zone, connection(), id: id, position: at, character: [level: 35], health: 100_000)
+
+    collect_packets(200)
+    {zone, guid}
+  end
+
+  test "walking into the Lugwrench Loading Bay credits the step and takes the player aboard Lady Lugwrench",
+       %{id: id} do
+    quest(id, 8173, [0, 0, 0, 0, 0])
+    {x, y, z} = bay = marker(34_159)
+    {zone, guid} = eastern(id, {x + 12.0, y, z})
+
+    for p <- [{x + 6.0, y, z}, bay] do
+      Instance.player_moved(zone, guid, p, nil)
+      _ = Instance.info(zone)
+    end
+
+    assert_receive {:teleport_to, location}, 8_000
+    assert location.world_id == 51
+    # Where the client's own Spell4 42795 'To the Alternator's Ship' lands.
+    assert distance(location.position, marker(34_086)) < 0.5
+    assert [1 | _] = progress(id, 8173)
+  end
+
+  test "Enter the Transport Ship aboard Lady Lugwrench returns the player to the loading bay", %{
+    id: id
+  } do
+    quest(id, 8173, [1, 1, 1, 1, 0])
+    # Beside the designed spawn at WorldLocation2 34087 (its reach is 3 m).
+    {x, y, z} = ship = marker(34_087)
+    {zone, guid} = eastern(id, {x + 1.5, y, z})
+
+    press(zone, guid, unit(zone, 42_433, ship))
+
+    assert_receive {:teleport_to, location}, 8_000
+    assert location.world_id == 51
+    # Its own Spell4 42796 'To the Playspace' lands on WorldLocation2 34085.
+    assert distance(location.position, marker(34_085)) < 0.5
+    BezgelorWorld.TestHelpers.wait_until(fn -> progress(id, 8173) == [1, 1, 1, 1, 1] end, 3_000)
   end
 end
