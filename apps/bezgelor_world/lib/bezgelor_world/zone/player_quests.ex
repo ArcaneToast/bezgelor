@@ -940,8 +940,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
     # five times in 45 minutes).
     rung = Map.get(info, :rung_calls, MapSet.new())
 
+    # One call at a time: the client plays a call as it arrives, and the Datachron shows only the
+    # latest (Communicator_ShowQuestMsg replaces an incoming call from another creature; a row with
+    # a delay arrives after the others), so calls sent together hide each other (round 12: Deadstar
+    # Annihilation's delayed call hid Yeti Extermination's). A zone entry rings at most one, and none
+    # within `call_gap_ms/0` of the last; the others ring at later zone entries of the stay.
+    now = Map.get(ctx, :now) || System.monotonic_time(:millisecond)
+    last = Map.get(info, :last_call_at)
+
     ids =
-      Enum.reject(Communicator.server_calls(world_id, zones, player), &MapSet.member?(rung, &1))
+      if last != nil and now - last < call_gap_ms() do
+        []
+      else
+        Communicator.server_calls(world_id, zones, player)
+        |> Enum.reject(&MapSet.member?(rung, &1))
+        |> Enum.take(1)
+      end
 
     calls =
       for id <- ids do
@@ -951,6 +965,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       end
 
     info = Map.put(info, :rung_calls, MapSet.union(rung, MapSet.new(ids)))
+    info = if ids == [], do: info, else: Map.put(info, :last_call_at, now)
 
     {info, mentions} =
       designed_calls(Map.put(info, :world_zone_id, zone_id), Map.get(ctx, :unit, %{}))
@@ -1044,6 +1059,10 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       end
     )
   end
+
+  # The least time between two server-started calls (designed: a call plays for about 8 to 10 s,
+  # CommunicatorMessages displayDuration 8000 and the Datachron's 9.5 s default).
+  defp call_gap_ms, do: Application.get_env(:bezgelor_world, :communicator_call_gap_ms, 10_000)
 
   defp zone_and_parents(zone_id, depth \\ 0)
   defp zone_and_parents(0, _depth), do: []
