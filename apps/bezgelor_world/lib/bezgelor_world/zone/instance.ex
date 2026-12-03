@@ -1819,7 +1819,7 @@ defmodule BezgelorWorld.Zone.Instance do
            )
        end
      end)
-     |> ActivityHooks.used(guid, :interact, unit_id, &script_effect/2)
+     |> activity_used(guid, :interact, unit_id)
      |> ScriptHooks.unit_used(guid, :interact, unit_id, &script_effect/2)
      |> path_unit(guid, unit_id)
      |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &unit_activated/3)}
@@ -5459,7 +5459,7 @@ defmodule BezgelorWorld.Zone.Instance do
       guid,
       activated.(&PlayerPaths.activated(&1, &2, unit_key(state, unit_id, &2)))
     )
-    |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
+    |> activity_used(guid, :activate, unit_id)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
     # (After the scripts: a unit its script set casting, such as an armed mine going off, stays.)
     |> hide_spent_unit(guid, unit_id)
@@ -5938,9 +5938,10 @@ defmodule BezgelorWorld.Zone.Instance do
       |> update_quests(guid, fn info, _entity ->
         PlayerPaths.activated(info, creature_id, unit_key(state, unit_id, creature_id))
       end)
+      # (public events and challenges count it too, as for an activation by spell: Zone.PublicEvents;
+      # before the hiding, which weighs what the events counted)
+      |> activity_used(guid, :activate, unit_id)
       |> hide_spent_unit(guid, unit_id)
-      # (public events and challenges count it too, as for an activation by spell: Zone.PublicEvents)
-      |> ActivityHooks.used(guid, :activate, unit_id, &script_effect/2)
     else
       _ -> state
     end
@@ -5971,10 +5972,17 @@ defmodule BezgelorWorld.Zone.Instance do
       end
 
       send(connection, {:hide_creature, unit_id})
-      # (Shown again when its earliest record runs out: used_at + the respawn period.)
+      # (Shown again when its earliest quest record runs out: used_at + the respawn period; with a
+      # public event's record as well, when the later of the two does.)
+      ref = unit_key(state, unit_id, creature_id)
+
       expires =
-        PlayerQuests.unit_expires_in(info, unit_key(state, unit_id, creature_id)) ||
-          ms_to_next_life(state, unit_id)
+        case {PlayerQuests.unit_expires_in(info, ref), event_unit_expires_in(state, guid, ref)} do
+          {nil, nil} -> ms_to_next_life(state, unit_id)
+          {quest, nil} -> quest
+          {nil, event} -> event
+          {quest, event} -> max(quest, event)
+        end
 
       Process.send_after(self(), {:recheck_hidden, guid}, expires + 100)
       hidden = info |> Map.get(:hidden_units, MapSet.new()) |> MapSet.put(unit_id)
@@ -5986,6 +5994,64 @@ defmodule BezgelorWorld.Zone.Instance do
     else
       _ -> state
     end
+  end
+
+  # A player used a unit for the open-world activities (public events, challenges:
+  # `ActivityHooks.used/6`). A public event objective or a challenge counts a unit once per
+  # player, as a quest objective does (`quest.used_units`): one Cargo Crate of They Came from
+  # Fragment Zero! is one of the ten of "Collect Cargo Crates" (4431), not ten. The zone keeps
+  # `{what, key, expires_at}` (`what`: an objective id or `{:challenge, id}`, as
+  # `ActivityHooks.crediting/4` gives them) per player guid in `state.event_units` until the unit's
+  # next life (`unit_key/3`: its respawn period after the use, or a new incarnation); a guid
+  # is the character's, so leaving and coming back keeps them. Such a unit is then spent for
+  # the player (`unit_done?/4`) and an activation takes it out of their view.
+  defp activity_used(state, guid, kind, unit_id) do
+    with %{} = creature <- Creatures.get(state.zone_creatures, unit_id, now()),
+         creature_id when is_integer(creature_id) <- creature_id_of(creature),
+         {key, period} <- unit_key(state, unit_id, creature_id) do
+      counted = event_unit_objectives(state, guid, key)
+      fresh = ActivityHooks.crediting(state, guid, kind, creature_id) -- counted
+
+      state
+      |> ActivityHooks.used(guid, kind, unit_id, &script_effect/2, counted)
+      |> record_event_unit(guid, fresh, key, period)
+    else
+      _ -> ActivityHooks.used(state, guid, kind, unit_id, &script_effect/2)
+    end
+  end
+
+  defp event_unit_records(state, guid) do
+    t = now()
+
+    for {_objective, _key, expires_at} = record <-
+          Map.get(Map.get(state, :event_units, %{}), guid, []),
+        expires_at > t,
+        do: record
+  end
+
+  # The public event objectives the unit (`key`, its `unit_key/3` without the period) has
+  # counted for, for this player, in its present life.
+  defp event_unit_objectives(state, guid, key),
+    do: for({objective, ^key, _} <- event_unit_records(state, guid), do: objective)
+
+  # ms until the player's latest event record of the unit runs out (nil: none).
+  defp event_unit_expires_in(state, guid, {key, _period}) do
+    t = now()
+
+    case for({_o, ^key, expires_at} <- event_unit_records(state, guid), do: expires_at - t) do
+      [] -> nil
+      left -> Enum.max(left)
+    end
+  end
+
+  defp event_unit_expires_in(_state, _guid, nil), do: nil
+
+  defp record_event_unit(state, _guid, [], _key, _period), do: state
+
+  defp record_event_unit(state, guid, objectives, key, period) do
+    expires_at = now() + period
+    records = event_unit_records(state, guid) ++ for(o <- objectives, do: {o, key, expires_at})
+    Map.put(state, :event_units, Map.put(Map.get(state, :event_units, %{}), guid, records))
   end
 
   # A script takes a unit out of one player's view (`{:hide_from, ...}`: the world's Calidor while the
@@ -6043,11 +6109,22 @@ defmodule BezgelorWorld.Zone.Instance do
   # give a quest they could take. A unit the client already shows as done for the player
   # is not hidden either: its checklist bit is set in their progress, which the client
   # reads for the unit's look and to stop offering it (`PlayerQuests.checklist_shown?/3`,
-  # the lit Signal Flare of "Lighting the Way").
+  # the lit Signal Flare of "Lighting the Way"). A unit counted for a public event objective
+  # is used as one a quest recorded (`event_unit_objectives/3`), and a running event objective
+  # it has not counted for keeps it, as a quest objective does: a Cargo Crate of They Came
+  # from Fragment Zero!, counted for "Collect Cargo Crates" (4431), goes.
   defp unit_done?(state, guid, unit_id, creature_id) do
     with %{} = info <- Map.get(state.player_info, guid),
-         key when key != nil <- unit_key(state, unit_id, creature_id) do
-      PlayerQuests.unit_spent?(info, creature_id, key) and
+         {event_key, _period} = key <- unit_key(state, unit_id, creature_id) do
+      counted = event_unit_objectives(state, guid, event_key)
+
+      used? = PlayerQuests.unit_recorded?(info, key) or counted != []
+
+      usable? =
+        PlayerQuests.unit_usable?(info, creature_id, key) or
+          (ActivityHooks.crediting(state, guid, :activate, creature_id) -- counted) != []
+
+      used? and not usable? and
         not PlayerPaths.uses_unit?(info, creature_id) and
         not gives_quest?(info, creature_id) and
         not PlayerQuests.checklist_shown?(info, creature_id, checklist_bit(state, unit_id))

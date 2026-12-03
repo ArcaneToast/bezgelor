@@ -1774,30 +1774,40 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   objective still unfinished could use it again (a later step of the same
   quest, Veggie Cannon 2716, keeps the cannon; a ride not yet over keeps its quest
   vehicle, bez-yvb). The zone hides a spent unit
-  from the player that used it, so its interaction prompt goes (bez-g3x).
+  from the player that used it, so its interaction prompt goes (bez-g3x); it
+  weighs the public events' use of the unit too (`unit_recorded?/2`,
+  `unit_usable?/3` and its own record, `Zone.Instance`).
   """
   @spec unit_spent?(map(), non_neg_integer(), term()) :: boolean()
-  def unit_spent?(info, creature_id, unit_key) do
+  def unit_spent?(info, creature_id, unit_key),
+    do: unit_recorded?(info, unit_key) and not unit_usable?(info, creature_id, unit_key)
+
+  @doc "Has the unit `unit_key` a live record in any quest of the player's log (`quest.used_units`)?"
+  @spec unit_recorded?(map(), term()) :: boolean()
+  def unit_recorded?(info, unit_key),
+    do: Enum.any?(log(info).quests, fn {_id, quest} -> QuestLog.unit_recorded?(quest, unit_key) end)
+
+  @doc """
+  Can the unit (`creature_id`, `unit_key`) still advance an objective of an accepted quest
+  for the player: an unfinished activation objective it has not counted for, or a kill
+  objective wanted now?
+  """
+  @spec unit_usable?(map(), non_neg_integer(), term()) :: boolean()
+  def unit_usable?(info, creature_id, unit_key) do
     groups = MapSet.new(Relations.target_groups(creature_id))
     quests = accepted_quests(log(info))
 
-    used? =
-      Enum.any?(log(info).quests, fn {_id, quest} -> QuestLog.unit_recorded?(quest, unit_key) end)
-
-    usable? =
-      Enum.any?(quests, fn {quest, info_q} ->
-        info_q.objectives
-        |> Enum.with_index()
-        |> Enum.any?(fn {o, index} ->
-          Enum.at(quest.objectives, index, 0) < Info.max_progress(o) and
-            ((not QuestLog.unit_used?(quest, o.id, unit_key) and
-                (ObjectiveRules.matches?(o, {:activate, creature_id}, groups) or
-                   BezgelorWorld.Escorts.ride_vehicle(o.id) == creature_id)) or
-               kill_wanted_now?(log(info), quest.id, index, o, creature_id))
-        end)
+    Enum.any?(quests, fn {quest, info_q} ->
+      info_q.objectives
+      |> Enum.with_index()
+      |> Enum.any?(fn {o, index} ->
+        Enum.at(quest.objectives, index, 0) < Info.max_progress(o) and
+          ((not QuestLog.unit_used?(quest, o.id, unit_key) and
+              (ObjectiveRules.matches?(o, {:activate, creature_id}, groups) or
+                 BezgelorWorld.Escorts.ride_vehicle(o.id) == creature_id)) or
+             kill_wanted_now?(log(info), quest.id, index, o, creature_id))
       end)
-
-    used? and not usable?
+    end)
   end
 
   # A kill objective that counts the unit and can be advanced now keeps the unit in the player's
