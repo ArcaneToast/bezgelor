@@ -1892,6 +1892,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   in the tables). Status: derived; client test: a character sees one Artemis Zin at the Exo-Lab before taking 8826,
   and 50949 appears beside her once it is achieved.
 
+  **Our choice: the Levian Bay gate opens for a player once the Exile Warbot is down** (2026-12-03, production
+  reports 304, 532, 739: "After warbot is destroyed, gate does not open"). The gate in front of the Exile transport
+  ship of "A Daring Escape" (5866) is Creature2 26859 "Q5866 - Gate - Levian Bay - ACT III", a Platform unit on the
+  gate's map prop (ActivePropId 1156734) in the captured world, which the zone never spawned. Retail (read from the
+  client, `Zone.Creatures` `@open_state_props`): the row puts AP_State1_Idle (1120) first in its animation priority
+  with no prerequisite, WildStar64.exe 0x14046c700 picks it and 0x14046e720 plays it, and the gate model
+  (PRP_Fence_ProtostarSpaceGeneric_009.m3) shows AP_State1_Idle after its 1.6 s AP_State0_State1, so the unit is the
+  gate open; the map's prop alone is the gate shut. The unit has no visibility prerequisite. Ours: it is shown to a
+  player who meets Prerequisite 19516 (any of: 5866 completed, its objective 1 "Use the Navigation Controls" active,
+  5866 achieved), a quest-only entry no client table names, so a condition of retail's server; that it gated this
+  unit is our reading (`Zone.VisibilityGates` `@designed`). `/c why` near the gate says what opens it. Status:
+  designed; that the client draws the unit open and lets players through is read from its code, not yet tried in a
+  client.
+
   **Our choice: where the zone has no copy for the player's step, the copy it has stands in** (2026-10-21,
   bez-95d audit). The audit of the release scope (`test/quest/visibility_gates_audit_test.exs`, 817 quests,
   2,931 spawned givers, targets and receivers of which 325 are gated) found five roles that a gate alone hides
