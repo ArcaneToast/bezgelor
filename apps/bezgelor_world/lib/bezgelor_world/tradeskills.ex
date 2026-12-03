@@ -85,9 +85,13 @@ defmodule BezgelorWorld.Tradeskills do
   def enter_world(character_id) do
     tradeskills = list(character_id)
 
-    for t <- Rules.missing_granted(tradeskills) do
-      Db.put_tradeskill(character_id, t.tradeskill_id, Map.take(t, [:xp, :active]))
-    end
+    granted =
+      for t <- Rules.missing_granted(tradeskills) do
+        Db.put_tradeskill(character_id, t.tradeskill_id, Map.take(t, [:xp, :active]))
+      end
+
+    # The tracker may have started (and read the tiers) before these were granted.
+    if granted != [], do: refresh_tiers(character_id)
 
     [professions_load(character_id), modifiers_packet(character_id)]
   rescue
@@ -458,7 +462,7 @@ defmodule BezgelorWorld.Tradeskills do
     if Data.tradeskill(tradeskill_id) do
       xp = min(max(xp, 0), max(Rules.max_xp(tradeskill_id), 0))
       Db.put_tradeskill(cid, tradeskill_id, %{xp: xp, active: true})
-      :ok
+      refresh_tiers(cid)
     else
       {:error, :unknown_tradeskill}
     end
