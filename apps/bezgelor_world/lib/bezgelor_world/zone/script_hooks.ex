@@ -1280,7 +1280,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   defp apply_action(state, key, {:stand_state, who, stand_state}, _e) do
     for guid <- units(state, key, who),
-        do: to_viewers(guid, %World.ServerEntityStandState{unit_id: guid, stand_state: stand_state})
+        do:
+          to_viewers(guid, %World.ServerEntityStandState{unit_id: guid, stand_state: stand_state})
 
     state
   end
