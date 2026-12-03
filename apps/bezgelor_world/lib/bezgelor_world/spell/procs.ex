@@ -19,6 +19,7 @@ defmodule BezgelorWorld.Spell.Procs do
   | 16 | the holder took damage | "On Get Damaged Any ..." rows; Stealth On cancels stealth (38784 -> 72838); Healing Salve heals |
   | 44 | the holder left combat | "On Exit Combat: Stealth - Cooldown" (63366) |
   | 51 | the holder avoided (deflected) an attack | Nano Skin: Evasive's "Deflect Addition" (87860) |
+  | 145 | the holder landed a critical hit or heal | the item specials that act "on critical" (Probing Strike, Pyropulse, Staggering, Vampirism; their tooltips count critical heals); the Warrior's "On Start" 46707 gives Breaching Strikes' Fluff 54378, which its cast needs. Direct hits and heals only: periodic ticks do not fire it |
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
 
   Target (dataBits03, designed): 4 is the other unit of the event (the enemy
@@ -34,6 +35,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @took_damage 16
   @left_combat 44
   @avoided 51
+  @dealt_crit 145
   @entered_stealth 217
   @left_stealth 218
 
@@ -47,6 +49,7 @@ defmodule BezgelorWorld.Spell.Procs do
       took_damage: @took_damage,
       left_combat: @left_combat,
       avoided: @avoided,
+      dealt_crit: @dealt_crit,
       entered_stealth: @entered_stealth,
       left_stealth: @left_stealth
     }
@@ -71,7 +74,7 @@ defmodule BezgelorWorld.Spell.Procs do
       %{proc: proc} = aura
 
       if proc.spell4_id > 0 and random.() <= proc.chance do
-        {auras, fired_events} = Auras.proc_fired(auras, aura, now)
+        {auras, fired_events} = Auras.proc_fired(auras, unconsumed(aura), now)
         target = proc_target(aura, holder, other)
 
         request =
@@ -84,6 +87,16 @@ defmodule BezgelorWorld.Spell.Procs do
       end
     end)
   end
+
+  # A class "On Start" passive (`Zone.SpecHooks.class_start_passive?/1`) lasts for good: its
+  # procs are not used up (charges 0, unlimited), whatever their dataBits05.
+  defp unconsumed(%{spell4_id: spell4_id, proc: proc} = aura) do
+    if BezgelorWorld.Zone.SpecHooks.class_start_passive?(spell4_id),
+      do: %{aura | proc: %{proc | charges: 0}},
+      else: aura
+  end
+
+  defp unconsumed(aura), do: aura
 
   defp proc_target(%{proc: %{target: @target_other}}, _holder, other) when is_integer(other), do: other
   defp proc_target(_aura, holder, _other), do: holder

@@ -19,7 +19,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   What a character's sets give it while it plays is a set of spells that must
   be on it: the augment spell of each AMP of the active set
   (`EldanAugmentation.spell4IdAugment`) and the passive of the chosen stance
-  (`Class.spell4IdInnateAbilityPassive0N`). A change is reconciled by removing
+  (`Class.spell4IdInnateAbilityPassive0N`), and for a Warrior the class's "On
+  Start" passive 46707 (`class_start_passive?/1`). A change is reconciled by removing
   the spells that left the set and casting the ones that joined it (as the
   player, not user initiated) through a `{:spec_auras, ...}` message to the
   zone, which runs them with its own aura and caster code.
@@ -66,7 +67,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   end
 
   @doc """
-  The spell4 ids that should be lasting on a player of this state: the active
+  The spell4 ids that should be lasting on a player of this state: the class's
+  "On Start" passive (the Warrior's only, `class_start_passive?/1`), the active
   set's AMP augment spells and the chosen stance's passive.
   """
   @spec aura_spells(map(), BezgelorDb.ActionSets.state(), pos_integer()) :: [non_neg_integer()]
@@ -77,8 +79,33 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     # nothing is left out there.
     granted = granted_by_amp(Map.get(character, :class), level)
     amps = amp_spells(Loadout.amps(spec)) -- granted
-    Enum.uniq(amps ++ stance_passives(character, spec, level))
+    Enum.uniq(class_start(Map.get(character, :class)) ++ amps ++ stance_passives(character, spec, level))
   end
+
+  # A class's "On Start" spell (Spell4 "<Class> - On Start", Spell4Base spellClass 40), a lasting
+  # passive the character carries from its entry into the world: it holds the class's procs. The
+  # Warrior's 46707 gives Breaching Strikes' Fluff 54378 on a critical hit (trigger 145), which
+  # the ability's cast prerequisite (22726) asks for. Only the Warrior's is cast: the other five
+  # (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634, Spellslinger 69704) carry rows on
+  # triggers the server fires (12, 51, 145) whose spell-group filter (dataBits07/08) is not read,
+  # so they would hand out tier and AMP effects (Gamma Rays' tier-8 actuator, Mortar Strike's
+  # modifier) to every character. Designed values: "Class On Start passives".
+  @class_start %{1 => 46_707}
+
+  defp class_start(class) do
+    case Map.get(@class_start, class) do
+      nil -> []
+      spell -> [spell]
+    end
+  end
+
+  @doc """
+  Is `spell4_id` a class "On Start" passive this server casts? Its procs are not used up
+  (`Spell.Procs`): the passive lasts for good, though its Proc rows have a dataBits05 (60 on
+  the Warrior's crit row) that is read as charges elsewhere.
+  """
+  @spec class_start_passive?(non_neg_integer()) :: boolean()
+  def class_start_passive?(spell4_id), do: spell4_id in Map.values(@class_start)
 
   defp granted_by_amp(class, level) when is_integer(class) do
     for entry <- Store.get_class_spell_levels(class),
