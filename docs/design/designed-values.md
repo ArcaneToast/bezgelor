@@ -1539,11 +1539,19 @@ Within each area the most gameplay-relevant entries come first.
 
 - **Unscripted creatures cast their abilities, not only their auto-attack.**
   Which spells a creature casts is not in the client tables (Creature2Action
-  has no cast action; NexusForever has none either), so the lists come from
-  the archived Jabbithole creature pages (`ground_truth/jabbithole_creatures.json`,
-  reference, when that file is present) and from `creature_abilities.json`
-  (designed overrides, which replace the archived list; an empty list turns
-  abilities off). Of a list, the creature leaves out its auto-attacks, spells
+  has no cast action; NexusForever has none either), so the lists are our own
+  data, `creature_abilities.json` (ids only, built by
+  `tools/ground_truth/creature_abilities.py`). It merges, by Creature2 id and
+  Spell4 id, the ability lists of the archived Jabbithole creature pages
+  (reference; with thanks to Jabbithole's contributors) and the spells seen cast
+  in combat in captured traffic (at least 5 casts by at least 2 units; guess
+  where no page lists them). Each record names its `source` (jabbithole, ours,
+  both; designed for a hand-written override, where an empty list turns
+  abilities off); where both list a creature its list is the union. Summoned
+  pets and Spell4 ids missing from the client table are left out. A creature
+  whose two lists share no castable spell is a conflict: it is listed in the
+  file's `conflicts` and keeps its auto-attack until someone decides (15
+  creatures on 2026-12-02). Of a list, the creature leaves out its auto-attacks, spells
   whose description says "Auto-Attack" or "Passive", spells with no
   Spell4Effects rows, and spells another listed spell casts through a Proxy
   effect. Scripted creatures (an encounter block, a script's flags or
@@ -1571,6 +1579,14 @@ Within each area the most gameplay-relevant entries come first.
   `@first_use_max_ms`, `@min_cooldown_ms`, `@cooldown_jitter_ms`, `@gap_ms`,
   `@not_ability`), `Zone.CreatureCombat` `use_ability/6`,
   `BezgelorData.CreatureAbilities`. Status: to tune.
+
+  Not handled: NpcExecutionDelay (Spell4Effects type 35, the wait between a
+  creature's telegraph and its hit) is ignored by the spell pipeline, so an
+  ability that carries one hits as its telegraph appears; 1,527 of the 2,003
+  creatures with a castable ability have at least one such ability.
+  **Feature switch:** `config :bezgelor_world, :creature_abilities, false`
+  turns it off (every creature only auto-attacks); off in the test config.
+  Status: designed.
 
 ## Death, corpses, respawn
 

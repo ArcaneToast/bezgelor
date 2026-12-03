@@ -1,12 +1,15 @@
 defmodule BezgelorData.CreatureAbilitiesTest do
   @moduledoc """
-  The creature ability lists (`BezgelorData.CreatureAbilities`): the archived
-  retail lists (Jabbithole) and the designed overrides, read from files.
+  The creature ability lists (`BezgelorData.CreatureAbilities`): the committed
+  `creature_abilities.json`, merged from the archived Jabbithole lists and the
+  spells seen cast in captured traffic, with designed overrides.
   """
   use ExUnit.Case, async: true
   @moduletag :no_client_data
 
   alias BezgelorData.CreatureAbilities
+
+  @record_keys ~w(abilities source provenance basis jabbithole_only ours_only)
 
   setup do
     dir = Path.join(System.tmp_dir!(), "creature_abilities_#{System.unique_integer([:positive])}")
@@ -15,89 +18,100 @@ defmodule BezgelorData.CreatureAbilitiesTest do
     {:ok, dir: dir}
   end
 
-  defp write(dir, name, doc) do
-    path = Path.join(dir, name)
+  defp write(dir, doc) do
+    path = Path.join(dir, "creature_abilities.json")
     File.write!(path, Jason.encode!(doc))
     path
   end
 
-  defp reference(dir, creatures),
-    do: write(dir, "jabbithole_creatures.json", %{"creatures" => creatures})
-
-  defp designed(dir, creatures),
-    do: write(dir, "creature_abilities.json", %{"creatures" => creatures})
-
-  defp fact(ids),
-    do: %{
-      "value" => Enum.map(ids, &%{"spell4_id" => &1, "name" => "Ability #{&1}"}),
-      "source" => "https://web.archive.org/web/20150101000000/http://www.jabbithole.com/npcs/x",
-      "provenance" => "reference"
-    }
-
-  test "the archived lists are read by Creature2 id", %{dir: dir} do
-    ref =
-      reference(dir, %{
-        "11441" => %{"name" => "Snowstalker", "abilities" => fact([3943, 7935])},
-        "200" => %{"name" => "No abilities", "abilities" => fact([])},
-        "300" => %{"name" => "Level only", "level" => %{"value" => 3}}
-      })
-
-    index = CreatureAbilities.build(Path.join(dir, "absent.json"), ref)
-
-    assert index == %{11441 => {:reference, [3943, 7935]}}
+  defp shipped do
+    [:code.priv_dir(:bezgelor_data), "data", "creature_abilities.json"]
+    |> Path.join()
+    |> File.read!()
+    |> Jason.decode!()
   end
 
-  test "a designed entry replaces the archived list; an empty one turns abilities off", %{
-    dir: dir
-  } do
-    ref =
-      reference(dir, %{
-        "1" => %{"abilities" => fact([10, 11])},
-        "2" => %{"abilities" => fact([20])},
-        "3" => %{"abilities" => fact([30])}
+  test "records are read by Creature2 id with their source; conflicts are not read", %{dir: dir} do
+    path =
+      write(dir, %{
+        "creatures" => %{
+          "11441" => %{"abilities" => [3943, 7935], "source" => "jabbithole"},
+          "2" => %{"abilities" => [20, 21], "source" => "both", "jabbithole_only" => [21]},
+          "3" => %{"abilities" => [30], "source" => "ours"},
+          "4" => %{"abilities" => [], "source" => "designed"}
+        },
+        "conflicts" => %{"5" => %{"jabbithole" => [50], "ours" => [51]}}
       })
 
-    des =
-      designed(dir, %{
-        "2" => %{"abilities" => [21, 22, 21], "provenance" => "guess", "basis" => "test"},
-        "3" => %{"abilities" => [], "provenance" => "guess", "basis" => "test"},
-        "4" => %{"abilities" => [40], "provenance" => "guess", "basis" => "test"}
-      })
-
-    index = CreatureAbilities.build(des, ref)
-
-    assert index[1] == {:reference, [10, 11]}
-    assert index[2] == {:designed, [21, 22]}
-    assert index[3] == {:designed, []}
-    assert index[4] == {:designed, [40]}
+    assert CreatureAbilities.build(path) == %{
+             11441 => {:jabbithole, [3943, 7935]},
+             2 => {:both, [20, 21]},
+             3 => {:ours, [30]},
+             4 => {:designed, []}
+           }
   end
 
-  test "missing files and bad ids give nothing", %{dir: dir} do
-    assert CreatureAbilities.build(Path.join(dir, "a.json"), Path.join(dir, "b.json")) == %{}
+  test "a missing file, bad ids and an unknown source", %{dir: dir} do
+    assert CreatureAbilities.build(Path.join(dir, "absent.json")) == %{}
 
-    des =
-      designed(dir, %{
-        "x" => %{"abilities" => [1]},
-        "0" => %{"abilities" => [2]},
-        "5" => %{"abilities" => [0, -1, "7", 8]}
+    path =
+      write(dir, %{
+        "creatures" => %{
+          "x" => %{"abilities" => [1]},
+          "0" => %{"abilities" => [2]},
+          "5" => %{"abilities" => [0, -1, "7", 8, 8]},
+          "6" => %{"source" => "jabbithole"}
+        }
       })
 
-    assert CreatureAbilities.build(des, Path.join(dir, "b.json")) == %{5 => {:designed, [8]}}
+    assert CreatureAbilities.build(path) == %{5 => {:designed, [8]}}
   end
 
-  test "the shipped override file is valid and its entries carry provenance" do
-    path = Path.join([:code.priv_dir(:bezgelor_data), "data", "creature_abilities.json"])
-    doc = path |> File.read!() |> Jason.decode!()
+  test "the shipped file: ids only, a source and provenance per record, a basis for a guess" do
+    doc = shipped()
+    assert doc["schema"] == "bezgelor.creature_abilities.v2"
+    assert doc["credit"] =~ "Jabbithole"
+    creatures = doc["creatures"]
+    conflicts = doc["conflicts"]
 
-    assert doc["schema"] == "bezgelor.creature_abilities.v1"
-    assert is_map(doc["creatures"])
-
-    for {id, entry} <- doc["creatures"] do
+    for {id, rec} <- creatures do
       assert {n, ""} = Integer.parse(id)
       assert n > 0
-      assert is_list(entry["abilities"])
-      assert entry["provenance"] in ~w(reference derived guess), "creature #{id}: provenance"
-      assert is_binary(entry["basis"]) and entry["basis"] != "", "creature #{id}: basis"
+      assert Map.keys(rec) -- @record_keys == [], "creature #{id}: only ids and tags"
+      assert rec["abilities"] != [] or rec["source"] == "designed", "creature #{id}: empty list"
+      assert Enum.all?(rec["abilities"], &(is_integer(&1) and &1 > 0)), "creature #{id}: ids"
+      assert rec["source"] in ~w(jabbithole ours both designed), "creature #{id}: source"
+      assert rec["provenance"] in ~w(reference derived guess), "creature #{id}: provenance"
+
+      if rec["provenance"] == "guess",
+        do: assert(is_binary(rec["basis"]) and rec["basis"] != "", "creature #{id}: basis")
+
+      for key <- ~w(jabbithole_only ours_only), ids = rec[key], ids != nil do
+        assert rec["source"] == "both"
+        assert ids -- rec["abilities"] == [], "creature #{id}: #{key} not in its abilities"
+      end
     end
+
+    for {id, rec} <- conflicts do
+      refute Map.has_key?(creatures, id), "creature #{id}: both a record and a conflict"
+      assert Map.keys(rec) |> Enum.sort() == ~w(jabbithole ours)
+    end
+
+    by_source = Enum.frequencies_by(Map.values(creatures), & &1["source"])
+    assert by_source["jabbithole"] > 1_000
+    assert by_source["both"] > 100
+    assert by_source["ours"] > 100
+  end
+
+  test "the shipped file is what the loader reads" do
+    index =
+      CreatureAbilities.build(
+        Path.join([:code.priv_dir(:bezgelor_data), "data", "creature_abilities.json"])
+      )
+
+    assert map_size(index) == map_size(shipped()["creatures"])
+    # Creature2 2409 (an Algoroc boulderback): its archived page lists six abilities.
+    assert {:jabbithole, ids} = index[2409]
+    assert length(ids) == 6
   end
 end

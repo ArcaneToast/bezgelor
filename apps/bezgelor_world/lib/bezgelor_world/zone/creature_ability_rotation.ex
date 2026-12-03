@@ -7,7 +7,8 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   own rotations (`BezgelorWorld.Script.Encounter`). Every other creature had
   only its auto-attack, because the client tables do not say which spells a
   creature casts. The lists come from `BezgelorData.CreatureAbilities` (the
-  archived retail ability lists, and designed overrides); the timing here is
+  archived Jabbithole lists merged with the spells seen cast in captured
+  traffic, and designed overrides); the timing here is
   designed (docs/design/designed-values.md, Combat: creatures):
 
     * each ability first comes up 4 to 8 s after the creature first
@@ -23,7 +24,16 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   Of the listed spells, the creature leaves out its auto-attacks, passives
   (`usable?/1`), spells with no effects, and spells another listed spell
   casts through a Proxy effect (those are part of that spell, not an
-  ability of their own).
+  ability of their own). Pets have none.
+
+  Not handled yet: a spell's NpcExecutionDelay effect (Spell4Effects type 35,
+  the wait between a creature's telegraph and its hit) is ignored by the
+  spell pipeline, so such an ability hits as its telegraph appears. Many
+  listed creature spells carry one.
+
+  `config :bezgelor_world, :creature_abilities, false` turns the feature off
+  (every creature only auto-attacks, as before); it is off in the test config,
+  and the tests of this feature turn it on.
   """
 
   alias BezgelorData.{CreatureAbilities, Store}
@@ -48,6 +58,10 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
           stand_ms: non_neg_integer(),
           cooldown_ms: non_neg_integer()
         }
+
+  @doc "Is the feature on? `config :bezgelor_world, :creature_abilities, false` turns it off."
+  @spec enabled?() :: boolean()
+  def enabled?, do: Application.get_env(:bezgelor_world, :creature_abilities, true)
 
   @doc "The designed timings, for the docs and tests."
   @spec timings() :: map()

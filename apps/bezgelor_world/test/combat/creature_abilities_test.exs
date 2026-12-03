@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
 
   alias BezgelorData.CreatureAbilities
   alias BezgelorProtocol.PacketReader
-  alias BezgelorWorld.Zone.{CreatureAbilityRotation, Instance}
+  alias BezgelorWorld.Zone.{CreatureAbilityRotation, CreatureCombat, Instance}
 
   # The CombatCase creature: a level 3 Famished Boreal Snowstalker.
   @snowstalker 11441
@@ -23,11 +23,19 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
 
   setup do
     packet_log()
+    # The feature is off in the test config; this module turns it on (global: this
+    # module is not async).
+    Application.put_env(:bezgelor_world, :creature_abilities, true)
     {zone, world_id} = start_zone()
-    # The ability list, as the archived or designed data would give it (global: this
-    # module is not async, and the files are read again when it ends).
+    # The ability list, as the data or a designed override would give it (the file is
+    # read again when the test ends).
     CreatureAbilities.put_index(%{@snowstalker => {:designed, [@charged_attack]}})
-    on_exit(fn -> CreatureAbilities.reload() end)
+
+    on_exit(fn ->
+      CreatureAbilities.reload()
+      Application.put_env(:bezgelor_world, :creature_abilities, false)
+    end)
+
     {:ok, zone: zone, world_id: world_id}
   end
 
@@ -87,6 +95,35 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
     # It swings too: the player was hit.
     eventually(fn -> player(ctx.zone, player).health < 1_000_000 end, 6_000, "never swung")
     assert_consistent(ctx.zone)
+  end
+
+  test "with the feature off, the creature only swings", ctx do
+    Application.put_env(:bezgelor_world, :creature_abilities, false)
+    {player, creature} = fight(ctx)
+    flush_sent()
+    Instance.creature_enter_combat(ctx.zone, creature, player)
+
+    {_low, high} = CreatureAbilityRotation.timings().first_use_ms
+    packets = collect(high + 1_500, 1)
+
+    refute started?(packets, @charged_attack), "cast an ability with the feature off"
+    assert player(ctx.zone, player).health < 1_000_000, "it no longer swings"
+    assert_consistent(ctx.zone)
+  end
+
+  test "the shipped lists give about two thousand creatures abilities they can cast" do
+    CreatureAbilities.reload()
+
+    abilities = fn id ->
+      CreatureAbilityRotation.for_creature(id, CreatureCombat.auto_attacks(id))
+    end
+
+    casting = for {id, _list} <- CreatureAbilities.index(), abilities.(id) != [], do: id
+
+    # The Algoroc boulderback 2409: its archived page lists six abilities.
+    assert 2409 in casting
+    # 2,003 when the lists were merged (2026-12-02).
+    assert length(casting) > 1_900, "#{length(casting)} creatures"
   end
 
   test "a creature a script has taken charge of does not use the generic abilities", ctx do

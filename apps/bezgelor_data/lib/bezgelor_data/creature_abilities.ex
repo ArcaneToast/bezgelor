@@ -5,32 +5,41 @@ defmodule BezgelorData.CreatureAbilities do
 
   The client tables do not say which spells a creature casts (Creature2Action has
   no cast action, and NexusForever has none either; docs/research/2026-10-10-spell-effects.md),
-  so the lists come from two files, read once and cached:
+  so the lists are data of our own: `creature_abilities.json` in `priv/data` (or the
+  extracted data directory, `BezgelorData.DataDir.resolve/1`), read once and cached.
+  `tools/ground_truth/creature_abilities.py` builds it by Creature2 id and Spell4 id
+  (ids only) from two sources, and each record names its `source`:
 
-    * **reference**: the ability lists of the archived Jabbithole creature pages
-      (`ground_truth/jabbithole_creatures.json`, built by `tools/ground_truth/build_facts.py`;
-      each creature's `abilities` fact lists `spell4_id`s). The public repository does not
-      ship this file. It is read from the extracted data directory when it is there
-      (`BezgelorData.DataDir.resolve/1`), else from `priv/data`.
-    * **designed**: `creature_abilities.json` in `priv/data` (or the extracted data
-      directory), `{"creatures": {"<creature2 id>": {"abilities": [spell4 ids],
-      "provenance", "basis"}}}`. An entry replaces the reference list for that creature;
-      `"abilities": []` turns abilities off for it.
+    * `jabbithole`: the ability list of the creature's archived Jabbithole page
+      (collected from the retail game by Jabbithole's contributors; provenance
+      `reference`);
+    * `ours`: spells seen cast in combat in captured traffic, no page lists them
+      (`guess`);
+    * `both`: both list the creature; its list is the union;
+    * `designed`: a hand-written override; `"abilities": []` turns abilities off.
 
-  A creature with neither keeps its auto-attack only. Which of the listed spells it
-  actually casts (auto-attacks and passives are left out) is decided by the world
-  (`CreatureCombat`), which can see the Spell4 rows.
+  The file's `conflicts` (creatures whose two lists share no castable spell) are
+  not read: those creatures keep their auto-attack until someone decides.
+
+  A creature with no record keeps its auto-attack only. Which of the listed spells
+  it actually casts (auto-attacks and passives are left out) is decided by the
+  world (`BezgelorWorld.Zone.CreatureAbilityRotation`), which can see the Spell4 rows.
   """
 
   alias BezgelorData.DataDir
 
   require Logger
 
-  @designed "creature_abilities.json"
-  @reference "ground_truth/jabbithole_creatures.json"
+  @file_name "creature_abilities.json"
   @key {__MODULE__, :index}
+  @sources %{
+    "jabbithole" => :jabbithole,
+    "ours" => :ours,
+    "both" => :both,
+    "designed" => :designed
+  }
 
-  @type source :: :designed | :reference
+  @type source :: :jabbithole | :ours | :both | :designed
 
   @doc "The ability Spell4 ids listed for a Creature2 id ([] when none are known)."
   @spec spell_ids(term()) :: [pos_integer()]
@@ -43,7 +52,7 @@ defmodule BezgelorData.CreatureAbilities do
 
   def spell_ids(_creature_id), do: []
 
-  @doc "Where a creature's list came from: `:designed`, `:reference` or nil."
+  @doc "Where a creature's list came from (`t:source/0`), or nil."
   @spec source(term()) :: source() | nil
   def source(creature_id) do
     case Map.get(index(), creature_id) do
@@ -65,19 +74,12 @@ defmodule BezgelorData.CreatureAbilities do
   def index do
     case :persistent_term.get(@key, nil) do
       nil ->
-        reference_path = DataDir.resolve(@reference)
-        index = build(DataDir.resolve(@designed), reference_path)
+        index = build(DataDir.resolve(@file_name))
         :persistent_term.put(@key, index)
-        counts = counts()
 
         Logger.info(
           "[CreatureAbilities] ability lists for #{map_size(index)} creatures " <>
-            "(#{Map.get(counts, :reference, 0)} archived, #{Map.get(counts, :designed, 0)} designed)" <>
-            if(File.exists?(reference_path),
-              do: "",
-              else:
-                "; no #{@reference}: unscripted creatures without a designed list only auto-attack"
-            )
+            inspect(counts())
         )
 
         index
@@ -87,55 +89,33 @@ defmodule BezgelorData.CreatureAbilities do
     end
   end
 
-  @doc "Drops the cache (the files are read again on next use)."
+  @doc "Drops the cache (the file is read again on next use)."
   @spec reload() :: :ok
   def reload do
     :persistent_term.erase(@key)
     :ok
   end
 
-  @doc "Replaces the cached index (tests); `reload/0` goes back to the files."
+  @doc "Replaces the cached index (tests); `reload/0` goes back to the file."
   @spec put_index(%{non_neg_integer() => {source(), [pos_integer()]}}) :: :ok
   def put_index(index) when is_map(index), do: :persistent_term.put(@key, index)
 
   @doc """
-  Builds the index from a designed file and a reference file (either may be missing):
-  the designed entries replace the reference ones.
+  Builds the index from a `creature_abilities.json` (a missing file gives `%{}`):
+  `{"creatures": {"<creature2 id>": {"abilities": [spell4 ids], "source": ...}}}`.
+  A record with an unknown or missing `source` counts as `designed`; an empty
+  list is kept (it turns abilities off).
   """
-  @spec build(String.t(), String.t()) :: %{non_neg_integer() => {source(), [pos_integer()]}}
-  def build(designed_path, reference_path) do
-    reference =
-      for {id, ids} <- read_reference(reference_path), into: %{}, do: {id, {:reference, ids}}
-
-    designed =
-      for {id, ids} <- read_designed(designed_path), into: %{}, do: {id, {:designed, ids}}
-
-    Map.merge(reference, designed)
-  end
-
-  # Jabbithole: {"creatures": {"<id>": {"abilities": {"value": [{"spell4_id", "name"}], ...}}}}
-  defp read_reference(path) do
+  @spec build(String.t()) :: %{non_neg_integer() => {source(), [pos_integer()]}}
+  def build(path) do
     with {:ok, %{"creatures" => creatures}} when is_map(creatures) <- read_json(path) do
-      for {id, rec} <- creatures,
+      for {id, %{"abilities" => abilities} = rec} when is_list(abilities) <- creatures,
           creature_id = to_id(id),
           creature_id != nil,
-          ids = rec |> get_in(["abilities", "value"]) |> spell4_ids(),
-          ids != [],
-          do: {creature_id, ids}
+          into: %{},
+          do: {creature_id, {Map.get(@sources, rec["source"], :designed), spell4_ids(abilities)}}
     else
-      _ -> []
-    end
-  end
-
-  # Designed: {"creatures": {"<id>": {"abilities": [ids]}}}; an empty list is kept (it disables).
-  defp read_designed(path) do
-    with {:ok, %{"creatures" => creatures}} when is_map(creatures) <- read_json(path) do
-      for {id, %{"abilities" => abilities}} when is_list(abilities) <- creatures,
-          creature_id = to_id(id),
-          creature_id != nil,
-          do: {creature_id, spell4_ids(abilities)}
-    else
-      _ -> []
+      _ -> %{}
     end
   end
 
@@ -154,17 +134,11 @@ defmodule BezgelorData.CreatureAbilities do
     end
   end
 
-  defp spell4_ids(list) when is_list(list) do
+  defp spell4_ids(list) do
     list
-    |> Enum.map(fn
-      %{"spell4_id" => id} -> id
-      id -> id
-    end)
     |> Enum.filter(&(is_integer(&1) and &1 > 0))
     |> Enum.uniq()
   end
-
-  defp spell4_ids(_), do: []
 
   defp to_id(id) when is_integer(id) and id > 0, do: id
 

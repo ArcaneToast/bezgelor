@@ -1222,10 +1222,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   end
 
   # Its abilities (Zone.CreatureAbilityRotation), looked up once, when it first fights
-  # (`entered_combat/2` caches the profile); [] for an object or a pet.
+  # (`entered_combat/2` caches the profile); [] for an object or a pet, and when the
+  # feature is off (`CreatureAbilityRotation.enabled?/0`).
   defp with_abilities(profile, c) do
     Map.put_new_lazy(profile, :abilities, fn ->
-      if profile.object? or Map.has_key?(c, :pet_attack),
+      if profile.object? or Map.has_key?(c, :pet_attack) or
+           not CreatureAbilityRotation.enabled?(),
         do: [],
         else: CreatureAbilityRotation.for_creature(c.entity.creature_id, profile.attacks)
     end)

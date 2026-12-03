@@ -193,7 +193,7 @@ contributors (AGPL-3.0). The game data the server needs from the client is not d
 extracts it from their own copy of the client.
 
 With thanks to [Jabbithole](http://www.jabbithole.com) and everyone who contributed to it: much of what the vendors
-sell comes from the shop lists its contributors collected from the retail game.
+sell, and most of the abilities creatures cast, come from the lists its contributors collected from the retail game.
 
 WildStar is a trademark of NCSOFT. Bezgelor is an unofficial fan project and is not affiliated with or endorsed by
 NCSOFT or Carbine Studios.
