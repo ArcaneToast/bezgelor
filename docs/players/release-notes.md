@@ -100,6 +100,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - You can now inspect another player and see their gear. (Reported by players)
 - Rapid Transport now charges the fare the taxi map shows. (Reported by players)
 - Rowsdower at Stake: Exiles can round up the rowsdowers with the quest ability. (Reported by players)
+- The Field Kit's News tab loads again. When the news is long, the oldest release notes are left out and the tab says how many more are on the website.
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
