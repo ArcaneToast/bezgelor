@@ -3220,6 +3220,13 @@ defmodule BezgelorWorld.Spell.Caster do
     id in [0, nil] or not Prerequisite.handled?(id) or Prerequisite.met?(id, t.unit, caster_unit)
   end
 
+  # A Proxy row's target prerequisite (dataBits07), checked with the caster as the other unit.
+  # One with a condition `Spell.Prerequisite` has no rule for (`handled?/1`) is not checked, so an
+  # unknown condition never stops a proxy that started before. A periodic Proxy row runs through
+  # `Spell.AuraEffects` and is not checked here.
+  defp proxy_target_holds?(id, target, caster),
+    do: id in [0, nil] or not Prerequisite.handled?(id) or Prerequisite.met?(id, target, caster)
+
   # A proxy makes the caster cast another spell (NexusForever has the *target*
   # cast it; the tables disagree: spells proxied from telegraph targets put
   # their effects on the primary target or the caster, as Relentless Strikes'
@@ -3227,8 +3234,11 @@ defmodule BezgelorWorld.Spell.Caster do
   # other than the caster, that target is the proxied cast's primary target.
   #
   # dataBits04 caps the proxied casts per execution (1, or 0xFFFFFFFF for one
-  # per target) and dataBits06 is a caster prerequisite (all 470 non-zero
-  # values are Prerequisite ids).
+  # per target), dataBits06 is a caster prerequisite (all 470 non-zero
+  # values are Prerequisite ids) and dataBits07 a prerequisite on the target,
+  # checked with the caster as the other unit (all 257 non-zero values are
+  # Prerequisite ids): Fissure's 180568 proxies the Devastator Probes detonation
+  # only onto a target carrying a probe of this Medic (29942).
   defp apply_effect(@effect_proxy, effect, effect_id, t, index, spell4, caster_unit, _opts, acc) do
     {targets, actions, proxies} = acc
     info = %{entry: effect, effect_unique_id: effect_id, proxy: true}
@@ -3238,7 +3248,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
     proxies =
       if fired < proxy_limit(effect) and
-           Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit) do
+           Prerequisite.met?(Map.get(effect, :dataBits06, 0), caster_unit) and
+           proxy_target_holds?(Map.get(effect, :dataBits07, 0), t.unit, caster_unit) do
         target =
           cond do
             t.unit.guid != caster_unit.guid -> %{target_id: t.unit.guid}
