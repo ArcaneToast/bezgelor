@@ -592,7 +592,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   # The zone's list of abilities (`info.spells.abilities`, removed slots as nil) follows the
   # active AMPs: the gated abilities that left are emptied out of it and out of the client's
-  # Ability slots (ServerItemDelete), the ones that joined are added at the next slots
+  # Ability slots (ServerAbilityRemove), the ones that joined are added at the next slots
   # (ServerItemAdd, ServerSpellUpdate), and the ability book and action sets are re-sent. The
   # connection's copy of the list follows (`{:abilities_removed, ...}`, `{:abilities_added, ...}`).
   defp sync_amp_abilities(guid, info, character, gone) do

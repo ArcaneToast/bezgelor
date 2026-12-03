@@ -51,17 +51,20 @@ defmodule BezgelorProtocol.AbilityPackets do
   alias BezgelorProtocol.Packets.World.{
     ServerAbilityBook,
     ServerAbilityPoints,
+    ServerAbilityRemove,
     ServerActionSet,
     ServerAmpList,
     ServerAmpPowerUpdate,
     ServerCooldownList,
     ServerItemAdd,
-    ServerItemDelete,
+    ServerSpellUpdate,
     ServerStanceChanged,
     ServerUnlockedAmps
   }
 
   @max_action_sets 4
+  # ServerSpellUpdate's set index for every set at once (the client's 0x1403baea0).
+  @all_specs 4
   # Prerequisite type 227 (EldanAugmentation): the AMP gate of the level 16 class abilities.
   @amp_gate_type 227
   # Spell.Prerequisite is in the world app, which depends on this one: called at run time.
@@ -554,15 +557,24 @@ defmodule BezgelorProtocol.AbilityPackets do
   def present(list), do: Enum.reject(list, &is_nil/1)
 
   @doc """
-  Packets that take abilities out of a character's spell book in play: per `{index, base}`
-  the ability item at Ability slot `index` is deleted (ServerItemDelete). The client's book
-  entry goes with `book_packet/3`.
+  Packets that take abilities out of a character's spell book in play, per `{index, base}`:
+
+    * the ability item at Ability slot `index` leaves (ServerAbilityRemove). The client keeps
+      ability items apart from its other items, and a ServerItemDelete of one changes nothing:
+      the client would go on casting the ability from that slot;
+    * the ability's book entries are unlearned in every set (ServerSpellUpdate not activated,
+      set index #{@all_specs}: handler 0x1403b9410 sets their tier to 0). ServerAbilityBook
+      only adds and updates entries, so without this the ability builder would go on offering
+      the ability, and a set saved with it would be refused.
   """
   @spec removal_packets(map(), [{non_neg_integer(), non_neg_integer()}]) :: [{atom(), binary()}]
-  def removal_packets(character, positions) do
-    for {index, _base} <- positions do
-      encode(%ServerItemDelete{guid: @ability_item_guid_base + character.id * 1_000 + index})
-    end
+  def removal_packets(_character, positions) do
+    for {index, base} <- positions,
+        packet <- [
+          %ServerAbilityRemove{bag_index: index},
+          %ServerSpellUpdate{spell4_base_id: base, tier_index: 0, spec_index: @all_specs, activated: false}
+        ],
+        do: encode(packet)
   end
 
   @doc """
