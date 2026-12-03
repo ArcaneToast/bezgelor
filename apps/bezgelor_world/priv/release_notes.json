@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-12-02",
+    "title": "A way out of dungeons and expeditions",
+    "version": "1.1.2",
+    "new": [
+      {
+        "text": "The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it.",
+        "credit": "Reported by players"
+      }
+    ],
+    "fixed": [
+      {
+        "text": "No one stays locked inside They Came from Fragment Zero or another instance: at the start of an instance, /c stuck and the Stuck window now take you out of it.",
+        "credit": "Reported by players"
+      }
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",
