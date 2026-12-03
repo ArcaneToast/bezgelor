@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-03",
+    "title": "Interrupt armor on bosses",
+    "fixed": [
+      "Bosses whose maximum interrupt armor changes over the course of a fight, such as Invulnotron, Kraggar and the Phageborn Convergence, show their armor points on the target frame while a cast can be interrupted, instead of the grey shield."
+    ]
+  },
+  {
     "date": "2026-12-01",
     "title": "Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes",
     "version": "1.1.1",

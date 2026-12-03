@@ -5,6 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-03: Interrupt armor on bosses
+
+### 🔧 Fixes
+
+- Bosses whose maximum interrupt armor changes over the course of a fight, such as Invulnotron, Kraggar and the Phageborn Convergence, show their armor points on the target frame while a cast can be interrupted, instead of the grey shield.
+
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 
 ### ✨ New Features
