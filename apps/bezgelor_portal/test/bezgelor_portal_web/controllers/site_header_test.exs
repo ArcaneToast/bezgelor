@@ -153,6 +153,9 @@ defmodule BezgelorPortalWeb.SiteHeaderTest do
       assert note =~ ~s(href="#{current.href}")
       assert note =~ "Release #{current.version}<"
       refute html =~ "Release 1.0<"
+      # no other line names a past release as the current one
+      refute html =~ ~r/release 1\.0\b/i
+      assert html =~ "See what has been tested, what has not, and how to help:"
     end
 
     test "has the owner's opening words, each from one place", %{conn: conn} do
