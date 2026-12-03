@@ -37,6 +37,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     * **Attack**: its model's auto-attack spell (`Store.get_creature_auto_attack/1`)
       through the same spell pipeline as players, at the spell's global
       cooldown (1.5 s for the standard creature attacks).
+    * **Abilities**: an unscripted creature with known abilities
+      (`BezgelorData.CreatureAbilities`) casts one in place of a swing when
+      one is due (`BezgelorWorld.Zone.CreatureAbilityRotation`), standing still
+      for its cast bar. Scripted creatures keep their scripts' rotations.
     * **Leash and evade**: farther than #{40.0} units from where combat started
       (NexusForever `LeashPosition`), or with no one left on its threat list,
       it drops all threat, runs back there and heals to full, then resumes its
@@ -60,7 +64,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
-  alias BezgelorWorld.Zone.CorpseFall
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -123,7 +127,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     |> Map.put(:leash_position, position)
     |> Map.put(:progress_mark, position)
     |> Map.put(:announced_target, nil)
-    |> Map.put(:profile, profile(creature_state))
+    |> Map.put(:profile, with_abilities(profile(creature_state), creature_state))
   end
 
   @doc """
@@ -583,15 +587,76 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # stop; 2026-10-11 client test).
           # (Only while it moves away: one closing in would drag the creature
           # backwards along its own path; seen with the encounter simulator.)
-          not attack_ready?(c, now) and moving_away?(velocity, position, target.position) and not under?(cc, @cc_root) and
+          not attack_ready?(c, now) and moving_away?(velocity, position, target.position) and
+            not under?(cc, @cc_root) and
               not Map.get(flags, :stationary, false) ->
             {keep_pace(c, position, velocity, profile, now), []}
 
           true ->
             c = stop(c, position, target_guid)
-            attack(c, target_guid, profile, now)
+            edge = distance(position, target.position) - profile.hit_radius - target.hit_radius
+
+            case use_ability(c, target_guid, target, edge, profile, now) do
+              {c, []} -> attack(c, target_guid, profile, now)
+              cast -> cast
+            end
         end
     end
+  end
+
+  # An unscripted creature's ability (Zone.CreatureAbilityRotation) in place of the
+  # swing that is due, if one has come up and reaches the target. Its first ones come
+  # up a few seconds after it first reaches its target; an evade or a respawn starts
+  # them again (`start_evade/3`, `Zone.Creatures.respawn/2`), so a fight's timers are
+  # kept when another player joins it.
+  defp use_ability(c, target_guid, target, edge, profile, now) do
+    abilities = Map.get(profile, :abilities, [])
+
+    if abilities != [] and unscripted?(c) and attack_ready?(c, now) do
+      ready = Map.get(c, :ability_ready) || CreatureAbilityRotation.start(abilities, now)
+      c = Map.put(c, :ability_ready, ready)
+
+      case CreatureAbilityRotation.pick(abilities, ready, Map.get(c, :ability_last_at), edge, now) do
+        nil ->
+          {c, []}
+
+        ability ->
+          # Cast standing still, facing the target, as NPCs cast (`casting?/2`);
+          # the next swing waits for the cast bar.
+          c =
+            c
+            |> Map.put(:ability_ready, CreatureAbilityRotation.used(ready, ability, now))
+            |> Map.put(:ability_last_at, now)
+            |> Map.put(:next_attack_at, now + max(profile.interval, ability.stand_ms))
+            |> then(
+              &if(ability.stand_ms > 0,
+                do: Map.put(&1, :casting_until, now + ability.stand_ms),
+                else: &1
+              )
+            )
+            |> touch(target_guid, now)
+
+          # The target's position: telegraphs that land on the target are placed there.
+          request = %{
+            spell4_id: ability.spell4_id,
+            target_id: target_guid,
+            target_position: target.position,
+            user_initiated: false
+          }
+
+          {c, [{guid(c), request}]}
+      end
+    else
+      {c, []}
+    end
+  end
+
+  # A creature no script, GM or pet owner has taken charge of: scripts set flags and
+  # auto-attacks (`Script.Encounter`), a GM overrides the attack (`/c creature attack`;
+  # nil when cleared), a pet has its own.
+  defp unscripted?(c) do
+    not (Map.has_key?(c, :script_flags) or Map.has_key?(c, :auto_attack) or
+           Map.get(c, :attack_override) != nil or Map.has_key?(c, :pet_attack))
   end
 
   # Disengage beyond max cast range (designed, docs/design/designed-values.md): a
@@ -985,14 +1050,19 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     combat_stance(c, false)
 
     ai = %{AI.start_evade(c.ai) | threat_table: %{}, combat_participants: MapSet.new()}
+
     c =
       %{c | ai: ai}
       |> Map.put(:announced_target, nil)
       |> Map.put(:next_attack_at, nil)
+      # "All cooldowns on NPC's should now be properly being cleared on evasion" (PN-09/29/2015).
+      |> Map.delete(:ability_ready)
+      |> Map.delete(:ability_last_at)
       |> Map.put(:casting_until, nil)
       |> Map.delete(:facing_held)
       |> Map.delete(:threat_seen)
       |> Map.delete(:progress_mark)
+
     home = Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,
@@ -1149,6 +1219,16 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,
       hit_radius: Unit.from_creature(c).hit_radius
     }
+  end
+
+  # Its abilities (Zone.CreatureAbilityRotation), looked up once, when it first fights
+  # (`entered_combat/2` caches the profile); [] for an object or a pet.
+  defp with_abilities(profile, c) do
+    Map.put_new_lazy(profile, :abilities, fn ->
+      if profile.object? or Map.has_key?(c, :pet_attack),
+        do: [],
+        else: CreatureAbilityRotation.for_creature(c.entity.creature_id, profile.attacks)
+    end)
   end
 
   @doc """

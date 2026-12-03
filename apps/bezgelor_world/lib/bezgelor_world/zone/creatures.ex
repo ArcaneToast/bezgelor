@@ -588,7 +588,10 @@ defmodule BezgelorWorld.Zone.Creatures do
               incarnation: System.unique_integer([:positive, :monotonic]),
               casting_until: nil,
               fixate: nil,
-              threat_sent: nil
+              threat_sent: nil,
+              # Its abilities' timers start again (Zone.CreatureAbilityRotation).
+              ability_ready: nil,
+              ability_last_at: nil
             }
           )
         )

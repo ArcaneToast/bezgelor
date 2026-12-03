@@ -1537,6 +1537,41 @@ Within each area the most gameplay-relevant entries come first.
   Where: `BezgelorCore.AI` `@opening_threat`, `enter_combat/2`. Status:
   designed.
 
+- **Unscripted creatures cast their abilities, not only their auto-attack.**
+  Which spells a creature casts is not in the client tables (Creature2Action
+  has no cast action; NexusForever has none either), so the lists come from
+  the archived Jabbithole creature pages (`ground_truth/jabbithole_creatures.json`,
+  reference, when that file is present) and from `creature_abilities.json`
+  (designed overrides, which replace the archived list; an empty list turns
+  abilities off). Of a list, the creature leaves out its auto-attacks, spells
+  whose description says "Auto-Attack" or "Passive", spells with no
+  Spell4Effects rows, and spells another listed spell casts through a Proxy
+  effect. Scripted creatures (an encounter block, a script's flags or
+  auto-attack setting), pets and creatures with a GM attack override keep
+  what they had. The timing is ours:
+  - an ability takes the place of a swing that is due, and only within swing
+    reach (and within the spell's Spell4 range when it has one, edge to edge);
+    the next swing waits for the swing interval or the ability's cast bar,
+    whichever is longer; the creature stands for the cast bar
+    (`CastMethod.stand_ms/1`), as script casts do;
+  - each ability first comes up 4 to 8 s (at random) after the creature first
+    reaches its target in a fight;
+  - an ability's cooldown is its Spell4 `spellCoolDown`, at least 10 s, plus
+    0 to 3 s at random, so a pack does not cast in step;
+  - two abilities of one creature are at least 5 s apart; of those that are
+    up, the one that has waited longest goes first;
+  - an evade or a respawn starts the timers again ("All cooldowns on NPC's
+    should now be properly being cleared on evasion", PN-09/29/2015); a player
+    joining a fight does not.
+
+  Basis: retail creatures cast telegraphed abilities between their swings
+  ("Everytime the creature is going to cast an impactful ability, a red decal
+  is placed", CRB_Clynch); the cadence of an ordinary creature's abilities is
+  not recorded. Where: `Zone.CreatureAbilityRotation` (`@first_use_min_ms`,
+  `@first_use_max_ms`, `@min_cooldown_ms`, `@cooldown_jitter_ms`, `@gap_ms`,
+  `@not_ability`), `Zone.CreatureCombat` `use_ability/6`,
+  `BezgelorData.CreatureAbilities`. Status: to tune.
+
 ## Death, corpses, respawn
 
 - **Respawn by rank when the spawn has the importer's 300 s placeholder**
