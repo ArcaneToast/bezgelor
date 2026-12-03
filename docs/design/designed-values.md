@@ -2740,6 +2740,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Velio, which the client does not send while the step is active. Where: `quest/objective_rules.ex`
   `approach_radius/1`, `zone/instance.ex` `index_inert_units/1`. Status: designed, not yet checked in the
   client.
+- **Steps on units the client offers nothing on are done where they happen** (2026-12-03, the level 1-15 sweep
+  of objectives no player can complete; reports 277, 279). The Vigilance design made general. An ActivateEntity
+  (5) step whose every unit (`data` when a creature, and its TargetGroup's) has no activate spell, prompt or
+  datacube, nothing to board, no gossip, no service (vendor, taxi, bind point, portal, mailbox, harvest or
+  collectable unit, tradeskill station or trainer) and that the quest's side cannot fight gets no message from a
+  live client; a quest giver or receiver counts as such a unit (Elderoot gives 8784 and its step was reported
+  impossible twice). Unless another rule completes it (moving through the unit, an emote, an escort or ride, a
+  tutorial unit, a unit's animation, a designed credit, a step that counts expeditions or matches (flag 0x400),
+  or a short text that names a creature that is none of its units, a tool to do it with), it is done, for the
+  quests up to level 15 (the band the sweep read; above it the shape also holds turret placements, a reputation
+  threshold and steps done with a tool named in words, 28 steps, left alone): with no
+  TargetGroup and a map marker, by being in the marker (its `data` is a stand-in for the place: "Investigate the
+  Ancient Tower" 3667, "Escape the blast" 6901, the three mapjabbit releases of 6963, whose single Radar Dish
+  stands far from all three markers); otherwise by the player's movement entering a column about a unit's spawn
+  point of radius hit radius + 4 m (5 m at the default hit radius, the Vigilance value) and height the hit
+  radius, at least 8 m ("Listen to Elderoot" 8784, a tree of hit radius 75; "Listen to Clanlord Makaza" 3163;
+  "Eavesdrop" 5914; "Commune with Watcher Yalesh Sageroot" 6619; "Survive Apprentice Laveka's demonstration"
+  5925; "Confront Toric Antevian" 6605; "Kick Ball at the Elder Brood-Mother" 6594, whose ball no unit gives).
+  Basis: what retail's server scripts did for these steps is not in the client tables (guess). Where:
+  `quest/objective_rules.ex` `offers_nothing?/2`, `inert_step?/2`, `marker_step?/1`, `approach_radius/1`,
+  `approach_height/1`; `zone/instance.ex` `index_inert_units/1`. Test: `test/quest/inert_steps_test.exs` fails
+  for any step of levels 1-15 of this shape left without a way. Status: designed, not yet checked in the client.
 - **Friendly To All units a quest asks you to free or use are not kill targets** (2026-12-01, reports 84, 168). A
   Faction2 219 creature with an activate spell that an ActivateEntity (5) objective names is left out of the quest
   kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
