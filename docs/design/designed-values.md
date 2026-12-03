@@ -3835,12 +3835,13 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   * "The Sunken Temple" 6794 / 11518 ("Enter the Transporter in the Water Temple"): unknown. The direction points at
     the transporter (WorldLocation2 24445, Boon of Hydris) and the next objectives stay in the same zone at the same
     height, so nothing says where it leads, or whether it is needed at all. Written as `to: null`, which the server
-    skips; the coverage test lists it as a known gap. Status: open question.
+    skips; the coverage test fails on it (since 2026-12-02 a gap is a failure, not an allowed entry). Status: open
+    question.
   Skipped on purpose: the two arkship tutorials (worlds 1537, 1634; not offered at character creation) and "Pillar
   Hop" 9527 (Grimvault, its conLevel 1 a placeholder). Since 2026-12-02 the reading and the coverage test span
   every level, and `next_enter_zone` needs the next objective's marker in another world or more than 20 units from
-  the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are known gaps
-  (`to: null`), among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
+  the step's first place: the 24 uncovered steps above level 15 (once pinned under `above_level_15`) are gaps
+  (`to: null`), each a failure of the coverage test until something moves the player, among them "Psychic Rescue in Progress" 16355 and 16477, whose next marker lies 4-5 units from where
   the player already stands, in a zone that does not credit the EnterZone step. Where: `objective_teleports.json`,
   `objective_teleports_coverage_test.exs`. Status: as above.
 - **Two more Eldan doors (2026-11-30, bez-8ta3).** `tools/teleporters/generate.py`: a door inside a lab also counts

@@ -30,7 +30,7 @@ For a step left uncovered, two rules derive a destination, in order:
     by the unit, while the quest is in the log.
 
 Anything else is written as unknown (`"to": null` with the reason), which the server skips and the coverage
-test (`objective_teleports_coverage_test.exs`) lists as a known gap. Steps the server cannot reach or the test
+test (`objective_teleports_coverage_test.exs`) fails on, with the reason, until something moves the player. Steps the server cannot reach or the test
 does not judge are under `skipped` (with a reason). Every level is read the same way. `covered` says, for each
 covered step, what moves the player; the coverage test checks each claim against the server's own data.
 
