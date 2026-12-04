@@ -5342,6 +5342,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:world_id, state.zone_id)
     # In an active duel (prerequisite 204).
     |> Map.put(:dueling?, BezgelorWorld.Zone.Duels.opponent(state.duels, entity.guid) != nil)
+    # A housing zone's residence (prerequisites 182, 186, 260).
+    |> Map.put(:zone_residence, BezgelorWorld.Zone.HousingHooks.residence(state))
     |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
   end
 

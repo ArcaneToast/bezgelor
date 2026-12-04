@@ -4082,7 +4082,7 @@
    "name": "ResidenceOwner",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "183": {
@@ -4239,7 +4239,7 @@
    "name": "ResidenceNeighbour",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "187": {
@@ -5050,7 +5050,7 @@
    "name": "Dueling",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "205": {
@@ -6692,7 +6692,7 @@
    "name": "HasResidence",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "242": {
@@ -7360,7 +7360,7 @@
    "name": "ResidencePlugUse",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "261": {
@@ -7579,7 +7579,7 @@
    "name": "IsPet",
    "next_experiment": "",
    "special_cases": [],
-   "status": "decoded",
+   "status": "probable",
    "tests": []
   },
   "267": {

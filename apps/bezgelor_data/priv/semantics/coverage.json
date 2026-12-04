@@ -1531,14 +1531,13 @@
     },
     "182": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 2,
+      "routes": {
+        "evaluated": 2
+      },
       "rows": 2,
-      "unhandled_count": 2,
-      "unhandled_sample": [
-        17536,
-        22570
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "183": {
       "errors": [],
@@ -1568,13 +1567,13 @@
     },
     "186": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 1,
+      "routes": {
+        "evaluated": 1
+      },
       "rows": 1,
-      "unhandled_count": 1,
-      "unhandled_sample": [
-        17536
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "187": {
       "errors": [],
@@ -1906,16 +1905,13 @@
     },
     "204": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 4,
+      "routes": {
+        "evaluated": 4
+      },
       "rows": 4,
-      "unhandled_count": 4,
-      "unhandled_sample": [
-        16605,
-        16610,
-        24001,
-        30178
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "21": {
       "errors": [],
@@ -2420,18 +2416,13 @@
     },
     "241": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 6,
+      "routes": {
+        "evaluated": 6
+      },
       "rows": 6,
-      "unhandled_count": 6,
-      "unhandled_sample": [
-        26577,
-        30313,
-        38697,
-        39785,
-        39786,
-        40560
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "243": {
       "errors": [],
@@ -2755,26 +2746,23 @@
     },
     "260": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 1,
+      "routes": {
+        "evaluated": 1
+      },
       "rows": 1,
-      "unhandled_count": 1,
-      "unhandled_sample": [
-        36343
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "266": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 4,
+      "routes": {
+        "evaluated": 4
+      },
       "rows": 4,
-      "unhandled_count": 4,
-      "unhandled_sample": [
-        36784,
-        37123,
-        37125,
-        38520
-      ]
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "267": {
       "errors": [],
@@ -8022,37 +8010,29 @@
     },
     "47": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 17,
+      "routes": {
+        "action": 17
+      },
       "rows": 32,
-      "static_handled": 0,
-      "unhandled_count": 32,
+      "static_handled": 17,
+      "unhandled_count": 15,
       "unhandled_sample": [
-        6520,
-        6521,
-        6522,
-        65067,
         67420,
         67425,
         67853,
-        70782,
         70783,
-        83980,
         85699,
         86139,
         89971,
         91470,
-        93562,
         94457,
         98157,
         98352,
         98383,
         102222,
         111585,
-        133880,
-        133881,
-        133882,
-        133883
+        162919
       ]
     },
     "48": {
@@ -8127,38 +8107,15 @@
     },
     "51": {
       "errors": [],
-      "handled": 0,
-      "routes": {},
+      "handled": 175,
+      "routes": {
+        "action": 168,
+        "gated": 7
+      },
       "rows": 175,
-      "static_handled": 0,
-      "unhandled_count": 175,
-      "unhandled_sample": [
-        95175,
-        96860,
-        101736,
-        101953,
-        106902,
-        106903,
-        110631,
-        110791,
-        111385,
-        116249,
-        116250,
-        119140,
-        122078,
-        122079,
-        124819,
-        125560,
-        125746,
-        125747,
-        126829,
-        136564,
-        140191,
-        141183,
-        141351,
-        141353,
-        143813
-      ]
+      "static_handled": 175,
+      "unhandled_count": 0,
+      "unhandled_sample": []
     },
     "52": {
       "errors": [],

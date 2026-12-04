@@ -311,7 +311,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_is_player,
                    @type_cc_state,
                    @type_any_cc_state,
-                   @type_distance
+                   @type_distance,
+                   @type_has_residence,
+                   @type_dueling,
+                   @type_is_pet,
+                   @type_residence_owner,
+                   @type_residence_neighbour,
+                   @type_residence_plug_use
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -485,7 +491,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :random_roll,
         :type,
         :entity_type,
-        :cc_states
+        :cc_states,
+        :dueling?,
+        :zone_residence
       ]
     }
   end
@@ -571,45 +579,41 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
     do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
 
-  # 241 has a residence: the player owns a house (the housing portal's Report Home, the house account
-  # items). Only a player holds either comparison.
-  defp condition_met?({@type_has_residence, comparison, _object_id, _value}, %{character_id: cid}) when is_integer(cid),
-    do: compare_value(comparison, BezgelorWorld.Housing.residence_of(cid) != nil, true)
+  # 241: the player owns a house (the housing portal's Report Home, the house
+  # account items). A lookup in the database; only casts and items name it.
+  defp condition_met?({@type_has_residence, comparison, _object_id, _value}, unit) do
+    case Map.get(unit, :character_id) do
+      cid when is_integer(cid) -> yes_no(comparison, BezgelorWorld.Housing.residence_of(cid) != nil)
+      _ -> false
+    end
+  end
 
-  defp condition_met?({@type_has_residence, _comparison, _object_id, _value}, _unit), do: false
-  # 204 dueling: the player is in an active duel (blows land). Not a player: nothing holds.
-  defp condition_met?({@type_dueling, comparison, _object_id, _value}, %{character_id: cid} = unit) when is_integer(cid),
-    do: compare_value(comparison, Map.get(unit, :dueling?, false), true)
+  # 204: the player is in an active duel (blows land). Not a player: nothing holds.
+  defp condition_met?({@type_dueling, comparison, _object_id, _value}, unit),
+    do: is_integer(Map.get(unit, :character_id)) and yes_no(comparison, Map.get(unit, :dueling?) == true)
 
-  defp condition_met?({@type_dueling, _comparison, _object_id, _value}, _unit), do: false
-  # 266 is pet: the unit is a pet (entity type 24 or 25).
+  # 266: the unit is a pet (entity type 24 or 25).
   defp condition_met?({@type_is_pet, comparison, _object_id, _value}, unit),
-    do: compare_value(comparison, Map.get(unit, :entity_type) in [24, 25], true)
-  # 182 housing ownership: the player owns the residence of the other unit (a house or plug of a
-  # residence). Not a player, or no residence: nothing holds.
-  defp condition_met?({@type_residence_owner, comparison, _object_id, _value}, unit) do
-    case other_residence(unit) do
-      {%{owner_id: owner}, cid} -> compare_value(comparison, owner == cid, true)
-      _ -> false
-    end
-  end
+    do: yes_no(comparison, Map.get(unit, :entity_type) in [24, 25])
 
-  # 186 residence neighbour: the player has a neighbour entry (neighbour or roommate) on the residence of
-  # the other unit. Not a player, or no residence: nothing holds.
-  defp condition_met?({@type_residence_neighbour, comparison, _object_id, _value}, unit) do
+  # 182, 186 and 260 ask about the player and the residence the other unit (a
+  # house, plug or decor) belongs to, as the housing zone holds it
+  # (`:zone_residence`): no database in the zone's evaluation. 182 and 260: the
+  # player owns it (260 is plug use; the game also lets others use some plugs by
+  # the plug's flags and the house's privacy, not followed here). 186: the
+  # player is its neighbour or roommate. Not a player, or no residence: nothing
+  # holds.
+  defp condition_met?({type, comparison, _object_id, _value}, unit)
+       when type in [@type_residence_owner, @type_residence_neighbour, @type_residence_plug_use] do
     case other_residence(unit) do
-      {%{id: rid}, cid} -> compare_value(comparison, BezgelorDb.Housing.neighbour(rid, cid) != nil, true)
-      _ -> false
-    end
-  end
+      {%{neighbours: neighbours}, cid} when type == @type_residence_neighbour ->
+        yes_no(comparison, Map.has_key?(neighbours, cid))
 
-  # 260 residence plug use: the player owns the residence of the other unit. (The game also lets others
-  # use some plugs, by the plug's flags and the house's privacy; not followed here.) Not a player, or no
-  # residence: nothing holds.
-  defp condition_met?({@type_residence_plug_use, comparison, _object_id, _value}, unit) do
-    case other_residence(unit) do
-      {%{owner_id: owner}, cid} -> compare_value(comparison, owner == cid, true)
-      _ -> false
+      {%{owner_id: owner}, cid} ->
+        yes_no(comparison, owner == cid)
+
+      nil ->
+        false
     end
   end
 
@@ -1024,17 +1028,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp yes_no(@equal, answer), do: answer
   defp yes_no(@not_equal, answer), do: not answer
   defp yes_no(_comparison, _answer), do: false
-  # The residence of the other unit (a housing plug or house) with the player's character id, or nil.
+  # The zone's residence, when the other unit belongs to it, with the player's character id.
   defp other_residence(unit) do
     with cid when is_integer(cid) <- Map.get(unit, :character_id),
-         rid when is_integer(rid) <- get_in(unit, [Access.key(:prerequisite_other_unit, %{}), Access.key(:residence_id)]),
-         %{} = residence <- BezgelorDb.Housing.get(rid) do
+         %{residence_id: rid} when is_integer(rid) <- Map.get(unit, :prerequisite_other_unit),
+         %{id: ^rid} = residence <- Map.get(unit, :zone_residence) do
       {residence, cid}
     else
       _ -> nil
     end
-  rescue
-    _ -> nil
   end
 
   defp compare_value(@equal, actual, value), do: actual == value
