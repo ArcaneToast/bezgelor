@@ -2708,19 +2708,31 @@ defmodule BezgelorWorld.Spell.Caster do
   defp strikes?(%{type: :player, in_combat?: true}, _spell4, _targets, _phase, _emm), do: false
 
   defp strikes?(%{type: :player} = unit, spell4, targets, phase, emm) do
-    hostile = for t <- targets, t.unit.guid != unit.guid, can_damage?(t.unit, unit), do: t.flags
-
-    hostile != [] and
+    rows =
       spell4.id
       |> Store.get_spell4_effects()
-      |> Enum.any?(fn row ->
-        row.effectType in @striking_effects and CastMethod.in_phase?(row, phase) and
-          Vital.emm_applies?(row, emm) and
-          Enum.any?(hostile, &(Bitwise.band(Map.get(row, :targetFlags, 0) || 0, &1) != 0))
+      |> Enum.filter(fn row ->
+        Map.get(row, :effectType) in @striking_effects and CastMethod.in_phase?(row, phase) and
+          Vital.emm_applies?(row, emm)
       end)
+
+    hostile = if rows == [], do: [], else: for(t <- targets, strikable?(t.unit, unit), do: t.flags)
+
+    Enum.any?(rows, fn row ->
+      Enum.any?(hostile, &(Bitwise.band(Map.get(row, :targetFlags, 0) || 0, &1) != 0))
+    end)
   end
 
   defp strikes?(_unit, _spell4, _targets, _phase, _emm), do: false
+
+  # A unit other than the caster that it can damage. A unit without the fields that tells (an
+  # activation target the caller only gave a position) is not.
+  defp strikable?(%{guid: guid}, %{guid: guid}), do: false
+
+  defp strikable?(%{entity_type: _, alive?: _, health: _} = target, unit),
+    do: can_damage?(target, unit)
+
+  defp strikable?(_target, _unit), do: false
 
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.
