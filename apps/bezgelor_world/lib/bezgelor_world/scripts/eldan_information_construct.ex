@@ -6,9 +6,8 @@ defmodule BezgelorWorld.Scripts.EldanInformationConstruct do
   The scan also awards achievements 5459 and 5361 (`Progress.ScriptedAwards.for_scan/2`).
 
   The report (a walkthrough video of the zone's Scientist missions, where it is read in the chat
-  log, and the client's texts): "Loading Caretaker Interface... Accessing Project Files..."
-  (LocalizedText 611453), "Exo-Lab 71: Progress report" (539525), then 539527, 539528, 539529 and
-  539533 on Progenitor Ohmna and the lab's plant sentience experiment, each an NPC Say line of
+  log, and the client's texts): LocalizedText 611453, 539525, 539527, 539528, 539529 and 539533,
+  about the lab's experiment, each an NPC Say line of
   "The Caretaker" (LocalizedText 199040, the Caretaker's name in Creature2). All but the first
   open with a `$(self.visual=N)` tag, a gesture of the speaker (visual effects 17001 to 17006):
   the client prints such a tag as text in a chat line, so it is taken out and the gesture is not

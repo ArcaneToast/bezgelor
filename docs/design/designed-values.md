@@ -10754,8 +10754,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   unit id. `Scripts.AncientTowerConsoles`.
   The lab's entrance (11276, a door with no activation spell and no prerequisite) opens when a player who has 3362
   comes within 15 units, and shuts 40 s after the latest opening (`Scripts.ExoLab729Entrance`). That the consoles unlock
-  it is a reading of their hints (a portal system's locking mechanism, "the cables outside the tower lead to the locked
-  portal"); the video does not show it open; range and time are our choices.
+  it is a reading of their hints (texts 460149-460151, the lock of a portal outside the tower);
+  the video does not show it open; range and time are our choices.
   The puzzle: the three panels (18662, 18669, 18670), not in the capture, stand on the lab's crystal consoles (props
   929294-929296, `designed_scenery.json`); the rule is the Blighted Tunnel's (`Scripts.PanelPuzzle`); a Scientist
   without 1249 who enters the lab (WorldZone 729) sees the middle panel lit, as the video does, and from there middle,

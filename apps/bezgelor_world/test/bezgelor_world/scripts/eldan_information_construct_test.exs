@@ -37,8 +37,8 @@ defmodule BezgelorWorld.Scripts.EldanInformationConstructTest do
       assert pause > 0
     end
 
-    assert EldanInformationConstruct.line_text("$(self.visual=17002)Exo-Lab 71: Progress report") ==
-             "Exo-Lab 71: Progress report"
+    assert EldanInformationConstruct.line_text("$(self.visual=17002)A made-up report line") ==
+             "A made-up report line"
   end
 
   test "the script is bound to the construct" do
