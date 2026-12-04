@@ -173,6 +173,21 @@ defmodule BezgelorPortalWeb.FeaturePagesTest do
       assert badge_in(html, "#limited-action-set") == ["built"]
     end
 
+    test "the owner's wording of 3 December", %{conn: conn} do
+      paths = conn |> get("/features/paths") |> html_response(200)
+      assert length(String.split(paths, "Mission kinds built:")) == 5
+      refute paths =~ "Mission kinds that work"
+
+      assert conn |> get("/features/dungeons") |> html_response(200) =~
+               "The group content in the game so far. Much of it has not yet been played through by people."
+
+      assert conn |> get("/features") |> html_response(200) =~ "Active dodging and movement (some rules are missing)"
+
+      combat = conn |> get("/features/combat") |> html_response(200)
+      assert combat =~ "Not every creature has its proper amount yet."
+      refute combat =~ "comes from the game's creature data"
+    end
+
     test "races: each race carries a badge beside the class chips", %{conn: conn} do
       html = conn |> get("/features/races") |> html_response(200)
 
