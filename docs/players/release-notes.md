@@ -5,11 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-02: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
+## 2026-12-03: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
 
 ### ✨ New Features
 
 - The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it. (Reported by players)
+- New Features pages on the website, one each for races, classes, combat, housing, paths and dungeons, with a picture for every race, class, path and instance and a label on every part that says honestly how far it has been tested.
 
 ### ⬆️ Improvements
 
@@ -19,7 +20,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The combat log now shows crowd control: when a stun or knockdown lands, when it ends, and when interrupt armor, stacking or too many recent Taunts or Pacifies stop it. (Community contribution)
 - /c why on a character or object the game offers you no use of now says so and gives the reason.
 - /c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step.
-- The website has a new look: the top of every page shows whether the server is online, how many players are on and the current release, and the home page opens on a different picture of Nexus each time.
+- The website has a new look: the top of every page shows whether the server is online, how many players are on and the current release, and the home page has a new layout that opens on a different picture of Nexus each time.
 
 ### 🔧 Fixes
 
@@ -120,7 +121,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Taking an ability with tier points off your action set, or swapping it for another, now saves at once, instead of the old bar coming back unless you first set the ability to tier 1. (Reported by players)
 - Abilities an AMP gives you, such as Spectral Swarm, can be cast again after you switch action sets and back, without logging out. (Reported by players)
 - An ability an AMP gives you stays on the action set that has the AMP, with its tier points, while you switch to another set and back, and when you log in. (Reported by players)
-- Earning Credits past 50 gold no longer shows the warning that you cannot earn any more.
+- Earning Credits past 50 gold no longer shows the warning that you cannot earn any more. (Reported by players)
 
 ## 2026-12-01: 1.1.1: Dice rolls, the Arboretum lift, the Camp Icefury fence door, and class and quest fixes
 

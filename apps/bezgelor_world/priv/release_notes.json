@@ -1,13 +1,14 @@
 [
   {
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "title": "A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes",
     "version": "1.1.2",
     "new": [
       {
         "text": "The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it.",
         "credit": "Reported by players"
-      }
+      },
+      "New Features pages on the website, one each for races, classes, combat, housing, paths and dungeons, with a picture for every race, class, path and instance and a label on every part that says honestly how far it has been tested."
     ],
     "improved": [
       {
@@ -28,7 +29,7 @@
       },
       "/c why on a character or object the game offers you no use of now says so and gives the reason.",
       "/c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step.",
-      "The website has a new look: the top of every page shows whether the server is online, how many players are on and the current release, and the home page opens on a different picture of Nexus each time."
+      "The website has a new look: the top of every page shows whether the server is online, how many players are on and the current release, and the home page has a new layout that opens on a different picture of Nexus each time."
     ],
     "fixed": [
       {
@@ -350,7 +351,10 @@
         "text": "An ability an AMP gives you stays on the action set that has the AMP, with its tier points, while you switch to another set and back, and when you log in.",
         "credit": "Reported by players"
       },
-      "Earning Credits past 50 gold no longer shows the warning that you cannot earn any more."
+      {
+        "text": "Earning Credits past 50 gold no longer shows the warning that you cannot earn any more.",
+        "credit": "Reported by players"
+      }
     ]
   },
   {
