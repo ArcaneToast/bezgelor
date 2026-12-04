@@ -81,6 +81,10 @@ config :bezgelor_world, arrival_grace_ms: 0
 # zone tests see only the packets they cause (tests of passives turn it on).
 config :bezgelor_world, innate_passives: false
 
+# Staged fights (Zone.Sparring) send spell packets of their own; off in tests for the
+# same reason (the sparring tests turn it on).
+config :bezgelor_world, sparring: false
+
 # The marketplace sweeper ends orders from its own process; tests call it themselves.
 config :bezgelor_world, marketplace_sweep: false
 
