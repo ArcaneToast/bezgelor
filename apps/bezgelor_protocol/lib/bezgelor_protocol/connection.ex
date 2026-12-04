@@ -4,7 +4,6 @@ defmodule BezgelorProtocol.Connection do
               BezgelorWorld.WorldManager,
               BezgelorWorld.VisibilityBroadcaster,
               BezgelorWorld.Progress,
-              BezgelorWorld.PlayedTime,
               BezgelorWorld.Social.Presence,
               BezgelorWorld.Guild.Manager,
               BezgelorWorld.Zone.Instance,
@@ -270,6 +269,10 @@ defmodule BezgelorProtocol.Connection do
   def handle_info({:speed_property, property, value}, state) do
     {:noreply, BezgelorProtocol.MovementCheck.speed_property(state, property, value)}
   end
+
+  # The periodic save of time played (BezgelorProtocol.PlayedTime).
+  def handle_info({:save_played, token}, state),
+    do: {:noreply, %{state | session_data: BezgelorProtocol.PlayedTime.tick(state.session_data, token)}}
 
   # A logout confirmed before its countdown ended (Handler.LogoutConfirmHandler).
   def handle_info({:logout_due, token}, state) do
@@ -998,6 +1001,8 @@ defmodule BezgelorProtocol.Connection do
     end
 
     reason = get_in(state.session_data, [:disconnect_reason]) || :disconnect
+    # Time played is saved here too: a disconnect on a loading screen leaves no unit to leave with.
+    state = save_played(state)
     _state = leave_world(state, reason)
 
     if state.connection_type == :world do
@@ -1040,6 +1045,8 @@ defmodule BezgelorProtocol.Connection do
       session_logout(state.session_data, reason)
       BezgelorProtocol.MovementCheck.log_totals(state.session_data)
 
+      state = save_played(state)
+
       # Leave the zone first: the zone instance owns the player's world state, so
       # its final entity is what gets persisted.
       # Mid-flight on a taxi: land at the destination first, so that's saved.
@@ -1049,8 +1056,6 @@ defmodule BezgelorProtocol.Connection do
       # The player's progression tracker (achievements, titles, reputation) ends
       # with the session; its changes were written as they happened.
       if character && character.id, do: BezgelorWorld.Progress.stop(character.id)
-      # Its time played this session goes to its totals (/played).
-      if character && character.id, do: BezgelorWorld.PlayedTime.stop(character.id)
 
       if character && character.id do
         # What the zone queued for the character (loot, experience, quest
@@ -1097,6 +1102,11 @@ defmodule BezgelorProtocol.Connection do
       do: %{state | session_data: Map.put_new(state.session_data, :disconnect_reason, reason)},
       else: state
   end
+
+  defp save_played(%{connection_type: :world} = state),
+    do: %{state | session_data: BezgelorProtocol.PlayedTime.stop(state.session_data)}
+
+  defp save_played(state), do: state
 
   # session.logout on the event stream: the character left the world.
   defp session_logout(session, reason) do

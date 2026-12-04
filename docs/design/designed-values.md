@@ -5495,6 +5495,10 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   (rollups, written every 10 s); a crash loses at most that much telemetry.
   Where: `bezgelor_events`. Status: designed.
 
+- **Time played is added every 300 s**, at logout and when the connection ends. A stopped server loses at most that
+  much of `/played`. A new level restarts "this level" in the update that stores the level. Where:
+  `BezgelorProtocol.PlayedTime`, `BezgelorDb.Characters.set_experience/4`. Status: designed.
+
 ## Account security: 2-Step Verification (#21)
 
 Design and evidence: `docs/research/2026-10-11-game-2fa.md`. NF has no
