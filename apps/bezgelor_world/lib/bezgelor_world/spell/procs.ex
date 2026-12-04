@@ -26,9 +26,43 @@ defmodule BezgelorWorld.Spell.Procs do
   damaged: Psychic Frenzy's spell is "Single Target Enemy", Eradication's
   damage proc hits it); anything else is the holder (Healing Salve's heal on
   the damaged ally, Stealth's cancel on the Stalker).
+
+  ## The spells that set a proc off (dataBits07, dataBits08)
+
+  A proc may name the spells whose hit sets it off: dataBits07 a selector and
+  dataBits08 an id, read as ModifySpellCooldown reads its dataBits00 and 01
+  (`Spell.CooldownModifier.matches?/3`, from the client's code): 0 a Spell4Base,
+  1 a Spell4, 2 a spell group (Spell4GroupList). Of the 3,498 Proc rows, 1,350
+  name a group, 90 a Spell4 and 39 a Spell4Base; the rest (selector 0, id 0)
+  take any spell. The reading fits the names: the 39 ids of selector 0 are
+  Spell4Base rows (Arcane Missiles, Mending Probes, Collider), the ids of
+  selector 1 Spell4 rows ("Gate - Action Bar"), and the groups match the AMP
+  tooltips: Trigger Fingers' "Landing a hit with Quick Draw or Rapid Fire" names
+  group 558 (Rapid Fire's and Quick Draw's damage spells), Frost Snap's "your
+  Flash Freeze or Chill" group 451, Laceration's "Your sword attacks" group 300
+  (Relentless Strikes and the Warrior's other builders), Crippling Blows' "a
+  Consumer" group 327, The Humanity's "a Finisher" group 236. Group 333 (4,881
+  spells: the class abilities' and creatures' direct attacks, not the procs' own
+  damage spells) is the "direct hit" of Cheap Shot and Bloodlust; a tooltip says
+  so outright: "When you take direct damage" (129693, group 333).
+
+  The spell of a hit is the Spell4 whose effect landed and the cast that started
+  its chain (`:root_spell4_id`, the ability a proxy came from); either matching
+  is enough. An event that names no spell (death, stealth, combat's end) sets
+  off only procs that name none.
+
+  ## Procs do not set off procs (designed)
+
+  A hit from a spell one of the attacker's own procs cast (the proc's spell, or
+  a spell it proxies) sets off no procs, the attacker's or the victim's. No
+  source says how the retail server bounded proc chains; without a bound, a
+  damage proc that names no spells (Entrapment's 79864) or whose group holds
+  its own damage (Precision's 70985, group 463) would set itself off at once,
+  and two damage procs could set each other off. The other 11 damage procs AMPs
+  carry on triggers 12 and 145 name spells that leave their own damage out.
   """
 
-  alias BezgelorWorld.Spell.Auras
+  alias BezgelorWorld.Spell.{Auras, CooldownModifier}
 
   @death 0
   @dealt_damage 12
@@ -60,16 +94,20 @@ defmodule BezgelorWorld.Spell.Procs do
   attacker), or nil. Returns `{auras, events, casts}`, `casts` being
   `{caster_guid, request}` for the zone to run (`Spell.Caster.cast/4`, not
   user-initiated).
+
+  `opts[:source]` is the spell of the event (`%{spell4_id, root_spell4_id}`,
+  a hit's), or nil: a proc that names spells fires only for one of them.
   """
   @spec fire(Auras.t(), atom(), non_neg_integer(), non_neg_integer() | nil, integer(), keyword()) ::
           {Auras.t(), [Auras.event()], [{non_neg_integer(), map()}]}
   def fire(auras, trigger, holder, other, now, opts \\ []) do
     random = Keyword.get(opts, :random, &:rand.uniform/0)
+    source = Keyword.get(opts, :source)
     id = Map.fetch!(triggers(), trigger)
 
     auras
     |> Auras.procs(id)
-    |> Enum.filter(&Auras.proc_ready?(&1, now))
+    |> Enum.filter(&(Auras.proc_ready?(&1, now) and set_off?(&1.proc, source)))
     |> Enum.reduce({auras, [], []}, fn aura, {auras, events, casts} ->
       %{proc: proc} = aura
 
@@ -87,6 +125,37 @@ defmodule BezgelorWorld.Spell.Procs do
       end
     end)
   end
+
+  @doc """
+  Does the proc fire for an event of `source` (`fire/6`)? One that names no
+  spells does; one that names spells only for a source whose spell or root
+  spell is among them.
+  """
+  @spec set_off?(map(), map() | nil) :: boolean()
+  def set_off?(proc, source) do
+    case Map.get(proc, :filter) do
+      nil -> true
+      {selector, id} -> Enum.any?(source_spells(source), &CooldownModifier.matches?(selector, id, &1))
+    end
+  end
+
+  @doc """
+  Was the event's spell (`source`) cast by one of the procs in `auras` (the
+  proc's spell or one it proxies, which has it as its root)? Such a hit sets
+  off no procs (the moduledoc).
+  """
+  @spec from_proc?(Auras.t(), map() | nil) :: boolean()
+  def from_proc?(auras, source) do
+    case source_spells(source) do
+      [] -> false
+      spells -> Enum.any?(Map.values(auras), &(Map.get(Map.get(&1, :proc) || %{}, :spell4_id) in spells))
+    end
+  end
+
+  defp source_spells(%{} = source),
+    do: Enum.uniq(for key <- [:spell4_id, :root_spell4_id], id = Map.get(source, key), is_integer(id) and id > 0, do: id)
+
+  defp source_spells(_source), do: []
 
   # A class "On Start" passive (`Zone.SpecHooks.class_start_passive?/1`) lasts for good: its
   # procs are not used up (charges 0, unlimited), whatever their dataBits05.

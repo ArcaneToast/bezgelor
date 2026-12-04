@@ -186,10 +186,51 @@ defmodule BezgelorWorld.Spell.AurasTest do
         target: Keyword.get(opts, :target, 9),
         cooldown_ms: Keyword.get(opts, :cooldown, 1_000),
         charges: Keyword.get(opts, :charges, 0),
-        ready_at: nil
+        ready_at: nil,
+        filter: Keyword.get(opts, :filter)
       }
 
       aura(38784, id: 1, duration: 0, extra: %{proc: proc})
+    end
+
+    # Spellslinger: Quick Draw 43468 (Spell4Base 27638), Rapid Fire's first damage spell 35360
+    # (group 558, Trigger Fingers' "Quick Draw or Rapid Fire"), Flame Burst 46690 (not in it).
+    @quick_draw 43468
+    @quick_draw_base 27638
+    @rapid_fire_damage 35360
+    @flame_burst 46690
+
+    defp hit(spell4_id, root \\ 0), do: [source: %{spell4_id: spell4_id, root_spell4_id: root}]
+
+    test "a proc that names a spell group fires only for a hit whose spell or root spell is in it" do
+      {auras, _} = add(%{}, proc_aura(12, filter: {2, 558}))
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, hit(@rapid_fire_damage))
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, hit(@flame_burst, @rapid_fire_damage))
+      assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, hit(@flame_burst))
+      # An event that names no spell sets it off no more.
+      assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 0)
+    end
+
+    test "a proc that names a Spell4 or a Spell4Base (dataBits07 1 and 0)" do
+      {by_spell, _} = add(%{}, proc_aura(12, filter: {1, @quick_draw}))
+      assert {_, [], [_]} = Procs.fire(by_spell, :dealt_damage, @me, @mob, 0, hit(@quick_draw))
+      assert {_, [], []} = Procs.fire(by_spell, :dealt_damage, @me, @mob, 0, hit(@rapid_fire_damage))
+
+      {by_base, _} = add(%{}, proc_aura(12, filter: {0, @quick_draw_base}))
+      assert {_, [], [_]} = Procs.fire(by_base, :dealt_damage, @me, @mob, 0, hit(@quick_draw))
+      assert {_, [], []} = Procs.fire(by_base, :dealt_damage, @me, @mob, 0, hit(@flame_burst))
+    end
+
+    test "a proc that names no spells fires for any hit, and a hit cast by a proc is known" do
+      {auras, _} = add(%{}, proc_aura(12, spell: 79864))
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, hit(@flame_burst))
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0)
+
+      # Entrapment's damage (79864, its proc's spell) and what that proxies (root 79864).
+      assert Procs.from_proc?(auras, %{spell4_id: 79864, root_spell4_id: 0})
+      assert Procs.from_proc?(auras, %{spell4_id: 1, root_spell4_id: 79864})
+      refute Procs.from_proc?(auras, %{spell4_id: @flame_burst, root_spell4_id: @flame_burst})
+      refute Procs.from_proc?(auras, nil)
     end
 
     test "a took-damage proc casts its spell from the aura's caster, with its internal cooldown" do

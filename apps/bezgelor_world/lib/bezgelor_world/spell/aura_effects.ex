@@ -22,7 +22,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       dataBits01 each tick (dataBits00, when set, is cast once as usual).
     * Proc (14): `proc` (dataBits00 the trigger, 01 the spell cast, 02 the
       chance as a float, 04 the internal cooldown in ms, 05 the charges, 0 =
-      unlimited); see `BezgelorWorld.Spell.Procs`.
+      unlimited, 07 and 08 the spells that set it off); see `BezgelorWorld.Spell.Procs`.
     * ModifyInterruptArmor (52): `interrupt_armor` dataBits00 points.
     * SpellEffectImmunity (79): `effect_immunity` dataBits00, the SpellEffectType the
       holder is immune to (229 rows: 8 Damage in "Boss Immunity - Immune to Damage" and the
@@ -289,7 +289,8 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       target: Map.get(effect, :dataBits03, 0),
       cooldown_ms: Map.get(effect, :dataBits04, 0),
       charges: Map.get(effect, :dataBits05, 0),
-      ready_at: nil
+      ready_at: nil,
+      filter: proc_filter(Map.get(effect, :dataBits07, 0), Map.get(effect, :dataBits08, 0))
     }
 
     lasting(effect, effect_id, t, index, spell4, caster, acc, %{proc: proc})
@@ -490,4 +491,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp float(_bits, default), do: default
+
+  # The spells that set a proc off (dataBits07 the selector, dataBits08 the id; `Spell.Procs`):
+  # none named (0 and 0) is any spell.
+  defp proc_filter(0, 0), do: nil
+  defp proc_filter(selector, id), do: {selector, id}
 end

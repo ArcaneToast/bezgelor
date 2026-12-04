@@ -502,11 +502,28 @@ Within each area the most gameplay-relevant entries come first.
   critical hit or heal (direct ones: periodic ticks do not fire it), 217 / 218
   entered / left stealth; other triggers never fire. Target dataBits03 4 is
   the event's other unit, else the holder; dataBits02 chance, 04 internal
-  cooldown, 05 charges (0 unlimited). The spell-group filter (dataBits07 2 =
-  Spell4GroupList, dataBits08 its row) is not read: a proc fires for any
-  spell. Basis: proc and target spell names (see `spell/procs.ex`); for 145,
-  the tooltips of the 117 rows that use it (Pyropulse, Probing Strike,
-  Reactive Armor: "critical hit or heal"). Where: `spell/procs.ex`. Status:
+  cooldown, 05 charges (0 unlimited). Basis: proc and target spell names (see
+  `spell/procs.ex`); for 145, the tooltips of the 117 rows that use it
+  (Pyropulse, Probing Strike, Reactive Armor: "critical hit or heal"). Where:
+  `spell/procs.ex`. Status: designed.
+- **The spells that set a proc off** (dataBits07 a selector, dataBits08 an
+  id): 0 a Spell4Base, 1 a Spell4, 2 a spell group, as ModifySpellCooldown's
+  selector (read from the client's code, `spell/cooldown_modifier.ex`); 0 and
+  0 is any spell. A hit matches when the Spell4 that landed or the cast its
+  chain began with (the ability a proxy came from) matches; an event without a
+  spell (death, stealth, leaving combat) sets off only procs that name none.
+  Basis: the ids under each selector are rows of that table, and the groups
+  fit the AMP tooltips (Trigger Fingers' "Quick Draw or Rapid Fire" is group
+  558, Laceration's "sword attacks" 300, The Humanity's "Finisher" 236;
+  "When you take direct damage" is group 333 in 129693). Where:
+  `spell/procs.ex` `set_off?/2`. Status: derived.
+- **Procs do not set off procs**: a hit from a spell one of the attacker's own
+  procs cast (the proc's spell, or one with it as root) fires no procs, the
+  attacker's or the victim's (dealt, took, critical, avoided). Basis: none in
+  the client or NexusForever; without it Entrapment's damage proc (79864, no
+  spells named) and Precision's (70985, in its own group 463) would set
+  themselves off, and two damage procs could set each other off. Where:
+  `spell/procs.ex` `from_proc?/2`, `zone/instance.ex` `damage_procs/4`. Status:
   designed.
 - **Class On Start passives: only the Warrior's (46707) is cast**, on world
   entry with the AMP and stance passives, and its procs are never used up
@@ -515,9 +532,10 @@ Within each area the most gameplay-relevant entries come first.
   cast prerequisite 22726 asks for; nothing else grants 54378. The other
   five (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634,
   Spellslinger 69704) are not cast: their rows on triggers the server fires
-  (12, 51, 145) carry a spell-group filter it does not read, so they would
-  give every character a tier-8 or AMP effect (Gamma Rays' actuator, Mortar
-  Strike's modifier). Basis: Spell4 "<Class> - On Start" and Spell4Base
+  (12, 51, 145) would give every character a tier-8 or AMP effect (Mortar
+  Strike's modifier asks for a condition of the holder, dataBits09, the
+  server does not read; Gamma Rays' tier-8 actuator names only its spells).
+  Basis: Spell4 "<Class> - On Start" and Spell4Base
   spellClass 40; that retail cast them on entry is not shown by any table or
   capture (first proposed in #460, "retail packet data", not supplied).
   Where: `zone/spec_hooks.ex` `@class_start`, `class_start_passive?/1`,

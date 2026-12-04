@@ -438,7 +438,7 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 |---|---:|---:|---:|---:|---:|
 | effectType values | 15 | 36 | 18 | 82 | 151 |
 | fields and flag values | 30 | 9 | 6 | 4 | 49 |
-| per-type data columns | 18 | 28 | 12 | 535 | 593 |
+| per-type data columns | 18 | 30 | 12 | 533 | 593 |
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
@@ -616,6 +616,8 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 14 Proc | dataBits01 | The Spell4 cast when it fires. | probable |
 | 14 Proc | dataBits02 | The chance per trigger (a float). | probable |
 | 14 Proc | dataBits04 | Milliseconds between firings (0xFFFFFFFF none). | probable |
+| 14 Proc | dataBits07 | How dataBits08 names the spells whose hit sets the proc off, as ModifySpellCooldown's selector: 0 a Spell4Base, 1 a Spell4, 2 a spell group (Spell4GroupList); 0 with dataBits08 0 is any spell. | probable |
+| 14 Proc | dataBits08 | The Spell4Base, Spell4 or spell group (by dataBits07) whose hit sets the proc off. | probable |
 | 26 Proxy | dataBits00 | The Spell4 cast (a Spell4Base with dataBits08 = 1). | established |
 | 26 Proxy | dataBits01 | The Spell4 a periodic Proxy casts each tick (designed reading). | probable |
 | 26 Proxy | dataBits04 | Proxied casts per execution: 1, or 0xFFFFFFFF for one per target (designed reading). | probable |
@@ -681,8 +683,8 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:32` | id list attribute `@links` | 26468, 42148, 25951, 78061 | #238 |
-| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:61` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:36` | id list attribute `@links` | 22522, 42148, 25951, 78061 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:64` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
 
 ### Client differential
 
