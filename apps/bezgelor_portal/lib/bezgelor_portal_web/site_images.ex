@@ -7,7 +7,9 @@ defmodule BezgelorPortalWeb.SiteImages do
   There is no manifest. A file's name says where it is shown (`docs/design/site-images.md`):
 
     * `hero-<anything>` : the home page's opening picture. Every file with this prefix is in the
-      rotation; each page load shows the next one.
+      rotation; each page load shows the next one. A name ending in `-focus-<x>-<y>` (percentages, as
+      in `hero-thayd-focus-30-20.webp`) says which point of the picture to keep in view where a wide
+      screen or a tablet crops it; without it the point is 72% across, 35% down.
     * `card-races`, `card-classes`, `card-combat`, `card-housing`, `card-paths`, `card-dungeons` : the
       six feature cards of the home page.
     * `band-play` (the "Ready to play" section) and `band-final` (the last call to play).
@@ -63,17 +65,88 @@ defmodule BezgelorPortalWeb.SiteImages do
     end
   end
 
-  @doc """
-  The address of the opening picture for this page load, or nil when there is none. The pictures take
-  turns, so two loads in a row never show the same one while there are at least two.
+  @typedoc """
+  An opening picture: its address, its width over its height (nil when the file's header cannot be
+  read) and the point to keep in view, as a CSS background position (nil for the default).
   """
-  @spec hero() :: String.t() | nil
+  @type hero :: %{url: String.t(), ratio: {pos_integer(), pos_integer()} | nil, focus: String.t() | nil}
+
+  @doc """
+  The opening picture for this page load, or nil when there is none. The pictures take turns, so two
+  loads in a row never show the same one while there are at least two.
+  """
+  @spec hero() :: hero() | nil
   def hero do
-    case heroes() do
-      [] -> nil
-      files -> files |> Enum.at(rem(next_turn(), length(files))) |> url_of()
+    with [_ | _] = files <- heroes(),
+         file = Enum.at(files, rem(next_turn(), length(files))),
+         url when is_binary(url) <- url_of(file) do
+      %{url: url, ratio: dimensions(Path.join(dir(), file)), focus: focus(file)}
+    else
+      _ -> nil
     end
   end
+
+  @doc """
+  The point of a hero picture to keep in view, from a name ending in `-focus-<x>-<y>` (each 0 to 100),
+  as a CSS background position; nil when the name does not say.
+  """
+  @spec focus(String.t()) :: String.t() | nil
+  def focus(file) do
+    with [_, x, y] <- Regex.run(~r/-focus-(\d{1,3})-(\d{1,3})\z/, Path.rootname(file)),
+         {x, y} = {String.to_integer(x), String.to_integer(y)},
+         true <- x <= 100 and y <= 100 do
+      "#{x}% #{y}%"
+    else
+      _ -> nil
+    end
+  end
+
+  @doc """
+  The width and height of a WebP, PNG or JPEG picture, read from the start of the file; nil for any
+  other file, or one whose header does not say.
+  """
+  @spec dimensions(String.t()) :: {pos_integer(), pos_integer()} | nil
+  def dimensions(path) do
+    case File.open(path, [:read, :binary], &IO.binread(&1, 65_536)) do
+      {:ok, head} when is_binary(head) -> head |> header_size() |> positive()
+      _ -> nil
+    end
+  end
+
+  defp positive({w, h}) when w > 0 and h > 0, do: {w, h}
+  defp positive(_), do: nil
+
+  # WebP: the extended header (VP8X), a lossy frame (VP8) or a lossless one (VP8L).
+  defp header_size(<<"RIFF", _::32, "WEBP", "VP8X", _::32, _::32, w::little-24, h::little-24, _::binary>>),
+    do: {w + 1, h + 1}
+
+  defp header_size(<<"RIFF", _::32, "WEBP", "VP8 ", _::32, _::24, 0x9D, 0x01, 0x2A, w::little-16, h::little-16, _::binary>>),
+    do: {Bitwise.band(w, 0x3FFF), Bitwise.band(h, 0x3FFF)}
+
+  defp header_size(<<"RIFF", _::32, "WEBP", "VP8L", _::32, 0x2F, bits::little-32, _::binary>>),
+    do: {Bitwise.band(bits, 0x3FFF) + 1, Bitwise.band(Bitwise.bsr(bits, 14), 0x3FFF) + 1}
+
+  defp header_size(<<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, _::32, "IHDR", w::32, h::32, _::binary>>),
+    do: {w, h}
+
+  defp header_size(<<0xFF, 0xD8, rest::binary>>), do: jpeg_size(rest)
+  defp header_size(_), do: nil
+
+  # JPEG: walk the segments to the frame header (SOF0 to SOF15, less DHT, JPG and DAC).
+  defp jpeg_size(<<0xFF, marker, _len::16, _precision, h::16, w::16, _::binary>>)
+       when marker in 0xC0..0xCF and marker not in [0xC4, 0xC8, 0xCC],
+       do: {w, h}
+
+  defp jpeg_size(<<0xFF, 0xFF, rest::binary>>), do: jpeg_size(<<0xFF, rest::binary>>)
+
+  defp jpeg_size(<<0xFF, _marker, len::16, rest::binary>>) when len >= 2 do
+    case rest do
+      <<_::binary-size(len - 2), next::binary>> -> jpeg_size(next)
+      _ -> nil
+    end
+  end
+
+  defp jpeg_size(_), do: nil
 
   @doc """
   The path of `file` in the folder, when the name follows the convention and the file exists. Anything

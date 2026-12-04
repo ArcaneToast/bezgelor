@@ -21,11 +21,23 @@ The file name says where a picture is shown. Each may be `.webp` (preferred), `.
 
 | Name | Where | Shape |
 |---|---|---|
-| `hero-<anything>` | The home page's opening picture. Every `hero-` file is in the rotation, and each page load shows the next one. The text sits on the left, so the subject is best on the right. | Wide, at least 1600 pixels across |
+| `hero-<anything>` | The home page's opening picture. Every `hero-` file is in the rotation, and each page load shows the next one. On a tablet or wider screen the picture fills a tall box with the text low on the left, so the subject is best in the upper right; on a phone the whole picture shows, fitted to the screen's width, with the text below it. A name ending in `-focus-<x>-<y>` (percentages across and down, as in `hero-thayd-focus-30-20.webp`) names the point to keep in view where a screen crops the picture; without it that point is 72% across and 35% down. | Wide, at least 1600 pixels across; `.webp`, `.png` or `.jpg` (the server reads its shape from the file) |
 | `card-races`, `card-classes`, `card-combat`, `card-housing`, `card-paths`, `card-dungeons` | The six feature cards of the home page | 16:10, 640 pixels across is enough |
 | `band-play` | Behind "Ready to play" on the home page | Wide |
 | `band-final` | Behind the last call to play on the home page; the text is on the left | Wide |
 | `header` | The page header of every other public page | Wide, a calm picture |
+| `feature-vista`, `card-races`, `card-classes`, `feature-telegraph-raid`, `feature-skyplot`, `card-paths`, `card-dungeons` | The page headers of the Features pages (overview, races, classes, combat, housing, paths, dungeons); the combat and housing ones also sit behind their bands on the overview | Wide |
+| `band-exiles`, `band-dominion` | Behind the two factions on the races page | Wide |
+| `race-<race>` (`race-human` ... `race-chua`) | Race portraits on the overview and the races page; shown whole | Tall, a transparent background suits best |
+| `class-<class>` (`class-warrior` ... `class-medic`) | The classes on the overview and the classes page | 16:9 |
+| `path-explorer`, `path-soldier`, `path-scientist`, `path-settler` | The paths on the overview and the paths page | 16:9 |
+| `feature-telegraph`, `feature-dodge`, `feature-decor`, `feature-plugs`, `feature-neighbours`, `feature-privacy`, `feature-adventures` | The items of the combat and housing pages, and the Adventures tile of the overview | 16:9 |
+| `feature-las`, `feature-interrupt-armor` | Interface pictures on the combat page, shown at no more than their own size | Any |
+| `feature-dungeon-<name>`, `feature-raid-<name>` | One per dungeon, adventure, expedition (`feature-dungeon-`) and raid (`feature-raid-`): the name as the game data spells it, in lower case with dashes (`feature-dungeon-they-came-from-fragment-zero`, `feature-dungeon-the-gauntlet`). Four keep shorter names: `feature-dungeon-stormtalon`, `feature-dungeon-protogames`, `feature-raid-redmoon`, `feature-raid-y83` | 16:8 |
+| `band-final` | Also behind the last call on the Features overview | Wide |
+
+On the Features pages an empty slot is not hidden: it shows a striped "Screenshot wanted" box with the slot's
+name, so anyone can see which picture is missing and what to call it.
 
 Any other file in the folder is ignored and never served.
 
