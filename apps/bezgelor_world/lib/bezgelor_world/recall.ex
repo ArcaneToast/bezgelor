@@ -118,7 +118,8 @@ defmodule BezgelorWorld.Recall do
   `:recall_house`). `:ok` once the cast is handed to the zone, or
   `{:error, reason}` (`:no_bind_point`, `:no_residence`).
   """
-  @spec start(map(), :recall_bind | :recall_house | :recall_death, non_neg_integer()) :: :ok | {:error, atom()}
+  @spec start(map(), :recall_bind | :recall_house | :recall_death, non_neg_integer()) ::
+          :ok | {:error, atom()}
   def start(session, :recall_bind, cast_id) do
     case destination(session[:character_id]) do
       {:ok, _location} -> cast(session, @spell_recall_bind, cast_id)

@@ -1524,7 +1524,12 @@ defmodule BezgelorWorld.Zone.Instance do
       :ok ->
         state =
           update_caster(state, guid, fn caster, unit, info ->
-            traced_cast(caster, SpecHooks.with_tier(unstuck_spell(request, caster, now), info), unit, now)
+            traced_cast(
+              caster,
+              SpecHooks.with_tier(unstuck_spell(request, caster, now), info),
+              unit,
+              now
+            )
           end)
 
         {:noreply, if(hold?, do: hold_cast(state, guid, request), else: state)}
@@ -4966,7 +4971,11 @@ defmodule BezgelorWorld.Zone.Instance do
             # CreatureCombat.touch/3).
             state = creature_hit_player(state, attacker, guid)
             state = ServiceHooks.took_hit(state, guid)
-            state = if health < entity.health, do: state |> CommandHooks.damaged(guid) |> cancel_unstuck(guid), else: state
+
+            state =
+              if health < entity.health,
+                do: state |> CommandHooks.damaged(guid) |> cancel_unstuck(guid),
+                else: state
 
             BezgelorWorld.Zone.EventHooks.player_damaged(
               state,
@@ -5533,7 +5542,10 @@ defmodule BezgelorWorld.Zone.Instance do
   # The unstuck casts its free spell, or its paid variant while the free one cools down.
   defp unstuck_spell(%{on_cooldown_spell4_id: paid, spell4_id: free} = request, caster, now) do
     request = Map.delete(request, :on_cooldown_spell4_id)
-    if Map.get(Caster.remaining_cooldowns(caster, now), free, 0) > 0, do: %{request | spell4_id: paid}, else: request
+
+    if Map.get(Caster.remaining_cooldowns(caster, now), free, 0) > 0,
+      do: %{request | spell4_id: paid},
+      else: request
   end
 
   defp unstuck_spell(request, _caster, _now), do: request
@@ -5549,7 +5561,10 @@ defmodule BezgelorWorld.Zone.Instance do
              do: BezgelorWorld.Recall.unstuck_started(character_id)
       end
 
-      state = if free?, do: update_player_info(state, target, &Map.put(&1, :no_death_loss, true)), else: state
+      state =
+        if free?,
+          do: update_player_info(state, target, &Map.put(&1, :no_death_loss, true)),
+          else: state
 
       # A way out: the death wakes at a Holo-Crypt at once (no Wake Here, which would leave the
       # player where it was stuck).

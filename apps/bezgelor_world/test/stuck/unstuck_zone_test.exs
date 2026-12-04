@@ -52,6 +52,46 @@ defmodule BezgelorWorld.Zone.UnstuckZoneTest do
     assert eventually(fn -> health(zone, guid) > 0 end, 2_000)
   end
 
+  test "the Stuck window's choice (ClientStuck action 3) starts the free unstuck cast" do
+    {world_id, instance_id} =
+      zone = start_zone(world_id: 426, instance_id: 800_000 + System.unique_integer([:positive]))
+
+    guid = enter(zone, connection(), position: {10.0, 0.0, 10.0})
+    collect_packets(200)
+
+    payload =
+      BezgelorProtocol.PacketWriter.new()
+      |> BezgelorProtocol.PacketWriter.write_bits(3, 3)
+      |> BezgelorProtocol.PacketWriter.write_bits(7, 32)
+      |> BezgelorProtocol.PacketWriter.flush_bits()
+      |> BezgelorProtocol.PacketWriter.to_binary()
+
+    state = %BezgelorProtocol.Connection{
+      connection_type: :world,
+      session_data: %{
+        in_world: true,
+        entity_guid: guid,
+        world_id: world_id,
+        instance_id: instance_id,
+        character_name: "Scripted"
+      }
+    }
+
+    assert {:ok, _} = BezgelorWorld.Handler.StuckHandler.handle(payload, state)
+
+    zone_pid = GenServer.whereis(Instance.via_tuple(world_id, instance_id))
+
+    assert eventually(
+             fn ->
+               %{caster: caster} = :sys.get_state(zone_pid).player_info[guid]
+               BezgelorWorld.Zone.UnstuckHooks.pending(caster) != []
+             end,
+             2_000
+           )
+
+    assert Instance.stuck_cancel(zone, guid) == :none
+  end
+
   test "in combat it is refused with a chat line, and nothing dies" do
     zone = start_zone(world_id: 426, instance_id: 800_000 + System.unique_integer([:positive]))
     guid = enter(zone, connection(), position: {10.0, 0.0, 10.0})
