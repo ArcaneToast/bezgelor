@@ -223,6 +223,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_health 40
   @type_spell_stack 59
   @type_eldan_augmentation 227
+  @type_dueling 204
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -477,6 +478,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
   defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
     do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
+
+  # 204 dueling: the player is in an active duel (blows land). Not a player: nothing holds.
+  defp condition_met?({@type_dueling, comparison, _object_id, _value}, %{character_id: cid} = unit) when is_integer(cid),
+    do: compare_value(comparison, Map.get(unit, :dueling?, false), true)
+
+  defp condition_met?({@type_dueling, _comparison, _object_id, _value}, _unit), do: false
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
