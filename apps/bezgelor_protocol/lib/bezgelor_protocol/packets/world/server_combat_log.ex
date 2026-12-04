@@ -49,6 +49,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   @type_deflect 17
   @type_immune 18
   @type_mount 25
+  @type_delay_death 10
   @type_durability_loss 29
 
   defstruct [:entry]
@@ -143,6 +144,12 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
      |> PacketWriter.write_bits(Map.get(c, :result, 0), 4)
      |> PacketWriter.write_bits(Map.get(c, :diminishing_returns, 0), 14)
      |> write_cast_data(c.cast_data)}
+  end
+
+  # A DelayDeath kept the unit alive: only the cast data (the saved unit, no target, the
+  # DelayDeath aura's spell).
+  def write(%__MODULE__{entry: {:delay_death, d}}, writer) do
+    {:ok, writer |> PacketWriter.write_bits(@type_delay_death, 6) |> write_cast_data(d.cast_data)}
   end
 
   defp write_cast_data(writer, c) do
