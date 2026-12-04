@@ -126,8 +126,13 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert guid == medic.guid
 
     hurt = %{medic | health: 100}
-    [{:to_all, :server_combat_log, log}, {:heal, ^guid, amount}, {:heal_threat, ^guid, ^guid, threat}] =
-      Caster.periodic_tick(aura, hurt)
+    # The tick also gives the healer's procs on a heal their turn (Spell.Procs trigger 20).
+    [
+      {:to_all, :server_combat_log, log},
+      {:heal, ^guid, amount},
+      {:heal_threat, ^guid, ^guid, threat},
+      {:dealt_heal, ^guid, ^guid, %{spell4_id: 41334}}
+    ] = Caster.periodic_tick(aura, hurt)
 
     assert amount > 0
     if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(:server_combat_log, log))
@@ -140,11 +145,12 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     [{_, aura}] = auras(run(%{spell4_id: 41334}, medic))
     full = %{medic | health: medic.max_health}
 
-    assert [{:to_all, :server_combat_log, _}] = Caster.periodic_tick(aura, full)
+    # No heal and no threat at full health; the heal still landed (Spell.Procs trigger 20).
+    assert [{:to_all, :server_combat_log, _}, {:dealt_heal, _, _, _}] = Caster.periodic_tick(aura, full)
 
     nearly = %{medic | health: medic.max_health - 1}
     ticks = Caster.periodic_tick(aura, nearly)
-    assert [{:heal, _, 1}, {:heal_threat, _, _, threat}] = Enum.drop(ticks, 1)
+    assert [{:heal, _, 1}, {:heal_threat, _, _, threat}, {:dealt_heal, _, _, _}] = Enum.drop(ticks, 1)
     assert threat <= 4
   end
 

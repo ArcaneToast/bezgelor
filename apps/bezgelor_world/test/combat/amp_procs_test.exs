@@ -148,6 +148,28 @@ defmodule BezgelorWorld.Combat.AmpProcsTest do
     assert 60_885 in started, "Scalpel! Forceps! did not go off on Discharge: #{inspect(started)}"
   end
 
+  # Cast a heal (Spell4Base `base`) at the player, wounded to half health first: the Spell4 ids it
+  # started casting within `ms`.
+  defp heal_self(ctx, id, player, base, n, ms) do
+    for {vital, amount} <- @resources, do: Instance.change_vital(ctx.zone, player, vital, amount)
+    :ok = Instance.update_entity(ctx.zone, player, &%{&1 | health: div(&1.max_health, 2)})
+    flush_sent()
+    cast(ctx.zone, player, base, player, n)
+    for {:server_spell_start, d} <- collect(ms, id), {spell4, ^player} <- [start_of(d)], do: spell4
+  end
+
+  test "Medic, Scalpel! Forceps!: a direct heal (Emission) gives its heal buff, Mending Probes' ticks do not", ctx do
+    # AMP 728's trigger-20 row: a heal landed, spell group 248 (direct heals), proc 60884.
+    {player, _creature} = fighter(ctx, 4, 403, 728)
+
+    started = heal_self(ctx, 403, player, 25_530, 1, 5_000)
+    assert 41_333 in started, "Mending Probes did not start: #{inspect(started)}"
+    refute 60_884 in started, "Scalpel! Forceps! went off on Mending Probes"
+
+    started = heal_self(ctx, 403, player, 38_210, 2, 2_500)
+    assert 60_884 in started, "Scalpel! Forceps! did not go off on Emission: #{inspect(started)}"
+  end
+
   test "Warrior, Full Force: Kick sets it off", ctx do
     # AMP 56: trigger 12, spell group 333, proc 60926 (Threaten).
     {player, creature} = fighter(ctx, 1, 101, 56)

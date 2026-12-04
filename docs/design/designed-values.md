@@ -538,7 +538,8 @@ Within each area the most gameplay-relevant entries come first.
   5 s proxy only fill dataBits01. Where: `spell/aura_effects.ex`. Status:
   designed (from the tables).
 - **Proc triggers** (Spell4Effects 14 dataBits00): 0 holder died, 12 dealt
-  damage, 16 took damage, 44 left combat, 51 avoided an attack, 145 landed a
+  damage, 16 took damage, 20 landed a heal (on itself or another, a heal over
+  time's ticks too, even at full health: designed), 44 left combat, 51 avoided an attack, 145 landed a
   critical hit or heal (direct ones: periodic ticks do not fire it), 217 / 218
   entered / left stealth; other triggers never fire. Target dataBits03 4 and
   12 are the event's other unit, else the holder; dataBits02 chance. Basis:
