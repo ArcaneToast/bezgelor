@@ -10,13 +10,13 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 ### ✨ New Features
 
 - The /c leave chat command takes you out of the dungeon, adventure or expedition you are in, back to where you entered it. (Reported by players)
-- New Features pages on the website, one each for races, classes, combat, housing, paths and dungeons, with a picture for every race, class, path and instance and a label on every part that says honestly how far it has been tested.
+- The Features pages on the website are rebuilt, one each for races, classes, combat, housing, paths and dungeons, with a picture for every race, class, path and instance and a label on every part that says honestly how far it has been tested.
 
 ### ⬆️ Improvements
 
-- Quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points. (Reported by players)
+- Many quests of levels 31 to 50 in Wilderrun, Murkmire, Malgrave and Grimvault now have the characters and objects they need where the marker points. Some inside caves and buildings cannot be reached yet. (Reported by players)
 - A Healing Hand: the Injured Radiant Guards, and other quest characters set around a marker, now stand on the ground instead of floating above it or sinking into it, so you can click them. (Reported by players)
-- Northern Wilds: the Granok mercenaries now land in drop pods at the Landing Site and run to the camp, as they did in the original game. (Community contribution)
+- Northern Wilds: the Granok mercenaries now arrive in drop pods at the Landing Site and run to the camp. The pods' fall is not shown yet. (Community contribution)
 - The combat log now shows crowd control: when a stun or knockdown lands, when it ends, and when interrupt armor, stacking or too many recent Taunts or Pacifies stop it. (Community contribution)
 - /c why on a character or object the game offers you no use of now says so and gives the reason.
 - /c why on a creature your quest ability works on, such as a Rowsdower in Rowsdower at Stake, now first tells you to target it and press the button beside the quest step.
@@ -86,14 +86,14 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - A creature or player put to sleep now wakes up as soon as it takes damage, from a hit or from damage over time, as the ability's tooltip says. A hit that a shield absorbs completely does not wake it. (Community contribution)
 - Effects that keep creatures off you, such as the Holoring speed boosts and the quests' No Aggro effects, now stop idle creatures from starting a fight with you while they last. A fight already under way goes on. (Community contribution)
 - Abilities that fire in several phases, such as the Engineer's Bolt Caster and a surged Wild Barrage, now pay their cost once per cast instead of once per phase. (Reported by players)
-- Engineer: the first Pulse Blast at an enemy now builds Volatility, like the ones after it.
+- Engineer: the first Pulse Blast at an enemy now builds Volatility, like the ones after it, and a Medic's first Discharge at an enemy builds Power Charge.
 - AMP Power Upgrade items now give the extra AMP power they promise.
 - Taking an item from your Account Inventory into full bags now tells you your bags are full, and the item stays in your Account Inventory.
 - For a few seconds after you enter a zone or teleport, while your loading screen is up, creatures no longer start a fight with you and public events no longer start.
 - Revealing the Source and other quest steps that move you when you walk into an area now move you also when you arrive in that area by teleport.
 - Quest steps up to level 15 that ask you to listen to someone or look at something, such as Listen to Elderoot and Investigate the Ancient Tower, now count when you come up to them or reach the marked place. (Reported by players)
 - Quests that a call on your communicator offers, such as Yeti Extermination, The Watcher's Way, Protostar SOS and Research, Interrupted, are offered again: the call comes when you are in the quest's zone.
-- Communicator calls now ring one at a time when you enter a zone, so you hear each of them instead of only the last, and quests their givers offer in person no longer also arrive as a call.
+- Communicator calls no longer arrive all at once when you enter a zone, where only the last could be heard: one rings, and the others ring as you go on into the zone's other areas.
 - A Narrow Escape: using the Ikthian Transport Controls now counts your escape from the Diluvian Depths, so you can go on to Illium.
 - Capture the Mercenary: the hidden step now completes when you win the fight, so the quest can be handed in and the next one taken. (Reported by players)
 - Touring Woodhaven and Bloodfire Village Amenities: the Transmat Terminal step now counts when you were bound there already. If you hold the quest with that step undone, it counts at your next login. (Reported by players)
