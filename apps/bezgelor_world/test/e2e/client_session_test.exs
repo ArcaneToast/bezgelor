@@ -846,8 +846,17 @@ defmodule BezgelorWorld.E2E.ClientSessionTest do
     assert near?(entity.position, destination)
 
     # Get off (ClientVehicleDisembark).
-    client = TestClient.send_packet(client, :client_vehicle_disembark, <<>>)
+    {client, _} = TestClient.collect(client, 300)
+    client = TestClient.send_packet(TestClient.clear(client), :client_vehicle_disembark, <<>>)
     {client, _} = TestClient.expect(client, :server_vehicle_passenger_remove)
+
+    # Its own client is told it is off the mount (SetPlatform 0, where the mount
+    # was) before the passenger and the mount go, else it stays unseen.
+    assert Enum.any?(
+             client.inbox,
+             &match?({:server_entity_command, <<^player::little-32, _::bits>>}, &1)
+           )
+
     # (A wandering creature leaving view can be destroyed first: wait for the mount's.)
     {client, _destroy} = expect_destroy(client, mount)
     TestClient.close(client)
