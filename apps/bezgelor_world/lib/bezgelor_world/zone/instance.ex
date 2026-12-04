@@ -5340,6 +5340,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> player_unit(info)
     |> Map.put(:in_combat?, MapSet.member?(state.players_in_combat, entity.guid))
     |> Map.put(:world_id, state.zone_id)
+    # In an active duel (prerequisite 204).
+    |> Map.put(:dueling?, BezgelorWorld.Zone.Duels.opponent(state.duels, entity.guid) != nil)
     |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
   end
 

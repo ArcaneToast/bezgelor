@@ -259,6 +259,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # NexusForever EntityType.Player, the unit type field the client compares (case 0x27).
   @entity_type_player 20
   @type_has_residence 241
+  @type_dueling 204
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -572,6 +573,11 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     do: compare_value(comparison, BezgelorWorld.Housing.residence_of(cid) != nil, true)
 
   defp condition_met?({@type_has_residence, _comparison, _object_id, _value}, _unit), do: false
+  # 204 dueling: the player is in an active duel (blows land). Not a player: nothing holds.
+  defp condition_met?({@type_dueling, comparison, _object_id, _value}, %{character_id: cid} = unit) when is_integer(cid),
+    do: compare_value(comparison, Map.get(unit, :dueling?, false), true)
+
+  defp condition_met?({@type_dueling, _comparison, _object_id, _value}, _unit), do: false
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
