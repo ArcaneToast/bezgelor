@@ -85,6 +85,15 @@ case String.trim(System.get_env("CHAT_LOG_RETENTION_DAYS", "")) do
     end
 end
 
+# CROSS_FACTION_GROUPS: whether groups, join requests and PvE group finder teams may hold both
+# factions. On unless set to false (or 0, off, no).
+case config_env() != :test && String.downcase(String.trim(System.get_env("CROSS_FACTION_GROUPS", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(1 true on yes) -> config :bezgelor_world, matching_cross_faction: true
+  value when value in ~w(0 false off no) -> config :bezgelor_world, matching_cross_faction: false
+  value -> raise "CROSS_FACTION_GROUPS is not true or false: #{inspect(value)}"
+end
+
 # CREATURE_DAMAGE_MULTIPLIER: how much harder creatures hit players (1.0 = unchanged, 2 = double;
 # BezgelorWorld.Spell.DamageCalculator.creature_scaled/3). Unset keeps config/config.exs's value.
 # Tests always use the data's own damage (config/test.exs), whatever the shell has set.

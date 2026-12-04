@@ -550,6 +550,9 @@ defmodule BezgelorWorld.Group.Core do
         ignores?(target, requester) ->
           {state, @declined, [], true}
 
+        mixed_refused?(state, target, requester) ->
+          {state, @wrong_faction, [], true}
+
         group_of(state, target) == nil ->
           {state, group, out} = create_group(state, requester)
           {state, result, out2} = invite_member(state, group.id, requester, target, now_ms)

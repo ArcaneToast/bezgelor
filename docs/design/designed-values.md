@@ -4817,9 +4817,12 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
 
 ## Groups
 
-- **Mixed-faction groups are off by default** (2026-12-04). `config :bezgelor_world, matching_cross_faction: true`
-  lets groups and PvE finder teams hold both factions (the rules below); hostility between mixed members has not
-  been tried in a client. Status: designed.
+- **Mixed-faction groups are on by default, as a server setting** (2026-12-04). Groups, join requests and PvE
+  finder teams may hold both factions (the rules below). It is there because the player population is low, and it
+  needs testing: heals, damage and the view from both clients have not all been tried. `config :bezgelor_world,
+  matching_cross_faction: false`, or CROSS_FACTION_GROUPS=false at start, turns off all three: an invite or join
+  request across factions is refused (WrongFaction, 22) and the group finder keeps teams to one faction. Where:
+  `Matching.Rules.cross_faction?/0`. Status: designed.
 
 - **`/roll` is shown to the roller and the whole group, wherever they are.** The server draws
   the number, both ends included (`/roll` 1-100, `/roll max` 1 to max, `/roll min max`), and

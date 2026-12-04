@@ -172,13 +172,38 @@ defmodule BezgelorWorld.Group.CoreTest do
     assert Core.group_of(s, @a) == nil
   end
 
-  test "by default a player of the other faction cannot be invited" do
+  test "by default a player of the other faction can be invited" do
+    Application.delete_env(:bezgelor_world, :matching_cross_faction)
     s = online(world(), @d, "Dom", faction: 166)
-    {s, out} = Core.invite(s, @a, "Dom", 0)
+    {_s, out} = Core.invite(s, @a, "Dom", 0)
 
-    assert [%ServerGroupInviteResult{result: 22}] = sent(out, @a, ServerGroupInviteResult)
-    assert sent(out, @d, ServerGroupInviteReceived) == []
-    assert Core.group_of(s, @d) == nil
+    assert [%ServerGroupInviteReceived{}] = sent(out, @d, ServerGroupInviteReceived)
+  end
+
+  describe "with mixed groups turned off" do
+    setup do
+      Application.put_env(:bezgelor_world, :matching_cross_faction, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :matching_cross_faction) end)
+    end
+
+    test "a player of the other faction cannot be invited" do
+      s = online(world(), @d, "Dom", faction: 166)
+      {s, out} = Core.invite(s, @a, "Dom", 0)
+
+      assert [%ServerGroupInviteResult{result: 22}] = sent(out, @a, ServerGroupInviteResult)
+      assert sent(out, @d, ServerGroupInviteReceived) == []
+      assert Core.group_of(s, @d) == nil
+    end
+
+    test "a join request to a player of the other faction is refused too" do
+      s = online(world(), @d, "Dom", faction: 166)
+      {s, out} = Core.request_join(s, @a, "Dom", 0)
+
+      assert [%ServerGroupRequestJoinResult{result: 22}] = sent(out, @a, ServerGroupRequestJoinResult)
+      assert sent(out, @d, ServerGroupInviteReceived) == []
+      assert Core.group_of(s, @a) == nil
+      assert Core.group_of(s, @d) == nil
+    end
   end
 
   describe "members of both factions" do
