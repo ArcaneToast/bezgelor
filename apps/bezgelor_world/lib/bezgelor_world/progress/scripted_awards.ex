@@ -34,7 +34,9 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   target of `BezgelorWorld.Path.LoreScans`): achievement 5459 ("More Information Than You Require", type 12,
   zone 12) and 5361
   ("Information Construct", type 12, zone 1414, the Everstar Grove). A walkthrough video of the zone's
-  Scientist missions shows both awarded on that scan.
+  Scientist missions shows both awarded on that scan. The same construct in the Northern Wilds' Exo-Lab
+  729 (world 426) awards 5459 and 3363 ("ARCHIVE - SciCA15 - Stratospire", type 12, zone 590, "You
+  found a Scientist Caretaker Archive"): the archive is named for that lab's Stratospire.
 
   Everstar Grove, Flitterfly Chaser (challenge 410): each Everstar Flitterfly (Creature2 28977, "CH410 -
   Everstar Butterfly - Challenge NPC") a player catches is one step of achievement 3505 ("Flitter Flyin'",
@@ -61,7 +63,10 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
 
   # {world id, creature id} => achievements a Scientist's scan of that unit awards
   @scan_awards %{
-    {990, 25_040} => [5459, 5361]
+    {990, 25_040} => [5459, 5361],
+    # The construct of Exo-Lab 729 (Northern Wilds): 5459 and the Caretaker Archive
+    # "ARCHIVE - SciCA15 - Stratospire" (3363, type 12, zone 590)
+    {426, 25_040} => [5459, 3363]
   }
 
   # creature id => scripted counters (type 12 with a `value`) one step of which a player's touch of that unit is

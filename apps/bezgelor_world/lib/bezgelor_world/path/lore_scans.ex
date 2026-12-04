@@ -34,7 +34,9 @@ defmodule BezgelorWorld.Path.LoreScans do
     # client showed the scan icon.
     {426, 11_181} => %{creature_info: 506},
     {426, 11_188} => %{creature_info: 506},
-    {426, 11_189} => %{creature_info: 506}
+    {426, 11_189} => %{creature_info: 506},
+    # The same construct in Exo-Lab 729 (Northern Wilds, world 426), with the same info
+    {426, 25_040} => %{creature_info: 762}
   }
 
   @doc "The lore target of `creature_id` in world `world_id`, or nil."
