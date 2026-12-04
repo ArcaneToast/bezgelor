@@ -1349,10 +1349,14 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  # An object whose one-way path has run its course (an avalanche at the bottom of its slope, a
-  # dust devil) leaves, and comes back to run it again after its spawn's respawn time: at the
-  # end of its path an environmental hazard sat playing forever, its sound drowning the zone's
-  # music and ambience (player report, 2026-12-02). Designed.
+  # A hazard whose one-way path has run its course (an avalanche at the bottom of its slope)
+  # leaves, and comes back to run it again after its spawn's respawn time: at the end of its
+  # path it sat playing forever, its sound drowning the zone's music and ambience (player
+  # report, 2026-12-02). Designed. Only the hazards listed: other units on one-way paths are
+  # walkers, quest givers and props, which stay where their path ends.
+  # 26621: Avalanche (Whitevale).
+  @leaves_at_path_end [26_621]
+
   defp put_moved(cs, %{path_finished: true} = c),
     do: cs |> put(Map.delete(c, :path_finished)) |> despawn_unit(c.entity.guid)
 
@@ -1416,7 +1420,10 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         # A one-way path's end: an object (no attack) has done its run (`put_moved/2`).
         {:updated,
-         if(CreatureCombat.combatant?(c), do: c, else: Map.put(c, :path_finished, true))}
+         if(c.entity.creature_id in @leaves_at_path_end and not CreatureCombat.combatant?(c),
+           do: Map.put(c, :path_finished, true),
+           else: c
+         )}
     end
   end
 

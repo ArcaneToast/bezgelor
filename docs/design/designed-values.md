@@ -1573,6 +1573,11 @@ Within each area the most gameplay-relevant entries come first.
   keep them dead across the teleport, here the death record lives in the
   zone being left. Where: `bezgelor_protocol/teleport.ex`. Status: NF deviation.
 
+- **Hazards that leave at the end of a one-way path: the avalanche (Creature2 26621)** (player report, 2026-12-02). At
+  the end of its slope it played forever and its sound drowned the zone's. It now leaves there and returns after its
+  spawn's respawn time. Only listed creatures do; other units on one-way paths (walkers, quest givers, props) stay.
+  Where: `@leaves_at_path_end` in `BezgelorWorld.Zone.Creatures`. Status: designed.
+
 ## Death: the dialog, Holo-Crypts and two rule sets (#100, #346)
 
 The flow is the retail one from the client's Death.lua (`GameLib.GetPlayerDeathState`); the
