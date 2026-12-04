@@ -345,6 +345,18 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **Crowd control lasts the holder's CC duration factor, and none at 0.** A
+  crowd control's duration on a unit is multiplied by its factor: property 165
+  (CC Duration Modifier, 1.0 by default) less its CC resilience (GameFormula
+  1274 on Rating CC Resilience 64, at most 40 %), clamped to 0..2.0, as the
+  client computes it (0x140466000). Designed: a factor that leaves less than
+  1 ms (0: maximum resilience with every modifier that lowers it) puts no state
+  on, because an aura of 0 ms lasts until removed; every CC state is scaled,
+  DisableCinematic (26) and AbilityRestriction (27) included (the client's text
+  531940 says every crowd control; retail is not known for those two); the
+  SpellGo still shows the table's duration as the time remaining. Where:
+  `Spell.CCResilience`, `Spell.AuraEffects` (CCStateSet). Status: client
+  formula; the zero case and states 26 and 27 designed. First proposed in #450.
 - **Sleep breaks on damage, other crowd control does not:** a hit or a
   damage-over-time tick that takes health off a unit (player or creature)
   under Sleep (CCState 1) removes that Sleep effect, and only it: the cast's
