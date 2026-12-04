@@ -269,8 +269,8 @@ defmodule BezgelorWorld.Spell.Vital do
   end
 
   # Resources that start full and refill over time, with the property giving
-  # the share of the maximum regained per second (Endurance's base rate is the
-  # exception, see regen_base/1): Focus (BaseFocusRecovery In /
+  # the share of the maximum regained per second (Endurance's base rate and
+  # Dash's are the exceptions, see regen_base/1 and @regen_period_ms): Focus (BaseFocusRecovery In /
   # Out of Combat, 107 / 108), Suit Power (Resource3, ResourceRegenMultiplier_3,
   # 19: NexusForever's "Stalker - Base Suit Power Regeneration Rate" 0.035),
   # Spell Power (Resource4, ResourceRegenMultiplier_4, 20), Endurance (Resource0,
