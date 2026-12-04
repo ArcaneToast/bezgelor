@@ -87,9 +87,10 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # Warrior's 46707 gives Breaching Strikes' Fluff 54378 on a critical hit (trigger 145), which
   # the ability's cast prerequisite (22726) asks for. Only the Warrior's is cast: the other five
   # (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634, Spellslinger 69704) carry rows on
-  # triggers the server fires (12, 51, 145) whose spell-group filter (dataBits07/08) is not read,
-  # so they would hand out tier and AMP effects (Gamma Rays' tier-8 actuator, Mortar Strike's
-  # modifier) to every character. Designed values: "Class On Start passives".
+  # triggers the server fires (12, 51, 145) that would hand out tier and AMP effects to every
+  # character: Mortar Strike's modifier asks for a condition of the holder (dataBits09) the
+  # server does not read, and Gamma Rays' tier-8 actuator names only its spells (dataBits07/08).
+  # Designed values: "Class On Start passives".
   @class_start %{1 => 46_707}
 
   defp class_start(class) do

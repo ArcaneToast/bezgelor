@@ -118,7 +118,8 @@ defmodule BezgelorWorld.Spell.SupportEffects do
 
     heal = if healed > 0, do: [{:heal, target.guid, healed}], else: []
     threat = HealThreat.action(caster_unit, target, effect, healed, :heal)
-    {info, [{:to_all, :server_combat_log, log} | heal] ++ threat ++ crit_procs(d, caster_unit, target)}
+    source = %{spell4_id: spell4.id, root_spell4_id: Keyword.get(opts, :root_spell4_id, 0)}
+    {info, [{:to_all, :server_combat_log, log} | heal] ++ threat ++ crit_procs(d, caster_unit, target, source)}
   end
 
   @doc """
@@ -326,8 +327,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   # A weighted pick among {spell4_id, weight}; equal chances when no weights.
   # A critical heal (combat result 1): the healer's procs on a critical (Spell.Procs trigger 145),
   # as for a critical hit (`Spell.Caster`).
-  defp crit_procs(%{combat_result: 1}, caster_unit, target), do: [{:dealt_crit, caster_unit.guid, target.guid}]
-  defp crit_procs(_d, _caster_unit, _target), do: []
+  defp crit_procs(%{combat_result: 1}, caster_unit, target, source),
+    do: [{:dealt_crit, caster_unit.guid, target.guid, source}]
+
+  defp crit_procs(_d, _caster_unit, _target, _source), do: []
 
   defp pick([], _random), do: nil
 

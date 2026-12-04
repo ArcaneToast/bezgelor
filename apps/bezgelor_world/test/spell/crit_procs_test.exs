@@ -103,7 +103,7 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
   defp landed(actions),
     do: Enum.flat_map(actions, fn {:impact, _ms, _unit, landed, _blocked} -> landed; action -> [action] end)
 
-  defp crits(actions), do: for({:dealt_crit, _, _} = a <- landed(actions), do: a)
+  defp crits(actions), do: for({:dealt_crit, _, _, _} = a <- landed(actions), do: a)
 
   test "a critical hit fires the attacker's procs on a critical; a normal hit does not" do
     foe = enemy()
@@ -111,12 +111,12 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
     request = %{spell4_base_id: @kick, target_id: foe.guid}
 
     {_c, actions} = cast_and_execute(me, request, foe, 1)
-    assert [{:dealt_crit, attacker, victim} | _] = crits(actions)
+    assert [{:dealt_crit, attacker, victim, _} | _] = crits(actions)
     assert {attacker, victim} == {me.guid, foe.guid}
 
     # No crit rating: the base chance, and the roll is the highest.
     {_c, actions} = cast_and_execute(warrior([], 0.0), request, foe, 10_000)
-    assert Enum.any?(landed(actions), &match?({:damage, _, _}, &1))
+    assert Enum.any?(landed(actions), &match?({:damage, _, _, _}, &1))
     assert crits(actions) == []
   end
 
