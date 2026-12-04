@@ -1238,7 +1238,7 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         active?(creature_state.ai) ->
           before = creature_state.ai.state
-          creature_state = recharge_armor(creature_state, now)
+          creature_state = creature_state |> Map.delete(:next_emote_at) |> recharge_armor(now)
           {creature_state, new_casts} = CreatureCombat.tick(creature_state, players, now)
           cs = put(cs, creature_state)
 
@@ -1357,35 +1357,40 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
-  # A creature out of combat plays its ambient emotes (BezgelorData.AmbientEmotes) to whoever
-  # sees it, about every `gap_ms` (75-125%); the first comes at a random point of the first gap so
-  # creatures of a kind do not all play at once.
+  # A creature out of combat plays its ambient emotes (BezgelorData.AmbientEmotes, scheduled by
+  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted or busy unit, one under crowd
+  # control, or a quest scene's (its pose is the scene).
   defp ambient_emote(cs, guid, now) do
     with %{ai: %{state: state}, entity: %{creature_id: creature_id}} = c when state in [:idle, :patrol, :wandering] <-
            Map.get(cs.creatures, guid),
-         %{gap_ms: gap} = entry <- BezgelorData.AmbientEmotes.get(creature_id) do
-      case Map.get(c, :next_emote_at) do
-        nil ->
-          put(cs, Map.put(c, :next_emote_at, now + :rand.uniform(gap)))
+         %{gap_ms: gap} = entry <- BezgelorData.AmbientEmotes.get(creature_id),
+         true <- may_emote?(c, now) do
+      {what, next_at} = BezgelorCore.AmbientEmotes.step(Map.get(c, :next_emote_at), gap, now)
+      if what == :play, do: play_emote(guid, BezgelorCore.AmbientEmotes.pick(entry))
 
-        at when now >= at ->
-          play_emote(guid, BezgelorData.AmbientEmotes.pick(entry))
-          put(cs, Map.put(c, :next_emote_at, now + round(gap * (0.75 + :rand.uniform() / 2))))
-
-        _ ->
-          cs
-      end
+      if next_at == Map.get(c, :next_emote_at),
+        do: cs,
+        else: put(cs, Map.put(c, :next_emote_at, next_at))
     else
       _ -> cs
     end
   end
 
+  @doc false
+  # Public for the tests.
+  def may_emote?(c, now) do
+    not Map.has_key?(c, :script_flags) and Map.get(c, :busy) != true and
+      not CreatureCombat.incapacitated?(c, now) and not CreatureCombat.scene_creature?(c)
+  end
+
+  # Silent: no chat line for the emote.
   defp play_emote(guid, emote_id) do
     packet = %BezgelorProtocol.Packets.World.ServerEmote{
       emotes_id: emote_id,
       seed: :rand.uniform(0xFFFFFFFF),
       source_unit_id: guid,
-      targeted: true
+      targeted: true,
+      silent: true
     }
 
     {:ok, writer} = BezgelorProtocol.Packets.World.ServerEmote.write(packet, BezgelorProtocol.PacketWriter.new())

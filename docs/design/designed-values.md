@@ -1559,6 +1559,14 @@ Within each area the most gameplay-relevant entries come first.
   view). The server keeps no record of them. Basis: ids reported by a contributor from retail captures, not
   published or checked. Where: `CreatureView.packets_for/1`. Status: reference (on the contributor's account), not
   tried in a client.
+- **Creature ambient emotes:** a creature listed in `creature_ambient_emotes.json` that is idle, patrolling or
+  wandering with a player near plays one of its emotes (by weight, silent) every `gap_ms`, 75-125 % of it. The first
+  comes at a random point of the first gap, and a time overdue by more than a gap is drawn again. Not a scripted or
+  busy unit, one under incapacitating crowd control, or a quest scene's. Idle ticks are once a second, so short gaps
+  run a little long. Basis: ids, weights and gaps reported by a contributor from retail captures, not published or
+  checked; the jitter, the first delay and the exclusions are ours. Where: `BezgelorCore.AmbientEmotes`,
+  `Zone.Creatures` `ambient_emote/3`. Status: reference (data, on the contributor's account) and designed
+  (schedule); not tried in a client.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **A dead flyer falls to the terrain straight below it** (#405; retail: dying
