@@ -60,8 +60,7 @@ defmodule BezgelorWorld.Trade.Rules do
     case Store.get(:items, item_id) do
       {:ok, _item} ->
         cond do
-          not quest_item?(item_id) and
-              BezgelorWorld.Trade.GroupWindow.allows?(Map.get(row, :id), partner_character_id) ->
+          group_window?(row, partner_character_id) ->
             :ok
 
           soulbound?(item_id, Map.get(row, :bound) == true) -> {:error, :soulbound}
@@ -87,6 +86,13 @@ defmodule BezgelorWorld.Trade.Rules do
         {:ok, item} -> Bitwise.band(Map.get(item, :bind_flags) || 0, setting(:bop_mask)) != 0
         :error -> false
       end
+  end
+
+  # The group loot window: the holder may give the item to a listed member, unless
+  # it has bound since (equipped) or a quest needs it.
+  defp group_window?(%{item_id: item_id} = row, partner_character_id) do
+    Map.get(row, :bound) != true and not quest_item?(item_id) and
+      BezgelorWorld.Trade.GroupWindow.allows?(Map.get(row, :id), Map.get(row, :character_id), partner_character_id)
   end
 
   @doc "Does an Item2 row bind when picked up?"

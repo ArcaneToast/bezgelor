@@ -40,6 +40,12 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **Group loot stays tradable to the group for two hours** (a community contribution). A bind-on-pickup item that
+  does not stack and no quest wants, looted by a grouped player, may be traded by that player to the members who were
+  eligible for it, once, until it is equipped. The client is told with ServerItemModified, again at login. A server
+  restart ends every window, and loot that arrives by mail (full bags) gets none. Two hours is GameFormula 1205
+  (unlabelled); who is listed is our choice. Where: `trade/group_window.ex`, `trade/rules.ex`, `zone/loot.ex`.
+  Status: designed.
 - **Logout waits 30 seconds, except in the capitals and a residence** (a community contribution). The client counts
   the time the server sends; the server keeps it too, so a confirm before the end (the exit window's button) is
   carried out when the countdown ends, less 1 s for the reply's travel. No wait in Thayd (122), Illium (2191) and the

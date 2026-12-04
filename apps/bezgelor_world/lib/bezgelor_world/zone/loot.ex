@@ -760,7 +760,7 @@ defmodule BezgelorWorld.Zone.Loot do
                  write_behind: true
                ) do
           Enum.each(packets, &send_packet(conn, &1))
-          open_trade_windows(state, entry, recipient, packets, conn)
+          open_trade_windows(state, entry, {recipient, cid}, packets, conn)
           :bag
         end
 
@@ -787,7 +787,8 @@ defmodule BezgelorWorld.Zone.Loot do
   # A bind-on-pickup item looted in a group stays tradable to the other members
   # who were eligible for it (Trade.GroupWindow); the looter's client is told
   # which characters, and for how long (ServerItemModified).
-  defp open_trade_windows(state, %{group_id: group_id, drop: %{item_id: item_id}} = entry, recipient, packets, conn)
+  # Only unstacked items that no quest wants: the client refuses the rest.
+  defp open_trade_windows(state, %{group_id: group_id, drop: %{item_id: item_id}} = entry, {recipient, holder}, packets, conn)
        when group_id not in [nil, 0] do
     others =
       for guid <- entry.members,
@@ -797,11 +798,13 @@ defmodule BezgelorWorld.Zone.Loot do
 
     with true <- others != [],
          {:ok, item} <- BezgelorData.Store.get(:items, item_id),
-         true <- BezgelorWorld.Trade.Rules.bind_on_pickup?(item) do
+         true <- BezgelorWorld.Trade.Rules.bind_on_pickup?(item),
+         true <- (Map.get(item, :max_stack_count) || 1) <= 1,
+         false <- BezgelorWorld.Trade.Rules.quest_item?(item_id) do
       realm = BezgelorWorld.Social.realm_id()
 
       for %ServerItemAdd{guid: item_guid, item_id: ^item_id} <- packets, is_integer(item_guid) do
-        BezgelorWorld.Trade.GroupWindow.open(item_guid, others)
+        BezgelorWorld.Trade.GroupWindow.open(item_guid, holder, others)
 
         send_packet(conn, %ServerItemModified{
           item_guid: item_guid,
