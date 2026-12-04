@@ -281,6 +281,9 @@ defmodule BezgelorWorld.Spell.Vital do
   # only drains. See docs/research/2026-10-13-sprint-and-dash.md.
   @endurance 5
   @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}, {@endurance, {16, 16}}, {@dash, {39, 39}}]
+  # Dash's rate is the share of its maximum regained every half second: 0.045
+  # of 200 is 9 every 0.5 s, a full bar in about 11 s. The others are per second.
+  @regen_period_ms %{@dash => 500}
 
   # Endurance's base rate (the seed's 0.0225 of ResourceRegenMultiplier_0, 16)
   # is the share of the maximum regained every 100 ms, not every second:
@@ -378,7 +381,7 @@ defmodule BezgelorWorld.Spell.Vital do
           current < max,
           rate = Map.get(properties, if(in_combat?, do: in_combat, else: out_of_combat), 0.0),
           rate > 0,
-          do: {vital, rate * max * ms / 1000}
+          do: {vital, rate * max * ms / Map.get(@regen_period_ms, vital, 1000)}
 
     regenerating ++ actuators(vitals, properties, in_combat?, ms, blocked, class_id)
   end

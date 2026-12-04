@@ -1985,13 +1985,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `regen_base/1`, `zone/player_resources.ex` `regen/5`. Status: reference
   (the 4.4 s refill, a community timing of retail recordings); designed (the
   1 s step, and the flat modifiers' per-second reading).
-- **Dash's regeneration rate read as a share of the maximum per second:** 0.045
-  (9 per second, one dash back in about 11 s). The number is NF's seed
-  (property 39); reading it as "per second of the maximum" is ours, as for Suit
-  Power. Applied on the zone's 1 s resource tick, in and out of combat. Where:
-  `spell/vital.ex` `regen/5`, `zone/instance.ex` `regenerate_resources/1`.
-  Status: NF-default (rate), designed (reading), to tune against retail
-  memory (a dash every 5-10 s?).
+- **Dash regenerates 4.5% of its maximum every half second** (a community
+  contribution): 18 per second, one dash back in about 5.5 s, a full bar in
+  about 11 s, applied on the zone's 1 s resource tick (18 at once), in and out
+  of combat. The number 0.045 is NF's seed (property 39); no client table gives
+  its period, and no retail timing of a dash has been found (a 2014 account of
+  Suit Power's rate reads the same way, which is indirect). Where:
+  `spell/vital.ex` `@regen_period_ms`, `zone/instance.ex`
+  `regenerate_resources/1`. Status: NF-default (rate), guess (period).
 - **Endurance and Dash stat updates go to the player only** (not the zone):
   only the player's sprint meter shows them, and they change every 250 ms while
   sprinting. Where: `zone/player_resources.ex` `@own_stats`. Status: designed.

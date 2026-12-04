@@ -138,10 +138,10 @@ defmodule BezgelorWorld.Zone.MobilityTest do
       end
     end
 
-    test "regeneration: Dash 4.5% of the maximum per second; full resources and a held sprint regain nothing" do
+    test "regeneration: Dash 4.5% of the maximum every half second; full resources and a held sprint regain nothing" do
       props = PlayerProperties.base(1, 14)
       deltas = Map.new(Vital.regen(%{5 => 0.0, 16 => 0.0}, Vital.regen_base(props), true, 1_000))
-      assert_in_delta deltas[16], 9.0, 0.001
+      assert_in_delta deltas[16], 18.0, 0.001
       assert Vital.regen(%{5 => 500.0, 16 => 200.0}, props, false, 1_000) == []
       # Blocked (sprinting): no Endurance.
       assert [{16, _}] = Vital.regen(%{5 => 0.0, 16 => 0.0}, props, true, 1_000, [5])
