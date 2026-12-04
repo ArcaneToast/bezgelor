@@ -173,6 +173,7 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
         |> base_damage(victim, effect)
         # A DistributedDamage row's share for this unit (`opts[:share]`, Spell.Caster).
         |> then(&round(&1 * Keyword.get(opts, :share, 1.0)))
+        |> creature_scaled(attacker, victim)
 
       damage = trunc(base * (random.(95, 103) / 100))
       # Strikethrough beyond the victim's deflect pierces armor.
@@ -204,6 +205,36 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
        }}
     end
   end
+
+  @doc """
+  A creature's hit on a player (or a player's pet), scaled by the realm's
+  `config :bezgelor_world, creature_damage_multiplier: x` (1.0 leaves it as is).
+  Designed, not retail: a knob to make the world's creatures hit harder. A
+  player's pet hitting anything, and creatures hitting each other, are not
+  scaled. It scales the base, so armor, crits, glances and the shield's share
+  all work on the bigger number.
+  """
+  @spec creature_scaled(non_neg_integer(), unit(), unit()) :: non_neg_integer()
+  def creature_scaled(base, attacker, victim) do
+    multiplier = creature_damage_multiplier()
+
+    if multiplier != 1.0 and npc?(attacker) and not owned?(attacker) and
+         (not npc?(victim) or owned?(victim)),
+       do: max(round(base * multiplier), 0),
+       else: base
+  end
+
+  @doc "The realm's creature damage multiplier (`creature_scaled/3`); 1.0 when unset."
+  @spec creature_damage_multiplier() :: float()
+  def creature_damage_multiplier do
+    case Application.get_env(:bezgelor_world, :creature_damage_multiplier, 1.0) do
+      x when is_number(x) and x >= 0 -> x / 1
+      _ -> 1.0
+    end
+  end
+
+  # A class pet (Zone.Pets) has its owner's guid.
+  defp owned?(unit), do: Map.get(unit, :owner_guid) not in [nil, 0]
 
   @doc "Is the unit under Vulnerability (CCState 9, a Moment of Opportunity)?"
   @spec vulnerable?(map()) :: boolean()
