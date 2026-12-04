@@ -30,6 +30,11 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   Levian Bay controls held that console's achievement (1296, 1523) before the first use; no character
   holds 1730 and the Crimson Isle controls were never used.
 
+  Everstar Grove, Flitterfly Chaser (challenge 410): each Everstar Flitterfly (Creature2 28977, "CH410 -
+  Everstar Butterfly - Challenge NPC") a player catches is one step of achievement 3505 ("Flitter Flyin'",
+  "You smacked 6 flitterflies", type 12, `value` 6, zone 1414), with or without the challenge running
+  (`for_touch/1`, `BezgelorWorld.Scripts.EverstarFlitterfly`).
+
   A character whose quest log already shows the step that awards an achievement done keeps it too
   (`for_quest_log/1`): the characters who killed the Warbot before 1730 existed, and those who took
   3963 before 1296 did, get it at their next quest change or zone change.
@@ -46,6 +51,11 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
     {:quest_complete, 3487} => [1296],
     {:quest_accepted, 3963} => [1296],
     {:kill, 31_792} => [1730]
+  }
+
+  # creature id => scripted counters (type 12 with a `value`) one step of which a player's touch of that unit is
+  @touch_steps %{
+    28_977 => [3505]
   }
 
   # {quest id, objective index} => achievements a character holding that quest step done has; index
@@ -67,6 +77,10 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   @spec for_quest_accepted(non_neg_integer()) :: [non_neg_integer()]
   def for_quest_accepted(quest_id), do: Map.get(@awards, {:quest_accepted, quest_id}, [])
 
+  @doc "The scripted counters a player's touch of a unit of `creature_id` advances by one."
+  @spec for_touch(non_neg_integer()) :: [non_neg_integer()]
+  def for_touch(creature_id), do: Map.get(@touch_steps, creature_id, [])
+
   @doc "The achievement ids a character with quest log `log` holds by the steps it shows done."
   @spec for_quest_log(QuestLog.t()) :: [non_neg_integer()]
   def for_quest_log(%QuestLog{} = log) do
@@ -81,7 +95,10 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   @doc "Every achievement id a rule here awards."
   @spec achievement_ids() :: [non_neg_integer()]
   def achievement_ids,
-    do: Enum.uniq(List.flatten(Map.values(@awards) ++ Map.values(@held)))
+    do:
+      Enum.uniq(
+        List.flatten(Map.values(@awards) ++ Map.values(@held) ++ Map.values(@touch_steps))
+      )
 
   defp held?(log, quest_id, nil),
     do:
