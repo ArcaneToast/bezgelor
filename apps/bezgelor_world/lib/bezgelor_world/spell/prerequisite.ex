@@ -260,6 +260,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @entity_type_player 20
   @type_has_residence 241
   @type_dueling 204
+  @type_is_pet 266
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -578,6 +579,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
     do: compare_value(comparison, Map.get(unit, :dueling?, false), true)
 
   defp condition_met?({@type_dueling, _comparison, _object_id, _value}, _unit), do: false
+  # 266 is pet: the unit is a pet (entity type 24 or 25).
+  defp condition_met?({@type_is_pet, comparison, _object_id, _value}, unit),
+    do: compare_value(comparison, Map.get(unit, :entity_type) in [24, 25], true)
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
