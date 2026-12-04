@@ -3965,7 +3965,14 @@ defmodule BezgelorWorld.Spell.Caster do
   defp pvp_scale(d, caster_unit, victim) do
     case BezgelorWorld.Pvp.Combat.damage_factor(caster_unit, victim) do
       factor when factor == 1.0 -> d
-      factor -> %{d | adjusted_damage: max(round(d.adjusted_damage * factor), 0)}
+      factor ->
+        scale = &max(round(&1 * factor), 0)
+        d = %{d | adjusted_damage: scale.(d.adjusted_damage)}
+
+        case Map.get(d, :multi_hit) do
+          %{raw_scaled_damage: m} = multi -> %{d | multi_hit: %{multi | raw_scaled_damage: scale.(m)}}
+          _ -> d
+        end
     end
   end
 
@@ -4022,7 +4029,9 @@ defmodule BezgelorWorld.Spell.Caster do
                }}
           })
 
-        consumed = if absorbed > 0, do: [{:consume_absorb, victim.guid, absorbed}], else: []
+        # The absorb pays for the hit and its Multi-Hit.
+        absorb_used = absorbed + (get_in(d, [:multi_hit, :absorbed_amount]) || 0)
+        consumed = if absorb_used > 0, do: [{:consume_absorb, victim.guid, absorb_used}], else: []
 
         log_creature_hit(caster_unit, victim, d, dealt)
 
@@ -4037,7 +4046,8 @@ defmodule BezgelorWorld.Spell.Caster do
            [{:damage, victim.guid, dealt, source}] ++
            threat(victim, caster_unit, effect, dealt) ++
            lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount) ++
-           crit_procs(d, caster_unit, victim, source) ++ cc_breaks(victim, dealt)}
+           crit_procs(d, caster_unit, victim, source) ++ multi_procs(d, caster_unit, victim, source) ++
+           cc_breaks(victim, dealt)}
     end
   end
 
@@ -4046,6 +4056,12 @@ defmodule BezgelorWorld.Spell.Caster do
     do: [{:dealt_crit, caster_unit.guid, victim.guid, source}]
 
   defp crit_procs(_d, _caster_unit, _victim, _source), do: []
+
+  # A Multi-Hit: the attacker's procs on a Multi-Hit (trigger 251; Atomize becomes usable).
+  defp multi_procs(%{multi_hit: %{}}, caster_unit, victim, source),
+    do: [{:dealt_multi_hit, caster_unit.guid, victim.guid, source}]
+
+  defp multi_procs(_d, _caster_unit, _victim, _source), do: []
 
   # Crowd control that a hit breaks: CCStates.defaultBreakProbability is 1.0 for Sleep (CCState 1) and 0
   # for the other 27 states, and the client's tooltips for Sleep say damage wakes (texts 14341, 77509, 192082).

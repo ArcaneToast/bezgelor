@@ -3667,8 +3667,8 @@ defmodule BezgelorWorld.Zone.Instance do
     do: attacker_procs(state, healer, :dealt_heal, target, source)
 
   # A Multi-Hit: the attacker's procs on a Multi-Hit (Spell.Procs).
-  defp apply_state_action(state, _guid, {:dealt_multi_hit, attacker, victim}),
-    do: fire_unit_procs(state, attacker, :dealt_multi_hit, victim)
+  defp apply_state_action(state, _guid, {:dealt_multi_hit, attacker, victim, source}),
+    do: attacker_procs(state, attacker, :dealt_multi_hit, victim, source)
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
     do: forced_move(state, target, position)

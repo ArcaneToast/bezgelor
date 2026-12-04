@@ -379,6 +379,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **Multi-Hit** (2026-12-04). Chance and share come from the client's rating formulas (UnitProperty2 29 and 154,
+  60 and 112); trigger 251 fires on one. Ours: the extra hit is a share of the hit before the critical roll, after
+  armor, damage-taken and Vulnerability; it lands after the main hit on what the absorb and health have left; it does
+  not use the shield or glance; PvP scaling applies to it; damage-over-time ticks do not Multi-Hit. Not sent: the
+  client's Multi-Hit combat log entry (its layout has not been read). Where: `Spell.DamageCalculator`,
+  `Spell.Caster`. Status: designed (the rules), client (the formulas).
+
 - **Crowd control lasts the holder's CC duration factor, and none at 0.** A
   crowd control's duration on a unit is multiplied by its factor: property 165
   (CC Duration Modifier, 1.0 by default) less its CC resilience (GameFormula

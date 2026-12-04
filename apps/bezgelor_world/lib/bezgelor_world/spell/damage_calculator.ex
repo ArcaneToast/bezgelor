@@ -188,7 +188,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
       vulnerable? = vulnerable?(victim)
       damage = if vulnerable?, do: round(damage * @vulnerability_multiplier), else: damage
       # A Multi-Hit is a second, smaller hit: a share of the hit before the crit.
-      multi = multi_hit(attacker, base, damage, random)
+      # Damage-over-time ticks do not Multi-Hit (designed).
+      multi = if Keyword.get(opts, :periodic, false), do: nil, else: multi_hit(attacker, base, damage, random)
       {damage, result} = crit(attacker, victim, damage, random)
       {damage, glance} = glance(victim, damage, random)
 
@@ -208,9 +209,9 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
          shield_absorb_amount: shielded,
          absorbed_amount: 0,
          glance_amount: glance,
-         target_vulnerable: vulnerable?,
-         multi_hit: multi
-       }}
+         target_vulnerable: vulnerable?
+       }
+       |> then(&if(multi, do: Map.put(&1, :multi_hit, multi), else: &1))}
     end
   end
 
@@ -288,7 +289,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   end
 
   # The Multi-Hit lands after the hit, on what the absorb and health have left: `dealt`
-  # counts both, the absorb it took goes into the hit's `absorbed_amount`.
+  # counts both, and the extra hit carries its own amounts after the absorb. It does not
+  # use the shield and does not glance (designed).
   defp land_multi_hit(%{multi_hit: %{raw_scaled_damage: m} = multi} = d, dealt, absorb, health)
        when m > 0 do
     absorbed = min(absorb, m)
@@ -297,7 +299,8 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
 
     multi =
       Map.merge(multi, %{
-        adjusted_damage: 0,
+        adjusted_damage: left,
+        absorbed_amount: absorbed,
         overkill_amount: left - multi_dealt,
         killed_target: health > 0 and left >= health
       })
@@ -305,7 +308,6 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     {%{
        d
        | multi_hit: multi,
-         absorbed_amount: d.absorbed_amount + absorbed,
          killed_target: d.killed_target or multi.killed_target
      }, dealt + multi_dealt}
   end
