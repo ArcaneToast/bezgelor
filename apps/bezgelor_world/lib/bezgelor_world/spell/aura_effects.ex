@@ -215,9 +215,12 @@ defmodule BezgelorWorld.Spell.AuraEffects do
             do: %{cc_state: cc, tether: Tether.for_effect(effect, caster)},
             else: %{cc_state: cc}
 
-        # The holder's CC resilience shortens it (Spell.CCResilience).
-        aura = effect |> aura(effect_id, spell4, caster, extra) |> CCResilience.scale(t.unit)
-        acc |> listed(t, index, effect, effect_id) |> add_action({:apply_aura, t.unit.guid, aura})
+        # The holder's CC resilience shortens it and its CC Duration Modifier can lengthen it
+        # (Spell.CCResilience); with nothing of it left the state does not land.
+        case effect |> aura(effect_id, spell4, caster, extra) |> CCResilience.scale(t.unit) do
+          nil -> acc
+          aura -> acc |> listed(t, index, effect, effect_id) |> add_action({:apply_aura, t.unit.guid, aura})
+        end
 
       # An instant CC (no duration: Interrupt 22, the Pull 18 of a grab): it
       # interrupts the target's cast when it is an interrupting state.
