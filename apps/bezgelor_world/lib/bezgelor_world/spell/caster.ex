@@ -2559,8 +2559,9 @@ defmodule BezgelorWorld.Spell.Caster do
   @ground_reach_margin 5.0
 
   # The point a cast is aimed at on the ground: a user-initiated cast's client-given point when its
-  # spell is ground-targeted (pulled back within reach), and the point a ground cast passed to the
-  # casts it proxies at its caster. nil for every other cast (the caster's position stands).
+  # spell is ground-targeted (pulled back within reach), the point a ground cast passed to the
+  # casts it proxies at its caster, and the caster's own position for a field laid there
+  # (`@fields_at_caster`). nil for every other cast (the caster's position stands).
   defp ground_position(spell4, %{ground_position: {_, _, _} = point} = request, unit) do
     cond do
       not user_initiated?(request) -> point
@@ -2569,21 +2570,18 @@ defmodule BezgelorWorld.Spell.Caster do
     end
   end
 
-  # An Aura spell (Spell4Base castMethod 10) whose base names a positional unit is laid where its
-  # caster stands (Defense Grid 54475: its unit 16623 holds the area the allies' buff comes from),
-  # so the area stays there when the caster moves.
-  defp ground_position(spell4, request, %{position: {_, _, _} = position}) do
-    if user_initiated?(request) and aura_field?(spell4), do: position, else: nil
+  # A field a player lays at their own feet, which stays there when they move: the Warrior's
+  # Defense Grid (Spell4Base 35526, an Aura spell whose positional unit is 16623; its tooltip,
+  # "Create a field at your location"). Other Aura spells with a positional unit (Nerve Induction)
+  # are not shown to be placed fields, so they stay as they were.
+  @fields_at_caster [35_526]
+
+  defp ground_position(%{base_spell_id: base}, request, %{position: {_, _, _} = position})
+       when base in @fields_at_caster do
+    if user_initiated?(request), do: position, else: nil
   end
 
   defp ground_position(_spell4, _request, _unit), do: nil
-
-  @cast_method_aura 10
-
-  defp aura_field?(spell4) do
-    Store.spell4_positional_unit(spell4) != nil and
-      match?({:ok, %{castMethod: @cast_method_aura}}, Store.get_spell4_base(Map.get(spell4, :base_spell_id)))
-  end
 
   defp within_reach({x, y, z} = point, %{position: {cx, _cy, cz}}, spell4) do
     range = Map.get(spell4, :max_range) || 0.0
