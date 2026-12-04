@@ -5743,7 +5743,8 @@
       "errors": [],
       "handled": 508,
       "routes": {
-        "location": 503,
+        "location": 502,
+        "ride": 1,
         "spell_effect": 2,
         "zone_area": 3
       },
