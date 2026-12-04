@@ -270,6 +270,18 @@ defmodule BezgelorProtocol.Connection do
     {:noreply, BezgelorProtocol.MovementCheck.speed_property(state, property, value)}
   end
 
+  # A logout confirmed before its countdown ended (Handler.LogoutConfirmHandler).
+  def handle_info({:logout_due, token}, state) do
+    case BezgelorProtocol.Handler.LogoutConfirmHandler.due(token, state) do
+      {:reply_world_encrypted, opcode, payload, new_state} ->
+        do_send_encrypted_world_packet(new_state, opcode, payload)
+        {:noreply, new_state}
+
+      {:ok, state} ->
+        {:noreply, state}
+    end
+  end
+
   # The zone accepted the player's ClientDash (the cast started): its distance is allowed
   # (BezgelorProtocol.MovementCheck.dashed/1). A refused dash sends nothing.
   def handle_info({:dash_granted}, state) do
@@ -1068,7 +1080,8 @@ defmodule BezgelorProtocol.Connection do
         :hidden_creatures,
         :last_view_sync,
         :taxi_flight,
-        :taxi_vendor
+        :taxi_vendor,
+        :logout
       ])
     )
   end

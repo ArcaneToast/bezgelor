@@ -40,6 +40,12 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **Logout waits 30 seconds, except in the capitals and a residence** (a community contribution). The client counts
+  the time the server sends; the server keeps it too, so a confirm before the end (the exit window's button) is
+  carried out when the countdown ends, less 1 s for the reply's travel. No wait in Thayd (122), Illium (2191) and the
+  residences' zone (1630). Nothing cancels a countdown on damage or movement, and closing the client still removes
+  the character at once. 30 s is NexusForever's; the instant places are our choice. Where:
+  `bezgelor_protocol` `handler/logout_handler.ex`, `handler/logout_confirm_handler.ex`. Status: designed.
 - **ThreatTransfer moves threat, it does not lose it** (a community contribution). The share of a Code Red holder's
   damage, healing and absorb threat goes to the aura's caster, who joins the creature's list if not on it; shares
   over 100% in total are scaled down together. The share and its direction are the client's (tooltips); the scaling
