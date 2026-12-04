@@ -4953,7 +4953,8 @@ defmodule BezgelorWorld.Zone.Instance do
         ctx = %{
           in_combat?: MapSet.member?(state.players_in_combat, guid),
           mounted?: info[:mount] != nil,
-          dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid])
+          dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid]),
+          now: now()
         }
 
         {info, actions} = Mobility.request(info, ctx, request)
@@ -4980,18 +4981,11 @@ defmodule BezgelorWorld.Zone.Instance do
                  guid,
                  &PlayerAuras.remove(&1, guid, fn a -> a.spell4_id in spells end, :cancelled)
                ), started?}
-
-            {:remove_cc, cc_state}, {state, started?} ->
-              {change_player_auras(
-                 state,
-                 guid,
-                 &PlayerAuras.remove(&1, guid, fn a -> Map.get(a, :cc_state) == cc_state end, :removed)
-               ), started?}
           end)
 
-        # A dash the zone accepted (its cast started; a refused one starts nothing) is
-        # allowed its distance by the connection's movement check.
-        with {:dash, _} <- request,
+        # A dash or knockdown dive the zone accepted (its cast started; a refused one
+        # starts nothing) is allowed its distance by the connection's movement check.
+        with {kind, _} when kind in [:dash, :knockdown_break] <- request,
              true <- started?,
              %{connection: connection} when is_pid(connection) <- state.player_info[guid] do
           send(connection, {:dash_granted})

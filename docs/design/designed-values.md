@@ -40,6 +40,12 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **A knocked-down player gets up with a dive** (a community contribution). A direction pressed while knocked down
+  (ClientCCStateKnockdownBreak) casts the dive of GameFormula 477-480, which costs a dash; its CCStateBreak effects
+  49672-49675 are overridden to the Knockdown bit (`spell_effect_overrides.json`), so only a dive that was paid for
+  gets the player up. The server refuses a break in the first 700 ms (GameFormula 614, 900 ms, less 200 ms for
+  latency; the longer lockouts some knockdowns name are left to the client), and allows the dive's distance in the
+  movement check only when the cast starts. Where: `zone/mobility.ex` `decide/4`. Status: designed.
 - **A cast is refused by the caster's own state** (a community contribution). A player's press and a unit's activation
   are checked against Spell4Conditions (dead, in combat, stealthed) and Spell4CCConditions (the crowd-control states
   that block the spell), and refused with the client's CastResult for the state, the conditions first and then the
