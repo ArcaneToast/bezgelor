@@ -400,6 +400,26 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert {:to_caster, :server_spell_confirm_cast, _} = List.keyfind(actions, :to_caster, 0)
     end
 
+    test "the zone's repeat of another held key while it charges is refused, quietly, and the charge goes on" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+
+      # Quick Draw's key held down since before the charge (hold to cast, `Zone.Instance`
+      # `:held_cast`): the repeat carries the press's client id and `held_resend`. The only
+      # action is the cast result, which the zone drops from a repeat, so the player sees nothing.
+      repeat = %{spell4_base_id: @quick_draw, client_cast_id: 5, held_resend: true}
+      {c2, actions} = Caster.cast(c, repeat, unit, 1_500)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+      refute Enum.any?(Map.values(c2.pending), &(&1.spell4.base_spell_id == @quick_draw))
+      assert c2.queued == %{}
+      assert %{kind: :charge} = c2.thresholds[34718]
+
+      # The repeat of Charged Shot's own held key still just keeps it charging.
+      {c3, actions} = Caster.cast(c2, %{spell4_base_id: @charged_shot, client_cast_id: 3, held_resend: true}, unit, 1_600)
+      assert actions == []
+      assert %{kind: :charge} = c3.thresholds[34718]
+    end
+
     test "a surged press spends its first stage's Spell Power and releases its stage" do
       # Spell Surge's buff (47439) and 100 Spell Power (vital 19, Resource4).
       unit = player(7, %{9 => 100.0}) |> Map.put(:auras, [47439])
