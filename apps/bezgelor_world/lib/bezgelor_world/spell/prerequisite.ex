@@ -262,6 +262,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_dueling 204
   @type_is_pet 266
   @type_residence_owner 182
+  @type_residence_plug_use 260
   @type_residence_neighbour 186
 
   # Every type with a rule below (the semantic registry's consumers list,
@@ -598,6 +599,16 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_residence_neighbour, comparison, _object_id, _value}, unit) do
     case other_residence(unit) do
       {%{id: rid}, cid} -> compare_value(comparison, BezgelorDb.Housing.neighbour(rid, cid) != nil, true)
+      _ -> false
+    end
+  end
+
+  # 260 residence plug use: the player owns the residence of the other unit. (The game also lets others
+  # use some plugs, by the plug's flags and the house's privacy; not followed here.) Not a player, or no
+  # residence: nothing holds.
+  defp condition_met?({@type_residence_plug_use, comparison, _object_id, _value}, unit) do
+    case other_residence(unit) do
+      {%{owner_id: owner}, cid} -> compare_value(comparison, owner == cid, true)
       _ -> false
     end
   end
