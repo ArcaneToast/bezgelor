@@ -12,6 +12,10 @@
     ],
     "improved": [
       {
+        "text": "Northern Wilds: Scientists can scan the three consoles of the Ancient Tower for hints, which opens Exo-Lab 729. Its panel puzzle works and awards Scientific Theory, and its inner door opens.",
+        "credit": "Community contribution"
+      },
+      {
         "text": "Everstar Grove: the Scientist puzzle of the Blighted Tunnel works. Its three panels light up, solving them awards Scientific Theory, and the security panels open the door to the lab.",
         "credit": "Community contribution"
       },
