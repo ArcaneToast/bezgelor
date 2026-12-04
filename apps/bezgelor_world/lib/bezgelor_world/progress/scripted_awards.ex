@@ -31,14 +31,14 @@ defmodule BezgelorWorld.Progress.ScriptedAwards do
   holds 1730 and the Crimson Isle controls were never used.
 
   Everstar Grove, Exo-Lab 71 (a Scientist's scan of the Eldan Information Construct, Creature2 25040, a lore
-  target of `BezgelorWorld.Path.LoreScans`): achievement 5459 ("More Information Than You Require: Science
-  has finally unlocked the secrets of the Eldan information constructs", type 12, zone 12) and 5361
+  target of `BezgelorWorld.Path.LoreScans`): achievement 5459 ("More Information Than You Require", type 12,
+  zone 12) and 5361
   ("Information Construct", type 12, zone 1414, the Everstar Grove). A walkthrough video of the zone's
   Scientist missions shows both awarded on that scan.
 
   Everstar Grove, Flitterfly Chaser (challenge 410): each Everstar Flitterfly (Creature2 28977, "CH410 -
   Everstar Butterfly - Challenge NPC") a player catches is one step of achievement 3505 ("Flitter Flyin'",
-  "You smacked 6 flitterflies", type 12, `value` 6, zone 1414), with or without the challenge running
+  type 12, `value` 6, zone 1414), with or without the challenge running
   (`for_touch/1`, `BezgelorWorld.Scripts.EverstarFlitterfly`).
 
   A character whose quest log already shows the step that awards an achievement done keeps it too
