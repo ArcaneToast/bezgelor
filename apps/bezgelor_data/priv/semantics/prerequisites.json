@@ -404,6 +404,13 @@
   }
  },
  "lint": {
+  "allow": [
+   {
+    "match": "@spell4_prerequisite_flags",
+    "reason": "the client's Spell4Prerequisites table (row => flags), not content ids",
+    "where": "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
+   }
+  ],
   "files": [
    "apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex"
   ]
