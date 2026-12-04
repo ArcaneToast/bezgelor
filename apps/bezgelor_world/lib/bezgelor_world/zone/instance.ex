@@ -5162,6 +5162,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # server to play a level's effect again); that the server casts it on the level up itself is our
   # reading, as no other code path in the client data shows the effect (designed-values.md).
   @level_up_visual_base 53_378
+  # "Level-Up": two SapVital effects that give all of Health and all of Endurance.
+  @level_up_spell 410
 
   defp level_up_visual(state, guid, level) when is_integer(level) and level > 1 do
     case BezgelorData.Abilities.tier_spell4(@level_up_visual_base, level - 1) do
@@ -6023,7 +6025,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # NexusForever Player.Level / XpManager.GrantLevel: properties recalculated
   # for the new level (with equipment), sent to the player; health keeps its
-  # fraction of the new maximum; the new level's abilities are granted
+  # fraction of the new maximum until the full restore below; the new level's abilities are granted
   # (SpellManager.GrantSpells: ability items and ServerSpellUpdate).
   defp leveled_up(state, guid, old_level) do
     with %{character: character, connection: connection} = info <- state.player_info[guid],
@@ -6075,6 +6077,8 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
       state = level_up_visual(state, guid, character.level)
+      # The full restore of a level up, after the new maximum is in place.
+      state = cast_for(state, guid, %{spell4_id: @level_up_spell, target_id: guid, user_initiated: false}, now())
 
       SocialHooks.level_changed(character)
       SpecHooks.leveled_up(state, guid, old_level)

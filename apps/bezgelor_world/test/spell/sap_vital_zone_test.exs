@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Spell.SapVitalZoneTest do
   @moduledoc """
-  The zone's side of SapVital: a share of maximum health given or taken. A level-up does not cast
-  the "Level-Up" spell: health keeps its share (docs/design/designed-values.md).
+  The zone's side of SapVital: a share of maximum health given or taken. A level-up casts the
+  "Level-Up" spell (docs/design/designed-values.md; the cast is tested in quest/zone_quest_test.exs).
   """
   use BezgelorDb.DataCase
 

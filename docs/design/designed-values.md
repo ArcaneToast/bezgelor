@@ -1763,11 +1763,16 @@ docs/research/2026-10-14-death-and-flavour.md.
   NexusForever's: its ClientReplayLevelHandler casts 53378 at tier level - 1 when the client's
   `GameLib.ReplayLevelUp` asks to see a level's effect again. NexusForever casts nothing on the
   level up itself (XpManager.GrantLevel), so casting it there is our reading; the older single-tier
-  1219 and 53234 (NexusForever's path level-up spell) and 61029 ("30-50") are not used. Spell 410
-  ("Full restore granted at level up") is not cast: nothing shows retail used it, and health keeps
-  its fraction of the new maximum. Why: production report 13 (bez-mfde), no animation or sound on
-  level up. Where: `Zone.Instance` `level_up_visual/3`. Status: derived (spell and tier, from
-  NexusForever and the spell names); designed (cast on the level up).
+  1219 and 53234 (NexusForever's path level-up spell) and 61029 ("30-50") are not used. Why:
+  production report 13 (bez-mfde), no animation or sound on level up. Where: `Zone.Instance`
+  `level_up_visual/3`. Status: derived (spell and tier, from NexusForever and the spell names);
+  designed (cast on the level up).
+- **A level up restores health and endurance** (2026-12-04): the server casts Spell4 410 on the
+  player, whose two SapVital effects give all of the Health and all of the Endurance maximum. This
+  replaces the earlier choice that health kept its fraction of the new maximum. Basis: a
+  contributor's report of retail packet captures (a level up casts 410), not published and not
+  checked by us. A level up of several levels at once casts it once. Where: `Zone.Instance`
+  `leveled_up/3`. Status: reference (reported), not tried in a client.
 ## Loot
 
 Tables are generated from the client tables (`tools/loot/generate_loot_tables.py`
