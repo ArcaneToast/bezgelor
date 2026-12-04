@@ -223,6 +223,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_health 40
   @type_spell_stack 59
   @type_eldan_augmentation 227
+  @type_residence_neighbour 186
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -297,7 +298,12 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   is for)? The types that compare two units (130) read `other`; the rest are as `met?/2`.
   """
   @spec met?(non_neg_integer() | nil, map(), map() | nil) :: boolean()
-  def met?(id, unit, %{guid: guid}), do: met?(id, Map.put(unit, :prerequisite_other, guid))
+  def met?(id, unit, %{guid: guid} = other) do
+    unit
+    |> Map.put(:prerequisite_other, guid)
+    |> Map.put(:prerequisite_other_unit, Map.take(other, [:residence_id]))
+    |> then(&met?(id, &1))
+  end
   def met?(id, unit, _other), do: met?(id, unit)
 
   defp evaluate(id, unit) do
@@ -477,6 +483,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
   defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
     do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
+
+  # 186 residence neighbour: the player has a neighbour entry (neighbour or roommate) on the residence of
+  # the other unit. Not a player, or no residence: nothing holds.
+  defp condition_met?({@type_residence_neighbour, comparison, _object_id, _value}, unit) do
+    case other_residence(unit) do
+      {%{id: rid}, cid} -> compare_value(comparison, BezgelorDb.Housing.neighbour(rid, cid) != nil, true)
+      _ -> false
+    end
+  end
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
@@ -792,6 +807,19 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp compare_membership(@equal, object_id, set), do: object_id in set
   defp compare_membership(@not_equal, object_id, set), do: object_id not in set
   defp compare_membership(_comparison, _object_id, _set), do: :unhandled
+
+  # The residence of the other unit (a housing plug or house) with the player's character id, or nil.
+  defp other_residence(unit) do
+    with cid when is_integer(cid) <- Map.get(unit, :character_id),
+         rid when is_integer(rid) <- get_in(unit, [Access.key(:prerequisite_other_unit, %{}), Access.key(:residence_id)]),
+         %{} = residence <- BezgelorDb.Housing.get(rid) do
+      {residence, cid}
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
 
   defp compare_value(@equal, actual, value), do: actual == value
   defp compare_value(@not_equal, actual, value), do: actual != value
