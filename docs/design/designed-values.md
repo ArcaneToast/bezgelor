@@ -10773,7 +10773,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   says a stampede is sure to pass), used by nothing else. Our choices: each group of lanes is one herd's run (the data
   links no lane to the creature); 15 and 9 runners, one every 350 ms, spread over the lanes; a run 15-45 s after the
   zone loads, then every 75-135 s, only while a player is within 100 units of a point of the path (else checked again
-  every 10 s); runners are new units that despawn at the end of their lane, passive; a player within 2.5 units
+  every 10 s); runners are new units that despawn at the end of their lane, passive and taking no damage; a player within 2.5 units
   horizontally (centres) and 4 units vertically of a runner has been run over, checked at most every 4 s per player.
   Where: `Scripts.DawngrazerStampede`. Not done: the knockdown does not reach players (its effects take telegraph
   targets and the spell has neither telegraph nor AoE constraints). Status: designed (the herds, timings, watch range,
