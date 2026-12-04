@@ -3779,8 +3779,8 @@ defmodule BezgelorWorld.Spell.Caster do
          apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc)
 
   # SapVital: the target's Vital dataBits00 changes by a share of its maximum, dataBits02 (a
-  # float, percent); dataBits03 1 gives it, 0 takes it (Level-Up 410: Health and Endurance
-  # back to 100 %; Bone Snare takes 5 % of the health). The zone applies it.
+  # float, percent). dataBits03 1 gives it, and a negative percent then takes it; 0 and 2 take it.
+  # The zone applies it. dataBits01 and 04 are not read.
   defp apply_effect(@effect_sap_vital, effect, effect_id, t, index, _spell4, _caster, _opts, acc) do
     {targets, actions, proxies} = acc
     info = %{entry: effect, effect_unique_id: effect_id}
@@ -3788,15 +3788,16 @@ defmodule BezgelorWorld.Spell.Caster do
 
     percent =
       case <<Map.get(effect, :dataBits02, 0) || 0::unsigned-32>> do
-        <<f::float-32>> when f > 0 -> f
+        <<f::float-32>> -> f
         _ -> 0.0
       end
 
     sign = if Map.get(effect, :dataBits03, 0) == 1, do: 1, else: -1
+    percent = if sign == -1, do: abs(percent), else: percent
     vital = Map.get(effect, :dataBits00, 0)
 
     action =
-      if percent > 0 and vital > 0,
+      if percent != 0 and vital > 0,
         do: [{:sap_vital, t.unit.guid, vital, sign * percent / 100}],
         else: []
 

@@ -3447,7 +3447,7 @@ defmodule BezgelorWorld.Zone.Instance do
     cond do
       amount == 0 -> state
       share > 0 -> apply_state_action(state, guid, {:heal, target, amount})
-      true -> apply_state_action(state, guid, {:damage, target, amount})
+      true -> apply_state_action(state, guid, {:damage, target, amount, nil})
     end
   end
 
@@ -5146,7 +5146,6 @@ defmodule BezgelorWorld.Zone.Instance do
   # server to play a level's effect again); that the server casts it on the level up itself is our
   # reading, as no other code path in the client data shows the effect (designed-values.md).
   @level_up_visual_base 53_378
-  @level_up_spell 410
 
   defp level_up_visual(state, guid, level) when is_integer(level) and level > 1 do
     case BezgelorData.Abilities.tier_spell4(@level_up_visual_base, level - 1) do
@@ -6002,8 +6001,6 @@ defmodule BezgelorWorld.Zone.Instance do
       )
 
       state = level_up_visual(state, guid, character.level)
-      # Spell4 410 "Level-Up": its SapVital effects fill Health and Endurance.
-      state = cast_for(state, guid, %{spell4_id: @level_up_spell, target_id: guid, user_initiated: false}, now())
 
       SocialHooks.level_changed(character)
       SpecHooks.leveled_up(state, guid, old_level)
