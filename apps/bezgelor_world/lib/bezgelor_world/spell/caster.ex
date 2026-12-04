@@ -3802,7 +3802,7 @@ defmodule BezgelorWorld.Spell.Caster do
          [{:to_all, :server_combat_log, log} | consumed] ++
            [{:damage, victim.guid, dealt}] ++
            threat(victim, caster_unit, effect, dealt) ++
-           lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount, spell4) ++
+           lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount) ++
            crit_procs(d, caster_unit, victim) ++ cc_breaks(victim, dealt)}
     end
   end
@@ -3827,33 +3827,27 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp cc_breaks(_victim, _dealt), do: []
 
-  # Lifesteal (`DamageCalculator.lifesteal/1`): a player heals for its lifesteal share of
-  # what each hit took off the victim's health and shield (an absorb's part and overkill
-  # don't count), direct hits and damage-over-time ticks alike. Before, the stat was
-  # computed for the character sheet and never healed. The zone caps the heal at full
-  # health and gives a dead player nothing (`Zone.Instance` heal_player). Designed: which
-  # part of a hit counts, and that creatures' lifesteal is not applied. The heal shows as a
-  # heal number (`self_heal/3`).
-  defp lifesteal_heal(%{type: :player} = caster, taken, spell4) when taken > 0,
-    do: self_heal(caster, round(taken * DamageCalculator.lifesteal(attacker(caster))), spell4)
-
-  defp lifesteal_heal(_caster, _taken, _spell4), do: []
-
-  # Lifesteal: a player heals for the damage its hit dealt times its Lifesteal (UnitProperty2 137,
-  # with Lifesteal Rating 25 through GameFormula 1233), and the combat log's LifeSteal entry says so.
-  defp life_steal(%{type: :player, guid: guid} = attacker, dealt) when dealt > 0 do
-    case round(dealt * DamageCalculator.rating_percent(attacker(attacker), 25)) do
+  # Lifesteal (`DamageCalculator.lifesteal/1`: RatingLifesteal 25 over BaseLifesteal 137, GameFormula
+  # 1233): a player heals for its lifesteal share of what each hit took off the victim's health and
+  # shield (an absorb's part and overkill don't count), direct hits and damage-over-time ticks alike.
+  # Before, the stat was computed for the character sheet and never healed. Each such hit sends the
+  # client's own LifeSteal entry (type 9, the CombatLogLifeSteal event: unit, health stolen,
+  # absorption 0), with the whole share as its number, as retail did after every player hit (#473's
+  # captures); the zone caps the heal itself at full health and gives a dead player nothing
+  # (`Zone.Instance` heal_player). Designed: which part of a hit counts, and that creatures'
+  # lifesteal is not applied.
+  defp lifesteal_heal(%{type: :player, guid: guid} = caster, taken) when taken > 0 do
+    case round(taken * DamageCalculator.lifesteal(attacker(caster))) do
       amount when amount > 0 ->
         log = encode(%ServerCombatLog{entry: {:life_steal, %{unit_id: guid, amount: amount}}})
-
-        [{:heal, guid, amount}, {:to_all, :server_combat_log, log}]
+        [{:to_all, :server_combat_log, log}, {:heal, guid, amount}]
 
       _ ->
         []
     end
   end
 
-  defp life_steal(_attacker, _dealt), do: []
+  defp lifesteal_heal(_caster, _taken), do: []
 
   # A creature's hit on a player, at debug: the numbers the combat log carries (dealt after the
   # absorb and shield, absorbed, shield-mitigated) and where the player was left, so a report of
@@ -3906,11 +3900,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp transfer_heal(_caster, _effect, _dealt, _spell4), do: []
 
-  # A heal of the caster by its own hit (a Transference's drain, lifesteal): `{:heal, guid,
+  # A heal of the caster by its own hit (a Transference's drain): `{:heal, guid,
   # amount}` and, when it restores health, the CombatLogHeal a Heal sends
   # (Spell.SupportEffects.heal_target/6, its layout checked by the client oracle), which the
   # client shows as a heal number. Before, the health rose with no number, and players took
-  # Nano Virus's drain and the Agile stance's lifesteal for nothing (player reports,
+  # Nano Virus's drain for nothing (player reports,
   # 2026-12-02). The number is capped at the health the caster misses as it struck; the zone
   # caps the heal itself (`Zone.Instance` heal_player).
   defp self_heal(_caster, amount, _spell4) when amount <= 0, do: []
