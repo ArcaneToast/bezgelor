@@ -2136,40 +2136,64 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # The caster's state, for casts a player starts or a unit's activation:
-  # first the crowd-control states that block the spell (Spell4CCConditions,
-  # bit k of ccStateMask is CCState k), then the states it must or must not be
-  # in (Spell4Conditions: a bit of conditionMask is checked, the same bit of
-  # conditionValue says whether the state must hold). Casts other spells start
-  # (proxies, procs) are not checked. Falling, moving, vehicle, taxi, swimming
-  # and jumping are left to the client.
+  # first the states it must or must not be in (Spell4Conditions: a bit of
+  # conditionMask is checked, the same bit of conditionValue says whether the
+  # state must hold), then the crowd-control states that block the spell
+  # (Spell4CCConditions, bit k of ccStateMask is CCState k), lowest first, the
+  # order the client checks them in. Casts other spells start (proxies, procs)
+  # are not checked. Falling, moving, vehicle, taxi, swimming, jumping and
+  # sprinting are left to the client.
   defp check_caster_state(spell4, request, unit) do
     if user_initiated?(request) or activation?(request) do
-      with :ok <- check_cc_conditions(Map.get(spell4, :caster_cc_conditions_id, 0), unit) do
-        check_conditions(Map.get(spell4, :caster_conditions_id, 0), unit)
+      with :ok <- check_conditions(Map.get(spell4, :caster_conditions_id, 0), unit) do
+        check_cc_conditions(Map.get(spell4, :caster_cc_conditions_id, 0), unit)
       end
     else
       :ok
     end
   end
 
-  # CCState -> CastResult when it blocks the caster's own cast.
+  # CCState (Unit.CodeEnumCCState) -> the CastResult the client has for a caster
+  # in that state.
   @cc_caster_results %{
+    # Stun, Sleep, Root, Disarm, Silence, Polymorph, Fear, Hold, Knockdown
     0 => 73,
     1 => 75,
+    2 => 77,
+    3 => 79,
+    4 => 81,
     5 => 200,
     6 => 85,
     7 => 204,
     8 => 158,
+    # Vulnerability, VulnerabilityWithAct, Disorient, Disable, Taunt, Detaunt
+    9 => 159,
+    10 => 159,
     11 => 208,
     12 => 212,
-    24 => 271
+    13 => 216,
+    14 => 220,
+    # Blind, Knockback, Pushback, Pull, PositionSwitch, Tether, Snare
+    15 => 224,
+    16 => 228,
+    17 => 232,
+    18 => 236,
+    19 => 240,
+    20 => 244,
+    21 => 248,
+    # Interrupt, Daze, Subdue, Grounded, DisableCinematic, AbilityRestriction
+    22 => 260,
+    23 => 266,
+    24 => 271,
+    25 => 292,
+    26 => 297,
+    27 => 302
   }
 
   defp check_cc_conditions(id, unit) when is_integer(id) and id > 0 do
     with {:ok, row} <- Store.get_spell4_cc_conditions(id),
          mask when is_integer(mask) and mask > 0 <- Map.get(row, :ccStateMask, 0),
-         state when is_integer(state) <-
-           Enum.find(Map.get(unit, :cc_states) || [], &(&1 < 32 and Bitwise.band(mask, Bitwise.bsl(1, &1)) != 0)) do
+         [state | _] <- blocking_states(mask, Map.get(unit, :cc_states) || []) do
       {:caster_state, Map.get(@cc_caster_results, state, @cast_result_spell_cancelled)}
     else
       _ -> :ok
@@ -2177,6 +2201,10 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp check_cc_conditions(_id, _unit), do: :ok
+
+  defp blocking_states(mask, held) do
+    held |> Enum.filter(&(&1 < 32 and Bitwise.band(mask, Bitwise.bsl(1, &1)) != 0)) |> Enum.sort()
+  end
 
   # {bit, unit field, CastResult when it must not hold, when it must}
   @caster_conditions [

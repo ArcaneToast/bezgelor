@@ -40,6 +40,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **A cast is refused by the caster's own state** (a community contribution). A player's press and a unit's activation
+  are checked against Spell4Conditions (dead, in combat, stealthed) and Spell4CCConditions (the crowd-control states
+  that block the spell), and refused with the client's CastResult for the state, the conditions first and then the
+  lowest crowd-control state, as the client orders them. Casts a spell starts are not checked. Left to the client: the
+  falling, moving, vehicle, taxi, swimming, jumping and sprinting conditions, the request field that skips a "cannot
+  be" crowd-control refusal, and the school checks of Disarm, Silence and Subdue. Where: `spell/caster.ex`
+  `check_caster_state/3`. Status: designed (the tables and codes are the client's).
 - **Auto-attack swing timer: 1000 ms per swing**, on its own global-cooldown
   channel (GlobalCooldownEnum 2), so abilities don't wait for it. Basis: the
   GlobalCooldownEnum tables; the channel split is ours (NF applies only enum 0
