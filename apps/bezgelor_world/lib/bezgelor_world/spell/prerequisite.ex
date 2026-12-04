@@ -261,6 +261,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_has_residence 241
   @type_dueling 204
   @type_is_pet 266
+  @type_residence_owner 182
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -344,7 +345,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   def met?(id, unit, %{guid: guid} = other) do
     unit
     |> Map.put(:prerequisite_other, guid)
-    |> Map.put(:prerequisite_other_unit, Map.take(other, [:position, :rotation]))
+    |> Map.put(:prerequisite_other_unit, Map.take(other, [:position, :rotation, :residence_id]))
     |> then(&met?(id, &1))
   end
   def met?(id, unit, _other), do: met?(id, unit)
@@ -582,6 +583,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # 266 is pet: the unit is a pet (entity type 24 or 25).
   defp condition_met?({@type_is_pet, comparison, _object_id, _value}, unit),
     do: compare_value(comparison, Map.get(unit, :entity_type) in [24, 25], true)
+  # 182 housing ownership: the player owns the residence of the other unit (a house or plug of a
+  # residence). Not a player, or no residence: nothing holds.
+  defp condition_met?({@type_residence_owner, comparison, _object_id, _value}, unit) do
+    case other_residence(unit) do
+      {%{owner_id: owner}, cid} -> compare_value(comparison, owner == cid, true)
+      _ -> false
+    end
+  end
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
@@ -994,6 +1003,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp yes_no(@equal, answer), do: answer
   defp yes_no(@not_equal, answer), do: not answer
   defp yes_no(_comparison, _answer), do: false
+  # The residence of the other unit (a housing plug or house) with the player's character id, or nil.
+  defp other_residence(unit) do
+    with cid when is_integer(cid) <- Map.get(unit, :character_id),
+         rid when is_integer(rid) <- get_in(unit, [Access.key(:prerequisite_other_unit, %{}), Access.key(:residence_id)]),
+         %{} = residence <- BezgelorDb.Housing.get(rid) do
+      {residence, cid}
+    else
+      _ -> nil
+    end
+  rescue
+    _ -> nil
+  end
 
   defp compare_value(@equal, actual, value), do: actual == value
   defp compare_value(@not_equal, actual, value), do: actual != value
