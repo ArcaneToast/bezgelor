@@ -182,6 +182,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       # Sprint and dash (BezgelorWorld.Zone.Mobility)
       client_dash: Handler.DashHandler,
       client_random_roll_request: Handler.RandomRollHandler,
+      client_cc_state_knockdown_break: Handler.KnockdownBreakHandler,
       client_set_sprint_state: Handler.SprintStateHandler,
       # Settings/Options
       client_options: Handler.OptionsHandler,
