@@ -5204,7 +5204,9 @@ defmodule BezgelorWorld.Zone.Instance do
         Map.get(info, :death_due, false) ->
           {state, 0}
 
-        Map.get(info, :death_held_until, 0) > now ->
+        # No default: monotonic time is negative, so a missing hold compared as 0 would
+        # read as held and nothing would ever kill the player.
+        held?(info, now) ->
           {state, 1}
 
         true ->
@@ -5216,6 +5218,9 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   defp delay_death(state, _guid, health, _attacker), do: {state, health}
+
+  defp held?(%{death_held_until: until}, now), do: until > now
+  defp held?(_info, _now), do: false
 
   defp save_or_hold(state, guid, info, entity, now, attacker) do
     unit = spell_unit(state, entity, info)
