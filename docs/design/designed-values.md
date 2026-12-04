@@ -3854,7 +3854,8 @@ and why.
   -5770.76), 63 m past the deepest captured skeech and the cave's Xenobite Eggs; the x and z are those read for the
   quest from a walkthrough video of the zone's quests, the height is the cave floor there, and the position was played
   on a NexusForever-based server (she stood on the floor, could be fought, and her head started the quest). Level 6
-  (Creature2 maxLevel) and a 60 s respawn, as the generator gives a kill target. Where: `designed_scenery.json`.
+  (Creature2 maxLevel) and a 60 s respawn, as the generator gives a kill target. Unlike a guessed kill stand-in beside a
+  quest giver she does not hold her fire (`"stand_in": false`): she is in her own cave. Where: `designed_scenery.json`.
   Status: guess (the position; that she is in the cave is retail's, from her description and her eggs).
 
 ## Wounded quest units
