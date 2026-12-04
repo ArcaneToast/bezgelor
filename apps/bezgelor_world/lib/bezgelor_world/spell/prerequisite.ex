@@ -262,6 +262,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_dueling 204
   @type_is_pet 266
   @type_residence_owner 182
+  @type_residence_neighbour 186
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -588,6 +589,15 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({@type_residence_owner, comparison, _object_id, _value}, unit) do
     case other_residence(unit) do
       {%{owner_id: owner}, cid} -> compare_value(comparison, owner == cid, true)
+      _ -> false
+    end
+  end
+
+  # 186 residence neighbour: the player has a neighbour entry (neighbour or roommate) on the residence of
+  # the other unit. Not a player, or no residence: nothing holds.
+  defp condition_met?({@type_residence_neighbour, comparison, _object_id, _value}, unit) do
+    case other_residence(unit) do
+      {%{id: rid}, cid} -> compare_value(comparison, BezgelorDb.Housing.neighbour(rid, cid) != nil, true)
       _ -> false
     end
   end
