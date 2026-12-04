@@ -211,6 +211,11 @@
   }
  },
  "files": {
+  "reward_rotations.json": {
+   "area": "Economy: Reward rotations",
+   "provenance": "reference",
+   "basis": "The group finder rotations a contributor (quanticascience) reports retail offered, from retail packet captures, in the order they came. Accepted on the contributor's account: the captures and the script are not published and the list has not been checked by us. Ids only."
+  },
   "creature_ambient_emotes.json": {
    "area": "Open world and spawns: Creature ambient emotes",
    "provenance": "reference",

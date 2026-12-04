@@ -2231,6 +2231,16 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `reward_entry/2`, `zone/player_quests.ex` `perform/2`, `quest/store.ex` `add_account_currency/4`. Status:
   designed (to confirm in the client: the Omnibits count after "A Claim to Stake").
 
+- **Group finder reward rotations** (`reward_rotations.json`): the listed rotations are played in turn, 1 hour,
+  2 hours or a day long by content type (a day turns at 10:00 UTC). Finishing the content's public event pays once
+  per character and rotation: base x 7 of the rotation's essence (the base is the type's essence per point times the
+  rotation's bonus) and its item. Designed: the base of dungeons and battlegrounds is the expeditions', and every
+  player gets the Signature part. The claim is stored (`reward_rotation_claims`) before paying, so a crash in
+  between loses that payment rather than paying twice. Without RewardRotationModifier and RewardRotationItem
+  nothing is offered. Basis: rotations, durations and amounts reported by a contributor from retail captures, not
+  published or checked. Where: `Rewards.Rotations`. Status: reference (on the contributor's account) and designed;
+  not tried in a client.
+
 - **A rotation essence quest reward (Quest2Reward type 10, the 86 level 50 dailies and weeklies: `objectId` 0,
   `objectAmount` 24, 40 or 240) pays the amount in the essence of the day, chosen by `rem(quest day, essences)` over
   the distinct AccountCurrencyTypes of the `RewardRotationEssence` rows the character's level allows (15 Crimson,
@@ -2239,8 +2249,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   schedule is a server table the client does not have, so which essence is on offer on a day is ours. Everyone gets
   the same essence on the same day and the four take turns. It is paid to the account like type 7 (one of the
   turn-in's writes, ServerAccountCurrencyGrant). Not done: the premium `RotationEssences` reward property (38) that
-  multiplies it for Signature accounts, the group finder's featured list (`ServerRewardRotations` stays empty) and
-  the locked-reward marker for the day (`ServerRewardRotationLockedAdd`). A character below the rows' level (50) gets
+  multiplies it for Signature accounts. The group finder's rotations (below) do not feed this reward. A character below the rows' level (50) gets
   nothing and the log says so. Where: `rewards/rotation_essence.ex`, `zone/player_quests.ex` `perform/2`,
   `quest/quest_log.ex` `reward_entry/2`. Status: guess (client check: do the dailies pay a different essence on
   consecutive days?).

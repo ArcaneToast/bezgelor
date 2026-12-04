@@ -82,8 +82,6 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.Stuck.Cooldowns,
       # Group loot that stays tradable to the group for a while (an ETS table that outlives zone changes)
       BezgelorWorld.Trade.GroupWindow,
-      # The reward rotation bonuses each character received this rotation (an ETS table)
-      BezgelorWorld.Rewards.RotationClaims,
       # Ends commodity orders and auctions whose time is up (everything it ends is in the database)
       BezgelorWorld.Marketplace.Sweeper,
       # Recent loot hand-outs for the portal (an ETS window the zones write to)
