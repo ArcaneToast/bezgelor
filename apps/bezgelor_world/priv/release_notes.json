@@ -1,5 +1,121 @@
 [
   {
+    "date": "2026-12-05",
+    "title": "Damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion",
+    "version": "1.1.3",
+    "new": [
+      {
+        "text": "Northern Wilds: handing in Empowered Tower now plays the cinematic of the Ancient Tower powering up.",
+        "credit": "Community contribution"
+      }
+    ],
+    "improved": [
+      {
+        "text": "The Action Set Builder now lists the abilities AMPs unlock, shown locked, until the AMP is saved with Use Set.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Damage over time now shows a damage number over the target on every tick, not only on the first hit.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "CC resilience and CC duration effects now change how long crowd control lasts on you.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Humanoid enemies such as Granok Mercenaries and Crash Survivors now show their attack swings.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Exile Mines: a disarmed mine now shows its red circle before it explodes, and knocks down anyone who stays inside.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "The Speed Boost figures in Northern Wilds, Levian Bay and Blighthaven now speed up whoever touches them, and Explorer trail markers give Explorers their speed buff.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Linux: the game starts instead of the old NCSOFT patcher when the client was copied through a zip.",
+        "credit": "Community contribution"
+      }
+    ],
+    "fixed": [
+      {
+        "text": "Telekinetic Storm, Pyrokinetic Flame, Unsteady Miasma and other field abilities now deal their damage every second for their full duration instead of hitting once.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "The Esper's Spectral Swarm now summons all three Phantoms its tooltip describes, instead of one.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Spectral Swarm's Phantoms now attack and deal damage, and class pets' damage now grows with their owner's Assault Power.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Rive, Maelstrom and other abilities that split their damage between targets now deal damage.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Lifesteal now heals you for its share of the damage you deal, damage over time included.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Nano Virus heals you again.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "An ability charge that comes back while you are dead is no longer lost.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Other abilities can no longer be used while Charged Shot is charging.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Max Health buffs now let you heal to the full new maximum.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "The hit that starts a fight now counts in full toward threat, so the player who pulls a creature keeps it.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "Bosses that change their interrupt armor during a fight, such as Invulnotron and Kraggar, now show it on the target frame instead of always showing the grey impervious shield.",
+        "credit": "Community contribution"
+      },
+      {
+        "text": "The other faction's quest givers and Captain Thokov no longer attack players who pass by; they still fight back when attacked.",
+        "credit": "Reported by players"
+      },
+      "The Root of Treachery: killing Mercenary Arkos in Wildvine Sanctum now counts, as do other quest steps that ask you to defeat one named enemy.",
+      {
+        "text": "They Came from Fragment Zero: Freight Supervisor Lola now waits beside the arrival to take Lost in the Ring and start the mission, and the doors of the three wings open.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Infestation: closing one of the Blue Sparrow's vents no longer makes the other vents unusable, so all three can be closed.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Against All Odds: Toric Antevian now waits in the Larallen Highlands where the map marks him, so he can be confronted there.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "A Healing Hand: the Injured Radiant Guards are now wounded, so the medkit heals them and the step counts.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "On to Sylvan Glade: the Caravan Kurg in Hijunga Village can now be ridden, and carries you to Sylvan Glade. The borrowed speeder in Honey Troubles now drives you to the Protostar Honeyworks.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Follow the Data: the Identity Module now stands in the Identity Core Chamber, so the step to reload it can be done.",
+        "credit": "Reported by players"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "title": "A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes",
     "version": "1.1.2",

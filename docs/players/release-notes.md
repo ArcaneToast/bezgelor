@@ -5,6 +5,44 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-05: 1.1.3: Damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion
+
+### ✨ New Features
+
+- Northern Wilds: handing in Empowered Tower now plays the cinematic of the Ancient Tower powering up. (Community contribution)
+
+### ⬆️ Improvements
+
+- The Action Set Builder now lists the abilities AMPs unlock, shown locked, until the AMP is saved with Use Set. (Reported by players)
+- Damage over time now shows a damage number over the target on every tick, not only on the first hit. (Community contribution)
+- CC resilience and CC duration effects now change how long crowd control lasts on you. (Community contribution)
+- Humanoid enemies such as Granok Mercenaries and Crash Survivors now show their attack swings. (Community contribution)
+- Exile Mines: a disarmed mine now shows its red circle before it explodes, and knocks down anyone who stays inside. (Community contribution)
+- The Speed Boost figures in Northern Wilds, Levian Bay and Blighthaven now speed up whoever touches them, and Explorer trail markers give Explorers their speed buff. (Community contribution)
+- Linux: the game starts instead of the old NCSOFT patcher when the client was copied through a zip. (Community contribution)
+
+### 🔧 Fixes
+
+- Telekinetic Storm, Pyrokinetic Flame, Unsteady Miasma and other field abilities now deal their damage every second for their full duration instead of hitting once. (Reported by players)
+- The Esper's Spectral Swarm now summons all three Phantoms its tooltip describes, instead of one. (Reported by players)
+- Spectral Swarm's Phantoms now attack and deal damage, and class pets' damage now grows with their owner's Assault Power. (Reported by players)
+- Rive, Maelstrom and other abilities that split their damage between targets now deal damage. (Community contribution)
+- Lifesteal now heals you for its share of the damage you deal, damage over time included. (Community contribution)
+- Nano Virus heals you again. (Community contribution)
+- An ability charge that comes back while you are dead is no longer lost. (Community contribution)
+- Other abilities can no longer be used while Charged Shot is charging. (Community contribution)
+- Max Health buffs now let you heal to the full new maximum. (Community contribution)
+- The hit that starts a fight now counts in full toward threat, so the player who pulls a creature keeps it. (Community contribution)
+- Bosses that change their interrupt armor during a fight, such as Invulnotron and Kraggar, now show it on the target frame instead of always showing the grey impervious shield. (Community contribution)
+- The other faction's quest givers and Captain Thokov no longer attack players who pass by; they still fight back when attacked. (Reported by players)
+- The Root of Treachery: killing Mercenary Arkos in Wildvine Sanctum now counts, as do other quest steps that ask you to defeat one named enemy.
+- They Came from Fragment Zero: Freight Supervisor Lola now waits beside the arrival to take Lost in the Ring and start the mission, and the doors of the three wings open. (Reported by players)
+- Infestation: closing one of the Blue Sparrow's vents no longer makes the other vents unusable, so all three can be closed. (Reported by players)
+- Against All Odds: Toric Antevian now waits in the Larallen Highlands where the map marks him, so he can be confronted there. (Reported by players)
+- A Healing Hand: the Injured Radiant Guards are now wounded, so the medkit heals them and the step counts. (Reported by players)
+- On to Sylvan Glade: the Caravan Kurg in Hijunga Village can now be ridden, and carries you to Sylvan Glade. The borrowed speeder in Honey Troubles now drives you to the Protostar Honeyworks. (Reported by players)
+- Follow the Data: the Identity Module now stands in the Identity Core Chamber, so the step to reload it can be done. (Reported by players)
+
 ## 2026-12-04: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
 
 ### ✨ New Features
