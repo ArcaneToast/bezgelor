@@ -1542,6 +1542,12 @@ Within each area the most gameplay-relevant entries come first.
   seconds", "1-2 minutes"; normal mobs about every minute; raid trash 4 h;
   reference, docs/research/2026-10-11-combat-audit.md). Where:
   `zone/respawn.ex`. Status: designed from reference, to tune.
+- **Per-creature respawn delays:** a creature listed in
+  `apps/bezgelor_data/priv/data/creature_respawns.json` comes back after its own delay instead of its rank's
+  range, when its spawn carries the importer's placeholder. Basis: delays reported by a contributor from retail
+  packet captures; the captures and the script are not published, so we have not checked them. One delay per
+  creature, applied every time (retail used ranges). Where: `zone/respawn.ex` `for_creature/4`. Status: reference
+  (on the contributor's account).
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **A dead flyer falls to the terrain straight below it** (#405; retail: dying
