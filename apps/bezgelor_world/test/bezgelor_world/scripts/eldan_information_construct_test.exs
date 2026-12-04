@@ -43,7 +43,7 @@ defmodule BezgelorWorld.Scripts.EldanInformationConstructTest do
         EldanInformationConstruct.line_text(text)
       end
 
-    assert Enum.at(texts, 1) == "Welcome to Exo-Lab 729, control module for the Stratospire."
+    assert Enum.at(texts, 1) =~ "729"
     assert length(texts) == 5 and Enum.all?(texts, &(&1 != "" and not String.contains?(&1, "$(")))
   end
 

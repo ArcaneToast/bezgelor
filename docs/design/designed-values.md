@@ -4216,8 +4216,8 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   client tables), designed (the scan info 762, scanned once per visit, the lines to the scanner only).
   The same construct in the Northern Wilds' Exo-Lab 729 (world 426, 2026-12-04) is a lore target too, with info 762: its
   report is the Stratospire's, 611453 then 460162-460165 (the texts next to the lab's welcome, in their order: no video
-  shows it read), paced by their gestures (1.666, 4, 4.667, 2.5 s); the scan awards 5459 and 3363 "ARCHIVE - SciCA15 -
-  Stratospire" (type 12, zone 590). Status: derived (the texts, the archive), designed (the line order, the info).
+  shows it read), paced by their gestures (1.666, 4, 4.667, 2.5 s); the scan awards 5459 and 3363, the Stratospire's archive
+  (type 12, zone 590). Status: derived (the texts, the archive), designed (the line order, the info).
 - **Explorer Trailblazing flags** (2026-12-04). The red flags of Creature2 47945 ("PathExplorer Trailblazing - x5
   Stackable Runspeed Travel Buff", 1,161 captured spawns in worlds 22, 51, 990 and 1061) did nothing. A walkthrough
   video of the Everstar Grove's Explorer missions: only Explorers see or activate them; running through one gives
