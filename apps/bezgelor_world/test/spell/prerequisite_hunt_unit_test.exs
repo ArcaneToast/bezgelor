@@ -29,7 +29,7 @@ defmodule BezgelorWorld.Spell.PrerequisiteHuntUnitTest do
 
   test "the type is handled and read by the unit facts" do
     assert 171 in Prerequisite.handled_types()
-    assert :hunt_units in Prerequisite.unit_facts().fields
+    assert :hunt_units in Prerequisite.read_keys().optional
   end
 
   test "a unit sent as a clue holds, another does not" do

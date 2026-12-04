@@ -5450,6 +5450,8 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Map.put(:dueling?, BezgelorWorld.Zone.Duels.opponent(state.duels, entity.guid) != nil)
     # A housing zone's residence (prerequisites 182, 186, 260).
     |> Map.put(:zone_residence, BezgelorWorld.Zone.HousingHooks.residence(state))
+    # The clue units of its started scavenger hunts (prerequisite 171).
+    |> Map.put(:hunt_units, BezgelorWorld.Zone.PathHooks.hunt_units(state, entity.guid))
     |> Map.merge(BezgelorWorld.Zone.PublicEvents.unit_view(state, entity.guid))
   end
 

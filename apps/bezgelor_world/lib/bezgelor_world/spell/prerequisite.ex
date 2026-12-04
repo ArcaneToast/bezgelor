@@ -318,7 +318,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
                    @type_is_pet,
                    @type_residence_owner,
                    @type_residence_neighbour,
-                   @type_residence_plug_use
+                   @type_residence_plug_use,
+                   @type_scavenger_hunt_unit
                  ] ++ @type_quest_objective_progress)
 
   # PrerequisiteComparison as the client's evaluator reads it (WildStar64.exe
@@ -494,7 +495,8 @@ defmodule BezgelorWorld.Spell.Prerequisite do
         :entity_type,
         :cc_states,
         :dueling?,
-        :zone_residence
+        :zone_residence,
+        :hunt_units
       ]
     }
   end
