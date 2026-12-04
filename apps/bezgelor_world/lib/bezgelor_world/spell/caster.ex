@@ -241,6 +241,8 @@ defmodule BezgelorWorld.Spell.Caster do
   # HousingEscape (0x74, no handler in NexusForever): EscapeHouse (Spell4 41323,
   # the housing bar's Escape) takes the caster out of the residence.
   @effect_housing_escape 0x74
+  # SupportStuck (130): the unstuck kills its caster; dataBits00 (a float) is 1.0 for the free one.
+  @effect_support_stuck 130
   @effect_summon_mount 0x24
   @effect_unlock_mount 0x7D
   # GiveSchematic (NexusForever SpellEffectType 0x26): dataBits00 the TradeskillSchematic2
@@ -3239,6 +3241,16 @@ defmodule BezgelorWorld.Spell.Caster do
     EffectCoverage.record(effect)
 
     cond do
+      type == @effect_support_stuck ->
+        free? = Map.get(effect, :dataBits00, 0) != 0
+
+        stuck =
+          for %{unit: %{type: :player, guid: guid}, flags: target_flags} <- targets,
+              Bitwise.band(target_flags, flags) != 0,
+              do: {:support_stuck, guid, free?}
+
+        {targets, actions ++ stuck, proxies}
+
       type in [
         @effect_teleport,
         @effect_rapid_transport,
