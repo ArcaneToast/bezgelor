@@ -223,6 +223,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_health 40
   @type_spell_stack 59
   @type_eldan_augmentation 227
+  @type_has_residence 241
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -477,6 +478,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
   defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
     do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
+
+  # 241 has a residence: the player owns a house (the housing portal's Report Home, the house account
+  # items). Only a player holds either comparison.
+  defp condition_met?({@type_has_residence, comparison, _object_id, _value}, %{character_id: cid}) when is_integer(cid),
+    do: compare_value(comparison, BezgelorWorld.Housing.residence_of(cid) != nil, true)
+
+  defp condition_met?({@type_has_residence, _comparison, _object_id, _value}, _unit), do: false
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
