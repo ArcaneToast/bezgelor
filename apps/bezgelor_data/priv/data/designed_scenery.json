@@ -1,5 +1,5 @@
 {
- "_comment": "Scenery the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships' and 'Camp Icefury fence'). Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
+ "_comment": "Scenery and other units the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships', 'Camp Icefury fence' and 'The Coldburrow Xenobreeder'). Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
  "spawns": [
   {
    "world_id": 426,
@@ -51,6 +51,31 @@
    "role": "scenery",
    "basis": "Camp Icefury's Barrier Control Panel is two map props back to back on the fence line, both PRP_ControlPanel_Imperium_Base_Monitor_000: 1121016 (4488.760, -700.975, -5182.195, facing the ships) and 866696 (4488.677, -700.975, -5182.163, facing away from them, the side the camp's players stand on), read from the area file's PROp records (tools/research/npe/prop_bindings.py area_records). The capture has one unit of 12653, bound to 1121016 (spawn 277, ActivePropId 1121016), so the client drew 866696 as a bare prop no player could select (a tester, in a client test: 'the barrier control panel on this side of the fence isn't selectable, just the one on the opposite side'). This second unit of the same creature stands exactly on 866696, bound to it. Its rotation is the prop's quaternion (-0.1042, -0.669, -0.1132, 0.7272) in the convention that turns 1121016's quaternion into the captured unit's rotation (-1.4937, -0.3078, -0.0265): yaw-pitch-roll about Y, X, Z with yaw turned by pi, fitted to within 1e-4. Respawn as the captured unit. Position and rotation derived from the client map; that retail had a unit here too is inferred (the capture saw only one): derived",
    "provenance": "derived"
+  },
+  {
+   "world_id": 426,
+   "creature_id": 36884,
+   "entity_type": 0,
+   "position": [
+    5054.32,
+    -713.39,
+    -5770.76
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 597,
+   "display_info": 24656,
+   "faction1": 463,
+   "faction2": 463,
+   "level": 6,
+   "respawn_time_ms": 60000,
+   "quest_id": 3783,
+   "role": "kill",
+   "basis": "The Coldburrow Xenobreeder (Creature2 36884, 'Northern Wilds - 1 - Skeech Queen - RangedDPS [NW-CBC]', levels 5-6, faction 463) drops Xenobreeder's Head (item 6954), which starts 'Off with Her Head!' (3783; quest_starter_drops.json, Jabbithole item page xenobreeders-head-6954). Neither the capture nor the generator has her: the quest has no objective and no marker to place her by, so the quest could never start. She stands at the back of Coldburrow Cavern (zone 597), 63 m past the deepest captured skeech (15728 at 4989.6, -708.6, -5770.4) and the Xenobite Eggs (12836) of the cave. The x and z are those a player read for the quest from a walkthrough video of the zone's quests; the height is the cave floor there. The same position was played on a NexusForever-based server: she stood on the floor, could be reached and fought, and her head started the quest. Level and respawn as the generator gives a kill target (Creature2 maxLevel, 60 s); display from her Creature2DisplayGroup (27243, its one entry). Position: guess.",
+   "provenance": "guess"
   }
  ]
 }
