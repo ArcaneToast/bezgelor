@@ -201,6 +201,13 @@
     "bindings",
     "designed_units"
    ]
+  },
+  "transport_ships.json": {
+   "area": "Quests: Teleporter steps",
+   "sections": [
+    "ships",
+    "held_back"
+   ]
   }
  },
  "files": {
