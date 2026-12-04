@@ -110,15 +110,20 @@ defmodule BezgelorProtocol.CreatureView do
         else: unit_flags_packet(create.guid, Map.get(creature_state.entity, :creature_id))
 
     movement =
-      visual_effects_packet(create.guid, Map.get(creature_state.entity, :creature_id)) ++
-        cond do
-          spline = spline_movement(creature_state) -> [spline]
-          ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
-            build_movement_packet(creature_state)
-          true -> []
-        end
+      cond do
+        spline = spline_movement(creature_state) -> [spline]
+        ai.state in [:patrol, :wandering] and length(ai.movement_path || []) > 1 ->
+          build_movement_packet(creature_state)
+        true -> []
+      end
 
-    [create_packet | flags ++ movement]
+    # Not for a corpse: death clears a unit's effects for those who watched.
+    effects =
+      if ai.state == :dead,
+        do: [],
+        else: visual_effects_packet(create.guid, Map.get(creature_state.entity, :creature_id))
+
+    [create_packet | flags ++ effects ++ movement]
   end
 
   # The creature's unit flags, when it has them (BezgelorData.UnitFlags).
@@ -289,9 +294,10 @@ defmodule BezgelorProtocol.CreatureView do
         []
 
       ids ->
+        # The handle is the same for the same unit and effect, so it can be named again later.
         effects =
           for id <- ids,
-              do: %{effect_id: :erlang.unique_integer([:positive]) |> Bitwise.band(0x7FFFFFFF), unit_id: guid, visual_effect_id: id}
+              do: %{effect_id: :erlang.phash2({guid, id}, 0x7FFFFFFF), unit_id: guid, visual_effect_id: id}
 
         packet = %BezgelorProtocol.Packets.World.ServerSpellVisualListAdd{effects: effects}
         {:ok, writer} = BezgelorProtocol.Packets.World.ServerSpellVisualListAdd.write(packet, PacketWriter.new())

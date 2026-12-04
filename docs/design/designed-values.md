@@ -1553,6 +1553,12 @@ Within each area the most gameplay-relevant entries come first.
   Corpses get none. Basis: bits reported by a contributor from retail captures, not published or checked; their
   visible effect is not established. Where: `BezgelorData.UnitFlags`, `CreatureView.packets_for/1`. Status:
   reference (on the contributor's account), not tried in a client.
+- **Creature visual effects** (ServerSpellVisualListAdd): a living creature listed in
+  `creature_visual_effects.json` is sent its effects right after its create. Corpses get none, and only effects
+  with no duration in `VisualEffect` are listed (a timed one would play again each time the creature came into
+  view). The server keeps no record of them. Basis: ids reported by a contributor from retail captures, not
+  published or checked. Where: `CreatureView.packets_for/1`. Status: reference (on the contributor's account), not
+  tried in a client.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **A dead flyer falls to the terrain straight below it** (#405; retail: dying
