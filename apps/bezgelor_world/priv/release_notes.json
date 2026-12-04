@@ -1,7 +1,7 @@
 [
   {
     "date": "2026-12-05",
-    "title": "Damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion",
+    "title": "Triggered AMPs, damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion",
     "version": "1.1.3",
     "new": [
       {
@@ -56,6 +56,19 @@
         "text": "Rive, Maelstrom and other abilities that split their damage between targets now deal damage.",
         "credit": "Community contribution"
       },
+      {
+        "text": "AMPs that act when you hit, heal or are hit now keep working after their first time, as often as their tooltips say, and only when their conditions hold, such as a foe below 30% health or while sprinting.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "AMPs that name their abilities now act only on those: Trigger Fingers on Quick Draw and Rapid Fire, The Humanity on Finishers, Scalpel! Forceps! on direct hits rather than damage over time.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Healers' AMPs that act on a heal now work, among them Scalpel! Forceps!, Savior, Companion and Hard to Hit.",
+        "credit": "Reported by players"
+      },
+      "Abilities and AMPs that depend on the target being snared, rooted, crowd-controlled, a player or at a given distance now check it, so creature attacks meant for players no longer hurt the creatures around them.",
       {
         "text": "Lifesteal now heals you for its share of the damage you deal, damage over time included.",
         "credit": "Community contribution"

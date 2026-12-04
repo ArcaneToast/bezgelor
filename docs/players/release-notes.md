@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-05: 1.1.3: Damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion
+## 2026-12-05: 1.1.3: Triggered AMPs, damage over time that ticks, Spectral Swarm, lifesteal and charges, and quest fixes in Ellevar and Celestion
 
 ### ✨ New Features
 
@@ -27,6 +27,10 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - The Esper's Spectral Swarm now summons all three Phantoms its tooltip describes, instead of one. (Reported by players)
 - Spectral Swarm's Phantoms now attack and deal damage, and class pets' damage now grows with their owner's Assault Power. (Reported by players)
 - Rive, Maelstrom and other abilities that split their damage between targets now deal damage. (Community contribution)
+- AMPs that act when you hit, heal or are hit now keep working after their first time, as often as their tooltips say, and only when their conditions hold, such as a foe below 30% health or while sprinting. (Reported by players)
+- AMPs that name their abilities now act only on those: Trigger Fingers on Quick Draw and Rapid Fire, The Humanity on Finishers, Scalpel! Forceps! on direct hits rather than damage over time. (Reported by players)
+- Healers' AMPs that act on a heal now work, among them Scalpel! Forceps!, Savior, Companion and Hard to Hit. (Reported by players)
+- Abilities and AMPs that depend on the target being snared, rooted, crowd-controlled, a player or at a given distance now check it, so creature attacks meant for players no longer hurt the creatures around them.
 - Lifesteal now heals you for its share of the damage you deal, damage over time included. (Community contribution)
 - Nano Virus heals you again. (Community contribution)
 - An ability charge that comes back while you are dead is no longer lost. (Community contribution)
