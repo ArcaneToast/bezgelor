@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-03: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
+## 2026-12-04: 1.1.2: A way out of instances, Daily Rewards, more doors and teleporters, and quest fixes
 
 ### ✨ New Features
 
