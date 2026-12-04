@@ -61532,12 +61532,6 @@
    "reason": "no quest it follows with a receiver location, not its own receiver, no objective marker"
   },
   {
-   "creature_id": 67944,
-   "role": "kill",
-   "quest_id": 9798,
-   "reason": "objective 18782 has no map marker in a world the server spawns"
-  },
-  {
    "creature_id": 68171,
    "role": "activate",
    "quest_id": 6479,
