@@ -11,8 +11,8 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 35 | 12 | 178 | 48 | 36095 of 49184 (73%) | 0 |
-| Spell effects | 151 | 15 | 36 | 18 | 82 | 118768 of 131010 (91%) | 2 |
+| Prerequisites | 273 | 35 | 12 | 178 | 48 | 36487 of 49184 (74%) | 0 |
+| Spell effects | 151 | 15 | 36 | 18 | 82 | 118783 of 131010 (91%) | 2 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -135,8 +135,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **36095 of 49184** (73%);
-* conditions of established or probable values: **35335 of 35947** (98%);
+* all conditions: **36487 of 49184** (74%);
+* conditions of established or probable values: **35727 of 35947** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -179,7 +179,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 36 | QuestObjective5 | established | 17 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 37 | RandomPercent | established | 117 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 38 | IsCreature | hypothesis | 1182 | 0% |  |
-| 39 | IsPlayer | established | 200 | 0% | `BezgelorWorld.Spell.Prerequisite` |
+| 39 | IsPlayer | established | 200 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 40 | Health | probable | 406 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 41 | ZoneExplored | hypothesis | 16 | 0% |  |
 | 42 | IsGroupLeader | unknown | 1 | 0% |  |
@@ -195,7 +195,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 53 | PathEpisode | hypothesis | 33 | 0% |  |
 | 54 | PlayerPathMission | hypothesis | 256 | 0% |  |
 | 55 | Unknown55 | unknown | 4 | 0% |  |
-| 56 | CCState | established | 124 | 0% | `BezgelorWorld.Spell.Prerequisite` |
+| 56 | CCState | established | 124 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 59 | SpellStack | established | 909 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 60 | Spell60 | hypothesis | 126 | 100% |  |
 | 61 | PathMissionCount | hypothesis | 25 | 0% |  |
@@ -210,7 +210,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 73 | Vital | established | 235 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 74 | ChallengeLocked | hypothesis | 236 | 0% |  |
 | 76 | Unknown76 | unknown | 281 | 0% |  |
-| 77 | AnyCCState | established | 9 | 0% | `BezgelorWorld.Spell.Prerequisite` |
+| 77 | AnyCCState | established | 9 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 80 | HealthRequirement | hypothesis | 8 | 0% |  |
 | 82 | Unknown82 | unknown | 1 | 0% |  |
 | 83 | Vehicle | hypothesis | 97 | 0% |  |
@@ -224,7 +224,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 92 | SpellCondition92 | hypothesis | 1 | 0% |  |
 | 93 | SpellCondition93 | hypothesis | 5 | 0% |  |
 | 94 | QuestObjective6 | hypothesis | 781 | 0% |  |
-| 95 | Distance | established | 59 | 0% | `BezgelorWorld.Spell.Prerequisite` |
+| 95 | Distance | established | 59 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 96 | Unknown96 | unknown | 3 | 0% |  |
 | 97 | Unknown97 | unknown | 1 | 0% |  |
 | 98 | Unknown98 | unknown | 9 | 0% |  |
@@ -382,10 +382,6 @@ Types in PrerequisiteType.tbl that no Prerequisite row uses (41) are in the regi
 
 | prerequisiteTypeId | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
-| 39 | IsPlayer | 200 of 200 | 0 | 633, 960, 1050, 2065, 2946, 3566, 3567, 3568 |
-| 56 | CCState | 124 of 124 | 0 | 4016, 7880, 7880, 7881, 7881, 7882, 7882, 8120 |
-| 77 | AnyCCState | 9 of 9 | 0 | 6799, 10846, 13874, 15189, 16285, 22103, 31136, 35549 |
-| 95 | Distance | 59 of 59 | 0 | 5814, 5887, 6261, 6261, 8014, 8014, 8015, 8015 |
 | 177 | TrueLevel | 220 of 220 | 0 | 8235, 8236, 8237, 8238, 8239, 8240, 8241, 8242 |
 
 ### Special cases (per-id code paths)
@@ -446,8 +442,8 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **118768 of 131010** (91%);
-* rows of established or probable values: **108463 of 111932** (97%);
+* all rows: **118783 of 131010** (91%);
+* rows of established or probable values: **108478 of 111932** (97%);
 * special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -591,7 +587,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118868 of the 131010 rows handled or visual; the dispatch handles 118768. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118868 of the 131010 rows handled or visual; the dispatch handles 118783. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -656,15 +652,15 @@ Every type's used columns have an entry in the registry (with the data's statist
 | effectType | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
 | 3 | ForcedMove | 735 of 4645 | 0 | 1536, 1611, 1613, 1615, 1619, 1621, 1623, 1627 |
-| 4 | CCStateSet | 466 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
+| 4 | CCStateSet | 463 of 7185 | 0 | 2087, 2408, 2409, 4199, 4523, 5797, 7533, 7817 |
 | 8 | Damage | 39 of 29445 | 0 | 852, 3138, 6512, 9960, 42958, 48887, 50037, 50097 |
 | 9 | FactionSet | 186 of 186 | 0 | 429, 1323, 1432, 1529, 1766, 2796, 3259, 6741 |
-| 11 | UnitPropertyModifier | 156 of 20105 | 0 | 2404, 2405, 2406, 61539, 61540, 61541, 72478, 81195 |
+| 11 | UnitPropertyModifier | 147 of 20105 | 0 | 2404, 2405, 2406, 61539, 61540, 61541, 72478, 81195 |
 | 12 | DistanceDependentDamage | 10 of 10 | 0 | 48592, 53306, 53743, 53746, 55227, 55689, 65180, 81233 |
 | 14 | Proc | 31 of 3498 | 0 | 4435, 35478, 53791, 92542, 106000, 115276, 117192, 117193 |
-| 17 | Fluff | 74 of 10790 | 0 | 2272, 2273, 2279, 3848, 47738, 47739, 55557, 83649 |
+| 17 | Fluff | 72 of 10790 | 0 | 2272, 2273, 2279, 3848, 47738, 47739, 55557, 83649 |
 | 19 | ProxyLinearAE | 521 of 521 | 0 | 45566, 45567, 45605, 45606, 45607, 45628, 45633, 45635 |
-| 26 | Proxy | 31 of 16929 | 0 | 56946, 91343, 91344, 92627, 102265, 102370, 107666, 112387 |
+| 26 | Proxy | 30 of 16929 | 0 | 56946, 91343, 91344, 92627, 102370, 107666, 112387, 114009 |
 | 31 | Disguise | 2 of 544 | 0 | 192730, 224745 |
 | 37 | ReputationModify | 70 of 70 | 0 | 5376, 7484, 7654, 44081, 44805, 45016, 46528, 46530 |
 | 43 | GiveItemToPlayer | 38 of 38 | 0 | 7497, 7816, 36844, 37018, 37019, 45698, 66071, 66204 |
