@@ -5,7 +5,8 @@ defmodule BezgelorWorld.Combat.AmpProcsTest do
   class abilities at a creature, and the AMP's proc shows as the player's cast of its spell
   (ServerSpellStart). An AMP that names the abilities setting it off (Proc dataBits07/08,
   `Spell.Procs`) fires for those and not for the others; a damage-over-time tick is not a direct
-  hit (spell group 333).
+  hit (spell group 333). An AMP fires again after its window (dataBits04, dataBits05), not once,
+  and only when its conditions hold (dataBits06 on its target, dataBits09 on the holder).
   """
   use BezgelorDb.DataCase
 
@@ -29,13 +30,15 @@ defmodule BezgelorWorld.Combat.AmpProcsTest do
   end
 
   # A level 50 player of `class` with `amp`'s augment spell on, and a creature 4 m in front of it
-  # (at a fifth of its health) as its target.
-  defp fighter(ctx, class, id, amp) do
+  # (at `percent` of its health, a fifth by default) as its target.
+  defp fighter(ctx, class, id, amp, percent \\ 20) do
     player = enter_player(ctx.zone, id, class: class, level: 50, position: @pos, health: 1_000_000)
     creature = spawn_creature(ctx.world_id, ahead(@pos, 0.0, 4.0), health: @max_health, level: 50)
 
     :ok =
-      Instance.update_creature(ctx.zone, creature, fn c -> %{c | entity: %{c.entity | health: div(@max_health, 5)}} end)
+      Instance.update_creature(ctx.zone, creature, fn c ->
+        %{c | entity: %{c.entity | health: div(@max_health * percent, 100)}}
+      end)
 
     view(creature, zone_state(ctx.zone).player_info[player].connection)
     Instance.set_target(ctx.zone, player, creature)
@@ -106,6 +109,29 @@ defmodule BezgelorWorld.Combat.AmpProcsTest do
     started = cast_at(ctx, 301, player, creature, 19_019, 2, 3_000)
     assert 41_668 in started, "The Humanity did not go off on Mind Burst: #{inspect(started)}"
     assert_consistent(ctx.zone, grace_ms: 800)
+  end
+
+  test "Spellslinger, Trigger Fingers goes off on every Quick Draw, not once (once every 500 ms)", ctx do
+    {player, creature} = fighter(ctx, 7, 702, 202)
+
+    for n <- 1..3 do
+      started = cast_at(ctx, 702, player, creature, 27_638, n, 2_000)
+      assert 76_053 in started, "Trigger Fingers did not go off on Quick Draw #{n}: #{inspect(started)}"
+    end
+  end
+
+  test "Esper, The Humanity: only on a foe below 30% health (its dataBits06, on the foe)", ctx do
+    # Prerequisite 38171: health < 30, on the proc's target (4: the foe hit).
+    {player, creature} = fighter(ctx, 3, 302, 343, 50)
+    started = cast_at(ctx, 302, player, creature, 19_019, 1, 3_000)
+    assert 32_809 in started, "Mind Burst did not start: #{inspect(started)}"
+    refute 41_668 in started, "The Humanity went off on a foe at half health"
+
+    :ok =
+      Instance.update_creature(ctx.zone, creature, fn c -> %{c | entity: %{c.entity | health: div(@max_health, 4)}} end)
+
+    started = cast_at(ctx, 302, player, creature, 19_019, 2, 3_000)
+    assert 41_668 in started, "The Humanity did not go off on a foe at a quarter of its health: #{inspect(started)}"
   end
 
   test "Medic, Scalpel! Forceps!: Devastator Probes' ticks do not set it off, Discharge does", ctx do

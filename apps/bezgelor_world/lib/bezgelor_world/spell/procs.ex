@@ -5,8 +5,37 @@ defmodule BezgelorWorld.Spell.Procs do
   proc's spell. Pure; the zone reports the triggers and runs the casts.
 
   A Proc row: dataBits00 the trigger, 01 the Spell4 cast, 02 the chance (a
-  float, 1.0 = always), 03 the target, 04 the internal cooldown (ms), 05 the
-  charges (0 = unlimited).
+  float, 1.0 = always), 03 the target, 04 a window (ms) and 05 how many times
+  the proc may fire in it, 06 a condition on the proc's target, 07 and 08 the
+  spells that set it off (below), 09 a condition on the holder.
+
+  ## How often (dataBits04, dataBits05)
+
+  The client's tooltips print the two together: "This can only occur
+  $(eff=91364.data05rawint) times every $(eff=91364.data04ms)s" (Victory),
+  "Can occur $(eff=129693.data05rawInt) times every
+  $(eff=129693.data04timeMS)s"; 334 more print dataBits04 alone as "Can only
+  occur every Ns", on rows whose dataBits05 is mostly 1. So a proc fires at
+  most dataBits05 times (at least once) in a window of dataBits04 ms that
+  opens at its first firing, and it is never used up: no row has a dataBits05
+  of 0, and the 1,363 lasting rows with 1 include the class passives and AMPs,
+  whose tooltips say "Landing a hit grants ..." with no end. dataBits04
+  0xFFFFFFFF (1,139 rows) is no window and no limit: "Whenever you kill an
+  enemy, you gain ..." (7625), Sprint's Daze on damage (1316).
+
+  ## Conditions (dataBits06, dataBits09)
+
+  Both are Prerequisite rows (`Spell.Prerequisite`): dataBits06 is tested on
+  the proc's target (dataBits03 below), dataBits09 on the holder, each with
+  the event's other unit as the other side. The AMP tooltips sort them: on the
+  target "against a foe below 20% health" (Bloodlust, 44179 health < 20),
+  "Snared Foes" (No Remorse, 14859), "Taking damage from a player" (Debilitative
+  Armor, 1050, its target the attacker), "beyond 15m" (True Sight, 36893); on
+  the holder "Dropping below 30% health" (Cornered, 24618), "While above 70%
+  health" (Figment, 30052), "while Sprinting" (Strike Me Once..., 24723:
+  under Sprint 1316), "while in Nano Skin: Evasive" (Empowered Attack Mastery,
+  24545). A condition whose type the server has no rule for is not met
+  (`Prerequisite.met?/2`), so such a proc does not fire.
 
   No client or NexusForever source names the triggers (the client never sees
   them; NexusForever has no proc code), so the ones the level 1-15 kits use
@@ -22,10 +51,12 @@ defmodule BezgelorWorld.Spell.Procs do
   | 145 | the holder landed a critical hit or heal | the item specials that act "on critical" (Probing Strike, Pyropulse, Staggering, Vampirism; their tooltips count critical heals); the Warrior's "On Start" 46707 gives Breaching Strikes' Fluff 54378, which its cast needs. Direct hits and heals only: periodic ticks do not fire it |
   | 217 / 218 | the holder entered / left stealth | Nano Skin stances' "Stealth Buff" / "Remove Stealth Buff" |
 
-  Target (dataBits03, designed): 4 is the other unit of the event (the enemy
-  damaged: Psychic Frenzy's spell is "Single Target Enemy", Eradication's
-  damage proc hits it); anything else is the holder (Healing Salve's heal on
-  the damaged ally, Stealth's cancel on the Stalker).
+  Target (dataBits03, designed): 4 and 12 are the other unit of the event (the
+  enemy damaged: Psychic Frenzy's spell is "Single Target Enemy", Eradication's
+  damage proc hits it; 12 on AMPs: Cheap Shot's and Bloodlust's damage on the
+  foe hit, Debilitative Armor's "apply an Expose to your attacker" on a hit
+  taken); anything else is the holder (Healing Salve's heal on the damaged
+  ally, Stealth's cancel on the Stalker, the AMPs' buffs on 9, 1 and 2).
 
   ## The spells that set a proc off (dataBits07, dataBits08)
 
@@ -73,7 +104,7 @@ defmodule BezgelorWorld.Spell.Procs do
   @entered_stealth 217
   @left_stealth 218
 
-  @target_other 4
+  @targets_other [4, 12]
 
   @doc "Trigger ids by name."
   def triggers,
@@ -97,22 +128,26 @@ defmodule BezgelorWorld.Spell.Procs do
 
   `opts[:source]` is the spell of the event (`%{spell4_id, root_spell4_id}`,
   a hit's), or nil: a proc that names spells fires only for one of them.
+  `opts[:met?]` (`fn prerequisite, unit_guid, other_guid -> boolean`) tests
+  the procs' conditions; without it they hold.
   """
   @spec fire(Auras.t(), atom(), non_neg_integer(), non_neg_integer() | nil, integer(), keyword()) ::
           {Auras.t(), [Auras.event()], [{non_neg_integer(), map()}]}
   def fire(auras, trigger, holder, other, now, opts \\ []) do
     random = Keyword.get(opts, :random, &:rand.uniform/0)
     source = Keyword.get(opts, :source)
+    met? = Keyword.get(opts, :met?, fn _prerequisite, _unit, _other -> true end)
     id = Map.fetch!(triggers(), trigger)
 
     auras
     |> Auras.procs(id)
     |> Enum.filter(&(Auras.proc_ready?(&1, now) and set_off?(&1.proc, source)))
+    |> Enum.filter(&conditions_met?(&1, holder, other, met?))
     |> Enum.reduce({auras, [], []}, fn aura, {auras, events, casts} ->
       %{proc: proc} = aura
 
       if proc.spell4_id > 0 and random.() <= proc.chance do
-        {auras, fired_events} = Auras.proc_fired(auras, unconsumed(aura), now)
+        {auras, fired_events} = Auras.proc_fired(auras, aura, now)
         target = proc_target(aura, holder, other)
 
         request =
@@ -157,16 +192,21 @@ defmodule BezgelorWorld.Spell.Procs do
 
   defp source_spells(_source), do: []
 
-  # A class "On Start" passive (`Zone.SpecHooks.class_start_passive?/1`) lasts for good: its
-  # procs are not used up (charges 0, unlimited), whatever their dataBits05.
-  defp unconsumed(%{spell4_id: spell4_id, proc: proc} = aura) do
-    if BezgelorWorld.Zone.SpecHooks.class_start_passive?(spell4_id),
-      do: %{aura | proc: %{proc | charges: 0}},
-      else: aura
+  # dataBits06 on the proc's target, dataBits09 on the holder (the moduledoc); 0 is none.
+  defp conditions_met?(%{proc: proc} = aura, holder, other, met?) do
+    target = proc_target(aura, holder, other)
+    target_other = if target == holder, do: other, else: holder
+
+    condition_met?(Map.get(proc, :target_condition, 0), target, target_other, met?) and
+      condition_met?(Map.get(proc, :holder_condition, 0), holder, other, met?)
   end
 
-  defp unconsumed(aura), do: aura
+  defp condition_met?(id, _unit, _other, _met?) when id in [0, nil], do: true
+  defp condition_met?(_id, nil, _other, _met?), do: false
+  defp condition_met?(id, unit, other, met?), do: met?.(id, unit, other)
 
-  defp proc_target(%{proc: %{target: @target_other}}, _holder, other) when is_integer(other), do: other
-  defp proc_target(_aura, holder, _other), do: holder
+  @doc "The unit a proc's spell is cast at: the event's other unit for targets 4 and 12, else the holder."
+  @spec proc_target(map(), non_neg_integer(), non_neg_integer() | nil) :: non_neg_integer()
+  def proc_target(%{proc: %{target: t}}, _holder, other) when t in @targets_other and is_integer(other), do: other
+  def proc_target(_aura, holder, _other), do: holder
 end
