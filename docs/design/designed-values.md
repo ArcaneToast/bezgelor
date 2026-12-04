@@ -40,6 +40,10 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **ThreatTransfer moves threat, it does not lose it** (a community contribution). The share of a Code Red holder's
+  damage, healing and absorb threat goes to the aura's caster, who joins the creature's list if not on it; shares
+  over 100% in total are scaled down together. The share and its direction are the client's (tooltips); the scaling
+  and the joining are our choice. Where: `zone/heal_threat.ex` `split/3`. Status: designed.
 - **Damage Taken Multiplier applies to every unit** (a community contribution). UnitProperty2 159-161 (Physical, Tech,
   Magic) multiply a hit after armor and before Vulnerability, crit and glance, never below 0. The properties and their
   default 1.0 are the client's; the order is our choice. This brings the client's modifier rows on both sides into

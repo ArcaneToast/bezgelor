@@ -4737,6 +4737,23 @@ defmodule BezgelorWorld.Zone.Instance do
     }
   end
 
+  # Threat handed over by a ThreatTransfer aura: its caster goes onto the list
+  # (as a healer does) if it is not on it. A caster who has left gets nothing.
+  defp aura_action(state, _guid, {:threat, creature, to, {:transfer, amount}}) do
+    if Map.has_key?(state.player_info, to) do
+      %{
+        state
+        | zone_creatures:
+            Creatures.update(state.zone_creatures, creature, fn c ->
+              put_in(c.ai.threat_table, Map.update(c.ai.threat_table, to, amount, &(&1 + amount)))
+              |> BezgelorWorld.Zone.CreatureCombat.touch(to, now())
+            end)
+      }
+    else
+      state
+    end
+  end
+
   defp aura_action(state, _guid, {:summon_pet, owner, spec}), do: Pets.summon(state, owner, spec)
 
   # An instant interrupting CC (Spell.AuraEffects): the target's casts stop.

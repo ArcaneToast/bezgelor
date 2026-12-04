@@ -140,6 +140,7 @@ defmodule BezgelorWorld.Spell.Caster do
   alias BezgelorCore.Telegraph
   alias BezgelorData.Store
   alias BezgelorProtocol.{PacketWriter, Teleport}
+  alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Zone.ClientSideInteractions
 
@@ -4096,22 +4097,17 @@ defmodule BezgelorWorld.Spell.Caster do
         (Map.get(Map.get(caster, :properties, %{}), @property_threat_multiplier, 1.0) || 1.0)
 
     total = dealt * multiplier
-    # ThreatTransfer auras on the attacker send their share to their casters (`Auras.threat_transfers/1`).
-    transfers = for {to, share} <- Map.get(caster, :threat_transfers, []), to != caster.guid, do: {to, share}
-    sum = transfers |> Enum.map(&elem(&1, 1)) |> Enum.sum()
-    scale = if sum > 1.0, do: 1.0 / sum, else: 1.0
-    given = sum * scale
+    # ThreatTransfer auras on the attacker send their share to their casters
+    # (`Zone.HealThreat.split/3`), who go onto the list if they are not on it.
+    {kept, given} = HealThreat.split(Map.get(caster, :threat_transfers, []), caster.guid, total)
 
     own =
-      case round(total * (1 - given)) - dealt do
+      case round(kept) - dealt do
         0 -> []
         extra -> [{:threat, victim.guid, caster.guid, {:add, extra}}]
       end
 
-    own ++
-      for {to, share} <- transfers,
-          (amount = round(total * share * scale)) > 0,
-          do: {:threat, victim.guid, to, {:add, amount}}
+    own ++ for {to, amount} <- given, do: {:threat, victim.guid, to, {:transfer, amount}}
   end
 
   defp threat(_victim, _caster, _effect, _dealt), do: []
