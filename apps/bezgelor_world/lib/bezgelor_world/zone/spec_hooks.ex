@@ -19,7 +19,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   What a character's sets give it while it plays is a set of spells that must
   be on it: the augment spell of each AMP of the active set
   (`EldanAugmentation.spell4IdAugment`) and the passive of the chosen stance
-  (`Class.spell4IdInnateAbilityPassive0N`). A change is reconciled by removing
+  (`Class.spell4IdInnateAbilityPassive0N`), and for a Warrior the class's "On
+  Start" passive 46707 (`class_start_passive?/1`). A change is reconciled by removing
   the spells that left the set and casting the ones that joined it (as the
   player, not user initiated) through a `{:spec_auras, ...}` message to the
   zone, which runs them with its own aura and caster code.
@@ -66,7 +67,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   end
 
   @doc """
-  The spell4 ids that should be lasting on a player of this state: the active
+  The spell4 ids that should be lasting on a player of this state: the class's
+  "On Start" passive (the Warrior's only, `class_start_passive?/1`), the active
   set's AMP augment spells and the chosen stance's passive.
   """
   @spec aura_spells(map(), BezgelorDb.ActionSets.state(), pos_integer()) :: [non_neg_integer()]
@@ -77,8 +79,33 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     # nothing is left out there.
     granted = granted_by_amp(Map.get(character, :class), level)
     amps = amp_spells(Loadout.amps(spec)) -- granted
-    Enum.uniq(amps ++ stance_passives(character, spec, level))
+    Enum.uniq(class_start(Map.get(character, :class)) ++ amps ++ stance_passives(character, spec, level))
   end
+
+  # A class's "On Start" spell (Spell4 "<Class> - On Start", Spell4Base spellClass 40), a lasting
+  # passive the character carries from its entry into the world: it holds the class's procs. The
+  # Warrior's 46707 gives Breaching Strikes' Fluff 54378 on a critical hit (trigger 145), which
+  # the ability's cast prerequisite (22726) asks for. Only the Warrior's is cast: the other five
+  # (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634, Spellslinger 69704) carry rows on
+  # triggers the server fires (12, 51, 145) whose spell-group filter (dataBits07/08) is not read,
+  # so they would hand out tier and AMP effects (Gamma Rays' tier-8 actuator, Mortar Strike's
+  # modifier) to every character. Designed values: "Class On Start passives".
+  @class_start %{1 => 46_707}
+
+  defp class_start(class) do
+    case Map.get(@class_start, class) do
+      nil -> []
+      spell -> [spell]
+    end
+  end
+
+  @doc """
+  Is `spell4_id` a class "On Start" passive this server casts? Its procs are not used up
+  (`Spell.Procs`): the passive lasts for good, though its Proc rows have a dataBits05 (60 on
+  the Warrior's crit row) that is read as charges elsewhere.
+  """
+  @spec class_start_passive?(non_neg_integer()) :: boolean()
+  def class_start_passive?(spell4_id), do: spell4_id in Map.values(@class_start)
 
   defp granted_by_amp(class, level) when is_integer(class) do
     for entry <- Store.get_class_spell_levels(class),
@@ -396,8 +423,9 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   @doc """
   A spell effect gave the player something: `{:unlock_spec, index}` (an
-  UnlockActionBar effect), `{:unlock_amp, id}` (UnlockInlaidAugment) or
-  `{:tier_points, n}` (GiveAbilityPointsToPlayer).
+  UnlockActionBar effect), `{:unlock_amp, id}` (UnlockInlaidAugment),
+  `{:tier_points, n}` (GiveAbilityPointsToPlayer) or `{:amp_power, n}`
+  (GiveAugmentPowerToPlayer).
   """
   @spec grant(map(), non_neg_integer(), term()) :: map()
   def grant(state, guid, grant) do
@@ -444,6 +472,16 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     send_all(info, [AbilityPackets.ability_points_packet(new, level)])
     Logger.info("[Ability] #{name(info)} gained #{points} ability tier point(s)", character_id: info.character.id)
     telemetry(:tier_points, %{points: points}, state)
+    state
+  end
+
+  # The client adds the bonus to its total AMP power itself (ServerAmpPowerUpdate).
+  defp do_grant(state, guid, info, spec, _level, {:amp_power, power}) when power > 0 do
+    new = Loadout.grant_amp_power(spec, power)
+    state = put_spec(state, guid, info, new)
+    send_all(info, [%ServerAmpPowerUpdate{bonus_power: new.bonus_power}])
+    Logger.info("[Ability] #{name(info)} gained #{power} AMP power", character_id: info.character.id)
+    telemetry(:amp_power, %{power: power}, state)
     state
   end
 
@@ -523,9 +561,11 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # -- plumbing ---------------------------------------------------------------------------------------
 
   # The new state becomes the player's: the zone's spell checks follow it, it is saved.
-  # When the active set's AMPs change, the abilities they gate are taken away or added in play
-  # (sync_amp_abilities/5); an ability whose AMP left the set is also taken out of the action
-  # sets, as the login does (with_defaults), before the state is saved.
+  # When the active AMPs change (a commit, a respec, a switch of the active set), the abilities
+  # they gate are taken away or added in play (sync_amp_abilities/4). A set's own AMPs decide
+  # what stays on that set's bar: an ability leaves a set when that set's AMPs stop granting it
+  # (drop_lost/3), as the login does (with_defaults), before the state is saved; a switch of the
+  # active set changes no set's AMPs, so every set keeps its abilities and their tiers.
   defp put_spec(state, guid, info, new) do
     old_amps = Loadout.amps(info.spec)
     new_amps = Loadout.amps(new)
@@ -537,7 +577,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
         do: gated_gone(character, info.spells.abilities, old_amps, new_amps),
         else: []
 
-    new = if gone == [], do: new, else: drop_from_sets(new, gone)
+    new = drop_lost(character, info.spec, new)
     :ok = Persistence.save(info.character.id, new)
 
     info =
@@ -575,24 +615,32 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     Enum.filter(gone, &(&1 in known))
   end
 
-  # Abilities that leave the active AMP set: out of every action set's slots and tiers.
-  defp drop_from_sets(spec, gone) do
+  # The gated abilities a set's AMPs granted before and grant no more: out of that set's slots
+  # and tiers. Other sets keep theirs (the ability is still theirs when they are active again).
+  defp drop_lost(character, old, new) do
     sets =
-      Map.new(spec.sets, fn {index, set} ->
+      Map.new(new.sets, fn {index, set} ->
+        old_amps = Loadout.set(old, index).amps
+
+        lost =
+          if old_amps == set.amps,
+            do: [],
+            else: AbilityPackets.amp_granted(character, old_amps) -- AbilityPackets.amp_granted(character, set.amps)
+
         {index,
          %{
            set
-           | slots: Map.reject(set.slots, fn {_slot, base} -> base in gone end),
-             tiers: Map.drop(set.tiers, gone)
+           | slots: Map.reject(set.slots, fn {_slot, base} -> base in lost end),
+             tiers: Map.drop(set.tiers, lost)
          }}
       end)
 
-    %{spec | sets: sets}
+    %{new | sets: sets}
   end
 
   # The zone's list of abilities (`info.spells.abilities`, removed slots as nil) follows the
   # active AMPs: the gated abilities that left are emptied out of it and out of the client's
-  # Ability slots (ServerItemDelete), the ones that joined are added at the next slots
+  # Ability slots (ServerAbilityRemove), the ones that joined are added at the next slots
   # (ServerItemAdd, ServerSpellUpdate), and the ability book and action sets are re-sent. The
   # connection's copy of the list follows (`{:abilities_removed, ...}`, `{:abilities_added, ...}`).
   defp sync_amp_abilities(guid, info, character, gone) do

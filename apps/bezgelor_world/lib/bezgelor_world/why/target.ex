@@ -13,8 +13,21 @@ defmodule BezgelorWorld.Why.Target do
       activating it (Creature2 `prerequisiteIdActivateSpell00..03`), explained by
       `BezgelorWorld.Why.Prereq`. The server does not enforce these; the client does, and this
       says what it is waiting for. Where the entry's meaning is unknown, it says so.
+    * **A unit the client offers nothing on**: its Creature2 `prerequisiteIdAnimState`. The
+      client (WildStar64.exe) sets the unit's state from it when it rebuilds the unit's
+      activations (0x14046c4d0: 2 when the entry holds for the player, 1 when it does not) and,
+      at 1, returns from the builder (0x140479560) before adding any activation: no use, no
+      talk, no path or door click, only targeting. The entry is evaluated for the player
+      (0x14049bf10 passes the player unit). "Rowsdower at Stake" (7000, Celestion): the
+      Rowsdowers (33385) carry entry 18, base faction Dominion, so an Exile (every holder of the
+      quest in production) can select them but never pet them: Exiles round them up with the quest ability (36312). Reported only when the server's
+      evaluator decides the entry fails; an entry it cannot read adds nothing.
     * **A dead creature with no loot for the player**: whether its loot belongs to another
       party (the first player to hit a tough creature tags it).
+    * **A unit a quest ability of the player's is for** (`BezgelorWorld.Quest.ZoneAbilities`),
+      said first: the button on the quest tracker uses it whatever its faction or its own click
+      say ("Rowsdower Roundup" on the Rowsdowers of "Rowsdower at Stake" 7000, which an Exile
+      can neither click nor attack).
 
   Pure over the snapshot. `explain/1` returns
   `%{name, findings: [%{kind: :blocked | :info | :unknown, text}], quest_ids: [integer]}`;
@@ -22,8 +35,9 @@ defmodule BezgelorWorld.Why.Target do
   """
 
   alias BezgelorData.Store
+  alias BezgelorWorld.BugReport.Context
   alias BezgelorWorld.Faction
-  alias BezgelorWorld.Quest.{Info, QuestLog}
+  alias BezgelorWorld.Quest.{Abilities, Info, ObjectiveRules, QuestLog, Relations, ZoneAbilities}
   alias BezgelorWorld.Why.{Prereq, Quest}
 
   @giver_keys for i <- 0..24, do: :"questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}"
@@ -55,7 +69,7 @@ defmodule BezgelorWorld.Why.Target do
     findings =
       cond do
         target.type == :player -> [info("That is another player. /c why is about quests, creatures, objects, abilities and items.")]
-        target.type == :creature or is_integer(target.creature_id) -> creature_findings(target, snap)
+        target.type == :creature or is_integer(target.creature_id) -> quest_ability_findings(target, snap) ++ creature_findings(target, snap)
         true -> []
       end
 
@@ -66,9 +80,30 @@ defmodule BezgelorWorld.Why.Target do
   defp creature_findings(target, snap) do
     giver = giver_findings(target.creature_id, snap)
     receiver = receiver_findings(target.creature_id, snap)
+    anim_state = anim_state_findings(target.creature_id, snap)
     activate = activate_findings(target.creature_id, snap)
     state = state_findings(target, snap)
-    giver ++ receiver ++ activate ++ state
+    giver ++ receiver ++ anim_state ++ activate ++ state
+  end
+
+  # Creature2 `prerequisiteIdAnimState` failing for the player: the client builds no activation for
+  # the unit at all (see the module doc). Only a decided failure is reported.
+  defp anim_state_findings(creature_id, snap) do
+    with {:ok, creature} <- Store.get_creature_full(creature_id),
+         id when is_integer(id) and id > 0 <- Map.get(creature, :prerequisiteIdAnimState, 0),
+         [_ | _] = reasons <- Prereq.explain(id, snap.unit),
+         true <- Enum.all?(reasons, &(&1.kind == :known)) do
+      why = Enum.map_join(reasons, "; ", & &1.text)
+
+      [
+        %{
+          kind: :blocked,
+          text: "The game offers you no use of it (no click and no talk), only targeting: #{why}."
+        }
+      ]
+    else
+      _ -> []
+    end
   end
 
   # -- quests ------------------------------------------------------------------------------
@@ -194,6 +229,40 @@ defmodule BezgelorWorld.Why.Target do
   end
 
   defp state_findings(_target, _snap), do: []
+
+  # -- a quest ability's unit --------------------------------------------------------------
+
+  # A living creature that an unfinished objective's zone ability (Quest.ZoneAbilities, on the
+  # tracker while the objective is open: Quest.Abilities.wanted/1) would use when cast at it.
+  defp quest_ability_findings(%{dead?: false, creature_id: creature_id}, snap)
+       when is_integer(creature_id) and creature_id > 0 do
+    open = for {_spell4_id, objective_id} <- Abilities.wanted(snap.log), into: MapSet.new(), do: objective_id
+    groups = Relations.target_groups(creature_id)
+
+    for quest <- QuestLog.active(snap.log),
+        {:ok, info} <- [Info.get(quest.id)],
+        o <- info.objectives,
+        MapSet.member?(open, o.id),
+        spell4_id = ZoneAbilities.spell_for(o.id),
+        is_integer(spell4_id),
+        ObjectiveRules.matches?(o, {:activate, creature_id}, groups) do
+      step = with text when is_binary(text) <- Context.objective_text(o.id), do: BezgelorWorld.Why.Hidden.plain(text)
+
+      %{
+        kind: :info,
+        quest_ids: [quest.id],
+        text:
+          "Your quest ability for #{Quest.quote_title(quest.id)}#{if step, do: " (\"#{step}\")", else: ""} works on it: " <>
+            "with it targeted, within #{format_m(ZoneAbilities.radius(spell4_id))} m, press the button beside that step on the quest tracker."
+      }
+    end
+    |> Enum.take(@max_quests)
+  end
+
+  defp quest_ability_findings(_target, _snap), do: []
+
+  defp format_m(radius) when is_float(radius), do: :erlang.float_to_binary(radius, decimals: 0)
+  defp format_m(radius), do: to_string(radius)
 
   defp info(text), do: %{kind: :info, text: text}
 end

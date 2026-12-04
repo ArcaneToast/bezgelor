@@ -44,6 +44,11 @@ defmodule BezgelorProtocol.Teleport do
   teleporting to a WorldLocation2), `zone_id` nil keeps the current WorldZone
   within the same world and is 0 (unknown) in another one.
 
+  **A quest step's move right after another teleport waits** (`wait_ms/1`): a teleport that
+  lands inside a walk-in step's area completes the step on arrival, and the step's move sent
+  then reached a client still behind the first loading screen, with movement still coming from
+  where the first teleport put it: the move was not kept and the step was spent.
+
   Instanced worlds (dungeons, expeditions, raids: `BezgelorWorld.Instances`)
   have one zone instance per group or player: `BezgelorWorld.Instances.destination/2`
   picks it (or refuses with a GenericError: full, saved to another instance,
@@ -59,7 +64,7 @@ defmodule BezgelorProtocol.Teleport do
 
   alias BezgelorData.Store
   alias BezgelorDb.Characters
-  alias BezgelorProtocol.{CreatureMovement, CreatureView, MapEntry, PacketWriter}
+  alias BezgelorProtocol.{CreatureMovement, CreatureView, HeldCalls, MapEntry, PacketWriter, WorldZone}
   alias BezgelorProtocol.Handler.MovementHandler
 
   alias BezgelorProtocol.Packets.World.{
@@ -335,13 +340,29 @@ defmodule BezgelorProtocol.Teleport do
     # would put the player back where it came from (and on the pad it just left).
     hold_until = System.monotonic_time(:millisecond) + relocate_hold_ms()
 
-    # The location's zone first: applying the position then moves the player into the
-    # zone the map puts it in, where the server works zones out (WorldZone).
+    # Where the server works zones out (WorldZone), applying the position moves the player into
+    # the zone the map (or an interior's markers) puts it in, and enters it. The location's zone is
+    # not set first there: set to the zone the map gives, the move read as no change, the player was
+    # never entered into it (no EnterZone credit, no calls; the zone instance kept the zone it came
+    # from), and the client's report of it then agreed with the session and changed nothing either.
+    # A location names its zone for a recall to a bind point, `/c tp`, `/c teleport location` and
+    # `/stuck`: a player given "Helping Hamhorn" (7118) by its call in Belabog Containment Camp
+    # (1756) and taken to District Falls (1805) stayed in 1756 for the zone instance. Elsewhere
+    # (no zone map) the location's zone is the session's, as before.
+    # The calls of the zone the move takes the player into (rung while the position is applied,
+    # below) wait until the client reports that zone: it drops a call for a zone it has not reached
+    # (`BezgelorProtocol.HeldCalls`).
     state =
       state
-      |> put_in([Access.key(:session_data), :zone_id], zone_id)
+      |> Map.update!(:session_data, &HeldCalls.start/1)
+      |> then(fn state ->
+        if WorldZone.server?(state.session_data),
+          do: state,
+          else: put_in(state, [Access.key(:session_data), :zone_id], zone_id)
+      end)
       |> MovementHandler.apply_movement(position, rotation)
       |> put_in([Access.key(:session_data), :relocating], hold_until)
+      |> put_in([Access.key(:session_data), :settling_until], System.monotonic_time(:millisecond) + relocate_settle_ms())
       |> CreatureView.maybe_sync()
 
     Logger.info(
@@ -372,6 +393,37 @@ defmodule BezgelorProtocol.Teleport do
   """
   @spec relocate_hold_ms() :: non_neg_integer()
   def relocate_hold_ms, do: Application.get_env(:bezgelor_world, :relocate_hold_ms, 5_000)
+
+  @doc """
+  How long after an in-world teleport a quest step's move waits (ms; `config :bezgelor_world,
+  :relocate_settle_ms`; designed, docs/design/designed-values.md, "Objective teleports"): the
+  client's loading screen for the teleport is still up.
+  """
+  @spec relocate_settle_ms() :: non_neg_integer()
+  def relocate_settle_ms, do: Application.get_env(:bezgelor_world, :relocate_settle_ms, 2_000)
+
+  # How often a waiting move looks again for the client's world entry or control acknowledgement.
+  @wait_step_ms 250
+
+  @doc """
+  How long a move the server makes by itself (a quest step's, `BezgelorWorld.ObjectiveTeleports`)
+  must still wait, in ms; 0 when it can go now. It waits while a world change is loading
+  (`:pending_teleport`; the teleport would be refused and lost), for `relocate_settle_ms/0`
+  after an in-world teleport, and until the client has acknowledged the control that teleport
+  gave back (`:relocating`, at most `relocate_hold_ms/0`).
+  """
+  @spec wait_ms(map()) :: non_neg_integer()
+  def wait_ms(session) do
+    now = System.monotonic_time(:millisecond)
+    settle = max((session[:settling_until] || now) - now, 0)
+
+    cond do
+      session[:pending_teleport] -> @wait_step_ms
+      settle > 0 -> settle
+      is_integer(session[:relocating]) and session.relocating > now -> @wait_step_ms
+      true -> 0
+    end
+  end
 
   @doc """
   The entity commands that put the player's own unit at `position` facing

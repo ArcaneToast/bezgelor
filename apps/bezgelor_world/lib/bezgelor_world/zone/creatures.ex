@@ -164,7 +164,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # BindPoint objects (entity type 19, the Transmat Terminals) are spawned the
   # same way: the player binds to them (`BezgelorWorld.BindPoint`).
   # Other object-only types (portals) have models of their own and stay unspawned.
-  # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts).
+  # Platforms are spawned only where the zone moves them (BezgelorWorld.Zone.Lifts), except the
+  # open-state props (`@open_state_props`).
   # Doors stay unspawned too, except the ones a script opens (`@scripted_doors`): a door is
   # shut on spawn (StandState State0) and the client blocks the way where the door's world
   # prop stands (its ActivePropId) until a unit of the door says open, so a door nothing
@@ -185,6 +186,15 @@ defmodule BezgelorWorld.Zone.Creatures do
   # (31974, "Information Extraction" 6660), opened by their own activation
   # (BezgelorWorld.Scripts.GrimveilCageDoors).
   @scripted_doors [16_799, 31_974]
+  @platform 11
+  # Platform units that are a world prop's open look: Creature2 26859 "Q5866 - Gate - Levian Bay -
+  # ACT III", the gate in front of the Exile transport ship of "A Daring Escape" (5866). The unit
+  # stands on the gate's map prop (ActivePropId 1156734) and its Creature2 row puts
+  # AP_State1_Idle (ModelSequence 1120) first in its animation priority with no prerequisite, so
+  # the client plays the gate model's open frames for it (WildStar64.exe 0x14046c700 picks that
+  # sequence, 0x14046e720 plays it); without the unit the client keeps the map's own prop, shut.
+  # Who sees it is a quest gate (`BezgelorWorld.Zone.VisibilityGates`): the unit is the gate open.
+  @open_state_props [26_859]
   @plain_object_types [@mailbox, @bind_point, @instance_portal, @harvest_unit]
 
   defp collectables(zone_data) do
@@ -199,13 +209,25 @@ defmodule BezgelorWorld.Zone.Creatures do
           @instance_portal,
           @harvest_unit
         ] or
-          scripted_door?(s) or crafting_station?(s),
+          scripted_door?(s) or crafting_station?(s) or open_state_prop?(s),
         not MapSet.member?(known, {s.creature_id, rounded(s.position)}),
-        do: if(crafting_station?(s), do: Map.put(s, :plain, true), else: s)
+        do: plain(s)
+  end
+
+  defp plain(s) do
+    cond do
+      crafting_station?(s) -> Map.put(s, :plain, true)
+      # Kept where the map's prop stands, as the lifts are: not lowered onto the terrain.
+      open_state_prop?(s) -> Map.merge(s, %{plain: true, keep_height: true})
+      true -> s
+    end
   end
 
   defp scripted_door?(%{entity_type: @door, creature_id: id}), do: id in @scripted_doors
   defp scripted_door?(_), do: false
+
+  defp open_state_prop?(%{entity_type: @platform, creature_id: id}), do: id in @open_state_props
+  defp open_state_prop?(_), do: false
 
   # Crafting stations (Simple objects, entity type 10, whose creature has a
   # Creature2.tradeSkillIdStation: the Crafting Stations and Cooking Grills of the
@@ -760,26 +782,31 @@ defmodule BezgelorWorld.Zone.Creatures do
   def apply_aura(%__MODULE__{} = cs, guid, aura, now) do
     case Map.get(cs.creatures, guid) do
       %{ai: %{state: state}} = c when state not in [:dead, :evade] ->
-        # Taunt and Pacify diminish (Spell.DiminishingReturns).
-        case BezgelorWorld.Spell.DiminishingReturns.apply(
-               Map.get(c, :cc_dr, %{}),
-               aura[:cc_state],
-               now
-             ) do
-          {:immune, dr} ->
-            put(cs, Map.put(c, :cc_dr, dr))
-
-          {:ok, factor, dr} ->
-            aura =
-              if factor < 1.0, do: Map.update(aura, :duration, 0, &trunc(&1 * factor)), else: aura
-
-            add_aura(cs, Map.put(c, :cc_dr, dr), guid, aura, now)
-        end
+        apply_diminished(cs, c, guid, aura, now)
 
       _ ->
         cs
     end
   end
+
+  # Taunt and Pacify diminish (Spell.DiminishingReturns).
+  defp apply_diminished(cs, c, guid, aura, now) do
+    case BezgelorWorld.Spell.DiminishingReturns.apply(Map.get(c, :cc_dr, %{}), aura[:cc_state], now) do
+      {:immune, dr} ->
+        refuse_cc(guid, aura, AuraPackets.cc_result(:diminishing_returns_trigger_cap))
+        put(cs, Map.put(c, :cc_dr, dr))
+
+      {:ok, factor, dr} ->
+        aura = if factor < 1.0, do: Map.update(aura, :duration, 0, &trunc(&1 * factor)), else: aura
+        add_aura(cs, Map.put(c, :cc_dr, dr), guid, aura, now)
+    end
+  end
+
+  # Its viewers' combat log says why it did not land.
+  defp refuse_cc(guid, %{cc_state: cc} = aura, result) when is_integer(cc),
+    do: broadcast_to_viewers(guid, AuraPackets.cc_log(guid, Map.get(aura, :caster_guid) || 0, Map.get(aura, :spell4_id) || 0, cc, result: result))
+
+  defp refuse_cc(_guid, _aura, _result), do: :ok
 
   defp add_aura(cs, c, guid, aura, now) do
     {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
@@ -1339,8 +1366,7 @@ defmodule BezgelorWorld.Zone.Creatures do
         )
 
         # The client animates the path; the entity's position is where it ends.
-        end_position = List.last(new_ai.movement_path) || entity.position
-        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: end_position}}}
+        {:updated, %{creature_state | ai: new_ai, entity: path_end(entity, new_ai.movement_path)}}
 
       {:wander_complete, new_ai} ->
         {:updated, %{creature_state | ai: new_ai}}
@@ -1351,8 +1377,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           CreatureMovement.path_commands(new_ai.movement_path, new_ai.patrol_speed)
         )
 
-        end_position = List.last(new_ai.movement_path) || entity.position
-        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: end_position}}}
+        {:updated, %{creature_state | ai: new_ai, entity: path_end(entity, new_ai.movement_path)}}
 
       {:patrol_segment_complete, new_ai} ->
         {:updated, %{creature_state | ai: new_ai}}
@@ -1376,10 +1401,25 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
+  # Where a creature ends a wander or patrol path, facing as its clients draw it there (along its
+  # last leg, `CreatureMovement.path_end_rotation/3`): the facing positional prerequisites read
+  # (Impale's and Stagger's behind cone, `Spell.Prerequisite` type 108). With the spawn facing kept,
+  # a creature that had walked off was "behind" where its back was not.
+  defp path_end(entity, path) do
+    %{
+      entity
+      | position: List.last(path) || entity.position,
+        rotation: CreatureMovement.path_end_rotation(path, entity.position, entity.rotation)
+    }
+  end
+
   # -- spawning from static data ----------------------------------------------------
 
   defp spawn_from_definitions(cs, spawn_defs) do
-    Enum.reduce(spawn_defs, {0, cs}, fn spawn_def, {count, cs} ->
+    spawn_defs
+    # Units of an event the server doesn't run (Zone.SceneProps.unrun_event?/1) aren't spawned.
+    |> Enum.reject(&BezgelorWorld.Zone.SceneProps.unrun_event?(Map.get(&1, :creature_id)))
+    |> Enum.reduce({0, cs}, fn spawn_def, {count, cs} ->
       case spawn_creature_from_def(spawn_def, cs.world_id) do
         {:ok, creature_state} ->
           {count + 1, put(cs, creature_state)}
@@ -1483,12 +1523,9 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp static_entity?(spawn_def), do: (spawn_def[:entity_type] || 0) != 0
 
   # Vendors are created with HasInteractionPrereq, which is what makes the client
-  # show them as vendors (and give them a nameplate).
-  defp vendor?(creature_id) do
-    match?({:ok, _}, Store.get_vendor_by_creature(creature_id))
-  rescue
-    ArgumentError -> false
-  end
+  # show them as vendors (and give them a nameplate). Not a banker, auctioneer or
+  # other service NPC with nothing to sell (`BezgelorWorld.Vendor.offered?/1`).
+  defp vendor?(creature_id), do: BezgelorWorld.Vendor.offered?(creature_id)
 
   # AI options from the spawn definition:
   #   - patrol_waypoints: [...] - pre-enriched patrol waypoints from entity_spline matching

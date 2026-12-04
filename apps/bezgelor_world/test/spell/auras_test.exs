@@ -126,6 +126,22 @@ defmodule BezgelorWorld.Spell.AurasTest do
       assert {^auras, []} = Auras.remove(auras, {:cc_mask, 1}, :removed)
     end
 
+    # A hit wakes a sleeper (`Caster` `cc_breaks/2`): only the Sleep effect (CCState 1) goes, not the
+    # cast's other lasting effects, and a stun (CCState 0) stays.
+    test "waking removes only the Sleep effect of an application" do
+      {auras, _} = add(%{}, aura(6232, id: 1, cast: 5, cc: 1))
+      {auras, _} = add(auras, aura(6232, id: 2, cast: 5, extra: %{effect_id: 2}))
+      {auras, _} = add(auras, aura(38017, id: 3, cast: 6, cc: 0))
+      sleep = {:cc_mask, Bitwise.bsl(1, 1)}
+
+      assert {%{2 => _, 3 => _} = left, [{:removed, %{effect_unique_id: 1}, :removed}]} =
+               Auras.remove(auras, sleep, :removed, whole_application: false)
+
+      assert Auras.cc_states(left) == [0]
+      # The default takes the whole application with it.
+      assert {%{3 => _}, [_, _]} = Auras.remove(auras, sleep, :removed)
+    end
+
     test "dispel by Spell4Base.spellClass, limited to a count of applications" do
       # Phantasmal Armor's class (BuffDispellable, 36) on two casts.
       class = Auras.spell_class(@phantasmal_armor)
@@ -137,11 +153,11 @@ defmodule BezgelorWorld.Spell.AurasTest do
   end
 
   describe "packets" do
-    test "a removed application sends CC remove and buff remove; stacks send BuffsUpdate" do
+    test "a removed application sends CC remove, its combat log entry and buff remove; stacks send BuffsUpdate" do
       {auras, _} = add(%{}, aura(38017, id: 3, cast: 9, cc: 8))
       {auras, events} = Auras.remove(auras, {:cast_id, 9}, :removed)
       packets = AuraPackets.for_events(@mob, events, auras)
-      assert [:server_entity_cc_state_remove, :server_spell_buff_remove] = Enum.map(packets, &elem(&1, 0))
+      assert [:server_entity_cc_state_remove, :server_combat_log, :server_spell_buff_remove] = Enum.map(packets, &elem(&1, 0))
       for {op, bin} <- packets, do: assert(:ok = ClientOracle.accepts?(op, bin))
 
       {auras, _} = add(%{}, aura(@power_charge, id: 1, cast: 1))

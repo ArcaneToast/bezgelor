@@ -312,7 +312,7 @@ defmodule BezgelorWorld.Zone.PublicEvents do
 
     with %{} <- template,
          anchor when anchor != nil <- anchor(template, d),
-         true <- players_near(state, anchor, radius(template, d)) != [],
+         true <- arrived(state, players_near(state, anchor, radius(template, d))) != [],
          true <- static_units_alive?(state, d, anchor, radius(template, d)) do
       elem(start(state, d.id, :proximity, effect), 0)
     else
@@ -333,7 +333,9 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   end
 
   defp start_if_due(state, %{start: %{kind: :zone, zone_id: zone_id}} = d, _now, effect) when is_integer(zone_id) do
-    if Enum.any?(get(state).zones, fn {_guid, z} -> zone_id in zone_and_parents(z) end),
+    inside = for {guid, z} <- get(state).zones, zone_id in zone_and_parents(z), do: guid
+
+    if arrived(state, inside) != [],
       do: elem(start(state, d.id, :zone, effect), 0),
       else: state
   end
@@ -609,8 +611,13 @@ defmodule BezgelorWorld.Zone.PublicEvents do
     end
   end
 
-  @doc "A player activated (`:activate`) or interacted with (`:interact`) a creature."
-  def creature_used(state, guid, kind, creature_id, effect) when kind in [:activate, :interact] do
+  @doc """
+  A player activated (`:activate`) or interacted with (`:interact`) a creature. The
+  objectives in `except` are not advanced: the unit already counted for them for this
+  player (`Zone.Instance`, one count per unit per player and objective).
+  """
+  def creature_used(state, guid, kind, creature_id, effect, except \\ [])
+      when kind in [:activate, :interact] do
     pe = get(state)
 
     if map_size(pe.events) == 0 do
@@ -620,9 +627,28 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       depot = depot_for(creature_id)
 
       Enum.reduce(Map.keys(pe.events), state, fn id, state ->
-        state = with_event(state, id, effect, &PublicEvent.credit(&1, guid, {kind, creature_id, groups}, &2))
+        state =
+          with_event(state, id, effect, &PublicEvent.credit(&1, guid, {kind, creature_id, groups}, &2, except))
+
         if depot, do: with_event(state, id, effect, &PublicEvent.credit(&1, guid, {:depot, depot}, &2)), else: state
       end)
+    end
+  end
+
+  @doc """
+  The objectives of the running events that using (`:activate`, `:interact`) a unit of
+  `creature_id` would advance: ids of PublicEventObjective. (The depot credit is not
+  among them: it counts each use.)
+  """
+  @spec crediting(map(), :activate | :interact, non_neg_integer()) :: [non_neg_integer()]
+  def crediting(state, kind, creature_id) when kind in [:activate, :interact] do
+    pe = get(state)
+
+    if map_size(pe.events) == 0 do
+      []
+    else
+      what = {kind, creature_id, Relations.target_groups(creature_id)}
+      Enum.flat_map(Map.values(pe.events), &PublicEvent.crediting(&1, what))
     end
   end
 
@@ -1086,6 +1112,10 @@ defmodule BezgelorWorld.Zone.PublicEvents do
         max(location_radius, Definitions.default_radius())
     end
   end
+
+  # Those of `guids` whose client is past its arrival: only they start an event (Zone.Arrival).
+  defp arrived(state, guids),
+    do: Enum.reject(guids, &BezgelorWorld.Zone.Arrival.arriving?(state.player_info[&1]))
 
   defp players_near(state, anchor, radius) do
     for {guid, _info} <- state.player_info,

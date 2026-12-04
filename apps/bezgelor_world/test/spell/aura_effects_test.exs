@@ -207,6 +207,25 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     refute Enum.any?(landed, &match?(%{proc: %{trigger: 16}}, &1))
   end
 
+  # AggroImmune (77): the holoring speed boost (82414, 8.8 s, targetFlags 1) keeps creatures
+  # off its holder while it lasts; an until-removed row (the Globellum bubble 58718, targetFlags
+  # 1) is listed for the client but does nothing, as nothing the server runs would end it.
+  test "AggroImmune: a timed row makes its holder aggro immune, an endless one does not" do
+    alias BezgelorWorld.Spell.{AuraEffects, Auras}
+
+    boost = for {_, a} <- auras(run(%{spell4_id: 82_414}, player(1))), a.type == 77, do: a
+    assert [%{aggro_immune: true, duration: 8_800}] = boost
+    assert Auras.aggro_immune?(%{1 => hd(boost)})
+
+    endless = for {_, a} <- auras(run(%{spell4_id: 58_718}, player(1))), a.type == 77, do: a
+    assert [%{aggro_immune: false, duration: 0}] = endless
+    refute Auras.aggro_immune?(%{1 => hd(endless)})
+
+    assert AuraEffects.aggro_immune_row?(%{durationTime: 10_000})
+    refute AuraEffects.aggro_immune_row?(%{durationTime: 0, flags: 2})
+    refute AuraEffects.aggro_immune_row?(%{durationTime: 0xFFFF_FFFF, flags: 2})
+  end
+
   test "a stealthed caster's cast reports itself (stealth may break)" do
     {_c, actions} = Caster.cast(Caster.new(), %{spell4_id: 38791}, player(5, stealthed?: true), 0)
     assert Enum.any?(actions, &match?({:cast_started, 0x2000_0001, 38791, true}, &1))
@@ -348,5 +367,50 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     actions = run(%{spell4_id: 85_424, user_initiated: false}, rider)
     # Only the proxy's safe-fall (FallingDamageMultiplier, 134) lands, not the boost.
     assert [%{property: 134}] = for({_g, aura} <- auras(actions), do: aura.modifier)
+  end
+
+  # CCStates.defaultBreakProbability: Sleep (CCState 1) 1.0, every other state 0 (the tooltips, texts 14341,
+  # 77509, 192082, say any damage wakes): a damage-over-time tick that takes health off a sleeper removes it.
+  describe "Sleep breaks on damage" do
+    # Spell4 20 "[TEST] Basic DoT instant spell": damage every 1.5 s, 10 Kinetic Energy.
+    defp dot_on(mob) do
+      warrior = player(1, vitals: %{6 => 100.0, 15 => 1000.0})
+      actions = run(%{spell4_id: 20, target_id: mob.guid}, warrior, [mob])
+      assert [{guid, %{periodic: _} = aura}] = auras(actions)
+      assert guid == mob.guid
+      aura
+    end
+
+    defp wakes(actions), do: for({:remove_auras, guid, selector, :removed, opts} <- actions, do: {guid, selector, opts})
+
+    test "a tick on a sleeper removes the Sleep effect alone; an awake or stunned unit is left be" do
+      mob = creature(1)
+      aura = dot_on(mob)
+
+      assert [{guid, {:cc_mask, 0b10}, [whole_application: false]}] =
+               wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, [0, 1])))
+
+      assert guid == mob.guid
+      assert wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, []))) == []
+      assert wakes(Caster.periodic_tick(aura, Map.put(mob, :cc_states, [0]))) == []
+    end
+
+    test "a sleeping player wakes the same way" do
+      mob = creature(1)
+      aura = dot_on(mob)
+      sleeper = player(2, guid: 0x2000_0009) |> Map.put(:cc_states, [1]) |> Map.put(:faction, 171)
+
+      assert [{0x2000_0009, {:cc_mask, 0b10}, _}] = wakes(Caster.periodic_tick(aura, sleeper))
+    end
+
+    test "a tick an absorb takes whole wakes no one (designed)" do
+      mob = creature(1)
+      aura = dot_on(mob)
+      shielded = mob |> Map.put(:cc_states, [1]) |> Map.put(:absorb, 1_000_000)
+
+      actions = Caster.periodic_tick(aura, shielded)
+      assert [{:damage, _, 0}] = for({:damage, _, _} = d <- actions, do: d)
+      assert wakes(actions) == []
+    end
   end
 end

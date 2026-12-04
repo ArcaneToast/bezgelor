@@ -81,6 +81,10 @@ defmodule BezgelorWorld.Script.Actions do
       scripted kill)
     * `{:door, who, :open | :close}` - a door's StandState (State1 open, State0
       closed; NF `DoorEntity`)
+    * `{:stand_state, who, state}` - any StandState to those who see the unit now
+      (ServerEntityStandState; an animated prop plays its state's look, WildStar64
+      0x14046e720): the Landing Site drop pods go 3 (State0) then 0 (Stand, open). Not
+      remembered: a player who comes into view later sees the unit as created
 
   ## Players and quests
 
@@ -179,7 +183,7 @@ defmodule BezgelorWorld.Script.Actions do
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura pvp hurt push
-            set_max_health set_damage_scale talking_head use_unit)a
+            set_max_health set_damage_scale talking_head use_unit stand_state)a
 
   @doc "Every action verb."
   def verbs, do: @verbs

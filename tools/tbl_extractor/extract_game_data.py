@@ -558,8 +558,10 @@ TABLE_CONFIG = {
     # Spell casting costs and flags kept apart from spells.json (Spell.Caster,
     # Spell.Vital): innate vital costs (innateCostType/innateCost, with
     # innateCostEMMId for spells that spend all of a vital, e.g. Mind Burst),
-    # and propertyFlags (bit 0x40: interrupted by movement). Only rows with a
-    # cost or the movement flag; zero fields omitted.
+    # and propertyFlags (bit 0x200: interrupted by movement, the client's
+    # Spell:IsMovingInterrupted after its remap; bit 0x40, which the client's
+    # cast queue reads, kept as before). Only rows with a cost or one of these
+    # flags; zero fields omitted.
     'Spell4Casting': {
         'source': 'Spell4.tbl',
         'output': 'Spell4Casting.json',
@@ -570,7 +572,7 @@ TABLE_CONFIG = {
                                      'propertyFlags']))
             for r in records
             if r.get('innateCostType0') or r.get('innateCostType1')
-            or (r.get('propertyFlags', 0) & 0x40)],
+            or (r.get('propertyFlags', 0) & 0x240)],
         'compact': True
     },
     # Aura rules kept apart from spells.json (Spell.Auras, Spell.AuraEffects):
@@ -776,6 +778,13 @@ TABLE_CONFIG = {
     'Spell4AoeTargetConstraints.tbl': {
         'output': 'Spell4AoeTargetConstraints.json',
         'key': 'spell4aoetargetconstraints',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # The cones of prerequisite type 108 (PositionalRequirement: angleCenter, angleRange, flags).
+    'PositionalRequirement.tbl': {
+        'output': 'PositionalRequirement.json',
+        'key': 'positionalrequirement',
         'transform': lambda records: records,
         'compact': True
     },
@@ -1591,6 +1600,17 @@ HUMANOID_ASSET_FOLDERS = ('', 'npc', 'character')
 # Asset folders of models that are combatants at all; the rest (Prop, FX,
 # Structure, Icon, Item, Terrain...) are objects that never attack.
 COMBATANT_ASSET_FOLDERS = ('creature', 'mount') + HUMANOID_ASSET_FOLDERS
+# The model the client draws nothing for (Art\NPC\InvisibleMan\InvisibleMan.m3,
+# 25 Creature2ModelInfo rows, 1,530 Creature2 rows): units that exist to place
+# a spell or a facility ("M1058 - Invis Rock Fall Unit- Crimson Isle",
+# "Invisible Airstrike Location - Deradune", "Facility Unit - Task Node",
+# "Invisible Unit for Field Spell Visuals"). It sits in the NPC folder, but it is no
+# character with a sword: what such a unit does is a spell of its own (the rock
+# fall unit's "M1058 - Rock Fall - Crimson Isle", Spell4 40355 and its damage
+# 30852), which a script casts. It gets no auto-attack (an object), so it never
+# swings at or aggroes on a passer-by; a scripted unit still fights as its
+# script says (Zone.Creatures.enter_combat/4).
+INVISIBLE_MODEL_ASSETS = ('art\\npc\\invisibleman\\invisibleman.m3',)
 
 
 SPELL_EFFECT_SUMMON_MOUNT = 0x24
@@ -1671,7 +1691,8 @@ def transform_creature_auto_attacks(records: list) -> list:
     "(ct)" spells preferred, then the lowest id; a family's variants
     ("Ikthian Claws") count when the family itself has none. Unmatched
     creature models get FALLBACK_AUTO_ATTACK, character models (humanoid NPCs)
-    HUMANOID_AUTO_ATTACK, and objects (props, effects...) 0: they never attack.
+    HUMANOID_AUTO_ATTACK, and objects (props, effects...) and the invisible
+    model (INVISIBLE_MODEL_ASSETS) 0: they never attack.
 
     A spell whose damage effects carry no value (no parameters and no base:
     the client's EffectValue gives 0) is no attack. Some families have only
@@ -1707,6 +1728,10 @@ def transform_creature_auto_attacks(records: list) -> list:
     for record in records:
         parts = record.get('assetPath', '').replace('/', '\\').split('\\')
         folder = parts[1].lower() if len(parts) > 2 else ''
+        if '\\'.join(parts).lower() in INVISIBLE_MODEL_ASSETS:
+            # The invisible model: a spell's or a facility's unit, never a swordsman.
+            out.append({'ID': record['ID'], 'family': 'invisible', 'spell4Id': 0, 'matched': False})
+            continue
         if folder not in COMBATANT_ASSET_FOLDERS:
             # An object (prop, effect, structure...): never attacks.
             out.append({'ID': record['ID'], 'family': folder, 'spell4Id': 0, 'matched': False})

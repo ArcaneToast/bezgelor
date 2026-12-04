@@ -51,10 +51,13 @@ defmodule BezgelorWorld.Spell.CastMethod do
   @charge_release 7
   @multiphase 8
 
-  # Spell4 propertyFlags bit read by the client's Spell:IsMovingInterrupted
-  # (0x1405ee7b0: flags & 0x40). Electrocute and Particle Ejector have it;
-  # Runic Healing ("while stationary, healing increased") doesn't.
-  @moving_interrupted 0x40
+  # Spell4 propertyFlags 0x200: the client's Spell:IsMovingInterrupted, the tooltip's
+  # "Stationary" label. That function (0x1405ee7b0) tests bit 0x40 of a runtime word the
+  # client builds from the Spell4 row (0x1405688f6-0x140568cf3), and runtime 0x40 is the
+  # table's bit 9 (`shr 9; shl 6`, 0x1405689b2). The table's own 0x40 becomes runtime 0x20,
+  # which the cast queue reads (0x1403afc0c). Discharge, Electrocute, Flak Cannon and
+  # Quantum Cascade have 0x40 and not 0x200: Mobile, they pulse while the caster runs.
+  @moving_interrupted 0x200
 
   def normal, do: @normal
   def channeled, do: @channeled
@@ -76,17 +79,17 @@ defmodule BezgelorWorld.Spell.CastMethod do
 
   @doc """
   Do further presses of the spell while it is cast belong to the spell itself?
-  RapidTap (the next tap), ChargeRelease (the held key, resent with continuous
-  casting) and PressHold. A press of any other spell while it is still cast is
+  RapidTap (the next tap), ChargeRelease (a second press of its key, or the
+  zone's repeat of the held key) and PressHold. A press of any other spell while it is still cast is
   refused (`BezgelorWorld.Spell.Caster`, SpellAlreadyCasting).
   """
   @spec repress_belongs_to_cast?(map()) :: boolean()
   def repress_belongs_to_cast?(spell4), do: of(spell4) in [@rapid_tap, @charge_release, @press_hold]
 
-  @doc "Is the cast interrupted when the caster moves (propertyFlags 0x40)?"
+  @doc "Is the cast interrupted when the caster moves (propertyFlags 0x200, the \"Stationary\" label)?"
   @spec moving_interrupted?(map()) :: boolean()
   def moving_interrupted?(%{id: id}) do
-    flags = Map.get(Store.get_spell4_casting(id), :propertyFlags, 0)
+    flags = Map.get(Store.get_spell4_casting(id), :propertyFlags, 0) || 0
     Bitwise.band(flags, @moving_interrupted) != 0
   end
 
@@ -194,5 +197,34 @@ defmodule BezgelorWorld.Spell.CastMethod do
       @all_phases -> true
       flags -> Bitwise.band(flags, Bitwise.bsl(1, phase)) != 0
     end
+  end
+
+  # SpellPhase.phaseFlags bit that marks a phase which pays the spell's innate costs.
+  @phase_pays_costs 0x80
+
+  @doc """
+  The phases of multiphase `spell4` that pay its innate costs (SpellPhase orderIndex), or
+  `:first` when none is marked, for the first phase that runs an effect.
+
+  Read from the tables (inferred: the bit is not traced in the client). Of the 91 live
+  multiphase spells with an innate cost, 73 mark phases with phaseFlags 0x80 and 18 mark
+  none, and the marks agree with what the abilities cost:
+
+    * Runic Healing (Spellslinger, 16 Focus) marks all four phases: 16 per heal, 64 in all;
+    * Wild Barrage when surged (Spellslinger, 25 Spell Power, eleven phases) marks only
+      the first: one 25 for the whole barrage (production report 642: the surged barrage
+      drained the whole bar and stopped);
+    * Bolt Caster (Engineer, 25 Volatility, three bolts) marks none: one 25 a cast
+      (report 771: 25 per bolt);
+    * Impale and Neutralize (Stalker) mark their second phase only.
+  """
+  @spec cost_phases(map()) :: [non_neg_integer()] | :first
+  def cost_phases(spell4) do
+    marked =
+      for row <- Store.get_spell_phases(spell4.id),
+          Bitwise.band(Map.get(row, :phaseFlags, 0) || 0, @phase_pays_costs) != 0,
+          do: Map.get(row, :orderIndex, 0) || 0
+
+    if marked == [], do: :first, else: marked
   end
 end

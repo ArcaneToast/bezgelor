@@ -249,6 +249,8 @@ defmodule BezgelorData.Store do
     :spell4_aoe_targets,
     # The constraints (Spell4AoeTargetConstraints: angle, targetCount, minRange, maxRange), by id
     :spell4_aoe_target_constraints,
+    # Positional cones (PositionalRequirement: angleCenter, angleRange, flags), by id
+    :positional_requirements,
     # A crowd-control state's numbers (CCStateAdditionalData: the Tether's length), by id
     :cc_state_additional_data,
     # Client-side interaction windows (ClientSideInteraction: type, time limit), by Spell4Base clientSideInteractionId
@@ -1653,6 +1655,18 @@ defmodule BezgelorData.Store do
   def spell4_positional_unit(_spell4), do: nil
 
   @doc """
+  A PositionalRequirement row (the cone of prerequisite type 108): `angleCenter` and
+  `angleRange` in degrees, `flags`. `nil` for an unknown id or when the table wasn't extracted.
+  """
+  @spec positional_requirement(non_neg_integer()) :: map() | nil
+  def positional_requirement(id) do
+    case get(:positional_requirements, id) do
+      {:ok, row} -> row
+      _ -> nil
+    end
+  end
+
+  @doc """
   A Spell4's AoE target constraints (Spell4 `spell4AoeTargetConstraintsId`, a
   Spell4AoeTargetConstraints row): `angle` (degrees), `targetCount`, `minRange`, `maxRange`
   and `targetSelection`. `nil` when the spell names none or a table is missing.
@@ -2419,6 +2433,32 @@ defmodule BezgelorData.Store do
     |> Enum.uniq_by(fn %{slot: slot} -> slot end)
   end
 
+  @doc """
+  The customization values a race and sex can wear, by label: every value that an
+  enabled CharacterCustomization row of the race and sex (or of race 0, the rows
+  every race shares) names for the label, sorted. These are the rows
+  `get_item_visuals/3` reads, so a value outside this list gives no visual.
+
+  Returns `%{label_id => [value]}`; a label with no rows for the race and sex is
+  absent.
+  """
+  @spec customization_values(non_neg_integer(), non_neg_integer()) :: %{
+          non_neg_integer() => [non_neg_integer()]
+        }
+  def customization_values(race, sex) do
+    (get_customizations_for_race_sex(race, sex) ++ get_customizations_for_race_sex(0, sex))
+    |> Enum.filter(&(&1.flags == 2))
+    |> Enum.flat_map(fn entry ->
+      [
+        {entry.characterCustomizationLabelId00, entry.value00},
+        {entry.characterCustomizationLabelId01, entry.value01}
+      ]
+    end)
+    |> Enum.reject(fn {label, _value} -> label == 0 end)
+    |> Enum.group_by(fn {label, _} -> label end, fn {_, value} -> value end)
+    |> Map.new(fn {label, values} -> {label, values |> Enum.uniq() |> Enum.sort()} end)
+  end
+
   # Check if an entry matches the given customizations
   defp matches_customization?(entry, custom_map) do
     label0 = entry.characterCustomizationLabelId00
@@ -2692,7 +2732,9 @@ defmodule BezgelorData.Store do
     start_time = System.monotonic_time(:millisecond)
     Logger.info("Loading game data...")
 
-    unless DataDir.available?(), do: DataDir.report_missing()
+    if DataDir.available?(),
+      do: DataDir.report_missing_required(),
+      else: DataDir.report_missing()
 
     # The compiled tables must be current (BezgelorData.Compiler): built into the release, or
     # compiled here when the directory is writable. Raises, and the start fails, otherwise.
@@ -3202,6 +3244,13 @@ defmodule BezgelorData.Store do
           :spell4_aoe_target_constraints,
           "Spell4AoeTargetConstraints.json",
           "spell4aoetargetconstraints"
+        )
+      end,
+      fn ->
+        load_client_table(
+          :positional_requirements,
+          "PositionalRequirement.json",
+          "positionalrequirement"
         )
       end,
       fn ->

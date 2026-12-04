@@ -11,6 +11,7 @@ for everyone").
 |---|---|---|
 | `!remember <text>` | Records how something worked in the original game, with where the player stood | `BezgelorWorld.Memory.*` |
 | `!stuck` | After 10 s standing still, moves the player to a safe place | `BezgelorWorld.Stuck`, `Zone.CommandHooks` |
+| `/c leave` | Out of the dungeon, adventure or expedition the player is in, at once, to where they entered | `BezgelorWorld.Instances.Leave` |
 | `!why [number \| words]` | Says in plain words why a quest, creature, object, ability or item does not work | `BezgelorWorld.Why.*` |
 | `!why quest [id] [step] [details]` | A quest step by step: what each step counts, what it waits for, where its units are, its known issues | `BezgelorWorld.Why.Objective` |
 | `!known [id]` | The known issues of the player's quests (beads staff marked `known-issue`) | `BezgelorWorld.BugReport.KnownIssues` |
@@ -99,6 +100,11 @@ if one agrees, the guess becomes `reference` with the source in `basis` and the 
   (`BezgelorCore.Zone.starts/0`), else the world's first WorldLocation2, else the faction's
   starting zone. **In an instance** the instance's start comes first: a bind point would take
   the player out of the dungeon and away from the group (a deviation from the order asked for).
+  **At the start** (within 15 units, `Stuck.instance_exit_radius/0`), or in an instance with no
+  start, the player leaves the instance for their return location instead (2026-12-02: players
+  were locked inside the Fragment Zero expedition, whose start was the trap). The zone cannot read
+  the return location, so it sends the connection `{:run, ..}` with `Instances.exit_instance/2`.
+  Battlegrounds, warplots and tutorials keep the old chain.
 * The move is the ordinary teleport: the zone sends `{:teleport_to, location}` to the player's
   connection (`source: :stuck`), which runs `BezgelorProtocol.Teleport` (ServerChangeWorld and the
   whole map-entry sequence). The e2e test runs it with every packet checked by the client oracle.
@@ -116,7 +122,7 @@ Nobody remembers a two-word command, so it works out what is being asked:
 
 | Typed | Answer |
 |---|---|
-| `!why`, a target selected | what is known about the target: a quest giver's quests that cannot be taken (and why), quests of the log it receives that cannot be handed in, a creature that cannot be attacked (friendly to the player's faction, evading), a unit that cannot be used (the Prerequisite.tbl entries the client checks before activating it), a dead creature with no loot for the player (tagged by someone else), a target the player's quest state hides ("is hidden from you until ...") |
+| `!why`, a target selected | what is known about the target: a quest giver's quests that cannot be taken (and why), quests of the log it receives that cannot be handed in, a creature that cannot be attacked (friendly to the player's faction, evading), a unit that cannot be used (the Prerequisite.tbl entries the client checks before activating it, and the AnimState entry without which the client offers nothing on it), a dead creature with no loot for the player (tagged by someone else), a target the player's quest state hides ("is hidden from you until ...") |
 | `!why`, nothing selected | the quests offered by creatures within 120 units that cannot be taken yet, and the quests of the log whose receiver is near but that cannot be handed in, each with the first reason, numbered; then the quest units nearby that the player's quest state hides, each with what it waits for ("Artemis Zin is hidden from you until you finish ... in 'The Elder Cube'") |
 | `!why 2` | detail for the second thing the last answer listed |
 | `!why Reporting for Duty` | a quest by name first (the log first, then the nearby givers): why it cannot be taken or handed in |
@@ -131,6 +137,11 @@ It invents no rule:
   (`QuestLog.meets_prerequisites?/3`) is asked: if it refuses and nothing explains it, the answer
   is "a condition we don't fully understand yet". A test runs every quest of the data for three
   characters and asserts that whenever the server refuses there is a reason.
+* **A quest ability's units**: with a target selected, the first line says when the quest ability of
+  an open step works on it (`Quest.ZoneAbilities`, the button the tracker shows while the step is
+  open) and how near to stand, before any line about attacking or clicking it: an Exile on
+  "Rowsdower at Stake" (7000) can neither attack nor click a Rowsdower, and rounds it up with
+  Rowsdower Roundup (36312, 15 m).
 * **Prerequisite entries** are evaluated by the same evaluator (`Spell.Prerequisite.trace/2`) and
   each failing condition becomes a sentence ("needs level 6", "finish 'Reporting for Duty' first",
   "Dominion only"). A condition the evaluator has no rule for (`:unhandled`) is never guessed: the
@@ -151,6 +162,11 @@ It invents no rule:
 * **Units** with activation prerequisites: the server does not enforce
   `prerequisiteIdActivateSpell00..03` (the client does), but the evaluator is the same, so the
   player is told what the client is waiting for.
+* **Units the client offers nothing on**: a unit whose Creature2 `prerequisiteIdAnimState` fails for
+  the player gets no activation at all from the client (no use, no talk, no door click; it can
+  still be targeted). `!why` says so with the entry's reason, for example "Dominion only" on the
+  Rowsdowers of "Rowsdower at Stake" (7000) for an Exile. Only a failure the server's evaluator
+  decides is reported.
 
 When nothing is wrong that the server can see, it says so and suggests `!bug`: an answer that is
 "fine" while the player sees a problem is exactly the bug we want reported. The last answer's list

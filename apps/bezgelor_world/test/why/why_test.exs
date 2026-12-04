@@ -298,6 +298,30 @@ defmodule BezgelorWorld.WhyTest do
       assert Enum.join(lines, "\n") =~ "are at peace with you"
     end
 
+    test "a unit the player's quest ability is for says so first, before its peace (Rowsdower at Stake 7000)" do
+      # Retest r12 N6: an Exile at 0/3 on QuestObjective 12751 targeted a Rowsdower and read only
+      # "at peace with you, so you cannot attack it". Rowsdower Roundup (36312, 15 m) is the step's
+      # tool: it works on 32882 (faction 367) and on 33385 and 33411 (faction 368).
+      open = QuestLog.new([%{id: 7000, state: 1, flags: 2, objectives: [0, 0, 0], reset: nil}])
+
+      for {creature_id, faction} <- [{32_882, 367}, {33_385, 368}, {33_411, 368}] do
+        target = creature(%{creature_id: creature_id, name: "Rowsdower", faction: faction, level: 9})
+        {lines, _, _} = Why.run("", snap(%{level: 9, log: open, target: target}))
+        text = Enum.join(lines, "\n")
+        # The first line after the heading, ahead of whatever it says about attacking or clicking it.
+        assert [_heading, first | _] = lines, "#{creature_id}: #{text}"
+        assert first =~ "Your quest ability for"
+        assert first =~ "within 15 m, press the button beside that step on the quest tracker"
+        refute first =~ "<text"
+      end
+
+      # Rounded up (3/3): the button is gone, and so is the line.
+      done = QuestLog.new([%{id: 7000, state: 1, flags: 2, objectives: [3, 0, 0], reset: nil}])
+      target = creature(%{creature_id: 32_882, name: "Rowsdower", faction: 367, level: 9})
+      {lines, _, _} = Why.run("", snap(%{level: 9, log: done, target: target}))
+      refute Enum.join(lines, "\n") =~ "Your quest ability for"
+    end
+
     test "a Friendly To All creature no content asks to kill is at peace (report 26)" do
       # 11172 Crash Survivor, Northern Wilds.
       {lines, _, meta} = Why.run("", snap(%{target: creature(%{creature_id: 11_172, faction: 219})}))
@@ -325,6 +349,32 @@ defmodule BezgelorWorld.WhyTest do
       assert Enum.join(lines, " ") =~ "nothing is wrong that I can see"
       assert Enum.join(lines, " ") =~ "/c bug"
       assert meta.answer == :nothing_wrong
+    end
+
+    test "a unit whose AnimState prerequisite fails for the player offers nothing: the Rowsdowers of 7000 to an Exile" do
+      # Creature2 33385 (Q7000 Rowsdower, Celestion): prerequisiteIdAnimState 18 = BaseFaction (250) Equal 166.
+      {:ok, rowsdower} = BezgelorData.Store.get_creature_full(33_385)
+      assert rowsdower.prerequisiteIdAnimState == 18
+      target = creature(%{creature_id: 33_385, name: "Rowsdower", faction: 368})
+
+      {lines, _, meta} = Why.run("", snap(%{target: target}))
+      text = Enum.join(lines, "\n")
+      assert text =~ "The game offers you no use of it (no click and no talk)"
+      assert text =~ "only targeting: Dominion only."
+      assert meta.answer == :blocked
+
+      {dominion_lines, _, _} = Why.run("", snap(%{target: target, character: %{faction_id: 166}}))
+      refute Enum.join(dominion_lines, "\n") =~ "offers you no use of it"
+    end
+
+    test "a unit whose AnimState prerequisite holds says nothing about it: the Exile War Room lever to an Exile" do
+      # Creature2 62142 (Thayd lever to the Exile War Room): prerequisiteIdAnimState 19 = BaseFaction Equal 167,
+      # used by an Exile on the test server (2026-12-03).
+      {:ok, lever} = BezgelorData.Store.get_creature_full(62_142)
+      assert lever.prerequisiteIdAnimState == 19
+      target = creature(%{creature_id: 62_142, name: "Lever", faction: 219})
+      {lines, _, _} = Why.run("", snap(%{target: target}))
+      refute Enum.join(lines, "\n") =~ "offers you no use of it"
     end
 
     test "another player is not explained" do

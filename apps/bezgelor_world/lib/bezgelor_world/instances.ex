@@ -216,8 +216,13 @@ defmodule BezgelorWorld.Instances do
           end
 
         case start do
-          %{position: position, yaw: yaw} -> %{location | position: position} |> Map.put(:rotation, {yaw, 0.0, 0.0})
-          nil -> %{location | position: fallback_entrance(instance.world_id)}
+          %{position: position, yaw: yaw} = start ->
+            %{location | position: position}
+            |> Map.put(:rotation, {yaw, 0.0, 0.0})
+            |> put_start_zone(start)
+
+          nil ->
+            %{location | position: fallback_entrance(instance.world_id)}
         end
       else
         location
@@ -225,6 +230,22 @@ defmodule BezgelorWorld.Instances do
 
     Map.merge(location, %{instance_id: instance.instance_id, instance: Rules.settings(instance)})
   end
+
+  # The zone of the start's WorldLocation2 (worldZoneId): the zone the player arrives in, which the
+  # instances' worlds have no zone map to work out (Fragment Zero's start 48725 is in zone 4619, inside
+  # the expedition's 4618). Kept when the location names a zone of its own.
+  defp put_start_zone(location, %{world_location_id: wl_id})
+       when is_integer(wl_id) and wl_id > 0 do
+    with zone when zone in [nil, 0] <- location[:zone_id],
+         {:ok, %{worldZoneId: zone_id}} when is_integer(zone_id) and zone_id > 0 <-
+           BezgelorData.get_world_location(wl_id) do
+      Map.put(location, :zone_id, zone_id)
+    else
+      _ -> location
+    end
+  end
+
+  defp put_start_zone(location, _start), do: location
 
   # No start in the instance data: the world's first WorldLocation2 (guess).
   defp fallback_entrance(world_id) do
@@ -426,7 +447,7 @@ defmodule BezgelorWorld.Instances do
 
     with {:ok, unit} <- BezgelorWorld.Interaction.unit(session, unit_id),
          true <- BezgelorWorld.Interaction.in_range?(session, unit.position) || {:error, :too_far},
-         {:ok, portal} <- portal(unit.creature_id) do
+         {:ok, portal} <- portal_or_exit_unit(unit.creature_id) do
       use_portal(state, unit_id, portal)
     else
       {:error, reason} ->
@@ -482,6 +503,26 @@ defmodule BezgelorWorld.Instances do
       true ->
         {:error, :unknown_destination}
     end
+  end
+
+  # A portal row that names no world (the capital ships' transport terminals), with an exit unit of
+  # objective_teleports.json for anyone: the exit unit's landing, not "instance not found".
+  defp portal_or_exit_unit(creature_id) do
+    case portal(creature_id) do
+      {:error, :unknown_destination} = refused ->
+        case BezgelorWorld.ObjectiveTeleports.exit_unit(creature_id, nil) do
+          %{quest: nil, to: to} -> {:ok, %{creature_id: creature_id, direction: :exit_unit, to: to}}
+          _ -> refused
+        end
+
+      result ->
+        result
+    end
+  end
+
+  defp use_portal(state, _unit_id, %{direction: :exit_unit, to: to}) do
+    send(self(), {:teleport_to, Map.put(to, :source, :objective)})
+    {[], state}
   end
 
   defp use_portal(state, _unit_id, %{direction: :exit}) do

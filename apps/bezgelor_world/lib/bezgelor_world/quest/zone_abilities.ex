@@ -13,6 +13,12 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   refused before the cast bar runs, and a cast that goes off uses that unit, or hands it to the
   spell's script (`BezgelorWorld.Scripts.CallOfTheGuardian`: the guardian smashes it, and the use
   counts when the smash lands). Designed, docs/design/designed-values.md, "Quest abilities".
+
+  A spell whose cast group is the objective's own TargetGroup is linked too: "Round up some
+  Rowsdowers" (Rowsdower at Stake 7000, QuestObjective 12751) with Spell4 36312 "Rowsdower
+  Roundup", the only way an Exile can do that step (the one Rowsdower the client lets be used is
+  Dominion-only). Its own Activate effect uses the Rowsdower it is cast at, so that unit is the
+  cast's (`Zone.Instance.spell_cast_hooks/4`).
   """
 
   require Logger
@@ -53,15 +59,25 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   @spec objectives_of(non_neg_integer()) :: [non_neg_integer()]
   def objectives_of(spell4_id), do: for({o, ^spell4_id} <- all(), do: o)
 
+  @doc """
+  Does a cast of Spell4 `spell4_id` use its unit up (the zone then takes the unit out of the
+  player's view once nothing else wants it)? True unless the file says `spends_unit: false`: a ball
+  kicked at a unit ("Kick Ball at Stormseeker Totem", Hearts To Grow 6594, Spell4 34698) only aims
+  at it, and the Elder Brood-Mother it is kicked at last is the one the quest is handed in to.
+  """
+  @spec spends_unit?(non_neg_integer()) :: boolean()
+  def spends_unit?(spell4_id), do: not MapSet.member?(data().aimed, spell4_id)
+
   @doc false
   def parse(%{"abilities" => abilities}) do
     %{
       links: Map.new(abilities, fn a -> {a["objective_id"], a["spell4_id"]} end),
-      radii: for(%{"radius" => r} = a when is_number(r) <- abilities, into: %{}, do: {a["spell4_id"], r / 1})
+      radii: for(%{"radius" => r} = a when is_number(r) <- abilities, into: %{}, do: {a["spell4_id"], r / 1}),
+      aimed: for(%{"spends_unit" => false} = a <- abilities, into: MapSet.new(), do: a["spell4_id"])
     }
   end
 
-  def parse(_), do: %{links: %{}, radii: %{}}
+  def parse(_), do: %{links: %{}, radii: %{}, aimed: MapSet.new()}
 
   defp load do
     path = Path.join(:code.priv_dir(:bezgelor_data), "data/" <> @file_name)

@@ -21,9 +21,11 @@ defmodule BezgelorProtocol.WorldZone do
   the map cannot show at all (a chamber below the terrain, whose cells the map gives
   to the zone above it) is taken when a marker of that zone stands within 10 m of
   the player. Any other report that disagrees with the map is logged and ignored.
-  While the player is in a reported subzone, moving within its parent zone keeps it;
-  a reported parent
-  gives way to the map's zone at the next lookup.
+  While the player is in a reported subzone, moving within its parent zone keeps it,
+  whatever interior the markers would guess there (the client reports every change of
+  its zone; the guess is for when no report came: world entry, a teleport); a reported
+  parent gives way to the map's zone at the next lookup. A report the client made while
+  a world was loading is checked the same way at the world entry (`arrived/2`).
 
   Without a zone file for the world (`ZoneMap.available?/1`) or with
   `config :bezgelor_protocol, :trust_checks, zone: [source: :client]`, the
@@ -95,13 +97,27 @@ defmodule BezgelorProtocol.WorldZone do
       end
 
     cond do
+      # An interior the client reported, while the map still puts the player under it (or beside it, with
+      # its markers near): the client reports every change of its zone, so it is still there. The markers
+      # are only the server's guess for when no report came (world entry, a teleport), and the nearest
+      # marker can be a neighbouring interior's: Darkloam Hole's upper cave (1606) has a marker of its
+      # deeper chamber (2399) 8 m from its own, among the graves of "Grave Robbery" (6662), and the guess
+      # moved a player the client had in 1606 into 2399, so "Enter Darkloam Hole" never counted.
+      session[:zone_reported] == true and is_integer(current) and current > 0 and
+          (zone_id in ancestors(current) or marker_here?(session[:world_id], current, position)) ->
+        state
+
       interior != nil and current == interior ->
         state
 
       # The client has already reported a zone inside the interior (the Arboretum's 2571 is inside 1477), or
-      # the interior the server found lies inside the one it reported.
+      # the interior the server found lies inside an interior it is already in. A zone the map gave (the
+      # interior's parent above it: Camp Viridian, 1710, over its Augmentation Chamber, 376) is not kept:
+      # the player has gone down into the interior ("Making Contact" 6969, whose "Enter the Augmentation
+      # Chamber" waited for the client's report).
       interior != nil and is_integer(current) and current > 0 and
-          (interior in ancestors(current) or current in ancestors(interior)) ->
+          (interior in ancestors(current) or
+             (session[:zone_interior] == true and current in ancestors(interior))) ->
         state
 
       interior != nil ->
@@ -170,7 +186,7 @@ defmodule BezgelorProtocol.WorldZone do
             "#{server_zone} (an interior the map doesn't show): taken"
         )
 
-        if session[:zone_id] != new, do: change(state, new, :client_subzone), else: state
+        take(state, new, :client_subzone)
 
       server_zone != nil and new in ancestors(server_zone) ->
         Logger.debug(
@@ -187,7 +203,7 @@ defmodule BezgelorProtocol.WorldZone do
             "the server's #{inspect(server_zone)}, but one of its markers stands here: taken"
         )
 
-        if session[:zone_id] != new, do: change(state, new, :client_marker), else: state
+        take(state, new, :client_marker)
 
       true ->
         Logger.warning(
@@ -216,7 +232,75 @@ defmodule BezgelorProtocol.WorldZone do
 
     changed? = new != session[:zone_id]
     state = put_in(state.session_data[:zone_id], new)
-    if changed? and new != 0, do: entered(state, new), else: state
+
+    cond do
+      # While a world loads the session has no world yet, so nothing can be entered; the report is
+      # kept for the world entry (`arrived/2`), as the client does not repeat it.
+      session[:world_id] == nil and new != 0 ->
+        put_in(state.session_data[:zone_reported_while_loading], new)
+
+      changed? and new != 0 ->
+        entered(state, new)
+
+      true ->
+        state
+    end
+  end
+
+  @doc """
+  World entry in a world the server has no zone map for (`server?/1` false: the instances): the
+  player enters the zone it arrives in, `zone_id` (the teleport's destination zone, such as an
+  instance start's WorldLocation2 zone), or else the zone the client reported while the world was
+  loading. `moved/2` does this from the map elsewhere.
+
+  The client reports its zone when it changes, and after a world change that report came before the
+  world entry, when the session had no world, and was dropped: a player who stayed in the arrival zone
+  never entered it, and "Use the ship to reach Fragment Zero" (Lost in the Ring 9873, EnterZone 4618,
+  the arrival 4619 is inside it) or the transport to the Steady Traveler (6426, EnterZone 1582) did not
+  count.
+  """
+  @spec arrived(map(), non_neg_integer() | nil) :: map()
+  def arrived(state, zone_id) do
+    session = state.session_data
+    reported = session[:zone_reported_while_loading]
+    state = update_in(state.session_data, &Map.delete(&1, :zone_reported_while_loading))
+
+    zone_id =
+      cond do
+        is_integer(zone_id) and zone_id > 0 -> zone_id
+        is_integer(reported) and reported > 0 -> reported
+        true -> 0
+      end
+
+    cond do
+      zone_id > 0 and is_integer(session[:world_id]) and not server?(session) ->
+        Logger.info("[ZoneChange] #{who(session)} arrived in zone #{zone_id} (world entry)")
+
+        state
+        |> put_in([Access.key(:session_data), :zone_id], zone_id)
+        |> entered(zone_id)
+
+      # Where the server works the zone out: the report made while loading is the client's word on where
+      # it arrived, checked against the map as any report is (`moved/2` has put the player in the map's
+      # zone, or the markers' guess of an interior, which the report may correct: the deeper chamber of
+      # Darkloam Hole, 2399, for its upper cave, 1606).
+      is_integer(reported) and reported > 0 and server?(session) ->
+        compare(state, reported)
+
+      true ->
+        state
+    end
+  end
+
+  # A client report of an interior that is taken: entered when it is a change; when the server already
+  # had the player there (from the markers) the zone is now the client's word all the same, which a
+  # later marker guess does not overrule (`follow/3`).
+  defp take(state, zone_id, source) do
+    if state.session_data[:zone_id] != zone_id do
+      change(state, zone_id, source)
+    else
+      update_in(state.session_data, &Map.merge(&1, %{zone_interior: true, zone_reported: true}))
+    end
   end
 
   defp change(state, zone_id, source) do
@@ -233,6 +317,10 @@ defmodule BezgelorProtocol.WorldZone do
     |> put_in(
       [Access.key(:session_data), :zone_interior],
       source in [:client_subzone, :client_marker, :server_marker]
+    )
+    |> put_in(
+      [Access.key(:session_data), :zone_reported],
+      source in [:client_subzone, :client_marker]
     )
     |> entered(zone_id)
   end

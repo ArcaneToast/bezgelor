@@ -119,6 +119,10 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   @spec stealthed?(map()) :: boolean()
   def stealthed?(info), do: Auras.stealthed?(auras(info))
 
+  @doc "Does an AggroImmune aura keep creatures from starting a fight with the player?"
+  @spec aggro_immune?(map()) :: boolean()
+  def aggro_immune?(info), do: Auras.aggro_immune?(auras(info))
+
   @doc """
   Fire the player's procs for `trigger` (`Spell.Procs`): `{info, outbound,
   changes, casts}`.
