@@ -101,9 +101,13 @@ defmodule BezgelorProtocol.CreatureView do
 
     {:ok, writer} = ServerEntityCreate.write(create, PacketWriter.new())
     create_packet = {:server_entity_create, PacketWriter.to_binary(writer)}
-    flags = unit_flags_packet(create.guid, Map.get(creature_state.entity, :creature_id))
-
     ai = creature_state.ai
+
+    # Not for a corpse: bit 0x100 of the second word is the client's corpse state.
+    flags =
+      if ai.state == :dead,
+        do: [],
+        else: unit_flags_packet(create.guid, Map.get(creature_state.entity, :creature_id))
 
     movement =
       cond do

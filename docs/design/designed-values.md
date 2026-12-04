@@ -1548,6 +1548,11 @@ Within each area the most gameplay-relevant entries come first.
   packet captures; the captures and the script are not published, so we have not checked them. One delay per
   creature, applied every time (retail used ranges). Where: `zone/respawn.ex` `for_creature/4`. Status: reference
   (on the contributor's account).
+- **Creature unit flags** (ServerUnitFlags 0x0889): a living creature listed in `creature_unit_flags.json` is sent
+  its two flag words right after its create: the client's `Creature2` columns with the listed bits added or removed.
+  Corpses get none. Basis: bits reported by a contributor from retail captures, not published or checked; their
+  visible effect is not established. Where: `BezgelorData.UnitFlags`, `CreatureView.packets_for/1`. Status:
+  reference (on the contributor's account), not tried in a client.
 - **Corpse despawn:** min(30 s, respawn / 2), so a corpse never visibly stands
   up. Where: `zone/creatures.ex` `@corpse_ms`, `corpse_ms/1`. Status: designed.
 - **A dead flyer falls to the terrain straight below it** (#405; retail: dying
