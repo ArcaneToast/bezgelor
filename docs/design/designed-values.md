@@ -6914,8 +6914,15 @@ schematics (their cost in credits is not charged).
 - **A slot index in Clear and Reroll is read as 0-based (1-based when that
   names no valid slot).** The Lua passes 1-based numbers; the native
   conversion is not known. Status: open; client check.
-- **Set bonuses of set runes are not modelled** (ItemSetBonus); installed runes
-  give their own properties while the item is equipped. Status: open.
+- **Rune set bonuses** (a community contribution). A set's power is the sum of
+  the power of its runes installed in worn, unbroken gear; each bonus whose
+  required power that reaches adds its offset to the property (from the
+  property's default) or multiplies the property by its scalar, scalars
+  multiplying each other. A bonus that grants a spell puts it on as a lasting
+  passive; many such spells use triggers the server does not handle yet, and
+  set debuffs may land on the wearer. Where: `item_properties.ex`
+  `set_bonuses/1`, `equipment_refresh.ex` `sync_set_spells/3`. Status: designed
+  (how bonuses combine; the tables are the client's).
 
 ### Work orders: tradeskill quests (#115)
 
