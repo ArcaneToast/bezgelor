@@ -53,6 +53,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Challenges such as Arachnicide and Egg Smasher on Crimson Isle and Pilfering Pearls in Levian Bay now start by themselves when you walk into their area, unless they are on cooldown. (Reported by players)
 - Firestorm Fighter and other challenges that ask you to defeat a faction's forces now count your kills. (Reported by players)
 - Provisionary mount licences keep working for their full time after you log out or change zones. (Reported by players)
+- Getting off your mount no longer leaves your character invisible on your own screen until you move.
 - Learning Your Trades, the tradeskill introduction in Deradune, Ellevar, Celestion and Algoroc, is offered again to characters of level 10 and above who have not yet learned a tradeskill. (Reported by players)
 - Store purchases now tell you in chat that the item is waiting in your Account Inventory and how to claim it, which is what completes Learning to Shop. (Reported by players)
 - Flush the Ambush: a Suspicious Bush counts once for the Decloaking Grenade and disappears after it is searched. (Reported by players)
