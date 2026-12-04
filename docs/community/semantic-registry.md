@@ -11,8 +11,8 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 35 | 12 | 178 | 48 | 36487 of 49184 (74%) | 0 |
-| Spell effects | 151 | 15 | 36 | 18 | 82 | 118783 of 131010 (91%) | 2 |
+| Prerequisites | 273 | 35 | 18 | 174 | 46 | 36505 of 49184 (74%) | 0 |
+| Spell effects | 151 | 15 | 36 | 18 | 82 | 118975 of 131010 (91%) | 3 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
 
@@ -130,13 +130,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 35 | 12 | 178 | 48 | 273 |
+| prerequisiteTypeId values | 35 | 18 | 174 | 46 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **36487 of 49184** (74%);
-* conditions of established or probable values: **35727 of 35947** (99%);
+* all conditions: **36505 of 49184** (74%);
+* conditions of established or probable values: **35745 of 35965** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -294,10 +294,10 @@ Handled means our code has a generic route that could complete the condition; wh
 | 178 | Item7 | hypothesis | 2 | 0% |  |
 | 179 | Unknown179 | probable | 41 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 180 | Unknown180 | hypothesis | 143 | 0% |  |
-| 182 | HouseOwnership | hypothesis | 2 | 0% |  |
+| 182 | ResidenceOwner | probable | 2 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 183 | Guild | hypothesis | 1 | 0% |  |
 | 185 | GuildPerk | hypothesis | 7 | 0% |  |
-| 186 | Unknown186 | hypothesis | 1 | 0% |  |
+| 186 | ResidenceNeighbour | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 187 | WarplotPlugUpgrade | hypothesis | 3 | 0% |  |
 | 188 | WarplotPermission | hypothesis | 12 | 0% |  |
 | 189 | Unknown189 | unknown | 9 | 0% |  |
@@ -312,7 +312,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 200 | PublicEventObjective200 | hypothesis | 11 | 0% |  |
 | 201 | AchievementObject | hypothesis | 93 | 0% |  |
 | 203 | Unknown203 | unknown | 7 | 0% |  |
-| 204 | Dueling | hypothesis | 4 | 0% |  |
+| 204 | Dueling | probable | 4 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 214 | SpellBaseId | established | 642 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Account.Items` |
 | 215 | Shield215 | hypothesis | 34 | 0% |  |
 | 216 | Shield216 | hypothesis | 6 | 0% |  |
@@ -337,7 +337,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 237 | BonusPower | hypothesis | 2 | 0% |  |
 | 239 | ActionBar | hypothesis | 12 | 0% |  |
 | 240 | Unknown240 | unknown | 31 | 0% |  |
-| 241 | Unknown241 | unknown | 6 | 0% |  |
+| 241 | HasResidence | probable | 6 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 243 | Faction243 | hypothesis | 2 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 244 | Unknown244 | unknown | 1 | 0% |  |
 | 245 | Unknown245 | unknown | 249 | 0% |  |
@@ -350,8 +350,8 @@ Handled means our code has a generic route that could complete the condition; wh
 | 254 | Battlegrounds254 | hypothesis | 21 | 0% |  |
 | 255 | Warplots255 | hypothesis | 21 | 0% |  |
 | 259 | Unknown259 | unknown | 4 | 0% |  |
-| 260 | Unknown260 | hypothesis | 1 | 0% |  |
-| 266 | Unknown266 | unknown | 4 | 0% |  |
+| 260 | ResidencePlugUse | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 266 | IsPet | probable | 4 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 267 | Unknown267 | unknown | 2 | 0% |  |
 | 268 | Unknown268 | unknown | 3 | 0% |  |
 | 269 | Unknown269 | unknown | 1 | 0% |  |
@@ -416,17 +416,17 @@ Recorded: 6000 cases over 1500 of the 7971 eligible rows (client 1.7.8.16042, se
 * **189 Unknown189** (9 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **203 Unknown203** (7 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **290 Unknown290** (7 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
-* **241 Unknown241** (6 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
 * **55 Unknown55** (4 conditions): Read the inline case in FUN_1404a2100 for what it compares.
 * **63 Unknown63** (4 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
 * **101 Unknown101** (4 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **259 Unknown259** (4 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
-* **266 Unknown266** (4 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
 * **96 Unknown96** (3 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **192 Unknown192** (3 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **268 Unknown268** (3 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
 * **289 Unknown289** (3 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
-* and 19 more with 26 conditions between them: 42 IsGroupLeader, 48 Unknown48, 82 Unknown82, 97 Unknown97, 99 Unknown99, 100 Unknown100, 244 Unknown244, 248 Unknown248, 267 Unknown267, 269 Unknown269, 271 Unknown271, 277 Unknown277, 278 Unknown278, 285 Unknown285, 286 Unknown286, 291 Unknown291, 293 Unknown293, 294 Unknown294, 295 Unknown295.
+* **48 Unknown48** (2 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
+* **99 Unknown99** (2 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
+* and 17 more with 22 conditions between them: 42 IsGroupLeader, 82 Unknown82, 97 Unknown97, 100 Unknown100, 244 Unknown244, 248 Unknown248, 267 Unknown267, 269 Unknown269, 271 Unknown271, 277 Unknown277, 278 Unknown278, 285 Unknown285, 286 Unknown286, 291 Unknown291, 293 Unknown293, 294 Unknown294, 295 Unknown295.
 
 ## Spell effects
 
@@ -442,9 +442,9 @@ Registry: [`apps/bezgelor_data/priv/semantics/spell_effects.json`](../../apps/be
 
 Coverage (data rows our implementation handles generically, from the generalisation test):
 
-* all rows: **118783 of 131010** (91%);
-* rows of established or probable values: **108478 of 111932** (97%);
-* special cases: **2** registered; the lint finds 2 per-id code paths in the implementation (0 unlisted).
+* all rows: **118975 of 131010** (91%);
+* rows of established or probable values: **108495 of 111932** (97%);
+* special cases: **3** registered; the lint finds 3 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -495,11 +495,11 @@ Handled means our code has a generic route that could complete the row; whether 
 | 44 | GiveLootTableToPlayer | unknown | 29 | 0% |  |
 | 45 | NpcLootTableModify | unknown | 2 | 0% |  |
 | 46 | ThreatModification | hypothesis | 152 | 23% | `BezgelorWorld.Spell.AuraEffects` |
-| 47 | ThreatTransfer | probable | 32 | 0% |  |
+| 47 | ThreatTransfer | probable | 32 | 53% |  |
 | 48 | WarplotTeleport | unknown | 2 | 0% |  |
 | 49 | CraftItem | unknown | 1 | 0% |  |
 | 50 | RewardPropertyModifier | probable | 197 | 0% | `BezgelorWorld.Account.EntitlementEffects`, `BezgelorWorld.Housing.Buffs` |
-| 51 | SpellForceRemoveChanneled | unknown | 175 | 0% |  |
+| 51 | SpellForceRemoveChanneled | unknown | 175 | 100% |  |
 | 52 | ModifyInterruptArmor | probable | 38 | 87% | `BezgelorWorld.Spell.AuraEffects`, `BezgelorWorld.Spell.InterruptArmor` |
 | 53 | SpellDispel | hypothesis | 168 | 100% | `BezgelorWorld.Spell.AuraEffects` |
 | 55 | ModifySpell | unknown | 255 | 0% |  |
@@ -587,7 +587,7 @@ Handled means our code has a generic route that could complete the row; whether 
 
 Types in the client's SpellEffectType enum that no Spell4Effects row uses (17) are in the registry but not in this table.
 
-`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 118868 of the 131010 rows handled or visual; the dispatch handles 118783. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
+`EffectCoverage.outcome/1` (the classification telemetry and the portal use) calls 119060 of the 131010 rows handled or visual; the dispatch handles 118975. Where they differ the row's conditions stop it (self-targeted crowd control, damage to oneself, unmodelled ForcedMove kinds) or the classification is broader than the handler.
 
 ### Per-type data columns: established or probable
 
@@ -664,7 +664,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | 31 | Disguise | 2 of 544 | 0 | 192730, 224745 |
 | 37 | ReputationModify | 70 of 70 | 0 | 5376, 7484, 7654, 44081, 44805, 45016, 46528, 46530 |
 | 43 | GiveItemToPlayer | 38 of 38 | 0 | 7497, 7816, 36844, 37018, 37019, 45698, 66071, 66204 |
-| 47 | ThreatTransfer | 32 of 32 | 0 | 6520, 6521, 6522, 65067, 67420, 67425, 67853, 70782 |
+| 47 | ThreatTransfer | 15 of 32 | 0 | 67420, 67425, 67853, 70783, 85699, 86139, 89971, 91470 |
 | 50 | RewardPropertyModifier | 197 of 197 | 0 | 6131, 6132, 6133, 9719, 9724, 10900, 10934, 10951 |
 | 52 | ModifyInterruptArmor | 5 of 38 | 0 | 125840, 127966, 127967, 127968, 127969 |
 | 65 | Teleport | 1 of 389 | 0 | 15653 |
@@ -685,6 +685,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
+| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2577` | id list attribute `@fields_at_caster` | 35_526 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:36` | id list attribute `@links` | 22522, 42148, 25951, 78061 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:64` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
 

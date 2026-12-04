@@ -3560,7 +3560,17 @@
         "apps/bezgelor_world/test/spell/aura_effects_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+          "match": "@fields_at_caster",
+          "ids": [
+            35526
+          ],
+          "issue": "#238",
+          "reason": "Defense Grid's field is laid where its caster stands (its tooltip); other Aura spells with a positional unit are not shown to be placed fields"
+        }
+      ],
       "next_experiment": "Read the 7065 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
@@ -17764,6 +17774,16 @@
         "where": "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
         "match": "@regenerating",
         "reason": "UnitProperty2 ids (focus regeneration properties 107/108): client constants, not content ids"
+      },
+      {
+        "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+        "match": "@cc_caster_results",
+        "reason": "the client's CCState and CastResult numbers, not content ids"
+      },
+      {
+        "where": "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
+        "match": "@regen_period_ms",
+        "reason": "a vital id and its period in ms, not content ids"
       }
     ]
   },
