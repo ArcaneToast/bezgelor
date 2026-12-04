@@ -1367,6 +1367,20 @@ defmodule BezgelorWorld.Spell.Caster do
 
         log_zero_targets(spell4, unit, targets, step.phase, emm, {telegraphs, world})
 
+        # A player whose execution strikes a hostile unit is in combat from that hit on
+        # (`strikes?/5`), and so are the casts it sets off, whenever they execute.
+        engaged? =
+          Map.get(cast, :engaged, false) or strikes?(unit, spell4, targets, step.phase, emm)
+
+        unit = if engaged?, do: Map.put(unit, :in_combat?, true), else: unit
+
+        # ... and the cast's later executions too (Pulse Blast's last hit reaches 13 m, its
+        # first 29 m).
+        caster =
+          if engaged? and not last?,
+            do: update_in(caster.pending[cast_id], &Map.put(&1, :engaged, true)),
+            else: caster
+
         params = %{
           taxi_node: Map.get(cast, :taxi_node),
           phase: step.phase,
@@ -1471,6 +1485,7 @@ defmodule BezgelorWorld.Spell.Caster do
               |> with_target_position(unit, world)
               |> with_ground_position(cast, unit)
               |> with_origin_unit(cast)
+              |> then(&if(engaged?, do: Map.put(&1, :engaged, true), else: &1))
 
             if delay > 0 and delays_proxies?(unit) do
               {caster, acc ++ [{:delayed_cast, delay, request}], children + 1}
@@ -2253,6 +2268,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # The most its lasting effects may last, in ms (nil: their durationTime): a buff put
       # back with the time it had left (BezgelorWorld.Zone.RentalMountHooks).
       aura_duration_ms: Map.get(request, :aura_duration_ms),
+      # Set off by an execution that struck a hostile unit: its caster is in combat (`strikes?/5`).
+      engaged: Map.get(request, :engaged, false),
       # A default attack paced by its builder (`paces_builder?/2`): the channel the builders
       # it proxies hold.
       paces_channel: if(paces_builder?(spell4, request), do: @gcd_own)
@@ -2841,6 +2858,44 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp fmt(n), do: :erlang.float_to_binary(n / 1, decimals: 1)
+
+  # Does a player's execution strike a hostile unit: a damage, transference or proxy row of its
+  # phase reaching a selected unit the player can damage? The zone puts a player in combat on its
+  # next creature tick (up to 250 ms) after a creature takes it on, so the execution that opened a
+  # fight saw its caster out of combat, and so did the casts it set off: an Engineer's first Pulse
+  # Blast at a new creature, and a Flak Cannon's first shot, built no Volatility ("Add N
+  # Volatility", InCombat 903).
+  # One that strikes nothing (a blast at the air) leaves the caster as the zone has it.
+  @striking_effects [@effect_damage, 0x0C, @effect_transference, @effect_proxy]
+
+  defp strikes?(%{type: :player, in_combat?: true}, _spell4, _targets, _phase, _emm), do: false
+
+  defp strikes?(%{type: :player} = unit, spell4, targets, phase, emm) do
+    rows =
+      spell4.id
+      |> Store.get_spell4_effects()
+      |> Enum.filter(fn row ->
+        Map.get(row, :effectType) in @striking_effects and CastMethod.in_phase?(row, phase) and
+          Vital.emm_applies?(row, emm)
+      end)
+
+    hostile = if rows == [], do: [], else: for(t <- targets, strikable?(t.unit, unit), do: t.flags)
+
+    Enum.any?(rows, fn row ->
+      Enum.any?(hostile, &(Bitwise.band(Map.get(row, :targetFlags, 0) || 0, &1) != 0))
+    end)
+  end
+
+  defp strikes?(_unit, _spell4, _targets, _phase, _emm), do: false
+
+  # A unit other than the caster that it can damage. A unit without the fields that tells (an
+  # activation target the caller only gave a position) is not.
+  defp strikable?(%{guid: guid}, %{guid: guid}), do: false
+
+  defp strikable?(%{entity_type: _, alive?: _, health: _} = target, unit),
+    do: can_damage?(target, unit)
+
+  defp strikable?(_target, _unit), do: false
 
   # Run every effect row on its targets. Returns the targets with their effect
   # results, the actions (combat logs, damage) and the spells proxied to the caster.

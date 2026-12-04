@@ -86,6 +86,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - A creature or player put to sleep now wakes up as soon as it takes damage, from a hit or from damage over time, as the ability's tooltip says. A hit that a shield absorbs completely does not wake it. (Community contribution)
 - Effects that keep creatures off you, such as the Holoring speed boosts and the quests' No Aggro effects, now stop idle creatures from starting a fight with you while they last. A fight already under way goes on. (Community contribution)
 - Abilities that fire in several phases, such as the Engineer's Bolt Caster and a surged Wild Barrage, now pay their cost once per cast instead of once per phase. (Reported by players)
+- Engineer: the first Pulse Blast at an enemy now builds Volatility, like the ones after it.
 - AMP Power Upgrade items now give the extra AMP power they promise.
 - Taking an item from your Account Inventory into full bags now tells you your bags are full, and the item stays in your Account Inventory.
 - For a few seconds after you enter a zone or teleport, while your loading screen is up, creatures no longer start a fight with you and public events no longer start.
