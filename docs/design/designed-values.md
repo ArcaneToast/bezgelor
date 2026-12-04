@@ -325,6 +325,24 @@ Within each area the most gameplay-relevant entries come first.
   placeholder, to replace (see inventory research TODO on
   ServerEntityPropertiesUpdate).
 
+- **Lifesteal heals for its share of what a hit takes off health and
+  shield.** A player's lifesteal (RatingLifesteal 25 over BaseLifesteal 137
+  through GameFormula 1233, the value the character sheet shows) heals the
+  player for that share of each hit's damage to the victim's health and
+  shield, direct hits and damage-over-time ticks alike. What an absorb takes
+  and overkill do not count. The heal is capped at full health and a dead
+  player gets none. Creatures' lifesteal is not applied. Each such hit sends
+  the client's own LifeSteal combat log entry (type 9: the unit, the health
+  stolen and an absorption of 0, which the client's parser reads whole) with
+  the whole share, as retail did after every player hit (#473's captures).
+  Whether the client also shows a floating heal number for it was not checked
+  in a client.
+  Before, lifesteal was computed and never
+  healed (the Stalker's +5%, a player report). Basis: the stat's meaning is the
+  client's; which part of a hit counts, and leaving creatures out, are ours.
+  Where: `Spell.Caster` `lifesteal_heal/2`, `Spell.DamageCalculator.lifesteal/1`.
+  Status: designed.
+
 ## Spells: auras and effects
 
 - **Sleep breaks on damage, other crowd control does not:** a hit or a
