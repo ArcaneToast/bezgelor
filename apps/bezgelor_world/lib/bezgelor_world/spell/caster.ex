@@ -2100,13 +2100,8 @@ defmodule BezgelorWorld.Spell.Caster do
   """
   @spec interrupt_under_way(t(), non_neg_integer(), non_neg_integer() | nil) ::
           {t(), [action()], map()}
-  def interrupt_under_way(%__MODULE__{pending: pending} = caster, cast_result, guid \\ nil) do
-    {stopped, kept} =
-      Map.split_with(pending, fn {_id, cast} -> CastMethod.duration(cast.spell4) > 0 end)
-
-    {caster, actions} = interrupt(%{caster | pending: stopped}, cast_result, guid)
-    {%{caster | pending: Map.merge(caster.pending, kept)}, actions, stopped}
-  end
+  def interrupt_under_way(%__MODULE__{} = caster, cast_result, guid \\ nil),
+    do: interrupt_matching(caster, &(CastMethod.duration(&1) > 0), cast_result, guid)
 
   @doc """
   The pending casts whose Spell4 `match?` selects are interrupted as by `interrupt/3`; the others

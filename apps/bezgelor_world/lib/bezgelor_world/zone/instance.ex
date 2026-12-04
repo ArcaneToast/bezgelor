@@ -4787,15 +4787,19 @@ defmodule BezgelorWorld.Zone.Instance do
           {_caster, _actions, stopped} when map_size(stopped) == 0 ->
             state
 
-          {caster, actions, _stopped} ->
+          {caster, actions, stopped} ->
             for {kind, opcode, data} <- actions, kind in [:to_all, :to_others],
                 do: send_to_players(state, opcode, data, nil)
 
-            %{
+            state = %{
               state
               | creature_casters: Map.put(state.creature_casters, target, caster),
                 zone_creatures: Creatures.update(state.zone_creatures, target, &Map.put(&1, :casting_until, nil))
             }
+
+            # A boss script waiting for the cast hears that it will not complete.
+            ids = for {_id, %{spell4: s}} <- stopped, do: s.id
+            ScriptHooks.creature_interrupted(state, target, ids, &script_effect/2)
         end
     end
   end

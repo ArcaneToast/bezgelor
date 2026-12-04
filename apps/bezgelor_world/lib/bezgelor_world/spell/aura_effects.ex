@@ -44,7 +44,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       (Spell4GroupList), 2 = a Spell4, 3 = a Spell4Base; dataBits01 the id
       (Spell Surge's toggle-off removes group 615, its buff).
     * SpellForceRemoveChanneled (51, `{:stop_casts, guid, selector, spell4_id}`): the
-      target's casts under way of a Spell4 (dataBits00 2) or Spell4Base (3) stop.
+      target's casts under way of a Spell4 (dataBits00 2) or Spell4Base (3) stop. A
+      partial reading: dataBits02-05 are not read, and a row naming a spell that
+      is only an aura removes nothing.
     * SpellDispel (53): up to dataBits01 applications of Spell4Base.spellClass
       dataBits03 (36 BuffDispellable, 38 DebuffDispellable).
     * CCStateBreak (27): the CC states in the dataBits00 mask.
