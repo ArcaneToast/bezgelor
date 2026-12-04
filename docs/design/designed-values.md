@@ -4214,6 +4214,16 @@ See `docs/research/2026-10-14-soldier-beacons-swat.md`.
   Caretaker hologram, 23584, is visible only with that zone's objective 4853), and the constructs of the other
   Exo-Labs, each with a report of its own. Status: derived (the texts, the achievements, from the video and the
   client tables), designed (the scan info 762, scanned once per visit, the lines to the scanner only).
+- **Explorer Trailblazing flags** (2026-12-04). The red flags of Creature2 47945 ("PathExplorer Trailblazing - x5
+  Stackable Runspeed Travel Buff", 1,161 captured spawns in worlds 22, 51, 990 and 1061) did nothing. A walkthrough
+  video of the Everstar Grove's Explorer missions: only Explorers see or activate them; running through one gives
+  "Explorer Trailblazing" for 10 s (+30% run speed, +15% mount speed, stacking to five, refreshing): Spell4 46279, two
+  UnitPropertyModifier rows on the caster (properties 100 and 191). An Explorer (path 3) within 4 units of a flag casts
+  46279 on themselves and the flag leaves their view (`Scripts.ExplorerTrailblazing`); a player of another path who
+  enters one of those worlds has the flags taken out of view (`Scripts.ExplorerTrailblazingFlags`; the Creature2 row
+  has no visibility prerequisite). Our choices: the 4-unit range; a taken flag stays gone while the player is in the
+  zone (nothing is stored); the path is read when the player enters the world. Not done: the red arrows toward the
+  next flag. Status: designed (range, how long a flag stays taken), derived (the creature, the buff).
 
 ## Travel and taxis
 
