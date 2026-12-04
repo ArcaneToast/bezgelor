@@ -21,8 +21,9 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       `BezgelorWorld.Spell.Caster.periodic_tick/3`. A periodic Proxy casts
       dataBits01 each tick (dataBits00, when set, is cast once as usual).
     * Proc (14): `proc` (dataBits00 the trigger, 01 the spell cast, 02 the
-      chance as a float, 04 the internal cooldown in ms, 05 the charges, 0 =
-      unlimited, 07 and 08 the spells that set it off); see `BezgelorWorld.Spell.Procs`.
+      chance as a float, 04 the window in ms and 05 the firings it allows in it,
+      06 a condition on the proc's target, 07 and 08 the spells that set it off,
+      09 a condition on the holder); see `BezgelorWorld.Spell.Procs`.
     * ModifyInterruptArmor (52): `interrupt_armor` dataBits00 points.
     * SpellEffectImmunity (79): `effect_immunity` dataBits00, the SpellEffectType the
       holder is immune to (229 rows: 8 Damage in "Boss Immunity - Immune to Damage" and the
@@ -296,9 +297,12 @@ defmodule BezgelorWorld.Spell.AuraEffects do
       chance: float(Map.get(effect, :dataBits02, 0), 1.0),
       target: Map.get(effect, :dataBits03, 0),
       cooldown_ms: Map.get(effect, :dataBits04, 0),
-      charges: Map.get(effect, :dataBits05, 0),
-      ready_at: nil,
-      filter: proc_filter(Map.get(effect, :dataBits07, 0), Map.get(effect, :dataBits08, 0))
+      times: Map.get(effect, :dataBits05, 0),
+      window_at: nil,
+      fired: 0,
+      target_condition: Map.get(effect, :dataBits06, 0),
+      filter: proc_filter(Map.get(effect, :dataBits07, 0), Map.get(effect, :dataBits08, 0)),
+      holder_condition: Map.get(effect, :dataBits09, 0)
     }
 
     lasting(effect, effect_id, t, index, spell4, caster, acc, %{proc: proc})

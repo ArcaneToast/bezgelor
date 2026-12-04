@@ -88,8 +88,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # the ability's cast prerequisite (22726) asks for. Only the Warrior's is cast: the other five
   # (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634, Spellslinger 69704) carry rows on
   # triggers the server fires (12, 51, 145) that would hand out tier and AMP effects to every
-  # character: Mortar Strike's modifier asks for a condition of the holder (dataBits09) the
-  # server does not read, and Gamma Rays' tier-8 actuator names only its spells (dataBits07/08).
+  # character: Gamma Rays' tier-8 actuator (52081's trigger-12 row) names only its spells
+  # (dataBits07/08) and no condition on the holder, so a tier-1 Gamma Rays would get it.
   # Designed values: "Class On Start passives".
   @class_start %{1 => 46_707}
 
@@ -101,9 +101,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   end
 
   @doc """
-  Is `spell4_id` a class "On Start" passive this server casts? Its procs are not used up
-  (`Spell.Procs`): the passive lasts for good, though its Proc rows have a dataBits05 (60 on
-  the Warrior's crit row) that is read as charges elsewhere.
+  Is `spell4_id` a class "On Start" passive this server casts? (Like every proc, its procs
+  are never used up: `Spell.Procs`.)
   """
   @spec class_start_passive?(non_neg_integer()) :: boolean()
   def class_start_passive?(spell4_id), do: spell4_id in Map.values(@class_start)

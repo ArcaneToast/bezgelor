@@ -185,12 +185,80 @@ defmodule BezgelorWorld.Spell.AurasTest do
         chance: Keyword.get(opts, :chance, 1.0),
         target: Keyword.get(opts, :target, 9),
         cooldown_ms: Keyword.get(opts, :cooldown, 1_000),
-        charges: Keyword.get(opts, :charges, 0),
-        ready_at: nil,
-        filter: Keyword.get(opts, :filter)
+        times: Keyword.get(opts, :times, 1),
+        window_at: nil,
+        fired: 0,
+        target_condition: Keyword.get(opts, :target_condition, 0),
+        filter: Keyword.get(opts, :filter),
+        holder_condition: Keyword.get(opts, :holder_condition, 0)
       }
 
       aura(38784, id: 1, duration: 0, extra: %{proc: proc})
+    end
+
+    test "a proc fires up to dataBits05 times in each dataBits04 window, and is never used up" do
+      # Trigger Fingers' row: once every 500 ms (dataBits05 1, the "charge" read before).
+      {auras, _} = add(%{}, proc_aura(12, times: 1, cooldown: 500))
+      {auras, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0)
+      assert Map.keys(auras) == [1]
+      assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 499)
+      {auras, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 500)
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 1_000)
+
+      # Victory's "can only occur 3 times every 30 s": the window opens at the first firing.
+      {auras, _} = add(%{}, proc_aura(12, times: 3, cooldown: 30_000))
+
+      {auras, counts} =
+        Enum.reduce([0, 1_000, 2_000, 3_000, 29_999, 30_000], {auras, []}, fn t, {auras, counts} ->
+          {auras, [], casts} = Procs.fire(auras, :dealt_damage, @me, @mob, t)
+          {auras, counts ++ [length(casts)]}
+        end)
+
+      assert counts == [1, 1, 1, 0, 0, 1]
+      assert Map.keys(auras) == [1]
+    end
+
+    test "dataBits04 0xFFFFFFFF is no window: every kill" do
+      {auras, _} = add(%{}, proc_aura(12, times: 60, cooldown: 0xFFFF_FFFF))
+
+      auras =
+        Enum.reduce(1..100, auras, fn i, auras ->
+          {auras, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, div(i, 10))
+          auras
+        end)
+
+      assert [_] = Auras.procs(auras, 12)
+    end
+
+    test "targets 4 and 12 are the event's other unit, others the holder" do
+      for {target, expected} <- [{4, @mob}, {12, @mob}, {9, nil}, {1, nil}] do
+        {auras, _} = add(%{}, proc_aura(12, target: target, spell: 69138))
+        {_, [], [{@me, request}]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0)
+        assert Map.get(request, :target_id) == expected, "target #{target}: #{inspect(request)}"
+      end
+    end
+
+    test "dataBits06 is tested on the proc's target, dataBits09 on the holder" do
+      seen = self()
+
+      met? = fn wanted ->
+        fn prerequisite, unit, other ->
+          send(seen, {:checked, prerequisite, unit, other})
+          prerequisite in wanted
+        end
+      end
+
+      # Bloodlust-like: the foe hit (target 12) must meet 44179.
+      {auras, _} = add(%{}, proc_aura(12, target: 12, target_condition: 44_179))
+      assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, met?: met?.([44_179]))
+      assert_received {:checked, 44_179, @mob, @me}
+      assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, met?: met?.([]))
+
+      # Cornered-like: the holder must meet 24618 (target 9, the holder: 06 is on it too).
+      {auras, _} = add(%{}, proc_aura(16, target: 9, holder_condition: 24_618))
+      assert {_, [], [_]} = Procs.fire(auras, :took_damage, @me, @mob, 0, met?: met?.([24_618]))
+      assert_received {:checked, 24_618, @me, @mob}
+      assert {_, [], []} = Procs.fire(auras, :took_damage, @me, @mob, 0, met?: met?.([]))
     end
 
     # Spellslinger: Quick Draw 43468 (Spell4Base 27638), Rapid Fire's first damage spell 35360
@@ -241,11 +309,7 @@ defmodule BezgelorWorld.Spell.AurasTest do
       assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 5_000)
     end
 
-    test "target 4 is the event's other unit; charges run out; chance rolls" do
-      {auras, _} = add(%{}, proc_aura(12, target: 4, charges: 1, spell: 69138))
-      {left, [{:removed, _, :consumed}], [{@me, %{target_id: @mob}}]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0)
-      assert left == %{}
-
+    test "chance rolls" do
       {auras, _} = add(%{}, proc_aura(12, chance: 0.25))
       assert {_, [], []} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, random: fn -> 0.5 end)
       assert {_, [], [_]} = Procs.fire(auras, :dealt_damage, @me, @mob, 0, random: fn -> 0.2 end)

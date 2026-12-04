@@ -4398,7 +4398,7 @@ defmodule BezgelorWorld.Zone.Instance do
         now = now()
 
         {info, outbound, changes, casts} =
-          PlayerAuras.fire_procs(info, guid, trigger, other, now, opts)
+          PlayerAuras.fire_procs(info, guid, trigger, other, now, proc_opts(state, opts))
 
         state = put_in(state.player_info[guid], info)
         deliver(state, guid, outbound)
@@ -4417,13 +4417,36 @@ defmodule BezgelorWorld.Zone.Instance do
       now = now()
 
       {zone_creatures, casts} =
-        Creatures.fire_procs(state.zone_creatures, guid, trigger, other, now, opts)
+        Creatures.fire_procs(state.zone_creatures, guid, trigger, other, now, proc_opts(state, opts))
 
       state = %{state | zone_creatures: zone_creatures}
 
       Enum.reduce(casts, state, fn {caster, request}, state ->
         cast_for(state, caster, request, now)
       end)
+    end
+  end
+
+  # The procs' conditions (Spell.Procs `:met?`): a Prerequisite row tested on a unit of the zone,
+  # with the event's other unit as the other side. A unit no longer here meets none.
+  defp proc_opts(state, opts) do
+    Keyword.put_new_lazy(opts, :met?, fn ->
+      now = now()
+
+      fn prerequisite, guid, other ->
+        case proc_unit(state, guid, now) do
+          nil -> false
+          unit -> BezgelorWorld.Spell.Prerequisite.met?(prerequisite, unit, other && proc_unit(state, other, now))
+        end
+      end
+    end)
+  end
+
+  defp proc_unit(state, guid, now) do
+    case {Map.get(state.player_info, guid), state.entities[guid]} do
+      {%{} = info, %Entity{} = entity} -> spell_unit(state, entity, info)
+      {nil, _} -> unit_of(state, guid, now)
+      _ -> nil
     end
   end
 

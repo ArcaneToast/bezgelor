@@ -136,7 +136,7 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
 
   describe "the Warrior's On Start passive" do
     # Its Proc row: trigger 145, 54378 on the holder, 250 ms internal cooldown, dataBits05 60.
-    defp passive_proc(spell4_id, charges) do
+    defp passive_proc(spell4_id, times) do
       %{
         effect_unique_id: 1,
         effect_id: 112_765,
@@ -145,7 +145,7 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
         caster_guid: 7,
         cast_id: 1,
         duration: 0,
-        proc: %{trigger: 145, spell4_id: @breaching_fluff, chance: 1.0, target: 1, cooldown_ms: 250, charges: charges, ready_at: nil}
+        proc: %{trigger: 145, spell4_id: @breaching_fluff, chance: 1.0, target: 1, cooldown_ms: 250, times: times, window_at: nil}
       }
     end
 
@@ -168,10 +168,12 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
       assert [_] = Auras.procs(auras, 145)
     end
 
-    test "another lasting proc with charges is still used up" do
+    test "another lasting proc is not used up either: dataBits05 1 is once per window" do
       {auras, _} = Auras.add(%{}, passive_proc(38_784, 1), 0)
-      assert {left, [{:removed, _, :consumed}], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 0)
-      assert left == %{}
+      assert {auras, [], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 0)
+      assert {_, [], []} = Procs.fire(auras, :dealt_crit, 7, 9, 100)
+      assert {left, [], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 250)
+      assert [_] = Auras.procs(left, 145)
     end
   end
 end
