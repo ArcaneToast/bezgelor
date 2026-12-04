@@ -217,6 +217,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_heal 0x0A
   @effect_transference 0x05
   @effect_proxy 0x1A
+  # DistributedDamage: a Damage its targets share (`dispatch_effect/6`).
+  @effect_distributed_damage 0x21
   # Resurrect (NexusForever HandleEffectResurrect): the dead player it hits is
   # offered a resurrection by the caster; dataBits00 is the health fraction as
   # a float (0.25 for the class resurrection spells 30330, 42838-42840).
@@ -3196,10 +3198,26 @@ defmodule BezgelorWorld.Spell.Caster do
 
       # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
       # only run when it meets their prerequisite.
-      type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
+      type in [
+        @effect_vital_modifier,
+        @effect_damage,
+        @effect_proxy,
+        @effect_transference,
+        @effect_distributed_damage
+      ] and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
         timing = go_timing(HitTiming.timing(effect, spell4, caster_unit), effect, params)
+
+        # DistributedDamage (Warrior Rive, Stalker Maelstrom; no handler before, so they did no
+        # damage): the units the row hits share its damage evenly. Designed split.
+        calc_opts =
+          if type == @effect_distributed_damage do
+            hit = Enum.count(targets, &(Bitwise.band(&1.flags, flags) != 0))
+            Keyword.put(calc_opts, :share, 1 / max(hit, 1))
+          else
+            calc_opts
+          end
 
         targets
         |> Enum.with_index()
@@ -3530,6 +3548,22 @@ defmodule BezgelorWorld.Spell.Caster do
 
     {targets, actions ++ [action], proxies}
   end
+
+  # DistributedDamage: a Damage whose amount the units it hits share (`opts[:share]`, set in
+  # dispatch_effect/6; DamageCalculator reads the row's dataBits00/01 as for Damage).
+  defp apply_effect(
+         @effect_distributed_damage,
+         effect,
+         effect_id,
+         t,
+         index,
+         spell4,
+         caster_unit,
+         opts,
+         acc
+       ),
+       do:
+         apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc)
 
   # Damage over time (a tickTime and a duration): an aura on the target that
   # deals the effect's damage every tick for the duration (`periodic_tick/3`,
