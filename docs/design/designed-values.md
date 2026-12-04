@@ -40,6 +40,11 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Combat: player
 
+- **Damage Taken Multiplier applies to every unit** (a community contribution). UnitProperty2 159-161 (Physical, Tech,
+  Magic) multiply a hit after armor and before Vulnerability, crit and glance, never below 0. The properties and their
+  default 1.0 are the client's; the order is our choice. This brings the client's modifier rows on both sides into
+  effect: tank stances and defensive cooldowns, and creatures' own damage reductions and vulnerability debuffs. Where:
+  `spell/damage_calculator.ex` `taken_multiplier/2`. Status: designed (order).
 - **A knocked-down player gets up with a dive** (a community contribution). A direction pressed while knocked down
   (ClientCCStateKnockdownBreak) casts the dive of GameFormula 477-480, which costs a dash; its CCStateBreak effects
   49672-49675 are overridden to the Knockdown bit (`spell_effect_overrides.json`), so only a dive that was paid for
