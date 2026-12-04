@@ -325,8 +325,38 @@ Within each area the most gameplay-relevant entries come first.
   placeholder, to replace (see inventory research TODO on
   ServerEntityPropertiesUpdate).
 
+- **Lifesteal heals for its share of what a hit takes off health and
+  shield.** A player's lifesteal (RatingLifesteal 25 over BaseLifesteal 137
+  through GameFormula 1233, the value the character sheet shows) heals the
+  player for that share of each hit's damage to the victim's health and
+  shield, direct hits and damage-over-time ticks alike. What an absorb takes
+  and overkill do not count. The heal is capped at full health and a dead
+  player gets none. Creatures' lifesteal is not applied. Each such hit sends
+  the client's own LifeSteal combat log entry (type 9: the unit, the health
+  stolen and an absorption of 0, which the client's parser reads whole) with
+  the whole share, as retail did after every player hit (#473's captures).
+  Whether the client also shows a floating heal number for it was not checked
+  in a client.
+  Before, lifesteal was computed and never
+  healed (the Stalker's +5%, a player report). Basis: the stat's meaning is the
+  client's; which part of a hit counts, and leaving creatures out, are ours.
+  Where: `Spell.Caster` `lifesteal_heal/2`, `Spell.DamageCalculator.lifesteal/1`.
+  Status: designed.
+
 ## Spells: auras and effects
 
+- **Crowd control lasts the holder's CC duration factor, and none at 0.** A
+  crowd control's duration on a unit is multiplied by its factor: property 165
+  (CC Duration Modifier, 1.0 by default) less its CC resilience (GameFormula
+  1274 on Rating CC Resilience 64, at most 40 %), clamped to 0..2.0, as the
+  client computes it (0x140466000). Designed: a factor that leaves less than
+  1 ms (0: maximum resilience with every modifier that lowers it) puts no state
+  on, because an aura of 0 ms lasts until removed; every CC state is scaled,
+  DisableCinematic (26) and AbilityRestriction (27) included (the client's text
+  531940 says every crowd control; retail is not known for those two); the
+  SpellGo still shows the table's duration as the time remaining. Where:
+  `Spell.CCResilience`, `Spell.AuraEffects` (CCStateSet). Status: client
+  formula; the zero case and states 26 and 27 designed. First proposed in #450.
 - **Sleep breaks on damage, other crowd control does not:** a hit or a
   damage-over-time tick that takes health off a unit (player or creature)
   under Sleep (CCState 1) removes that Sleep effect, and only it: the cast's
@@ -925,6 +955,16 @@ Within each area the most gameplay-relevant entries come first.
   A corpse a quest asks players to kill stays a creature (`Faction.kill_target?/1`). Where:
   `Zone.SceneProps.mark/2`, `row_corpse?/1`, `Zone.CreatureCombat.aggro_target/3`. Status: designed.
 
+- **A humanoid creature swings an attack its model can animate (2026-12-02).** Humanoid NPC models get the
+  shared humanoid one-handed sword auto-attack (5960) from the extraction, but many models have no
+  animation for it: the Granok Mercenaries (model 7) and the Crash Survivors (models 8, 9) hit players with no
+  swing on screen (player report). When the sequence the attack plays (`Store.spell_sequence/2`, for the
+  display's model and weapon) has no Hit event in the model (`Store.model_event_ms/3`), the creature takes the
+  first shared humanoid attack that has one, in the order 1H Sword 5960, 2H 32867, Pistol 27545, Rifle 2764,
+  Unarmed 5649, Claws 2605 (both models above: the 2H attack, Hit at 633 / 634 ms). A family's own attack,
+  a model with none of them and an unknown display are left as they were. Where:
+  `Zone.CreatureCombat.auto_attacks/2` (`playable_attack/2`). Status: designed.
+
 - **A creature's threat list is sent to the players who target it** (ServerEntityThreatListUpdate
   0x0909: five unit ids and five values, highest threat first, equal values by unit id). It goes
   on the creature's combat tick (250 ms) when the list or the creature's target differs from the
@@ -1333,6 +1373,26 @@ Within each area the most gameplay-relevant entries come first.
   fights stays where it stands (the `:stationary` script flag). Where:
   `spell/unit.ex` `attackable?/1`; `zone/creature_combat.ex` `fight/3`.
   Status: designed.
+- **Creature damage multiplier: 1.0 (no change).** A realm can make its creatures hit
+  players harder or softer: `config :bezgelor_world, creature_damage_multiplier: x`, or
+  `CREATURE_DAMAGE_MULTIPLIER=2.0` in the environment when the server starts (`config/runtime.exs`;
+  ignored under `MIX_ENV=test`). It scales the base damage of a creature's hit on a player or on a
+  player's pet (`spell/damage_calculator.ex` `creature_scaled/3`), so armour, crits, glances and the
+  shield's share work on the scaled hit; damage over time is scaled the same way. A pet's own hits,
+  creature-on-creature hits and scripted fixed-damage effects are not scaled. Not retail: there was no
+  such knob before, a creature's damage came from its spells and its level, archetype, difficulty and
+  tier multipliers only. Status: designed (basis: a tunable for realm operators; the default changes
+  nothing).
+
+- **Opening threat: at least 100, and the pull's own threat is kept.** The
+  unit a creature enters combat with has at least 100 threat (an aggro with no
+  blow yet); threat it already has, such as the hit that pulled the creature,
+  is kept. Before, entering combat replaced the pull's threat with 100, so a
+  300 damage opener counted as 100 and a second player's 250 hit took the
+  creature; entering combat again (a script's attack) also reset the target's
+  earned threat to 100. Basis: the 100 is the existing seed, its value is ours.
+  Where: `BezgelorCore.AI` `@opening_threat`, `enter_combat/2`. Status:
+  designed.
 
 ## Death, corpses, respawn
 

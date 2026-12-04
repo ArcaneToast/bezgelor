@@ -217,6 +217,8 @@ defmodule BezgelorWorld.Spell.Caster do
   @effect_heal 0x0A
   @effect_transference 0x05
   @effect_proxy 0x1A
+  # DistributedDamage: a Damage its targets share (`dispatch_effect/6`).
+  @effect_distributed_damage 0x21
   # Resurrect (NexusForever HandleEffectResurrect): the dead player it hits is
   # offered a resurrection by the caster; dataBits00 is the health fraction as
   # a float (0.25 for the class resurrection spells 30330, 42838-42840).
@@ -467,6 +469,16 @@ defmodule BezgelorWorld.Spell.Caster do
 
       {:already_casting, spell4_id} ->
         log_refused(unit, request, "already casting spell4 #{spell4_id}")
+        {caster, []}
+
+      # A press of another ability while a ChargeRelease spell is held (`check_not_casting/5`):
+      # refused like a press mid-cast; a held key's resend (no client id) is dropped without a word.
+      {:charging, spell4_id} when client_cast_id > 0 ->
+        result = cast_result(client_cast_id, spell4_id, @cast_result_spell_already_casting)
+        release_parents(caster, [request], [result])
+
+      {:charging, spell4_id} ->
+        log_refused(unit, request, "charging another spell, refused spell4 #{spell4_id}")
         {caster, []}
 
       :error ->
@@ -1133,6 +1145,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # (`CastMethod.repress_belongs_to_cast?/1`: RapidTap's next tap, ChargeRelease's
   # held key), a press that threshold_step/4 turned into a threshold step, or
   # casts the player didn't start (proxies, procs, activations).
+  #
+  # While a ChargeRelease spell is held (its window open and not yet let go), a press of
+  # any other ability is refused (`{:charging, spell4_id}`): charging is a cast under way,
+  # and the client refuses a press while its current cast has time left (0x1403afb10).
+  # Before, a Spellslinger could fire Quick Draw while Charged Shot charged. Item uses and
+  # casts the player didn't start are not held back.
   defp check_not_casting(caster, spell4, request, threshold, now) do
     base = Map.get(spell4, :base_spell_id)
 
@@ -1144,7 +1162,22 @@ defmodule BezgelorWorld.Spell.Caster do
             Map.get(cast, :started_at, now) + CastMethod.duration(cast.spell4) > now
         end)
 
-    if casting?, do: {:already_casting, spell4.id}, else: :ok
+    cond do
+      casting? -> {:already_casting, spell4.id}
+      charging_other?(caster, spell4, request, threshold, now) -> {:charging, spell4.id}
+      true -> :ok
+    end
+  end
+
+  # Is a ChargeRelease spell other than this press's held (open, not let go, not run out)?
+  defp charging_other?(caster, spell4, request, threshold, now) do
+    pressed_base = Map.get(request, :spell4_base_id) || Map.get(spell4, :base_spell_id)
+
+    user_initiated?(request) and is_nil(threshold) and is_nil(Map.get(request, :item_use)) and
+      Enum.any?(caster.thresholds, fn {_id, open} ->
+        Map.get(open, :kind) == :charge and charge_base(open) != pressed_base and
+          is_nil(Map.get(open, :release_at)) and Map.get(open, :expires_at, now) > now
+      end)
   end
 
   # A new activation replaces the activation cast still in flight (or CSI window open),
@@ -2211,7 +2244,10 @@ defmodule BezgelorWorld.Spell.Caster do
     # did when the Go waited (`go_shift`, `go_timing/3`). A creature's cast still waits, and so
     # does a spell the player's press did not start itself (`early_go?/2`).
     held = effect_delay(spell4)
-    early = if early_go?(unit, request) and not csi?, do: held, else: 0
+
+    early =
+      if early_go?(unit, request) and not csi? and early_go_spell?(spell4), do: held, else: 0
+
     schedule = CastMethod.schedule(spell4, spell4.cast_time + held - early)
     go_shift = if schedule.kind == :single, do: early, else: 0
 
@@ -2507,6 +2543,18 @@ defmodule BezgelorWorld.Spell.Caster do
         Application.get_env(:bezgelor_world, :player_go_waits_for_effect_delay, false) != true
 
   defp early_go?(_unit, _request), do: false
+
+  # A spell with a delayed Transference row (Nano Virus: 300 ms) keeps its Go at the delay: the
+  # client is only known to hold back the results of `go_delayed_row?/1`'s types by their
+  # DelayTime, so an early Go could show a Transference's damage and heal before the hit.
+  defp early_go_spell?(spell4) do
+    spell4.id
+    |> Store.get_spell4_effects()
+    |> Enum.all?(fn effect ->
+      Map.get(effect, :effectType) != @effect_transference or
+        (Map.get(effect, :delayTime) || 0) == 0
+    end)
+  end
 
   # A row's hit timing (`HitTiming.timing/3`, `move_delay/2`) after an early Go (`go_shift`): a
   # row already timed waits the shift longer, and an instant hit or heal the client holds back
@@ -3196,10 +3244,26 @@ defmodule BezgelorWorld.Spell.Caster do
 
       # Effects gated on the caster (e.g. the Warrior auto-attack's proxies)
       # only run when it meets their prerequisite.
-      type in [@effect_vital_modifier, @effect_damage, @effect_proxy, @effect_transference] and
+      type in [
+        @effect_vital_modifier,
+        @effect_damage,
+        @effect_proxy,
+        @effect_transference,
+        @effect_distributed_damage
+      ] and
           Prerequisite.met?(Map.get(effect, :prerequisiteIdCasterApply, 0), caster_unit) ->
         effect_id = next_effect_id(world)
         timing = go_timing(HitTiming.timing(effect, spell4, caster_unit), effect, params)
+
+        # DistributedDamage (Warrior Rive, Stalker Maelstrom; no handler before, so they did no
+        # damage): the units the row hits share its damage evenly. Designed split.
+        calc_opts =
+          if type == @effect_distributed_damage do
+            hit = Enum.count(targets, &(Bitwise.band(&1.flags, flags) != 0))
+            Keyword.put(calc_opts, :share, 1 / max(hit, 1))
+          else
+            calc_opts
+          end
 
         targets
         |> Enum.with_index()
@@ -3531,6 +3595,22 @@ defmodule BezgelorWorld.Spell.Caster do
     {targets, actions ++ [action], proxies}
   end
 
+  # DistributedDamage: a Damage whose amount the units it hits share (`opts[:share]`, set in
+  # dispatch_effect/6; DamageCalculator reads the row's dataBits00/01 as for Damage).
+  defp apply_effect(
+         @effect_distributed_damage,
+         effect,
+         effect_id,
+         t,
+         index,
+         spell4,
+         caster_unit,
+         opts,
+         acc
+       ),
+       do:
+         apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc)
+
   # Damage over time (a tickTime and a duration): an aura on the target that
   # deals the effect's damage every tick for the duration (`periodic_tick/3`,
   # driven by the zone). The SpellGo entry shows it as a debuff.
@@ -3596,7 +3676,7 @@ defmodule BezgelorWorld.Spell.Caster do
       end)
       |> Enum.sum()
 
-    {targets, actions ++ transfer_heal(caster_unit, effect, dealt), proxies}
+    {targets, actions ++ transfer_heal(caster_unit, effect, dealt, spell4), proxies}
   end
 
   defp apply_effect(@effect_damage, effect, effect_id, t, index, spell4, caster_unit, opts, acc) do
@@ -3787,6 +3867,7 @@ defmodule BezgelorWorld.Spell.Caster do
          [{:to_all, :server_combat_log, log} | consumed] ++
            [{:damage, victim.guid, dealt}] ++
            threat(victim, caster_unit, effect, dealt) ++
+           lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount) ++
            crit_procs(d, caster_unit, victim) ++ cc_breaks(victim, dealt)}
     end
   end
@@ -3810,6 +3891,28 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp cc_breaks(_victim, _dealt), do: []
+
+  # Lifesteal (`DamageCalculator.lifesteal/1`: RatingLifesteal 25 over BaseLifesteal 137, GameFormula
+  # 1233): a player heals for its lifesteal share of what each hit took off the victim's health and
+  # shield (an absorb's part and overkill don't count), direct hits and damage-over-time ticks alike.
+  # Before, the stat was computed for the character sheet and never healed. Each such hit sends the
+  # client's own LifeSteal entry (type 9, the CombatLogLifeSteal event: unit, health stolen,
+  # absorption 0), with the whole share as its number, as retail did after every player hit (#473's
+  # captures); the zone caps the heal itself at full health and gives a dead player nothing
+  # (`Zone.Instance` heal_player). Designed: which part of a hit counts, and that creatures'
+  # lifesteal is not applied.
+  defp lifesteal_heal(%{type: :player, guid: guid} = caster, taken) when taken > 0 do
+    case round(taken * DamageCalculator.lifesteal(attacker(caster))) do
+      amount when amount > 0 ->
+        log = encode(%ServerCombatLog{entry: {:life_steal, %{unit_id: guid, amount: amount}}})
+        [{:to_all, :server_combat_log, log}, {:heal, guid, amount}]
+
+      _ ->
+        []
+    end
+  end
+
+  defp lifesteal_heal(_caster, _taken), do: []
 
   # A creature's hit on a player, at debug: the numbers the combat log carries (dealt after the
   # absorb and shield, absorbed, shield-mitigated) and where the player was left, so a report of
@@ -3850,17 +3953,57 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp threat(_victim, _caster, _effect, _dealt), do: []
 
-  defp transfer_heal(%{type: :player} = caster, effect, dealt) when dealt > 0 do
+  defp transfer_heal(%{type: :player} = caster, effect, dealt, spell4) when dealt > 0 do
     ratio =
       case <<Map.get(effect, :dataBits05, 0) || 0::unsigned-32>> do
         <<f::float-32>> when f > 0 -> f
         _ -> 1.0
       end
 
-    [{:heal, caster.guid, round(dealt * ratio)}]
+    self_heal(caster, round(dealt * ratio), spell4)
   end
 
-  defp transfer_heal(_caster, _effect, _dealt), do: []
+  defp transfer_heal(_caster, _effect, _dealt, _spell4), do: []
+
+  # A heal of the caster by its own hit (a Transference's drain): `{:heal, guid,
+  # amount}` and, when it restores health, the CombatLogHeal a Heal sends
+  # (Spell.SupportEffects.heal_target/6, its layout checked by the client oracle), which the
+  # client shows as a heal number. Before, the health rose with no number, and players took
+  # Nano Virus's drain for nothing (player reports,
+  # 2026-12-02). The number is capped at the health the caster misses as it struck; the zone
+  # caps the heal itself (`Zone.Instance` heal_player).
+  defp self_heal(_caster, amount, _spell4) when amount <= 0, do: []
+
+  defp self_heal(caster, amount, spell4) do
+    missing = max((Map.get(caster, :max_health) || 0) - (Map.get(caster, :health) || 0), 0)
+    healed = min(amount, missing)
+
+    log =
+      if healed > 0 do
+        [
+          {:to_all, :server_combat_log,
+           encode(%ServerCombatLog{
+             entry:
+               {:heal,
+                %{
+                  amount: healed,
+                  overheal: amount - healed,
+                  effect_type: @effect_heal,
+                  cast_data: %{
+                    caster_id: caster.guid,
+                    target_id: caster.guid,
+                    spell4_id: Map.get(spell4, :id, 0),
+                    combat_result: @combat_result_hit
+                  }
+                }}
+           })}
+        ]
+      else
+        []
+      end
+
+    log ++ [{:heal, caster.guid, amount}]
+  end
 
   @doc """
   One tick of a periodic aura on `victim` (a unit map), from the caster as it
@@ -3947,7 +4090,7 @@ defmodule BezgelorWorld.Spell.Caster do
           end)
           |> Enum.sum()
 
-        actions ++ transfer_heal(p.caster, p.effect, dealt)
+        actions ++ transfer_heal(p.caster, p.effect, dealt, p.spell4)
       else
         actions
       end
