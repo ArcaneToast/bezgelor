@@ -1087,7 +1087,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     model_info = model_info_id(c.entity.creature_id)
 
     # 0: an object, which never fights. An Engineer bot has its own attack
-    # (Zone.Pets.bot_attack/1).
+    # (Zone.Pets.pet_attack/1).
     auto_attack = Map.get(c, :pet_attack) || (model_info && Store.get_creature_auto_attack(model_info))
     spell4_id = if is_integer(auto_attack) and auto_attack > 0, do: auto_attack
 
