@@ -1,5 +1,6 @@
 defmodule BezgelorWorld.Group.CoreTest do
-  use ExUnit.Case, async: true
+  # Not async: the mixed-faction cases set application config.
+  use ExUnit.Case, async: false
   @moduletag :no_client_data
 
   alias BezgelorWorld.Group.Core
@@ -171,7 +172,21 @@ defmodule BezgelorWorld.Group.CoreTest do
     assert Core.group_of(s, @a) == nil
   end
 
+  test "by default a player of the other faction cannot be invited" do
+    s = online(world(), @d, "Dom", faction: 166)
+    {s, out} = Core.invite(s, @a, "Dom", 0)
+
+    assert [%ServerGroupInviteResult{result: 22}] = sent(out, @a, ServerGroupInviteResult)
+    assert sent(out, @d, ServerGroupInviteReceived) == []
+    assert Core.group_of(s, @d) == nil
+  end
+
   describe "members of both factions" do
+    setup do
+      Application.put_env(:bezgelor_world, :matching_cross_faction, true)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :matching_cross_faction) end)
+    end
+
     # Alice (Exile, guid 1005) and Dom (Dominion, guid 1003) in one zone instance.
     defp mixed_pair(dom_opts \\ []) do
       s = online(world(), @d, "Dom", [faction: 166] ++ dom_opts)

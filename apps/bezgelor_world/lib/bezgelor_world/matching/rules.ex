@@ -92,6 +92,8 @@ defmodule BezgelorWorld.Matching.Rules do
   def composition_enforced?(match_type), do: match_type in @composition
 
   @doc """
+  Off by default (`cross_faction?/0`); when on:
+
   Must a team be of one faction? NexusForever enforces it for adventures and
   open arenas. Designed: PvP teams are of one faction (a battleground's two
   teams are the factions, an arena's are built of one each); PvE teams may mix
@@ -99,7 +101,13 @@ defmodule BezgelorWorld.Matching.Rules do
   groupmates of the other faction are of its own). `:matching_cross_faction`
   false brings the single-faction rule back for PvE.
   """
-  def single_faction?(match_type), do: pvp?(match_type) or not Application.get_env(:bezgelor_world, :matching_cross_faction, true)
+  def single_faction?(match_type), do: pvp?(match_type) or not cross_faction?()
+
+  @doc """
+  May groups and PvE finder teams hold both factions? Off unless `config :bezgelor_world,
+  matching_cross_faction: true`: hostility between mixed members has not been tried in a client.
+  """
+  def cross_faction?, do: Application.get_env(:bezgelor_world, :matching_cross_faction, false)
 
   @doc """
   Can a player who left a match come back (the client's per-type flag, bit 0 of

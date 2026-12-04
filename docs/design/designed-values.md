@@ -4796,6 +4796,10 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
 
 ## Groups
 
+- **Mixed-faction groups are off by default** (2026-12-04). `config :bezgelor_world, matching_cross_faction: true`
+  lets groups and PvE finder teams hold both factions (the rules below); hostility between mixed members has not
+  been tried in a client. Status: designed.
+
 - **`/roll` is shown to the roller and the whole group, wherever they are.** The server draws
   the number, both ends included (`/roll` 1-100, `/roll max` 1 to max, `/roll min max`), and
   sends ServerRandomRollResponse to the roller and to every online member of the roller's group,
