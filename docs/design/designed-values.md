@@ -1940,8 +1940,14 @@ table or NF data has drop rates) and **to tune**.
   or 0), not an id table; the other classes still start at 0 and do
   not regenerate. Where: `spell/vital.ex` `@actuator`, `@actuator_regen_ms`,
   `initial/2`, `regen/6`, `actuator_max/2`. Status: designed, to tune.
-- **Resource decay out of combat:** Kinetic Energy (Warrior), Volatility
-  (Engineer) and Psi Points (Esper) drain at 10% of their maximum per second
+- **Kinetic Energy drains in and out of combat** (a community contribution):
+  1.5 s after the Warrior's last gain, 40 every 250 ms while at 800 or more and
+  30 below, times UnitProperty2 117, and not at all under Overdrive. That it
+  decays, and that Overdrive stops it, is the client's text; the delay, period
+  and step have no source we can check. The zone applies it once a second.
+  Where: `zone/player_resources.ex` `kinetic_drain/2`. Status: guess.
+- **Resource decay out of combat:** Volatility (Engineer) and Psi Points
+  (Esper) drain at 10% of their maximum per second
   once the player has been out of combat (and without gaining any) for 3 s.
   The Medic's Actuators don't. Basis: the client and NF have no rate; the
   Warrior stance passive's -1200 Kinetic Energy (Spell4Effects 108420, gated
