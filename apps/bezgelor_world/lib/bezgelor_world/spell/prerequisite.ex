@@ -264,6 +264,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_residence_owner 182
   @type_residence_plug_use 260
   @type_residence_neighbour 186
+  @type_scavenger_hunt_unit 171
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -615,6 +616,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
       nil ->
         false
     end
+  end
+
+  # 171 scavenger hunt unit: the other unit is one of the clue units of the player's started
+  # Explorer scavenger hunts (the ServerPathExplorerScavengerHuntClueAddUnitList lists, until the clue
+  # is removed). Its Creature2 rows (all hunt targets) use it for their highlighted anim state.
+  defp condition_met?({@type_scavenger_hunt_unit, comparison, _object_id, _value}, unit) do
+    held? = MapSet.member?(Map.get(unit, :hunt_units) || MapSet.new(), Map.get(unit, :prerequisite_other))
+    compare_value(comparison, held?, true)
   end
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
