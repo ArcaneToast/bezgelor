@@ -223,6 +223,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_health 40
   @type_spell_stack 59
   @type_eldan_augmentation 227
+  @type_scavenger_hunt_unit 171
 
   # Every type with a rule below (the semantic registry's consumers list,
   # apps/bezgelor_data/priv/semantics/prerequisites.json, names this module for them).
@@ -477,6 +478,14 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # active AMPs (`:amp_ids`); see the moduledoc for the client's function.
   defp condition_met?({@type_eldan_augmentation, comparison, amp_id, _value}, unit),
     do: compare_membership(comparison, amp_id, Map.get(unit, :amp_ids) || [])
+
+  # 171 scavenger hunt unit: the other unit is one of the clue units of the player's started
+  # Explorer scavenger hunts (the ServerPathExplorerScavengerHuntClueAddUnitList lists, until the clue
+  # is removed). Its Creature2 rows (all hunt targets) use it for their highlighted anim state.
+  defp condition_met?({@type_scavenger_hunt_unit, comparison, _object_id, _value}, unit) do
+    held? = MapSet.member?(Map.get(unit, :hunt_units) || MapSet.new(), Map.get(unit, :prerequisite_other))
+    compare_value(comparison, held?, true)
+  end
 
   # Spell59: the unit's stack count of the aura Spell4 `objectId` compared
   # with `value` (the moduledoc's evidence: Discharge's 33154 / 32921 on
