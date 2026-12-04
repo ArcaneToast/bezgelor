@@ -5473,14 +5473,14 @@
     },
     "14": {
       "errors": [],
-      "handled": 407,
+      "handled": 405,
       "routes": {
-        "event": 402,
+        "event": 400,
         "spell_effect": 1,
         "undriven": 4
       },
       "rows": 426,
-      "unhandled_count": 19,
+      "unhandled_count": 21,
       "unhandled_sample": [
         1915,
         2889,
@@ -5492,8 +5492,10 @@
         6095,
         6298,
         6428,
+        6540,
         7032,
         8559,
+        11527,
         12698,
         13987,
         15894,
