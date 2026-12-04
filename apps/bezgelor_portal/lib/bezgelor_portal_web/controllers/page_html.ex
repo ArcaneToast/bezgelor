@@ -32,6 +32,20 @@ defmodule BezgelorPortalWeb.PageHTML do
   defp post_border(:magenta), do: "border-top-color: var(--gold)"
   defp post_border(_), do: nil
 
+  # The opening picture's custom properties: the picture, its shape (phones show all of it) and the
+  # point to keep in view where it is cropped. Nil when there is no picture.
+  defp hero_style(nil), do: nil
+
+  defp hero_style(%{url: url, ratio: ratio, focus: focus}) do
+    [
+      "--hero-img: url(#{url})",
+      ratio && "--hero-ratio: #{elem(ratio, 0)} / #{elem(ratio, 1)}",
+      focus && "--hero-pos: #{focus}"
+    ]
+    |> Enum.reject(&is_nil/1)
+    |> Enum.join("; ")
+  end
+
   # A home page picture slot: the CSS custom property that carries the picture, or nil when the
   # folder has none (the slot then shows its gradient).
   defp image_style(var, slot) do

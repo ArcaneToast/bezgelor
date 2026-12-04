@@ -1,20 +1,26 @@
 <Layouts.gaming flash={@flash} current_account={@current_account} server_status={@server_status}>
-  <!-- HERO: the picture of this page load (SiteImages.hero/0), or the gradient when there is none -->
+  <!-- HERO: the picture of this page load (SiteImages.hero/0), or the gradient when there is none.
+       Wider screens: the words low on the left, on the header's edge. Phones: the whole picture, then
+       the words in a band under it. -->
   <section
     id="hero"
     class="site-hero"
-    style={@hero && "--hero-img: url(#{@hero})"}
-    data-hero={@hero}
+    style={hero_style(@hero)}
+    data-hero={@hero && @hero.url}
     aria-labelledby="hero-title"
   >
     <div class="wrap">
       <div class="hero-inner">
-        <span class="hud hero-kicker">{hero_kicker()}</span>
-        <h1 id="hero-title"><span class="l1">Return to</span><span class="l2">Planet Nexus</span></h1>
-        <p class="hero-sub-text">{hero_subtitle()}</p>
-        <div class="cta-row">
-          <a href="/register" class="btn-gaming btn-gaming-primary btn-big">Play Free Now</a>
-          <a href="#features" class="btn-gaming btn-big">Learn More</a>
+        <div class="hero-head">
+          <span class="hud hero-kicker">{hero_kicker()}</span>
+          <h1 id="hero-title"><span class="l1">Return to</span><span class="l2">Planet Nexus</span></h1>
+        </div>
+        <div class="hero-act">
+          <p class="hero-sub-text">{hero_subtitle()}</p>
+          <div class="cta-row">
+            <a href="/register" class="btn-gaming btn-gaming-primary btn-big">Play Free Now</a>
+            <a href="#features" class="btn-gaming btn-big">Learn More</a>
+          </div>
         </div>
 
         <!-- Release: one plain note; the header carries the live server status -->

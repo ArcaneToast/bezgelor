@@ -70,6 +70,55 @@ defmodule BezgelorPortalWeb.SiteImagesTest do
     end
   end
 
+  describe "the opening picture's shape and focus" do
+    # The first bytes of each format, as far as the header that gives the size.
+    @png <<0x89, "PNG", 0x0D, 0x0A, 0x1A, 0x0A, 13::32, "IHDR", 1920::32, 940::32, 8, 2, 0, 0, 0>>
+    @webp_vp8x <<"RIFF", 0::32, "WEBP", "VP8X", 10::little-32, 0::32, 1599::little-24, 782::little-24>>
+    @webp_vp8 <<"RIFF", 0::32, "WEBP", "VP8 ", 0::32, 0::24, 0x9D, 0x01, 0x2A, 1920::little-16,
+                886::little-16>>
+    @webp_vp8l <<"RIFF", 0::32, "WEBP", "VP8L", 0::32, 0x2F,
+                 Bitwise.bor(1190, Bitwise.bsl(528, 14))::little-32>>
+    @jpeg <<0xFF, 0xD8, 0xFF, 0xE0, 16::16, 0::112, 0xFF, 0xC0, 17::16, 8, 1200::16, 1920::16, 3>>
+
+    test "reads each format's width and height from the file's header", %{dir: dir} do
+      for {name, bytes, size} <- [
+            {"a.png", @png, {1920, 940}},
+            {"b.webp", @webp_vp8x, {1600, 783}},
+            {"c.webp", @webp_vp8, {1920, 886}},
+            {"d.webp", @webp_vp8l, {1191, 529}},
+            {"e.jpg", @jpeg, {1920, 1200}},
+            {"f.webp", "RIFF0000WEBP", nil},
+            {"g.avif", "....ftypavif", nil}
+          ] do
+        put_image(dir, name, bytes)
+        assert SiteImages.dimensions(Path.join(dir, name)) == size, name
+      end
+
+      assert SiteImages.dimensions(Path.join(dir, "missing.webp")) == nil
+    end
+
+    test "a name ending in -focus-<x>-<y> sets the point kept in view" do
+      assert SiteImages.focus("hero-thayd-focus-30-20.webp") == "30% 20%"
+      assert SiteImages.focus("hero-thayd-focus-100-0.jpg") == "100% 0%"
+      assert SiteImages.focus("hero-thayd.webp") == nil
+      assert SiteImages.focus("hero-thayd-focus-130-20.webp") == nil
+      assert SiteImages.focus("hero-thayd-focus-30.webp") == nil
+    end
+
+    test "the home page carries the picture's shape (phones show all of it) and its focus", %{
+      conn: conn,
+      dir: dir
+    } do
+      put_image(dir, "hero-a-focus-40-25.png", @png)
+      html = conn |> get("/") |> html_response(200)
+
+      assert html =~
+               ~r{style="--hero-img: url\(/media/hero-a-focus-40-25\.png\?v=\d+\); --hero-ratio: 1920 / 940; --hero-pos: 40% 25%"}
+
+      assert SiteImages.hero() |> Map.take([:ratio, :focus]) == %{ratio: {1920, 940}, focus: "40% 25%"}
+    end
+  end
+
   describe "an empty or missing folder" do
     test "leaves the home page whole, with its gradients and no picture links", %{
       conn: conn,

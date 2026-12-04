@@ -21,7 +21,7 @@ The file name says where a picture is shown. Each may be `.webp` (preferred), `.
 
 | Name | Where | Shape |
 |---|---|---|
-| `hero-<anything>` | The home page's opening picture. Every `hero-` file is in the rotation, and each page load shows the next one. The text sits on the left, so the subject is best on the right. | Wide, at least 1600 pixels across |
+| `hero-<anything>` | The home page's opening picture. Every `hero-` file is in the rotation, and each page load shows the next one. On a tablet or wider screen the picture fills a tall box with the text low on the left, so the subject is best in the upper right; on a phone the whole picture shows, fitted to the screen's width, with the text below it. A name ending in `-focus-<x>-<y>` (percentages across and down, as in `hero-thayd-focus-30-20.webp`) names the point to keep in view where a screen crops the picture; without it that point is 72% across and 35% down. | Wide, at least 1600 pixels across; `.webp`, `.png` or `.jpg` (the server reads its shape from the file) |
 | `card-races`, `card-classes`, `card-combat`, `card-housing`, `card-paths`, `card-dungeons` | The six feature cards of the home page | 16:10, 640 pixels across is enough |
 | `band-play` | Behind "Ready to play" on the home page | Wide |
 | `band-final` | Behind the last call to play on the home page; the text is on the left | Wide |
