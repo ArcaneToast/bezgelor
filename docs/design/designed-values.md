@@ -3652,7 +3652,8 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   its centre. Status: designed (guess for the exact spot). Since 2026-12-05 in
   any world the server spawns (Grimvault's Disturbed Wildlife 2512 and Terrible
   Tremors 3224 in 1061), and not for a holdout whose waves name no creature
-  (Distressed Wildlife 2513).
+  (Distressed Wildlife 2513 had none until it got designed waves; it now has
+  its beacon).
 - **A Soldier Assassinate, Demolition, Rescue or SWAT mission whose beacon the
   captures lack gets it at the mission's first location** (PathMission
   `worldLocation2Id00`; role `beacon`, quest id 0; 2026-12-05): 17 missions of
@@ -4235,7 +4236,7 @@ messages; everything below is ours.
   Wildlife (Southern Grimvault) has no tagged creature at all: its waves are
   the wild animals captured within 150 units of it (Fledgling Calf 46551,
   Rusthorn Runner 46556, Wildmane Howler 47457), and its beacon 42622 has no
-  captured spawn. Status: guess (designed). 230, 231, 232, 1274 (the client's
+  captured spawn, so it stands at the mission's location under the beacon rule. Status: guess (designed). 230, 231, 232, 1274 (the client's
   quest test island) and 435 (a test map) have no tag and no beacon and are
   left empty. Where: `tools/tbl_extractor/path_mission_targets.py`
   (`LOWER_TAG_DEFEND`, `DESIGNED_ATTACKERS`).
