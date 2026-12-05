@@ -4763,7 +4763,23 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   "Return to Mimicry Junction" (32272), and arriving credits it: the generator's `next_enter_zone` reading, for a
   next step that is an EnterArea rather than an EnterZone. Provenance derived. Where: `objective_teleports.json`
   (hand-written entries). Status: designed.
-- **Objective teleports: the steps still without a mover** (2026-12-02). A gap (`to: null`) fails the coverage test
+- **Teleporter steps closed from client markers and portal units** (2026-12-04). Ten of the steps listed as open
+  below have a mover now. None of them has been tried in a client, and none of the places they lead has a captured
+  creature or object, so the quest's next step cannot be done there.
+  * Pad pairs, rule `way_out_direction` of `tools/teleporters/generate.py`: "Glimmers of Life" 7856 / 14210 and
+    "Measuring Life" 7857 / 14381 (WorldLocation2 32430 and 32457, 32435 and 32462, in world 1421; the lower ends stand
+    2 to 3 units above the terrain, the upper ends 213 units above it) and "Infiltrator's" and "Intruder's Demise"
+    7438 / 13526, 7440 / 13533 (28467 and 28465, world 2997). The step's marker is one pad; the other is the marker a
+    direction lists first for the zone the step leads into, for a target outside that zone. Every pair works both ways.
+    Provenance guess: no table names the destination.
+  * The Drusera micro instances of levels 22, 28 and 34 (quests 8869, 8870, 8872, 8873, 9084, 9085): the client's
+    portals (50377 and 50402, 50431 and 50439, 50853 and 50854) stand where each quest's direction points in Thayd and
+    Illium, and take the player into worlds 2173, 2189 and 2352 at the exit location of the zone the quest sends them
+    into (WorldLocation2 38712, 38927, 39878; `instances/drusera-micro-instances.json`). That the portal arrives on the
+    zone's exit location is the reading the Combat Training Room uses; provenance derived. No exit unit is placed: the
+    way out is `/c leave`.
+  Where: `eldan_teleporters.json`, `instances/`, `designed_spawns.json`. Status: designed.
+- **Objective teleports: the steps still without a mover** (2026-12-02, before the entry above). A gap (`to: null`) fails the coverage test
   now; it is not listed as known, and the test prints each gap with the `unknown` reason the file gives. A way in
   without a way back is not written. Closed on 2026-12-02: Psychic Rescue in Progress (9063, 9122), "Solid Gold
   Gangster" 8173, "The Sunken Temple" 6794 (below) and The Megadroids (7768 / 14382, an Eldan pad pair into Primal
