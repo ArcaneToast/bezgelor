@@ -28,6 +28,7 @@ defmodule BezgelorWorld.Group.Core do
   alias BezgelorProtocol.Packets.World.Chat.ServerChat
 
   alias BezgelorProtocol.Packets.World.{
+    ServerEntityFaction,
     ServerEntityGroupAssociation,
     ServerGroupActionResult,
     ServerGroupFlagsChanged,
@@ -192,7 +193,11 @@ defmodule BezgelorWorld.Group.Core do
           out = Enum.reject(out, &match?({:send, ^cid, _}, &1))
 
           state = positions_dirty(state, group)
-          {state, out ++ joined_packets(state, group, cid) ++ association(state, cid, group_id)}
+
+          {state,
+           out ++
+             joined_packets(state, group, cid) ++
+             association(state, cid, group_id) ++ faction_views(state, group, cid, :shown)}
         else
           realm = %ServerGroupUpdatePlayerRealm{
             group_id: group_id,
@@ -202,7 +207,9 @@ defmodule BezgelorWorld.Group.Core do
             world_id: player[:world_id] || 0
           }
 
-          {state, to_members(state, group, realm) ++ association(state, cid, group_id)}
+          {state,
+           to_members(state, group, realm) ++
+             association(state, cid, group_id) ++ faction_views(state, group, cid, :shown)}
         end
     end
   end
@@ -342,7 +349,7 @@ defmodule BezgelorWorld.Group.Core do
         ignores?(invitee, inviter) -> {state, @declined, [], false}
         group_of(state, invitee) != nil -> {state, @grouped, [], false}
         Map.has_key?(state.invited, invitee) -> {state, @pending_invite, [], false}
-        faction(state, invitee) != faction(state, inviter) -> {state, @wrong_faction, [], false}
+        mixed_refused?(state, invitee, inviter) -> {state, @wrong_faction, [], false}
         invitee == inviter -> {state, @not_inviting_self, [], false}
         true -> invite_into_group(state, inviter, invitee, now_ms)
       end
@@ -542,6 +549,9 @@ defmodule BezgelorWorld.Group.Core do
 
         ignores?(target, requester) ->
           {state, @declined, [], true}
+
+        mixed_refused?(state, target, requester) ->
+          {state, @wrong_faction, [], true}
 
         group_of(state, target) == nil ->
           {state, group, out} = create_group(state, requester)
@@ -1134,7 +1144,8 @@ defmodule BezgelorWorld.Group.Core do
       joined_packets(state, group, cid) ++
         association(state, cid, group_id) ++
         to_members(state, group, add, except: cid) ++
-        to_members(state, group, stat_update(state, group_id, member), except: cid)
+        to_members(state, group, stat_update(state, group_id, member), except: cid) ++
+        faction_views(state, group, cid, :shown)
 
     {state, @accepted, out}
   end
@@ -1199,7 +1210,8 @@ defmodule BezgelorWorld.Group.Core do
 
     out =
       [{:send, cid, %ServerGroupLeave{group_id: group_id, reason: reason}}] ++
-        association(state, cid, 0) ++ to_members(state, group, remove)
+        association(state, cid, 0) ++
+        to_members(state, group, remove) ++ faction_views(state, group, cid, :real)
 
     group = %{group | members: Map.delete(group.members, cid)}
     state = put_group(state, group)
@@ -1218,6 +1230,9 @@ defmodule BezgelorWorld.Group.Core do
         [{:send, m.cid, %ServerGroupLeave{group_id: group_id, reason: @disband}}] ++
           association(state, m.cid, 0)
       end)
+
+    out =
+      out ++ (group |> sorted_members() |> Enum.flat_map(&seen_by(state, group, &1.cid, :real)))
 
     state =
       Enum.reduce(Map.keys(group.invites), state, &%{&2 | invited: Map.delete(&2.invited, &1)})
@@ -1365,6 +1380,49 @@ defmodule BezgelorWorld.Group.Core do
     end
   end
 
+  # Members of the two factions in one group (designed; docs/design/designed-values.md,
+  # "Groups"). The client works out friend and foe from the factions it was told, and the
+  # Dominion's rows call Exile players hostile, so each member's client is told that its
+  # groupmates of the other faction are of its own (ServerEntityFaction, to that one client
+  # only; the server keeps everyone's faction). A zone creates every player of the instance
+  # for every other, with its own faction, so this goes out again whenever a member enters a
+  # zone, and the real faction when the membership ends.
+  #
+  # `cid` and each groupmate in its zone instance, both ways.
+  defp faction_views(state, group, cid, mode) do
+    seen_by(state, group, cid, mode) ++
+      for m <- sorted_members(group),
+          m.cid != cid,
+          view <- view(state, m.cid, cid, mode),
+          do: view
+  end
+
+  # What `viewer` is told about every other member in its zone instance.
+  defp seen_by(state, group, viewer, mode) do
+    for m <- sorted_members(group),
+        m.cid != viewer,
+        view <- view(state, viewer, m.cid, mode),
+        do: view
+  end
+
+  defp view(state, viewer, shown, mode) do
+    with %{online: true, faction: own, world_id: world, instance_id: instance} <-
+           state.players[viewer],
+         %{online: true, faction: theirs, guid: guid, world_id: ^world, instance_id: ^instance}
+         when is_integer(guid) and theirs != own <- state.players[shown] do
+      faction = if mode == :shown, do: own, else: theirs
+      [{:send, viewer, %ServerEntityFaction{unit_id: guid, faction: faction}}]
+    else
+      _ -> []
+    end
+  end
+
+  # The other faction is refused unless the server allows mixed groups.
+  defp mixed_refused?(state, invitee, inviter),
+    do:
+      not BezgelorWorld.Matching.Rules.cross_faction?() and
+        get_in(state.players, [invitee, :faction]) != get_in(state.players, [inviter, :faction])
+
   defp action_result(group_id, cid, result),
     do: %ServerGroupActionResult{group_id: group_id, target: identity(cid), result: result}
 
@@ -1427,7 +1485,6 @@ defmodule BezgelorWorld.Group.Core do
   defp identity(cid), do: {BezgelorCore.Realm.id(), cid}
 
   defp online?(state, cid), do: match?(%{online: true}, state.players[cid])
-  defp faction(state, cid), do: get_in(state.players, [cid, :faction])
   defp name_of(state, cid), do: get_in(state.players, [cid, :name]) || ""
 
   defp find_online(state, name) do

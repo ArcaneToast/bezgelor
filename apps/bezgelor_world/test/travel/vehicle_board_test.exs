@@ -51,7 +51,21 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
   @guardian 47_728
   @guardian_at {1245.04, -949.091, -2578.234}
   # Every quest vehicle with a route (tools/vehicle_routes/generate.py).
-  @routed [20_169, 30_875, 31_734, 34_026, 34_027, 69_653, 69_654, 69_655, 69_791, 69_795, 69_796]
+  @routed [
+    20_169,
+    27_086,
+    30_875,
+    31_734,
+    34_026,
+    34_027,
+    34_531,
+    69_653,
+    69_654,
+    69_655,
+    69_791,
+    69_795,
+    69_796
+  ]
 
   describe "which units are vehicles" do
     test "the Stinger and the other 1-15 vehicle quest units" do
@@ -337,6 +351,26 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
       Instance.player_moved(zone, guid, {x - 1.0, y, z}, nil)
       _ = Instance.info(zone)
       assert objectives(id) == [0]
+    end
+
+    test "boarding is measured from its body: 6.5 m off it boards, 8 m off it does not", %{
+      id: id,
+      zone: zone,
+      stinger: stinger
+    } do
+      {x, y, z} = @stinger_at
+      body = BezgelorWorld.Spell.Unit.hit_radius(@stinger)
+      guid = enter_near(zone, id, {x + body + 6.0, y, z})
+      # enter_near stands 2 m further along x: 8 m off the body.
+      collect_packets(300)
+
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      refute_receive {:connection_message, {:vehicle_route, _}}, 300
+
+      # 7.5 m from the Stinger's centre (body 1 m): past the 5 m reach plus 2 m slack from the centre.
+      Instance.player_moved(zone, guid, {x + body + 6.5, y, z}, nil)
+      Instance.board_vehicle(zone, guid, stinger.entity.guid, 3, 0)
+      assert_receive {:connection_message, {:vehicle_route, _}}, 1_000
     end
 
     test "boarding it: the objective, the flight asked of the connection, the Stinger out of the rider's view",
@@ -628,6 +662,46 @@ defmodule BezgelorWorld.Travel.VehicleBoardTest do
 
       # The rider is set down at the end of the tour: done.
       assert eventually(fn -> objectives(id, @tour) == [1, 1] end, 2_000), inspect(objectives(id, @tour))
+    end
+  end
+
+  describe "at Hijunga Village: the Caravan Kurg rides to Sylvan Glade (On to Sylvan Glade, 7006)" do
+    # Production report 1009: after the Kurg Caravan Dealer's talk "you should be able to get on the
+    # Kurg and it brings you to Sylvan Glade, however it's not interactable". The capture's Caravan
+    # Kurg (34038) has no UnitVehicle; the client's Taxi version (34531, UnitVehicle 420, one
+    # passenger seat, questAnimStateId 7006) had no spawn.
+    @kurg 34_531
+    @old_kurg 34_038
+    @kurg_at {2175.351, -921.6198, -1993.167}
+
+    setup do
+      zone = start_zone(world_id: 51, instance_id: 830_000 + System.unique_integer([:positive]))
+      {:ok, zone: zone}
+    end
+
+    test "the Kurg stands where the capture's Caravan Kurg stood, as a Taxi with a passenger seat",
+         %{zone: zone} do
+      assert [kurg] = creatures_of(zone, @kurg, @kurg_at, 1.0)
+      assert VehicleSeats.vehicle_spawn?(kurg.spawn_def)
+
+      assert %{entity_type: 9, unit_vehicle_id: 420} =
+               ServerEntityCreate.from_creature(kurg)
+
+      # one Kurg there, not the old one beside it that cannot be ridden
+      assert creatures_of(zone, @old_kurg, @kurg_at, 50.0) == []
+    end
+
+    test "its ride ends where 'Travel to Sylvan Glade' (16393) is done" do
+      {x, y, z} = @kurg_at
+      %{unit_vehicle_id: vehicle_id} = VehicleSeats.vehicle(@kurg)
+      unit = %{position: {x, y, z}, rotation: {0.0, 0.0, 0.0}, display_info: 1, faction: 219}
+
+      assert %{splines: [%BezgelorCore.Spline{spline_id: 10_473}], destination: destination} =
+               VehicleRoutes.flight(51, @kurg, vehicle_id, unit)
+
+      {:ok, info} = BezgelorWorld.Quest.Info.get(7006)
+      travel = Enum.find(info.objectives, &(&1.id == 16_393))
+      assert ObjectiveRules.at_location?(travel, 51, destination.position)
     end
   end
 

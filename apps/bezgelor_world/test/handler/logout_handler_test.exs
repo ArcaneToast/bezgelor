@@ -10,7 +10,7 @@ defmodule BezgelorWorld.Handler.LogoutHandlerTest do
 
   alias BezgelorCore.{Entity, EntityId}
   alias BezgelorProtocol.{Connection, CreatureView, PacketWriter}
-  alias BezgelorProtocol.Handler.LogoutHandler
+  alias BezgelorProtocol.Handler.{LogoutConfirmHandler, LogoutHandler}
   alias BezgelorWorld.CreatureViewers
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -66,8 +66,22 @@ defmodule BezgelorWorld.Handler.LogoutHandlerTest do
     state = in_world(world_id)
     assert Instance.player_count({world_id, 1}) == 1
 
-    assert {:reply_world_encrypted, :server_logout, _payload, state} =
+    # The request starts the client's countdown; the player is still in the world.
+    assert {:reply_world_encrypted, :server_logout_update, update, state} =
              LogoutHandler.handle(logout_request(1), state)
+
+    assert <<30_000::little-32, _::binary>> = update
+    assert byte_size(update) == 285
+    assert Instance.player_count({world_id, 1}) == 1
+
+    # A confirm before the countdown's end is kept, not carried out.
+    assert {:ok, state} = LogoutConfirmHandler.handle(<<>>, state)
+    assert Instance.player_count({world_id, 1}) == 1
+
+    # The client confirms once its countdown ran out: the player leaves the world.
+    state = put_in(state.session_data.logout.due, System.monotonic_time(:millisecond))
+    assert {:reply_world_encrypted, :server_logout, _payload, state} =
+             LogoutConfirmHandler.handle(<<>>, state)
 
     assert Instance.player_count({world_id, 1}) == 0
     refute self() in CreatureViewers.viewers(@creature)
@@ -89,7 +103,15 @@ defmodule BezgelorWorld.Handler.LogoutHandlerTest do
   test "a cancelled logout keeps the player in the world", %{world_id: world_id} do
     state = in_world(world_id)
 
-    assert {:ok, ^state} = LogoutHandler.handle(logout_request(0), state)
+    {:reply_world_encrypted, :server_logout_update, _, state} = LogoutHandler.handle(logout_request(1), state)
+    %{token: token} = state.session_data.logout
+
+    # No reply: the stock client answers one with another cancel.
+    assert {:ok, state} = LogoutHandler.handle(logout_request(0), state)
+
+    # A confirm without a pending request does nothing, nor does a kept one that was cancelled.
+    assert {:ok, ^state} = LogoutConfirmHandler.handle(<<>>, state)
+    assert {:ok, ^state} = LogoutConfirmHandler.due(token, state)
     assert Instance.player_count({world_id, 1}) == 1
     assert self() in CreatureViewers.viewers(@creature)
     assert BezgelorWorld.WorldManager.get_session(91) != nil

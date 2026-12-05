@@ -28,7 +28,12 @@ defmodule BezgelorWorld.Zone.PlayerResources do
   alias BezgelorData.Store
   alias BezgelorProtocol.PacketWriter
   alias BezgelorProtocol.Packets.World.ServerEntityStatUpdateFloat
+  alias BezgelorWorld.Ability.Loadout
   alias BezgelorWorld.Spell.{Charges, Vital}
+
+  # Resource1, a class's builder (a Warrior's Kinetic Energy), and the Warrior's class id.
+  @builder 6
+  @warrior 1
 
   @type outbound :: [{:to_all | :to_player, atom(), binary()}]
 
@@ -38,18 +43,35 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     vitals = Vital.initial(info.properties, player_class(info))
     stats = for {vital, value} <- vitals, do: stat_update(guid, Vital.stat(vital), value)
 
-    charges =
-      for base when is_integer(base) <- get_in(info, [:spells, :abilities]) || [],
-          {:ok, spell4} <- [Store.get_spell4_for_tier(base, 1)],
-          Charges.max(spell4) > 0 do
-        {:to_caster, opcode, bin} = Charges.packet(spell4, Charges.max(spell4))
-        {:to_player, opcode, bin}
-      end
+    charges = charge_packets(info)
 
     info = Map.merge(info, %{vitals: vitals, absorb: nil, shield: nil, shield_hit_at: nil})
     shield = if shield_max(info) > 0, do: [shield_stat(guid, shield_max(info))], else: []
     {info, stats ++ shield ++ charges}
   end
+
+  @doc """
+  ServerSpellAbilityCharges for each of the player's abilities that has charges
+  at the tier the player holds it at (the active set's), with the charges it
+  has left. An ability can gain its charges at a later tier (Tremor, Spell4Base
+  21806: a 7.5 s cooldown at tiers 1-4, two charges recharging in 7.5 s from
+  tier 5, Spell4 49922), and the client shows none until it is told a count:
+  sent on entry and whenever the tiers or the active set change.
+  """
+  @spec charge_packets(map()) :: outbound()
+  def charge_packets(info) do
+    held = Map.get(Map.get(info, :caster) || %{}, :charges, %{})
+
+    for base when is_integer(base) <- get_in(info, [:spells, :abilities]) || [],
+        {:ok, spell4} <- [Store.get_spell4_for_tier(base, tier(info, base))],
+        Charges.max(spell4) > 0 do
+      {:to_caster, opcode, bin} = Charges.packet(spell4, Charges.count(held, spell4))
+      {:to_player, opcode, bin}
+    end
+  end
+
+  defp tier(%{spec: %{sets: _} = spec}, base), do: Loadout.tier(spec, base)
+  defp tier(_info, _base), do: 1
 
   @doc "Change a vital (class-specific vitals resolve through the player's class)."
   @spec modify_vital(map(), non_neg_integer(), non_neg_integer(), number(), non_neg_integer() | nil) ::
@@ -59,10 +81,78 @@ defmodule BezgelorWorld.Zone.PlayerResources do
 
   defp modify_vital(info, guid, vital, delta, class_id, properties) do
     case Vital.modify(info.vitals, properties, vital, delta, class_id) do
-      {:changed, vitals, stat, value} -> {%{info | vitals: vitals}, [stat_update(guid, stat, value)]}
-      :unchanged -> {info, []}
+      {:changed, vitals, stat, value} ->
+        info = note_builder_gain(info, vitals)
+        {%{info | vitals: vitals}, [stat_update(guid, stat, value)]}
+
+      :unchanged ->
+        {info, []}
     end
   end
+
+  # A Warrior's Kinetic Energy (Resource1) went up: its drain waits again (`kinetic_drain/2`).
+  defp note_builder_gain(info, vitals) do
+    before = Map.get(info.vitals, @builder, 0.0)
+
+    if player_class(info) == @warrior and Map.get(vitals, @builder, 0.0) > before,
+      do: info |> Map.put(:kinetic_gain_at, now()) |> Map.delete(:kinetic_drain_at),
+      else: info
+  end
+
+  # Kinetic Energy drains, in combat or out of it: 1,500 ms after the last gain, every
+  # 250 ms, 40 while it is at 800 or more and 30 below, never more than is left, times
+  # UnitProperty2 117 (SpellMechanicEnergyRegenOrDecayMultiplier, the Energy Decay AMPs).
+  # Not under Overdrive (42908; 76495 in the Levian Bay adventure): "Kinetic Energy does
+  # not decay during Overdrive" (its tooltip).
+  @no_decay_auras [42_908, 76_495]
+  @decay_multiplier_property 117
+  @kinetic_drain_delay_ms 1_500
+  @kinetic_drain_tick_ms 250
+  @kinetic_drain_high 800
+  @kinetic_drain_high_step 40
+  @kinetic_drain_step 30
+
+  defp kinetic_drain(info, now) do
+    current = Map.get(info.vitals, @builder, 0.0)
+    gain_at = Map.get(info, :kinetic_gain_at)
+
+    cond do
+      player_class(info) != @warrior or current <= 0 ->
+        {info, []}
+
+      # Held, the drain waits again.
+      decay_prevented?(info) ->
+        {info |> Map.put(:kinetic_gain_at, now) |> Map.delete(:kinetic_drain_at), []}
+
+      # No gain seen yet (a player entering with energy): the drain waits from now.
+      gain_at == nil ->
+        {Map.put(info, :kinetic_gain_at, now), []}
+
+      true ->
+        start = gain_at + @kinetic_drain_delay_ms
+        last = Map.get(info, :kinetic_drain_at) || start - @kinetic_drain_tick_ms
+        ticks = if now >= start, do: div(now - last, @kinetic_drain_tick_ms), else: 0
+
+        if ticks <= 0 do
+          {info, []}
+        else
+          scale = max(Map.get(effective_properties(info), @decay_multiplier_property, 1.0) || 1.0, 0.0)
+
+          left =
+            Enum.reduce(1..ticks, current, fn _, value ->
+              step = if value >= @kinetic_drain_high, do: @kinetic_drain_high_step, else: @kinetic_drain_step
+              max(value - step * scale, 0.0)
+            end)
+
+          {Map.put(info, :kinetic_drain_at, last + ticks * @kinetic_drain_tick_ms), [{@builder, left - current}]}
+        end
+    end
+  end
+
+  defp decay_prevented?(info),
+    do: info |> Map.get(:auras, %{}) |> Map.values() |> Enum.any?(&(Map.get(&1, :spell4_id) in @no_decay_auras))
+
+  defp now, do: System.monotonic_time(:millisecond)
 
   @doc """
   The player's properties with its auras' UnitPropertyModifiers applied (the
@@ -118,9 +208,11 @@ defmodule BezgelorWorld.Zone.PlayerResources do
     regen_properties =
       effective_properties(Map.update(info, :properties, %{}, &Vital.regen_base/1))
 
+    {info, kinetic} = kinetic_drain(info, now())
+
     decay =
-      if in_combat?,
-        do: [],
+      if in_combat? or class == @warrior,
+        do: kinetic,
         else: Vital.decay(info.vitals, properties, class, out_of_combat_ms, ms)
 
     info.vitals

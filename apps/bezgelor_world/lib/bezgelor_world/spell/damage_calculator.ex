@@ -93,6 +93,10 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
   @magic 3
   @wisdom 4
   @rating_lifesteal 25
+  @rating_multi_hit_chance 29
+  @rating_multi_hit_amount 60
+  @base_multi_hit_amount 112
+  @base_multi_hit_chance 154
   @resist_physical 26
   @resist_tech 27
   @resist_magic 28
@@ -168,14 +172,24 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     if success?(max(deflect - strikethrough, 0.0), random) do
       :deflect
     else
-      base = base_damage(attacker, victim, effect)
+      base =
+        attacker
+        |> base_damage(victim, effect)
+        # A DistributedDamage row's share for this unit (`opts[:share]`, Spell.Caster).
+        |> then(&round(&1 * Keyword.get(opts, :share, 1.0)))
+        |> creature_scaled(attacker, victim)
+
       damage = trunc(base * (random.(95, 103) / 100))
       # Strikethrough beyond the victim's deflect pierces armor.
       pierce = min(rating_percent(attacker, @rating_armor_pierce) + max(strikethrough - deflect, 0.0), 1.0)
 
       damage = round(damage * (1 - mitigation(victim, damage_type) * (1 - pierce)))
+      damage = round(damage * taken_multiplier(victim, damage_type))
       vulnerable? = vulnerable?(victim)
       damage = if vulnerable?, do: round(damage * @vulnerability_multiplier), else: damage
+      # A Multi-Hit is a second, smaller hit: a share of the hit before the crit.
+      # Damage-over-time ticks do not Multi-Hit (designed).
+      multi = if Keyword.get(opts, :periodic, false), do: nil, else: multi_hit(attacker, base, damage, random)
       {damage, result} = crit(attacker, victim, damage, random)
       {damage, glance} = glance(victim, damage, random)
 
@@ -196,7 +210,48 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
          absorbed_amount: 0,
          glance_amount: glance,
          target_vulnerable: vulnerable?
-       }}
+       }
+       |> then(&if(multi, do: Map.put(&1, :multi_hit, multi), else: &1))}
+    end
+  end
+
+  @doc """
+  A creature's hit on a player (or a player's pet), scaled by the realm's
+  `config :bezgelor_world, creature_damage_multiplier: x` (1.0 leaves it as is).
+  Designed, not retail: a knob to make the world's creatures hit harder. A
+  player's pet hitting anything, and creatures hitting each other, are not
+  scaled. It scales the base, so armor, crits, glances and the shield's share
+  all work on the bigger number.
+  """
+  @spec creature_scaled(non_neg_integer(), unit(), unit()) :: non_neg_integer()
+  def creature_scaled(base, attacker, victim) do
+    multiplier = creature_damage_multiplier()
+
+    if multiplier != 1.0 and npc?(attacker) and not owned?(attacker) and
+         (not npc?(victim) or owned?(victim)),
+       do: max(round(base * multiplier), 0),
+       else: base
+  end
+
+  @doc "The realm's creature damage multiplier (`creature_scaled/3`); 1.0 when unset."
+  @spec creature_damage_multiplier() :: float()
+  def creature_damage_multiplier do
+    case Application.get_env(:bezgelor_world, :creature_damage_multiplier, 1.0) do
+      x when is_number(x) and x >= 0 -> x / 1
+      _ -> 1.0
+    end
+  end
+
+  # A class pet (Zone.Pets) has its owner's guid.
+  defp owned?(unit), do: Map.get(unit, :owner_guid) not in [nil, 0]
+
+
+  defp multi_hit(attacker, base, damage, random) do
+    chance = rating_percent(attacker, @rating_multi_hit_chance)
+
+    if chance > 0 and success?(chance, random) do
+      amount = rating_percent(attacker, @rating_multi_hit_amount)
+      %{raw_damage: round(base * amount), raw_scaled_damage: round(damage * amount)}
     end
   end
 
@@ -222,13 +277,42 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     adjusted = d.adjusted_damage - absorbed
     dealt = min(adjusted, health)
 
-    {Map.merge(d, %{
-       adjusted_damage: adjusted,
-       absorbed_amount: absorbed,
-       overkill_amount: adjusted - dealt,
-       killed_target: health > 0 and adjusted >= health
-     }), dealt}
+    d =
+      Map.merge(d, %{
+        adjusted_damage: adjusted,
+        absorbed_amount: absorbed,
+        overkill_amount: adjusted - dealt,
+        killed_target: health > 0 and adjusted >= health
+      })
+
+    land_multi_hit(d, dealt, absorb - absorbed, health - dealt)
   end
+
+  # The Multi-Hit lands after the hit, on what the absorb and health have left: `dealt`
+  # counts both, and the extra hit carries its own amounts after the absorb. It does not
+  # use the shield and does not glance (designed).
+  defp land_multi_hit(%{multi_hit: %{raw_scaled_damage: m} = multi} = d, dealt, absorb, health)
+       when m > 0 do
+    absorbed = min(absorb, m)
+    left = m - absorbed
+    multi_dealt = min(left, health)
+
+    multi =
+      Map.merge(multi, %{
+        adjusted_damage: left,
+        absorbed_amount: absorbed,
+        overkill_amount: left - multi_dealt,
+        killed_target: health > 0 and left >= health
+      })
+
+    {%{
+       d
+       | multi_hit: multi,
+         killed_target: d.killed_target or multi.killed_target
+     }, dealt + multi_dealt}
+  end
+
+  defp land_multi_hit(d, dealt, _absorb, _health), do: {d, dealt}
 
   # DamageType Heal (NexusForever DamageType.Heal = 4).
   @heal_damage_type 4
@@ -562,9 +646,27 @@ defmodule BezgelorWorld.Spell.DamageCalculator do
     @rating_crit_chance_decrease => {1236, @base_avoid_crit_chance},
     @rating_critical_mitigation => {1242, @base_critical_mitigation},
     @rating_glance_chance => {1245, @base_glance_chance},
+    @rating_multi_hit_chance => {1240, @base_multi_hit_chance},
+    @rating_multi_hit_amount => {1270, @base_multi_hit_amount},
     @rating_armor_pierce => {1269, @ignore_armor_base},
     @rating_glance_amount => {1271, @base_glance_amount}
   }
+
+  # The victim's Damage Taken Multiplier for the hit's damage type (UnitProperty2 159 Physical,
+  # 160 Tech, 161 Magic: damageType + 158, as Damage Dealt is damageType + 140; 1.0 by default).
+  # A debuff that raises it makes the unit take more, a buff that lowers it less; never below 0.
+  defp taken_multiplier(victim, damage_type) when damage_type in [@physical, @tech_damage, @magic_damage],
+    do: max(property(victim, damage_type + 158), 0.0)
+
+  defp taken_multiplier(_victim, _damage_type), do: 1.0
+
+  @doc """
+  A unit's lifesteal: the share (a fraction) of the damage it deals that heals it
+  (RatingLifesteal 25 over BaseLifesteal 137, GameFormula 1233: the value the
+  client's character sheet shows, `Unit:GetLifesteal`).
+  """
+  @spec lifesteal(map()) :: float()
+  def lifesteal(unit), do: rating_percent(unit, @rating_lifesteal)
 
   @doc "A unit's chance or amount (a fraction) for a rating property (`@rating_formulas`)."
   @spec rating_percent(map(), non_neg_integer()) :: float()

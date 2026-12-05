@@ -126,8 +126,13 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert guid == medic.guid
 
     hurt = %{medic | health: 100}
-    [{:to_all, :server_combat_log, log}, {:heal, ^guid, amount}, {:heal_threat, ^guid, ^guid, threat}] =
-      Caster.periodic_tick(aura, hurt)
+    # The tick also gives the healer's procs on a heal their turn (Spell.Procs trigger 20).
+    [
+      {:to_all, :server_combat_log, log},
+      {:heal, ^guid, amount},
+      {:heal_threat, ^guid, ^guid, threat},
+      {:dealt_heal, ^guid, ^guid, %{spell4_id: 41334}}
+    ] = Caster.periodic_tick(aura, hurt)
 
     assert amount > 0
     if ClientOracle.available?(), do: assert(:ok = ClientOracle.accepts?(:server_combat_log, log))
@@ -140,11 +145,12 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     [{_, aura}] = auras(run(%{spell4_id: 41334}, medic))
     full = %{medic | health: medic.max_health}
 
-    assert [{:to_all, :server_combat_log, _}] = Caster.periodic_tick(aura, full)
+    # No heal and no threat at full health; the heal still landed (Spell.Procs trigger 20).
+    assert [{:to_all, :server_combat_log, _}, {:dealt_heal, _, _, _}] = Caster.periodic_tick(aura, full)
 
     nearly = %{medic | health: medic.max_health - 1}
     ticks = Caster.periodic_tick(aura, nearly)
-    assert [{:heal, _, 1}, {:heal_threat, _, _, threat}] = Enum.drop(ticks, 1)
+    assert [{:heal, _, 1}, {:heal_threat, _, _, threat}, {:dealt_heal, _, _, _}] = Enum.drop(ticks, 1)
     assert threat <= 4
   end
 
@@ -257,6 +263,12 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     assert Enum.any?(actions, &match?({:remove_auras, 0x4000_0001, {:spell_class, 36}, :dispelled, [limit: 1]}, &1))
   end
 
+  test "Quantum Cascade's tier 8 removal stops the target's casts of its base (SpellForceRemoveChanneled)" do
+    mob = creature(1)
+    actions = run(%{spell4_id: 81_649, target_id: mob.guid, user_initiated: false}, player(5), [mob])
+    assert Enum.any?(actions, &match?({:stop_casts, _, {:spell4_base, 26_061}, 81_649}, &1)), inspect(actions, limit: 20)
+  end
+
   test "Artillerybot summons its pet (the Exile model, by faction prerequisite)" do
     actions = run(%{spell4_id: 42814}, player(2))
     assert [{0x2000_0001, %{effect: %{dataBits00: 59846}, spell4_id: 42814}}] =
@@ -326,7 +338,7 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     # Juggernaut's ThreatMultiplier (property 132) x2.75: extra threat on top of the damage.
     warrior = %{player(1, vitals: %{6 => 1000.0}) | properties: Map.put(player(1).properties, 132, 2.75)}
     actions = run(%{spell4_base_id: 38017}, warrior, [creature(1)]) |> landed()
-    [{:damage, _, dealt}] = for {:damage, _, _} = d <- actions, do: d
+    [{:damage, _, dealt, _}] = for {:damage, _, _, _} = d <- actions, do: d
     assert [{:threat, 0x4000_0001, _, {:add, extra}}] = for({:threat, _, _, _} = t <- actions, do: t)
     assert extra == round(dealt * 2.75) - dealt
   end
@@ -339,6 +351,20 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
     periodic = for {_, %{periodic: %{kind: :proxy}} = a} <- auras(actions), do: a
     assert periodic != []
     assert Enum.all?(periodic, &(&1.duration == 6_000))
+  end
+
+  test "Spectral Swarm (tier 2) summons three Phantoms, each named with the cast they came from" do
+    actions = run(%{spell4_id: 55666}, player(3))
+    pets = for {:summon_pet, _, spec} <- actions, do: spec
+
+    assert [55674, 55674, 55674] = Enum.map(pets, & &1.spell4_id)
+    assert [52772, 52772, 52772] = Enum.map(pets, & &1.effect.dataBits00)
+    assert [root] = pets |> Enum.map(& &1.cast_root) |> Enum.uniq()
+    assert is_integer(root)
+
+    # Cast again: another cast.
+    again = for {:summon_pet, _, spec} <- run(%{spell4_id: 55666}, player(3)), do: spec.cast_root
+    refute root in again
   end
 
   test "the Geist lasts its 15 s" do
@@ -409,8 +435,22 @@ defmodule BezgelorWorld.Spell.AuraEffectsTest do
       shielded = mob |> Map.put(:cc_states, [1]) |> Map.put(:absorb, 1_000_000)
 
       actions = Caster.periodic_tick(aura, shielded)
-      assert [{:damage, _, 0}] = for({:damage, _, _} = d <- actions, do: d)
+      assert [{:damage, _, 0, _}] = for({:damage, _, _, _} = d <- actions, do: d)
       assert wakes(actions) == []
     end
+  end
+
+  test "the Stuck unstuck (SupportStuck) kills its caster: 52577 free, 53455 costing durability" do
+    unit = player(1)
+
+    assert Enum.any?(
+             run(%{spell4_id: 52_577}, unit),
+             &match?({:support_stuck, 0x2000_0001, true}, &1)
+           )
+
+    assert Enum.any?(
+             run(%{spell4_id: 53_455}, unit),
+             &match?({:support_stuck, 0x2000_0001, false}, &1)
+           )
   end
 end

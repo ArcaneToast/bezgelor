@@ -115,6 +115,16 @@ _zone_family = lambda zid: None   # set in main() once the zone tables are read
 # levelling zone, so a quest above UNGATED_LEVEL was never placed; its receiver 61415 had no spawn although its objective
 # markers (WorldLocation2 40027) are in world 22.
 EXTRA_QUESTS = {8873: 22}
+# Objectives at or below BAND_1_1_LEVEL with no map marker whose unit stands at the first location of the
+# objective's QuestDirection (the client's direction arrow), as above the band, instead of guessed round the quest
+# giver. Each is named after a review, since the rule for the whole band would move ten more 1.1 placements
+# (docs/design/designed-values.md, "Designed spawns"). Objective -> why.
+DIRECTION_OBJECTIVES = {
+    # "Follow the Data" (6970, level 10): "Reload the Identity Module in the Identity Core Chamber". The module
+    # (33948) stood beside the quest giver on the surface, 1.37 km from the chamber; QuestDirection 171's first entry,
+    # WorldLocation2 26368, is in the chamber (zone 1755), and the player reports filed there stood within 6 m of it.
+    12794: 'Follow the Data (6970): the Identity Module in the Identity Core Chamber',
+}
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
 # (docs/design/quest-gear-audit-16-20.md) found "Chomping at the Roots" (Galeras level 20, Oakby Farm
@@ -170,6 +180,7 @@ UNIT_ENTITY_TYPES = (0, 8, 10, 13, 32)
 
 # Creature2 CreationTypeEnum 14, InstancePortal: a training-room entrance (`place_training_entrances`).
 INSTANCE_PORTAL = 14
+TRAINING_ENTRANCES = {71103, 71122, 71123, 71124}
 
 
 def entity_type(creature):
@@ -741,7 +752,7 @@ def main():
                     # A talk target without a marker stands where its QuestDirection points first ("Meet with
                     # the Augmentation Avatar inside the Augmentation Chamber", 6969: in the chamber, not by the
                     # quest giver 800 m away).
-                    if not mk and role == 'talk':
+                    if not mk and (role == 'talk' or o['ID'] in DIRECTION_OBJECTIVES):
                         mk = direction_markers(o, {world})
                     if not mk and q['conLevel'] > BAND_1_1_LEVEL:
                         # No marker: the client's own direction arrow for the objective, before a guess.
@@ -1234,6 +1245,49 @@ def main():
 
     place_far_receivers()
 
+    # The copy of a unit a step is done on, which the capture never saw, stands at the step's map marker when the
+    # copies it did see stand far from it. Against All Odds (6605): "Confront Toric Antevian" (objective 10314, marker
+    # WorldLocation2 23470 in the Larallen Highlands) names Toric 30238, whom the capture has only at his command post
+    # in Lightreach Mission, 500 m away; the objective's TargetGroup 3547 holds "Toric Antevian 2" (30949), the
+    # Highlands copy, who gives the next quest 6606 and stood nowhere. Players found nobody at the marker (reports
+    # 1005, 1006). The marker rules skip an objective once any of its units stands in the world; this one places a
+    # TargetGroup member with no spawn anywhere that is another copy of a unit the capture saw (the same name) at the
+    # first marker, when no unit of a talk or activation step on one unit (captured live or designed) stands within
+    # MARKER_RANGE of a marker's area.
+    def place_unseen_group_members():
+        before = len(out)
+        for qid in sorted(quests):
+            q = quests[qid]
+            if (beyond_band(q) or q['type'] == 5 or repeats(q) or (q.get('flags', 0) & 0x80000)
+                    or not in_scope_with_designed(qid, q)):
+                continue
+            for o in quest_objectives(q):
+                role, ids = targets(o)
+                mk = objective_markers(o)
+                tg = o.get('targetGroupIdRewardPane', 0)
+                # A step on one unit (TalkTo 3, ActivateEntity 5, count 1): a checklist or a pile of loot carriers has
+                # other rules (the top-up to count), and the copies of a named character are what this is about.
+                if o['type'] not in (3, 5) or max(o.get('count', 1), 1) != 1 or not mk or not tg:
+                    continue
+                ids = [i for i in dict.fromkeys(ids) if i in creatures and i not in TRAINING_ROOM]
+                unseen = [i for i in dict.fromkeys(members(tg)) if i in ids and i not in any_spawned and i not in designed_ids]
+                seen_names = {name(i) for i in ids if i in any_spawned or i in designed_ids}
+                # Only another copy of a unit the capture saw (the same name): the step's one character, standing elsewhere.
+                unseen = [i for i in unseen if name(i) and name(i) in seen_names]
+                if not unseen:
+                    continue
+                if any(receiver_in_view(ids, m, MARKER_RANGE + m['radius']) for m in mk):
+                    continue
+                m = mk[0]
+                for cid in unseen:
+                    place_on(m['worldId'], cid, [m], 0, 1, qid, role,
+                             'objective %d marker WorldLocation2 %d: TargetGroup %d member with no spawn, no unit of the '
+                             'objective within %d m of the marker' % (o['ID'], m['ID'], tg, MARKER_RANGE),
+                             RESPAWN_MS if role == 'activate' and entity_type(creatures[cid]) else 0)
+        return len(out) - before
+
+    place_unseen_group_members()
+
     # A receiver the captures put high above the ground, where the player's client shows no floor
     # (Spatial Anomaly 5684: Researcher Zum stands 75 m above the terrain, 'No platform, no one to turn
     # the quest into', a client test on 2026-11-30): a second copy on the ground beside the ground place
@@ -1506,7 +1560,7 @@ def main():
             deduped.append(u)
     unplaced = deduped
 
-    # The entrance teleporter of a training room that no capture saw (71103, "Combat Training Room
+    # Instance entrances no capture saw. First the training room's (71103, "Combat Training Room
     # Teleporter - Dominion Tanking": the world database has 71122, its Healing sibling, at both
     # M.A.C. givers like the Exile pair, but nothing of it). The instance definition
     # (instances/*.json) lists the entrance without a position; the creature's visibility
@@ -1514,18 +1568,24 @@ def main():
     # objective of each quest has a QuestDirection whose location in the entrance's world is where
     # the client's own arrow sends the player: the teleporter stands there, one for each quest, as
     # the sibling stands at both M.A.C. givers (about 9 units from the arrow).
+    # The Drusera micro instances' portals are placed the same way: each is shown on its two quests only.
     def place_training_entrances():
         for f in sorted(os.listdir(DATA + 'instances')):
             if not f.endswith('.json'):
                 continue
-            for e in json.load(open(DATA + 'instances/' + f)).get('entrances', []):
+            doc = json.load(open(DATA + 'instances/' + f))
+            for e in [e for i in doc.get('instances', [doc]) for e in i.get('entrances', [])]:
                 cid, world = e.get('creature_id'), e.get('world_id')
                 if (e.get('kind') != 'open_world_portal' or e.get('position') or cid not in creatures
                         or creatures[cid].get('CreationTypeEnum') != INSTANCE_PORTAL or in_world[world].get(cid)):
                     continue
+                noun = 'training room entrance' if cid in TRAINING_ENTRANCES else 'instance entrance'
                 prereq = prerequisites.get(creatures[cid].get('prerequisiteIdVisibility') or 0) or {}
                 shown_by = sorted(prereq['objectId%d' % i] for i in range(3)
                                   if prereq.get('prerequisiteTypeId%d' % i) == 6 and prereq.get('objectId%d' % i) in quests)
+                # An entrance that names its quest (one portal per faction) is read from that quest.
+                if e.get('quest_id') in shown_by:
+                    shown_by = [e['quest_id']]
                 placed_any = False
                 for qid in shown_by:
                     markers_of = [(o, m) for o in quest_objectives(quests[qid]) for m in direction_markers(o, {world})]
@@ -1535,12 +1595,12 @@ def main():
                     point = point_marker((m['position0'], m['position1'], m['position2']), 0.0, m.get('worldZoneId', 0))
                     placed_any = place_on(
                         world, cid, [point], 0, 1, qid, 'entrance',
-                        'quest %d shows this training room entrance (Creature2 prerequisiteIdVisibility %d); its objective %d has QuestDirection %d, '
+                        'quest %d shows this %s (Creature2 prerequisiteIdVisibility %d); its objective %d has QuestDirection %d, '
                         'whose location in world %d (WorldLocation2 %d) is where the client points the player; the world database has no object spawn of it'
-                        % (qid, creatures[cid]['prerequisiteIdVisibility'], o['ID'], m['_direction'][0], world, m['ID']), 0) or placed_any
+                        % (qid, noun, creatures[cid]['prerequisiteIdVisibility'], o['ID'], m['_direction'][0], world, m['ID']), 0) or placed_any
                 if not placed_any:
                     unplaced.append({'creature_id': cid, 'role': 'entrance', 'quest_id': 0,
-                                     'reason': 'no quest direction in world %d leads to this training room entrance' % world})
+                                     'reason': 'no quest direction in world %d leads to this %s' % (world, noun)})
 
     place_training_entrances()
 

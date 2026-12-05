@@ -103,7 +103,7 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
   defp landed(actions),
     do: Enum.flat_map(actions, fn {:impact, _ms, _unit, landed, _blocked} -> landed; action -> [action] end)
 
-  defp crits(actions), do: for({:dealt_crit, _, _} = a <- landed(actions), do: a)
+  defp crits(actions), do: for({:dealt_crit, _, _, _} = a <- landed(actions), do: a)
 
   test "a critical hit fires the attacker's procs on a critical; a normal hit does not" do
     foe = enemy()
@@ -111,12 +111,12 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
     request = %{spell4_base_id: @kick, target_id: foe.guid}
 
     {_c, actions} = cast_and_execute(me, request, foe, 1)
-    assert [{:dealt_crit, attacker, victim} | _] = crits(actions)
+    assert [{:dealt_crit, attacker, victim, _} | _] = crits(actions)
     assert {attacker, victim} == {me.guid, foe.guid}
 
     # No crit rating: the base chance, and the roll is the highest.
     {_c, actions} = cast_and_execute(warrior([], 0.0), request, foe, 10_000)
-    assert Enum.any?(landed(actions), &match?({:damage, _, _}, &1))
+    assert Enum.any?(landed(actions), &match?({:damage, _, _, _}, &1))
     assert crits(actions) == []
   end
 
@@ -136,7 +136,7 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
 
   describe "the Warrior's On Start passive" do
     # Its Proc row: trigger 145, 54378 on the holder, 250 ms internal cooldown, dataBits05 60.
-    defp passive_proc(spell4_id, charges) do
+    defp passive_proc(spell4_id, times) do
       %{
         effect_unique_id: 1,
         effect_id: 112_765,
@@ -145,13 +145,14 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
         caster_guid: 7,
         cast_id: 1,
         duration: 0,
-        proc: %{trigger: 145, spell4_id: @breaching_fluff, chance: 1.0, target: 1, cooldown_ms: 250, charges: charges, ready_at: nil}
+        proc: %{trigger: 145, spell4_id: @breaching_fluff, chance: 1.0, target: 1, cooldown_ms: 250, times: times, window_at: nil}
       }
     end
 
-    test "only the Warrior's is cast" do
-      assert SpecHooks.class_start_passive?(@on_start)
-      for other <- [58_450, 75_261, 52_081, 70_634, 69_704], do: refute(SpecHooks.class_start_passive?(other))
+    # The Engineer's and Medic's are cast for their Multi-Hit rows only (multi_hit_test.exs).
+    test "the Warrior's is cast, and those with a Multi-Hit row" do
+      for cast <- [@on_start, 58_450, 52_081], do: assert(SpecHooks.class_start_passive?(cast))
+      for other <- [75_261, 70_634, 69_704], do: refute(SpecHooks.class_start_passive?(other))
     end
 
     test "its crit proc gives the Fluff on every critical, past its 60 'charges'" do
@@ -168,10 +169,12 @@ defmodule BezgelorWorld.Spell.CritProcsTest do
       assert [_] = Auras.procs(auras, 145)
     end
 
-    test "another lasting proc with charges is still used up" do
+    test "another lasting proc is not used up either: dataBits05 1 is once per window" do
       {auras, _} = Auras.add(%{}, passive_proc(38_784, 1), 0)
-      assert {left, [{:removed, _, :consumed}], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 0)
-      assert left == %{}
+      assert {auras, [], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 0)
+      assert {_, [], []} = Procs.fire(auras, :dealt_crit, 7, 9, 100)
+      assert {left, [], [_]} = Procs.fire(auras, :dealt_crit, 7, 9, 250)
+      assert [_] = Auras.procs(left, 145)
     end
   end
 end

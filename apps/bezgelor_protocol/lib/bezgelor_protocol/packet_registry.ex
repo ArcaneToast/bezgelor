@@ -151,7 +151,9 @@ defmodule BezgelorProtocol.PacketRegistry do
       client_realm_list: Handler.RealmListHandler,
       client_realm_select: Handler.RealmSelectHandler,
       client_entered_world: Handler.WorldEntryHandler,
+      client_played_request: Handler.PlayedHandler,
       client_logout_request: Handler.LogoutHandler,
+      client_logout_confirm: Handler.LogoutConfirmHandler,
       # Client statistics/telemetry
       client_statistics_connection: Handler.StatisticsConnectionHandler,
       client_statistics_framerate: Handler.StatisticsFramerateHandler,
@@ -182,6 +184,7 @@ defmodule BezgelorProtocol.PacketRegistry do
       # Sprint and dash (BezgelorWorld.Zone.Mobility)
       client_dash: Handler.DashHandler,
       client_random_roll_request: Handler.RandomRollHandler,
+      client_cc_state_knockdown_break: Handler.KnockdownBreakHandler,
       client_set_sprint_state: Handler.SprintStateHandler,
       # Settings/Options
       client_options: Handler.OptionsHandler,

@@ -1,10 +1,12 @@
 defmodule BezgelorWorld.Group.CoreTest do
-  use ExUnit.Case, async: true
+  # Not async: the mixed-faction cases set application config.
+  use ExUnit.Case, async: false
   @moduletag :no_client_data
 
   alias BezgelorWorld.Group.Core
 
   alias BezgelorProtocol.Packets.World.{
+    ServerEntityFaction,
     ServerEntityGroupAssociation,
     ServerGroupActionResult,
     ServerGroupInviteReceived,
@@ -170,14 +172,132 @@ defmodule BezgelorWorld.Group.CoreTest do
     assert Core.group_of(s, @a) == nil
   end
 
+  test "by default a player of the other faction can be invited" do
+    Application.delete_env(:bezgelor_world, :matching_cross_faction)
+    s = online(world(), @d, "Dom", faction: 166)
+    {_s, out} = Core.invite(s, @a, "Dom", 0)
+
+    assert [%ServerGroupInviteReceived{}] = sent(out, @d, ServerGroupInviteReceived)
+  end
+
+  describe "with mixed groups turned off" do
+    setup do
+      Application.put_env(:bezgelor_world, :matching_cross_faction, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :matching_cross_faction) end)
+    end
+
+    test "a player of the other faction cannot be invited" do
+      s = online(world(), @d, "Dom", faction: 166)
+      {s, out} = Core.invite(s, @a, "Dom", 0)
+
+      assert [%ServerGroupInviteResult{result: 22}] = sent(out, @a, ServerGroupInviteResult)
+      assert sent(out, @d, ServerGroupInviteReceived) == []
+      assert Core.group_of(s, @d) == nil
+    end
+
+    test "a join request to a player of the other faction is refused too" do
+      s = online(world(), @d, "Dom", faction: 166)
+      {s, out} = Core.request_join(s, @a, "Dom", 0)
+
+      assert [%ServerGroupRequestJoinResult{result: 22}] = sent(out, @a, ServerGroupRequestJoinResult)
+      assert sent(out, @d, ServerGroupInviteReceived) == []
+      assert Core.group_of(s, @a) == nil
+      assert Core.group_of(s, @d) == nil
+    end
+  end
+
+  describe "members of both factions" do
+    setup do
+      Application.put_env(:bezgelor_world, :matching_cross_faction, true)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :matching_cross_faction) end)
+    end
+
+    # Alice (Exile, guid 1005) and Dom (Dominion, guid 1003) in one zone instance.
+    defp mixed_pair(dom_opts \\ []) do
+      s = online(world(), @d, "Dom", [faction: 166] ++ dom_opts)
+      {s, _} = Core.invite(s, @a, "Dom", 0)
+      Core.invite_response(s, @d, Core.group_of(s, @a), true)
+    end
+
+    test "a player of the other faction can be invited" do
+      s = online(world(), @d, "Dom", faction: 166)
+      {s, out} = Core.invite(s, @a, "Dom", 0)
+
+      assert [%ServerGroupInviteResult{result: 0}] = sent(out, @a, ServerGroupInviteResult)
+      assert [%ServerGroupInviteReceived{}] = sent(out, @d, ServerGroupInviteReceived)
+
+      {s, _} = Core.invite_response(s, @d, Core.group_of(s, @a), true)
+      assert Core.group_of(s, @d) == Core.group_of(s, @a)
+    end
+
+    test "on joining, each one's client is told the other is of its own faction" do
+      {_s, out} = mixed_pair()
+
+      assert [%ServerEntityFaction{unit_id: 1003, faction: 167}] =
+               sent(out, @a, ServerEntityFaction)
+
+      assert [%ServerEntityFaction{unit_id: 1005, faction: 166}] =
+               sent(out, @d, ServerEntityFaction)
+    end
+
+    test "members of one faction are told nothing" do
+      {s, out} = Core.invite(world(), @a, "bob", 0)
+      {_s, out2} = Core.invite_response(s, @b, Core.group_of(s, @a), true)
+
+      assert for({:send, _, %ServerEntityFaction{}} = p <- out ++ out2, do: p) == []
+    end
+
+    test "not while they are in different zone instances; again when one arrives" do
+      {s, out} = mixed_pair(world_id: 51)
+      assert sent(out, @a, ServerEntityFaction) == []
+      assert sent(out, @d, ServerEntityFaction) == []
+
+      # Dom changes world on the same connection: the zone has just created each for the other.
+      {_s, out} = Core.player_online(s, @d, info("Dom", faction: 166))
+
+      assert [%ServerEntityFaction{unit_id: 1003, faction: 167}] =
+               sent(out, @a, ServerEntityFaction)
+
+      assert [%ServerEntityFaction{unit_id: 1005, faction: 166}] =
+               sent(out, @d, ServerEntityFaction)
+    end
+
+    test "leaving gives everyone their own factions back" do
+      {s, _} = mixed_pair()
+      {s, _} = Core.invite(s, @a, "Cara", 0)
+      {s, _} = Core.invite_response(s, @c, Core.group_of(s, @a), true)
+      {_s, out} = Core.leave(s, @d, Core.group_of(s, @d), false)
+
+      assert [%ServerEntityFaction{unit_id: 1003, faction: 166}] =
+               sent(out, @a, ServerEntityFaction)
+
+      assert [%ServerEntityFaction{unit_id: 1003, faction: 166}] =
+               sent(out, @c, ServerEntityFaction)
+
+      assert [
+               %ServerEntityFaction{unit_id: 1005, faction: 167},
+               %ServerEntityFaction{unit_id: 1004, faction: 167}
+             ] =
+               sent(out, @d, ServerEntityFaction)
+    end
+
+    test "so does disbanding" do
+      {s, _} = mixed_pair()
+      {_s, out} = Core.leave(s, @a, Core.group_of(s, @a), true)
+
+      assert [%ServerEntityFaction{unit_id: 1003, faction: 166}] =
+               sent(out, @a, ServerEntityFaction)
+
+      assert [%ServerEntityFaction{unit_id: 1005, faction: 167}] =
+               sent(out, @d, ServerEntityFaction)
+    end
+  end
+
   test "invite errors" do
     s = online(world(), @d, "Dom", faction: 166)
 
     assert [%ServerGroupInviteResult{result: 5}] =
              s |> Core.invite(@a, "Nobody", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)
-
-    assert [%ServerGroupInviteResult{result: 22}] =
-             s |> Core.invite(@a, "Dom", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)
 
     assert [%ServerGroupInviteResult{result: 15}] =
              s |> Core.invite(@a, "Alice", 0) |> elem(1) |> sent(@a, ServerGroupInviteResult)

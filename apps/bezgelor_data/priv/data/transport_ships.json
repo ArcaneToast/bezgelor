@@ -1,0 +1,255 @@
+{
+ "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, Transport ships; BezgelorWorld.TransportShips). `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. Ids and numbers only: no client text. `held_back` lists ships whose destination is known but which are not offered yet; the server does not read it.",
+ "ships": [
+  {
+   "creature": 67494,
+   "to": {
+    "world_location": 32543
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 42153) names WorldLocation2 32543. That the later ship kept it is an assumption. The ship's own spells (Spell4 76133 and 76134) have an Activate effect only. Checked in a client on 2026-12-03."
+  },
+  {
+   "creature": 67490,
+   "to": {
+    "world_location": 37803
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 45066) names WorldLocation2 37803. That the later ship kept it is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47505,
+   "to": {
+    "world_location": 21660
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 21660 is in the place a quest's text sends the player to. It is also the arrival of the faction's Scientist portal there (Spell4 59265), 19 m from the return ship (Creature2 47606). No table links the marker to the ship."
+  },
+  {
+   "creature": 47459,
+   "to": {
+    "world_location": 21659
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 21659 is in the place a quest's text sends the player to. It is also the arrival of the faction's Scientist portal there (Spell4 59263), 26 m from the return ship (Creature2 47605). No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51202,
+   "to": {
+    "world_location": 40705
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 40705 is 6.2 m from the return ship at that landing (Creature2 51204); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51207,
+   "to": {
+    "world_location": 40707
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 40707 is 8.1 m from the return ship at that landing (Creature2 51208); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67493,
+   "to": {
+    "world_location": 44957
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 74835) names WorldLocation2 44957. That the later ship kept it is an assumption. Another older spell (Spell4 42159, WorldLocation2 27995) names a different arrival; retail may have chosen by quest progress. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67488,
+   "to": {
+    "world_location": 44999
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 74836) names WorldLocation2 44999. That the later ship kept it is an assumption. Another older spell (Spell4 74834, WorldLocation2 27994) names a different arrival; retail may have chosen by quest progress. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70382,
+   "to": {
+    "world_location": 49902
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49902 is 4.2 m from the return ship at that landing (Creature2 70386); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70383,
+   "to": {
+    "world_location": 49901
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49901 is 4.4 m from the return ship at that landing (Creature2 70387); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70384,
+   "to": {
+    "world_location": 49899
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49899 is 3.3 m from the return ship at that landing (Creature2 70388); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70385,
+   "to": {
+    "world_location": 49900
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49900 is 5.4 m from the return ship at that landing (Creature2 70389); no table names the arrival. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51204,
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 is a spaceport marker made in the same id block as the Blighthaven, Defile and Grimvault ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70404,
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 is a spaceport marker made in the same id block as the Blighthaven, Defile and Grimvault ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70386,
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 is a spaceport marker made in the same id block as the Blighthaven, Defile and Grimvault ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70388,
+   "to": {
+    "world_location": 49914
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49914 is a spaceport marker made in the same id block as the Blighthaven, Defile and Grimvault ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47605,
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 is a spaceport marker made in the same id block as the Blighthaven and Defile ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 51208,
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 is a spaceport marker made in the same id block as the Blighthaven and Defile ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70405,
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 is a spaceport marker made in the same id block as the Blighthaven and Defile ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70387,
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 is a spaceport marker made in the same id block as the Blighthaven and Defile ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70389,
+   "to": {
+    "world_location": 49939
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49939 is a spaceport marker made in the same id block as the Blighthaven and Defile ships; no table links it to this ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 47606,
+   "to": {
+    "world_id": 22,
+    "zone_id": 2193,
+    "position": [
+     -3575.2,
+     -862.3,
+     -538.0
+    ],
+    "yaw": -41.5
+   },
+   "provenance": "guess",
+   "basis": "no marker stands on this platform, so the spot is computed: on the two platforms that have an arrival marker (WorldLocation2 49914 against 49620, 36729 against 49618) the marker is 13.2 m from the platform's ship marker and 7.8 m below it, at the same angle to the ship's heading, and faces 83 to 85 degrees off it. The same offset and facing from this platform's ship marker (WorldLocation2 49619)."
+  }
+ ],
+ "held_back_reason": "These zones have no captured units and no ship back, so a player who went there could only leave by recall. Move an entry to `ships` when its zone has a way back.",
+ "held_back": [
+  {
+   "creature": 67492,
+   "to": {
+    "world_location": 36743
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 42161) names WorldLocation2 36743. That the later ship kept it is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67487,
+   "to": {
+    "world_location": 36742
+   },
+   "provenance": "derived",
+   "basis": "the Teleport effect of the client's older spell for the same trip (Spell4 44076) names WorldLocation2 36742. That the later ship kept it is an assumption. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67501,
+   "to": {
+    "world_location": 49748
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49748 is the lower marker of a pair made with the ships (49635 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67489,
+   "to": {
+    "world_location": 49747
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 49747 is the lower marker of a pair made with the ships (49636 is above it). Which faction lands there is a guess. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67491,
+   "to": {
+    "world_location": 53011
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53011 is a facing marker in the faction's camp; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 67480,
+   "to": {
+    "world_location": 53009
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53009 is a facing marker in the faction's camp, the counterpart of 53011; no table links it to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70783,
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  },
+  {
+   "creature": 70782,
+   "to": {
+    "world_location": 49948
+   },
+   "provenance": "derived",
+   "basis": "WorldLocation2 49948 is in the place a quest's text sends the player to. The world has no captured units. No table links the marker to the ship. Chosen among the candidate markers in a client test on 2026-12-03."
+  }
+ ]
+}

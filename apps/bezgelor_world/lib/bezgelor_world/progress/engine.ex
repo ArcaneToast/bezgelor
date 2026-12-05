@@ -137,6 +137,41 @@ defmodule BezgelorWorld.Progress.Engine do
     end
   end
 
+  # One checklist row of a scripted achievement (a script's `{:award, player, id, bit}`): the
+  # Ancient Tower's consoles each tick one row of "Tower Control Panels" (3362).
+  defp core_event(state, {:scripted_bit, id, bit}, now) when bit in 0..31 do
+    if Achievements.completed?(state.achievements, id) do
+      {state, [], []}
+    else
+      data0 = get_in(state.achievements.rows, [id, :data0]) || 0
+
+      case Achievements.set_progress(
+             state.achievements,
+             id,
+             Bitwise.bor(data0, Bitwise.bsl(1, bit)),
+             now
+           ) do
+        {_, {:error, _reason}} -> {state, [], []}
+        {achievements, change} -> achieved(%{state | achievements: achievements}, [change])
+      end
+    end
+  end
+
+  # One step of a scripted counter (`ScriptedAwards.for_touch/1`, Achievement type 12 with a
+  # `value`): the stored count goes up by one and completes the achievement at its value.
+  defp core_event(state, {:scripted_step, id}, now) do
+    if Achievements.completed?(state.achievements, id) do
+      {state, [], []}
+    else
+      count = get_in(state.achievements.rows, [id, :data0]) || 0
+
+      case Achievements.set_progress(state.achievements, id, count + 1, now) do
+        {_, {:error, _reason}} -> {state, [], []}
+        {achievements, change} -> achieved(%{state | achievements: achievements}, [change])
+      end
+    end
+  end
+
   defp core_event(state, {:title_grant, title_id}, _now), do: grant_title(state, title_id)
 
   # The zone asks for the standing with a faction (a quest with a reputation

@@ -66,6 +66,9 @@ config :bezgelor_world, start_realm_monitor: false
 # its port, and tests call the router directly through Plug.Test.
 config :bezgelor_api, start_server: false
 
+# Tests check retail's damage numbers: creatures hit as hard as the data says.
+config :bezgelor_world, creature_damage_multiplier: 1.0
+
 # Don't spawn every world's creatures (67k+) at startup in tests; tests that need
 # zones start them explicitly.
 config :bezgelor_world, initialize_zones: false
@@ -77,6 +80,15 @@ config :bezgelor_world, arrival_grace_ms: 0
 # Class innate passives (stance auras) are cast on zone entry; off in tests so
 # zone tests see only the packets they cause (tests of passives turn it on).
 config :bezgelor_world, innate_passives: false
+
+# Staged fights (Zone.Sparring) send spell packets of their own; off in tests for the
+# same reason (the sparring tests turn it on).
+config :bezgelor_world, sparring: false
+
+# Unscripted creatures cast their listed abilities (creature_abilities.json) in a
+# fight; off in tests so combat tests see only the swings they expect (the tests of
+# the feature turn it on).
+config :bezgelor_world, creature_abilities: false
 
 # The marketplace sweeper ends orders from its own process; tests call it themselves.
 config :bezgelor_world, marketplace_sweep: false

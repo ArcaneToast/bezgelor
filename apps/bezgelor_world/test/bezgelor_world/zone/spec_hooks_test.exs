@@ -338,6 +338,110 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
              ) == @tremor_base
     end
 
+    test "the builder keeps the ability listed, locked, while the active set's AMPs do not unlock it",
+         %{zone: zone, pid: pid} do
+      save_set_with_tremor()
+      enter(zone, 25)
+      settle(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      # granted: the book lists it active (tier 1) in every set
+      assert [book] = for({:server_ability_book, d} <- sent(), do: book_tiers(d, @tremor_base))
+      assert book == [{0, 1}, {1, 1}, {2, 1}, {3, 1}]
+
+      clear_switch_cooldown(pid)
+      Instance.spec_request(zone, @guid, {:set_spec, 0})
+      settle(pid)
+      # taken away: the book that follows lists it at tier 0 (in the book, not active), so the
+      # Action Set Builder shows it locked instead of not at all
+      assert [book] = for({:server_ability_book, d} <- sent(), do: book_tiers(d, @tremor_base))
+      assert book == [{0, 0}, {1, 0}, {2, 0}, {3, 0}]
+    end
+
+    test "reaching level 16 lists the AMP abilities in the builder, locked", %{zone: zone, pid: pid} do
+      enter(zone, 15)
+      settle(pid)
+      _ = sent()
+
+      Instance.grant_xp_to(zone, @guid, BezgelorDb.Characters.total_xp_for_level(16), 0)
+      settle(pid)
+      packets = sent(200)
+      # the experience table puts this total a few levels past 16: what counts is crossing it
+      assert :sys.get_state(pid).entities[@guid].level >= 16
+      assert [book] = for({:server_ability_book, d} <- packets, do: book_tiers(d, @tremor_base))
+      assert book == [{0, 0}, {1, 0}, {2, 0}, {3, 0}]
+      refute @tremor_base in info(pid).spells.abilities
+    end
+
+    # ServerSpellAbilityCharges: the Spell4Base id (18 bits) and the count.
+    defp charges(packets) do
+      for {:server_spell_ability_charges, data} <- packets do
+        r = BezgelorProtocol.PacketReader.new(data)
+        {:ok, base, r} = BezgelorProtocol.PacketReader.read_bits(r, 18)
+        {:ok, count, _r} = BezgelorProtocol.PacketReader.read_uint32(r)
+        {base, count}
+      end
+    end
+
+    defp save_tremor(tier) do
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 50, faction_id: 167}
+      state = Persistence.load(character)
+
+      set = %{
+        Loadout.set(state, 0)
+        | amps: [@tremor_amp],
+          slots: %{0 => @tremor_base},
+          tiers: %{@tremor_base => tier}
+      }
+
+      :ok = Persistence.save(@id, put_in(state.sets[0], set))
+    end
+
+    # Tremor has a 7.5 s cooldown at tiers 1-4 and two charges from tier 5 (Spell4 49922:
+    # abilityChargeCount 2, abilityRechargeTime 7500, no cooldown). The client shows no
+    # charge until it is told a count, so a Warrior holding tier 5 could never press it.
+    test "an ability that has charges only at the tier held is announced with its charges on entry",
+         %{zone: zone, pid: pid} do
+      save_tremor(5)
+      enter(zone, 50)
+      settle(pid)
+      assert info(pid).spec.sets[0].tiers == %{@tremor_base => 5}
+      assert {@tremor_base, 2} in charges(sent())
+
+      # Two presses use the two charges, each told to the client; a third is refused.
+      # Two presses (a global cooldown apart) use the two charges, each told to the client.
+      for left <- [1, 0] do
+        Instance.cast_spell(zone, @guid, %{spell4_base_id: @tremor_base, target_id: 0})
+        settle(pid)
+        assert {@tremor_base, left} in charges(sent(1_300))
+      end
+
+      # A third is refused: no charge is left until one recharges.
+      Instance.cast_spell(zone, @guid, %{spell4_base_id: @tremor_base, target_id: 0, client_cast_id: 9})
+      settle(pid)
+      packets = sent()
+      assert :server_spell_cast_result in opcodes(packets)
+      refute :server_spell_start in opcodes(packets)
+    end
+
+    test "switching to a set that holds the ability at its charged tier tells the client its charges",
+         %{zone: zone, pid: pid} do
+      save_tremor(4)
+      character = %{id: @id, name: "Spec", race: 1, sex: 0, class: 1, level: 50, faction_id: 167}
+      state = Persistence.load(character)
+      charged = %{state.sets[0] | tiers: %{@tremor_base => 5}}
+      :ok = Persistence.save(@id, put_in(state.sets[1], charged))
+
+      enter(zone, 50)
+      settle(pid)
+      assert Enum.filter(charges(sent()), &(elem(&1, 0) == @tremor_base)) == []
+
+      Instance.spec_request(zone, @guid, {:set_spec, 1})
+      settle(pid)
+      assert info(pid).spec.active == 1
+      assert {@tremor_base, 2} in charges(sent())
+    end
+
     test "a level 15 character gets no gated ability with the AMP (levels 1-15 unchanged)", %{
       zone: zone,
       pid: pid
@@ -590,6 +694,23 @@ defmodule BezgelorWorld.Zone.SpecHooksTest do
     {:ok, spec, reader} = BezgelorProtocol.PacketReader.read_bits(reader, 3)
     {:ok, activated, _reader} = BezgelorProtocol.PacketReader.read_bits(reader, 1)
     {base, tier, spec, activated == 1}
+  end
+
+  # ServerAbilityBook: a uint32 count, then per entry Spell4Base 18 bits, tier 4, set 3.
+  # The {set, tier} pairs of one ability.
+  defp book_tiers(data, base) do
+    alias BezgelorProtocol.PacketReader
+    {:ok, count, reader} = PacketReader.read_uint32(PacketReader.new(data))
+
+    {entries, _} =
+      Enum.map_reduce(1..count//1, reader, fn _, r ->
+        {:ok, b, r} = PacketReader.read_bits(r, 18)
+        {:ok, tier, r} = PacketReader.read_bits(r, 4)
+        {:ok, spec, r} = PacketReader.read_bits(r, 3)
+        {{b, spec, tier}, r}
+      end)
+
+    for {^base, spec, tier} <- entries, do: {spec, tier}
   end
 
   # ServerAbilityRemove: Location 9 bits, then BagIndex 32 bits (LSB first).

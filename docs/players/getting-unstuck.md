@@ -49,6 +49,24 @@ the tutorial.
 | "/c stuck is not ready yet. You can use it again in 4 minutes." | You can use it once every 5 minutes. |
 | "You cannot use /c stuck while dead." | Wake up first. |
 
+## The Stuck window
+
+The game's own Stuck window (the Stuck button, or `/stuck`) always has a **Resurrect** button. Beside
+it you may see two more: **Go Home**, once you own a house (level 14), and a recall button, once you
+have bound at a Transmat Terminal. With neither, Resurrect is the only button.
+
+Press **Resurrect** and confirm. After a ten second cast you die where you stand, and the death window opens. After its
+short countdown press **Wake at Holo-Crypt**, which takes you out of wherever you were caught. There
+is no Wake Here for this death, and nobody can resurrect you where you fell. In a dungeon or other
+instance you can also press **Exit Instance** to leave it. If you do not choose for 10 minutes, you
+wake at the Holo-Crypt by yourself.
+
+You can use it once every twenty minutes. Until then the window shows **Resurrect** greyed out with the
+time left.
+
+Like `/c stuck`, it will not start while you are dead, in combat, in a battleground, or in an instance
+while anyone in it is fighting. Being hit while the cast runs cancels it, and the free use is not spent.
+
 ## Please tell us where it happened
 
 Every time `/c stuck` moves someone, the game notes where they were and where they went. A place

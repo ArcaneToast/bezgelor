@@ -1297,12 +1297,27 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
         for id <- BezgelorWorld.Progress.ScriptedAwards.for_quest_accepted(quest_id),
             do: publish(info, {:scripted_grant, id})
 
+        # Learning to Shop: the account's first OmniBit, if it never had one (designed).
+        out = out ++ learning_to_shop(info, quest_id)
+
         # CompleteQuest objectives are credited by `credit_completed_quests/1`
         # once the accept is in the log, as for every other change.
         {info, out}
 
       :error ->
         {info, []}
+    end
+  end
+
+  # BezgelorWorld.Storefront.LearningToShop: accepting 10510 gives the account its first OmniBit.
+  defp learning_to_shop(info, quest_id) do
+    if quest_id == BezgelorWorld.Storefront.LearningToShop.quest_id() do
+      info.character
+      |> Map.get(:account_id)
+      |> BezgelorWorld.Storefront.LearningToShop.grant(character_id(info))
+      |> Enum.map(&player/1)
+    else
+      []
     end
   end
 
@@ -1935,6 +1950,25 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   @spec unit_recorded?(map(), term()) :: boolean()
   def unit_recorded?(info, unit_key),
     do: Enum.any?(log(info).quests, fn {_id, quest} -> QuestLog.unit_recorded?(quest, unit_key) end)
+
+  @doc """
+  The virtual items using `creature_id` drops for the player: those of the active steps of their
+  accepted quests that the unit stands in for and whose item is looted
+  (`ObjectiveRules.looted?/1`). Picking one up is the step's progress
+  (`BezgelorWorld.Zone.Loot.virtual_dropped/4`).
+  """
+  @spec virtual_drops(map(), non_neg_integer()) :: [non_neg_integer()]
+  def virtual_drops(info, creature_id) do
+    log = log(info)
+
+    for {quest, info_q} <- accepted_quests(log),
+        {o, index} <- Enum.with_index(info_q.objectives),
+        ObjectiveRules.looted?(o),
+        ObjectiveRules.anim_stand_in?(o, creature_id),
+        QuestLog.objective_active?(log, quest.id, index),
+        uniq: true,
+        do: o.data
+  end
 
   @doc """
   Can the unit (`creature_id`, `unit_key`) still advance an objective of an accepted quest

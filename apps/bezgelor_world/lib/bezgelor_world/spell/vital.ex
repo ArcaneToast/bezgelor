@@ -251,6 +251,13 @@ defmodule BezgelorWorld.Spell.Vital do
   Change `vital` by `delta`, clamped to 0..its max property. Returns
   `{:changed, vitals, stat, value}` or `:unchanged` (no change, or not a
   resource of the class).
+
+  The new value is kept as the client receives it (`as_sent/1`): the stat
+  update carries a float32, and the client's own checks and displays read that.
+  Kept at full precision, a Medic's Actuators refilled by 2/3 a second could
+  stop at 1.9999999999999996, which the client is sent as 2.0 and shows as two
+  full cubes (ClassResources.lua: cube n is full when GetResource(1) >= n),
+  while the server refused a 2-Actuator cast.
   """
   @spec modify(map(), map(), non_neg_integer(), number(), non_neg_integer() | nil) ::
           {:changed, map(), non_neg_integer(), float()} | :unchanged
@@ -258,7 +265,7 @@ defmodule BezgelorWorld.Spell.Vital do
     with {:ok, v, stat, max_property} <- resource(vital, class_id) do
       max = Map.get(properties, max_property, 0.0) / 1
       old = Map.get(vitals, v, 0.0)
-      new = (old + delta) |> max(0.0) |> min(max)
+      new = (old + delta) |> max(0.0) |> min(max) |> as_sent()
 
       if new == old,
         do: :unchanged,
@@ -269,8 +276,8 @@ defmodule BezgelorWorld.Spell.Vital do
   end
 
   # Resources that start full and refill over time, with the property giving
-  # the share of the maximum regained per second (Endurance's base rate is the
-  # exception, see regen_base/1): Focus (BaseFocusRecovery In /
+  # the share of the maximum regained per second (Endurance's base rate and
+  # Dash's are the exceptions, see regen_base/1 and @regen_period_ms): Focus (BaseFocusRecovery In /
   # Out of Combat, 107 / 108), Suit Power (Resource3, ResourceRegenMultiplier_3,
   # 19: NexusForever's "Stalker - Base Suit Power Regeneration Rate" 0.035),
   # Spell Power (Resource4, ResourceRegenMultiplier_4, 20), Endurance (Resource0,
@@ -281,6 +288,9 @@ defmodule BezgelorWorld.Spell.Vital do
   # only drains. See docs/research/2026-10-13-sprint-and-dash.md.
   @endurance 5
   @regenerating [{@focus, {107, 108}}, {8, {19, 19}}, {9, {20, 20}}, {@endurance, {16, 16}}, {@dash, {39, 39}}]
+  # Dash's rate is the share of its maximum regained every half second: 0.045
+  # of 200 is 9 every 0.5 s, a full bar in about 11 s. The others are per second.
+  @regen_period_ms %{@dash => 500}
 
   # Endurance's base rate (the seed's 0.0225 of ResourceRegenMultiplier_0, 16)
   # is the share of the maximum regained every 100 ms, not every second:
@@ -378,7 +388,7 @@ defmodule BezgelorWorld.Spell.Vital do
           current < max,
           rate = Map.get(properties, if(in_combat?, do: in_combat, else: out_of_combat), 0.0),
           rate > 0,
-          do: {vital, rate * max * ms / 1000}
+          do: {vital, rate * max * ms / Map.get(@regen_period_ms, vital, 1000)}
 
     regenerating ++ actuators(vitals, properties, in_combat?, ms, blocked, class_id)
   end
@@ -411,10 +421,11 @@ defmodule BezgelorWorld.Spell.Vital do
   # Builder resources that drain out of combat (designed: the client and
   # NexusForever have no rate; the stance passive's -1200 Kinetic Energy,
   # Spell4Effects 108420, is a stance switch, not a decay): Kinetic Energy
-  # (Warrior), Volatility (Engineer), Psi Points (Esper), all Resource1
-  # (vital 6). Out of combat for @decay_delay_ms, each loses @decay_rate of
-  # its maximum per second. The Medic's Actuators are left alone.
-  @decaying_classes [1, 2, 3]
+  # Volatility (Engineer) and Psi Points (Esper), both Resource1 (vital 6). Out
+  # of combat for @decay_delay_ms, each loses @decay_rate of its maximum per
+  # second. The Medic's Actuators are left alone; the Warrior's Kinetic Energy
+  # drains in combat too (`Zone.PlayerResources`).
+  @decaying_classes [2, 3]
   @decay_delay_ms 3_000
   @decay_rate 0.1
 
@@ -443,6 +454,16 @@ defmodule BezgelorWorld.Spell.Vital do
       {:ok, _v, stat, _max} -> stat
       :error -> nil
     end
+  end
+
+  @doc """
+  `value` as the client receives it in a stat update (ServerEntityStatUpdateFloat
+  writes a float32): the nearest float32, as a float.
+  """
+  @spec as_sent(number()) :: float()
+  def as_sent(value) do
+    <<sent::float-32>> = <<value::float-32>>
+    sent
   end
 
   @doc "A VitalModifier amount: a uint32 data field read as signed."

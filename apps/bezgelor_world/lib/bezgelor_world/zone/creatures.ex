@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, SpawnOverlap}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, SpawnOverlap, Sparring}
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -184,8 +184,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   # Door units a script opens: the Icefury Fence Door (16799), opened by the Barrier Control
   # Panel (BezgelorWorld.Scripts.CampIcefuryBarrier), and the Cage Doors of Grimveil Enclave
   # (31974, "Information Extraction" 6660), opened by their own activation
-  # (BezgelorWorld.Scripts.GrimveilCageDoors).
-  @scripted_doors [16_799, 31_974]
+  # (BezgelorWorld.Scripts.GrimveilCageDoors), and the Barkblight Scientist Door of the Everstar
+  # Grove's Blighted Tunnel (59086), opened by its two Eldan Security Panels
+  # (BezgelorWorld.Scripts.BlightedTunnelPuzzle), and the two doors of the Northern Wilds'
+  # Exo-Lab 729: its entrance (11276, BezgelorWorld.Scripts.ExoLab729Entrance) and the Scientist
+  # door (18671, BezgelorWorld.Scripts.ExoLab729Puzzle).
+  @scripted_doors [11_276, 16_799, 18_671, 31_974, 59_086]
   @platform 11
   # Platform units that are a world prop's open look: Creature2 26859 "Q5866 - Gate - Levian Bay -
   # ACT III", the gate in front of the Exile transport ship of "A Daring Escape" (5866). The unit
@@ -415,7 +419,9 @@ defmodule BezgelorWorld.Zone.Creatures do
     case Map.get(cs.creatures, guid) do
       %{entity: %{health: health, max_health: max}, ai: %{state: state}} = creature
       when state != :dead and is_integer(health) and health > 0 and is_integer(max) ->
-        new = min(health + max(amount, 0), max)
+        # (A unit there to be healed stays wounded for the next player: `WoundedUnits`.)
+        new =
+          min(health + max(amount, 0), BezgelorWorld.Zone.WoundedUnits.heal_cap(creature) || max)
 
         if new != health, do: broadcast_to_viewers(guid, health_update(guid, new))
         {new, put(cs, put_in(creature.entity.health, new))}
@@ -547,7 +553,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       creature_state ->
         new_entity = %{
           creature_state.entity
-          | health: creature_state.entity.max_health || creature_state.template.max_health,
+          | health: BezgelorWorld.Zone.WoundedUnits.rest_health(creature_state),
             position: creature_state.spawn_position
         }
 
@@ -582,7 +588,10 @@ defmodule BezgelorWorld.Zone.Creatures do
               incarnation: System.unique_integer([:positive, :monotonic]),
               casting_until: nil,
               fixate: nil,
-              threat_sent: nil
+              threat_sent: nil,
+              # Its abilities' timers start again (Zone.CreatureAbilityRotation).
+              ability_ready: nil,
+              ability_last_at: nil
             }
           )
         )
@@ -620,9 +629,10 @@ defmodule BezgelorWorld.Zone.Creatures do
       respawn_ms =
         BezgelorCore.TimeScale.scale_ms(
           :respawn,
-          BezgelorWorld.Zone.Respawn.delay(
+          BezgelorWorld.Zone.Respawn.for_creature(
             spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
-            creature_difficulty(creature_state)
+            creature_difficulty(creature_state),
+            creature_id(creature_state)
           )
         )
 
@@ -723,9 +733,10 @@ defmodule BezgelorWorld.Zone.Creatures do
     respawn_ms =
       BezgelorCore.TimeScale.scale_ms(
         :respawn,
-        BezgelorWorld.Zone.Respawn.delay(
+        BezgelorWorld.Zone.Respawn.for_creature(
           spawn_def[:respawn_time_ms] || creature_state.template.respawn_time,
-          creature_difficulty(creature_state)
+          creature_difficulty(creature_state),
+          creature_id(creature_state)
         )
       )
 
@@ -768,6 +779,9 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp creature_difficulty(_creature_state), do: nil
+
+  defp creature_id(%{entity: %{creature_id: id}}) when is_integer(id), do: id
+  defp creature_id(_creature_state), do: nil
 
   # -- auras (lasting effects) ---------------------------------------------------
 
@@ -1060,14 +1074,14 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   @doc """
   Fire a creature's procs for `trigger` (`Spell.Procs`; e.g. a player's
-  debuff on it that procs when it dies): `{cs, casts}`.
+  debuff on it that procs when it dies; `opts` passed on): `{cs, casts}`.
   """
-  @spec fire_procs(t(), non_neg_integer(), atom(), non_neg_integer() | nil, integer()) ::
+  @spec fire_procs(t(), non_neg_integer(), atom(), non_neg_integer() | nil, integer(), keyword()) ::
           {t(), [{non_neg_integer(), map()}]}
-  def fire_procs(%__MODULE__{} = cs, guid, trigger, other, now) do
+  def fire_procs(%__MODULE__{} = cs, guid, trigger, other, now, opts \\ []) do
     case Map.get(cs.creatures, guid) do
       %{auras: auras} = c when map_size(auras) > 0 ->
-        {auras, events, casts} = BezgelorWorld.Spell.Procs.fire(auras, trigger, guid, other, now)
+        {auras, events, casts} = BezgelorWorld.Spell.Procs.fire(auras, trigger, guid, other, now, opts)
         announce(guid, events, auras)
         {put(cs, Map.put(c, :auras, auras)), casts}
 
@@ -1131,13 +1145,22 @@ defmodule BezgelorWorld.Zone.Creatures do
   `position`, entity type Pet (24, NexusForever PetEntityModel with its
   owner), on its owner's faction, never wandering or aggroing on its own.
   `pet` (`%{owner, spell4_id, expires_at}`) is kept in its spawn definition.
+  It faces `rotation` (`{yaw, pitch, roll}`).
   """
-  @spec spawn_pet(t(), non_neg_integer(), tuple(), non_neg_integer(), non_neg_integer(), map()) ::
-          {{:ok, non_neg_integer()} | {:error, term()}, t()}
-  def spawn_pet(%__MODULE__{} = cs, creature_id, {x, y, z}, level, faction, pet) do
+  @spec spawn_pet(
+          t(),
+          non_neg_integer(),
+          tuple(),
+          non_neg_integer(),
+          non_neg_integer(),
+          map(),
+          tuple()
+        ) :: {{:ok, non_neg_integer()} | {:error, term()}, t()}
+  def spawn_pet(%__MODULE__{} = cs, creature_id, {x, y, z}, level, faction, pet, rotation \\ {0.0, 0.0, 0.0}) do
     spawn_def = %{
       creature_id: creature_id,
       position: [x, y, z],
+      rotation: rotation,
       entity_type: @entity_type_pet,
       faction1: faction,
       faction2: faction,
@@ -1227,7 +1250,7 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         active?(creature_state.ai) ->
           before = creature_state.ai.state
-          creature_state = recharge_armor(creature_state, now)
+          creature_state = creature_state |> Map.delete(:next_emote_at) |> recharge_armor(now)
           {creature_state, new_casts} = CreatureCombat.tick(creature_state, players, now)
           cs = put(cs, creature_state)
 
@@ -1311,7 +1334,13 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # An idle creature (standing, patrolling or wandering): aggro on a hostile
   # player in range, else carry on.
-  defp idle_tick(cs, %{ai: ai} = creature_state, players, now) do
+  defp idle_tick(cs, creature_state, players, now) do
+    cs
+    |> idle_ai_tick(creature_state, players, now)
+    |> ambient_emote(creature_state.entity.guid, now)
+  end
+
+  defp idle_ai_tick(cs, %{ai: ai} = creature_state, players, now) do
     target =
       if ai.state in [:idle, :patrol, :wandering],
         do:
@@ -1325,10 +1354,14 @@ defmodule BezgelorWorld.Zone.Creatures do
       target != nil ->
         put(cs, enter_combat_state(creature_state, target, now))
 
+      # A staged fighter stays put and spars with its partner (Zone.Sparring).
+      Sparring.staged?(creature_state) ->
+        Sparring.tick(cs, creature_state, now, players)
+
       needs_ai_processing?(creature_state, now) ->
         case process_creature_ai(creature_state, now) do
           {:no_change, _} -> cs
-          {:updated, new_creature_state} -> put(cs, new_creature_state)
+          {:updated, new_creature_state} -> put_moved(cs, new_creature_state)
         end
 
       true ->
@@ -1336,12 +1369,70 @@ defmodule BezgelorWorld.Zone.Creatures do
     end
   end
 
+  # A creature out of combat plays its ambient emotes (BezgelorData.AmbientEmotes, scheduled by
+  # BezgelorCore.AmbientEmotes) to whoever sees it. Not a scripted or busy unit, one under crowd
+  # control, or a quest scene's (its pose is the scene).
+  defp ambient_emote(cs, guid, now) do
+    with %{ai: %{state: state}, entity: %{creature_id: creature_id}} = c when state in [:idle, :patrol, :wandering] <-
+           Map.get(cs.creatures, guid),
+         %{gap_ms: gap} = entry <- BezgelorData.AmbientEmotes.get(creature_id),
+         true <- may_emote?(c, now) do
+      {what, next_at} = BezgelorCore.AmbientEmotes.step(Map.get(c, :next_emote_at), gap, now)
+      if what == :play, do: play_emote(guid, BezgelorCore.AmbientEmotes.pick(entry))
+
+      if next_at == Map.get(c, :next_emote_at),
+        do: cs,
+        else: put(cs, Map.put(c, :next_emote_at, next_at))
+    else
+      _ -> cs
+    end
+  end
+
+  @doc false
+  # Public for the tests.
+  def may_emote?(c, now) do
+    not Map.has_key?(c, :script_flags) and Map.get(c, :busy) != true and
+      not CreatureCombat.incapacitated?(c, now) and not CreatureCombat.scene_creature?(c)
+  end
+
+  # Silent: no chat line for the emote.
+  defp play_emote(guid, emote_id) do
+    packet = %BezgelorProtocol.Packets.World.ServerEmote{
+      emotes_id: emote_id,
+      seed: :rand.uniform(0xFFFFFFFF),
+      source_unit_id: guid,
+      targeted: true,
+      silent: true
+    }
+
+    {:ok, writer} = BezgelorProtocol.Packets.World.ServerEmote.write(packet, BezgelorProtocol.PacketWriter.new())
+    data = BezgelorProtocol.PacketWriter.to_binary(writer)
+
+    for pid <- CreatureViewers.viewers(guid),
+        do: BezgelorProtocol.Connection.send_packet(pid, :server_emote, data)
+
+    :ok
+  end
+
   defp move_tick(cs, creature_state, now) do
     case process_creature_ai(creature_state, now) do
       {:no_change, _} -> cs
-      {:updated, new_creature_state} -> put(cs, new_creature_state)
+      {:updated, new_creature_state} -> put_moved(cs, new_creature_state)
     end
   end
+
+  # A hazard whose one-way path has run its course (an avalanche at the bottom of its slope)
+  # leaves, and comes back to run it again after its spawn's respawn time: at the end of its
+  # path it sat playing forever, its sound drowning the zone's music and ambience (player
+  # report, 2026-12-02). Designed. Only the hazards listed: other units on one-way paths are
+  # walkers, quest givers and props, which stay where their path ends.
+  # 26621: Avalanche (Whitevale).
+  @leaves_at_path_end [26_621]
+
+  defp put_moved(cs, %{path_finished: true} = c),
+    do: cs |> put(Map.delete(c, :path_finished)) |> despawn_unit(c.entity.guid)
+
+  defp put_moved(cs, c), do: put(cs, c)
 
   # Idle creatures that move (or may start to)
   defp needs_ai_processing?(%{ai: ai}, now) do
@@ -1397,7 +1488,14 @@ defmodule BezgelorWorld.Zone.Creatures do
         {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
 
       {:spline_patrol_complete, new_ai, position} ->
-        {:updated, %{creature_state | ai: new_ai, entity: %{entity | position: position}}}
+        c = %{creature_state | ai: new_ai, entity: %{entity | position: position}}
+
+        # A one-way path's end: an object (no attack) has done its run (`put_moved/2`).
+        {:updated,
+         if(c.entity.creature_id in @leaves_at_path_end and not CreatureCombat.combatant?(c),
+           do: Map.put(c, :path_finished, true),
+           else: c
+         )}
     end
   end
 
@@ -1438,6 +1536,8 @@ defmodule BezgelorWorld.Zone.Creatures do
     creature_id = spawn_def.creature_id
     # A vehicle (the Exile Stinger) is created as one, so the client offers to board it.
     spawn_def = BezgelorWorld.Zone.VehicleSeats.mark(spawn_def, creature_id)
+    # A public event's unit with no QuestChecklistIdx is sent with none, not bit 0.
+    spawn_def = BezgelorWorld.Quest.ChecklistIndex.event_unit(spawn_def)
     [x, y, z] = spawn_def.position
     position = {x, y, z}
 
@@ -1454,6 +1554,9 @@ defmodule BezgelorWorld.Zone.Creatures do
         level = spawn_level(spawn_def, template.level)
         max_health = BezgelorWorld.CreatureProperties.max_health(creature_id, level)
         max_health = if max_health > 0, do: max_health, else: template.max_health
+        # A unit there to be healed (A Healing Hand's Injured Radiant Guards) stands wounded.
+        wounded_health =
+          BezgelorWorld.Zone.WoundedUnits.health(creature_id, max_health, spawn_def)
 
         entity = %Entity{
           guid: guid,
@@ -1468,7 +1571,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           position: position,
           rotation: spawn_rotation(spawn_def[:rotation]),
           creature_id: creature_id,
-          health: max_health,
+          health: wounded_health || max_health,
           max_health: max_health
         }
 
@@ -1479,20 +1582,28 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         # Movement starts on the AI tick once the zone has players, which keeps
         # server and client timing in sync.
+        creature_state = %{
+          entity: entity,
+          template: template,
+          ai: AI.new(position, ai_opts),
+          spawn_position: position,
+          incarnation: System.unique_integer([:positive, :monotonic]),
+          respawn_timer: nil,
+          wounded_health: wounded_health,
+          spawn_def:
+            spawn_def
+            |> Map.put(:vendor, vendor?(creature_id))
+            |> BezgelorWorld.Zone.SceneProps.mark(creature_id),
+          world_id: world_id
+        }
+
+        # A door spawned open (an instance document's `open`: Fragment Zero's iris doors) is
+        # created with StandState State1, as a script's `{:door, _, :open}` leaves it.
         {:ok,
-         %{
-           entity: entity,
-           template: template,
-           ai: AI.new(position, ai_opts),
-           spawn_position: position,
-           incarnation: System.unique_integer([:positive, :monotonic]),
-           respawn_timer: nil,
-           spawn_def:
-             spawn_def
-             |> Map.put(:vendor, vendor?(creature_id))
-             |> BezgelorWorld.Zone.SceneProps.mark(creature_id),
-           world_id: world_id
-         }}
+         if(spawn_def[:door_open] == true,
+           do: Map.put(creature_state, :door_open, true),
+           else: creature_state
+         )}
     end
   end
 

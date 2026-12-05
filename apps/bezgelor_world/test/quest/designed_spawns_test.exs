@@ -96,6 +96,23 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert twice == [], "quests with several receivers at one hand-in: #{inspect(twice)}"
   end
 
+  test "the Coldburrow Xenobreeder (36884), whose head starts Off with Her Head! (3783), stands in Coldburrow Cavern" do
+    # Her quest has no objective and no marker, so neither the capture nor the generator placed her and
+    # the quest could never start (designed_scenery.json; docs/design/designed-values.md, "The Coldburrow Xenobreeder").
+    assert {3783, 6954} in Store.quest_starter_drops(36_884)
+
+    assert [queen] = for(s <- DesignedSpawns.for_world(426), s.creature_id == 36_884, do: s)
+    assert %{quest_id: 3783, area_id: 597, entity_type: 0, designed: true} = queen
+    assert queen.display_info > 0
+
+    # At the back of the cave, past its captured skeech and Xenobite Eggs (12836), not out on the snow.
+    {:ok, defs, _designed} = Creatures.world_spawn_defs(426)
+    eggs = for d <- defs, d.creature_id == 12_836, do: d.position
+    assert eggs != []
+    nearest = eggs |> Enum.map(&distance(&1, queen.position)) |> Enum.min()
+    assert nearest < 100.0, "the Xenobreeder stands #{round(nearest)} m from the nearest egg"
+  end
+
   test "the zone spawns them with the captured creatures" do
     {_count, cs} = Creatures.load_spawns(Creatures.new(426), [])
 
@@ -591,6 +608,55 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
       assert Enum.all?(designed, &String.ends_with?(&1.label, ": guess"))
       assert length(Scope.places(18_876)) == 3
     end
+  end
+
+  test "Follow the Data (6970): the Identity Module stands in the Identity Core Chamber, where its QuestDirection leads" do
+    # "Reload the Identity Module in the Identity Core Chamber" (12794) has no map marker. The module (33948) was
+    # guessed round the quest giver on the surface, about 1.37 km from the chamber, and players found nothing to use
+    # there (production reports 997, 999, 1007). QuestDirection 171's first location is in the chamber (zone 1755).
+    {:ok, row} = Store.get_quest_objective(12_794)
+    assert row.worldLocationsIdIndicator00 == 0
+    [first | _] = Store.quest_direction_locations(row.questDirectionId)
+    {:ok, place} = Store.get_world_location(first)
+    assert place.worldZoneId == 1755
+
+    [module] = Enum.filter(DesignedSpawns.for_world(51), &(&1.creature_id == 33_948))
+    assert module.quest_id == 6970
+    refute module.label =~ ": guess"
+    assert module.label =~ "objective 12794 has no marker: QuestDirection 171"
+
+    # within the module's 6 m activation range of the place (the player reports stood 2 and 5 m from it)
+    [x, y, z] = module.position
+    dx = x - place.position0
+    dy = y - place.position1
+    dz = z - place.position2
+    assert :math.sqrt(dx * dx + dy * dy + dz * dz) < 1.0
+
+    # one unit to use, and only this one
+    assert length(Scope.places(33_948)) == 1
+  end
+
+  test "Against All Odds (6605): Toric Antevian's Highlands copy stands at the Confront marker" do
+    # "Confront Toric Antevian" (10314) has marker 23470 in the Larallen Highlands. The capture has Toric (30238)
+    # only at his command post in Lightreach Mission, 500 m away; the objective's TargetGroup 3547 holds his other
+    # copy, "Toric Antevian 2" (30949), which stood nowhere, and players found nobody there (reports 1005, 1006).
+    {:ok, row} = Store.get_quest_objective(10_314)
+    assert row.worldLocationsIdIndicator00 == 23_470
+    {:ok, marker} = Store.get_world_location(23_470)
+
+    [toric] = Enum.filter(DesignedSpawns.for_world(22), &(&1.creature_id == 30_949))
+    assert toric.quest_id == 6605
+    refute toric.label =~ ": guess"
+    assert toric.label =~ "objective 10314 marker WorldLocation2 23470"
+
+    [x, y, z] = toric.position
+    dx = x - marker.position0
+    dy = y - marker.position1
+    dz = z - marker.position2
+    assert :math.sqrt(dx * dx + dy * dy + dz * dz) < 1.0
+
+    # the captured Toric at the command post stays where he is
+    assert length(Scope.places(30_238)) == 1
   end
 
   test "kill targets that hide in other units stand beside them, apart (6625: the Bonerazer Ambushers in the Suspicious Bushes)" do

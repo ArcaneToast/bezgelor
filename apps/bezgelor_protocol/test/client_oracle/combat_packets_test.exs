@@ -97,6 +97,18 @@ defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
     assert {:error, _} = ClientOracle.accepts?(:server_combat_log, binary_part(payload, 0, 8))
   end
 
+  test "ServerCombatLog life steal entry: accepted whole, rejected without its third value" do
+    payload =
+      ClientOracle.encode(ServerCombatLog, %ServerCombatLog{
+        entry: {:life_steal, %{unit_id: @caster, amount: 0x0102_0304}}
+      })
+
+    # Type (6 bits) + unit, health stolen and absorption (uint32 each) = 102 bits.
+    assert byte_size(payload) == 13
+    assert :ok = ClientOracle.accepts?(:server_combat_log, payload)
+    assert {:error, _} = ClientOracle.accepts?(:server_combat_log, binary_part(payload, 0, 12))
+  end
+
   test "ServerCombatLog damage on a vulnerable target (Moment of Opportunity)" do
     entry =
       {:damage,
@@ -138,6 +150,53 @@ defmodule BezgelorProtocol.ClientOracle.CombatPacketsTest do
       telegraph_positions: [
         %{telegraph_id: 168, attached_unit_id: @caster, position: @pos, yaw: 1.25}
       ]
+    }
+
+    assert :ok = accepts(:server_spell_go, ServerSpellGo, packet)
+  end
+
+  # The client reads a Multi-Hit entry (type 6) with the reader of the damage entry; the unpacked
+  # struct holds the type at 0 and the entry from byte 8, one uint32 per field.
+  test "ServerCombatLog Multi-Hit entry: the client reads every field as sent" do
+    entry =
+      {:multi_hit,
+       %{
+         mitigated_damage: 101,
+         raw_damage: 102,
+         shield: 103,
+         absorption: 104,
+         overkill: 105,
+         glance: 106,
+         target_vulnerable: true,
+         killed: false,
+         periodic: false,
+         damage_type: 2,
+         effect_type: 8,
+         cast_data: @cast_data
+       }}
+
+    payload = ClientOracle.encode(ServerCombatLog, %ServerCombatLog{entry: entry})
+    assert :ok = ClientOracle.accepts?(:server_combat_log, payload)
+
+    assert {:error, _} =
+             ClientOracle.accepts?(:server_combat_log, binary_part(payload, 0, byte_size(payload) - 2))
+
+    {:ok, %{struct: struct}} = ClientOracle.unpack(:server_combat_log, payload)
+    <<type::little-32, _::32, fields::binary>> = Base.decode16!(struct, case: :mixed)
+    words = for <<w::little-32 <- binary_part(fields, 0, 60)>>, do: w
+
+    assert type == 6
+    assert words == [101, 102, 103, 104, 105, 106, 1, 0, 0, 2, 8, @caster, @mob, 58591, 2]
+  end
+
+  test "ServerSpellGo with a Multi-Hit as the hit's additional result" do
+    multi = %{raw_damage: 4, raw_scaled_damage: 4, adjusted_damage: 3, absorbed_amount: 1}
+    effect = %{spell4_effect_id: 100, effect_unique_id: 1, damage: Map.put(@damage, :multi_hit, multi)}
+
+    packet = %ServerSpellGo{
+      server_unique_id: 7,
+      primary_destination: @pos,
+      target_infos: [%{unit_id: @mob, effects: [effect]}]
     }
 
     assert :ok = accepts(:server_spell_go, ServerSpellGo, packet)

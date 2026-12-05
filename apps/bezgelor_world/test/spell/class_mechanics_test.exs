@@ -275,7 +275,7 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       # Three damage rows (79090, 79092, 79093), one per phase 1-3, each hitting
       # the target once per telegraph it stands in (NexusForever selects a unit
       # once per telegraph): the same count in every phase, smaller each time.
-      damage = for {t, {:damage, _, amount}} <- timed, do: {t, amount}
+      damage = for {t, {:damage, _, amount, _}} <- timed, do: {t, amount}
       per_phase = damage |> Enum.group_by(&elem(&1, 0), &elem(&1, 1)) |> Enum.sort() |> Enum.map(&elem(&1, 1))
       assert length(per_phase) == 3
       assert per_phase |> Enum.map(&length/1) |> Enum.uniq() |> length() == 1
@@ -372,6 +372,52 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       Enum.each(actions, &check/1)
       assert stage_casts(c, 34718) == [36691]
       assert c.thresholds == %{}
+    end
+
+    # Quick Draw (Spellslinger, level 1): Spell4Base 27638, its Pistol Shots 43498 and 43499.
+    @quick_draw 27638
+
+    test "another ability can't be cast while it charges; once released it can" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+
+      # Quick Draw pressed while Charged Shot charges (player report, 2026-12-01): refused,
+      # for the client's object of the press, and the charge goes on.
+      press = %{spell4_base_id: @quick_draw, client_cast_id: 5, confirm_cast: true}
+      {c, actions} = Caster.cast(c, press, unit, 1_500)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+      refute Enum.any?(Map.values(c.pending), &(&1.spell4.base_spell_id == @quick_draw))
+      assert %{kind: :charge} = c.thresholds[34718]
+
+      # A held key's resend of it (continuous casting, no client object): nothing.
+      assert {^c, []} = Caster.cast(c, %{spell4_base_id: @quick_draw}, unit, 1_600)
+
+      # Let go: the charge fires, and Quick Draw casts again.
+      {c, _} = Caster.release(c, @charged_shot, unit, 2_000)
+      {c, _} = Caster.threshold_expired(c, 34718, unit, 2_200)
+      assert c.thresholds == %{}
+      {_c, actions} = Caster.cast(c, press, unit, 2_300)
+      assert {:to_caster, :server_spell_confirm_cast, _} = List.keyfind(actions, :to_caster, 0)
+    end
+
+    test "the zone's repeat of another held key while it charges is refused, quietly, and the charge goes on" do
+      unit = player(7, %{})
+      {c, _} = Caster.cast(Caster.new(), %{spell4_base_id: @charged_shot}, unit, 0)
+
+      # Quick Draw's key held down since before the charge (hold to cast, `Zone.Instance`
+      # `:held_cast`): the repeat carries the press's client id and `held_resend`. The only
+      # action is the cast result, which the zone drops from a repeat, so the player sees nothing.
+      repeat = %{spell4_base_id: @quick_draw, client_cast_id: 5, held_resend: true}
+      {c2, actions} = Caster.cast(c, repeat, unit, 1_500)
+      assert [{:to_caster, :server_spell_cast_result, _}] = actions
+      refute Enum.any?(Map.values(c2.pending), &(&1.spell4.base_spell_id == @quick_draw))
+      assert c2.queued == %{}
+      assert %{kind: :charge} = c2.thresholds[34718]
+
+      # The repeat of Charged Shot's own held key still just keeps it charging.
+      {c3, actions} = Caster.cast(c2, %{spell4_base_id: @charged_shot, client_cast_id: 3, held_resend: true}, unit, 1_600)
+      assert actions == []
+      assert %{kind: :charge} = c3.thresholds[34718]
     end
 
     test "a surged press spends its first stage's Spell Power and releases its stage" do
@@ -594,14 +640,14 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       assert unit.vitals[6] == 0.0
       # One damage row, 61995 (3 Psi Points), hitting once per telegraph the
       # target is in; 61995 at 100% variance is 0.7788 AP + 41.54 per level.
-      amounts = for {_t, {:damage, _, amount}} <- timed, do: amount
+      amounts = for {_t, {:damage, _, amount, _}} <- timed, do: amount
       assert amounts != [] and Enum.uniq(amounts) |> length() == 1
 
       {_c, _unit, five} =
         run(Caster.new(), %{spell4_base_id: @mind_burst}, player(3, %{6 => 5.0}), 0, world([target]))
 
       assert vital_changes(five) == [{6, -5}]
-      [five_amount | _] = for {_t, {:damage, _, amount}} <- five, do: amount
+      [five_amount | _] = for {_t, {:damage, _, amount, _}} <- five, do: amount
       assert five_amount > hd(amounts)
     end
 
@@ -709,7 +755,7 @@ defmodule BezgelorWorld.Spell.ClassMechanicsTest do
       {_c, actions} = Caster.execute(c, id, yeti, delay, world([victim]))
       Enum.each(actions, &check/1)
       assert [{_, absorbed}] = for {:consume_absorb, g, a} <- actions, do: {g, a}
-      assert [{_, 0}] = for {:damage, g, a} <- actions, do: {g, a}
+      assert [{_, 0}] = for {:damage, g, a, _} <- actions, do: {g, a}
       assert absorbed > 0
     end
   end

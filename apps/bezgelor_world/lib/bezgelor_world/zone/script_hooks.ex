@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   (applied at once, in order): `{:creature_cast, guid, request}`,
   `{:player_cast, guid, request}`, `{:introduce_creature, guid}`,
   `{:quest_advance, player, objective_id, amount}`, `{:quest_objective,
-  player, type, data, amount}`, `{:damage, target, amount, source}`.
+  player, type, data, amount}`, `{:damage, target, amount, source}`,
+  `{:award, player, achievement_id}`.
   Everything else (creature state, packets, timers, cinematics, public event
   records) is done here.
 
@@ -49,6 +50,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   @stat_interrupt_armor 21
   # Property BaseHealth; the damage-dealt multipliers DamageCalculator reads (140 + damageType: Physical 1, Tech 2, Magic 3)
   @property_base_health 7
+  @property_interrupt_armor_threshold 44
   @damage_dealt_properties [141, 142, 143]
   @door_closed 3
   @door_open 4
@@ -615,16 +617,20 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
   @doc """
   A player activated (`:activate`: ClientActivateUnitCast, `:plain`:
-  ClientActivateUnit) or interacted with (`:interact`) creature unit
+  ClientActivateUnit), interacted with (`:interact`) or, with a Scientist's
+  scanbot, scanned (`:scan`, `Zone.PathHooks`) creature unit
   `unit_id`: `on_activate(player, unit, kind, ctx)` of the zone's map scripts
   and of the unit's own scripts (an extension of NF: projectors, terminals and
-  other scripted objects).
+  other scripted objects). A scan reaches the unit's own scripts only: a map
+  script's `on_activate` takes every use of its units for a click (an
+  adventure's control points), and a scan is not one.
   """
   def unit_used(state, guid, kind, unit_id, effect) do
     s = scripts(state)
 
     map_keys =
       for {:map, module, _} = key <- Scripts.keys(s, :map),
+          kind != :scan,
           function_exported?(module, :on_activate, 4),
           do: key
 
@@ -1018,6 +1024,13 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
+  # `{:touch, player, who}`: the player touched each unit of `who` (a caught challenge NPC).
+  defp apply_action(state, key, {:touch, player, who}, effect) do
+    for p <- units(state, key, player), unit <- units(state, key, who), reduce: state do
+      state -> effect.(state, {:unit_touched, p, unit})
+    end
+  end
+
   defp apply_action(state, key, {:emote, who, emote_id}, _e) do
     for guid <- units(state, key, who),
         do: to_viewers(guid, %World.ServerEmote{emotes_id: emote_id, source_unit_id: guid})
@@ -1137,17 +1150,27 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
   defp apply_action(state, key, {:set_interrupt_armor, who, value}, _e) do
     guids = units(state, key, who)
 
-    for guid <- guids,
-        do:
-          to_viewers(guid, %World.ServerEntityStatUpdateInteger{
-            unit_id: guid,
-            stat: @stat_interrupt_armor,
-            value: value
-          })
+    # The client draws the armor from its maximum, property
+    # InterruptArmor_Threshold (44), which it otherwise takes from its own
+    # tables: -1 (impervious, a grey shield) for most scripted bosses, whatever
+    # the stat says. Send the maximum first, then the count.
+    for guid <- guids do
+      to_viewers(guid, %World.ServerEntityPropertiesUpdate{
+        unit_id: guid,
+        properties: [{@property_interrupt_armor_threshold, value / 1, value / 1}]
+      })
+
+      to_viewers(guid, %World.ServerEntityStatUpdateInteger{
+        unit_id: guid,
+        stat: @stat_interrupt_armor,
+        value: value
+      })
+    end
 
     # The spell pipeline's interrupt armor (Zone.Creatures.interrupt_armor/2,
     # F2) takes its maximum from the spawn's stat 21 and the current value
-    # from :interrupt_armor; set both.
+    # from :interrupt_armor; set both. :interrupt_armor_max puts the maximum
+    # in the ServerEntityCreate of a player who sees the creature later.
     update_creatures(state, guids, fn c ->
       spawn_def = Map.get(c, :spawn_def) || %{}
 
@@ -1158,7 +1181,7 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
 
       c
       |> Map.put(:interrupt_armor, value)
-      |> Map.put(:spawn_def, Map.put(spawn_def, :stat_overrides, overrides))
+      |> Map.put(:spawn_def, spawn_def |> Map.put(:stat_overrides, overrides) |> Map.put(:interrupt_armor_max, value))
     end)
   end
 
@@ -1500,6 +1523,22 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
       if Map.has_key?(state.player_info, guid),
         do: effect.(state, {:remove_aura, guid, spell4_id}),
+        else: state
+    end)
+  end
+
+  defp apply_action(state, key, {:award, who, achievement_id, bit}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid),
+        do: effect.(state, {:award, guid, achievement_id, bit}),
+        else: state
+    end)
+  end
+
+  defp apply_action(state, key, {:award, who, achievement_id}, effect) do
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if Map.has_key?(state.player_info, guid),
+        do: effect.(state, {:award, guid, achievement_id}),
         else: state
     end)
   end

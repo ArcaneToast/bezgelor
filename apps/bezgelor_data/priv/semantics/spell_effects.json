@@ -3560,7 +3560,17 @@
         "apps/bezgelor_world/test/spell/aura_effects_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+          "match": "@fields_at_caster",
+          "ids": [
+            35526
+          ],
+          "issue": "#238",
+          "reason": "Defense Grid's field is laid where its caster stands (its tooltip); other Aura spells with a positional unit are not shown to be placed fields"
+        }
+      ],
       "next_experiment": "Read the 7065 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
@@ -4080,7 +4090,11 @@
         "apps/bezgelor_world/test/spell/aura_effects_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex", "match": "@only_triggers",
+         "ids": [58450, 52081], "issue": "#463",
+         "reason": "the Engineer's and Medic's On Start passives are cast for their trigger-251 rows only; their other rows would give every character tier effects until each row's condition is understood"}
+      ],
       "next_experiment": "The trigger enum (dataBits00) is designed (docs/research/2026-10-10-spell-effects.md); the client has no proc trigger enum. A retail combat log with proc timings would settle the common triggers.",
       "columns": {
         "dataBits00": {
@@ -4153,7 +4167,7 @@
         },
         "dataBits03": {
           "name": "target",
-          "meaning": "Hypothesis: whom the proc's spell targets (designed: 4 the other unit of the event).",
+          "meaning": "Hypothesis: whom the proc's spell targets (designed: 4 and 12 the other unit of the event, others the holder).",
           "status": "hypothesis",
           "hypotheses": [],
           "evidence": [
@@ -4161,18 +4175,25 @@
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14",
               "note": "3498 of 3498 rows non-zero, 20 distinct values, 3 look like floats; top values: 9 x835, 4 x784, 1 x661, 2 x612, 12 x417"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US AMP tooltips (texts.json) against the AMPs' Proc rows",
+              "note": "12: Debilitative Armor (AMP 769, trigger 16) \"apply an Expose to your attacker\", Cheap Shot and Bloodlust (22, 26) damage on the foe hit, Laceration (38) a DoT on it; 9, 1, 2: buffs on the AMP's holder (Full Force's Threaten, Blood Rush's Empower, an Engineer's interrupt armor)"
             }
           ],
           "consumers": [
             "BezgelorWorld.Spell.Procs"
           ],
-          "tests": [],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits04": {
-          "name": "internal cooldown",
-          "meaning": "Milliseconds between firings (0xFFFFFFFF none).",
+          "name": "window",
+          "meaning": "The window (ms) in which the proc fires at most dataBits05 times, opening at its first firing (0xFFFFFFFF none: no limit).",
           "status": "probable",
           "hypotheses": [],
           "evidence": [
@@ -4191,15 +4212,16 @@
             "BezgelorWorld.Spell.Procs"
           ],
           "tests": [
-            "apps/bezgelor_world/test/spell/aura_effects_test.exs"
+            "apps/bezgelor_world/test/spell/aura_effects_test.exs",
+            "apps/bezgelor_world/test/spell/auras_test.exs"
           ],
           "special_cases": [],
-          "next_experiment": ""
+          "next_experiment": "Whether the window opens at the first firing (as here) or slides is not shown by the client; a retail combat log with proc timings would settle it."
         },
         "dataBits05": {
-          "name": "charges",
-          "meaning": "Firings before the proc is spent (designed: 0 unlimited).",
-          "status": "hypothesis",
+          "name": "times per window",
+          "meaning": "How many times (at least once) the proc fires in each window of dataBits04 ms; it is never used up.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -4211,80 +4233,136 @@
               "kind": "client-table",
               "source": "en-US ability tooltips (texts.json) referencing this column with $(eff=N.dataNN<suffix>), evaluated by the client's token evaluator FUN_1404de8d0",
               "note": "4 tooltip references (rawint 4). rawint = printed as a 32-bit integer (%d). text 353597 (effect 91364): \"[Victory]\\nLanding a killing blow on an enemy regenerates 25 Focus and 35 Spell Surge. This can only occur $(eff=91364.data05rawint) times every $(eff\""
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14, with the tooltips",
+              "note": "no row has 0; 1,363 of the lasting rows (until removed) have 1, among them class passives and AMPs whose tooltips say \"Landing a hit grants ...\" with no end; a consumable's \"For the next 3 minutes landing a hit grants a chance to steal health\" has 5 (35137), so it is not a count of uses"
             }
           ],
           "consumers": [
             "BezgelorWorld.Spell.Procs"
           ],
-          "tests": [],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs",
+            "apps/bezgelor_world/test/combat/amp_procs_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits06": {
-          "name": "dataBits06",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "target condition",
+          "meaning": "A Prerequisite the proc's target (dataBits03) must meet, the event's other unit the other side.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14",
               "note": "392 of 3498 rows non-zero, 203 distinct values, 0 look like floats; top values: 1050 x21, 22501 x21, 9605 x16, 11775 x16, 12878 x15; 392 of the 392 values >= 100 name a Prerequisite row (ids collide across tables: weak alone)"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US AMP tooltips (texts.json) against the AMPs' Proc rows",
+              "note": "Bloodlust (AMP 26) \"against a foe below 20% health\": 44179 health < 20; No Remorse (465) \"Snared Foes\": 14859 CC state 21; Entrapment (645) \"Snared or Rooted\": 37425; Debilitative Armor (769) \"Taking damage from a player\": 1050 on its target, the attacker; True Sight (294) \"beyond 15m\": 36893 distance; Emergency (667, target the holder) \"below 30% health\": 13985"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.AuraEffects",
+            "BezgelorWorld.Spell.Procs"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs",
+            "apps/bezgelor_world/test/combat/amp_procs_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits07": {
-          "name": "dataBits07",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "spell selector",
+          "meaning": "How dataBits08 names the spells whose hit sets the proc off, as ModifySpellCooldown's selector: 0 a Spell4Base, 1 a Spell4, 2 a spell group (Spell4GroupList); 0 with dataBits08 0 is any spell.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14",
               "note": "1440 of 3498 rows non-zero, 2 distinct values, 0 look like floats; top values: 2 x1350, 1 x90"
+            },
+            {
+              "kind": "data-correlation",
+              "source": "Spell4Effects.tbl with Spell4.tbl, Spell4Base.tbl and Spell4GroupList.tbl",
+              "note": "the 39 rows of selector 0 with an id name Spell4Base rows (Arcane Missiles 27740, Mending Probes 25531, Collider 20712), the ids of selector 1 Spell4 rows (\"Spellslinger - Gate - Action Bar\" 34356, Chompy's \"Hunger Strike - Base\" 33960); the same selector values as ModifySpellCooldown's dataBits00, decoded from the client (BezgelorWorld.Spell.CooldownModifier)"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US AMP tooltips (texts.json, Spell4 localizedTextIdActionBarTooltip of the augment spell)",
+              "note": "selector 2: Trigger Fingers (AMP 202) \"Landing a hit with Quick Draw or Rapid Fire\" names group 558, which holds Rapid Fire's and Quick Draw's damage spells; Frost Snap (198) \"your Flash Freeze or Chill\" group 451; Laceration (38) \"Your sword attacks\" group 300; The Humanity (343) \"Landing a Finisher\" group 236"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.AuraEffects",
+            "BezgelorWorld.Spell.Procs"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs",
+            "apps/bezgelor_world/test/combat/amp_procs_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits08": {
-          "name": "dataBits08",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "spell id",
+          "meaning": "The Spell4Base, Spell4 or spell group (by dataBits07) whose hit sets the proc off.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14",
               "note": "1456 of 3498 rows non-zero, 179 distinct values, 0 look like floats; top values: 333 x542, 248 x220, 8 x101, 236 x32, 58 x30; 1137 of the 1263 values >= 100 name a EldanAugmentation row (ids collide across tables: weak alone)"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US tooltips (texts.json)",
+              "note": "group 333 (4,881 spells: the direct attacks of class abilities and creatures, not the procs' own damage spells) is the \"direct hit\": text 506210 (effect 129693, dataBits08 333) \"When you take direct damage, restore ... health\""
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.AuraEffects",
+            "BezgelorWorld.Spell.Procs"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs",
+            "apps/bezgelor_world/test/combat/amp_procs_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         },
         "dataBits09": {
-          "name": "dataBits09",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "name": "holder condition",
+          "meaning": "A Prerequisite the proc's holder must meet, the event's other unit the other side.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
               "kind": "data-correlation",
               "source": "Spell4Effects.tbl (Spell4Effects.json), effect type 14",
               "note": "394 of 3498 rows non-zero, 201 distinct values, 0 look like floats; top values: 30363 x10, 30379 x10, 38897 x9, 24341 x9, 38632 x9; 393 of the 393 values >= 100 name a Prerequisite row (ids collide across tables: weak alone)"
+            },
+            {
+              "kind": "client-table",
+              "source": "en-US AMP tooltips (texts.json) against the AMPs' Proc rows",
+              "note": "Cornered (AMP 136) \"Dropping below 30% health\": 24618 health < 30; Figment (349) \"While above 70% health\": 30052; Strike Me Once... (916) \"while Sprinting\": 24723 under Sprint 1316; Empowered Attack Mastery (818) \"while in Nano Skin: Evasive\": 24545; Bring It (165) its own stacks: 15193"
             }
           ],
-          "consumers": [],
-          "tests": [],
+          "consumers": [
+            "BezgelorWorld.Spell.AuraEffects",
+            "BezgelorWorld.Spell.Procs"
+          ],
+          "tests": [
+            "apps/bezgelor_world/test/spell/auras_test.exs"
+          ],
           "special_cases": [],
           "next_experiment": ""
         }
@@ -6518,8 +6596,8 @@
     },
     "30": {
       "name": "SapVital",
-      "meaning": "Named SapVital by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "The target vital dataBits00 changes by a share of its maximum (dataBits02, a float percent). dataBits03 1 gives it (a negative percent takes it); 0 and 2 take it. dataBits01 and 04 are not read.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -6537,11 +6615,18 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "142 rows in 127 spells; 4 with a duration, 8 with a tickTime, 6 with parameters"
+        },
+        {
+          "kind": "client-table",
+          "source": "Spell4.tbl names",
+          "note": "the \"Level-Up\" spell gives 100 percent of health and endurance"
         }
       ],
       "consumers": [],
       "tests": [
-        "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+        "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+        "apps/bezgelor_world/test/spell/sap_vital_test.exs",
+        "apps/bezgelor_world/test/spell/sap_vital_zone_test.exs"
       ],
       "special_cases": [],
       "next_experiment": "Read the 1 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -6906,7 +6991,7 @@
     },
     "33": {
       "name": "DistributedDamage",
-      "meaning": "Damage shared among the targets hit (by name); its value uses the client's formula with dataBits00/01. Not dispatched by our caster.",
+      "meaning": "Damage shared among the targets hit (by name); its value uses the client's formula with dataBits00/01. Our caster deals it as a Damage split evenly between the units the row hits (designed split).",
       "status": "probable",
       "hypotheses": [],
       "evidence": [
@@ -6939,10 +7024,12 @@
         }
       ],
       "consumers": [
-        "BezgelorWorld.Spell.DamageCalculator.base_value/3"
+        "BezgelorWorld.Spell.DamageCalculator.base_value/3",
+        "BezgelorWorld.Spell.Caster.dispatch_effect/6"
       ],
       "tests": [
-        "apps/bezgelor_world/test/semantics/effect_differential_test.exs"
+        "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
+        "apps/bezgelor_world/test/spell/distributed_damage_test.exs"
       ],
       "special_cases": [],
       "next_experiment": "Read the 4 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -15699,8 +15786,8 @@
     },
     "121": {
       "name": "DelayDeath",
-      "meaning": "Named DelayDeath by the client's SpellEffectType enum; what it does and how its data columns are read is not established.",
-      "status": "unknown",
+      "meaning": "While it lasts, a hit that would kill the holder leaves it at 1 health for dataBits02 ms and casts dataBits01 on it, if the Prerequisite dataBits03 holds. dataBits00 2 is an on-death effect: the holder dies after the hold.",
+      "status": "probable",
       "hypotheses": [],
       "evidence": [
         {
@@ -15718,19 +15805,25 @@
           "kind": "data-correlation",
           "source": "Spell4Effects.tbl (Spell4Effects.json)",
           "note": "25 rows in 25 spells; 8 with a duration, 0 with a tickTime, 0 with parameters"
+        },
+        {
+          "kind": "client-table",
+          "source": "en-US ability tooltips (texts.json)",
+          "note": "tooltips of rows using mode 2 describe effects \"on death\" or \"upon dying\"; others describe a hit that would kill being prevented"
         }
       ],
       "consumers": [],
       "tests": [
-        "apps/bezgelor_world/test/semantics/generalisation_test.exs"
+        "apps/bezgelor_world/test/semantics/generalisation_test.exs",
+        "apps/bezgelor_world/test/spell/delay_death_zone_test.exs"
       ],
       "special_cases": [],
-      "next_experiment": "Read the 1 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
+      "next_experiment": "In the client, take a lethal hit with a mode 2 AMP (die after its hold) and with Unbreakable (live). dataBits04 and 05 and what mode 1 consumes are not read.",
       "columns": {
         "dataBits00": {
           "name": "dataBits00",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Mode: 0 and 1 save the holder; 2 delays its death.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -15746,8 +15839,8 @@
         },
         "dataBits01": {
           "name": "dataBits01",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Spell4 cast on the holder when the hold starts.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -15763,8 +15856,8 @@
         },
         "dataBits02": {
           "name": "dataBits02",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Hold time in ms.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -15785,8 +15878,8 @@
         },
         "dataBits03": {
           "name": "dataBits03",
-          "meaning": "Not established.",
-          "status": "unknown",
+          "meaning": "Prerequisite the holder must meet.",
+          "status": "probable",
           "hypotheses": [],
           "evidence": [
             {
@@ -17698,6 +17791,16 @@
         "where": "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
         "match": "@regenerating",
         "reason": "UnitProperty2 ids (focus regeneration properties 107/108): client constants, not content ids"
+      },
+      {
+        "where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex",
+        "match": "@cc_caster_results",
+        "reason": "the client's CCState and CastResult numbers, not content ids"
+      },
+      {
+        "where": "apps/bezgelor_world/lib/bezgelor_world/spell/vital.ex",
+        "match": "@regen_period_ms",
+        "reason": "a vital id and its period in ms, not content ids"
       }
     ]
   },

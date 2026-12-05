@@ -67,6 +67,8 @@ defmodule BezgelorProtocol.Opcode do
     # Boarding a vehicle unit: the client's "Vehicle" activation (0x14039e260) sends the unit
     # and a seat (BezgelorWorld.Zone.VehicleSeats).
     {:client_vehicle_board, 0x01B0, "ClientVehicleBoard"},
+    # The characters an item may still be traded to, and for how long.
+    {:server_item_modified, 0x007E, "ServerItemModified"},
     # Services (docs/research/2026-10-11-services.md), from the client's pack and
     # unpack functions: the repair request (Global RepairItemVendor /
     # RepairAllItemsVendor, three u64), its confirmation (RepairItemCompleted),
@@ -75,9 +77,13 @@ defmodule BezgelorProtocol.Opcode do
     {:client_repair_items, 0x014C, "ClientRepairItems"},
     {:server_repair_completed, 0x014D, "ServerRepairCompleted"},
     {:server_bind_point, 0x016D, "ServerBindPoint"},
+    # A unit's two flag words, sent right after its creation (docs/research/2026-10-21-dead-pose.md).
+    {:server_unit_flags, 0x0889, "ServerUnitFlags"},
     {:server_item_durability_update, 0x01A7, "ServerItemDurabilityUpdate"},
     # The inlaid AMPs a character has unlocked (docs/research/2026-10-11-amps.md).
     {:server_unlocked_amps, 0x019C, "ServerUnlockedAmps"},
+    # The client's "creature became aware" cue (ServerUnitAware).
+    {:server_unit_aware, 0x0879, "ServerUnitAware"},
     # Housing neighbours (docs/research/2026-10-11-housing.md), from the client's
     # senders: HousingLib.NeighborInviteByName (residence identity + name) and
     # NeighborInviteAccept/Decline (1 bit). NexusForever's 0x0511 for the

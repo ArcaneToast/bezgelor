@@ -9,7 +9,8 @@ defmodule BezgelorWorld.Spell.AuraPackets do
       goes, interrupt armor 0, and the state's diminishing returns category). An application the
       stacking rules turn away logs Stacking_DoesNotStack;
     * an application gone (every aura of that cast on the unit removed):
-      ServerSpellBuffRemove for the cast and the unit (the client's handler
+      ServerSpellBuffRemoveSingle when its time ran out, else
+      ServerSpellBuffRemove, for the cast and the unit (the client's handler
       0x1405a5aa0 drops the cast's entry for the unit, and with it the buff
       icon). An aura that expires while others of its cast stay is left to
       the client's own timer (the ServerSpellGo entry carried its
@@ -29,6 +30,7 @@ defmodule BezgelorWorld.Spell.AuraPackets do
     ServerEntityCCStateRemove,
     ServerEntityCCStateSet,
     ServerSpellBuffRemove,
+    ServerSpellBuffRemoveSingle,
     ServerSpellBuffsUpdate
   }
 
@@ -69,14 +71,14 @@ defmodule BezgelorWorld.Spell.AuraPackets do
         {:added, %{cc_state: cc} = aura}, {acc, gone} when is_integer(cc) ->
           {[cc_entry(guid, aura, false), cc_set(guid, aura) | acc], gone}
 
-        {:removed, aura, _reason}, {acc, gone} ->
+        {:removed, aura, reason}, {acc, gone} ->
           acc = if is_integer(aura[:cc_state]), do: [cc_entry(guid, aura, true), cc_remove(guid, aura) | acc], else: acc
           key = Map.get(aura, :cast_key)
 
           if MapSet.member?(remaining, key) or MapSet.member?(gone, key) do
             {acc, gone}
           else
-            {[buff_remove(guid, aura) | acc], MapSet.put(gone, key)}
+            {[buff_remove(guid, aura, reason) | acc], MapSet.put(gone, key)}
           end
 
         # An application the stacking rules turned away (Stacking_DoesNotStack).
@@ -95,8 +97,21 @@ defmodule BezgelorWorld.Spell.AuraPackets do
     Enum.reverse(packets)
   end
 
-  @doc "ServerSpellBuffRemove for one cast on one unit."
-  def buff_remove(guid, aura),
+  @doc """
+  The message that one cast's lasting effects left one unit: a buff of one stack whose
+  time ran out (`:expired`) is ServerSpellBuffRemoveSingle, any other removal
+  ServerSpellBuffRemove. The client takes one stack off for the single message (handler
+  0x1403ee349) and the server ends all stacks at once, so a stacked buff needs the full one.
+  """
+  def buff_remove(guid, aura, reason \\ :removed)
+
+  def buff_remove(guid, %{stacks: stacks} = aura, :expired) when is_integer(stacks) and stacks > 1,
+    do: buff_remove(guid, aura, :removed)
+
+  def buff_remove(guid, aura, :expired),
+    do: encode(%ServerSpellBuffRemoveSingle{server_unique_id: Map.get(aura, :cast_id, 0), target_id: guid})
+
+  def buff_remove(guid, aura, _reason),
     do: encode(%ServerSpellBuffRemove{server_unique_id: Map.get(aura, :cast_id, 0), targets: [guid]})
 
   defp stacks(guid, aura, count),

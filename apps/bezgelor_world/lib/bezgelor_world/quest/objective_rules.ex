@@ -23,7 +23,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       supplies from the Exile Supply Crates", TargetGroup 4372 = crate 12919;
       "collect ... by jumping into them or by destroying them", TargetGroup
       4985 = Frostbite / Crystal Guardian). The virtual item itself is only a
-      name and an icon (VirtualItem.tbl); nothing is put in the inventory.
+      name and an icon (VirtualItem.tbl); nothing is put in the inventory. For the objectives
+      of `looted?/1` the unit drops the virtual item instead, as a pinata the player loots, and
+      the loot is the progress (`BezgelorWorld.Zone.Loot.virtual_dropped/4`).
     * **Unknown10 (10)**, data a TargetGroup of activatable objects ("Overload
       the Dominion Cannons", TargetGroup 1322 = Dominion Cannon 11251, which
       has an activate spell): progresses on activation. With `data` 0 the
@@ -85,6 +87,20 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # The Combat Training Room's dummies are credited by the room's script, not by
   # pressing F on or talking to them (BezgelorWorld.Scripts.CombatTrainingRoom.dummies/0).
   @scripted_dummies [70_966, 70_967, 70_968, 70_975, 71_382, 71_386]
+
+  # VirtualCollect objectives whose unit drops the virtual item for the player to loot, rather than
+  # counting the use itself (designed, from recordings of the retail quest; docs/design/designed-values.md,
+  # Quests, "Marauder pieces dropped as loot"): the Pantaloons from the Clothesline and the Boots from
+  # the Footlocker of "So, Ye Wanna Be a Pirate" (10587: 21444, 21458; 10592: 21460, 21462).
+  @looted_objectives MapSet.new([21_444, 21_458, 21_460, 21_462])
+
+  @doc """
+  Is `objective` a VirtualCollect whose unit drops its virtual item as loot (the pick-up is the
+  progress, `PlayerQuests.virtual_drops/2`) rather than counting the use?
+  """
+  @spec looted?(map()) :: boolean()
+  def looted?(%{id: id}), do: MapSet.member?(@looted_objectives, id)
+  def looted?(_objective), do: false
 
   @doc """
   Is the creature used by pressing F with no activate spell (Creature2
@@ -374,7 +390,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
           %{type: type} = objective <- [Enum.at(info.objectives, index)],
           type in [@activate_entity, @virtual_collect],
           own = own_units(objective),
-          own != [] and id not in own,
+          # A VirtualCollect with no TargetGroup names no unit at all (`data` is a virtual item): the
+          # unit tied to it is the only one there is ("So, Ye Wanna Be a Pirate" 10587, 21444: the
+          # Deadstar Clothesline 75495). An ActivateEntity with no units is left to the marker rules.
+          own != [] or type == @virtual_collect,
+          id not in own,
           Enum.all?(own, &spell_less_unit?/1),
           do: {id, objective.id}
 
@@ -783,9 +803,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:kill, @virtual_collect} ->
         in_group?.(tg)
 
-      # data 0 + TargetGroup: escort/kill/talk targets as often as objects.
+      # data 0 + TargetGroup: escort/kill/talk targets as often as objects. A step that says to
+      # defeat its own unit counts that unit's kill (`defeat_step?/1`).
       {:kill, @activate_entity} ->
-        data != creature_id and activate_names?
+        (data != creature_id and activate_names?) or
+          (data == creature_id and defeat_step?(Map.get(objective, :id)))
 
       {:kill, @gather_resource} ->
         data == creature_id
@@ -805,8 +827,9 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
       {:kill, @unknown10} ->
         data == 0 and in_group?.(tg)
 
+      # (A looted objective's unit drops the item instead: the loot counts, not the use.)
       {:activate, @virtual_collect} ->
-        in_group?.(tg) or anim_stand_in?(objective, creature_id)
+        in_group?.(tg) or (anim_stand_in?(objective, creature_id) and not looted?(objective))
 
       {:activate, @gather_resource} ->
         data == creature_id
@@ -1020,6 +1043,34 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         false
     end
   end
+
+  # -- defeating the step's own unit -------------------------------------------------
+
+  # The short text of an ActivateEntity step that is a fight: "Defeat <its unit>", or "Challenge and
+  # Defeat <its unit>".
+  @defeat ~r/^\s*(?:challenge and\s+)?defeat\b/i
+
+  @doc """
+  Does QuestObjective `objective_id`'s short text begin with "Defeat" ("Challenge and Defeat")? Such
+  an ActivateEntity step names, as its `data` and in its TargetGroup, a fighter with nothing to use
+  (no activate spell): "The Root of Treachery" (6047) step 9252, Mercenary Arkos 33767; Deathbringer
+  Kala 28167 (9618, 9774); Augmented Kevo 36265 (13670, 13899); Elder Gorganoth 56948 (17908). The
+  kill is the only way to do it, so the kill of that unit counts (designed; player reports 358, 536,
+  919: Arkos killed, no credit). Other ActivateEntity steps on their own unit (a ride, a scan, a
+  conversation) keep the rule that the unit's kill does not count.
+  """
+  @spec defeat_step?(non_neg_integer() | nil) :: boolean()
+  def defeat_step?(objective_id) when is_integer(objective_id) do
+    with {:ok, row} <- Store.get_quest_objective(objective_id),
+         {:ok, text} when is_binary(text) <-
+           BezgelorData.get_text(Map.get(row, :localizedTextIdShort) || 0) do
+      Regex.match?(@defeat, text)
+    else
+      _ -> false
+    end
+  end
+
+  def defeat_step?(_objective_id), do: false
 
   # -- passing through ------------------------------------------------------------
 

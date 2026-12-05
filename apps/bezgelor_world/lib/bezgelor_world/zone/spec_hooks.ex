@@ -19,8 +19,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   What a character's sets give it while it plays is a set of spells that must
   be on it: the augment spell of each AMP of the active set
   (`EldanAugmentation.spell4IdAugment`) and the passive of the chosen stance
-  (`Class.spell4IdInnateAbilityPassive0N`), and for a Warrior the class's "On
-  Start" passive 46707 (`class_start_passive?/1`). A change is reconciled by removing
+  (`Class.spell4IdInnateAbilityPassive0N`), and for a Warrior, Engineer or Medic
+  the class's "On Start" passive (`class_start_passive?/1`). A change is reconciled by removing
   the spells that left the set and casting the ones that joined it (as the
   player, not user initiated) through a `{:spec_auras, ...}` message to the
   zone, which runs them with its own aura and caster code.
@@ -45,6 +45,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   }
 
   alias BezgelorWorld.Ability.{Loadout, Persistence, Result, Wallet}
+  alias BezgelorWorld.Zone.PlayerResources
 
   require Logger
 
@@ -68,7 +69,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
 
   @doc """
   The spell4 ids that should be lasting on a player of this state: the class's
-  "On Start" passive (the Warrior's only, `class_start_passive?/1`), the active
+  "On Start" passive (Warrior, Engineer and Medic, `class_start_passive?/1`), the active
   set's AMP augment spells and the chosen stance's passive.
   """
   @spec aura_spells(map(), BezgelorDb.ActionSets.state(), pos_integer()) :: [non_neg_integer()]
@@ -85,12 +86,14 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   # A class's "On Start" spell (Spell4 "<Class> - On Start", Spell4Base spellClass 40), a lasting
   # passive the character carries from its entry into the world: it holds the class's procs. The
   # Warrior's 46707 gives Breaching Strikes' Fluff 54378 on a critical hit (trigger 145), which
-  # the ability's cast prerequisite (22726) asks for. Only the Warrior's is cast: the other five
-  # (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634, Spellslinger 69704) carry rows on
-  # triggers the server fires (12, 51, 145) whose spell-group filter (dataBits07/08) is not read,
-  # so they would hand out tier and AMP effects (Gamma Rays' tier-8 actuator, Mortar Strike's
-  # modifier) to every character. Designed values: "Class On Start passives".
-  @class_start %{1 => 46_707}
+  # the ability's cast prerequisite (22726) asks for. The Engineer's 58450 and the Medic's 52081
+  # are cast for their Multi-Hit rows (trigger 251; the Medic's lights Atomize), each conditioned
+  # on the ability being on the action set; their other rows do not fire (`Spell.Procs`): some
+  # would hand out tier and AMP effects to every character (Gamma Rays' tier-8 actuator, 52081's
+  # trigger-12 row, names only its spells and no condition on the holder, so a tier-1 Gamma Rays
+  # would get it). Esper 75261, Stalker 70634 and Spellslinger 69704 have no row on 251.
+  # Designed values: "Class On Start passives".
+  @class_start %{1 => 46_707, 2 => 58_450, 4 => 52_081}
 
   defp class_start(class) do
     case Map.get(@class_start, class) do
@@ -100,9 +103,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
   end
 
   @doc """
-  Is `spell4_id` a class "On Start" passive this server casts? Its procs are not used up
-  (`Spell.Procs`): the passive lasts for good, though its Proc rows have a dataBits05 (60 on
-  the Warrior's crit row) that is read as charges elsewhere.
+  Is `spell4_id` a class "On Start" passive this server casts? (Like every proc, its procs
+  are never used up: `Spell.Procs`.)
   """
   @spec class_start_passive?(non_neg_integer()) :: boolean()
   def class_start_passive?(spell4_id), do: spell4_id in Map.values(@class_start)
@@ -219,6 +221,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
             if(changes.amps_added == [], do: [], else: [AbilityPackets.amp_list_packet(new, index)])
 
         send_all(info, packets)
+        send_charges(state, guid)
 
         Logger.info(
           "[Ability] #{name(info)} saved action set #{index}: #{map_size(Loadout.set(new, index).slots)} abilities, " <>
@@ -252,6 +255,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
           %ServerSpecChanged{action_set_index: to, spec_error: Result.spec_error(:ok)},
           AbilityPackets.ability_points_packet(new, ctx.level)
         ])
+
+        send_charges(state, guid)
 
         Logger.info("[Ability] #{name(info)} switched action set #{from} -> #{to}", character_id: info.character.id)
         stream(:ability_spec_switch, info, state, %{spec: to, from: from})
@@ -338,6 +343,8 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       state = put_spec(state, guid, info, new)
       send_money(info, wallet_packets)
       send_all(info, [AbilityPackets.amp_list_packet(new, new.active)])
+      # An ability the AMPs just granted may be one with charges.
+      send_charges(state, guid)
 
       Logger.info(
         "[Ability] #{name(info)} committed AMPs: +#{length(changes.added)} -#{length(changes.removed)} for #{changes.price} credits",
@@ -505,6 +512,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       state = put_spec(state, guid, info, new)
       info = state.player_info[guid]
       send_all(info, refresh_packets(info.character, new, level))
+      send_charges(state, guid)
       Logger.info("[Ability] admin change #{inspect(action)} on #{name(info)}", character_id: info.character.id)
       telemetry(:admin, %{}, state)
       reconcile(state, guid, info, spec, new, %{level: level}, level)
@@ -549,7 +557,7 @@ defmodule BezgelorWorld.Zone.SpecHooks do
     for(index <- 0..(Abilities.max_specs() - 1), do: AbilityPackets.action_set_packet(spec, index, level)) ++
       for(index <- 0..(Abilities.max_specs() - 1), do: AbilityPackets.amp_list_packet(spec, index)) ++
       [
-        AbilityPackets.ability_book(known, spec),
+        AbilityPackets.ability_book(known, spec, AbilityPackets.locked_abilities(character, known)),
         AbilityPackets.ability_points_packet(spec, level),
         %ServerAmpPowerUpdate{bonus_power: spec.bonus_power},
         %ServerUnlockedAmps{amps: Enum.take(spec.unlocked_amps, 54)},
@@ -737,6 +745,17 @@ defmodule BezgelorWorld.Zone.SpecHooks do
       {opcode, data} = AbilityPackets.encode(packet)
       Connection.send_packet(info.connection, opcode, data)
     end)
+  end
+
+  # The charges of the abilities that have them at the tier now held (PlayerResources.charge_packets/1):
+  # after a tier change or a switch of action set the client shows none until it is told.
+  defp send_charges(state, guid) do
+    with %{connection: connection} = info <- state.player_info[guid] do
+      for {:to_player, opcode, data} <- PlayerResources.charge_packets(info),
+          do: Connection.send_packet(connection, opcode, data)
+    end
+
+    :ok
   end
 
   defp refuse(state, info, what, reason) do

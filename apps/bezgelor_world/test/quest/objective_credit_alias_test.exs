@@ -17,6 +17,10 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
       (`ObjectiveRules.approach_radius/1`, the zone's side in `VigilanceBrawlTest`). Designed.
     * "Out For Lunch" (6887), 12584: "Rescue ... from Webwood Cocoons", ActivateEntity with `data` the
       cocoon 32512, which nothing can use: a kill of it counts.
+    * "The Root of Treachery" (6047), 9252: ActivateEntity with `data` and TargetGroup 7021 both
+      Mercenary Arkos 33767, a fighter with nothing to use; the step's short text says to defeat him,
+      so his kill counts (player reports 358, 536, 919: killed twice, no credit). The same holds for
+      every ActivateEntity step whose short text begins with "Defeat" and names its own unit.
 
   Negatives check that nothing else starts counting.
   """
@@ -255,8 +259,84 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
     end
   end
 
+  describe "So, Ye Wanna Be a Pirate (10587), 21444: a VirtualCollect with no TargetGroup" do
+    # "Steal Marauder Pantaloons from the Deadstar Clothesline": TargetGroup 0, data the virtual
+    # item 1227; the Clothesline 75495 (spell 116) is tied to it by `questAnimStateId` 10587, index 0.
+    test "the data is as described" do
+      {o, 0} = objective(10_587, 21_444)
+      assert {o.type, o.data, o.target_group} == {32, 1227, 0}
+
+      {:ok, row} = BezgelorData.Store.get_creature_full(75_495)
+      assert row.questAnimStateId == 10_587
+      assert (Map.get(row, :questAnimObjectiveIndex) || 0) == 0
+    end
+
+    test "the Clothesline stands in for the step, but using it drops the Pantaloons rather than counting" do
+      {o, _} = objective(10_587, 21_444)
+      assert ObjectiveRules.anim_stand_in?(o, 75_495)
+      assert ObjectiveRules.looted?(o)
+      refute matches?(o, :activate, 75_495)
+      refute matches?(o, :kill, 75_495)
+      # The Footlocker 75358 is tied to step 2, not this one.
+      refute ObjectiveRules.anim_stand_in?(o, 75_358)
+    end
+
+    test "using the Clothesline drops the Pantaloons for the player until they are looted" do
+      info = info(10_587, [0, 0, 0, 0, 0, 0])
+      assert PlayerQuests.virtual_drops(info, 75_495) == [1227]
+
+      # The use itself counts for nothing.
+      {info, _out} = PlayerQuests.activated(info, 75_495, 1_073_816_180, nil)
+      assert [0, 0, 0, 0, 0, 0] = progress(info, 10_587)
+
+      # Looting the Pantaloons (VirtualCollect, data 1227) completes the step, and the Clothesline
+      # drops nothing more.
+      {info, _out} = PlayerQuests.objective(info, 32, 1227, 1)
+      assert [1, 0, 0, 0, 0, 0] = progress(info, 10_587)
+      assert PlayerQuests.virtual_drops(info, 75_495) == []
+    end
+
+    test "the pieces come in order: the Footlocker's Boots wait for the Pugilist's Gloves" do
+      # The client marks the Gloves, Boots and Jacket Sequential (flags 131) and offers each piece's
+      # unit only while its step is active.
+      {boots, 2} = objective(10_587, 21_458)
+      assert Info.sequential?(boots)
+
+      info = info(10_587, [1, 0, 0, 0, 0, 0])
+      assert PlayerQuests.virtual_drops(info, 75_358) == []
+
+      info = info(10_587, [1, 1, 0, 0, 0, 0])
+      assert PlayerQuests.virtual_drops(info, 75_358) == [1228]
+      {info, _out} = PlayerQuests.objective(info, 32, 1228, 1)
+      assert [1, 1, 1, 0, 0, 0] = progress(info, 10_587)
+    end
+
+    test "the Dominion's quest (10592) works the same way" do
+      # The Footlocker's Boots (step 2) wait for the Gloves (step 1), as in 10587.
+      for {objective_id, creature_id, virtual_id, progress} <- [
+            {21_460, 75_485, 1227, [0, 0, 0, 0, 0, 0]},
+            {21_462, 75_359, 1228, [1, 1, 0, 0, 0, 0]}
+          ] do
+        {o, _} = objective(10_592, objective_id)
+        assert ObjectiveRules.looted?(o)
+        assert o.data == virtual_id
+
+        assert PlayerQuests.virtual_drops(info(10_592, progress), creature_id) == [
+                 virtual_id
+               ]
+      end
+    end
+
+    test "the Recruiter's step still waits for the four pieces" do
+      {recruiter, 4} = objective(10_587, 21_445)
+      assert Info.sequential?(recruiter)
+      log = QuestLog.new([%{id: 10_587, state: @accepted, objectives: [1, 0, 1, 1, 0, 0]}])
+      refute QuestLog.objective_active?(log, 10_587, 4)
+    end
+  end
+
   describe "nothing else starts counting" do
-    test "the client-tied stand-ins reach 23 objectives through 27 units, all ActivateEntity or VirtualCollect" do
+    test "the client-tied stand-ins reach 50 objectives through 57 units, all ActivateEntity or VirtualCollect" do
       stand_ins = ObjectiveRules.anim_stand_ins()
 
       pairs =
@@ -264,13 +344,18 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
             objective <- objectives,
             do: {creature, objective}
 
-      assert length(pairs) == 27
-      assert pairs |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> length() == 23
+      assert length(pairs) == 57
+      assert pairs |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> length() == 50
 
-      for {creature, objective_id} <- pairs do
-        {:ok, row} = BezgelorData.Store.get_quest_objective(objective_id)
-        assert row.type in [5, 32], "#{creature} => #{objective_id}"
-      end
+      rows =
+        for {creature, objective_id} <- pairs do
+          {:ok, row} = BezgelorData.Store.get_quest_objective(objective_id)
+          assert row.type in [5, 32], "#{creature} => #{objective_id}"
+          row
+        end
+
+      # 30 of the units stand in for a VirtualCollect that names no unit (TargetGroup 0), as 10587's do.
+      assert Enum.count(rows, &(&1.type == 32 and (&1.targetGroupIdRewardPane || 0) == 0)) == 30
     end
 
     test "killing a stand-in or a designed unit does not make anything else a kill target" do
@@ -298,6 +383,32 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
     test "a TalkTo target of another quest does not count for 11553" do
       {o, _} = objective(6604, 11_553)
       refute matches?(o, :interact, 30_240)
+    end
+  end
+
+  describe "The Root of Treachery (6047), objective 9252" do
+    test "the data is as described" do
+      {o, 1} = objective(6047, 9252)
+      assert {o.type, o.data, o.target_group, o.count} == {5, 33_767, 7021, 1}
+    end
+
+    test "killing Mercenary Arkos (33767) counts" do
+      {o, _} = objective(6047, 9252)
+      assert matches?(o, :kill, 33_767)
+      # Another unit's kill does not.
+      refute matches?(o, :kill, 33_768)
+    end
+
+    test "the kill completes the step in the quest log" do
+      {info, _out} = PlayerQuests.creature_killed(info(6047, [1, 0]), 33_767)
+      assert progress(info, 6047) == [1, 1]
+    end
+
+    test "the rule is the step's own unit and its words: other ActivateEntity steps on a unit keep the old rule" do
+      # Krag's Hoverbike (8727, "Take ..."): a ride, not a fight; its unit's kill does not count.
+      {o, _} = objective(5529, 8727)
+      assert {o.type, o.data} == {5, 25_119}
+      refute matches?(o, :kill, 25_119)
     end
   end
 end

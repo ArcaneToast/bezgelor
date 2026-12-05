@@ -358,6 +358,19 @@ TABLE_CONFIG = {
         'transform': lambda records: records,
         'compact': True
     },
+    # The reward rotations' bonuses (the essence multiplier of a rotation) and items
+    'RewardRotationModifier.tbl': {
+        'output': 'RewardRotationModifier.json',
+        'key': 'rewardrotationmodifier',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    'RewardRotationItem.tbl': {
+        'output': 'RewardRotationItem.json',
+        'key': 'rewardrotationitem',
+        'transform': lambda records: records,
+        'compact': True
+    },
     # DailyLoginReward has a lower-case `id` column; the loader wants `ID`.
     'DailyLoginReward.tbl': {
         'output': 'DailyLoginReward.json',
@@ -439,6 +452,15 @@ TABLE_CONFIG = {
                         'compact': True},
     'ItemRuneInstance.tbl': {'output': 'ItemRuneInstance.json', 'key': 'itemruneinstance',
                              'transform': lambda records: records, 'compact': True},
+    # Rune sets: a set's bonuses (itemSetBonusId00-11), each with the set power it
+    # needs and a property offset or scalar, or a spell.
+    'ItemSet.tbl': {'output': 'ItemSet.json', 'key': 'itemset',
+                    'transform': lambda records: [
+                        {'ID': r['ID'], 'bonuses': [v for v in columns(r, 'itemSetBonusId', 'v')['v'] if v]}
+                        for r in records],
+                    'compact': True},
+    'ItemSetBonus.tbl': {'output': 'ItemSetBonus.json', 'key': 'itemsetbonus',
+                         'transform': lambda records: records, 'compact': True},
     # The items with fixed rune sockets (Item2.itemRuneInstanceId -> ItemRuneInstance).
     'Item2RuneInstance': {
         'source': 'Item2.tbl',
@@ -560,8 +582,11 @@ TABLE_CONFIG = {
     # innateCostEMMId for spells that spend all of a vital, e.g. Mind Burst),
     # and propertyFlags (bit 0x200: interrupted by movement, the client's
     # Spell:IsMovingInterrupted after its remap; bit 0x40, which the client's
-    # cast queue reads, kept as before). Only rows with a cost or one of these
-    # flags; zero fields omitted.
+    # cast queue reads, kept as before), and the target's vital requirement at
+    # the start of the cast (targetBeginInnateRequirement, its value and eval:
+    # A Healing Hand's medkit 34519 needs the guard below 100% health, which the
+    # client checks before it sends the cast; Zone.WoundedUnits). Only rows with
+    # a cost, one of these flags or a target requirement; zero fields omitted.
     'Spell4Casting': {
         'source': 'Spell4.tbl',
         'output': 'Spell4Casting.json',
@@ -569,10 +594,12 @@ TABLE_CONFIG = {
         'transform': lambda records: [
             sparse(select_fields(r, ['ID', 'innateCostType0', 'innateCostType1', 'innateCost0',
                                      'innateCost1', 'innateCostEMMId0', 'innateCostEMMId1',
-                                     'propertyFlags']))
+                                     'propertyFlags', 'targetBeginInnateRequirement',
+                                     'targetBeginInnateRequirementValue',
+                                     'targetBeginInnateRequirementEval']))
             for r in records
             if r.get('innateCostType0') or r.get('innateCostType1')
-            or (r.get('propertyFlags', 0) & 0x240)],
+            or (r.get('propertyFlags', 0) & 0x240) or r.get('targetBeginInnateRequirement')],
         'compact': True
     },
     # Aura rules kept apart from spells.json (Spell.Auras, Spell.AuraEffects):
@@ -593,6 +620,21 @@ TABLE_CONFIG = {
     'Spell4StackGroup.tbl': {
         'output': 'Spell4StackGroup.json',
         'key': 'spell4stackgroup',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Caster state rules: each bit of conditionMask is a state (dead, in combat,
+    # stealthed, ...), the same bit of conditionValue says whether it must hold.
+    'Spell4Conditions.tbl': {
+        'output': 'Spell4Conditions.json',
+        'key': 'spell4conditions',
+        'transform': lambda records: records,
+        'compact': True
+    },
+    # Crowd-control states that block a cast: bit k of ccStateMask is CCState k.
+    'Spell4CCConditions.tbl': {
+        'output': 'Spell4CCConditions.json',
+        'key': 'spell4ccconditions',
         'transform': lambda records: records,
         'compact': True
     },
@@ -1899,6 +1941,10 @@ def transform_spell(record: dict) -> dict:
             for i in (0, 1)
             if record.get(f'casterInnateRequirement{i}', 0)
         ],
+        # Caster state the cast needs (Spell4Conditions) and crowd-control
+        # states that block it (Spell4CCConditions)
+        'caster_conditions_id': record.get('spell4ConditionsIdCaster', 0),
+        'caster_cc_conditions_id': record.get('spell4CCConditionsIdCaster', 0),
     }
 
 

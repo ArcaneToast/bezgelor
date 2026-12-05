@@ -101,8 +101,13 @@ defmodule BezgelorProtocol.CreatureView do
 
     {:ok, writer} = ServerEntityCreate.write(create, PacketWriter.new())
     create_packet = {:server_entity_create, PacketWriter.to_binary(writer)}
-
     ai = creature_state.ai
+
+    # Not for a corpse: bit 0x100 of the second word is the client's corpse state.
+    flags =
+      if ai.state == :dead,
+        do: [],
+        else: unit_flags_packet(create.guid, Map.get(creature_state.entity, :creature_id))
 
     movement =
       cond do
@@ -112,7 +117,26 @@ defmodule BezgelorProtocol.CreatureView do
         true -> []
       end
 
-    [create_packet | movement]
+    # Not for a corpse: death clears a unit's effects for those who watched.
+    effects =
+      if ai.state == :dead,
+        do: [],
+        else: visual_effects_packet(create.guid, Map.get(creature_state.entity, :creature_id))
+
+    [create_packet | flags ++ effects ++ movement]
+  end
+
+  # The creature's unit flags, when it has them (BezgelorData.UnitFlags).
+  defp unit_flags_packet(guid, creature_id) do
+    case BezgelorData.UnitFlags.get(creature_id) do
+      {flags, ui_flags} ->
+        packet = %BezgelorProtocol.Packets.World.ServerUnitFlags{unit_id: guid, flags: flags, ui_flags: ui_flags}
+        {:ok, writer} = BezgelorProtocol.Packets.World.ServerUnitFlags.write(packet, PacketWriter.new())
+        [{:server_unit_flags, PacketWriter.to_binary(writer)}]
+
+      nil ->
+        []
+    end
   end
 
   # A creature following a client table spline: send the spline from where it is
@@ -260,6 +284,24 @@ defmodule BezgelorProtocol.CreatureView do
       else
         []
       end
+    end
+  end
+
+  # A creature's lasting visual effects, right after it is created (BezgelorData.CreatureVisualEffects).
+  defp visual_effects_packet(guid, creature_id) do
+    case BezgelorData.CreatureVisualEffects.get(creature_id) do
+      [] ->
+        []
+
+      ids ->
+        # The handle is the same for the same unit and effect, so it can be named again later.
+        effects =
+          for id <- ids,
+              do: %{effect_id: :erlang.phash2({guid, id}, 0x7FFFFFFF), unit_id: guid, visual_effect_id: id}
+
+        packet = %BezgelorProtocol.Packets.World.ServerSpellVisualListAdd{effects: effects}
+        {:ok, writer} = BezgelorProtocol.Packets.World.ServerSpellVisualListAdd.write(packet, PacketWriter.new())
+        [{:server_spell_visual_list_add, PacketWriter.to_binary(writer)}]
     end
   end
 end

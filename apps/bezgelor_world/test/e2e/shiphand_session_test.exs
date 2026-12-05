@@ -25,6 +25,8 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
   @fz 3180
   @event 680
   @unchecked [:server_entity_create, :server_entity_command, :server_item_add]
+  # The Cargo Crate beside the arrival (WorldLocation2 49381).
+  @arrival_crate {9868.74, -765.5, -5836.86}
 
   setup_all do
     {:ok, _} =
@@ -258,7 +260,7 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
 
     # The crate beside the arrival: the client is told it is a CollectableUnit (EntityType 8, the six bits after the
     # guid), the only kind its Collect activation acts on (WildStar64.exe 0x1403a6440).
-    crate = eventually(fn -> Enum.find(Instance.creatures_in_range(key, {9873.75, -765.95, -5848.58}, 3.0), &(&1.entity.creature_id == 67_965)) end)
+    crate = eventually(fn -> Enum.find(Instance.creatures_in_range(key, @arrival_crate, 3.0), &(&1.entity.creature_id == 67_965)) end)
     assert crate, "no Cargo Crate beside the arrival"
     crate_guid = crate.entity.guid
     {client, inbox} = TestClient.collect(client, 500)
@@ -271,7 +273,7 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     assert Enum.all?(types, &(&1 == 8)), "entity types sent: #{inspect(types)}"
 
     # Standing at the crate, the client's activation (the 2 s activate spell 1817) collects it for the event.
-    Instance.player_moved(key, guid, {9872.9, -765.95, -5848.1}, {0.0, 0.0, 0.0})
+    Instance.player_moved(key, guid, {9868.0, -765.5, -5836.4}, {0.0, 0.0, 0.0})
     client = TestClient.send_packet(client, :client_activate_unit_cast, <<1::little-32, crate_guid::little-32>>)
     assert eventually(fn -> match?(%{count: 1}, objective(key, 4431)) end), "objective 4431: #{inspect(objective(key, 4431))}"
 
@@ -286,7 +288,7 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
 
     # Another crate counts and goes too.
     other =
-      Instance.creatures_in_range(key, {9873.75, -765.95, -5848.58}, 3_000.0)
+      Instance.creatures_in_range(key, @arrival_crate, 3_000.0)
       |> Enum.find(&(&1.entity.creature_id == 67_965 and &1.entity.guid != crate_guid))
 
     assert other, "no second Cargo Crate"
@@ -297,6 +299,104 @@ defmodule BezgelorWorld.E2E.ShiphandSessionTest do
     assert eventually(fn -> other_guid in Instance.hidden_units(key, guid) end)
 
     {client, _} = TestClient.collect(client, 300)
+    TestClient.close(client)
+  end
+
+  # The client's own check of an event unit (Creature2 prerequisiteIdAnimState with a PublicEventObjectiveObject
+  # condition, type 119): WildStar64.exe 0x1404a0650 passes the unit's QuestChecklistIdx (read from ServerEntityCreate
+  # with a sign extension, 0x457247: 255 is -1) to the objective's 0x5f6b70, `(1 << idx) & Count` (Count at +0x18, as
+  # the objective's status sets it, 0x5f2510); an index below 0 asks nothing. The Vents' 7393 is "NotEqual" on objective
+  # 228 and "Active": the client offers a vent while its bit is clear and the objective runs.
+  defp client_counts_unit?(idx_byte, count) do
+    idx = if idx_byte >= 128, do: idx_byte - 256, else: idx_byte
+    idx >= 0 and Bitwise.band(Bitwise.bsl(1, idx), count) != 0
+  end
+
+  # Player report 1003 (1.1.2): "close a vent: the counter ticks up by 1 but the other vents disappear".
+  test "Infestation: closing one vent of the Blue Sparrow leaves the other two to close", ctx do
+    {client, key, guid} = into(ctx, 1232)
+    assert eventually(fn -> event_state(key, 95) end)
+    vents_objective = fn -> Enum.find(event_state(key, 95).objective_states, &(&1.id == 228)) end
+    assert %{status: :active, count: 0} = vents_objective.()
+
+    vents =
+      eventually(fn ->
+        found = Enum.filter(Instance.creatures_in_range(key, {0.0, -500.0, 50.0}, 200.0), &(&1.entity.creature_id == 22_493))
+        length(found) == 3 && found
+      end)
+
+    assert vents, "the three Vents (22493) are not there"
+    [first | others] = Enum.map(vents, & &1.entity)
+    {client, _} = TestClient.collect(client, 500)
+
+    # Each vent in turn: it counts, it goes for the player, and the vents still open stay in view.
+    {client, _} =
+      [first | others]
+      |> Enum.with_index(1)
+      |> Enum.reduce({client, []}, fn {vent, n}, {client, closed} ->
+        Instance.player_moved(key, guid, vent.position, {0.0, 0.0, 0.0})
+        client = TestClient.send_packet(client, :client_activate_unit_cast, <<n::little-32, vent.guid::little-32>>)
+        assert eventually(fn -> vents_objective.().count == n end), "vent #{n}: #{inspect(vents_objective.())}"
+        {client, inbox} = TestClient.collect(client, 1_000)
+        closed = [vent.guid | closed]
+        open = for v <- [first | others], v.guid not in closed, do: v.guid
+        hidden = Instance.hidden_units(key, guid)
+        assert vent.guid in hidden, "the closed vent #{n} stayed in view"
+
+        count = vents_objective.().count
+
+        for g <- open do
+          refute g in hidden, "vent #{g} vanished after #{n} closed (hidden: #{inspect(hidden)})"
+          refute Enum.any?(inbox, &match?({:server_entity_destroy, <<^g::little-32, _::binary>>}, &1)), "vent #{g} was destroyed for the client"
+
+          # What the client was told of the vent: it must not read the count as this vent closed.
+          [c] = for c <- Instance.creatures_in_range(key, {0.0, -500.0, 50.0}, 200.0), c.entity.guid == g, do: c
+          idx = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(c).quest_checklist_idx
+          refute client_counts_unit?(idx, count), "the client shows open vent #{g} (QuestChecklistIdx #{idx}) as closed at count #{count}"
+        end
+
+        {client, closed}
+      end)
+
+    assert eventually(fn -> vents_objective.().status == :succeeded end)
+    {client, _} = TestClient.collect(client, 300)
+    TestClient.close(client)
+  end
+
+  # Player reports (13 accounts, 1.1.0 to 1.1.2): Freight Supervisor Lola is not inside to hand "Lost in the Ring" to or to start
+  # the mission from, and the doors of the wings do not open.
+  test "They Came from Fragment Zero!: Lola waits at the arrival, and the airlocks' iris doors stand open", ctx do
+    {client, key, _guid} = into(ctx, @fz)
+    {client, inbox} = TestClient.collect(client, 1_000)
+
+    # Lola, instance version (71762): the receiver of the four "Lost in the Ring" quests and of the mission's own quest,
+    # at their receiver location (WorldLocation2 50722), in view on arrival.
+    for quest <- [9837, 9838, 9873, 9874, 10_126], do: assert(71_762 in BezgelorWorld.Quest.Relations.receivers(quest))
+    lola = eventually(fn -> Enum.find(Instance.creatures_in_range(key, {9873.75, -765.95, -5848.58}, 2.0), &(&1.entity.creature_id == 71_762)) end)
+    assert lola, "Freight Supervisor Lola is not at the arrival"
+    lola_guid = lola.entity.guid
+    assert Enum.any?(inbox, &match?({:server_entity_create, <<^lola_guid::little-32, _::binary>>}, &1)), "the client was never told about Lola"
+
+    # The six iris doors (Creature2 65769, entity type 4), each drawn in place of its door prop (ActivePropId) and open
+    # (StandState State1, 4): the client keeps a door prop shut until a door unit says open.
+    expected =
+      MapSet.new([
+        {3742, 6_247_409},
+        {3799, 6_247_409},
+        {10_773, 6_247_412},
+        {10_797, 6_247_412},
+        {12_269, 6_247_386},
+        {12_293, 6_247_386}
+      ], fn {prop, placement} -> Bitwise.bor(Bitwise.bsl(prop, 32), placement) end)
+
+    doors = for c <- Instance.creatures_in_range(key, {9900.0, -780.0, -6100.0}, 3_000.0, true), c.entity.creature_id == 65_769, do: c
+    creates = Enum.map(doors, &BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature/1)
+    assert MapSet.new(creates, & &1.active_prop_id) == expected
+    assert Enum.all?(creates, &(&1.entity_type == 4))
+
+    for create <- creates,
+        do: assert({12, 2, 4} in create.stats, "door #{create.active_prop_id} is not open: #{inspect(create.stats)}")
+
     TestClient.close(client)
   end
 
