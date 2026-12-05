@@ -189,6 +189,31 @@
   },
   {
    "world_id": 22,
+   "creature_id": 29431,
+   "entity_type": 10,
+   "position": [
+    2170.548,
+    -752.969,
+    -2222.789
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1485,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1626 beacon at the mission location (WorldLocation2 22725)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
    "creature_id": 29597,
    "entity_type": 10,
    "position": [
@@ -410,6 +435,31 @@
    "quest_id": 0,
    "role": "activate",
    "basis": "path mission 1651 location WorldLocation2 38507 (4 of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 29641,
+   "entity_type": 10,
+   "position": [
+    2360.272,
+    -823.605,
+    -1886.394
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 0,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1648 beacon at the mission location (WorldLocation2 23076)",
    "provenance": "derived"
   },
   {
@@ -11239,6 +11289,56 @@
   },
   {
    "world_id": 51,
+   "creature_id": 23200,
+   "entity_type": 10,
+   "position": [
+    2689.212,
+    -975.947,
+    -232.758
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1181,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 896 beacon at the mission location (WorldLocation2 16805)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 23468,
+   "entity_type": 10,
+   "position": [
+    2322.15,
+    -985.845,
+    104.602
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1175,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 894 beacon at the mission location (WorldLocation2 17105)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
    "creature_id": 23850,
    "entity_type": 0,
    "position": [
@@ -11260,6 +11360,131 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 1029 location WorldLocation2 28072 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24734,
+   "entity_type": 10,
+   "position": [
+    3436.266,
+    -942.286,
+    -441.437
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 227,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1100 beacon at the mission location (WorldLocation2 18210)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24790,
+   "entity_type": 10,
+   "position": [
+    3613.595,
+    -972.268,
+    54.637
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1121 beacon at the mission location (WorldLocation2 27845)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24917,
+   "entity_type": 10,
+   "position": [
+    3704.969,
+    -973.999,
+    35.626
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1161 beacon at the mission location (WorldLocation2 37662)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 24993,
+   "entity_type": 10,
+   "position": [
+    3880.943,
+    -934.36,
+    -929.779
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1224,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1174 beacon at the mission location (WorldLocation2 18541)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 26473,
+   "entity_type": 10,
+   "position": [
+    2087.877,
+    -1027.57,
+    1288.76
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1337,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 1301 beacon at the mission location (WorldLocation2 19737)",
    "provenance": "derived"
   },
   {
@@ -13335,6 +13560,31 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 3047 location WorldLocation2 37861 (1 of 3)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46439,
+   "entity_type": 10,
+   "position": [
+    3892.889,
+    -953.281,
+    443.94
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1965,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3048 beacon at the mission location (WorldLocation2 37862)",
    "provenance": "derived"
   },
   {
@@ -40489,6 +40739,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 40831,
+   "entity_type": 10,
+   "position": [
+    124.506,
+    -1082.793,
+    -4551.543
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2278,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 2397 beacon at the mission location (WorldLocation2 32706)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 40833,
    "entity_type": 0,
    "position": [
@@ -40510,6 +40785,31 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 2395 location WorldLocation2 32712 (1 of 4)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 42621,
+   "entity_type": 10,
+   "position": [
+    2791.61,
+    -879.21,
+    1144.78
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2115,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 2512 beacon at the mission location (WorldLocation2 34288)",
    "provenance": "derived"
   },
   {
@@ -40664,6 +40964,56 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 50663,
+   "entity_type": 10,
+   "position": [
+    687.706,
+    -1008.343,
+    -4123.873
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2751,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3109 beacon at the mission location (WorldLocation2 30456)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 50693,
+   "entity_type": 10,
+   "position": [
+    -695.261,
+    -1031.636,
+    -5362.879
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2337,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3110 beacon at the mission location (WorldLocation2 40222)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 50700,
    "entity_type": 0,
    "position": [
@@ -40735,6 +41085,56 @@
    "quest_id": 0,
    "role": "kill",
    "basis": "path mission 2396 location WorldLocation2 32709 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51175,
+   "entity_type": 10,
+   "position": [
+    2025.637,
+    -1530.716,
+    -4244.046
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2309,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3126 beacon at the mission location (WorldLocation2 40689)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 51177,
+   "entity_type": 10,
+   "position": [
+    -697.473,
+    -1031.636,
+    -5360.852
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2337,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3127 beacon at the mission location (WorldLocation2 40222)",
    "provenance": "derived"
   },
   {
@@ -40989,6 +41389,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 53095,
+   "entity_type": 10,
+   "position": [
+    2596.854,
+    -1056.354,
+    -5616.927
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2889,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3160 beacon at the mission location (WorldLocation2 41720)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 53204,
    "entity_type": 0,
    "position": [
@@ -41010,6 +41435,31 @@
    "quest_id": 0,
    "role": "activate",
    "basis": "path mission 3160 location WorldLocation2 41720 (1 of 1)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 54585,
+   "entity_type": 10,
+   "position": [
+    1350.75,
+    -965.31,
+    -5176.09
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2869,
+   "display_info": 22984,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 3224 beacon at the mission location (WorldLocation2 43019)",
    "provenance": "derived"
   },
   {
@@ -41186,6 +41636,31 @@
    "role": "activate",
    "basis": "Jabbithole's database (its users' copy): a place its users saw this unit challenge 1106 counts (in its reward pane, or a Combat challenge's target) in world 1061 (Jabbithole creature 26798)",
    "provenance": "reference"
+  },
+  {
+   "world_id": 1061,
+   "creature_id": 56662,
+   "entity_type": 10,
+   "position": [
+    4121.744,
+    -928.112,
+    -4319.033
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 3020,
+   "display_info": 22984,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "path mission 3249 beacon at the mission location (WorldLocation2 43787)",
+   "provenance": "derived"
   },
   {
    "world_id": 1061,
