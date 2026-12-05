@@ -51,8 +51,11 @@ the tutorial.
 
 ## The Stuck window
 
-The game's own Stuck window (the Stuck button, or `/stuck`) has a third choice besides Bind and Home:
-**Death**. After a ten second cast you die where you stand, and the death window opens. After its
+The game's own Stuck window (the Stuck button, or `/stuck`) always has a **Resurrect** button. Beside
+it you may see two more: **Go Home**, once you own a house (level 14), and a recall button, once you
+have bound at a Transmat Terminal. With neither, Resurrect is the only button.
+
+Press **Resurrect** and confirm. After a ten second cast you die where you stand, and the death window opens. After its
 short countdown press **Wake at Holo-Crypt**, which takes you out of wherever you were caught. There
 is no Wake Here for this death, and nobody can resurrect you where you fell. In a dungeon or other
 instance you can also press **Exit Instance** to leave it. If you do not choose for 10 minutes, you
