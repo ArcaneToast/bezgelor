@@ -175,6 +175,9 @@ config :bezgelor_world,
   # (docs/design/designed-values.md). CREATURE_TURN=sweep|snap overrides it at the start
   # (config/runtime.exs); `/c creature turn sweep|snap` switches a running server.
   creature_face_blend: false,
+  # Fall damage (BezgelorWorld.Zone.FallDamage): :off, :log (each fall is logged with what it would
+  # cost; nothing is taken) or :on. FALL_DAMAGE overrides it when the server starts (config/runtime.exs).
+  fall_damage: :log,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).

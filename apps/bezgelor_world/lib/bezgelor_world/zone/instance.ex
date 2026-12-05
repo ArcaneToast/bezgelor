@@ -1569,6 +1569,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_cast({:cast_spell, guid, request}, state) do
     now = System.monotonic_time(:millisecond)
+    # A cast can move its caster (a leap): no fall costs anything for a while.
+    state = BezgelorWorld.Zone.FallDamage.exempt(state, guid, now)
 
     # A player the server is flying (a launcher's throw, `carry/4` with `flight:`) casts nothing
     # until the flight is over: the throw's spell restricts the abilities for as long (Spell4
@@ -1816,7 +1818,7 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_cast({:player_platform, guid, unit_id}, state),
-    do: {:noreply, Lifts.platform_changed(state, guid, unit_id)}
+    do: {:noreply, state |> Lifts.platform_changed(guid, unit_id) |> BezgelorWorld.Zone.FallDamage.platform(guid, unit_id)}
 
   def handle_cast({:player_moved, guid, position, rotation}, state) do
     ghost = get_in(state.player_info, [guid, :ghost])
@@ -1847,6 +1849,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # Its vanity pet follows.
         state = AppearanceHooks.moved(state, guid, position)
+        state = BezgelorWorld.Zone.FallDamage.moved(state, guid, position)
 
         # Only an actual change of position interrupts casts (rotation alone doesn't).
         state =
@@ -6164,6 +6167,8 @@ defmodule BezgelorWorld.Zone.Instance do
         # The connection's copy of the position, which its movement check measures from.
         with %{connection: connection} when is_pid(connection) <- state.player_info[guid],
              do: send(connection, {:server_moved, position})
+
+        state = BezgelorWorld.Zone.FallDamage.exempt(state, guid)
 
         %{
           state
