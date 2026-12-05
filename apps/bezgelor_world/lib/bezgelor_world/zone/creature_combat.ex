@@ -715,9 +715,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @doc """
   One tick of a class pet (`BezgelorWorld.Zone.Pets`), designed (NexusForever
   has no pet AI): with a `target` (`%{guid, position, hit_radius}`, the
-  owner's hostile target) it runs into its auto-attack's reach and attacks
-  on the attack's own pace, as a creature does; without one it follows the
-  owner (`owner_position`). Returns the new state and the casts to run.
+  owner's hostile target) it runs into its auto-attack's reach, faces the
+  target and attacks on the attack's own pace, as a creature does, its first
+  swing after its share of a swing (`Zone.Pets.swing_phase/2`, `:swing_phase`);
+  without one it follows the owner (`owner_position`). Returns the new state
+  and the casts to run.
   """
   @spec pet_tick(map(), {float(), float(), float()}, map() | nil, integer()) :: {map(), [cast()]}
   def pet_tick(c, owner_position, target, now) do
@@ -737,22 +739,53 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           distance(position, target.position) > reach ->
             if under?(cc, @cc_root),
               do: {c, []},
-              else: {chase(c, position, target, velocity, reach - @reach_margin, profile, now), []}
+              else: {chase(Map.delete(c, :faced), position, target, velocity, reach - @reach_margin, profile, now), []}
 
           under?(cc, @cc_no_attack) or profile.spell4_id == nil ->
             {stop(c, position, target.guid), []}
 
           true ->
-            c = stop(c, position, target.guid)
-            attack(c, target.guid, profile, now)
+            c
+            |> face_target(position, target.guid)
+            |> first_swing(profile, now)
+            |> attack(target.guid, profile, now)
         end
 
       distance(position, owner_position) > @pet_follow_distance and not under?(cc, @cc_root) ->
         {c, velocity} = track_target(c, :owner, owner_position, now)
+        c = Map.delete(c, :faced)
         {chase(c, position, %{position: owner_position}, velocity, @pet_follow_stop, profile, now), []}
 
       true ->
         {c, []}
+    end
+  end
+
+  # A pet in reach of its target faces it, as a creature faces the target it fights: once
+  # per target (`:faced`), by the stop's turn when it was moving, else by a turn of its own.
+  # A pet standing where it was summoned never moved, so it never turned: the pets of one
+  # cast all kept their spawn heading, whatever they attacked.
+  defp face_target(c, position, target_guid) do
+    cond do
+      Map.get(c, :move) != nil ->
+        c |> stop(position, target_guid) |> Map.put(:faced, target_guid)
+
+      Map.get(c, :faced) == target_guid ->
+        c
+
+      true ->
+        send_commands(c, turn_commands(c, target_guid))
+        Map.put(c, :faced, target_guid)
+    end
+  end
+
+  # A pet's first swing waits its share of a swing (`Zone.Pets.swing_phase/2`): the pets of
+  # one cast, summoned on one tick, would otherwise swing on the same ticks, with the same
+  # animation, for as long as they live.
+  defp first_swing(c, profile, now) do
+    case {Map.get(c, :next_attack_at), Map.get(c, :swing_phase, 0)} do
+      {nil, phase} when phase > 0 -> Map.put(c, :next_attack_at, now + round(phase * profile.interval))
+      _ -> c
     end
   end
 

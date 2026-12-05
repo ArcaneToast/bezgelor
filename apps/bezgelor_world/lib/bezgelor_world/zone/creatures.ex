@@ -1145,13 +1145,22 @@ defmodule BezgelorWorld.Zone.Creatures do
   `position`, entity type Pet (24, NexusForever PetEntityModel with its
   owner), on its owner's faction, never wandering or aggroing on its own.
   `pet` (`%{owner, spell4_id, expires_at}`) is kept in its spawn definition.
+  It faces `rotation` (`{yaw, pitch, roll}`).
   """
-  @spec spawn_pet(t(), non_neg_integer(), tuple(), non_neg_integer(), non_neg_integer(), map()) ::
-          {{:ok, non_neg_integer()} | {:error, term()}, t()}
-  def spawn_pet(%__MODULE__{} = cs, creature_id, {x, y, z}, level, faction, pet) do
+  @spec spawn_pet(
+          t(),
+          non_neg_integer(),
+          tuple(),
+          non_neg_integer(),
+          non_neg_integer(),
+          map(),
+          tuple()
+        ) :: {{:ok, non_neg_integer()} | {:error, term()}, t()}
+  def spawn_pet(%__MODULE__{} = cs, creature_id, {x, y, z}, level, faction, pet, rotation \\ {0.0, 0.0, 0.0}) do
     spawn_def = %{
       creature_id: creature_id,
       position: [x, y, z],
+      rotation: rotation,
       entity_type: @entity_type_pet,
       faction1: faction,
       faction2: faction,

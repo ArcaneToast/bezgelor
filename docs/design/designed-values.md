@@ -970,6 +970,16 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **The pets of one cast take turns to swing, each facing its target:** the k-th of the n pets
+  one cast summons (n: the most Proxy rows one spell has that cast the summon; Spectral Swarm 3)
+  makes its first swing k/n of its swing interval late, so the three Phantoms no longer start the
+  same attack animation on the same tick for their whole life (retest r19, N2: "they animate
+  together"). A pet in reach of its target turns to face it (SetRotationFaceUnit, once per
+  target), as fighting creatures do; it had kept its spawn heading. A pet arrives facing its
+  owner's way (it arrived facing north). No new number: the spread comes from n and the swing
+  interval. The tables do not say when retail's Phantoms swung (tiers 2 to 9 summon all three at
+  once; tier 1 delays its second by 50 ms). Where: `zone/pets.ex` `swing_phase/2`,
+  `zone/creature_combat.ex` `pet_tick/4`. Status: designed.
 - **Transference heals its caster** by the damage dealt times dataBits05 (a
   float, 1.0 in the kits), per hit and per DoT tick; only player casters.
   Where: `spell/caster.ex` `transfer_heal/3`. Status: designed.
