@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7752 of 10031 (77%) | 4 |
-| Prerequisites | 273 | 35 | 24 | 169 | 45 | 36517 of 49184 (74%) | 0 |
+| Prerequisites | 273 | 35 | 19 | 173 | 46 | 36516 of 49184 (74%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119141 of 131010 (91%) | 4 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -110,10 +110,10 @@ Handled means our code has a generic route that could complete the row; whether 
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:87` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:431` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1238` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1245` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:89` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:451` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1259` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1266` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
 
 ### Open questions: values the data uses whose meaning is unknown
 
@@ -130,13 +130,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 35 | 24 | 169 | 45 | 273 |
+| prerequisiteTypeId values | 35 | 19 | 173 | 46 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
-* all conditions: **36517 of 49184** (74%);
-* conditions of established or probable values: **35757 of 35977** (99%);
+* all conditions: **36516 of 49184** (74%);
+* conditions of established or probable values: **35751 of 35971** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -182,7 +182,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 39 | IsPlayer | established | 200 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 40 | Health | probable | 406 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 41 | ZoneExplored | hypothesis | 16 | 0% |  |
-| 42 | GroupLeader | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 42 | IsGroupLeader | unknown | 1 | 100% |  |
 | 43 | IsObjectiveActive | established | 3631 | 100% | `BezgelorWorld.Spell.Prerequisite`, `BezgelorWorld.Zone.VisibilityGates` |
 | 44 | InTargetGroup | probable | 214 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 46 | Waypoint | hypothesis | 8 | 0% |  |
@@ -221,7 +221,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 88 | Pet | hypothesis | 1 | 0% |  |
 | 90 | Unknown90 | unknown | 9 | 0% |  |
 | 91 | PathLevel | hypothesis | 139 | 0% |  |
-| 92 | RecentEvent | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 92 | SpellCondition92 | hypothesis | 1 | 100% |  |
 | 93 | SpellCondition93 | hypothesis | 5 | 0% |  |
 | 94 | QuestObjective6 | hypothesis | 781 | 0% |  |
 | 95 | Distance | established | 59 | 100% | `BezgelorWorld.Spell.Prerequisite` |
@@ -280,7 +280,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 153 | HoldoutWave | hypothesis | 95 | 0% |  |
 | 154 | Holdout | hypothesis | 119 | 0% |  |
 | 155 | PathMission155 | hypothesis | 174 | 0% |  |
-| 159 | PositionalOther | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 159 | Unknown159 | hypothesis | 1 | 0% |  |
 | 160 | Challenge160 | hypothesis | 33 | 0% |  |
 | 162 | PublicEventObjective2 | hypothesis | 8 | 0% |  |
 | 163 | PublicEventParticipantCount | hypothesis | 2 | 0% |  |
@@ -288,10 +288,10 @@ Handled means our code has a generic route that could complete the condition; wh
 | 168 | LiveEventCount | hypothesis | 2 | 0% |  |
 | 170 | Unknown170 | hypothesis | 14 | 0% |  |
 | 171 | ScavengerHuntUnit | probable | 6 | 100% | `BezgelorWorld.Spell.Prerequisite` |
-| 175 | TradeskillTalent | probable | 1 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 175 | TradeSkill | hypothesis | 1 | 100% |  |
 | 176 | ChallengeObject | hypothesis | 25 | 0% |  |
 | 177 | TrueLevel | probable | 220 | 0% | `BezgelorData.Abilities.slot_unlock/1` |
-| 178 | ItemInSlot | probable | 2 | 100% | `BezgelorWorld.Spell.Prerequisite` |
+| 178 | Item7 | hypothesis | 2 | 100% |  |
 | 179 | Unknown179 | probable | 41 | 100% | `BezgelorWorld.Spell.Prerequisite` |
 | 180 | Unknown180 | hypothesis | 143 | 0% |  |
 | 182 | ResidenceOwner | probable | 2 | 100% | `BezgelorWorld.Spell.Prerequisite` |
@@ -426,7 +426,7 @@ Recorded: 6000 cases over 1500 of the 7971 eligible rows (client 1.7.8.16042, se
 * **289 Unknown289** (3 conditions): Decompile the client's per-type function named in the evidence to read what it compares.
 * **48 Unknown48** (2 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
 * **99 Unknown99** (2 conditions): Server-side only: read the rows that use it (which spells, quests, events) and their objectIds/values to infer the subject.
-* and 16 more with 21 conditions between them: 82 Unknown82, 97 Unknown97, 100 Unknown100, 244 Unknown244, 248 Unknown248, 267 Unknown267, 269 Unknown269, 271 Unknown271, 277 Unknown277, 278 Unknown278, 285 Unknown285, 286 Unknown286, 291 Unknown291, 293 Unknown293, 294 Unknown294, 295 Unknown295.
+* and 17 more with 22 conditions between them: 42 IsGroupLeader, 82 Unknown82, 97 Unknown97, 100 Unknown100, 244 Unknown244, 248 Unknown248, 267 Unknown267, 269 Unknown269, 271 Unknown271, 277 Unknown277, 278 Unknown278, 285 Unknown285, 286 Unknown286, 291 Unknown291, 293 Unknown293, 294 Unknown294, 295 Unknown295.
 
 ## Spell effects
 
@@ -690,7 +690,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2581` | id list attribute `@fields_at_caster` | 35_526 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2582` | id list attribute `@fields_at_caster` | 35_526 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:36` | id list attribute `@links` | 22522, 42148, 25951, 78061 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex:114` | id list attribute `@only_triggers` | 58_450, 52_081 | #463 |
 | `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:64` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
