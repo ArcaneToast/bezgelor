@@ -627,20 +627,22 @@ Within each area the most gameplay-relevant entries come first.
   themselves off, and two damage procs could set each other off. Where:
   `spell/procs.ex` `from_proc?/2`, `zone/instance.ex` `damage_procs/4`. Status:
   designed.
-- **Class On Start passives: only the Warrior's (46707) is cast**, on world
-  entry with the AMP and stance passives (its procs, as every proc, are never
-  used up). Its
-  trigger-145 row gives Breaching Strikes' Fluff 54378, which the ability's
-  cast prerequisite 22726 asks for; nothing else grants 54378. The other
-  five (Engineer 58450, Esper 75261, Medic 52081, Stalker 70634,
-  Spellslinger 69704) are not cast: their rows on triggers the server fires
-  (12, 51, 145) would give every character a tier-8 effect (Gamma Rays'
-  tier-8 actuator names only its spells and no condition on the holder).
-  Basis: Spell4 "<Class> - On Start" and Spell4Base
-  spellClass 40; that retail cast them on entry is not shown by any table or
-  capture (first proposed in #460, "retail packet data", not supplied).
-  Where: `zone/spec_hooks.ex` `@class_start`, `class_start_passive?/1`,
-  `spell/procs.ex`. Status: designed.
+- **Class On Start passives: the Warrior's (46707), and the Multi-Hit rows of
+  the Engineer's (58450) and the Medic's (52081)**, on world entry with the
+  AMP and stance passives (their procs, as every proc, are never used up).
+  The Warrior's trigger-145 row gives Breaching Strikes' Fluff 54378, which
+  the ability's cast prerequisite 22726 asks for. The Medic's trigger-251 row
+  (130893) gives Atomize's Fluff 54913 (prerequisite 22952) while Atomize is
+  on the action set; the Engineer's (139875) casts 58451 on its own
+  condition. Nothing else grants these Fluffs. On the Engineer's and Medic's
+  passives only trigger 251 fires: their other rows on triggers the server
+  fires would give every character tier effects (Gamma Rays' tier-8 actuator
+  names only its spells and no condition on the holder). Esper 75261, Stalker
+  70634 and Spellslinger 69704 have no trigger-251 row and are not cast.
+  Basis: Spell4 "<Class> - On Start" and Spell4Base spellClass 40; that retail
+  cast them on entry is not shown by any table or capture (first proposed in
+  #460, "retail packet data", not supplied). Where: `zone/spec_hooks.ex`
+  `@class_start`, `spell/procs.ex` `@only_triggers`. Status: designed.
 - **ForcedMove kinds (dataBits00):** 0, 1, 3 along the caster's facing; 4, 12
   away (the caster backwards, others away from the caster); 9, 10 to the
   primary target (the caster) or pulled to the caster (others); 8, 13 pulled;
