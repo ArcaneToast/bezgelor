@@ -3311,8 +3311,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 - **A unit the client ties to a quest step stands in for that step's own units** (2026-12-01, reports 185, 189,
   194, 201, 251, 253). A unit with an activate spell whose Creature2 `questAnimStateId`/`questAnimObjectiveIndex`
   names an ActivateEntity or VirtualCollect objective counts for it when none of the objective's own units has an
-  activate spell. Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 27
-  units for 23 objectives, among them 10298 (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
+  activate spell, or when the objective is a VirtualCollect with no TargetGroup and so names no unit at all
+  (2026-12-05: "So, Ye Wanna Be a Pirate" 10587 and 10592, whose Clothesline and Footlocker gave no credit).
+  Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 57 units for 50
+  objectives (30 of the units for VirtualCollect steps with no TargetGroup, in 19 quests), among them 10298
+  (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
   client table link (derived). **Our choice:** a kill of the Webwood Cocoon 32512 counts for 12584. No client
   data says so. Where: `quest/objective_rules.ex`, `faction.ex`. Status: designed.
 - **A "Defeat" step on its own unit counts that unit's kill** (2026-12-04, reports 358, 536, 919). An

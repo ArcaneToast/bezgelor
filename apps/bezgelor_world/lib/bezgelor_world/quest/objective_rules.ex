@@ -374,7 +374,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
           %{type: type} = objective <- [Enum.at(info.objectives, index)],
           type in [@activate_entity, @virtual_collect],
           own = own_units(objective),
-          own != [] and id not in own,
+          # A VirtualCollect with no TargetGroup names no unit at all (`data` is a virtual item): the
+          # unit tied to it is the only one there is ("So, Ye Wanna Be a Pirate" 10587, 21444: the
+          # Deadstar Clothesline 75495). An ActivateEntity with no units is left to the marker rules.
+          own != [] or type == @virtual_collect,
+          id not in own,
           Enum.all?(own, &spell_less_unit?/1),
           do: {id, objective.id}
 

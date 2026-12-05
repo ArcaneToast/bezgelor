@@ -259,8 +259,38 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
     end
   end
 
+  describe "So, Ye Wanna Be a Pirate (10587), 21444: a VirtualCollect with no TargetGroup" do
+    # "Steal Marauder Pantaloons from the Deadstar Clothesline": TargetGroup 0, data the virtual
+    # item 1227; the Clothesline 75495 (spell 116) is tied to it by `questAnimStateId` 10587, index 0.
+    test "the data is as described" do
+      {o, 0} = objective(10_587, 21_444)
+      assert {o.type, o.data, o.target_group} == {32, 1227, 0}
+
+      {:ok, row} = BezgelorData.Store.get_creature_full(75_495)
+      assert row.questAnimStateId == 10_587
+      assert (Map.get(row, :questAnimObjectiveIndex) || 0) == 0
+    end
+
+    test "using the Clothesline counts; killing it does not" do
+      {o, _} = objective(10_587, 21_444)
+      assert matches?(o, :activate, 75_495)
+      refute matches?(o, :kill, 75_495)
+      # The Footlocker 75358 is tied to step 2, not this one.
+      refute matches?(o, :activate, 75_358)
+    end
+
+    test "using the Clothesline completes the first step once per unit, as the zone calls it" do
+      info = info(10_587, [0, 0, 0, 0, 0, 0])
+      {info, _out} = PlayerQuests.activated(info, 75_495, 1_073_816_180, nil)
+      assert [1, 0, 0, 0, 0, 0] = progress(info, 10_587)
+
+      {info, _out} = PlayerQuests.activated(info, 75_495, 1_073_816_180, nil)
+      assert [1, 0, 0, 0, 0, 0] = progress(info, 10_587)
+    end
+  end
+
   describe "nothing else starts counting" do
-    test "the client-tied stand-ins reach 23 objectives through 27 units, all ActivateEntity or VirtualCollect" do
+    test "the client-tied stand-ins reach 50 objectives through 57 units, all ActivateEntity or VirtualCollect" do
       stand_ins = ObjectiveRules.anim_stand_ins()
 
       pairs =
@@ -268,13 +298,18 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
             objective <- objectives,
             do: {creature, objective}
 
-      assert length(pairs) == 27
-      assert pairs |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> length() == 23
+      assert length(pairs) == 57
+      assert pairs |> Enum.map(&elem(&1, 1)) |> Enum.uniq() |> length() == 50
 
-      for {creature, objective_id} <- pairs do
-        {:ok, row} = BezgelorData.Store.get_quest_objective(objective_id)
-        assert row.type in [5, 32], "#{creature} => #{objective_id}"
-      end
+      rows =
+        for {creature, objective_id} <- pairs do
+          {:ok, row} = BezgelorData.Store.get_quest_objective(objective_id)
+          assert row.type in [5, 32], "#{creature} => #{objective_id}"
+          row
+        end
+
+      # 30 of the units stand in for a VirtualCollect that names no unit (TargetGroup 0), as 10587's do.
+      assert Enum.count(rows, &(&1.type == 32 and (&1.targetGroupIdRewardPane || 0) == 0)) == 30
     end
 
     test "killing a stand-in or a designed unit does not make anything else a kill target" do
