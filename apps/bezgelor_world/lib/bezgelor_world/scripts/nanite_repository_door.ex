@@ -30,7 +30,9 @@ defmodule BezgelorWorld.Scripts.NaniteRepositoryDoor do
     s = Context.state(ctx)
     uses = s.uses + 1
 
-    Logger.info("[NaniteDoor] #{Map.get(player, :name)} opens the Nanite Repository door (use #{uses})")
+    Logger.info(
+      "[NaniteDoor] #{Map.get(player, :name)} opens the Nanite Repository door (use #{uses})"
+    )
 
     {[{:door, {:creature_id, @door}, :open}, {:timer, :close, @open_ms, uses}], %{s | uses: uses}}
   end

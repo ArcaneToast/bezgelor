@@ -30,7 +30,10 @@ defmodule BezgelorWorld.Scripts.NaniteRepositoryDoorTest do
 
   defp open?(zone, door), do: Instance.get_creature(zone, door)[:door_open] == true
 
-  test "the door stands shut on its map prop; the controller opens it, and it closes again", %{id: id, zone: zone} do
+  test "the door stands shut on its map prop; the controller opens it, and it closes again", %{
+    id: id,
+    zone: zone
+  } do
     {x, y, z} = @controller_at
     guid = enter(zone, connection(), id: id, position: {x + 1.0, y, z}, health: 100_000)
     collect_packets(200)
