@@ -1233,8 +1233,10 @@ Within each area the most gameplay-relevant entries come first.
 - **A creature's pending cast is dropped when it dies or evades** (it used to
   land from a corpse, or on a player it had leashed away from). Where:
   `spell/caster.ex` `execute/5`. Status: designed.
-- **Aggro range: 15 units** (plus both hit radii), for hostile factions only;
-  neutral creatures only fight back. Basis: period feel; no table. Where:
+- **Aggro range: 12 units, centre to centre** (contact distance for a creature bigger than that), for hostile
+  factions only; a script's own range still adds both hit radii, and a standing creature already fighting keeps a
+  reach of at least 15. Reported by a contributor from retail captures, not published or checked by us. Neutral
+  creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
 - **Quest-scene creatures do not start fights.** A creature whose Creature2
   `prerequisiteIdVisibility` is set (the client shows it only to players who

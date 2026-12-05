@@ -80,6 +80,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # A tethered creature's leg shorter than this (m) is not taken (Spell.Tether).
   @tether_min_leg 0.1
   @aggro_range 15.0
+  # A player is noticed at about this distance, centre to centre (retail captures,
+  # quanticascience). A creature too big to be reached that close notices on contact.
+  # `@aggro_range` stays the least reach of a standing creature that is already fighting.
+  @notice_range 12.0
   # Re-path a chase when its destination would move this far.
   @repath_distance 1.5
   # Stop this far inside reach, so small target moves don't restart the chase.
@@ -154,7 +158,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
   def aggro_target(creature_state, players, position) do
     flags = Map.get(creature_state, :script_flags, %{})
-    aggro_range = Map.get(flags, :aggro_range) || @aggro_range
+    # A script's own range keeps its meaning (plus both hit radii); the default is centre to centre.
+    scripted_range = Map.get(flags, :aggro_range)
+    aggro_range = scripted_range || @notice_range
 
     candidates =
       for {guid, player} <- players,
@@ -168,7 +174,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # end a fight say so with a ThreatModification row of their own.
           not Map.get(player, :aggro_immune?, false),
           d = distance(position, player.position),
-          d <= aggro_range + player.hit_radius + 2.0,
+          d <= max(aggro_range, @aggro_range) + player.hit_radius + 2.0,
           # Its client must be shown the creature (BezgelorWorld.Sight).
           Sight.in_view?(player, guid(creature_state), position),
           do: {d, guid, player}
@@ -185,9 +191,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         candidates
         |> Enum.sort()
         |> Enum.find_value(fn {d, guid, player} ->
-          range = aggro_range * level_factor(unit.level, Map.get(player, :level))
+          factor = level_factor(unit.level, Map.get(player, :level))
+          contact = unit.hit_radius + player.hit_radius
 
-          if d <= range + unit.hit_radius + player.hit_radius and
+          reach =
+            cond do
+              scripted_range -> scripted_range * factor + contact
+              factor > 0.0 -> max(aggro_range * factor, contact)
+              true -> 0.0
+            end
+
+          if d <= reach and
                (Faction.disposition(unit.faction, player.faction) == :hostile or
                   (Map.get(flags, :aggressive, false) and
                      Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)) and
