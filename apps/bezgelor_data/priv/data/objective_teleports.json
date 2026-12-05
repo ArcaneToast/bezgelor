@@ -677,6 +677,28 @@
    "rule": "explorer_door",
    "derived": "Activate only (no move effect). the inside unit of PathExplorerDoorEntrance 43 lands on the row's surface marker (worldLocation2IdSurfaceRevealed) WorldLocation2 18683, 1.9 m from the surface entrance Creature2 24923. No quest gate.",
    "generated": true
+  },
+  {
+   "creature": 75392,
+   "quest": null,
+   "label": "Walk Like a Pirate Day (10588, step 21450): the Transit to Palaver Point in Deadstar Ravine (Algoroc), to Palaver Point",
+   "to": {
+    "world_location": 53094
+   },
+   "provenance": "guess",
+   "basis": "WorldLocation2 53094 is in Palaver Point (world 3519 Map\\MordechaiReturns, WorldZone 6016), the zone the step names as its EnterZone data, and 28 m from 53096, the marker of the quest's next step (21479 'Answer the questions on Palaver Point'); unlike the plain markers beside it, it has a facing (yaw 149.6), as an arrival does. No client row links the transit to it: the InstancePortal row (262, type 1) names no world and the activate spell 87494 ('Travel to Palaver Point - Yes/No CSI') is Activate only. Chosen from a tester's report of where the transit should lead; 53138 and 53139 are the zone's other faced locations.",
+   "derived": "Before this entry the transit was refused as an instance portal with no destination (unknown_destination). No quest gate: the transit's own activate prerequisite (43950) decides who can use it."
+  },
+  {
+   "creature": 75404,
+   "quest": null,
+   "label": "Walk Like a Pirate Day (10593, step 21465): the Transit to Palaver Point in Owanee Basin (Dominion), to Palaver Point",
+   "to": {
+    "world_location": 53094
+   },
+   "provenance": "guess",
+   "basis": "The Dominion twin of 75392: the same InstancePortal row (262) and the same step (EnterZone 6016, Palaver Point); the same arrival as 10588's transit, WorldLocation2 53094.",
+   "derived": "As 75392."
   }
  ],
  "skipped": [
