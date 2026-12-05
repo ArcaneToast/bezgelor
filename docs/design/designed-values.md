@@ -5367,8 +5367,14 @@ vendor and bind prompts itself; the server supplies the data and the rules.
   to recall to." Where: `recall.ex`, `handler/services_handler.ex`. Status: designed gap.
 - **The Stuck window's resurrect (`RecallDeath`, ClientStuck action 3) is a 10 second cast of Spell4
   52577, free with a 20 minute cooldown, or of 53455 while that cools down (no cooldown, the death costs
-  durability, GameFormula 994); its SupportStuck effect kills the caster where it stands, and the caster wakes at
-  the Holo-Crypt at once (no Wake Here: it would leave it where it was stuck).** Spells, cast time, cooldown and the durability rule are from the tables and the client
+  durability, GameFormula 994); its SupportStuck effect kills the caster where it stands, and the death screen
+  offers only Wake at Holo-Crypt (in an instance also Exit Instance): no Wake Here, no service-token Wake Here
+  and no other player's resurrection, each of which would leave it where it was stuck. The usual countdown and
+  auto-release to a Holo-Crypt apply.** The death screen is the owner's decision (2026-12-05; before it the
+  caster was woken at once, though the client's own confirmation says the player will still have to
+  resurrect); which buttons it has is designed. The restriction lives with the death in the zone and is not
+  saved: a relog ends any death, with full health where the body lay, which for this one is where the player
+  already was. Spells, cast time, cooldown and the durability rule are from the tables and the client
   (`Stuck.lua` greys the button out only for the cooldown). The free spell's cooldown is kept in
   `characters.stuck_ready_at` so a relog doesn't reset it (ours, like Recall's). **Refused where `/c stuck`
   is: dead, in combat, in a battleground, in an instance while anyone in it fights; a hit during the cast
