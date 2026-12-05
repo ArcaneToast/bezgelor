@@ -13,7 +13,7 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
 
   alias BezgelorData.CreatureAbilities
   alias BezgelorProtocol.PacketReader
-  alias BezgelorWorld.Zone.{CreatureAbilityRotation, CreatureCombat, Instance}
+  alias BezgelorWorld.Zone.{CreatureAbilityRotation, CreatureCombat, Creatures, Instance}
 
   # The CombatCase creature: a level 3 Famished Boreal Snowstalker.
   @snowstalker 11441
@@ -97,6 +97,65 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
     assert_consistent(ctx.zone)
   end
 
+  test "an ability that would hit as its telegraph appears is held back" do
+    CreatureAbilities.reload()
+    index = CreatureAbilities.index()
+
+    held =
+      for {id, _} <- index,
+          spell <- CreatureAbilityRotation.held_back(id, CreatureCombat.auto_attacks(id)),
+          do: {id, spell}
+
+    assert held != []
+
+    for {id, spell} <- held do
+      refute spell in Enum.map(
+               CreatureAbilityRotation.for_creature(id, CreatureCombat.auto_attacks(id)),
+               & &1.spell4_id
+             )
+    end
+
+    # The Algoroc boulderback's Rumble and Shake: its first phase runs as its circles appear.
+    {:ok, instant} = BezgelorData.Store.get(:spells, 53268)
+    assert CreatureAbilityRotation.unwarned?(instant)
+    assert 53268 in CreatureAbilityRotation.held_back(2409, CreatureCombat.auto_attacks(2409))
+    # A 3 s cast is a warning.
+    {:ok, charged} = BezgelorData.Store.get(:spells, @charged_attack)
+    refute CreatureAbilityRotation.unwarned?(charged)
+  end
+
+  test "no creature casts its own swing, an auto-attack or a pet's list" do
+    CreatureAbilities.reload()
+
+    for {id, _} <- CreatureAbilities.index() do
+      swings = CreatureCombat.auto_attacks(id)
+
+      for %{spell4_id: spell4} <- CreatureAbilityRotation.for_creature(id, swings) do
+        {:ok, spell} = BezgelorData.Store.get(:spells, spell4)
+        refute spell4 in swings, "creature #{id} casts its swing #{spell4}"
+        assert CreatureAbilityRotation.usable?(spell), "creature #{id}: #{spell4}"
+      end
+    end
+  end
+
+  test "an evade and a respawn start the cast timers again", ctx do
+    {player, guid} = fight(ctx)
+    Instance.creature_enter_combat(ctx.zone, guid, player)
+    timers = %{ability_ready: %{@charged_attack => 0}, ability_last_at: now()}
+    c = ctx.zone |> creature(guid) |> Map.merge(timers)
+
+    # No one left on its threat list: it evades.
+    {evaded, _casts} = CreatureCombat.tick(put_in(c.ai.threat_table, %{}), %{}, now())
+    assert evaded.ai.state in [:evade, :idle]
+    refute Map.has_key?(evaded, :ability_ready)
+    refute Map.has_key?(evaded, :ability_last_at)
+
+    cs = zone_state(ctx.zone).zone_creatures
+    cs = %{cs | creatures: Map.update!(cs.creatures, guid, &Map.merge(&1, timers))}
+    back = Creatures.respawn(cs, guid).creatures[guid]
+    assert {back.ability_ready, back.ability_last_at} == {nil, nil}
+  end
+
   test "with the feature off, the creature only swings", ctx do
     Application.put_env(:bezgelor_world, :creature_abilities, false)
     {player, creature} = fight(ctx)
@@ -122,8 +181,8 @@ defmodule BezgelorWorld.Combat.CreatureAbilitiesTest do
 
     # The Algoroc boulderback 2409: its archived page lists six abilities.
     assert 2409 in casting
-    # 2,003 when the lists were merged (2026-12-02).
-    assert length(casting) > 1_900, "#{length(casting)} creatures"
+    # 1,825: captured spells only where there is a capture, and none that hits unwarned.
+    assert length(casting) > 1_800, "#{length(casting)} creatures"
   end
 
   test "a creature a script has taken charge of does not use the generic abilities", ctx do

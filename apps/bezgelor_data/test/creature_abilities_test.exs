@@ -2,14 +2,14 @@ defmodule BezgelorData.CreatureAbilitiesTest do
   @moduledoc """
   The creature ability lists (`BezgelorData.CreatureAbilities`): the committed
   `creature_abilities.json`, merged from the archived Jabbithole lists and the
-  spells seen cast in captured traffic, with designed overrides.
+  spells seen cast in captured traffic (which win), with designed overrides.
   """
   use ExUnit.Case, async: true
   @moduletag :no_client_data
 
   alias BezgelorData.CreatureAbilities
 
-  @record_keys ~w(abilities source provenance basis jabbithole_only ours_only)
+  @record_keys ~w(abilities source provenance basis jabbithole_only)
 
   setup do
     dir = Path.join(System.tmp_dir!(), "creature_abilities_#{System.unique_integer([:positive])}")
@@ -31,7 +31,9 @@ defmodule BezgelorData.CreatureAbilitiesTest do
     |> Jason.decode!()
   end
 
-  test "records are read by Creature2 id with their source; conflicts are not read", %{dir: dir} do
+  test "records are read by Creature2 id with their source; other sections are not read", %{
+    dir: dir
+  } do
     path =
       write(dir, %{
         "creatures" => %{
@@ -67,12 +69,13 @@ defmodule BezgelorData.CreatureAbilitiesTest do
     assert CreatureAbilities.build(path) == %{5 => {:designed, [8]}}
   end
 
-  test "the shipped file: ids only, a source and provenance per record, a basis for a guess" do
+  test "the shipped file: ids only, a source, provenance and basis per record" do
     doc = shipped()
-    assert doc["schema"] == "bezgelor.creature_abilities.v2"
+    assert doc["schema"] == "bezgelor.creature_abilities.v3"
     assert doc["credit"] =~ "Jabbithole"
+    assert doc["credit"] =~ "quanticascience"
+    refute Map.has_key?(doc, "conflicts")
     creatures = doc["creatures"]
-    conflicts = doc["conflicts"]
 
     for {id, rec} <- creatures do
       assert {n, ""} = Integer.parse(id)
@@ -83,24 +86,34 @@ defmodule BezgelorData.CreatureAbilitiesTest do
       assert rec["source"] in ~w(jabbithole ours both designed), "creature #{id}: source"
       assert rec["provenance"] in ~w(reference derived guess), "creature #{id}: provenance"
 
-      if rec["provenance"] == "guess",
-        do: assert(is_binary(rec["basis"]) and rec["basis"] != "", "creature #{id}: basis")
+      if rec["source"] in ~w(ours both),
+        do: assert(rec["basis"] =~ "quanticascience", "creature #{id}: capture credit")
 
-      for key <- ~w(jabbithole_only ours_only), ids = rec[key], ids != nil do
+      # Captured spells win: a page spell that was not captured is named, never cast.
+      if ids = rec["jabbithole_only"] do
         assert rec["source"] == "both"
-        assert ids -- rec["abilities"] == [], "creature #{id}: #{key} not in its abilities"
+        assert ids -- rec["abilities"] == ids, "creature #{id}: casts a page-only spell"
       end
-    end
-
-    for {id, rec} <- conflicts do
-      refute Map.has_key?(creatures, id), "creature #{id}: both a record and a conflict"
-      assert Map.keys(rec) |> Enum.sort() == ~w(jabbithole ours)
     end
 
     by_source = Enum.frequencies_by(Map.values(creatures), & &1["source"])
     assert by_source["jabbithole"] > 1_000
     assert by_source["both"] > 100
     assert by_source["ours"] > 100
+  end
+
+  test "a creature whose page and capture share nothing casts the captured spells" do
+    creatures = shipped()["creatures"]
+    # Creature2 11948: the page lists four spells, the capture one other.
+    assert %{"abilities" => [47143], "source" => "both"} = creatures["11948"]
+    assert creatures["11948"]["jabbithole_only"] == [33251, 33252, 55632, 55633]
+  end
+
+  test "no summoned pet is listed" do
+    creatures = shipped()["creatures"]
+
+    for pet <- ~w(35141 42682 42683 42685 54277 54279 54281 54285 59846 59847 59848),
+        do: refute(Map.has_key?(creatures, pet), "pet #{pet}")
   end
 
   test "the shipped file is what the loader reads" do

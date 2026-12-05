@@ -10,20 +10,20 @@ defmodule BezgelorData.CreatureAbilities do
   `tools/ground_truth/creature_abilities.py` builds it by Creature2 id and Spell4 id
   (ids only) from two sources, and each record names its `source`:
 
-    * `jabbithole`: the ability list of the creature's archived Jabbithole page
-      (collected from the retail game by Jabbithole's contributors; provenance
-      `reference`);
-    * `ours`: spells seen cast in combat in captured traffic, no page lists them
-      (`guess`);
-    * `both`: both list the creature; its list is the union;
+    * `ours`: spells seen cast in combat in retail packet captures by
+      quanticascience (pull request #429; provenance `reference` on their account),
+      for a creature no page lists;
+    * `both`: captured, and a Jabbithole page lists the creature too: the list is
+      the captured spells only (`jabbithole_only` names the page spells left out);
+    * `jabbithole`: no capture; the ability list of the creature's archived
+      Jabbithole page (collected from the retail game by Jabbithole's
+      contributors; provenance `reference`);
     * `designed`: a hand-written override; `"abilities": []` turns abilities off.
 
-  The file's `conflicts` (creatures whose two lists share no castable spell) are
-  not read: those creatures keep their auto-attack until someone decides.
-
   A creature with no record keeps its auto-attack only. Which of the listed spells
-  it actually casts (auto-attacks and passives are left out) is decided by the
-  world (`BezgelorWorld.Zone.CreatureAbilityRotation`), which can see the Spell4 rows.
+  it actually casts (auto-attacks, passives and hits with no warning are left out)
+  is decided by the world (`BezgelorWorld.Zone.CreatureAbilityRotation`), which can
+  see the Spell4 rows.
   """
 
   alias BezgelorData.DataDir

@@ -26,10 +26,11 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   casts through a Proxy effect (those are part of that spell, not an
   ability of their own). Pets have none.
 
-  Not handled yet: a spell's NpcExecutionDelay effect (Spell4Effects type 35,
-  the wait between a creature's telegraph and its hit) is ignored by the
-  spell pipeline, so such an ability hits as its telegraph appears. Many
-  listed creature spells carry one.
+  It also holds back (`unwarned?/1`) every ability that would hit as its
+  telegraph appears, or within 250 ms of it, as the spell pipeline runs it
+  today: there is no time to step out. A spell's NpcExecutionDelay effect
+  (Spell4Effects type 35, the wait between a creature's telegraph and its hit)
+  is not supported yet (#273); the abilities that rely on it come back with it.
 
   `config :bezgelor_world, :creature_abilities, false` turns the feature off
   (every creature only auto-attacks, as before); it is off in the test config,
@@ -39,11 +40,20 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   alias BezgelorData.{CreatureAbilities, Store}
   alias BezgelorWorld.Spell.CastMethod
 
+  import Bitwise
+
   @first_use_min_ms 4_000
   @first_use_max_ms 8_000
   @min_cooldown_ms 10_000
   @cooldown_jitter_ms 3_000
   @gap_ms 5_000
+  # A telegraphed hit this soon after its telegraph, or sooner, gives no time to step out.
+  @min_warning_ms 250
+
+  # Spell4Effects targetFlags: the primary target (0x2) and the units in a telegraph (0x4).
+  @hits_others 0x6
+  # NpcExecutionDelay: a wait, not a hit.
+  @effect_npc_execution_delay 0x23
 
   # A Spell4 description that is not a combat ability of its own.
   @not_ability ~r/auto.?attack|\bpassive\b/i
@@ -70,16 +80,27 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
       first_use_ms: {@first_use_min_ms, @first_use_max_ms},
       min_cooldown_ms: @min_cooldown_ms,
       cooldown_jitter_ms: @cooldown_jitter_ms,
-      gap_ms: @gap_ms
+      gap_ms: @gap_ms,
+      min_warning_ms: @min_warning_ms
     }
 
   @doc """
   The abilities a Creature2 casts, from its listed spells
   (`BezgelorData.CreatureAbilities`), without the spells in `swings` (its
-  auto-attacks) and those `usable?/1` refuses. [] when it has none.
+  auto-attacks), those `usable?/1` refuses and those held back because they give
+  no warning (`unwarned?/1`). [] when it has none.
   """
   @spec for_creature(term(), [pos_integer()]) :: [ability()]
-  def for_creature(creature_id, swings) do
+  def for_creature(creature_id, swings),
+    do: for(spell <- listed(creature_id, swings), not unwarned?(spell), do: ability(spell))
+
+  @doc "The Spell4 ids of a Creature2's list held back for want of a warning (`unwarned?/1`)."
+  @spec held_back(term(), [pos_integer()]) :: [pos_integer()]
+  def held_back(creature_id, swings),
+    do: for(spell <- listed(creature_id, swings), unwarned?(spell), do: spell.id)
+
+  # The Spell4 rows of a creature's list that are abilities of their own.
+  defp listed(creature_id, swings) do
     spells =
       creature_id
       |> CreatureAbilities.spell_ids()
@@ -99,8 +120,78 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
         Map.get(effects, spell.id, []) != [],
         not MapSet.member?(proxied, {:spell, spell.id}),
         not MapSet.member?(proxied, {:base, Map.get(spell, :base_spell_id)}),
-        do: ability(spell)
+        do: spell
   end
+
+  @doc """
+  Would a creature's cast of `spell4` hit someone with 250 ms of warning or
+  less? The warning is the cast's telegraph, or that of the spell whose Proxy
+  casts it, drawn from the start of that cast (plus the row's
+  `telegraphTimeStartMs`). The hits are the executions the server runs
+  (`CastMethod.schedule/2`) of rows aimed at the primary target or at a
+  telegraph's units; proxied spells are followed, cast at once as the server
+  casts a creature's. Every Spell4Telegraph row counts, whether or not the
+  client draws it (an undrawn one is an area hit with nothing to step out of).
+  A spell with no telegraph anywhere in the chain is aimed at its target, not
+  an area, and is not held back.
+  """
+  @spec unwarned?(map()) :: boolean()
+  def unwarned?(spell4), do: unwarned?(spell4, 0, nil, MapSet.new())
+
+  # `start`: when this cast starts, in ms after the first of the chain; `warned`: when the
+  # first telegraph of the chain appears, or nil.
+  defp unwarned?(spell4, start, warned, seen) do
+    effects = Store.get_spell4_effects(spell4.id)
+    warned = earliest(warned, telegraph_at(spell4.id, start))
+    delay = effects |> Enum.map(&(Map.get(&1, :delayTime) || 0)) |> Enum.min(fn -> 0 end)
+    seen = MapSet.put(seen, spell4.id)
+
+    spell4
+    |> CastMethod.schedule((Map.get(spell4, :cast_time) || 0) + delay)
+    |> Map.fetch!(:steps)
+    |> Enum.any?(fn step ->
+      at = start + step.at
+
+      effects
+      |> Enum.filter(&CastMethod.in_phase?(&1, step.phase))
+      |> Enum.any?(&unwarned_row?(&1, at, warned, seen))
+    end)
+  end
+
+  defp unwarned_row?(%{effectType: @effect_proxy} = effect, at, warned, seen) do
+    with {:ok, child} <- proxy_spell(effect),
+         false <- MapSet.member?(seen, child.id) do
+      unwarned?(child, at + (Map.get(effect, :tickTime) || 0), warned, seen)
+    else
+      _ -> false
+    end
+  end
+
+  defp unwarned_row?(%{effectType: @effect_npc_execution_delay}, _at, _warned, _seen), do: false
+
+  defp unwarned_row?(effect, at, warned, _seen),
+    do:
+      warned != nil and at - warned <= @min_warning_ms and
+        band(Map.get(effect, :targetFlags) || 0, @hits_others) != 0
+
+  defp proxy_spell(effect) do
+    case proxy_target(effect) do
+      {:spell, id} -> Store.get(:spells, id)
+      {:base, base} -> Store.get_spell4_for_tier(base, 1)
+      nil -> :error
+    end
+  end
+
+  defp telegraph_at(spell4_id, start) do
+    case Store.get_spell4_telegraphs(spell4_id) do
+      [] -> nil
+      rows -> start + (rows |> Enum.map(&(Map.get(&1, :telegraphTimeStartMs) || 0)) |> Enum.min())
+    end
+  end
+
+  defp earliest(nil, other), do: other
+  defp earliest(time, nil), do: time
+  defp earliest(a, b), do: min(a, b)
 
   @doc """
   Whether a Spell4 row is a combat ability a creature casts of its own accord:

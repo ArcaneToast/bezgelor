@@ -5,18 +5,20 @@ besides its auto-attack, merged from two sources (ids only: no names, no page te
 * jabbithole: the ability lists of the archived Jabbithole creature pages (`ground_truth/jabbithole_creatures.json`,
   built by tools/ground_truth/build_facts.py; read from the data directory). Jabbithole's contributors collected
   them from the retail game; with thanks.
-* ours: spells creatures were seen casting in combat in captured traffic (at least 5 casts by at least 2 units, at
-  least 3 s apart, without the auto-attack), `--captured FILE` as `{"creature_combat_abilities": {"<creature2>":
-  [[spell4, gap_ms, self], ...]}}`. Without `--captured` the "ours" spells of the existing output are kept.
+* ours: spells creatures were seen casting in combat in retail packet captures by quanticascience (pull request
+  #429: at least 5 casts by at least 2 units, at least 3 s apart, without the auto-attack), `--captured FILE` as
+  that pull request's `creature_combat_abilities.json`: `{"creature_combat_abilities": {"<creature2>":
+  [[spell4, gap_ms, self], ...]}}`. Only the ids are used. Without `--captured` the captured spells of the
+  existing output are kept.
 
-Each creature's record says where its list came from (`source`): `both`, `jabbithole` or `ours`. Where both have
-the creature, `abilities` is the union and `jabbithole_only` / `ours_only` name the spells only one of them lists.
-A creature whose two lists share no castable spell (castable: in Spell4, has Spell4Effects rows, not described as an
-auto-attack or a passive) is a conflict: it goes to `conflicts` with both lists and casts nothing until someone
-decides. Records with `source` "designed" (hand-written overrides) are kept as they are.
+Captured spells win: where a creature has any, `abilities` is exactly those (`source` "ours", or "both" when a
+page lists the creature too; `jabbithole_only` then names the page's spells that are not cast). The page list is
+used only for a creature with no capture (`source` "jabbithole"). Records with `source` "designed" (hand-written
+overrides) are kept as they are.
 
 Left out of both sources: Spell4 ids missing from the client's table, and creatures that are summoned pets (the
 Creature2 of a SummonPet effect: a player's pet casts its owner's tier of a spell, so captures pool many players).
+The world leaves out more when it loads a list (auto-attacks, passives, proxied spells, hits with no warning).
 
 Client tables (spells.json, Spell4Effects.json) are read from --data-dir (default BEZGELOR_DATA_DIR, else
 $XDG_DATA_HOME/bezgelor/data, else priv/data).
@@ -36,23 +38,27 @@ DATA_HOME = os.path.join(os.environ.get('XDG_DATA_HOME') or os.path.expanduser('
 
 NOT_ABILITY = re.compile(r'auto.?attack|\bpassive\b', re.I)  # as Zone.CreatureAbilityRotation @not_ability
 EFFECT_PROXY = 26
-EFFECT_NPC_EXECUTION_DELAY = 35
 EFFECT_SUMMON_PET = 98
 
-SCHEMA = 'bezgelor.creature_abilities.v2'
-BASIS = ('The client tables do not say which spells a creature casts (Creature2Action has no cast action). The lists '
-         'merge two sources by Creature2 id and Spell4 id: the archived Jabbithole creature pages (reference; '
-         'collected from the retail game by Jabbithole\'s contributors, with thanks) and spells seen cast in combat '
-         'in captured traffic (guess where no page confirms them).')
+SCHEMA = 'bezgelor.creature_abilities.v3'
+BASIS = ('The client tables do not say which spells a creature casts (Creature2Action has no cast action). Two sources, '
+         'by Creature2 id and Spell4 id: spells seen cast in combat in retail packet captures by quanticascience (pull '
+         'request #429; the captures themselves are not published and we have not checked them against our own), which '
+         'win wherever a creature has any; and, for the creatures with no capture, the archived Jabbithole creature '
+         'pages (collected from the retail game by Jabbithole\'s contributors, with thanks).')
 HOW_TO_READ = ('Keys of `creatures` are Creature2 ids. `abilities`: the Spell4 ids the creature may cast besides its '
-               'auto-attack (the world leaves out auto-attacks, passives, spells with no effects and spells another '
-               'listed spell proxies; BezgelorData.CreatureAbilities, BezgelorWorld.Zone.CreatureAbilityRotation). '
-               '`source`: jabbithole (an archived page lists them), ours (seen cast in captured traffic), both, or '
-               'designed (a hand-written override: an empty list turns abilities off). Where both list the '
-               'creature, `jabbithole_only` and `ours_only` name the spells only one of them has. `conflicts`: '
-               'creatures whose two lists share no castable spell; they cast nothing until decided. Rebuilt by '
-               'tools/ground_truth/creature_abilities.py.')
-OURS_BASIS = 'Seen cast in combat in captured traffic (at least 5 casts by at least 2 units); no archived page lists it.'
+               'auto-attack (the world leaves out auto-attacks, passives, spells with no effects, spells another listed '
+               'spell proxies and hits that give no warning; BezgelorData.CreatureAbilities, '
+               'BezgelorWorld.Zone.CreatureAbilityRotation). `source`: jabbithole (no capture; an archived page lists '
+               'them), ours (captured; no page lists the creature), both (captured; a page lists the creature too, and '
+               '`jabbithole_only` names the page spells that are not cast), or designed (a hand-written override: an '
+               'empty list turns abilities off). Rebuilt by tools/ground_truth/creature_abilities.py.')
+CREDIT = ('quanticascience: the captured spells, from retail packet captures (pull request #429). Jabbithole '
+          '(jabbithole.com), a community WildStar database (2014-2017), as archived by the Internet Archive: the '
+          'creature ability lists its contributors collected from the retail game. With thanks to quanticascience, '
+          'to Jabbithole and to everyone who contributed to it.')
+CAPTURE_BASIS = ('Seen cast in combat in retail packet captures by quanticascience (#429: at least 5 casts by at least '
+                 '2 units); not checked against captures of our own.')
 
 
 def data_dir(arg):
@@ -106,17 +112,8 @@ def captured(path):
 
 
 def ours_from_existing(doc):
-    out = {}
-    for cid, rec in (doc or {}).get('creatures', {}).items():
-        src = rec.get('source')
-        if src == 'ours':
-            out[int(cid)] = list(rec['abilities'])
-        elif src == 'both':
-            j_only = set(rec.get('jabbithole_only', []))
-            out[int(cid)] = [i for i in rec['abilities'] if i not in j_only]
-    for cid, rec in (doc or {}).get('conflicts', {}).items():
-        out[int(cid)] = list(rec['ours'])
-    return out
+    return {int(cid): list(rec['abilities']) for cid, rec in (doc or {}).get('creatures', {}).items()
+            if rec.get('source') in ('ours', 'both')}
 
 
 def castable(ids, spells, effects):
@@ -150,56 +147,47 @@ def build(jab, ours, designed, spells, effects, pets):
         return out
 
     jab, ours = clean(jab), clean(ours)
-    creatures, conflicts = {}, {}
+    creatures = {}
     for cid in sorted(set(jab) | set(ours)):
         if cid in designed:
             continue
         j, o = jab.get(cid), ours.get(cid)
-        if j and o:
-            jc, oc = castable(j, spells, effects), castable(o, spells, effects)
-            if jc and oc and not (jc & oc):
-                conflicts[str(cid)] = {'jabbithole': j, 'ours': o}
-                continue
-            rec = {'abilities': sorted(set(j) | set(o)), 'source': 'both', 'provenance': 'reference'}
-            if set(j) != set(o):
+        if o:
+            rec = {'abilities': o, 'source': 'both' if j else 'ours', 'provenance': 'reference',
+                   'basis': CAPTURE_BASIS}
+            if j and set(j) - set(o):
                 rec['jabbithole_only'] = sorted(set(j) - set(o))
-                rec['ours_only'] = sorted(set(o) - set(j))
-        elif j:
-            rec = {'abilities': j, 'source': 'jabbithole', 'provenance': 'reference'}
         else:
-            rec = {'abilities': o, 'source': 'ours', 'provenance': 'guess', 'basis': OURS_BASIS}
+            rec = {'abilities': j, 'source': 'jabbithole', 'provenance': 'reference'}
         creatures[str(cid)] = rec
     for cid, rec in designed.items():
         creatures[str(cid)] = rec
     creatures = dict(sorted(creatures.items(), key=lambda kv: int(kv[0])))
-    return creatures, conflicts, stats
+    return creatures, stats
 
 
-def counts(creatures, conflicts, spells, effects):
+def counts(creatures, spells, effects):
     by_source = {}
     casting = 0
-    delayed = 0
     for rec in creatures.values():
         by_source[rec['source']] = by_source.get(rec['source'], 0) + 1
-        c = castable(rec['abilities'], spells, effects)
-        casting += bool(c)
-        delayed += any(e.get('effectType') == EFFECT_NPC_EXECUTION_DELAY for i in c for e in effects.get(i, []))
-    return {'creatures': len(creatures), 'by_source': dict(sorted(by_source.items())), 'conflicts': len(conflicts),
-            'with a castable ability': casting, 'with an NpcExecutionDelay ability (not handled)': delayed}
+        casting += bool(castable(rec['abilities'], spells, effects))
+    return {'creatures': len(creatures), 'by_source': dict(sorted(by_source.items())),
+            'with a castable ability (before the warning rule)': casting}
 
 
 def render(doc):
     """One record per line: small diffs, readable file."""
-    head = {k: v for k, v in doc.items() if k not in ('creatures', 'conflicts')}
+    head = {k: v for k, v in doc.items() if k != 'creatures'}
     lines = ['{']
     for k, v in head.items():
         lines.append('  %s: %s,' % (json.dumps(k), json.dumps(v, ensure_ascii=False)))
-    for section in ('creatures', 'conflicts'):
-        items = list(doc[section].items())
-        lines.append('  %s: {' % json.dumps(section))
-        for n, (cid, rec) in enumerate(items):
-            lines.append('    %s: %s%s' % (json.dumps(cid), json.dumps(rec, ensure_ascii=False), ',' if n < len(items) - 1 else ''))
-        lines.append('  }%s' % (',' if section == 'creatures' else ''))
+    items = list(doc['creatures'].items())
+    lines.append('  "creatures": {')
+    for n, (cid, rec) in enumerate(items):
+        comma = ',' if n < len(items) - 1 else ''
+        lines.append('    %s: %s%s' % (json.dumps(cid), json.dumps(rec, ensure_ascii=False), comma))
+    lines.append('  }')
     lines.append('}')
     return '\n'.join(lines) + '\n'
 
@@ -208,9 +196,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--data-dir')
     ap.add_argument('--jabbithole', help='default: <data dir or priv/data>/ground_truth/jabbithole_creatures.json')
-    ap.add_argument('--captured', help='the capture-derived list; default: keep the existing file\'s "ours" spells')
+    ap.add_argument('--captured', help='the capture-derived list; default: keep the existing file\'s captured spells')
     ap.add_argument('--out', default=OUT)
-    ap.add_argument('--report', help='write the counts and the conflicts as JSON here')
+    ap.add_argument('--report', help='write the counts as JSON here')
     ap.add_argument('--check', action='store_true', help='fail if --out is not what this run would write')
     args = ap.parse_args()
 
@@ -223,24 +211,21 @@ def main():
     ours = captured(args.captured) if args.captured else ours_from_existing(existing)
 
     spells, effects, pets = client(ddir)
-    creatures, conflicts, stats = build(jabbithole(jpath), ours, designed, spells, effects, pets)
+    creatures, stats = build(jabbithole(jpath), ours, designed, spells, effects, pets)
     doc = {
         'schema': SCHEMA,
         'generated_by': 'tools/ground_truth/creature_abilities.py',
         'provenance': 'reference',
         'basis': BASIS,
         'how_to_read': HOW_TO_READ,
-        'credit': 'Jabbithole (jabbithole.com), a community WildStar database (2014-2017), as archived by the '
-                  'Internet Archive: the creature ability lists its contributors collected from the retail game. '
-                  'With thanks to Jabbithole and everyone who contributed to it.',
+        'credit': CREDIT,
         'creatures': creatures,
-        'conflicts': conflicts,
     }
     text = render(doc)
-    summary = dict(counts(creatures, conflicts, spells, effects), **stats)
+    summary = dict(counts(creatures, spells, effects), **stats)
     if args.report:
         with open(args.report, 'w', encoding='utf8') as f:
-            json.dump({'counts': summary, 'conflicts': conflicts}, f, indent=1)
+            json.dump({'counts': summary}, f, indent=1)
             f.write('\n')
     if args.check:
         current = open(args.out, encoding='utf8').read() if os.path.exists(args.out) else ''

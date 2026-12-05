@@ -51,7 +51,8 @@ No zone is rated Complete yet. Known gaps, from the [roadmap](https://bezgelor.c
 * Farside has no spawn data: the client has its 270 quests, but only one world boss is placed. The level 50 zones
   have no spawn data either.
 * Instance boss abilities are tested by simulation only. Boss loot, wipes and deaths are not yet tested over the wire.
-* Open-world creatures use only their family's auto-attack; their archived abilities are not built yet.
+* Many open-world creatures cast abilities in a fight, on timing we chose. Abilities that would hit with no warning
+  are not cast yet, and this has not been tested in the game client.
 * Of the 115 open-world public events the client places in the zones of levels 1 to 15, the server runs 18.
 * 18 quests on the level 1 to 15 path have been attempted by test characters and none has completed them (Exile 7,
   Dominion 11). Quest audits for levels 16 to 30 still fail some quests, and no class has head armour at levels 16

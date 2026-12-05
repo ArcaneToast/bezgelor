@@ -12,7 +12,9 @@ name otherwise, linked to their GitHub account when they have one.
   * Sprint refill, sleep breaking on damage, crowd control in the combat log, Breaching Strikes, mobile channels,
     creatures held off by no-aggro effects, vendor buyback, positional and stack prerequisites, Fissure, guild
     window, purse and rank fixes, and the Landing Site drop pods.
+  * The spells creatures cast in a fight, from retail packet captures.
 * LostMyLeg - Discord
+  * Creatures casting their abilities in a fight.
   * A player's weapon trail and swing sound play with the attack.
   * Scenery corpses that do not fight and lie on the ground, the endless avalanche sound, and bind-on-equip.
 * [Fuzznip](https://github.com/Fuzznip)

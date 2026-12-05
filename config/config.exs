@@ -161,7 +161,10 @@ config :bezgelor_world,
   creature_damage_multiplier: 1.0,
   # Groups and PvE group finder teams may hold both factions (docs/design/designed-values.md,
   # "Groups"). CROSS_FACTION_GROUPS overrides it when the server starts (config/runtime.exs).
-  matching_cross_faction: true
+  matching_cross_faction: true,
+  # Unscripted creatures cast their listed abilities (creature_abilities.json) in a fight; false:
+  # they only auto-attack. CREATURE_ABILITIES overrides it when the server starts (config/runtime.exs).
+  creature_abilities: true
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).
