@@ -1538,6 +1538,7 @@ defmodule BezgelorWorld.Spell.Caster do
               |> Map.merge(parent)
               |> with_target_position(unit, world)
               |> with_ground_position(cast, unit)
+              |> with_drawn_telegraphs(cast, unit)
               |> with_origin_unit(cast)
               |> then(&if(engaged?, do: Map.put(&1, :engaged, true), else: &1))
 
@@ -2395,7 +2396,7 @@ defmodule BezgelorWorld.Spell.Caster do
     # telegraphs are placed at execution.
     start_telegraphs =
       if Map.get(unit, :type) == :creature,
-        do: telegraphs(spell4, unit, Map.get(request, :target_position)),
+        do: spell4 |> telegraphs(unit, Map.get(request, :target_position)) |> keep_drawn(Map.get(request, :drawn_telegraphs)),
         else: []
 
     ground = ground_position(spell4, request, unit)
@@ -4756,6 +4757,26 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp with_ground_position(request, _cast, _unit), do: request
+
+  # A creature's warning on its target is often followed by a spell it proxies at execution that
+  # carries the same TelegraphDamage and the damage (Girrok's Hurl Boulder 45260 -> 58752). That
+  # spell must land where the warning was drawn, not where the target has stepped to since.
+  defp with_drawn_telegraphs(request, %{telegraphs: [_ | _] = telegraphs}, %{type: :creature}) do
+    case Enum.filter(telegraphs, &at_target?(&1.telegraph_damage)) do
+      [] -> request
+      drawn -> Map.put(request, :drawn_telegraphs, drawn)
+    end
+  end
+
+  defp with_drawn_telegraphs(request, _cast, _unit), do: request
+
+  # Of a cast's own telegraphs, those its parent already drew keep the parent's place and facing.
+  defp keep_drawn(telegraphs, nil), do: telegraphs
+
+  defp keep_drawn(telegraphs, drawn),
+    do: Enum.map(telegraphs, fn t -> Enum.find(drawn, t, &(&1.telegraph_damage == t.telegraph_damage)) end)
+
+  defp at_target?(td), do: Bitwise.band(Map.get(td, :targetTypeFlags) || 0, @telegraph_at_target) != 0
 
   # The unit a cast comes from (a trap, Zone.Traps) is passed on to the casts it proxies.
   defp with_origin_unit(request, %{origin_unit: %{} = origin}),
