@@ -3059,6 +3059,11 @@ defmodule BezgelorWorld.Zone.Instance do
     {:noreply, state}
   end
 
+  # How long a due DespawnUnit waits at most for the unit's own casts to end, and how often it
+  # looks (`despawn_after_casts/4`).
+  @despawn_cast_wait_ms 5_000
+  @despawn_recheck_ms 100
+
   # The timers of SetBusy and DespawnUnit (Spell.UnitEffects): they apply to the life they were
   # set in, never to the creature's next incarnation.
   def handle_info({:clear_busy, guid, incarnation}, state) do
@@ -3076,13 +3081,14 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  def handle_info({:despawn_unit, guid, incarnation}, state) do
+  def handle_info({:despawn_unit, guid, incarnation}, state),
+    do: handle_info({:despawn_unit, guid, incarnation, now() + @despawn_cast_wait_ms}, state)
+
+  def handle_info({:despawn_unit, guid, incarnation, deadline}, state) do
     case Creatures.get(state.zone_creatures, guid, now()) do
       %{} = creature ->
         if Map.get(creature, :incarnation, 0) == incarnation,
-          do:
-            {:noreply,
-             %{state | zone_creatures: Creatures.despawn_unit(state.zone_creatures, guid)}},
+          do: {:noreply, despawn_after_casts(state, guid, incarnation, deadline)},
           else: {:noreply, state}
 
       nil ->
@@ -3686,8 +3692,13 @@ defmodule BezgelorWorld.Zone.Instance do
 
         state
 
-      %{} ->
-        %{state | zone_creatures: Creatures.despawn_unit(state.zone_creatures, unit_id)}
+      %{} = creature ->
+        despawn_after_casts(
+          state,
+          unit_id,
+          Map.get(creature, :incarnation, 0),
+          now() + @despawn_cast_wait_ms
+        )
 
       nil ->
         state
@@ -7010,6 +7021,35 @@ defmodule BezgelorWorld.Zone.Instance do
       %{state | player_info: Map.put(state.player_info, guid, info)}
     else
       _ -> state
+    end
+  end
+
+  # A DespawnUnit takes the creature out of view only once its own casts have ended on the
+  # clients (their ServerSpellFinish sent, `Spell.Caster.finishing/1` empty), at most
+  # @despawn_cast_wait_ms after it was due. An Exile Mine (24251) casts the explosion 30675 whose
+  # DespawnUnit row goes 100 ms after it goes off, while that cast's Finish waits 3 s for its
+  # knockback (`Spell.Caster.finish_hold/1`), and the player's disarm (42303) on the mine waits 6 s
+  # for its Activate row: the mine was destroyed on the client before either spell ended there,
+  # and the camera stayed on it (test report N20, 2026-12-05; the probable cause, not confirmed
+  # in the client).
+  defp despawn_after_casts(state, guid, incarnation, deadline) do
+    if open_casts?(state, guid) and now() < deadline do
+      Process.send_after(
+        self(),
+        {:despawn_unit, guid, incarnation, deadline},
+        @despawn_recheck_ms
+      )
+
+      state
+    else
+      %{state | zone_creatures: Creatures.despawn_unit(state.zone_creatures, guid)}
+    end
+  end
+
+  defp open_casts?(state, guid) do
+    case Map.get(state.creature_casters, guid) do
+      nil -> false
+      caster -> map_size(Caster.finishing(caster)) > 0
     end
   end
 
