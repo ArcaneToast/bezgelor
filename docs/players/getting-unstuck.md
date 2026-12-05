@@ -61,8 +61,8 @@ is no Wake Here for this death, and nobody can resurrect you where you fell. In 
 instance you can also press **Exit Instance** to leave it. If you do not choose for 10 minutes, you
 wake at the Holo-Crypt by yourself.
 
-It is free once every twenty minutes; if you use it again sooner, the death costs some durability on
-your equipment.
+You can use it once every twenty minutes. Until then the window shows **Resurrect** greyed out with the
+time left.
 
 Like `/c stuck`, it will not start while you are dead, in combat, in a battleground, or in an instance
 while anyone in it is fighting. Being hit while the cast runs cancels it, and the free use is not spent.
