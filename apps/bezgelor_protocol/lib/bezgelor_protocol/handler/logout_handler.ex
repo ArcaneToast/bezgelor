@@ -5,7 +5,8 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
 
   A request is answered with ServerLogoutUpdate and the time the client counts
   down: none in Thayd (122), Illium (2191) or a residence (1630), 30 seconds
-  elsewhere. The client then sends ClientLogoutConfirm
+  elsewhere (`config :bezgelor_protocol, :logout_countdown_ms`; a testing server
+  may set LOGOUT_COUNTDOWN_SECONDS=0). The client then sends ClientLogoutConfirm
   (`BezgelorProtocol.Handler.LogoutConfirmHandler`), which takes the player out
   of the world no earlier than the countdown's end.
 
@@ -19,7 +20,7 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
 
   require Logger
 
-  @countdown_ms 30_000
+  @default_countdown_ms 30_000
   @capitals [122, 2191]
   # The residences' own zone; others below it (expeditions, the casino) wait.
   @residence 1630
@@ -47,8 +48,10 @@ defmodule BezgelorProtocol.Handler.LogoutHandler do
   def delay_ms(@residence), do: 0
 
   def delay_ms(zone_id) when is_integer(zone_id) and zone_id > 0 do
-    if Enum.any?([zone_id | WorldZone.ancestors(zone_id)], &(&1 in @capitals)), do: 0, else: @countdown_ms
+    if Enum.any?([zone_id | WorldZone.ancestors(zone_id)], &(&1 in @capitals)), do: 0, else: countdown_ms()
   end
 
-  def delay_ms(_zone_id), do: @countdown_ms
+  def delay_ms(_zone_id), do: countdown_ms()
+
+  defp countdown_ms, do: Application.get_env(:bezgelor_protocol, :logout_countdown_ms, @default_countdown_ms)
 end

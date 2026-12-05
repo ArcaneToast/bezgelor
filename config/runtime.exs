@@ -103,6 +103,22 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value -> raise "CREATURE_ABILITIES is not true or false: #{inspect(value)}"
 end
 
+# LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
+# the game's 30 seconds; 0 lets a testing server switch characters at once.
+case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do
+  value when value in [false, ""] ->
+    :ok
+
+  value ->
+    case Integer.parse(value) do
+      {seconds, ""} when seconds >= 0 and seconds <= 600 ->
+        config :bezgelor_protocol, logout_countdown_ms: seconds * 1_000
+
+      _ ->
+        raise "LOGOUT_COUNTDOWN_SECONDS is not a number of seconds from 0 to 600: #{inspect(value)}"
+    end
+end
+
 # CREATURE_DAMAGE_MULTIPLIER: how much harder creatures hit players (1.0 = unchanged, 2 = double;
 # BezgelorWorld.Spell.DamageCalculator.creature_scaled/3). Unset keeps config/config.exs's value.
 # Tests always use the data's own damage (config/test.exs), whatever the shell has set.
