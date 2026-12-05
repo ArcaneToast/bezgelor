@@ -1233,7 +1233,8 @@ Within each area the most gameplay-relevant entries come first.
 - **A creature's pending cast is dropped when it dies or evades** (it used to
   land from a corpse, or on a player it had leashed away from). Where:
   `spell/caster.ex` `execute/5`. Status: designed.
-- **Aggro range: 12 units, centre to centre** (contact distance for a creature bigger than that), for hostile
+- **Aggro range: 12 units, centre to centre** (along the ground for a flying creature, designed, so height does
+  not hide a player under it; contact distance for a creature bigger than that), for hostile
   factions only; a script's own range still adds both hit radii, and a standing creature already fighting keeps a
   reach of at least 15. Reported by a contributor from retail captures, not published or checked by us. Neutral
   creatures only fight back. Basis: period feel; no table. Where:

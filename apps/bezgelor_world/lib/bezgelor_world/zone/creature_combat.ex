@@ -201,7 +201,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
               true -> 0.0
             end
 
-          if d <= reach and
+          # A flyer's height doesn't hide a player under it: its range is measured along the ground
+          # (the 3-D prefilter above still bounds the height).
+          measured = if flyer?(creature_state), do: ground_distance(position, player.position), else: d
+
+          if measured <= reach and
                (Faction.disposition(unit.faction, player.faction) == :hostile or
                   (Map.get(flags, :aggressive, false) and
                      Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)) and
@@ -1401,6 +1405,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     {:ok, writer} = module.write(packet, PacketWriter.new())
     PacketWriter.to_binary(writer)
   end
+
+  defp ground_distance({x1, _, z1}, {x2, _, z2}), do: :math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2))
+
+  defp flyer?(%{entity: %{creature_id: id}}) when is_integer(id), do: BezgelorWorld.Zone.CorpseFall.flyer?(id)
+  defp flyer?(_creature_state), do: false
 
   defp distance({x1, y1, z1}, {x2, y2, z2}) do
     :math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
