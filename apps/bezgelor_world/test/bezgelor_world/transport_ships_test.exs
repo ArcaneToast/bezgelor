@@ -38,7 +38,7 @@ defmodule BezgelorWorld.TransportShipsTest do
 
   test "every ship in the table is a clickable portal with a destination in a world that exists" do
     ships = TransportShips.all()
-    assert map_size(ships) == 22
+    assert map_size(ships) == 28
 
     for {creature_id, %{to: to}} <- ships do
       assert PortalPads.clickable_portal?(creature_id), "#{creature_id} is not a clickable portal"
@@ -48,9 +48,18 @@ defmodule BezgelorWorld.TransportShipsTest do
     end
   end
 
-  test "the ships to zones with no way back are held back" do
-    # Farside, Northern Wastes, Crimson Badlands, Arcterra (Illium's and Thayd's panels).
-    for ship <- [67_492, 67_487, 67_501, 67_489, 67_491, 67_480, 70_783, 70_782] do
+  # Northern Wastes (world 1658), Crimson Badlands (world 2997) and Arcterra (world 3335) are reached
+  # one way only: the ship has no return, and the player leaves by recall to a bind point.
+  test "the ships to Northern Wastes, Crimson Badlands and Arcterra go one way, into their worlds" do
+    for {ship, world} <- [{67_501, 1658}, {67_489, 1658}, {67_491, 2997}, {67_480, 2997}, {70_783, 3335}, {70_782, 3335}] do
+      assert %{to: %{world_id: ^world}} = TransportShips.get(ship)
+      assert {:ok, %{direction: :travel}} = Instances.portal(ship)
+    end
+  end
+
+  test "Farside's ships are still held back: no landing was tested there" do
+    # Farside (Illium's and Thayd's panels).
+    for ship <- [67_492, 67_487] do
       assert TransportShips.get(ship) == nil
       assert {:error, :unknown_destination} = Instances.portal(ship)
     end
