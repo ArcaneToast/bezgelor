@@ -52,6 +52,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 - 1.1.3 addresses 70 open player bug reports from 39 players.
 - The Stuck window's Resurrect button now works: after a 10 second cast you die, and the death window offers only Wake at Holo-Crypt, which takes you away. It cannot be used in combat, and it is greyed for 20 minutes after use. (Community contribution)
+- Gaining a level while dead no longer leaves you unable to be revived.
 - Telekinetic Storm, Pyrokinetic Flame, Unsteady Miasma and other field abilities now deal their damage every second for their full duration instead of hitting once. (Reported by players)
 - The Esper's Spectral Swarm now summons all three Phantoms its tooltip describes, instead of one. (Reported by players)
 - Spectral Swarm's Phantoms now attack and deal damage, and class pets' damage now grows with their owner's Assault Power. (Reported by players)
