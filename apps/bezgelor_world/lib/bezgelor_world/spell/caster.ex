@@ -2484,7 +2484,7 @@ defmodule BezgelorWorld.Spell.Caster do
         primary_target_id: primary_target(unit, request),
         field_position: ground || unit.position,
         yaw: yaw(unit),
-        initial_positions: [initial_position(unit)],
+        initial_positions: [start_initial_position(unit)],
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
         user_initiated_spell_cast: user_initiated?(request),
         use_creature_overrides: activation?(request)
@@ -2619,7 +2619,7 @@ defmodule BezgelorWorld.Spell.Caster do
         primary_target_id: primary_target(unit, request),
         position: Map.get(request, :field_position, unit.position),
         yaw: yaw(unit),
-        initial_positions: [initial_position(unit)],
+        initial_positions: [start_initial_position(unit)],
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit))
       })
 
@@ -4696,6 +4696,27 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp initial_position(unit), do: %{unit_id: unit.guid, position: unit.position, yaw: yaw(unit)}
+
+  # ServerSpellStart's and ServerSpellConfirmCast's InitialPosition for the caster. The client
+  # draws a TelegraphDamage row with 0x1000 (and not 0x4000) at each InitialPosition whose
+  # TargetFlags share a bit with the row's targetTypeFlags, fixed where that position was, and
+  # draws the other caster rows (targetTypeFlags 0x1) on the caster, moving with them
+  # (WildStar64.exe 0x140546e60; the positions are kept by unit at spell +0x350, 0x14053d890,
+  # and a Go replaces them, 0x14053e5a0). A player's cast places its telegraphs when it executes,
+  # so its start names the caster as the primary target (0x2) and not as caster (0x1): with 0x1
+  # the Esper's Telekinetic Strike (Spell4 32893), whose drawn rows are 125 on the caster and 133
+  # (0x1000) at the caster's position, left 133 where the cast began while 125 followed a moving
+  # player (player report, 2026-12-05). The Go still sends 0x1 and 133 is drawn where the strike
+  # went off. Creatures' casts are placed at their start and keep both bits.
+  # `config :bezgelor_world, player_start_caster_position: true` sends both bits, as before.
+  @initial_primary_target 0x2
+
+  defp start_initial_position(unit) do
+    if Map.get(unit, :type) == :player and
+         Application.get_env(:bezgelor_world, :player_start_caster_position, false) != true,
+       do: Map.put(initial_position(unit), :target_flags, @initial_primary_target),
+       else: initial_position(unit)
+  end
 
   # TelegraphDamage.targetTypeFlags 0x2: the shape is placed on the spell's
   # target, not its caster (designed reading of the client table: 1 on cones

@@ -168,7 +168,12 @@ config :bezgelor_world,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).
-  player_channel_go_telegraphs: false
+  player_channel_go_telegraphs: false,
+  # A player's ServerSpellStart (and ServerSpellConfirmCast) names the caster as primary target
+  # only, not as caster: the client pinned a cast's server-placed caster telegraph (the Esper's
+  # Telekinetic Strike) where the cast began, beside the one that follows the player. true: name
+  # it as caster too, as before (BezgelorWorld.Spell.Caster).
+  player_start_caster_position: false
 
 # Loot rates and rules: any key of BezgelorWorld.Loot.Config.defaults/0 (tiers
 # merge per tier and key); documented in docs/design/designed-values.md (Loot).
