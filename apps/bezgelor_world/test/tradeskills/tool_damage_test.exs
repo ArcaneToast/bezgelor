@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Tradeskills.ToolDamageTest do
   import BezgelorWorld.MailFixtures, only: [player: 2]
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorWorld.{CreatureManager, Tradeskills}
+  alias BezgelorWorld.Tradeskills
   alias BezgelorWorld.Harvest.Tools
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
@@ -24,7 +24,7 @@ defmodule BezgelorWorld.Tradeskills.ToolDamageTest do
   setup do
     BezgelorDb.DataCase.checkout_sandbox(%{async: false})
     world_id = 990_000 + System.unique_integer([:positive])
-    {:ok, _} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "ToolDamageTest"})
+    {:ok, pid} = InstanceSupervisor.start_instance(world_id, 1, %{id: world_id, name: "ToolDamageTest"})
 
     on_exit(fn ->
       InstanceSupervisor.stop_instance(world_id, 1)
@@ -32,7 +32,7 @@ defmodule BezgelorWorld.Tradeskills.ToolDamageTest do
     end)
 
     c = player("ToolHand", level: 10).character
-    {:ok, zone: {world_id, 1}, world_id: world_id, character: c}
+    {:ok, zone: {world_id, 1}, world_id: world_id, pid: pid, character: c}
   end
 
   defp equip_pickaxe(c) do
@@ -88,13 +88,10 @@ defmodule BezgelorWorld.Tradeskills.ToolDamageTest do
     conn = spawn_link(fn -> Process.sleep(:infinity) end)
     :ok = Instance.enter(ctx.zone, entity, character, conn)
 
-    {:ok, node} = CreatureManager.spawn_creature(1, @position, ctx.world_id)
-
-    :ok =
-      Instance.update_creature(ctx.zone, node, fn state ->
-        e = %{state.entity | creature_id: @iron_node, health: 10_000, max_health: 10_000, level: 10}
-        %{state | entity: e} |> Map.put(:spawn_def, %{entity_type: 5, creature_id: @iron_node, position: [0, 0, 0]})
-      end)
+    {x, y, z} = @position
+    send(ctx.pid, {:harvest_respawn, %{entity_type: 5, creature_id: @iron_node, position: [x, y, z], display_info: 27_356}})
+    [%{entity: %{guid: node}}] = Enum.filter(Instance.creatures_in_range(ctx.zone, @position, 5.0), &(&1.entity.creature_id == @iron_node))
+    :ok = Instance.update_creature(ctx.zone, node, fn c -> %{c | entity: %{c.entity | health: 10_000, max_health: 10_000}} end)
 
     Instance.cast_spell(ctx.zone, guid, %{spell4_id: @pickaxe_spell, target_id: node, client_cast_id: 1, user_initiated: false})
 
