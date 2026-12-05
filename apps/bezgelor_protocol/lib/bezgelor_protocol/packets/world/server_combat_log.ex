@@ -9,6 +9,10 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
       absorption, overkill and glance amounts (uint32 each), target vulnerable,
       killed and periodic bits, damage type (3 bits), effect type (8 bits),
       cast data.
+    * `{:multi_hit, %{...}}` - CombatLogMultiHit (type 6): the damage entry's fields, with the
+      extra hit's own amounts. The client reads types 3 and 6 with one function (0x14009f280); the
+      type-6 event (0x14060cbd0) takes each field from the same place, has no use for the effect
+      type, and raises the floating number (FloaterMultiHit) when the player is caster or target.
     * `{:deflect, %{multi_hit: bool, cast_data: ...}}` - CombatLogDeflect (type 17).
     * `{:immune, %{cast_data: ...}}` - CombatLogImmune (type 18): cast data only
       (86 bits, the client's struct 0x14009f4f0); the client shows the target
@@ -44,6 +48,7 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   @type_absorption 0
   @type_cc_state 1
   @type_damage 3
+  @type_multi_hit 6
   @type_life_steal 9
   @type_heal 12
   @type_deflect 17
@@ -58,23 +63,9 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   def opcode, do: :server_combat_log
 
   @impl true
-  def write(%__MODULE__{entry: {:damage, d}}, writer) do
-    {:ok,
-     writer
-     |> PacketWriter.write_bits(@type_damage, 6)
-     |> PacketWriter.write_uint32(Map.get(d, :mitigated_damage, 0))
-     |> PacketWriter.write_uint32(Map.get(d, :raw_damage, 0))
-     |> PacketWriter.write_uint32(Map.get(d, :shield, 0))
-     |> PacketWriter.write_uint32(Map.get(d, :absorption, 0))
-     |> PacketWriter.write_uint32(Map.get(d, :overkill, 0))
-     |> PacketWriter.write_uint32(Map.get(d, :glance, 0))
-     |> write_bool(Map.get(d, :target_vulnerable, false))
-     |> write_bool(Map.get(d, :killed, false))
-     |> write_bool(Map.get(d, :periodic, false))
-     |> PacketWriter.write_bits(Map.get(d, :damage_type, 0), 3)
-     |> PacketWriter.write_bits(Map.get(d, :effect_type, 0), 8)
-     |> write_cast_data(d.cast_data)}
-  end
+  def write(%__MODULE__{entry: {:damage, d}}, writer), do: write_damage(writer, @type_damage, d)
+
+  def write(%__MODULE__{entry: {:multi_hit, d}}, writer), do: write_damage(writer, @type_multi_hit, d)
 
   def write(%__MODULE__{entry: {:deflect, d}}, writer) do
     {:ok,
@@ -150,6 +141,24 @@ defmodule BezgelorProtocol.Packets.World.ServerCombatLog do
   # DelayDeath aura's spell).
   def write(%__MODULE__{entry: {:delay_death, d}}, writer) do
     {:ok, writer |> PacketWriter.write_bits(@type_delay_death, 6) |> write_cast_data(d.cast_data)}
+  end
+
+  defp write_damage(writer, type, d) do
+    {:ok,
+     writer
+     |> PacketWriter.write_bits(type, 6)
+     |> PacketWriter.write_uint32(Map.get(d, :mitigated_damage, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :raw_damage, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :shield, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :absorption, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :overkill, 0))
+     |> PacketWriter.write_uint32(Map.get(d, :glance, 0))
+     |> write_bool(Map.get(d, :target_vulnerable, false))
+     |> write_bool(Map.get(d, :killed, false))
+     |> write_bool(Map.get(d, :periodic, false))
+     |> PacketWriter.write_bits(Map.get(d, :damage_type, 0), 3)
+     |> PacketWriter.write_bits(Map.get(d, :effect_type, 0), 8)
+     |> write_cast_data(d.cast_data)}
   end
 
   defp write_cast_data(writer, c) do

@@ -5,7 +5,119 @@ defmodule BezgelorWorld.Spell.MultiHitTest do
   """
   use ExUnit.Case, async: true
 
-  alias BezgelorWorld.Spell.DamageCalculator
+  alias BezgelorCore.Telegraph
+  alias BezgelorData.Store
+  alias BezgelorWorld.Spell.{Caster, DamageCalculator, PlayerProperties, Prerequisite}
+
+  @pos {100.0, 0.0, 100.0}
+  @yaw 1.5
+  # Warrior: Kick (its own damage row, no missile).
+  @kick 38_017
+  # The Fluff Atomize's cast prerequisite (22952) asks for.
+  @atomize_fluff 54_913
+  @atomize_prerequisite 22_952
+
+  # A Warrior whose every hit Multi-Hits (or never, with chance 0.0).
+  defp warrior(chance) do
+    %{
+      guid: 0x2000_0001,
+      type: :player,
+      entity_type: 20,
+      position: @pos,
+      rotation: {@yaw, 0.0, 0.0},
+      hit_radius: 1.0,
+      faction: 166,
+      level: 10,
+      health: 600,
+      max_health: 600,
+      shield: 0,
+      max_shield: 0,
+      properties: PlayerProperties.base(1, 10) |> Map.merge(%{154 => chance, 112 => 0.3, 29 => 0.0, 60 => 0.0}),
+      alive?: true,
+      class: 1,
+      vitals: %{},
+      abilities: [],
+      action_set: [],
+      auras: []
+    }
+  end
+
+  defp enemy(health) do
+    %{
+      guid: 0x4000_0001,
+      type: :creature,
+      entity_type: 0,
+      position: Telegraph.point_for_telegraph(@pos, @yaw + :math.pi() / 2, 2.0),
+      rotation: {0.0, 0.0, 0.0},
+      hit_radius: 1.0,
+      faction: 171,
+      level: 3,
+      health: health,
+      max_health: health,
+      shield: 0,
+      max_shield: 0,
+      properties: %{33 => 0.0, 101 => 0.0, 58 => 0.0, 164 => 0.0, 34 => 0.0, 102 => 0.0},
+      alive?: true,
+      vitals: %{}
+    }
+  end
+
+  # The combat log payloads of one Kick at `foe`, and its damage amounts.
+  defp kick(me, foe) do
+    counter = :counters.new(1, [])
+
+    world = %{
+      units_near: fn _position, _radius -> [foe] end,
+      unit: fn _guid -> foe end,
+      random: fn
+        95, 103 -> 100
+        1, 10_000 -> 10_000
+        0, _total -> 0
+      end,
+      effect_id: fn ->
+        :counters.add(counter, 1, 1)
+        :counters.get(counter, 1)
+      end
+    }
+
+    {c, actions} = Caster.cast(Caster.new(), %{spell4_base_id: @kick, target_id: foe.guid}, me, 0)
+    actions = run(c, actions, me, world, actions)
+
+    landed =
+      Enum.flat_map(actions, fn
+        {:impact, _ms, _unit, landed, _blocked} -> landed
+        action -> [action]
+      end)
+
+    {for({:to_all, :server_combat_log, data} <- landed, do: data),
+     for({:damage, _, n, _} <- landed, do: n)}
+  end
+
+  defp run(_c, [], _me, _world, acc), do: acc
+
+  defp run(c, [{:schedule, delay, id} | rest], me, world, acc) do
+    {c, more} = Caster.execute(c, id, me, delay, world)
+    run(c, rest ++ more, me, world, acc ++ more)
+  end
+
+  defp run(c, [_ | rest], me, world, acc), do: run(c, rest, me, world, acc)
+
+  # One combat log entry's type and fields, as the client lays them out (ServerCombatLog).
+  defp entry(data) do
+    r = BezgelorProtocol.PacketReader.new(data)
+    {:ok, type, r} = BezgelorProtocol.PacketReader.read_bits(r, 6)
+
+    {values, _r} =
+      Enum.map_reduce([32, 32, 32, 32, 32, 32, 1, 1, 1, 3, 8, 32, 32, 18, 4], r, fn bits, r ->
+        {:ok, v, r} = BezgelorProtocol.PacketReader.read_bits(r, bits)
+        {v, r}
+      end)
+
+    keys = [:amount, :raw, :shield, :absorption, :overkill, :glance, :vulnerable, :killed, :periodic,
+            :damage_type, :effect_type, :caster, :target, :spell, :result]
+
+    {type, Map.new(Enum.zip(keys, values))}
+  end
 
   defp hit(extra) do
     %{
@@ -52,5 +164,42 @@ defmodule BezgelorWorld.Spell.MultiHitTest do
 
     assert {:hit, tick} = DamageCalculator.calculate(attacker, victim, effect, random: random, periodic: true)
     refute Map.has_key?(tick, :multi_hit)
+  end
+
+  test "no chance, no Multi-Hit: one damage entry" do
+    {logs, damage} = kick(warrior(0.0), enemy(50_000))
+    assert [log] = logs
+    assert {3, _} = entry(log)
+    assert [_] = damage
+  end
+
+  test "a Multi-Hit sends the client's MultiHit entry with the extra hit's own numbers" do
+    {logs, [dealt]} = kick(warrior(1.0), enemy(50_000))
+    assert [main_log, multi_log] = logs
+    assert {3, main} = entry(main_log)
+    assert {6, multi} = entry(multi_log)
+    assert main.amount > 0 and multi.amount > 0
+    assert main.amount + multi.amount == dealt
+    assert multi.raw > 0 and multi.shield == 0 and multi.glance == 0 and multi.periodic == 0
+    # A plain Multi-Hit: combat result Hit, the same units, spell and damage type.
+    assert multi.result == 2
+    assert Map.take(multi, [:caster, :target, :spell, :damage_type, :effect_type]) ==
+             Map.take(main, [:caster, :target, :spell, :damage_type, :effect_type])
+  end
+
+  test "when the extra hit kills, only its entry says the target died" do
+    {_logs, [full]} = kick(warrior(0.0), enemy(50_000))
+    {[main_log, multi_log], _} = kick(warrior(1.0), enemy(full + 1))
+    assert {3, %{killed: 0}} = entry(main_log)
+    assert {6, %{killed: 1, overkill: overkill}} = entry(multi_log)
+    assert overkill > 0
+  end
+
+  # Atomize is lit by the client while the Fluff is on the player (cast prerequisite 22952, which
+  # the server does not enforce).
+  test "Atomize's prerequisite is refused without the Fluff and met with it" do
+    {:ok, %{prerequisiteTypeId0: 15, value0: @atomize_fluff}} = Store.get_prerequisite(@atomize_prerequisite)
+    refute Prerequisite.met?(@atomize_prerequisite, %{warrior(0.0) | class: 4})
+    assert Prerequisite.met?(@atomize_prerequisite, %{warrior(0.0) | class: 4, auras: [@atomize_fluff]})
   end
 end

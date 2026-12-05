@@ -4047,7 +4047,8 @@ defmodule BezgelorWorld.Spell.Caster do
         # first, then health (DamageCalculator.land/2).
         {d, dealt} = DamageCalculator.land(victim, d)
         absorbed = d.absorbed_amount
-        killed = d.killed_target
+        # When the Multi-Hit is the killing blow, its own entry says so, not the main hit's.
+        killed = d.killed_target and not (get_in(d, [:multi_hit, :killed_target]) || false)
 
         log =
           encode(%ServerCombatLog{
@@ -4083,7 +4084,8 @@ defmodule BezgelorWorld.Spell.Caster do
             else: consumed
 
         {Map.put(info, :damage, d),
-         [{:to_all, :server_combat_log, log} | consumed] ++
+         [{:to_all, :server_combat_log, log} | multi_log(d, cast_data)] ++
+           consumed ++
            [{:damage, victim.guid, dealt, source}] ++
            threat(victim, caster_unit, effect, dealt) ++
            lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount) ++
@@ -4091,6 +4093,31 @@ defmodule BezgelorWorld.Spell.Caster do
            cc_breaks(victim, dealt)}
     end
   end
+
+  # The Multi-Hit's own combat log entry (the client's CombatLogMultiHit, type 6): the extra
+  # hit's landed amounts, as a plain hit.
+  defp multi_log(%{multi_hit: %{adjusted_damage: amount} = multi} = d, cast_data) do
+    log =
+      encode(%ServerCombatLog{
+        entry:
+          {:multi_hit,
+           %{
+             mitigated_damage: amount,
+             raw_damage: multi.raw_damage,
+             absorption: multi.absorbed_amount,
+             overkill: multi.overkill_amount,
+             target_vulnerable: Map.get(d, :target_vulnerable, false),
+             killed: multi.killed_target,
+             damage_type: d.damage_type,
+             effect_type: @effect_damage,
+             cast_data: cast_data.(@combat_result_hit)
+           }}
+      })
+
+    [{:to_all, :server_combat_log, log}]
+  end
+
+  defp multi_log(_d, _cast_data), do: []
 
   # A critical hit (combat result 1): the attacker's procs on a critical hit (Spell.Procs trigger 145).
   defp crit_procs(%{combat_result: 1}, caster_unit, victim, source),
