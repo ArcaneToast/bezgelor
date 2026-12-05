@@ -5707,6 +5707,11 @@ defmodule BezgelorWorld.Zone.Instance do
     end)
   end
 
+  # A virtual item looted from a quest unit's pinata (Zone.Loot.virtual_dropped/4): the VirtualCollect
+  # step that collects it progresses.
+  defp quest_event(state, guid, {:virtual_item_looted, virtual_id}),
+    do: update_quests(state, guid, &PlayerQuests.objective(&1, 32, virtual_id, 1))
+
   defp quest_event(state, guid, {:account_item_taken, item_id}),
     do: update_quests(state, guid, &PlayerQuests.redeemed(&1, item_id))
 
@@ -5816,6 +5821,7 @@ defmodule BezgelorWorld.Zone.Instance do
       activated.(&PlayerPaths.activated(&1, &2, unit_key(state, unit_id, &2)))
     )
     |> activity_used(guid, :activate, unit_id)
+    |> virtual_item_drops(guid, unit_id)
     |> ScriptHooks.unit_used(guid, :activate, unit_id, &script_effect/2)
     # (After the scripts: a unit its script set casting, such as an armed mine going off, stays.)
     |> hide_spent_unit(guid, unit_id)
@@ -5825,6 +5831,20 @@ defmodule BezgelorWorld.Zone.Instance do
     |> portal_activated(guid, unit_id)
     |> exit_unit_activated(guid, unit_id)
     |> discovery_uncovered(guid, unit_id)
+  end
+
+  # The virtual items the used unit drops for the player to loot (PlayerQuests.virtual_drops/2,
+  # Zone.Loot.virtual_dropped/4): the Clothesline's Pantaloons of "So, Ye Wanna Be a Pirate".
+  defp virtual_item_drops(state, guid, unit_id) do
+    with %Entity{} = entity <- state.entities[guid],
+         %{} = info <- state.player_info[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         [_ | _] = virtual_ids <- PlayerQuests.virtual_drops(info, creature_id),
+         %{entity: %Entity{} = unit} <- Creatures.get(state.zone_creatures, unit_id, now()) do
+      Loot.virtual_dropped(state, guid, unit, virtual_ids)
+    else
+      _ -> state
+    end
   end
 
   # A discovery indicator uncovered (Zone.Discoveries, bez-wb66): a chest with the player's loot,

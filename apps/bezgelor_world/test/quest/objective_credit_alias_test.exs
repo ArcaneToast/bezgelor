@@ -267,21 +267,67 @@ defmodule BezgelorWorld.Quest.ObjectiveCreditAliasTest do
       assert (Map.get(row, :questAnimObjectiveIndex) || 0) == 0
     end
 
-    test "using the Clothesline counts; killing it does not" do
+    test "the Clothesline stands in for the step, but using it drops the Pantaloons rather than counting" do
       {o, _} = objective(10_587, 21_444)
-      assert matches?(o, :activate, 75_495)
+      assert ObjectiveRules.anim_stand_in?(o, 75_495)
+      assert ObjectiveRules.looted?(o)
+      refute matches?(o, :activate, 75_495)
       refute matches?(o, :kill, 75_495)
       # The Footlocker 75358 is tied to step 2, not this one.
-      refute matches?(o, :activate, 75_358)
+      refute ObjectiveRules.anim_stand_in?(o, 75_358)
     end
 
-    test "using the Clothesline completes the first step once per unit, as the zone calls it" do
+    test "using the Clothesline drops the Pantaloons for the player until they are looted" do
       info = info(10_587, [0, 0, 0, 0, 0, 0])
-      {info, _out} = PlayerQuests.activated(info, 75_495, 1_073_816_180, nil)
-      assert [1, 0, 0, 0, 0, 0] = progress(info, 10_587)
+      assert PlayerQuests.virtual_drops(info, 75_495) == [1227]
 
+      # The use itself counts for nothing.
       {info, _out} = PlayerQuests.activated(info, 75_495, 1_073_816_180, nil)
+      assert [0, 0, 0, 0, 0, 0] = progress(info, 10_587)
+
+      # Looting the Pantaloons (VirtualCollect, data 1227) completes the step, and the Clothesline
+      # drops nothing more.
+      {info, _out} = PlayerQuests.objective(info, 32, 1227, 1)
       assert [1, 0, 0, 0, 0, 0] = progress(info, 10_587)
+      assert PlayerQuests.virtual_drops(info, 75_495) == []
+    end
+
+    test "the pieces come in order: the Footlocker's Boots wait for the Pugilist's Gloves" do
+      # The client marks the Gloves, Boots and Jacket Sequential (flags 131) and offers each piece's
+      # unit only while its step is active.
+      {boots, 2} = objective(10_587, 21_458)
+      assert Info.sequential?(boots)
+
+      info = info(10_587, [1, 0, 0, 0, 0, 0])
+      assert PlayerQuests.virtual_drops(info, 75_358) == []
+
+      info = info(10_587, [1, 1, 0, 0, 0, 0])
+      assert PlayerQuests.virtual_drops(info, 75_358) == [1228]
+      {info, _out} = PlayerQuests.objective(info, 32, 1228, 1)
+      assert [1, 1, 1, 0, 0, 0] = progress(info, 10_587)
+    end
+
+    test "the Dominion's quest (10592) works the same way" do
+      # The Footlocker's Boots (step 2) wait for the Gloves (step 1), as in 10587.
+      for {objective_id, creature_id, virtual_id, progress} <- [
+            {21_460, 75_485, 1227, [0, 0, 0, 0, 0, 0]},
+            {21_462, 75_359, 1228, [1, 1, 0, 0, 0, 0]}
+          ] do
+        {o, _} = objective(10_592, objective_id)
+        assert ObjectiveRules.looted?(o)
+        assert o.data == virtual_id
+
+        assert PlayerQuests.virtual_drops(info(10_592, progress), creature_id) == [
+                 virtual_id
+               ]
+      end
+    end
+
+    test "the Recruiter's step still waits for the four pieces" do
+      {recruiter, 4} = objective(10_587, 21_445)
+      assert Info.sequential?(recruiter)
+      log = QuestLog.new([%{id: 10_587, state: @accepted, objectives: [1, 0, 1, 1, 0, 0]}])
+      refute QuestLog.objective_active?(log, 10_587, 4)
     end
   end
 
