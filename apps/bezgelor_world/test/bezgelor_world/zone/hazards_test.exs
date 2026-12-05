@@ -40,7 +40,11 @@ defmodule BezgelorWorld.Zone.HazardsTest do
           | entity: %{c.entity | creature_id: creature_id, level: 3, faction: spawn.faction1},
             ai: AI.new(position, wander_enabled: false)
         }
-        |> Map.put(:spawn_def, %{faction1: spawn.faction1, faction2: spawn.faction2, entity_type: 0})
+        |> Map.put(:spawn_def, %{
+          faction1: spawn.faction1,
+          faction2: spawn.faction2,
+          entity_type: 0
+        })
       end)
 
     guid
@@ -69,7 +73,16 @@ defmodule BezgelorWorld.Zone.HazardsTest do
       max_health: 100
     }
 
-    character = %{id: 92, name: "Walker", race: 1, sex: 0, class: 1, level: 3, faction_id: faction}
+    character = %{
+      id: 92,
+      name: "Walker",
+      race: 1,
+      sex: 0,
+      class: 1,
+      level: 3,
+      faction_id: faction
+    }
+
     :ok = Instance.enter(zone, player, character, conn)
     conn
   end
@@ -97,7 +110,10 @@ defmodule BezgelorWorld.Zone.HazardsTest do
         {38_674, "lightning strike", 167},
         {46_431, "Bee Swarm", 167}
       ] do
-    test "the #{name} (#{creature_id}) hurts a player who walks into it", %{zone: zone, world_id: w} do
+    test "the #{name} (#{creature_id}) hurts a player who walks into it", %{
+      zone: zone,
+      world_id: w
+    } do
       conn = enter(zone, unquote(faction))
       full = health(zone)
       guid = hazard(w, unquote(creature_id), {1000.5, 10.0, 1000.0})
@@ -108,7 +124,10 @@ defmodule BezgelorWorld.Zone.HazardsTest do
       IO.puts("#{unquote(name)}: #{full} -> #{health(zone)}")
     end
 
-    test "the #{name} (#{creature_id}) does nothing to a player out of reach", %{zone: zone, world_id: w} do
+    test "the #{name} (#{creature_id}) does nothing to a player out of reach", %{
+      zone: zone,
+      world_id: w
+    } do
       conn = enter(zone, unquote(faction))
       full = health(zone)
       reach = Hazards.all()[unquote(creature_id)].reach

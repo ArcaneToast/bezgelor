@@ -91,5 +91,10 @@ defmodule BezgelorWorld.Zone.Hazards do
   end
 
   defp request(hazard, guid, player),
-    do: %{spell4_id: hazard.spell, target_id: guid, target_position: player.position, user_initiated: false}
+    do: %{
+      spell4_id: hazard.spell,
+      target_id: guid,
+      target_position: player.position,
+      user_initiated: false
+    }
 end
