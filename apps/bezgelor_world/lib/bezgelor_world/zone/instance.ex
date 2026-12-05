@@ -5436,9 +5436,12 @@ defmodule BezgelorWorld.Zone.Instance do
         max(round((entity.max_health || 1) * fraction), 1)
       end)
 
+  # The death record (`ghost`) says the player is dead, not its health: a corpse something
+  # healed (a level up while dead did, E6) is still woken rather than left dead while the
+  # wake is logged.
   defp revive(state, guid, method, health_fun) do
     with %{ghost: %{guid: ghost_guid}, connection: connection} <- state.player_info[guid],
-         %Entity{health: 0} = entity <- state.entities[guid] do
+         %Entity{} = entity <- state.entities[guid] do
       health = health_fun.(entity)
       state = put_in(state.entities[guid], %{entity | health: health})
       Logger.info("Player #{guid} woke up in zone #{state.zone_id} (#{method})")
@@ -6059,7 +6062,12 @@ defmodule BezgelorWorld.Zone.Instance do
       max_health = player_max_health(effective, entity)
 
       health = div((entity.health || 0) * max_health, max(entity.max_health || max_health, 1))
-      entity = %{entity | max_health: max_health, health: min(max(health, 1), max_health)}
+
+      # A corpse stays at 0: a level gained while dead (kill XP, a GM grant) must not stand
+      # it up at 1, or no wake finds it dead (`revive/4`) and the player stays dead (E6).
+      dead? = Map.get(info, :ghost) != nil or entity.health == 0
+      health = if dead?, do: 0, else: min(max(health, 1), max_health)
+      entity = %{entity | max_health: max_health, health: health}
 
       state = %{
         state
