@@ -4023,8 +4023,16 @@ defmodule BezgelorWorld.Spell.Caster do
   # hit lands nothing and shows no number, and the zone tells the player why.
   defp damage_target(victim, caster_unit, effect, spell4, info, opts) do
     case BezgelorWorld.Zone.Harvest.refusal(victim, caster_unit) do
-      nil -> land_damage(victim, caster_unit, effect, spell4, info, opts)
+      nil -> land_damage(victim, caster_unit, effect, spell4, info, tool_share(opts, victim, caster_unit, spell4))
       reason -> {Map.put(info, :dropped, true), [{:node_refused, caster_unit.guid, victim.guid, reason}]}
+    end
+  end
+
+  # A gathering tool's damage on its node, by the configured multiplier (Harvest.Tools).
+  defp tool_share(opts, victim, caster_unit, spell4) do
+    case BezgelorWorld.Harvest.Tools.damage_multiplier(victim, caster_unit, spell4.id) do
+      multiplier when multiplier == 1.0 -> opts
+      multiplier -> Keyword.update(opts, :share, multiplier, &(&1 * multiplier))
     end
   end
 
