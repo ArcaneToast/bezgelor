@@ -9,7 +9,7 @@ defmodule BezgelorWorld.Tradeskills.NodeBreakingTest do
   import BezgelorWorld.MailFixtures, only: [player: 2]
 
   alias BezgelorCore.{Entity, EntityId}
-  alias BezgelorWorld.{CreatureManager, Tradeskills}
+  alias BezgelorWorld.Tradeskills
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
   @moduletag :database
@@ -33,31 +33,14 @@ defmodule BezgelorWorld.Tradeskills.NodeBreakingTest do
     {:ok, zone: {world_id, 1}, world_id: world_id, pid: pid}
   end
 
+  # Spawned as a zone spawns its nodes (the faction is the creature's own), then given the same
+  # health for every test.
   defp node_unit(ctx, creature_id) do
-    {:ok, guid} = CreatureManager.spawn_creature(1, @position, ctx.world_id)
     {x, y, z} = @position
-
-    spawn_def = %{
-      entity_type: 5,
-      creature_id: creature_id,
-      position: [x, y, z],
-      display_info: 27_356
-    }
-
-    :ok =
-      Instance.update_creature(ctx.zone, guid, fn c ->
-        entity = %{
-          c.entity
-          | creature_id: creature_id,
-            name: "Node",
-            health: 1000,
-            max_health: 1000,
-            level: 10
-        }
-
-        %{c | entity: entity} |> Map.put(:spawn_def, spawn_def)
-      end)
-
+    spawn_def = %{entity_type: 5, creature_id: creature_id, position: [x, y, z], display_info: 27_356}
+    send(ctx.pid, {:harvest_respawn, spawn_def})
+    [%{entity: %{guid: guid}}] = Instance.creatures_in_range(ctx.zone, @position, 5.0)
+    :ok = Instance.update_creature(ctx.zone, guid, fn c -> %{c | entity: %{c.entity | health: 1000, max_health: 1000}} end)
     {guid, spawn_def}
   end
 
