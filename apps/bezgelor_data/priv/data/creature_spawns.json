@@ -924620,17 +924620,7 @@
             0.8726649
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924645,17 +924635,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924670,17 +924650,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924695,17 +924665,7 @@
             -0.3490651
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5964.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924720,17 +924680,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 4260.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924745,17 +924695,7 @@
             -0.1745327
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924770,17 +924710,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 7668.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924795,17 +924725,7 @@
             0.523598
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 4260.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924820,17 +924740,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5964.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924845,17 +924755,7 @@
             -5.26919e-08
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5964.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924870,17 +924770,7 @@
             -0.01491979
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924895,17 +924785,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 8520.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924920,17 +924800,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924945,17 +924815,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5964.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924970,17 +924830,7 @@
             1.221731
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -924995,17 +924845,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5112.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -925020,17 +924860,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 7668.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30872,
@@ -925045,17 +924875,7 @@
             0.0
           ],
           "display_info": 29587,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 5964.0
-            },
-            {
-              "stat_id": 10,
-              "value": 20.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30874,
@@ -2045026,17 +2044846,7 @@
             -0.0005161126
           ],
           "display_info": 27585,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 416.0
-            },
-            {
-              "stat_id": 10,
-              "value": 7.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30798,
@@ -2045051,17 +2044861,7 @@
             0.09633633
           ],
           "display_info": 27585,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 416.0
-            },
-            {
-              "stat_id": 10,
-              "value": 7.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30799,
@@ -2045076,17 +2044876,7 @@
             0.3052988
           ],
           "display_info": 27585,
-          "entity_type": 5,
-          "stat_overrides": [
-            {
-              "stat_id": 0,
-              "value": 416.0
-            },
-            {
-              "stat_id": 10,
-              "value": 7.0
-            }
-          ]
+          "entity_type": 5
         },
         {
           "creature_id": 30871,

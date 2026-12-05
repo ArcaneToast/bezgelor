@@ -8,6 +8,13 @@ defmodule BezgelorWorld.Tradeskills.NodeHealthTest do
   alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
+  defmodule Data do
+    def faction(creature_id) do
+      {:ok, creature} = BezgelorData.Store.get_creature_full(creature_id)
+      Map.get(creature, :factionId)
+    end
+  end
+
   @position {3606.116, -844.536, -2145.469}
   @iron_node 18_563
 
@@ -46,7 +53,10 @@ defmodule BezgelorWorld.Tradeskills.NodeHealthTest do
     path = Application.app_dir(:bezgelor_data, "priv/data/creature_spawns.json")
     %{"zone_spawns" => zones} = path |> File.read!() |> Jason.decode!()
 
-    nodes = for zone <- zones, s <- zone["object_spawns"], s["entity_type"] == 5, do: s
+    units = for zone <- zones, s <- zone["object_spawns"], s["entity_type"] == 5, do: s
+    # Mining, farming, tree and relic nodes; quest objects of the same type are left as they were.
+    {nodes, objects} = Enum.split_with(units, &(Data.faction(&1["creature_id"]) in [876, 994, 995, 996]))
+    assert Enum.all?(objects, &(&1["stat_overrides"] == nil))
     assert length(nodes) > 4_900
 
     for node <- nodes do

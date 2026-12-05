@@ -83,7 +83,8 @@ INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, 
 
 
 # A gathering node (HarvestUnit, entity type 5) with its captured health (stat 0) and level (stat
-# 10), another stat that is not taken, and a collectable unit whose stats are not taken.
+# 10), another stat that is not taken, a collectable unit and a quest object of the HarvestUnit
+# type (a Fallen Tree, faction 988) whose stats are not taken.
 NODES = """\
 -- --------------------------------------
 -- Nodes
@@ -91,13 +92,16 @@ SET @WORLD = 98;
 SET @GUID = (SELECT IFNULL(MAX(`id`), 0) FROM `entity`);
 INSERT INTO `entity` (`Id`, `Type`, `Creature`, `World`, `Area`, `X`, `Y`, `Z`, `RX`, `RY`, `RZ`, `DisplayInfo`, `OutfitInfo`, `Faction1`, `Faction2`) VALUES
     (@GUID+1, 5, 18563, @WORLD, 5, 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 27356, 0, 876, 876),
-    (@GUID+2, 8, 302, @WORLD, 5, 2.0, 2.0, 2.0, 0.0, 0.0, 0.0, 223, 0, 7, 7);
+    (@GUID+2, 8, 302, @WORLD, 5, 2.0, 2.0, 2.0, 0.0, 0.0, 0.0, 223, 0, 7, 7),
+    (@GUID+3, 5, 30796, @WORLD, 5, 3.0, 3.0, 3.0, 0.0, 0.0, 0.0, 224, 0, 988, 988);
 INSERT INTO `entity_stats` (`Id`, `Stat`, `Value`) VALUES
     (@GUID+1, 0, 1540),
     (@GUID+1, 10, 10),
     (@GUID+1, 15, 0),
     (@GUID+2, 0, 55),
-    (@GUID+2, 10, 3);
+    (@GUID+2, 10, 3),
+    (@GUID+3, 0, 416),
+    (@GUID+3, 10, 7);
 """
 
 
@@ -182,10 +186,11 @@ class SyntheticPipeline(unittest.TestCase):
 
     def test_a_gathering_node_keeps_its_captured_health_and_level(self):
         zone = next(z for z in self.build()["zone_spawns"] if z["world_id"] == 98)
-        node, other = zone["object_spawns"]
+        node, other, tree = zone["object_spawns"]
         self.assertEqual(node["stat_overrides"],
                          [{"stat_id": 0, "value": 1540.0}, {"stat_id": 10, "value": 10.0}])
         self.assertNotIn("stat_overrides", other)
+        self.assertNotIn("stat_overrides", tree)
 
     def test_overlay_adds_placeholder_worlds(self):
         data = self.build()

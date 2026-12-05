@@ -26,7 +26,8 @@ byte-for-byte from the committed SQL under tools/spawn_importer/nexusforever_sql
      SimpleCollidable (32) entity, which the creature merge already writes,
      came out a second time as an object (19,161 rows in 7397e7f, such as the
      seven Firestorm Flingatrons 30840 of Point Firestorm);
-  6. the node stats: each gathering node (HarvestUnit, entity type 5) gets
+  6. the node stats: each gathering node (HarvestUnit, entity type 5, of a
+     harvesting faction) gets
      `stat_overrides` with its captured Health (stat 0) and Level (stat 10).
      The legacy object import read neither. A few captures hold less health
      than their neighbours of the same kind (a node being mined at the time);
@@ -85,8 +86,10 @@ ZONE_WORLD_IDS = {
     "Wilderrun": 1519,
 }
 
-# The entity_stats a gathering node keeps: Health (0) and Level (10).
+# The entity_stats a gathering node keeps: Health (0) and Level (10). A node is a HarvestUnit of
+# a harvesting faction (mining, farming, tree, relic); quest objects of the same type keep theirs.
 NODE_STATS = (0, 10)
+NODE_FACTIONS = (876, 994, 995, 996)
 
 # The SQL under this directory was captured after the object import; its entities
 # are the converter's creature spawns now, so the legacy importer skips it.
@@ -248,7 +251,7 @@ def _node_stats(sql_dir):
             if stat.stat_id in NODE_STATS:
                 by_entity.setdefault(stat.entity_id, []).append({"stat_id": stat.stat_id, "value": stat.value})
         for entity in entities:
-            if entity.entity_type != EntityType.HARVEST_UNIT:
+            if entity.entity_type != EntityType.HARVEST_UNIT or entity.faction1 not in NODE_FACTIONS:
                 continue
             key = add_active_props.spawn_key(
                 entity.world_id, entity.creature_id, entity.entity_type, entity.position)
