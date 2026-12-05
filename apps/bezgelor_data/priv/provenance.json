@@ -30,6 +30,12 @@
   "instances"
  ],
  "records": {
+  "designed_event_calendar.json": {
+   "area": "Open world and spawns: Live events",
+   "sections": [
+    "rules"
+   ]
+  },
   "designed_live_events.json": {
    "area": "Open world and spawns: Live events",
    "sections": [
