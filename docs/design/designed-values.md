@@ -4214,6 +4214,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (hand-written entry), `ObjectiveTeleports`. Status: derived (the destination), designed (that the step moves the
   player). The gate before the ship (the object "Q5866 - Gate - Levian Bay - ACT III", 26859; reports 304 and 532)
   is not changed by this entry.
+- **Objective teleports: the Transits to Palaver Point, "Walk Like a Pirate Day" (10588, 10593)** (2026-12-05, a
+  tester's report: the transit was refused with unknown_destination). "Use the Transit to Palaver Point" (21450
+  Exile, 21465 Dominion) is an EnterZone (6016, Palaver Point, world 3519 `Map\MordechaiReturns`). The transits
+  (Creature2 75392 in Deadstar Ravine, 75404 in Owanee Basin) are instance portals whose InstancePortal row (262,
+  type 1) names no world, and whose activate spell (87494, a yes/no) is Activate only, so nothing moved the player.
+  Both are exit units for anyone now, landing on WorldLocation2 53094 (Palaver Point, zone 6016, yaw 149.6), 28 m
+  from the marker of the next step (53096); the transits' own activate prerequisite (43950) decides who can use
+  them. Provenance guess: no client row links the transit to 53094; it is the location the tester reported, and it
+  has a facing, as an arrival does (53138 and 53139 are the zone's other faced locations). Tested in the client:
+  the Exile transit lands in Palaver Point. Where: `objective_teleports.json` (hand-written entries),
+  `ObjectiveTeleports.exit_unit/2`, `Instances.portal_or_exit_unit/1`. Status: designed. The way back (Creature2
+  75407 "Transit to Algoroc", 75406 "Transit to Deradune") and the units of Palaver Point (world 3519 has no spawns)
+  are not part of this entry.
 - **Objective teleports: the way back from Celestion to Everstar Grove** (2026-12-01, a player report after 1.1.0,
   world 51 zone 2447). The portal beside the Celestion arrival (Creature2 37049, the same model as the Portal to
   Celestion 32269) casts Spell4 44214, a yes/no whose effects are Activate and a RavelSignal for retail's script, so
