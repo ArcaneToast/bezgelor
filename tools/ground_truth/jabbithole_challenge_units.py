@@ -23,7 +23,10 @@ A sighting is written as a unit of a challenge when:
     (designed_spawns.json `worlds`);
   * the unit is one of its reward pane's units and is an object to use: it has an activation spell
     (spell4IdActivate00) and no combat difficulty (creature2DifficultyId 0). Creatures that walk are left out:
-    where they were seen is not where they stand;
+    where they were seen is not where they stand. For a Combat (0) challenge none of whose target's
+    creatures (Challenge.target, a TargetGroup of creatures) the world spawns, a unit of that target
+    instead, fought where it was seen: the Grublings of Grubling Gluttony (111), the Primal Essences of
+    Up in the Air (1010). Not a challenge the client marks "[Deprecate]", nor one in `NOT_STANDING`;
   * a Jabbithole creature of its name (English LocalizedText) was seen in that world, within `RADIUS`
     units of the indicator. A name several pane units share (Radiant Contraband's and Don't Drink and Fly's
     beer cans) gives each sighting to the challenge whose indicator is nearest, and to the first such
@@ -49,6 +52,11 @@ DATA = ROOT / "apps/bezgelor_data/priv/data"
 OUT = DATA / "jabbithole_challenge_units.json"
 TABLES = ("creatures", "coordinates")
 RADIUS = 300.0
+COMBAT = 0
+# Combat challenges whose creatures were seen but do not stand in the world: Incorruptible (657) has its
+# players "fight off the Bio-Phage Illusions while affected by the Bio-Phage"; the illusions come with
+# that effect, which Jabbithole's users had when they saw them.
+NOT_STANDING = {657}
 SAME = 2.0
 
 
@@ -89,6 +97,8 @@ def client(data_dir):
     groups = {r["ID"]: r for r in rows(os.path.join(data_dir, "TargetGroup.json"))}
     locations = {r["ID"]: r for r in rows(os.path.join(data_dir, "world_locations.json"))}
     challenges = rows(os.path.join(data_dir, "challenges.json"))
+    for c in challenges:
+        c["name"] = texts.get(str(c.get("localizedTextIdName") or 0), "") or ""
     return creatures, names, groups, locations, challenges
 
 
@@ -104,24 +114,29 @@ def build(dump, data_dir):
                 if kind == "creature_spawns" or s.get("entity_type") in (8, 12, 19, 14, 5):
                     spawned[zone["world_id"]].add(s["creature_id"])
     for s in designed["spawns"]:
-        if "reward pane" not in s["basis"]:  # not one generate.py placed from this file
+        if "unit challenge" not in s["basis"]:  # not one generate.py placed from this file
             spawned[s["world_id"]].add(s["creature_id"])
 
     # (world, name) -> [(challenge, indicator, unit)]: the pane units of each name
     wanted = collections.defaultdict(list)
     for c in sorted(challenges, key=lambda c: c["ID"]):
-        pane = groups.get(c.get("targetGroupIdRewardPane") or 0)
+        combat = c.get("challengeTypeEnum") == COMBAT
+        pane = groups.get((c.get("target") if combat else c.get("targetGroupIdRewardPane")) or 0)
         loc = locations.get(c.get("worldLocation2IdIndicator") or 0)
-        if not pane or not loc or loc["worldId"] not in worlds:
+        if not pane or pane.get("type") != 1 or not loc or loc["worldId"] not in worlds:
             continue
         world = loc["worldId"]
         indicator = (loc["position0"], loc["position1"], loc["position2"])
+        members = [pane.get(f"data{i}") for i in range(8) if pane.get(f"data{i}")]
+        if combat and (c["ID"] in NOT_STANDING or any(u in spawned[world] for u in members)
+                       or c["name"].startswith("[Deprecate")):
+            continue
         for i in range(8):
             unit = pane.get(f"data{i}") or 0
             row = creatures.get(unit)
             if not row or not names.get(unit):
                 continue
-            if not row.get("spell4IdActivate00") or row.get("creature2DifficultyId", 0) != 0:
+            if not combat and (not row.get("spell4IdActivate00") or row.get("creature2DifficultyId", 0) != 0):
                 continue
             if all(u != unit or ch != c["ID"] for ch, _, u in wanted[(world, names[unit])]):
                 wanted[(world, names[unit])].append((c["ID"], indicator, unit))
@@ -160,10 +175,12 @@ def main():
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     found = build(read_dump(a.dump), a.data_dir)
+    combat_ids = {c["ID"] for c in client(a.data_dir)[4] if c.get("challengeTypeEnum") == COMBAT}
 
     entries = []
     for (world, unit, ch), (points, sources) in sorted(found.items()):
         entries.append({"challenge_id": ch, "creature_id": unit, "world_id": world,
+                        "role": "kill" if ch in combat_ids else "activate",
                         "positions": sorted([round(v, 1) for v in p] for p in points),
                         "jabbithole_creatures": sorted(sources)})
     doc = {

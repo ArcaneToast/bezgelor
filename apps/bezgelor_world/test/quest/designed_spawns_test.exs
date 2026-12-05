@@ -480,6 +480,22 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     end
   end
 
+  test "a Combat challenge none of whose creatures the world has gets them where they were seen (Grubling Gluttony 111)" do
+    assert %{type: 0, target: target} = BezgelorWorld.Challenge.info(111)
+    assert {:ok, %{type: 1, data0: 57_171}} = Store.get(:target_groups, target)
+
+    grublings = Enum.filter(designed_entries(), &(&1["creature_id"] == 57_171))
+    assert length(grublings) > 40
+
+    for g <- grublings do
+      assert %{"world_id" => 51, "role" => "kill", "provenance" => "reference", "quest_id" => 0} = g
+      assert g["respawn_time_ms"] > 0
+    end
+
+    # Incorruptible (657): its illusions come with the Bio-Phage effect, so none stands.
+    refute Enum.any?(designed_entries(), &(&1["creature_id"] == 39_516))
+  end
+
   test "an activation objective is topped up to its count on its own marker (6170: 4 units of 16655)" do
     # One captured unit of Pure Loftite Vein (16655) plus the three designed on objective 6170's
     # single marker (WorldLocation2 20373); together the four distinct units the count needs.
