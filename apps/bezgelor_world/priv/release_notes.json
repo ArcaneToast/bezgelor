@@ -148,7 +148,6 @@
       }
     ],
     "fixed": [
-      "1.1.3 addresses 70 open player bug reports from 39 players.",
       {
         "text": "The Stuck window's Resurrect button now works: after a 10 second cast you die, and the death window offers only Wake at Holo-Crypt, which takes you away. It cannot be used in combat, and it is greyed for 20 minutes after use.",
         "credit": "Community contribution"
