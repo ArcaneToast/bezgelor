@@ -7,6 +7,7 @@ defmodule BezgelorWorld.Spell.HoldoutDefendUnitsTest do
   use ExUnit.Case, async: true
 
   alias BezgelorWorld.Faction
+  alias BezgelorWorld.Quest.Foes
 
   # Northern Wilds holdout 33's Injured Survivor and Crimson Isle 1766's Dominion
   # Scientist: "Generic Soldier Faction - Friendly" 1086, neutral to both player factions.
@@ -29,6 +30,12 @@ defmodule BezgelorWorld.Spell.HoldoutDefendUnitsTest do
     pet = %{type: :creature, faction: 167, owner_guid: 0x2000_0001, reputation: %{}}
     refute Faction.units_hostile?(pet, @survivor)
     refute Faction.units_hostile?(@survivor, pet)
+  end
+
+  # Quest 3928's kill-or-use objective names holdout 33's survivors, so once a player can't
+  # hurt them they would count as quest foes and be turned hostile.
+  test "a unit to be defended is never turned into a quest foe" do
+    refute Foes.turn?(player(167), @survivor)
   end
 
   test "the aggressive creature among them can still be fought" do

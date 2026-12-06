@@ -165,7 +165,8 @@ defmodule BezgelorWorld.Faction do
   # holdout was lost (reports 83, 716, 1195, 1270). The wave's attackers still fight them.
   # Whatever `kill_target?/1` says: Northern Wilds' Injured Survivors are named by a
   # kill-or-use quest objective. No defend unit has a captured world spawn. Designed.
-  defp protected_defender?(creature) do
+  @doc false
+  def protected_defender?(creature) do
     creature_id = Map.get(creature, :creature_id)
 
     is_integer(creature_id) and MapSet.member?(holdout_defenders(), creature_id) and
