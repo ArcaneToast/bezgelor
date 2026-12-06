@@ -11318,3 +11318,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   city teleporters. The size is MatchingGameMap 97's team; the rest is designed. Status: designed.
 - **The switch** (2026-12-05): off until an operator or a GM turns it on ([live events](live-events.md)). A GM
   override lasts until the server restarts. Status: designed.
+- **"See all there is to see at the SuperMall"** (2026-12-05; objectives 18799 and 18801 of "To the Lofty Outlet"
+  9829 and 9830). The client gives the step no unit, place or event: retail's server counted it. Ours counts at Papa
+  Phineas' hologram (WorldLocation2 49321, 15 m), after the Grand Entrance step. Where: `designed_quest_areas.json`.
+  Status: designed. It may move to the mall's events once they are built.
