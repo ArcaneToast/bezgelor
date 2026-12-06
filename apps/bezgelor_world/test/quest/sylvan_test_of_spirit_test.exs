@@ -64,6 +64,57 @@ defmodule BezgelorWorld.Quest.SylvanTestOfSpiritTest do
     refute Abilities.allowed?(dug, @dig)
   end
 
+  # The dig steps are hidden objectives (QuestObjective flag 0x08, no full text): the client's
+  # QuestTracker draws an objective's ability button only on the rows
+  # `Quest:GetVisibleObjectiveData()` returns, so a shortcut on 12826 (reason 2) is never drawn.
+  # It goes on the quest (reason 1, `DrawQuestSpell`: "Use quest ability" under the quest), once.
+  test "Dig goes on the quest in the tracker, since the dig steps are hidden" do
+    sensed =
+      QuestLog.new([
+        %{id: @quest, state: 1, flags: 2, objectives: [1, 1, 1, 0, 0, 0], reset: nil}
+      ])
+
+    assert [%{spell4_id: @dig, reason: 1, source_id: @quest, add: true}] =
+             shortcuts(Abilities.packets(MapSet.new(), Abilities.wanted(sensed)))
+
+    # One dig done: nothing changes on the tracker.
+    one_dug =
+      QuestLog.new([
+        %{id: @quest, state: 1, flags: 2, objectives: [1, 1, 1, 1, 0, 0], reset: nil}
+      ])
+
+    assert Abilities.packets(Abilities.wanted(sensed), Abilities.wanted(one_dug)) == []
+
+    # The last dig removes it.
+    dug =
+      QuestLog.new([
+        %{id: @quest, state: 2, flags: 2, objectives: [1, 1, 1, 1, 1, 1], reset: nil}
+      ])
+
+    assert [%{spell4_id: @dig, reason: 1, source_id: @quest, add: false}] =
+             shortcuts(Abilities.packets(Abilities.wanted(one_dug), Abilities.wanted(dug)))
+
+    # Sense's step is visible: its button stays on the objective.
+    talked =
+      QuestLog.new([
+        %{id: @quest, state: 1, flags: 2, objectives: [1, 0, 0, 0, 0, 0], reset: nil}
+      ])
+
+    assert %{spell4_id: @sense, reason: 2, source_id: 12_879, add: true} in shortcuts(
+             Abilities.packets(MapSet.new(), Abilities.wanted(talked))
+           )
+  end
+
+  defp shortcuts(packets) do
+    for {:player, :server_quest_spell_shortcut, data} <- packets do
+      {:ok, spell, r} = PacketReader.read_bits(PacketReader.new(data), 18)
+      {:ok, reason, r} = PacketReader.read_bits(r, 3)
+      {:ok, source, r} = PacketReader.read_uint32(r)
+      {:ok, add, _} = PacketReader.read_bits(r, 1)
+      %{spell4_id: spell, reason: reason, source_id: source, add: add == 1}
+    end
+  end
+
   describe "an Exile holding the quest with the three digs left" do
     setup do
       id = 74_000 + System.unique_integer([:positive])

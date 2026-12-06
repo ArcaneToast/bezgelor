@@ -3255,6 +3255,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   a cast that goes off does that spot's step. Not modelled: the disguise, its
   bar and Jump Hover, and whatever retail's script showed when digging. The
   Sense step (12879, SpellSuccess on 36715) was already on the tracker.
+  The three digs are hidden objectives (flag 0x08, no full text), and the
+  client's QuestTracker draws an objective's ability only on the rows
+  `Quest:GetVisibleObjectiveData()` returns, so Dig on the objectives was never
+  drawn (owner's check of 1.1.4 r1, A28). A quest ability of a hidden objective
+  now goes on the quest instead (ServerQuestSpellShortcut reason 1, source the
+  quest; the tracker's `DrawQuestSpell`, "Use quest ability" under the quest),
+  once for all its hidden objectives, and leaves with the last of them.
   Status: designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
