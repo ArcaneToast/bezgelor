@@ -61703,6 +61703,18 @@
    "reason": "objective 10076 has no map marker in a world the server spawns"
   },
   {
+   "creature_id": 68653,
+   "role": "entrance",
+   "quest_id": 0,
+   "reason": "no quest direction in world 22 leads to this instance entrance"
+  },
+  {
+   "creature_id": 68654,
+   "role": "entrance",
+   "quest_id": 0,
+   "reason": "no quest direction in world 51 leads to this instance entrance"
+  },
+  {
    "creature_id": 70218,
    "role": "giver",
    "quest_id": 9957,

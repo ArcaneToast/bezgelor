@@ -5,6 +5,68 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-06: 1.1.4: Gathering and crafting, Engineer bot commands, consoles, ships and lifts that move you, creatures that fight back, and quest fixes
+
+### ✨ New Features
+
+- Gathering: ore, wood, relic and plant nodes can be gathered. Break one with any attack for its materials and skill experience. Nodes used to pay coin and junk instead. (Reported by players)
+- Engineers: your bots have their command bar (attack, stop, Go To), Dismiss in each bot's right-click menu, and a working stance menu. (Community contribution)
+- Abilities that give you a vehicle or pet bar now show it, and its buttons work. (Community contribution)
+- Item imbuements that ask for a kill now work: wear the item, follow the new imbuement quest, and the item keeps its bonus. The item tooltip does not yet show it as done. (Reported by players)
+- Northern Wilds: Scientists can now scan the Eldan Statue, as often as they like, and it gives off its Eldan Power. (Community contribution)
+- Winterfest: the foundation for Protostar's SuperMall-in-the-Sky is in place and still being worked on. It is switched off for now.
+
+### ⬆️ Improvements
+
+- Gathering tools break their nodes as quickly as their tier should: better tools take fewer pulses.
+- Tradeskills now open at level 10 and Farming arrives then; Runecrafting arrives at level 15. Characters keep the tradeskills they already have.
+- Pressing another ability now ends the channel you are running, so Electrocute and similar no longer keep going beside it. (Reported by players)
+- Lasers, snap traps, falling rock, lightning, bee swarms and Elderoot tendrils now hurt you when you walk into them. (Reported by players)
+- Scientists: more scan missions accept the creatures they counted on the live servers, such as the Coldburrow Xenobreeder for Skeech Physiology. (Community contribution)
+- 178 more vendors now sell their retail stock instead of a list guessed from their type. (Community contribution)
+- Your latency to the server is now measured, instead of always reading 0.
+- The privacy policy is rewritten in plain language: what is recorded and why, how long it is kept, who sees it, and what you can ask for.
+- The sign-up page writes less to the server log.
+
+### 🔧 Fixes
+
+- Items you have bound now still count as soulbound after you log back in, so equipping them no longer asks you to bind them again. (Community contribution)
+- Weaponsmith, Armorer, Outfitter and Tailor: crafting no longer stops at 100 % with nothing made. The properties you pick in the circuit are the ones the item gets. (Reported by players)
+- Runes can be crafted at the Runecrafting Station again: the bar no longer stops at 100 % with nothing made. (Reported by players)
+- Cooking, Technologist and Architect: additives work again. Clicking one buys it for the price shown and moves the marker, and you can use more than one. You pay when the craft completes. (Reported by players)
+- The U-Craft vendbots now sell wiring, framework, composite, thread and catalysts, so gear crafting and Technologist recipes can be made more than once.
+- Missions that ask you to collect ore, wood or relic parts now count what is in your supply satchel, and take it from there when you hand them in.
+- Work orders that could never progress are no longer given out; ones you already hold can be abandoned. We are still looking for the items they asked for.
+- Ore, wood, relic and plant nodes now have their health and level.
+- Gathering tools now damage only the kind of node they are made for, and plants take only a scratch from them.
+- Many hostile creatures that stood idle or followed you without attacking now fight back. "Dead" scouts, eggs and target dummies stay still. (Reported by players)
+- The ship consoles between the starting zones, Levian Bay's ship to Ellevar after A Daring Escape, and the Escape Tunnel out of First Strike Mine now take you where they say. (Reported by players)
+- The Ship Controls in Tremor Ridge and the Transportation Console in Bloodfire Village take you back to the Northern Wilds and to Crimson Isle. (Reported by players)
+- The ships from Illium and Thayd to Northern Wastes, Crimson Badlands and Arcterra now take you there, and each has a ship back to where you boarded. So does Thayd's ship to Whitevale.
+- The portal beside the Celestion arrival takes you back to Everstar Grove again. (Reported by players)
+- Levian Bay: the pad in The Elder Vault takes you back up to Star-Comm Station instead of out to Surfskitter Cave. (Community contribution)
+- The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back. (Reported by players)
+- Celestion: the controller at the Nanite Repository now opens its door. (Reported by players)
+- Lifts and moving platforms now work, among them the lifts of Exo-Site N22 and Walker's Bluff, ferries, geysers and Grimvault's elevators. (Reported by players)
+- Spatial Anomaly (Northern Wilds): following the anomaly now gives you a jump boost and a slow fall where its path climbs. (Reported by players)
+- Spatial Anomaly (Crimson Isle): the quest step now completes on the ground below its map marker. (Reported by players)
+- Automated Demolition: the Demolition Bot now comes to the nearest Loftite Formation in First Strike Mine and destroys it, so the quest can be finished. (Reported by players)
+- Tremor Ridge Kidnappings: the cage step's progress bar now goes up with each cage and reaches 100 %, instead of stopping at 33 %. (Reported by players)
+- Learning to Shop: if your character already has the Smart Shopper title, in your bags or learned, the quest's step is done when you take the quest. (Reported by players)
+- Communicator: the red X on a call in Recent Calls now ignores it. The call stops coming back, and you can unignore it from the quest log. (Reported by players)
+- Chairs and benches can be sat on again: click one or press F next to it. (Reported by players)
+- Celestion: Sylvan Test of Spirit can be finished. Dig now appears on the quest tracker for the three dig steps; use it within 5 metres of each dig spot.
+- Daily Rewards: claimed rewards now go straight into the bags of the character who clicked Claim. Milestone rewards, and anything that does not fit your bags, still wait in the Account Inventory.
+- Soldier holdouts in Galeras and Whitevale that started with no enemies now send waves you can fight.
+- Survivors you protect in Soldier holdouts can no longer be hit by your own attacks or turn on you.
+- Seventeen Soldier missions and two holdouts in Whitevale, Wilderrun and Grimvault now have their beacon and can be started. (Community contribution)
+- Sixteen missing quest characters and objects now appear, among them Overseer Tongo and Director Kalea. (Community contribution)
+- Eight challenges now have their objects and creatures, such as the beer cans of Don't Drink and Fly and the Grublings of Grubling Gluttony. (Community contribution)
+- Thirteen challenges, such as Frantic Field Medicine, now count what you use instead of ending at their marker. (Community contribution)
+- Closing your account now works as described: a closed account can no longer sign in on the website or in the game.
+- Website: forms used while a page is still loading now behave correctly.
+- Thank you to voxan-dev for reporting a security issue responsibly.
+
 ## 2026-12-05: 1.1.3: Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes
 
 ### ✨ New Features
@@ -50,7 +112,6 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### 🔧 Fixes
 
-- Items you have bound now still count as soulbound after you log back in, so equipping them no longer asks you to bind them again. (Community contribution)
 - The Stuck window's Resurrect button now works: after a 10 second cast you die, and the death window offers only Wake at Holo-Crypt, which takes you away. It cannot be used in combat, and it is greyed for 20 minutes after use. (Community contribution)
 - Gaining a level while dead no longer leaves you unable to be revived.
 - Telekinetic Storm, Pyrokinetic Flame, Unsteady Miasma and other field abilities now deal their damage every second for their full duration instead of hitting once. (Reported by players)

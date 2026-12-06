@@ -46,6 +46,7 @@ name otherwise, linked to their GitHub account when they have one.
 * [byrongamatos](https://github.com/byrongamatos)
   * Boarding a vehicle from beside it, and the dawngrazer stampede's knockdown.
   * Testing pull requests for 1.1.3 in the game client, with written results.
+  * The command bar, orders and stances of Engineer bots, and server-shown vehicle and pet bars.
 * [TheResinger](https://github.com/TheResinger)
   * So, Ye Wanna Be a Pirate's Marauder pieces dropping as loot, and the Transit to Palaver Point.
 * [jrfried](https://github.com/jrfried)
