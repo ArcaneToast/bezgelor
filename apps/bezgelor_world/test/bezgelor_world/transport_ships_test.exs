@@ -38,7 +38,7 @@ defmodule BezgelorWorld.TransportShipsTest do
 
   test "every ship in the table is a clickable portal with a destination in a world that exists" do
     ships = TransportShips.all()
-    assert map_size(ships) == 30
+    assert map_size(ships) == 35
 
     for {creature_id, %{to: to}} <- ships do
       assert PortalPads.clickable_portal?(creature_id), "#{creature_id} is not a clickable portal"
@@ -57,42 +57,54 @@ defmodule BezgelorWorld.TransportShipsTest do
     end
   end
 
-  # The default way back of each one-way ship (designed, 2026-12-05): a return unit beside the ship's arrival,
-  # which takes the player to the faction's departure dock. Illium's returns go to Spaceport Alpha (49914),
-  # Thayd's to Spaceport Horizon (49939). The units are the client's Arcterra terminals (70780, 70781).
-  test "each one-way arrival has a return unit that leads back to the departure dock" do
+  # The default way back of each one-way ship (tools/transport_returns/generate.py, derived from the departure
+  # unit's captured position): the return unit stands 3 m from the ship's arrival and takes the player 3 m from
+  # the departure unit. {return unit, departure ship, the departure's world}.
+  test "each generated return stands at its one-way arrival and leads 3 m from the departure unit" do
     returns = [
-      {70_781, 49_914, 49_748, 1658},
-      {70_780, 49_939, 49_747, 1658},
-      {70_781, 49_914, 53_011, 2997},
-      {70_780, 49_939, 53_009, 2997},
-      {70_781, 49_914, 49_948, 3335},
-      {70_780, 49_939, 49_948, 3335}
+      {46_182, 67_490, 51},
+      {46_183, 67_501, 22},
+      {46_184, 67_489, 51},
+      {46_185, 67_491, 22},
+      {70_780, 67_480, 51},
+      {70_781, 70_783, 22},
+      {13_306, 70_782, 51}
     ]
 
-    for {creature, dock, arrival, world} <- returns do
-      {:ok, d} = BezgelorData.Store.get_world_location(dock)
-      assert %{to: %{world_id: world_of_dock, position: p}} = TransportShips.get(creature)
-      assert world_of_dock == d.worldId
-      assert_in_delta elem(p, 0), d.position0, 0.01
-      assert_in_delta elem(p, 1), d.position1, 0.01
-      assert_in_delta elem(p, 2), d.position2, 0.01
-      assert {:ok, %{direction: :travel}} = Instances.portal(creature)
-      {:ok, l} = BezgelorData.Store.get_world_location(arrival)
-      assert l.worldId == world
+    for {ret, ship, dep_world} <- returns do
+      %{to: to} = TransportShips.get(ret)
+      assert to.world_id == dep_world
+      assert {:ok, %{direction: :travel}} = Instances.portal(ret)
 
-      spawn =
-        Enum.find(BezgelorWorld.DesignedSpawns.for_world(world), fn s ->
-          s.creature_id == creature and
-            Enum.zip(s.position, [l.position0, l.position1, l.position2])
-            |> Enum.map(fn {a, b} -> (a - b) * (a - b) end)
-            |> Enum.sum()
-            |> then(&(&1 <= 16.0))
-        end)
+      # The departure unit's captured spot; the return lands 3 m from it.
+      dep = spawn_position(dep_world, ship)
+      assert dep, "departure #{ship} has no captured spawn in world #{dep_world}"
+      assert_in_delta distance(pos(to.position), dep), 3.0, 0.05
 
-      assert spawn, "no return unit #{creature} within 4 m of arrival #{arrival} in world #{world}"
+      # The return unit stands within 4 m of the ship's arrival, in the arrival's world.
+      %{to: arrival} = TransportShips.get(ship)
+
+      assert Enum.any?(
+               BezgelorWorld.DesignedSpawns.for_world(arrival.world_id),
+               &(&1.creature_id == ret and distance(pos(&1.position), pos(arrival.position)) <= 4.0)
+             ),
+             "no return unit #{ret} within 4 m of the arrival of #{ship}"
     end
   end
+
+  defp spawn_position(world, creature) do
+    {:ok, zone} = BezgelorData.Store.get_creature_spawns(world)
+
+    Enum.find_value((zone[:creature_spawns] || []) ++ (zone[:object_spawns] || []), fn s ->
+      if s.creature_id == creature, do: pos(s.position)
+    end)
+  end
+
+  defp pos({x, y, z}), do: {x, y, z}
+  defp pos([x, y, z]), do: {x * 1.0, y * 1.0, z * 1.0}
+
+  defp distance({x1, y1, z1}, {x2, y2, z2}),
+    do: :math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2 + (z1 - z2) ** 2)
 
   test "Farside's ships are still held back: no landing was tested there" do
     # Farside (Illium's and Thayd's panels).
