@@ -23,6 +23,9 @@ defmodule BezgelorPortalWeb.RegisterLogTest do
     end)
 
     Process.flag(:trap_exit, true)
+    # Sign-up is limited per address and every test here comes from one: leave none of it used.
+    Hammer.delete_buckets("registration:127.0.0.1")
+    on_exit(fn -> Hammer.delete_buckets("registration:127.0.0.1") end)
     :ok
   end
 
