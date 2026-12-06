@@ -1655,7 +1655,6 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     state
   end
 
-  # Take an aura off players: `{:remove_aura, who, spell4_id}`.
   # A spell's visuals alone on players, each casting it on itself with no effect row run: `{:visual, who, spell4_id}`.
   defp apply_action(state, key, {:visual, who, spell4_id}, effect) do
     Enum.reduce(units(state, key, who), state, fn guid, state ->
@@ -1765,12 +1764,9 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
+  # Take an aura off players and creatures: `{:remove_aura, who, spell4_id}`.
   defp apply_action(state, key, {:remove_aura, who, spell4_id}, effect) do
-    Enum.reduce(units(state, key, who), state, fn guid, state ->
-      if Map.has_key?(state.player_info, guid),
-        do: effect.(state, {:remove_aura, guid, spell4_id}),
-        else: state
-    end)
+    Enum.reduce(units(state, key, who), state, &effect.(&2, {:remove_aura, &1, spell4_id}))
   end
 
   defp apply_action(state, key, {:award, who, achievement_id, bit}, effect) do
