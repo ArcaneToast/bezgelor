@@ -142,6 +142,12 @@ defmodule BezgelorWorld.Zone.Mounts do
   VehicleEntity.PassengerRemove: the last passenger leaving removes the
   vehicle). With `dismounted_by_damage: true`, a CombatLogMount (dismounted)
   entry tells everyone.
+
+  With `control_back: false` the pilot is not given its own unit to move: a
+  taxi flight has taken movement control (TaxiFlight's
+  ServerMovementControlRemove) and seats the player next. A client that moves
+  its unit ignores the server's SetPlatform onto the taxi, so the taxi would
+  fly off without it.
   """
   @spec dismount(mount(), keyword()) :: outbound()
   def dismount(mount, opts \\ []) do
@@ -150,6 +156,11 @@ defmodule BezgelorWorld.Zone.Mounts do
     log =
       if Keyword.get(opts, :dismounted_by_damage, false),
         do: [{:all, combat_log(mount, true)}],
+        else: []
+
+    control =
+      if Keyword.get(opts, :control_back, true),
+        do: [{:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}}],
         else: []
 
     off_platform =
@@ -162,11 +173,7 @@ defmodule BezgelorWorld.Zone.Mounts do
        }}
 
     Vehicles.off_vehicle(mount.guid, player, off_platform) ++
-      [
-        {:player, %ServerMovementControl{ticket: 1, immediate: true, unit_id: player}},
-        Vehicles.destroy(mount.guid)
-      ] ++
-      log
+      control ++ [Vehicles.destroy(mount.guid)] ++ log
   end
 
   @doc """

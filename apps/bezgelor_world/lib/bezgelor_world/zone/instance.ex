@@ -7751,10 +7751,12 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A taxi flight's vehicle appears on its pad (else at the player), and the
   # player boards it as its passenger; a mount is left first (the client takes
-  # one vehicle at a time). The passenger spell (the ride's random driver
-  # lines) lasts until the landing.
+  # one vehicle at a time), without control of its own unit back: the flight
+  # has taken it, and a client moving the unit would ignore the SetPlatform
+  # onto the taxi (Mounts.dismount/2). The passenger spell (the ride's random
+  # driver lines) lasts until the landing.
   defp board_taxi_vehicle(state, guid, vehicle, at) do
-    state = dismount_player(state, guid)
+    state = dismount_player(state, guid, control_back: false)
 
     with %{taxi: nil, ghost: nil} <- state.player_info[guid],
          %Entity{} = entity <- state.entities[guid] do

@@ -489,4 +489,29 @@ defmodule BezgelorWorld.Zone.TaxiVehicleTest do
 
     assert off < removed and removed < gone and gone < appears and appears < onto
   end
+
+  # The flight took movement control from the client (TaxiFlight.start/2's
+  # ServerMovementControlRemove, sent before these). Control handed back to the
+  # rider's own unit as the mount goes would make its client move that unit itself
+  # and ignore the server's SetPlatform onto the taxi: the taxi flies off empty with
+  # the camera, and the client puts the rider back where it stood when it lands.
+  test "a mounted player boarding is not given its own unit to move", %{
+    zone: zone,
+    vehicle: vehicle
+  } do
+    rider = connection(:rider)
+    enter(zone, rider, @rider, 91)
+    Instance.cast_spell(zone, @rider, %{spell4_id: 2823})
+    collect_until(:rider, &rider_command?/1)
+    collect_for(:rider, 500)
+
+    {_taxi, getting_off} = board(zone, vehicle)
+    sent = getting_off ++ collect_until(:rider, &rider_command?/1)
+
+    own_control =
+      {:server_movement_control,
+       encode(%ServerMovementControl{ticket: 1, immediate: true, unit_id: @rider})}
+
+    refute own_control in sent, "control went back to the rider: #{inspect(ops(sent))}"
+  end
 end
