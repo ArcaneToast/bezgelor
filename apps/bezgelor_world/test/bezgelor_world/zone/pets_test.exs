@@ -325,6 +325,43 @@ defmodule BezgelorWorld.Zone.PetsTest do
     assert attacks.(Pets.order(state, @owner, {:stance, 0, 16}, now)) != []
   end
 
+  test "no order or stance makes a bot attack a gathering node" do
+    state = summon(state(), @artillerybot_summon, @artillerybot, 1)
+
+    # An iron node 4 m in front of the owner, the owner's target.
+    {{:ok, node}, zone_creatures} =
+      Creatures.spawn_dynamic(state.zone_creatures, %{
+        creature_id: 18_563,
+        position: [100.0, 0.0, 96.0],
+        faction1: 281,
+        faction2: 281,
+        stat_overrides: [%{stat_id: 10, value: 10.0}]
+      })
+
+    zone_creatures =
+      update_in(zone_creatures.creatures[node].spawn_def, &Map.put(&1, :entity_type, 5))
+
+    state = %{state | zone_creatures: zone_creatures}
+    state = put_in(state.player_info[@owner][:target], node)
+    now = System.monotonic_time(:millisecond)
+
+    ordered = Pets.order(state, @owner, {:command, 0}, now)
+    assert Enum.all?(Map.values(pets(ordered)), &(Map.get(&1, :attack) == nil))
+
+    for stance <- [1, 2, 8, 16] do
+      state = Pets.order(state, @owner, {:stance, 0, stance}, now)
+
+      casts =
+        Enum.reduce(0..12, {state, []}, fn n, {state, acc} ->
+          {state, casts} = Pets.tick(state, now + n * 250)
+          {state, acc ++ casts}
+        end)
+        |> elem(1)
+
+      assert casts == [], "stance #{stance} attacked the node"
+    end
+  end
+
   # A hostile creature 4 m in front of the owner (a Phantom reaches 25 m), the owner's target.
   defp with_foe(state) do
     {{:ok, foe}, zone_creatures} =
