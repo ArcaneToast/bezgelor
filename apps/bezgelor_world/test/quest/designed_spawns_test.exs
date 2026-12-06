@@ -206,9 +206,9 @@ defmodule BezgelorWorld.DesignedSpawnsTest do
     assert label =~ "path mission 894 beacon"
   end
 
-  test "a Grimvault holdout gets its beacon; one with nothing to fight does not (3224, 2513)" do
+  test "Grimvault's holdouts get their beacons (3224, and 2513 now that it has waves)" do
     assert 54_585 in DesignedSpawns.creature_ids(1061)
-    refute 42_622 in DesignedSpawns.creature_ids(1061)
+    assert 42_622 in DesignedSpawns.creature_ids(1061)
   end
 
   test "a chain quest's giver the captures lack stands at the receiver location (Save the Keepers 6304: Queen Myala Everstar 28789, who then gives Mender Bender 6306)" do

@@ -40814,6 +40814,31 @@
   },
   {
    "world_id": 1061,
+   "creature_id": 42622,
+   "entity_type": 10,
+   "position": [
+    1215.84,
+    -929.91,
+    126.97
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4224,
+   "display_info": 22985,
+   "faction1": 171,
+   "faction2": 171,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "beacon",
+   "basis": "holdout path mission 2513 beacon at the mission location (WorldLocation2 34331)",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 1061,
    "creature_id": 47886,
    "entity_type": 0,
    "position": [
