@@ -353,7 +353,7 @@ defmodule BezgelorWorld.Zone.Instance do
     GenServer.cast(via_tuple(zone_id, instance_id), {:vanity_pet_request, guid, spell4_base_id})
   end
 
-  @doc "An order to the player's class pets: `{:command, n}`, `{:stance, pet, stance}` (Zone.Pets)."
+  @doc "An order to the player's class pets: `{:button, slot, index}`, `{:stance, pet, stance}` (Zone.Pets)."
   @spec pet_order({non_neg_integer(), instance_id()}, non_neg_integer(), tuple()) :: :ok
   def pet_order({zone_id, instance_id}, guid, order) do
     GenServer.cast(via_tuple(zone_id, instance_id), {:pet_order, guid, order})

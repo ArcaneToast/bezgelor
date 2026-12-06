@@ -239,28 +239,34 @@ defmodule BezgelorWorld.Zone.PlayerAuras do
   defp action_bar_event(_info, guid, {:added, %{action_bar: bar}}),
     do: action_bar(guid, bar.shortcut_set, bar.set_id)
 
-  # The slot goes back to a bar another source still shows there (another aura's, the bot bar),
-  # else it is hidden.
-  defp action_bar_event(info, guid, {:removed, %{action_bar: %{shortcut_set: slot}}, _}),
-    do:
-      action_bar(
-        guid,
-        slot,
-        shown_bar(info, slot) || BezgelorWorld.Zone.Pets.shown_bar(info, slot) || 0
-      )
+  # The slot goes back to a bar another source still shows there (another aura's, the bots',
+  # which names the bot), else it is hidden.
+  defp action_bar_event(info, guid, {:removed, %{action_bar: %{shortcut_set: slot}}, _}) do
+    alias BezgelorWorld.Zone.Pets
+
+    case {shown_bar(info, slot), Pets.bar_unit(info, slot)} do
+      {nil, bot} when bot != nil -> action_bar(bot, slot, Pets.shown_bar(info, slot))
+      {set, _} -> action_bar(guid, slot, set || 0)
+    end
+  end
 
   defp action_bar_event(_info, _guid, _event), do: nil
 
   @doc """
   ServerShowActionBar (0x016C) to the player: show ActionBarShortcutSet `set_id` in
-  `shortcut_set` (ActionSetLib.CodeEnumShortcutSet), or hide that bar with set 0.
+  `shortcut_set` (ActionSetLib.CodeEnumShortcutSet) for the unit `guid`, or hide that bar
+  with set 0, which names no unit.
   """
   @spec action_bar(non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {:to_player, atom(), binary()}
   def action_bar(guid, shortcut_set, set_id) do
     {:ok, writer} =
       ServerShowActionBar.write(
-        %ServerShowActionBar{shortcut_set: shortcut_set, shortcut_set_id: set_id, unit_id: guid},
+        %ServerShowActionBar{
+          shortcut_set: shortcut_set,
+          shortcut_set_id: set_id,
+          unit_id: if(set_id == 0, do: 0, else: guid)
+        },
         PacketWriter.new()
       )
 

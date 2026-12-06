@@ -101,10 +101,11 @@ defmodule BezgelorProtocol.Opcode do
     # A unit's stealth state (unit id, 1 bit): the client's handler calls the unit's SetStealth
     # (see Packets.World.ServerUnitStealth).
     {:server_unit_stealth, 0x08F5, "ServerUnitStealth"},
-    # A pet command button of the pet bar (ActionBarShortcutSet shortcut type 11): two u32, the
-    # client's pack function 0x14007ec70 (the name is ours; it sits between ServerPendingWorldRemoval
-    # 0x0689 and ServerPetCustomisationFailed 0x068B in the client's alphabetical message ids).
-    {:client_pet_command, 0x068A, "ClientPetCommand"}
+    # A pet command button of a shown bar: the bar's slot and the button's index, two u32 (the
+    # client's pack function 0x14007ec70 for both; the shortcut execution, 0x1405c9b90, sends
+    # 0x068A for shortcut type 11 and 0x0073 for type 12). The names are ours.
+    {:client_pet_command, 0x068A, "ClientPetCommand"},
+    {:client_pet_bar_command, 0x0073, "ClientPetBarCommand"}
   ]
 
   # NexusForever has two names for 0x07DF; prefer the one our code uses.
