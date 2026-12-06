@@ -119,8 +119,12 @@ def main():
         if dep is None:
             continue
         dest = (d_w, d_p)
+        dw_dep, dp_dep = dep[0], dep[1]
+        # A recorded way back is a ship that departs near this destination and arrives near this departure.
         has_back = any(
-            (lambda t: t is not None and near((t[0], t[1]), dest, SHIP_LINK_M))(departure(t["creature"]))
+            departure(t["creature"]) is not None
+            and near(departure(t["creature"])[:2], dest, SHIP_LINK_M)
+            and near(dest_of(t["to"])[:2], (dw_dep, dp_dep), SHIP_LINK_M)
             for t in ships if t["creature"] != s["creature"]
         ) or any(
             near((w, p), dest, MOVER_M) and c not in ship_ids and mover(c) for w, c, p, a in units
