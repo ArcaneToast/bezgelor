@@ -68,7 +68,7 @@ defmodule BezgelorWorld.TransportShipsTest do
       {46_185, 67_491, 22},
       {70_780, 67_480, 51},
       {70_781, 70_783, 22},
-      {13_306, 70_782, 51}
+      {44_777, 70_782, 51}
     ]
 
     for {ret, ship, dep_world} <- returns do
@@ -91,6 +91,36 @@ defmodule BezgelorWorld.TransportShipsTest do
              "no return unit #{ret} within 4 m of the arrival of #{ship}"
     end
   end
+
+  # A ship entry is keyed by creature, so a return unit that stands anywhere else becomes a transport
+  # there too (Creature2 13306 is the escape pod of quest 3770 in Tremor Ridge).
+  test "a return unit is used for nothing else" do
+    spawns = for {_world, list} <- BezgelorWorld.DesignedSpawns.all(), spawn <- list, do: spawn
+
+    for ret <- return_ids() do
+      uses = Enum.filter(spawns, &(&1.creature_id == ret))
+      assert [%{label: "Default way back" <> _}] = uses, "return unit #{ret} stands elsewhere too"
+    end
+  end
+
+  # Two ships can arrive on one spot (both factions' Arcterra ships do): their returns must stand apart,
+  # or a click lands on either and can send the player to the other capital.
+  test "no two return units stand on top of each other" do
+    units =
+      for {world, list} <- BezgelorWorld.DesignedSpawns.all(),
+          spawn <- list,
+          spawn.creature_id in return_ids(),
+          String.starts_with?(spawn.label, "Default way back"),
+          do: {world, spawn.creature_id, pos(spawn.position)}
+
+    assert length(units) == 7
+
+    for {w1, c1, p1} <- units, {w2, c2, p2} <- units, w1 == w2, c1 < c2 do
+      assert distance(p1, p2) >= 2.0, "return units #{c1} and #{c2} stand #{distance(p1, p2)} m apart"
+    end
+  end
+
+  defp return_ids, do: [46_182, 46_183, 46_184, 46_185, 70_780, 70_781, 44_777]
 
   defp spawn_position(world, creature) do
     {:ok, zone} = BezgelorData.Store.get_creature_spawns(world)

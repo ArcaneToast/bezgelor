@@ -323,7 +323,7 @@
    "basis": "Default way back of a one-way ship (2026-12-05): from the captured unit 70783 of the departure, 3 m from it (the player's standing spot; derived from the captured position of the departure unit, not from a client table)."
   },
   {
-   "creature": 13306,
+   "creature": 44777,
    "to": {
     "world_id": 51,
     "zone_id": 0,

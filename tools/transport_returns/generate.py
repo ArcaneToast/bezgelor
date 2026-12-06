@@ -12,8 +12,11 @@ departure), the destination's arrival is checked: when a recorded way back exist
 Otherwise the generator adds a return: a clickable unit placed 3 m from the arrival (`designed_scenery.json`,
 role "scenery", the unit's position is a designed value), and a ship entry (`transport_ships.json`, provenance
 "derived") that takes the player to the departure unit's captured spot, 3 m from it, in the departure unit's
-zone. The return unit is one of the Creature2 portal rows that the captures do not use (a pool, lowest id first,
-the terminal model first), one per departure, so the return's destination is the departure alone.
+zone. The return unit is one of the Creature2 portal rows that nothing else uses, one per departure, so the
+return's destination is the departure alone: a ship entry is keyed by creature, so a row that stands anywhere
+else (a capture or a designed spawn) or that the client names a quest object is never taken. The terminal model
+goes first, then rows the client names as transportation, then the lowest id. Two returns that share an arrival
+stand on opposite sides of it.
 
 Regenerating replaces the returns it wrote before (their basis starts with RETURN_TAG); hand-written entries and
 recorded ways are left as they are. Needs the client rows (creatures_part*.json, InstancePortal.json,
@@ -27,6 +30,7 @@ import glob
 import json
 import math
 import os
+import re
 
 RETURN_TAG = "Default way back of a one-way ship"
 MOVE_EFFECTS = {0x41, 0x42, 0x6E, 0x7B}
@@ -134,14 +138,22 @@ def main():
 
     # Creature pool: portal rows the captures do not use and no ship has; the terminal model first.
     not_terminals = ("Cinematic", "Attack", "Patrol", "Ikthian")
+    quest_object = re.compile(r"\bQ\d{3,}|Quest")
+    spawned = set(captured_ids)
+    spawned.update(s["creature_id"] for s in scen["spawns"])
+    designed_path = os.path.join(data, "designed_spawns.json")
+    spawned.update(s["creature_id"] for s in json.load(open(designed_path))["spawns"])
     pool = sorted(
         (c for c, r in creatures.items()
          if (r.get("instancePortalId") or 0) and portal_type.get(r["instancePortalId"]) == 1
-         and c not in captured_ids and c not in ship_ids
+         and c not in spawned and c not in ship_ids
+         and not quest_object.search(r.get("description") or "")
          and not any(w in (r.get("description") or "") for w in not_terminals)),
-        key=lambda c: (creatures[c].get("creature2ModelInfoId") != TERMINAL_MODEL, c),
+        key=lambda c: (creatures[c].get("creature2ModelInfoId") != TERMINAL_MODEL,
+                       "Transportation" not in (creatures[c].get("description") or ""), c),
     )
     used_pool = {}
+    placed = []
     report = []
     for s, (dw, dp, da), (aw, ap, az) in oneway:
         cid_dep = s["creature"]
@@ -152,7 +164,11 @@ def main():
                 continue
             used_pool[key] = pool.pop(0)
         ret = used_pool[key]
-        ret_at = (aw, (ap[0] + OFFSET_M, ap[1], ap[2]))
+        side = OFFSET_M
+        if any(near((aw, (ap[0] + side, ap[1], ap[2])), other, 2.0) for other in placed):
+            side = -OFFSET_M
+        ret_at = (aw, (ap[0] + side, ap[1], ap[2]))
+        placed.append(ret_at)
         dep_at = (dw, (dp[0] + OFFSET_M, dp[1], dp[2]))
         scen["spawns"].append({
             "world_id": aw,

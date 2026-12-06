@@ -11079,8 +11079,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   player stood at), so the entry's provenance is "derived"; the return unit's placement (3 m from the arrival) and
   the choice of the unit are designed and labelled "guess". A recorded way back always wins: the generator adds
   nothing where one exists. Regenerate with the tool; it replaces the returns it wrote before.
-- **The return units**: Creature2 portal rows that the captures do not use, the terminal model first, one per
-  departure (`designed_scenery.json`, role "scenery"). Their names are the client's own and can be other places
-  (Halon Ring, Tremor Ridge's escape pod): the displayed name is a limitation, not a placement.
+- **The return units**: Creature2 portal rows that nothing else uses (no capture, designed spawn or quest object,
+  because a ship entry applies to every unit of its creature), the terminal model first, then rows the client names
+  as transportation, one per departure (`designed_scenery.json`, role "scenery"). Two returns at one arrival stand
+  3 m on opposite sides. Their names are the client's own and can be other places (Halon Ring, Farside): the
+  displayed name is a limitation, not a placement.
 - **Not covered**: transports without a knowable fixed departure, or quest-gated, instance or scripted moves, stay
   as they are (see the PR).
