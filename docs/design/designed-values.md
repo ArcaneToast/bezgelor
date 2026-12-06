@@ -8366,8 +8366,20 @@ rules**; everything below is ours.
   kept but earns nothing. Where: `Rewards.DailyLogin`, `BezgelorDb.DailyLogins`.
   Status: designed.
 - **Rewards are claimed, not given; one claim hands over every waiting day (up to
-  day 365) to the account inventory.** No rewards past day 365 (no wrap). Status:
-  designed.
+  day 365).** No rewards past day 365 (no wrap). Status: designed.
+- **A claimed day's reward goes into the bags of the character that clicked Claim; the
+  multi-redeem milestones, and any reward that does not fit the bags, go to the account
+  inventory** (1.1.4; before, every reward went to the account inventory). The 330 normal
+  days are AccountItems with one item and flags 1; the 35 milestones have flags bit 1
+  (multi-redeem, the bit 202 of the 219 account items in store offers described as
+  multi-redeem carry) and stay where every character of the account can take them. A
+  reward with an entitlement, currency, unlock or prerequisite also stays in the account
+  inventory (none of the 365 has one). Basis: the client's Daily Rewards box, after a claim,
+  offers a button that fires `ShowInventory` (the character's bags, `InventoryBag.lua`), and
+  the client's store-change notice (text 757539) says purchases go straight to the
+  character's inventory while multi-claim items stay in the account inventory. The full-bags
+  fallback (account inventory, not mail) is ours. Where: `Rewards.DailyLogin.claim/1`.
+  Status: designed on client evidence; retail behaviour not confirmed by a capture.
 - **The lockbox key status is always Disabled (5).** Status: designed.
 - **`ServerDailyLoginUpdate` field order**: total, streak, rewards available,
   (milestone days, 0), milliseconds to the next UTC midnight. The streak and the
