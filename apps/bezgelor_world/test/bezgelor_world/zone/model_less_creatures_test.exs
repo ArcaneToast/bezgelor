@@ -22,6 +22,8 @@ defmodule BezgelorWorld.Zone.ModelLessCreaturesTest do
   @exile 167
   @dominion 166
   @ellevar 22
+  @celestion 51
+  @grimvault 1061
   @everstar 990
   @player 10
 
@@ -134,6 +136,69 @@ defmodule BezgelorWorld.Zone.ModelLessCreaturesTest do
       assert aggro(creature, @exile) == nil
       assert aggro(creature, @dominion) == nil
     end
+  end
+
+  # Owner decision, 2026-12-05: townsfolk stay passive. A unit of one side is friendly to its
+  # own side's players and hostile only to the other's.
+  for {world, creature_id, name, own, other} <- [
+        {:celestion, 31_138, "Woodhaven Dweller", :exile, :dominion},
+        {:celestion, 31_212, "Wounded Aurin", :exile, :dominion},
+        {:grimvault, 58_937, "Caged Cassian", :dominion, :exile}
+      ] do
+    test "the #{name} (#{creature_id}), of one side, gets no attack against the other" do
+      worlds = %{celestion: @celestion, grimvault: @grimvault}
+      factions = %{exile: @exile, dominion: @dominion}
+      creature = captured(worlds[unquote(world)], unquote(creature_id))
+      other = factions[unquote(other)]
+
+      assert model_info(unquote(creature_id)) == 0
+      assert Faction.disposition(creature.spawn_def.faction1, factions[unquote(own)]) == :friendly
+      assert Faction.disposition(creature.spawn_def.faction1, other) == :hostile
+      refute Faction.kill_target?(unquote(creature_id))
+      assert Store.get_display_auto_attack(creature.entity.display_info) > 0
+
+      assert aggro(creature, other) == nil
+      assert first_swing(creature, other) == []
+    end
+  end
+
+  # Quest 6778 asks Dominion players to kill them; their faction is friendly to the Exiles.
+  test "a unit of one side that content asks to kill keeps its attack (31361)" do
+    creature = captured(@ellevar, 31_361)
+    assert model_info(31_361) == 0
+    assert Faction.disposition(creature.spawn_def.faction1, @exile) == :friendly
+    assert Faction.kill_target?(31_361)
+
+    assert aggro(creature, @dominion) == @player
+    assert [{1, %{target_id: @player}}] = first_swing(creature, @dominion)
+  end
+
+  # The Moodie Fear Fetish (31530, Fear Fetish Mojo's summon) is drawn as an object and casts
+  # in its summoner's fight.
+  test "a summoned unit drawn as an object still joins its summoner's fight" do
+    {:ok, row} = Store.get(:creatures, 31_530)
+    assert row.model_info_id == 0
+    display = Store.display_info_for_group(row.display_group_id)
+    assert Store.get_display_auto_attack(display) == 0
+
+    fetish = %{
+      entity: %Entity{
+        guid: 1,
+        type: :creature,
+        creature_id: 31_530,
+        display_info: display,
+        faction: 219,
+        level: 11,
+        position: {0.0, 0.0, 0.0},
+        health: 1000,
+        max_health: 1000
+      },
+      ai: AI.new({0.0, 0.0, 0.0}, wander_enabled: false),
+      spawn_def: %{summon: @player}
+    }
+
+    assert CreatureCombat.combatant?(fetish)
+    refute CreatureCombat.combatant?(%{fetish | spawn_def: %{}})
   end
 
   test "a corpse a quest uses does not get up when hit" do

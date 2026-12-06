@@ -1396,9 +1396,13 @@ Within each area the most gameplay-relevant entries come first.
   Creature2 rows name no Creature2ModelInfo (creature2ModelInfoId 0). The client
   draws them from their display (Creature2DisplayGroup, its
   Creature2DisplayInfo, whose model is its asset path or its race's), so such a
-  creature takes the attack of that model, by the family rule above, if it can be
-  fought: hostile or neutral to a player faction, or a unit some content asks to
-  be killed. A display that draws an object makes it an object. The link was
+  creature takes the attack of that model, by the family rule above, if players
+  fight it: friendly to neither player faction (hostile or neutral to both), or a
+  unit some content asks to be killed. A unit of one side (friendly to its own
+  side's players, hostile to the other's: townspeople, janitors, shoppers,
+  wounded and caged characters) gets none and stays passive (owner decision,
+  2026-12-05). A display that draws an object makes it an object, except a
+  summoned unit, which still joins its summoner's fight. The link was
   checked against the rows that name both: 31,449 of 33,947 (92.6 %) give the
   same attack. Which creatures retail armed is not in the client tables. Its run
   speed stays the 7.0 default. Where: `transform_creature_display_attacks`,

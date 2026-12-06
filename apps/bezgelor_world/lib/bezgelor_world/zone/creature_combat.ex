@@ -1301,6 +1301,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
          display = appearance(c.entity, row),
          attack when is_integer(attack) <- Store.get_display_auto_attack(display) do
       cond do
+        # A summoned unit drawn as an object (a fetish) still joins its summoner's fight and
+        # casts: it gets no swing, and is not made an object.
+        attack == 0 and Map.has_key?(Map.get(c, :spawn_def) || %{}, :summon) -> nil
         attack == 0 -> 0
         fightable?(c) -> playable_attack(attack, display)
         true -> nil
@@ -1320,12 +1323,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # The two player factions (Exile, Dominion).
   @player_factions [167, 166]
 
-  # Hostile or neutral to a player faction, or a unit some content asks to be killed: the
-  # creatures players fight. A unit friendly to both (a hazard, an ally) keeps no swing.
+  # Friendly to neither player faction (hostile or neutral to both), or a unit some content
+  # asks to be killed. A unit of one side (townspeople, janitors, shoppers, wounded and caged
+  # characters: friendly to its own side's players, hostile to the other's) gets no swing, nor
+  # does a unit friendly to both (a hazard, an ally).
   defp fightable?(creature_state) do
     {faction, _} = ServerEntityCreate.creature_factions(creature_state)
 
-    Enum.any?(@player_factions, &(Faction.disposition(faction, &1) != :friendly)) or
+    Enum.all?(@player_factions, &(Faction.disposition(faction, &1) != :friendly)) or
       Faction.kill_target?(creature_state.entity.creature_id)
   end
 
