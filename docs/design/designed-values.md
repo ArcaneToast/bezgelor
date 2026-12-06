@@ -4233,6 +4233,16 @@ script.
   still disarmed for, nor on the first step after an arrival; a step longer than 20 m is never a crossing.
   Where: `PortalPads.moved/4`, `PortalPads.crossed?/3`. Status: designed (the 20 m cap); whether the client
   reports positions often enough for a point test was not measured.
+- **Morek Throg's Lair In and Out (14032, 17855) take a trigger 1.5 m round their centre** (2026-12-06, retest
+  F1 round 2, build 3a0eb616: "step 5 & 7: Portal doesn't work"; round 1 step 7 likewise). The rule above gives
+  them 0.5 m (model 3160, hitRadius 1.0), a target 1 m wide for a portal the player walks through by eye. No
+  `[Portal]` line was logged at either step, although the way in had fired through the same code in round 1
+  (13:35:35) and fires after an in-world teleport in the tests: the player's path missed the 0.5 m centre. The
+  size the portal is drawn at (display 23695) is not decoded; 1.5 m is a guess. The arrivals stand 17 m (13038)
+  and 48 m (28399) from the portals, so a wider trigger cannot catch an arriving player. A step that passes
+  within 4 m of a walk-in portal's centre without using it logs `[Portal] ... passes portal ...` with the
+  distance, so a further miss gives the numbers. Where: transport_ships.json `trigger_radius`,
+  `PortalPads.radius_of/1`. Status: designed (guess).
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per

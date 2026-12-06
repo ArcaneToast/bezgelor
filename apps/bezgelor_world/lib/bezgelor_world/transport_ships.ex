@@ -67,7 +67,11 @@ defmodule BezgelorWorld.TransportShips do
         to = destination(e["to"]),
         to != nil,
         into: %{},
-        do: {creature, with_faction(%{creature: creature, to: with_world_change(to, e["world_change"])}, e["faction"])}
+        do:
+          {creature,
+           %{creature: creature, to: with_world_change(to, e["world_change"])}
+           |> with_faction(e["faction"])
+           |> with_trigger_radius(e["trigger_radius"])}
   end
 
   def parse(_), do: %{}
@@ -79,8 +83,17 @@ defmodule BezgelorWorld.TransportShips do
 
   # An optional `faction` (166 Dominion, 167 Exile) limits the ship to that faction's players: the derived
   # returns of the one-way ships (tools/transport_returns/generate.py) carry the faction that made the trip.
-  defp with_faction(entry, faction) when is_integer(faction), do: Map.put(entry, :faction, faction)
+  defp with_faction(entry, faction) when is_integer(faction),
+    do: Map.put(entry, :faction, faction)
+
   defp with_faction(entry, _), do: entry
+
+  # An optional `trigger_radius` (metres) on a walk-in portal: the size of the trigger round its centre, where the
+  # portal drawn is wider than half its unit's hit radius (`BezgelorWorld.Zone.PortalPads.radius_of/1`).
+  defp with_trigger_radius(entry, r) when is_number(r) and r > 0,
+    do: Map.put(entry, :trigger_radius, r / 1)
+
+  defp with_trigger_radius(entry, _), do: entry
 
   @doc "True when a player of `faction_id` may use `entry` (an entry without a faction is for everyone)."
   @spec allowed?(map(), term()) :: boolean()

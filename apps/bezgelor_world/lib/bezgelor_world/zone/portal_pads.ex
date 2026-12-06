@@ -91,10 +91,17 @@ defmodule BezgelorWorld.Zone.PortalPads do
   @doc """
   The trigger radius of walk-in portal `creature_id`: its fraction (`@radius_fraction`, 0.5) of
   its unit's hit radius. The client gives no trigger volume, so the centre of the pad is the
-  part of the unit's own size the data gives.
+  part of the unit's own size the data gives. A portal whose entry in transport_ships.json names a
+  `trigger_radius` takes that instead: a portal drawn wider than its unit's hit radius (Morek
+  Throg's Lair In and Out, 14032 and 17855: retest F1 round 2, walked through and not used).
   """
   @spec radius_of(non_neg_integer()) :: float()
-  def radius_of(creature_id), do: @radius_fraction * Unit.hit_radius(creature_id)
+  def radius_of(creature_id) do
+    case BezgelorWorld.TransportShips.walk_in(creature_id) do
+      %{trigger_radius: radius} -> radius
+      _ -> @radius_fraction * Unit.hit_radius(creature_id)
+    end
+  end
 
   @doc """
   Is Creature2 `creature_id` an instance portal a player uses by walking into it: an
@@ -303,7 +310,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
       state = put_in(state.player_info[guid], Map.put(info, :portal_pads, disarmed))
 
       cond do
-        fired == nil or hidden?(info, fired.guid) -> state
+        fired == nil -> near_miss(state, info, pads, from, position)
+        hidden?(info, fired.guid) -> state
         lit?(Map.get(fired, :lit), Map.get(info, :quests)) -> use_pad(state, guid, info, fired)
         true -> dim_pad(state, info, fired)
       end
@@ -343,6 +351,52 @@ defmodule BezgelorWorld.Zone.PortalPads do
 
     flat2 + dy * dy <= @max_step * @max_step and abs(cy - py) <= @standing_band and
       (cx - px) * (cx - px) + (cz - pz) * (cz - pz) <= radius * radius
+  end
+
+  # A step that passes within this of a walk-in portal's centre without using it is logged with its distance, so
+  # a "walked through it, nothing happened" report gives the numbers (retest F1 round 2 logged nothing at all).
+  @near_miss 4.0
+
+  defp near_miss(state, info, pads, {_, _, _} = from, to) do
+    near =
+      for pad <- pads,
+          {flat, rise, t} = closest(pad, from, to),
+          # once a pass: the step that goes by the centre, not each step near it
+          t > 0.0 and t < 1.0 and rise <= @standing_band and flat <= @near_miss,
+          do: {flat, pad}
+
+    case near do
+      [] ->
+        state
+
+      near ->
+        {flat, pad} = Enum.min_by(near, &elem(&1, 0))
+        name = Map.get(Map.get(info, :character) || %{}, :name) || "player"
+
+        Logger.info(
+          "[Portal] #{name} passes portal #{pad.creature_id} (unit #{pad.guid}) in world #{state.zone_id} " <>
+            "#{:erlang.float_to_binary(flat / 1, decimals: 1)} m from its centre (trigger " <>
+            "#{:erlang.float_to_binary(pad.radius / 1, decimals: 1)} m): not used; step #{fmt(from)} -> #{fmt(to)}, " <>
+            "portal at #{fmt(pad.position)}"
+        )
+
+        state
+    end
+  end
+
+  defp near_miss(state, _info, _pads, _from, _to), do: state
+
+  defp fmt({x, y, z}),
+    do: "{#{Float.round(x / 1, 1)}, #{Float.round(y / 1, 1)}, #{Float.round(z / 1, 1)}}"
+
+  # The closest the step from `from` to `to` comes to `pad`'s centre: {sideways distance, height difference,
+  # where along the step (0 to 1)}.
+  defp closest(%{position: {px, py, pz}}, {fx, fy, fz}, {tx, ty, tz}) do
+    {dx, dy, dz} = {tx - fx, ty - fy, tz - fz}
+    flat2 = dx * dx + dz * dz
+    t = if flat2 > 0, do: min(max(((px - fx) * dx + (pz - fz) * dz) / flat2, 0.0), 1.0), else: 0.0
+    {cx, cy, cz} = {fx + t * dx, fy + t * dy, fz + t * dz}
+    {:math.sqrt((cx - px) * (cx - px) + (cz - pz) * (cz - pz)), abs(cy - py), t}
   end
 
   @doc """

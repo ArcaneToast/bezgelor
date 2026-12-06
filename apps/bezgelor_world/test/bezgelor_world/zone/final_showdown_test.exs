@@ -10,6 +10,8 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
   """
   use BezgelorWorld.ScriptCase, async: false
 
+  require Logger
+
   alias BezgelorWorld.{Instances, TransportShips}
   alias BezgelorWorld.Quest.{Info, MemoryStore, ObjectiveRules}
   alias BezgelorWorld.Scripts.ExplorerDoor
@@ -31,6 +33,8 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
   # Where each portal puts a player: WorldLocation2 28399 (lair) and 13038 (chamber).
   @in_lair {3729.3, -1130.2, -4177.6}
   @in_chamber {3776.3, -1080.8, -3957.5}
+  # Case F1 step 6: `/c teleport coordinates 3765.5 -1130.8 -4176 51`, 12 m from the way out.
+  @step6 {3765.5, -1130.8, -4176.0}
   # WorldLocation2 27095 (the chamber) and 19618 (the quest's marker in the mine).
   @chamber {3781.11, -1080.738, -3929.22}
   @mine_marker {3981.5, -1044.8, -3882.4}
@@ -150,6 +154,70 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
     assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
   end
 
+  # Retest F1, round 2 (build 3a0eb616, 12-06 14:35-14:37): "step 5 & 7: Portal doesn't work". Both steps came
+  # after an in-world teleport (`/c teleport location 13038`, `/c teleport coordinates ...`), and no `[Portal]`
+  # line was logged at either; in round 1 the way in fired after a full world change (13:35:35). The in-world
+  # teleport is not the cause: walked through the middle after one, the way in fires.
+  test "after an in-world teleport to the chamber, walking through the way in fires", %{id: id} do
+    accepted(id, [1, 1, 0, 0])
+    {zone, guid} = mine(id, {3937.5, -1044.9, -3840.0})
+    portal = unit(zone, @lair_in, @lair_in_at)
+    Instance.player_relocated(zone, guid, @in_chamber, {0.0, 0.0, 0.0})
+
+    walk(zone, guid, @in_chamber, @lair_in_at, 0.0)
+    assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
+  end
+
+  # The trigger was 0.5 m round the centre (half the hit radius of model 3160): a player who walks through the
+  # portal he sees 1 m to one side of its centre passed it by, at step 5 as at step 7. Walked 1 m off centre,
+  # each now fires (case F1 steps 4-5 and 6-7, from the case's own arrival points).
+  test "walking through the way in 1 m off its centre, from where the case puts you, fires", %{
+    id: id
+  } do
+    accepted(id, [1, 1, 0, 0])
+    {zone, guid} = mine(id, {3937.5, -1044.9, -3840.0})
+    portal = unit(zone, @lair_in, @lair_in_at)
+    Instance.player_relocated(zone, guid, @in_chamber, {0.0, 0.0, 0.0})
+
+    walk(zone, guid, @in_chamber, @lair_in_at, 1.0)
+    assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
+  end
+
+  test "walking through the way out 1 m off its centre, from the case's step 6, fires", %{id: id} do
+    {zone, guid} = mine(id, {3937.5, -1044.9, -3840.0})
+    portal = unit(zone, @lair_out, @lair_out_at)
+    Instance.player_relocated(zone, guid, @step6, {0.0, 0.0, 0.0})
+
+    walk(zone, guid, @step6, @lair_out_at, 1.0)
+    assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
+  end
+
+  test "the two lair portals take a trigger as wide as the portal drawn, 1.5 m round its centre" do
+    assert PortalPads.radius_of(@lair_in) == 1.5
+    assert PortalPads.radius_of(@lair_out) == 1.5
+  end
+
+  test "a step that passes near a walk-in portal without using it is logged with its distance", %{
+    id: id
+  } do
+    {x, y, z} = @lair_out_at
+    {zone, guid} = mine(id, {x - 12.0, y, z + 2.5})
+    previous = Logger.level()
+    Logger.configure(level: :info)
+    on_exit(fn -> Logger.configure(level: previous) end)
+
+    log =
+      ExUnit.CaptureLog.capture_log(fn ->
+        Instance.player_moved(zone, guid, {x - 1.0, y, z + 2.5}, nil)
+        Instance.player_moved(zone, guid, {x + 1.0, y, z + 2.5}, nil)
+        _ = Instance.info(zone)
+      end)
+
+    refute_receive {:connection_message, {:use_portal, _}}, 300
+    assert log =~ "passes portal 17855"
+    assert log =~ "2.5 m from its centre (trigger 1.5 m)"
+  end
+
   test "walking past the way in, outside its trigger, does nothing", %{id: id} do
     accepted(id, [1, 1, 0, 0])
     {x, y, z} = @lair_in_at
@@ -200,6 +268,25 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
     assert ObjectiveRules.at_location?(enter, 51, @in_lair)
     refute ObjectiveRules.at_location?(enter, 51, @mine_marker)
     refute ObjectiveRules.at_location?(enter, 51, @lair_in_at)
+  end
+
+  # Walks from `from` to `to` in 1.5 m steps (a running client's report interval, about), `off` metres to the
+  # side of the straight line, and on 3 m beyond.
+  defp walk(zone, guid, {fx, fy, fz} = from, {tx, ty, tz} = to, off) do
+    d = dist(from, to)
+    {ux, uz} = {(tx - fx) / d, (tz - fz) / d}
+    {sx, sz} = {-uz * off, ux * off}
+
+    for i <- 1..trunc((d + 3.0) / 1.5) do
+      f = i * 1.5 / d
+
+      Instance.player_moved(
+        zone,
+        guid,
+        {fx + (tx - fx) * f + sx, fy + (ty - fy) * f, fz + (tz - fz) * f + sz},
+        nil
+      )
+    end
   end
 
   defp dist({ax, ay, az}, {bx, by, bz}),
