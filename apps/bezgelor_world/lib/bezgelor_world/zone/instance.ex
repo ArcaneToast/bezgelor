@@ -1831,7 +1831,7 @@ defmodule BezgelorWorld.Zone.Instance do
               |> LoreHooks.moved(guid, position)
               |> CommandHooks.moved(guid, position)
               |> TeleporterHooks.moved(guid, position, &teleporter_cast(&1, guid, &2))
-              |> PortalPads.moved(guid, position)
+              |> PortalPads.moved(guid, entity.position, position)
               |> SpeedPads.moved(
                 guid,
                 entity.position,

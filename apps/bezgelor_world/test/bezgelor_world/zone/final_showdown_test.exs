@@ -134,6 +134,44 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
     assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
   end
 
+  # Retest A19 step 3 (build 707cff5a): "portal does nothing". The trigger is 0.5 m round the portal's centre
+  # and a walking client reports its position a step at a time, so a player who walks through the portal
+  # seldom reports a position inside it: the step from one report to the next crosses it.
+  test "walking through the way in fires though no reported position is inside it", %{id: id} do
+    accepted(id, [1, 1, 0, 0])
+    {x, y, z} = @lair_in_at
+    {zone, guid} = mine(id, {x, y, z + 12.0})
+    portal = unit(zone, @lair_in, @lair_in_at)
+
+    Instance.player_moved(zone, guid, {x, y, z + 6.0}, nil)
+    Instance.player_moved(zone, guid, {x + 0.2, y, z + 1.5}, nil)
+    refute_receive {:connection_message, {:use_portal, _}}, 300
+    Instance.player_moved(zone, guid, {x - 0.2, y, z - 1.5}, nil)
+    assert_receive {:connection_message, {:use_portal, ^portal}}, 3_000
+  end
+
+  test "walking past the way in, outside its trigger, does nothing", %{id: id} do
+    accepted(id, [1, 1, 0, 0])
+    {x, y, z} = @lair_in_at
+    {zone, guid} = mine(id, {x + 2.0, y, z + 12.0})
+
+    Instance.player_moved(zone, guid, {x + 2.0, y, z + 6.0}, nil)
+    Instance.player_moved(zone, guid, {x + 2.0, y, z + 1.5}, nil)
+    Instance.player_moved(zone, guid, {x + 2.0, y, z - 1.5}, nil)
+    refute_receive {:connection_message, {:use_portal, _}}, 500
+  end
+
+  test "walking out of the portal one arrived in does not fire it", %{id: id} do
+    accepted(id, [1, 1, 0, 0])
+    {x, y, z} = @lair_in_at
+    {zone, guid} = mine(id, {x, y, z})
+
+    Instance.player_moved(zone, guid, {x, y, z + 0.1}, nil)
+    Instance.player_moved(zone, guid, {x, y, z - 3.0}, nil)
+    Instance.player_moved(zone, guid, {x, y, z - 6.0}, nil)
+    refute_receive {:connection_message, {:use_portal, _}}, 500
+  end
+
   test "without the quest the way in is not in view and does nothing", %{id: id} do
     {x, y, z} = @lair_in_at
     {zone, guid} = mine(id, {x, y, z + 12.0})

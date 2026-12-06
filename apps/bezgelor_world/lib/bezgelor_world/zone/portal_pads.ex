@@ -274,10 +274,32 @@ defmodule BezgelorWorld.Zone.PortalPads do
   player info (`Teleporters.state()`).
   """
   @spec moved(map(), non_neg_integer(), {float(), float(), float()}) :: map()
-  def moved(state, guid, position) do
+  def moved(state, guid, position), do: moved(state, guid, nil, position)
+
+  @doc """
+  Player `guid` moved from `from` to `position`: as `moved/3`, and a walk-in portal the step
+  from one to the other passes through also counts (`crossed?/3`). A walking client reports
+  its position a step at a time, so a player who walks through a portal whose trigger is
+  0.5 m round its centre (Morek Throg's Lair In and Out, Stormtalon's Lair In and Out) seldom
+  reports a position inside it (retest A19 step 3: "portal does nothing"). A pad the player
+  is still disarmed for (arrived on it, or just used it) is not crossed, and neither is one on
+  the first step after an arrival.
+  """
+  @spec moved(
+          map(),
+          non_neg_integer(),
+          {float(), float(), float()} | nil,
+          {float(), float(), float()}
+        ) ::
+          map()
+  def moved(state, guid, from, position) do
     with [_ | _] = pads <- Map.get(state, :portal_pads, []),
          %{} = info <- state.player_info[guid] do
-      {fired, disarmed} = Teleporters.step(pads, position, Map.get(info, :portal_pads))
+      prior = Map.get(info, :portal_pads)
+
+      {fired, disarmed} =
+        Teleporters.step(pads, position, prior) |> crossing(pads, prior, from, position)
+
       state = put_in(state.player_info[guid], Map.put(info, :portal_pads, disarmed))
 
       cond do
@@ -288,6 +310,39 @@ defmodule BezgelorWorld.Zone.PortalPads do
     else
       _ -> state
     end
+  end
+
+  # No pad fired where the player now stands: one the step from `from` passed through, unless the
+  # player was disarmed for it (or this is the first step after an arrival: `prior` nil).
+  defp crossing({nil, disarmed}, pads, %MapSet{} = prior, {_, _, _} = from, to) do
+    case Enum.find(pads, &(not MapSet.member?(prior, &1.id) and crossed?(&1, from, to))) do
+      nil -> {nil, disarmed}
+      pad -> {pad, MapSet.put(disarmed, pad.id)}
+    end
+  end
+
+  defp crossing(result, _pads, _prior, _from, _to), do: result
+
+  # A step longer than this is not a walk (a fall through the map, a missed arrival): never a crossing.
+  @max_step 20.0
+  # As `Teleporters.step/4`: the player stands within this height of the pad's centre.
+  @standing_band 8.0
+
+  @doc """
+  Does the step from `from` to `to` pass through `pad`: within its radius sideways, with the
+  closest point within #{@standing_band} m of its height, the step no longer than #{@max_step} m.
+  """
+  @spec crossed?(pad(), {number(), number(), number()}, {number(), number(), number()}) ::
+          boolean()
+  def crossed?(%{position: {px, py, pz}, radius: radius}, {fx, fy, fz}, {tx, ty, tz}) do
+    {dx, dy, dz} = {tx - fx, ty - fy, tz - fz}
+    flat2 = dx * dx + dz * dz
+
+    t = if flat2 > 0, do: min(max(((px - fx) * dx + (pz - fz) * dz) / flat2, 0.0), 1.0), else: 0.0
+    {cx, cy, cz} = {fx + t * dx, fy + t * dy, fz + t * dz}
+
+    flat2 + dy * dy <= @max_step * @max_step and abs(cy - py) <= @standing_band and
+      (cx - px) * (cx - px) + (cz - pz) * (cz - pz) <= radius * radius
   end
 
   @doc """

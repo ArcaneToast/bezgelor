@@ -4219,6 +4219,13 @@ script.
   without evidence). The client's model bounds (PRP_Quest_Teleporter_000.m3) were not decoded, so the edge is
   not checked against the mesh. Where: `PortalPads` `@radius_fraction` (0.5). Status: derived (the hit radius
   from Creature2DisplayInfo) / designed (the half, one fraction for every walk-in pad).
+- **A walk-in pad also fires when the step between two reported positions passes through it** (2026-12-06,
+  retest A19 step 3, Morek Throg's Lair In: "portal does nothing"). A walking client reports its position a
+  step at a time, so a player who walks through a 0.5 m trigger seldom reports a point inside it; the step is
+  tested as a segment, sideways, as hoverboard pads are (`SpeedPads.crossed/3`). Not for a pad the player is
+  still disarmed for, nor on the first step after an arrival; a step longer than 20 m is never a crossing.
+  Where: `PortalPads.moved/4`, `PortalPads.crossed?/3`. Status: designed (the 20 m cap); whether the client
+  reports positions often enough for a point test was not measured.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
