@@ -9,7 +9,7 @@ defmodule BezgelorWorld.TransportShipsTest do
 
   alias BezgelorWorld.{Instances, TransportShips}
   alias BezgelorWorld.Spell.Prerequisite
-  alias BezgelorWorld.Zone.PortalPads
+  alias BezgelorWorld.Zone.{Creatures, PortalPads}
 
   @ship 67_494
 
@@ -186,6 +186,40 @@ defmodule BezgelorWorld.TransportShipsTest do
                end),
                "#{where}: no activate spell offered"
       end
+    end
+  end
+
+  # The zone spawns what `Zone.Creatures.world_spawn_defs/1` gives for its world, not the designed file as such:
+  # Arcterra (3335), the Northern Wastes (1658) and the Crimson Badlands (2997) have no captured units, and a
+  # world without them got no spawns at all, so six of the seven returns were in the data and never in the
+  # world (client test of 2026-12-06: no terminal at the Arcterra arrival, for either faction).
+  test "every return is spawned in its arrival's world, within 4 m of the arrival, drawn for its faction" do
+    for {ship, faction} <- [
+          {67_490, 167},
+          {67_501, 166},
+          {67_489, 167},
+          {67_491, 166},
+          {67_480, 167},
+          {70_783, 166},
+          {70_782, 167}
+        ] do
+      %{to: arrival} = TransportShips.get(ship)
+      where = "ship #{ship} (faction #{faction}) to world #{arrival.world_id}"
+
+      spawned = Creatures.world_spawn_defs(arrival.world_id)
+      assert match?({:ok, _, _}, spawned), "#{where}: the world spawns nothing"
+      {:ok, defs, _designed} = spawned
+
+      returns =
+        for spawn <- defs,
+            distance(pos(spawn.position), pos(arrival.position)) <= 4.0,
+            %{faction: ^faction} = entry <- [TransportShips.get(spawn.creature_id)],
+            TransportShips.allowed?(entry, faction),
+            {:ok, row} <- [BezgelorData.Store.get_creature_full(spawn.creature_id)],
+            Prerequisite.met?(Map.get(row, :prerequisiteIdVisibility, 0), %{faction: faction, level: 50}),
+            do: spawn.creature_id
+
+      assert [_] = returns, "#{where}: no spawned return within 4 m of the arrival: #{inspect(returns)}"
     end
   end
 

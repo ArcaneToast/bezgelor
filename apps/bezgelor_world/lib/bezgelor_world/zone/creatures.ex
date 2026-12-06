@@ -129,16 +129,20 @@ defmodule BezgelorWorld.Zone.Creatures do
   (collectables, mailboxes, Transmat Terminals, portals, nodes, crafting stations) and the
   designed spawns. `{:ok, defs, designed}` (`designed` is the designed ones alone), or
   `:error` when the world has no spawn data.
+
+  A world with no captured units still spawns its designed ones: Arcterra (3335), the Northern
+  Wastes (1658) and the Crimson Badlands (2997) have no capture, only the derived returns of the
+  one-way ships (`designed_scenery.json`), which the zone otherwise never spawned.
   """
   @spec world_spawn_defs(non_neg_integer()) :: {:ok, [map()], [map()]} | :error
   def world_spawn_defs(world_id) do
-    case Store.get_creature_spawns(world_id) do
-      {:ok, zone_data} ->
-        designed =
-          BezgelorWorld.DesignedSpawns.for_world(world_id) ++
-            BezgelorWorld.PropBindings.designed_spawns(world_id) ++
-            BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
+    designed =
+      BezgelorWorld.DesignedSpawns.for_world(world_id) ++
+        BezgelorWorld.PropBindings.designed_spawns(world_id) ++
+        BezgelorWorld.Zone.Lifts.spawn_defs(world_id)
 
+    case captured_or_empty(world_id, designed) do
+      {:ok, zone_data} ->
         # The captured platforms that move along a captured path (Zone.Platforms).
         platforms = BezgelorWorld.Zone.Platforms.spawn_defs(world_id, zone_data)
 
@@ -151,6 +155,20 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         # Captured units on a world prop the capture didn't bind them to (BezgelorWorld.PropBindings).
         {:ok, BezgelorWorld.PropBindings.apply(defs, world_id), designed}
+
+      :error ->
+        :error
+    end
+  end
+
+  # The world's captured spawn data; a world without any but with designed spawns gets empty data.
+  defp captured_or_empty(world_id, designed) do
+    case Store.get_creature_spawns(world_id) do
+      {:ok, zone_data} ->
+        {:ok, zone_data}
+
+      :error when designed != [] ->
+        {:ok, %{world_id: world_id, creature_spawns: [], object_spawns: [], resource_spawns: []}}
 
       :error ->
         :error

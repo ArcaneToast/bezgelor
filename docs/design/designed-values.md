@@ -11448,7 +11448,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   nothing where one exists. Regenerate with the tool; it replaces the returns it wrote before.
 - **The return units**: Creature2 portal rows that nothing else uses (no capture, designed spawn or quest object,
   because a ship entry applies to every unit of its creature), one per departure (`designed_scenery.json`, role
-  "scenery"). Two returns at one arrival stand 3 m on opposite sides.
+  "scenery"). Two returns at one arrival stand 3 m on opposite sides. Arcterra (3335), the Northern Wastes (1658)
+  and the Crimson Badlands (2997) have no captured units; a world with designed spawns and no capture spawns its
+  designed units alone (`Zone.Creatures.world_spawn_defs/1`, 2026-12-06: before, such a world spawned nothing and
+  six of the seven returns never appeared in a client).
 - **A return unit is one its faction sees** (2026-12-06, derived from the client's rows). The first run took the
   terminal model first and gave the Exile return at Northern Wastes Creature2 46184 (client visibility
   prerequisite 18: Dominion only) and the Dominion return at Crimson Badlands 46185 (19: Exile only): a dead end
