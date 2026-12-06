@@ -9,7 +9,7 @@ defmodule BezgelorWorld.TransportShipsTest do
 
   alias BezgelorWorld.{Instances, TransportShips}
   alias BezgelorWorld.Spell.Prerequisite
-  alias BezgelorWorld.Zone.{Creatures, PortalPads}
+  alias BezgelorWorld.Zone.{Creatures, PortalPads, VisibilityGates}
 
   @ship 67_494
 
@@ -221,6 +221,63 @@ defmodule BezgelorWorld.TransportShipsTest do
 
       assert [_] = returns, "#{where}: no spawned return within 4 m of the arrival: #{inspect(returns)}"
     end
+  end
+
+  # The other faction must neither see a return nor use it (owner, client test of 2026-12-06 on Arcterra: a
+  # Dominion character saw and could start the Exile return 44777, whose client row has no prerequisite at all,
+  # and saw the Dominion one 70781 drawn dim as an Exile). No client row of the seven says a return is shared:
+  # 70780 and 70781 are drawn for both but active for one faction only (anim-state prerequisite 19 / 18), and the
+  # rest are drawn for their own faction only or for everyone with no faction in the row. So the zone keeps
+  # each return out of the other faction's view (`Zone.VisibilityGates.faction_hidden/2`) and the server refuses
+  # that faction's click (`TransportShips.allowed?/2`).
+  test "the other faction neither sees nor can use any return" do
+    for {ship, faction} <- [
+          {67_490, 167},
+          {67_501, 166},
+          {67_489, 167},
+          {67_491, 166},
+          {67_480, 167},
+          {70_783, 166},
+          {70_782, 167}
+        ] do
+      other = if faction == 166, do: 167, else: 166
+      %{to: arrival} = TransportShips.get(ship)
+      where = "ship #{ship} (faction #{faction}) to world #{arrival.world_id}"
+
+      {:ok, defs, _designed} = Creatures.world_spawn_defs(arrival.world_id)
+
+      # The zone's units of the arrival world, one per spawn, as the zone holds them.
+      zone = %{
+        creatures:
+          for({spawn, i} <- Enum.with_index(defs, 1), into: %{}, do: {i, %{entity: %{creature_id: spawn.creature_id}}})
+      }
+
+      returns =
+        for {unit_id, %{entity: %{creature_id: id}}} <- zone.creatures,
+            %{faction: ^faction} = entry <- [TransportShips.get(id)],
+            do: {unit_id, id, entry}
+
+      assert returns != [], "#{where}: no return in the world"
+
+      limited = VisibilityGates.faction_limited(zone)
+      hidden_from_other = VisibilityGates.faction_hidden(limited, other)
+      hidden_from_own = VisibilityGates.faction_hidden(limited, faction)
+
+      for {unit_id, id, entry} <- returns do
+        assert MapSet.member?(hidden_from_other, unit_id), "#{where}: return #{id} is shown to faction #{other}"
+        refute MapSet.member?(hidden_from_own, unit_id), "#{where}: return #{id} is hidden from its own faction"
+        refute TransportShips.allowed?(entry, other), "#{where}: return #{id} is usable by faction #{other}"
+      end
+    end
+  end
+
+  test "a unit with no faction limit is hidden from nobody" do
+    zone = %{creatures: %{1 => %{entity: %{creature_id: @ship}}, 2 => %{entity: %{creature_id: 0}}, 3 => %{}}}
+    limited = VisibilityGates.faction_limited(zone)
+
+    assert limited == %{}
+    assert VisibilityGates.faction_hidden(limited, 166) == MapSet.new()
+    assert VisibilityGates.faction_hidden(%{1 => 167}, nil) == MapSet.new()
   end
 
   test "a ship without a faction is for everyone, the one-way ships and the capitals' ships included" do

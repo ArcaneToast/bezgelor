@@ -1393,6 +1393,8 @@ defmodule BezgelorWorld.Zone.Instance do
     state = index_inert_units(%{state | zone_creatures: zone_creatures})
     # Creatures that only some quest states show (Zone.VisibilityGates).
     state = Map.put(state, :visibility_gates, VisibilityGates.index(zone_creatures))
+    # Units only one faction sees: the derived returns of the one-way ships.
+    state = Map.put(state, :faction_limited, VisibilityGates.faction_limited(zone_creatures))
 
     state = %{
       state
@@ -2685,7 +2687,11 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:hidden_units, guid}, _from, state) do
-    {:reply, unseen_units(Map.get(state.player_info, guid) || %{}), state}
+    info = Map.get(state.player_info, guid) || %{}
+    # The other faction's units are out of view from the start, before the quest log sets `gated_units`.
+    faction = Map.get(Map.get(info, :character) || %{}, :faction_id)
+    limited = VisibilityGates.faction_hidden(Map.get(state, :faction_limited, %{}), faction)
+    {:reply, MapSet.union(unseen_units(info), limited), state}
   end
 
   def handle_call({:damage_creature, guid, attacker_guid, amount}, _from, state) do
@@ -7318,12 +7324,15 @@ defmodule BezgelorWorld.Zone.Instance do
     with %{connection: connection} = info <- Map.get(state.player_info, guid) do
       old = Map.get(info, :gated_units)
 
+      faction = Map.get(Map.get(info, :character) || %{}, :faction_id)
+
       new =
         VisibilityGates.hidden(
           state.zone_creatures,
           Map.get(state, :visibility_gates, %{}),
           Map.get(info, :quests) || QuestLog.new()
         )
+        |> MapSet.union(VisibilityGates.faction_hidden(Map.get(state, :faction_limited, %{}), faction))
 
       if old != nil and new != old, do: show_gate_changes(state, info, connection, old, new)
 
