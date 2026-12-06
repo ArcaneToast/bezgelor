@@ -4427,7 +4427,6 @@ Five-player instances at level 15 and above. 4,165 records in 9 files: reference
 | `encounters[2].script` | Stormtalon | Spells, Static Wave's 10 s cast and closing ring, interrupt armor 3 / 5 (Spell4 40016) and Static Charge's removal by Lightning Storm are derived. |
 | `encounters[2].script.encounter.abilities[0]` | Lightning Strike | \[ST\]: on random players |
 | `encounters[2].script.encounter.abilities[1]` | Static Charge | \[ST\]: stacks to 5, then Lightning Storm |
-| `encounters[2].script.encounter.abilities[2]` | Lightning Rod | \[ST\] Eye of the Storm; the rod lasts 15 s (Spell4 39796, derived) |
 | `encounters[3].script` | Arcanist Breeze-Binder (optional, random) | Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair, https://wildstar.fandom.com/wiki/Patch_09/29/2015); 128,375 HP (Jabbithole); |
 | `encounters[3].script.encounter.abilities[0]` | Manifest Cyclone | no published value, extrapolated (name=Manifest Cyclone, spell4_id=63477, veteran_spell4_id=63493, target=random_other, first_ms=6000, every_ms=15000, jitter_ms=2000) |
 | `encounters[4].script` | Overseer Drift-Catcher (optional, random) | Spells derived; kit and interrupt armor 1 (Reloaded normal) reference (https://wildstaronline-archive.fandom.com/wiki/Stormtalon%27s_Lair... |
