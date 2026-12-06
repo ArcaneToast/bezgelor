@@ -3147,6 +3147,27 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   player's view, so the Brood-Mother can take the quest in. The lake step
   (10548) is a place (its marker). The ball's flight (the Proxy) is not shown.
   Status: designed, client check pending.
+- **A spell whose RavelSignals wait on the caster standing near a place is the
+  quest ability of the quest's SucceedCSI steps (Sylvan Test of Spirit 7023,
+  the three digs).** QuestObjectives 12826, 12827 and 12828 are SucceedCSI (12)
+  on the Dig Spots 33216, 33224 and 33225, none with an activate spell, so a
+  right-click on them sends nothing and nobody had finished the quest. Basis:
+  Spell4 38040 "Q7023 Dig" (tooltip, 5 s cast, 5 s cooldown) sits only in
+  ActionBarShortcutSet 333 with Sense (36715) and Jump Hover (37447), the bar
+  the quest's Spirit Vind disguise (36424, Spell4Effects type 23 with 333) sets;
+  nothing casts the disguise and the server models no disguise bars. Its four
+  effects are RavelSignals behind caster prerequisites of type 16 (distance to a
+  WorldLocation2): 12675-12677 "within 5 m of" 25525, 25526, 25527, the places
+  of the three Dig Spots (each spawn within 1.5 m of one), and 12679 "beyond
+  5 m of all three". Dig goes on the tracker for the three digs like the
+  abilities above (`tools/quest_zone_abilities.py`, fifth rule; it finds these
+  three links in all quests). Reach (derived): 5 m, the prerequisites' distance,
+  measured from the nearest unused Dig Spot; a press with none in reach is
+  refused (CastResult SpellPreRequisites, designed as for Call of the Guardian),
+  a cast that goes off does that spot's step. Not modelled: the disguise, its
+  bar and Jump Hover, and whatever retail's script showed when digging. The
+  Sense step (12879, SpellSuccess on 36715) was already on the tracker.
+  Status: designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with
