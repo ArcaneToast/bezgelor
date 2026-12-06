@@ -1,5 +1,5 @@
 {
- "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, Transport ships; BezgelorWorld.TransportShips). `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. Ids and numbers only: no client text. `portals` are InstancePortal units a player walks into (no click), with the same fields. `held_back` lists ships whose destination is known but which are not offered yet; the server does not read it.",
+ "_comment": "Transport ships: InstancePortal units that carry the player to a place in the open world (docs/design/designed-values.md, Transport ships; BezgelorWorld.TransportShips). `creature` is the unit's Creature2; `to` is a WorldLocation2 (`world_location`) or an explicit world, zone, position and yaw (degrees); `provenance` and `basis` say how the destination was found. `world_change: true` moves the player by the full world change even within the same world. Ids and numbers only: no client text. `portals` are InstancePortal units a player walks into (no click), with the same fields. `held_back` lists ships whose destination is known but which are not offered yet; the server does not read it.",
  "portals": [
   {
    "creature": 14032,
@@ -29,6 +29,7 @@
   },
   {
    "creature": 67490,
+   "world_change": true,
    "to": {
     "world_location": 37803
    },
@@ -291,6 +292,7 @@
   {
    "creature": 46182,
    "faction": 167,
+   "world_change": true,
    "to": {
     "world_id": 51,
     "zone_id": 0,

@@ -193,15 +193,19 @@ def main():
                       "departure unit %d's spot. Placement a designed value." % (RETURN_TAG, cid_dep, ret, cid_dep)),
             "provenance": "guess",
         })
-        ships.append({
-            "creature": ret,
-            "faction": CAPITAL_FACTION[dw],
+        entry = {"creature": ret, "faction": CAPITAL_FACTION[dw]}
+        # A return within the same world (Thayd's ship to Whitevale, world 51) takes the full world change, as
+        # the ship itself does (BezgelorWorld.TransportShips, `world_change`).
+        if aw == dw:
+            entry["world_change"] = True
+        entry.update({
             "to": {"world_id": dw, "zone_id": da, "position": [round(v, 3) for v in dep_at[1]], "yaw": 0.0},
             "provenance": "derived",
             "basis": ("%s (2026-12-05): from the captured unit %d of the departure, 3 m from it (the player's standing "
                       "spot; derived from the captured position of the departure unit, not from a client table)."
                       % (RETURN_TAG, cid_dep)),
         })
+        ships.append(entry)
         report.append(("RETURN", cid_dep, ret, (aw, [round(x) for x in ap]), (dw, [round(x) for x in dp])))
 
     scen_out = json.dumps(scen, indent=1, ensure_ascii=False)

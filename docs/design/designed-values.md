@@ -4898,6 +4898,14 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   marker, 7.8 m below it, at the same angle to the ship's heading). The Star-Comm Basin transports (70678, 70681)
   have no entry and stay refused. Where: `BezgelorWorld.TransportShips`, `Instances.portal/1`
   (`direction: :travel`).
+  **Full world change within world 51 (2026-12-06, guess, not client-tested).** Thayd and Whitevale are both
+  world 51, so Thayd's ship to Whitevale (67490) was the only ship moved by the in-world relocate (the player's
+  unit moved under a ServerLoadingScreen, no ServerChangeWorld); every other ship changes worlds. On the test
+  server the client dropped 14 s (2026-12-05) and 5 s (2026-12-06) after that arrival, in 2 of 3 trips, while
+  the ships to Northern Wastes, Arcterra and Crimson Badlands and back worked in the same session. The created
+  units at the landing are all accepted by the client's parser (client oracle). The cause is not proven: the
+  entries of 67490 and of its way back (46182) carry `world_change: true`, so the move takes the full world
+  change as the other ships do. Remove the flag if a client test shows the crash with it.
 - **Objective teleports: the Transits to Palaver Point, "Walk Like a Pirate Day" (10588, 10593)** (2026-12-05, a
   tester's report: the transit was refused with unknown_destination). "Use the Transit to Palaver Point" (21450
   Exile, 21465 Dominion) is an EnterZone (6016, Palaver Point, world 3519 `Map\MordechaiReturns`). The transits
