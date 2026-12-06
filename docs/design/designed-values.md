@@ -11303,3 +11303,18 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   (19.2 m out from it, facing away). The RavelSignal row of the 44214 cast is left out of its ServerSpellGo
   (`BezgelorWorld.Spell.SupportEffects`), the one difference from the working portal 33983 that the client crash of
   2026-12-01 is suspected of. Status: guess, not client-tested. Where: `objective_teleports.json`, `support_effects.ex`.
+
+## Protostar's SuperMall-in-the-Sky (Winterfest)
+
+- **The standing cast** (2026-12-05). No capture of world 3094 is known. Where: `instances/protostar-supermall.json`.
+  - From the client: the start (WorldLocation2 47085), the city units' places (49200 to 49203), the greeter's gather
+    point (49197), and the units' ids and portal rows (InstancePortal 181 and 182).
+  - From the data contributed by michaeln23: the exit portal at WorldLocation2 49320, and the Toybots and AutoMania
+    gather markers (49011, 48958).
+  - Designed: the greeter standing at 49197, Papa Phineas' hologram at WorldLocation2 49321, and every shopper, in
+    groups a few metres from the client's ground floor gather points at the terrain height.
+  - Status: designed. A retail recording of the mall would settle it.
+- **A private expedition without the group finder** (2026-12-05): one to five players, no lockout, entered by the
+  city teleporters. The size is MatchingGameMap 97's team; the rest is designed. Status: designed.
+- **The switch** (2026-12-05): off until an operator or a GM turns it on ([live events](live-events.md)). A GM
+  override lasts until the server restarts. Status: designed.
