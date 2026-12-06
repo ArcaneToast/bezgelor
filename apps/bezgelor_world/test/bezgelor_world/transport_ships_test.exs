@@ -8,6 +8,7 @@ defmodule BezgelorWorld.TransportShipsTest do
   use ExUnit.Case, async: true
 
   alias BezgelorWorld.{Instances, TransportShips}
+  alias BezgelorWorld.Spell.Prerequisite
   alias BezgelorWorld.Zone.PortalPads
 
   @ship 67_494
@@ -62,10 +63,10 @@ defmodule BezgelorWorld.TransportShipsTest do
   # the departure unit. {return unit, departure ship, the departure's world}.
   test "each generated return stands at its one-way arrival and leads 3 m from the departure unit" do
     returns = [
-      {46_182, 67_490, 51},
-      {46_183, 67_501, 22},
-      {46_184, 67_489, 51},
-      {46_185, 67_491, 22},
+      {46_185, 67_490, 51},
+      {46_184, 67_501, 22},
+      {50_776, 67_489, 51},
+      {50_789, 67_491, 22},
       {70_780, 67_480, 51},
       {70_781, 70_783, 22},
       {44_777, 70_782, 51}
@@ -124,10 +125,10 @@ defmodule BezgelorWorld.TransportShipsTest do
   # Thayd's are Exile (167). The other faction's click does nothing.
   test "each return is limited to the faction of its departure capital" do
     for {ret, faction} <- [
-          {46_182, 167},
-          {46_183, 166},
-          {46_184, 167},
-          {46_185, 166},
+          {46_185, 167},
+          {46_184, 166},
+          {50_776, 167},
+          {50_789, 166},
           {70_780, 167},
           {70_781, 166},
           {44_777, 167}
@@ -140,6 +141,51 @@ defmodule BezgelorWorld.TransportShipsTest do
       assert TransportShips.allowed?(portal, faction)
       refute TransportShips.allowed?(portal, other)
       refute TransportShips.allowed?(portal, nil)
+    end
+  end
+
+  # The faction a return lets through must see it and be able to click it (2026-12-06: the Exile return at
+  # Northern Wastes was Creature2 46184, whose client row is drawn for Dominion only (visibility prerequisite
+  # 18), and the Dominion return at Crimson Badlands was 46185, drawn for Exile only (19)). The client's own
+  # visibility, anim-state and activate prerequisites must hold for that faction from the departure ship's level
+  # gate (the client offers the ship from that level) to 50. {departure ship, faction, the ship's level gate}.
+  test "every return is drawn and clickable for the faction allowed to use it, from the ship's level gate" do
+    for {ship, faction, gate} <- [
+          {67_490, 167, 22},
+          {67_501, 166, 50},
+          {67_489, 167, 50},
+          {67_491, 166, 49},
+          {67_480, 167, 49},
+          {70_783, 166, 48},
+          {70_782, 167, 48}
+        ] do
+      %{to: arrival} = TransportShips.get(ship)
+
+      [ret] =
+        for spawn <- BezgelorWorld.DesignedSpawns.for_world(arrival.world_id),
+            String.starts_with?(spawn.label || "", "Default way back"),
+            distance(pos(spawn.position), pos(arrival.position)) <= 4.0,
+            %{faction: ^faction} <- [TransportShips.get(spawn.creature_id)],
+            do: spawn.creature_id
+
+      {:ok, row} = BezgelorData.Store.get_creature_full(ret)
+
+      for level <- [gate, 50] do
+        player = %{faction: faction, level: level}
+        where = "return #{ret} of ship #{ship} for faction #{faction} at level #{level}"
+
+        assert Prerequisite.met?(Map.get(row, :prerequisiteIdVisibility, 0), player),
+               "#{where}: not drawn (visibility prerequisite #{row[:prerequisiteIdVisibility]})"
+
+        assert Prerequisite.met?(Map.get(row, :prerequisiteIdAnimState, 0), player),
+               "#{where}: drawn inactive (anim-state prerequisite #{row[:prerequisiteIdAnimState]})"
+
+        assert Enum.any?(0..3, fn i ->
+                 (Map.get(row, :"spell4IdActivate0#{i}") || 0) != 0 and
+                   Prerequisite.met?(Map.get(row, :"prerequisiteIdActivateSpell0#{i}", 0), player)
+               end),
+               "#{where}: no activate spell offered"
+      end
     end
   end
 
@@ -165,7 +211,7 @@ defmodule BezgelorWorld.TransportShipsTest do
     refute Map.has_key?(table[2], :faction)
   end
 
-  defp return_ids, do: [46_182, 46_183, 46_184, 46_185, 70_780, 70_781, 44_777]
+  defp return_ids, do: [46_185, 46_184, 50_776, 50_789, 70_780, 70_781, 44_777]
 
   defp spawn_position(world, creature) do
     {:ok, zone} = BezgelorData.Store.get_creature_spawns(world)

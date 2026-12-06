@@ -4904,7 +4904,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   server the client dropped 14 s (2026-12-05) and 5 s (2026-12-06) after that arrival, in 2 of 3 trips, while
   the ships to Northern Wastes, Arcterra and Crimson Badlands and back worked in the same session. The created
   units at the landing are all accepted by the client's parser (client oracle). The cause is not proven: the
-  entries of 67490 and of its way back (46182) carry `world_change: true`, so the move takes the full world
+  entries of 67490 and of its way back (46185, 46182 before 2026-12-06) carry `world_change: true`, so the move takes the full world
   change as the other ships do. Remove the flag if a client test shows the crash with it.
 - **Objective teleports: the Transits to Palaver Point, "Walk Like a Pirate Day" (10588, 10593)** (2026-12-05, a
   tester's report: the transit was refused with unknown_destination). "Use the Transit to Palaver Point" (21450
@@ -11447,14 +11447,26 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   the choice of the unit are designed and labelled "guess". A recorded way back always wins: the generator adds
   nothing where one exists. Regenerate with the tool; it replaces the returns it wrote before.
 - **The return units**: Creature2 portal rows that nothing else uses (no capture, designed spawn or quest object,
-  because a ship entry applies to every unit of its creature), the terminal model first, then rows the client names
-  as transportation, one per departure (`designed_scenery.json`, role "scenery"). Two returns at one arrival stand
-  3 m on opposite sides. Their names are the client's own and can be other places (Halon Ring, Farside): the
-  displayed name is a limitation, not a placement.
+  because a ship entry applies to every unit of its creature), one per departure (`designed_scenery.json`, role
+  "scenery"). Two returns at one arrival stand 3 m on opposite sides.
+- **A return unit is one its faction sees** (2026-12-06, derived from the client's rows). The first run took the
+  terminal model first and gave the Exile return at Northern Wastes Creature2 46184 (client visibility
+  prerequisite 18: Dominion only) and the Dominion return at Crimson Badlands 46185 (19: Exile only): a dead end
+  for the players it served. The generator now takes only a row whose visibility, anim-state and one activate
+  prerequisite hold for the return's faction at every level from the departure ship's own level gate (its activate
+  prerequisite: Whitevale 22, Arcterra 48, Crimson Badlands 49, Northern Wastes 50) to 50; a row with a condition
+  other than level and faction is not taken. Among those: rows the client describes as transport to the
+  departure's capital first, then rows the other faction does not see (visibility, then anim state), then the
+  terminal model, then the lowest id. Result: Whitevale 46185, Northern Wastes 46184 (Dominion) and 50776 (Exile),
+  Crimson Badlands 50789 (Dominion) and 70780 (Exile), Arcterra 70781 (Dominion) and 44777 (Exile); every name is
+  now "Ship to Thayd" or "Ship to Illium". Four of them (46184, 46185, 50776, 50789) are drawn for their faction
+  only; 70780 and 70781 are drawn for both but active for their faction only; 44777 is drawn for both. A departure
+  outside the two capitals (the Everstar Grove console 70663, world 990) gets no return: there is no faction rule
+  for it (decision pending).
 - **A return is for the faction that made the trip** (owner decision, 2026-12-05). Each return entry carries
   `faction` (166 Dominion for departures from Illium, world 22; 167 Exile for Thayd, world 51), written by the
   generator with the entry (derived from the departure's capital). `Instances.use_portal` refuses a click from
-  any other faction: nothing happens. The unit is still visible to both factions; hiding it needs a
-  per-faction spawn, which the data does not have.
+  any other faction: nothing happens. Whether the other faction sees the unit is the client row's own
+  prerequisite (previous entry); the server does not hide it.
 - **Not covered**: transports without a knowable fixed departure, or quest-gated, instance or scripted moves, stay
   as they are (see the PR).

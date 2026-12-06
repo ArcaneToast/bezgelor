@@ -13,7 +13,7 @@ Of the **25,591** pieces of generated data on this page, **3,735** (14.6%) come 
 | **derived** | Worked out from client data by a rule we wrote | 12,941 | 50.6% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,915 | 34.8% |
 
-Besides the data, 1,952 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 535 of them are guesses or still to be tuned.
+Besides the data, 1,953 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 535 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -120,8 +120,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 78 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 313 / 665 |
-| **All** | 3,735 | 12,941 | 8,915 | 34.8% | 535 / 1,952 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 313 / 666 |
+| **All** | 3,735 | 12,941 | 8,915 | 34.8% | 535 / 1,953 |
 
 ## Combat and classes
 
@@ -895,13 +895,13 @@ Creatures we placed for quest objectives the client names but does not locate. 2
 |---|---|---|
 | `spawns[0]` | Imperial Fighter | Dominion craft of Camp Icefury (quest 3963, objective 5201 'inside one of the Dominion ships'): the capture has the ship controls (27196) but no ship. |
 | `spawns[3]` | Coldburrow Xenobreeder | The Coldburrow Xenobreeder (Creature2 36884, 'Northern Wilds - 1 - Skeech Queen - RangedDPS \[NW-CBC\]', levels 5-6, faction 463) drops Xenobreeder's Head (item 6954), which starts 'Off with Her Head!' (3783; |
-| `spawns[9]` | Ship to Halon Ring | Default way back of a one-way ship (2026-12-05): the one-way ship 67490 arrives here; the unit (Creature2 46182, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[10]` | Ship to Halon Ring | Default way back of a one-way ship (2026-12-05): the one-way ship 67501 arrives here; the unit (Creature2 46183, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[11]` | Ship to Illium | Default way back of a one-way ship (2026-12-05): the one-way ship 67489 arrives here; the unit (Creature2 46184, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[12]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 67491 arrives here; the unit (Creature2 46185, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[13]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 67480 arrives here; the unit (Creature2 70780, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[14]` | Ship to Illium | Default way back of a one-way ship (2026-12-05): the one-way ship 70783 arrives here; the unit (Creature2 70781, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
-| `spawns[15]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit... |
+| `spawns[9]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 67490 arrives here; the unit (Creature2 46185, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 22, the... |
+| `spawns[10]` | Ship to Illium | Default way back of a one-way ship (2026-12-05): the one-way ship 67501 arrives here; the unit (Creature2 46184, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 50, the... |
+| `spawns[11]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 67489 arrives here; the unit (Creature2 50776, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 50, the... |
+| `spawns[12]` | Ship to Illium | Default way back of a one-way ship (2026-12-05): the one-way ship 67491 arrives here; the unit (Creature2 50789, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 49, the... |
+| `spawns[13]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 67480 arrives here; the unit (Creature2 70780, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 49, the... |
+| `spawns[14]` | Ship to Illium | Default way back of a one-way ship (2026-12-05): the one-way ship 70783 arrives here; the unit (Creature2 70781, a client portal row the captures do not use, whose client row is drawn and clickable for faction 166 from level 48, the... |
+| `spawns[15]` | Ship to Thayd | Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 48, the... |
 
 #### Designed lifts
 
@@ -7412,7 +7412,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-665 entries in the [designed-values register](../design/designed-values.md): 313 guess or to tune, 306 designed with a stated basis, 4 deviations from NexusForever, 42 taken from the client.
+666 entries in the [designed-values register](../design/designed-values.md): 313 guess or to tune, 307 designed with a stated basis, 4 deviations from NexusForever, 42 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7424,7 +7424,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Codebase scope (F1 cleanup) | 7 | 0 | 7 | 0 | 0 |
 | Crimelords of Whitevale (adventure, Level 1 and 2) | 25 | 14 | 10 | 0 | 1 |
 | Datascape (raid, Levels 1-3) | 28 | 17 | 11 | 0 | 0 |
-| Default way back of the one-way ships (2026-12-05) | 4 | 0 | 4 | 0 | 0 |
+| Default way back of the one-way ships (2026-12-05) | 5 | 0 | 5 | 0 | 0 |
 | Event stream (F12) | 23 | 1 | 21 | 1 | 0 |
 | Flavour: communicator talking heads and death commentary | 7 | 3 | 3 | 0 | 1 |
 | Genetic Archives (raid, Levels 1-3) | 23 | 10 | 13 | 0 | 0 |

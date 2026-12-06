@@ -21,7 +21,7 @@ defmodule BezgelorWorld.TransportShips do
   (`allowed?/2`); the click of the other faction does nothing.
 
   An entry may carry `world_change: true`: the player is moved by the full world change even within the
-  world it is in. Thayd's ship to Whitevale (67490) and its way back (46182), both in world 51, carry it
+  world it is in. Thayd's ship to Whitevale (67490) and its way back (46185), both in world 51, carry it
   (designed-values "Transport ships").
 
   Designed (docs/design/designed-values.md, "Transport ships"); every entry says how its

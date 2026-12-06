@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Zone.WhitevaleShipsTest do
   # (ServerLoadingScreen, no world change). The client dropped 5 and 14 s after that arrival in 2 of 3 trips
   # (vm1, 2026-12-05 and 12-06); the ships that change worlds (Northern Wastes, Arcterra, Crimson Badlands,
   # Illium's ship to Whitevale) did not. Its landing, and the way back from it, take the full world change.
-  for creature <- [67_490, 46_182] do
+  for creature <- [67_490, 46_185] do
     test "the Thayd-Whitevale ship #{creature} moves the player by a full world change" do
       assert %{to: to} = BezgelorWorld.TransportShips.get(unquote(creature))
       assert to.world_id == 51
