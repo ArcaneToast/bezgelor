@@ -230,6 +230,181 @@
    "role": "exit",
    "basis": "Morek Throg's Lair Out (InstancePortal row 6, an exit) has no capture. It stands at WorldLocation2 28425, where the completion directions of 3930 (QuestDirection 296) send a player who is in the lair (WorldZone 753).",
    "provenance": "derived"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 46182,
+   "entity_type": 10,
+   "position": [
+    4497.863,
+    -936.573,
+    -572.034
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1099,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67490 arrives here; the unit (Creature2 46182, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 67490's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 46183,
+   "entity_type": 10,
+   "position": [
+    -28240.338,
+    -697.968,
+    -28705.889
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1798,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67501 arrives here; the unit (Creature2 46183, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 67501's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 1658,
+   "creature_id": 46184,
+   "entity_type": 10,
+   "position": [
+    -28659.592,
+    -658.415,
+    -28696.439
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1787,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67489 arrives here; the unit (Creature2 46184, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 67489's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 46185,
+   "entity_type": 10,
+   "position": [
+    -22492.9,
+    -940.192,
+    -27821.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1969,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67491 arrives here; the unit (Creature2 46185, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 67491's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 2997,
+   "creature_id": 70780,
+   "entity_type": 10,
+   "position": [
+    -21972.199,
+    -969.184,
+    -28302.1
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1968,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 67480 arrives here; the unit (Creature2 70780, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 67480's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 70781,
+   "entity_type": 10,
+   "position": [
+    -145.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70783 arrives here; the unit (Creature2 70781, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 70783's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 3335,
+   "creature_id": 44777,
+   "entity_type": 10,
+   "position": [
+    -151.0,
+    -897.667,
+    -237.72
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 4767,
+   "display_info": 24632,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "scenery",
+   "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use) stands 3 m from the arrival and returns the player to the departure unit 70782's spot. Placement a designed value.",
+   "provenance": "guess"
   }
  ]
 }
