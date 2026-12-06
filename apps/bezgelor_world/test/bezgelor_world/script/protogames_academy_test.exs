@@ -816,21 +816,23 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       for id <- 4934..4936, do: refute(lost?(zone, id), "#{id} stays on veteran")
     end
 
-    test "a boss down completes its objective; the group is put at the next gather point after the loot time and the next boss appears 6 s later" do
+    # The group goes on by the ordinary teleport (the player's connection, a loading screen), which the client follows. A
+    # push (a SetPosition entity command for the player's own unit) is ignored by the client for the unit it moves: on
+    # production 1.1.3 the group stayed in Invulnotron's room after every kill and Gromka was never reached.
+    test "a boss down completes its objective; the group is teleported to the next gather point after the loot time and the next boss appears 6 s later" do
       zone = dungeon_zone()
       _player = join(zone, position: {0.0, 0.0, 0.0})
       boss_down(zone, "invulnotron")
       assert eventually(fn -> status_of(zone, 4342) == :succeeded and status_of(zone, 4496) == :active end, 3_000)
 
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 1}, nil])
-      gather = {-24_504.9, -974.7, -28_857.5}
-      {ex, ey, ez} = gather
+      {ex, ey, ez} = {-24_504.9, -974.7, -28_857.5}
 
-      assert eventually(
-               fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, {x, y, z}}} when abs(x - ex) < 0.2 and abs(y - ey) < 0.2 and abs(z - ez) < 0.2, &1)) end,
-               3_000
-             ),
-             "the group is put at Gromka's gather volume"
+      assert_receive {:teleport_to, %{world_id: 3173, position: {x, y, z}}} when abs(x - ex) < 0.2 and abs(y - ey) < 0.2 and abs(z - ez) < 0.2,
+                     3_000,
+                     "the group is teleported to Gromka's gather volume"
+
+      refute Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1)), "no push: the client ignores it for its own unit"
       assert creatures_of(zone, @gromka, {-24_424.6, -974.09, -28_788.1}, 5.0) == [], "she has not appeared yet"
 
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:appear, 1}, nil])
@@ -844,9 +846,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       _player = join(zone, position: {0.0, 0.0, 0.0})
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 4}, nil])
       assert eventually(fn -> creatures_of(zone, @icebox, {-19_777.14, -946.84, -29_457.42}, 5.0) != [] end, 3_000), "Icebox Mk. 2"
-      refute Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1))
+      refute_received {:teleport_to, _}
       trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 6}, nil])
-      assert eventually(fn -> Enum.any?(actions(zone), &match?({_, {:push, :players, _}}, &1)) end, 3_000)
+      assert_receive {:teleport_to, %{world_id: 3173, position: {x, _, z}}} when abs(x + 15_760.69) < 0.2 and abs(z + 29_638.53) < 0.2, 3_000
     end
 
     test "a death loses Immortal (4436) and Deathless in the Dungeon (5156), once" do
