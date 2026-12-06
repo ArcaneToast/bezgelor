@@ -11068,3 +11068,14 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   start did not crash at a later login, so the cause is not proven. 5000 ms is designed; no client message says the
   loading screen is gone. Where: `BezgelorWorld.Zone.Arrival` (`config :bezgelor_world, :arrival_grace_ms`). Status:
   designed.
+
+## Default way back of the one-way ships (2026-12-05)
+
+- **Return units at Northern Wastes, Crimson Badlands and Arcterra** (ships 67501, 67489, 67491, 67480, 70783, 70782;
+  owner decision). The zones have no client return unit, so each arrival gets one, placed by hand in
+  `designed_scenery.json` 3 m from the arrival marker: the Illium arrival gets the client's Arcterra terminal
+  Creature2 70781 ("Ship to Illium"), the Thayd arrival Creature2 70780 ("Ship to Thayd"). Their transport entries
+  (`transport_ships.json`) take the player to the faction's departure dock: Spaceport Alpha (WorldLocation2 49914,
+  Illium) and Spaceport Horizon (49939, Thayd), the docks the other return ships use. At Arcterra both units stand
+  at the one arrival, 3 m apart (the Illium one east, the Thayd one west). Status: designed; the placement and the
+  3 m offset are guesses about the terrain, not client-tested. Where: `designed_scenery.json`, `transport_ships.json`.
