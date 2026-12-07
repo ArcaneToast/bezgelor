@@ -4720,8 +4720,8 @@ defmodule BezgelorWorld.Zone.Instance do
     case Map.get(state.player_info, guid) do
       %{caster: caster} = info ->
         {caster, actions} = Caster.interrupt(caster, @cast_result_cc_interrupt, guid)
-        Enum.each(actions, &perform_spell_action(state, guid, info, &1))
-        put_in(state.player_info[guid].caster, caster)
+        state = put_in(state.player_info[guid].caster, caster)
+        perform_ended_cast_actions(state, guid, info, actions)
 
       _ ->
         state
@@ -4737,12 +4737,22 @@ defmodule BezgelorWorld.Zone.Instance do
     case Map.get(state.player_info, guid) do
       %{caster: caster} = info ->
         {caster, actions} = Caster.interrupt(caster, @cast_result_caster_dead, guid)
-        Enum.each(actions, &perform_spell_action(state, guid, info, &1))
-        put_in(state.player_info[guid].caster, %{caster | queued: %{}})
+        state = put_in(state.player_info[guid].caster, %{caster | queued: %{}})
+        perform_ended_cast_actions(state, guid, info, actions)
 
       _ ->
         state
     end
+  end
+
+  # The actions of a player's casts ended early (interrupted, the caster dead, force-removed):
+  # packets and timers go out as they are, and the zone state actions among them (a ground
+  # cast's field unit taken away, `{:despawn_field_unit, guid}`) are applied. Handed to
+  # perform_spell_action/4, a state action raised FunctionClauseError and took the zone down.
+  defp perform_ended_cast_actions(state, guid, info, actions) do
+    {state_actions, actions} = Enum.split_with(actions, &state_action?/1)
+    Enum.each(actions, &perform_spell_action(state, guid, info, &1))
+    Enum.reduce(state_actions, state, &apply_state_action(&2, guid, &1))
   end
 
   # A creature left combat (gave up its target, leashed): the casts it had begun
@@ -5001,8 +5011,8 @@ defmodule BezgelorWorld.Zone.Instance do
     case {Map.get(state.player_info, target), Map.get(state.creature_casters, target)} do
       {%{caster: caster} = info, _} ->
         {caster, actions, _stopped} = Caster.interrupt_matching(caster, match?, @cast_result_force_removed, target)
-        Enum.each(actions, &perform_spell_action(state, target, info, &1))
-        put_in(state.player_info[target].caster, caster)
+        state = put_in(state.player_info[target].caster, caster)
+        perform_ended_cast_actions(state, target, info, actions)
 
       {nil, nil} ->
         state
@@ -6019,6 +6029,15 @@ defmodule BezgelorWorld.Zone.Instance do
   # EscapeHouse's HousingEscape effect: out of the residence.
   defp perform_spell_action(state, _guid, _info, {:housing_escape, target}),
     do: BezgelorWorld.Zone.HousingHooks.escape(state, target)
+
+  # An action with no clause here (a state action that reached this path, or a new one) is
+  # logged and dropped: raising in the zone process took every player in the zone with it.
+  defp perform_spell_action(_state, guid, _info, action) do
+    Logger.warning("[Spell] no handler for caster action #{inspect(action_kind(action))} of #{guid}; dropped")
+  end
+
+  defp action_kind(action) when is_tuple(action) and tuple_size(action) > 0, do: elem(action, 0)
+  defp action_kind(action), do: action
 
   # The unstuck casts its free spell, or its paid variant while the free one cools down.
   defp unstuck_spell(%{on_cooldown_spell4_id: paid, spell4_id: free} = request, caster, now) do
