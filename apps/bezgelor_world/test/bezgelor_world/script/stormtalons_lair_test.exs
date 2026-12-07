@@ -429,8 +429,16 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert_action(zone, {:timer, :rod, 5_000})
     trigger(zone, "Stormtalon", :on_timer, [:rod, nil])
     assert_action(zone, {:cast, :self, 39_793, _})
-    thunder_call(zone, st)
+    # In the Eye, Static Wave is replaced ([DU]): the timer's Thunder Call is the Eye's own
+    # (39800: damage and knockdown, no wave), then a rod; no Thunder Call 39633, no wave.
+    calls = fn id -> Enum.count(actions(zone), &match?({_, {:cast, :self, ^id, _}}, &1)) end
+    {waves, eye_calls} = {calls.(39_633), calls.(39_800)}
+    trigger(zone, "Stormtalon", :on_signal, ["static_wave", nil])
+    assert eventually(fn -> calls.(39_800) == eye_calls + 1 end, 2_000)
     assert eventually(fn -> Enum.count(actions(zone), &match?({_, {:timer, :rod, 5_000}}, &1)) >= 2 end, 2_000)
+    Process.sleep(300)
+    assert calls.(39_633) == waves
+    assert state_of(zone, st).wave == false
 
     {:ok, :killed, _} = kill(zone, st, p1)
     assert eventually(fn -> match?(%{145 => %{status: :success}}, public_events(zone)) or public_events(zone)[145] == nil end, 3_000)
