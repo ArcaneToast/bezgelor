@@ -2862,52 +2862,56 @@
    "name": "Stone Wall",
    "opens_on_objective": 312,
    "position": [
-    -46.85,
-    -9.57,
-    128.0
+    -120.61,
+    5.82,
+    103.98
    ],
-   "yaw": 0,
-   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. Placement guessed on the east approach (WL12819-12821 line up north-south there).",
-   "provenance": "guess"
+   "yaw": -115.5,
+   "basis": "Creature2 35180 \"e312 - Stone wall - Blade-Wind Door\"; tied to objective 312 by its eNNN tag. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5485, Blade-Wind's chamber, its west side (the way on to the prisoner cave) (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [-46.85, -9.57, 128.0], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23557895667907
   },
   {
    "creature_id": 40735,
    "name": "Stone Wall",
    "opens_on_objective": null,
    "position": [
-    -130.84,
-    -38.85,
-    224.48
+    -137.84,
+    -21.11,
+    216.9
    ],
-   "yaw": 0,
-   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. Placed just west of the pull-in teleport target WL28443, which is where players are pulled back to.",
-   "provenance": "guess"
+   "yaw": -122.6,
+   "basis": "Creature2 40735 \"e313 - Stone Wall Entrance - Aethros Door\": closes the arena entrance during the fight. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5513, the west entrance of Aethros's arena (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [-130.84, -38.85, 224.48], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23678154752195
   },
   {
    "creature_id": 36078,
    "name": "Stone Wall",
    "opens_on_objective": 313,
    "position": [
-    19.08,
-    -48.22,
-    211.51
+    26.25,
+    -40.86,
+    177.72
    ],
-   "yaw": 0,
-   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes; placed at the east edge of the arena (WL45700), the side that faces Stormtalon.",
-   "provenance": "guess"
+   "yaw": 101.8,
+   "basis": "Creature2 36078 \"e313 - Stone Wall - Aethros Door\" opens when objective 313 completes. The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5508, the east end of Aethros's arena (the way on to Stormtalon) (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [19.08, -48.22, 211.51], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23656679915715
   },
   {
    "creature_id": 36079,
    "name": "Stone Wall",
    "opens_on_objective": 314,
    "position": [
-    75.83,
-    -10.61,
-    299.7
+    102.27,
+    0.54,
+    305.33
    ],
-   "yaw": 0,
-   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\"; guessed between the arena and the exit portal.",
-   "provenance": "guess"
+   "yaw": 41.4,
+   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\". The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5507, past Stormtalon's arena (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [75.83, -10.61, 299.7], a guess the client never drew.",
+   "provenance": "derived",
+   "active_prop_id": 23652384948419
   }
  ],
  "spawns": [

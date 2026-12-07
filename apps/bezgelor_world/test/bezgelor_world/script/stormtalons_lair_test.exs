@@ -9,8 +9,9 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
   use BezgelorWorld.ScriptCase, async: false
 
   import BezgelorWorld.CombatCase, only: [cast: 4]
+  import Bitwise
 
-  alias BezgelorWorld.Script.{Encounter, Registry}
+  alias BezgelorWorld.Script.{Context, Encounter, Registry}
   alias BezgelorWorld.Scripts.StormtalonsLair
   alias BezgelorWorld.Scripts.StormtalonsLair.{Aethros, BladeWind}
 
@@ -142,6 +143,40 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert eventually(fn -> Instance.get_creature(zone, hd(alive(zone, 35_180)).entity.guid)[:door_open] end, 2_000)
     assert eventually(fn -> objective(zone, 556) == :active end, 2_000)
     assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
+  end
+
+  # The Stone Walls (35180, 40735, 36078, 36079) have no model (Creature2DisplayInfo 21780): each is a door unit
+  # that stands in for a wall the client draws itself, the four PRP_Walls_Generic_BossIndicator_Hexagon_001 props
+  # of the lair's layout (STR_Micro_Earthrender_000_DGN_Stormtalon, dressing 3, placed as prop 49347). Unbound,
+  # the client keeps every one of those walls shut whatever the unit says: Blade-Wind's way on never opened.
+  @walls %{
+    35_180 => {(5485 <<< 32) ||| 49_347, {-120.61, 5.82, 103.98}},
+    40_735 => {(5513 <<< 32) ||| 49_347, {-137.84, -21.11, 216.9}},
+    36_078 => {(5508 <<< 32) ||| 49_347, {26.25, -40.86, 177.72}},
+    36_079 => {(5507 <<< 32) ||| 49_347, {102.27, 0.54, 305.33}}
+  }
+
+  test "the Stone Walls stand on the map's boss walls; a one-hit kill of Blade-Wind opens his" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+
+    for {door, {prop, {x, y, z}}} <- @walls do
+      assert [unit] = alive(zone, door)
+      create = BezgelorProtocol.Packets.World.ServerEntityCreate.from_creature(unit)
+      assert create.entity_type == BezgelorProtocol.Packets.World.ServerEntityCreate.door_type()
+      assert {door, create.active_prop_id} == {door, prop}
+      assert Context.distance(unit.entity.position, {x, y, z}) < 0.1
+    end
+
+    door_open? = fn id -> Instance.get_creature(zone, hd(alive(zone, id)).entity.guid)[:door_open] == true end
+    refute door_open?.(35_180)
+    assert door_open?.(40_735)
+
+    # `/c script damage 100` from full health: he dies before any phase.
+    bw = one!(zone, @blade_wind).entity.guid
+    {:ok, :killed, _} = kill(zone, bw, player)
+    assert eventually(fn -> door_open?.(35_180) end, 2_000)
+    refute door_open?.(36_078)
   end
 
   # A wipe in phase 2 with a Channeler struck just before it: the Channeler still dies after the reset

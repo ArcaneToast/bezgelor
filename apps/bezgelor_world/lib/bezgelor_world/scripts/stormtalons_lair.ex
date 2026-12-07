@@ -15,7 +15,8 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair do
       Drift-Catcher spawns, chosen at random and revealed after Blade-Wind"):
       the other is despawned on load; its objective (556 or 828) opens when
       Blade-Wind dies. Breeze-Binder's death opens the Data Altar (555).
-    * **Doors** (Creature2 35180, 36078, 36079, 40735; placements guess): each
+    * **Doors** (Creature2 35180, 36078, 36079, 40735): invisible door units
+      bound to the layout's four boss walls (ActivePropId, derived); each
       boss's door opens when it dies; Aethros's entrance (40735) closes while
       he fights.
     * **Stormtalon's summoning** (objective 540, WorldLocation2 12736 r25): a
@@ -122,11 +123,13 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair do
     end
   end
 
-  # The doors (the research JSON's `doors`, positions guess): closed until
-  # their boss dies; Aethros's entrance stands open until he is pulled.
+  # The doors (the research JSON's `doors`): closed until their boss dies; Aethros's entrance stands open
+  # until he is pulled. Each Stone Wall has no model: it is bound to one of the four boss walls the client
+  # draws itself (`active_prop_id`), which stays shut unless a bound door unit says open.
   defp doors do
     for d <- BezgelorData.Instances.for_world(@world)["doors"] || [], [x, y, z] = d["position"] do
-      {:spawn, d["creature_id"], {x / 1, y / 1, z / 1}, %{door: true, tag: {:door, d["creature_id"]}, yaw: (d["yaw"] || 0) / 1}}
+      {:spawn, d["creature_id"], {x / 1, y / 1, z / 1},
+       %{door: true, tag: {:door, d["creature_id"]}, yaw: (d["yaw"] || 0) * :math.pi() / 180, active_prop_id: d["active_prop_id"]}}
     end
     |> Enum.flat_map(fn {:spawn, id, _, _} = spawn ->
       if id == 40_735, do: [spawn, {:door, {:spawned, {:door, id}}, :open}], else: [spawn]

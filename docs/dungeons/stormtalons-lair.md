@@ -98,8 +98,11 @@ reading of what each anchor is for is a guess unless an objective references it)
    anchors ring him at 16-20 m (WL28625-28628), the Channeler posts (guess). Data
    Altar at WL17904 (-95.9, -9.2, 157.3) (derived, objective 555). The front of
    the chamber must be cleared first (reference, [SL]). Door: Creature2 35180
-   "e312 - Stone wall - Blade-Wind Door" (derived), opened by the kill (guess:
-   placed on the east approach).
+   "e312 - Stone wall - Blade-Wind Door" (derived), opened by the kill. It has
+   no model: it is bound (ActivePropId) to the layout's boss wall on the
+   chamber's west side, prop 5485 at (-120.6, 5.8, 104.0), the way on (derived;
+   the four Stone Walls take the layout's four
+   PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one per boss room).
 3. **The ledge room** after Blade-Wind: a ledge reached by a bouncy pad, where
    Drift-Catcher patrols (reference, [SL]). Objective 559 "Reach hidden areas with
    the Launch Pads!" is anchored at WL20747 (-259.5, 0.3, 137.2) r80, Drift-Catcher
