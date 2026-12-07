@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 5 |
-| Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
+| Prerequisites | 273 | 35 | 20 | 172 | 46 | 36520 of 49184 (74%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 158 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -131,13 +131,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 35 | 19 | 173 | 46 | 273 |
+| prerequisiteTypeId values | 35 | 20 | 172 | 46 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
 * all conditions: **36520 of 49184** (74%);
-* conditions of established or probable values: **35751 of 35971** (99%);
+* conditions of established or probable values: **35751 of 36084** (99%);
 * special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -269,7 +269,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 139 | ItemMicrochip | hypothesis | 2 | 0% |  |
 | 141 | IsOutOfBounds | hypothesis | 36 | 0% |  |
 | 142 | Unknown142 | hypothesis | 10 | 0% |  |
-| 143 | Difficulty | hypothesis | 113 | 0% |  |
+| 143 | Difficulty | probable | 113 | 0% | `BezgelorWorld.Spell.Prerequisite` |
 | 145 | ItemIsSelfCraftedWeapon | hypothesis | 1 | 0% |  |
 | 146 | ItemTradeSkillLevel | hypothesis | 34 | 0% |  |
 | 147 | PlayersInWorld | hypothesis | 9 | 0% |  |
@@ -383,6 +383,7 @@ Types in PrerequisiteType.tbl that no Prerequisite row uses (41) are in the regi
 
 | prerequisiteTypeId | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
+| 143 | Difficulty | 113 of 113 | 0 | 10742, 12657, 12658, 12660, 12661, 12662, 12663, 14339 |
 | 177 | TrueLevel | 220 of 220 | 0 | 8235, 8236, 8237, 8238, 8239, 8240, 8241, 8242 |
 
 ### Special cases (per-id code paths)
@@ -691,7 +692,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2618` | id list attribute `@fields_at_caster` | 35_526 | #238 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex:2622` | id list attribute `@fields_at_caster` | 35_526 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:36` | id list attribute `@links` | 22522, 42148, 25951, 78061 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex:114` | id list attribute `@only_triggers` | 58_450, 52_081 | #463 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex:63` | id list attribute `@ravel_signal_left_out` | 44_214 | #746 |
@@ -990,8 +991,8 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:114` | event objective id in a content script `@flameling_finisher 4936` | 4936 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:115` | event objective id in a content script `@vet_only [4930, 4931, 4932, 4933, 4934, 4935, 4936]` | 4930, 4931, 4932, 4933, 4934, 4935, 4936 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:116` | event objective id in a content script `@unbuilt [4930, 4931, 4932, 4933]` | 4930, 4931, 4932, 4933 | #242 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:149` | event objective id in a content script `@turnstiles %{"" => 4501, "" => 4500}` | 4501, 4500 | #820 |
-| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:996` | event objective id in a content script `ensure(ctx, 4346) ++` | 4346 | #242 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:154` | event objective id in a content script `@turnstiles %{"" => 4501, "" => 4500}` | 4501, 4500 | #820 |
+| `apps/bezgelor_world/lib/bezgelor_world/scripts/protogames_academy.ex:1095` | event objective id in a content script `ensure(ctx, 4346) ++` | 4346 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:37` | event objective id in a content script `@briefing 1695` | 1695 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:38` | event objective id in a content script `@timer_bonus 3202` | 3202 | #242 |
 | `apps/bezgelor_world/lib/bezgelor_world/scripts/ruins_of_kel_voreth.ex:41` | event objective id in a content script `@deathless 845` | 845 | #242 |
