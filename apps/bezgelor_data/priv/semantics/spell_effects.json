@@ -2909,7 +2909,11 @@
         "apps/bezgelor_world/test/semantics/effect_differential_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {"where": "apps/bezgelor_world/lib/bezgelor_world/spell/caster.ex", "match": "@round_caster_spells",
+         "ids": [40599], "issue": "#837",
+         "reason": "Blade-Wind's Shock 40599 (Static Field 40598's proxy on him, no Spell4Telegraph row, AoE constraints 360 degrees, 50 m, 5 targets) takes its telegraph-flag targets round the casting creature. The same rule for every creature self-cast with no telegraph and no point (6,780 Spell4 rows, 629 in our creature data) is held back to 1.1.6 for a survey (PR 837 split); widening the list or a table rule would remove the entry."}
+      ],
       "next_experiment": "Settle the per-row armor pierce (dataBits04) and the server's final rounding in a client session: a Warrior ability with 'Pierces 20% Armor' against an armored creature.",
       "columns": {
         "dataBits00": {
