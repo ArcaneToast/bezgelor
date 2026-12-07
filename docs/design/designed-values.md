@@ -11441,6 +11441,16 @@ don't give, the geometry of places the tables don't anchor and how a mechanic is
 - **`docs/protocol_deviations.md`** lists where we differ from NF on the wire
   (for example 4-bit versus 64-bit enums); those are differences from NF's models, not designed
   values, and are not repeated here.
+- **Zone tick lateness and queue alerts** (2026-12-07). The zone tick message carries the monotonic time it
+  was due (`{:creature_tick, n, due_us}`); its lateness (start minus due: the time it waited behind other
+  work in the zone's mailbox) is kept like the tick duration (last 256 ticks, p95 and max). Rules: lateness
+  p95 over **50 ms** (a fifth of the 250 ms period: one tick in twenty starting a fifth of a period late);
+  lateness max over **250 ms** (a whole tick missed in the last 256); message queue over **100** raises and
+  under **50** clears. Basis: production event_rollups, zone 51/1: on 1.1.3 the queue passed 100 in 1 of
+  2,640 minutes (p99 41, max 127), on 1.1.4 in 68 of 628; tick max 210 to 240 ms against the 250 ms period.
+  Lateness itself had never been measured, so its two values come from the tick figures: recheck after a day
+  of data. Where: `BezgelorWorld.Telemetry.Alerts` `zone_tick_lateness_p95_ms`, `zone_tick_lateness_max_ms`,
+  `zone_queue_len`, `zone_queue_clear_len` (`config :bezgelor_world, :alerts`). Status: designed, to tune.
 
 ## Arenas (the Slaughterdome)
 

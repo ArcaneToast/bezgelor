@@ -141,6 +141,8 @@ defmodule BezgelorWorld.Zone.Instance do
   # Creature AI tick: combat every tick; idle movement (patrols, wandering)
   # every @idle_ticks ticks, the 1 s of the old shared tick.
   @creature_tick_ms 250
+  # The tick message carries the monotonic microsecond it is due at, for its lateness.
+  @creature_tick_us @creature_tick_ms * 1_000
 
   # The client says once that an ability key went down (ClientCastSpellContinuous with
   # ButtonPressed) and once that it came up; it does not resend a held key. So the zone
@@ -1392,7 +1394,11 @@ defmodule BezgelorWorld.Zone.Instance do
     # Creatures are this instance's own (a large world takes well under a
     # second).
     {_count, zone_creatures} = BezgelorWorld.Zone.InstanceHooks.load_spawns(state)
-    Process.send_after(self(), {:creature_tick, 0}, @creature_tick_ms)
+    Process.send_after(
+      self(),
+      {:creature_tick, 0, System.monotonic_time(:microsecond) + @creature_tick_us},
+      @creature_tick_ms
+    )
 
     # Zone scripts (map, creature, quest, spell, player): BezgelorWorld.Script.
     state = index_inert_units(%{state | zone_creatures: zone_creatures})
@@ -3076,11 +3082,24 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # Creature AI: combat every tick, idle movement and aggro every @idle_ticks.
-  def handle_info({:creature_tick, n}, state),
-    do: Observe.zone_tick(state, fn -> handle_info({:creature_tick_run, n}, state) end)
+  # The message carries the monotonic microsecond it was due at: the tick's
+  # lateness (start minus due) is the time it waited in the mailbox behind
+  # other work, which the tick's own duration does not show. One clock read.
+  def handle_info({:creature_tick, n, due_us}, state) do
+    started_us = System.monotonic_time(:microsecond)
+    Observe.zone_tick(state, started_us - due_us, fn -> handle_info({:creature_tick_run, n, started_us}, state) end)
+  end
 
-  def handle_info({:creature_tick_run, n}, state) do
-    Process.send_after(self(), {:creature_tick, n + 1}, @creature_tick_ms)
+  # The old form (tests send it): it ticks, with the lateness unknown.
+  def handle_info({:creature_tick, n}, state),
+    do:
+      Observe.zone_tick(state, fn ->
+        handle_info({:creature_tick_run, n, System.monotonic_time(:microsecond)}, state)
+      end)
+
+  def handle_info({:creature_tick_run, n, started_us}, state) do
+    # Re-armed at the start of the tick, as before; due one period after this start.
+    Process.send_after(self(), {:creature_tick, n + 1, started_us + @creature_tick_us}, @creature_tick_ms)
     now = now()
 
     {zone_creatures, casts} =
