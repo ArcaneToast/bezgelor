@@ -12019,6 +12019,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   of which 530 ids are referenced by our spawn data (4,514 spawn records); a ground model flagged 0x1000 falls back
   from the hover sequences to its ground ones (ModelSequence `FallBackID`), but it loses the client's Walk-mode
   ground correction (up to 2 m): watch for 0x1000 units that now hang slightly above the ground.
+
 ## Empty zones (2026-12-07)
 
 - **A zone with nobody in it and nothing under way rests between its idle ticks** (`Zone.EmptyZone`, designed; there
