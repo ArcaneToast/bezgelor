@@ -496,12 +496,16 @@ defmodule BezgelorWorld.Zone.Creatures do
               %{creature_state | ai: AI.add_threat(creature_state.ai, attacker_guid, amount)}
               |> CreatureCombat.touch(attacker_guid, now)
               |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
+              |> CreatureCombat.hit(attacker_guid, now)
+              |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
 
             true ->
               ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
 
               enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
               |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
+              |> CreatureCombat.hit(attacker_guid, now)
+              |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
           end
 
         entity = creature_state.entity

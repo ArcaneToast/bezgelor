@@ -525,6 +525,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   def touch(c, nil, _now), do: c
   def touch(c, guid, now), do: Map.update(c, :threat_seen, %{guid => now}, &Map.put(&1, guid, now))
 
+  @doc """
+  Note that `guid` hit creature `c` at `now` (`:hit_at`, guid => last hit). A stationary creature
+  does not give up a player who has hit it within `threat_timeout_ms/0`, however far away
+  (`in_cast_range/6`): it is being fought, not fighting.
+  """
+  @spec hit(map(), non_neg_integer() | nil, integer()) :: map()
+  def hit(c, nil, _now), do: c
+  def hit(c, guid, now), do: Map.update(c, :hit_at, %{guid => now}, &Map.put(&1, guid, now))
+
   # Progress toward the target: once the creature stands `@progress_step` or more from where it
   # last made progress (`:progress_mark`, set on entering combat), and got there moving toward its
   # target, that counts as an exchange with the target; the mark moves to where it is. A creature
@@ -627,7 +636,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
     threat = Map.filter(c.ai.threat_table, fn {guid, _} -> MapSet.member?(live, guid) end)
     # A creature that never moves gives up a target beyond what it can cast at.
-    threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags), else: threat
+    threat = if Map.get(flags, :stationary, false), do: in_cast_range(threat, players, position, c, flags, now), else: threat
     # And every creature but a scripted one gives up a player it has exchanged nothing with, and
     # made no progress toward, for the threat timeout.
     keep = if timeless?(c), do: Map.keys(threat), else: [taunter(c, live, now), fixated(c, live, now)]
@@ -774,17 +783,23 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # the abilities' Spell4 ranges and telegraphs), or than it aggroes at, whichever is
   # more, measured as the aggro test does (hit radii included), and those it has no
   # line of sight to. With none left it leaves combat where it stands. Without a
-  # `cast_range` flag nothing changes.
-  defp in_cast_range(threat, players, position, c, flags) do
+  # `cast_range` flag nothing changes. A player who has hit it within the threat timeout
+  # (`hit/3`) is kept wherever they stand: before, a stationary unit hit from beyond its
+  # reach (a ranged player at 25 m on Super-Invulnotron's Energized Generator, whose reach
+  # is 15 m) dropped the player on the next tick, evaded and came back at full health, so it
+  # could not be destroyed from range (production 2026-12-07).
+  defp in_cast_range(threat, players, position, c, flags, now) do
     case Map.get(flags, :cast_range) do
       cast_range when is_number(cast_range) and cast_range > 0 ->
         reach = max(cast_range, Map.get(flags, :aggro_range) || @aggro_range) + profile(c).hit_radius
+        hit_at = Map.get(c, :hit_at, %{})
 
         # (Line of sight: BezgelorWorld.Sight.)
         Map.filter(threat, fn {guid, _} ->
           case Map.get(players, guid) do
             %{position: at, hit_radius: radius} = p ->
-              distance(position, at) <= reach + radius and Sight.clear?(Map.get(p, :world_id), position, at)
+              now - Map.get(hit_at, guid, now - @threat_timeout_ms - 1) <= @threat_timeout_ms or
+                (distance(position, at) <= reach + radius and Sight.clear?(Map.get(p, :world_id), position, at))
 
             _ ->
               false
@@ -1204,9 +1219,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       |> Map.delete(:facing_held)
       |> Map.delete(:cc_facing)
       |> Map.delete(:threat_seen)
+      |> Map.delete(:hit_at)
       |> Map.delete(:progress_mark)
 
-    home = Map.get(c, :leash_position) || c.spawn_position
+    home =Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,
       do: arrive(c, home),
