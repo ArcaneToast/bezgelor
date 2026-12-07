@@ -172,47 +172,86 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   fight is not in the client's data.
   """
   @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
-  def aggro_target(creature_state, players, position) do
+  def aggro_target(creature_state, players, position),
+    do: creature_state |> aggro_scan_target(players, position) |> elem(0)
+
+  @doc """
+  `aggro_target/3`, and the creature with what the scan learned of it kept (`with_aggro_scan/1`), for the idle
+  tick to store. A creature that already has its facts makes the cheap exclusions (script passive flag, scene unit,
+  still unit, no attack, holds its fire) before it looks at the players; one without works them out only when a
+  player is close enough to be a candidate, as the scan always did, so a creature no player comes near costs
+  nothing more than the look at the players.
+  """
+  @spec aggro_scan_target(map(), players(), {float(), float(), float()}) :: {non_neg_integer() | nil, map()}
+  def aggro_scan_target(creature_state, players, position) do
     flags = Map.get(creature_state, :script_flags, %{})
-    facts = aggro_scan(creature_state)
+    key = aggro_scan_key(creature_state)
 
-    # A script's passive flag: it only fights back. These checks come first: they are kept facts
-    # (`with_aggro_scan/1`) and most creatures near a player stop here. It fights if it has an attack
-    # spell, or a script gives it attacks or abilities.
-    attacks? =
-      facts.attacks? or is_list(Map.get(creature_state, :auto_attack)) or Map.has_key?(creature_state, :script_flags)
+    case Map.get(creature_state, :aggro_scan) do
+      %{key: ^key} = facts ->
+        if excluded?(creature_state, flags, facts),
+          do: {nil, creature_state},
+          else: {aggro_pick(creature_state, players, position, flags, facts), creature_state}
 
-    if Map.get(flags, :passive, false) or facts.scene? or facts.still? or not attacks? or facts.holds_fire? do
-      nil
-    else
-      aggro_candidate(creature_state, players, position, flags, facts)
+      _ ->
+        case aggro_candidates(creature_state, players, position, flags) do
+          [] ->
+            {nil, creature_state}
+
+          candidates ->
+            facts = aggro_scan_facts(creature_state, key)
+            creature_state = Map.put(creature_state, :aggro_scan, facts)
+
+            if excluded?(creature_state, flags, facts),
+              do: {nil, creature_state},
+              else: {aggro_choose(creature_state, candidates, position, flags, facts), creature_state}
+        end
     end
   end
 
-  defp aggro_candidate(creature_state, players, position, flags, facts) do
+  # A script's passive flag: it only fights back. It fights if it has an attack spell, or a script gives it
+  # attacks or abilities.
+  defp excluded?(creature_state, flags, facts) do
+    attacks? =
+      facts.attacks? or is_list(Map.get(creature_state, :auto_attack)) or Map.has_key?(creature_state, :script_flags)
+
+    Map.get(flags, :passive, false) or facts.scene? or facts.still? or not attacks? or facts.holds_fire?
+  end
+
+  defp aggro_pick(creature_state, players, position, flags, facts) do
+    case aggro_candidates(creature_state, players, position, flags) do
+      [] -> nil
+      candidates -> aggro_choose(creature_state, candidates, position, flags, facts)
+    end
+  end
+
+  defp aggro_candidates(creature_state, players, position, flags) do
     # A script's own range keeps its meaning (plus both hit radii); the default is centre to centre.
+    aggro_range = Map.get(flags, :aggro_range) || @notice_range
+
+    for {guid, player} <- players,
+        player.alive?,
+        # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
+        not Map.get(player, :stealthed?, false),
+        # Still behind its loading screen (Zone.Arrival).
+        not Map.get(player, :arriving?, false),
+        # Nor are those an AggroImmune aura covers (Spell.AuraEffects): no new fight with them,
+        # but one under way goes on (`live_players/3` keeps them), as the spells that mean to
+        # end a fight say so with a ThreatModification row of their own.
+        not Map.get(player, :aggro_immune?, false),
+        # Nor those a ReputationModify aura makes friendly or neutral with its faction
+        # ("Settler Buff - Auroria Tract 1 - Canimid No Aggro", "q2164 - Friendly To Garr").
+        not at_peace_by_override?(creature_state, player),
+        d = distance(position, player.position),
+        d <= max(aggro_range, @aggro_range) + player.hit_radius + 2.0,
+        # Its client must be shown the creature (BezgelorWorld.Sight).
+        Sight.in_view?(player, guid(creature_state), position),
+        do: {d, guid, player}
+  end
+
+  defp aggro_choose(creature_state, candidates, position, flags, facts) do
     scripted_range = Map.get(flags, :aggro_range)
     aggro_range = scripted_range || @notice_range
-
-    candidates =
-      for {guid, player} <- players,
-          player.alive?,
-          # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
-          not Map.get(player, :stealthed?, false),
-          # Still behind its loading screen (Zone.Arrival).
-          not Map.get(player, :arriving?, false),
-          # Nor are those an AggroImmune aura covers (Spell.AuraEffects): no new fight with them,
-          # but one under way goes on (`live_players/3` keeps them), as the spells that mean to
-          # end a fight say so with a ThreatModification row of their own.
-          not Map.get(player, :aggro_immune?, false),
-          # Nor those a ReputationModify aura makes friendly or neutral with its faction
-          # ("Settler Buff - Auroria Tract 1 - Canimid No Aggro", "q2164 - Friendly To Garr").
-          not at_peace_by_override?(creature_state, player),
-          d = distance(position, player.position),
-          d <= max(aggro_range, @aggro_range) + player.hit_radius + 2.0,
-          # Its client must be shown the creature (BezgelorWorld.Sight).
-          Sight.in_view?(player, guid(creature_state), position),
-          do: {d, guid, player}
 
     if candidates == [] do
       nil
@@ -282,15 +321,6 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     case Map.get(creature_state, :aggro_scan) do
       %{key: ^key} -> creature_state
       _ -> Map.put(creature_state, :aggro_scan, aggro_scan_facts(creature_state, key))
-    end
-  end
-
-  defp aggro_scan(creature_state) do
-    key = aggro_scan_key(creature_state)
-
-    case Map.get(creature_state, :aggro_scan) do
-      %{key: ^key} = facts -> facts
-      _ -> aggro_scan_facts(creature_state, key)
     end
   end
 
