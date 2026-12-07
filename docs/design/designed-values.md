@@ -800,6 +800,15 @@ Within each area the most gameplay-relevant entries come first.
   (ServerEntityTargetUnit), for the line the client draws (no CC state or spell carries a visual for
   it). Basis: guess (10 m, 90 degrees, 2 m, the flight; the target link is untested). Where: `zone/subdue_hooks.ex`, `zone/instance.ex` `stop_cc_cast/3`. Status: guess,
   to tune.
+- **An unscripted creature does not cast a Tether whose anchor is a unit of its own**: a Tether's
+  CCStateAdditionalData row names in `dataInt00` the Creature2 the target is held to (row 146,
+  Loftite Lob 53275: the Loftite Tether 51942, "Destroy the tether object to free yourself"; 70
+  Spell4 with such a row, on 18 listed creatures). The server places no such unit, and anchored on
+  the caster the leash held players to a Shoveljaw Boulderback (2409) or Crusher (61554) as it dug
+  into the ground, taking them under the terrain (Discord report of 2026-12-07). Ours: the ability
+  is held back (`CreatureAbilityRotation.anchor_missing?/1`) until the anchor unit is placed.
+  Basis: the table rows; how retail placed the unit is not known. Where:
+  `zone/creature_ability_rotation.ex`. Status: designed.
 - **A SummonCreature's creatures stand where the row puts them, for its duration, on the
   summoner's side**: SummonCreature (0x15, no NexusForever handler) puts dataBits02 of dataBits00's
   Creature2 where the row lands (Fear Fetish Mojo: 31530 at the field unit for 10 s). Ours: each

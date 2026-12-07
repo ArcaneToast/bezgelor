@@ -38,7 +38,7 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   """
 
   alias BezgelorData.{CreatureAbilities, Store}
-  alias BezgelorWorld.Spell.CastMethod
+  alias BezgelorWorld.Spell.{CastMethod, Tether}
 
   import Bitwise
 
@@ -54,6 +54,8 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   @hits_others 0x6
   # NpcExecutionDelay: a wait, not a hit.
   @effect_npc_execution_delay 0x23
+  # CCStateSet: dataBits00 the CCState, dataBits07 its CCStateAdditionalData row.
+  @effect_cc_state_set 0x04
 
   # A Spell4 description that is not a combat ability of its own.
   @not_ability ~r/auto.?attack|\bpassive\b/i
@@ -92,12 +94,42 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   """
   @spec for_creature(term(), [pos_integer()]) :: [ability()]
   def for_creature(creature_id, swings),
-    do: for(spell <- listed(creature_id, swings), not unwarned?(spell), do: ability(spell))
+    do: for(spell <- listed(creature_id, swings), not held?(spell), do: ability(spell))
 
-  @doc "The Spell4 ids of a Creature2's list held back for want of a warning (`unwarned?/1`)."
+  @doc """
+  The Spell4 ids of a Creature2's list held back: for want of a warning (`unwarned?/1`), or
+  because their tether's anchor is a unit the server does not place (`anchor_missing?/1`).
+  """
   @spec held_back(term(), [pos_integer()]) :: [pos_integer()]
   def held_back(creature_id, swings),
-    do: for(spell <- listed(creature_id, swings), unwarned?(spell), do: spell.id)
+    do: for(spell <- listed(creature_id, swings), held?(spell), do: spell.id)
+
+  defp held?(spell), do: unwarned?(spell) or anchor_missing?(spell)
+
+  @doc """
+  Does `spell4` put a Tether (CCStateSet, CCState 20) whose anchor is a unit of its own?
+
+  The CCStateAdditionalData row a Tether names (`dataBits07`) gives in `dataInt00` the Creature2
+  the target is held to: Loftite Lob's row 146 names the Loftite Tether (51942, "Loftitle Lob -
+  Loftite Tether"; the tooltip: "Destroy the tether object to free yourself"), the Kel Voreth
+  rows 86 to 88 Drokk's Enslavement Units. The server places no such unit for an unscripted
+  creature's cast, so `Spell.Tether` anchors the leash on the caster, and the player's client
+  holds the player within the length of the caster's position: a Shoveljaw Boulderback that digs
+  into the ground took the player under the terrain with it. Such an ability is held back until
+  the anchor unit is placed (designed, docs/design/designed-values.md). A Tether whose row names
+  no unit (Tether Mine's 193) is anchored on its trap or caster as before.
+  """
+  @spec anchor_missing?(map()) :: boolean()
+  def anchor_missing?(spell4) do
+    spell4.id
+    |> Store.get_spell4_effects()
+    |> Enum.any?(fn effect ->
+      Map.get(effect, :effectType) == @effect_cc_state_set and
+        Map.get(effect, :dataBits00) == Tether.cc_state() and
+        match?(%{dataInt00: unit} when is_integer(unit) and unit > 0,
+          Store.cc_state_additional_data(Map.get(effect, :dataBits07)))
+    end)
+  end
 
   # The Spell4 rows of a creature's list that are abilities of their own.
   defp listed(creature_id, swings) do
