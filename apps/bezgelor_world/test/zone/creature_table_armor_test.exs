@@ -29,6 +29,36 @@ defmodule BezgelorWorld.Zone.CreatureTableArmorTest do
     assert Creatures.with_table_armor(%{}, @no_difficulty, 10) == %{}
   end
 
+  # An instance encounter whose data states an interrupt armor decides it (its script sets it, and
+  # a difficulty it names none for has none); the table only fills creatures whose data states
+  # nothing.
+
+  # Grond the Corpsemaker (Ruins of Kel Voreth): `"interrupt_armor": {"veteran": 4}`, so the
+  # normal Grond (32534) has none.
+  @grond_normal 32_534
+  # Sim-Turret (Exile lane), New Player Experience: `"interrupt_armor": 0`.
+  @sim_turret 73_494
+  # Thundercall Storm-Weaver (Stormtalon's Lair trash): its data states no armor.
+  @storm_weaver 36_796
+
+  test "an encounter that states armor only for veteran leaves the normal creature without table armor" do
+    assert MapSet.member?(Creatures.encounter_armor_ids(), @grond_normal)
+    spawn_def = %{stat_overrides: [%{stat_id: 10, value: 25.0}]}
+    assert armor(Creatures.with_table_armor(spawn_def, @grond_normal, 25)) == nil
+  end
+
+  test "an encounter that states 0 gets no table armor (its script sets 0)" do
+    assert MapSet.member?(Creatures.encounter_armor_ids(), @sim_turret)
+    spawn_def = %{stat_overrides: [%{stat_id: 10, value: 1.0}]}
+    assert armor(Creatures.with_table_armor(spawn_def, @sim_turret, 1)) == nil
+  end
+
+  test "a creature whose data states nothing still gets the table value" do
+    refute MapSet.member?(Creatures.encounter_armor_ids(), @storm_weaver)
+    spawn_def = %{stat_overrides: [%{stat_id: 10, value: 20.0}]}
+    assert armor(Creatures.with_table_armor(spawn_def, @storm_weaver, 20)) == 2.0
+  end
+
   # The formula against the retail captures (NexusForever world database, final live
   # era): 48,189 of 48,270 captured spawns match.
   @tag timeout: 120_000
