@@ -3641,6 +3641,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp state_action?({:absorb, _, _, _}), do: true
   defp state_action?({:consume_absorb, _, _}), do: true
   defp state_action?({:forced_move, _, _}), do: true
+  defp state_action?({:teleport_unit, _, _}), do: true
   defp state_action?({:unit_activated, _, _}), do: true
   defp state_action?({:set_busy, _, _, _}), do: true
   defp state_action?({:despawn_unit, _, _}), do: true
@@ -4050,6 +4051,10 @@ defmodule BezgelorWorld.Zone.Instance do
     do: attacker_procs(state, attacker, :dealt_multi_hit, victim, source)
 
   defp apply_state_action(state, _guid, {:forced_move, target, position}),
+    do: forced_move(state, target, position)
+
+  # A Teleport on a creature (`Spell.Caster`): moved where the location is, as a ForcedMove moves it.
+  defp apply_state_action(state, _guid, {:teleport_unit, target, position}),
     do: forced_move(state, target, position)
 
   defp apply_state_action(state, guid, {:damage, target_guid, amount, source})
@@ -4708,6 +4713,10 @@ defmodule BezgelorWorld.Zone.Instance do
         apply_state_action(state, guid, action)
 
       {:summon_creature, _, _} = action, state ->
+        apply_state_action(state, guid, action)
+
+      # Its own Teleport (Gromka's ends of the room): it is moved within the zone.
+      {:teleport_unit, _, _} = action, state ->
         apply_state_action(state, guid, action)
 
       _other, state ->
