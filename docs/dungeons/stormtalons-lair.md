@@ -133,7 +133,12 @@ reading of what each anchor is for is a guess unless an objective references it)
    summoning). Stormtalon drops from an egg on the ceiling (reference, [ST]);
    WL12730, 8 m above the arena centre, is the likely perch (guess).
    Breeze-Binder's anchor is WL17903 (202.4, -29.9, 224.3) (derived, objective
-   556), 150 m east of the arena, consistent with a long ramp (guess).
+   556), 150 m east of the arena, consistent with a long ramp (guess). The
+   ramp's floor climbs north and back west to the layout's fourth boss wall,
+   prop 5507 at (102.3, 0.5, 305.3), the way into the arena; its door 36079
+   "e314 - Stone Wall - Stormtalon Door" stands open (derived; closed, nobody
+   could reach the summoning volume; whether retail shut it during the fight is
+   not known).
 
 Holo-Crypts (respawn points): Reloaded auto-activates the one between Invoker
 and Aethros when the Aethros fight starts and adds holo-crypts before the Invoker

@@ -171,6 +171,9 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     door_open? = fn id -> Instance.get_creature(zone, hd(alive(zone, id)).entity.guid)[:door_open] == true end
     refute door_open?.(35_180)
     assert door_open?.(40_735)
+    # The wall at the top of the ramp (prop 5507) is the way into Stormtalon's arena: shut, nobody could reach the
+    # volume that summons him (owner on vm1, build f2ddf45c61: "an invisible wall before the last boss").
+    assert door_open?.(36_079)
 
     # `/c script damage 100` from full health: he dies before any phase.
     bw = one!(zone, @blade_wind).entity.guid

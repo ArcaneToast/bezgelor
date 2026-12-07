@@ -2902,14 +2902,14 @@
   {
    "creature_id": 36079,
    "name": "Stone Wall",
-   "opens_on_objective": 314,
+   "opens_on_objective": null,
    "position": [
     102.27,
     0.54,
     305.33
    ],
    "yaw": 41.4,
-   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\". The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5507, past Stormtalon's arena (derived: the area and layout files). ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [75.83, -10.61, 299.7], a guess the client never drew.",
+   "basis": "Creature2 36079 \"e314 - Stone Wall - Stormtalon Door\". The unit has no model (Creature2DisplayInfo 21780): it stands in for a wall the client draws itself. The lair's layout STR_Micro_Earthrender_000_DGN_Stormtalon (dressing 3, placed as prop 49347) has exactly four PRP_Walls_Generic_BossIndicator_Hexagon_001 props, one at each boss room; this door is prop 5507, at the top of the ramp from Aethros, the way into Stormtalon's arena (derived: the area and layout files; the ramp's floor, read from the layout's ground cover, climbs from -30 at Breeze-Binder to -15 at x 90 and ends at this wall, with the arena floor (-10.5) and the volume that summons Stormtalon (WorldLocation2 12736) beyond it). It stands open: shut until Stormtalon died, it kept everyone out of the room where he is summoned (owner on vm1, 2026-12-06, stopped 4.7 m from it facing it). Whether retail closed it during the fight is not known. ActivePropId (prop << 32) | placement, as Fragment Zero's iris doors. Which door goes with which wall is by room (inference). Was [75.83, -10.61, 299.7], a guess the client never drew.",
    "provenance": "derived",
    "active_prop_id": 23652384948419
   }
