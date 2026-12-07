@@ -1711,7 +1711,8 @@ defmodule BezgelorWorld.Zone.Creatures do
   # with a difficulty: without one the bare table default (1) would arm props and world
   # objects. A Creature2OverrideProperties value for 44 is not read (`CreatureProperties`
   # honours only the health and stamina overrides): the creatures of three designed spawns
-  # have -1 (infinite) there and get the formula's value.
+  # have -1 (infinite) there and get the formula's value. An instance encounter whose data
+  # states an armor is left to its script (`encounter_armor_ids/0`).
   @property_interrupt_armor 44
 
   @doc false
@@ -1719,6 +1720,7 @@ defmodule BezgelorWorld.Zone.Creatures do
     overrides = spawn_def[:stat_overrides] || []
 
     with false <- Enum.any?(overrides, &match?(%{stat_id: @stat_interrupt_armor}, &1)),
+         false <- MapSet.member?(encounter_armor_ids(), creature_id),
          {:ok, %{difficulty_id: d}} when is_integer(d) and d > 0 <-
            BezgelorData.Store.get(:creatures, creature_id),
          armor when armor != 0 <-
@@ -1738,6 +1740,40 @@ defmodule BezgelorWorld.Zone.Creatures do
       _ -> spawn_def
     end
   end
+
+  @doc """
+  The Creature2 ids of the instance encounters (encounters, trash and units) whose script data
+  states an `interrupt_armor` (for any difficulty): their encounter decides their armor (its
+  script sets it, and a difficulty it names none for has none, as Grond the Corpsemaker on
+  normal), so `with_table_armor/3` does not fill it. Designed (2026-12-07). Read once.
+  """
+  @spec encounter_armor_ids() :: MapSet.t()
+  def encounter_armor_ids do
+    case :persistent_term.get({__MODULE__, :encounter_armor_ids}, nil) do
+      nil ->
+        ids =
+          for instance <- BezgelorData.Instances.all(),
+              encounter <-
+                List.wrap(instance["encounters"]) ++
+                  List.wrap(instance["trash"]) ++ List.wrap(instance["units"]),
+              is_map(encounter),
+              %{"script" => %{"encounter" => %{"interrupt_armor" => _}}} <- [encounter],
+              id <- encounter_ids(encounter["creature_id"]),
+              into: MapSet.new(),
+              do: id
+
+        :persistent_term.put({__MODULE__, :encounter_armor_ids}, ids)
+        ids
+
+      ids ->
+        ids
+    end
+  end
+
+  defp encounter_ids(id) when is_integer(id), do: [id]
+  defp encounter_ids(%{} = ids), do: ids |> Map.values() |> Enum.filter(&is_integer/1)
+  defp encounter_ids(ids) when is_list(ids), do: Enum.filter(ids, &is_integer/1)
+  defp encounter_ids(_), do: []
 
   # World objects spawned through the creature pipeline (NexusForever entity types
   # Simple 10, AiTurret 13, SimpleCollidable 32: arrows, pads, barriers, holograms)

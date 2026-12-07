@@ -839,6 +839,12 @@ Within each area the most gameplay-relevant entries come first.
   recharge properties (23/24/45/46, 1000 ms / 1 by default) aren't used: when
   their timer starts is unknown. Where: `spell/interrupt_armor.ex`,
   `zone/creatures.ex` `recharge_armor_after_cc/3`. Status: designed, to tune.
+  A spawn without a captured stat 21 takes the client table's InterruptArmor_Threshold
+  (#721), except a creature whose instance encounter data states an
+  `interrupt_armor` for any difficulty: its script decides, and a difficulty
+  the data names none for has none (Grond the Corpsemaker 32534: veteran 4,
+  normal none). Where: `zone/creatures.ex` `encounter_armor_ids/0`. Status:
+  designed (2026-12-07).
 - **An interrupting CC that lands cancels the unit's casts** (CastResult
   CCInterrupt 0x101). Where: `zone/instance.ex` `interrupt_player_cast/2`.
   Status: designed.
