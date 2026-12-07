@@ -1675,6 +1675,10 @@ defmodule BezgelorWorld.Zone.Instance do
 
   @impl true
   def handle_cast({:set_target, guid, target_guid}, state) do
+    # Retest A1: whether a click selects a gathering node at all (no target frame was seen).
+    if target_guid > 0 and harvest_node?(state, target_guid),
+      do: Logger.info("[Harvest] #{guid} selected node #{target_guid}", zone_id: state.zone_id)
+
     case Map.get(state.player_info, guid) do
       nil ->
         {:noreply, state}
