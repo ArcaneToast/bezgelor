@@ -12040,14 +12040,35 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   or faster (under 90 m/s, under 30 m/s sideways, no more than 1.5 s apart), at least 5 m above the terrain somewhere,
   ending within 2 m of the terrain. Its height is measured from the start of the first 10 m/s step to the last
   position, so it reads a few metres less than the drop (a free fall from rest takes about 5 m to reach 10 m/s at
-  9.8 m/s², and the landing may be counted up to 2 m above the ground). The first 15 m of it cost nothing; each metre beyond takes 2.5 % of maximum health,
-  at most 90 %, and never the last point. Exempt, with 5 s of grace: mount, taxi, vehicle, platform, ghost, any aura on
-  JumpHeight, GravityMultiplier, FallingDamageMultiplier or SlowFallMultiplier, a cast of the player's own, a move by
-  the server. Landings off the terrain (floors, bridges, water) cost nothing. `config :bezgelor_world, :fall_damage` is
-  `:log` by default (nothing is taken; every fall found is logged with what it would cost, and a run of fast steps that
-  did not count is logged with why); `FALL_DAMAGE=on` takes it at the start, `/c death fall off|log|on` switches one
-  server until it restarts. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`. Status: guess, to tune from
-  a test server's `[Fall]` lines.
+  9.8 m/s², and the landing may be counted up to 2 m above the ground). Exempt, with 5 s of grace: mount, taxi,
+  vehicle, platform, ghost, any aura on JumpHeight, GravityMultiplier or SlowFallMultiplier, an aura on
+  FallingDamageMultiplier with no value (an immunity), a cast of the player's own, a move by the server. Landings off
+  the terrain (floors, bridges, water) cost nothing. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`.
+  Status: designed (detection), from positions because the client sends no fall.
+- **Fall damage: the curve** (2026-12-07, the owner's decision of that day: adopt the best retail evidence, adjust as
+  more arrives). Damage = maximum health x min((metres - 15) x 2.5 %, 100 %) x FallingDamageMultiplier, truncated,
+  never the last point. Each number's evidence:
+  - 15 m with no damage: **guess** (no client table, capture, archive or guide gives it).
+  - 2.5 % of maximum health a metre beyond: **guess** (the same; a share of maximum health rather than a flat amount
+    is also a guess, chosen so one curve fits every level).
+  - Up to 100 % of maximum health (a 55 m fall measured): **retail evidence that a fall could kill** (client UI: the
+    PvP kill board's `PvpDeathReason.Falling` with its own icon; archive: the 2015-10-21 notes, the falling damage
+    event "now contains information on whether or not the unit falling was killed"). Where 100 % is reached is a guess.
+    It replaces the earlier 90 % cap, which had no evidence.
+  - Never the last point: **designed**, the owner's rule. Retail's falls could kill; this keeps them from doing so,
+    because the server finds falls from positions and a launch it does not model (an updraft with no aura) would count.
+    Open question for the owner: lethal falls as retail.
+  - x FallingDamageMultiplier (UnitProperty2 134, default 1.0): **client data**. The Explorer's Safe Fall (Spell4
+    57781, 57782, 57783) sets it to x0.7, x0.55, x0.4 (the 2014-07-31 notes: 30 / 45 / 60 % less), Featherfall
+    (a crafted boots' item special, 71803-71807) x0.7, x0.65, x0.6, x0.55, x0.5, where the server applies it as an
+    aura; several modifiers multiply. Applied through `Spell.PropertyModifiers`.
+    An aura on 134 with no value (Safefall 27398, 34015, 34249, Falling Damage Immunity 36814, 63134, the Generic
+    Safe Fall 5 to 20 s spells, 44137 and 72747) exempts.
+  - Mode: `config :bezgelor_world, :fall_damage` is `:on` by default (the owner wants it in the 1.1.5 batch); `:log`
+    takes nothing and logs what each fall would cost, `:off` looks for none. `FALL_DAMAGE` sets it at the start,
+    `/c death fall off|log|on` switches one server until it restarts. Every fall found is logged (`[Fall]`, with the
+    multiplier when it is not 1).
+  Status: retail evidence for the scaling and for falls reaching all the health; guess for the height and the rate.
 - **What is known of retail** (2026-12-07), by evidence:
   - Client data: UnitProperty2 134 FallingDamageMultiplier and 180 SlowFallMultiplier default to 1.0 (129 JumpHeight
     2.5, 130 GravityMultiplier 1.0). The Explorer's Safe Fall (Spell4 57781, 57782, 57783) sets
@@ -12060,7 +12081,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     information on whether or not the unit falling was killed": a fall could kill in retail. The 2014-07-01 notes
     (Gravity Flux "grants a longer fall damage immunity") and the 2016-09-14 notes ("the low gravity of Palaver Point
     now protects against falling damage") describe more exemptions, both through auras.
-  - Not found anywhere: the height at which damage starts, the damage per metre or its share of health. The 15 m,
-    2.5 % a metre and 90 % above are guesses.
-  - Our deviations, on purpose until the curve is set from logs: any aura on the four properties exempts fully
-    (retail's Safe Fall only reduced), and a fall never kills (retail's could).
+  - Client UI (2026-12-07): the PvP kill board (`PvPKillBoard.lua`) shows a Falling death (`PvpDeathReason.Falling`);
+    the battlegrounds have a 12 s Falling Damage Immunity (63134); a quest line says "You will not survive the
+    fall". Falls could kill.
+  - Not found anywhere: the height at which damage starts, the damage per metre or its share of health. The 15 m and
+    2.5 % a metre are guesses. GameFormula may hold retail's constants, but its rows are unlabelled.
+  - Our deviation, on purpose: a fall never kills (retail's could). The earlier one (any aura on
+    FallingDamageMultiplier exempting fully) is gone: Safe Fall now reduces, as retail's did.
