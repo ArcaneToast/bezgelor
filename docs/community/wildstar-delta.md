@@ -13,7 +13,7 @@ Of the **25,743** pieces of generated data on this page, **3,735** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,095 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,913 | 34.6% |
 
-Besides the data, 1,956 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 537 of them are guesses or still to be tuned.
+Besides the data, 1,958 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 539 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -110,18 +110,18 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,281 | 0 | 0 | 0.0% | 43 / 238 |
+| [Combat and classes](#combat-and-classes) | 2,281 | 0 | 0 | 0.0% | 44 / 239 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 162 | 274 | 329 | 43.0% | 31 / 190 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 298 | 1,897 | 173 | 7.3% | 33 / 158 |
-| [Instances and bosses](#instances-and-bosses) | 568 | 10,372 | 6,746 | 38.1% | 37 / 210 |
+| [Instances and bosses](#instances-and-bosses) | 568 | 10,372 | 6,746 | 38.1% | 38 / 211 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 422 | 25 | 1,527 | 77.4% | 22 / 191 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 78 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 313 / 666 |
-| **All** | 3,735 | 13,095 | 8,913 | 34.6% | 537 / 1,956 |
+| **All** | 3,735 | 13,095 | 8,913 | 34.6% | 539 / 1,958 |
 
 ## Combat and classes
 
@@ -133,7 +133,7 @@ The spells unscripted creatures cast besides their auto-attack: the archived Jab
 
 ### Combat and classes: chosen in code
 
-238 entries in the [designed-values register](../design/designed-values.md): 43 guess or to tune, 144 designed with a stated basis, 17 deviations from NexusForever, 34 taken from the client.
+239 entries in the [designed-values register](../design/designed-values.md): 44 guess or to tune, 144 designed with a stated basis, 17 deviations from NexusForever, 34 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -144,7 +144,7 @@ The spells unscripted creatures cast besides their auto-attack: the archived Jab
 | Death, corpses, respawn | 19 | 5 | 6 | 3 | 5 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 12 | 1 | 10 | 0 | 1 |
-| Spells: auras and effects | 78 | 11 | 53 | 2 | 12 |
+| Spells: auras and effects | 79 | 12 | 53 | 2 | 12 |
 
 The guesses and the values still to tune:
 
@@ -192,6 +192,7 @@ The guesses and the values still to tune:
 | Spells: auras and effects | Interrupt armor | designed, to tune |
 | Spells: auras and effects | Threat from healing and absorbs (#37, #111) | designed, to tune with group play (client check C12) |
 | Spells: auras and effects | Class pets | designed, to tune |
+| Spells: auras and effects | Each pet has its own place beside its owner | designed, to tune |
 | Spells: auras and effects | Player shields | designed, to tune |
 | Spells: auras and effects | Effect base value: the client's formula, truncated. | guess (rounding) |
 
@@ -4356,7 +4357,7 @@ Five-player instances at level 15 and above. 4,158 records in 9 files: reference
 |---|---|---|
 | `entrances[0]` | Protogames Academy | Objective 4490 anchors at WorldLocation2 48842 r15.; instance start (Basic Confrontation Zone gather point) |
 | `entrances[1]` | Protogames Academy | NF world DB captures: creature 67845 (InstancePortal 170) in Algoroc (nf-worlddb/repo/Alizar/Algoroc.sql line 29989, world 51), Celestion (line 40599), Ellevar (Olyssia/Ellevar.sql line 31020, world 22) and Deradune (line 31890). |
-| `entrances[2]` | Protogames Academy | Creature2 69790 "\[UPJ\] Exit Protogames Academy - Exit Instance Portal" (InstancePortal 188, portal type 3 = exit); beside the Phineas gather point WL48850 of the last room (guess) |
+| `entrances[2]` | Protogames Academy | Creature2 69790 "\[UPJ\] Exit Protogames Academy - Exit Instance Portal" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m... |
 | `spawns[0]` | Invulnotron | Objective 4342 anchor WL50173 (derived). Phase 0: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
 | `spawns[1]` | Gromka the Flamewitch | Objective 4496 anchor WL48386 (derived). Phase 1: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
 | `spawns[2]` | Iruki Boldbeard | Objective 4495 anchor WL48346 (derived). Phase 2: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
@@ -4364,7 +4365,7 @@ Five-player instances at level 15 and above. 4,158 records in 9 files: reference
 | `spawns[4]` | Icebox Mk. 2 | Objective 4498, same arena (derived). Phase 4: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
 | `spawns[5]` | Super-Invulnotron | Objective 4499, same arena (derived). Phase 5: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
 | `spawns[6]` | Wrathbone | Objective 4346 anchor WL50175 r37 (derived). Phase 6: the map script spawns it when the boss before it is down, because the rooms overlap and the three Seminar bosses share one arena (guess) |
-| `spawns[7]` | Exit Protogames Academy | Creature2 69790 (InstancePortal 188), by the Phineas gather point WL48850 (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). |
+| `spawns[7]` | Exit Protogames Academy | Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; |
 | `spawns[8]` | Exit Protogames Academy | Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). |
 | `encounters[0].script` | Invulnotron | derived (spells, interrupt armor, Moment of Opportunity) / reference (health, the cycle, 4 interrupts, tether and disarm) / guess (cadence, health thresholds of the cycles, what failing does, veteran); |
 | `encounters[0].script.encounter.phases[1]` | 2 | guess (the order is the guide's, the thresholds ours); The second cast (tether): pushed back and tethered at the start of the cast (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/) |
@@ -5974,11 +5975,11 @@ Bosses that stand in the open world for a group to fight. 730 records in 2 files
 
 ### Instances and bosses: chosen in code
 
-210 entries in the [designed-values register](../design/designed-values.md): 37 guess or to tune, 142 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
+211 entries in the [designed-values register](../design/designed-values.md): 38 guess or to tune, 142 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
-| Combat Training Room (#103) | 19 | 5 | 11 | 0 | 3 |
+| Combat Training Room (#103) | 20 | 6 | 11 | 0 | 3 |
 | Encounter simulator | 27 | 1 | 26 | 0 | 0 |
 | Instanced maps (F4) and world entry (F7) | 28 | 2 | 15 | 4 | 7 |
 | Instances, dungeons and raids | 33 | 14 | 13 | 0 | 6 |
@@ -5994,6 +5995,7 @@ The guesses and the values still to tune:
 | Combat Training Room (#103) | The teleporters take the player straight in, with no game mode dialog, | designed (the dialog and the group rule are guesses) |
 | Combat Training Room (#103) | Morek Throg's Lair In and Out (14032, 17855) take a trigger 1.5 m round their centre | designed (guess) |
 | Combat Training Room (#103) | Stormtalon's Lair Out (23701) stands on the portal the client draws by the start, and is used 2.5 m round the floor 8.4 m below its swirl, as well as within ... | derived (unit, place), guess (floor), designed (radii); not tried in the client |
+| Combat Training Room (#103) | Protogames Academy's Review Zone exit (69790) stands at WorldLocation2 49041, 13.5 m from where the group lands for Wrathbone, not on that spot | derived (place), guess (its use); not tried in the client |
 | Combat Training Room (#103) | Each room holds as many units of an objective's TargetGroup as the objective's count | designed, provenance guess on every unit |
 | Combat Training Room (#103) | The way out is the teleporter the player arrives on. | derived (the place, the model in the map) / guess (70970 as the trigger, unseen); |
 | Encounter simulator | Kill target for Kraggar: 20 bots kill him within 10 minutes with most of the group alive; 5-15 minutes is the range guessed for a world boss balanced for 20 | guess |
