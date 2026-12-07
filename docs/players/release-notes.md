@@ -82,12 +82,15 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Website: forms used while a page is still loading now behave correctly.
 - Linux installer: it no longer deletes your WildStar client when the client sits in the Wine prefix you give it. A leftover copy is renamed instead of deleted, and uninstall keeps any prefix that holds a client. (Reported by players)
 - Thank you to voxan-dev for reporting a security issue responsibly.
-- Known issue: mining and other gathering nodes do not open a target frame or show a health bar.
-- Known issue: Crafting: a Preview window pops up beside the Crafting Result when a craft finishes; it is the crafting grid resetting for your next craft and you can close it.
-- Known issue: Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.
-- Known issue: in Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.
-- Known issue: two lifts in the Northern Wastes sit offset from their landings; this comes from the game data.
-- Known issue: there is no fall damage yet.
+
+### ⚠️ Known Issues
+
+- Mining and other gathering nodes do not open a target frame or show a health bar.
+- Crafting: a Preview window pops up beside the Crafting Result when a craft finishes; it is the crafting grid resetting for your next craft and you can close it.
+- Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.
+- In Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.
+- Two lifts in the Northern Wastes sit offset from their landings; this comes from the game data.
+- There is no fall damage yet.
 
 ## 2026-12-05: 1.1.3: Creature abilities, cross-faction groups, the retail store, triggered AMPs, damage over time that ticks, ships from the capitals, and quest fixes
 

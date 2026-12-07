@@ -61,6 +61,28 @@ defmodule BezgelorWorld.FieldKit.ReleaseNotesTest do
       end
     end
 
+    test "an entry with a Known Issues section keeps its known issues there, not in its other sections" do
+      raw =
+        Path.join(@repo_root, "apps/bezgelor_world/priv/release_notes.json")
+        |> File.read!()
+        |> Jason.decode!()
+
+      with_known = Enum.filter(raw, &Map.has_key?(&1, "known_issues"))
+      assert with_known != []
+
+      for e <- with_known,
+          key <- ["new", "improved", "fixed"],
+          item <- Map.get(e, key, []) do
+        text = if is_binary(item), do: item, else: item["text"]
+        refute text =~ ~r/\Aknown issue/i, "#{e["date"]} #{key}: #{text}"
+      end
+
+      for e <- with_known, text <- e["known_issues"] do
+        assert is_binary(text), "a known issue is plain text, without a credit"
+        refute text =~ ~r/\Aknown issue/i, "the section's heading names it: #{text}"
+      end
+    end
+
     test "the newest Field Kit version is the add-on's own version" do
       toc = File.read!(Path.join(@repo_root, "addons/BezgelorFieldKit/toc.xml"))
       [_, toc_version] = Regex.run(~r/Version="([\d.]+)"/, toc)
