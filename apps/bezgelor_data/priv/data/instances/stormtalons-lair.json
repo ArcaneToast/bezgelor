@@ -92,6 +92,49 @@
      "basis": "Where the players who tried to walk in stood: report 418 (5592.7, -1005.3, -1783.6), report 837 (5592.1, -1005.2, -1783.9; its target was 23700, 9.7 m away) and a third player's saved place before an expedition (5593.8, -1005.6, -1783.3); the mean, and a radius that holds all three with a metre to spare. They stand about 6 m to one side of the unit and 7.6 m below it, so no trigger round the unit's centre reaches them. trigger_radius 1.5: the unit's centre, as Morek Throg's Lair In and Out (same model, display 23695; designed-values.md)."
     }
    ]
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Stormtalon's Lair (the Out portal by the start)",
+   "world_id": 382,
+   "creature_id": 23701,
+   "instance_portal_id": 14,
+   "position": [
+    34.52,
+    21.72,
+    -15.59
+   ],
+   "yaw": 144.5,
+   "provenance": "derived",
+   "basis": "Creature2 23701 \"Stormtalon's Lair - Out - Galeras Tract 3\" (InstancePortal 14, type 2: walked into, the client offers no click), the twin of the In portal 23700 (model info 3160, display group 26282). Placed on the portal the client draws by the start: map props 154857 Instance_Portal_GRY and 154856 Instance_Vortex_BLU of Map/EthnDunon (vortex at 34.52, 21.72, -15.59, rotation 2.5217 rad), 22 m from WorldLocation2 17697. In Galeras the same pair of props stands where the retail capture has the In unit (3.6 m away). Leads out to the place the player came in from (character_instance_returns), else the In portal.",
+   "trigger_radius": 1.5,
+   "triggers": [
+    {
+     "position": [
+      34.52,
+      13.33,
+      -15.59
+     ],
+     "radius": 2.5,
+     "provenance": "guess",
+     "basis": "The ground under the vortex, taken as in Galeras: there the players who walked into the In portal stood 1 m from its vortex prop sideways and 8.4 m below it (5592.87, -1005.37, -1783.6 against 5593.84, -996.98, -1783.39). The dungeon is props, not terrain, so the ground here is not in our data; with the 8 m standing band this trigger and the unit's own (8 m above it) cover a floor anywhere from 5.3 to 29.7 m (the start is at 8.94)."
+    }
+   ]
+  },
+  {
+   "kind": "exit_portal",
+   "label": "Leave Stormtalon's Lair (after Stormtalon)",
+   "world_id": 382,
+   "creature_id": 40770,
+   "instance_portal_id": 41,
+   "position": [
+    81.83,
+    -10.61,
+    305.7
+   ],
+   "yaw": 53.7,
+   "provenance": "guess",
+   "basis": "Creature2 40770 \"e145 - Leave Stormtalon's Lair - Portal\" (InstancePortal 41, type 3: clicked); Scripts.StormtalonsLair spawns it at WorldLocation2 50168 when Stormtalon dies (spawns: stl-exit-portal, phase 1)."
   }
  ],
  "objectives": [
@@ -3422,6 +3465,22 @@
    "basis": "Creature2 40770 (InstancePortal 41, type 3); WL50168 is the unassigned anchor just past the arena.; Leave Stormtalon's Lair (portal)",
    "phase": 1,
    "provenance": "guess"
+  },
+  {
+   "id": "stl-out-portal",
+   "creature_id": {
+    "normal": 23701
+   },
+   "name": "Stormtalon's Lair - Out",
+   "position": [
+    34.52,
+    21.72,
+    -15.59
+   ],
+   "yaw": 144.5,
+   "role": "portal",
+   "basis": "Creature2 23701 (InstancePortal 14, type 2: walked into), on the portal the client draws by the start (map props 154857 and 154856 of Map/EthnDunon); see the exit_portal entrance.",
+   "provenance": "derived"
   },
   {
    "id": "stl-intro-high-priest",

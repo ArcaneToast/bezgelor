@@ -4256,6 +4256,15 @@ script.
   does not carry. WorldLocation2 12676, 12 m south on the same ground, is outside both. Where: instance data
   `trigger_radius` and `triggers` on the entrance (`instances/stormtalons-lair.json`), `PortalPads.radius_of/1`,
   `PortalPads.triggers_of/1`. Status: derived (the place), designed (the radii); not tried in the client.
+- **Stormtalon's Lair Out (23701) stands on the portal the client draws by the start, and is used 2.5 m round
+  the floor 8.4 m below its swirl, as well as within 1.5 m of its unit** (2026-12-06, the owner on vm1: "In STL I
+  couldn't leave via the portal"). Derived: the unit (InstancePortal 14, type 2, walked into; the In portal's
+  twin) and the place, the map props 154857 Instance_Portal_GRY and 154856 Instance_Vortex_BLU of Map/EthnDunon
+  at (34.52, 21.72, -15.59), 22 m from the start. Guess: the floor height. The dungeon is props, not terrain;
+  in Galeras the same pair of props hangs 8.4 m above where the players who walked into the In portal stood,
+  so the trigger is put 8.4 m below the swirl here (with the 8 m standing band the two triggers cover a floor
+  from 5.3 to 29.7). Where: `instances/stormtalons-lair.json` (exit_portal 23701, spawn stl-out-portal).
+  Status: derived (unit, place), guess (floor), designed (radii); not tried in the client.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
