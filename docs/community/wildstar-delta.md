@@ -13,7 +13,7 @@ Of the **25,755** pieces of generated data on this page, **3,736** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,103 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,916 | 34.6% |
 
-Besides the data, 2,007 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 551 of them are guesses or still to be tuned.
+Besides the data, 2,011 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 552 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -110,7 +110,7 @@ The weakest areas are the ones with the most guesses. The last column counts the
 
 | Area | Reference | Derived | Guess | Guessed | Chosen in code (guess / all) |
 |---|---:|---:|---:|---:|---:|
-| [Combat and classes](#combat-and-classes) | 2,281 | 0 | 0 | 0.0% | 45 / 243 |
+| [Combat and classes](#combat-and-classes) | 2,281 | 0 | 0 | 0.0% | 45 / 245 |
 | [Quests, paths and progression](#quests-paths-and-progression) | 162 | 275 | 329 | 43.0% | 31 / 191 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 298 | 1,904 | 170 | 7.2% | 33 / 162 |
@@ -120,8 +120,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 79 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 324 / 704 |
-| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 551 / 2,007 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 325 / 706 |
+| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 552 / 2,011 |
 
 ## Combat and classes
 
@@ -133,7 +133,7 @@ The spells unscripted creatures cast besides their auto-attack: the archived Jab
 
 ### Combat and classes: chosen in code
 
-243 entries in the [designed-values register](../design/designed-values.md): 45 guess or to tune, 147 designed with a stated basis, 17 deviations from NexusForever, 34 taken from the client.
+245 entries in the [designed-values register](../design/designed-values.md): 45 guess or to tune, 149 designed with a stated basis, 17 deviations from NexusForever, 34 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -144,7 +144,7 @@ The spells unscripted creatures cast besides their auto-attack: the archived Jab
 | Death, corpses, respawn | 19 | 5 | 6 | 3 | 5 |
 | Death: the dialog, Holo-Crypts and two rule sets (#100, #346) | 15 | 8 | 4 | 2 | 1 |
 | Movement: sprint and dash | 12 | 1 | 10 | 0 | 1 |
-| Spells: auras and effects | 83 | 13 | 56 | 2 | 12 |
+| Spells: auras and effects | 85 | 13 | 58 | 2 | 12 |
 
 The guesses and the values still to tune:
 
@@ -7419,7 +7419,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-704 entries in the [designed-values register](../design/designed-values.md): 324 guess or to tune, 328 designed with a stated basis, 4 deviations from NexusForever, 48 taken from the client.
+706 entries in the [designed-values register](../design/designed-values.md): 325 guess or to tune, 329 designed with a stated basis, 4 deviations from NexusForever, 48 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7432,6 +7432,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Crimelords of Whitevale (adventure, Level 1 and 2) | 25 | 14 | 10 | 0 | 1 |
 | Datascape (raid, Levels 1-3) | 28 | 17 | 11 | 0 | 0 |
 | Default way back of the one-way ships (2026-12-05) | 5 | 0 | 5 | 0 | 0 |
+| Empty zones (2026-12-07) | 1 | 0 | 1 | 0 | 0 |
 | Event stream (F12) | 23 | 1 | 21 | 1 | 0 |
 | Flavour: communicator talking heads and death commentary | 7 | 3 | 3 | 0 | 1 |
 | Genetic Archives (raid, Levels 1-3) | 23 | 10 | 13 | 0 | 0 |
@@ -7440,7 +7441,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Hover creatures (2026-12-06) | 1 | 0 | 1 | 0 | 0 |
 | Imbuements | 1 | 0 | 1 | 0 | 0 |
 | Initialization Core Y-83 (raid, Levels 1-3) | 18 | 13 | 5 | 0 | 0 |
-| Logging, testing and tooling | 2 | 0 | 2 | 0 | 0 |
+| Logging, testing and tooling | 3 | 1 | 2 | 0 | 0 |
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
 | Network and session | 12 | 1 | 8 | 2 | 1 |
 | Observability (F9) | 8 | 0 | 8 | 0 | 0 |
@@ -7546,6 +7547,7 @@ The guesses and the values still to tune:
 | Initialization Core Y-83 (raid, Levels 1-3) | Nanostrain Infusion: a stack every 6 s on each Operant, +3 % of its damage a stack, cleared by a broken link, a Transmission and the start of the burn; 15 st... | guess |
 | Initialization Core Y-83 (raid, Levels 1-3) | A corrupted Purifier starts a System Reboot (Spell4 80412, 20 s cast) that wipes the raid unless the stacks are gone at its end | guess |
 | Initialization Core Y-83 (raid, Levels 1-3) | Hard enrage: the same System Reboot 15 minutes after the pull | guess |
+| Logging, testing and tooling | Zone tick lateness and queue alerts | designed, to tune |
 | Login notices (character select and in game) | Character select shows the titles of the first 3 active notices | guess, to tune in the client test |
 | Login notices (character select and in game) | In game they arrive 5 s after the login world entry | guess, to tune in the client test |
 | Network and session | Creature visibility: send at 200 units, forget at 220 | designed, to tune (retail's view range isn't known) |
