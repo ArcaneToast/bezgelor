@@ -977,9 +977,14 @@ Within each area the most gameplay-relevant entries come first.
   unit to the unit it was told to face until a SetRotation ends it, so a stunned creature went on
   turning to the player who walked round it (same report: "When I stun the Yeti ... it still auto
   faces me where I move"). A root (CCState 2) stops it moving only: it still turns (no source says
-  otherwise; a rooted player can turn). A pet is unchanged. Where: `zone/creature_combat.ex`
-  `held/2`, `resume_facing/2`, `zone/creatures.ex` `add_aura/5`. Status: designed (retail unknown;
-  sources welcome).
+  otherwise; a rooted player can turn). A pet is unchanged. The hold is sent when the crowd control
+  lands (`held/2`, from `add_aura/5`); a creature found held on a combat tick with no hold yet (a state
+  applied some other way) is sent it then (`freeze_facing/3`, PR 883, which reached the same rule
+  independently: "a stunned creature, or one in a Moment of Opportunity, kept turning"). A scripted unit
+  that should keep turning says `turns_while_held` (PR 883), and one whose script fixes its facing
+  (`fixed_facing`, PR 864) is neither turned nor given a new server-side heading. Where:
+  `zone/creature_combat.ex` `held/2`, `freeze_facing/3`, `resume_facing/2`, `keeps_turning?/1`,
+  `zone/creatures.ex` `add_aura/5`. Status: designed (retail unknown; sources welcome).
 - **A turret (EntityType 13) is never sent a turn.** No SetRotation or SetRotationFaceUnit, ever.
   The client aims a turret itself (unit +0x135c, set by 0x140467f50 for entity type 13 with its
   model's aim feature): it keeps an aim vector at the turret's target unit and draws the turret's
@@ -1136,14 +1141,6 @@ Within each area the most gameplay-relevant entries come first.
   client (the rest).
 
 ## Combat: creatures
-
-- **A creature that cannot act does not turn (2026-12-07).** A creature told to face its target is turned by the
-  client for as long as nothing else is sent, so a stunned creature, or one in a Moment of Opportunity, kept
-  turning after a player who walked round it. Under any crowd control that stops it acting (Stun, Sleep,
-  Polymorph, Fear, Hold, Knockdown, Vulnerability, Disable, Subdue) it is sent the facing it has: the facing of
-  a cast it held, else toward its target at that moment. It faces its target again on its first tick free. A
-  scripted unit that should keep turning says `turns_while_held`. No retail source says what a held creature
-  did. Where: `Zone.CreatureCombat` (`freeze_facing/3`, `resume_facing/2`). Status: designed, not client-tested.
 
 - **Corpses never fight (2026-12-02).** Dead bodies spawned as creatures aggroed and fought back (a "Fallen
   Soldier" attacked a player; the Landing Site's Dead Crash Victims hit back and dropped loot). The client

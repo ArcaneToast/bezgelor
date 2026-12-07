@@ -379,12 +379,18 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     c
   end
 
+  # A unit whose script says how it turns is left to it: `turns_while_held` (keeps turning to its target under a
+  # crowd control, PR 883) or `fixed_facing` (never turns at all, PR 864; `unturned/2` drops its turn commands, and
+  # the server's own rotation must not move either, since its casts aim from it).
+  defp keeps_turning?(c), do: match?(%{turns_while_held: true}, Map.get(c, :script_flags)) or fixed_facing?(c)
+
   # Incapacitated while facing a target: hold the heading (`:cc_facing`). A creature already
   # holding a cast's facing keeps it (it was sent a SetRotation for it); `release_facing/3` lets
   # that one go.
   defp hold_heading(c, position, now) do
     cond do
-      Map.has_key?(c, :cc_facing) or Map.get(c, :announced_target) == nil or not incapacitated?(c, now) ->
+      Map.has_key?(c, :cc_facing) or Map.get(c, :announced_target) == nil or keeps_turning?(c) or
+          not incapacitated?(c, now) ->
         {c, []}
 
       Map.has_key?(c, :facing_held) ->
@@ -600,7 +606,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       Map.has_key?(c, :cc_facing) ->
         c
 
-      match?(%{turns_while_held: true}, Map.get(c, :script_flags)) ->
+      keeps_turning?(c) ->
         c
 
       true ->
@@ -1110,7 +1116,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   (`cast_done/2`, `release_facing/3`).
   """
   @spec hold_facing(map(), float()) :: map()
+  # (a creature whose script fixed its facing keeps it: the server's rotation stays where the client draws it)
   def hold_facing(c, yaw) do
+    if fixed_facing?(c), do: c, else: held_facing(c, yaw)
+  end
+
+  defp held_facing(c, yaw) do
     yaw = yaw / 1
     send_commands(c, CreatureMovement.face_commands({yaw, 0.0, 0.0}, false))
 
