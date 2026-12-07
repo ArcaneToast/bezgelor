@@ -85,4 +85,91 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
 
     assert health(fall(state(), between)) == 1000
   end
+
+  # The log a test server is read by: each fall found says what it would cost, and a run of
+  # fast steps that did not count says why.
+  describe "the [Fall] log lines" do
+    setup do
+      previous = Logger.level()
+      Logger.configure(level: :info)
+      on_exit(fn -> Logger.configure(level: previous) end)
+    end
+
+    test "log mode tells what a fall would cost and takes nothing" do
+      Application.put_env(:bezgelor_world, :fall_damage, :log)
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          send(self(), {:state, fall(state())})
+        end)
+
+      assert_received {:state, state}
+      assert health(state) == 1000
+      # Of the 40 m, the fall is measured from where the steps reach 10 m/s (38.4 m): 23.4 m
+      # past the 15 m safe drop, 2.5 % a metre.
+      assert log =~ "[Fall] player 7 world 51 fell 38.4 m at {0.0, 0.0, 0.0}"
+
+      assert log =~
+               "would take 585 of 1000 health (58.5 % of 1000 max; 23.4 m past the 15.0 m safe drop) (log)"
+    end
+
+    test "on mode says what it took" do
+      log = ExUnit.CaptureLog.capture_log([level: :info], fn -> fall(state()) end)
+      assert log =~ "took 585 of 1000 health"
+    end
+
+    test "a fall under the safe drop is logged at no cost" do
+      Application.put_env(:bezgelor_world, :fall_damage, :log)
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          [12.0, 11.6, 10.4, 8.4, 5.6, 2.0, 0.0]
+          |> Enum.with_index()
+          |> Enum.reduce(state(), fn {y, i}, st ->
+            FallDamage.moved(st, @guid, {0.0, y, 0.0}, i * 200, fn _, _ -> 0.0 end)
+          end)
+        end)
+
+      # Measured from 10.4 m (the first 10 m/s step) to the last position, 2 m up.
+      assert log =~ "fell 8.4 m"
+      assert log =~ "would take 0 of 1000 health"
+    end
+
+    test "a fast descent that ends off the terrain is logged as not counted, with why" do
+      Application.put_env(:bezgelor_world, :fall_damage, :log)
+
+      # 40 m down onto a floor 20 m above the terrain: the steps slow to a stop there.
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          [60.0, 59.6, 58.4, 56.4, 53.6, 50.0, 45.6, 40.4, 34.4, 27.6, 20.0, 20.0]
+          |> Enum.with_index()
+          |> Enum.reduce(state(), fn {y, i}, st ->
+            FallDamage.moved(st, @guid, {0.0, y, 0.0}, i * 200, fn _, _ -> 0.0 end)
+          end)
+        end)
+
+      assert log =~ "not counted: ended 20.0 m from the terrain"
+      refute log =~ "fell"
+    end
+  end
+
+  describe "/c death fall" do
+    alias BezgelorWorld.Death.Commands
+
+    test "shows and switches the mode on this server" do
+      Application.put_env(:bezgelor_world, :fall_damage, :log)
+      assert [status] = Commands.run(["fall"], %{})
+      assert status =~ "Fall damage: log"
+
+      assert [said] = Commands.run(["fall", "on"], %{character_name: "GM"})
+      assert said =~ "now on"
+      assert FallDamage.mode() == :on
+
+      Commands.run(["fall", "off"], %{})
+      assert FallDamage.mode() == :off
+      assert [usage] = Commands.run(["fall", "sometimes"], %{})
+      assert usage =~ "Usage"
+      assert FallDamage.mode() == :off
+    end
+  end
 end

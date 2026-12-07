@@ -12035,13 +12035,32 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
 
 ## Fall damage
 
-- **Fall damage** (2026-12-05). The client sends no fall of its own and no client table or capture gives retail's rule,
-  so all of it is our choice. A fall is at least three position steps in a row going down 10 m/s or faster (under 90 m/s,
-  under 30 m/s sideways, no more than 1.5 s apart), at least 5 m above the terrain somewhere, ending within 2 m of the
-  terrain. The first 15 m of it cost nothing; each metre beyond takes 2.5 % of maximum health, at most 90 %, and never
-  the last point. Exempt, with 5 s of grace: mount, taxi, vehicle, platform, ghost, any aura on JumpHeight,
-  GravityMultiplier, FallingDamageMultiplier or SlowFallMultiplier, a cast of the player's own, a move by the server.
-  Landings off the terrain (floors, bridges, water) cost nothing. `config :bezgelor_world, :fall_damage` is `:log` by
-  default (nothing is taken); `FALL_DAMAGE=on` takes it. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`.
-  Status: guess.
-
+- **Fall damage** (2026-12-05). The client sends no fall of its own and no client table or capture gives retail's rule
+  (height, curve), so the rule below is our choice. A fall is at least three position steps in a row going down 10 m/s
+  or faster (under 90 m/s, under 30 m/s sideways, no more than 1.5 s apart), at least 5 m above the terrain somewhere,
+  ending within 2 m of the terrain. Its height is measured from the start of the first 10 m/s step to the last
+  position, so it reads a few metres less than the drop (a free fall from rest takes about 5 m to reach 10 m/s at
+  9.8 m/s², and the landing may be counted up to 2 m above the ground). The first 15 m of it cost nothing; each metre beyond takes 2.5 % of maximum health,
+  at most 90 %, and never the last point. Exempt, with 5 s of grace: mount, taxi, vehicle, platform, ghost, any aura on
+  JumpHeight, GravityMultiplier, FallingDamageMultiplier or SlowFallMultiplier, a cast of the player's own, a move by
+  the server. Landings off the terrain (floors, bridges, water) cost nothing. `config :bezgelor_world, :fall_damage` is
+  `:log` by default (nothing is taken; every fall found is logged with what it would cost, and a run of fast steps that
+  did not count is logged with why); `FALL_DAMAGE=on` takes it at the start, `/c death fall off|log|on` switches one
+  server until it restarts. Where: `BezgelorCore.Fall`, `BezgelorWorld.Zone.FallDamage`. Status: guess, to tune from
+  a test server's `[Fall]` lines.
+- **What is known of retail** (2026-12-07), by evidence:
+  - Client data: UnitProperty2 134 FallingDamageMultiplier and 180 SlowFallMultiplier default to 1.0 (129 JumpHeight
+    2.5, 130 GravityMultiplier 1.0). The Explorer's Safe Fall (Spell4 57781, 57782, 57783) sets
+    FallingDamageMultiplier to 0.7, 0.55 and 0.4; Safefall (27398, 34015, 34249) and a dozen others set it to 0
+    (immunity); 79423 sets it to 0 and SlowFallMultiplier to 0.4. So retail scaled the damage by the property: a
+    multiplier, not an on/off. The combat log entry is CombatLogFallingDamage ("<unit> suffers <n> falling damage",
+    the client's CombatLog addon), and the health update has a FallDamage flag.
+  - Archive: the Safe Fall change of the 2014-07-31 patch notes (Dulfy) gives "30% / 45% / 60%" reduction, which
+    matches the client's multipliers. The 2015-10-21 patch notes (fandom) say the falling damage event "now contains
+    information on whether or not the unit falling was killed": a fall could kill in retail. The 2014-07-01 notes
+    (Gravity Flux "grants a longer fall damage immunity") and the 2016-09-14 notes ("the low gravity of Palaver Point
+    now protects against falling damage") describe more exemptions, both through auras.
+  - Not found anywhere: the height at which damage starts, the damage per metre or its share of health. The 15 m,
+    2.5 % a metre and 90 % above are guesses.
+  - Our deviations, on purpose until the curve is set from logs: any aura on the four properties exempts fully
+    (retail's Safe Fall only reduced), and a fall never kills (retail's could).

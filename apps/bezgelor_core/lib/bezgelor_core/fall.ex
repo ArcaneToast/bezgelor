@@ -34,6 +34,18 @@ defmodule BezgelorCore.Fall do
   @per_metre 0.025
   @max_share 0.9
 
+  @doc "Fast steps a fall needs."
+  @spec min_steps() :: pos_integer()
+  def min_steps, do: @min_steps
+
+  @doc "Metres above the terrain a fall must have been somewhere."
+  @spec clearance() :: float()
+  def clearance, do: @clearance
+
+  @doc "Metres of fall that cost nothing."
+  @spec safe_drop() :: float()
+  def safe_drop, do: @safe_drop
+
   @typedoc "The last position and its time, and the fall under way."
   @type t :: %{
           at: {number(), number(), number()},
@@ -52,7 +64,8 @@ defmodule BezgelorCore.Fall do
   when unknown, and then nothing is a fall); it is only asked during a fast
   descent. Returns the tracker and the metres fallen, or nil.
   """
-  @spec step(t() | nil, {number(), number(), number()}, integer(), (number(), number() -> number() | nil)) ::
+  @spec step(t() | nil, {number(), number(), number()}, integer(), (number(), number() ->
+                                                                      number() | nil)) ::
           {t(), float() | nil}
   def step(nil, position, ms, _ground), do: {new(position, ms), nil}
 
@@ -68,7 +81,12 @@ defmodule BezgelorCore.Fall do
         {new(position, ms), nil}
 
       down >= @min_speed ->
-        falling(%{tracker | top: tracker.top || last_y, steps: tracker.steps + 1}, position, ms, ground)
+        falling(
+          %{tracker | top: tracker.top || last_y, steps: tracker.steps + 1},
+          position,
+          ms,
+          ground
+        )
 
       # The last, shorter step onto the ground.
       tracker.steps >= @min_steps and y <= last_y ->

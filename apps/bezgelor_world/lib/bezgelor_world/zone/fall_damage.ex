@@ -18,7 +18,12 @@ defmodule BezgelorWorld.Zone.FallDamage do
 
   alias BezgelorCore.{Entity, Fall}
   alias BezgelorData.Terrain
-  alias BezgelorProtocol.Packets.World.{ServerCombatLog, ServerEntityHealthUpdate, ServerPlayerHealthUpdate}
+
+  alias BezgelorProtocol.Packets.World.{
+    ServerCombatLog,
+    ServerEntityHealthUpdate,
+    ServerPlayerHealthUpdate
+  }
 
   # UnitProperty2: JumpHeight, GravityMultiplier, FallingDamageMultiplier, SlowFallMultiplier.
   @fall_properties [129, 130, 134, 180]
@@ -57,7 +62,13 @@ defmodule BezgelorWorld.Zone.FallDamage do
   end
 
   @doc "The player moved to `position`. `ground` is `fn x, z -> height | nil end`."
-  @spec moved(map(), non_neg_integer(), tuple(), integer(), (number(), number() -> number() | nil) | nil) :: map()
+  @spec moved(
+          map(),
+          non_neg_integer(),
+          tuple(),
+          integer(),
+          (number(), number() -> number() | nil) | nil
+        ) :: map()
   def moved(state, guid, position, now \\ System.monotonic_time(:millisecond), ground \\ nil) do
     with mode when mode != :off <- mode(),
          %{^guid => info} <- state.player_info do
@@ -70,13 +81,47 @@ defmodule BezgelorWorld.Zone.FallDamage do
 
         true ->
           ground = ground || fn x, z -> Terrain.height_at(state.zone_id, x, z) end
-          {tracker, drop} = Fall.step(Map.get(info, :fall), position, now, ground)
+          before = Map.get(info, :fall)
+          {tracker, drop} = Fall.step(before, position, now, ground)
           state = put_in(state.player_info[guid], Map.put(info, :fall, tracker))
-          if drop, do: landed(state, guid, drop, mode), else: state
+
+          cond do
+            drop -> landed(state, guid, drop, position, mode)
+            ended?(before, tracker) -> not_counted(state, guid, before, position, ground)
+            true -> state
+          end
       end
     else
       _ -> state
     end
+  end
+
+  # A run of fast steps long enough to be a fall ended without one: logged, so a test
+  # server's log shows the falls the rule passes over as well as those it counts.
+  defp ended?(%{steps: steps}, %{steps: 0}), do: steps >= Fall.min_steps()
+  defp ended?(_before, _tracker), do: false
+
+  defp not_counted(state, guid, before, {x, y, z} = position, ground) do
+    height = ground.(x, z)
+
+    why =
+      cond do
+        height == nil ->
+          "no terrain under it"
+
+        not before.clear? ->
+          "never #{Fall.clearance()} m clear of the terrain"
+
+        true ->
+          "ended #{Float.round((y - height) / 1, 1)} m from the terrain (a floor, water or a stop in mid-air)"
+      end
+
+    Logger.info(
+      "[Fall] player #{guid} world #{state.zone_id} came down #{Float.round((before.top - y) / 1, 1)} m " <>
+        "in #{before.steps} fast steps to #{inspect(position)}, not counted: #{why}"
+    )
+
+    state
   end
 
   defp exempt_now?(info) do
@@ -88,19 +133,34 @@ defmodule BezgelorWorld.Zone.FallDamage do
   defp fall_aura?({_key, %{modifier: %{property: property}}}), do: property in @fall_properties
   defp fall_aura?(_), do: false
 
-  defp landed(state, guid, drop, mode) do
+  # Every fall the rule counts is logged with its cost, a fall under the safe drop
+  # too (cost 0), so a test server's log can set the curve against real falls.
+  defp landed(state, guid, drop, position, mode) do
     with %Entity{health: health, max_health: max_health} = entity
-         when is_integer(health) and health > 0 and is_integer(max_health) <- state.entities[guid],
-         amount when amount > 0 <- Fall.damage(drop, health, max_health) do
+         when is_integer(health) and health > 0 and is_integer(max_health) and max_health > 0 <-
+           state.entities[guid] do
+      amount = Fall.damage(drop, health, max_health)
+
       Logger.info(
-        "[Fall] player #{guid} world #{state.zone_id} fell #{Float.round(drop, 1)} m at " <>
-          "#{inspect(entity.position)}: #{amount} of #{health} health (#{mode})"
+        log_line(state.zone_id, guid, drop, position, amount, health, max_health, mode)
       )
 
-      if mode == :on, do: apply_damage(state, guid, entity, amount), else: state
+      if mode == :on and amount > 0, do: apply_damage(state, guid, entity, amount), else: state
     else
       _ -> state
     end
+  end
+
+  @doc false
+  # "[Fall] player 7 world 51 fell 40.0 m at {..}: would take 625 of 1000 health (62.5 % of
+  # 1000 max; 25.0 m past the 15 m safe drop) (log)"
+  def log_line(world_id, guid, drop, position, amount, health, max_health, mode) do
+    verb = if mode == :on, do: "took", else: "would take"
+    past = max(drop - Fall.safe_drop(), 0.0)
+
+    "[Fall] player #{guid} world #{world_id} fell #{Float.round(drop / 1, 1)} m at #{inspect(position)}: " <>
+      "#{verb} #{amount} of #{health} health (#{Float.round(amount * 100 / max_health, 1)} % of #{max_health} max; " <>
+      "#{Float.round(past / 1, 1)} m past the #{Fall.safe_drop()} m safe drop) (#{mode})"
   end
 
   defp apply_damage(state, guid, entity, amount) do
@@ -108,8 +168,15 @@ defmodule BezgelorWorld.Zone.FallDamage do
 
     for {other, %{connection: connection}} <- state.player_info, is_pid(connection) do
       if other == guid do
-        send_packet(connection, %ServerPlayerHealthUpdate{unit_id: guid, health: health, mask: @mask})
-        send_packet(connection, %ServerCombatLog{entry: {:falling_damage, %{caster_id: guid, damage: amount}}})
+        send_packet(connection, %ServerPlayerHealthUpdate{
+          unit_id: guid,
+          health: health,
+          mask: @mask
+        })
+
+        send_packet(connection, %ServerCombatLog{
+          entry: {:falling_damage, %{caster_id: guid, damage: amount}}
+        })
       else
         send_packet(connection, %ServerEntityHealthUpdate{unit_id: guid, health: health})
       end
@@ -124,7 +191,9 @@ defmodule BezgelorWorld.Zone.FallDamage do
     BezgelorProtocol.Connection.send_packet(
       connection,
       module.opcode(),
-      writer |> BezgelorProtocol.PacketWriter.flush_bits() |> BezgelorProtocol.PacketWriter.to_binary()
+      writer
+      |> BezgelorProtocol.PacketWriter.flush_bits()
+      |> BezgelorProtocol.PacketWriter.to_binary()
     )
   end
 end

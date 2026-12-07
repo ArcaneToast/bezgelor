@@ -10,7 +10,9 @@ defmodule BezgelorProtocol.ClientOracle.FallPacketsTest do
   defp check(opcode, module, packet) do
     payload = ClientOracle.encode(module, packet)
     assert :ok = ClientOracle.accepts?(opcode, payload)
-    assert {:error, _} = ClientOracle.accepts?(opcode, binary_part(payload, 0, byte_size(payload) - 1))
+
+    assert {:error, _} =
+             ClientOracle.accepts?(opcode, binary_part(payload, 0, byte_size(payload) - 1))
   end
 
   test "CombatLogFallingDamage" do
