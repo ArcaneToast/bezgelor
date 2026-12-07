@@ -170,18 +170,25 @@ TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
 
 
 def encounter_bosses():
-    """The Creature2 ids an instance's encounters name as their boss (both difficulties, and `defeated_by`):
-    the instance spawns them in its own map. A dungeon quest's objective to defeat one ("Wrathbone Must Fall",
-    9798: Wrathbone 67944, the last boss of Protogames Academy) has no map marker, and a guess round the quest
-    giver put the boss in the open world beside the recruiter (production reports 1077 and 1783)."""
+    """The Creature2 ids an instance names as a boss: its encounters' bosses (both difficulties, and `defeated_by`)
+    and its spawns with `role` "boss". The instance spawns them in its own map. A dungeon quest's objective to defeat
+    or activate one ("Wrathbone Must Fall", 9798: Wrathbone 67944, the last boss of Protogames Academy; quest 6837's
+    Rage Logic 32326 / 69099) has no map marker, and a guess round the quest giver put the boss in the open world
+    beside the recruiter (production reports 1077 and 1783), where he dropped the dungeon's loot. One rule, for every
+    objective role: such a boss is never guessed into the open world, and a kill of one is not listed unplaced."""
     ids = set()
     for f in sorted(os.listdir(DATA + 'instances')):
         if not f.endswith('.json'):
             continue
-        for e in json.load(open(DATA + 'instances/' + f)).get('encounters', []) or []:
+        inst = json.load(open(DATA + 'instances/' + f))
+        for e in inst.get('encounters', []) or []:
             c = e.get('creature_id')
             ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
             ids.update(v for v in (e.get('defeated_by') or []) if isinstance(v, int))
+        for sp in inst.get('spawns', []) or []:
+            if isinstance(sp, dict) and sp.get('role') == 'boss':
+                c = sp.get('creature_id')
+                ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
     return ids
 
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
@@ -755,13 +762,6 @@ def main():
                     elif not ids or any(i in spawned_ids[world] for i in ids):
                         continue
                     mk = target_markers(o, role, ids, {world})
-                    # A boss an instance definition places (Wrathbone of the Protogames Academy, quest
-                    # 9798 from Algoroc) is not invented beside the quest giver: the objective is done
-                    # in the instance, and a boss in the open world drops the dungeon's loot there.
-                    if not mk and role == 'kill':
-                        ids = [i for i in ids if i not in instance_bosses]
-                        if not ids:
-                            continue
                     # Without a marker here the creatures are only invented when they
                     # exist nowhere (a guess beside the quest giver); with one, when
                     # they are missing from this world.
@@ -770,7 +770,7 @@ def main():
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
-                        # An instance's encounter boss is spawned by the instance, never guessed into this world.
+                        # An instance's boss (`encounter_bosses`) is spawned by the instance, never guessed into this world.
                         ids = [i for i in ids if not placed[(world, i)] and i not in bosses]
                         if not ids:
                             continue
@@ -883,17 +883,9 @@ def main():
     # An instance with a spawn file of its own (instances/*.json: the Exile arkship, the New
     # Player Experience) is placed there, by hand; a designed spawn would stand beside it.
     instance_worlds = set()
-    # The bosses those files place (`role` "boss"; `creature_id` is a number or one per difficulty):
-    # a kill objective without a marker never puts one in the open world (`one_pass`).
-    instance_bosses = set()
     for f in sorted(os.listdir(DATA + 'instances')):
         if f.endswith('.json'):
-            inst = json.load(open(DATA + 'instances/' + f))
-            instance_worlds.add(inst.get('world_id'))
-            for sp in inst.get('spawns', []):
-                if isinstance(sp, dict) and sp.get('role') == 'boss':
-                    cid = sp.get('creature_id')
-                    instance_bosses.update(cid.values() if isinstance(cid, dict) else [cid])
+            instance_worlds.add(json.load(open(DATA + 'instances/' + f)).get('world_id'))
     spawn_worlds -= instance_worlds
     unplaced = []
 
@@ -1068,7 +1060,7 @@ def main():
                     mk = freed_from_markers(q, o)
                 if not mk:
                     for cid in ids:
-                        if role == 'kill' and cid in instance_bosses:
+                        if role == 'kill' and cid in bosses:
                             continue  # stands in its instance
                         mark_unplaced(cid, role, qid, 'objective %d has no map marker in a world the server spawns' % o['ID'])
                     continue

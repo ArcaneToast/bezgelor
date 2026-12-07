@@ -3993,13 +3993,19 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   them; now seven. Seizing Control (5859, 8787: count 5, the remains of Eldan
   Constructs in Security Hub Sigma) had none in Sigma at all and gets five.
   Status: designed.
-- **An instance's boss is never placed in the open world** (2026-12-03): a kill objective with no marker in the
-  giver's world puts its target beside the quest giver, a guess. "[Dungeon] Academic Excellence" (9798, objective
-  18782, given in Algoroc) names Wrathbone (67944), so the Protogames Academy's last boss stood beside the giver
-  in Algoroc and dropped the dungeon's loot there. A creature an instance definition places with `role` "boss"
-  (`instances/*.json` `spawns`) is now left out of that guess, and out of `unplaced`: it stands in its instance,
-  where the objective is done. Where: `tools/designed_spawns/generate.py` (`instance_bosses`),
-  `test/quest/designed_spawns_test.exs`. Status: designed.
+- **An instance's boss is never placed in the open world** (2026-12-03, PR 820; one rule since 2026-12-07): a
+  quest objective with no marker in the giver's world puts its target beside the quest giver, a guess. "[Dungeon]
+  Academic Excellence" (9798, objective 18782, given in Algoroc) names Wrathbone (67944), so the Protogames
+  Academy's last boss stood 6 m from the Protogames Recruiter in Gallow (world 51), hostile, respawning every 60 s
+  with his boss script and loot (production reports 1077 and 1783); the Rage Logic boss 32326 (veteran 69099) stood
+  the same way beside quest giver 32230 for 6837 (an `activate` objective). A creature an instance names as a
+  boss, any of its encounters' bosses (both difficulties and `defeated_by`) or a spawn with `role` "boss"
+  (`instances/*.json`), is left out of that guess for every objective role, and a kill of one is left out of
+  `unplaced`: it stands in its instance, where the objective is done. (PR 820 had the `role` "boss" spawns for kill
+  objectives; `fix/protogames-stray-boss` the encounters for every role; the rule is their union, which no other
+  designed spawn names.) Where: `tools/designed_spawns/generate.py` (`encounter_bosses`),
+  `test/quest/designed_spawns_test.exs`, `test/bezgelor_world/designed_spawns_instance_bosses_test.exs`.
+  Status: designed.
 - **Creatures with no location of their own are listed unplaced, not guessed**
   (`unplaced` in `designed_spawns.json`, each entry one creature in one role
   with its reason; 25202, 56166 and 75865 appear in two roles, and 24982,
@@ -4020,13 +4026,6 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   The Dominion three had been missing from the list, and the tool put them
   around Bloodfire Village's quest giver 70963 (three units, for Support
   Training 10037 and 10073). Status: designed.
-- **An instance's encounter boss is never guessed into the open world.** A dungeon quest's objective to defeat
-  its boss often has no map marker ("Wrathbone Must Fall", 9798, objective 18782: Wrathbone 67944), and the
-  rule above put Wrathbone 6 m from the Protogames Recruiter in Gallow (world 51), hostile, respawning every
-  60 s with his boss script and loot (production reports 1077 and 1783); the Rage Logic boss 32326 (veteran
-  69099) stood the same way beside quest giver 32230 for 6837. The generator skips every Creature2 an
-  `instances/*.json` encounter names (both difficulties and `defeated_by`) when it would guess a place round
-  the giver: the instance spawns it. Status: designed.
 - **Two spawns of one creature at one spot are one too many** (2026-10-14,
   the Field Assignment Terminal report): at load `Zone.Creatures` drops a
   designed spawn that lands within 1 m of a spawn of the same creature the
