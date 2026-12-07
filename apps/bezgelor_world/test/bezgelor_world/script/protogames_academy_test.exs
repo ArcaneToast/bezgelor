@@ -708,25 +708,6 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert inside?.(weapon.entity.position), "the weapon lies outside the arena: #{inspect(local.(weapon.entity.position))}"
     end
 
-    @tag :probe
-    test "PROBE anchor killed" do
-      spec = quick(spec(@invulnotron, abilities: []))
-      {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()
-      assert eventually(fn -> 76_101 in casts(zone) end, 4_000)
-      trigger(zone, script_name(zone, guid), :on_interrupted, [[76_101]])
-      flush = fn f -> receive do {:sent, op, d, _} -> [{op, d} | f.(f)]; _ -> f.(f) after 0 -> [] end end
-      trigger(zone, script_name(zone, guid), :on_timer, [:cycle_begin, nil])
-      assert [anchor] = eventually(fn -> with [] <- creatures_of(zone, 33_916, {24.0, 0.0, 0.0}, 1.0), do: nil end, 3_000)
-      Process.sleep(500)
-      flush.(flush)
-      {:ok, _, _} = damage(zone, anchor.entity.guid, player, anchor.entity.max_health)
-      Process.sleep(15_000)
-      for {op, d} <- flush.(flush), op not in [:server_entity_command, :server_movement_control, :server_entity_stat_update_integer, :server_entity_stat_update_float, :server_combat_log] do
-        IO.puts("PROBE #{op} #{Base.encode16(binary_part(d, 0, min(12, byte_size(d))))}")
-      end
-      IO.inspect(Map.keys(player_auras(zone, player)) |> Enum.map(&player_auras(zone, player)[&1].spell4_id), label: "PROBE auras left")
-    end
-
     test "the throw always goes away from him, however far off the player already stands" do
       spec = quick(spec(@invulnotron, abilities: []))
       {zone, player, guid} = fight(@invulnotron, spec, {0.0, 0.0, 0.0}, {4.0, 0.0, 0.0}) |> pull()

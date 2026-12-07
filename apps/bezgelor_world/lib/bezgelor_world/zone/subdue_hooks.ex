@@ -4,9 +4,8 @@ defmodule BezgelorWorld.Zone.SubdueHooks do
 
   ## Evidence
 
-    * **What Subdue is.** The client's tooltip for the Esper's Incapacitate (text 246916): "Subdue:
-      Prevents ability usage for $(eff=75512.durationMS)s, or until after your weapon has been
-      recovered." So every Subdue, whatever spell lands it, ends early when the weapon is recovered.
+    * **What Subdue is.** The client's tooltip for the Esper's Incapacitate (text 246916) says a Subdue
+      stops ability use for its duration or until the player's weapon is recovered. So every Subdue, whatever spell lands it, ends early when the weapon is recovered.
     * **The weapon is a unit the server spawns.** Creature2 60075 is "Disarmed Weapon - CC State
       Master Creature" (an attached visual group, 18391), and GameFormula 608 names it (`dataint0`).
       The client never reads GameFormula 608 (WildStar64.exe 1.7.8.16042: of the 964 calls to its

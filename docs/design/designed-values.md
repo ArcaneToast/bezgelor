@@ -787,8 +787,8 @@ Within each area the most gameplay-relevant entries come first.
   so one caught outside it can only move inwards. Basis: `spell/tether.ex`'s evidence. Where:
   `spell/tether.ex`, `zone/creature_combat.ex` `move/5`, `zone/player_auras.ex`. Status: designed.
 - **A Subdue drops the player's weapon 10 m away, away from the caster within a 90 degree arc; walking
-  to within 2 m of it ends every Subdue on the player.** From the client: Subdue ends "after your weapon
-  has been recovered" (Incapacitate's tooltip, text 246916); the weapon is Creature2 60075 "Disarmed
+  to within 2 m of it ends every Subdue on the player.** From the client: a Subdue ends early once the
+  weapon is recovered (Incapacitate's tooltip, text 246916); the weapon is Creature2 60075 "Disarmed
   Weapon - CC State Master Creature", named by GameFormula 608, which the client never reads; the
   client's CC handler hides a disarmed or subdued unit's weapon itself but skips players (0x45df29).
   Ours: the first Subdue spawns the weapon (passive, invulnerable, owned by the player, showing the
