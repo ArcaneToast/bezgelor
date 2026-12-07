@@ -190,7 +190,7 @@ The guesses and the values still to tune:
 | Spells: auras and effects | Interrupt armor recharges a point every InterruptArmor_RechargeTime (property 45) after the last point was taken, RechargeCount (46) points at a time; 5000 m... | designed, to tune |
 | Spells: auras and effects | An area spell takes at most its AoE target count, the units it is for, by its selection rule | designed (the count and the order's meaning derived; whom it counts, the ties and the origin a guess) |
 | Spells: auras and effects | A Subdue drops the player's weapon 10 m away, away from the caster within a 90 degree arc; walking to within 2 m of it ends every Subdue on the player. | guess, to tune |
-| Spells: auras and effects | Interrupt armor | designed, to tune |
+| Spells: auras and effects | Interrupt armor | designed, to tune. A spawn without a captured stat 21 takes the client table's InterruptArmor_Threshold (#721)... |
 | Spells: auras and effects | Threat from healing and absorbs (#37, #111) | designed, to tune with group play (client check C12) |
 | Spells: auras and effects | Class pets | designed, to tune |
 | Spells: auras and effects | Each pet has its own place beside its owner | designed, to tune |
