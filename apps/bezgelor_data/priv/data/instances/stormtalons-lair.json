@@ -7290,7 +7290,7 @@
          "name": "static_wave"
         }
        ],
-       "basis": "Retail combat logs (wildstarlogs.com, four kills): Thunder Call first at 13.1-14.8 s, then every 33-39 s for the whole fight, at whatever health (86/79/82%, then 50-53%, then 18-24%); the module casts it and Static Wave. In the Eye of the Storm a Lightning Rod follows each one 4-7 s later (the module)",
+       "basis": "Retail combat logs (wildstarlogs.com, four kills): Thunder Call first at 13.1-14.8 s, then every 33-39 s for the whole fight, at whatever health (86/79/82%, then 50-53%, then 18-24%); the module casts it and Static Wave. In the Eye of the Storm a Lightning Rod follows each one 4-7 s later (the module); there the call is the Eye's Thunder Call 39800 with no Static Wave ('Static Wave is replaced by Eye of the Storm', https://web.archive.org/web/2015/http://dulfy.net/2014/07/07/wildstar-veteran-stormtalons-lair-dungeon-guide/)",
        "provenance": "reference"
       }
      ],

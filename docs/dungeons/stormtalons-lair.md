@@ -419,10 +419,14 @@ objectives.
    snared 15 s; 39796 is a 15 s ring from 14 m to 100 m around the target, so
    anyone more than 14 m away takes damage; 39891 strikes the target every second
    from 6 to 13 s; veteran disorients the target, 63801) (derived spells; the
-   mapping to the guide's name is a guess from shape and duration).
+   mapping to the guide's name is a guess from shape and duration). "Static Wave
+   is replaced by Eye of the Storm" ([DU]): in the Eye the timed call is the Eye's
+   own **Thunder Call** (39800: damage and a 1.5 s knockdown, no wave, derived),
+   each followed by a Lightning Rod 5 s later (retail combat logs: 4-7 s).
 
 **Implementation (F3).** Creature script on 17163: on aggro start the Static
-Charge cycle; health triggers for the two Static Waves and the Eye of the Storm.
+Charge cycle; a timer for Thunder Call (Static Wave outside the Eye, the Eye's call in
+it) and a health trigger for the Eye of the Storm.
 During Static Wave apply 40016 and break the channel when interrupt armor reaches
 zero (requires F2 interrupt armor). Challenge 2382 "Lightning Reflexes" (nobody
 hit by Lightning Strike) is a script objective.
@@ -669,7 +673,7 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 |---|---|---|---|
 | Blade-Wind the Invoker | 3 | Lightning Strike on a player, Thunder Cross (IA 2), barrier at 60%, strikes breaking Channeler barriers, Static Wisp rings, phase 3 with Electrostatic Pulse, Stormchaser | veteran Channeler Shockwave 63233 |
 | Aethros | 3 | Thunderbolt, Torrent, Air Shift at 75/35% with 3 Gusts, Tempest (IA 2 / 3) with the pull, wipe on completion, Twisters, teleports, Swift Sweeper, Tornado Chasing | the bolts walking out during Tempest; his move to the back of the room |
-| Stormtalon | 3 | summoning in the arena, Swipe/Chomp, Lightning Strike, Static Charge and Lightning Storm, two Static Waves (IA 2 / 4) with the explosion, Eye of the Storm with Lightning Rod, Lightning Reflexes | the veteran rotating wave 63124; the egg drop |
+| Stormtalon | 3 | summoning in the arena, Swipe/Chomp, Lightning Strike, Static Charge and Lightning Storm, Static Wave every ~35 s (IA 2 / 4) with the explosion, Eye of the Storm with its own Thunder Call and Lightning Rod, Lightning Reflexes | the veteran rotating wave 63124; the egg drop |
 | Breeze-Binder, Drift-Catcher | 2 (data only) | kits on timers, one per run, IA 1, tuning | Gust Convergence adds (summon effect), Drift-Catcher's patrol and Storm Shield |
 | Trash | 1 | research packs, hostile, no respawn | the intro rush's AI (the zealots are neutral, 587), patrols |
 
@@ -678,7 +682,7 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 | Value | Chosen | Label |
 |---|---|---|
 | Blade-Wind phase 2 | 60% | reference ([BW]) |
-| Thunder Cross / Lightning Strike / Electrostatic Pulse cadence | 30 s (first 15 s) / 8 s / 18 s | guess (simulator) |
+| Thunder Cross / Lightning Strike / Electrostatic Pulse cadence | 30 s (first 15 s) / 8 s / 25 s (first 6 s into phase 3) | guess (simulator) / guess / reference (retail combat logs, wildstarlogs.com), first cast guess |
 | Channeler barrier down after a strike | 8.5 s, strike radius 5 m + 1 | derived (63171, TD1829) + guess |
 | Static Wisp rings | 2 at 24 m, 5 at 32 m, 1 at 6 m, 1 at 14 m | reference counts, guess radii |
 | Aethros Gusts / Tempest | 3 / 30 s normal, 15 s veteran, IA 2 / 3 | reference / derived / reference |
@@ -686,7 +690,7 @@ Built from this doc (`docs/research/2026-10-12-stormtalons-lair.md`):
 | Torrent cadence | 16 s | guess |
 | Stormtalon Static Wave / Eye | every ~35 s from ~14 s / 50% | reference (retail combat logs) / reference ([DU] veteran) used for normal: guess |
 | Static Wave interrupt armor | 2 normal, 4 veteran (client 3 / 5 read as interrupts needed) | reference |
-| Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 22 s | guess |
+| Lightning Strike / Static Charge / Lightning Rod cadence | 10 s / 12 s / 5 s after each Thunder Call in the Eye | guess / guess / reference (retail combat logs: 4-7 s) |
 | Boss health (normal) | Blade-Wind 117,600 (reference); Aethros 220,000, Stormtalon 650,000, minibosses 260,000 (reference 137,300 / 170,500 / 128,375) | reference / designed (simulator, unlimited-resource bots) |
 | Boss damage scale (normal) | 0.08; Aethros 0.05 | designed (simulator) |
 | Channeler health (normal) | 24,000 | designed (simulator) |

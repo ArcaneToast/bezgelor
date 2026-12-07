@@ -24,7 +24,9 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
       14 m from them takes damage (39796, ring 14-100 m around the target,
       derived) while strikes chase the rod (39891). A rod follows the Eye's
       own Thunder Call and each Thunder Call after it by 5 s (retail combat
-      logs: 4-7 s).
+      logs: 4-7 s). In the Eye the timed call is the Eye's Thunder Call
+      (39800: damage and a 1.5 s knockdown, no wave, derived), not 39633 and
+      Static Wave: "Static Wave is replaced by Eye of the Storm" ([DU]).
     * Outside Static Wave his interrupt armor is infinite (reference [ST]).
 
   Script state for the simulator: `rod_target` (the player the Lightning Rod
@@ -62,15 +64,22 @@ defmodule BezgelorWorld.Scripts.StormtalonsLair.Stormtalon do
   def on_signal("static_wave", _data, ctx) do
     s = state(ctx)
 
-    if s.wave == false do
-      Logger.info("[Script] Stormtalon: Static Wave", zone_id: ctx.world_id)
-      # Thunder Call proxies Static Wave itself (Spell4 39633 -> 39681, derived):
-      # the window opens when it executes (on_spell_hit), or after
-      # @thunder_call_ms if it didn't (then the wave is cast directly).
-      rod = if s.eye, do: [{:timer, :rod, @rod_after_call_ms}], else: []
-      {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}] ++ rod, %{s | wave: :calling}}
-    else
-      :ok
+    cond do
+      s.wave != false ->
+        :ok
+
+      # In the Eye, Static Wave is replaced ([DU]): the call is the Eye's own Thunder
+      # Call (39800: damage, 1.5 s knockdown, no wave; derived), then a Lightning Rod.
+      s.eye ->
+        Logger.info("[Script] Stormtalon: Thunder Call (Eye of the Storm)", zone_id: ctx.world_id)
+        [{:cast, :self, @thunder_call_eye, :self}, {:timer, :rod, @rod_after_call_ms}]
+
+      true ->
+        Logger.info("[Script] Stormtalon: Static Wave", zone_id: ctx.world_id)
+        # Thunder Call proxies Static Wave itself (Spell4 39633 -> 39681, derived):
+        # the window opens when it executes (on_spell_hit), or after
+        # @thunder_call_ms if it didn't (then the wave is cast directly).
+        {[{:cast, :self, @thunder_call, :self}, {:timer, :wave_start, @thunder_call_ms}], %{s | wave: :calling}}
     end
   end
 
