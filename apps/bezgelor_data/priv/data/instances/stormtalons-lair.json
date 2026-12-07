@@ -3480,7 +3480,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-2",
@@ -3497,7 +3500,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-3",
@@ -3514,7 +3520,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-4",
@@ -3531,7 +3540,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-5",
@@ -3548,7 +3560,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-6",
@@ -3565,7 +3580,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-7",
@@ -3582,7 +3600,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-8",
@@ -3599,7 +3620,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-9",
@@ -3616,7 +3640,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-10",
@@ -3633,7 +3660,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-11",
@@ -3650,7 +3680,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-intro-zealots-12",
@@ -3667,7 +3700,10 @@
    "yaw": 0,
    "pack": "stl-intro-zealots",
    "basis": "Objective 539 counts 12 kills; Acolytes (17153) and Disciples (17154) are the only rank-1 (fodder) Pell and use faction 587 like a separate wave group. Members are spread evenly on a circle around the pack centre (layout guess).; Thundercall Pell Zealots (intro rush, objective 539 counts 12)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "faction1": 586,
+   "faction2": 586,
+   "faction_basis": "Creature2 faction 587 (its one Faction2Relationship row: Neutral towards Player 165) left the rush standing and never attacking, while objective 539 asks for 12 kills. 586 (Reviled towards Player) is its sibling under 585 and the faction of every other trash unit and boss of the lair. When retail switched them (on the rush or from the start) is not in the data."
   },
   {
    "id": "stl-pre-invoker-sentinels-1",
