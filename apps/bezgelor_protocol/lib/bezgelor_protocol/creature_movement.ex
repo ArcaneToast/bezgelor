@@ -98,6 +98,11 @@ defmodule BezgelorProtocol.CreatureMovement do
   carries on along it by itself. The explicit state is Move without the Walk bit (as a lift's trip),
   so the unit is not lowered onto the terrain. The time parameter is taken within the mode's period,
   so it stays small however long the zone has run.
+
+  The unit faces as the same spline's node facings say (SetRotationSpline, at the same time
+  parameter), so the client turns it with its path. Without it the unit keeps the rotation it was
+  created with, and a captured moving platform's capture has 0 there where its spline's facing does
+  not (the A9 retest of 1.1.4: lifts drawn turned).
   """
   @spec platform_commands(Spline.t(), number()) :: [map()]
   def platform_commands(%Spline{} = spline, elapsed_ms) do
@@ -112,6 +117,16 @@ defmodule BezgelorProtocol.CreatureMovement do
     [
       %{type: :set_state, state: @state_move},
       %{type: :set_move_defaults, blend: false},
+      %{
+        type: :set_rotation_spline,
+        spline_id: spline.spline_id,
+        speed: spline.speed,
+        position: t,
+        mode: spline.mode,
+        offset: 0,
+        blend: false,
+        adjust_speed_to_length: true
+      },
       %{
         type: :set_position_spline,
         spline_id: spline.spline_id,

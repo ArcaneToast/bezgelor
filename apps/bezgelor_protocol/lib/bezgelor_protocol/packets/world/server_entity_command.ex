@@ -29,6 +29,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   - `:set_velocity_defaults` - Reset velocity
   - `:set_rotation` - Rotation update
   - `:set_rotation_face_unit` - Keep facing a unit (`unit_id`)
+  - `:set_rotation_spline` - Face as a client Spline2 table spline's node facings say, by id
   - `:set_move` - Movement direction
   - `:set_move_defaults` - Reset movement
 
@@ -82,6 +83,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
   @cmd_set_move 11
   @cmd_set_move_defaults 13
   @cmd_set_rotation 14
+  @cmd_set_rotation_spline 16
   @cmd_set_rotation_face_unit 18
   @cmd_set_rotation_defaults 21
   @cmd_set_state 24
@@ -138,6 +140,16 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
           | %{required(:type) => :set_velocity_defaults, optional(:blend) => boolean()}
           | %{type: :set_rotation, rotation: position(), blend: boolean()}
           | %{type: :set_rotation_defaults, blend: boolean()}
+          | %{
+              type: :set_rotation_spline,
+              spline_id: non_neg_integer(),
+              speed: float(),
+              position: float(),
+              mode: 0..10,
+              offset: non_neg_integer(),
+              blend: boolean(),
+              adjust_speed_to_length: boolean()
+            }
           | %{type: :set_rotation_face_unit, unit_id: non_neg_integer(), blend: boolean()}
           | %{type: :set_move, move: position(), blend: boolean()}
           | %{type: :set_move_defaults, blend: boolean()}
@@ -269,6 +281,22 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCommand do
     |> PacketWriter.write_bits(@cmd_set_rotation_face_unit, 5)
     |> PacketWriter.write_uint32(cmd.unit_id)
     |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+  end
+
+  # SetRotationSpline: the unit takes its facing from the nodes of a client Spline2 spline
+  # (their facing quaternions), at the same time parameter as a SetPositionSpline. Client pack
+  # 0x1400ae910, 118 bits; the speed is a packed float (16 bits, the helper 0x1400a8a90 that
+  # also packs a SetPositionSpline's formation vector).
+  defp write_command(%{type: :set_rotation_spline} = cmd, writer) do
+    writer
+    |> PacketWriter.write_bits(@cmd_set_rotation_spline, 5)
+    |> PacketWriter.write_uint32_bits(cmd.spline_id)
+    |> PacketWriter.write_packed_float(Map.get(cmd, :speed, 0.0) / 1)
+    |> PacketWriter.write_float32_bits(Map.get(cmd, :position, 0.0) / 1)
+    |> PacketWriter.write_bits(Map.get(cmd, :mode, 0), 4)
+    |> PacketWriter.write_uint32_bits(Map.get(cmd, :offset, 0))
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :blend, false)), 1)
+    |> PacketWriter.write_bits(bool_to_bit(Map.get(cmd, :adjust_speed_to_length, true)), 1)
   end
 
   defp write_command(%{type: :set_rotation_defaults} = cmd, writer) do

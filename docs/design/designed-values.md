@@ -4845,6 +4845,13 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   who gets on within 40 m of the platform's place is not held to the movement speed check for positions relative
   to it. Where: `zone/platforms.ex`, `handler/entity_command_handler.ex`. Status: derived (units, paths) /
   designed (when they move). A recording of any of these platforms would settle its timing.
+  Facing (2026-12-06, the A9 retest of 1.1.4: lifts drawn turned, turning in jerks): each platform faces as its
+  spline's node facings say (SetRotationSpline with the same spline and time as its path), and is created facing
+  its node nearest the capture. The capture's rotation is 0 for every moving platform, and for 50 of the 93 the
+  spline's facing is not (N22 lifts 31 and 135 degrees, Walker's Bluff 70; 17 turn along their path, 9 also tilt).
+  Derived: the Arboretum's parked lift has its spline's facing as its captured rotation to the digit, and
+  NexusForever names the table's rotation as what SetRotationSpline launches (not implemented there). Not seen in
+  a retail recording; the jerks have not been traced in the client.
 - **A pad end is moved to the captured pad unit within 30 units** (the invisible unit "Generic Invisible Creature -
   Simple", Creature2 21956, or a unit described as a teleporter), because the retail captures put those
   at each Exo-Lab door and a map marker can be 15 units off the pad. Two ends closer than 12 units are not a door;
