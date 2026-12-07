@@ -768,6 +768,53 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert c.entity.health <= max - 3 * hit, "the generator healed back: #{c.entity.health} of #{max}"
       assert c.ai.state == :combat
     end
+
+    # PR 820 (staged in 1.1.5): Super-Invulnotron comes by the ready circle of the Seminar, not a timer. The same fight
+    # through the dungeon's map script: the group fills his circle, he appears and is pulled, his shield brings the
+    # generator, and the generator hit from 25 m keeps its wounds (fix/protogames-last-boss) and dies, which breaks it.
+    test "with the ready circles: he comes when the group stands in his circle, and his generator can be destroyed from range" do
+      spec = spec(@super, abilities: [])
+      spec = update_in(spec.extra, &Map.put(&1, "first_ms", 150))
+      extra = [
+        {:creature, [@super], module_of(@super), spec},
+        {:creature, [68_062], module_of(68_062), spec_for(68_062)},
+        {:creature, [68_062], Generator, nil}
+      ]
+      zone = dungeon_zone(0, extra)
+      ring = {-19_804.34, -946.94, -29_483.94}
+      spot = {-19_777.14, -946.84, -29_457.42}
+      player = join(zone, position: {-19_804.34 + 30.0, -945.54, -29_483.94})
+
+      trigger(zone, "ProtogamesAcademy", :on_timer, [{:next, 5}, nil])
+      assert eventually(fn -> status_of(zone, 4343) == :active end, 3_000), "no ready circle: #{inspect(script_errors(zone), limit: 3)}"
+      assert creatures_of(zone, @super, spot, 5.0) == [], "he does not wait for the group"
+      Instance.player_moved(zone, player, {-19_804.34 + 7.0, -945.54, -29_483.94}, {0.0, 0.0, 0.0})
+      assert eventually(fn -> creatures_of(zone, @super, spot, 5.0) != [] end, 4_000), "he did not come: #{inspect(script_errors(zone), limit: 3)}"
+      assert creatures_of(zone, 70_003, ring, 3.0) == []
+
+      [boss] = creatures_of(zone, @super, spot, 5.0)
+      guid = boss.entity.guid
+      {:ok, :damaged, _} = damage(zone, guid, player, 1)
+      assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "the shield"
+      assert eventually(fn -> creatures_of(zone, 68_062, spot, 30.0) != [] end, 3_000), "a generator"
+      [generator] = creatures_of(zone, 68_062, spot, 30.0)
+      g = generator.entity.guid
+      {gx, gy, gz} = generator.entity.position
+      Instance.player_moved(zone, player, {gx + 25.0, gy, gz}, {0.0, 0.0, 0.0})
+      max = generator.entity.max_health
+      hit = div(max, 10)
+
+      for _ <- 1..3 do
+        assert {:ok, :damaged, _} = damage(zone, g, player, hit)
+        Process.sleep(600)
+      end
+
+      c = Instance.get_creature(zone, g)
+      assert c.entity.health <= max - 3 * hit, "the generator healed back: #{c.entity.health} of #{max}"
+      assert {:ok, :killed, _} = damage(zone, g, player, c.entity.health)
+      assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "the shield stays up"
+      assert script_errors(zone) == []
+    end
   end
 
   # -- Wrathbone -----------------------------------------------------------------------------------
