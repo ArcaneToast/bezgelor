@@ -1222,7 +1222,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       |> Map.delete(:hit_at)
       |> Map.delete(:progress_mark)
 
-    home =Map.get(c, :leash_position) || c.spawn_position
+    home = Map.get(c, :leash_position) || c.spawn_position
 
     if distance(position, home) < 0.5,
       do: arrive(c, home),
