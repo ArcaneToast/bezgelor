@@ -9942,7 +9942,11 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   platform on 2026-12-06 and where the ground rose; a throw of 30 m to the side went over the fence). The fence is
   not measured. Where: `extra.cycle.arena`, `Scripts.ProtogamesAcademy.Cycle` `within/3`. Status: guess, to tune.
 - **Prerequisite type 143 (Difficulty) compares the difficulty of the content a unit is in with `value`: 0 normal,
-  1 veteran. The server knows it for an encounter's boss only; for any other unit the condition is unhandled.**
+  1 veteran. The server knows it for an encounter's boss only; a unit without one (a player hit by the boss) is
+  checked at the difficulty of the unit casting at it; with none on either unit the condition is unhandled.**
+  (2026-12-07, batch 1.1.5a: with the type handled, a row's target prerequisite is checked, and a player met neither
+  of a boss's paired damage rows, Stormtalon's 39681 rows 88261/186546 among 1,537 rows in 556 spells, so neither
+  landed; the caster's difficulty is designed, no source says whose difficulty the client checks.)
   Basis: derived from the row pairs it gates (Spell4 76107, the Academy bosses' Moment of Opportunity: Vulnerability
   10 s under value 0, 5 s under value 1; all 113 conditions use Equal) and reference ([WG]: 10 s on normal). Without
   it no row of those spells landed and the bosses had no Moment of Opportunity. Where: `spell/prerequisite.ex`,

@@ -368,7 +368,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   def met?(id, unit, %{guid: guid} = other) do
     unit
     |> Map.put(:prerequisite_other, guid)
-    |> Map.put(:prerequisite_other_unit, Map.take(other, [:position, :rotation, :residence_id]))
+    |> Map.put(:prerequisite_other_unit, Map.take(other, [:position, :rotation, :residence_id, :difficulty]))
     |> then(&met?(id, &1))
   end
   def met?(id, unit, _other), do: met?(id, unit)
@@ -809,11 +809,18 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   # and 1 veteran. All 113 conditions use Equal; 30 name 1, 6 name 0 (one more with an objectId). The rows it
   # gates come in pairs that differ by tier: the Protogames Academy bosses' Moment of Opportunity is Vulnerability
   # for 10 s under value 0 and for 5 s under value 1 (Spell4 76107, effects 197092 and 213406), and the dungeon
-  # guide gives 10 s on normal. Known only for a unit of an encounter (`Script.Encounter` sets it on its boss);
-  # for any other unit the condition stays unhandled, as before.
+  # guide gives 10 s on normal. Known for a unit of an encounter (`Script.Encounter` sets it on its boss). A unit
+  # without one that an encounter's unit casts at (a player hit by the boss) is checked at the caster's difficulty
+  # (`met?/3`'s other unit): with the type handled, a row's target prerequisite is checked
+  # (`Spell.Caster.target_apply?/3`), and a player, who has no difficulty of their own, met neither of a pair
+  # (Stormtalon's 39681: damage rows 88261 for 0, 186546 for 1), so neither landed. With no difficulty on either
+  # unit the condition stays unhandled. Designed (docs/design/designed-values.md, "Difficulty prerequisite").
   defp condition_met?({@type_difficulty, @equal, _object_id, value}, unit) do
-    case Map.get(unit, :difficulty) do
-      d when is_integer(d) -> d == value
+    other = Map.get(unit, :prerequisite_other_unit) || %{}
+
+    case {Map.get(unit, :difficulty), Map.get(other, :difficulty)} do
+      {d, _} when is_integer(d) -> d == value
+      {_, d} when is_integer(d) -> d == value
       _ -> :unhandled
     end
   end
