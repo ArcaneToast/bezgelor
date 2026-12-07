@@ -984,6 +984,16 @@ Within each area the most gameplay-relevant entries come first.
   duration (Geist 15 s) expires. Where: `zone/pets.ex`,
   `zone/creature_combat.ex` `pet_tick/4` (`@pet_follow_distance`,
   `@pet_follow_stop`). Status: designed, to tune.
+- **Each pet has its own place beside its owner:** the first place none of the owner's other pets
+  holds, of any summoning spell (the Artillerybot and the Bruiser Bot are two spells, so each was
+  the first of its own and both stood, followed and went to Go To on one point: owner's report,
+  "two bots ... effectively merged"). Place 0 is straight behind the owner, the next alternately
+  to one side and the other of the owner's line, 1.5 m apart (2.5 m for the bots). A pet arrives
+  at its place, follows the point beside the owner that place gives, and Go To sends each bot to
+  its place beside the point. Where retail placed them is not known: the SummonPet
+  rows carry values not decoded here (dataBits03 1500 Artillerybot, 2000 Bruiser Bot, 3000 Repair
+  Bot; dataBits04 2215 for all bots). Where: `zone/pets.ex` `free_place/1`, `side/1`, `@spread`,
+  `@bot_spread`. Status: designed, to tune.
 - **The bot bars where retail's packet logs do not say:** the bars themselves (ActionBarShortcutSet
   299 in slot 1, 499 in slots 2 and 3, naming the pet) and their packet order are retail's, from a
   contributor's packet logs. Ours: when one of two bots goes, only its Dismiss slot is hidden and
