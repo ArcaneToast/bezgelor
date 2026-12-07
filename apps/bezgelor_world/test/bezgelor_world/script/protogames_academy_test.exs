@@ -238,21 +238,18 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     # every player arrived inside the portal; the log has no click on it at all (no [Portal], [Reach] or [Instance]
     # line after the clear), while the start's exit, 18.6 m from where players arrive, was clicked 86 times on
     # production.
-    test "the Review Zone exit stands on the room's floor beside where the group lands for Wrathbone, not on it, and takes a player out" do
-      [x, y, z] = doc()["routes"]["transfers"]["positions"]["review"]
+    # The group now lands at the Review Zone's entrance (`routes.transfers.arrive`) and the exit appears only when Wrathbone
+    # falls, above where the last ready circle was (`routes.transfers.exit`), so nobody arrives inside it.
+    test "the Review Zone exit is not where the group lands for Wrathbone, appears only at the end, and takes a player out" do
+      [x, y, z] = doc()["routes"]["transfers"]["arrive"]["review"]
       landing = {x / 1, y / 1, z / 1}
-      exit = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit"))
-      assert %{creature_id: 69_790, entity_type: 14} = exit
-      refute Map.get(exit, :phase) not in [nil, 0], "the exit stands from the start"
+      exit = doc()["routes"]["transfers"]["exit"]
+      assert %{"creature_id" => 69_790, "entity_type" => 14, "position" => [ex, ey, ez]} = exit
+      exit = %{position: {ex / 1, ey / 1, ez / 1}}
+      refute Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit")), "the exit stands from the start"
 
       d = distance(exit.position, landing)
       assert d >= 6.0, "the exit stands #{Float.round(d, 2)} m from the Review Zone landing: players arrive inside it"
-      assert d <= 20.0, "the exit is #{Float.round(d, 2)} m from the landing, out of sight of the group"
-      assert abs(elem(exit.position, 1) - y) < 1.0, "the exit is not on the landing's floor"
-
-      entry = Enum.find(doc()["entrances"], &(&1["kind"] == "exit_portal"))
-      [ex, ey, ez] = entry["position"]
-      assert distance({ex / 1, ey / 1, ez / 1}, exit.position) < 0.1
 
       # Clicked (ClientActivateUnit) from 4 m: the player's connection is told to use it.
       guid = 7_001
