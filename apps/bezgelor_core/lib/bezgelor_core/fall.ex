@@ -31,9 +31,9 @@ defmodule BezgelorCore.Fall do
 
   # Metres of fall that cost nothing, the share of maximum health per metre beyond
   # them, and the most one fall takes. The first two are guesses (no client table,
-  # capture or archive gives them). The share runs up to all the health because a
-  # retail fall could kill (the client's PvP kill board has a Falling death); the
-  # last point is kept by `damage/4`, our rule.
+  # capture or archive gives them). The share runs up to all the health and a fall
+  # can kill, as a retail fall could (the client's PvP kill board has a Falling
+  # death; the owner's decision of 2026-12-07).
   @safe_drop 15.0
   @per_metre 0.025
   @max_share 1.0
@@ -121,13 +121,18 @@ defmodule BezgelorCore.Fall do
   @doc """
   The health a fall of `drop` metres takes from a player at `health` of
   `max_health`, scaled by the player's FallingDamageMultiplier (`multiplier`,
-  1.0 by default; the Explorer's Safe Fall makes it 0.7, 0.55 or 0.4). It never
-  takes the last point.
+  1.0 by default; the Explorer's Safe Fall makes it 0.7, 0.55 or 0.4). At most
+  `health`: a fall that takes it all kills (`lethal?/4`).
   """
   @spec damage(number(), non_neg_integer(), pos_integer(), number()) :: non_neg_integer()
   def damage(drop, health, max_health, multiplier \\ 1.0) do
     share = min(max(drop - @safe_drop, 0) * @per_metre, @max_share)
     amount = max(trunc(max_health * share * multiplier), 0)
-    min(amount, max(health - 1, 0))
+    min(amount, max(health, 0))
   end
+
+  @doc "Does a fall of `drop` metres take all of `health`?"
+  @spec lethal?(number(), non_neg_integer(), pos_integer(), number()) :: boolean()
+  def lethal?(drop, health, max_health, multiplier \\ 1.0),
+    do: health > 0 and damage(drop, health, max_health, multiplier) >= health
 end

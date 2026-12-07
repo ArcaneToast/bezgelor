@@ -147,6 +147,32 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
       refute log =~ "FallingDamageMultiplier"
     end
 
+    test "log mode says when a fall would kill, and takes nothing" do
+      Application.put_env(:bezgelor_world, :fall_damage, :log)
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          send(self(), {:state, FallDamage.landed(state(), @guid, 60.0, {0.0, 0.0, 0.0})})
+        end)
+
+      assert_received {:state, state}
+      assert health(state) == 1000
+      assert log =~ "fell 60.0 m"
+      assert log =~ "would take 1000 of 1000 health (100.0 % of 1000 max; 45.0 m past the 15.0 m safe drop): lethal (log)"
+    end
+
+    test "on mode hands a lethal fall to the zone's hit" do
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          hit = fn state, guid, amount -> send(self(), {:hit, guid, amount}) && state end
+          FallDamage.landed(state(), @guid, 60.0, {0.0, 0.0, 0.0}, hit)
+        end)
+
+      assert_received {:hit, @guid, 1000}
+      assert log =~ "took 1000 of 1000 health"
+      assert log =~ ": lethal (on)"
+    end
+
     test "a reduced fall says by what" do
       aura = %{modifier: %{property: 134, priority: 1, percentage: 0.4, flat: 0.0, per_level: 0.0}}
 

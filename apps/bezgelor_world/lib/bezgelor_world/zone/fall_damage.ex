@@ -16,7 +16,8 @@ defmodule BezgelorWorld.Zone.FallDamage do
   boosts, speed pads and bounces); a cast of the player's own (leaps and dashes
   move the player); a move of the server's (Gate, knockbacks). Only a landing on
   terrain counts, so a world without terrain files, a building's floor, a bridge
-  or water takes nothing. Damage never kills.
+  or water takes nothing. A fall that takes all the health kills, through the
+  zone's damage pipeline (`landed/5`), with the cause `:falling`.
   """
 
   require Logger
@@ -69,15 +70,19 @@ defmodule BezgelorWorld.Zone.FallDamage do
     end
   end
 
-  @doc "The player moved to `position`. `ground` is `fn x, z -> height | nil end`."
+  @doc """
+  The player moved to `position`. `ground` is `fn x, z -> height | nil end`; `hit`
+  takes a fall's damage (`landed/5`).
+  """
   @spec moved(
           map(),
           non_neg_integer(),
           tuple(),
           integer(),
-          (number(), number() -> number() | nil) | nil
+          (number(), number() -> number() | nil) | nil,
+          (map(), non_neg_integer(), pos_integer() -> map()) | nil
         ) :: map()
-  def moved(state, guid, position, now \\ System.monotonic_time(:millisecond), ground \\ nil) do
+  def moved(state, guid, position, now \\ System.monotonic_time(:millisecond), ground \\ nil, hit \\ nil) do
     with mode when mode != :off <- mode(),
          %{^guid => info} <- state.player_info do
       cond do
@@ -94,7 +99,7 @@ defmodule BezgelorWorld.Zone.FallDamage do
           state = put_in(state.player_info[guid], Map.put(info, :fall, tracker))
 
           cond do
-            drop -> landed(state, guid, drop, position, mode)
+            drop -> landed(state, guid, drop, position, hit)
             ended?(before, tracker) -> not_counted(state, guid, before, position, ground)
             true -> state
           end
@@ -177,20 +182,37 @@ defmodule BezgelorWorld.Zone.FallDamage do
     end
   end
 
-  # Every fall the rule counts is logged with its cost, a fall under the safe drop
-  # too (cost 0), so a test server's log can set the curve against real falls.
-  defp landed(state, guid, drop, position, mode) do
-    with %Entity{health: health, max_health: max_health} = entity
+  @doc """
+  Player `guid` landed from a fall of `drop` metres at `position`. Every fall is
+  logged with its cost, a fall under the safe drop too (cost 0), so a test
+  server's log can set the curve against real falls. In `:on` mode the combat log
+  entry goes to the player and `hit` takes the health: the zone's damage pipeline
+  (`Zone.Instance`: DelayDeath, the death, its dialog, its cause `:falling`).
+  Without one (tests of the rule) only the health is set. A dead player (no
+  health) or one in `:off` mode takes nothing.
+  """
+  @spec landed(map(), non_neg_integer(), number(), tuple(), (map(), non_neg_integer(), pos_integer() -> map()) | nil) ::
+          map()
+  def landed(state, guid, drop, position, hit \\ nil) do
+    with mode when mode != :off <- mode(),
+         %Entity{health: health, max_health: max_health} = entity
          when is_integer(health) and health > 0 and is_integer(max_health) and max_health > 0 <-
-           state.entities[guid] do
-      multiplier = multiplier(state.player_info[guid], level(entity))
+           state.entities[guid],
+         %{} = info <- state.player_info[guid],
+         false <- exempt_now?(info) do
+      multiplier = multiplier(info, level(entity))
       amount = Fall.damage(drop, health, max_health, multiplier)
 
       Logger.info(
         log_line(state.zone_id, guid, drop, position, amount, health, max_health, mode, multiplier)
       )
 
-      if mode == :on and amount > 0, do: apply_damage(state, guid, entity, amount), else: state
+      if mode == :on and amount > 0 do
+        send_combat_log(state, guid, amount)
+        (hit || (&set_health/3)).(state, guid, amount)
+      else
+        state
+      end
     else
       _ -> state
     end
@@ -212,28 +234,35 @@ defmodule BezgelorWorld.Zone.FallDamage do
         do: "",
         else: "; x#{Float.round(multiplier / 1, 3)} FallingDamageMultiplier"
 
+    lethal = if amount > 0 and amount >= health, do: ": lethal", else: ""
+
     "[Fall] player #{guid} world #{world_id} fell #{Float.round(drop / 1, 1)} m at #{inspect(position)}: " <>
       "#{verb} #{amount} of #{health} health (#{Float.round(amount * 100 / max_health, 1)} % of #{max_health} max; " <>
-      "#{Float.round(past / 1, 1)} m past the #{Fall.safe_drop()} m safe drop#{scaled}) (#{mode})"
+      "#{Float.round(past / 1, 1)} m past the #{Fall.safe_drop()} m safe drop#{scaled})#{lethal} (#{mode})"
   end
 
-  defp apply_damage(state, guid, entity, amount) do
-    health = entity.health - amount
+  @doc "The UpdateHealthMask of a fall's health update (FallDamage)."
+  @spec health_mask() :: non_neg_integer()
+  def health_mask, do: @mask
+
+  # CombatLogFallingDamage: "<unit> suffers <n> falling damage" in the player's combat log.
+  defp send_combat_log(state, guid, amount) do
+    with %{connection: connection} when is_pid(connection) <- state.player_info[guid] do
+      send_packet(connection, %ServerCombatLog{
+        entry: {:falling_damage, %{caster_id: guid, damage: amount}}
+      })
+    end
+  end
+
+  # Only the health and its packets, for a state with no zone behind it (tests of the rule).
+  defp set_health(state, guid, amount) do
+    entity = state.entities[guid]
+    health = max(entity.health - amount, 0)
 
     for {other, %{connection: connection}} <- state.player_info, is_pid(connection) do
-      if other == guid do
-        send_packet(connection, %ServerPlayerHealthUpdate{
-          unit_id: guid,
-          health: health,
-          mask: @mask
-        })
-
-        send_packet(connection, %ServerCombatLog{
-          entry: {:falling_damage, %{caster_id: guid, damage: amount}}
-        })
-      else
-        send_packet(connection, %ServerEntityHealthUpdate{unit_id: guid, health: health})
-      end
+      if other == guid,
+        do: send_packet(connection, %ServerPlayerHealthUpdate{unit_id: guid, health: health, mask: @mask}),
+        else: send_packet(connection, %ServerEntityHealthUpdate{unit_id: guid, health: health})
     end
 
     put_in(state.entities[guid], %{entity | health: health})

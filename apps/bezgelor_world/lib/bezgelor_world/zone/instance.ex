@@ -1169,6 +1169,15 @@ defmodule BezgelorWorld.Zone.Instance do
     do:
       GenServer.call(via_tuple(zone_id, instance_id), {:death_admin, guid, action}, @call_timeout)
 
+  @doc """
+  Player `guid` landed from a fall of `drop` metres where it stands: what the fall
+  detector does on a landing (`Zone.FallDamage.landed/5`), through the damage
+  pipeline of any hit, the cause `:falling`.
+  """
+  @spec fall_landed({non_neg_integer(), instance_id()}, non_neg_integer(), number()) :: :ok
+  def fall_landed({zone_id, instance_id}, guid, drop),
+    do: GenServer.call(via_tuple(zone_id, instance_id), {:fall_landed, guid, drop}, @call_timeout)
+
   @doc "ClientResurrectRequest: the player resurrects its dead target (`Zone.DeathHooks.resurrect_other/3`)."
   @spec resurrect_other({non_neg_integer(), instance_id()}, non_neg_integer()) :: :ok
   def resurrect_other({zone_id, instance_id}, guid),
@@ -1849,7 +1858,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
         # Its vanity pet follows.
         state = AppearanceHooks.moved(state, guid, position)
-        state = BezgelorWorld.Zone.FallDamage.moved(state, guid, position)
+        state =
+          BezgelorWorld.Zone.FallDamage.moved(state, guid, position, System.monotonic_time(:millisecond), nil, &fall_hit/3)
 
         # Only an actual change of position interrupts casts (rotation alone doesn't).
         state =
@@ -2330,6 +2340,16 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_call({:enter, entity, character, connection}, from, state),
     do: handle_call({:enter, entity, character, connection, %{}}, from, state)
+
+  def handle_call({:fall_landed, guid, drop}, _from, state) do
+    position =
+      case state.entities[guid] do
+        %Entity{position: position} -> position
+        _ -> {0.0, 0.0, 0.0}
+      end
+
+    {:reply, :ok, BezgelorWorld.Zone.FallDamage.landed(state, guid, drop, position, &fall_hit/3)}
+  end
 
   def handle_call({:death_admin, guid, action}, _from, state) do
     kill = fn s ->
@@ -5628,7 +5648,14 @@ defmodule BezgelorWorld.Zone.Instance do
   # at 0 it dies (NexusForever Player.ModifyHealth / OnDeath).
   # A duel opponent's blow stops at 1 HP and wins the duel; a player's hit
   # outside a duel between them is dropped (Zone.DuelHooks.health_after_hit/4).
-  defp damage_player(state, guid, amount, attacker) do
+  # `attacker` is a unit, nil (nothing known) or `:falling` (`fall_hit/3`); `mask` is the
+  # player's health update's UpdateHealthMask.
+  # A fall (Zone.FallDamage, the cause :falling): the same pipeline as any hit, with the
+  # health update's FallDamage flag.
+  defp fall_hit(state, guid, amount),
+    do: damage_player(state, guid, amount, :falling, BezgelorWorld.Zone.FallDamage.health_mask())
+
+  defp damage_player(state, guid, amount, attacker, mask \\ 0) do
     case Map.get(state.entities, guid) do
       %Entity{health: health} = entity when is_integer(health) and health > 0 ->
         case DuelHooks.health_after_hit(state, guid, attacker, max(health - amount, 0)) do
@@ -5663,7 +5690,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
             send_packet_to_player(state, guid, %ServerPlayerHealthUpdate{
               unit_id: guid,
-              health: health
+              health: health,
+              mask: mask
             })
 
             send_packet_to_players(
@@ -5790,11 +5818,14 @@ defmodule BezgelorWorld.Zone.Instance do
   # stays in control of its corpse, which lies until it wakes (`ghost_unit?/0`).
   # Creatures drop it from their threat lists on their next tick.
   defp player_died(state, guid, attacker) do
-    Logger.info("Player #{guid} died in zone #{state.zone_id}")
+    Logger.info("Player #{guid} died in zone #{state.zone_id}#{if attacker == :falling, do: " (a fall)", else: ""}")
+    # The event stream records a fall (killer_type :falling) and the kill board shows it
+    # (PvpHooks: death reason Falling); scripts get no killer, as for any death by no unit.
     BezgelorWorld.Zone.EventHooks.died(state, guid, attacker)
     state = duel_hook(state, &DuelHooks.died(&1, guid))
     state = PvpHooks.died(state, guid, attacker, &script_effect/2)
-    state = ScriptHooks.player_died(state, guid, attacker, &script_effect/2)
+    killer = if attacker == :falling, do: nil, else: attacker
+    state = ScriptHooks.player_died(state, guid, killer, &script_effect/2)
     state = ActivityHooks.died(state, guid)
     # Equipment durability loss (BezgelorWorld.Zone.ServiceHooks).
     state = ServiceHooks.died(state, guid)
