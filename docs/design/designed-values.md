@@ -940,6 +940,25 @@ Within each area the most gameplay-relevant entries come first.
   `zone/creature_combat.ex` `hold_facing/2`, `zone/instance.ex` `aim_creature_cast/4`.
   Status: designed (client test: confirmed for the NPE Legionnaires and the Dominion lane's
   turrets, which the instance data spawns as entity type 0).
+- **A creature's ability with a cast bar holds its facing too, telegraph or not (2026-12-07).** An
+  unscripted creature's ability (`Zone.CreatureAbilityRotation`) with a cast bar turns it toward its
+  target as the cast starts (SetRotation) and holds that facing for the bar; it faces its target again
+  as the bar ends, or, for a telegraphed one, as above. Before, only a telegraphed cast held it, and
+  the client kept turning a creature casting anything else to the player who walked round it
+  (player report, Discord: the Northern Wilds Landing Site's Yeti Snowstalkers, 51126, whose Freeze
+  Breath, 47146, is a 3 s cast with no telegraph). Scripted casts and GM attack overrides are as
+  before. Where: `zone/creature_combat.ex` `stand_facing/4`. Status: designed (retail unknown).
+- **A creature held by crowd control stops turning (2026-12-07).** A creature that has been told to
+  face its target (SetRotationFaceUnit) and is then stunned, put to sleep, polymorphed, feared, held,
+  knocked down, made vulnerable, disabled or subdued (the CCStates that stop it acting) is sent one
+  SetRotation at its heading, toward where its target last stood; nothing turns it while the state
+  lasts, and it faces its target again on its first tick after it ends. The client keeps turning a
+  unit to the unit it was told to face until a SetRotation ends it, so a stunned creature went on
+  turning to the player who walked round it (same report: "When I stun the Yeti ... it still auto
+  faces me where I move"). A root (CCState 2) stops it moving only: it still turns (no source says
+  otherwise; a rooted player can turn). A pet is unchanged. Where: `zone/creature_combat.ex`
+  `held/2`, `resume_facing/2`, `zone/creatures.ex` `add_aura/5`. Status: designed (retail unknown;
+  sources welcome).
 - **A turret (EntityType 13) is never sent a turn.** No SetRotation or SetRotationFaceUnit, ever.
   The client aims a turret itself (unit +0x135c, set by 0x140467f50 for entity type 13 with its
   model's aim feature): it keeps an aim vector at the turret's target unit and draws the turret's

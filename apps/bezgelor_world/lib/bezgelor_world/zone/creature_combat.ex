@@ -350,17 +350,78 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp under?(states, list), do: Enum.any?(list, &MapSet.member?(states, &1))
 
-  @doc "Crowd control landed: a moving creature stops where it is."
+  @doc """
+  Crowd control landed (or a knockback moved it): a moving creature stops where it is. One that
+  the crowd control incapacitates (`incapacitated?/2`, with its auras as they now are) also stops
+  turning: it was told to face its target (SetRotationFaceUnit), and the client keeps turning it
+  to that unit by itself until a SetRotation ends it, so a stunned creature went on turning to
+  the player who walked round it (player report, Discord, the Northern Wilds yetis). It is sent
+  one SetRotation at the heading it had, toward where its target last stood, and faces its
+  target again on its first tick after the state ends (`resume_facing/2`). Designed
+  (docs/design/designed-values.md, Combat: creatures). A root stops it moving, not turning.
+  """
   @spec held(map(), integer()) :: map()
   def held(c, now) do
-    case Map.get(c, :move) do
-      nil ->
-        c
+    position = current_position(c, now)
 
-      _ ->
-        position = current_position(c, now)
-        send_commands(c, CreatureMovement.stop_commands(position))
-        c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}})
+    {c, stop} =
+      case Map.get(c, :move) do
+        nil ->
+          {c, []}
+
+        _ ->
+          {c |> Map.put(:move, nil) |> then(&%{&1 | entity: %{&1.entity | position: position}}),
+           CreatureMovement.stop_commands(position)}
+      end
+
+    {c, turn} = hold_heading(c, position, now)
+    send_commands(c, stop ++ turn)
+    c
+  end
+
+  # Incapacitated while facing a target: hold the heading (`:cc_facing`). A creature already
+  # holding a cast's facing keeps it (it was sent a SetRotation for it); `release_facing/3` lets
+  # that one go.
+  defp hold_heading(c, position, now) do
+    cond do
+      Map.has_key?(c, :cc_facing) or Map.get(c, :announced_target) == nil or not incapacitated?(c, now) ->
+        {c, []}
+
+      Map.has_key?(c, :facing_held) ->
+        {Map.put(c, :cc_facing, c.facing_held), []}
+
+      true ->
+        yaw = heading(c, position)
+
+        {c |> put_in([:entity, Access.key(:rotation)], {yaw, 0.0, 0.0}) |> Map.put(:cc_facing, yaw),
+         CreatureMovement.face_commands({yaw, 0.0, 0.0}, false)}
+    end
+  end
+
+  # The way the client has been turning the creature: toward where its target last stood
+  # (`track_target/4`), else the rotation it was last given.
+  defp heading(c, position) do
+    target = Map.get(c, :announced_target)
+
+    case {Map.get(c, :target_seen), get_in(c, [:entity, Access.key(:rotation)])} do
+      {{^target, {_, _, _} = at, _, _}, _} -> BezgelorCore.Telegraph.angle_to(position, at)
+      {_, {yaw, _, _}} when is_number(yaw) -> yaw / 1
+      _ -> 0.0
+    end
+  end
+
+  # The first tick after an incapacitating crowd control: face the target again (unless a cast's
+  # held facing is still to be let go, or it has a new target, which `retarget/3` faces).
+  defp resume_facing(c, target_guid) do
+    if Map.has_key?(c, :cc_facing) do
+      c = Map.delete(c, :cc_facing)
+
+      if Map.get(c, :announced_target) == target_guid and not Map.has_key?(c, :facing_held),
+        do: send_commands(c, turn_commands(c, target_guid))
+
+      c
+    else
+      c
     end
   end
 
@@ -584,7 +645,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       true ->
         target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
-        c = c |> retarget(target_guid, target) |> release_facing(target_guid, now)
+        c = c |> resume_facing(target_guid) |> retarget(target_guid, target) |> release_facing(target_guid, now)
         profile = profile(c)
         reach = profile.range + profile.hit_radius + target.hit_radius
 
@@ -669,6 +730,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
               )
             )
             |> touch(target_guid, now)
+            |> stand_facing(ability, target, now)
 
           # The target's position: telegraphs that land on the target are placed there.
           request = %{
@@ -684,6 +746,19 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       {c, []}
     end
   end
+
+  # An ability with a cast bar is cast facing the target, held for the bar (`hold_facing/2`),
+  # telegraph or not: a cast with no telegraph (the Landing Site yeti's Freeze Breath, 47146, a
+  # 3 s bar) left the client turning the creature to the player who walked round it (player
+  # report, Discord). It is let go as the bar ends (no telegraph to settle); a telegraphed cast's
+  # own hold (`Spell.Caster`'s `{:hold_facing, yaw}`) replaces it and waits for the cast to go
+  # off. Designed (docs/design/designed-values.md, Combat: creatures).
+  defp stand_facing(c, %{stand_ms: ms}, target, now) when ms > 0 do
+    yaw = BezgelorCore.Telegraph.angle_to(current_position(c, now), target.position)
+    c |> hold_facing(yaw) |> Map.put(:facing_release_at, now + ms)
+  end
+
+  defp stand_facing(c, _ability, _target, _now), do: c
 
   # A creature no script, GM or pet owner has taken charge of: scripts set flags and
   # auto-attacks (`Script.Encounter`), a GM overrides the attack (`/c creature attack`;
@@ -1127,6 +1202,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       |> Map.delete(:ability_last_at)
       |> Map.put(:casting_until, nil)
       |> Map.delete(:facing_held)
+      |> Map.delete(:cc_facing)
       |> Map.delete(:threat_seen)
       |> Map.delete(:progress_mark)
 

@@ -850,12 +850,15 @@ defmodule BezgelorWorld.Zone.Creatures do
     {auras, events} = Auras.add(Map.get(c, :auras, %{}), aura, now)
     announce(guid, events, auras)
 
+    # (Held with its new auras: an incapacitating state also stops it turning.)
+    c = Map.put(c, :auras, auras)
+
     c =
       if Enum.any?(events, &match?({:added, %{cc_state: cc}} when is_integer(cc), &1)),
         do: CreatureCombat.held(c, now),
         else: c
 
-    %{put(cs, Map.put(c, :auras, auras)) | aura_holders: MapSet.put(cs.aura_holders, guid)}
+    %{put(cs, c) | aura_holders: MapSet.put(cs.aura_holders, guid)}
   end
 
   @doc """
