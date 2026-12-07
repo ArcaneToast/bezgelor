@@ -56828,6 +56828,12 @@
    "reason": "no receiver location in Quest2, and no other source row"
   },
   {
+   "creature_id": 32326,
+   "role": "activate",
+   "quest_id": 6837,
+   "reason": "objective 12547 has no map marker in a world the server spawns"
+  },
+  {
    "creature_id": 34506,
    "role": "giver",
    "quest_id": 6528,
@@ -61638,6 +61644,12 @@
    "role": "entrance",
    "quest_id": 0,
    "reason": "no quest direction in world 51 leads to this instance entrance"
+  },
+  {
+   "creature_id": 69099,
+   "role": "activate",
+   "quest_id": 6837,
+   "reason": "objective 12547 has no map marker in a world the server spawns"
   },
   {
    "creature_id": 70218,
