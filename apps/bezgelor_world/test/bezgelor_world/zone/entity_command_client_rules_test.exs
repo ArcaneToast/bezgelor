@@ -136,6 +136,18 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
     {{:set_rotation, p}, r}
   end
 
+  # SetRotationSpline, 118 bits (the client's pack 0x1400ae910): spline, speed (packed, 16 bits), time
+  # parameter, mode, offset, blend, adjust speed to length.
+  defp command(16, r) do
+    {spline, r} = u32(r)
+    {_speed, r} = half(r)
+    {t, r} = f32(r)
+    {mode, r} = bits(r, 4)
+    {_offset, r} = u32(r)
+    {_, r} = bits(r, 2)
+    {{:set_rotation_spline, %{spline: spline, t: t, mode: mode}}, r}
+  end
+
   defp command(18, r) do
     {u, r} = u32(r)
     {_, r} = bits(r, 1)
