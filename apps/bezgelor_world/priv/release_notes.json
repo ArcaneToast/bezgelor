@@ -77,6 +77,10 @@
         "text": "Many hostile creatures that stood idle or followed you without attacking now fight back. \"Dead\" scouts, eggs and target dummies stay still.",
         "credit": "Reported by players"
       },
+      {
+        "text": "Stormtalon's Lair: the entrance in Galeras now takes you in from where you stand at its doorway, not only from a spot high above it.",
+        "credit": "Reported by players"
+      },
       "Stormtalon's Lair: the Out portal by the start now stands where you see it and takes you back out.",
       "Stormtalon's Lair: the intro hall's two characters stand on the floor, and the rush of zealots attacks you as it should.",
       "Stormtalon's Lair: the stone walls open when Blade-Wind, Aethros and Stormtalon fall, and the ramp up to Stormtalon is open, so you can reach him and leave at the end.",
@@ -171,6 +175,7 @@
       "A death or interrupt in the middle of a ground-targeted cast no longer takes the whole zone down.",
       "Very long creature patrol paths (for example in Thermock Hold, near the Whitevale landing) no longer disconnect you.",
       "A teleport while creatures nearby are moving no longer disconnects you on arrival.",
+      "Learning a dye from your bags no longer disconnects you, and neither does the housing action that removed an item from your bags.",
       "Closing your account now works as described: a closed account can no longer sign in on the website or in the game.",
       "Website: forms used while a page is still loading now behave correctly.",
       {
