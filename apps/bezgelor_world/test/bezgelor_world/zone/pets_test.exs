@@ -451,6 +451,67 @@ defmodule BezgelorWorld.Zone.PetsTest do
     assert_in_delta yaw, 1.2, 1.0e-6
   end
 
+  # Owner's report (vm1, Stormtalon's Lair): "I summoned two bots and they're effectively merged
+  # rather than running separately." The Artillerybot and the Bruiser Bot are summoned by two
+  # spells, so each was the first of its spell: both stood on the one spot behind the owner and
+  # chased the owner's one position, on the same path, for as long as they lived.
+  describe "two bots of one Engineer" do
+    defp spot_of(state, guid, now),
+      do: BezgelorWorld.Zone.CreatureCombat.current_position(state.zone_creatures.creatures[guid], now)
+
+    test "are two entities that arrive apart" do
+      {state, first, second} = bots()
+
+      assert first != second
+      assert Map.has_key?(state.zone_creatures.creatures, first)
+      assert Map.has_key?(state.zone_creatures.creatures, second)
+      [a, b] = positions(state)
+      assert distance(a, b) >= 1.5
+      for p <- [a, b], do: assert(distance(p, {100.0, 0.0, 100.0}) < 5.0)
+    end
+
+    test "follow the owner side by side, not on one path" do
+      {state, first, second} = bots()
+      now = System.monotonic_time(:millisecond)
+      # The owner runs 20 m ahead (facing yaw 0 is -z).
+      state = put_in(state.entities[@owner].position, {100.0, 0.0, 80.0})
+
+      {state, _} =
+        Enum.reduce(0..24, {state, []}, fn n, {state, _} -> Pets.tick(state, now + n * 250) end)
+
+      later = now + 24 * 250 + 5_000
+      a = spot_of(state, first, later)
+      b = spot_of(state, second, later)
+      # Both came after the owner, and they are not one on top of the other.
+      for p <- [a, b], do: assert(distance(p, {100.0, 0.0, 80.0}) < 6.0)
+      assert distance(a, b) >= 1.5, "bots at #{inspect(a)} and #{inspect(b)}"
+    end
+
+    test "go to the Go To point side by side" do
+      {state, first, second} = bots()
+      state = Pets.order(state, @owner, {:go_to, {120.0, 0.0, 100.0}}, 0)
+
+      a = pets(state)[first].spot
+      b = pets(state)[second].spot
+      assert distance(a, b) >= 1.5
+      for p <- [a, b], do: assert(distance(p, {120.0, 0.0, 100.0}) < 4.0)
+    end
+
+    test "take their own stance, and dismissing one leaves the other at its post" do
+      {state, first, second} = bots()
+      sent()
+
+      state = Pets.order(state, @owner, {:stance, second, 4}, 0)
+      assert pets(state)[first].stance == 1
+      assert pets(state)[second].stance == 4
+
+      state = Pets.order(state, @owner, {:button, 2, 0}, 0)
+      assert Map.keys(pets(state)) == [second]
+      assert pets(state)[second].stance == 4
+      assert Map.has_key?(state.zone_creatures.creatures, second)
+    end
+  end
+
   test "a summon from no cast (the scanbot's) replaces the pet of its spell" do
     state = summon(state(), @artillerybot_summon, @artillerybot, nil)
     state = summon(state, @artillerybot_summon, @artillerybot, nil)
