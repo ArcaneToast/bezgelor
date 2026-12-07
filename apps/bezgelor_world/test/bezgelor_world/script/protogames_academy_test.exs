@@ -718,6 +718,27 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert untouchable?(zone, guid)
       assert state_of(zone, guid).wave == 2
     end
+
+    # Production, 2026-12-07 10:38-10:45 UTC (the first group since 1.1.4): the generator was
+    # "engaged" and "reset (wipe or leash)" 87 times, about 125 ms apart each time, and never died, so
+    # the shield never broke. A stationary creature gave up every player beyond its cast range (its
+    # Electrical Field is an 8 m circle, so the aggro range, 15 m) and its evade healed it to full.
+    test "the Energized Generator can be destroyed from range: hits from 25 m keep it in the fight and it keeps its wounds" do
+      extra = [{:creature, [68_062], Generator, nil}]
+      {zone, player, guid} = fight(68_062, spec_for(68_062), {0.0, 0.0, 0.0}, {25.0, 0.0, 0.0}, extra: extra)
+      max = Instance.get_creature(zone, guid).entity.max_health
+      hit = div(max, 10)
+
+      for _ <- 1..3 do
+        assert {:ok, :damaged, _} = damage(zone, guid, player, hit)
+        # past two creature ticks (250 ms): a give-up would have healed it by now
+        Process.sleep(600)
+      end
+
+      c = Instance.get_creature(zone, guid)
+      assert c.entity.health <= max - 3 * hit, "the generator healed back: #{c.entity.health} of #{max}"
+      assert c.ai.state == :combat
+    end
   end
 
   # -- Wrathbone -----------------------------------------------------------------------------------
