@@ -85,9 +85,7 @@ defmodule BezgelorData.InstancesTest do
       # the trio at the north bend (floor: ground cover 18-20 m off at 0.23-0.31)
       {36_862, {27.0, 0.30, 130.0}},
       {36_861, {29.5, 0.30, 131.5}},
-      # the pair where the way turns west (floor: ground cover within 15 m at -1.47..-1.49)
-      {36_758, {-5.0, -1.48, 128.0}},
-      {34_697, {-11.0, -1.48, 125.0}},
+      # the pair where the way turns west: see the next test (centre line, provenance derived)
       # the trio before Blade-Wind's door (floor: WL50172 at 14 m, -8.71)
       {36_862, {-41.0, -8.71, 131.0}},
       {36_861, {-38.0, -8.71, 133.0}}
@@ -107,6 +105,46 @@ defmodule BezgelorData.InstancesTest do
     # No trash left at the guessed spots no sighting supports.
     for {x, z} <- [{-29.5, 93.56}, {-35.5, 90.1}, {-30.85, 128.0}, {-36.85, 128.0}] do
       refute Enum.any?(spawns, fn %{position: {sx, _, sz}} -> abs(sx - x) < 0.1 and abs(sz - z) < 0.1 end)
+    end
+  end
+
+  # The owner on vm1 (build 6d66452554): the second-to-last pack before Blade-Wind "is next to and facing
+  # the wall where it should be in the middle of the cave path and facing east"; the pack right before
+  # the boss "should face east as well". The pair stood on its sightings (z 125-128), beside the rocks at
+  # the corridor's north edge (z 116-124), at yaw 0, which faces -z, north (WorldLocation2 yaw 180 faces
+  # +z; north is -z on the client's maps). The corridor's centre line at x -5..-11: the midpoint of the
+  # floor-level layout props across it (z 116.5-156.8) and of every Jabbithole sighting across it
+  # (z 124-139 within 3 m of x -8): z 134.3. East (+x) is yaw -90 (atan2(-dx, -dz)), back along the route
+  # towards the approaching group: the route heading from the pair to the trio before it is -83.5, from
+  # the last trio to the pair -93.1.
+  test "Stormtalon's Lair: the last pair before Blade-Wind stands mid-path and the last two packs face east" do
+    stl = Instances.get("stormtalons-lair")
+    spawns = Instances.spawns(stl, :normal)
+    in_box = fn %{position: {x, _, z}} -> x >= -16 and x <= 0 and z >= 115 and z <= 160 end
+
+    pair = Enum.filter(spawns, &(&1.creature_id in [36_758, 34_697] and in_box.(&1)))
+    assert length(pair) == 2, "the pair at x -5..-11: #{inspect(Enum.map(pair, & &1.position))}"
+
+    centre_z = Enum.sum(Enum.map(pair, fn %{position: {_, _, z}} -> z end)) / 2
+    assert_in_delta centre_z, 134.3, 2.0, "the pair's centre z #{centre_z}, the centre line is 134.3"
+
+    for %{id: id} <- pair do
+      raw = Enum.find(stl["spawns"], &(&1["id"] == id))
+      assert %{"provenance" => "derived", "basis" => basis} = raw
+      assert basis =~ "centre line" and basis =~ "Jabbithole"
+    end
+
+    trio = Enum.filter(spawns, fn %{creature_id: c, position: {x, _, z}} ->
+      c in [36_862, 36_861] and x >= -45 and x <= -33 and z >= 125 and z <= 140
+    end)
+
+    assert length(trio) == 3
+
+    east = -:math.pi() / 2
+
+    for %{id: id, yaw: yaw} <- pair ++ trio do
+      off = abs(:math.atan2(:math.sin(yaw - east), :math.cos(yaw - east))) * 180 / :math.pi()
+      assert off <= 15, "#{id} faces #{Float.round(yaw * 180 / :math.pi(), 1)}, #{Float.round(off, 1)} degrees off east"
     end
   end
 
