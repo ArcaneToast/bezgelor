@@ -11546,3 +11546,20 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   prerequisite (previous entry); the server does not hide it.
 - **Not covered**: transports without a knowable fixed departure, or quest-gated, instance or scripted moves, stay
   as they are (see the PR).
+
+## Hover creatures (2026-12-06)
+
+- **A creature whose Creature2 `flags` carry 0x1000 (hover) is created in hover mode: SetMode 2 in its
+  ServerEntityCreate in place of ModeDefault** (not objects, archetype 29, nor swimmers, 0x200). Why: the client
+  picks a unit's animations by its movement mode (unit +0x1088; ModelSequenceByMode, and the death in 0x14046e5f0:
+  mode 2 Default_Hover_Death 621, mode 0 Default_Death 165, falling back to Default_Stand when the model lacks it;
+  decompile read). ModeDefault always makes the mode 0 (its evaluator 0x1407832f0 writes 0; decompile read). Iruki
+  Boldbeard (67663 / 71538) is an Eeklu (eeklu.m3) whose model has the hover set only (Default_Hover_Death, no
+  Default_Death; read from the model's sequence table), so in mode 0 his death resolved to Default_Stand and he
+  stayed standing over his loot (owner, vm1). Retail's mode for these units is not captured (the capture has no
+  movement type): **designed**, keyed on the client's flag. Owner memory: in retail he is a floating mob that
+  explodes at death. Turn off with `config :bezgelor_world, :hover_creature_mode, false`. Where:
+  `ServerEntityCreate.creature_mode/2`. Status: designed. Affects 1,858 Creature2 rows (of 5,101 with 0x1000),
+  of which 530 ids are referenced by our spawn data (4,514 spawn records); a ground model flagged 0x1000 falls back
+  from the hover sequences to its ground ones (ModelSequence `FallBackID`), but it loses the client's Walk-mode
+  ground correction (up to 2 m): watch for 0x1000 units that now hang slightly above the ground.
