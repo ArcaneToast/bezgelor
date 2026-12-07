@@ -106,7 +106,73 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
   test "the script is bound to Algoroc" do
     assert {ExplorerDoor, nil} in BezgelorWorld.Script.Registry.lookup(:map, 51)
 
-    assert ExplorerDoor.open_ms() == 600_000
+    assert ExplorerDoor.open_ms() == 60_000
+  end
+
+  # Owner's decision (2026-12-06): the door shuts about a minute after the player passes it (retail probably shut
+  # it behind the player; its delay is not known, so 60 s is our choice), not 10 minutes after the last lever use.
+  test "a lever use starts the door's close timer at 60 seconds", %{id: id} do
+    accepted(id, [0, 0, 0, 0])
+    {zone, guid} = mine(id, {3937.5, -1044.9, -3840.0})
+    door = unit(zone, @door, @door_at)
+
+    Instance.activate_unit(zone, guid, unit(zone, @lever_out_side, @lever_at))
+    assert eventually(fn -> open?(zone, door) end, 8_000)
+
+    left = close_timer_left(zone)
+
+    assert is_integer(left) and left > 50_000 and left <= 60_000,
+           "close timer: #{inspect(left)} ms left"
+  end
+
+  test "with no other lever use the door shuts when its timer fires", %{id: id} do
+    accepted(id, [0, 0, 0, 0])
+    {zone, guid} = mine(id, {3937.5, -1044.9, -3840.0})
+    door = unit(zone, @door, @door_at)
+    hold_timers(zone, script(zone, "ExplorerDoor").id)
+
+    Instance.activate_unit(zone, guid, unit(zone, @lever_out_side, @lever_at))
+    assert eventually(fn -> open?(zone, door) end, 8_000)
+
+    trigger(zone, "ExplorerDoor", :on_timer, [:close, 1])
+    assert eventually(fn -> not open?(zone, door) end, 3_000)
+  end
+
+  # A player who comes back up from the chamber after the hand-in finds the door shut: the lever on the chamber
+  # side opens it again, with the quest done, for another 60 s (an earlier use's timer no longer shuts it).
+  test "after it has shut, the chamber-side lever opens it again for another 60 seconds", %{
+    id: id
+  } do
+    MemoryStore.complete_quest(id, %{
+      id: @quest,
+      state: 3,
+      flags: 0,
+      objectives: [1, 1, 1, 1],
+      reset: nil
+    })
+
+    {zone, guid} = mine(id, {3915.0, -1044.0, -3852.0})
+    door = unit(zone, @door, @door_at)
+    lever = unit(zone, @lever_in_side, @far_lever_at)
+
+    Instance.activate_unit(zone, guid, lever)
+    assert eventually(fn -> open?(zone, door) end, 8_000)
+    trigger(zone, "ExplorerDoor", :on_timer, [:close, 1])
+    assert eventually(fn -> not open?(zone, door) end, 3_000)
+
+    Instance.activate_unit(zone, guid, lever)
+    assert eventually(fn -> open?(zone, door) end, 8_000)
+    left = close_timer_left(zone)
+
+    assert is_integer(left) and left > 50_000 and left <= 60_000,
+           "close timer: #{inspect(left)} ms left"
+
+    trigger(zone, "ExplorerDoor", :on_timer, [:close, 1])
+    Process.sleep(300)
+    assert open?(zone, door)
+
+    trigger(zone, "ExplorerDoor", :on_timer, [:close, 2])
+    assert eventually(fn -> not open?(zone, door) end, 3_000)
   end
 
   test "the lair's two portals are walked into and travel between the chamber and the lair" do
@@ -287,6 +353,19 @@ defmodule BezgelorWorld.Zone.FinalShowdownTest do
         nil
       )
     end
+  end
+
+  # The milliseconds left on the door script's running close timer (nil: none running).
+  defp close_timer_left({world_id, instance_id} = zone) do
+    %{id: sid} = script(zone, "ExplorerDoor")
+    state = :sys.get_state(Instance.via_tuple(world_id, instance_id))
+    scripts = BezgelorWorld.Zone.ScriptHooks.scripts(state)
+
+    with key when key != nil <- BezgelorWorld.Zone.Scripts.key_from_id(scripts, sid),
+         {ref, _token} <- BezgelorWorld.Zone.Scripts.get(scripts, key).timers[:close],
+         left when is_integer(left) <- Process.read_timer(ref),
+         do: left,
+         else: (_ -> nil)
   end
 
   defp dist({ax, ay, az}, {bx, by, bz}),
