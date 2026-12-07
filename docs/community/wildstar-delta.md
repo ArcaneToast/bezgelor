@@ -13,7 +13,7 @@ Of the **25,755** pieces of generated data on this page, **3,736** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,103 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,916 | 34.6% |
 
-Besides the data, 2,011 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 552 of them are guesses or still to be tuned.
+Besides the data, 2,014 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 553 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -120,8 +120,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 79 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 325 / 706 |
-| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 552 / 2,011 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 326 / 709 |
+| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 553 / 2,014 |
 
 ## Combat and classes
 
@@ -7419,7 +7419,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-706 entries in the [designed-values register](../design/designed-values.md): 325 guess or to tune, 329 designed with a stated basis, 4 deviations from NexusForever, 48 taken from the client.
+709 entries in the [designed-values register](../design/designed-values.md): 326 guess or to tune, 331 designed with a stated basis, 4 deviations from NexusForever, 48 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7434,6 +7434,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Default way back of the one-way ships (2026-12-05) | 5 | 0 | 5 | 0 | 0 |
 | Empty zones (2026-12-07) | 1 | 0 | 1 | 0 | 0 |
 | Event stream (F12) | 23 | 1 | 21 | 1 | 0 |
+| Fall damage | 3 | 1 | 2 | 0 | 0 |
 | Flavour: communicator talking heads and death commentary | 7 | 3 | 3 | 0 | 1 |
 | Genetic Archives (raid, Levels 1-3) | 23 | 10 | 13 | 0 | 0 |
 | Hazards | 1 | 0 | 1 | 0 | 0 |
@@ -7519,6 +7520,7 @@ The guesses and the values still to tune:
 | Datascape (raid, Levels 1-3) | Trash: thirteen packs on 4 m rings near the rooms' anchors; the Escher room's minibosses and skeledroids at WorldLocation2 19752; the three Oculus probes at ... | guess |
 | Datascape (raid, Levels 1-3) | Exit portal 65316 beside the memory core when Avatus dies | guess |
 | Event stream (F12) | Gross abuse detectors (`{threshold, window}`): logins per account 10/5 min, per IP hash 20/5 min, connections per IP hash 30/1 min (a login is three), charac... | to tune. |
+| Fall damage | Fall damage: the curve | retail evidence for the scaling and for lethal falls; guess for the height and the rate |
 | Flavour: communicator talking heads and death commentary | When each instance line plays (talking_heads.json, 65 triggers in Protogames Academy, Ultimate Protogames, Ruins of Kel Voreth, Stormtalon's Lair and Skullcano) | derived / guess |
 | Flavour: communicator talking heads and death commentary | near triggers: 30 units of the objective's WorldLocation2, checked every second | guess |
 | Flavour: communicator talking heads and death commentary | Ultimate Protogames death commentary: one random line of LocalizedText 656103-656110 to everyone in the instance on each death, with Phineas A. Rotostar's po... | derived (lines), guess (delivery) |
