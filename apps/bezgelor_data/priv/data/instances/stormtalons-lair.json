@@ -78,7 +78,20 @@
    "world_id": 51,
    "creature_id": 23700,
    "instance_portal_id": 13,
-   "provenance": "guess"
+   "provenance": "guess",
+   "trigger_radius": 1.5,
+   "triggers": [
+    {
+     "position": [
+      5592.87,
+      -1005.37,
+      -1783.6
+     ],
+     "radius": 2.5,
+     "provenance": "derived",
+     "basis": "Where the players who tried to walk in stood: report 418 (5592.7, -1005.3, -1783.6), report 837 (5592.1, -1005.2, -1783.9; its target was 23700, 9.7 m away) and a third player's saved place before an expedition (5593.8, -1005.6, -1783.3); the mean, and a radius that holds all three with a metre to spare. They stand about 6 m to one side of the unit and 7.6 m below it, so no trigger round the unit's centre reaches them. trigger_radius 1.5: the unit's centre, as Morek Throg's Lair In and Out (same model, display 23695; designed-values.md)."
+    }
+   ]
   }
  ],
  "objectives": [

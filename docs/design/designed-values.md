@@ -4243,6 +4243,19 @@ script.
   within 4 m of a walk-in portal's centre without using it logs `[Portal] ... passes portal ...` with the
   distance, so a further miss gives the numbers. Where: transport_ships.json `trigger_radius`,
   `PortalPads.radius_of/1`. Status: designed (guess).
+- **Stormtalon's Lair In (23700) is used from where players stand, 2.5 m round (5592.87, -1005.37, -1783.6),
+  as well as within 1.5 m of its unit's centre** (2026-12-06, reports 418 and 837: "You cannot walk into
+  Stormtalon's Lair from the portal"). The unit stands at the retail capture's place (5597.3, -997.7, -1787.3);
+  the two reporters and a third player (whose saved place before an expedition was the same spot) all stood
+  within 1.7 m of each other, about 6 m to one side of the unit and 7.6 m below it (report 837's target was
+  23700, 9.7 m away). No position a player reported there is within any trigger round the unit's centre, and
+  1.1.3 had no step-through test either. The second trigger is the mean of the three positions, with a radius
+  holding all three with a metre to spare; why the unit stands above that ground (the drawn model, display
+  23695, is not decoded; the terrain file has only the canyon floor at -1008.75 there) is not known. The 1.5 m
+  round the centre follows Morek Throg's Lair portals (same model). Retail used server trigger volumes the client
+  does not carry. WorldLocation2 12676, 12 m south on the same ground, is outside both. Where: instance data
+  `trigger_radius` and `triggers` on the entrance (`instances/stormtalons-lair.json`), `PortalPads.radius_of/1`,
+  `PortalPads.triggers_of/1`. Status: derived (the place), designed (the radii); not tried in the client.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per

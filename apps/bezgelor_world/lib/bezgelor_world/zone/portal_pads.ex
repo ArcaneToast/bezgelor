@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Zone.PortalPads do
   A walk-in portal (`walk_in?/1`) is an InstancePortal object (Creature2 CreationTypeEnum 14)
   with no activate spell and no clickable portal row, whose destination the server knows
   (`Instances.portal/1`). It fires when the player steps within `radius_of/1` of it (half its
-  unit's hit radius, the centre of the pad), under the
+  unit's hit radius, the centre of the pad), or into one of its further triggers (`triggers_of/1`),
+  under the
   Eldan Teleporters' rule (`Teleporters.step/4`): never for a player first seen inside it
   (arrival, login), armed again once the player has left it by the re-arm margin. A portal the
   player does not see (a quest-state gate, `Zone.VisibilityGates`: the Dominion Tanking
@@ -93,13 +94,32 @@ defmodule BezgelorWorld.Zone.PortalPads do
   its unit's hit radius. The client gives no trigger volume, so the centre of the pad is the
   part of the unit's own size the data gives. A portal whose entry in transport_ships.json names a
   `trigger_radius` takes that instead: a portal drawn wider than its unit's hit radius (Morek
-  Throg's Lair In and Out, 14032 and 17855: retest F1 round 2, walked through and not used).
+  Throg's Lair In and Out, 14032 and 17855: retest F1 round 2, walked through and not used); so does
+  an instance portal whose entrance in the instance data names one (Stormtalon's Lair In, 23700, the
+  same portal model).
   """
   @spec radius_of(non_neg_integer()) :: float()
   def radius_of(creature_id) do
-    case BezgelorWorld.TransportShips.walk_in(creature_id) do
+    case BezgelorWorld.TransportShips.walk_in(creature_id) ||
+           BezgelorData.Instances.portals()[creature_id] do
       %{trigger_radius: radius} -> radius
       _ -> @radius_fraction * Unit.hit_radius(creature_id)
+    end
+  end
+
+  @doc """
+  The further triggers of walk-in portal `creature_id`, `[%{position, radius}]`: places away from its
+  unit's centre where players stand to walk into it, from its entrance in the instance data
+  (`triggers`). Stormtalon's Lair In (23700, reports 418 and 837): its unit stands 7.6 m above and 6 m
+  to one side of the ground where the players who tried to walk in stood.
+  """
+  @spec triggers_of(non_neg_integer()) :: [
+          %{position: {float(), float(), float()}, radius: float()}
+        ]
+  def triggers_of(creature_id) do
+    case BezgelorData.Instances.portals()[creature_id] do
+      %{triggers: triggers} -> triggers
+      _ -> []
     end
   end
 
@@ -217,16 +237,20 @@ defmodule BezgelorWorld.Zone.PortalPads do
         |> Enum.filter(&walk_in?/1)
         |> Map.new(&{&1, lit_rule(&1)})
 
+      # A portal with further triggers (`triggers_of/1`) is a pad at each; they share the unit's id, so
+      # using one disarms all of them.
       for creature <- Creatures.list(creatures),
-          Map.has_key?(walk_in, creature.entity.creature_id) do
-        %{
-          id: creature.entity.guid,
-          guid: creature.entity.guid,
-          creature_id: creature.entity.creature_id,
-          position: Map.get(creature, :spawn_position) || creature.entity.position,
-          radius: radius_of(creature.entity.creature_id),
-          lit: walk_in[creature.entity.creature_id]
-        }
+          Map.has_key?(walk_in, creature.entity.creature_id),
+          pad = %{
+            id: creature.entity.guid,
+            guid: creature.entity.guid,
+            creature_id: creature.entity.creature_id,
+            position: Map.get(creature, :spawn_position) || creature.entity.position,
+            radius: radius_of(creature.entity.creature_id),
+            lit: walk_in[creature.entity.creature_id]
+          },
+          trigger <- [nil | triggers_of(creature.entity.creature_id)] do
+        if trigger, do: %{pad | position: trigger.position, radius: trigger.radius}, else: pad
       end
     else
       []
