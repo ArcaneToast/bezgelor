@@ -63,6 +63,53 @@ defmodule BezgelorData.InstancesTest do
     end
   end
 
+  # The owner on vm1: "a lot of trash is still missing before the first boss". Archived Jabbithole NPC
+  # pages of the lair draw each unit's retail sightings on the zone map, with the world x,z as the dot's
+  # title (the four Channelers' dots sit exactly on their posts, WL28625-28628). Between the intro hall and
+  # Blade-Wind they show two Sentinel + Shaman pairs and two Storm-Watcher + Fleshripper trios (2 m spread);
+  # our one guessed pair and trio stood 25-37 m from any sighting. Heights: the floor, never a sighting.
+  test "Stormtalon's Lair: the trash before Blade-Wind stands where retail sightings put it" do
+    stl = Instances.get("stormtalons-lair")
+    spawns = Instances.spawns(stl, :normal)
+
+    near = fn creature, {x, y, z} ->
+      Enum.find(spawns, fn %{creature_id: c, position: {sx, sy, sz}} ->
+        c == creature and :math.sqrt((sx - x) ** 2 + (sz - z) ** 2) <= 2.5 and abs(sy - y) <= 0.5
+      end)
+    end
+
+    expected = [
+      # the pair on the way north out of the intro hall (floor: ground cover 17-25 m off, 10.0-12.45)
+      {36_758, {12.0, 12.08, 90.0}},
+      {34_697, {12.0, 12.08, 94.5}},
+      # the trio at the north bend (floor: ground cover 18-20 m off at 0.23-0.31)
+      {36_862, {27.0, 0.30, 130.0}},
+      {36_861, {29.5, 0.30, 131.5}},
+      # the pair where the way turns west (floor: ground cover within 15 m at -1.47..-1.49)
+      {36_758, {-5.0, -1.48, 128.0}},
+      {34_697, {-11.0, -1.48, 125.0}},
+      # the trio before Blade-Wind's door (floor: WL50172 at 14 m, -8.71)
+      {36_862, {-41.0, -8.71, 131.0}},
+      {36_861, {-38.0, -8.71, 133.0}}
+    ]
+
+    for {creature, pos} <- expected do
+      assert %{} = unit = near.(creature, pos), "no #{creature} within 2.5 m of #{inspect(pos)}"
+      raw = Enum.find(stl["spawns"], &(&1["id"] == unit.id))
+      assert %{"provenance" => "reference", "basis" => basis} = raw
+      assert basis =~ "Jabbithole"
+    end
+
+    # Two Fleshrippers in each trio.
+    fleshrippers = Enum.filter(spawns, &(&1.creature_id == 36_861))
+    assert length(fleshrippers) == 4
+
+    # No trash left at the guessed spots no sighting supports.
+    for {x, z} <- [{-29.5, 93.56}, {-35.5, 90.1}, {-30.85, 128.0}, {-36.85, 128.0}] do
+      refute Enum.any?(spawns, fn %{position: {sx, _, sz}} -> abs(sx - x) < 0.1 and abs(sz - z) < 0.1 end)
+    end
+  end
+
   test "Evil from the Ether: phased spawns, entrance, portals" do
     efte = Instances.get("evil-from-the-ether")
     refute Instances.world_spawns?(efte)
