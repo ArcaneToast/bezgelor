@@ -204,7 +204,41 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert Instances.phases(doc()) == [0, 1, 2, 3, 4, 5, 6]
       assert Enum.map(Dungeon.order(), &elem(&1, 0)) == Enum.map(doc()["encounters"], & &1["id"])
     end
+
+    # Retest D2 on vm1 (build e16bfc626c, 2026-12-06 22:26): every boss down, "I couldn't leave via the portal after
+    # dropping wrathbone". The exit stood on the very spot the map script puts the group for Wrathbone (WL48850), so
+    # every player arrived inside the portal; the log has no click on it at all (no [Portal], [Reach] or [Instance]
+    # line after the clear), while the start's exit, 18.6 m from where players arrive, was clicked 86 times on
+    # production.
+    test "the Review Zone exit stands on the room's floor beside where the group lands for Wrathbone, not on it, and takes a player out" do
+      [x, y, z] = doc()["routes"]["transfers"]["positions"]["review"]
+      landing = {x / 1, y / 1, z / 1}
+      exit = Enum.find(Instances.spawns(doc(), :normal), &(&1.id == "pa-exit"))
+      assert %{creature_id: 69_790, entity_type: 14} = exit
+      refute Map.get(exit, :phase) not in [nil, 0], "the exit stands from the start"
+
+      d = distance(exit.position, landing)
+      assert d >= 6.0, "the exit stands #{Float.round(d, 2)} m from the Review Zone landing: players arrive inside it"
+      assert d <= 20.0, "the exit is #{Float.round(d, 2)} m from the landing, out of sight of the group"
+      assert abs(elem(exit.position, 1) - y) < 1.0, "the exit is not on the landing's floor"
+
+      entry = Enum.find(doc()["entrances"], &(&1["kind"] == "exit_portal"))
+      [ex, ey, ez] = entry["position"]
+      assert distance({ex / 1, ey / 1, ez / 1}, exit.position) < 0.1
+
+      # Clicked (ClientActivateUnit) from 4 m: the player's connection is told to use it.
+      guid = 7_001
+      unit = 9_001
+      {px, py, pz} = exit.position
+      state = %{zone_id: 3173, player_info: %{guid => %{connection: self(), quests: nil, character: %{name: "Leaver"}}}}
+      BezgelorWorld.Zone.PortalPads.activated(state, guid, unit, 69_790, exit.position, {px + 4.0, py, pz})
+      assert_receive {:use_portal, ^unit}
+      assert {:ok, %{direction: :exit}} = BezgelorWorld.Instances.portal(69_790)
+      assert BezgelorWorld.Instances.default_return(3173, %{}).world_id == 51
+    end
   end
+
+  defp distance({ax, ay, az}, {bx, by, bz}), do: :math.sqrt((ax - bx) ** 2 + (ay - by) ** 2 + (az - bz) ** 2)
 
   defp iruki_extra, do: spec_for(@iruki).extra
   defp wrathbone_extra, do: spec_for(@wrathbone).extra

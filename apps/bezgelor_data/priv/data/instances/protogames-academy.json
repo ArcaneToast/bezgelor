@@ -85,12 +85,12 @@
    "creature_id": 69790,
    "instance_portal_id": 188,
    "position": [
-    -15760.69,
-    -904.84,
-    -29638.53
+    -15755.38,
+    -905.09,
+    -29626.15
    ],
-   "yaw": 136.7,
-   "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); beside the Phineas gather point WL48850 of the last room (guess)",
+   "yaw": 87.0,
+   "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m from the Phineas gather point WL48850 where the map script puts the group for Wrathbone (the place derived, its use as the exit a guess). It stood on WL48850 itself: every player arrived inside it, and in retest D2 on vm1 (2026-12-06) the owner could not use it",
    "provenance": "guess"
   }
  ],
@@ -1306,13 +1306,13 @@
    },
    "name": "Exit Protogames Academy",
    "position": [
-    -15760.69,
-    -904.84,
-    -29638.53
+    -15755.38,
+    -905.09,
+    -29626.15
    ],
-   "yaw": 136.7,
+   "yaw": 87.0,
    "role": "portal",
-   "basis": "Creature2 69790 (InstancePortal 188), by the Phineas gather point WL48850 (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
+   "basis": "Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; in retest D2 the owner could not use it; the place derived, its use as the exit a guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess).",
    "provenance": "guess",
    "entity_type": 14,
    "display_info": 22237,
