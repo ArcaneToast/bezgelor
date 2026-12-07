@@ -174,6 +174,22 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec aggro_target(map(), players(), {float(), float(), float()}) :: non_neg_integer() | nil
   def aggro_target(creature_state, players, position) do
     flags = Map.get(creature_state, :script_flags, %{})
+    facts = aggro_scan(creature_state)
+
+    # A script's passive flag: it only fights back. These checks come first: they are kept facts
+    # (`with_aggro_scan/1`) and most creatures near a player stop here. It fights if it has an attack
+    # spell, or a script gives it attacks or abilities.
+    attacks? =
+      facts.attacks? or is_list(Map.get(creature_state, :auto_attack)) or Map.has_key?(creature_state, :script_flags)
+
+    if Map.get(flags, :passive, false) or facts.scene? or facts.still? or not attacks? or facts.holds_fire? do
+      nil
+    else
+      aggro_candidate(creature_state, players, position, flags, facts)
+    end
+  end
+
+  defp aggro_candidate(creature_state, players, position, flags, facts) do
     # A script's own range keeps its meaning (plus both hit radii); the default is centre to centre.
     scripted_range = Map.get(flags, :aggro_range)
     aggro_range = scripted_range || @notice_range
@@ -198,12 +214,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           Sight.in_view?(player, guid(creature_state), position),
           do: {d, guid, player}
 
-    # A script's passive flag: it only fights back.
-    if candidates == [] or Map.get(flags, :passive, false) or scene_creature?(creature_state) or
-         still?(creature_state) or not attacks?(creature_state) or holds_fire?(creature_state) do
+    if candidates == [] do
       nil
     else
-      unit = Unit.from_creature(creature_state)
+      unit = Unit.aggro_fields(creature_state, facts.hit_radius)
 
       # A corpse (Zone.SceneProps) never starts a fight.
       if Unit.attackable?(unit) and unit.alive? and not Map.get(unit, :corpse?, false) do
@@ -250,6 +264,52 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         Faction.client_level(own, creature, overrides) != Faction.client_level(own, creature, %{}) and
           Faction.client_disposition(own, creature, overrides) != :hostile
     end
+  end
+
+  @doc """
+  The creature with what the aggro scan learns of it kept (`:aggro_scan`): whether it has an attack of its
+  own (`profile/1`), is a quest scene's unit (`scene_creature?/1`), stays still (`still?/1`) or holds its fire
+  (`holds_fire?/1`), and its hit radius. These depend only on the creature's Creature2 row, appearance,
+  factions, spawn, script and pet attack, which stand in the fact's key: when one of them changes, the next
+  scan works the facts out again, so a decision never rests on a stale fact. `aggro_target/3` gives the same
+  answer with or without them; with them, a creature near a player no longer looks its attack, quests and
+  properties up again every second (zone 51/1, 2026-12-07).
+  """
+  @spec with_aggro_scan(map()) :: map()
+  def with_aggro_scan(creature_state) do
+    key = aggro_scan_key(creature_state)
+
+    case Map.get(creature_state, :aggro_scan) do
+      %{key: ^key} -> creature_state
+      _ -> Map.put(creature_state, :aggro_scan, aggro_scan_facts(creature_state, key))
+    end
+  end
+
+  defp aggro_scan(creature_state) do
+    key = aggro_scan_key(creature_state)
+
+    case Map.get(creature_state, :aggro_scan) do
+      %{key: ^key} = facts -> facts
+      _ -> aggro_scan_facts(creature_state, key)
+    end
+  end
+
+  # Everything the kept facts are worked out from. A combat profile kept since the creature's first fight
+  # (`entered_combat/2`) is part of it, as `profile/1` reads it.
+  defp aggro_scan_key(%{entity: entity} = c) do
+    {entity.creature_id, Map.get(entity, :display_info), entity.faction, Map.get(c, :spawn_def),
+     Map.get(c, :pet_attack), Map.has_key?(c, :script_flags), Map.get(c, :profile)}
+  end
+
+  defp aggro_scan_facts(c, key) do
+    %{
+      key: key,
+      attacks?: profile(c).spell4_id != nil,
+      scene?: scene_creature?(c),
+      still?: still?(c),
+      holds_fire?: holds_fire?(c),
+      hit_radius: Unit.hit_radius(c.entity.creature_id)
+    }
   end
 
   @doc """
@@ -1061,9 +1121,6 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
-  # Does it fight (an attack spell, or a script giving it attacks or abilities)?
-  defp attacks?(c),
-    do: profile(c).spell4_id != nil or is_list(Map.get(c, :auto_attack)) or Map.has_key?(c, :script_flags)
 
   # The target's velocity (units/s), measured between position *changes*: a
   # player's position arrives about every 250 ms, as do creature ticks, so
@@ -1607,7 +1664,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       range: range,
       interval: max(interval, @min_attack_interval),
       run_speed: (model_info && Store.get_model_run_speed(model_info)) || @default_run_speed,
-      hit_radius: Unit.from_creature(c).hit_radius
+      # What Unit.from_creature/1 gives it, without building the whole unit.
+      hit_radius: Unit.hit_radius(c.entity.creature_id)
     }
   end
 

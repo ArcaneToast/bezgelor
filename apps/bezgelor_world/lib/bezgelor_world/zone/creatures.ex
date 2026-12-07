@@ -1400,6 +1400,17 @@ defmodule BezgelorWorld.Zone.Creatures do
   end
 
   defp idle_ai_tick(cs, %{ai: ai} = creature_state, players, now) do
+    # What the scan learns of the creature is kept with it (CreatureCombat.with_aggro_scan/1).
+    {cs, creature_state} =
+      if ai.state in [:idle, :patrol, :wandering] do
+        case CreatureCombat.with_aggro_scan(creature_state) do
+          ^creature_state -> {cs, creature_state}
+          kept -> {put(cs, kept), kept}
+        end
+      else
+        {cs, creature_state}
+      end
+
     target =
       if ai.state in [:idle, :patrol, :wandering],
         do:
