@@ -144,6 +144,40 @@ defmodule BezgelorWorld.Script.StormtalonsLairTest do
     assert eventually(fn -> objective(zone, 312) == :succeeded end, 2_000)
   end
 
+  # A wipe in phase 2 with a Channeler struck just before it: the Channeler still dies after the reset
+  # (its 8.5 s barrier window outlives the wipe). The room must come back whole: four Channelers at
+  # their posts, all behind their barrier, and Blade-Wind's count of dead Channelers at 0.
+  test "a wipe in phase 2 resets the Channelers, even one that dies after the reset" do
+    zone = start_lair()
+    player = warrior(zone, 1, {-80.0, -11.5, 123.0})
+    bw = one!(zone, @blade_wind).entity.guid
+
+    {:ok, :damaged, _} = damage(zone, bw, player, 1)
+    health_to(zone, bw, player, 59)
+    assert state_of(zone, bw).phase == 2
+
+    [first, second | _] = alive(zone, @channeler)
+    trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, first.entity.position])
+    assert eventually(fn -> not Map.get(flags(zone, first.entity.guid), :invulnerable, false) end, 1_000)
+    {:ok, :killed, _} = kill(zone, first.entity.guid, player)
+    assert eventually(fn -> state_of(zone, bw).down == 1 end, 2_000)
+
+    # The second is struck, then the group wipes, then the second dies.
+    trigger(zone, "Blade-Wind the Invoker", :on_timer, [:strike_land, second.entity.position])
+    assert eventually(fn -> not Map.get(flags(zone, second.entity.guid), :invulnerable, false) end, 1_000)
+    trigger(zone, "Blade-Wind the Invoker", :on_evade, [])
+    assert eventually(fn -> state_of(zone, bw).phase == nil end, 2_000)
+    # Whichever lands first: the reset's barrier (the hit is refused) or the hit (it dies after the reset).
+    _ = kill(zone, second.entity.guid, player)
+    # A death signal from the fight that reaches him after the reset does not count.
+    trigger(zone, "Blade-Wind the Invoker", :on_signal, [:channeler_down, second.entity.guid])
+
+    assert eventually(fn -> length(alive(zone, @channeler)) == 4 end, 3_000)
+    assert eventually(fn -> state_of(zone, bw).down == 0 end, 2_000)
+    assert eventually(fn -> Enum.all?(alive(zone, @channeler), &flags(zone, &1.entity.guid)[:invulnerable]) end, 2_000)
+    assert alive(zone, @wisp) == []
+  end
+
   test "tuning: the JSON's damage scale reaches the boss's spell unit (damage-dealt multipliers 141-143)" do
     zone = start_lair()
     bw = one!(zone, @blade_wind)
