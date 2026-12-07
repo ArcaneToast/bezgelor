@@ -4852,6 +4852,16 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   Derived: the Arboretum's parked lift has its spline's facing as its captured rotation to the digit, and
   NexusForever names the table's rotation as what SetRotationSpline launches (not implemented there). Not seen in
   a retail recording; the jerks have not been traced in the client.
+  State and move vector (2026-12-07, the A9 retest of 1.1.4 round 2: lifts wiggle, the Walker's Bluff elevator
+  turns about 45 degrees on landing and take-off): a platform is sent SetState 0 and SetMove (0, 0, 0), no longer
+  SetState Move (0x2) and SetMoveDefaults. The client's movement tick (0x1405b5070) turns a unit to face its move
+  vector, over the facing of its rotation commands, when its state has bit 0x2 and the move vector is not zero;
+  SetMoveDefaults makes that vector its SetPositionSpline's velocity, and a lift's is up and down, so the heading
+  is float noise and small sideways drifts (that branch also holds a +-pi/4 strafe turn). The rotation spline
+  itself gives the table's facings (slerp of the node quaternions, mode 6 never turns it about). Read from the
+  client, not seen in a retail recording. `config :bezgelor_protocol, :platform_motion` flips it: `:still`
+  (default), `:still_state` (state 0, move from the path), `:moving` (round 2). Where:
+  `creature_movement.ex` (`platform_motion/1`). Status: designed (read from the client).
 - **A pad end is moved to the captured pad unit within 30 units** (the invisible unit "Generic Invisible Creature -
   Simple", Creature2 21956, or a unit described as a teleporter), because the retail captures put those
   at each Exo-Lab door and a map marker can be 15 units off the pad. Two ends closer than 12 units are not a door;

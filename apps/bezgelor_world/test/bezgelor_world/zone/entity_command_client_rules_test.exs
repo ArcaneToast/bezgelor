@@ -123,11 +123,11 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
   end
 
   defp command(11, r) do
-    {_, r} = half(r)
-    {_, r} = half(r)
-    {_, r} = half(r)
+    {x, r} = half(r)
+    {y, r} = half(r)
+    {z, r} = half(r)
     {_, r} = bits(r, 1)
-    {:set_move, r}
+    {{:set_move, {x, y, z}}, r}
   end
 
   defp command(14, r) do
@@ -171,13 +171,26 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
   @doc false
   def failures(commands, world_id) do
     Enum.flat_map(commands, fn
-      {:set_position_path, %{speed: speed}} when speed < 1.0e-5 -> [{:path_speed, speed}]
-      {:set_position_path, %{points: []}} -> [:path_no_point]
-      {:set_position_path, %{type: 1, points: p}} when length(p) < 3 -> [:catmull_rom_short]
-      {:set_position_path, %{type: t}} when t > 1 -> [{:path_type, t}]
-      {:set_position_spline, %{spline: id}} -> if loaded?(id, world_id), do: [], else: [{:spline_not_loaded, id}]
-      {:unknown, id} when id > 29 -> [{:unknown_command, id}]
-      _ -> []
+      {:set_position_path, %{speed: speed}} when speed < 1.0e-5 ->
+        [{:path_speed, speed}]
+
+      {:set_position_path, %{points: []}} ->
+        [:path_no_point]
+
+      {:set_position_path, %{type: 1, points: p}} when length(p) < 3 ->
+        [:catmull_rom_short]
+
+      {:set_position_path, %{type: t}} when t > 1 ->
+        [{:path_type, t}]
+
+      {:set_position_spline, %{spline: id}} ->
+        if loaded?(id, world_id), do: [], else: [{:spline_not_loaded, id}]
+
+      {:unknown, id} when id > 29 ->
+        [{:unknown_command, id}]
+
+      _ ->
+        []
     end)
   end
 
@@ -194,13 +207,24 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
         {:server_entity_command, bin} <- CreatureView.packets_for(c),
         {guid, commands} = decode(bin),
         (f = failures(commands, world_id)) != [],
-        do: %{creature: c.entity.creature_id, guid: guid, at: c.entity.position, failures: f, commands: commands}
+        do: %{
+          creature: c.entity.creature_id,
+          guid: guid,
+          at: c.entity.position,
+          failures: f,
+          commands: commands
+        }
   end
 
   test "the units round the Whitevale landing (Thermock Hold) are sent commands the client accepts" do
     now = System.monotonic_time(:millisecond)
     cs = loaded(51, now)
-    near = cs |> Creatures.list() |> Enum.filter(&(dist(&1.entity.position, @whitevale_landing) <= @view))
+
+    near =
+      cs
+      |> Creatures.list()
+      |> Enum.filter(&(dist(&1.entity.position, @whitevale_landing) <= @view))
+
     assert length(near) > 50
 
     assert bad_packets(near, 51) == []
@@ -211,17 +235,26 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
   # took the next point's bytes for the speed (-255.0, -26.6): the message failed as the lap started in view.
   test "the patrols round the landing start paths the client reads whole" do
     cs = loaded(51, System.monotonic_time(:millisecond))
-    near = cs |> Creatures.list() |> Enum.filter(&(dist(&1.entity.position, @whitevale_landing) <= @view))
+
+    near =
+      cs
+      |> Creatures.list()
+      |> Enum.filter(&(dist(&1.entity.position, @whitevale_landing) <= @view))
+
     patrols = Enum.filter(near, & &1.ai.patrol_enabled)
     assert Enum.count(patrols, &(&1.entity.creature_id == 21_776)) == 2
 
     bad =
       for c <- patrols,
           {path, speed} <- patrol_segments(c.ai, c.entity.position, 6),
-          {_, commands} = decode(CreatureMovement.encode(c.entity.guid, CreatureMovement.path_commands(path, speed))),
+          {_, commands} =
+            decode(
+              CreatureMovement.encode(c.entity.guid, CreatureMovement.path_commands(path, speed))
+            ),
           f = failures(commands, 51),
           [%{points: sent}] = for({:set_position_path, p} <- commands, do: p),
-          f != [] or dist(hd(sent), hd(path)) > 0.01 or dist(List.last(sent), List.last(path)) > 0.01,
+          f != [] or dist(hd(sent), hd(path)) > 0.01 or
+            dist(List.last(sent), List.last(path)) > 0.01,
           do: {c.entity.creature_id, length(path), length(sent), f}
 
     assert bad == []
@@ -230,13 +263,20 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
   # The paths the AI starts one after the other (Zone.Creatures broadcasts each with path_commands/2).
   defp patrol_segments(ai, position, n) do
     Enum.reduce_while(1..(n * 4), {ai, position, []}, fn _, {ai, pos, acc} ->
-      ai = if ai.movement_start_time, do: %{ai | movement_start_time: ai.movement_start_time - 10_000_000}, else: ai
+      ai =
+        if ai.movement_start_time,
+          do: %{ai | movement_start_time: ai.movement_start_time - 10_000_000},
+          else: ai
+
       ai = if ai.patrol_pause_until, do: %{ai | patrol_pause_until: 0}, else: ai
 
       case BezgelorCore.AI.tick(ai, %{position: pos, attack_speed: 2000}) do
         {:start_patrol, new_ai} ->
           acc = [{new_ai.movement_path, new_ai.patrol_speed} | acc]
-          if length(acc) >= n, do: {:halt, {new_ai, pos, acc}}, else: {:cont, {new_ai, List.last(new_ai.movement_path), acc}}
+
+          if length(acc) >= n,
+            do: {:halt, {new_ai, pos, acc}},
+            else: {:cont, {new_ai, List.last(new_ai.movement_path), acc}}
 
         {_, new_ai} when is_struct(new_ai) ->
           {:cont, {new_ai, pos, acc}}
@@ -250,6 +290,74 @@ defmodule BezgelorWorld.Zone.EntityCommandClientRulesTest do
     end)
     |> elem(2)
     |> Enum.reverse()
+  end
+
+  # -- the client's facing of a unit the server moves ---------------------------------------------------------
+  #
+  # The client's movement tick (0x1405b5070) turns a server-moved unit to face its move vector, over the facing
+  # its rotation commands give it, when the unit's state has bit 0x2 (Move) and the move vector is not zero
+  # (|move|^2 >= 1e-10, 0x140c4a548): `if (|move|^2 < 1e-10 || (state & 2) == 0)` keeps the rotation; otherwise
+  # the yaw is the move's heading (turned by pi when it points backwards, dot < -0.5), with a +-pi/4 strafe turn
+  # (0x3f490fdb, 0xbf490fdb) in the same branch. SetMoveDefaults (13, 0x140715270 -> 0x140782450) makes the
+  # move vector the unit's +0xfa0, which the position track (0x1407142a0) fills with its SetPositionSpline's
+  # velocity. So a platform sent Move and SetMoveDefaults faces where its path goes, not as SetRotationSpline
+  # says: for a lift, whose path is up and down, the heading of the float noise and small drifts across it.
+  #
+  # Case A9 (owner, vm1 build 6d66452554, 2026-12-06): lifts wiggle along the way; the Walker's Bluff elevator
+  # turns about 45 degrees on landing and take-off and hits the floor.
+  @doc false
+  def faces_from_movement?(commands) do
+    state =
+      Enum.reduce(commands, 0, fn
+        {24, v}, _ -> v
+        _, s -> s
+      end)
+
+    move =
+      Enum.reduce(commands, {0.0, 0.0, 0.0}, fn
+        {:set_move, v}, _ -> v
+        13, _ -> :spline_velocity
+        _, m -> m
+      end)
+
+    moving =
+      case move do
+        :spline_velocity -> Enum.any?(commands, &match?({:set_position_spline, _}, &1))
+        {x, y, z} -> x * x + y * y + z * z >= 1.0e-10
+      end
+
+    Bitwise.band(state, 0x2) != 0 and moving
+  end
+
+  for {name, creature_id, at} <- [
+        {"the Walker's Bluff elevator", 52_712, {4312.0, -714.0, -1607.0}},
+        {"lift 1 (N22, Celestion)", 33_523, {3125.0, -946.0, -1792.0}}
+      ] do
+    test "#{name} faces as its rotation spline says, not where its path goes" do
+      cs = loaded(51, System.monotonic_time(:millisecond))
+
+      platform =
+        cs
+        |> Creatures.list()
+        |> Enum.filter(&(&1.entity.creature_id == unquote(creature_id)))
+        |> Enum.min_by(&dist(&1.entity.position, unquote(Macro.escape(at))))
+
+      assert %{platform: %{spline: %{spline_id: spline_id}}} = platform
+
+      [commands] =
+        for {:server_entity_command, bin} <- CreatureView.packets_for(platform),
+            {_guid, commands} = decode(bin),
+            do: commands
+
+      assert [{:set_rotation_spline, %{spline: ^spline_id}}] =
+               Enum.filter(commands, &match?({:set_rotation_spline, _}, &1))
+
+      assert [{:set_position_spline, %{spline: ^spline_id}}] =
+               Enum.filter(commands, &match?({:set_position_spline, _}, &1))
+
+      refute faces_from_movement?(commands),
+             "the client turns it to its move vector: #{inspect(commands)}"
+    end
   end
 
   test "every unit of world 51 is sent commands the client accepts" do
