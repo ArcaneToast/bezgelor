@@ -168,6 +168,22 @@ ON_GROUND = 1.0                  # a marker this close to the terrain stands on 
 # instance definition, not in the open world.
 TRAINING_ROOM = {70966, 70967, 70968, 70975, 71382, 71386}
 
+
+def encounter_bosses():
+    """The Creature2 ids an instance's encounters name as their boss (both difficulties, and `defeated_by`):
+    the instance spawns them in its own map. A dungeon quest's objective to defeat one ("Wrathbone Must Fall",
+    9798: Wrathbone 67944, the last boss of Protogames Academy) has no map marker, and a guess round the quest
+    giver put the boss in the open world beside the recruiter (production reports 1077 and 1783)."""
+    ids = set()
+    for f in sorted(os.listdir(DATA + 'instances')):
+        if not f.endswith('.json'):
+            continue
+        for e in json.load(open(DATA + 'instances/' + f)).get('encounters', []) or []:
+            c = e.get('creature_id')
+            ids.update(v for v in (c.values() if isinstance(c, dict) else [c]) if isinstance(v, int))
+            ids.update(v for v in (e.get('defeated_by') or []) if isinstance(v, int))
+    return ids
+
 # The entity type a unit is created as: Creature2 CreationTypeEnum, as the retail captures
 # carry it (in all 97,188 captured creature and object spawns each creation type is one
 # entity type, the same number but for 20, SimpleCollidable 32, and 18, BindPoint 19). A designed spawn takes it when it is one of the
@@ -296,6 +312,7 @@ def main():
                     captured_creatures[z['world_id']].append(s['position'])
 
     any_spawned = set().union(*spawned_ids.values())
+    bosses = encounter_bosses()
 
     # How many live units the world data already has (captured live spawns), per creature:
     # the audit's `too_few_spawns` counts a creature's spawn places the same way, one per
@@ -746,7 +763,10 @@ def main():
                     if not mk and all(placed[(world, i)] for i in ids):
                         continue
                     if not mk:
-                        ids = [i for i in ids if not placed[(world, i)]]
+                        # An instance's encounter boss is spawned by the instance, never guessed into this world.
+                        ids = [i for i in ids if not placed[(world, i)] and i not in bosses]
+                        if not ids:
+                            continue
                     if not mk and q['conLevel'] > UNGATED_LEVEL and markers(o):
                         # The objective's markers are in another world: its units stand there (`place_missing_creatures`),
                         # or are listed unplaced when that world has no spawns (Farside, Arcterra); never round a giver here.

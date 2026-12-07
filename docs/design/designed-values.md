@@ -3994,6 +3994,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   The Dominion three had been missing from the list, and the tool put them
   around Bloodfire Village's quest giver 70963 (three units, for Support
   Training 10037 and 10073). Status: designed.
+- **An instance's encounter boss is never guessed into the open world.** A dungeon quest's objective to defeat
+  its boss often has no map marker ("Wrathbone Must Fall", 9798, objective 18782: Wrathbone 67944), and the
+  rule above put Wrathbone 6 m from the Protogames Recruiter in Gallow (world 51), hostile, respawning every
+  60 s with his boss script and loot (production reports 1077 and 1783); the Rage Logic boss 32326 (veteran
+  69099) stood the same way beside quest giver 32230 for 6837. The generator skips every Creature2 an
+  `instances/*.json` encounter names (both difficulties and `defeated_by`) when it would guess a place round
+  the giver: the instance spawns it. Status: designed.
 - **Two spawns of one creature at one spot are one too many** (2026-10-14,
   the Field Assignment Terminal report): at load `Zone.Creatures` drops a
   designed spawn that lands within 1 m of a spawn of the same creature the
