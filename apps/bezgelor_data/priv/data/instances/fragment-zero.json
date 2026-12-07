@@ -885,7 +885,7 @@
    "name": "R-163 \"Ambusher\"",
    "position": [
     9892.72,
-    -781.19,
+    -783.38,
     -6040.75
    ],
    "yaw": 13.8,
@@ -893,7 +893,12 @@
    "provenance": "guess",
    "basis": "Objective 4425 (Exterminate, at WorldLocation2 49225) (derived); Creature2 67999 \"R-163 Ambusher\" / 68000 \"T-271 Trapper\" (\"Opening Ambush\": derived); the six unreferenced anchors 49404 49405 49413 49298 49393 48719 stand within 15 m of the ambush anchor (derived), eight ambushers on them is a guess",
    "faction1": 248,
-   "faction2": 248
+   "faction2": 248,
+   "height": {
+    "was": -781.19,
+    "basis": "Floor-height pass (tools/spawn_heights/floor_pass.py): the unit stood 2.18 m above the floor; the terrain height under it: 7 of 7 markers and captured units within 50 m stand on the terrain.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "p2-2",
