@@ -985,6 +985,22 @@ Within each area the most gameplay-relevant entries come first.
   (`fixed_facing`, PR 864) is neither turned nor given a new server-side heading. Where:
   `zone/creature_combat.ex` `held/2`, `freeze_facing/3`, `resume_facing/2`, `keeps_turning?/1`,
   `zone/creatures.ex` `add_aura/5`. Status: designed (retail unknown; sources welcome).
+- **How a creature turns to its target: snap or sweep (2026-12-07).** `config :bezgelor_world,
+  :creature_face_blend` (default false), `CREATURE_TURN=sweep|snap` at the start, `/c creature turn
+  sweep|snap` on a running server (`world.creatures`). It is the blend bit of the SetRotationFaceUnit
+  a creature is sent when it takes a player on, gets up from crowd control, ends a held cast or stops
+  beside its target; nothing else changes and no command is added. **Client data (decompile,
+  WildStar64.exe 1.7.8.16042):** each frame the client points a unit told to face another straight at
+  it (0x140782cd0: no turn rate; no unit property, Creature2 or model value is read). When the command
+  takes over, a clear bit jumps the heading there in one frame; a set bit fades the old heading's
+  offset, the short way round, over 0.5 s (0x140715c00: a weight of 1 less 0.001 x 2.0 per ms, the
+  constants at 0x140b79d04 and 0x140b79f58), so the creature passes through every heading between: a
+  180-degree turn at 360 degrees a second, a 30-degree one at 60. **Retail:** the owner's video of
+  the Northern Wilds Yeti Snowstalkers shows creatures turning through their range, "sometimes very
+  fast" (owner, 2026-12-07; the video is not in our files). That matches a set bit; which bit retail
+  sent is not in any data we hold (NexusForever sends it clear). Where: `zone/creature_turn.ex`,
+  `zone/creature_combat.ex` `face_unit/1`. Status: designed; default snap (what 1.1.4 sends) until
+  the owner compares the two on the test world.
 - **A turret (EntityType 13) is never sent a turn.** No SetRotation or SetRotationFaceUnit, ever.
   The client aims a turret itself (unit +0x135c, set by 0x140467f50 for entity type 13 with its
   model's aim feature): it keeps an aim vector at the turret's target unit and draws the turret's

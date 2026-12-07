@@ -169,6 +169,12 @@ config :bezgelor_world,
   # Unscripted creatures cast their listed abilities (creature_abilities.json) in a fight; false:
   # they only auto-attack. CREATURE_ABILITIES overrides it when the server starts (config/runtime.exs).
   creature_abilities: true,
+  # The blend bit of the SetRotationFaceUnit a creature is sent when it turns to its target
+  # (BezgelorWorld.Zone.CreatureTurn): false, the client snaps the turn in one frame (what 1.1.4
+  # sends); true, it sweeps it through the headings between over 0.5 s. Designed
+  # (docs/design/designed-values.md). CREATURE_TURN=sweep|snap overrides it at the start
+  # (config/runtime.exs); `/c creature turn sweep|snap` switches a running server.
+  creature_face_blend: false,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).

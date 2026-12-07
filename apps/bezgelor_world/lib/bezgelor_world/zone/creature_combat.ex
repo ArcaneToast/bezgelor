@@ -69,7 +69,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation, SceneProps}
+  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation, CreatureTurn, SceneProps}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -1076,6 +1076,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     c
   end
 
+  # Turn to `target_guid` and keep facing it (the client turns the creature to the unit each frame).
+  # The blend bit is `CreatureTurn.blend?/0`: clear, the client snaps the turn in one frame; set, it
+  # sweeps it through the headings between over 0.5 s. One bit; nothing else is sent.
+  defp face_unit(target_guid),
+    do: %{type: :set_rotation_face_unit, unit_id: target_guid, blend: CreatureTurn.blend?()}
+
   # Run to `distance` from where the target is heading. A moving target is
   # led by @lead_ms, and the path is renewed once it would be off by
   # @repath_moving, so the creature's leg never ends before the next tick's
@@ -1206,8 +1212,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp target_turn_commands(c, target_guid) do
     case Map.get(c, :facing_held) do
-
-      nil -> [%{type: :set_rotation_face_unit, unit_id: target_guid, blend: false}]
+      nil -> [face_unit(target_guid)]
       yaw -> CreatureMovement.face_commands({yaw, 0.0, 0.0}, false)
     end
   end

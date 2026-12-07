@@ -103,6 +103,17 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value -> raise "CREATURE_ABILITIES is not true or false: #{inspect(value)}"
 end
 
+# CREATURE_TURN: how a creature's client turns it to the player it fights
+# (BezgelorWorld.Zone.CreatureTurn): snap (at once, the default) or sweep (through the headings
+# between, over half a second). Unset keeps config/config.exs's value; `/c creature turn sweep|snap`
+# switches a running server.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_TURN", ""))) do
+  value when value in [false, ""] -> :ok
+  "sweep" -> config :bezgelor_world, creature_face_blend: true
+  "snap" -> config :bezgelor_world, creature_face_blend: false
+  value -> raise "CREATURE_TURN is not sweep or snap: #{inspect(value)}"
+end
+
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
 # the game's 30 seconds; 0 lets a testing server switch characters at once.
 case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do
