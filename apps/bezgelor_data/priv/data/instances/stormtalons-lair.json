@@ -3431,13 +3431,18 @@
    "name": "Thundercall High Priest",
    "position": [
     -3.7,
-    17.02,
+    10.08,
     46.79
    ],
    "yaw": 183.5,
    "role": "flavour",
    "basis": "Creature2 24315 \"e539 - Thundercall High-Priest - Flavor\" belongs to the intro objective 539; WL38056 is the highest point (y 17) of the intro anchor cluster. Spell4 72198 \"[STL] Intro Vignette - Teleport\" despawns him.; Thundercall High Priest (intro vignette)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": 17.02,
+    "basis": "The floor, not WL38056's height: the lair has no terrain under it, so the client draws the unit at the sent y and at 17.02 it floated (owner on vm1, 2026-12-06). 10.08 is the median y of the 4 ground-cover props (bushes, mushrooms) of the lair's layout (dressing 3) within 15 m (10.04-10.28); WL38055 10 m away is at 9.06.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "stl-intro-candidate",
@@ -3447,13 +3452,18 @@
    "name": "Sacrificial Candidate",
    "position": [
     3.25,
-    15.17,
+    8.89,
     22.55
    ],
    "yaw": 162.6,
    "role": "flavour",
    "basis": "Creature2 47441 \"e540 - Sacrificial Candidate\"; placed at the remaining intro anchor.; Sacrificial Candidate (intro flavour)",
-   "provenance": "guess"
+   "provenance": "guess",
+   "height": {
+    "was": 15.17,
+    "basis": "The floor, not WL38051's height: the lair has no terrain under it, so the client draws the unit at the sent y and at 15.17 it floated (owner on vm1, 2026-12-06). 8.89 is the median y of the 5 ground-cover props (bushes) of the lair's layout (dressing 3) within 25 m (8.88-9.36); the start WL17697 30 m away is at 8.94.",
+    "provenance": "derived"
+   }
   },
   {
    "id": "stl-intro-zealots-1",

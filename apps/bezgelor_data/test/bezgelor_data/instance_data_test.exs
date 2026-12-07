@@ -43,6 +43,26 @@ defmodule BezgelorData.InstancesTest do
     assert Instances.encounter_creatures(stl)[33_405] == "blade_wind"
   end
 
+  # The owner on vm1: "in STL the first two NPCs are floating 4 m off the ground". The lair has no
+  # terrain under any spawn (its map is a structure, so the client cannot lower a unit onto ground and
+  # draws it at the sent height). Both intro units stood at their WorldLocation2 markers' heights
+  # (38051 y 15.17, 38056 y 17.02). The floor: the median height of the ground-cover props (bushes,
+  # mushrooms, debris) of the lair's layout round each one: 8.89 (5 within 25 m, 8.88-9.36; the start
+  # marker 17697 is 8.94) and 10.08 (4 within 15 m, 10.04-10.28; marker 38055 10 m away is 9.06).
+  test "Stormtalon's Lair: the two intro units stand on the floor, not at their markers' height" do
+    stl = Instances.get("stormtalons-lair")
+    spawn = fn id -> Enum.find(Instances.spawns(stl, :normal), &(&1.id == id)) end
+    raw = fn id -> Enum.find(stl["spawns"], &(&1["id"] == id)) end
+
+    floors = [{"stl-intro-candidate", 47_441, 8.89}, {"stl-intro-high-priest", 24_315, 10.08}]
+
+    for {id, creature, floor} <- floors do
+      assert %{creature_id: ^creature, position: {_, y, _}} = spawn.(id)
+      assert_in_delta y, floor, 0.5, "#{id} stands at y #{y}, the floor is #{floor}"
+      assert %{"provenance" => "derived", "basis" => _} = raw.(id)["height"]
+    end
+  end
+
   test "Evil from the Ether: phased spawns, entrance, portals" do
     efte = Instances.get("evil-from-the-ether")
     refute Instances.world_spawns?(efte)
