@@ -7333,6 +7333,29 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   their slot has room; crafting takes from the satchel first, then the bags.
   Basis: retail behaviour (the satchel fills from gathering). Where:
   `Zone.Loot.to_satchel/4`, `Crafting.Materials.plan/4`. Status: designed.
+- **A grid (coordinate) craft takes its materials and catalyst when it
+  starts (Start Craft), not when it completes.** The completion adds the item,
+  charges the additives and takes nothing more. Abandoning a started craft loses
+  what it took. Basis: **client-derived, not from a retail capture**. The
+  client's texts 729059 and 581643 say a craft's materials are spent when it
+  begins and lost if it is abandoned. The grid and the circuit window stop checking
+  materials once a craft is started (CraftingGrid.lua 266, Crafting.lua 354).
+  The client's throttled `UpdateInventory` (WildStar64 `0x1400a8020`: the first
+  bag change at once, later ones up to 200 ms after) redraws the grid after
+  ServerCraftingFinish when a completion changes the bag more than once. That
+  redraw put the Preview banner over the Crafting Result (1.1.4 known issue).
+  Ours: the talent's free-material roll (type 11) is made at the start and kept
+  with the craft for the finish's returned list. A Start for the same recipe
+  while a paid craft runs hands it back and takes nothing; a Start for another
+  recipe is refused (`craft_in_progress`). A refused completion (no station,
+  full bags with the client's inventory-full error, too few credits for the
+  additives) keeps the paid craft and sends it back with ServerCraftingCurrentCraft
+  after the failed finish, so Craft can be pressed again. A craft stored unpaid
+  before this change still takes its materials at completion. Circuit crafts
+  still take their materials at completion: the client says theirs go at the
+  start too (729059), not changed yet. Where: `Crafting.start/2`
+  (`spend_at_start/3`), `Crafting.refused_completion/3`. Status: designed; a
+  retail capture of a grid craft would confirm it.
 - **CollectItem objectives count crafting materials in the satchel as well as
   the bags; the turn-in takes them from the bags first, then the satchel.** An
   abandon still takes the quest's items from the bags only, so gathered stock in
