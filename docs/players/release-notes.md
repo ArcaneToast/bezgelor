@@ -10,6 +10,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 ### ✨ New Features
 
 - Gathering: ore, wood, relic and plant nodes can be gathered. Break one with any attack for its materials and skill experience. Nodes used to pay coin and junk instead. (Reported by players)
+- Crafting: gear, runes and dishes can be made. Set a power core and pick the item's properties on the circuit board, or buy additives on the cooking grid to steer a dish towards new recipes. (Reported by players)
 - Crafting and gathering are just getting started in Bezgelor: this release is the first step of a longer journey, and many more improvements are on the way.
 - Engineers: your bots have their command bar (attack, stop, Go To), Dismiss in each bot's right-click menu, and a working stance menu. (Community contribution)
 - Abilities that give you a vehicle or pet bar now show it, and its buttons work. (Community contribution)
