@@ -74,6 +74,7 @@ defmodule BezgelorWorld.Zone.Instance do
     VehicleSeats
   }
 
+  alias BezgelorWorld.Zone.EmptyZone
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PassThrough
   alias BezgelorWorld.Zone.PlayerPaths
@@ -3100,60 +3101,9 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:creature_tick_run, n, started_us}, state) do
     # Re-armed at the start of the tick, as before; due one period after this start.
     Process.send_after(self(), {:creature_tick, n + 1, started_us + @creature_tick_us}, @creature_tick_ms)
-    now = now()
 
-    {zone_creatures, casts} =
-      Observe.creature_tick(state.zone_id, fn ->
-        Creatures.tick(state.zone_creatures, combat_players(state), now,
-          idle: rem(n, @idle_ticks) == 0
-        )
-      end)
-
-    state = %{state | zone_creatures: zone_creatures}
-
-    # Class pets follow or attack (Zone.Pets).
-    {state, pet_casts} = Pets.tick(state, now)
-
-    # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
-    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
-    # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
-    state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
-    # The lifts go where the players on them want (Zone.Lifts).
-    state = Lifts.tick(state, now)
-    state = BezgelorWorld.Zone.Platforms.tick(state, now)
-
-    state =
-      Enum.reduce(trap_casts, state, fn {owner, request}, state ->
-        update_caster(state, owner, &Caster.cast(&1, request, &2, now))
-      end)
-
-    state =
-      Enum.reduce(casts ++ pet_casts, state, fn
-        {guid, %{cancel_casts: true}}, state ->
-          cancel_creature_casts(state, guid)
-
-        {guid, request}, state ->
-          state
-          |> aim_creature_cast(guid, request, now)
-          |> update_creature_caster(guid, &Caster.cast(&1, request, &2, now))
-      end)
-
-    state = ScriptHooks.creatures_ticked(state, @creature_tick_ms, now, &script_effect/2)
-    state = PathHooks.tick(state, now, &script_effect/2)
-
-    state =
-      state
-      |> run_periodic_auras(now)
-      |> then(&%{&1 | zone_creatures: Creatures.expire_auras(&1.zone_creatures, now)})
-      |> expire_player_auras(now)
-      |> update_players_in_combat()
-      |> regenerate_players()
-      |> regenerate_shields(now)
-
-    if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
-    state = if rem(n, @idle_ticks) == 0, do: regenerate_resources(state), else: state
-    state = if rem(n, @idle_ticks) == 0, do: Loot.tick(state, now), else: state
-    {:noreply, state}
+    # An empty, quiet zone rests between its idle ticks (Zone.EmptyZone).
+    if EmptyZone.rest?(state, n), do: {:noreply, state}, else: run_creature_tick(n, state)
   end
 
   # A creature's cast time elapsed.
@@ -4357,6 +4307,66 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   # The zone's players as creature combat sees them.
+  # The work of creature tick `n` (`{:creature_tick_run, n, started_us}`).
+  defp run_creature_tick(n, state) do
+    now = now()
+
+    {zone_creatures, casts} =
+      Observe.creature_tick(state.zone_id, fn ->
+        Creatures.tick(state.zone_creatures, combat_players(state), now,
+          idle: rem(n, @idle_ticks) == 0
+        )
+      end)
+
+    state = %{state | zone_creatures: zone_creatures}
+
+    # Class pets follow or attack (Zone.Pets).
+    {state, pet_casts} = Pets.tick(state, now)
+
+    # Players' traps go off (Zone.Traps): their owners cast the traps' spells.
+    {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
+    # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
+    state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
+    # The lifts go where the players on them want (Zone.Lifts).
+    state = Lifts.tick(state, now)
+    state = BezgelorWorld.Zone.Platforms.tick(state, now)
+
+    state =
+      Enum.reduce(trap_casts, state, fn {owner, request}, state ->
+        update_caster(state, owner, &Caster.cast(&1, request, &2, now))
+      end)
+
+    state =
+      Enum.reduce(casts ++ pet_casts, state, fn
+        {guid, %{cancel_casts: true}}, state ->
+          cancel_creature_casts(state, guid)
+
+        {guid, request}, state ->
+          state
+          |> aim_creature_cast(guid, request, now)
+          |> update_creature_caster(guid, &Caster.cast(&1, request, &2, now))
+      end)
+
+    state = ScriptHooks.creatures_ticked(state, @creature_tick_ms, now, &script_effect/2)
+    state = PathHooks.tick(state, now, &script_effect/2)
+
+    state =
+      state
+      |> run_periodic_auras(now)
+      |> then(&%{&1 | zone_creatures: Creatures.expire_auras(&1.zone_creatures, now)})
+      |> expire_player_auras(now)
+      |> update_players_in_combat()
+      |> regenerate_players()
+      |> regenerate_shields(now)
+
+    if rem(n, @idle_ticks) == 0, do: GroupHooks.report(state)
+    state = if rem(n, @idle_ticks) == 0, do: regenerate_resources(state), else: state
+    state = if rem(n, @idle_ticks) == 0, do: Loot.tick(state, now), else: state
+    # Whether the zone is empty and quiet, looked at once a second (Zone.EmptyZone).
+    state = if rem(n, @idle_ticks) == 0, do: EmptyZone.looked(state), else: state
+    {:noreply, state}
+  end
+
   defp combat_players(state) do
     for {guid, info} <- state.player_info,
         %Entity{} = entity <- [Map.get(state.entities, guid)],

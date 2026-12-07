@@ -11994,3 +11994,15 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   of which 530 ids are referenced by our spawn data (4,514 spawn records); a ground model flagged 0x1000 falls back
   from the hover sequences to its ground ones (ModelSequence `FallBackID`), but it loses the client's Walk-mode
   ground correction (up to 2 m): watch for 0x1000 units that now hang slightly above the ground.
+## Empty zones (2026-12-07)
+
+- **A zone with nobody in it and nothing under way rests between its idle ticks** (`Zone.EmptyZone`, designed; there
+  is no retail source for a server's tick schedule). The zone still ticks once a second (the idle tick, as before,
+  every creature looked at); after it, the zone notes whether it is quiet: no player and no creature fighting or
+  running home from a fight. The three ticks between two idle ticks are skipped while it is quiet and, on that tick,
+  no player is in it, no creature holds a lasting effect, there is no summoned creature or trap, and no script
+  instance runs on every tick. What waits: a lift with nobody aboard going back down and anything else the tick
+  checks against the clock, at most 750 ms, with nobody there. Respawns, casts and every other timer are their own
+  messages and are not touched. Why: on production (1.1.4, 2026-12-07) zone 1061/1 ticked 22,500 creatures four
+  times a second with no player, at a p95 of 54 ms, about a fifth of a core. `config :bezgelor_world,
+  :empty_zone_rest, false` turns it off.
