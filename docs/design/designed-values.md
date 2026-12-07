@@ -10533,7 +10533,9 @@ how the steps are ordered where the tables do not say, every wave size and caden
   69059 at 4429's anchor 48712 from leaving the Incubation Complex (4427) until Project "Matron" falls (4417), 69060 at 4430's anchor 48713 from then until the Life-Overseer falls (4444).**
   Basis: derived (Creature2 69058-69061, whose descriptions name their place, and their visibility prerequisites 36625-36628 on the event's objectives; the steps 4426, 4429 and 4430 that send the group after
   the projections; the friendly Skeech's only step is 4422), guess (the spot on each anchor, the facing, and the during-the-ambush projection appearing with the ambush rather than with the event; the
-  projections stand, they do not walk). Where: `fragment-zero.json` `shiphand.projections`, `Scripts.Shiphand`. Status: guess.
+  projections stand, they do not walk). One of each stands at a time (a visibility prerequisite shows or hides one unit; it cannot show copies), and when the event ends (done, failed or
+  reset) none is left standing (designed, 1.1.5; retest A27 of 1.1.4 saw stacked copies of the ambush projection). Where: `fragment-zero.json`
+  `shiphand.projections`, `Scripts.Shiphand`. Status: guess.
 - **Infestation (Level 2): open vents contaminate (Bio Contamination, Spell4 42376) whoever stands within 12 m of one, every 3 s, until all three are closed; the medical bay is attacked by Lashing Horrors and
   Shredders in packs of three every 14 s while fewer than nine of the attackers stand, until the fiend is dead.** Basis: derived (the spells), guess (range, interval, cap, pack). Where: `infestation.json`
   `shiphand`. Status: guess.
