@@ -12,15 +12,17 @@ defmodule BezgelorWorld.Spell.SpellCounterTest do
   # [Neutralizer] Ravenok - Counterspell
   @counterspell 4836
 
-  defp unit(guid, type, alive? \\ true) do
+  # A player of the Exiles (166) and a creature of a faction hostile to them (171).
+  defp unit(guid, type, opts \\ []) do
     %{
       guid: guid,
       type: type,
-      faction: 167,
+      entity_type: if(type == :player, do: 20, else: 0),
+      faction: Keyword.get(opts, :faction, if(type == :player, do: 166, else: 171)),
       level: 12,
       health: 1000,
       max_health: 1000,
-      alive?: alive?,
+      alive?: Keyword.get(opts, :alive?, true),
       position: {0.0, 0.0, 0.0},
       vitals: %{},
       auras: [],
@@ -28,16 +30,16 @@ defmodule BezgelorWorld.Spell.SpellCounterTest do
     }
   end
 
-  defp run(target) do
-    effect = @counterspell |> Store.get_spell4_effects() |> Enum.find(&(&1.effectType == 2))
+  defp run(target, spell4_id \\ @counterspell, caster \\ unit(1, :creature)) do
+    effect = spell4_id |> Store.get_spell4_effects() |> Enum.find(&(&1.effectType == 2))
     assert EffectCoverage.outcome(effect) == :handled
     t = %{flags: Map.get(effect, :targetFlags, 0), unit: target, effects: []}
 
     {_targets, actions, _proxies} =
       Caster.run_effect(
         effect,
-        %{id: @counterspell, duration: 0},
-        unit(1, :creature),
+        %{id: spell4_id, duration: 0},
+        caster,
         {[t], [], []},
         %{effect_id: fn -> 1 end, random: fn low, _high -> low end},
         %{}
@@ -51,6 +53,17 @@ defmodule BezgelorWorld.Spell.SpellCounterTest do
   end
 
   test "a dead unit is not countered" do
-    refute Enum.any?(run(unit(2, :player, false)), &match?({:interrupt_cast, _}, &1))
+    refute Enum.any?(run(unit(2, :player, alive?: false)), &match?({:interrupt_cast, _}, &1))
+  end
+
+  test "a unit of the caster's own side is not countered" do
+    refute Enum.any?(run(unit(2, :creature)), &match?({:interrupt_cast, _}, &1))
+  end
+
+  # Dash Forward (25295) carries a SpellCounter aimed at the dasher (targetFlags 1), as Sprint (1316)
+  # and the other dashes do: a dash does not stop the player's own casts.
+  test "a dash does not stop the dasher's own cast" do
+    player = unit(2, :player)
+    refute Enum.any?(run(player, 25_295, player), &match?({:interrupt_cast, _}, &1))
   end
 end
