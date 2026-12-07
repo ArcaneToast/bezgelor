@@ -62,6 +62,10 @@
         "credit": "Reported by players"
       },
       "The U-Craft vendbots now sell wiring, framework, composite, thread and catalysts, so gear crafting and Technologist recipes can be made more than once.",
+      {
+        "text": "Cooking, Technologist and Architect: additives work again. Clicking one buys it for the price shown and moves the marker, and you can use more than one. You pay when the craft completes.",
+        "credit": "Reported by players"
+      },
       "Missions that ask you to collect ore, wood or relic parts now count what is in your supply satchel, and take it from there when you hand them in.",
       "Work orders that could never progress are no longer given out; ones you already hold can be abandoned. We are still looking for the items they asked for.",
       "Gathering tools now damage only the kind of node they are made for, and plants take only a scratch from them.",
@@ -71,10 +75,12 @@
       },
       "Stormtalon's Lair: the Out portal by the start now stands where you see it and takes you back out.",
       "Stormtalon's Lair: the intro hall's two characters stand on the floor, and the rush of zealots attacks you as it should.",
+      "Stormtalon's Lair: the stone walls open when Blade-Wind, Aethros and Stormtalon fall, and the ramp up to Stormtalon is open, so you can reach him and leave at the end.",
       {
         "text": "Protogames Academy: after each assessment the whole group is now taken to the next room. Its boss mechanics are only getting started too, and will keep improving in coming updates.",
         "credit": "Reported by players"
       },
+      "Protogames Academy: after Wrathbone, the exit portal in the Review Zone now takes you out.",
       {
         "text": "The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back.",
         "credit": "Reported by players"
@@ -169,7 +175,7 @@
       },
       "Thank you to voxan-dev for reporting a security issue responsibly.",
       "Known issue: mining and other gathering nodes do not open a target frame or show a health bar.",
-      "Known issue: Cooking, Technologist and Architect additives: after a craft, the preview window can open again with a Start craft button.",
+      "Known issue: Crafting: a Preview window pops up beside the Crafting Result when a craft finishes; it is the crafting grid resetting for your next craft and you can close it.",
       "Known issue: Stormtalon's Lair has about two thirds of its original enemies on the main path, and a few of them stand a little too high or too low.",
       "Known issue: Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.",
       "Known issue: in Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.",

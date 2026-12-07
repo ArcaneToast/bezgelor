@@ -36,13 +36,16 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Weaponsmith, Armorer, Outfitter and Tailor: crafting no longer stops at 100 % with nothing made. The properties you pick in the circuit are the ones the item gets. (Reported by players)
 - Runes can be crafted at the Runecrafting Station again: the bar no longer stops at 100 % with nothing made. (Reported by players)
 - The U-Craft vendbots now sell wiring, framework, composite, thread and catalysts, so gear crafting and Technologist recipes can be made more than once.
+- Cooking, Technologist and Architect: additives work again. Clicking one buys it for the price shown and moves the marker, and you can use more than one. You pay when the craft completes. (Reported by players)
 - Missions that ask you to collect ore, wood or relic parts now count what is in your supply satchel, and take it from there when you hand them in.
 - Work orders that could never progress are no longer given out; ones you already hold can be abandoned. We are still looking for the items they asked for.
 - Gathering tools now damage only the kind of node they are made for, and plants take only a scratch from them.
 - Many hostile creatures that stood idle or followed you without attacking now fight back. "Dead" scouts, eggs and target dummies stay still. (Reported by players)
 - Stormtalon's Lair: the Out portal by the start now stands where you see it and takes you back out.
 - Stormtalon's Lair: the intro hall's two characters stand on the floor, and the rush of zealots attacks you as it should.
+- Stormtalon's Lair: the stone walls open when Blade-Wind, Aethros and Stormtalon fall, and the ramp up to Stormtalon is open, so you can reach him and leave at the end.
 - Protogames Academy: after each assessment the whole group is now taken to the next room. Its boss mechanics are only getting started too, and will keep improving in coming updates. (Reported by players)
+- Protogames Academy: after Wrathbone, the exit portal in the Review Zone now takes you out.
 - The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back. (Reported by players)
 - Levian Bay: the pad in The Elder Vault takes you back up to Star-Comm Station instead of out to Surfskitter Cave. (Community contribution)
 - Celestion: the controller at the Nanite Repository now opens its door. (Reported by players)
@@ -77,7 +80,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Linux installer: it no longer deletes your WildStar client when the client sits in the Wine prefix you give it. A leftover copy is renamed instead of deleted, and uninstall keeps any prefix that holds a client. (Reported by players)
 - Thank you to voxan-dev for reporting a security issue responsibly.
 - Known issue: mining and other gathering nodes do not open a target frame or show a health bar.
-- Known issue: Cooking, Technologist and Architect additives: after a craft, the preview window can open again with a Start craft button.
+- Known issue: Crafting: a Preview window pops up beside the Crafting Result when a craft finishes; it is the crafting grid resetting for your next craft and you can close it.
 - Known issue: Stormtalon's Lair has about two thirds of its original enemies on the main path, and a few of them stand a little too high or too low.
 - Known issue: Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.
 - Known issue: in Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.
