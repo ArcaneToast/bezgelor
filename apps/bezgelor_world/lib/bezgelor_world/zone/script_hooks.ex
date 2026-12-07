@@ -1764,9 +1764,15 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
     end
   end
 
-  # Take an aura off players and creatures: `{:remove_aura, who, spell4_id}`.
+  # Take an aura off players: `{:remove_aura, who, spell4_id}`; off a creature only when its own
+  # script names itself (`:self`: a Channeler's barrier a strike broke, Blade-Wind's Static
+  # Field). Other creatures a script names keep their auras, as before.
   defp apply_action(state, key, {:remove_aura, who, spell4_id}, effect) do
-    Enum.reduce(units(state, key, who), state, &effect.(&2, {:remove_aura, &1, spell4_id}))
+    Enum.reduce(units(state, key, who), state, fn guid, state ->
+      if who == :self or Map.has_key?(state.player_info, guid),
+        do: effect.(state, {:remove_aura, guid, spell4_id}),
+        else: state
+    end)
   end
 
   defp apply_action(state, key, {:award, who, achievement_id, bit}, effect) do
