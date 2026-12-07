@@ -833,34 +833,20 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # Taunt and Pacify diminish (Spell.DiminishingReturns).
   defp apply_diminished(cs, c, guid, aura, now) do
-    case BezgelorWorld.Spell.DiminishingReturns.apply(
-           Map.get(c, :cc_dr, %{}),
-           aura[:cc_state],
-           now
-         ) do
+    case BezgelorWorld.Spell.DiminishingReturns.apply(Map.get(c, :cc_dr, %{}), aura[:cc_state], now) do
       {:immune, dr} ->
         refuse_cc(guid, aura, AuraPackets.cc_result(:diminishing_returns_trigger_cap))
         put(cs, Map.put(c, :cc_dr, dr))
 
       {:ok, factor, dr} ->
-        aura =
-          if factor < 1.0, do: Map.update(aura, :duration, 0, &trunc(&1 * factor)), else: aura
-
+        aura = if factor < 1.0, do: Map.update(aura, :duration, 0, &trunc(&1 * factor)), else: aura
         add_aura(cs, Map.put(c, :cc_dr, dr), guid, aura, now)
     end
   end
 
   # Its viewers' combat log says why it did not land.
   defp refuse_cc(guid, %{cc_state: cc} = aura, result) when is_integer(cc),
-    do:
-      broadcast_to_viewers(
-        guid,
-        AuraPackets.cc_log(
-          guid,
-          Map.get(aura, :caster_guid) || 0,
-          Map.get(aura, :spell4_id) || 0,
-          cc, result: result)
-      )
+    do: broadcast_to_viewers(guid, AuraPackets.cc_log(guid, Map.get(aura, :caster_guid) || 0, Map.get(aura, :spell4_id) || 0, cc, result: result))
 
   defp refuse_cc(_guid, _aura, _result), do: :ok
 
@@ -1706,12 +1692,22 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   defp node_health(_spawn_def), do: nil
 
+  # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
+  defp spawn_level(spawn_def, default) do
+    Enum.find_value(spawn_def[:stat_overrides] || [], default, fn
+      %{stat_id: 10, value: level} when level > 0 -> trunc(level)
+      _ -> nil
+    end)
+  end
+
   # Interrupt armor (stat 21) for a spawn the retail captures didn't record (designed
   # spawns, instance and script adds): the client tables' InterruptArmor_Threshold
-  # (property 44: CreatureLevel x Creature2Difficulty x ArcheType, or the creature's
-  # override, -1 meaning infinite). That formula gives the captured value for 99.8% of
-  # the 48,270 captured spawns. Only for creatures with a difficulty: without one the
-  # bare table default (1) would arm props and world objects.
+  # (property 44: CreatureLevel x Creature2Difficulty x ArcheType x Tier). That formula
+  # gives the captured value for 99.8% of the 48,270 captured spawns. Only for creatures
+  # with a difficulty: without one the bare table default (1) would arm props and world
+  # objects. A Creature2OverrideProperties value for 44 is not read (`CreatureProperties`
+  # honours only the health and stamina overrides): the creatures of three designed spawns
+  # have -1 (infinite) there and get the formula's value.
   @property_interrupt_armor 44
 
   @doc false
@@ -1737,14 +1733,6 @@ defmodule BezgelorWorld.Zone.Creatures do
     else
       _ -> spawn_def
     end
-  end
-
-  # NexusForever entity_stats Level (stat 10), as sent in ServerEntityCreate.
-  defp spawn_level(spawn_def, default) do
-    Enum.find_value(spawn_def[:stat_overrides] || [], default, fn
-      %{stat_id: 10, value: level} when level > 0 -> trunc(level)
-      _ -> nil
-    end)
   end
 
   # World objects spawned through the creature pipeline (NexusForever entity types
