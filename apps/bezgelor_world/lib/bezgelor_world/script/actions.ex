@@ -77,7 +77,9 @@ defmodule BezgelorWorld.Script.Actions do
       `invulnerable` (damage refused), `passive` (never aggroes),
       `stationary` (never chases), `aggro_range` (units), `armor_recharge`
       (`false`: interrupt armor that was taken does not come back),
-      `fixed_facing` (`true`: never turns to its target, keeps the facing it has)
+      `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
+      turning to its target under a crowd control that stops it acting; every other creature
+      holds its facing then, a Moment of Opportunity included)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or

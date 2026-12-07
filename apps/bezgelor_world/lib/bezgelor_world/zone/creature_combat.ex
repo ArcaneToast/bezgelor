@@ -429,7 +429,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec tick(map(), players(), integer()) :: {map(), [cast()]}
   def tick(%{ai: %{state: :combat}} = c, players, now) do
     {c, casts} =
-      if under?(cc_states(c, now), @cc_incapacitate), do: held_tick(c, players, now), else: fight(c, players, now)
+      if under?(cc_states(c, now), @cc_incapacitate),
+        do: c |> freeze_facing(players, now) |> held_tick(players, now),
+        else: fight(c, players, now)
 
     {sync_threat_list(c, players), casts}
   end
@@ -585,6 +587,43 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     if c.ai.threat_table == %{},
       do: {start_evade(c, position, now), [cancel_casts(c)]},
       else: {c, []}
+  end
+
+  # A creature that cannot act does not turn (designed: one rule for every incapacitating crowd control, a Moment of
+  # Opportunity among them). Its viewers' clients keep turning it to the unit it was told to face
+  # (SetRotationFaceUnit), so a stunned creature followed a player walking round it. On its first tick under such a
+  # crowd control it is sent the facing it has now (a SetRotation ends the client's turning): the facing of a cast
+  # it held, else toward its target, else its own. It faces its target again on its first tick free
+  # (`resume_facing/2`). A unit whose script says `turns_while_held` is left alone.
+  defp freeze_facing(c, players, now) do
+    cond do
+      Map.has_key?(c, :cc_facing) ->
+        c
+
+      match?(%{turns_while_held: true}, Map.get(c, :script_flags)) ->
+        c
+
+      true ->
+        yaw = held_yaw(c, players, now)
+        send_commands(c, CreatureMovement.face_commands({yaw, 0.0, 0.0}, false))
+        c |> put_in([:entity, Access.key(:rotation)], {yaw, 0.0, 0.0}) |> Map.put(:cc_facing, yaw)
+    end
+  end
+
+  defp held_yaw(c, players, now) do
+    own =
+      case c.entity.rotation do
+        {yaw, _, _} when is_number(yaw) -> yaw / 1
+        _ -> 0.0
+      end
+
+    {x, _, z} = current_position(c, now)
+
+    case {Map.get(c, :facing_held), Map.get(players, c.ai.target_guid)} do
+      {yaw, _} when is_number(yaw) -> yaw / 1
+      {_, %{position: {tx, _, tz}}} when abs(tx - x) > 0.001 or abs(tz - z) > 0.001 -> :math.atan2(-(tx - x), -(tz - z))
+      _ -> own
+    end
   end
 
   # Under an incapacitating crowd control with no expiry.
