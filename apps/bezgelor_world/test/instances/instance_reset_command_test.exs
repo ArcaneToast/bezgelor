@@ -25,11 +25,23 @@ defmodule BezgelorWorld.Instances.ResetCommandTest do
   @ga 1462
 
   setup do
-    {:ok, account} = Accounts.create_account("ireset#{System.unique_integer([:positive])}@test.com", "password123")
+    {:ok, account} =
+      Accounts.create_account(
+        "ireset#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
-        elem(Realms.create_realm(%{name: "InstRealm", address: "127.0.0.1", port: 24000, type: :pve}), 1)
+        elem(
+          Realms.create_realm(%{
+            name: "InstRealm",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
+          1
+        )
 
     {:ok, character} =
       Characters.create_character(account.id, %{
@@ -54,7 +66,13 @@ defmodule BezgelorWorld.Instances.ResetCommandTest do
       end
     end)
 
-    state = %Connection{connection_type: :world, state: :authenticated, buffer: <<>>, session_data: %{account_id: account.id}}
+    state = %Connection{
+      connection_type: :world,
+      state: :authenticated,
+      buffer: <<>>,
+      session_data: %{account_id: account.id}
+    }
+
     {:ok, character: character, state: state}
   end
 
@@ -123,7 +141,10 @@ defmodule BezgelorWorld.Instances.ResetCommandTest do
 
     {text, state} = reset(state, [])
     assert text =~ "Reset world #{@efte}"
-    wait_until(fn -> BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil end)
+
+    wait_until(fn ->
+      BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil
+    end)
 
     {_packets, state} = Commands.run(["enter", "#{@efte}"], state)
     state = enter_world(state)
@@ -142,7 +163,10 @@ defmodule BezgelorWorld.Instances.ResetCommandTest do
       |> Enum.filter(&(&1.entity.creature_id == 49_198))
 
     player = EntityId.player(character.id)
-    {:ok, :killed, _} = Instance.damage_creature(key, boss.entity.guid, player, boss.entity.max_health + 1)
+
+    {:ok, :killed, _} =
+      Instance.damage_creature(key, boss.entity.guid, player, boss.entity.max_health + 1)
+
     wait_until(fn -> BezgelorDb.Instances.lockout(character.id, @ga, 1) != nil end)
 
     {_packets, state} = Commands.run(["leave"], state)
@@ -151,7 +175,10 @@ defmodule BezgelorWorld.Instances.ResetCommandTest do
     {text, state} = reset(state, ["#{@ga}"])
     assert text =~ "save"
     assert BezgelorDb.Instances.lockout(character.id, @ga, 1) == nil
-    wait_until(fn -> BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil end)
+
+    wait_until(fn ->
+      BezgelorWorld.ProcessLookup.whereis(BezgelorWorld.ZoneRegistry, key) == nil
+    end)
 
     {_packets, state} = Commands.run(["enter", "#{@ga}", "veteran"], state)
     state = enter_world(state)
