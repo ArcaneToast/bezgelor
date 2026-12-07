@@ -183,6 +183,10 @@ defmodule BezgelorWorld.Spell.Caster do
     ServerSpellStart
   }
 
+  # A creature's self-cast with no telegraph and no point takes its AoE targets round the creature
+  # only for these spells (round_caster/2): Blade-Wind's Shock 40599 (Static Field's proxy).
+  @round_caster_spells [40_599]
+
   # CastResult (NexusForever Game.Static/Spell/CastResult.cs)
   @cast_result_spell_unknown 0x04
   @cast_result_spell_cancelled 0x06
@@ -2841,9 +2845,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # A creature's cast on itself with no telegraph and no point takes its AoE targets round the
   # creature (Blade-Wind's Shock 40599, proxied on himself by Static Field every 4 s: 360 degrees,
   # 50 m, 5 targets). Such a cast had no "telegraph" target at all; other casts keep theirs.
+  # Only the spells in @round_caster_spells do this: the same rule for every creature spell of
+  # this kind (629 of them in our creature data) waits for a survey of what it turns on.
   defp round_caster(%{ground_position: {_, _, _}} = cast, _unit), do: cast
 
-  defp round_caster(cast, %{type: :creature, guid: guid, position: {_, _, _} = at}) do
+  defp round_caster(%{spell4: %{id: id}} = cast, %{type: :creature, guid: guid, position: {_, _, _} = at})
+       when id in @round_caster_spells do
     if Map.get(cast, :target_id) in [0, nil, guid], do: Map.put(cast, :ground_position, at), else: cast
   end
 
