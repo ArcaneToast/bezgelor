@@ -43,27 +43,55 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
     assert health(fall(state())) in 1..999
   end
 
-  test "log mode (the default) and off take nothing" do
+  test "on is the default; log and off take nothing" do
     for mode <- [:log, :off] do
       Application.put_env(:bezgelor_world, :fall_damage, mode)
       assert health(fall(state())) == 1000
     end
 
     Application.delete_env(:bezgelor_world, :fall_damage)
-    assert FallDamage.mode() == :log
+    assert FallDamage.mode() == :on
   end
 
-  test "mounts, taxis, vehicles and platforms are exempt" do
-    for info <- [%{mount: %{}}, %{taxi: %{}}, %{vehicle: %{}}, %{fall_platform: true}] do
+  # config/config.exs, as loaded for this run (no test override).
+  @configured Application.compile_env(:bezgelor_world, :fall_damage)
+
+  test "the configured default is on" do
+    assert @configured == :on
+  end
+
+  test "mounts, taxis, vehicles, platforms and ghosts are exempt" do
+    for info <- [%{mount: %{}}, %{taxi: %{}}, %{vehicle: %{}}, %{fall_platform: true}, %{ghost: %{}}] do
       assert health(fall(state(info))) == 1000
     end
   end
 
-  test "slow fall (79423's x0 falling damage and slow fall), jump and gravity auras are exempt" do
+  test "immunity (a falling damage multiplier with no value), slow fall, jump and gravity auras are exempt" do
+    # 134 with no value: Safefall 27398, Falling Damage Immunity 63134, 44137's type 4; 180, 129
+    # and 130: slow falls (79423 also sets 134 to x0), jump boosts, gravity.
     for property <- [129, 130, 134, 180] do
-      aura = %{modifier: %{property: property, percentage: 0.0}}
+      aura = %{modifier: %{property: property, percentage: 0.0, flat: 0.0, per_level: 0.0}}
       assert health(fall(state(%{auras: %{1 => aura}}))) == 1000
     end
+  end
+
+  # The Explorer's Safe Fall (Spell4 57781, 57782, 57783): FallingDamageMultiplier x0.7, x0.55,
+  # x0.4. It reduces the fall, it does not exempt from it. 40 m: 585 without it.
+  test "Safe Fall reduces the damage by its multiplier" do
+    for {multiplier, taken} <- [{0.7, 409}, {0.55, 321}, {0.4, 234}] do
+      aura = %{modifier: %{property: 134, priority: 1, percentage: multiplier, flat: 0.0, per_level: 0.0}}
+      assert health(fall(state(%{auras: %{57_781 => aura}}))) == 1000 - taken
+    end
+  end
+
+  test "two reducing auras multiply" do
+    auras = %{
+      1 => %{modifier: %{property: 134, priority: 1, percentage: 0.5, flat: 0.0, per_level: 0.0}},
+      2 => %{modifier: %{property: 134, priority: 3, percentage: 0.5, flat: 0.0, per_level: 0.0}}
+    }
+
+    # 585 x 0.25 = 146.25
+    assert health(fall(state(%{auras: auras}))) == 1000 - 146
   end
 
   test "a buff that ends in mid-air still covers the fall" do
@@ -116,6 +144,19 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
     test "on mode says what it took" do
       log = ExUnit.CaptureLog.capture_log([level: :info], fn -> fall(state()) end)
       assert log =~ "took 585 of 1000 health"
+      refute log =~ "FallingDamageMultiplier"
+    end
+
+    test "a reduced fall says by what" do
+      aura = %{modifier: %{property: 134, priority: 1, percentage: 0.4, flat: 0.0, per_level: 0.0}}
+
+      log =
+        ExUnit.CaptureLog.capture_log([level: :info], fn ->
+          fall(state(%{auras: %{57_783 => aura}}))
+        end)
+
+      assert log =~ "took 234 of 1000 health (23.4 % of 1000 max; 23.4 m past the 15.0 m safe drop; " <>
+                      "x0.4 FallingDamageMultiplier) (on)"
     end
 
     test "a fall under the safe drop is logged at no cost" do

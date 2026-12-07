@@ -114,7 +114,7 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value -> raise "CREATURE_TURN is not sweep or snap: #{inspect(value)}"
 end
 
-# FALL_DAMAGE: off, log (the default) or on (BezgelorWorld.Zone.FallDamage).
+# FALL_DAMAGE: off, log or on (the default) (BezgelorWorld.Zone.FallDamage).
 case config_env() != :test && String.downcase(String.trim(System.get_env("FALL_DAMAGE", ""))) do
   value when value in [false, ""] -> :ok
   value when value in ~w(off log on) -> config :bezgelor_world, fall_damage: String.to_atom(value)

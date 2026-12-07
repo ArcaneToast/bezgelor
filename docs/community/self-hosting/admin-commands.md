@@ -192,7 +192,7 @@ From NexusForever's character commands.
 | `/c death revive` | `characters.revive` | Wake up where you lie, at full health, free |
 | `/c death cooldown` | `characters.revive` | End your Wake Here cooldown |
 | `/c death mode <gentle or retail>` | `world.death_rules` | Switch the whole server to the gentle or the retail death values, until it restarts |
-| `/c death fall` | `world.death_rules` | Fall damage's mode on this server: `log` (the default: each fall is written to the server log with what it would cost, nothing is taken), `on` or `off` |
+| `/c death fall` | `world.death_rules` | Fall damage's mode on this server: `on` (the default: falls take health, never the last point, and each is written to the server log), `log` (each fall is written to the server log with what it would cost, nothing is taken) or `off` |
 | `/c death fall <off, log or on>` | `world.death_rules` | Switch fall damage on this server until it restarts; `FALL_DAMAGE=off`, `log` or `on` in the server's environment sets it at the start. A test world on its own node switches alone |
 
 ### Mounts

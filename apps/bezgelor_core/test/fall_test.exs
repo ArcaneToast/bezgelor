@@ -75,8 +75,29 @@ defmodule BezgelorCore.FallTest do
   test "damage: nothing for a short drop, a share beyond it, never the last point" do
     assert Fall.damage(15.0, 1000, 1000) == 0
     assert Fall.damage(25.0, 1000, 1000) == 250
-    assert Fall.damage(1000.0, 1000, 1000) == 900
     assert Fall.damage(1000.0, 50, 1000) == 49
     assert Fall.damage(1000.0, 1, 1000) == 0
+  end
+
+  # Retail falls could kill (the client's PvP kill board has a Falling death, and the 2015-10-21
+  # notes): no cap short of all the health, but our rule keeps the last point.
+  test "damage at the retest heights: a long enough fall takes all but the last point" do
+    assert Fall.damage(9.0, 1000, 1000) == 0
+    assert Fall.damage(35.0, 1000, 1000) == 500
+    assert Fall.damage(45.0, 1000, 1000) == 750
+    assert Fall.damage(55.0, 1000, 1000) == 999
+    assert Fall.damage(1000.0, 1000, 1000) == 999
+  end
+
+  # FallingDamageMultiplier (UnitProperty2 134) scales the damage: the Explorer's Safe Fall
+  # (Spell4 57781-57783) sets it to 0.7, 0.55 and 0.4 (patch notes 2014-07-31: 30/45/60 %).
+  test "damage is scaled by the falling damage multiplier" do
+    assert Fall.damage(25.0, 1000, 1000, 1.0) == 250
+    assert Fall.damage(25.0, 1000, 1000, 0.7) == 175
+    assert Fall.damage(25.0, 1000, 1000, 0.55) == 137
+    assert Fall.damage(25.0, 1000, 1000, 0.4) == 100
+    assert Fall.damage(1000.0, 1000, 1000, 0.4) == 400
+    assert Fall.damage(1000.0, 300, 1000, 0.4) == 299
+    assert Fall.damage(25.0, 1000, 1000, 0.0) == 0
   end
 end

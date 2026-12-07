@@ -2,22 +2,28 @@ defmodule BezgelorWorld.Zone.FallDamage do
   @moduledoc """
   Fall damage in a zone instance (`BezgelorCore.Fall`).
 
-  `config :bezgelor_world, :fall_damage` is `:off`, `:log` (the default: each fall
-  is logged with what it would cost, and nothing is taken) or `:on`.
+  `config :bezgelor_world, :fall_damage` is `:off`, `:log` (each fall is logged
+  with what it would cost, and nothing is taken) or `:on` (the default).
+
+  The damage is scaled by the player's FallingDamageMultiplier auras, as the
+  client data has it: the Explorer's Safe Fall (x0.7, x0.55, x0.4) and the crafted
+  boots' Featherfall reduce a fall. An aura on it with no value (Safefall, the
+  PvP and quest immunities) exempts.
 
   Exempt, for the fall under way and `@grace_ms` after: a mount, taxi or vehicle;
-  a platform (lifts); a ghost; any aura on JumpHeight, GravityMultiplier,
-  FallingDamageMultiplier or SlowFallMultiplier, whatever its value (slow falls,
-  safe-fall buffs, jump boosts, speed pads and bounces); a cast of the player's
-  own (leaps and dashes move the player); a move of the server's (Gate,
-  knockbacks). Only a landing on terrain counts, so a world without terrain files,
-  a building's floor, a bridge or water takes nothing. Damage never kills.
+  a platform (lifts); a ghost; an immunity as above; any aura on JumpHeight,
+  GravityMultiplier or SlowFallMultiplier, whatever its value (slow falls, jump
+  boosts, speed pads and bounces); a cast of the player's own (leaps and dashes
+  move the player); a move of the server's (Gate, knockbacks). Only a landing on
+  terrain counts, so a world without terrain files, a building's floor, a bridge
+  or water takes nothing. Damage never kills.
   """
 
   require Logger
 
   alias BezgelorCore.{Entity, Fall}
   alias BezgelorData.Terrain
+  alias BezgelorWorld.Spell.PropertyModifiers
 
   alias BezgelorProtocol.Packets.World.{
     ServerCombatLog,
@@ -25,15 +31,17 @@ defmodule BezgelorWorld.Zone.FallDamage do
     ServerPlayerHealthUpdate
   }
 
-  # UnitProperty2: JumpHeight, GravityMultiplier, FallingDamageMultiplier, SlowFallMultiplier.
-  @fall_properties [129, 130, 134, 180]
+  # UnitProperty2: JumpHeight, GravityMultiplier, SlowFallMultiplier (any aura on them exempts)
+  # and FallingDamageMultiplier (scales the damage; with no value, exempts).
+  @exempt_properties [129, 130, 180]
+  @falling_damage_multiplier 134
   # UpdateHealthMask FallDamage.
   @mask 0x40
   @grace_ms 5_000
 
   @doc "The configured mode."
   @spec mode() :: :off | :log | :on
-  def mode, do: Application.get_env(:bezgelor_world, :fall_damage, :log)
+  def mode, do: Application.get_env(:bezgelor_world, :fall_damage, :on)
 
   @doc "No fall costs player `guid` anything for a while from `now`."
   @spec exempt(map(), non_neg_integer(), integer()) :: map()
@@ -127,11 +135,47 @@ defmodule BezgelorWorld.Zone.FallDamage do
   defp exempt_now?(info) do
     Enum.any?([:mount, :taxi, :vehicle, :ghost], &(Map.get(info, &1) != nil)) or
       Map.get(info, :fall_platform, false) or
-      info |> Map.get(:auras, %{}) |> Enum.any?(&fall_aura?/1)
+      info |> Map.get(:auras, %{}) |> Enum.any?(&exempting_aura?/1)
   end
 
-  defp fall_aura?({_key, %{modifier: %{property: property}}}), do: property in @fall_properties
-  defp fall_aura?(_), do: false
+  defp exempting_aura?({_key, %{modifier: %{property: property}}}) when property in @exempt_properties,
+    do: true
+
+  defp exempting_aura?({_key, %{modifier: %{property: @falling_damage_multiplier} = modifier}}),
+    do: not valued?(modifier)
+
+  defp exempting_aura?(_), do: false
+
+  # A modifier with a percentage, flat or per-level value; one with none is a switch (an
+  # immunity), as `Zone.Mobility.regen_blocked/1` reads a regeneration modifier with none.
+  defp valued?(modifier) do
+    Enum.any?([:percentage, :flat, :per_level], &(Map.get(modifier, &1, 0.0) != 0.0))
+  end
+
+  @doc """
+  The FallingDamageMultiplier of player `info` at `level`: 1.0 (its UnitProperty2
+  default) with the valued modifiers of its auras applied (`Spell.PropertyModifiers`),
+  never below 0.
+  """
+  @spec multiplier(map(), pos_integer()) :: float()
+  def multiplier(info, level \\ 1) do
+    modifiers =
+      for {_key, %{modifier: %{property: @falling_damage_multiplier} = modifier} = aura} <-
+            Map.get(info, :auras, %{}),
+          valued?(modifier),
+          do: aura
+
+    case modifiers do
+      [] ->
+        1.0
+
+      _ ->
+        %{@falling_damage_multiplier => value} =
+          PropertyModifiers.apply(%{@falling_damage_multiplier => 1.0}, modifiers, level)
+
+        max(value, 0.0)
+    end
+  end
 
   # Every fall the rule counts is logged with its cost, a fall under the safe drop
   # too (cost 0), so a test server's log can set the curve against real falls.
@@ -139,10 +183,11 @@ defmodule BezgelorWorld.Zone.FallDamage do
     with %Entity{health: health, max_health: max_health} = entity
          when is_integer(health) and health > 0 and is_integer(max_health) and max_health > 0 <-
            state.entities[guid] do
-      amount = Fall.damage(drop, health, max_health)
+      multiplier = multiplier(state.player_info[guid], level(entity))
+      amount = Fall.damage(drop, health, max_health, multiplier)
 
       Logger.info(
-        log_line(state.zone_id, guid, drop, position, amount, health, max_health, mode)
+        log_line(state.zone_id, guid, drop, position, amount, health, max_health, mode, multiplier)
       )
 
       if mode == :on and amount > 0, do: apply_damage(state, guid, entity, amount), else: state
@@ -151,16 +196,25 @@ defmodule BezgelorWorld.Zone.FallDamage do
     end
   end
 
+  defp level(%Entity{level: level}) when is_integer(level) and level > 0, do: level
+  defp level(_entity), do: 1
+
   @doc false
   # "[Fall] player 7 world 51 fell 40.0 m at {..}: would take 625 of 1000 health (62.5 % of
-  # 1000 max; 25.0 m past the 15 m safe drop) (log)"
-  def log_line(world_id, guid, drop, position, amount, health, max_health, mode) do
+  # 1000 max; 25.0 m past the 15 m safe drop) (log)"; a scaled fall adds "; x0.4
+  # FallingDamageMultiplier" inside the brackets.
+  def log_line(world_id, guid, drop, position, amount, health, max_health, mode, multiplier \\ 1.0) do
     verb = if mode == :on, do: "took", else: "would take"
     past = max(drop - Fall.safe_drop(), 0.0)
 
+    scaled =
+      if multiplier == 1.0,
+        do: "",
+        else: "; x#{Float.round(multiplier / 1, 3)} FallingDamageMultiplier"
+
     "[Fall] player #{guid} world #{world_id} fell #{Float.round(drop / 1, 1)} m at #{inspect(position)}: " <>
       "#{verb} #{amount} of #{health} health (#{Float.round(amount * 100 / max_health, 1)} % of #{max_health} max; " <>
-      "#{Float.round(past / 1, 1)} m past the #{Fall.safe_drop()} m safe drop) (#{mode})"
+      "#{Float.round(past / 1, 1)} m past the #{Fall.safe_drop()} m safe drop#{scaled}) (#{mode})"
   end
 
   defp apply_damage(state, guid, entity, amount) do

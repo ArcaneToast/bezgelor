@@ -9,9 +9,10 @@ defmodule BezgelorCore.Fall do
   step, a jump too fast to be movement (a teleport), too much sideways speed, a
   gap in the positions.
 
-  The numbers are designed; no client table or capture gives retail's
-  (docs/design/designed-values.md, "Fall damage"). The rule errs towards no
-  damage.
+  The height and the share per metre are designed; no client table, capture or
+  archive gives retail's (docs/design/designed-values.md, "Fall damage"). The
+  scaling by FallingDamageMultiplier is the client data's. The detection errs
+  towards no damage.
   """
 
   # Metres per second downwards that make a step part of a fall, and the most a
@@ -29,10 +30,13 @@ defmodule BezgelorCore.Fall do
   @landed 2.0
 
   # Metres of fall that cost nothing, the share of maximum health per metre beyond
-  # them, and the most one fall takes.
+  # them, and the most one fall takes. The first two are guesses (no client table,
+  # capture or archive gives them). The share runs up to all the health because a
+  # retail fall could kill (the client's PvP kill board has a Falling death); the
+  # last point is kept by `damage/4`, our rule.
   @safe_drop 15.0
   @per_metre 0.025
-  @max_share 0.9
+  @max_share 1.0
 
   @doc "Fast steps a fall needs."
   @spec min_steps() :: pos_integer()
@@ -116,11 +120,14 @@ defmodule BezgelorCore.Fall do
 
   @doc """
   The health a fall of `drop` metres takes from a player at `health` of
-  `max_health`. It never takes the last point.
+  `max_health`, scaled by the player's FallingDamageMultiplier (`multiplier`,
+  1.0 by default; the Explorer's Safe Fall makes it 0.7, 0.55 or 0.4). It never
+  takes the last point.
   """
-  @spec damage(number(), non_neg_integer(), pos_integer()) :: non_neg_integer()
-  def damage(drop, health, max_health) do
+  @spec damage(number(), non_neg_integer(), pos_integer(), number()) :: non_neg_integer()
+  def damage(drop, health, max_health, multiplier \\ 1.0) do
     share = min(max(drop - @safe_drop, 0) * @per_metre, @max_share)
-    min(trunc(max_health * share), max(health - 1, 0))
+    amount = max(trunc(max_health * share * multiplier), 0)
+    min(amount, max(health - 1, 0))
   end
 end
