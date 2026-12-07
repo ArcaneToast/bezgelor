@@ -86,7 +86,7 @@ defmodule BezgelorWorld.Zone.FallDeathZoneTest do
     assert health(zone, guid) == max
   end
 
-  test "a DelayDeath (Cheat Death, Last Stand) holds a lethal fall as any fatal hit", %{zone: zone} do
+  test "a DelayDeath save holds a lethal fall as any fatal hit", %{zone: zone} do
     guid = enter_player(zone, 5, health: 1_000)
 
     put_aura(zone, guid, {1, 1}, %{

@@ -72,7 +72,7 @@ defmodule BezgelorCore.FallTest do
     assert run(free_fall(40.0), &flat/2, 2_000) == []
   end
 
-  test "damage: nothing for a short drop, a share beyond it, never the last point" do
+  test "damage: nothing for a short drop, a share beyond it, never more than the health" do
     assert Fall.damage(15.0, 1000, 1000) == 0
     assert Fall.damage(25.0, 1000, 1000) == 250
     # Never more than the player has: a fall that reaches it kills.

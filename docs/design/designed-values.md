@@ -12047,7 +12047,7 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   Status: designed (detection), from positions because the client sends no fall.
 - **Fall damage: the curve** (2026-12-07, the owner's decision of that day: adopt the best retail evidence, adjust as
   more arrives). Damage = maximum health x min((metres - 15) x 2.5 %, 100 %) x FallingDamageMultiplier, truncated,
-  never the last point. Each number's evidence:
+  at most the player's health; a fall that takes all of it kills. Each number's evidence:
   - 15 m with no damage: **guess** (no client table, capture, archive or guide gives it).
   - 2.5 % of maximum health a metre beyond: **guess** (the same; a share of maximum health rather than a flat amount
     is also a guess, chosen so one curve fits every level).
@@ -12055,9 +12055,16 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     PvP kill board's `PvpDeathReason.Falling` with its own icon; archive: the 2015-10-21 notes, the falling damage
     event "now contains information on whether or not the unit falling was killed"). Where 100 % is reached is a guess.
     It replaces the earlier 90 % cap, which had no evidence.
-  - Never the last point: **designed**, the owner's rule. Retail's falls could kill; this keeps them from doing so,
-    because the server finds falls from positions and a launch it does not model (an updraft with no aura) would count.
-    Open question for the owner: lethal falls as retail.
+  - Lethal: **retail evidence** (client UI + archive, as above; the owner's decision of 2026-12-07 replaced the
+    earlier "never the last point"). A lethal fall goes through the same pipeline as any fatal hit
+    (`Zone.Instance` `fall_hit/3`): DelayDeath saves and on-death effects (Cheat Death...) hold it, the death dialog,
+    corpse and resurrection rules follow, a dead player or a ghost takes nothing. Its cause is recorded as falling:
+    `combat_death` `killer_type: :falling` (and `combat_damage_taken` `source_type: :falling`), the PvP kill board's
+    Falling, the combat log's CombatLogFallingDamage; scripts see a death with no killer. Known risk: the server finds
+    falls from positions, so a launch it does not model (an updraft with no aura) would count, now possibly lethally.
+    A tester comes back with `/c death revive`.
+  - Where a full-health player dies (55 m measured, about a 60 m drop) and that a 31-41 m drop never kills at full
+    health follow from the two guesses above.
   - x FallingDamageMultiplier (UnitProperty2 134, default 1.0): **client data**. The Explorer's Safe Fall (Spell4
     57781, 57782, 57783) sets it to x0.7, x0.55, x0.4 (the 2014-07-31 notes: 30 / 45 / 60 % less), Featherfall
     (a crafted boots' item special, 71803-71807) x0.7, x0.65, x0.6, x0.55, x0.5, where the server applies it as an
@@ -12067,8 +12074,8 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - Mode: `config :bezgelor_world, :fall_damage` is `:on` by default (the owner wants it in the 1.1.5 batch); `:log`
     takes nothing and logs what each fall would cost, `:off` looks for none. `FALL_DAMAGE` sets it at the start,
     `/c death fall off|log|on` switches one server until it restarts. Every fall found is logged (`[Fall]`, with the
-    multiplier when it is not 1).
-  Status: retail evidence for the scaling and for falls reaching all the health; guess for the height and the rate.
+    multiplier when it is not 1, and ": lethal" when it takes all the health, in log mode too).
+  Status: retail evidence for the scaling and for lethal falls; guess for the height and the rate.
 - **What is known of retail** (2026-12-07), by evidence:
   - Client data: UnitProperty2 134 FallingDamageMultiplier and 180 SlowFallMultiplier default to 1.0 (129 JumpHeight
     2.5, 130 GravityMultiplier 1.0). The Explorer's Safe Fall (Spell4 57781, 57782, 57783) sets
@@ -12086,5 +12093,5 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     fall". Falls could kill.
   - Not found anywhere: the height at which damage starts, the damage per metre or its share of health. The 15 m and
     2.5 % a metre are guesses. GameFormula may hold retail's constants, but its rows are unlabelled.
-  - Our deviation, on purpose: a fall never kills (retail's could). The earlier one (any aura on
-    FallingDamageMultiplier exempting fully) is gone: Safe Fall now reduces, as retail's did.
+  - No deviation left from what is known: falls kill (since 2026-12-07) and Safe Fall reduces, as retail's did. The
+    earlier ones (never the last point; any aura on FallingDamageMultiplier exempting fully) are gone.

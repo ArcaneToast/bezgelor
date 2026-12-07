@@ -176,7 +176,7 @@ config :bezgelor_world,
   # (config/runtime.exs); `/c creature turn sweep|snap` switches a running server.
   creature_face_blend: false,
   # Fall damage (BezgelorWorld.Zone.FallDamage): :off, :log (each fall is logged with what it would
-  # cost; nothing is taken) or :on (falls take health, never the last point; each is logged).
+  # cost; nothing is taken) or :on (falls take health and a long one kills; each is logged).
   # FALL_DAMAGE overrides it when the server starts (config/runtime.exs); a GM's /c death fall
   # switches one server until it restarts.
   fall_damage: :on,
