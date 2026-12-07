@@ -10,7 +10,7 @@ Statuses: **established** (the client's code or several independent sources agre
 
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 4 |
+| Quest objective types | 40 | 8 | 18 | 10 | 4 | 7754 of 10031 (77%) | 5 |
 | Prerequisites | 273 | 35 | 19 | 173 | 46 | 36520 of 49184 (74%) | 0 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 119540 of 131010 (91%) | 5 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 156 |
@@ -31,7 +31,7 @@ Coverage (data rows our implementation handles generically, from the generalisat
 
 * all rows: **7754 of 10031** (77%);
 * rows of established or probable values: **7672 of 9648** (80%);
-* special cases: **4** registered; the lint finds 4 per-id code paths in the implementation (0 unlisted).
+* special cases: **5** registered; the lint finds 5 per-id code paths in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the row; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -114,6 +114,7 @@ Handled means our code has a generic route that could complete the row; whether 
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:451` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1259` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1266` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex:43` | id list attribute `@designed` | 9_447, 32_541 | #826 |
 
 ### Open questions: values the data uses whose meaning is unknown
 
