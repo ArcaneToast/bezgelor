@@ -1,13 +1,14 @@
 [
   {
-    "date": "2026-12-06",
-    "title": "Gathering and crafting, Engineer bot commands, consoles, ships and lifts that move you, creatures that fight back, and quest fixes",
+    "date": "2026-12-07",
+    "title": "Gathering and crafting, Engineer bots, Stormtalon's Lair and Protogames Academy, ships, taxis and lifts, and crash fixes",
     "version": "1.1.4",
     "new": [
       {
         "text": "Gathering: ore, wood, relic and plant nodes can be gathered. Break one with any attack for its materials and skill experience. Nodes used to pay coin and junk instead.",
         "credit": "Reported by players"
       },
+      "Crafting and gathering are just getting started in Bezgelor: this release is the first step of a longer journey, and many more improvements are on the way.",
       {
         "text": "Engineers: your bots have their command bar (attack, stop, Go To), Dismiss in each bot's right-click menu, and a working stance menu.",
         "credit": "Community contribution"
@@ -29,6 +30,7 @@
     "improved": [
       "Gathering tools break their nodes as quickly as their tier should: better tools take fewer pulses.",
       "Tradeskills now open at level 10 and Farming arrives then; Runecrafting arrives at level 15. Characters keep the tradeskills they already have.",
+      "Stormtalon's Lair: the enemies on the way stand where players remember them, and more of them are back past Blade-Wind. Its boss mechanics are only getting started too, and will keep improving in coming updates.",
       {
         "text": "Pressing another ability now ends the channel you are running, so Electrocute and similar no longer keep going beside it.",
         "credit": "Reported by players"
@@ -47,13 +49,10 @@
       },
       "Your latency to the server is now measured, instead of always reading 0.",
       "The privacy policy is rewritten in plain language: what is recorded and why, how long it is kept, who sees it, and what you can ask for.",
+      "Questions about privacy or the terms now go to help@bezgelor.com.",
       "The sign-up page writes less to the server log."
     ],
     "fixed": [
-      {
-        "text": "Items you have bound now still count as soulbound after you log back in, so equipping them no longer asks you to bind them again.",
-        "credit": "Community contribution"
-      },
       {
         "text": "Weaponsmith, Armorer, Outfitter and Tailor: crafting no longer stops at 100 % with nothing made. The properties you pick in the circuit are the ones the item gets.",
         "credit": "Reported by players"
@@ -62,30 +61,22 @@
         "text": "Runes can be crafted at the Runecrafting Station again: the bar no longer stops at 100 % with nothing made.",
         "credit": "Reported by players"
       },
-      {
-        "text": "Cooking, Technologist and Architect: additives work again. Clicking one buys it for the price shown and moves the marker, and you can use more than one. You pay when the craft completes.",
-        "credit": "Reported by players"
-      },
       "The U-Craft vendbots now sell wiring, framework, composite, thread and catalysts, so gear crafting and Technologist recipes can be made more than once.",
       "Missions that ask you to collect ore, wood or relic parts now count what is in your supply satchel, and take it from there when you hand them in.",
       "Work orders that could never progress are no longer given out; ones you already hold can be abandoned. We are still looking for the items they asked for.",
-      "Ore, wood, relic and plant nodes now have their health and level.",
       "Gathering tools now damage only the kind of node they are made for, and plants take only a scratch from them.",
       {
         "text": "Many hostile creatures that stood idle or followed you without attacking now fight back. \"Dead\" scouts, eggs and target dummies stay still.",
         "credit": "Reported by players"
       },
+      "Stormtalon's Lair: the Out portal by the start now stands where you see it and takes you back out.",
+      "Stormtalon's Lair: the intro hall's two characters stand on the floor, and the rush of zealots attacks you as it should.",
       {
-        "text": "The ship consoles between the starting zones, Levian Bay's ship to Ellevar after A Daring Escape, and the Escape Tunnel out of First Strike Mine now take you where they say.",
+        "text": "Protogames Academy: after each assessment the whole group is now taken to the next room. Its boss mechanics are only getting started too, and will keep improving in coming updates.",
         "credit": "Reported by players"
       },
       {
-        "text": "The Ship Controls in Tremor Ridge and the Transportation Console in Bloodfire Village take you back to the Northern Wilds and to Crimson Isle.",
-        "credit": "Reported by players"
-      },
-      "The ships from Illium and Thayd to Northern Wastes, Crimson Badlands and Arcterra now take you there, and each has a ship back to where you boarded. So does Thayd's ship to Whitevale.",
-      {
-        "text": "The portal beside the Celestion arrival takes you back to Everstar Grove again.",
+        "text": "The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back.",
         "credit": "Reported by players"
       },
       {
@@ -93,15 +84,25 @@
         "credit": "Community contribution"
       },
       {
-        "text": "The Final Showdown: the Strange Lever in First Strike Mine opens the Explorer Door, and portals lead into Morek Throg's lair and back.",
-        "credit": "Reported by players"
-      },
-      {
         "text": "Celestion: the controller at the Nanite Repository now opens its door.",
         "credit": "Reported by players"
       },
+      "Boarding a taxi while mounted no longer leaves you behind: the taxi used to fly off without you and drop you back where you started.",
       {
-        "text": "Lifts and moving platforms now work, among them the lifts of Exo-Site N22 and Walker's Bluff, ferries, geysers and Grimvault's elevators.",
+        "text": "The ship consoles between the starting zones, Levian Bay's ship to Ellevar after A Daring Escape, and the Escape Tunnel out of First Strike Mine now take you where they say, also after you have done their quest step.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "The Ship Controls in Tremor Ridge and the Transportation Console in Bloodfire Village take you back to the Northern Wilds and to Crimson Isle.",
+        "credit": "Reported by players"
+      },
+      "The ships from Illium and Thayd to Northern Wastes, Crimson Badlands and Arcterra now take you there, and each has a ship back to where you boarded, seen only by your own faction. So does Thayd's ship to Whitevale.",
+      {
+        "text": "The portal beside the Celestion arrival takes you back to Everstar Grove again.",
+        "credit": "Reported by players"
+      },
+      {
+        "text": "Lifts and moving platforms now run, among them the Walker's Bluff elevator and the Protostar Tram. Lifts no longer wiggle or turn.",
         "credit": "Reported by players"
       },
       {
@@ -152,9 +153,28 @@
         "text": "Thirteen challenges, such as Frantic Field Medicine, now count what you use instead of ending at their marker.",
         "credit": "Community contribution"
       },
+      {
+        "text": "Items you have bound now still count as soulbound after you log back in, so equipping them no longer asks you to bind them again.",
+        "credit": "Community contribution"
+      },
+      "Engineers: two bots out together now stand, follow and go to a Go To point side by side instead of on top of each other.",
+      "A death or interrupt in the middle of a ground-targeted cast no longer takes the whole zone down.",
+      "Very long creature patrol paths (for example in Thermock Hold, near the Whitevale landing) no longer disconnect you.",
+      "A teleport while creatures nearby are moving no longer disconnects you on arrival.",
       "Closing your account now works as described: a closed account can no longer sign in on the website or in the game.",
       "Website: forms used while a page is still loading now behave correctly.",
-      "Thank you to voxan-dev for reporting a security issue responsibly."
+      {
+        "text": "Linux installer: it no longer deletes your WildStar client when the client sits in the Wine prefix you give it. A leftover copy is renamed instead of deleted, and uninstall keeps any prefix that holds a client.",
+        "credit": "Reported by players"
+      },
+      "Thank you to voxan-dev for reporting a security issue responsibly.",
+      "Known issue: mining and other gathering nodes do not open a target frame or show a health bar.",
+      "Known issue: Cooking, Technologist and Architect additives: after a craft, the preview window can open again with a Start craft button.",
+      "Known issue: Stormtalon's Lair has about two thirds of its original enemies on the main path, and a few of them stand a little too high or too low.",
+      "Known issue: Protogames Academy does not yet show some of its effects, such as the tornado lift, the start circle and the saucer, and Iruki Boldbeard does not explode when defeated.",
+      "Known issue: in Fragment Zero, the Life-Overseer's holograms after the ambush can still show wrongly or not at all.",
+      "Known issue: two lifts in the Northern Wastes sit offset from their landings; this comes from the game data.",
+      "Known issue: there is no fall damage yet."
     ]
   },
   {
