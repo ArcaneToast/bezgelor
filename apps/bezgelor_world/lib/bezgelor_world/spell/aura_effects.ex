@@ -468,9 +468,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # (`{:interrupt_cast, guid}`). 200 rows, nearly all creature abilities ("[Neutralizer] ... -
   # Counterspell", "[Nuker] ..."). dataBits01-03 (3000-5000 ms, the same as a float, 1 to 15) are not
   # read: a lockout is a guess no data settles. A unit immune to SpellCounter (SpellEffectImmunity
-  # dataBits00 2, "Immune to Spell Counter (Interrupt)") is left out by the caster.
-  defp run(@effect_spell_counter, effect, effect_id, t, index, _spell4, _caster, acc) do
-    if Map.get(t.unit, :alive?, true),
+  # dataBits00 2, "Immune to Spell Counter (Interrupt)") is left out by the caster. Only a hostile
+  # unit's cast stops, as with crowd control (`hostile?/2`, which also leaves out the dead): 12 rows
+  # aim at the caster itself (Dash 25293-25296, Sprint 1316, the spaceship dashes, 75132 "Cancel
+  # Cast"), and counting those would stop a player's own casts on every dash or sprint, which no
+  # retail evidence here settles.
+  defp run(@effect_spell_counter, effect, effect_id, t, index, _spell4, caster, acc) do
+    if hostile?(t.unit, caster),
       do: acc |> listed(t, index, effect, effect_id) |> add_action({:interrupt_cast, t.unit.guid}),
       else: acc
   end

@@ -11723,7 +11723,10 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   - Counterspell", "[Nuker] ...") stops the cast of the unit it hits, as an interrupting crowd control does
   (`Spell.AuraEffects`), as the NexusForever handler does (SpellCountered). dataBits01 to dataBits03 (3000-5000 ms, the
   same value as a float, 1 to 15) are not read: they may be a lockout of the countered spell's school, which no data
-  settles. Status: derived (the stop), the rest unread.
+  settles. Status: derived (the stop), the rest unread. Only a hostile unit is countered, as with crowd control: 12 rows
+  aim at the caster itself (Dash 25293-25296, Sprint 1316, the spaceship dashes 45648-45651, 75132 "Cancel Cast",
+  4405, 35710), and running them would stop a player's own casts on every dash or sprint. Retail may have done that; until a
+  client check or a source says so, those rows do nothing. Status: designed (2026-12-06, kept on #834 2026-12-07).
 - **Riding licences: AddSpell and Disembark** (2026-12-05). The Advanced and Expert Riding Licenses (items 49296 and
   49297, spells 60333 and 60338) are an AddSpell (Spell4Effects 57: dataBits00 the Spell4 taught, 75441 and 75442, the
   Riding Skill passives, each a UnitPropertyModifier of the MountSpeedMultiplier, 191) and a Disembark (132). Neither
