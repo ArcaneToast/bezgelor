@@ -2122,6 +2122,7 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_cast({:activate_unit, guid, unit_id, :plain, _client_cast_id}, state) do
     log_reach(state, guid, unit_id, :activate)
     log_unknown_unit(state, guid, unit_id, :plain)
+    quests = quests_before_use(state, guid)
 
     {:noreply,
      state
@@ -2135,7 +2136,7 @@ defmodule BezgelorWorld.Zone.Instance do
      |> ScriptHooks.unit_used(guid, :plain, unit_id, &script_effect/2)
      |> BezgelorWorld.Zone.Harvest.used(guid, unit_id, &plain_harvest_credit/3)
      |> portal_activated(guid, unit_id)
-     |> plain_exit_unit(guid, unit_id)}
+     |> plain_exit_unit(guid, unit_id, quests)}
   end
 
   # ClientActivateUnitCast. The unit's activate spell is cast as the player's own cast and the
@@ -6416,6 +6417,7 @@ defmodule BezgelorWorld.Zone.Instance do
   # activities, scripts.
   defp unit_activated(state, guid, unit_id) do
     log_activation(state, guid, unit_id)
+    quests = quests_before_use(state, guid)
     state = LoreHooks.activated(state, guid, unit_id, :cast)
 
     activated = fn credit ->
@@ -6449,7 +6451,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> BezgelorWorld.Zone.HousingDoors.used(guid, unit_id)
     |> path_unit(guid, unit_id)
     |> portal_activated(guid, unit_id)
-    |> exit_unit_activated(guid, unit_id)
+    |> exit_unit_activated(guid, unit_id, quests)
     |> discovery_uncovered(guid, unit_id)
   end
 
@@ -6526,12 +6528,18 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.reduce(state, &carry_to(&2, guid, &1))
   end
 
-  # An exit unit (the Portal to Celestion) used while its quest is in the log.
-  defp exit_unit_activated(state, guid, unit_id) do
-    with %{} = info <- state.player_info[guid],
+  # The player's quest log as the use found it: an exit unit's move is decided on it, not on the
+  # log the use's own credit left (a step this use did moves the player by itself; one done before
+  # leaves the unit's exit for anyone, ObjectiveTeleports.exit_unit/2).
+  defp quests_before_use(state, guid), do: get_in(state.player_info, [guid, :quests])
+
+  # An exit unit (the Portal to Celestion) used while its quest is in the log (`quests`: the log
+  # before the use).
+  defp exit_unit_activated(state, guid, unit_id, quests) do
+    with %{} = _info <- state.player_info[guid],
          creature when not is_nil(creature) <- Creatures.get(state.zone_creatures, unit_id, now()),
          creature_id when is_integer(creature_id) <- creature_id_of(creature),
-         %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, info[:quests]) do
+         %{} = entry <- ObjectiveTeleports.exit_unit(creature_id, quests) do
       carry_to(state, guid, entry)
     else
       _ -> state
@@ -6541,11 +6549,11 @@ defmodule BezgelorWorld.Zone.Instance do
   # An exit unit with no activate spell but an activation prompt (the Prosperity Caverns 'Tunnel',
   # Creature2 45987): the client uses it with ClientActivateUnit, so its move runs here. A unit with
   # an activate spell moves the player from exit_unit_activated/3 on its cast, never twice.
-  defp plain_exit_unit(state, guid, unit_id) do
+  defp plain_exit_unit(state, guid, unit_id, quests) do
     with %Entity{} = entity <- state.entities[guid],
          creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
          true <- BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) do
-      exit_unit_activated(state, guid, unit_id)
+      exit_unit_activated(state, guid, unit_id, quests)
     else
       _ -> state
     end
