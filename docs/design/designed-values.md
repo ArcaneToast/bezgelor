@@ -1992,6 +1992,16 @@ table or NF data has drop rates) and **to tune**.
   and the swordmaiden trash have model_info_id 0, so the family-keyed loot tables
   gave them nothing; the Torine sisters are humanoid. Where: `Loot.Profile`
   (`fallback_family/2`). Status: guess.
+- **Inside an instance, boss loot is its bosses'** (2026-12-07, PR 820's known problem). A creature whose
+  Creature2Difficulty is Prime for a group or a raid (tier `group_boss` / `raid_boss`) that the instance does not
+  name as a boss (an encounter's boss or `defeated_by`, a spawn with `role` "boss" or "miniboss") drops as the trash
+  of its group size (`group_trash` / `raid_trash`). Basis: Wrathbone's Flamelings (Creature2 67977) carry
+  difficulty 12, Prime for a group of five, like Wrathbone (67944), and model 0, so each Flameling of each swarm
+  dropped a boss's guaranteed gear (a group could kill the swarm, wipe and repeat); the veteran Flameling 71229 is a
+  group Fodder (difficulty 7), which is where trash comes from (client data; retail's drop for them is not in any
+  source). No static instance spawn is affected (none is Prime for a group or raid without being named a boss);
+  world bosses (`kind` "world_boss") and instances that name no boss are left as they were. Where: `Zone.Loot`
+  (`instance_add/2`), `test/loot/instance_adds_loot_test.exs`. Status: designed.
 - **Credits per kill:** 1.25 x level^2 x Creature2Difficulty
   `clusterContributionValueDifficulty`, +-25%, at least 1 copper (about 9 copper
   for a level 3 Challenger, 1 silver at 10, 25 silver at 50; a level 20 dungeon
