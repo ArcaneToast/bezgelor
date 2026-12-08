@@ -1444,8 +1444,10 @@ tests["tracker: our rows are the stock menu rows, the menu grows by their height
 	check(menu.offsets[1] == 500 and menu.offsets[3] == 700 and menu.offsets[2] == 300, "the menu keeps its place and width")
 	check(menu.offsets[4] - 522 == #items * ktStockRow.height, "it grows by exactly the rows' height: " .. (menu.offsets[4] - 522))
 	local l, t, r, b = unpack(extra.offsets)
-	check(l == 30 and r == -30 and b == -30 and b - t == #items * ktStockRow.height,
-		"our part is in the stock list's column (inset 30 px) and as tall as its rows")
+	-- Above the stock rows (bez-5c1r): anchored to the menu's top where the stock list began.
+	check(l == 30 and r == -30 and extra.points and extra.points[2] == 0 and extra.points[4] == 0
+		and b - t == #items * ktStockRow.height,
+		"our part is in the stock list's column (inset 30 px), above its rows, and as tall as its rows")
 	local nTextWidth = 200 - 2 * 30 - 2 * 8
 	for _, w in ipairs(items) do
 		check(Apollo.GetTextWidth("CRB_InterfaceSmall", w.text) <= nTextWidth, "the label fits the row: " .. w.text)
