@@ -59,6 +59,8 @@ defmodule BezgelorWorld.Application do
       BezgelorWorld.WorldManager,
       # Registry for zone instance processes
       {Registry, keys: :unique, name: BezgelorWorld.ZoneRegistry},
+      # Every authenticated world connection by account id, in the world or not, for kicks
+      {Registry, keys: :duplicate, name: BezgelorWorld.AccountConnections},
       # One supervisor per running world (Zone.WorldSupervisor), by world id
       {Registry, keys: :unique, name: BezgelorWorld.WorldRegistry},
       # Dynamic supervisor for the world supervisors and their zone instances (5s shutdown)

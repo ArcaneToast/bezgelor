@@ -50,6 +50,10 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
       # Store account in session
       state = put_in(state.session_data[:account_id], account.id)
 
+      # So a ban, closure or password reset finds this connection at character select too
+      if Process.whereis(BezgelorWorld.AccountConnections),
+        do: Registry.register(BezgelorWorld.AccountConnections, account.id, nil)
+
       # CRITICAL: Update encryption key to use session key
       # This matches NexusForever's SetEncryptionKey(helloRealm.SessionKey)
       # All subsequent packets will use this new encryption key
