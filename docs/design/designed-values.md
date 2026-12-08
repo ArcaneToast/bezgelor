@@ -3480,7 +3480,19 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   housing-dungeon maps (314, 319, 334, 336), while their markers are in
   Algoroc; no data says what happens there. Where:
   `quest/objective_rules.ex` `event_stand_in?/1`. Status: designed stand-in
-  until the events exist.
+  until the events exist. When the event is missing from PublicEvent.tbl and
+  the objective's QuestDirection begins with an entry in a sub-zone of the
+  marker's world, that entry is a place of the objective too (the marker is
+  often the door of the building the event is in): "Defeat Exo-Lab security
+  measures" (Last One In, Shut the Door 4853, QuestObjective 6751, event 97)
+  is done at WorldLocation2 13337 beside the console room's console as well as
+  at the lab's entrance marker 37190, 175 m away (reports 284, 1097, 1632,
+  1699, 1787, 1789). The rule adds a place to 6751, 9988 and 14337 of the 152
+  CompleteEvent rows. Basis: client data (QuestDirection 86, entry 123, zone
+  19); that the event would run there is our reading. Where: `quest/info.ex`
+  `missing_event_place?/2`; switch `config :bezgelor_world,
+  event_direction_places: false`. Status: designed stand-in; client check: in
+  Exo-Lab 14, after the first console, the step completes beside it.
 - **A successful public event credits CompleteEvent (25) objectives** (data =
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
