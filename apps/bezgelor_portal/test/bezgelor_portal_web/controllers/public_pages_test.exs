@@ -393,6 +393,13 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       refute html =~ "December 2024"
     end
 
+    test "the privacy policy names ideas where it lists what is kept and what the export leaves out", %{conn: conn} do
+      {_html, text} = page_text(conn, "/privacy")
+
+      assert text =~ "salted hashes, bug reports, ideas, memories, sanctions and the audit log: no fixed limit."
+      assert text =~ "staff-only events, chat, bug reports, ideas, memories and logs, so ask us for the rest"
+    end
+
     test "the privacy policy says who runs it, on what basis, where, and what people can ask for", %{conn: conn} do
       {html, text} = page_text(conn, "/privacy")
 
