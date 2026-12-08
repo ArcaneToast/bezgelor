@@ -6002,6 +6002,25 @@
           ],
           "issue": "#238",
           "reason": "Pulse Blast and Volatile Injection cast spells only their tooltips name (42148, 78061); a rule casting a tooltip's unreachable effects would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@marker_returns",
+          "ids": [
+            23592
+          ],
+          "issue": "#238",
+          "reason": "False Retreat's Return (Spell4Base 23592) aims its one Proxy row at the caster's own marker, the creature its first press summons (designed, switch false_retreat_marker; player reports 672, 1715); no table links the Return to the marker, so a rule would need the client's own link"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@unaimed",
+          "ids": [
+            26865,
+            26867
+          ],
+          "issue": "#238",
+          "reason": "Pounce (26865) with no foe in reach casts Blink no Target (26867) of the same tier, which no client row casts (designed, switch pounce_without_foe, off; player reports 596, 599, 1143, 1428); a rule would need the client's link between the two"
         }
       ],
       "next_experiment": "Read the 111 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
@@ -13812,7 +13831,17 @@
       "tests": [
         "apps/bezgelor_world/test/spell/aura_effects_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@markers",
+          "ids": [
+            35444
+          ],
+          "issue": "#238",
+          "reason": "False Retreat's marker (Creature2 35444, summoned by the first press) holds its spot and attacks nothing instead of following as a class pet (designed, switch false_retreat_marker; player reports 672, 1715); no column of the SummonPet row tells a marker from a pet"
+        }
+      ],
       "next_experiment": "Read the 9 tooltip references to its columns (quoted in the column entries), then find the client code that reads the type.",
       "columns": {
         "dataBits00": {
