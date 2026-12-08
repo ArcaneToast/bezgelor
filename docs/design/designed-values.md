@@ -379,6 +379,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
+  the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
+  tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its
+  field apply the Affliction every second and the Affliction damage every second (effects 141450 and 200387), which
+  a tick that starts over at each renewal cannot do. Retail's rule for renewals is not on record. Where:
+  `BezgelorWorld.Spell.Auras`. Switch: `config :bezgelor_world, :refresh_keeps_tick, false`. Status: designed.
+
 - **Multi-Hit** (2026-12-04). Chance and share come from the client's rating formulas (UnitProperty2 29 and 154,
   60 and 112); trigger 251 fires on one. Ours: the extra hit is a share of the hit before the critical roll, after
   armor, damage-taken and Vulnerability; it lands after the main hit on what the absorb and health have left; it does
