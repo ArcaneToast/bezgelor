@@ -110,10 +110,11 @@ defmodule BezgelorWorld.Spell.Procs do
   @left_stealth 218
   @spell_landed 27
   @spell_cast 10
+  @crit_landed 49
 
   # Triggers fired for the named proc spells only (`Spell.EsperProcs`): the other rows naming them
   # stay as they were.
-  @only_spells %{@spell_landed => [51_963], @spell_cast => [41_594]}
+  @only_spells %{@spell_landed => [51_963, 56_992], @spell_cast => [41_594], @crit_landed => [41_579, 61_006]}
 
   @targets_other [4, 12]
 
@@ -139,7 +140,8 @@ defmodule BezgelorWorld.Spell.Procs do
       entered_stealth: @entered_stealth,
       left_stealth: @left_stealth,
       spell_landed: @spell_landed,
-      spell_cast: @spell_cast
+      spell_cast: @spell_cast,
+      crit_landed: @crit_landed
     }
 
   @doc """

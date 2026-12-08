@@ -13,7 +13,19 @@ defmodule BezgelorWorld.Spell.EsperProcs do
       Mental Overflow" (text 364214). Fired after the finisher has paid its Psi Points, so the
       points it gives back are not spent by that cast. Switch:
       `config :bezgelor_world, :mental_overflow_use, false`.
+    * B-I-N-G-O (41579; report 593) and Quick Response (61006; report 590): trigger 49, read as
+      "the holder landed a critical hit". Their rows name the builders (group 235) and the damage
+      finishers (252), as their tooltips do (texts 364171, 530840).
+    * Follow Through (56992; report 179): trigger 27, a hit of the assault finishers (group 608;
+      text 531416). These three: `config :bezgelor_world, :esper_amp_procs, false`.
   """
+
+  @doc "The trigger an Esper AMP's proc takes from a hit (`:dealt_damage`, `:dealt_crit`), or nil."
+  @spec hit_trigger(atom()) :: atom() | nil
+  def hit_trigger(hit) do
+    if Application.get_env(:bezgelor_world, :esper_amp_procs, true),
+      do: Map.get(%{dealt_damage: :spell_landed, dealt_crit: :crit_landed}, hit)
+  end
 
   @doc "Is the proc on the Esper's casts (Mental Overflow's) switched on?"
   @spec cast_procs?() :: boolean()

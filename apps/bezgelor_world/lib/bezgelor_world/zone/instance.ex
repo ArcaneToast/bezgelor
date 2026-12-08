@@ -5263,6 +5263,17 @@ defmodule BezgelorWorld.Zone.Instance do
         state
         |> fire_unit_procs(attacker, :dealt_damage, victim, source: source)
         |> fire_unit_procs(victim, :took_damage, attacker, source: source)
+        |> esper_hit_procs(attacker, :dealt_damage, victim, source)
+  end
+
+  # A player's hit also sets off the Esper AMPs on their own triggers (Spell.EsperProcs).
+  defp esper_hit_procs(state, attacker, hit, victim, source) do
+    with true <- Map.has_key?(state.player_info, attacker),
+         trigger when trigger != nil <- BezgelorWorld.Spell.EsperProcs.hit_trigger(hit) do
+      fire_player_procs(state, attacker, trigger, victim, source: source)
+    else
+      _ -> state
+    end
   end
 
   # The attacker's procs on a hit it landed (`trigger` :dealt_damage or :dealt_crit) unless one of
@@ -5270,7 +5281,10 @@ defmodule BezgelorWorld.Zone.Instance do
   defp attacker_procs(state, attacker, trigger, victim, source) do
     if hit_from_proc?(state, attacker, source),
       do: state,
-      else: fire_unit_procs(state, attacker, trigger, victim, source: source)
+      else:
+        state
+        |> fire_unit_procs(attacker, trigger, victim, source: source)
+        |> esper_hit_procs(attacker, trigger, victim, source)
   end
 
   defp hit_from_proc?(state, attacker, source) do
