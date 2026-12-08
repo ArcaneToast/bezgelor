@@ -3686,8 +3686,16 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}),
-    do: modify_vital(state, target, vital, delta)
+  defp apply_state_action(state, _guid, {:modify_vital, target, vital, delta}) do
+    before = state.player_info |> Map.get(target, %{}) |> Map.get(:vitals, %{})
+    state = modify_vital(state, target, vital, delta)
+    after_ = state.player_info |> Map.get(target, %{}) |> Map.get(:vitals, %{})
+
+    # A spell gave a Resource1 point (True Sight, Spell.EsperProcs).
+    if BezgelorWorld.Spell.EsperProcs.resource_gained?(before, after_),
+      do: fire_player_procs(state, target, :resource_gained, target),
+      else: state
+  end
 
   # SapVital (Spell.Caster): a share of the vital's maximum given (> 0) or taken (< 0). Health
   # (vital 1) goes through the heal and damage paths; the other vitals are the player's resources.

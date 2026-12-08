@@ -2419,6 +2419,9 @@ table or NF data has drop rates) and **to tune**.
   spell groups the rows name (builders 235, damage finishers 252, assault finishers 608), which match the tooltips
   (texts 364171, 530840, 531416). Where: `BezgelorWorld.Spell.EsperProcs`. Switch:
   `config :bezgelor_world, :esper_amp_procs, false`. Status: designed (trigger readings), client (effects, spells).
+  True Sight (57786) is on the same switch: its trigger 95 is read as a Resource1 point gained by a spell (an unused
+  client row, 27990, is named "OnResource1Gain test" and carries it). A bar that stays full gains nothing, so its
+  5 s Empower then runs out.
 
 - **Focus pool: 1000** for Esper, Medic and Spellslinger, regenerating 1.1%
   of the pool per second in and out of combat (UnitProperty2 default 0.011 for

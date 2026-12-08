@@ -17,8 +17,20 @@ defmodule BezgelorWorld.Spell.EsperProcs do
       "the holder landed a critical hit". Their rows name the builders (group 235) and the damage
       finishers (252), as their tooltips do (texts 364171, 530840).
     * Follow Through (56992; report 179): trigger 27, a hit of the assault finishers (group 608;
-      text 531416). These three: `config :bezgelor_world, :esper_amp_procs, false`.
+      text 531416).
+    * True Sight (57786; report 583): trigger 95, a Resource1 point gained (the client's unused
+      row 27990 is named "OnResource1Gain test" and carries it). Its condition (23651) is three
+      or more points (text 533085). These four: `config :bezgelor_world, :esper_amp_procs, false`.
   """
+
+  @resource1 6
+
+  @doc "Did a spell raise Resource1 (the vitals before and after), with the AMP procs on?"
+  @spec resource_gained?(map(), map()) :: boolean()
+  def resource_gained?(before, after_) do
+    Map.get(after_, @resource1, 0.0) > Map.get(before, @resource1, 0.0) and
+      Application.get_env(:bezgelor_world, :esper_amp_procs, true)
+  end
 
   @doc "The trigger an Esper AMP's proc takes from a hit (`:dealt_damage`, `:dealt_crit`), or nil."
   @spec hit_trigger(atom()) :: atom() | nil
