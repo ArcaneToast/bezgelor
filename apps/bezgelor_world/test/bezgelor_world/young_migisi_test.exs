@@ -9,7 +9,7 @@ defmodule BezgelorWorld.YoungMigisiTest do
   the hull door" has the same marker), 200 m above and 170 m away from the room inside. Its QuestDirection 214 points, for
   a player in WorldZone 1833, at WorldLocation2 17981 (radius 33), the room where the capture has Darguna, Blackbeak and the
   Wooden Stake (25412, "Wooden Stake - Whitevale - Tract 3 - Ep 3") that Migisi's row names. The designed spawn stood Migisi
-  on the outside marker; the move stands him on the captured stake.
+  on the outside marker; the generator's correction (CORRECTED_PLACES) stands him on the captured stake.
   """
   use ExUnit.Case, async: true
 

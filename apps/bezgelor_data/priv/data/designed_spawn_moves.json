@@ -2,22 +2,6 @@
  "_comment": "Designed moves of captured units (docs/design/designed-values.md, 'Designed spawns'): a captured unit the player cannot reach where the capture put it, because what it stood on is not in the world data, is moved to where the player can use it. Each entry names the captured spawn (creature and position, matched within 5 cm), where it goes, and the basis. Hand-written, not generated.",
  "moves": [
   {
-   "world_id": 51,
-   "creature_id": 25413,
-   "from": [
-    4141.981,
-    -993.745,
-    -195.574
-   ],
-   "to": [
-    3966.749,
-    -1191.766,
-    -140.5911
-   ],
-   "label": "Young Migisi - Personal Spawn on Wooden Stake, inside the Fortune's Fool (quest 5578 Portside of Starboard, objective 8685 'Free Young Migisi'), a designed spawn",
-   "basis": "derived (client data and capture): the designed spawn (designed_spawns.json) stood on the objective's marker WorldLocation2 17980, the hull door outside (objective 8232 'Enter the Fortune's Fool through the hull door' has the same marker), 200 m above the room the players are in (production reports 708 and 1703: 'he doesn't seem to exist', both filed inside after the kill step). QuestDirection 214 sends a player in WorldZone 1833 to WorldLocation2 17981, the room where the capture has Redmoon First Mate Darguna (24100), Blackbeak (24106) and the Wooden Stake (25412) that 25413's row names; Migisi stands on that stake."
-  },
-  {
    "world_id": 870,
    "creature_id": 39962,
    "from": [
@@ -72,22 +56,6 @@
    "label": "Caravan Kurg - Hijunga Village (quest 7006 On to Sylvan Glade), the capture's unit that cannot be ridden (retired: the Taxi 34531 stands in its place)",
    "basis": "designed: the capture's Caravan Kurg (34038, no UnitVehicle) and the client's ridable one (34531, a Taxi with questAnimStateId 7006) share name, model and display; two Kurgs in one spot, one of them inert, is the report's \"not interactable\" (production report 1009). The inert one is taken out; the Taxi stands at its position and facing (designed_scenery.json). A designed removal, not retail evidence.",
    "retire": true
-  },
-  {
-   "world_id": 51,
-   "creature_id": 18761,
-   "from": [
-    5248.396,
-    -882.082,
-    -2349.491
-   ],
-   "to": [
-    5245.442,
-    -882.4587,
-    -2349.449
-   ],
-   "label": "Technician Nanci - Personal, behind the Chronicle House in Tempest Refuge (quest 4926 Calling the Arkship, objective 6960 'Speak with Technician Nanci'), a designed spawn",
-   "basis": "derived (capture): the designed spawn (designed_spawns.json) stood 3 m beside the objective's marker WorldLocation2 13559, inside the rock behind the Chronicle House (production reports 1004 and 1818: 'inside of a Rock'; 1818's player stood 3 m above her), because the generator keeps 1 m between any two spawns and the capture's Technician Nanci - Objective (18617) stands on the marker. 18617 is retail's Nanci (captured at 5245.442, -882.459, -2349.449, 0.06 m from the marker) and is shown only while 4926 is not taken (prerequisiteIdVisibility 6524), so the Nanci the step names stands on that spot. Before the quest is taken both stand there."
   }
  ]
 }

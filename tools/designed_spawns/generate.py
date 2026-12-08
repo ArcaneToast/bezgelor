@@ -43,6 +43,9 @@ where the quest says they are, from the client's own tables:
     the worlds of the quest's own places and zone, or when it is a kill target
     (`guess_beside_giver`).
 
+A unit a rule places where no player can use it is stood by hand, after all the rules, on the spot
+the client data and the capture give (CORRECTED_PLACES, each with its reason and reports).
+
 An activation objective needs its `count` in distinct live units (a used unit
 counts once until it respawns). When fewer live units exist, the tool tops the
 objective up on those same markers, group members with no spawn yet first, up
@@ -129,6 +132,31 @@ DIRECTION_OBJECTIVES = {
     # (33948) stood beside the quest giver on the surface, 1.37 km from the chamber; QuestDirection 171's first entry,
     # WorldLocation2 26368, is in the chamber (zone 1755), and the player reports filed there stood within 6 m of it.
     12794: 'Follow the Data (6970): the Identity Module in the Identity Core Chamber',
+}
+# Designed spawns that the rules place where no player can use them, each stood by hand on the spot the client data and
+# the capture give, after every rule has run (`correct_places`), so nothing else the rules place moves with them and the
+# 1 m rule between spawns does not apply. (world, creature, quest) -> (position, why). A correction that matches no
+# placed unit, or more than one, stops the run. Captured units are moved in designed_spawn_moves.json instead.
+CORRECTED_PLACES = {
+    # "Calling the Arkship" (4926), objective 6960 "Speak with Technician Nanci behind the Chronicle House": the rule put
+    # 18761 (Technician Nanci - Personal, never captured) on the marker WorldLocation2 13559 but 3 m to the side, since
+    # the capture's Technician Nanci - Objective (18617) stands on it, which was inside the rock behind the Chronicle
+    # House (production reports 1004 and 1818: "inside of a Rock"; 1818's player stood 3 m above her). 18617 is
+    # retail's Nanci, captured 0.06 m from the marker and shown only while 4926 is not taken (prerequisiteIdVisibility
+    # 6524), so the Nanci the step names stands on that spot; before the quest is taken both stand there.
+    (51, 18761, 4926): ((5245.442, -882.4587, -2349.449),
+                        "stood where the capture saw Technician Nanci - Objective (18617), retail's Nanci, 0.06 m from "
+                        "the marker; the ring place beside it was inside the rock (production reports 1004, 1818)"),
+    # "Portside of Starboard" (5578), objective 8685 "Free Young Migisi": the rule stood 25413 (Young Migisi - Personal
+    # Spawn on Wooden Stake) on the objective's marker WorldLocation2 17980, the hull door outside (8232 "Enter the
+    # Fortune's Fool through the hull door" has the same marker), 200 m above the room the players are in (production
+    # reports 708 and 1703, both filed inside after the kill step). QuestDirection 214 sends a player in WorldZone 1833
+    # to WorldLocation2 17981, the room where the capture has Redmoon First Mate Darguna (24100), Blackbeak (24106) and
+    # the Wooden Stake (25412) that 25413's row names; Migisi stands on that stake.
+    (51, 25413, 5578): ((3966.749, -1191.766, -140.5911),
+                        "stood on the captured Wooden Stake (25412) in the room inside the Fortune's Fool where "
+                        "QuestDirection 214 leads (WorldLocation2 17981); the marker is the hull door outside, 200 m "
+                        "above (production reports 708, 1703)"),
 }
 # Repeatable (daily and periodic) quests are left out of the rules by default: there are 650 of them
 # in the band and none was ever placed. These are placed anyway, each with the reason. The audit
@@ -1723,6 +1751,19 @@ def main():
                    and math.dist(f['position'], e['position']) <= STACK_RADIUS for f in out)
 
     out = [e for e in out if not redundant_receiver(e)]
+
+    def correct_places():
+        """Stand the units of CORRECTED_PLACES where the table says, once every rule has placed its units."""
+        for (world, cid, qid), (pos, why) in sorted(CORRECTED_PLACES.items()):
+            hits = [e for e in out if (e['world_id'], e['creature_id'], e['quest_id']) == (world, cid, qid)]
+            if len(hits) != 1:
+                sys.exit('CORRECTED_PLACES: creature %d of quest %d in world %d matches %d placed units, not 1'
+                         % (cid, qid, world, len(hits)))
+            e = hits[0]
+            e['position'] = [round(v, 4) for v in pos]
+            e['basis'] = '%s; corrected by hand: %s' % (e['basis'], why)
+
+    correct_places()
 
     # A creature that is its quest's giver and receiver is listed unplaced as a receiver (no receiver
     # location) before the giver rule places it at the objective marker: it stands, so it is not unplaced.

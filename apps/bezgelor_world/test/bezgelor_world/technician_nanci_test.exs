@@ -8,7 +8,7 @@ defmodule BezgelorWorld.TechnicianNanciTest do
   from the objective's marker WorldLocation2 13559: where retail stood her. 18617 is shown only while the quest is not taken
   (prerequisiteIdVisibility 6524: QuestState 4926 Equal 0, or 4). 18761, the one the step names, was never captured; the
   designed spawn put her on the marker but 3 m to the side (the generator keeps 1 m between any two spawns), into the rock.
-  The move stands her where the capture saw Nanci.
+  The generator's correction (CORRECTED_PLACES) stands her where the capture saw Nanci.
   """
   use ExUnit.Case, async: true
 

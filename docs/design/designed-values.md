@@ -3976,6 +3976,16 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   quest 6606 and stood nowhere. It is the only unit the rule places. Without the name and count limits it placed 26
   more (loot carriers of 6571 as activation targets among them), not reviewed. Basis: the marker is the client's;
   that the second copy stands there is our reading. Status: designed.
+- **A designed unit the rules place out of reach is stood by hand on the spot the data gives** (2026-12-08,
+  production reports 1004, 1818, 708 and 1703). The generator's `CORRECTED_PLACES` stands a placed unit, named by
+  world, creature and quest, on a given position after every rule has run, so no other placement moves with it; its
+  `basis` says why, and a correction that matches no placed unit stops the run. Two: Technician Nanci - Personal
+  (18761, Calling the Arkship 4926, objective 6960) on the spot where the capture saw Technician Nanci - Objective
+  (18617, retail's Nanci, 0.06 m from the marker 13559; the ring place 3 m beside it was inside the rock), and Young
+  Migisi (25413, Portside of Starboard 5578, objective 8685) on the captured Wooden Stake (25412) in the room inside
+  the Fortune's Fool where QuestDirection 214 leads (WorldLocation2 17981), not on the marker 17980 at the hull door
+  200 m above. Both were first made as moves in `designed_spawn_moves.json`, which is for captured units (the 1.1.6
+  gate); the positions are the same. Basis: the capture and the client's direction. Status: derived.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
