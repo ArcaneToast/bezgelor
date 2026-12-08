@@ -10,6 +10,10 @@ defmodule BezgelorWorld.Zone.FalkrinReturnWhirlwindTest do
   (-4337.4, -721.9, -1932.4), 82 m from Bride Vultura (24007): the whirlwind down. Neither spawn has an activate
   spell, and nothing moved a player who stepped into the one at the nest. It now carries the player down to the
   tower marker 17720, where the way up starts (a guess at the landing, as the way up's landing is).
+
+  The landing is a guess with no owner answer behind it (17720 stands 18.5 m above the terrain; whether a tower top is
+  there is not known), so the pad is off by default: `config :bezgelor_world, :teleporters_off, []` turns it on. The
+  tests that follow the trip turn it on; the first test checks the default.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -34,8 +38,21 @@ defmodule BezgelorWorld.Zone.FalkrinReturnWhirlwindTest do
     {:ok, id: id}
   end
 
+  defp pad_on do
+    Application.put_env(:bezgelor_world, :teleporters_off, [])
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :teleporters_off) end)
+  end
+
+  test "the whirlwind down is off by default: the landing waits for the owner" do
+    refute Enum.any?(Teleporters.for_world(22), &(&1.id == "cr25652-nest:down"))
+    assert Teleporters.get("cr25652-nest:down"), "the record is in the data, switched off"
+    # Control: the other pads of the world are on by default.
+    assert Enum.any?(Teleporters.for_world(22), &(&1.id == "wl25080-wl25081:in"))
+  end
+
   test "stepping into the whirlwind at Bride Vultura's nest carries the player down to the tower",
        %{id: id} do
+    pad_on()
     zone = start_zone(world_id: 22, instance_id: 840_000 + System.unique_integer([:positive]))
 
     guid =
@@ -71,6 +88,7 @@ defmodule BezgelorWorld.Zone.FalkrinReturnWhirlwindTest do
     assert 5515 in down.quests
     assert down.to_marker == 17_720
 
+    pad_on()
     pads = Teleporters.for_world(22)
     {nil, state} = Teleporters.step(pads, @nest_beside, nil)
     assert {%{id: "cr25652-nest:down"}, _} = Teleporters.step(pads, @nest_whirlwind, state)
