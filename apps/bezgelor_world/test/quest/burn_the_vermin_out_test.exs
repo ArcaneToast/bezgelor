@@ -62,6 +62,17 @@ defmodule BezgelorWorld.Quest.BurnTheVerminOutTest do
     assert ObjectiveRules.matches?(objective(7848), {:activate, 22_696}, [7608])
   end
 
+  test "in the quest log, using Location Alpha counts one turret and does Alpha's step" do
+    {info, _} = PlayerQuests.activated(info([0, 0, 0, 0, 0]), 22_696)
+    assert progress(info) == [1, 1, 0, 0, 0]
+    {info, _} = PlayerQuests.activated(info, 22_697)
+    assert progress(info) == [2, 1, 1, 0, 0]
+  end
+
+  test "blast radius: the only such steps in the client data are 5360's four" do
+    assert ObjectiveRules.anim_unit_steps() == MapSet.new(Map.keys(@locations))
+  end
+
   describe "controls" do
     test "other data-less ActivateEntity steps with a marker are still places" do
       # The quests whose tied unit no other step names keep the marker (their units have no spawn):

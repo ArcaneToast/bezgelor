@@ -3683,7 +3683,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   (2026-12-05: "So, Ye Wanna Be a Pirate" 10587 and 10592, whose Clothesline and Footlocker gave no credit).
   Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 57 units for 50
   objectives (30 of the units for VirtualCollect steps with no TargetGroup, in 19 quests), among them 10298
-  (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
+  (Aurin Remains 48395/48396) and 12693 (Main Control 51747). A hidden ActivateEntity (flag 0x8) with no units
+  of its own counts its tied unit too when another step of the quest names that unit, and is then not done by
+  its marker (2026-12-08, reports 409, 737, 1845): Burn the Vermin Out (5360), "Place a turret at Location
+  Alpha" to "Delta" (7876-7879, markers 16413-16416), tied to the Turret Locations 22696-22699, which are
+  TargetGroup 7608 of "Place Incendiary Turrets" (7848) and shown only while their step is open; walking into a
+  marker did the step and hid its unit before it was used. Over the client data those four steps
+  (`ObjectiveRules.anim_unit_steps/0`; the 24 other data-less marker steps with a tied unit keep their marker:
+  no other step names their unit and none is spawned). Basis:
   client table link (derived). **Our choice:** a kill of the Webwood Cocoon 32512 counts for 12584. No client
   data says so. Where: `quest/objective_rules.ex`, `faction.ex`. Status: designed.
 - **A "Defeat" step on its own unit counts that unit's kill** (2026-12-04, reports 358, 536, 919). An

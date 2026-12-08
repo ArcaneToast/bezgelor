@@ -391,17 +391,31 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc "Every `anim_stand_in?/2` pair, as creature id => objective ids, built once from the client tables."
   @spec anim_stand_ins() :: %{non_neg_integer() => MapSet.t()}
-  def anim_stand_ins do
+  def anim_stand_ins, do: anim_tables() |> elem(0)
+
+  @doc """
+  The hidden steps a tied unit does (`anim_stand_in?/2`) though they name no unit of their own: an ActivateEntity
+  with no `data` and no TargetGroup, hidden (flag 0x8), whose tied unit another step of the quest names. "Place a
+  turret at Location Alpha" (Burn the Vermin Out 5360, 7876; markers 16413-16416 for its four such steps): the
+  Turret Location Alpha 22696 (questAnimStateId 5360, questAnimObjectiveIndex 1, shown only while that step is
+  open) is one of the units of "Place Incendiary Turrets" (7848, TargetGroup 7608). Placing the turret there does
+  the hidden step; walking into its marker does not (`location_objective?/1`), or the unit is hidden before it is
+  used (reports 409, 737, 1845). Over the client data these are 5360's four steps.
+  """
+  @spec anim_unit_steps() :: MapSet.t()
+  def anim_unit_steps, do: anim_tables() |> elem(1)
+
+  defp anim_tables do
     case :persistent_term.get({__MODULE__, :anim_stand_ins}, nil) do
       nil ->
         creatures = Store.list(:creatures_full)
-        stand_ins = build_anim_stand_ins(creatures)
+        tables = build_anim_stand_ins(creatures)
         # Static data not loaded yet (a test without the Store): don't cache.
-        if creatures != [], do: :persistent_term.put({__MODULE__, :anim_stand_ins}, stand_ins)
-        stand_ins
+        if creatures != [], do: :persistent_term.put({__MODULE__, :anim_stand_ins}, tables)
+        tables
 
-      stand_ins ->
-        stand_ins
+      tables ->
+        tables
     end
   end
 
@@ -419,15 +433,33 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
           # A VirtualCollect with no TargetGroup names no unit at all (`data` is a virtual item): the
           # unit tied to it is the only one there is ("So, Ye Wanna Be a Pirate" 10587, 21444: the
           # Deadstar Clothesline 75495). An ActivateEntity with no units is left to the marker rules.
-          own != [] or type == @virtual_collect,
+          own != [] or type == @virtual_collect or named_hidden_step?(objective, id, info),
           id not in own,
           Enum.all?(own, &spell_less_unit?/1),
-          do: {id, objective.id}
+          do: {id, objective.id, own == [] and type == @activate_entity}
 
-    Enum.reduce(pairs, %{}, fn {creature_id, objective_id}, acc ->
-      Map.update(acc, creature_id, MapSet.new([objective_id]), &MapSet.put(&1, objective_id))
-    end)
+    stand_ins =
+      Enum.reduce(pairs, %{}, fn {creature_id, objective_id, _}, acc ->
+        Map.update(acc, creature_id, MapSet.new([objective_id]), &MapSet.put(&1, objective_id))
+      end)
+
+    {stand_ins, MapSet.new(for {_creature_id, objective_id, true} <- pairs, do: objective_id)}
   end
+
+  # A hidden ActivateEntity with no units of its own but a map marker, whose tied unit another step of the
+  # quest names (`anim_unit_steps/0`). (Without a marker nothing did it before either: quest 5374's optional
+  # "For vis-prereqing phelan", 14716, stays as it was.)
+  defp named_hidden_step?(
+         %{type: @activate_entity, id: objective_id} = objective,
+         creature_id,
+         info
+       ) do
+    Bitwise.band(Map.get(objective, :flags, 0), 0x08) != 0 and
+      Map.get(objective, :locations, []) != [] and
+      Enum.any?(info.objectives, &(&1.id != objective_id and creature_id in own_units(&1)))
+  end
+
+  defp named_hidden_step?(_objective, _creature_id, _info), do: false
 
   defp anim_objective_indexes(creature, quest_id) do
     case Map.get(creature, :questAnimObjectiveIndex) || 0 do
@@ -952,7 +984,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   room in world 3406).
 
   Neither is a step a tutorial credits from a unit (`BezgelorWorld.Tutorial.unit_objective?/1`: the
-  NPE's Bigger Explosive Sim-Mine, 21340, a data-less ActivateEntity whose marker is the mine).
+  NPE's Bigger Explosive Sim-Mine, 21340, a data-less ActivateEntity whose marker is the mine), nor a hidden
+  step its tied unit does (`anim_unit_steps/0`: Burn the Vermin Out's turret locations).
   """
   def location_objective?(objective) do
     # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
@@ -960,6 +993,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     Map.get(objective, :locations, []) != [] and
       not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
       not BezgelorWorld.Tutorial.unit_objective?(Map.get(objective, :id)) and
+      not MapSet.member?(anim_unit_steps(), Map.get(objective, :id)) and
       (objective.type == @enter_area or
          (objective.type == @enter_zone and destination_zone(objective) == nil) or
          (objective.type == @activate_entity and
