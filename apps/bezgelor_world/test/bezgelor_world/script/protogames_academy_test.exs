@@ -497,6 +497,47 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     on_exit(fn -> :telemetry.detach(id) end)
   end
 
+  # Every creature spell that executes (proxies included), as `{:creature_spell, spell4_id, hit_guids}`.
+  defp capture_creature_spells do
+    id = "protogames-spells-#{System.unique_integer([:positive])}"
+    test = self()
+
+    :telemetry.attach(
+      id,
+      [:bezgelor, :script, :creature_spell],
+      fn _event, _m, %{spell4_id: spell, hit: hit}, _ -> send(test, {:creature_spell, spell, hit}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(id) end)
+    id
+  end
+
+  # Super-Invulnotron pulled with his real generator (its encounter data: Electrical Field, here every second from
+  # 0.3 s); the player 30 m off. Returns the zone, player, boss, generator and the generator's place.
+  defp super_with_field do
+    spec = spec(@super, abilities: [])
+    spec = update_in(spec.extra, &Map.put(&1, "first_ms", 150))
+    field = spec_for(68_062)
+    field = %{field | abilities: Enum.map(field.abilities, &%{&1 | first_ms: 300, every_ms: 1_000, jitter_ms: 0})}
+    extra = [{:creature, [68_062], module_of(68_062), field}, {:creature, [68_062], Generator, nil}]
+    {zone, player, guid} = fight(@super, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}, extra: extra) |> pull()
+    assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "the shield"
+    generator = eventually(fn -> List.first(creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0)) end, 3_000)
+    assert generator, "no generator"
+    # the player shoots it: in combat, it pulses its field
+    {:ok, :damaged, _} = damage(zone, generator.entity.guid, player, 1)
+    {zone, player, guid, generator.entity.guid, generator.entity.position}
+  end
+
+  # Keeps a creature at `at` for `ms` (a Botherbot runs about; a boss chases).
+  defp hold(zone, guid, at, ms) do
+    for _ <- 1..div(ms, 100) do
+      :ok = Instance.update_creature(zone, guid, fn c -> %{c | entity: %{c.entity | position: at}} end)
+      Process.sleep(100)
+    end
+  end
+
   # -- Invulnotron ---------------------------------------------------------------------------------
 
   # Tests tagged `:to_build` state a mechanic of the live dungeon that a tester confirmed against reference videos
@@ -1048,6 +1089,48 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       c = Instance.get_creature(zone, guid)
       assert c.entity.health <= max - 3 * hit, "the generator healed back: #{c.entity.health} of #{max}"
       assert c.ai.state == :combat
+    end
+
+    # vm1 r32c, 2026-12-07 (bot run, case D3): the generator vanished 9 s after it appeared, at 70 % of its health, with
+    # no death: its Electrical Field (78985) proxied Pillar Explosion (76981) onto a Botherbot standing 2.3 m from it,
+    # and Pillar Explosion despawns its caster. The Proxy row's target prerequisite 36882 ("the target is
+    # Super-Invulnotron", IsCreature 68096 or 71209) was not checked, so any unit in the field set it off. The shield
+    # breaks only on the generator's death, so he stayed shielded until a wipe.
+    test "Pillar Explosion goes off only on Super-Invulnotron: a Botherbot and a player beside the generator leave it standing" do
+      _ = capture_creature_spells()
+      {zone, player, guid, g, {gx, gy, gz}} = super_with_field()
+
+      # a player in melee on the generator, a Botherbot right beside it, while the field pulses
+      Instance.player_moved(zone, player, {gx + 4.0, gy, gz}, {0.0, 0.0, 0.0})
+      bot = eventually(fn -> List.first(creatures_of(zone, 68_101, {0.0, 0.0, 0.0}, 80.0)) end, 3_000)
+      assert bot, "no Botherbot"
+      hold(zone, bot.entity.guid, {gx - 2.0, gy, gz}, 2_500)
+
+      assert_receive {:creature_spell, 78_985, hit}, 3_000
+      assert player in hit or bot.entity.guid in hit, "the field went off with nobody in it: #{inspect(hit)}"
+      # past Pillar Explosion's despawn (0.2 s) and the zone's wait for the caster's casts (at most 5 s)
+      Process.sleep(5_800)
+
+      refute_received {:creature_spell, 76_981, _}, "Pillar Explosion went off on a unit that is not Super-Invulnotron"
+      assert creatures_of(zone, 68_062, {gx, gy, gz}, 1.0) != [], "the generator vanished without dying"
+      assert untouchable?(zone, guid)
+      assert Instance.get_creature(zone, g).entity.health > 0
+    end
+
+    # The data's design (the :to_build test above): brought to his pillar, Super-Invulnotron sets off Pillar Explosion,
+    # which strips his shield aura and takes the pillar away. Our shield is a script flag, so the explosion has to break it
+    # too: else the pillar goes and the shield stays, the same soft lock.
+    test "Super-Invulnotron brought to the generator: Pillar Explosion hits him, the pillar goes and the shield breaks" do
+      capture_events()
+      _ = capture_creature_spells()
+      {zone, _player, guid, _g, {gx, gy, gz}} = super_with_field()
+
+      hold(zone, guid, {gx + 3.0, gy, gz}, 2_500)
+      assert_receive {:creature_spell, 76_981, hit}, 3_000
+      assert guid in hit
+      assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "the shield holds after the pillar exploded on him"
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "broken"}}, 2_000
+      assert eventually(fn -> creatures_of(zone, 68_062, {gx, gy, gz}, 1.0) == [] end, 7_000), "the pillar stays"
     end
 
     # PR 820 (staged in 1.1.5): Super-Invulnotron comes by the ready circle of the Seminar, not a timer. The same fight
