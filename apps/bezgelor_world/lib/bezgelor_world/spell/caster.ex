@@ -408,6 +408,7 @@ defmodule BezgelorWorld.Spell.Caster do
   @type world :: %{
           optional(:units_near) => (tuple(), float() -> [map()]),
           optional(:units_near_where) => (tuple(), float(), (map() -> boolean()) -> [map()]),
+          optional(:nearest_where) => (tuple(), float(), (map() -> boolean()) -> map() | nil),
           optional(:unit) => (non_neg_integer() -> map() | nil),
           optional(:random) => (integer(), integer() -> integer()),
           optional(:effect_id) => (-> non_neg_integer())
@@ -3130,11 +3131,7 @@ defmodule BezgelorWorld.Spell.Caster do
     yaw = yaw(unit)
     radius = Enum.reduce(telegraphs, 0.0, &max(&2, Telegraph.search_radius(&1))) + @search_margin
 
-    nearest =
-      world
-      |> units_near(unit.position, radius)
-      |> Enum.filter(&(&1.guid != unit.guid and can_damage?(&1, unit)))
-      |> Enum.min_by(&Telegraph.distance(unit.position, &1.position), fn -> nil end)
+    nearest = nearest_unit(world, unit.position, radius, &(&1.guid != unit.guid and can_damage?(&1, unit)))
 
     where = "caster at (#{fmt(x)}, #{fmt(y)}, #{fmt(z)}) yaw #{fmt(yaw)}"
 
@@ -3149,6 +3146,21 @@ defmodule BezgelorWorld.Spell.Caster do
         where <>
           ", nearest hostile #{target.guid} at #{fmt(Telegraph.distance(unit.position, target.position))} m, " <>
           "#{fmt(degrees)} deg off facing"
+    end
+  end
+
+  # The nearest unit near `position` that `accept?` takes: a world with `nearest_where` (the zone's) finds it
+  # without building every unit; otherwise the nearest of `units_near` filtered.
+  defp nearest_unit(world, position, radius, accept?) do
+    case Map.get(world, :nearest_where) do
+      fun when is_function(fun, 3) ->
+        fun.(position, radius, accept?)
+
+      _ ->
+        world
+        |> units_near(position, radius)
+        |> Enum.filter(accept?)
+        |> Enum.min_by(&Telegraph.distance(position, &1.position), fn -> nil end)
     end
   end
 

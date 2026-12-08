@@ -47,7 +47,13 @@ defmodule BezgelorWorld.Spell.AimNoteCostTest do
     cs =
       Creatures.update(cs, guid, fn c ->
         c = %{c | entity: %{c.entity | faction: faction}}
-        Map.update(c, :spawn_def, nil, &(&1 && Map.merge(&1, %{faction1: faction, faction2: faction})))
+
+        Map.update(
+          c,
+          :spawn_def,
+          nil,
+          &(&1 && Map.merge(&1, %{faction1: faction, faction2: faction}))
+        )
       end)
 
     {guid, cs}
@@ -77,5 +83,32 @@ defmodule BezgelorWorld.Spell.AimNoteCostTest do
 
     assert log =~ "nearest hostile #{hostile} at 3.0 m, "
     assert built == 1
+  end
+
+  @tag timeout: 300_000
+  test "nearest_where is the nearest of units_near filtered, at spots all over world 51" do
+    {_count, cs} = Creatures.load_spawns(Creatures.new(51))
+    sample = cs.creatures |> Enum.sort() |> Enum.take_every(97) |> Enum.map(&elem(&1, 1))
+
+    world =
+      Instance.spell_world(%{zone_id: 51, zone_creatures: cs, player_info: %{}, entities: %{}})
+
+    answers =
+      for c <- sample, faction <- [166, 167], radius <- [3.0, 12.0] do
+        {x, y, z} = c.entity.position
+        at = {x + 1.0, y, z}
+        accept? = &Caster.damageable?(&1, %{@player | faction: faction, position: at})
+
+        expected =
+          world.units_near.(at, radius)
+          |> Enum.filter(accept?)
+          |> Enum.min_by(&Telegraph.distance(at, &1.position), fn -> nil end)
+
+        assert world.nearest_where.(at, radius, accept?) == expected
+        expected
+      end
+
+    assert Enum.any?(answers, &is_map/1)
+    assert Enum.any?(answers, &is_nil/1)
   end
 end

@@ -6638,6 +6638,26 @@ defmodule BezgelorWorld.Zone.Instance do
 
         creatures ++ Enum.filter(players_near.(position, radius), keep?)
       end,
+      # The nearest of `units_near` that `accept?` takes, or nil: the creatures are tried from the nearest,
+      # so only the units up to the one found are built (the zero-target debug note, Spell.Caster).
+      nearest_where: fn position, radius, accept? ->
+        distance_to = &BezgelorCore.Telegraph.distance(position, &1)
+
+        creature =
+          state.zone_creatures
+          |> Creatures.in_range(position, radius, false, now)
+          |> Enum.sort_by(&distance_to.(&1.entity.position))
+          |> Enum.find_value(fn creature ->
+            unit = Unit.from_creature(creature)
+            if accept?.(unit), do: unit
+          end)
+
+        player = players_near.(position, radius) |> Enum.filter(accept?)
+
+        [creature | player]
+        |> Enum.reject(&is_nil/1)
+        |> Enum.min_by(&distance_to.(&1.position), fn -> nil end)
+      end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
           %{character: _} = info ->
