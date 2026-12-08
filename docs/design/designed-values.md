@@ -6453,6 +6453,18 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   (`@max_cells`, `heights/2`); test `bezgelor_data/test/terrain_cells_test.exs`. Basis: guess (not
   measured against production's fights). Status: guess, to tune.
 
+## Movement: position save
+
+- **A moving character's place is saved every 5 s** (one write by id, queued in write-behind under the
+  `:position` key, so at most one such write waits per character). Not saved while on a platform or
+  lift, riding, on a taxi or carried flight, in a teleport's hold, in an instance, or dead; logout and
+  the teleport write the place as before. Where: `BezgelorProtocol.PositionSave` (`@interval_ms`,
+  `unsafe?/2`), `BezgelorProtocol.Handler.MovementHandler` (`maybe_save_position/3`); switch
+  `config :bezgelor_protocol, :periodic_position_save` (default true). Tests:
+  `bezgelor_protocol/test/bezgelor_protocol/position_save_test.exs`,
+  `bezgelor_world/test/travel/periodic_position_save_test.exs`. Basis: the interval the design has
+  carried since the first save was written (5 s, never run until this change). Status: designed.
+
 ## Persistence: the client first, the database after (bez-7pn)
 
 - **Loot, loot credits, supply-satchel materials, experience (character and

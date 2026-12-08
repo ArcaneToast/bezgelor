@@ -17,14 +17,10 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
   @behaviour BezgelorProtocol.Handler
 
   alias BezgelorProtocol.Packets.World.ClientMovement
-  alias BezgelorProtocol.PacketReader
-  alias BezgelorDb.Characters
+  alias BezgelorProtocol.{PacketReader, PositionSave}
   alias BezgelorCore.Entity
 
   require Logger
-
-  # Minimum time between database position saves (milliseconds)
-  @position_save_interval_ms 5000
 
   @impl true
   def handle(payload, state) do
@@ -57,7 +53,7 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
   Apply a new player position (and optional rotation) to the session.
 
   Updates the in-memory entity (persisted on logout), saves to the database at
-  most every #{@position_save_interval_ms}ms, and works out the zone. Used by
+  most every #{PositionSave.interval_ms()}ms (`BezgelorProtocol.PositionSave`), and works out the zone. Used by
   `EntityCommandHandler`, which decodes the client's real movement packet.
   """
   @spec apply_movement(map(), {float(), float(), float()}, {float(), float(), float()} | nil) ::
@@ -123,49 +119,17 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
     end
   end
 
-  # Throttle database position saves
+  # The periodic save: one queued write by id (BezgelorProtocol.PositionSave), when due and safe.
   defp maybe_save_position(state, character_id, entity) do
     now = System.monotonic_time(:millisecond)
-    last_save = state.session_data[:last_position_save] || 0
 
-    if character_id && now - last_save >= @position_save_interval_ms do
-      save_position(character_id, entity)
+    if is_integer(character_id) and PositionSave.enabled?() and
+         PositionSave.due?(state.session_data, now) and
+         not PositionSave.unsafe?(state.session_data, now) do
+      PositionSave.queue(character_id, entity)
       put_in(state.session_data[:last_position_save], now)
     else
       state
-    end
-  end
-
-  defp save_position(character_id, entity) do
-    case Characters.get_character(character_id) do
-      nil ->
-        Logger.warning("Character #{character_id} not found for position update")
-        :ok
-
-      character ->
-        {x, y, z} = entity.position
-        {rx, ry, rz} = entity.rotation || {0.0, 0.0, 0.0}
-
-        position_attrs = %{
-          location_x: x,
-          location_y: y,
-          location_z: z,
-          rotation_x: rx,
-          rotation_y: ry,
-          rotation_z: rz
-        }
-
-        case Characters.update_position(character, position_attrs) do
-          {:ok, _} ->
-            :ok
-
-          {:error, reason} ->
-            Logger.warning(
-              "Failed to save position for character #{character_id}: #{inspect(reason)}"
-            )
-
-            :ok
-        end
     end
   end
 end

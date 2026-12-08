@@ -31,12 +31,20 @@ defmodule BezgelorWorld.Travel.LogoutPositionTest do
     Application.put_env(:bezgelor_protocol, :trust_checks, movement: [mode: :off])
 
     {:ok, account} =
-      Accounts.create_account("logout#{System.unique_integer([:positive])}@test.com", "password123")
+      Accounts.create_account(
+        "logout#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
         elem(
-          Realms.create_realm(%{name: "LogoutRealm", address: "127.0.0.1", port: 24000, type: :pve}),
+          Realms.create_realm(%{
+            name: "LogoutRealm",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
           1
         )
 
@@ -91,7 +99,11 @@ defmodule BezgelorWorld.Travel.LogoutPositionTest do
 
   defp teleport_east(state) do
     {:ok, _, state} =
-      Teleport.teleport_to(state, %{world_id: @world, zone_id: @east, position: {40.0, 20.0, 30.0}})
+      Teleport.teleport_to(state, %{
+        world_id: @world,
+        zone_id: @east,
+        position: {40.0, 20.0, 30.0}
+      })
 
     {:ok, state} = MovementControlAckHandler.handle(<<1::little-32>>, state)
     state
@@ -126,9 +138,10 @@ defmodule BezgelorWorld.Travel.LogoutPositionTest do
     assert saved.world_zone_id == @west
   end
 
-  test "save_position/2 writes what update_position/2 writes from a fresh row, in one statement", %{
-    id: id
-  } do
+  test "save_position/2 writes what update_position/2 writes from a fresh row, in one statement",
+       %{
+         id: id
+       } do
     attrs = %{
       location_x: 1.5,
       location_y: 2.5,
@@ -166,12 +179,14 @@ defmodule BezgelorWorld.Travel.LogoutPositionTest do
     assert Characters.save_position(-1, attrs) == {:error, :not_found}
   end
 
-  test "movement alone writes nothing: the row holds the login place until logout", %{
+  test "movement writes the first place at once (periodic save), the rest at logout", %{
     state: state,
     id: id
   } do
     state = walk(state, [{12.0, 20.0, 30.0}, {14.0, 20.0, 30.0}])
-    assert %{location_x: 10.0} = Characters.get_character(id)
+    BezgelorDb.WriteBehind.flush(id)
+    # The second move is inside the 5 s interval: not written until logout.
+    assert %{location_x: 12.0} = Characters.get_character(id)
 
     _ = Connection.leave_world(state)
     assert %{location_x: 14.0} = Characters.get_character(id)

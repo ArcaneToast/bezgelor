@@ -29,12 +29,20 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
     Application.put_env(:bezgelor_protocol, :trust_checks, movement: [mode: :off])
 
     {:ok, account} =
-      Accounts.create_account("periodic#{System.unique_integer([:positive])}@test.com", "password123")
+      Accounts.create_account(
+        "periodic#{System.unique_integer([:positive])}@test.com",
+        "password123"
+      )
 
     realm =
       List.first(Realms.list_realms()) ||
         elem(
-          Realms.create_realm(%{name: "PeriodicRealm", address: "127.0.0.1", port: 24000, type: :pve}),
+          Realms.create_realm(%{
+            name: "PeriodicRealm",
+            address: "127.0.0.1",
+            port: 24000,
+            type: :pve
+          }),
           1
         )
 
@@ -89,7 +97,11 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
 
   defp teleport_east(state) do
     {:ok, _, state} =
-      Teleport.teleport_to(state, %{world_id: @world, zone_id: @east, position: {40.0, 20.0, 30.0}})
+      Teleport.teleport_to(state, %{
+        world_id: @world,
+        zone_id: @east,
+        position: {40.0, 20.0, 30.0}
+      })
 
     {:ok, state} = MovementControlAckHandler.handle(<<1::little-32>>, state)
     state
@@ -132,17 +144,21 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
     end
   end
 
-  test "a walk is saved about every 5 s: the first move is written by one write without a read", %{
-    state: state,
-    id: id
-  } do
+  test "a walk is saved about every 5 s: the first move is written by one write without a read",
+       %{
+         state: state,
+         id: id
+       } do
     state = walk(state, [{12.0, 20.0, 30.0}])
     WriteBehind.flush(id)
 
     assert place(id) == {12.0, 20.0, 30.0}
   end
 
-  test "moves inside one interval are coalesced: one write, the last place", %{state: state, id: id} do
+  test "moves inside one interval are coalesced: one write, the last place", %{
+    state: state,
+    id: id
+  } do
     updates =
       count_updates(fn ->
         state = walk(state, [{12.0, 20.0, 30.0}, {14.0, 20.0, 30.0}, {16.0, 20.0, 30.0}])
@@ -161,10 +177,11 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
     refute PositionSave.due?(%{last_position_save: now - 4_999}, now)
   end
 
-  test "a queued periodic write flushed after a teleport does not overwrite the teleport's place", %{
-    state: state,
-    id: id
-  } do
+  test "a queued periodic write flushed after a teleport does not overwrite the teleport's place",
+       %{
+         state: state,
+         id: id
+       } do
     # The periodic write of an older place is still queued when the teleport writes its place.
     PositionSave.queue(id, %{position: {12.0, 20.0, 30.0}, rotation: {0.0, 0.0, 0.0}})
     _state = teleport_east(state)
@@ -173,7 +190,10 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
     assert %{world_zone_id: @east, location_x: 40.0} = Characters.get_character(id)
   end
 
-  test "a place on a platform or a lift is not saved, and nothing is queued", %{state: state, id: id} do
+  test "a place on a platform or a lift is not saved, and nothing is queued", %{
+    state: state,
+    id: id
+  } do
     state = put_in(state.session_data[:platform], {77, :lift})
     _state = walk(state, [{12.0, 20.0, 30.0}])
     WriteBehind.flush(id)
