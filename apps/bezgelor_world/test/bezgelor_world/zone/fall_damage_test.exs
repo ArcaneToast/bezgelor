@@ -27,13 +27,13 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
   end
 
   # A 40 m free fall onto flat ground, a position every 200 ms.
-  defp fall(state, between \\ fn state, _i -> state end) do
+  defp fall(state, between \\ fn state, _i -> state end, t0 \\ 0) do
     [40.0, 39.6, 38.4, 36.4, 33.6, 30.0, 25.6, 20.4, 14.4, 7.6, 0.0]
     |> Enum.with_index()
     |> Enum.reduce(state, fn {y, i}, state ->
       state
       |> between.(i)
-      |> FallDamage.moved(@guid, {0.0, y, 0.0}, i * 200, fn _, _ -> 0.0 end)
+      |> FallDamage.moved(@guid, {0.0, y, 0.0}, t0 + i * 200, fn _, _ -> 0.0 end)
     end)
   end
 
@@ -103,6 +103,27 @@ defmodule BezgelorWorld.Zone.FallDamageTest do
     end
 
     assert health(fall(state(%{auras: %{1 => aura}}), between)) == 1000
+  end
+
+  # The real client's first packet after an in-world teleport carries its whole movement
+  # state, SetPlatform(0) included, though it stood on no platform; then it falls from
+  # where the teleport put it (vm1, case F1: no [Fall] line for drops of 31 to 60 m).
+  test "a platform report of no platform from a player on none does not cover the fall" do
+    between = fn
+      state, 0 -> FallDamage.platform(state, @guid, 0)
+      state, _ -> state
+    end
+
+    assert health(fall(state(), between, System.monotonic_time(:millisecond))) in 1..999
+  end
+
+  test "stepping off a platform still covers the fall that follows" do
+    between = fn
+      state, 0 -> FallDamage.platform(state, @guid, 0)
+      state, _ -> state
+    end
+
+    assert health(fall(state(%{fall_platform: true}), between, System.monotonic_time(:millisecond))) == 1000
   end
 
   test "a cast or a server move in mid-air covers the fall" do

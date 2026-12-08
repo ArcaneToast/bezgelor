@@ -57,13 +57,25 @@ defmodule BezgelorWorld.Zone.FallDamage do
     end
   end
 
-  @doc "The player says it stands on platform `unit_id` (0: on none)."
-  @spec platform(map(), non_neg_integer(), non_neg_integer()) :: map()
-  def platform(state, guid, unit_id) do
+  @doc """
+  The player says it stands on platform `unit_id` (0: on none). Getting on or off one
+  starts the grace; a report that changes nothing does not. The client repeats its
+  whole movement state, SetPlatform(0) included, in its first packet after a teleport:
+  read as a step off a platform, that report covered the drop the teleport began.
+  """
+  @spec platform(map(), non_neg_integer(), non_neg_integer(), integer()) :: map()
+  def platform(state, guid, unit_id, now \\ System.monotonic_time(:millisecond)) do
     case state.player_info do
       %{^guid => info} ->
-        state = put_in(state.player_info[guid], Map.put(info, :fall_platform, unit_id != 0))
-        exempt(state, guid)
+        on? = unit_id != 0
+        state = put_in(state.player_info[guid], Map.put(info, :fall_platform, on?))
+
+        if on? != Map.get(info, :fall_platform, false) do
+          Logger.info("[Fall] player #{guid} world #{state.zone_id} #{if on?, do: "on", else: "off"} platform #{unit_id}: no fall counts for #{@grace_ms} ms")
+          exempt(state, guid, now)
+        else
+          state
+        end
 
       _ ->
         state
