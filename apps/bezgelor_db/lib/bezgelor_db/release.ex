@@ -37,7 +37,13 @@ defmodule BezgelorDb.Release do
   @spec rollback(module(), integer()) :: :ok
   def rollback(repo, version) do
     load_app()
-    {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :down, to: version))
+
+    {:ok, _, _} =
+      Ecto.Migrator.with_repo(repo, fn repo ->
+        BezgelorDb.DisposableGuard.enforce!()
+        Ecto.Migrator.run(repo, :down, to: version)
+      end)
+
     :ok
   end
 
@@ -131,25 +137,40 @@ defmodule BezgelorDb.Release do
   @doc """
   Marks this node's database as a disposable test world's (`BezgelorDb.DatabaseIdentity`), once,
   right after the test world's own database is created, before its first migration (`migrate/0`
-  refuses on a disposable node until it is marked). Refuses unless this
+  refuses on a disposable node until it is marked). Refuses a database that already has tables
+  (migrations or data: it may be live's, through an env file copied from live). Refuses unless this
   node is configured as a disposable instance (`INSTANCE_DISPOSABLE=1`), so live's environment
   cannot mark live's database.
 
       INSTANCE_DISPOSABLE=1 bin/bezgelor eval 'BezgelorDb.Release.mark_disposable()'
   """
-  @spec mark_disposable() :: :ok | {:error, :not_disposable}
+  @spec mark_disposable() :: :ok | {:error, :not_disposable | :not_new}
   def mark_disposable do
     load_app()
     for app <- [:bezgelor_realm, :bezgelor_world], do: Application.load(app)
 
     if BezgelorCore.Realm.disposable?() do
-      {:ok, :ok, _} =
+      {:ok, result, _} =
         Ecto.Migrator.with_repo(BezgelorDb.Repo, fn _repo ->
           BezgelorDb.DatabaseIdentity.mark_disposable()
         end)
 
-      IO.puts("This database is marked disposable (a test world's).")
-      :ok
+      case result do
+        :ok ->
+          IO.puts("This database is marked disposable (a test world's).")
+          :ok
+
+        {:error, :not_new} ->
+          IO.puts(
+            "mark_disposable: refused, this database already has tables (migrations or data), " <>
+              "so it may be live's: check DATABASE_URL. Only a database just created is marked. " <>
+              "For a test world, drop and create its own database and mark it before the first " <>
+              "migration: bezgelor-instance wipe <instance> does that (dropdb, createdb, " <>
+              "mark_disposable, migrate)."
+          )
+
+          {:error, :not_new}
+      end
     else
       IO.puts("mark_disposable: refused, this node is not INSTANCE_DISPOSABLE=1")
       {:error, :not_disposable}

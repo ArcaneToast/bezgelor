@@ -46,8 +46,10 @@ It has not yet been run with the real client.
    (`INSTANCE_NAME=testing` works as before; any other name needs `INSTANCE_DISPOSABLE=1` for the Tester default.)
 5. Mark its database disposable, once, right after it is created and before its first migration (live's database is never
    marked, so a test world pointed at it refuses to start): `bezgelor-release --instance ptr eval
-   'BezgelorDb.Release.mark_disposable()'` (it refuses on a node without `INSTANCE_DISPOSABLE=1`). Repeat after each
-   wipe, which creates the database anew.
+   'BezgelorDb.Release.mark_disposable()'`. It refuses on a node without `INSTANCE_DISPOSABLE=1`, and on any database
+   that already has tables (migrations or data): such a database may be live's, through a settings file copied from
+   live, so marking can never reach it. To start over, drop and create the test world's own database and mark it
+   before migrating (what `bezgelor-instance wipe` does). Repeat after each wipe, which creates the database anew.
 6. Deploy a release to it: `deploy/deploy.sh --host <server> --instance ptr deploy <tag>`.
 7. Add the test world to live's realm list (its public IPv4 address and world port), gated (see "Who may enter"):
 
@@ -244,7 +246,8 @@ A test world is wiped at will and makes every account a Tester, so it must never
   does not carry the disposable marker (a comment on the database, set once by `BezgelorDb.Release.mark_disposable/0`
   right after the database is created; live's database never has it). A node with `HANDOFF_URL` set (a test world)
   refuses without `INSTANCE_DISPOSABLE=1`. The check runs in `BezgelorDb.Release.migrate/0` and `seed/0` (which the
-  release and start scripts run first) and at boot as the first step after the database connection, before the
+  release and start scripts run first), in `rollback/2`, in the Mix tasks `ecto.migrate`, `ecto.rollback` and
+  `ecto.drop` (so `ecto.reset`), and at boot as the first step after the database connection, before the
   permissions and role rules are synced (`BezgelorDb.DisposableGuard`). A node that is neither disposable nor a test
   world (live, any self-hosted server) is never probed.
 * Live's `hello` carries a fingerprint of live's database (its name, port and the database server's start time,

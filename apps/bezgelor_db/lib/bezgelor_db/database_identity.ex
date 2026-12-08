@@ -5,8 +5,10 @@ defmodule BezgelorDb.DatabaseIdentity do
   that is wiped at will; it must never run against live's.
 
     * `marked_disposable?/0`: the database carries the disposable marker, a PostgreSQL comment on
-      the database (`COMMENT ON DATABASE ... IS 'bezgelor:disposable'`), set once after the test
-      world's database is created (`mark_disposable/0`, `BezgelorDb.Release.mark_disposable/0`).
+      the database (`COMMENT ON DATABASE ... IS 'bezgelor:disposable'`), set once right after the
+      test world's database is created (`mark_disposable/0`, `BezgelorDb.Release.mark_disposable/0`).
+      Only a database with no tables yet is marked: a database in use (migrations or data, such
+      as live's when an env file was copied from live) is refused, so marking can never reach it.
       No table or column: live's schema is untouched, and live's database never carries it, so
       a test world whose `DATABASE_URL` names live's database refuses to start
       (`BezgelorWorld.TestWorldGuard`).
@@ -31,11 +33,14 @@ defmodule BezgelorDb.DatabaseIdentity do
     name
   end
 
-  @doc "Whether this node's database carries the disposable marker."
-  @spec marked_disposable?() :: boolean()
-  def marked_disposable? do
+  @doc """
+  Whether this node's database carries the disposable marker. `query` runs one SQL statement
+  (default: through `BezgelorDb.Repo`).
+  """
+  @spec marked_disposable?((String.t() -> map())) :: boolean()
+  def marked_disposable?(query \\ &repo_query/1) do
     %{rows: [[comment]]} =
-      Repo.query!(
+      query.(
         "SELECT shobj_description(d.oid, 'pg_database') FROM pg_database d " <>
           "WHERE d.datname = current_database()"
       )
@@ -44,16 +49,38 @@ defmodule BezgelorDb.DatabaseIdentity do
   end
 
   @doc """
-  Marks this node's database disposable (a comment on the database; its owner may set it). Only
-  for a test world's own database: run it once after creating that database.
+  Marks this node's database disposable (a comment on the database; its owner may set it), only
+  when the database is new: no table in any schema but PostgreSQL's own (so no migrations and no
+  data). Otherwise `{:error, :not_new}` and nothing changes: a test world's database is marked
+  right after `createdb`, before its first migration; a wipe drops and creates it, then marks the
+  new one. `query` runs one SQL statement (default: through `BezgelorDb.Repo`).
   """
-  @spec mark_disposable() :: :ok
-  def mark_disposable do
-    # COMMENT takes no parameters; the database name is quoted as an identifier.
-    quoted = ~s(") <> String.replace(name(), ~s("), ~s("")) <> ~s(")
-    Repo.query!("COMMENT ON DATABASE #{quoted} IS '#{@marker}'")
-    :ok
+  @spec mark_disposable((String.t() -> map())) :: :ok | {:error, :not_new}
+  def mark_disposable(query \\ &repo_query/1) do
+    if tables(query) == 0 do
+      %{rows: [[name]]} = query.("SELECT current_database()")
+      # COMMENT takes no parameters; the database name is quoted as an identifier.
+      quoted = ~s(") <> String.replace(name, ~s("), ~s("")) <> ~s(")
+      query.("COMMENT ON DATABASE #{quoted} IS '#{@marker}'")
+      :ok
+    else
+      {:error, :not_new}
+    end
   end
+
+  # Tables outside PostgreSQL's own schemas (schema_migrations included).
+  defp tables(query) do
+    %{rows: [[n]]} =
+      query.(
+        "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace " <>
+          "WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema') " <>
+          "AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp%'"
+      )
+
+    n
+  end
+
+  defp repo_query(sql), do: Repo.query!(sql)
 
   @doc "A short hash identifying the database this node is connected to (see the moduledoc)."
   @spec fingerprint() :: String.t()
