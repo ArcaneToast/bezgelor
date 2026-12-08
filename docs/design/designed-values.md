@@ -6433,6 +6433,13 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   `bezgelor_world/test/travel/interior_marker_grid_test.exs`. Basis: designed; the square must not be
   smaller than the reach. Status: designed.
 
+- **Speed pads that stand still are kept by 32 m squares**; a movement step looks at the squares within
+  three times the widest pad's radius (the near-miss reach, plus 1 m) of its segment, and at every
+  moving pad. The pads found are those of a search of all of them. Where:
+  `BezgelorWorld.Zone.SpeedPads` (`@square`, `near/3`); test
+  `bezgelor_world/test/bezgelor_world/zone/speed_pads_grid_test.exs`. Basis: designed; any square
+  size gives the same answers. Status: designed.
+
 ## Persistence: the client first, the database after (bez-7pn)
 
 - **Loot, loot credits, supply-satchel materials, experience (character and

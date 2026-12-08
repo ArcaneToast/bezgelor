@@ -1403,6 +1403,7 @@ defmodule BezgelorWorld.Zone.Instance do
       # The zone's hoverboard speed pads and holorings (Zone.SpeedPads), indexed
       # once its spawns are loaded.
       speed_pads: [],
+      speed_pad_grid: nil,
       # The instance portals a player walks into (Zone.PortalPads), indexed likewise.
       portal_pads: [],
       duels: BezgelorWorld.Zone.Duels.new(),
@@ -1436,10 +1437,11 @@ defmodule BezgelorWorld.Zone.Instance do
     # Units only one faction sees: the derived returns of the one-way ships.
     state = Map.put(state, :faction_limited, VisibilityGates.faction_limited(zone_creatures))
 
+    state = SpeedPads.install(state, SpeedPads.index(zone_creatures))
+
     state = %{
       state
-      | speed_pads: SpeedPads.index(zone_creatures),
-        portal_pads: PortalPads.index(zone_creatures),
+      | portal_pads: PortalPads.index(zone_creatures),
         # Staged fights: the creatures placed squaring off spar while idle (Zone.Sparring).
         zone_creatures: BezgelorWorld.Zone.Sparring.mark(state.zone_creatures)
     }
