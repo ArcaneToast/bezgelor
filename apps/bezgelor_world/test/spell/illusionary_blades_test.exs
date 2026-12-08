@@ -74,6 +74,37 @@ defmodule BezgelorWorld.Spell.IllusionaryBladesTest do
     starts(1_500)
   end
 
+  defp stacks(ctx) do
+    auras = zone_state(ctx.zone).player_info[ctx.player] |> Map.get(:auras, %{}) |> Map.values()
+    auras |> Enum.filter(&(&1.spell4_id == @illusion)) |> Enum.map(& &1.stacks) |> Enum.max(fn -> 0 end)
+  end
+
+  defp gain(ctx, n) do
+    press(ctx, @illusionary_blades, n)
+    eventually(fn -> stacks(ctx) == n end, 5_000, "no stack #{n}")
+    System.monotonic_time(:millisecond)
+  end
+
+  defp wait_until_ms(at), do: Process.sleep(max(at - System.monotonic_time(:millisecond), 0))
+
+  # Tooltip text 735664: "If Illusionary Blades is not cast for 8 s, remove 1 Illusion every 1 s."
+  @tag timeout: 60_000
+  test "a new cast starts the 8 s again, then the stacks leave one at a time", ctx do
+    first = gain(ctx, 1)
+    wait_until_ms(first + 5_000)
+    second = gain(ctx, 2)
+
+    # 10 s after the first cast, 5 s after the second: both stacks stand.
+    wait_until_ms(first + 10_000)
+    assert stacks(ctx) == 2
+
+    # 8 s after the last cast one leaves; the other a second later.
+    eventually(fn -> stacks(ctx) < 2 end, 6_000, "no stack left after 8 s without a cast")
+    assert stacks(ctx) == 1
+    assert System.monotonic_time(:millisecond) - second >= 7_500
+    eventually(fn -> stacks(ctx) == 0 end, 4_000, "the last stack stayed")
+  end
+
   test "Psychic Frenzy's hit carries the Illusion's extra damage", ctx do
     with_illusion(ctx)
     press(ctx, @psychic_frenzy, 2)
