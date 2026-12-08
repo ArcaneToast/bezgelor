@@ -99,6 +99,17 @@ defmodule BezgelorWorld.Account.OmniBitsTest do
       assert queries(fn -> OmniBits.earn(account.id, 77, @now) end) == {[], 1}
     end
 
+    test "a Basic account past its 120 costs the week's query and the tier's, nothing more" do
+      {account, _character} = account_with_character()
+      {:ok, _} = BezgelorDb.AccountCurrencies.add(account.id, 6, 120, "experience")
+      backdate(account.id, DateTime.add(@now, -3600))
+
+      {result, n} = queries(fn -> OmniBits.earn(account.id, 77, @now) end)
+      assert result == []
+      {_tier, tier_queries} = queries(fn -> BezgelorWorld.Account.Tier.of(account.id) end)
+      assert n == 1 + tier_queries
+    end
+
     test "costs one query inside the minute after a drop" do
       {account, _character} = account_with_character()
       {:ok, _} = BezgelorDb.AccountCurrencies.add(account.id, 6, 1, "experience")

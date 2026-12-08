@@ -98,9 +98,11 @@ defmodule BezgelorWorld.Account.OmniBits do
 
   defp drop(account_id, player_guid, earned) do
     tier = Tier.of(account_id)
-    {base, bonus} = split(earned, tier, cosmic?(account_id), weekly_limit(tier))
+    limit = weekly_limit(tier)
 
-    with amount when amount > 0 <- base + bonus,
+    with true <- earned < limit,
+         {base, bonus} = split(earned, tier, cosmic?(account_id), limit),
+         amount when amount > 0 <- base + bonus,
          {:ok, _balance, packets} <-
            Currencies.grant(account_id, @omnibits, amount, @reason, signature_bonus: bonus) do
       packets ++ pinata(player_guid, amount) ++ [weekly(tier, earned + amount)]
