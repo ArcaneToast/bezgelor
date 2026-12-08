@@ -20,22 +20,30 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
 
   defp t0, do: System.monotonic_time(:millisecond)
 
-  defp found(cs, position, range, dead?, now) do
-    cs
-    |> Creatures.in_range(position, range, dead?, now)
-    |> Enum.map(&{&1.entity.guid, &1.entity.position})
-    |> Enum.sort()
-  end
+  # The creatures found, as {guid, position}, sorted (the index does not promise an order).
+  defp found(creatures),
+    do: creatures |> Enum.map(&{&1.entity.guid, &1.entity.position}) |> Enum.sort()
 
-  # Every query, from each creature's current position and from `extra_points`, equals the full scan.
+  defp indexed(cs, position, range, dead?, now),
+    do: cs |> Creatures.in_range_index(position, range, dead?, now) |> found()
+
+  defp walked(cs, position, range, dead?, now),
+    do: cs |> Creatures.in_range_walk(position, range, dead?, now) |> found()
+
+  # Every query, from each creature's current position and from `extra_points`, gives the walk's answer,
+  # and the index is exactly what a rebuild from the creature map gives.
   defp assert_index(cs, now, extra_points \\ []) do
-    scan = %{cs | grid: nil}
     own = for c <- Creatures.list(cs), do: CreatureCombat.current_position(c, now)
 
-    for position <- Enum.uniq(own ++ extra_points), range <- [0.5, 6.0, 40.0, 95.0], dead? <- [false, true] do
-      assert found(cs, position, range, dead?, now) == found(scan, position, range, dead?, now),
-             "index and scan differ at #{inspect(position)}, range #{range}, include_dead #{dead?}"
+    for position <- Enum.uniq(own ++ extra_points),
+        range <- [0.5, 6.0, 40.0, 95.0],
+        dead? <- [false, true] do
+      assert indexed(cs, position, range, dead?, now) == walked(cs, position, range, dead?, now),
+             "index and walk differ at #{inspect(position)}, range #{range}, include_dead #{dead?}"
     end
+
+    assert Creatures.index_consistent?(cs),
+           "the index is not what a rebuild from the creature map gives"
   end
 
   # Thirty creatures around (5000, 5000), in a few camps.
@@ -88,7 +96,11 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
 
       cs =
         Creatures.update(cs, guid, fn c ->
-          %{c | ai: AI.start_wander(c.ai, [start, finish], 20_000, now - 5_000), entity: %{c.entity | position: finish}}
+          %{
+            c
+            | ai: AI.start_wander(c.ai, [start, finish], 20_000, now - 5_000),
+              entity: %{c.entity | position: finish}
+          }
         end)
 
       assert_index(cs, now, [start, finish])
@@ -102,7 +114,12 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
 
       cs =
         Creatures.update(cs, guid, fn c ->
-          Map.put(c, :move, %{from: start, to: finish, started_at: now - 200, arrives_at: now + 800})
+          Map.put(c, :move, %{
+            from: start,
+            to: finish,
+            started_at: now - 200,
+            arrives_at: now + 800
+          })
         end)
 
       assert_index(cs, now, [start, finish])
@@ -118,7 +135,9 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
       {cs, [guid | _]} = block()
       destination = {4700.0, 12.0, 5300.0}
 
-      cs = Creatures.update(cs, guid, fn c -> %{c | entity: %{c.entity | position: destination}} end)
+      cs =
+        Creatures.update(cs, guid, fn c -> %{c | entity: %{c.entity | position: destination}} end)
+
       assert_index(cs, now, [destination])
     end
 
@@ -126,7 +145,10 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
       now = t0()
       {cs, [guid | _]} = block()
 
-      nodes = for d <- [0.0, 10.0, 20.0, 30.0], do: %{position: {5000.0 + d, 0.0, 5000.0}, delay: 0.0, frame_time: 0.0}
+      nodes =
+        for d <- [0.0, 10.0, 20.0, 30.0],
+            do: %{position: {5000.0 + d, 0.0, 5000.0}, delay: 0.0, frame_time: 0.0}
+
       {:ok, spline} = Spline.new(1, nodes, 1, 0, 8.0)
       ai = AI.new({5000.0, 0.0, 5000.0}, patrol_spline: spline, patrol_spline_elapsed: 0.0)
 
@@ -147,7 +169,12 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
 
       Enum.reduce(1..40, cs, fn n, cs ->
         at = now + n * 250
-        {cs, _} = Creatures.tick(cs, %{77 => player({5000.0 + 6.0 * n, 0.0, 5000.0 - 4.0 * n})}, at, idle: true)
+
+        {cs, _} =
+          Creatures.tick(cs, %{77 => player({5000.0 + 6.0 * n, 0.0, 5000.0 - 4.0 * n})}, at,
+            idle: true
+          )
+
         assert_index(cs, at)
         cs
       end)
@@ -159,17 +186,32 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
       state = %{
         zone_creatures: Creatures.new(@world),
         creature_casters: %{},
-        entities: %{@owner => %Entity{guid: @owner, type: :player, position: {100.0, 0.0, 100.0}, rotation: {0.0, 0.0, 0.0}, level: 20}},
+        entities: %{
+          @owner => %Entity{
+            guid: @owner,
+            type: :player,
+            position: {100.0, 0.0, 100.0},
+            rotation: {0.0, 0.0, 0.0},
+            level: 20
+          }
+        },
         player_info: %{@owner => %{connection: self(), character: %{faction_id: 166}, pets: %{}}}
       }
 
-      spec = %{effect: %{dataBits00: @artillerybot, durationTime: 0}, spell4_id: @artillerybot_summon}
+      spec = %{
+        effect: %{dataBits00: @artillerybot, durationTime: 0},
+        spell4_id: @artillerybot_summon
+      }
+
       state = Pets.summon(state, @owner, spec)
       assert map_size(state.player_info[@owner].pets) == 1
 
       # The owner walks off; the bot follows beside them.
       state = put_in(state.entities[@owner].position, {160.0, 0.0, 100.0})
-      state = Enum.reduce(0..40, state, fn n, state -> elem(Pets.tick(state, now + n * 250), 0) end)
+
+      state =
+        Enum.reduce(0..40, state, fn n, state -> elem(Pets.tick(state, now + n * 250), 0) end)
+
       at = now + 40 * 250
 
       for {guid, _} <- state.player_info[@owner].pets do
@@ -189,12 +231,13 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
           {cs, [g | acc]}
         end)
 
-      scan = %{cs | grid: nil}
-
-      for k <- -3..3, eps <- [-1.0e-9, 0.0, 1.0e-9], range <- [40.0, 80.0, 120.0], side <- [-1, 1] do
+      for k <- -3..3,
+          eps <- [-1.0e-9, 0.0, 1.0e-9],
+          range <- [40.0, 80.0, 120.0],
+          side <- [-1, 1] do
         probe = {5000.0 + k * 40.0 + eps + side * range, 0.0, 5000.0}
 
-        assert found(cs, probe, range, true, now) == found(scan, probe, range, true, now),
+        assert indexed(cs, probe, range, true, now) == walked(cs, probe, range, true, now),
                "edge #{k} eps #{eps} range #{range} side #{side}"
       end
     end
@@ -215,10 +258,13 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
           |> String.split("\n")
           |> Enum.with_index(1)
           |> Enum.filter(fn {line, _} -> writes_creatures?(line) end)
-          |> Enum.map(fn {line, n} -> "#{Path.relative_to(file, lib)}:#{n}: #{String.trim(line)}" end)
+          |> Enum.map(fn {line, n} ->
+            "#{Path.relative_to(file, lib)}:#{n}: #{String.trim(line)}"
+          end)
         end)
 
-      assert writes == [], "the creature map is written outside Zone.Creatures:\n" <> Enum.join(writes, "\n")
+      assert writes == [],
+             "the creature map is written outside Zone.Creatures:\n" <> Enum.join(writes, "\n")
     end
   end
 
@@ -244,5 +290,13 @@ defmodule BezgelorWorld.Zone.CreaturesIndexTest do
   end
 
   defp player(position),
-    do: %{position: position, hit_radius: 1.0, faction: 166, alive?: true, level: 3, connection: nil, stealthed?: false}
+    do: %{
+      position: position,
+      hit_radius: 1.0,
+      faction: 166,
+      alive?: true,
+      level: 3,
+      connection: nil,
+      stealthed?: false
+    }
 end

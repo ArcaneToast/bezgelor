@@ -74,8 +74,13 @@ defmodule BezgelorWorld.Zone.CreaturesInRangeCostTest do
         {g, c}
       end)
 
-    %{cs | creatures: creatures}
+    # The map is built directly here, so the index is built from it (every other writer keeps it itself).
+    Creatures.reindex(%{cs | creatures: creatures})
   end
+
+  # The index does not promise the walk's order (only the set), so the index's answers are compared sorted.
+  defp keyed(creatures),
+    do: creatures |> Enum.map(&{&1.entity.guid, &1.entity.position}) |> Enum.sort()
 
   test "the same creatures, at the same positions, as every creature looked at in turn" do
     cs = zone(6_000, 1)
@@ -99,8 +104,13 @@ defmodule BezgelorWorld.Zone.CreaturesInRangeCostTest do
         end
 
     for {q, range} <- queries, dead? <- [false, true] do
-      assert Creatures.in_range(cs, q, range, dead?, t) == reference(cs, q, range, dead?, t)
+      expected = reference(cs, q, range, dead?, t)
+      # The walk keeps the old order; the index gives the same creatures (in no particular order).
+      assert Creatures.in_range_walk(cs, q, range, dead?, t) == expected
+      assert keyed(Creatures.in_range_index(cs, q, range, dead?, t)) == keyed(expected)
     end
+
+    assert Creatures.index_consistent?(cs)
   end
 
   test "a zone of 28,000 creatures is looked at for a fraction of the old work" do
@@ -118,9 +128,9 @@ defmodule BezgelorWorld.Zone.CreaturesInRangeCostTest do
     end
 
     {old, expected} = work.(fn -> reference(cs, q, 30.0, false, t) end)
-    {new, got} = work.(fn -> Creatures.in_range(cs, q, 30.0, false, t) end)
+    {new, got} = work.(fn -> Creatures.in_range_index(cs, q, 30.0, false, t) end)
 
-    assert got == expected
+    assert keyed(got) == keyed(expected)
 
     # 1.1.5: about 34 reductions a creature (its current position worked out, then put on it, for every
     # creature); a creature that is not moving now costs about 12. Wall time on world 51: 10 ms to 4 ms a call.

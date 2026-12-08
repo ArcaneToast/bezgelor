@@ -44,8 +44,9 @@ defmodule BezgelorWorld.Zone.CreaturesGridTest do
       range = Enum.at([2.0, 10.0, 35.0, 60.0, 150.0, 400.0, 2500.0], rem(i, 7)) * (0.5 + r)
       dead? = rem(i, 2) == 0
 
-      assert guids(Creatures.in_range(cs, pos, range, dead?, t)) ==
-               guids(Creatures.in_range(scan, pos, range, dead?, t)),
+      # in_range/5 defaults to the walk (the switch is off in the release), so the index is asked directly.
+      assert guids(Creatures.in_range_index(cs, pos, range, dead?, t)) ==
+               guids(Creatures.in_range_walk(scan, pos, range, dead?, t)),
              "query #{i} at #{inspect(pos)} range #{range} include_dead #{dead?}"
 
       rng

@@ -128,6 +128,13 @@ config :bezgelor_world,
   # Chat moderation log (docs/research/2026-10-11-social.md, "Privacy and retention"):
   # lines are kept this many days and then deleted; 0 logs nothing.
   chat_log_retention_days: String.to_integer(System.get_env("CHAT_LOG_RETENTION_DAYS", "7")),
+  # The spatial index behind Zone.Creatures.in_range/5 (BezgelorWorld.Zone.CreatureIndex). Off until it has
+  # soaked on vm1: CREATURE_INDEX=on serves queries from it; CREATURE_INDEX_CHECK_EVERY=n checks one query in n
+  # against the full walk and logs any mismatch (0 is off). Both can also be set at run time: /c creature index.
+  creature_index: [
+    use: System.get_env("CREATURE_INDEX", "off") == "on",
+    check_every: String.to_integer(System.get_env("CREATURE_INDEX_CHECK_EVERY", "0"))
+  ],
   # Channel types that are logged: say 4, yell 5, whisper 6, party 7, zone 9, trade 11,
   # custom 18, nexus 33, account whisper 34. Take 6 and 34 out to keep private messages unlogged.
   chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34],

@@ -21,7 +21,15 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorProtocol.CreatureMovement
   alias BezgelorWorld.{CreatureViewers, WorldManager}
   alias BezgelorWorld.Spell.{AuraPackets, Auras, InterruptArmor}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureActivity, CreatureCombat, Hazards, SpawnOverlap, Sparring}
+  alias BezgelorWorld.Zone.{
+    CorpseFall,
+    CreatureActivity,
+    CreatureCombat,
+    CreatureIndex,
+    Hazards,
+    SpawnOverlap,
+    Sparring
+  }
 
   @type creature_state :: %{
           entity: Entity.t(),
@@ -364,11 +372,11 @@ defmodule BezgelorWorld.Zone.Creatures do
   """
   @spec remove(t(), non_neg_integer()) :: t()
   def remove(%__MODULE__{} = cs, guid) do
-    case Map.pop(cs.creatures, guid) do
-      {nil, _} ->
+    case Map.get(cs.creatures, guid) do
+      nil ->
         cs
 
-      {creature_state, creatures} ->
+      creature_state ->
         if creature_state.respawn_timer, do: Process.cancel_timer(creature_state.respawn_timer)
 
         data = encode_packet(%BezgelorProtocol.Packets.World.ServerEntityDestroy{guid: guid})
@@ -379,10 +387,7 @@ defmodule BezgelorWorld.Zone.Creatures do
           CreatureViewers.remove(guid, pid)
         end
 
-        grid_delete(
-          %{cs | creatures: creatures, aura_holders: MapSet.delete(cs.aura_holders, guid)},
-          guid
-        )
+        drop(cs, guid)
     end
   end
 
@@ -414,11 +419,68 @@ defmodule BezgelorWorld.Zone.Creatures do
   @spec in_range(t(), {float(), float(), float()}, float(), boolean(), integer()) ::
           [creature_state()]
   def in_range(%__MODULE__{} = cs, position, range, include_dead, now) do
+    %{use: use?, check_every: every} = CreatureIndex.settings()
+
+    cond do
+      every > 0 and CreatureIndex.sample?(every) ->
+        # The check: both ways, the full walk's answer is given (see Zone.CreatureIndex).
+        walked = in_range_walk(cs, position, range, include_dead, now)
+        indexed = in_range_index(cs, position, range, include_dead, now)
+        CreatureIndex.check(cs.world_id, walked, indexed)
+        walked
+
+      use? ->
+        in_range_index(cs, position, range, include_dead, now)
+
+      true ->
+        in_range_walk(cs, position, range, include_dead, now)
+    end
+  end
+
+  @doc """
+  `in_range/5` as a full walk of every creature (the answer before the index). The creatures come in map
+  order. Exposed for the equality tests and the check; `in_range/5` chooses between the two.
+  """
+  @spec in_range_walk(t(), {float(), float(), float()}, float(), boolean(), integer()) :: [
+          creature_state()
+        ]
+  def in_range_walk(%__MODULE__{} = cs, {qx, qy, qz} = position, range, include_dead, now) do
+    # Every spell cast asks this over the whole zone (28,000 creatures on world 51), so the work per
+    # creature is kept small: a creature that is not moving is where it is stored (no current position
+    # to work out), and one clearly out of range on an axis is passed over before the distance. The
+    # answer is the same as working out every creature's current position and distance: the axis test
+    # only passes over creatures whose distance is certainly over the range (the margin covers rounding),
+    # and the rest go through `AI.distance/2` as before.
+    reach = range * (1 + 1.0e-9) + 1.0e-9
+
+    # (`:maps.fold/3` walks the map in the same order as a comprehension over it.)
+    near =
+      fn _guid, creature_state, acc ->
+        {x, y, z} = current = position_now(creature_state, now)
+
+        if abs(qx - x) <= reach and abs(qz - z) <= reach and abs(qy - y) <= reach and
+             (include_dead or not AI.dead?(creature_state.ai)) and
+             not Map.get(creature_state, :despawned, false) and
+             AI.distance(current, position) <= range,
+           do: [put_in(creature_state.entity.position, current) | acc],
+           else: acc
+      end
+
+    near |> :maps.fold([], cs.creatures) |> :lists.reverse()
+  end
+
+  @doc """
+  `in_range/5` from the spatial index: only the creatures filed in the cells the range touches are tested,
+  with the same test as the walk. The creatures come in no particular order. A range so wide that the walk
+  is cheaper, or a struct without an index, walks.
+  """
+  @spec in_range_index(t(), {float(), float(), float()}, float(), boolean(), integer()) :: [
+          creature_state()
+        ]
+  def in_range_index(%__MODULE__{} = cs, position, range, include_dead, now) do
     case grid_candidates(cs, position, range) do
       :all ->
-        for {_guid, creature_state} <- cs.creatures,
-            creature_state = in_range_check(creature_state, position, range, include_dead, now),
-            do: creature_state
+        in_range_walk(cs, position, range, include_dead, now)
 
       guids ->
         for guid <- guids,
@@ -434,8 +496,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp in_range_check(creature_state, position, range, include_dead, now) do
     if (include_dead or not AI.dead?(creature_state.ai)) and
          not Map.get(creature_state, :despawned, false) do
-      creature_state = at_current_position(creature_state, now)
-      if AI.distance(creature_state.entity.position, position) <= range, do: creature_state
+      current = position_now(creature_state, now)
+
+      if AI.distance(current, position) <= range,
+        do: put_in(creature_state.entity.position, current)
     end
   end
 
@@ -1266,15 +1330,7 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         # A script's spawn (no respawn) is gone for good once its corpse is.
         if get_in(creature_state, [:spawn_def, :respawn_time_ms]) == 0,
-          do:
-            grid_delete(
-              %{
-                cs
-                | creatures: Map.delete(cs.creatures, guid),
-                  aura_holders: MapSet.delete(cs.aura_holders, guid)
-              },
-              guid
-            ),
+          do: drop(cs, guid),
           else: put(cs, Map.put(creature_state, :despawned, true))
 
       _ ->
@@ -2178,10 +2234,55 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # -- helpers ----------------------------------------------------------------------
 
+  # The two writers of the creature map: put/2 stores a creature, drop/2 removes one, and both keep the
+  # spatial index in step. Nothing else writes `creatures` (test/creatures_index_test.exs checks it);
+  # a bulk change made outside them is followed by reindex/1.
   defp put(cs, creature_state) do
     guid = creature_state.entity.guid
     old = Map.get(cs.creatures, guid)
-    grid_index(%{cs | creatures: Map.put(cs.creatures, guid, creature_state)}, old, creature_state)
+
+    grid_index(
+      %{cs | creatures: Map.put(cs.creatures, guid, creature_state)},
+      old,
+      creature_state
+    )
+  end
+
+  defp drop(cs, guid) do
+    grid_delete(
+      %{
+        cs
+        | creatures: Map.delete(cs.creatures, guid),
+          aura_holders: MapSet.delete(cs.aura_holders, guid)
+      },
+      guid
+    )
+  end
+
+  @doc """
+  Rebuild the spatial index from the creature map: after a change made outside `put/2`, or for a fixture
+  that builds the map directly. A struct without an index (`grid: nil`) is returned as it is.
+  """
+  @spec reindex(t()) :: t()
+  def reindex(%__MODULE__{grid: nil} = cs), do: cs
+
+  def reindex(%__MODULE__{} = cs) do
+    base = %{cs | grid: %{}, grid_cells: %{}, grid_mobile: %{}}
+
+    Enum.reduce(cs.creatures, base, fn {_guid, creature_state}, acc ->
+      grid_index(acc, nil, creature_state)
+    end)
+  end
+
+  @doc "Whether the index is exactly what `reindex/1` would build from the creature map (for tests)."
+  @spec index_consistent?(t()) :: boolean()
+  def index_consistent?(%__MODULE__{grid: nil}), do: true
+
+  def index_consistent?(%__MODULE__{} = cs) do
+    rebuilt = reindex(cs)
+
+    rebuilt.grid == cs.grid and rebuilt.grid_cells == cs.grid_cells and
+      rebuilt.grid_mobile == cs.grid_mobile
   end
 
   # -- spatial index (in_range/5) ---------------------------------------------------
