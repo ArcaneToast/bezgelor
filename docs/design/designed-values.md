@@ -12139,3 +12139,29 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     2.5 % a metre are guesses. GameFormula may hold retail's constants, but its rows are unlabelled.
   - No deviation left from what is known: falls kill (since 2026-12-07) and Safe Fall reduces, as retail's did. The
     earlier ones (never the last point; any aura on FallingDamageMultiplier exempting fully) are gone.
+
+## OmniBits from creature kills (PR 887, 1.1.6)
+
+Retail evidence, not designed (listed so the designed choices below read against it): 1 OmniBit per drop and
+120 a week, Signature 3 per drop and 360 a week (the client's Signature comparison text); the Cosmic Reward
+"OmniBit Drop Rate" adds 1 per drop (client text; entitlement 35, claimed from Cosmic tier 5); the weekly
+tooltip's maximum is GameFormula 1251 x reward property 33 (client binary). Where: `BezgelorWorld.Account.OmniBits`
+(`retail/0`).
+
+- **At most one drop a minute.** Basis: retail's one per 7 minutes comes from the wiki, not the client; a minute
+  suits a small server (contributor's choice, accepted by the owner for 1.1.6). Where:
+  `BezgelorWorld.Account.OmniBits:@cooldown_s`. Status: designed.
+- **Every creature kill that gives experience drops, inside the minute and the week's limit.** Basis: retail rolled
+  a chance (reward property 8 OmnibitDropChance, no value in the client tables); no source for the rate. Kills that
+  give no experience drop nothing: grey creatures, and every kill at level 50, where the server grants no
+  experience (no Elder Points). Where: `BezgelorWorld.Zone.PlayerQuests.grant_xp/3`. Status: designed (level 50: an
+  open question for the owner).
+- **The week is the server's weekly reset** (Wednesday 10:00 UTC, `config :bezgelor_world, :instance_reset`).
+  Basis: no source for OmniBits' own reset. Where: `BezgelorWorld.Account.OmniBits.week_start/1`. Status: designed.
+- **Signature with the Cosmic drop rate drops 2 + 2 = 4.** Basis: retail's combination is not on record (the client
+  has Signature as +200 % on reward property 5, which applied to 2 would give 6). Where:
+  `BezgelorWorld.Account.OmniBits.split/4`. Status: designed.
+- **The weekly packet carries the client's maximum minus what is left, not what was earned.** Basis: the client's
+  maximum (100,000, Signature 200,000) is not the 120 / 360 limit; the tooltip shows maximum minus the packet's
+  value, so this makes it show what is really left. Where: `BezgelorWorld.Account.OmniBits` (`weekly/2`). Status:
+  designed.

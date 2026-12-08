@@ -16,8 +16,16 @@ defmodule BezgelorWorld.Account.OmniBits do
     * **What the player sees**: the OmniBits burst out of the player as loot bits (ServerLootNotify, one
       AccountCurrency bit per OmniBit, exploding at once), between the credit and the week's total.
 
-  The amounts, the limits and the minute are designed values (retail's 1 / 3 per drop, 120 / 360 a week, the
-  Cosmic +1, and the 7 minutes cut to one). Only experience for a creature kill drops OmniBits.
+  Evidence (`retail/0`, `designed/0`, docs/design/designed-values.md "OmniBits from creature kills"):
+
+    * **retail, client text**: 1 per drop and 120 a week, Signature 3 per drop and 360 a week (the Signature
+      comparison lines of the client's text table); the Cosmic Reward "Increases the amount of OmniBits awarded
+      on drop by 1". Reward properties agree: Signature tier has OmniBits (5) and OmnibitCap (33) at +2.0.
+    * **retail, client binary**: the tooltip's maximum is trunc(GameFormula 1251 dataint0 x reward property 33,
+      default 1.0) (WildStar64.exe 0x140006ac0, called by `GameLib.GetOmnibitsBonusInfo` at 0x1407087c0).
+    * **designed**: a drop on every creature kill that gives experience, at most one a minute (retail: a chance,
+      `OmnibitDropChance`, and one per 7 minutes by the wiki, not the client); the week is the server's weekly
+      reset; with both Signature and the Cosmic drop rate a drop is 2 + 2 (how retail combined them is unknown).
   """
 
   alias BezgelorData.Store
@@ -42,9 +50,11 @@ defmodule BezgelorWorld.Account.OmniBits do
   @client_weekly_property 33
   @no_entitlements %{account: %{}, character: %{}}
 
-  @doc "Designed values: `%{per_drop, signature_bonus, weekly, cooldown_s}`."
-  def designed,
-    do: %{per_drop: @per_drop, signature_bonus: @signature_bonus, weekly: @weekly, cooldown_s: @cooldown_s}
+  @doc "Values with retail evidence in the client (its text and tables): `%{per_drop, signature_bonus, weekly}`."
+  def retail, do: %{per_drop: @per_drop, signature_bonus: @signature_bonus, weekly: @weekly}
+
+  @doc "Values chosen by us, no retail source: `%{cooldown_s}` (retail: 7 minutes by the wiki)."
+  def designed, do: %{cooldown_s: @cooldown_s}
 
   @doc """
   One drop as `{base, signature_bonus}`, with `earned` already this week out of `limit`: the base first (1, 2

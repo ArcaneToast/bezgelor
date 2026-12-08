@@ -83,6 +83,7 @@ defmodule BezgelorWorld.Account.OmniBitsTest do
       assert %ServerAccountCurrencyGrant{type: 6, new_amount: 1, signature_bonus: 0} = grant
       # The client shows GameFormula 1251 (100 000) x reward property 33 (1.0 for Basic) minus this.
       assert OmniBits.client_weekly_max(0) == 100_000
+      assert OmniBits.client_weekly_max(1) == 200_000
       assert earned == 100_000 - 119
 
       backdate(account.id, @now)
