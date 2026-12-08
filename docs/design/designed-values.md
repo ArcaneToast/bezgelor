@@ -7583,6 +7583,12 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   ours (bags first keeps the turn-in's free-slot check right). Where:
   `Zone.PlayerQuests` (`collected_changed`), `Quest.ItemRewards`. Status:
   designed.
+- **A commodity sell order takes the material from the bags first, then the supply satchel**
+  (report 1871). Basis: the client's Commodities Exchange lists commodity items from the inventory
+  and the supply satchel on its Sell tabs (MarketplaceCommodity.lua, `Unit:GetSupplySatchelItems`),
+  so it offers orders for satchel stock; the order is ours, as for the CollectItem turn-in (an order
+  the bags fill alone is unchanged). Switch: `config :bezgelor_world, commodity_sell_from_satchel:
+  false`. Where: `Marketplace.escrow_items/4`. Status: designed (the order).
 - **A grid additive lands at a uniformly random point of its radius around
   the estimate.** The client draws the circle; the server owns the cursor.
   Where: `Crafting.Grid.apply_additive/3`. Status: designed; client check.
