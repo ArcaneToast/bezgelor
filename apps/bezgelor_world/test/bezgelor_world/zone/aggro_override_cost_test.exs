@@ -8,8 +8,9 @@ defmodule BezgelorWorld.Zone.AggroOverrideCostTest do
   use ExUnit.Case, async: false
 
   alias BezgelorCore.{AI, Entity}
+  alias BezgelorWorld.Faction
   alias BezgelorWorld.Spell.Unit
-  alias BezgelorWorld.Zone.CreatureCombat
+  alias BezgelorWorld.Zone.{CreatureCombat, Creatures}
 
   import BezgelorWorld.Test.CallCount
 
@@ -47,7 +48,10 @@ defmodule BezgelorWorld.Zone.AggroOverrideCostTest do
     c = creature({0.0, 0.0, 0.0})
     players = %{10 => player({200.0, 0.0, 0.0})}
 
-    {answer, built} = calls({Unit, :from_creature, 1}, fn -> CreatureCombat.aggro_target(c, players, c.entity.position) end)
+    {answer, built} =
+      calls({Unit, :from_creature, 1}, fn ->
+        CreatureCombat.aggro_target(c, players, c.entity.position)
+      end)
 
     assert answer == nil
     assert built == 0
@@ -57,8 +61,61 @@ defmodule BezgelorWorld.Zone.AggroOverrideCostTest do
     c = creature({0.0, 0.0, 0.0})
     players = %{10 => player({3.0, 0.0, 0.0})}
 
-    {_answer, built} = calls({Unit, :from_creature, 1}, fn -> CreatureCombat.aggro_target(c, players, c.entity.position) end)
+    {_answer, built} =
+      calls({Unit, :from_creature, 1}, fn ->
+        CreatureCombat.aggro_target(c, players, c.entity.position)
+      end)
 
     assert built == 0
+  end
+
+  # The rule as it read the whole unit's faction before.
+  defp at_peace_by_unit?(c, player) do
+    faction = Unit.from_creature(c).faction
+    overrides = player.reputation_overrides
+
+    Faction.client_level(player.faction, faction, overrides) !=
+      Faction.client_level(player.faction, faction, %{}) and
+      Faction.client_disposition(player.faction, faction, overrides) != :hostile
+  end
+
+  @tag timeout: 300_000
+  test "the same decisions as by the whole unit's faction, over world 51's creatures" do
+    {_count, cs} = Creatures.load_spawns(Creatures.new(51))
+    sample = cs.creatures |> Enum.sort() |> Enum.take_every(7) |> Enum.map(&elem(&1, 1))
+
+    results =
+      for c <- sample,
+          {x, y, z} = at = c.entity.position,
+          faction = Unit.from_creature(c).faction,
+          amount <- [32_000, -32_000],
+          player_faction <- [166, 167],
+          dx <- [3.0, 40.0] do
+        player = %{
+          player({x + dx, y, z})
+          | faction: player_faction,
+            reputation_overrides: %{faction => amount}
+        }
+
+        peaceful? = at_peace_by_unit?(c, player)
+
+        expected =
+          if peaceful?,
+            do: nil,
+            else:
+              CreatureCombat.aggro_target(
+                c,
+                %{10 => Map.delete(player, :reputation_overrides)},
+                at
+              )
+
+        assert CreatureCombat.aggro_target(c, %{10 => player}, at) == expected
+        {peaceful?, expected}
+      end
+
+    # Both answers of both questions were met.
+    assert Enum.any?(results, &match?({true, _}, &1))
+    assert Enum.any?(results, &match?({false, 10}, &1))
+    assert Enum.any?(results, &match?({false, nil}, &1))
   end
 end
