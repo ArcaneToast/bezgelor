@@ -852,6 +852,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         # (its reach is that of the attacks it swings with now: `attack_range/2`)
         profile = profile(c)
         profile = if chase_reach?(), do: %{profile | range: attack_range(c, profile)}, else: profile
+        # A script's `attack_range` caps the swings' reach whatever the switch says (Gromka, PR 891).
+        profile = %{profile | range: capped_range(c, profile)}
         reach = profile.range + bodies(profile, target)
 
         cc = cc_states(c, now)
@@ -1521,11 +1523,21 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  # The range (m) of the attacks a creature swings with now, capped by its script's `attack_range` flag: a boss
+  # whose swing's Spell4 reaches 200 m, a nominal range, swung across her room at players she does not chase
+  # (Gromka, a tester on the client, 2026-12-07).
+  defp capped_range(c, profile) do
+    case get_in(c, [Access.key(:script_flags, %{}), :attack_range]) do
+      cap when is_number(cap) -> min(profile.range, cap / 1)
+      _ -> profile.range
+    end
+  end
+
   # The range (m) of the attacks a creature swings with now: a GM's override or a script's own
   # attacks (the least of their Spell4 ranges, so that each one reaches) in place of its model's.
   # Without this a boss given a ranged attack by its script was run into its model's melee reach
   # before it attacked: Iruki Boldbeard (auto-attack 76263, 200 m) ran at the player he was meant
-  # to shoot from where he stood, and Gromka, who never moves, attacked no one beyond 5 m.
+  # to shoot from where he stood. (Gromka's swings stop at 5 m by her own script's choice: `capped_range/2`.)
   # A creature whose script turned its swings off fights with the abilities it casts at its
   # target, and comes as close as the shortest of them needs (the script's `engage_range` flag,
   # `Script.EncounterSpec.engage_range/1`): the Melee Mech, Botherbot and Flameling stood at their
