@@ -917,6 +917,62 @@ defmodule BezgelorWorld.Zone.ScriptHooks do
           _ -> {{:error, :no_target}, state}
         end
 
+      # `/c place near`: the zone's creatures within `radius` of the GM, nearest first (a unit the client cannot
+      # select, a ring or an invisible unit, is picked from this list).
+      {:place_near, guid, radius} ->
+        case state.entities[guid] do
+          %{position: {gx, gy, gz}} ->
+            near =
+              for {id, %{entity: %{position: {x, y, z}} = entity}} <- state.zone_creatures.creatures,
+                  d = :math.sqrt(:math.pow(x - gx, 2) + :math.pow(y - gy, 2) + :math.pow(z - gz, 2)),
+                  d <= radius,
+                  do: %{guid: id, creature_id: entity.creature_id, position: {x, y, z}, distance: d}
+
+            {{:ok, near |> Enum.sort_by(& &1.distance) |> Enum.take(40)}, state}
+
+          _ ->
+            {{:error, :no_player}, state}
+        end
+
+      # `/c place`: the GM's target, or the unit they picked (`pick`), is put somewhere (`:show`, `{:to, position, yaw}`,
+      # `{:nudge, axis, by}`).
+      {:place_target, guid, op} ->
+        call(state, {:place_target, guid, op, nil}, effect)
+
+      {:place_target, guid, op, pick} ->
+        with target when is_integer(target) <- pick || get_in(state.player_info, [guid, :target]),
+             %{entity: %{position: {x, y, z}} = entity} <- creature(state, target) do
+          yaw = elem(entity.rotation || {0.0, 0.0, 0.0}, 0)
+
+          {position, yaw} =
+            case op do
+              {:to, position, to_yaw} -> {position, to_yaw || yaw}
+              {:nudge, :x, by} -> {{x + by, y, z}, yaw}
+              {:nudge, :y, by} -> {{x, y + by, z}, yaw}
+              {:nudge, :z, by} -> {{x, y, z + by}, yaw}
+              {:nudge, :yaw, by} -> {{x, y, z}, yaw + by}
+              _ -> {{x, y, z}, yaw}
+            end
+
+          {px, py, pz} = position
+          look = {px - :math.sin(yaw), py, pz - :math.cos(yaw)}
+
+          state =
+            if op == :show,
+              do: state,
+              else:
+                update_creatures(
+                  state,
+                  [target],
+                  &CreatureCombat.script_pose(&1, [{0, position, look}], now())
+                )
+
+          {{:ok, %{guid: target, creature_id: entity.creature_id, position: position, yaw: yaw}},
+           state}
+        else
+          _ -> {{:error, :no_target}, state}
+        end
+
       _ ->
         {{:error, :bad_request}, state}
     end
