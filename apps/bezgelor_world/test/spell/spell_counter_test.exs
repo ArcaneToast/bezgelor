@@ -60,10 +60,16 @@ defmodule BezgelorWorld.Spell.SpellCounterTest do
     refute Enum.any?(run(unit(2, :creature)), &match?({:interrupt_cast, _}, &1))
   end
 
-  # Dash Forward (25295) carries a SpellCounter aimed at the dasher (targetFlags 1), as Sprint (1316)
-  # and the other dashes do: a dash does not stop the player's own casts.
-  test "a dash does not stop the dasher's own cast" do
+  # Dash Forward (25295) carries a SpellCounter aimed at the dasher (targetFlags 1), its only effect,
+  # as Sprint (1316), the other dashes and 75132 "Cancel Cast" do: a dash stops the dasher's own cast
+  # (owner's retest of 2026-12-08, case I6: a cast went on through a dash, which retail did not allow).
+  test "a dash stops the dasher's own cast" do
     player = unit(2, :player)
+    assert {:interrupt_cast, 2} in run(player, 25_295, player)
+  end
+
+  test "a dead dasher's cast is not countered" do
+    player = unit(2, :player, alive?: false)
     refute Enum.any?(run(player, 25_295, player), &match?({:interrupt_cast, _}, &1))
   end
 end
