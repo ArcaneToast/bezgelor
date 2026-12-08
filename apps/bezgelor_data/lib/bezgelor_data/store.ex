@@ -420,6 +420,9 @@ defmodule BezgelorData.Store do
     # Faction2 children by parent, Faction2Relationship rows by factionId0
     :factions_by_parent,
     :faction_relationships_by_faction,
+    # WorldZone ids by their parent zone, Datacube ids by their zone
+    :zones_by_parent,
+    :datacubes_by_zone,
     # Spell4Thresholds rows by spell4IdParent
     :spell4_thresholds_by_parent,
     # SpellPhase rows by spell4IdOwner
@@ -2287,6 +2290,15 @@ defmodule BezgelorData.Store do
     |> then(&fetch_by_ids(:spell_phases, &1))
     |> Enum.sort_by(&Map.get(&1, :orderIndex, 0))
   end
+
+  @doc "The ids of the WorldZones whose parent is `zone_id`."
+  @spec get_subzone_ids(non_neg_integer()) :: [non_neg_integer()]
+  def get_subzone_ids(zone_id), do: lookup_index(:zones_by_parent, zone_id)
+
+  @doc "The Datacube rows of a WorldZone."
+  @spec get_zone_datacubes(non_neg_integer()) :: [map()]
+  def get_zone_datacubes(zone_id),
+    do: fetch_by_ids(:datacubes, lookup_index(:datacubes_by_zone, zone_id))
 
   @doc "Faction2 entry by id."
   @spec get_faction2(non_neg_integer()) :: {:ok, map()} | :error
@@ -4860,6 +4872,8 @@ defmodule BezgelorData.Store do
       fn -> build_index(:spell4_effects, :effects_by_spell, :spellId) end,
       fn -> build_index(:spell4_telegraphs, :telegraphs_by_spell, :spell4Id) end,
       fn -> build_index(:factions2, :factions_by_parent, :faction2IdParent) end,
+      fn -> build_index(:zones, :zones_by_parent, :parent_zone_id) end,
+      fn -> build_index(:datacubes, :datacubes_by_zone, :worldZoneId) end,
       fn ->
         build_index(:faction_relationships, :faction_relationships_by_faction, :factionId0)
       end,
