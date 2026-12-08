@@ -25,6 +25,19 @@ defmodule BezgelorWorld.Account.OmniBitsTest do
     assert OmniBits.pinata(nil, 3) == []
   end
 
+  describe "the Cosmic Reward \"OmniBit Drop Rate\"" do
+    # Entitlement 35 (CosmicRewardsOmnibitDropRate): the reward of Cosmic track 13 (AccountItem 174),
+    # claimed by the player; Cosmic Reward Points alone don't give it.
+    test "is the entitlement, not a Cosmic Reward Points balance" do
+      {account, _character} = account_with_character()
+      {:ok, _} = BezgelorDb.AccountCurrencies.add(account.id, 8, 56_000, "test")
+      refute OmniBits.cosmic?(account.id)
+
+      :ok = BezgelorDb.Entitlements.set_account(account.id, 35, 1)
+      assert OmniBits.cosmic?(account.id)
+    end
+  end
+
   describe "never in the way of world entry or a kill" do
     test "world entry without an account sends no weekly packet and does not raise" do
       assert OmniBits.weekly_packets(nil) == []

@@ -5,7 +5,7 @@ defmodule BezgelorWorld.Account.OmniBits do
 
     * **Per drop**: 1 OmniBit; a Signature account gets 2 more as its bonus (3 in all), sent apart on
       ServerAccountCurrencyGrant (`signature_bonus`) so the client's notice shows it. The Cosmic Reward "OmniBit
-      Drop Rate" (Cosmic tier 5, unlocked at 56 000 Cosmic Reward Points) adds one more (2 / 4).
+      Drop Rate" (entitlement 35, claimed from Cosmic tier 5; `cosmic?/1`) adds one more (2 / 4).
     * **One drop per minute** at most. Retail allowed one every 7 minutes; a minute suits a small server.
     * **Weekly limit**: 120 OmniBits, 360 for a Signature account. Nothing past it.
     * **The week** starts at the weekly reset (`BezgelorWorld.Instances.Rules.reset_at/2`). What was earned is
@@ -29,20 +29,20 @@ defmodule BezgelorWorld.Account.OmniBits do
   require Logger
 
   @omnibits 6
-  @loyalty 8
   @reason "experience"
   @per_drop 1
   @signature_bonus 2
-  @cosmic_points 56_000
+  # EntitlementType.CosmicRewardsOmnibitDropRate
+  @cosmic_entitlement 35
   @weekly %{0 => 120, 1 => 360}
   @cooldown_s 60
   @client_weekly_formula 1251
   @client_weekly_property 33
   @no_entitlements %{account: %{}, character: %{}}
 
-  @doc "Designed values: `%{per_drop, signature_bonus, cosmic_points, weekly, cooldown_s}`."
+  @doc "Designed values: `%{per_drop, signature_bonus, weekly, cooldown_s}`."
   def designed,
-    do: %{per_drop: @per_drop, signature_bonus: @signature_bonus, cosmic_points: @cosmic_points, weekly: @weekly, cooldown_s: @cooldown_s}
+    do: %{per_drop: @per_drop, signature_bonus: @signature_bonus, weekly: @weekly, cooldown_s: @cooldown_s}
 
   @doc """
   One drop as `{base, signature_bonus}`, with `earned` already this week out of `limit`: the base first (1, 2
@@ -149,7 +149,11 @@ defmodule BezgelorWorld.Account.OmniBits do
     trunc(base * Rewards.value(tier, @no_entitlements, @client_weekly_property, 1))
   end
 
-  @doc "Whether the account has the Cosmic Reward \"OmniBit Drop Rate\" (56 000 Cosmic Reward Points)."
+  @doc """
+  Whether the account has the Cosmic Reward "OmniBit Drop Rate": entitlement 35
+  (CosmicRewardsOmnibitDropRate), which the Cosmic track 13 reward (AccountItem 174, 56 000 points into that
+  tier, 136 000 Cosmic Reward Points in all) gives when the player claims it.
+  """
   @spec cosmic?(integer()) :: boolean()
-  def cosmic?(account_id), do: Map.get(Db.balances(account_id), @loyalty, 0) >= @cosmic_points
+  def cosmic?(account_id), do: Map.get(BezgelorDb.Entitlements.list_account(account_id), @cosmic_entitlement, 0) > 0
 end
