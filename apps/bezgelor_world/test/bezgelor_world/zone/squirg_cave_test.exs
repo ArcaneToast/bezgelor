@@ -1,0 +1,94 @@
+defmodule BezgelorWorld.Zone.SquirgCaveTest do
+  @moduledoc """
+  The Squirg Cave (WorldZone 1283, Whitevale): reports 476, 663, 1850 ("If You Can't Beat Them, Blow Them Up" 5719: "I
+  jumped down the hole", "the zone is a teleport and it's not hooked up", "you are supposed to jump into the pit and it is an
+  instanced cave") and 1853 ("Walking on Eggshells" 5723: "There is an instance at this location that you can't enter to
+  squash the eggs"). Production (read only, 2026-12-08): 5719 5 holders, 5532 (its Exile twin) 2, 5723 12, no completion
+  of any.
+
+  The client data: 8529 / 8273 "Find the entrance to the Squirg Cave" is an EnterArea of WorldLocation2 17770 (3798.0,
+  -1004.7, -33.5), radius 31.5: the pit in Outbreak Fen, its centre 31 m below the ground round it. 8530 / 8417 "Find the
+  source of the squirg eggs in the Squirg Cave", 8531 / 8274 and the egg steps 8538 / 8282 have WorldLocation2 17938 in
+  WorldZone 1283, a pocket of world 51 600 m away (QuestDirection 60: [zone 1283: 17938], [any: 17770]). WorldZone 1283's
+  exit marker, WorldLocation2 20738, is the landing inside (as the teleporter generator reads zone exits). The capture has a
+  Water Geyser "Squirg Cave Exit" (Creature2 35163) at the cave's floor under 20738 and another at the pit's bottom. Nothing
+  moved a player who jumped in.
+
+  Designed (switch `config :bezgelor_world, :teleporters_off, ["squirg-cave:in", "squirg-cave:out"]`): falling into the
+  pit (17770's own sphere) carries the player to 20738; the geyser inside carries the player out to the pit's rim, where the
+  reporters stood (the pit's bottom would leave the player in the pit).
+  """
+  use BezgelorWorld.ScriptCase, async: false
+
+  alias BezgelorProtocol.Teleport
+  alias BezgelorWorld.Teleporters
+  alias BezgelorWorld.Quest.MemoryStore
+  alias BezgelorWorld.Zone.Instance
+
+  @whitevale 51
+  # On the ground at the pit's rim, where the player of report 476 stood, and 6 m down into the pit.
+  @rim {3784.8, -974.1, -35.3}
+  @in_the_pit {3790.0, -982.0, -34.0}
+  # The captured Water Geyser "Squirg Cave Exit" on the cave's floor.
+  @cave_geyser {3791.3, -1081.8, 574.5}
+
+  setup do
+    id = 71_000 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+    MemoryStore.save_quest(id, %{id: 5723, state: 1, flags: 2, objectives: [0], reset: nil})
+    {:ok, id: id}
+  end
+
+  defp close?({x, y, z}, {a, b, c}, tol), do: abs(x - a) < tol and abs(y - b) < tol and abs(z - c) < tol
+
+  describe "reports 476, 663, 1850, 1853: the way into the Squirg Cave" do
+    test "falling into the pit carries the player into the cave, onto WorldZone 1283's exit marker", %{id: id} do
+      zone = start_zone(world_id: @whitevale, instance_id: 850_000 + System.unique_integer([:positive]))
+      guid = enter(zone, connection(), id: id, position: @rim, character: [level: 25], health: 10_000)
+      collect_packets(200)
+
+      # Walking round the rim does nothing.
+      Instance.player_moved(zone, guid, {3786.0, -974.0, -30.0}, nil)
+      _ = Instance.info(zone)
+      refute_received {:teleport_to, _}
+
+      Instance.player_moved(zone, guid, @in_the_pit, nil)
+      assert_receive {:teleport_to, location}, 3_000
+      assert {:ok, inside} = Teleport.world_location(20_738)
+      assert location.world_id == @whitevale
+      assert close?(location.position, inside.position, 0.01)
+    end
+
+    test "the geyser on the cave's floor carries the player out to the rim, outside the pit's sphere" do
+      pads = Teleporters.for_world(@whitevale)
+      assert [%{id: "squirg-cave:out"} = out] = Teleporters.inside(pads, @cave_geyser)
+      assert close?(out.to.position, @rim, 0.01)
+      assert Teleporters.inside(pads, out.to.position) == []
+      assert [%{id: "squirg-cave:in"} = into] = Teleporters.inside(pads, @in_the_pit)
+      assert into.to_marker == 20_738 and into.from_marker == 17_770
+      assert Enum.sort(into.quests) == [5532, 5536, 5719, 5723]
+      # The landing inside is no trigger (the geyser is 50 m below it).
+      assert Teleporters.inside(pads, into.to.position) == []
+    end
+  end
+
+  describe "controls" do
+    test "the rim and the fen round the pit are no trigger; the other pads of the world are unchanged" do
+      pads = Teleporters.for_world(@whitevale)
+      assert Teleporters.inside(pads, @rim) == []
+      assert Teleporters.inside(pads, {3810.3, -974.3, -31.0}) == []
+      assert Enum.any?(pads, &(&1.id == "wl20384-wl37190:in"))
+    end
+
+    test "config :teleporters_off switches the two off alone" do
+      Application.put_env(:bezgelor_world, :teleporters_off, ["squirg-cave:in", "squirg-cave:out"])
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :teleporters_off) end)
+
+      pads = Teleporters.for_world(@whitevale)
+      assert Teleporters.inside(pads, @in_the_pit) == []
+      assert Teleporters.inside(pads, @cave_geyser) == []
+      assert Enum.any?(pads, &(&1.id == "wl20384-wl37190:in"))
+    end
+  end
+end
