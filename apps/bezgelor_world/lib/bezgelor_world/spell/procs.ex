@@ -108,6 +108,11 @@ defmodule BezgelorWorld.Spell.Procs do
   @glanced 249
   @entered_stealth 217
   @left_stealth 218
+  @spell_landed 27
+
+  # Triggers fired for the named proc spells only (`Spell.EsperProcs`): the other rows naming them
+  # stay as they were.
+  @only_spells %{@spell_landed => [51_963]}
 
   @targets_other [4, 12]
 
@@ -131,7 +136,8 @@ defmodule BezgelorWorld.Spell.Procs do
       dealt_multi_hit: @dealt_multi_hit,
       glanced: @glanced,
       entered_stealth: @entered_stealth,
-      left_stealth: @left_stealth
+      left_stealth: @left_stealth,
+      spell_landed: @spell_landed
     }
 
   @doc """
@@ -157,6 +163,7 @@ defmodule BezgelorWorld.Spell.Procs do
     auras
     |> Auras.procs(id)
     |> Enum.filter(&(id in Map.get(@only_triggers, Map.get(&1, :spell4_id), [id])))
+    |> Enum.filter(&only_spell?(id, Map.get(&1, :spell4_id)))
     |> Enum.filter(&(Auras.proc_ready?(&1, now) and set_off?(&1.proc, source)))
     |> Enum.filter(&conditions_met?(&1, holder, other, met?))
     |> Enum.reduce({auras, [], []}, fn aura, {auras, events, casts} ->
@@ -207,6 +214,13 @@ defmodule BezgelorWorld.Spell.Procs do
     do: Enum.uniq(for key <- [:spell4_id, :root_spell4_id], id = Map.get(source, key), is_integer(id) and id > 0, do: id)
 
   defp source_spells(_source), do: []
+
+  defp only_spell?(trigger, spell4_id) do
+    case Map.fetch(@only_spells, trigger) do
+      {:ok, spells} -> spell4_id in spells
+      :error -> true
+    end
+  end
 
   # dataBits06 on the proc's target, dataBits09 on the holder (the moduledoc); 0 is none.
   defp conditions_met?(%{proc: proc} = aura, holder, other, met?) do

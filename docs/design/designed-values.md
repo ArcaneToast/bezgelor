@@ -2391,6 +2391,12 @@ table or NF data has drop rates) and **to tune**.
 
 ## Classes and resources
 
+- **Psi Charge's point comes when the third stack lands** (2026-12-08). The proc of the tier 8 Telekinetic Strike and
+  Psychic Frenzy (51963) names proc trigger 27, whose meaning no source gives. Its condition (22150) is three stacks of
+  Psi Charge (51964) and its tooltip (text 507478) says "at 3 stacks gain an additional Psi Point", so it is fired when
+  a stack lands on its Esper. No other trigger-27 row fires. Where: `BezgelorWorld.Spell.EsperProcs`. Switch:
+  `config :bezgelor_world, :psi_charge_point, false`. Status: designed (trigger reading), client (stacks, point).
+
 - **Focus pool: 1000** for Esper, Medic and Spellslinger, regenerating 1.1%
   of the pool per second in and out of combat (UnitProperty2 default 0.011 for
   properties 107/108). Basis: no starting item gives BaseFocusPool and NF seeds

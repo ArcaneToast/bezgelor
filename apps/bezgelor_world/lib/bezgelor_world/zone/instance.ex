@@ -4080,7 +4080,9 @@ defmodule BezgelorWorld.Zone.Instance do
       {state, aura} ->
         # A mount licence's buff is kept on the character (Zone.RentalMountHooks).
         BezgelorWorld.Zone.RentalMountHooks.aura_applied(state.player_info[target_guid], aura)
-        change_player_auras(state, target_guid, &PlayerAuras.apply(&1, target_guid, aura, now()))
+        state
+        |> change_player_auras(target_guid, &PlayerAuras.apply(&1, target_guid, aura, now()))
+        |> psi_charge_landed(guid, target_guid, aura)
     end
   end
 
@@ -5155,6 +5157,13 @@ defmodule BezgelorWorld.Zone.Instance do
           nil
       end
     }
+  end
+
+  # A stack of Psi Charge landed on its Esper: its proc is due (Spell.EsperProcs).
+  defp psi_charge_landed(state, caster, target, aura) do
+    if BezgelorWorld.Spell.EsperProcs.psi_charge_landed?(caster, target, aura),
+      do: fire_player_procs(state, target, :spell_landed, target),
+      else: state
   end
 
   # Fire a player's procs for `trigger` (Spell.Procs, `opts` passed on: the event's `:source`)
