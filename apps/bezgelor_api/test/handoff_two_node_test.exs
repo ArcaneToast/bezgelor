@@ -449,6 +449,66 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
     TestClient.close(test_world)
   end
 
+  test "a gated test world: without the PTR Tester role no entry (nor a direct connect); with it in; losing it revokes",
+       ctx do
+    ExUnit.CaptureIO.capture_io(fn -> BezgelorDb.Authorization.Sync.run() end)
+    role = BezgelorDb.Authorization.get_role_by_name("PTR Tester")
+
+    {:ok, _} =
+      Realms.update_realm(Realms.get_realm(@test_realm), %{required_permission: "testing.enter"})
+
+    try do
+      # Without the role: live's Change Realm does not send the player there.
+      plain = new_player()
+      live = enter_world(ctx.live_world_port, plain, log_in(ctx, plain))
+      assert change_realm_ignored?(live, @test_realm)
+      TestClient.close(live)
+
+      # A modified client presenting its live login key at the test world's port directly:
+      # live's redeem refuses it and nothing is copied to the test world.
+      direct = new_player()
+      assert refused_at_world?(ctx.test_world_port, direct, log_in(ctx, direct))
+      assert test_world_account(ctx, direct.id) == nil
+
+      # With the role, assigned for the test world's realm only: in, as before.
+      tester = new_player()
+      {:ok, _} = BezgelorDb.Authorization.assign_role(tester, role, nil, realm_id: @test_realm)
+      live = enter_world(ctx.live_world_port, tester, log_in(ctx, tester))
+      {live, test_key, port} = change_realm(live, @test_realm)
+      assert port == ctx.test_world_port
+      TestClient.close(live)
+      test_world = enter_world(ctx.test_world_port, tester, test_key)
+
+      # The role taken away while the player is there: the sweep disconnects them and the key
+      # they entered with no longer opens the test world.
+      stand_in = on_test_world(ctx, :erlang, :spawn, [:timer, :sleep, [60_000]])
+
+      :ok =
+        on_test_world(ctx, BezgelorWorld.WorldManager, :register_session, [
+          tester.id,
+          1,
+          "Stand",
+          stand_in
+        ])
+
+      {:ok, _} = BezgelorDb.Authorization.remove_role(tester, role)
+      :ok = on_test_world(ctx, Gate, :sweep, [])
+      {:messages, messages} = on_test_world(ctx, :erlang, :process_info, [stand_in, :messages])
+      assert {:disconnect, "Your account may no longer enter this realm"} in messages
+      on_test_world(ctx, BezgelorWorld.WorldManager, :unregister_session, [tester.id])
+      TestClient.close(test_world)
+      assert refused_at_world?(ctx.test_world_port, tester, test_key)
+
+      # And at the next login it is not offered or admitted any more.
+      live = enter_world(ctx.live_world_port, tester, log_in(ctx, tester))
+      assert change_realm_ignored?(live, @test_realm)
+      TestClient.close(live)
+      assert refused_at_world?(ctx.test_world_port, tester, log_in(ctx, tester))
+    after
+      {:ok, _} = Realms.update_realm(Realms.get_realm(@test_realm), %{required_permission: nil})
+    end
+  end
+
   test "an expired or already spent key does not open either world", ctx do
     account = new_player()
     live = enter_world(ctx.live_world_port, account, log_in(ctx, account))
