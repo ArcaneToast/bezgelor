@@ -218,6 +218,14 @@ defmodule BezgelorDb.Characters do
     |> Repo.aggregate(:count)
   end
 
+  @doc "Whether the account has had a character on the realm, deleted ones included."
+  @spec ever_had_character?(integer(), integer()) :: boolean()
+  def ever_had_character?(account_id, realm_id) do
+    Character
+    |> where([c], c.account_id == ^account_id and c.realm_id == ^realm_id)
+    |> Repo.exists?()
+  end
+
   @doc """
   Check if a character name is available.
 

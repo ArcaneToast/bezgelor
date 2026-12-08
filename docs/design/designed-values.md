@@ -6504,6 +6504,12 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   known. Where: `character_list_handler.ex` `account_entitlements/2`, `account_slots/1`;
   `character_create_handler.ex`; `characters.ex` `@max_characters` (14). Status: reference
   (14 and the client's count), designed (per realm).
+- **A disposable test world gives a new account twelve level 3 characters**: every class in both
+  factions, Veteran start, three on each path (each faction has all four), race, sex, name and look
+  drawn at random; only for an account that never had a character on the realm. The look takes a
+  value for every CharacterCustomization label of the race and sex and no face sliders (an empty
+  bone list). Names are two words made of syllables. The arrival waits at most 10 s for them. Where:
+  `bezgelor_protocol/starter_characters.ex`. Status: designed (not yet seen in a client).
 - **Expected client build 16042**; realm id 1, group 21; the realm list is
   always this one realm. Where: `connection.ex`, `handler/realm_auth_handler.ex`.
   Status: NF-default.

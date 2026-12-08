@@ -238,6 +238,27 @@ Accounts on the test world come only from live, at the crossing. Sign-up on its 
 registration, an account made from a shell): the entry is refused (`:local_account_conflict` in the test world's log)
 until an operator removes or renames that account.
 
+## Ready-made characters
+
+An account that crosses to a disposable test world for the first time finds twelve characters there: every class in
+both factions at level 3, three on each of the four paths (each faction has all four), race and sex drawn at random
+among those the class and faction allow, with random names and looks. They are made by the game's own character
+creation with the Veteran start, so gear and start place are those of a Veteran character. They fit in the 14
+character slots, leaving two for characters of the tester's own.
+
+* Once per account and realm: an account that has ever had a character there, deleted or not, gets none. A wipe starts
+  over.
+* Only where `INSTANCE_DISPOSABLE=1`, the instance has a name of its own and the database carries the disposable
+  marker. `INSTANCE_STARTER_CHARACTERS=off` stops it.
+* Arrival never fails on it. A character that cannot be made is logged (`[Starters]`) and left out; after 10 seconds
+  the arrival goes on while the rest are made.
+* Staff can add the class and faction pairs an account lacks (also after the tester deleted them), on the running
+  server (`bezgelor-release --instance arboria remote`):
+
+  ```
+  BezgelorProtocol.StarterCharacters.staff_create("<email or account id>")
+  ```
+
 ## Guard rails
 
 A test world is wiped at will and makes every account a Tester, so it must never run as live or on live's database.

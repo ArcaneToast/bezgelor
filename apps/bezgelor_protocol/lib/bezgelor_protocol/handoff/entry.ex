@@ -7,6 +7,7 @@ defmodule BezgelorProtocol.Handoff.Entry do
       (`redeem`) and answers with the account's identity and standing; the account is copied
       into this world's database with live's id (`BezgelorDb.Accounts.upsert_handoff_account/1`),
       the key is stored here as any session key, and live's return ticket is kept in memory.
+      A new account then gets its ready-made characters (`BezgelorProtocol.StarterCharacters`).
     * **out** (`return/1`, from `BezgelorProtocol.Handler.RealmSelectHandler`): the player picks
       live's realm on this world's Change Realm. Live checks the ticket and the standing and
       issues a fresh live session key, which goes to the client in `ServerNewRealm` exactly as
@@ -173,6 +174,8 @@ defmodule BezgelorProtocol.Handoff.Entry do
          {:ok, account} <- Accounts.update_session_key(account, key_hex) do
       :ets.insert(@tickets, {account_id, ticket})
       Logger.info("[Handoff] account #{account_id} entered from live")
+      # A test world's ready-made characters, before the character list is asked for.
+      BezgelorProtocol.StarterCharacters.on_arrival(account_id)
       {:ok, account}
     end
   end

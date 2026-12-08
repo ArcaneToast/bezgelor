@@ -283,11 +283,17 @@ instance_roles =
   System.get_env("INSTANCE_DEFAULT_ROLES") ||
     if(instance_name == "testing" or instance_disposable, do: "Tester")
 
+# A disposable test world gives an arriving account ready-made characters
+# (BezgelorProtocol.StarterCharacters); INSTANCE_STARTER_CHARACTERS=off stops that.
+instance_starter_characters =
+  String.downcase(String.trim(System.get_env("INSTANCE_STARTER_CHARACTERS", ""))) not in ~w(0 false off no)
+
 if instance_name || instance_roles || instance_disposable do
   config :bezgelor_world, :instance,
     name: instance_name,
     default_roles: instance_roles || "",
-    disposable: instance_disposable
+    disposable: instance_disposable,
+    starter_characters: instance_starter_characters
 end
 
 # Saving player progress (BezgelorDb.WriteBehind; docs/architecture.md, "Saving Player Progress").

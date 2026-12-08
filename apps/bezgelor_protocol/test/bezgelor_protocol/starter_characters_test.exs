@@ -6,6 +6,8 @@ defmodule BezgelorProtocol.StarterCharactersTest do
   """
   use BezgelorDb.DataCase
 
+  import Ecto.Query, only: [from: 2]
+
   alias BezgelorCore.Zone
   alias BezgelorData.Store
   alias BezgelorDb.{Accounts, Characters, Inventory, Repo}
@@ -36,7 +38,11 @@ defmodule BezgelorProtocol.StarterCharactersTest do
   end
 
   defp env_keys,
-    do: [{:bezgelor_realm, :realm_id}, {:bezgelor_world, :instance}, {:bezgelor_protocol, :handoff}]
+    do: [
+      {:bezgelor_realm, :realm_id},
+      {:bezgelor_world, :instance},
+      {:bezgelor_protocol, :handoff}
+    ]
 
   defp instance(settings), do: Application.put_env(:bezgelor_world, :instance, settings)
 
@@ -78,7 +84,11 @@ defmodule BezgelorProtocol.StarterCharactersTest do
     assert list |> Enum.frequencies_by(& &1.active_path) == %{0 => 3, 1 => 3, 2 => 3, 3 => 3}
 
     for faction <- [@dominion, @exile] do
-      assert list |> Enum.filter(&(&1.faction_id == faction)) |> Enum.map(& &1.active_path) |> Enum.uniq() |> Enum.sort() ==
+      assert list
+             |> Enum.filter(&(&1.faction_id == faction))
+             |> Enum.map(& &1.active_path)
+             |> Enum.uniq()
+             |> Enum.sort() ==
                [0, 1, 2, 3]
     end
   end
@@ -139,16 +149,17 @@ defmodule BezgelorProtocol.StarterCharactersTest do
     assert CharacterListHandler.account_slots(ctx.account.id) >= 12
     assert :ok = StarterCharacters.on_arrival(ctx.account.id)
 
-    state = %{session_data: %{account_id: ctx.account.id}}
-    assert {:reply_multi_world_encrypted, replies, _} = CharacterListHandler.handle(<<>>, state)
-    assert Keyword.has_key?(replies, :server_character_list)
-
-    packet = BezgelorProtocol.Packets.World.ServerCharacterList.from_characters(characters(ctx.account, ctx.realm), 2, %{})
+    # The list message the client gets (the handler itself needs the world application).
+    alias BezgelorProtocol.Packets.World.ServerCharacterList
+    packet = ServerCharacterList.from_characters(characters(ctx.account, ctx.realm), 2, %{})
     assert length(packet.characters) == 12
+    assert {:ok, _} = ServerCharacterList.write(packet, BezgelorProtocol.PacketWriter.new())
   end
 
   test "an account with fewer slots gets what fits and arrival still succeeds", ctx do
     account = create_account("noslots")
+    # Without the Player role (and so without account.signature) the client counts two slots.
+    Repo.delete_all(from(r in BezgelorDb.Schema.AccountRole, where: r.account_id == ^account.id))
     assert CharacterListHandler.account_slots(account.id) == 2
     assert :ok = StarterCharacters.on_arrival(account.id)
     assert length(characters(account, ctx.realm)) == 2
@@ -264,7 +275,9 @@ defmodule BezgelorProtocol.StarterCharactersTest do
 
     Entry.init_tickets()
 
-    assert {:ok, account} = Entry.redeem(%{email: email, session_key: :binary.copy(<<7>>, 16), account_id: id})
+    assert {:ok, account} =
+             Entry.redeem(%{email: email, session_key: :binary.copy(<<7>>, 16), account_id: id})
+
     assert account.id == id
     assert Accounts.get_by_email(email)
     assert length(Characters.list_characters(id, ctx.realm.id)) == 12
