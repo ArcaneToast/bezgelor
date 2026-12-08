@@ -2921,6 +2921,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   being at the marker, as every EnterArea is. Making it a ride had left it to the ride alone, and a player who walked
   there got nothing. It is the only EnterArea among the ride objectives; the other nine stay ride only. Where:
   `Quest.ObjectiveRules.location_objective?/1`. Status: derived (the type's own rule), no switch.
+- **The wait for Horizon's teleporter** (2026-12-08, reports 1151, 1844, 1935, 1983, 1995): "Wait as the Teleporter
+  is constructed" (6959, 13760, sequential after the materials) is done by being within the approach column of the
+  invisible Building Teleporter 36601 (its hit radius plus the approach reach). Retail ran a script; how long it
+  waited is not in the client data, so no wait is imposed, and no construction animation is played. Switch
+  `construction_wait_steps: false`. Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed, not checked in
+  a client.
 - **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
   `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
   boarding does, takes it out of the rider's view (they ride a copy; the world

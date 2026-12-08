@@ -850,10 +850,18 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # quest is above level 15, and whether the approach rule goes that far is an open question.
   @designed_approach_units %{8_204 => 24_218}
 
+  # "Wait as the Teleporter is constructed" (Horizon 6959, 13760): retail's wait was a server script.
+  # Its one unit, the invisible Building Teleporter 36601 beside the materials, gives the player nothing
+  # to press, so being at the construction does the step (reports 1151, 1844, 1935, 1983, 1995). On
+  # unless `construction_wait_steps: false`.
+  @construction_units %{13_760 => 36_601}
+
   defp designed_approach_unit?(creature_id),
     do:
-      creature_id in Map.values(@designed_approach_units) and
-        Application.get_env(:bezgelor_world, :designed_approach_steps, false)
+      (creature_id in Map.values(@designed_approach_units) and
+         Application.get_env(:bezgelor_world, :designed_approach_steps, false)) or
+        (creature_id in Map.values(@construction_units) and
+           Application.get_env(:bezgelor_world, :construction_wait_steps, true))
 
   # The rule covers the steps of quests up to this level: the band the 2026-12-03 sweep read step by step.
   # Above it the same shape (28 steps) holds turret placements, a reputation threshold and steps done
