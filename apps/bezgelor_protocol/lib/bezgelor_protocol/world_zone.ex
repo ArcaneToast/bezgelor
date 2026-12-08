@@ -36,7 +36,6 @@ defmodule BezgelorProtocol.WorldZone do
 
   @compile {:no_warn_undefined,
             [
-              BezgelorWorld.TriggerManager,
               BezgelorWorld.Zone.Instance,
               BezgelorWorld.Social.Presence
             ]}
@@ -328,7 +327,7 @@ defmodule BezgelorProtocol.WorldZone do
   @doc """
   The player entered WorldZone `zone_id`: the zone instance (EnterZone objectives,
   communicator calls, public events, challenges), the path episode, the friends'
-  presence and chat channels, and the zone's trigger volumes.
+  presence and chat channels.
   """
   @spec entered(map(), pos_integer()) :: map()
   def entered(state, zone_id) do
@@ -347,11 +346,7 @@ defmodule BezgelorProtocol.WorldZone do
            do: BezgelorWorld.Social.Presence.zone_changed(character_id, zone_id)
     end
 
-    update_in(state.session_data, fn session ->
-      session
-      |> Map.put(:zone_triggers, BezgelorWorld.TriggerManager.load_zone_triggers(zone_id))
-      |> Map.put(:active_triggers, MapSet.new())
-    end)
+    state
   catch
     :exit, _ -> state
   end

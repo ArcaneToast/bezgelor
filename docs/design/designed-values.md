@@ -2702,8 +2702,6 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/objective_rules.ex` `destination_zone/1`, `location_objective?/1`;
   `zone/player_quests.ex` `zone_entered/4`, `moved/3`. Status: derived (the
   reading of `data`) / designed (already there).
-- **Trigger volumes from WorldLocation2:** radius <= 1.0 is widened to 3.0.
-  Where: `trigger_manager.ex` `@default_radius`. Status: designed.
 - **CollectItem drops:** each kill **or activation** of a creature in the
   objective's target group gives 1 quest item while the objective is short.
   Basis: no drop data; some sources can't be killed (the Loftite Crystals of
