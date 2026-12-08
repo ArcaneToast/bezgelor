@@ -27,6 +27,31 @@
    "provenance": "guess"
   },
   {
+   "world_id": 22,
+   "creature_id": 69943,
+   "entity_type": 0,
+   "position": [
+    -2807.195,
+    -921.7156,
+    -1401.17
+   ],
+   "rotation": [
+    -3.09634,
+    0.0,
+    0.0
+   ],
+   "area_id": 2191,
+   "display_info": 33624,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 60000,
+   "quest_id": 9905,
+   "role": "activate",
+   "basis": "Hot Rod to Hycrest (Creature2 69943, 'Optional Quest Target - Q9905'; the only member of TargetGroup 12626, the reward pane of 9905's 'Take the Hot Rod to Hycrest', QuestObjective 18949; questAnimStateId 9905; a Taxi with UnitVehicle 577), at the spot, facing and display of its capture (Olyssia Illium.sql, a Taxi object spawn, entity type 9, area 2191), 8.9 m from the objective's marker WorldLocation2 49602. The zone spawns no Taxi object spawn, so the capture alone left no Hot Rod (reports 388, 1029, 1239, 1554, 1848); spawned as NonPlayer like the Illium tour Hot Rods (69791, 69795, 69796), whose vehicle model the zone marks. Its route: vehicle_routes.json (Spline2 22144).",
+   "provenance": "derived"
+  },
+  {
    "world_id": 426,
    "creature_id": 12653,
    "entity_type": 10,

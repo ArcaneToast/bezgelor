@@ -2919,7 +2919,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and landing sounds (none on these vehicles' rows) and water effects;
   Creature2 has no despawn or exit effect for them. How long the client takes
   to blend the turn, the turn's timing, the beat and the parking are ours. A
-  logout mid-ride saves the destination, as a taxi flight does. The 11 vehicles of
+  logout mid-ride saves the destination, as a taxi flight does. The 12 vehicles of
   the 1-15 quests all have a client spline (derived, the generator's rule
   `spline`: an unused Spline2 that starts within 30 m of the vehicle and ends
   within 30 m of the quest's receiver, an objective marker or a following
@@ -2929,7 +2929,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22113,
   22114, 22115 (docs/research/2026-10-21-quest-vehicle-routes.md; 22113 is
   Aexa's Tour Hot Rod 69791, placed since bez-yvb at its "Hop on" objective's
-  marker, Designed spawns, where the capture saw it). Boarding a vehicle that
+  marker, Designed spawns, where the capture saw it). The Hot Rod to Hycrest
+  (69943, "Auroria Deployment" 9905, reports 388, 1029, 1239, 1554, 1848) drives
+  22144 from Illium to 9905's receiver in Hycrest (derived, rule `spline`); the
+  capture has it only as a Taxi object spawn, which the zone does not spawn, so
+  `designed_scenery.json` places it at that captured spot (derived, capture).
+  Its step is an EnterZone (18949, WorldZone 38): boarding counts nothing, the
+  arrival in Hycrest does. Boarding a vehicle that
   has a route counts the objective the route belongs to, whatever that
   objective's TargetGroup holds (`ObjectiveRules.matches?/3`): Illium's "Hop
   on" (18912) names the Hot Rod in its text while its TargetGroup holds only the
