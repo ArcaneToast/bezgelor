@@ -5131,8 +5131,11 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   at the rim to -1019 at the centre), a 6 m circle round the captured Water Geyser 35163 at its bottom; the way out
   lands on the rim where a reporter stood (3784.8, -974.1, -35.3; terrain -974.2), not on the way in, because the
   funnel cannot be climbed (`teleporters_test.exs` `@lands_off_pad`). How retail's geysers moved the player is not in
-  the data. Switch: `config :bezgelor_world, :teleporters_off, ["squirg-cave:in", "squirg-cave:out"]` (the list
-  switch of `Teleporters.switched_off?/1`). Where: `eldan_teleporters.json` (`squirg-cave:in`, `squirg-cave:out`),
+  the data. **Both pads are off by default** (`default_off` in the data, review 8): the landing 20738 stands 50 m
+  above the captured geyser on the cave floor, so a player is likely stranded; the way out waits for the owner
+  (an open owner question). `config :bezgelor_world, :teleporters_on,
+  ["squirg-cave:in", "squirg-cave:out"]` turns the pair on (`Teleporters.held_off?/1`); it reads no other switch,
+  so it cannot turn on another default-off pad. Where: `eldan_teleporters.json` (`squirg-cave:in`, `squirg-cave:out`),
   `test/bezgelor_world/zone/squirg_cave_test.exs`. Status: derived (the cave, the landing) / designed (the trigger,
   the way out's landing).
 - **The Elder Vault's hub pad leads up to Star-Comm Station; the Surfskitter Cave door only leads in**

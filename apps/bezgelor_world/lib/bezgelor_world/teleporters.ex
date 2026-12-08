@@ -188,6 +188,23 @@ defmodule BezgelorWorld.Teleporters do
   defp horizontal({x1, _, z1}, {x2, _, z2}),
     do: :math.sqrt((x1 - x2) * (x1 - x2) + (z1 - z2) * (z1 - z2))
 
+  @doc """
+  Is this pad held off? A record the data marks `default_off` (a hand-written pad whose landing waits for the
+  owner: the Squirg Cave pair, whose landing stands 50 m above the cave floor) is off unless
+  `config :bezgelor_world, :teleporters_on, [id]` names it; a door's marker trigger (`<id>@marker`) goes with it.
+  Every other pad is never held off here. The switch reads only `teleporters_on`, so turning these on changes no
+  other pad.
+  """
+  @spec held_off?(t()) :: boolean()
+  def held_off?(%{default_off: true, id: id}),
+    do: String.replace_suffix(id, "@marker", "") not in Application.get_env(:bezgelor_world, :teleporters_on, [])
+
+  def held_off?(_teleporter), do: false
+
+  @doc "The triggers of `world_id` that can fire: `for_world/1` without the pads held off (`held_off?/1`)."
+  @spec live(non_neg_integer()) :: [t()]
+  def live(world_id), do: world_id |> for_world() |> Enum.reject(&held_off?/1)
+
   @doc "Every teleporter: `%{world_id => [t]}`."
   @spec all() :: %{non_neg_integer() => [t()]}
   def all do
@@ -336,7 +353,9 @@ defmodule BezgelorWorld.Teleporters do
       basis: e["basis"],
       # A pad that names its own size (`tools/teleporters/generate.py`: the Water Temple's, from its display);
       # nil takes `radius/0`.
-      radius: e["radius"]
+      radius: e["radius"],
+      # A hand-written pad held off until the operator names it (`held_off?/1`).
+      default_off: e["default_off"] == true
     }
   end
 
