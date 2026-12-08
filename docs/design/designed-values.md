@@ -3549,6 +3549,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   12891 (deliver 10). Their `data` read as TargetGroups are Junction Zeta units far from the glade. Our choice: they
   complete when 12891 does. Code: `quest/objective_rules.ex` `@delivery_tallies`. Switch: `config :bezgelor_world,
   sylvan_heart_tallies: false`. Status: designed, not checked in a client.
+- **Designed link: Fire Brigade (4757), the Fire Extinguisher** (2026-12-08, report 1985). QuestObjective 6619
+  counts citizens 20404 and 20405 (TargetGroup 2074), which have nothing to press. Spell4 26731 "Q4757 -
+  Extinguishing Fire" (2 s cast) is granted by no table. Designed: 26731 is the ability of 6619 (`@designed` in
+  `quest/zone_abilities.ex`); a cast within 10 m (our reach, the spell's is 35 m) counts the nearest citizen, who
+  then goes from that player's view. Burning buildings are not modelled. Status: designed, client check pending.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with

@@ -736,11 +736,13 @@
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
      "match": "@designed",
      "ids": [
+      6619,
       9447,
+      26731,
       32541
      ],
      "issue": "#826",
-     "reason": "Designed link, our choice and not retail evidence (docs/design/designed-values.md, Vital Harvest): ActivateEntity objective 9447 (Vital Harvest 6215, TargetGroup 3279, the Famished Farmers with nothing to press) is done by casting Spell4 32541 \"Q6215 - bingberry toss\" within its 5 m targetMaxRange; no table grants the spell. A tool rule that links a granted-by-nothing spell to the objective whose units are its cast group would remove the entry."
+     "reason": "Designed link, our choice and not retail evidence (docs/design/designed-values.md, Vital Harvest): ActivateEntity objective 9447 (Vital Harvest 6215, TargetGroup 3279, the Famished Farmers with nothing to press) is done by casting Spell4 32541 \"Q6215 - bingberry toss\" within its 5 m targetMaxRange; no table grants the spell. A tool rule that links a granted-by-nothing spell to the objective whose units are its cast group would remove the entry. And 6619 (Fire Brigade 4757, report 1985) by Spell4 26731 \"Q4757 - Extinguishing Fire\" within 10 m (our reach) of a burning citizen."
     }
    ],
    "next_experiment": "Client test Q1 (does 'Investigate ship wreckage' complete where the client shows it?) and find the client's activation trigger for data-0 rows.",
