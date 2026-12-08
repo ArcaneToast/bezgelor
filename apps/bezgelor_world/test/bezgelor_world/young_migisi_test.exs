@@ -13,6 +13,7 @@ defmodule BezgelorWorld.YoungMigisiTest do
   """
   use ExUnit.Case, async: true
 
+  alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Zone.Creatures
 
   @whitevale 51
@@ -42,11 +43,14 @@ defmodule BezgelorWorld.YoungMigisiTest do
     assert [_] = for(d <- defs, d.creature_id == 24_100, do: d)
 
     placed = MapSet.new(for d <- defs, is_list(d.position), do: {d.creature_id, d.position})
+    # Other designed moves of the world (designed_spawn_moves.json) are their own tests' business.
+    moves = Map.get(DesignedSpawns.moves(), @whitevale, [])
 
     missing =
       for d <- designed,
           d.creature_id != @migisi,
           is_list(d.position),
+          not Enum.any?(moves, &(&1.creature_id == d.creature_id and dist(&1.from, d.position) <= 0.05)),
           not MapSet.member?(placed, {d.creature_id, d.position}),
           do: {d.creature_id, d.position}
 

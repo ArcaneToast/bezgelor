@@ -12,6 +12,7 @@ defmodule BezgelorWorld.TechnicianNanciTest do
   """
   use ExUnit.Case, async: true
 
+  alias BezgelorWorld.DesignedSpawns
   alias BezgelorWorld.Zone.Creatures
 
   @galeras 51
@@ -36,11 +37,14 @@ defmodule BezgelorWorld.TechnicianNanciTest do
     assert dist(captured.position, @nanci_captured) < 0.01
 
     placed = MapSet.new(for d <- defs, is_list(d.position), do: {d.creature_id, d.position})
+    # Other designed moves of Galeras (designed_spawn_moves.json) are their own tests' business.
+    moves = Map.get(DesignedSpawns.moves(), @galeras, [])
 
     missing =
       for d <- designed,
           d.creature_id != @nanci_personal,
           is_list(d.position),
+          not Enum.any?(moves, &(&1.creature_id == d.creature_id and dist(&1.from, d.position) <= 0.05)),
           not MapSet.member?(placed, {d.creature_id, d.position}),
           do: {d.creature_id, d.position}
 
