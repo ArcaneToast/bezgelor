@@ -13,7 +13,7 @@ Of the **25,755** pieces of generated data on this page, **3,736** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,103 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,916 | 34.6% |
 
-Besides the data, 2,016 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 554 of them are guesses or still to be tuned.
+Besides the data, 2,017 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 554 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -114,14 +114,14 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Quests, paths and progression](#quests-paths-and-progression) | 162 | 275 | 329 | 43.0% | 31 / 191 |
 | [New player experience](#new-player-experience) | 0 | 63 | 107 | 62.9% | 5 / 23 |
 | [Open world and spawns](#open-world-and-spawns) | 298 | 1,904 | 170 | 7.2% | 33 / 162 |
-| [Instances and bosses](#instances-and-bosses) | 569 | 10,372 | 6,752 | 38.2% | 38 / 212 |
+| [Instances and bosses](#instances-and-bosses) | 569 | 10,372 | 6,752 | 38.2% | 38 / 213 |
 | [PvP](#pvp) | 4 | 23 | 30 | 52.6% | 24 / 63 |
 | [Economy and items](#economy-and-items) | 422 | 25 | 1,527 | 77.4% | 22 / 192 |
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 79 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
 | [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 327 / 709 |
-| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 554 / 2,016 |
+| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 554 / 2,017 |
 
 ## Combat and classes
 
@@ -5980,7 +5980,7 @@ Bosses that stand in the open world for a group to fight. 730 records in 2 files
 
 ### Instances and bosses: chosen in code
 
-212 entries in the [designed-values register](../design/designed-values.md): 38 guess or to tune, 143 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
+213 entries in the [designed-values register](../design/designed-values.md): 38 guess or to tune, 144 designed with a stated basis, 13 deviations from NexusForever, 18 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -5990,7 +5990,7 @@ Bosses that stand in the open world for a group to fight. 730 records in 2 files
 | Instances, dungeons and raids | 33 | 14 | 13 | 0 | 6 |
 | Matching (group finder) and expeditions | 43 | 8 | 31 | 4 | 0 |
 | Ruins of Kel Voreth (dungeon, Level 1 and 2) | 19 | 1 | 17 | 0 | 1 |
-| Zone scripting (F3) and encounters | 42 | 6 | 30 | 5 | 1 |
+| Zone scripting (F3) and encounters | 43 | 6 | 31 | 5 | 1 |
 
 The guesses and the values still to tune:
 
