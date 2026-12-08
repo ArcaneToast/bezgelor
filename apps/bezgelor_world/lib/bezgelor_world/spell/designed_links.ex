@@ -26,6 +26,14 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   Found by checking every level 1-6 ability's tooltip references against the
   spells its effects and thresholds reach (2026-10-10).
 
+    * Ricochet (Spell4Base 25626) and Bio Shell (Spell4Base 25538), Engineer
+      (player reports 1076, 1854, 1855): their tooltips (texts 361760, 360858)
+      generate `$(eff=72569.data02rawint)` and `$(eff=73590.data02rawint)`
+      Volatility, effects of "[Hidden] Add 20 Volatility" (Spell4 35741) and
+      "Add 30 Volatility" (35967), both only in combat, which no row of either
+      ability casts. Cast on the caster when the ability executes. `config
+      :bezgelor_world, :engineer_volatility_links, false` leaves them out.
+
     * Pounce with no foe in reach (Spell4Base 26865, Stalker; player reports
       596, 599, 1143, 1428): its only Proxy row casts "Pounce - Blink to
       Target" (Spell4Base 26866, ForcedMove kind 9) on the nearest foe within
@@ -53,10 +61,17 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
     25951 => [78061]
   }
 
+  # Ricochet and Bio Shell's Volatility, by Spell4Base.
+  @volatility_links %{
+    25626 => [35741],
+    25538 => [35967]
+  }
+
   @doc "Spell4 ids to cast on the caster when a Spell4Base's cast finishes executing."
   @spec on_finish(map()) :: [non_neg_integer()]
   def on_finish(spell4) when is_map(spell4) do
-    Map.get(@links, Map.get(spell4, :base_spell_id), []) ++ food(spell4)
+    base = Map.get(spell4, :base_spell_id)
+    Map.get(@links, base, []) ++ volatility(base) ++ food(spell4)
   end
 
   def on_finish(_spell4), do: []
@@ -132,6 +147,12 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   end
 
   def unaimed(_spell4, _proxies), do: []
+
+  defp volatility(base) do
+    if Application.get_env(:bezgelor_world, :engineer_volatility_links, true),
+      do: Map.get(@volatility_links, base, []),
+      else: []
+  end
 
   defp food(%{id: id}) when is_integer(id), do: List.wrap(FoodBuffs.buff(id))
   defp food(_spell4), do: []
