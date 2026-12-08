@@ -78,8 +78,8 @@ defmodule BezgelorWorld.Faction do
   """
   @spec disposition(non_neg_integer(), non_neg_integer()) :: disposition()
   def disposition(own, target) do
-    with :error <- friendship_up(target, own),
-         :error <- friendship_up(own, target) do
+    with :error <- friendship_up(target, line(own)),
+         :error <- friendship_up(own, line(target)) do
       if own == target, do: :friendly, else: :neutral
     else
       {:ok, level} -> level_disposition(level)
@@ -403,13 +403,14 @@ defmodule BezgelorWorld.Faction do
   def level_disposition(level) when level >= @level_disliked, do: :neutral
   def level_disposition(_level), do: :hostile
 
-  # GetDispositionFromFactionFriendship: this node, then its ancestors.
-  defp friendship_up(faction_id, towards) do
+  # GetDispositionFromFactionFriendship: this node, then its ancestors. `line` is the faction
+  # looked for and everything above it (`line/2`).
+  defp friendship_up(faction_id, line) do
     case Store.get_faction2(faction_id) do
       {:ok, node} ->
-        case friendship_level(faction_id, towards) do
+        case friendship_level(faction_id, line) do
           {:ok, level} -> {:ok, level}
-          :error -> friendship_up(Map.get(node, :faction2IdParent, 0), towards)
+          :error -> friendship_up(Map.get(node, :faction2IdParent, 0), line)
         end
 
       :error ->
@@ -418,21 +419,26 @@ defmodule BezgelorWorld.Faction do
   end
 
   # FactionNode.GetFriendshipFactionLevel: the first relationship (per related
-  # faction, in table order) whose faction is `towards` or one of its ancestors.
-  defp friendship_level(faction_id, towards) do
+  # faction, in table order) whose faction is the one looked for or one of its ancestors.
+  defp friendship_level(faction_id, line) do
     faction_id
     |> Store.get_faction2_relationships()
     |> Enum.uniq_by(& &1.factionId1)
     |> Enum.find_value(:error, fn rel ->
-      related = rel.factionId1
-
-      if related == towards or descendant?(related, towards),
-        do: {:ok, Map.get(rel, :factionLevel, 0)}
+      if rel.factionId1 in line, do: {:ok, Map.get(rel, :factionLevel, 0)}
     end)
   end
 
-  defp descendant?(ancestor, faction_id) do
-    Store.get_faction2_children(ancestor)
-    |> Enum.any?(fn child -> child.id == faction_id or descendant?(child.id, faction_id) end)
+  # A faction and the parents above it, 0 included: a faction is under `related` exactly when
+  # `related` is in this list, so no faction's children are searched.
+  defp line(faction_id, acc \\ []) do
+    if faction_id == nil or faction_id in acc do
+      acc
+    else
+      case Store.get_faction2(faction_id) do
+        {:ok, node} -> line(Map.get(node, :faction2IdParent), [faction_id | acc])
+        :error -> [faction_id | acc]
+      end
+    end
   end
 end
