@@ -96,13 +96,47 @@ defmodule BezgelorDb.DisposableGuardTest do
       :ok
     end
 
-    test "migrate/0 and seed/0" do
+    test "migrate/0, seed/0 and rollback/2" do
       refute BezgelorDb.DatabaseIdentity.marked_disposable?()
 
-      for task <- [&BezgelorDb.Release.migrate/0, &BezgelorDb.Release.seed/0] do
+      tasks = [
+        &BezgelorDb.Release.migrate/0,
+        &BezgelorDb.Release.seed/0,
+        fn -> BezgelorDb.Release.rollback(BezgelorDb.Repo, 20_261_208_120_000) end
+      ]
+
+      for task <- tasks do
         assert_raise RuntimeError, ~r/refusing to start: .*not marked disposable/, task
       end
     end
+
+    test "mark_disposable/0 refuses a database in use (the env may name live's) and says what to do" do
+      out =
+        ExUnit.CaptureIO.capture_io(fn ->
+          assert {:error, :not_new} = BezgelorDb.Release.mark_disposable()
+        end)
+
+      assert out =~ "already has tables"
+      assert out =~ "bezgelor-instance wipe"
+      refute BezgelorDb.DatabaseIdentity.marked_disposable?()
+    end
+
+    test "the mix guard task refuses too" do
+      assert_raise RuntimeError, ~r/not marked disposable/, fn ->
+        Mix.Tasks.Bezgelor.DisposableGuard.check!()
+      end
+    end
+  end
+
+  test "mix ecto.migrate, ecto.rollback and ecto.drop (and so ecto.reset) run the guard first" do
+    aliases = Mix.Project.config()[:aliases]
+
+    for task <- [:"ecto.migrate", :"ecto.rollback", :"ecto.drop"] do
+      assert ["bezgelor.disposable_guard" | _] = List.wrap(aliases[task]), "#{task}"
+      assert List.last(List.wrap(aliases[task])) == to_string(task)
+    end
+
+    assert ["ecto.drop" | _] = aliases[:"ecto.reset"]
   end
 
   defp child_id(%{id: id}), do: id
