@@ -9750,6 +9750,22 @@ transformation of Katja. What they do not: Creature2 links to no spell, so
   the units stand in the static spawn data. No exit portal is placed: its
   Creature2 rows (23596, 23611, 36660) are in no capture. Where:
   `outpost-m-13.json` entrances. Status: designed (derived from the tables).
+- **Outpost M-13's bridge door stands open from the start** (2026-12-08, reports
+  1575, 1810: "the door doesn't open"; production since 12-01: 46 runs, none
+  finished). Derived: the place and the unit. Map/ShiphandAsteroidMining places
+  PRP_Shiphand_Door_000.m3 as area prop 1057013 at (9782.28, -929.38, 5224.59),
+  between the bridge (start 16970) and the cargo hold of objective 1442
+  (WorldLocation2 33115, radius 150; the doorway is 151.6 m from its centre);
+  Creature2 23591 "Shiphand Door - W1319" (CreationTypeEnum 4, display 24764)
+  has that model, and is spawned bound to the prop (ActivePropId 1057013, an
+  area prop's own id as for the captured Explorer Door 884629). Designed: open
+  from the start, the expeditions' door rule (no door can lock a group in), as
+  Fragment Zero's iris doors; when retail opened it (after Captain Milo, 1441,
+  most likely) is not in the data. Switch: `config :bezgelor_world,
+  m13_bridge_door: false` leaves it out (instance spawn `"switch"`,
+  `BezgelorData.Instances`). Whether the client draws the door open needs a
+  client look (Arboria). Where: `outpost-m-13.json` spawn p0-5. Status:
+  derived (place), designed (open).
 
 ## Ruins of Kel Voreth (dungeon, Level 1 and 2)
 

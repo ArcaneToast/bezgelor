@@ -159,6 +159,7 @@ defmodule BezgelorData.Instances do
 
   def spawns(instance, difficulty) do
     for %{"position" => [x, y, z]} = s <- instance["spawns"] || [],
+        switched_on?(s["switch"]),
         creature_id = creature(s["creature_id"], difficulty),
         is_integer(creature_id) do
       %{
@@ -182,6 +183,21 @@ defmodule BezgelorData.Instances do
         # (the StandState the unit is created in: an animated prop's look, 3 State0, 4 State1, 5 State2)
         stand_state: s["stand_state"]
       }
+    end
+  end
+
+  # Switches a designed spawn may name (`"switch"`): the spawn is left out while
+  # `config :bezgelor_world, <switch>: false`. On by default; docs/design/designed-values.md.
+  #   * m13_bridge_door: Outpost M-13's bridge door (Creature2 23591 on map prop 1057013), spawned
+  #     open (reports 1575, 1810).
+  @switches %{"m13_bridge_door" => :m13_bridge_door}
+
+  defp switched_on?(nil), do: true
+
+  defp switched_on?(name) do
+    case Map.fetch(@switches, name) do
+      {:ok, key} -> Application.get_env(:bezgelor_world, key, true) != false
+      :error -> true
     end
   end
 
