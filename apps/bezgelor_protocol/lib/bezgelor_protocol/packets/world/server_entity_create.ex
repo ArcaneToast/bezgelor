@@ -73,7 +73,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   import Bitwise, only: [&&&: 2]
 
   alias BezgelorProtocol.PacketWriter
-  alias BezgelorDb.Inventory
+  alias BezgelorDb.WornCache
 
   # EntityType values (from NexusForever)
   # NexusForever EntityType values (NexusForever.Game.Static/Entity/EntityType.cs)
@@ -1068,6 +1068,8 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   its appearance (body) visuals followed by its equipped gear visuals. With
   `default_gear: true` (entity creation), class default gear stands in when
   nothing visible is equipped; a visual update after unequipping must not.
+  The worn items and costume come from `BezgelorDb.WornCache`: a zone entry
+  describes every player in the zone.
   """
   @spec player_visuals(map(), keyword()) :: [tuple()]
   def player_visuals(character, opts \\ [default_gear: true]) do
@@ -1092,7 +1094,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
         get_gear_visuals(character.id, character.class)
       else
         character.id
-        |> Inventory.get_items(:equipped)
+        |> WornCache.equipped()
         |> BezgelorProtocol.EquippedSlot.visuals()
         |> Enum.map(fn {slot, display_id} -> {slot, display_id, 0, 0} end)
       end
@@ -1489,7 +1491,7 @@ defmodule BezgelorProtocol.Packets.World.ServerEntityCreate do
   # Returns list of {slot, display_id, colour_set_id, dye_data} tuples
   defp get_gear_visuals(character_id, class_id) do
     # Get all equipped items for this character
-    equipped_items = Inventory.get_items(character_id, :equipped)
+    equipped_items = WornCache.equipped(character_id)
 
     # Try to get display_ids from inventory items using ItemDisplaySourceEntry lookup
     # Visible equipped items, keyed by the item's ItemSlot (ItemDisplaySourceEntry

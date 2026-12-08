@@ -15,11 +15,11 @@ defmodule BezgelorDb.WornCache do
 
   use GenServer
 
-  alias BezgelorDb.{Inventory, Repo}
+  alias BezgelorDb.{Costumes, Inventory, Repo}
 
   @table __MODULE__
 
-  @type kind :: :equipped
+  @type kind :: :equipped | :costume
 
   def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
 
@@ -46,6 +46,11 @@ defmodule BezgelorDb.WornCache do
     end)
   end
 
+  @doc "The worn costume with its pieces, or nil (`Costumes.active/1`)."
+  @spec costume(integer()) :: Costumes.costume() | nil
+  def costume(character_id),
+    do: fetch(:costume, character_id, fn -> Costumes.active(character_id) end)
+
   @doc "Forget what is held for a character: the next call reads again."
   @spec invalidate(integer(), kind()) :: :ok
   def invalidate(character_id, kind) when is_integer(character_id) do
@@ -66,7 +71,10 @@ defmodule BezgelorDb.WornCache do
 
   @doc "Every kind of a character (entering or leaving a zone)."
   @spec invalidate(integer()) :: :ok
-  def invalidate(character_id), do: invalidate(character_id, :equipped)
+  def invalidate(character_id) do
+    invalidate(character_id, :equipped)
+    invalidate(character_id, :costume)
+  end
 
   # Inside a transaction a read may see rows the transaction has not committed, so nothing is kept.
   defp fetch(kind, character_id, read) do
