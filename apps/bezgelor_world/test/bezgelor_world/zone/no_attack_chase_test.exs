@@ -16,6 +16,7 @@ defmodule BezgelorWorld.Zone.NoAttackChaseTest do
 
   alias BezgelorCore.{AI, Entity}
   alias BezgelorData.Store
+  alias BezgelorProtocol.Packets.World.ServerEntityCreate
   alias BezgelorWorld.Faction
   alias BezgelorWorld.Zone.CreatureCombat
 
@@ -128,6 +129,91 @@ defmodule BezgelorWorld.Zone.NoAttackChaseTest do
     {creature, players} = hit_from(@ellevar, 31_361, @dominion, 10.0)
     assert Faction.kill_target?(31_361)
     assert moves?(creature, players)
+  end
+
+  # Review 1 (docs: blast radius): the rule is for units of one side only. A summoned unit (Biting Wind 51021,
+  # Magnetized Cell 56210, Electromagnetic Spark 56273: summons with no swing and no ability of their own, on a
+  # hostile summoner's faction 340) keeps 1.1.5's behaviour: whether retail moved them toward players is not known.
+  # (Designed spawn 42440, also listed by the review, is not reachable: see its test.)
+  defp unit(creature_id, display_info, faction, spawn_extra) do
+    creature = %{
+      entity: %Entity{
+        guid: 1,
+        type: :creature,
+        creature_id: creature_id,
+        display_info: display_info,
+        faction: faction,
+        level: 11,
+        position: {0.0, 0.0, 0.0},
+        health: 1000,
+        max_health: 1000
+      },
+      ai: AI.new({0.0, 0.0, 0.0}, wander_enabled: false),
+      spawn_def: Map.merge(%{faction1: faction, faction2: faction, entity_type: 0}, spawn_extra)
+    }
+
+    creature = %{creature | ai: AI.enter_combat(creature.ai, @player)}
+    CreatureCombat.entered_combat(creature, {0.0, 0.0, 0.0})
+  end
+
+  for {creature_id, name} <- [{51_021, "Biting Wind"}, {56_210, "Magnetized Cell"}, {56_273, "Electromagnetic Spark"}] do
+    test "a summoned #{name} (#{creature_id}) with no attack still moves toward the player who hits it, as on 1.1.5" do
+      summon = unit(unquote(creature_id), nil, 340, %{summon: 999_999})
+      assert Faction.disposition(340, @exile) != :friendly
+      assert Faction.disposition(340, @dominion) != :friendly
+      assert moves?(summon, player(@dominion, 10.0))
+    end
+  end
+
+  # Review 1 counted designed spawn 42440 (faction 0) as hostile to both. Faction 0 is sent as Friendly To All
+  # (219), so no player can start a fight with it and the rule never meets it.
+  test "designed spawn 42440 (faction 0) is shown friendly to both factions: no player fights it" do
+    unit = unit(42_440, 22_431, 0, %{entity_type: 10})
+    assert ServerEntityCreate.creature_factions(unit) == {219, 219}
+    assert Faction.disposition(219, @exile) == :friendly
+    assert Faction.disposition(219, @dominion) == :friendly
+  end
+
+  # Creature abilities on (production; config/test.exs turns them off): the abilities half of the rule.
+  describe "with creature abilities on" do
+    setup do
+      Application.put_env(:bezgelor_world, :creature_abilities, true)
+      on_exit(fn -> Application.put_env(:bezgelor_world, :creature_abilities, false) end)
+    end
+
+    defp casts_spell?(creature, players) do
+      Enum.reduce_while(0..40, creature, fn i, c ->
+        {c, casts} = CreatureCombat.tick(c, players, 100_000 + i * 1_000)
+        if Enum.any?(casts, fn {_, r} -> is_integer(Map.get(r, :spell4_id)) end), do: {:halt, :cast}, else: {:cont, c}
+      end) == :cast
+    end
+
+    test "a creature with a swing (Tideborn Shellback 30149) runs after the player who hits it and attacks" do
+      {creature, far} = hit_from(@ellevar, 30_149, @dominion, 10.0)
+      assert moves?(creature, far)
+      {creature, near} = hit_from(@ellevar, 30_149, @dominion, 1.0)
+      assert casts_spell?(creature, near)
+    end
+
+    test "a unit of one side with no swing but listed abilities (Skydrop Specialist 38510) runs after the player and casts" do
+      {creature, far} = hit_from(1061, 38_510, @exile, 10.0)
+      assert creature.profile.attacks == []
+      assert creature.profile.abilities != []
+      assert moves?(creature, far)
+      {creature, near} = hit_from(1061, 38_510, @exile, 1.0)
+      assert casts_spell?(creature, near)
+    end
+
+    test "a unit of one side with nothing to hit with (Woodhaven Dweller 31138) stands" do
+      {creature, far} = hit_from(@celestion, 31_138, @dominion, 10.0)
+      assert creature.profile.abilities == []
+      refute moves?(creature, far)
+    end
+  end
+
+  test "with abilities off, the one-side unit with listed abilities (38510) has nothing to hit with and stands" do
+    {creature, far} = hit_from(1061, 38_510, @exile, 10.0)
+    refute moves?(creature, far)
   end
 
   test "a scripted unit with no attack of its own is left to its script: it still runs after its target" do
