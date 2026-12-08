@@ -535,6 +535,21 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     {zone, player, guid, generator.entity.guid, generator.entity.position}
   end
 
+  # Super-Invulnotron pulled with his real generator (its encounter data, no Electrical Field) and short timers: the
+  # shield 150 ms after the pull, the next wave 500 ms after a break, the safety net's 300 ms checked every 100 ms.
+  defp super_quick do
+    spec = spec(@super, abilities: [])
+    spec = update_in(spec.extra, &Map.merge(&1, %{"first_ms" => 150, "cycle_ms" => 500, "shield_safety_ms" => 300, "shield_watch_ms" => 100}))
+    pillar = %{spec_for(68_062) | abilities: []}
+    extra = [{:creature, [68_062], module_of(68_062), pillar}, {:creature, [68_062], Generator, nil}]
+    {zone, player, guid} = fight(@super, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}, extra: extra) |> pull()
+    assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "the shield"
+    {zone, player, guid}
+  end
+
+  defp nonempty([]), do: nil
+  defp nonempty(list), do: list
+
   # Keeps a creature at `at` for `ms` (a Botherbot runs about; a boss chases).
   defp hold(zone, guid, at, ms) do
     for _ <- 1..div(ms, 100) do
@@ -1139,6 +1154,43 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "the shield holds after the pillar exploded on him"
       assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "broken"}}, 2_000
       assert eventually(fn -> creatures_of(zone, 68_062, {gx, gy, gz}, 1.0) == [] end, 7_000), "the pillar stays"
+    end
+
+    # Production, 2026-12-07 (v1.1.4): the only two groups to reach him (instances 3173/5 and 3173/60) never saw his
+    # shield break; vm1 r32c: the generator vanished (a DespawnUnit) and the shield stayed. Only the generator's death
+    # or Pillar Explosion lifts the flag, so a generator that leaves any other way leaves him shielded until a wipe.
+    # The safety net (designed): once no generator of his wave stands and he has been shielded `shield_safety_ms`, the
+    # shield breaks as if it had died, and the cycle goes on.
+    test "a generator that leaves without dying does not leave him shielded: the shield breaks and the next wave comes" do
+      capture_events()
+      {zone, _player, guid} = super_quick()
+      [generator] = eventually(fn -> nonempty(creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0)) end, 3_000) || [nil]
+      assert generator, "no generator"
+      g = generator.entity.guid
+
+      # a DespawnUnit on the generator (the vm1 vanish): no death, no Pillar Explosion on him
+      {zone_id, instance_id} = zone
+      incarnation = Map.get(Instance.get_creature(zone, g), :incarnation, 0)
+      send(GenServer.whereis(Instance.via_tuple(zone_id, instance_id)), {:despawn_unit, g, incarnation})
+      assert eventually(fn -> creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0) == [] end, 7_000), "the generator stayed"
+
+      assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "he stays shielded with no generator"
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "broken"}}, 2_000
+      # the cycle goes on: a new wave, a new generator, the shield again
+      assert eventually(fn -> creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0) != [] end, 3_000), "no next generator"
+      assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "no next shield"
+      assert script_errors(zone) == []
+    end
+
+    # The safety net cannot be waited out: while his generator stands, the shield holds however long it has been up.
+    test "the safety net cannot be waited out: while the generator stands, the shield holds" do
+      {zone, player, guid} = super_quick()
+      assert eventually(fn -> creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0) != [] end, 3_000), "no generator"
+      # several times the net's time (300 ms here)
+      Process.sleep(1_500)
+      assert untouchable?(zone, guid), "the shield broke with the generator standing"
+      assert match?({:error, _}, damage(zone, guid, player, 1))
+      assert creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0) != []
     end
 
     # PR 820 (staged in 1.1.5): Super-Invulnotron comes by the ready circle of the Seminar, not a timer. The same fight
