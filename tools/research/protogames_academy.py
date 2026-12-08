@@ -297,7 +297,7 @@ def gromka_script():
     p3_yaws = {1: -1.647, 2: -3.134, 3: 3.124, 6: -0.628, 7: -1.975}
     return {
         'module': 'ProtogamesAcademy.Gromka',
-        'label': 'derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves) / guess (cadence, stage thresholds, how the totems aim)',
+        'label': 'derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves) / guess (cadence, stage thresholds)',
         'basis': ('Spell4 "e4496 - Gromka - ..." rows (derived). ' + WG + ': Shield and Destroy (35 s, interrupt armor 3, a 5 s Moment of Opportunity); the fight starts with Fire Totems spinning cones, then she teleports to the other '
                   'end with red Flame Waves crossing the room, then both at once. ' + P0303 + ' and ' + P0929 + ': totems no longer rotate in the final phase and Flame Waves come slightly less often. '
                   + tuning_basis('gromka')),
@@ -363,19 +363,17 @@ def totem_kit():
 
 
 def iruki_script():
-    meteors = ab('Meteor Fire', 76269, 9000, 20000, 'all_players',
-                 'derived (spell: a 6 m circle, 5 s cast; the field stays and fills a second time) / reference (every player is targeted, spread out and step out) / guess (cadence)',
-                 'Spell4 76268 / 76269 / 76278 "e4495 - Iruki - Tracking"; veteran 82274-82277; a unit on each player casts the circle (the client has no following telegraph)',
-                 phases=[1, 2, 3, 4], jitter=1500, hazard=hz(5400, creature=67838))
+    # One set (Annihilate, then Meteor Fire and Shield and Destroy together) at 66% and at 33%; the script casts all of
+    # it (`Scripts.ProtogamesAcademy.Iruki`), so he has no abilities on a timer.
     return {
         'module': 'ProtogamesAcademy.Iruki',
-        'label': 'derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (cadence, thresholds, where the bubble is, what a failed interrupt does)',
-        'basis': ('Spell4 "e4495 - Iruki - ..." rows (derived). ' + WG + ': Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; then Meteor Fire '
-                  '(a circle that follows each player, then stays and fills a second time); Shield and Destroy 15 s, interrupt armor 2; the objective says "interrupting him and running to the safe zone". '
+        'label': "derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts, Meteor Fire's chain) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (the order and thresholds, the safe places, the timings: a tester's review of reference videos, 2026-12-08)",
+        'basis': ('Spell4 "e4495 - Iruki -..." rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; Meteor Fire follows each player, then stays and lands; Shield and Destroy 15 s, interrupt armor 2. '
                   + tuning_basis('iruki')),
         'encounter': {
             'tuning': tuning('iruki'),
             'leash_range': 120.0,
+            'stationary': True,
             'auto_attack': nv([76263], [82273]),
             'interrupt_armor': -1,
             'interrupt_armor_recharge': False,
@@ -384,25 +382,46 @@ def iruki_script():
             'on_reset': [SIGNAL_MAP('boss_reset', 'iruki')],
             'on_death': [SIGNAL_MAP('boss_down', 'iruki')],
             'phases': [
-                ph(1, 100, 'reference', 'Annihilate (donut 1, 19 s) after the interrupt of Shield and Destroy; Meteor Fire between (' + WG + ')'),
-                ph(2, 75, 'derived (four donut casts, 76292 / 76324 / 76326 / 76328: 19, 16, 13, 10 s) / guess (75%)', 'Donut 2: 16 s'),
-                ph(3, 50, 'derived (donut casts) / guess (50%)', 'Donut 3: 13 s'),
-                ph(4, 25, 'derived (donut casts) / guess (25%)', 'Donut 4: 10 s (the guide: "10 seconds cast time")'),
+                ph(1, 100, 'guess', "Energy Bolt only, no mechanics, until 66% (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)"),
+                ph(2, 66, 'guess', "Annihilate, then Meteor Fire and Shield and Destroy together (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08; the order agrees with https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)"),
+                ph(3, 33, 'guess', "the same set once more, then Energy Bolt only until he dies (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)"),
             ],
-            'abilities': [meteors],
+            'abilities': [],
             'extra': {
                 'cycle': {
-                    'armor': 2, 'first_ms': 3000, 'gap_ms': 4000, 'retry_ms': 6000, 'fail_share': [0.7, 1.0],
-                    'variants': {k: {'spell': nv(76300, 82272), 'cast_ms': nv(15000, 8000)} for k in '1234'},
+                    'armor': 2,
+                    'first_ms': 3000,
+                    'gap_ms': 4000,
+                    'retry_ms': 6000,
+                    'fail_share': [1.0],
+                    'dispel': 76302,
+                    'variants': {'1': {'spell': nv(76300, 82272), 'cast_ms': nv(15000, 8000)}},
                 },
                 'annihilate': {
-                    'anchor': 67690, 'distance': 38.0, 'radius': 10.0,
-                    'donuts': {'1': {'spell': nv(76292, 82235), 'cast_ms': nv(19000, 20000)}, '2': {'spell': nv(76324, 82235), 'cast_ms': nv(16000, 20000)},
-                               '3': {'spell': nv(76326, 82235), 'cast_ms': nv(13000, 20000)}, '4': {'spell': nv(76328, 82235), 'cast_ms': nv(10000, 20000)}},
-                    'angles': [0, 120, 240, 60],
+                    'anchor': 67690,
+                    'radius': 10.0,
+                    'spell': nv(76328, 82235),
+                    'cast_ms': nv(10000, 20000),
+                    'spots': [[-24400.12, -974.67, -28977.07], [-24323.63, -974.33, -28909.0]],
                 },
-                'basis': ('the bubble is the 10 m hole of the ring telegraph (76292: ring 10-135 m) around a Donut Anchor (Creature2 67690) 38 m from him in a different direction each time (guess); '
-                          'whoever is outside the hole when the cast ends loses all health (the guide: "wiping everyone outside the bubble"); a failed Shield and Destroy hurts 70% then kills (guess)'),
+                'meteor_fire': {
+                    'creature': 67838,
+                    'spell': 76269,
+                    'field_spell': 76271,
+                    'damage_spell': 76532,
+                    'targets': 5,
+                    'range': 200.0,
+                    'radius': 6.0,
+                    'cast_after_ms': 600,
+                    'follow_ms': 5500,
+                    'drop_ms': 2750,
+                    'field_ms': 20000,
+                    'tick_ms': 1000,
+                    'level': LEVEL,
+                    'faction': HOSTILE,
+                    'damage_scale': DAMAGE_SCALE_NORMAL,
+                },
+                'basis': "Annihilate: the ring telegraph (76328: ring 10-135 m, 10 s) around a Donut Anchor (Creature2 67690) at one of two places chosen at random, each about 51 m from him: his ready circle (WL48842, a stand-in until the near place is marked) and the far place a tester marked on the client with /c script mark (2026-12-08); whoever is outside the 10 m hole when the cast ends loses all health (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). 10 s both times (guess: tester's stopwatch; derived: 76328 is the 10 s donut row). Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m (derived: 76268 selects 5 targets, range 200 m); a unit casts the 6 m circle (76269, 5 s) at each player, and it stops 5.5 s after the start (guess: tester's stopwatch; the first 0.6 s stands in for the boss's 0.7 s selection cast 76268, which he cannot cast while he casts Shield and Destroy); the meteor lands 2.75 s later (guess: tester's stopwatch; no client value) and the ground hurts whoever stands in it with 76532 every 1 s for 20 s (derived: 76271 lasts 20 s, 76278 proxies 76532 every 1,000 ms; tester: 20 s). The circle is cast at the player: TelegraphDamage 14078 has no 0x1000 or 0x4000, so the client places it on the cast's primary target and moves it with them (derived: docs/research/2026-10-13-telegraph-rows.md); a unit moved after the player from the server lagged (a tester, 2026-12-08). At 5.5 s its caster goes, 0.1 s before the 5 s cast that began at 0.6 s would complete (designed: its own chain would land on the player and follow them), and a field unit where the player stands casts 76271 on itself. A set begins on his auto-attack's beat: Annihilate takes the place of his next swing (guess: a tester's review of reference videos, 2026-12-08). A completed Shield and Destroy wipes the group (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08). Veteran is not reviewed: it runs the normal Meteor Fire. He does not move for the whole fight (guess: a tester's review of reference videos, 2026-12-08): Energy Bolt, his only attack, reaches 200 m (derived: Spell4 76263). On an interrupt he casts Dispel 76302 on himself, which takes Shielded 76301, the aura 76300 and 82272 proxy (derived: Spell4Effects, the same pair as Gromka's 76202 and 76203).",
             },
         },
     }
