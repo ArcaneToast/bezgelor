@@ -904,6 +904,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
             user_initiated: false
           }
 
+          # A Tether that names its anchor unit has it placed where it lands (Zone.TetherAnchors).
+          request =
+            if CreatureAbilityRotation.places_anchor?(ability),
+              do: Map.put(request, :place_tether_anchor, true),
+              else: request
+
           {c, [{guid(c), request}]}
       end
     else

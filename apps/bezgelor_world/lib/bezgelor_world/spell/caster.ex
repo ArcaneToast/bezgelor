@@ -1469,6 +1469,8 @@ defmodule BezgelorWorld.Spell.Caster do
                # Whether the client keeps the cast while the aura lasts (`periodic_tick/3`).
                |> Map.put(:single_cast, Map.get(cast, :kind, :single) == :single)
                |> Tether.anchored(Map.get(cast, :origin_unit))
+               # An unscripted creature's ability: the anchor unit its Tether names is placed (Zone.TetherAnchors).
+               |> Tether.to_place(Map.get(cast, :place_tether_anchor, false))
                |> with_subdue_at(Map.get(cast, :subdue_at))}
 
             # The cast a pet came from (its root, through the proxies): Spectral Swarm's
@@ -2493,6 +2495,9 @@ defmodule BezgelorWorld.Spell.Caster do
       # The unit the cast comes from when that is not the caster (`%{guid, position}`): the trap
       # that set it off (Zone.Traps). A Tether it lands is anchored there (Spell.Tether).
       origin_unit: Map.get(request, :origin_unit),
+      # An unscripted creature's ability (Zone.CreatureAbilityRotation): a Tether it lands that names
+      # an anchor unit has that unit placed by the zone and is anchored on it (Zone.TetherAnchors).
+      place_tether_anchor: Map.get(request, :place_tether_anchor, false),
       # Where a Subdue it lands drops the player's weapon (`{x, y, z}`), when the cast says
       # (a script's); else the zone places it (Zone.SubdueHooks).
       subdue_at: Map.get(request, :subdue_at),

@@ -531,6 +531,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
       ["creature", "turn" | args] ->
         {Enum.flat_map(BezgelorWorld.Zone.CreatureTurn.run(args, state.session_data), &system/1), state}
 
+      # Whether a creature's tether places its anchor object (BezgelorWorld.Zone.TetherAnchors).
+      ["creature", "tether" | args] ->
+        {Enum.flat_map(BezgelorWorld.Zone.TetherAnchors.run(args, state.session_data), &system/1), state}
+
       ["path" | args] ->
         path(args, state)
 

@@ -105,6 +105,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.Zone.LiveEventHooks
   alias BezgelorWorld.Zone.PortalPads
   alias BezgelorWorld.Zone.SubdueHooks
+  alias BezgelorWorld.Zone.TetherAnchors
   alias BezgelorWorld.Zone.Lifts
   alias BezgelorWorld.Zone.ClientSideInteractions
 
@@ -3287,6 +3288,7 @@ defmodule BezgelorWorld.Zone.Instance do
     state = Pets.dismiss_all(state, guid)
     state = SubdueHooks.left(state, guid, subdue_ops())
     state = Traps.left(state, guid)
+    state = TetherAnchors.left(state, guid)
     state = Summons.left(state, guid)
     state = ScriptHooks.player_removed(state, guid, &script_effect/2)
     state = ActivityHooks.removed(state, guid, reason, &script_effect/2)
@@ -3951,11 +3953,19 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # A lasting effect on a player: kept in its info until it expires; crowd
   # control is shown to everyone (ServerEntityCCStateSet).
-  defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura})
+  defp apply_state_action(state, guid, {:apply_aura, target_guid, aura})
        when is_map_key(state.player_info, target_guid) do
-    # A mount licence's buff is kept on the character (Zone.RentalMountHooks).
-    BezgelorWorld.Zone.RentalMountHooks.aura_applied(state.player_info[target_guid], aura)
-    change_player_auras(state, target_guid, &PlayerAuras.apply(&1, target_guid, aura, now()))
+    # A creature's Tether that names its anchor unit: the unit is placed where it lands, and the
+    # Tether is anchored on it (Zone.TetherAnchors).
+    case TetherAnchors.place(state, guid, target_guid, aura, unit_position(state, target_guid)) do
+      {state, nil} ->
+        state
+
+      {state, aura} ->
+        # A mount licence's buff is kept on the character (Zone.RentalMountHooks).
+        BezgelorWorld.Zone.RentalMountHooks.aura_applied(state.player_info[target_guid], aura)
+        change_player_auras(state, target_guid, &PlayerAuras.apply(&1, target_guid, aura, now()))
+    end
   end
 
   defp apply_state_action(state, _guid, {:apply_aura, target_guid, aura}) do
@@ -4350,6 +4360,8 @@ defmodule BezgelorWorld.Zone.Instance do
     {state, trap_casts} = Traps.tick(state, now, &trap_foe(state, &1, &2, &3, &4))
     # Summoned creatures whose time is up, or whose summoner's fight ended, go (Zone.Summons).
     state = Summons.tick(state, now, &summoner_fighting?(state, &1, now))
+    # Tether anchors whose unit, caster or player is gone end (Zone.TetherAnchors).
+    state = TetherAnchors.tick(state, tether_anchor_ops(now))
     # The lifts go where the players on them want (Zone.Lifts).
     state = Lifts.tick(state, now)
     state = BezgelorWorld.Zone.Platforms.tick(state, now)
@@ -4794,6 +4806,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
     # A Subdue drops the weapon; the last one gone gives it back (Zone.SubdueHooks).
     state = SubdueHooks.aura_events(state, guid, Map.get(changes, :events, []), subdue_ops())
+    # A creature's Tether that ended takes its placed anchor away (Zone.TetherAnchors).
+    state = TetherAnchors.aura_events(state, guid, Map.get(changes, :events, []))
 
     # A Tether anchored on a unit other than its caster (a trap, a spawned anchor): the unit targets
     # the player, as a dropped weapon does (SubdueHooks.target_link/3).
@@ -4884,6 +4898,27 @@ defmodule BezgelorWorld.Zone.Instance do
   defp recover_weapon(state, guid) do
     mask = Bitwise.bsl(1, SubdueHooks.cc_state())
     change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, {:cc_mask, mask}, :removed))
+  end
+
+  # Zone.TetherAnchors' view of the zone: the caster still fights, the player is alive, and the end
+  # of a player's Tether anchored on a unit.
+  defp tether_anchor_ops(now) do
+    %{
+      fighting?: fn state, caster ->
+        match?(%{ai: %{state: :combat}}, Creatures.get(state.zone_creatures, caster, now))
+      end,
+      alive?: fn state, player ->
+        is_map_key(state.player_info, player) and
+          match?(%Entity{health: h} when is_integer(h) and h > 0, state.entities[player])
+      end,
+      free: fn state, player, anchor ->
+        change_player_auras(
+          state,
+          player,
+          &PlayerAuras.remove(&1, player, fn a -> match?(%{tether: %{anchor_id: ^anchor}}, a) end, :removed)
+        )
+      end
+    }
   end
 
   # Zone.SubdueHooks' view of the zone: show a creature, take one away, a unit's position.

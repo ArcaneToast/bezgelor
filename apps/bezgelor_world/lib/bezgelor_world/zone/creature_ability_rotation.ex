@@ -39,6 +39,7 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
 
   alias BezgelorData.{CreatureAbilities, Store}
   alias BezgelorWorld.Spell.{CastMethod, Tether}
+  alias BezgelorWorld.Zone.TetherAnchors
 
   import Bitwise
 
@@ -54,8 +55,6 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   @hits_others 0x6
   # NpcExecutionDelay: a wait, not a hit.
   @effect_npc_execution_delay 0x23
-  # CCStateSet: dataBits00 the CCState, dataBits07 its CCStateAdditionalData row.
-  @effect_cc_state_set 0x04
 
   # A Spell4 description that is not a combat ability of its own.
   @not_ability ~r/auto.?attack|\bpassive\b/i
@@ -107,29 +106,35 @@ defmodule BezgelorWorld.Zone.CreatureAbilityRotation do
   defp held?(spell), do: unwarned?(spell) or anchor_missing?(spell)
 
   @doc """
-  Does `spell4` put a Tether (CCStateSet, CCState 20) whose anchor is a unit of its own?
+  Does `spell4` put a Tether (CCStateSet, CCState 20) whose anchor is a unit of its own that the
+  server does not place?
 
   The CCStateAdditionalData row a Tether names (`dataBits07`) gives in `dataInt00` the Creature2
-  the target is held to: Loftite Lob's row 146 names the Loftite Tether (51942, "Loftitle Lob -
-  Loftite Tether"; the tooltip: "Destroy the tether object to free yourself"), the Kel Voreth
-  rows 86 to 88 Drokk's Enslavement Units. The server places no such unit for an unscripted
-  creature's cast, so `Spell.Tether` anchors the leash on the caster, and the player's client
-  holds the player within the length of the caster's position: a Shoveljaw Boulderback that digs
-  into the ground took the player under the terrain with it. Such an ability is held back until
-  the anchor unit is placed (designed, docs/design/designed-values.md). A Tether whose row names
-  no unit (Tether Mine's 193) is anchored on its trap or caster as before.
+  the target is held to (`Spell.Tether.anchor_creature/1`): Loftite Lob's row 146 names the Loftite
+  Tether (51942, "Loftitle Lob - Loftite Tether"; the tooltip: "Destroy the tether object to free
+  yourself"), the Kel Voreth rows 86 to 88 Drokk's Enslavement Units. The zone places that unit
+  where the tether lands and anchors the leash on it (`Zone.TetherAnchors`). Before it did, the
+  leash was anchored on the caster, and the player's client held the player within the length of
+  the caster's position: a Shoveljaw Boulderback that dug into the ground took the player under the
+  terrain with it. So such an ability is held back when its anchor is not placed: when the unit is
+  no Creature2, or when `config :bezgelor_world, :creature_tether_anchors, false` (the stopgap of
+  1.1.5, `Zone.TetherAnchors.enabled?/0`). Designed (docs/design/designed-values.md). A Tether whose
+  row names no unit (Tether Mine's 193) is anchored on its trap or caster as before.
   """
   @spec anchor_missing?(map()) :: boolean()
   def anchor_missing?(spell4) do
-    spell4.id
-    |> Store.get_spell4_effects()
-    |> Enum.any?(fn effect ->
-      Map.get(effect, :effectType) == @effect_cc_state_set and
-        Map.get(effect, :dataBits00) == Tether.cc_state() and
-        match?(%{dataInt00: unit} when is_integer(unit) and unit > 0,
-          Store.cc_state_additional_data(Map.get(effect, :dataBits07)))
-    end)
+    case Tether.anchor_creature(spell4.id) do
+      0 -> false
+      unit -> not (TetherAnchors.enabled?() and TetherAnchors.placeable?(unit))
+    end
   end
+
+  @doc """
+  Does an ability's cast place the anchor unit its Tether names (`Zone.TetherAnchors`)? The
+  request of the cast says so (`place_tether_anchor`).
+  """
+  @spec places_anchor?(ability()) :: boolean()
+  def places_anchor?(%{spell4_id: id}), do: Tether.anchor_creature(id) > 0
 
   # The Spell4 rows of a creature's list that are abilities of their own.
   defp listed(creature_id, swings) do

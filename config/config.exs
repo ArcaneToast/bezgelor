@@ -175,6 +175,12 @@ config :bezgelor_world,
   # (docs/design/designed-values.md). CREATURE_TURN=sweep|snap overrides it at the start
   # (config/runtime.exs); `/c creature turn sweep|snap` switches a running server.
   creature_face_blend: false,
+  # An unscripted creature's Tether that names its anchor unit (Loftite Lob's Loftite Tether) places
+  # that unit where it lands, and the player is held to it and can destroy it
+  # (BezgelorWorld.Zone.TetherAnchors). false: the stopgap of 1.1.5, no creature casts such a tether.
+  # CREATURE_TETHER_ANCHORS overrides it at the start (config/runtime.exs); `/c creature tether
+  # anchors|stopgap` switches a running server.
+  creature_tether_anchors: true,
   # Fall damage (BezgelorWorld.Zone.FallDamage): :off, :log (each fall is logged with what it would
   # cost; nothing is taken) or :on (falls take health and a long one kills; each is logged).
   # FALL_DAMAGE overrides it when the server starts (config/runtime.exs); a GM's /c death fall
