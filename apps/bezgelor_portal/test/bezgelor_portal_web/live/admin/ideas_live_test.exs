@@ -96,7 +96,7 @@ defmodule BezgelorPortalWeb.Admin.IdeasLiveTest do
     refute has_element?(view, "#idea-status-#{i.id}")
 
     # A forged event is refused too.
-    render_hook(view, "set_status", %{"id" => "#{i.id}", "status" => "done"})
+    render_hook(view, "set_status", %{"idea_id" => "#{i.id}", "status" => "done"})
     assert PlayerIdeas.get(i.id).status == "new"
   end
 
@@ -125,9 +125,9 @@ defmodule BezgelorPortalWeb.Admin.IdeasLiveTest do
       i = idea(admin.id, "a")
       {:ok, view, _} = live(conn, ~p"/admin/ideas")
 
-      render_hook(view, "set_status", %{"id" => "#{i.id}", "status" => "bogus"})
-      render_hook(view, "set_status", %{"id" => "999999999", "status" => "done"})
-      render_hook(view, "set_status", %{"id" => "x", "status" => "done"})
+      render_hook(view, "set_status", %{"idea_id" => "#{i.id}", "status" => "bogus"})
+      render_hook(view, "set_status", %{"idea_id" => "999999999", "status" => "done"})
+      render_hook(view, "set_status", %{"idea_id" => "x", "status" => "done"})
 
       assert PlayerIdeas.get(i.id).status == "new"
     end

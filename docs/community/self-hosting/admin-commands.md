@@ -42,7 +42,7 @@ version reaches the right roles by itself.
 |---|---|---|
 | **Player** | No staff permissions (only the Signature account features) | Every account has it |
 | **Tester** | The tester tools (`tester.tools`), on your own character only | Quest info, list, setup and the quest shortcuts, teleports to a quest, its next step or a creature, level, experience, revive and die, and killing the creature you target: the Field Kit's tester forms. Not staff: no admin pages and no other command. Every account on a testing instance has it ([Server instances](../../design/instances.md)) |
-| **Moderator** | `read` in every domain, and everything in the social domain | Looks at everything; mutes, kicks, bans, reads chat logs, sends announcements, handles bug reports. No commands but the ones that only show something |
+| **Moderator** | `read` in every domain, and everything in the social domain | Looks at everything; mutes, kicks, bans, reads chat logs, sends announcements, handles bug reports and player ideas. No commands but the ones that only show something |
 | **Game Master** | `read`, `assist` and `character` everywhere | Teleports, revives, sets levels, runs quests, grants titles and reputation. Cannot create currency or items, or change the world |
 | **Senior GM** | The Game Master's tiers, and `economy` and `world` | Also grants currency, items and mounts, runs the store, starts events, uses the script and loot test aids |
 | **Admin** | Every tier | Everything, including bans, accounts and server settings, except managing roles |

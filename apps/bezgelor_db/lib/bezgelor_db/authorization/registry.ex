@@ -188,6 +188,8 @@ defmodule BezgelorDb.Authorization.Registry do
      "View player bug reports with the context the game captured (opening one is audited)"},
     {"bugs.manage", "social", "assist",
      "Run the bug report sync with the issue tracker now (audited)"},
+    {"ideas.view", "social", "read", "View the suggestions players sent with /c idea"},
+    {"ideas.review", "social", "assist", "Change the status of a player's suggestion (audited)"},
     {"memories.view", "social", "read",
      "View the memories players recorded with !remember and the context the game captured (opening one is audited)"},
     {"memories.review", "social", "assist",

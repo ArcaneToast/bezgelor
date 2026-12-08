@@ -237,6 +237,16 @@ defmodule BezgelorPortalWeb.Router do
     end
   end
 
+  # Suggestions players sent with /c idea (docs/design/player-commands.md).
+  live_session :admin_ideas,
+    on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
+    scope "/admin", BezgelorPortalWeb.Admin do
+      pipe_through :browser
+
+      live "/ideas", IdeasLive, :index
+    end
+  end
+
   # Login notices: server messages at character select and in game (docs/design/login-notices.md).
   live_session :admin_notices,
     on_mount: [{BezgelorPortalWeb.Live.Hooks, :require_admin_page}] do
