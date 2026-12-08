@@ -1541,10 +1541,11 @@ Within each area the most gameplay-relevant entries come first.
   side's players, hostile to the other's: townspeople, janitors, shoppers,
   wounded and caged characters) gets none and stays passive (owner decision,
   2026-12-05): hit by a player of the other side it stands where it is, in the
-  fight while it is hit, and does not run after them (any unscripted creature
-  with no swing and no ability does the same; on 1.1.5 that is 2,049 captured
-  spawns, all units of one side; reports 913 and 1238; switch:
-  `config :bezgelor_world, no_attack_stands: false`). A display that draws an object makes it an object, except a
+  fight while it is hit, and does not run after them (an unscripted, unsummoned
+  unit of one side with no swing and no ability; on 1.1.5 that is 2,049 captured
+  spawns and 81 designed quest NPCs; summons and units hostile to both keep the
+  chase, retail's movement for them not being known; reports 913 and 1238;
+  switch: `config :bezgelor_world, no_attack_stands: false`). A display that draws an object makes it an object, except a
   summoned unit, which still joins its summoner's fight. The link was
   checked against the rows that name both: 31,449 of 33,947 (92.6 %) give the
   same attack. Which creatures retail armed is not in the client tables. Its run

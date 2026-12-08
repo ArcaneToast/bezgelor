@@ -935,20 +935,23 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp stand_facing(c, _ability, _target, _now), do: c
 
+  # A unit of one side in a fight with nothing to hit with: no swing (`profile.attacks`), no ability
+  # (`with_abilities/2`), no script, GM or pet attack (`unscripted?/1`), not summoned, and friendly to
+  # one player faction (`fightable?/1` false: townspeople, janitors, shoppers). Hit by a player of the
+  # other side, such a unit gets no attack (`appearance_attack/1`) and stays passive (owner decision,
+  # 2026-12-05), but it ran after that player and never swung (reports 913, 1238). Summons and units
+  # hostile to both factions keep the chase: whether retail moved them is not known. Designed
+  # (docs/design/designed-values.md, Combat: creatures); `config :bezgelor_world, no_attack_stands:
+  # false` restores the chase.
+  defp no_attack?(c, profile) do
+    Application.get_env(:bezgelor_world, :no_attack_stands, true) and unscripted?(c) and
+      profile.attacks == [] and Map.get(profile, :abilities, []) == [] and
+      not Map.has_key?(Map.get(c, :spawn_def) || %{}, :summon) and not fightable?(c)
+  end
+
   # A creature no script, GM or pet owner has taken charge of: scripts set flags and
   # auto-attacks (`Script.Encounter`), a GM overrides the attack (`/c creature attack`;
   # nil when cleared), a pet has its own.
-  # A creature in a fight with nothing to hit with: no swing (`profile.attacks`), no ability
-  # (`with_abilities/2`), no script, GM or pet attack (`unscripted?/1`). On 1.1.5 these are the
-  # units of one side (townspeople, janitors, shoppers) hit by a player of the other side: they get
-  # no attack (`appearance_attack/1`) and stay passive (owner decision, 2026-12-05), but they ran
-  # after that player and never swung (reports 913, 1238). Designed (docs/design/designed-values.md,
-  # Combat: creatures); `config :bezgelor_world, no_attack_stands: false` restores the chase.
-  defp no_attack?(c, profile) do
-    Application.get_env(:bezgelor_world, :no_attack_stands, true) and unscripted?(c) and
-      profile.attacks == [] and Map.get(profile, :abilities, []) == []
-  end
-
   defp unscripted?(c) do
     not (Map.has_key?(c, :script_flags) or Map.has_key?(c, :auto_attack) or
            Map.get(c, :attack_override) != nil or Map.has_key?(c, :pet_attack))
