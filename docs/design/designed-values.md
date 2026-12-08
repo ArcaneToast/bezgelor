@@ -6455,6 +6455,13 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
 
 ## Movement: position save
 
+- **A place is mid-air when its step moved the height by more than 1 m, or a fall run is under way** (the
+  zone's `FallDamage.note_step/3`, `@air_step_m`, and `Fall`'s `steps`). Mid-air is not stored: the save
+  is retried 1 s later and the last grounded save stands. A hop under 1 m in one step is not caught; it
+  lies inside the fall-damage safe drop. Where: `BezgelorWorld.Zone.FallDamage` (`airborne?/2`),
+  `BezgelorWorld.Zone.Instance.airborne?/2`; test `periodic_position_save_test.exs` (cliff drop).
+  Basis: guess (a walk's step is well under 1 m, a jump's rise and any fall are over it). Status: guess, to tune.
+
 - **A moving character's place is saved every 5 s** (one write by id, queued in write-behind under the
   `:position` key, so at most one such write waits per character). Not saved while on a platform or
   lift, riding, on a taxi or carried flight, in a teleport's hold, in an instance, or dead; logout and
