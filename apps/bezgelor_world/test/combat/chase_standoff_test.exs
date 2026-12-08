@@ -218,6 +218,33 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
       assert arrived.gap <= @reach
     end
 
+    test "a slowed leg does not outlast the snare when the player stands still" do
+      # The creature runs at its snared pace toward a still player; the Snare then ends. The next leg must
+      # be planned at the full run speed, not kept at the snared one until it arrives (a leg that
+      # outlasts its Snare keeps the slow pace for seconds with a still target).
+      c = creature(%{auras: @snare})
+      c = %{c | ai: AI.enter_combat(c.ai, @player)} |> CreatureCombat.entered_combat({0.0, 0.0, 0.0})
+      target = %{@player => player_at({30.0, 0.0, 0.0})}
+
+      c =
+        Enum.reduce(0..4, c, fn n, c ->
+          {c, _} = CreatureCombat.tick(c, target, 1_000_000 + n * @tick_ms)
+          c
+        end)
+
+      assert is_map(c.move), "it has no leg while the player stands in its chase"
+      assert leg_speed(c.move) < 7.0, "the leg is not at the snared pace before the Snare ends"
+
+      c = %{c | auras: %{}}
+      {c, _} = CreatureCombat.tick(c, target, 1_000_000 + 5 * @tick_ms)
+
+      assert leg_speed(c.move) > 9.0,
+             "the leg planned under the Snare outlasted it: #{leg_speed(c.move)} m/s after it ended"
+    end
+
+    defp leg_speed(%{from: {fx, _, _}, to: {tx, _, _}, started_at: s, arrives_at: a}),
+      do: abs(tx - fx) / ((a - s) / 1000)
+
     test "keeps pace with a fleeing player only at its snared speed" do
       # The player walks away at 8.75 m/s from inside reach; a free creature keeps pace, a snared one falls behind.
       flee = fn t -> 6.0 + @run * t end

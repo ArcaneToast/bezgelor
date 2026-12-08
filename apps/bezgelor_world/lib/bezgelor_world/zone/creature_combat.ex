@@ -1216,6 +1216,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   # Keep the leg it is on when that still ends near enough to `destination`, else a new one.
   defp run(c, position, destination, threshold, speed, now) do
+    {c, threshold} = pace(c, speed, threshold)
+
     case Map.get(c, :move) do
       %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
         if distance(to, destination) < threshold and arrives_at > now,
@@ -1225,6 +1227,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       _ ->
         move(c, position, destination, speed, now)
     end
+  end
+
+  # A leg is planned at the pace it was planned at. When the pace changes (a Snare landed or ran out),
+  # the leg is planned again at once, whatever its end: a leg kept from the old pace would outlast the
+  # Snare with a still target (the chase keeps a leg while its end stays near; review-14, c5).
+  defp pace(c, speed, threshold) do
+    threshold = if Map.get(c, :chase_pace, speed) != speed, do: -1.0, else: threshold
+    {Map.put(c, :chase_pace, speed), threshold}
   end
 
   # The speed a creature chases at: its run speed less the strongest Snare on it (the aura's
@@ -1258,10 +1268,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     destination = lead(position, velocity, @lead_ms / 1000 * share)
     # Capped at the snared pace (`run_speed/3`): a snare on a creature that keeps pace stays on it.
     speed = min(max(speed(velocity) * share, 1.0), run_speed(c, profile, now))
+    # The pace a leg is keyed to is the snared cap, not the target's speed (which changes every tick).
+    {c, threshold} = pace(c, run_speed(c, profile, now), @repath_moving)
 
     case Map.get(c, :move) do
       %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
-        if distance(to, destination) < @repath_moving and arrives_at > now,
+        if distance(to, destination) < threshold and arrives_at > now,
           do: c,
           else: move(c, position, destination, speed, now)
 
