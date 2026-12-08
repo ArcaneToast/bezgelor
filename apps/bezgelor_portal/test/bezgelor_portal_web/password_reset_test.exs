@@ -525,6 +525,33 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
     end
   end
 
+  # ---- pages left open, and a borrowed session --------------------------------------
+
+  describe "a borrowed session and the attacker's own mailbox" do
+    # Ask for the account to move to the attacker's address, confirm from there, then reset the
+    # password of "their" address. Without the current password it must stop at the confirmation.
+    test "cannot take the account over" do
+      account = verified()
+      attacker = email("attacker")
+      {:ok, view, _} = live(signed_in(account) |> recycle(), ~p"/settings")
+      render_submit(view, "change_email", %{"email_change" => %{"new_email" => attacker}})
+      [mail] = wait_for_mail(attacker)
+      [path] = Regex.run(~r{/verify-email-change/[A-Za-z0-9_.\-]+}, mail.text_body)
+      Mailbox.delete_all()
+
+      session = signed_in(account)
+      get(recycle(session), path)
+      post(recycle(session), path, %{})
+      post(visitor(), path, %{"confirm" => %{"password" => ""}})
+      post(visitor(), path, %{"confirm" => %{"password" => "guessedwrong1"}})
+
+      assert reload(account).email == account.email
+      visitor() |> request_reset(attacker)
+      no_mail(attacker)
+      assert signs_in?(account, @old)
+    end
+  end
+
   # ---- pages that talk about it ----------------------------------------------------
 
   test "the download page and the privacy policy describe the reset", %{conn: conn} do
