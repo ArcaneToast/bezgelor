@@ -186,4 +186,32 @@ defmodule BezgelorWorld.Combat.ChaseStandoffTest do
       assert final.gap > 2.0
     end
   end
+
+  describe "a snared creature under the chase" do
+    # A Chill-like snare (CCState 21, share 0.35): a lasting aura on the creature, as `Spell.AuraEffects` makes it.
+    @snare %{1 => %{snare: 0.35, expires_at: nil}}
+
+    test "closes in on a player at its snared pace, not its run speed" do
+      free = creature() |> fight(fn _ -> 30.0 end, 1_000) |> List.last()
+      snared = creature(%{auras: @snare}) |> fight(fn _ -> 30.0 end, 1_000) |> List.last()
+
+      free_run = free.creature
+      snared_run = snared.creature
+      assert free_run > 5.0, "the free creature did not run: #{free_run} m"
+      assert snared_run < free_run * 0.8, "the snare did not slow the chase: #{snared_run} m vs #{free_run} m"
+      # The snared creature still reaches its target (the snare slows, it does not stop it).
+      arrived = creature(%{auras: @snare}) |> fight(fn _ -> 30.0 end, 6_000) |> List.last()
+      assert arrived.gap <= @reach
+    end
+
+    test "keeps pace with a fleeing player only at its snared speed" do
+      # The player walks away at 8.75 m/s from inside reach; a free creature keeps pace, a snared one falls behind.
+      flee = fn t -> 6.0 + @run * t end
+      free = creature() |> fight(flee, 3_000) |> List.last()
+      snared = creature(%{auras: @snare}) |> fight(flee, 3_000) |> List.last()
+
+      assert snared.gap - free.gap > 2.0,
+             "the snared creature kept pace: gap #{snared.gap} m vs free #{free.gap} m"
+    end
+  end
 end
