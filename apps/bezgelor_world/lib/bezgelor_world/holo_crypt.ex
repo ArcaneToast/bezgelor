@@ -184,21 +184,40 @@ defmodule BezgelorWorld.HoloCrypt do
 
   # -- helpers ---------------------------------------------------------------------
 
+  @doc "Read every world's Holo-Crypt units now (at boot), so that no revive has to."
+  def warm do
+    spawned()
+    :ok
+  end
+
   defp spawned_crypts(world_id) do
-    ids = MapSet.new(@holo_crypt_creatures)
-
-    case BezgelorData.Store.get_creature_spawns(world_id) do
-      {:ok, %{creature_spawns: spawns}} ->
-        for s <- spawns, MapSet.member?(ids, s.creature_id) do
-          {x, y, z} = to_tuple(s.position)
-          %{position: {x, y, z}, yaw: yaw_of(s)}
-        end
-
-      _ ->
-        []
-    end
+    Map.get(spawned(), world_id, [])
   rescue
     _ -> []
+  end
+
+  # `%{world_id => [crypt]}` of every world's spawns, read once: the spawns are static data, and
+  # a world's whole spawn term is copied to whoever reads it.
+  defp spawned do
+    case :persistent_term.get({__MODULE__, :spawned}, nil) do
+      nil ->
+        ids = MapSet.new(@holo_crypt_creatures)
+        zones = BezgelorData.Store.get_all_spawn_zones()
+        found = Map.new(zones, &{&1.world_id, crypts_of(&1.creature_spawns, ids)})
+        # Static data not loaded yet: don't cache.
+        if zones != [], do: :persistent_term.put({__MODULE__, :spawned}, found)
+        found
+
+      found ->
+        found
+    end
+  end
+
+  defp crypts_of(spawns, ids) do
+    for s <- spawns, MapSet.member?(ids, s.creature_id) do
+      {x, y, z} = to_tuple(s.position)
+      %{position: {x, y, z}, yaw: yaw_of(s)}
+    end
   end
 
   defp yaw_of(%{rotation: [yaw | _]}) when is_number(yaw), do: yaw / 1
