@@ -800,15 +800,29 @@ Within each area the most gameplay-relevant entries come first.
   (ServerEntityTargetUnit), for the line the client draws (no CC state or spell carries a visual for
   it). Basis: guess (10 m, 90 degrees, 2 m, the flight; the target link is untested). Where: `zone/subdue_hooks.ex`, `zone/instance.ex` `stop_cc_cast/3`. Status: guess,
   to tune.
-- **An unscripted creature does not cast a Tether whose anchor is a unit of its own**: a Tether's
-  CCStateAdditionalData row names in `dataInt00` the Creature2 the target is held to (row 146,
-  Loftite Lob 53275: the Loftite Tether 51942, "Destroy the tether object to free yourself"; 70
-  Spell4 with such a row, on 18 listed creatures). The server places no such unit, and anchored on
-  the caster the leash held players to a Shoveljaw Boulderback (2409) or Crusher (61554) as it dug
-  into the ground, taking them under the terrain (Discord report of 2026-12-07). Ours: the ability
-  is held back (`CreatureAbilityRotation.anchor_missing?/1`) until the anchor unit is placed.
-  Basis: the table rows; how retail placed the unit is not known. Where:
-  `zone/creature_ability_rotation.ex`. Status: designed.
+- **An unscripted creature's Tether places the anchor unit its row names, and the player is held
+  to it** (Tether anchors): a Tether's CCStateAdditionalData row names in `dataInt00` the Creature2
+  the target is held to (row 146, Loftite Lob 53275: the Loftite Tether 51942, 8 m, "Destroy the
+  tether object to free yourself"; 70 Spell4 with such a row; 18 listed creatures, 9 spells, 10
+  anchor units). Anchored on the caster, the leash held players to a Shoveljaw Boulderback (2409)
+  or Crusher (61554) as it dug into the ground, taking them under the terrain (Discord report of
+  2026-12-07). Ours: an unscripted creature's ability that lands such a Tether places the unit **at
+  the player's position when the tether lands** (Loftite Lob: when its client missile arrives),
+  **at the caster's level, with its table faction** (51942: 218), **passive, stationary, with no
+  swing and not invulnerable** (the player destroys it), **one per player** (a new one takes the
+  old one's place), and anchors the Tether on it as a cast's `origin_unit` anchors it (PR 864). It
+  goes, and the Tether ends, when it is destroyed, when the Tether ends, when the caster dies or
+  leaves the fight, and when the player dies or leaves the zone (checked each creature tick). Scripted
+  casts that name their unit (Invulnotron) are not changed. `config :bezgelor_world,
+  :creature_tether_anchors, false` (`CREATURE_TETHER_ANCHORS`, `/c creature tether stopgap`)
+  brings back the stopgap of 1.1.5: such an ability is held back
+  (`CreatureAbilityRotation.anchor_missing?/1`), as it is either way when the unit is no Creature2.
+  Basis: the table rows (the unit, its length and faction) and Spell4Missile 53275 (a 30 m/s client
+  missile to the target) for the place; the place at the target with no offset, the level, the
+  flags, the one-per-player cap and the ends are guesses; how retail placed and ended it is not
+  known, and the client's drawing of the leash to it is untested. Where: `zone/tether_anchors.ex`,
+  `spell/tether.ex` `anchor_creature/1` and `to_place/2`, `zone/creature_ability_rotation.ex`.
+  Status: designed.
 - **A SummonCreature's creatures stand where the row puts them, for its duration, on the
   summoner's side**: SummonCreature (0x15, no NexusForever handler) puts dataBits02 of dataBits00's
   Creature2 where the row lands (Fear Fetish Mojo: 31530 at the field unit for 10 s). Ours: each
