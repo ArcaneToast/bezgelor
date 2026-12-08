@@ -3,8 +3,8 @@ defmodule BezgelorDb.Authorization.DefaultRoles do
   The rule for an instance's default roles (docs/design/instances.md): the roles every account holds
   on this realm (`config :bezgelor_world, :instance, default_roles`, `INSTANCE_DEFAULT_ROLES`).
 
-  A default role may grant tester or staff permissions (the Tester role's `tester.tools`, or any key
-  of `BezgelorDb.Authorization.Registry.staff_keys/0`) only on an instance whose label is on an
+  A default role may grant tester or staff permissions (the Tester role's `tester.tools`, entry to
+  the test world `testing.enter`, or any key of `BezgelorDb.Authorization.Registry.staff_keys/0`) only on an instance whose label is on an
   allow-list, `testing` and `staging`. Any other label (`production`, none, or `prod`,
   `live`, a typo) is treated as production. The check is made twice:
 
@@ -77,7 +77,11 @@ defmodule BezgelorDb.Authorization.DefaultRoles do
   def privileged?(:unknown), do: true
 
   def privileged?(keys) do
-    privileged = MapSet.new([Registry.get("tester.tools").key | Registry.staff_keys()])
+    privileged =
+      MapSet.new([
+        Registry.get("tester.tools").key,
+        Registry.get("testing.enter").key | Registry.staff_keys()
+      ])
     Enum.any?(keys, &MapSet.member?(privileged, &1))
   end
 

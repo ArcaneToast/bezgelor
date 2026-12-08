@@ -417,10 +417,13 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
     live = enter_world(ctx.live_world_port, banned, key)
     {:ok, _} = Accounts.create_suspension(banned, "test", nil)
 
-    # Live's own switch does not check bans (unchanged); the test world's door does.
-    {live, test_key, _} = change_realm(live, @test_realm)
+    # Live's own switch no longer sends a player banned while connected anywhere (1.1.6)...
+    assert change_realm_ignored?(live, @test_realm)
     TestClient.close(live)
-    assert refused_at_world?(ctx.test_world_port, banned, test_key)
+
+    # ...and the test world's door refuses a live key of a banned account (a direct connect).
+    {:ok, raw} = Accounts.issue_session_key(banned)
+    assert refused_at_world?(ctx.test_world_port, banned, raw)
     assert test_world_account(ctx, banned.id) == nil
 
     # A player already on the test world, banned on live afterwards: the sweep disconnects them.

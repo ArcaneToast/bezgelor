@@ -14,6 +14,12 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
 
   1. If same realm selected → ignore (client crashes otherwise)
   2. If target realm offline → ignore with warning
+  3. If the target realm's row names a `required_permission` the account does not hold for that
+     realm (Arboria's `testing.enter`; `BezgelorDb.Realms.entry_allowed?/2`) → refuse: no key is
+     issued, a warning is logged and the refusal is audited (`realm.entry_denied`, collapsed per
+     minute). The protocol has no refusal message for a realm select, so the client gets no answer,
+     as for an offline realm
+  4. A banned or suspended account is refused before a key is issued (any realm)
   3. If target realm online → generate new session key, send ServerNewRealm
 
   On a test world (`BezgelorProtocol.Handoff.client?/0`) the live realm is the exception: its
@@ -64,7 +70,13 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
           {:ok, state}
 
         realm ->
-          handle_realm_transfer(realm, state)
+          account_id = get_in(state.session_data, [:account_id])
+
+          if Realms.entry_allowed?(realm, account_id) do
+            handle_realm_transfer(realm, state)
+          else
+            refuse_entry(realm, account_id, state)
+          end
       end
     end
   end
@@ -81,6 +93,16 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
           {:ok, session_key} ->
             send_new_realm(realm, session_key, state)
 
+          {:error, reason}
+          when reason == :account_banned or
+                 (is_tuple(reason) and elem(reason, 0) == :account_suspended) ->
+            Logger.warning(
+              "RealmSelectHandler: realm '#{realm.name}' (#{realm.id}) refused for account " <>
+                "#{account_id}: #{inspect(reason)}"
+            )
+
+            {:ok, state}
+
           {:error, reason} ->
             Logger.error("RealmSelectHandler: failed to update session key - #{inspect(reason)}")
             {:ok, state}
@@ -90,6 +112,23 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
       Logger.warning("RealmSelectHandler: realm '#{realm.name}' (#{realm.id}) is offline")
       {:ok, state}
     end
+  end
+
+  # The realm's entry gate (Arboria): the account lacks its required permission.
+  defp refuse_entry(realm, account_id, state) do
+    Logger.warning(
+      "RealmSelectHandler: realm '#{realm.name}' (#{realm.id}) refused for account " <>
+        "#{inspect(account_id)}: lacks #{realm.required_permission}"
+    )
+
+    BezgelorDb.Authorization.log_realm_refusal(
+      account_id,
+      realm.id,
+      realm.required_permission,
+      "realm_select"
+    )
+
+    {:ok, state}
   end
 
   # A test world sends the player back to live: live issues the key (handoff `return`).
@@ -110,10 +149,14 @@ defmodule BezgelorProtocol.Handler.RealmSelectHandler do
 
   defp issue_session_key(nil), do: {:error, :no_account}
 
+  # A player banned or suspended while connected is not sent anywhere with a fresh key.
   defp issue_session_key(account_id) do
     case Accounts.get_by_id(account_id) do
-      nil -> {:error, :account_not_found}
-      account -> Accounts.issue_session_key(account)
+      nil ->
+        {:error, :account_not_found}
+
+      account ->
+        with :ok <- Accounts.check_suspension(account), do: Accounts.issue_session_key(account)
     end
   end
 

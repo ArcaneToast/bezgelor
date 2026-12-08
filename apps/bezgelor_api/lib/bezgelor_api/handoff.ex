@@ -8,9 +8,12 @@ defmodule BezgelorApi.Handoff do
   | Call | Answer |
   |---|---|
   | `GET hello` | 200 `{versions, realm}`: the contract versions live speaks and live's realm |
-  | `POST redeem` | 200 `{account: {id, email, email_verified}, standing: "ok", return_ticket}`; 403 `{standing: "banned"}` or `{standing: "suspended", days}`; 404 unknown, expired, reused or mismatched key; 410 deleted account |
+  | `POST redeem` | 200 `{account: {id, email, email_verified}, standing: "ok", return_ticket}`; 403 `{standing: "banned"}` or `{standing: "suspended", days}`, or `{standing: "not_permitted"}` when the caller realm's row on live has a `required_permission` the account lacks (the entry gate); 404 unknown, expired, reused or mismatched key; 410 deleted account |
   | `POST return` | 200 `{session_key, realm}`; 403 banned or suspended; 404 bad ticket; 410 deleted |
-  | `POST standing` | 200 `{standing: {"<id>": "ok" \\| "banned" \\| "suspended" \\| "deleted" \\| "unknown"}}` |
+  | `POST standing` | 200 `{standing: {"<id>": "ok" \\| "banned" \\| "suspended" \\| "deleted" \\| "unknown" \\| "not_permitted"}}` |
+
+  `not_permitted` is an addition within v1 (a new value of an existing field): a test world that
+  does not know it refuses an unknown 403 at its door and ignores the value in its sweep.
 
   Bad input is 400 `{error}`. Nothing here writes anything but live's own session key
   columns (`redeem` clears the key it spends, `return` issues a fresh one).
@@ -40,7 +43,8 @@ defmodule BezgelorApi.Handoff do
              id > 0 do
     with true <- String.match?(key, ~r/\A[0-9A-Fa-f]{32}\z/) || {400, %{error: "bad_request"}},
          {:ok, account} <- Accounts.redeem_session_key(email, String.upcase(key), id) do
-      case standing(account) do
+      # The key is spent either way: a refused account cannot try it again.
+      case with(:ok <- standing(account), do: permitted(account.id, caller)) do
         :ok ->
           ticket = Ticket.mint(account.id, caller)
 
@@ -89,13 +93,14 @@ defmodule BezgelorApi.Handoff do
 
   @doc "`POST standing`: live's standing of up to #{@max_standing} accounts."
   @spec standing_of(map(), pos_integer()) :: {pos_integer(), map()}
-  def standing_of(%{"account_ids" => ids}, _caller)
+  def standing_of(%{"account_ids" => ids}, caller)
       when is_list(ids) and length(ids) <= @max_standing do
     if Enum.all?(ids, &(is_integer(&1) and &1 > 0 and &1 < 4_294_967_296)) do
       standing =
         ids
         |> Enum.uniq()
         |> Accounts.standing()
+        |> not_permitted(caller)
         |> Map.new(fn {id, s} -> {Integer.to_string(id), s} end)
 
       {200, %{standing: standing}}
@@ -105,6 +110,43 @@ defmodule BezgelorApi.Handoff do
   end
 
   def standing_of(_params, _caller), do: {400, %{error: "bad_request"}}
+
+  # An account in good standing that no longer holds the caller realm's required permission is
+  # "not_permitted", so the test world's sweep disconnects it.
+  defp not_permitted(standing, caller) do
+    case Realms.get_realm(caller) do
+      %{required_permission: key} when is_binary(key) ->
+        ok = for {id, "ok"} <- standing, do: id
+        holders = MapSet.new(BezgelorDb.Authorization.holders_on_realm(ok, key, caller))
+
+        Map.new(standing, fn
+          {id, "ok"} -> {id, if(MapSet.member?(holders, id), do: "ok", else: "not_permitted")}
+          other -> other
+        end)
+
+      _ ->
+        standing
+    end
+  end
+
+  # The entry gate: the caller realm's row on live may require a permission (Arboria's
+  # `testing.enter`). A row without one, or no row, admits as before. This is the check that
+  # counts: a modified client presenting a live key at the test world's port directly ends here.
+  defp permitted(account_id, caller) do
+    case Realms.get_realm(caller) do
+      %{required_permission: key} = realm when is_binary(key) ->
+        if Realms.entry_allowed?(realm, account_id) do
+          :ok
+        else
+          Logger.info("[Handoff] redeem: account #{account_id} lacks #{key} for realm #{caller}")
+          BezgelorDb.Authorization.log_realm_refusal(account_id, caller, key, "redeem")
+          {403, %{standing: "not_permitted"}}
+        end
+
+      _ ->
+        :ok
+    end
+  end
 
   # Deleted, banned or suspended: the same rules as live's own login.
   defp standing(account) do

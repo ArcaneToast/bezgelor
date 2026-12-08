@@ -69,6 +69,10 @@ defmodule BezgelorProtocol.Handoff.Entry do
       {:ok, 403, %{"standing" => "suspended"} = body} ->
         {:error, {:account_suspended, body["days"]}}
 
+      # Live's entry gate: the account lacks this realm's required permission on live.
+      {:ok, 403, %{"standing" => "not_permitted"}} ->
+        {:error, :not_permitted}
+
       {:ok, 404, _} ->
         {:error, :invalid_session}
 

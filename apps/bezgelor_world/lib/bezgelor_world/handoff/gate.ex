@@ -14,7 +14,10 @@ defmodule BezgelorWorld.Handoff.Gate do
       open (entry fails at world auth until live is back); a closed one stays closed and the
       check is retried every 15 seconds.
     * **Every 60 seconds** it asks live for the standing of the accounts in this world and
-      disconnects the banned, suspended and deleted ones.
+      disconnects the banned, suspended and deleted ones, and those live no longer admits to
+      this realm (`not_permitted`: the realm's required permission was taken away). Their
+      session key on this world is cleared too, so a key kept from the last entry cannot come
+      back in without going through live again.
 
   `status/0` (and `/health`) says which state the gate is in.
   """
@@ -221,9 +224,11 @@ defmodule BezgelorWorld.Handoff.Gate do
       ids ->
         case Client.standing(ids) do
           {:ok, 200, %{"standing" => standing}} when is_map(standing) ->
-            for {id, s} <- standing, s in ["banned", "suspended", "deleted"] do
+            for {id, s} <- standing, s in ["banned", "suspended", "deleted", "not_permitted"] do
               Logger.info("[Handoff] account #{id} is #{s} on live: disconnected")
-              BezgelorWorld.Portal.kick_player(String.to_integer(id), kick_reason(s))
+              id = String.to_integer(id)
+              forget_session_key(id)
+              BezgelorWorld.Portal.kick_player(id, kick_reason(s))
             end
 
             :ok
@@ -239,7 +244,17 @@ defmodule BezgelorWorld.Handoff.Gate do
 
   defp run_sweep(_state), do: :ok
 
+  # This world's copy of the key the account entered with: without it, coming back needs a new
+  # key from live, which live's redeem checks again.
+  defp forget_session_key(account_id) do
+    case BezgelorDb.Accounts.get_by_id(account_id) do
+      nil -> :ok
+      account -> BezgelorDb.Accounts.clear_session_key(account)
+    end
+  end
+
   defp kick_reason("banned"), do: "Your account has been banned"
+  defp kick_reason("not_permitted"), do: "Your account may no longer enter this realm"
   defp kick_reason("suspended"), do: "Your account has been suspended"
   defp kick_reason(_), do: "Your account is no longer available"
 end

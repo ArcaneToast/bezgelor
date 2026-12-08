@@ -39,6 +39,20 @@ defmodule BezgelorDb.Realms do
   end
 
   @doc """
+  Whether an account may select and enter `realm`: always for a row without a
+  `required_permission`; otherwise only an account holding that permission for that realm
+  (`BezgelorDb.Authorization.has_permission_on_realm?/3`: the PTR Tester role, assigned for every
+  realm or for that one, or Super Admin). A nil account never passes a requirement. The row is
+  listed for everyone either way (`RealmListHandler` shows it locked).
+  """
+  @spec entry_allowed?(Realm.t(), integer() | nil) :: boolean()
+  def entry_allowed?(%Realm{required_permission: nil}, _account_id), do: true
+
+  def entry_allowed?(%Realm{id: id, required_permission: key}, account_id) do
+    BezgelorDb.Authorization.has_permission_on_realm?(account_id, key, id)
+  end
+
+  @doc """
   Get only online realms.
 
   ## Returns

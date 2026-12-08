@@ -6254,6 +6254,16 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   Status: designed.
 ## Network and session
 
+- **A gated realm the account may not enter shows Standby in Change Realm.** A `realms` row with a
+  `required_permission` (the test world, `testing.enter`) is listed for every account; for one
+  without the permission an online row is sent with status 3 (Standby) instead of 4 (Up), and
+  selecting it is refused with no answer (no key, a log line and an audit row). Basis: the client's
+  realm list has no "locked" flag: its entries carry id, name, population, status, PvP type,
+  character count and last played (client UI script `PreGame/RealmSelect`), the select button is
+  enabled for any status, and the protocol has no refusal message for a realm select. What the
+  client draws for Standby, and what it does when a select gets no answer, are not known (not tried
+  in a client). Where: `ServerRealmList.status(:locked)`, `RealmListHandler.realm_list/1`,
+  `RealmSelectHandler`. Status: designed.
 - **The client's combat options are kept in the session and not used.** ClientCombatOptions
   (0x00D5, 19 bits: casting options 4, hide other players 1, hidden combat log categories 14),
   ClientCombatLogDisableOthers (0x0248) and ClientCombatLogDisables (0x0249) (a uint32 each) are
