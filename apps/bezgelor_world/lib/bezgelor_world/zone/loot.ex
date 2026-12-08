@@ -742,9 +742,12 @@ defmodule BezgelorWorld.Zone.Loot do
 
   defp need_allowed?(_state, _guid, _entry), do: true
 
+  # A refused pickup is ordinary: the requests already on their way when the first one took the
+  # loot find it gone. It is counted (telemetry) and logged at debug; rolls and assigns warn.
   defp refuse(state, guid, what, reason) do
     cid = char_field(state, guid, :id)
-    Logger.warning("[Loot] #{what} by #{guid} refused: #{inspect(reason)}", character_id: cid, zone_id: state.zone_id)
+    level = if what == :loot_item, do: :debug, else: :warning
+    Logger.log(level, "[Loot] #{what} by #{guid} refused: #{inspect(reason)}", character_id: cid, zone_id: state.zone_id)
     :telemetry.execute([:bezgelor, :loot, :refused], %{count: 1}, %{what: what, reason: reason})
     state
   end

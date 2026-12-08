@@ -925,7 +925,7 @@ defmodule BezgelorProtocol.Connection do
       handler ->
         # Per-family rate limits (BezgelorProtocol.RateLimit); the wrappers pass and
         # their handlers count the message inside.
-        result = BezgelorProtocol.RateLimit.guard(state, opcode_atom, &handler.handle(payload, &1))
+        result = BezgelorProtocol.RateLimit.dispatch(state, opcode_atom, payload, handler)
         elapsed_us = System.monotonic_time(:microsecond) - start_time
         elapsed_ms = elapsed_us / 1000
 

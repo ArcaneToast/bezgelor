@@ -6396,6 +6396,16 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
 - **`:reject`: 200 messages over a limit within 10 s disconnect** (`flood_drops`,
   `flood_window_ms`; disconnect reason `packet_flood`). Basis: designed. Status:
   designed.
+- **A pickup (ClientLootItem) of the same loot id repeated within `loot_repeat_ms` 1 s is
+  dropped at the connection**: not sent to the zone, not counted against the interaction
+  limit, in every mode; the window runs from the request that was sent on, so a retry after
+  it goes through (0 turns the filter off). Basis: the client sends the cash walk-over
+  pickup every frame until the grant arrives; in 10.6 h of one server's log (2026-12-07)
+  26,510 refusals fell in 2,704 bursts, none longer than 2.22 s and 7 longer than 1 s, so
+  a burst becomes one to three requests. Cost: a second click within 1 s of a refused one
+  (out of range, bags full) is not acted on. A refused pickup is logged at debug, not
+  warning (the telemetry count stays). Where: `TrustChecks` `loot_repeat_ms`,
+  `BezgelorWorld.Handler.LootHandler`. Status: designed.
 
 ## Persistence: the client first, the database after (bez-7pn)
 
