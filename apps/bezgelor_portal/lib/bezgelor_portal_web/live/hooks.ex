@@ -55,6 +55,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
     if socket.assigns.current_account do
       socket =
         socket
+        |> watch_session(session)
         |> assign(:has_admin_access, has_admin_access?(socket.assigns.current_account))
         |> assign_server_status()
         |> maybe_schedule_status_refresh()
@@ -122,7 +123,7 @@ defmodule BezgelorPortalWeb.Live.Hooks do
         {:halt, socket}
 
       true ->
-        {:cont, socket}
+        {:cont, watch_session(socket, session)}
     end
   end
 
@@ -169,6 +170,21 @@ defmodule BezgelorPortalWeb.Live.Hooks do
       {:halt, socket} ->
         {:halt, socket}
     end
+  end
+
+  # A page left open outlives the check at mount: each event asks again, so a password reset (or
+  # a closed account) ends it even when the socket was never disconnected.
+  defp watch_session(socket, session) do
+    # Some pages run the mount check twice (live_session and the module's own on_mount)
+    socket
+    |> detach_hook(:session_open, :handle_event)
+    |> attach_hook(:session_open, :handle_event, fn _event, _params, socket ->
+      id = socket.assigns.current_account.id
+
+      if BezgelorPortal.Auth.open_account(id, session["session_epoch"]),
+        do: {:cont, socket},
+        else: {:halt, redirect(socket, to: "/login")}
+    end)
   end
 
   defp describe(nil), do: "page's"
