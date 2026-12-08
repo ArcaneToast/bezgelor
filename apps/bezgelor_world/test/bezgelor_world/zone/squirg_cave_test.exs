@@ -45,11 +45,51 @@ defmodule BezgelorWorld.Zone.SquirgCaveTest do
 
   defp close?({x, y, z}, {a, b, c}, tol), do: abs(x - a) < tol and abs(y - b) < tol and abs(z - c) < tol
 
+  # Both pads are off by default (review 8: the landing stands 50 m above the cave floor; the owner picks the way out):
+  # `config :bezgelor_world, :teleporters_on, ["squirg-cave:in", "squirg-cave:out"]` turns them on.
+  @pads ["squirg-cave:in", "squirg-cave:out"]
+  defp pads_on do
+    Application.put_env(:bezgelor_world, :teleporters_on, @pads)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :teleporters_on) end)
+  end
+
+  defp enter_at_rim(id) do
+    zone = start_zone(world_id: @whitevale, instance_id: 850_000 + System.unique_integer([:positive]))
+    guid = enter(zone, connection(), id: id, position: @rim, character: [level: 25], health: 10_000)
+    collect_packets(200)
+    {zone, guid}
+  end
+
+  describe "review 8: both pads off by default" do
+    test "by default the two records are held off and falling into the pit moves nobody", %{id: id} do
+      {zone, guid} = enter_at_rim(id)
+      # (a first position on the rim arms the pads, as in the switched-on test below)
+      Instance.player_moved(zone, guid, {3786.0, -974.0, -30.0}, nil)
+      Instance.player_moved(zone, guid, @on_the_side, nil)
+      Instance.player_moved(zone, guid, @in_the_pit, nil)
+      _ = Instance.info(zone)
+      refute_receive {:teleport_to, _}, 1_500
+
+      for pad <- @pads, do: assert(Teleporters.held_off?(Teleporters.get(pad)), pad)
+      assert Teleporters.live(@whitevale) |> Enum.filter(&(&1.id in @pads)) == []
+      refute Teleporters.held_off?(Teleporters.get("wl20384-wl37190:in"))
+    end
+
+    test "teleporters_on turns on only the pads it names, and only pads the data holds off" do
+      pads_on()
+      assert Enum.sort(for p <- Teleporters.live(@whitevale), p.id in @pads, do: p.id) == @pads
+      # A pad the data does not hold off is not governed by teleporters_on (the other switch, teleporters_off, of
+      # fix/rpt-falkrin-return is never read here, so turning these on cannot turn its default-off pad on).
+      Application.put_env(:bezgelor_world, :teleporters_on, ["wl20384-wl37190:in"])
+      refute Enum.any?(Teleporters.live(@whitevale), &(&1.id in @pads))
+      assert Application.get_env(:bezgelor_world, :teleporters_off) == nil
+    end
+  end
+
   describe "reports 476, 663, 1850, 1853: the way into the Squirg Cave" do
-    test "falling into the pit carries the player into the cave, onto WorldZone 1283's exit marker", %{id: id} do
-      zone = start_zone(world_id: @whitevale, instance_id: 850_000 + System.unique_integer([:positive]))
-      guid = enter(zone, connection(), id: id, position: @rim, character: [level: 25], health: 10_000)
-      collect_packets(200)
+    test "switched on: falling into the pit carries the player into the cave, onto WorldZone 1283's exit marker", %{id: id} do
+      pads_on()
+      {zone, guid} = enter_at_rim(id)
 
       # Walking round the rim, or down the funnel's side, does nothing.
       Instance.player_moved(zone, guid, {3786.0, -974.0, -30.0}, nil)
@@ -88,14 +128,9 @@ defmodule BezgelorWorld.Zone.SquirgCaveTest do
       assert Enum.any?(pads, &(&1.id == "wl20384-wl37190:in"))
     end
 
-    test "config :teleporters_off switches the two off alone" do
-      Application.put_env(:bezgelor_world, :teleporters_off, ["squirg-cave:in", "squirg-cave:out"])
-      on_exit(fn -> Application.delete_env(:bezgelor_world, :teleporters_off) end)
-
-      pads = Teleporters.for_world(@whitevale)
-      assert Teleporters.inside(pads, @in_the_pit) == []
-      assert Teleporters.inside(pads, @cave_landing) == []
-      assert Enum.any?(pads, &(&1.id == "wl20384-wl37190:in"))
+    test "switched on, the other pads of the world are live as before" do
+      pads_on()
+      assert Enum.any?(Teleporters.live(@whitevale), &(&1.id == "wl20384-wl37190:in"))
     end
   end
 end
