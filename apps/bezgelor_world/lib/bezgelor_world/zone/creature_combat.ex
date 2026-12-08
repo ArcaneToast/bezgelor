@@ -966,8 +966,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # `cast_range` flag nothing changes. A player who has hit it within the threat timeout
   # (`hit/3`) is kept wherever they stand: before, a stationary unit hit from beyond its
   # reach (a ranged player at 25 m on Super-Invulnotron's Energized Generator, whose reach
-  # is 15 m) dropped the player on the next tick, evaded and came back at full health, so it
-  # could not be destroyed from range (production 2026-12-07).
+  # is 15 m) dropped the player on the next tick, evaded and came back at full health
+  # (production 2026-12-07). Players cannot hurt that generator at all (its faction is
+  # friendly to theirs: protogames_academy_test); the rule holds for any stationary unit.
   defp in_cast_range(threat, players, position, c, flags, now) do
     case Map.get(flags, :cast_range) do
       cast_range when is_number(cast_range) and cast_range > 0 ->

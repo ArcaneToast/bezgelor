@@ -1096,7 +1096,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
     # "engaged" and "reset (wipe or leash)" 87 times, about 125 ms apart each time, and never died, so
     # the shield never broke. A stationary creature gave up every player beyond its cast range (its
     # Electrical Field is an 8 m circle, so the aggro range, 15 m) and its evade healed it to full.
-    test "the Energized Generator can be destroyed from range: hits from 25 m keep it in the fight and it keeps its wounds" do
+    # Players cannot hurt the generator (its faction is friendly to theirs: the faction test below). The damage here
+    # is applied directly from a unit 25 m away, past the faction check, to show it neither gives up nor heals.
+    test "the Energized Generator keeps its wounds and its fight when damage applied directly reaches it from 25 m" do
       extra = [{:creature, [68_062], Generator, nil}]
       {zone, player, guid} = fight(68_062, spec_for(68_062), {0.0, 0.0, 0.0}, {25.0, 0.0, 0.0}, extra: extra)
       max = Instance.get_creature(zone, guid).entity.max_health
@@ -1244,8 +1246,9 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
 
     # PR 820 (staged in 1.1.5): Super-Invulnotron comes by the ready circle of the Seminar, not a timer. The same fight
     # through the dungeon's map script: the group fills his circle, he appears and is pulled, his shield brings the
-    # generator, and the generator hit from 25 m keeps its wounds (fix/protogames-last-boss) and dies, which breaks it.
-    test "with the ready circles: he comes when the group stands in his circle, and his generator can be destroyed from range" do
+    # generator, and the generator, damaged from 25 m, keeps its wounds (fix/protogames-last-boss) and its death breaks
+    # the shield. The damage is applied directly, past the faction check: players cannot hurt the generator.
+    test "with the ready circles: he comes when the group stands in his circle, and his generator's death breaks the shield" do
       spec = spec(@super, abilities: [])
       spec = update_in(spec.extra, &Map.put(&1, "first_ms", 150))
       extra = [
