@@ -57,6 +57,25 @@ defmodule BezgelorWorld.Quest.ExpeditionQuestOnEventTest do
     end
   end
 
+  # Review 8: Infestation's event (95) has never succeeded in production (6 runs, all reset), and the walk past its
+  # marker is the only route that ever completed 10127 (5 completions, 8 holders at 0). Until a success is shown, its
+  # step keeps the marker as well as the event's success, so no holder is worse off.
+  describe "review 8: Infestation (10127) keeps its walk-past" do
+    # WorldLocation2 16586 (world 51, WorldZone 984): 19346's marker, beside the giver Tolben.
+    @infestation_marker {5827.19, -861.4, -2292.88}
+
+    test "walking past 16586 still does 19346" do
+      assert ObjectiveRules.location_objective?(objective(10_127, 19_346))
+      {info, _} = PlayerQuests.moved(info(10_127, [0]), 51, @infestation_marker)
+      assert progress(info, 10_127) == [1]
+    end
+
+    test "and event 95's success does it too" do
+      {info, _} = PlayerQuests.objective(info(10_127, [0]), @complete_event, 95)
+      assert progress(info, 10_127) == [1]
+    end
+  end
+
   describe "controls" do
     test "another event's success does not do it" do
       {info, _} = PlayerQuests.objective(info(10_126, [0]), @complete_event, 95)
