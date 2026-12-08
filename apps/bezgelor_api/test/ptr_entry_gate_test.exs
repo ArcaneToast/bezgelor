@@ -308,9 +308,29 @@ defmodule BezgelorApi.PtrEntryGateTest do
       assert {403, %{"standing" => "suspended", "days" => _}} = redeem(ctx, suspended)
     end
 
-    test "without a requirement on the row, redeem is unchanged", ctx do
+    # Review 2, P2: the gate fails closed. A trusted test world whose row on live has no
+    # requirement, or that has no row at all, admits nobody, and live says why in its log.
+    test "without a requirement on the row, redeem admits nobody (fail closed) and logs it", ctx do
       {:ok, _} = Realms.update_realm(ctx.ptr, %{required_permission: nil})
-      assert {200, %{"standing" => "ok"}} = redeem(ctx, create_account("plain"))
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, create_account("plain"))
+          assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, tester(create_account("t")))
+        end)
+
+      assert log =~ "no entry gate"
+    end
+
+    test "without a realm row for the calling test world, redeem admits nobody", ctx do
+      Repo.delete!(ctx.ptr)
+
+      log =
+        ExUnit.CaptureLog.capture_log(fn ->
+          assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, tester(create_account("t")))
+        end)
+
+      assert log =~ "no entry gate"
     end
   end
 
@@ -331,14 +351,17 @@ defmodule BezgelorApi.PtrEntryGateTest do
              }
     end
 
-    test "without a requirement on the row, standing is unchanged", ctx do
+    test "without a requirement on the row, standing says not_permitted (the sweep empties it)",
+         ctx do
       {:ok, _} = Realms.update_realm(ctx.ptr, %{required_permission: nil})
       plain = create_account("plain")
+      banned = create_account("banned")
+      {:ok, _} = Accounts.create_suspension(banned, "test", nil)
 
       assert {200, %{"standing" => %{} = standing}} =
-               call(ctx, "standing", %{account_ids: [plain.id]})
+               call(ctx, "standing", %{account_ids: [plain.id, banned.id]})
 
-      assert standing == %{"#{plain.id}" => "ok"}
+      assert standing == %{"#{plain.id}" => "not_permitted", "#{banned.id}" => "banned"}
     end
   end
 end
