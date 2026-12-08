@@ -17,7 +17,8 @@ defmodule BezgelorWorld.Quest.IcemawYetiTest do
     Enum.find(info.objectives, &(&1.id == 6176))
   end
 
-  defp matches?(id), do: ObjectiveRules.matches?(objective(), {:kill, id}, Relations.target_groups(id))
+  defp matches?(id),
+    do: ObjectiveRules.matches?(objective(), {:kill, id}, Relations.target_groups(id))
 
   defp kill(creature_id, times) do
     player = %{
@@ -45,7 +46,12 @@ defmodule BezgelorWorld.Quest.IcemawYetiTest do
 
   test "controls: the group's stalactite and a Skeech do not count; only a kill does" do
     for id <- [19_173, 11_910], do: refute(matches?(id), "creature #{id}")
-    refute ObjectiveRules.matches?(objective(), {:activate, @frostclaw}, Relations.target_groups(@frostclaw))
+
+    refute ObjectiveRules.matches?(
+             objective(),
+             {:activate, @frostclaw},
+             Relations.target_groups(@frostclaw)
+           )
   end
 
   test "switched off, a Frostclaw gives nothing" do
