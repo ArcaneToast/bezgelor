@@ -148,7 +148,9 @@ defmodule BezgelorPortalWeb.EmailChangeTest do
     new_address = email("new")
     now = System.system_time(:second)
     old = Notifier.email_change_token(account, new_address, signed_at: now - 86_401)
-    older_format = Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", {account.id, new_address})
+
+    older_format =
+      Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", {account.id, new_address})
 
     for token <- [old, older_format, "forged"] do
       assert_dead(get(visitor(), "/verify-email-change/#{token}"))

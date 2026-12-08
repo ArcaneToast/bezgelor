@@ -16,7 +16,6 @@ defmodule BezgelorPortal.Notifier do
   alias BezgelorPortal.Mailer
   alias BezgelorDb.Accounts
   alias BezgelorDb.Schema.Account
-  alias BezgelorPortal.Auth
 
   # Token validity: 24 hours for verification, 1 hour for password reset
   @verification_token_max_age 86_400
@@ -106,9 +105,7 @@ defmodule BezgelorPortal.Notifier do
            Phoenix.Token.verify(BezgelorPortalWeb.Endpoint, "password_reset", token,
              max_age: @password_reset_token_max_age
            ),
-         %Account{} = account <- Accounts.get_by_id(account_id),
-         true <- Plug.Crypto.secure_compare(stamp, credential_stamp(account)),
-         :ok <- Accounts.password_reset_eligibility(account) do
+         {:ok, account} <- unchanged_account(account_id, stamp) do
       {:ok, account}
     else
       {:error, :expired} -> {:error, :token_expired}
@@ -134,7 +131,7 @@ defmodule BezgelorPortal.Notifier do
   """
   @spec deliver_email_change_verification(Account.t(), String.t()) :: {:ok, Swoosh.Email.t()} | {:error, any()}
   def deliver_email_change_verification(account, new_email) do
-    token = generate_email_change_token(account, new_email)
+    token = email_change_token(account, new_email)
     verification_url = url("/verify-email-change/#{token}")
 
     email =
@@ -149,54 +146,53 @@ defmodule BezgelorPortal.Notifier do
   end
 
   @doc """
-  Verify an email change token.
-
-  Returns `{:ok, {account_id, new_email}}` if valid, `{:error, reason}` otherwise.
+  The code of a change-of-address link: the account, the new address and the same keyed digest
+  as a password reset code, so it stops working once used and when the password or address
+  changes by other means.
   """
-  @spec verify_email_change_token(String.t()) :: {:ok, {integer(), String.t()}} | {:error, atom()}
+  @spec email_change_token(Account.t(), String.t(), keyword()) :: String.t()
+  def email_change_token(%Account{} = account, new_email, opts \\ []) do
+    data = {account.id, new_email, credential_stamp(account)}
+    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", data, opts)
+  end
+
+  @doc """
+  Verify an email change token: signed by us, at most 24 hours old, the account's credentials
+  unchanged since, and the account one that could sign in.
+
+  Returns `{:ok, {account, new_email}}`, the account as `Accounts.change_email/3` takes it.
+  """
+  @spec verify_email_change_token(String.t()) ::
+          {:ok, {Account.t(), String.t()}} | {:error, :token_expired | :invalid_token}
   def verify_email_change_token(token) do
-    case Phoenix.Token.verify(
-           BezgelorPortalWeb.Endpoint,
-           "email_change",
-           token,
-           max_age: @verification_token_max_age
-         ) do
-      {:ok, {account_id, new_email}} -> since_last_reset(account_id, new_email, nil)
-      {:ok, {account_id, new_email, epoch}} -> since_last_reset(account_id, new_email, epoch)
+    with {:ok, {account_id, new_email, stamp}}
+         when is_integer(account_id) and is_binary(new_email) and is_binary(stamp) <-
+           Phoenix.Token.verify(BezgelorPortalWeb.Endpoint, "email_change", token,
+             max_age: @verification_token_max_age
+           ),
+         {:ok, account} <- unchanged_account(account_id, stamp) do
+      {:ok, {account, new_email}}
+    else
       {:error, :expired} -> {:error, :token_expired}
-      {:error, :invalid} -> {:error, :invalid_token}
+      _ -> {:error, :invalid_token}
     end
   end
 
-  # A change of address asked for before a password reset (perhaps by whoever knew the old
-  # password) cannot be confirmed after it.
-  defp since_last_reset(account_id, new_email, epoch) do
-    case Accounts.get_by_id(account_id) do
-      %Account{} = account ->
-        if Auth.session_epoch(account) == epoch,
-          do: {:ok, {account_id, new_email}},
-          else: {:error, :invalid_token}
-
-      nil ->
-        {:ok, {account_id, new_email}}
+  # The account of a code, if its credentials are still those of the code's digest and it
+  # could sign in.
+  defp unchanged_account(account_id, stamp) do
+    with %Account{} = account <- Accounts.get_by_id(account_id),
+         true <- Plug.Crypto.secure_compare(stamp, credential_stamp(account)),
+         :ok <- Accounts.password_reset_eligibility(account) do
+      {:ok, account}
+    else
+      _ -> :error
     end
   end
 
   # Generate a signed token for email verification
   defp generate_verification_token(account) do
     Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_verification", account.id)
-  end
-
-  # Generate a signed token for email change (encodes account_id and new_email, and the last
-  # password reset when there has been one)
-  defp generate_email_change_token(account, new_email) do
-    data =
-      case Auth.session_epoch(account) do
-        nil -> {account.id, new_email}
-        epoch -> {account.id, new_email, epoch}
-      end
-
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", data)
   end
 
   # Generate URL helper
@@ -351,9 +347,9 @@ defmodule BezgelorPortal.Notifier do
         <div class="content">
           <h2>Verify Your New Email Address</h2>
           <p>You've requested to change your email address to <strong>#{new_email}</strong>.</p>
-          <p>Click the button below to verify this email address:</p>
+          <p>Click the button below, then enter your account's current password to confirm the change:</p>
           <p style="text-align: center; margin: 30px 0;">
-            <a href="#{url}" class="button">Verify New Email</a>
+            <a href="#{url}" class="button">Confirm New Email</a>
           </p>
           <p>Or copy and paste this link into your browser:</p>
           <p style="word-break: break-all; color: #6366f1;">#{url}</p>
@@ -375,7 +371,7 @@ defmodule BezgelorPortal.Notifier do
 
     You've requested to change your email address to #{new_email}.
 
-    Please verify this email address by visiting the link below:
+    Visit the link below, then enter your account's current password to confirm the change:
 
     #{url}
 

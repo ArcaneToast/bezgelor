@@ -902,66 +902,31 @@ defmodule BezgelorDb.Accounts do
   def reset_password(%Account{} = proven, new_password) do
     with :ok <- check_password_length(new_password, :update),
          {:ok, current} <- unchanged_since(proven),
-         :ok <- eligible(current) do
+         :ok <- eligible_for_reset(current) do
       {salt, verifier} = BezgelorCrypto.Password.generate_salt_and_verifier(current.email, new_password)
 
-      fn -> replace_credentials(current, salt, verifier) end
-      |> Repo.transaction()
-      |> tap(&announce_password_reset/1)
+      current
+      |> replace_credentials(%{salt: salt, verifier: verifier})
+      |> announce(:password_reset)
     end
   end
 
-  defp unchanged_since(%Account{id: id, email: email, salt: salt, verifier: verifier}) do
+  defp unchanged_since(%Account{id: id} = proven) do
     case get_by_id(id) do
-      %Account{email: ^email, salt: ^salt, verifier: ^verifier} = current -> {:ok, current}
-      _ -> {:error, :stale}
+      %Account{} = current ->
+        if same_credentials?(current, proven), do: {:ok, current}, else: {:error, :stale}
+
+      nil ->
+        {:error, :stale}
     end
   end
 
-  defp eligible(account) do
+  defp eligible_for_reset(account) do
     case password_reset_eligibility(account) do
       :ok -> :ok
       {:error, reason} -> {:error, {:ineligible, reason}}
     end
   end
-
-  defp replace_credentials(%Account{id: id} = current, salt, verifier) do
-    now = DateTime.utc_now()
-
-    query =
-      from(a in Account,
-        where:
-          a.id == ^id and a.email == ^current.email and a.salt == ^current.salt and
-            a.verifier == ^current.verifier and is_nil(a.deleted_at),
-        select: a
-      )
-
-    changes = [
-      salt: salt,
-      verifier: verifier,
-      web_sessions_revoked_at: now,
-      game_token: nil,
-      game_token_issued_at: nil,
-      session_key: nil,
-      session_key_created_at: nil,
-      updated_at: DateTime.truncate(now, :second)
-    ]
-
-    case Repo.update_all(query, set: changes) do
-      {1, [account]} ->
-        Repo.delete_all(from(t in AccountTrustedIp, where: t.account_id == ^id))
-        account
-
-      {0, _} ->
-        Repo.rollback(:stale)
-    end
-  end
-
-  # As for a closure: the world disconnects the account's game sessions.
-  defp announce_password_reset({:ok, %Account{id: id}}),
-    do: :telemetry.execute([:bezgelor, :account, :password_reset], %{count: 1}, %{account_id: id})
-
-  defp announce_password_reset(_error), do: :ok
 
   # Only the SRP verifier is stored, so the length can be checked only here, whichever page or tool
   # sets the password. The game client's login box takes no more than the maximum, so a longer
@@ -993,39 +958,90 @@ defmodule BezgelorDb.Accounts do
   end
 
   @doc """
-  Update an account's email address.
+  Change an account's email address.
 
-  The only caller applies a change the player confirmed by clicking the link sent
-  to the new address (`BezgelorPortalWeb.EmailChangeController`), so the new address
-  is verified by that click and `email_verified_at` is set to now. Leaving it unset
-  would lock the player out, since signing in requires a verified email.
+  The SRP6 salt and verifier are made from the address and the password, and only they are
+  stored, so the password is needed: it is checked against the current ones, and both are
+  remade for the new address in the same update. The password is not kept.
 
-  ## Parameters
+  The caller has seen the new address confirmed (the link sent to it,
+  `BezgelorPortalWeb.EmailChangeController`), so it is marked verified. `proven` is the account
+  as it was when that link was checked, as for `reset_password/2`, and the account must be one
+  that could sign in (`password_reset_eligibility/1`). Sessions end as after a reset; emits
+  `[:bezgelor, :account, :email_changed]`.
 
-  - `account` - The account to update
-  - `new_email` - The new email address
-
-  ## Returns
-
-  - `{:ok, account}` on success
-  - `{:error, changeset}` on failure
+  A password older than the length limits is kept as it is.
   """
-  @spec update_email(Account.t(), String.t()) :: {:ok, Account.t()} | {:error, Ecto.Changeset.t()}
-  def update_email(account, new_email) do
-    # Update email and regenerate SRP6 credentials (email is part of the salt derivation)
-    # Note: This means the user will need to use the new email to log in
-    # We need to keep the same password, but we don't have it stored
-    # For now, just update the email - the user will need to reset their password
-    # after changing email if we want to be strict about SRP6
+  @spec change_email(Account.t(), String.t(), String.t()) ::
+          {:ok, Account.t()}
+          | {:error, :wrong_password | :stale | {:ineligible, atom()} | Ecto.Changeset.t()}
+  def change_email(%Account{} = proven, new_email, password)
+      when is_binary(new_email) and is_binary(password) do
+    with {:ok, current} <- unchanged_since(proven),
+         :ok <- eligible_for_reset(current),
+         :ok <- check_current_password(current, password) do
+      new_email = String.downcase(new_email)
+      {salt, verifier} = BezgelorCrypto.Password.generate_salt_and_verifier(new_email, password)
 
-    account
-    |> Ecto.Changeset.change(%{
-      email: String.downcase(new_email),
-      email_verified_at: now_utc_second()
-    })
-    |> Ecto.Changeset.unique_constraint(:email)
-    |> Repo.update()
+      changes = %{email: new_email, salt: salt, verifier: verifier, email_verified_at: now_utc_second()}
+
+      current
+      |> replace_credentials(changes)
+      |> announce(:email_changed)
+    end
   end
+
+  defp check_current_password(account, password) do
+    if BezgelorCrypto.Password.verify_password(account.email, password, account.salt, account.verifier),
+      do: :ok,
+      else: {:error, :wrong_password}
+  end
+
+  # New sign-in credentials: in one transaction, and only while the old ones are still stored
+  # (the row is locked, so of two requests one wins). Website sessions, game login values and
+  # trusted addresses end with them.
+  defp replace_credentials(%Account{id: id} = proven, changes) do
+    Repo.transaction(fn ->
+      current = Repo.one(from(a in Account, where: a.id == ^id, lock: "FOR UPDATE"))
+
+      unless current && is_nil(current.deleted_at) && same_credentials?(current, proven),
+        do: Repo.rollback(:stale)
+
+      changes =
+        Map.merge(changes, %{
+          web_sessions_revoked_at: DateTime.utc_now(),
+          game_token: nil,
+          game_token_issued_at: nil,
+          session_key: nil,
+          session_key_created_at: nil
+        })
+
+      current
+      |> Ecto.Changeset.change(changes)
+      |> Ecto.Changeset.validate_format(:email, ~r/^[^\s]+@[^\s]+\.[^\s]+$/, message: "has invalid format")
+      |> Ecto.Changeset.unique_constraint(:email)
+      |> Repo.update()
+      |> case do
+        {:ok, account} ->
+          Repo.delete_all(from(t in AccountTrustedIp, where: t.account_id == ^id))
+          account
+
+        {:error, changeset} ->
+          Repo.rollback(changeset)
+      end
+    end)
+  end
+
+  defp same_credentials?(a, b), do: {a.email, a.salt, a.verifier} == {b.email, b.salt, b.verifier}
+
+  # The database layer cannot call the world: it says so by telemetry, and the world
+  # disconnects the account's game sessions (BezgelorWorld.SuspensionKick).
+  defp announce({:ok, %Account{id: id}} = result, event) do
+    :telemetry.execute([:bezgelor, :account, event], %{count: 1}, %{account_id: id})
+    result
+  end
+
+  defp announce(error, _event), do: error
 
   @doc """
   Soft delete an account.

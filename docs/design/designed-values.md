@@ -12578,3 +12578,6 @@ Design: `docs/design/player-commands.md`. Retail had no such command; all of it 
   designed.
 - **A reset ends website sessions and game sessions and forgets trusted addresses; 2-Step Verification stays.**
   Basis: our choice. Where: `BezgelorDb.Accounts.reset_password/2`. Status: designed.
+- **Confirming a new email address asks for the current password: 5 attempts per 15 minutes per account.** The
+  link still lasts 24 hours and now works once. Basis: our choice. Where: `BezgelorPortal.RateLimiter`,
+  `BezgelorPortal.Notifier.verify_email_change_token/1`. Status: designed.

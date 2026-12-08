@@ -95,7 +95,9 @@ defmodule BezgelorPortalWeb.Router do
     pipe_through :browser
 
     get "/verify/:token", VerificationController, :verify
-    get "/verify-email-change/:token", EmailChangeController, :verify
+    # Opening the link changes nothing; the page posts the current password.
+    get "/verify-email-change/:token", EmailChangeController, :show
+    post "/verify-email-change/:token", EmailChangeController, :confirm
     delete "/logout", AuthController, :logout
     # Also allow GET for simple links
     get "/logout", AuthController, :logout
