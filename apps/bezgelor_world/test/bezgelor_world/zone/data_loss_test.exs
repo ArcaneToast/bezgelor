@@ -51,6 +51,12 @@ defmodule BezgelorWorld.Zone.DataLossTest do
   end
 
   describe "controls" do
+    test "with the switch off she is shown as before" do
+      Application.put_env(:bezgelor_world, :step_gates_off, [@thief])
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :step_gates_off) end)
+      refute MapSet.member?(hidden(log([0, 0])), 0)
+    end
+
     test "the stolen data keeps its own gate (11579) and the Levian Bay gate its designed one" do
       assert VisibilityGates.gate(@data) == 11_579
       assert VisibilityGates.gate(26_859) == 19_516

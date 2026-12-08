@@ -2460,6 +2460,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   designed; that the client draws the unit open and lets players through is read from its code, not yet tried in a
   client.
 
+  **Our choice: Data Loss's thief arrives once the stolen data is recovered** (2026-12-08, production reports 463,
+  525, 652, 1687, 1688). "Data Loss" (6810): "Recover the stolen data" (11572, Creature2 31924) then "Kill Brinlanya
+  Moonstone" (11573, 31923, sequential); both on WorldLocation2 24587. The data's `prerequisiteIdAnimState` 11604 is
+  CreatureWithinDistance (PrerequisiteType 31, "Distance requirement not met") not equal, 31923, 128 m: the client
+  offers the data only while she is not within 128 m. Her designed spawn (role kill, on the shared marker) stood 3 m
+  from it. Ours: she is shown only while her step is the player's current one (`Zone.VisibilityGates` `@step_gates`,
+  `{:objective_active, 6810, 1}`); unseen, she does not start a fight (`Sight.in_view?`). Basis: client data (the
+  prerequisite and the objective order); that she arrives at the recovery is our reading. Switch `config
+  :bezgelor_world, step_gates_off: [31923]`. Status: designed; client check: at Meadow Point with 6810 taken the data
+  is offered, and Brinlanya stands there once it is recovered.
+
   **Our choice: where the zone has no copy for the player's step, the copy it has stands in** (2026-10-21,
   bez-95d audit). The audit of the release scope (`test/quest/visibility_gates_audit_test.exs`, 817 quests,
   2,931 spawned givers, targets and receivers of which 325 are gated) found five roles that a gate alone hides
