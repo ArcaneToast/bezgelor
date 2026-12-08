@@ -158,6 +158,26 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("M13_BR
   value -> raise "M13_BRIDGE_DOOR is not true or false: #{inspect(value)}"
 end
 
+# CREATURE_INDEX (on or off) and CREATURE_INDEX_CHECK_EVERY (one query in n checked, 0 off): the
+# creature index (BezgelorWorld.Zone.CreatureIndex). config.exs reads them when the release is built;
+# these read them when the server starts. Unset keeps the built value.
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_INDEX", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ["on", "off"] -> config :bezgelor_world, creature_index: [use: value == "on"]
+  value -> raise "CREATURE_INDEX is not on or off: #{inspect(value)}"
+end
+
+case config_env() != :test && String.trim(System.get_env("CREATURE_INDEX_CHECK_EVERY", "")) do
+  value when value in [false, ""] ->
+    :ok
+
+  value ->
+    case Integer.parse(value) do
+      {n, ""} when n >= 0 -> config :bezgelor_world, creature_index: [check_every: n]
+      _ -> raise "CREATURE_INDEX_CHECK_EVERY is not a whole number: #{inspect(value)}"
+    end
+end
+
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
 # the game's 30 seconds; 0 lets a testing server switch characters at once.
 case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do
