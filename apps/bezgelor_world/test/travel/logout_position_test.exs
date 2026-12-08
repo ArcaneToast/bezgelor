@@ -126,6 +126,46 @@ defmodule BezgelorWorld.Travel.LogoutPositionTest do
     assert saved.world_zone_id == @west
   end
 
+  test "save_position/2 writes what update_position/2 writes from a fresh row, in one statement", %{
+    id: id
+  } do
+    attrs = %{
+      location_x: 1.5,
+      location_y: 2.5,
+      location_z: 3.5,
+      rotation_x: 0.5,
+      rotation_y: 0.0,
+      rotation_z: 0.0,
+      world_id: @world,
+      world_zone_id: @east
+    }
+
+    fields = Map.keys(attrs)
+    original = Characters.get_character(id)
+
+    {:ok, _} = Characters.update_position(original, attrs)
+    old_way = Map.take(Characters.get_character(id), fields)
+
+    :ok = Characters.save_position(id, Map.new(fields, &{&1, Map.get(original, &1)}))
+    test = self()
+    handler = "logout-position-#{System.unique_integer([:positive])}"
+
+    :telemetry.attach(
+      handler,
+      [:bezgelor_db, :repo, :query],
+      fn _, _, meta, _ -> if self() == test, do: send(test, {:query, meta.query}) end,
+      nil
+    )
+
+    :ok = Characters.save_position(id, attrs)
+    :telemetry.detach(handler)
+
+    assert_received {:query, "UPDATE " <> _}
+    refute_received {:query, _}
+    assert Map.take(Characters.get_character(id), fields) == old_way
+    assert Characters.save_position(-1, attrs) == {:error, :not_found}
+  end
+
   test "movement alone writes nothing: the row holds the login place until logout", %{
     state: state,
     id: id

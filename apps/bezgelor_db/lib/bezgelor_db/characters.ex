@@ -281,6 +281,27 @@ defmodule BezgelorDb.Characters do
     |> Repo.update()
   end
 
+  @position_fields ~w(location_x location_y location_z rotation_x rotation_y rotation_z
+                      world_id world_zone_id)a
+
+  @doc """
+  Write the position fields given in `attrs` to the character, in one statement and whatever the
+  row holds: for a caller that has no up-to-date struct to compare with (`update_position/2`
+  leaves out a value equal to the struct's).
+  """
+  @spec save_position(integer(), map()) :: :ok | {:error, :not_found}
+  def save_position(character_id, attrs) do
+    now = DateTime.truncate(DateTime.utc_now(), :second)
+    changes = attrs |> Map.take(@position_fields) |> Map.to_list()
+
+    case Character
+         |> where([c], c.id == ^character_id)
+         |> Repo.update_all(set: changes ++ [updated_at: now]) do
+      {1, _} -> :ok
+      _ -> {:error, :not_found}
+    end
+  end
+
   @doc """
   Add experience points to a character.
 

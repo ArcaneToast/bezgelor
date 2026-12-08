@@ -1227,8 +1227,10 @@ defmodule BezgelorProtocol.Connection do
         world_id: world_id
       }
 
-      case Characters.update_position(character, position_attrs) do
-        {:ok, _} ->
+      # Every field is written: `character` is the one held since login, and an in-world
+      # teleport has saved places it does not have.
+      case Characters.save_position(character.id, position_attrs) do
+        :ok ->
           Logger.debug(
             "Saved position for character #{character.id} at logout: #{inspect({x, y, z})}"
           )
