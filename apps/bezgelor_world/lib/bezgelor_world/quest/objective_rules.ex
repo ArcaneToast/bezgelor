@@ -94,6 +94,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # the Footlocker of "So, Ye Wanna Be a Pirate" (10587: 21444, 21458; 10592: 21460, 21462).
   @looted_objectives MapSet.new([21_444, 21_458, 21_460, 21_462])
 
+  # Steps of `event_success_objectives/0` that keep their marker as well while their event has no success in
+  # production: Infestation's 19346 (10127). Event 95 has 6 production runs, all reset (2026-12-08), and the walk
+  # past its marker 16586 is the only route that ever completed the quest (review 8). Take it out once a run succeeds.
+  @event_success_keeps_marker [19_346]
+
   @doc """
   Is `objective` a VirtualCollect whose unit drops its virtual item as loot (the pick-up is the
   progress, `PlayerQuests.virtual_drops/2`) rather than counting the use?
@@ -992,7 +997,8 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
     Map.get(objective, :locations, []) != [] and
       not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
-      not Map.has_key?(event_success_objectives(), Map.get(objective, :id)) and
+      not (Map.has_key?(event_success_objectives(), Map.get(objective, :id)) and
+             Map.get(objective, :id) not in @event_success_keeps_marker) and
       not BezgelorWorld.Tutorial.unit_objective?(Map.get(objective, :id)) and
       not MapSet.member?(anim_unit_steps(), Map.get(objective, :id)) and
       (objective.type == @enter_area or
@@ -1283,6 +1289,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @expedition_quest_type 11
   @expedition_event_type 19
+
 
   @doc """
   The in-instance expedition quests' steps that the expedition's public event does when it succeeds:

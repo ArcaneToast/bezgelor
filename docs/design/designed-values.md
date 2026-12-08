@@ -3547,7 +3547,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   "Lost in the Ring" 9837 sends players to), so reading it as the place did the step for a player walking past it
   and never for one who finished the run (reports 1511, 1513, 1543, 756; production 2026-12-08: 127 characters at
   0). The instance's Lola (71762) gives and receives 10126 and its completed summary tells the whole run. Deep Space
-  Exploration's steps (10130, 10131) have markers in the instance and stay places. No retail script survives: that
+  Exploration's steps (10130, 10131) have markers in the instance and stay places. Infestation's 19346 keeps its
+  marker as well while event 95 has no success in production (6 runs, all reset, 2026-12-08: the walk-past is the
+  only route that ever completed 10127; review 8), `@event_success_keeps_marker`. No retail script survives: that
   the success did it is our reading. Where: `ObjectiveRules.event_success_objectives/0`, `PlayerQuests.objective/4`,
   `ObjectiveRules.location_objective?/1`. Switch: `config :bezgelor_world, expedition_quest_on_event: false` (the
   marker again). Status: designed (client-derived reading).
