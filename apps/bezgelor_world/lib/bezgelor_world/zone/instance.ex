@@ -230,6 +230,9 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # Timeout for GenServer calls to prevent deadlocks (10 seconds)
   @call_timeout 10_000
+  # The mid-air question of the periodic position save: asked by the player's connection on the
+  # movement path, and the save is optional (docs/design/designed-values.md, "Movement: position save").
+  @airborne_timeout_ms 100
 
   @doc """
   Register a player (owned by `connection`) in the zone.
@@ -1178,11 +1181,12 @@ defmodule BezgelorWorld.Zone.Instance do
   @doc """
   Is player `guid` in mid-air as the zone knows it (a fall under way, or a vertical move of more
   than a metre since its last step; `BezgelorWorld.Zone.FallDamage.airborne?/2`)? Also true when
-  the zone is not there to say: a place is not stored then.
+  the zone is not there to say, or does not answer within `@airborne_timeout_ms`: a place is not
+  stored then.
   """
   @spec airborne?({non_neg_integer(), instance_id()}, non_neg_integer()) :: boolean()
   def airborne?({zone_id, instance_id}, guid) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:airborne?, guid}, @call_timeout)
+    GenServer.call(via_tuple(zone_id, instance_id), {:airborne?, guid}, @airborne_timeout_ms)
   catch
     :exit, _ -> true
   end

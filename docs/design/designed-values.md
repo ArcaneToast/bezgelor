@@ -6462,6 +6462,10 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   `BezgelorWorld.Zone.Instance.airborne?/2`; test `periodic_position_save_test.exs` (cliff drop).
   Basis: guess (a walk's step is well under 1 m, a jump's rise and any fall are over it). Status: guess, to tune.
 
+- **The save waits 100 ms at most for the zone's word on mid-air** (`Zone.Instance`, `@airborne_timeout_ms`). The
+  player's connection asks, so a longer wait would hold that player's own traffic behind a busy zone; no answer
+  counts as mid-air and the save is retried. Test: `airborne_timeout_test.exs`. Basis: guess. Status: guess, to tune.
+
 - **A moving character's place is saved every 5 s** (one write by id, queued in write-behind under the
   `:position` key, so at most one such write waits per character). Not saved while on a platform or
   lift, riding, on a taxi or carried flight, in a teleport's hold, in an instance, or dead; logout and
