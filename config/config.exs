@@ -199,10 +199,10 @@ config :bezgelor_world,
   # 1.1.5 (the marker follows, the second press does nothing). FALSE_RETREAT_MARKER overrides it at
   # the start (config/runtime.exs).
   false_retreat_marker: true,
-  # Hoverboard sprint: on a hoverboard the sprint key and movement mode cast the hoverboard column of
-  # GameFormula 415 / 1227 (56621 in combat, 80531 free) in place of the permanent Mount Sprint
-  # (BezgelorWorld.Zone.Mobility). HOVERBOARD_SPRINT overrides it at the start (config/runtime.exs).
-  hoverboard_sprint: false,
+  # A hoverboard's flame trail while it moves where the client would be sprinting (Sprint mode out of
+  # combat, or the sprint key held); speed and Endurance are unchanged (BezgelorWorld.Zone.BoardTrail).
+  # HOVERBOARD_TRAIL overrides it at the start (config/runtime.exs).
+  hoverboard_trail: true,
   # Outpost M-13's bridge door (reports 1575, 1810): true spawns the door unit on the bridge's map
   # prop, open from the start (BezgelorData.Instances, outpost-m-13.json spawn p0-5). Derived place,
   # designed opening; whether the client draws it open needs a client look, so it is off until then

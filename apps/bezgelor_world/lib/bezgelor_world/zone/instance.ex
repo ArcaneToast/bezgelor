@@ -5805,7 +5805,7 @@ defmodule BezgelorWorld.Zone.Instance do
         ctx = %{
           in_combat?: MapSet.member?(state.players_in_combat, guid),
           mounted?: info[:mount] != nil,
-          board?: Mounts.board_sprint?(info[:mount]),
+          board?: Mounts.trail?(info[:mount]),
           dead?: info.ghost != nil or match?(%Entity{health: 0}, state.entities[guid]),
           now: now()
         }
@@ -5829,8 +5829,6 @@ defmodule BezgelorWorld.Zone.Instance do
               {state, started? or started}
 
             {:remove, spells}, {state, started?} ->
-              spells = BoardTrail.with_trail(spells)
-
               {change_player_auras(
                  state,
                  guid,
@@ -8504,14 +8502,13 @@ defmodule BezgelorWorld.Zone.Instance do
       BezgelorWorld.Zone.EventHooks.mount(state, :mount_summoned, guid, mount.spell4_id)
 
       state =
-        mount
-        |> Mounts.riding_spells_for(Map.get(info, :learned_spells, []))
+        info
+        |> Map.get(:learned_spells, [])
+        |> Mounts.riding_spells()
         |> Enum.reduce(state, fn spell4_id, state ->
           request = %{spell4_id: spell4_id, user_initiated: false}
           update_caster(state, guid, &Caster.cast(&1, request, &2, now()))
         end)
-
-      state = if Mounts.board_sprint?(mount), do: run_mobility(state, guid, :boarded), else: state
 
       send_modified_property(state, guid, Mounts.mount_speed_property())
       state
@@ -8551,14 +8548,11 @@ defmodule BezgelorWorld.Zone.Instance do
         # as until-removed auras) end with the ride.
         state =
           change_player_auras(state, guid, fn info ->
-            riding =
-              Mounts.riding_spells(Map.get(info, :learned_spells, [])) ++
-                BoardTrail.with_trail(Mobility.board_sprint_spells())
-
+            riding = Mounts.riding_spells(Map.get(info, :learned_spells, []))
             PlayerAuras.remove(info, guid, &(&1.spell4_id in riding), :removed)
           end)
 
-        state = update_player_info(state, guid, &BoardTrail.clear/1)
+        state = state |> remove_board_trail(guid) |> update_player_info(guid, &BoardTrail.clear/1)
         send_pilot_visuals(state, guid, mount, false)
         send_modified_property(state, guid, Mounts.mount_speed_property())
         Logger.info("Player #{guid} dismounted #{mount.guid}")
@@ -8620,21 +8614,34 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
-  # A hoverboard rider changed position: its free sprint's proc starts the trail
-  # (Zone.BoardTrail). Only that sprint's procs hear it.
+  # A hoverboard rider changed position: its flame trail starts, or ends when the
+  # client would no longer be sprinting (Zone.BoardTrail).
   defp board_rider_moved(state, guid) do
     with %{mount: %{} = mount} = info <- state.player_info[guid],
-         true <- Mounts.board_sprint?(mount) do
-      # ServerTime, as the proc windows are timed.
+         true <- Mounts.trail?(mount) do
       info = BoardTrail.moved(info, now())
       state = put_in(state.player_info[guid], info)
+      wanted? = BoardTrail.wanted?(info, MapSet.member?(state.players_in_combat, guid))
 
-      if BoardTrail.wants_trail?(info),
-        do: fire_player_procs(state, guid, :started_moving, nil, only: [BoardTrail.sprint_spell()]),
-        else: state
+      case {wanted?, BoardTrail.trailing?(info)} do
+        {true, false} ->
+          request = %{spell4_id: BoardTrail.trail_spell(), target_id: guid, user_initiated: false}
+          cast_for(state, guid, request, now())
+
+        {false, true} ->
+          remove_board_trail(state, guid)
+
+        _ ->
+          state
+      end
     else
       _ -> state
     end
+  end
+
+  defp remove_board_trail(state, guid) do
+    trail = BoardTrail.trail_spell()
+    change_player_auras(state, guid, &PlayerAuras.remove(&1, guid, fn a -> a.spell4_id == trail end, :removed))
   end
 
   defp settle_board_riders(state) do

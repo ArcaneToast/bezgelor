@@ -1054,9 +1054,9 @@ defmodule BezgelorWorld.Spell.Prerequisite do
        when comparison in [@equal, @not_equal],
        do: compare_value(comparison, Map.get(unit, :creature_id), creature_id)
 
-  # Type 87, read from names as "is moving" (Equal) or not (NotEqual): Hoverboard Sprint Visual lasts
-  # on it (9185). Answered only for a unit whose zone says (`moving?`, a hoverboard rider,
-  # `Zone.BoardTrail`); not in `@handled_types`, and unhandled for everyone else as before.
+  # Type 87, "is moving" (Equal) or not (NotEqual): Hoverboard Sprint Visual lasts on it (9185).
+  # Answered only for a unit whose zone says (`moving?`, a hoverboard rider, `Zone.BoardTrail`); not in
+  # `@handled_types`, and unhandled for everyone else as before.
   defp condition_met?({@type_moving, comparison, _object_id, _value}, %{moving?: moving?})
        when comparison in [@equal, @not_equal] and is_boolean(moving?),
        do: moving? == (comparison == @equal)

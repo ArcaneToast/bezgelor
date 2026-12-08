@@ -83,14 +83,6 @@ defmodule BezgelorWorld.Spell.Procs do
   is enough. An event that names no spell (death, stealth, combat's end) sets
   off only procs that name none.
 
-  ## Moving (trigger 11, hoverboards only)
-
-  `:started_moving` is read from names: the Snowman toy's "Stationary" and
-  "Moving" spells swap on triggers 11 and 214, and Hoverboard Sprint (80531)
-  casts its "Visual" on 11 and removes it on 214. The zone fires it only for a
-  hoverboard rider and only to 80531's own procs (`only:`, `Zone.BoardTrail`),
-  so no other row on trigger 11 or 214 acts.
-
   ## Procs do not set off procs (designed)
 
   A hit from a spell one of the attacker's own procs cast (the proc's spell, or
@@ -105,7 +97,6 @@ defmodule BezgelorWorld.Spell.Procs do
   alias BezgelorWorld.Spell.{Auras, CooldownModifier}
 
   @death 0
-  @started_moving 11
   @dealt_damage 12
   @took_damage 16
   @dealt_heal 20
@@ -128,7 +119,6 @@ defmodule BezgelorWorld.Spell.Procs do
   def triggers,
     do: %{
       death: @death,
-      started_moving: @started_moving,
       dealt_damage: @dealt_damage,
       took_damage: @took_damage,
       dealt_heal: @dealt_heal,
@@ -151,7 +141,6 @@ defmodule BezgelorWorld.Spell.Procs do
   a hit's), or nil: a proc that names spells fires only for one of them.
   `opts[:met?]` (`fn prerequisite, unit_guid, other_guid -> boolean`) tests
   the procs' conditions; without it they hold.
-  `opts[:only]` (Spell4 ids) lets only those auras' procs hear the trigger.
   """
   @spec fire(Auras.t(), atom(), non_neg_integer(), non_neg_integer() | nil, integer(), keyword()) ::
           {Auras.t(), [Auras.event()], [{non_neg_integer(), map()}]}
@@ -160,11 +149,9 @@ defmodule BezgelorWorld.Spell.Procs do
     source = Keyword.get(opts, :source)
     met? = Keyword.get(opts, :met?, fn _prerequisite, _unit, _other -> true end)
     id = Map.fetch!(triggers(), trigger)
-    only = Keyword.get(opts, :only)
 
     auras
     |> Auras.procs(id)
-    |> Enum.filter(&(only == nil or &1.spell4_id in only))
     |> Enum.filter(&(id in Map.get(@only_triggers, Map.get(&1, :spell4_id), [id])))
     |> Enum.filter(&(Auras.proc_ready?(&1, now) and set_off?(&1.proc, source)))
     |> Enum.filter(&conditions_met?(&1, holder, other, met?))
