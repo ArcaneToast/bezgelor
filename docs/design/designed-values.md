@@ -6407,6 +6407,16 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   warning (the telemetry count stays). Where: `TrustChecks` `loot_repeat_ms`,
   `BezgelorWorld.Handler.LootHandler`. Status: designed.
 
+## Statement timing (Postgres)
+
+- **The game role's statements of 250 ms or longer are logged**
+  (`log_min_duration_statement`), and `pg_stat_statements` keeps up to 5,000 statements
+  (`pg_stat_statements.max`), utility statements left out. Basis: designed; 250 ms is far
+  above an ordinary statement of the game and short enough to show a stall a player would
+  feel. Parameter values are not logged (`log_parameter_max_length` 0). Where:
+  `deploy/postgresql-bezgelor-statements.conf` and the runbook's "Statement timing"; not
+  applied by provisioning. Status: designed, to tune once there is data.
+
 ## Persistence: the client first, the database after (bez-7pn)
 
 - **Loot, loot credits, supply-satchel materials, experience (character and
