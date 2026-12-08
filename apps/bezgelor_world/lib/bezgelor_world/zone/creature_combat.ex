@@ -848,7 +848,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       true ->
         target_guid = taunter(c, live, now) || fixated(c, live, now) || AI.highest_threat_target(c.ai)
         target = Map.fetch!(players, target_guid)
-        c = c |> retarget(target_guid, target) |> release_facing(target_guid, now)
+        c = c |> resume_facing(target_guid) |> retarget(target_guid, target) |> release_facing(target_guid, now)
         # (its reach is that of the attacks it swings with now: `attack_range/2`)
         profile = profile(c)
         profile = %{profile | range: attack_range(c, profile)}
