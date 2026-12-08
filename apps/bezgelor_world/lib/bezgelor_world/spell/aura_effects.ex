@@ -468,13 +468,13 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   # (`{:interrupt_cast, guid}`). 200 rows, nearly all creature abilities ("[Neutralizer] ... -
   # Counterspell", "[Nuker] ..."). dataBits01-03 (3000-5000 ms, the same as a float, 1 to 15) are not
   # read: a lockout is a guess no data settles. A unit immune to SpellCounter (SpellEffectImmunity
-  # dataBits00 2, "Immune to Spell Counter (Interrupt)") is left out by the caster. Only a hostile
-  # unit's cast stops, as with crowd control (`hostile?/2`, which also leaves out the dead): 12 rows
-  # aim at the caster itself (Dash 25293-25296, Sprint 1316, the spaceship dashes, 75132 "Cancel
-  # Cast"), and counting those would stop a player's own casts on every dash or sprint, which no
-  # retail evidence here settles.
+  # dataBits00 2, "Immune to Spell Counter (Interrupt)") is left out by the caster. Another unit's cast
+  # stops only when it is hostile, as with crowd control (`hostile?/2`, which also leaves out the
+  # dead). 12 rows aim at the caster itself (Dash 25293-25296, Sprint 1316, the spaceship dashes,
+  # 75132 "Cancel Cast"), for the dashes their only effect: those stop the caster's own cast, so a
+  # dash ends a cast under way (owner's retest of 2026-12-08: a cast going on through a dash failed).
   defp run(@effect_spell_counter, effect, effect_id, t, index, _spell4, caster, acc) do
-    if hostile?(t.unit, caster),
+    if hostile?(t.unit, caster) or own_counter?(t.unit, caster),
       do: acc |> listed(t, index, effect, effect_id) |> add_action({:interrupt_cast, t.unit.guid}),
       else: acc
   end
@@ -657,6 +657,10 @@ defmodule BezgelorWorld.Spell.AuraEffects do
          (not (Map.get(target, :type) == :player and Map.get(caster, :type) == :player) and
             Faction.units_hostile?(caster, target)))
   end
+
+  # A SpellCounter row aimed at its own caster (a dash): the living caster's cast stops.
+  defp own_counter?(target, caster),
+    do: target.guid == caster.guid and Map.get(target, :alive?, true) and (Map.get(target, :health, 1) || 0) > 0
 
   defp float(bits, default) when is_integer(bits) and bits > 0 do
     case <<bits::unsigned-32>> do
