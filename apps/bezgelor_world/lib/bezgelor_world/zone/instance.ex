@@ -6580,8 +6580,17 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # What a cast executing in this zone can hit: its creatures and its players,
   # as they are now.
-  defp spell_world(state) do
+  @doc false
+  # (Public for the tests that hold `units_near_where` to `units_near` filtered.)
+  def spell_world(state) do
     now = now()
+
+    players_near = fn position, radius ->
+      for {guid, info} <- state.player_info,
+          %Entity{} = entity <- [Map.get(state.entities, guid)],
+          distance(entity.position, position) <= radius,
+          do: player_unit(entity, info)
+    end
 
     %{
       # (Line of sight over its terrain: BezgelorWorld.Sight.)
@@ -6592,13 +6601,26 @@ defmodule BezgelorWorld.Zone.Instance do
           |> Creatures.in_range(position, radius, false, now)
           |> Enum.map(&Unit.from_creature/1)
 
-        players =
-          for {guid, info} <- state.player_info,
-              %Entity{} = entity <- [Map.get(state.entities, guid)],
-              distance(entity.position, position) <= radius,
-              do: player_unit(entity, info)
+        creatures ++ players_near.(position, radius)
+      end,
+      # `units_near` filtered by `keep?`, which a creature answers from its guid, position, hit
+      # radius and field-unit flag (`Unit.light_from_creature/2`): only the creatures it keeps are
+      # built in full (`Unit.from_creature/1` works out every property, 0.1 to 0.5 ms a creature, and
+      # a telegraph keeps few of the creatures near it). The same units in the same order.
+      units_near_where: fn position, radius, keep? ->
+        {creatures, _radii} =
+          state.zone_creatures
+          |> Creatures.in_range(position, radius, false, now)
+          |> Enum.flat_map_reduce(%{}, fn creature, radii ->
+            id = creature.entity.creature_id
+            {hit_radius, radii} = kept_hit_radius(radii, id)
 
-        creatures ++ players
+            if keep?.(Unit.light_from_creature(creature, hit_radius)),
+              do: {[Unit.from_creature(creature)], radii},
+              else: {[], radii}
+          end)
+
+        creatures ++ Enum.filter(players_near.(position, radius), keep?)
       end,
       unit: fn guid ->
         case Map.get(state.player_info, guid) do
@@ -6615,6 +6637,18 @@ defmodule BezgelorWorld.Zone.Instance do
         end
       end
     }
+  end
+
+  # A Creature2 id's hit radius (`Unit.hit_radius/1`, client data), worked out once per id.
+  defp kept_hit_radius(radii, id) do
+    case radii do
+      %{^id => hit_radius} ->
+        {hit_radius, radii}
+
+      _ ->
+        hit_radius = Unit.hit_radius(id)
+        {hit_radius, Map.put(radii, id, hit_radius)}
+    end
   end
 
   defp now, do: System.monotonic_time(:millisecond)

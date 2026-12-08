@@ -400,11 +400,14 @@ defmodule BezgelorWorld.Spell.Caster do
   @typedoc """
   How execution sees the world: `units_near.(position, radius)` returns candidate
   units (`BezgelorWorld.Spell.Unit` maps) and `unit.(guid)` one unit or nil.
+  `units_near_where.(position, radius, keep?)`, when given, is `units_near` filtered by
+  `keep?`, which reads only a unit's `guid`, `position`, `hit_radius` and `field_unit?`.
   `random` (C# `Random.Next` semantics) and `effect_id` let tests fix the
   damage rolls and effect ids.
   """
   @type world :: %{
           optional(:units_near) => (tuple(), float() -> [map()]),
+          optional(:units_near_where) => (tuple(), float(), (map() -> boolean()) -> [map()]),
           optional(:unit) => (non_neg_integer() -> map() | nil),
           optional(:random) => (integer(), integer() -> integer()),
           optional(:effect_id) => (-> non_neg_integer())
@@ -2931,10 +2934,11 @@ defmodule BezgelorWorld.Spell.Caster do
 
     telegraphed =
       for t <- hit_areas,
-          candidate <- units_near(world, t.position, Telegraph.search_radius(t) + @search_margin),
-          candidate.guid != unit.guid,
-          not FieldUnit.field_unit?(candidate),
-          Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0)),
+          candidate <-
+            units_near(world, t.position, Telegraph.search_radius(t) + @search_margin, fn candidate ->
+              candidate.guid != unit.guid and not FieldUnit.field_unit?(candidate) and
+                Telegraph.inside?(t, candidate.position, Map.get(candidate, :hit_radius, 1.0))
+            end),
           do: {t, candidate.guid, target(@target_telegraph, candidate)}
 
     # A unit inside two different hit areas is selected twice, as in NexusForever.
@@ -3072,6 +3076,16 @@ defmodule BezgelorWorld.Spell.Caster do
     case Map.get(world, :units_near) do
       fun when is_function(fun, 2) -> fun.(position, radius)
       _ -> []
+    end
+  end
+
+  # The units near `position` that `keep?` takes. `keep?` reads only a unit's guid, position, hit
+  # radius and field-unit flag, so a world with `units_near_where` (the zone's) can answer it before
+  # building each creature's whole unit; otherwise `units_near` filtered, the same units in order.
+  defp units_near(world, position, radius, keep?) do
+    case Map.get(world, :units_near_where) do
+      fun when is_function(fun, 3) -> fun.(position, radius, keep?)
+      _ -> world |> units_near(position, radius) |> Enum.filter(keep?)
     end
   end
 

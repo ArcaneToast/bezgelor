@@ -394,14 +394,45 @@ defmodule BezgelorWorld.Zone.Creatures do
   """
   @spec in_range(t(), {float(), float(), float()}, float(), boolean(), integer()) ::
           [creature_state()]
-  def in_range(%__MODULE__{} = cs, position, range, include_dead, now) do
-    for {_guid, creature_state} <- cs.creatures,
-        include_dead or not AI.dead?(creature_state.ai),
-        not Map.get(creature_state, :despawned, false),
-        creature_state = at_current_position(creature_state, now),
-        AI.distance(creature_state.entity.position, position) <= range,
-        do: creature_state
+  def in_range(%__MODULE__{} = cs, {qx, qy, qz} = position, range, include_dead, now) do
+    # Every spell cast asks this over the whole zone (28,000 creatures on world 51), so the work per
+    # creature is kept small: a creature that is not moving is where it is stored (no current position
+    # to work out), and one clearly out of range on an axis is passed over before the distance. The
+    # answer is the same as working out every creature's current position and distance: the axis test
+    # only passes over creatures whose distance is certainly over the range (the margin covers rounding),
+    # and the rest go through `AI.distance/2` as before.
+    reach = range * (1 + 1.0e-9) + 1.0e-9
+
+    # (`:maps.fold/3` walks the map in the same order as a comprehension over it.)
+    near =
+      fn _guid, creature_state, acc ->
+        {x, y, z} = current = position_now(creature_state, now)
+
+        if abs(qx - x) <= reach and abs(qz - z) <= reach and abs(qy - y) <= reach and
+             (include_dead or not AI.dead?(creature_state.ai)) and
+             not Map.get(creature_state, :despawned, false) and
+             AI.distance(current, position) <= range,
+           do: [put_in(creature_state.entity.position, current) | acc],
+           else: acc
+      end
+
+    near |> :maps.fold([], cs.creatures) |> :lists.reverse()
   end
+
+  # `CreatureCombat.current_position/2` without its work for a creature that isn't moving: no combat
+  # move, and no wander, patrol or spline leg under way (`AI.current_position/2` needs a start time for
+  # every one of them), so it is where it is stored.
+  defp position_now(
+         %{ai: %AI{movement_start_time: start}, entity: %{position: position}} = creature_state,
+         now
+       )
+       when not is_integer(start) do
+    if Map.has_key?(creature_state, :move),
+      do: CreatureCombat.current_position(creature_state, now),
+      else: position
+  end
+
+  defp position_now(creature_state, now), do: CreatureCombat.current_position(creature_state, now)
 
   @doc "Guids on the threat list of a creature in combat (players in combat)."
   @spec engaged(t()) :: MapSet.t(non_neg_integer())

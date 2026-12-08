@@ -284,6 +284,24 @@ defmodule BezgelorWorld.Spell.Unit do
       ]
 
   # Client-side defaults for the creature's level (CreatureLevel x multipliers).
+  @doc """
+  The few fields of `from_creature/1` a hit test reads (`guid`, `position`, `hit_radius`,
+  `field_unit?`), equal to those of the whole unit, without its properties: for picking the
+  creatures a telegraph covers before building the whole unit of each. `hit_radius` is
+  `hit_radius(creature_id)`, passed in so a caller can keep it per Creature2 id.
+  """
+  @spec light_from_creature(map(), float()) :: map()
+  def light_from_creature(%{entity: entity} = creature_state, hit_radius) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+
+    %{
+      guid: entity.guid,
+      position: entity.position,
+      hit_radius: hit_radius,
+      field_unit?: spawn_def[:field_unit] != nil
+    }
+  end
+
   defp creature_properties(%{creature_id: id, level: level} = entity) when is_integer(id) do
     id
     |> BezgelorWorld.CreatureProperties.properties(level || 1)
