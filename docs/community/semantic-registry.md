@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7774 of 10031 (77%) | 6 |
-| Prerequisites | 273 | 35 | 20 | 173 | 45 | 36740 of 49184 (75%) | 1 |
+| Prerequisites | 273 | 35 | 21 | 172 | 45 | 36740 of 49184 (75%) | 1 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 121315 of 131010 (93%) | 9 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 158 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -132,13 +132,13 @@ Registry: [`apps/bezgelor_data/priv/semantics/prerequisites.json`](../../apps/be
 
 | | established | probable | hypothesis | unknown | total |
 |---|---:|---:|---:|---:|---:|
-| prerequisiteTypeId values | 35 | 20 | 173 | 45 | 273 |
+| prerequisiteTypeId values | 35 | 21 | 172 | 45 | 273 |
 | fields and flag values | 15 | 0 | 1 | 0 | 16 |
 
 Coverage (data conditions our implementation handles generically, from the generalisation test):
 
 * all conditions: **36740 of 49184** (75%);
-* conditions of established or probable values: **35971 of 36084** (100%);
+* conditions of established or probable values: **35971 of 36110** (100%);
 * special cases: **3** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
@@ -219,7 +219,7 @@ Handled means our code has a generic route that could complete the condition; wh
 | 84 | Mount | hypothesis | 15 | 0% |  |
 | 85 | Taxi | hypothesis | 17 | 0% |  |
 | 86 | Jump | hypothesis | 22 | 0% |  |
-| 87 | Moving | hypothesis | 26 | 0% |  |
+| 87 | Moving | probable | 26 | 0% | `BezgelorWorld.Spell.Prerequisite` |
 | 88 | Pet | hypothesis | 1 | 0% |  |
 | 90 | Unknown90 | unknown | 9 | 0% |  |
 | 91 | PathLevel | hypothesis | 139 | 0% |  |
@@ -384,13 +384,14 @@ Types in PrerequisiteType.tbl that no Prerequisite row uses (41) are in the regi
 
 | prerequisiteTypeId | name | unhandled | errors | sample ids |
 |---:|---|---:|---:|---|
+| 87 | Moving | 26 of 26 | 0 | 6144, 7344, 9185, 11119, 13361, 14852, 20777, 23425 |
 | 143 | Difficulty | 113 of 113 | 0 | 10742, 12657, 12658, 12660, 12661, 12662, 12663, 14339 |
 
 ### Special cases (per-id code paths)
 
 | where | kind | ids | issue |
 |---|---|---|---|
-| `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex:294` | id list attribute `@checked_is_creature` | 36_882 | #864 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex:295` | id list attribute `@checked_is_creature` | 36_882 | #864 |
 
 Registered outside the linted files:
 
@@ -695,7 +696,7 @@ Every type's used columns have an entry in the registry (with the data's statist
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:68` | id list attribute `@marker_returns` | 23_592 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:69` | id list attribute `@markers` | 35_444 | #238 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex:117` | id list attribute `@unaimed` | 26_865, 26_867 | #238 |
-| `apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex:116` | id list attribute `@only_triggers` | 58_450, 52_081, 69_704 | #463 |
+| `apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex:125` | id list attribute `@only_triggers` | 58_450, 52_081, 69_704 | #463 |
 | `apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex:63` | id list attribute `@ravel_signal_left_out` | 44_214 | #746 |
 | `apps/bezgelor_world/lib/bezgelor_world/zone/mounts.ex:65` | id list attribute `@riding_spells` | 52539, 80530 | #238 |
 

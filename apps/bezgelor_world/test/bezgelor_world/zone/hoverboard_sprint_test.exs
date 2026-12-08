@@ -32,9 +32,10 @@ defmodule BezgelorWorld.Zone.HoverboardSprintTest do
     test "letting go removes the board's sprint" do
       held = %{mode: Mobility.run(), held: 80_531}
 
-      assert {_, [{:remove, removed}]} = Mobility.request(info([80_531], held), @board, {:sprint, false})
+      # (As on foot, a second remove of the free sprint may follow.)
+      assert {_, [{:remove, removed} | _]} = Mobility.request(info([80_531], held), @board, {:sprint, false})
       assert 80_531 in removed and 56_621 in removed
-      assert {_, [{:remove, _}]} = Mobility.request(info([80_531], held), @board, {:stop_cast, 1})
+      assert {_, [{:remove, _} | _]} = Mobility.request(info([80_531], held), @board, {:stop_cast, 1})
     end
 
     test "a mount that is no board still ignores the key" do

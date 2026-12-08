@@ -2364,6 +2364,14 @@ table or NF data has drop rates) and **to tune**.
 
 Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
+- **Hoverboard sprint** (`hoverboard_sprint`, off): a board follows the foot rules (free sprint in
+  Sprint mode out of combat or with the key in Run mode, the paid sprint with the key in combat) in
+  place of the permanent Mount Sprint, so a board in Run mode without the key moves at x1.0, not
+  x1.5. Basis: the client's column choice; that retail boards did this is not proven. Where:
+  `zone/mobility.ex`, `zone/mounts.ex`. Status: designed.
+- **A board rider has stopped after 500 ms** without a change of position, and the trail goes; each
+  change of position counts as moving. The trail also goes with the sprint that made it. Where:
+  `zone/board_trail.ex`. Status: designed.
 - **Endurance (500) and Dash (200) start full** on every zone entry, in the
   player's ServerEntityCreate (Stats 2 and 9) and the zone's stat updates.
   Maximums are NF's property seeds (ResourceMax_0 9 = 500, ResourceMax_7 38 =

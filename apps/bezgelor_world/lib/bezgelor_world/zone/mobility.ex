@@ -34,7 +34,9 @@ defmodule BezgelorWorld.Zone.Mobility do
       sprinting"); leaving combat in Sprint mode starts it again.
 
   Mounted players already have the mount sprint (Zone.Mounts' riding spells),
-  so sprint requests while riding are ignored. The Walatiki Temple carrier
+  so sprint requests while riding are ignored. A hoverboard is the exception
+  when `:hoverboard_sprint` is on: the same rules apply with the hoverboard
+  column of the two rows (56621 and 80531). The Walatiki Temple carrier
   spells disable both: their Dash maximum modifier (-200) leaves no dash
   (`PlayerResources.clamp/2`) and they are immune to Sprint 1316.
 
@@ -88,12 +90,30 @@ defmodule BezgelorWorld.Zone.Mobility do
   def free_sprint_spell, do: formula_spell(@free_sprint_formula, @fallback_sprint)
 
   @doc """
-  The sprint spells on foot (both rows' `dataint0`). The rows' other columns
-  (hoverboard, spaceship, mount: Mount Sprint - Tier 2 80530 is a riding
-  spell, `Zone.Mounts`) are never cast or removed here.
+  The sprint spells on foot (both rows' `dataint0`). The spaceship and mount
+  columns (Mount Sprint - Tier 2 80530 is a riding spell, `Zone.Mounts`) are
+  never cast or removed here.
   """
   @spec sprint_spells() :: [non_neg_integer()]
   def sprint_spells, do: [combat_sprint_spell(), free_sprint_spell()]
+
+  @doc "The hoverboard's sprint spells (both rows' `dataint01`): in combat 56621, free 80531."
+  @spec board_sprint_spells() :: [non_neg_integer()]
+  def board_sprint_spells,
+    do: [board_spell(@combat_sprint_formula, 56_621), board_spell(@free_sprint_formula, 80_531)]
+
+  # `[combat, free]` for what the player stands on.
+  defp spells_for(ctx), do: if(ctx[:board?], do: board_sprint_spells(), else: sprint_spells())
+
+  # A mount whose sprint is not the player's to ask for (a board's is).
+  defp other_mount?(ctx), do: ctx[:mounted?] == true and ctx[:board?] != true
+
+  defp board_spell(formula, fallback) do
+    case Store.get_game_formula(formula) do
+      {:ok, %{dataint01: id}} when is_integer(id) and id > 0 -> id
+      _ -> fallback
+    end
+  end
 
   @doc """
   Vitals whose regeneration an aura switches off: a UnitPropertyModifier on a
@@ -208,11 +228,12 @@ defmodule BezgelorWorld.Zone.Mobility do
       ctx[:dead?] ->
         refuse(state, info, "sprint", :dead)
 
-      ctx[:mounted?] ->
+      other_mount?(ctx) ->
         refuse(state, info, "sprint", :mounted)
 
       true ->
-        spell4_id = if ctx[:in_combat?], do: combat_sprint_spell(), else: free_sprint_spell()
+        [combat, free] = spells_for(ctx)
+        spell4_id = if ctx[:in_combat?], do: combat, else: free
         Logger.debug("[Mobility] #{guid(info)} sprints (spell #{spell4_id}, in combat: #{ctx[:in_combat?] == true})")
         :telemetry.execute([:bezgelor, :mobility, :sprint], %{count: 1}, %{in_combat: ctx[:in_combat?] == true})
         {%{state | held: spell4_id}, [{:cast, spell4_id}]}
@@ -224,7 +245,7 @@ defmodule BezgelorWorld.Zone.Mobility do
   # The client stops a sprint it knows of by cancelling its cast; other casts
   # are the caster's business.
   defp decide(state, info, ctx, {:stop_cast, cast_id}) do
-    sprint = MapSet.new(sprint_spells())
+    sprint = MapSet.new(spells_for(ctx))
 
     if Enum.any?(Map.values(Map.get(info, :auras, %{})), &(&1[:cast_id] == cast_id and &1.spell4_id in sprint)),
       do: let_go(state, info, ctx),
@@ -241,12 +262,24 @@ defmodule BezgelorWorld.Zone.Mobility do
 
   defp decide(state, info, _ctx, {:move_speed, mode}), do: refuse(state, info, "movement mode", {:mode, mode})
 
+  # -- boarding ------------------------------------------------------------------
+
+  # Stepping onto a hoverboard: the foot sprint ends and the mode's own sprint
+  # starts as the board's.
+  defp decide(state, info, %{board?: true} = ctx, :boarded) do
+    state = %{state | held: nil}
+    foot = sprint_spells()
+    remove = if has_any?(info, foot), do: [{:remove, foot}], else: []
+    {state, remove ++ mode_actions(state, info, ctx)}
+  end
+
   # -- combat --------------------------------------------------------------------
 
   # Entering combat stops the free sprint (held or from Sprint mode); a held
   # combat sprint carries on.
-  defp decide(state, info, _ctx, {:combat, true}) do
-    free = [free_sprint_spell()]
+  defp decide(state, info, ctx, {:combat, true}) do
+    [_combat, free_spell] = spells_for(ctx)
+    free = [free_spell]
     held = if state.held in free, do: nil, else: state.held
 
     if has_any?(info, free) do
@@ -264,8 +297,9 @@ defmodule BezgelorWorld.Zone.Mobility do
   # Let go of the sprint key: the held sprint ends; Sprint mode's own sprint
   # stays out of combat.
   defp let_go(state, info, ctx) do
-    keep = if mode_sprint?(state, ctx), do: [free_sprint_spell()], else: []
-    remove = sprint_spells() -- keep
+    [_combat, free] = spells = spells_for(ctx)
+    keep = if mode_sprint?(state, ctx), do: [free], else: []
+    remove = spells -- keep
     state = %{state | held: nil}
 
     cond do
@@ -277,14 +311,14 @@ defmodule BezgelorWorld.Zone.Mobility do
   # Out of combat in Sprint mode: the free sprint on (unless a sprint is
   # already on). Otherwise the free sprint off unless the key holds it.
   defp mode_actions(state, info, ctx) do
-    free = free_sprint_spell()
+    [_combat, free] = spells = spells_for(ctx)
 
     cond do
-      ctx[:dead?] or ctx[:mounted?] ->
+      ctx[:dead?] or other_mount?(ctx) ->
         []
 
       mode_sprint?(state, ctx) ->
-        if has_any?(info, sprint_spells()), do: [], else: [{:cast, free}]
+        if has_any?(info, spells), do: [], else: [{:cast, free}]
 
       state.held == free ->
         []

@@ -63,6 +63,10 @@ defmodule BezgelorWorld.Zone.Mounts do
   # SummonMount also casts the riding skill and mount sprint (NexusForever
   # "FIXME: also cast"): UnitPropertyModifier effects on MountSpeedMultiplier.
   @riding_spells [52539, 80530]
+  # Mount Sprint - Tier 2, among them.
+  @ground_sprint 80530
+  # UnitVehicle.vehicleTypeEnum of a hoverboard.
+  @hoverboard_type 4
   @mount_speed_multiplier 191
 
   @combat_result_hit 2
@@ -90,6 +94,28 @@ defmodule BezgelorWorld.Zone.Mounts do
   """
   def riding_spells(learned \\ []),
     do: @riding_spells ++ Enum.filter(learned, &mount_speed_spell?/1)
+
+  @doc """
+  The riding spells for `mount`. On a hoverboard with hoverboard sprint on,
+  without Mount Sprint 80530: a board's sprint is the hoverboard column of
+  GameFormula 415 / 1227, which `Zone.Mobility` casts and removes.
+  """
+  def riding_spells_for(mount, learned) do
+    if board_sprint?(mount),
+      do: riding_spells(learned) -- [@ground_sprint],
+      else: riding_spells(learned)
+  end
+
+  @doc "Is `mount` a hoverboard, as the client tells one (UnitVehicle type 4, 0x14047be40)?"
+  def hoverboard?(%{vehicle_id: id}) do
+    match?({:ok, %{vehicleTypeEnum: @hoverboard_type}}, Store.get_unit_vehicle(id))
+  end
+
+  def hoverboard?(_mount), do: false
+
+  @doc "Does `mount` use hoverboard sprint (config `:hoverboard_sprint`, off by default)?"
+  def board_sprint?(mount),
+    do: Application.get_env(:bezgelor_world, :hoverboard_sprint, false) == true and hoverboard?(mount)
 
   @doc "Is `spell4_id` a spell whose UnitPropertyModifier changes the MountSpeedMultiplier (191)?"
   def mount_speed_spell?(spell4_id) do
@@ -239,8 +265,8 @@ defmodule BezgelorWorld.Zone.Mounts do
   def speed_auras(mount, learned \\ [])
   def speed_auras(nil, _learned), do: []
 
-  def speed_auras(_mount, learned) do
-    for spell4_id <- riding_spells(learned),
+  def speed_auras(mount, learned) do
+    for spell4_id <- riding_spells_for(mount, learned),
         effect <- Store.get_spell4_effects(spell4_id),
         Map.get(effect, :effectType) == 0x0B,
         do: %{
