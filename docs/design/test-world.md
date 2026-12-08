@@ -35,23 +35,30 @@ It has not yet been run with the real client.
    ```
    REALM_HANDOFF_SECRET=<the same secret>
    HANDOFF_URL=http://127.0.0.1:4003
-   INSTANCE_NAME=testing
+   INSTANCE_NAME=arboria
    INSTANCE_DISPOSABLE=1
+   REALM_NAME=Arboria
    STOREFRONT_MODE=free
    ```
 
-   `START_AUTH=off` and `START_REALM=off` are already set by `add`.
-5. Deploy a release to it: `deploy/deploy.sh --host <server> --instance ptr deploy <tag>`.
-6. Add the test world to live's realm list (its public IPv4 address and world port):
+   `START_AUTH=off` and `START_REALM=off` are already set by `add`. `INSTANCE_DISPOSABLE=1` makes it a disposable
+   test world: every account holds Tester there by default (never stored), and the guard rails below apply.
+   (`INSTANCE_NAME=testing` works as before; any other name needs `INSTANCE_DISPOSABLE=1` for the Tester default.)
+5. Mark its database disposable, once, after it is created and before the first start (live's database is never
+   marked, so a test world pointed at it refuses to start): `bezgelor-release --instance ptr eval
+   'BezgelorDb.Release.mark_disposable()'` (it refuses on a node without `INSTANCE_DISPOSABLE=1`). Repeat after each
+   wipe, which creates the database anew.
+6. Deploy a release to it: `deploy/deploy.sh --host <server> --instance ptr deploy <tag>`.
+7. Add the test world to live's realm list (its public IPv4 address and world port), gated (see "Who may enter"):
 
    ```
    bezgelor-release --instance production eval \
-     'BezgelorDb.Release.put_realm(2, %{name: "Bezgelor - Testing", address: "<public IPv4>", port: 24001})'
+     'BezgelorDb.Release.put_realm(2, %{name: "Arboria", address: "<public IPv4>", port: 24001, required_permission: "testing.enter"})'
    ```
 
-7. Check both sides: `curl -s 127.0.0.1:<API_PORT of ptr>/health | jq .handoff` shows `"status": "open"`, and live's
+8. Check both sides: `curl -s 127.0.0.1:<API_PORT of ptr>/health | jq .handoff` shows `"status": "open"`, and live's
    shows `"role": "live"`. Within 30 seconds live's realm list shows the test world online.
-8. In the client: log in, **Change Realm**, pick the test world, enter. On its character select, **Change Realm**
+9. In the client: log in, **Change Realm**, pick the test world, enter. On its character select, **Change Realm**
    and pick live.
 
 On two hosts, live's `HANDOFF_LISTEN` is its address on a private link (WireGuard, or a firewall rule that admits only
@@ -84,7 +91,10 @@ servers.
 | Symptom | Cause | Where to look |
 |---|---|---|
 | The test world shows offline in live's list | its world port is closed: the gate refused to open it | test world `/health` `.handoff`; its log `[Handoff] live refuses this world (...)`: `{:refused, 401}` the secrets differ or its realm id is not in `HANDOFF_REALMS`; `{:refused, 404}` the handoff is off on live; `{:version, 1, [...]}` live speaks other contract versions; `:unavailable` live's listener does not answer (retried every 15 s) |
-| Picking the test world returns the client to the login screen or hangs | the test world refused the entry | its log `World authentication failed: ...`: `:invalid_session` (the key expired after 30 minutes or was used), `:account_banned`, `{:account_suspended, days}`, `:account_deleted`, `:handoff_unavailable` (live's listener did not answer within 3 seconds) |
+| Picking the test world returns the client to the login screen or hangs | the test world refused the entry | its log `World authentication failed: ...`: `:invalid_session` (the key expired after 30 minutes or was used), `:account_banned`, `{:account_suspended, days}`, `:account_deleted`, `:not_permitted` (the account lacks the realm's required permission on live), `:handoff_unavailable` (live's listener did not answer within 3 seconds) |
+| The test world shows Standby, or picking it does nothing | the realm row requires a permission the account does not hold for that realm | live's log `RealmSelectHandler: realm ... refused for account N: lacks testing.enter`; the audit log action `realm.entry_denied`; the account's roles ("Who may enter") |
+| The test world does not start: `refusing to start: ...` | a guard rail (below) | the message names the setting: `INSTANCE_DISPOSABLE=1` missing, the database not marked disposable (or `DATABASE_URL` names live's), login servers on, `HANDOFF_REALMS` set |
+| The test world shows offline and its log says `live refuses this world (:same_database)` | its `DATABASE_URL` names live's database | the test world's settings file |
 | Picking live on the test world does nothing | live refused the way back | its log `RealmSelectHandler: return to ... refused`: `:no_return_ticket` (the test world restarted since the player entered, or more than a day passed: exit and log in again, which always lands on live), `banned` or `suspended`, `:handoff_unavailable` |
 | Live's log shows `[Handoff] refused ... bad_signature` or `bad_timestamp` | a wrong secret, or the clocks of the two hosts differ by more than 60 seconds | both settings files; `timedatectl` |
 
@@ -92,8 +102,8 @@ servers.
 
 ### The switch
 
-* **Live to the test world.** Live's Change Realm is unchanged: it lists every row of live's `realms` table, stores a
-  fresh session key in the account and sends `ServerNewRealm` with the test world's address. The client presents that
+* **Live to the test world.** Live's Change Realm lists every row of live's `realms` table (a gated row shows Standby
+  to an account that may not enter it, "Who may enter"), stores a fresh session key in the account and sends `ServerNewRealm` with the test world's address. The client presents that
   key to the test world, which does not know it and asks live (`redeem`). Live spends the key (one `UPDATE`, so it
   works once and no longer enters live's own world), checks deletion and bans as its own login does, and answers with
   the account's id, email and whether the email is verified, plus a return ticket. The test world copies the account
@@ -113,10 +123,10 @@ All calls go from the test world to live, under `/internal/handoff/v1/`, on live
 
 | Call | Request | Answer |
 |---|---|---|
-| `GET hello` | none | 200 `{versions, realm: {id, name, address, port, flags, type}}` |
-| `POST redeem` | `{email, session_key (32 hex), account_id}` | 200 `{account: {id, email, email_verified}, standing: "ok", return_ticket}`; 403 `{standing: "banned"}` or `{standing: "suspended", days}`; 404 unknown, expired, used or mismatched key; 410 deleted |
+| `GET hello` | none | 200 `{versions, realm: {id, name, address, port, flags, type}, database}` (`database`: live's database fingerprint, added in 1.1.6) |
+| `POST redeem` | `{email, session_key (32 hex), account_id}` | 200 `{account: {id, email, email_verified}, standing: "ok", return_ticket}`; 403 `{standing: "banned"}`, `{standing: "suspended", days}` or `{standing: "not_permitted"}` (1.1.6, the entry gate); 404 unknown, expired, used or mismatched key; 410 deleted |
 | `POST return` | `{account_id, return_ticket}` | 200 `{session_key, realm}`; 403 banned or suspended; 404 bad ticket; 410 deleted |
-| `POST standing` | `{account_ids}` (at most 500) | 200 `{standing: {"<id>": "ok" \| "banned" \| "suspended" \| "deleted" \| "unknown"}}` |
+| `POST standing` | `{account_ids}` (at most 500) | 200 `{standing: {"<id>": "ok" \| "banned" \| "suspended" \| "deleted" \| "unknown" \| "not_permitted"}}` |
 
 **Versioning.** The path carries the major version. Within v1 only additions are allowed (new optional fields, new
 calls); both sides ignore fields they do not know. Removing, renaming or retyping a field, or changing what a status
@@ -158,18 +168,71 @@ live answers v1 and v2 side by side, then test builds move to v2, then v1 is rem
 | Account id, email, email verified | copied at every entry |
 | Password, 2-Step Verification | never copied; the test world has no login server |
 | Bans and suspensions | live's checked at entry, at the way back and every 60 seconds; local ones end with a wipe |
-| Tester tools | everyone holds Tester (`INSTANCE_NAME=testing`), never stored |
+| Tester tools | everyone holds Tester (`INSTANCE_DISPOSABLE=1`, or `INSTANCE_NAME=testing`), never stored; with the entry gate on, everyone there came through it |
 | Store, coins, unlocks | the free store (`STOREFRONT_MODE=free`) grants them there |
 | Characters, items, mail, guilds, market, housing, achievements, bug reports | the test world's own |
 
-Nothing is ever written to live by the test world: live's only writes are its own session key columns.
+Nothing is ever written to live by the test world: live's only writes are its own session key columns, and an audit
+row when its entry gate refuses a `redeem`.
 
 ### Known limits
 
 * Each realm's list shows 0 characters on the other realm.
 * The return ticket lives in the test world's memory: after a restart of the test world, a player already there exits
   and logs in again (which always lands on live).
-* Live's own Change Realm does not check bans before it sends a player to another realm (unchanged); the test world's
-  door does.
+* What the client draws for a Standby realm, and what it does when a realm select gets no answer, are not known.
 * A world that refuses a `ClientHelloRealm` leaves the connection open without an answer, on live as on the test world
   (unchanged behaviour); what the real client shows then is not verified.
+
+## Who may enter (the entry gate)
+
+Without a requirement on its realm row, every live account that is not banned or suspended can enter the test world.
+To open it only to chosen accounts, live's realm row for the test world names a permission, `testing.enter`. Every
+account still sees the test world in Change Realm; live checks the permission, for the test world's realm id, at
+three doors:
+
+* **Change Realm list:** the row is listed for everyone. For an account without the permission it shows **Standby**
+  instead of Up: the client's realm list has no "locked" mark (its entries carry the name, population, status, PvP
+  type and character count only).
+* **Change Realm select:** a pick is refused: no key is issued, live logs a warning and writes an audit row
+  (`realm.entry_denied`, one a minute per account, counted). The protocol has no refusal message for a realm select,
+  so the client gets no answer, as for an offline realm.
+* **Redeem:** the test world's entry. Live answers `403 {"standing": "not_permitted"}`, spends the key and writes the
+  same audit row; the test world refuses the login. This is the check that counts: a modified client that presents
+  its live login key at the test world's port directly ends here too.
+
+The test world's sweep (every 60 seconds) asks live about the players inside: one whose permission was taken away is
+disconnected, and the key they entered with is cleared on the test world. Bans and suspensions apply as before, and
+live's Change Realm now refuses a banned or suspended player before issuing any key. A realm row without a
+requirement behaves exactly as before.
+
+Who holds `testing.enter`: the **PTR Tester** role (nothing else; not staff, no admin pages, no command on live) and
+**Super Admin**. No staff tier grants it (it is restricted like the tester tools), so give PTR Tester to staff who
+test as well. A production server refuses to start with a default role that grants it.
+
+### Turn it on
+
+1. Deploy the release that carries the gate to live (one restart). Activating it migrates (adds the nullable
+   `realms.required_permission`, empty on every row: nothing changes yet) and seeds the permission and the role.
+2. Give the role to the accounts that may enter: admin pages, Users, the account, Roles, **PTR Tester** (for every
+   realm; on live the permission opens only this gate). For the test world's realm only, from the shell:
+   `BezgelorDb.Authorization.assign_role(account, BezgelorDb.Authorization.get_role_by_name("PTR Tester"), nil, realm_id: 2)`.
+3. Set the requirement on the row: the same `put_realm` with `required_permission: "testing.enter"`. Only a declared
+   permission is accepted (a typo is refused rather than locking everyone out). It takes effect at the next list,
+   select and entry.
+
+Take someone out: remove the role; the sweep disconnects them within a minute. Turn the gate off: `put_realm` with
+`required_permission: nil`.
+
+## Guard rails
+
+A test world is wiped at will and makes every account a Tester, so it must never run as live or on live's database.
+
+* At boot, a node with `INSTANCE_DISPOSABLE=1` refuses to start when it is named production (or has no
+  `INSTANCE_NAME`), runs the login or realm server, serves the handoff (`HANDOFF_REALMS`), or its database does not
+  carry the disposable marker (a comment on the database, set once by `BezgelorDb.Release.mark_disposable/0`; live's
+  database never has it). A node with `HANDOFF_URL` set (a test world) refuses to start without
+  `INSTANCE_DISPOSABLE=1`.
+* Live's `hello` carries a fingerprint of live's database (its name, port and the database server's start time,
+  hashed). A test world whose own fingerprint is the same is on live's database: it keeps its world port closed and
+  logs `live refuses this world (:same_database)`.
