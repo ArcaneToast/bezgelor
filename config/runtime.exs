@@ -187,6 +187,15 @@ case config_env() != :test && String.trim(System.get_env("CREATURE_INDEX_CHECK_E
     end
 end
 
+# CREATURE_CHASE_REACH (on or off): the creature chase and reach of PR 865 (BezgelorWorld.Zone.CreatureCombat,
+# `chase_reach?/0`). Unset or on keeps it; off restores the chase, reach and keep-pace from before it.
+# Read when the server starts (a restart is needed to change it).
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_CHASE_REACH", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ["on", "off"] -> config :bezgelor_world, creature_chase_reach: value == "on"
+  value -> raise "CREATURE_CHASE_REACH is not on or off: #{inspect(value)}"
+end
+
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
 # the game's 30 seconds; 0 lets a testing server switch characters at once.
 case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do

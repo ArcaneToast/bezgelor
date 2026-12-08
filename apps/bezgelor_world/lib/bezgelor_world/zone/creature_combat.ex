@@ -851,7 +851,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         c = c |> resume_facing(target_guid) |> retarget(target_guid, target) |> release_facing(target_guid, now)
         # (its reach is that of the attacks it swings with now: `attack_range/2`)
         profile = profile(c)
-        profile = %{profile | range: attack_range(c, profile)}
+        profile = if chase_reach?(), do: %{profile | range: attack_range(c, profile)}, else: profile
         reach = profile.range + bodies(profile, target)
 
         cc = cc_states(c, now)
@@ -899,7 +899,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           # edge; one already running after them goes on, or a chase that ended a little
           # inside the edge would stop there and start again.)
           not attack_ready?(c, now) and moving_away?(velocity, position, target.position) and
-            (Map.get(c, :move) != nil or distance(position, target.position) >= reach - @reach_margin) and
+            (not chase_reach?() or Map.get(c, :move) != nil or distance(position, target.position) >= reach - @reach_margin) and
             not under?(cc, @cc_root) and
               not Map.get(flags, :stationary, false) ->
             {keep_pace(c, position, velocity, profile, now), []}
@@ -1170,6 +1170,30 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # Academy). And it never takes a leg away from its target: with the aim already within
   # `stop_distance` it stands where it is.
   defp chase(c, position, target, velocity, stop_distance, profile, now) do
+    if chase_reach?(),
+      do: chase_reach(c, position, target, velocity, stop_distance, profile, now),
+      else: chase_legacy(c, position, target, velocity, stop_distance, profile, now)
+  end
+
+  # The chase before PR 865 (`:creature_chase_reach` off, `CREATURE_CHASE_REACH=off`): the aim is led
+  # whatever way the target walks, and a leg is run to a point short of the aim. The snare still applies.
+  defp chase_legacy(c, position, target, velocity, stop_distance, profile, now) do
+    {aim, threshold} =
+      if moving?(velocity),
+        do: {lead(target.position, velocity, @lead_ms / 1000), @repath_moving},
+        else: {target.position, @repath_distance}
+
+    stop_distance = max(stop_distance, 0.5)
+
+    destination =
+      if profile.flyer? and profile.range <= @melee_range,
+        do: level_toward(aim, position, stop_distance),
+        else: toward(aim, position, stop_distance)
+
+    run(c, position, destination, threshold, run_speed(c, profile, now), now)
+  end
+
+  defp chase_reach(c, position, target, velocity, stop_distance, profile, now) do
     aim =
       if moving_away?(velocity, position, target.position),
         do: lead(target.position, velocity, @lead_ms / 1000),
@@ -1230,7 +1254,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # that stopped is then closed in on by three quarters of what it was, and one that had not
   # is caught up with by the chase.
   defp keep_pace(c, position, velocity, profile, now) do
-    share = if fresh?(c, now), do: 1.0, else: 0.5
+    share = if chase_reach?() and not fresh?(c, now), do: 0.5, else: 1.0
     destination = lead(position, velocity, @lead_ms / 1000 * share)
     # Capped at the snared pace (`run_speed/3`): a snare on a creature that keeps pace stays on it.
     speed = min(max(speed(velocity) * share, 1.0), run_speed(c, profile, now))
@@ -1254,8 +1278,15 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # player (playtest: "too far away for a warrior to attack", "too far away to attack back").
   @radius_share 0.5
 
+  # The switch (`config :bezgelor_world, :creature_chase_reach`, env CREATURE_CHASE_REACH; default on).
+  # Off, the chase, the reach and the keep-pace are those before PR 865: whole hit radii, the model's
+  # attack range, the aim led whatever way the target walks.
+  defp chase_reach?, do: Application.get_env(:bezgelor_world, :creature_chase_reach, true)
+
   defp bodies(profile, target),
-    do: (profile.hit_radius + (Map.get(target, :hit_radius) || 1.0)) * @radius_share
+    do: (profile.hit_radius + (Map.get(target, :hit_radius) || 1.0)) * reach_share()
+
+  defp reach_share, do: if(chase_reach?(), do: @radius_share, else: 1.0)
 
   defp attack_ready?(c, now), do: now >= (Map.get(c, :next_attack_at) || now)
 

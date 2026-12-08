@@ -1453,6 +1453,10 @@ Within each area the most gameplay-relevant entries come first.
   of their own reach and a melee player's. Where:
   `Script.EncounterSpec.engage_range/1`, script flag `engage_range`. Status:
   designed.
+- **The creature chase and reach are switchable** (`config :bezgelor_world, :creature_chase_reach`, env
+  `CREATURE_CHASE_REACH=on|off`, default on). Off restores the chase, the reach and the keep-pace from before PR 865
+  (whole hit radii, the model's attack range, the aim led whatever way the target walks); the snare applies either
+  way. Basis: the owner's decision to take PR 865 for the 1.2.0 release with a way back. Status: designed.
 - **Reach counts half of each hit radius:** a creature's reach is its
   attack's range plus half its own hit radius and half its target's. Basis:
   the telegraph hit test counts the halves (NexusForever `Telegraph`:
