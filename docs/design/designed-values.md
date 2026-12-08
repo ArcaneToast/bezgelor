@@ -651,8 +651,17 @@ Within each area the most gameplay-relevant entries come first.
   condition. Nothing else grants these Fluffs. On the Engineer's and Medic's
   passives only trigger 251 fires: their other rows on triggers the server
   fires would give every character tier effects (Gamma Rays' tier-8 actuator
-  names only its spells and no condition on the holder). Esper 75261, Stalker
-  70634 and Spellslinger 69704 have no trigger-251 row and are not cast.
+  names only its spells and no condition on the holder). Esper 75261 and
+  Stalker 70634 have no trigger-251 row and are not cast. The Spellslinger's
+  69704 is cast for its trigger-145 row (175756) only (2026-12-08, reports
+  1354, 1469, 1588, 1635: "Flame Burst never becomes usable after a crit"): it
+  gives Flame Burst's Crit Fluff 69706 (5 s), which the ability's cast
+  prerequisite 29143 (type 50) asks for, on a critical by a group-333 spell
+  while Flame Burst (30666) is on the action set (holder condition 31497). The
+  only other grant of 69706 is the Multi-Burst AMP's trigger-251 row (135027).
+  Its trigger-214 rows (Runic Healing's no-move bonuses, one a tier-8 bonus)
+  do not fire; its Proxy row casts 29461 as the Warrior's does. Switch:
+  `config :bezgelor_world, :spellslinger_on_start, false` leaves it out.
   Basis: Spell4 "<Class> - On Start" and Spell4Base spellClass 40; that retail
   cast them on entry is not shown by any table or capture (first proposed in
   #460, "retail packet data", not supplied). Where: `zone/spec_hooks.ex`
