@@ -38,11 +38,27 @@ defmodule BezgelorWorld.Zone.Creatures do
           loaded: boolean()
         }
 
-  defstruct world_id: nil, creatures: %{}, loaded: false, aura_holders: MapSet.new()
+  # `grid` is a spatial index for in_range/5: cell {cx, cz} => %{guid => true}.
+  # `grid_cells` is guid => the cells it is filed in, or :mobile for a creature
+  # whose position can't be bounded from its stored state (a patrol spline),
+  # which every query checks (`grid_mobile`). nil (a struct not made by new/1):
+  # no index, in_range/5 scans every creature. Kept by put/2 and the two deletes.
+  defstruct world_id: nil,
+            creatures: %{},
+            loaded: false,
+            aura_holders: MapSet.new(),
+            grid: nil,
+            grid_cells: %{},
+            grid_mobile: %{}
+
+  # Grid cell edge (metres, x/z) and the most cells one query may visit before
+  # a full scan is cheaper (a 1 km radius is ~2,600 cells of 40 m).
+  @grid_cell 40.0
+  @grid_max_cells 1024
 
   @doc "No creatures yet, for `world_id`."
   @spec new(non_neg_integer() | nil) :: t()
-  def new(world_id), do: %__MODULE__{world_id: world_id}
+  def new(world_id), do: %__MODULE__{world_id: world_id, grid: %{}}
 
   # -- spawning -------------------------------------------------------------------
 
@@ -363,7 +379,10 @@ defmodule BezgelorWorld.Zone.Creatures do
           CreatureViewers.remove(guid, pid)
         end
 
-        %{cs | creatures: creatures, aura_holders: MapSet.delete(cs.aura_holders, guid)}
+        grid_delete(
+          %{cs | creatures: creatures, aura_holders: MapSet.delete(cs.aura_holders, guid)},
+          guid
+        )
     end
   end
 
@@ -394,29 +413,30 @@ defmodule BezgelorWorld.Zone.Creatures do
   """
   @spec in_range(t(), {float(), float(), float()}, float(), boolean(), integer()) ::
           [creature_state()]
-  def in_range(%__MODULE__{} = cs, {qx, qy, qz} = position, range, include_dead, now) do
-    # Every spell cast asks this over the whole zone (28,000 creatures on world 51), so the work per
-    # creature is kept small: a creature that is not moving is where it is stored (no current position
-    # to work out), and one clearly out of range on an axis is passed over before the distance. The
-    # answer is the same as working out every creature's current position and distance: the axis test
-    # only passes over creatures whose distance is certainly over the range (the margin covers rounding),
-    # and the rest go through `AI.distance/2` as before.
-    reach = range * (1 + 1.0e-9) + 1.0e-9
+  def in_range(%__MODULE__{} = cs, position, range, include_dead, now) do
+    case grid_candidates(cs, position, range) do
+      :all ->
+        for {_guid, creature_state} <- cs.creatures,
+            creature_state = in_range_check(creature_state, position, range, include_dead, now),
+            do: creature_state
 
-    # (`:maps.fold/3` walks the map in the same order as a comprehension over it.)
-    near =
-      fn _guid, creature_state, acc ->
-        {x, y, z} = current = position_now(creature_state, now)
+      guids ->
+        for guid <- guids,
+            creature_state = Map.get(cs.creatures, guid),
+            creature_state = in_range_check(creature_state, position, range, include_dead, now),
+            do: creature_state
+    end
+  end
 
-        if abs(qx - x) <= reach and abs(qz - z) <= reach and abs(qy - y) <= reach and
-             (include_dead or not AI.dead?(creature_state.ai)) and
-             not Map.get(creature_state, :despawned, false) and
-             AI.distance(current, position) <= range,
-           do: [put_in(creature_state.entity.position, current) | acc],
-           else: acc
-      end
+  # The creature where it is now if in_range/5 takes it, else nil.
+  defp in_range_check(nil, _position, _range, _include_dead, _now), do: nil
 
-    near |> :maps.fold([], cs.creatures) |> :lists.reverse()
+  defp in_range_check(creature_state, position, range, include_dead, now) do
+    if (include_dead or not AI.dead?(creature_state.ai)) and
+         not Map.get(creature_state, :despawned, false) do
+      creature_state = at_current_position(creature_state, now)
+      if AI.distance(creature_state.entity.position, position) <= range, do: creature_state
+    end
   end
 
   @doc """
@@ -1246,11 +1266,15 @@ defmodule BezgelorWorld.Zone.Creatures do
 
         # A script's spawn (no respawn) is gone for good once its corpse is.
         if get_in(creature_state, [:spawn_def, :respawn_time_ms]) == 0,
-          do: %{
-            cs
-            | creatures: Map.delete(cs.creatures, guid),
-              aura_holders: MapSet.delete(cs.aura_holders, guid)
-          },
+          do:
+            grid_delete(
+              %{
+                cs
+                | creatures: Map.delete(cs.creatures, guid),
+                  aura_holders: MapSet.delete(cs.aura_holders, guid)
+              },
+              guid
+            ),
           else: put(cs, Map.put(creature_state, :despawned, true))
 
       _ ->
@@ -2154,8 +2178,179 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # -- helpers ----------------------------------------------------------------------
 
-  defp put(cs, creature_state),
-    do: %{cs | creatures: Map.put(cs.creatures, creature_state.entity.guid, creature_state)}
+  defp put(cs, creature_state) do
+    guid = creature_state.entity.guid
+    old = Map.get(cs.creatures, guid)
+    grid_index(%{cs | creatures: Map.put(cs.creatures, guid, creature_state)}, old, creature_state)
+  end
+
+  # -- spatial index (in_range/5) ---------------------------------------------------
+  #
+  # A creature is filed in every cell its position can be in until its stored
+  # state changes (and every change goes through put/2): where it stands, or the
+  # bounding box of the leg it is walking (CreatureCombat.current_position/2 only
+  # ever returns a point of that leg). A query visits the cells within `range`
+  # (x/z) and applies the same exact test as a full scan, so it returns the same
+  # creatures.
+
+  defp grid_index(%{grid: nil} = cs, _old, _creature_state), do: cs
+
+  defp grid_index(cs, old, creature_state) do
+    guid = creature_state.entity.guid
+
+    # Most puts (a tick, damage, an aura) leave alone where the creature can be:
+    # then its cells are as they were. (=== on unchanged terms is a pointer check.)
+    if old != nil and Map.has_key?(cs.grid_cells, guid) and grid_same_place?(old, creature_state) do
+      cs
+    else
+      cells = grid_cells_of(creature_state)
+
+      case Map.get(cs.grid_cells, guid) do
+        ^cells -> cs
+        previous -> cs |> grid_unfile(guid, previous) |> grid_file(guid, cells)
+      end
+    end
+  end
+
+  # Everything grid_cells_of/1 reads is unchanged.
+  defp grid_same_place?(old, new) do
+    old.entity.position === new.entity.position and
+      Map.get(old, :move) === Map.get(new, :move) and
+      grid_same_ai?(Map.get(old, :ai), Map.get(new, :ai))
+  end
+
+  defp grid_same_ai?(%AI{} = a, %AI{} = b),
+    do:
+      a.state === b.state and a.movement_start_time === b.movement_start_time and
+        a.movement_path === b.movement_path and a.patrol_spline === b.patrol_spline
+
+  defp grid_same_ai?(a, b), do: a === b
+
+  defp grid_delete(%{grid: nil} = cs, _guid), do: cs
+  defp grid_delete(cs, guid), do: grid_unfile(cs, guid, Map.get(cs.grid_cells, guid))
+
+  defp grid_unfile(cs, _guid, nil), do: cs
+
+  defp grid_unfile(cs, guid, :mobile),
+    do: %{
+      cs
+      | grid_mobile: Map.delete(cs.grid_mobile, guid),
+        grid_cells: Map.delete(cs.grid_cells, guid)
+    }
+
+  defp grid_unfile(cs, guid, cells) do
+    grid =
+      Enum.reduce(cells, cs.grid, fn cell, grid ->
+        case Map.get(grid, cell) do
+          nil -> grid
+          members when map_size(members) == 1 -> Map.delete(grid, cell)
+          members -> Map.put(grid, cell, Map.delete(members, guid))
+        end
+      end)
+
+    %{cs | grid: grid, grid_cells: Map.delete(cs.grid_cells, guid)}
+  end
+
+  defp grid_file(cs, guid, :mobile),
+    do: %{
+      cs
+      | grid_mobile: Map.put(cs.grid_mobile, guid, true),
+        grid_cells: Map.put(cs.grid_cells, guid, :mobile)
+    }
+
+  defp grid_file(cs, guid, cells) do
+    grid =
+      Enum.reduce(cells, cs.grid, fn cell, grid ->
+        Map.update(grid, cell, %{guid => true}, &Map.put(&1, guid, true))
+      end)
+
+    %{cs | grid: grid, grid_cells: Map.put(cs.grid_cells, guid, cells)}
+  end
+
+  # The cells a creature can be in (sorted, so an unchanged creature compares
+  # equal), or :mobile. Mirrors CreatureCombat.current_position/2 and
+  # AI.current_position/2.
+  defp grid_cells_of(creature_state) do
+    case Map.get(creature_state, :move) do
+      %{from: from, to: to} ->
+        grid_box_cells([from, to])
+
+      _ ->
+        case Map.get(creature_state, :ai) do
+          %AI{} = ai -> grid_ai_cells(ai, creature_state.entity.position)
+          _ -> :mobile
+        end
+    end
+  end
+
+  defp grid_ai_cells(ai, position) do
+    cond do
+      ai.state == :patrol and match?(%Spline{}, ai.patrol_spline) and
+          is_integer(ai.movement_start_time) ->
+        :mobile
+
+      ai.state in [:wandering, :patrol] and is_integer(ai.movement_start_time) and
+          ai.movement_path != [] ->
+        grid_box_cells(ai.movement_path)
+
+      true ->
+        grid_box_cells([position])
+    end
+  end
+
+  # Anything but a list of {x, y, z} numbers is :mobile (checked by every query).
+  defp grid_box_cells(points) do
+    box =
+      Enum.reduce_while(points, nil, fn
+        {px, _, pz}, acc when is_number(px) and is_number(pz) ->
+          case acc do
+            nil -> {:cont, {px, px, pz, pz}}
+            {x0, x1, z0, z1} -> {:cont, {min(x0, px), max(x1, px), min(z0, pz), max(z1, pz)}}
+          end
+
+        _, _ ->
+          {:halt, :mobile}
+      end)
+
+    case box do
+      {x0, x1, z0, z1} ->
+        for cx <- grid_cell(x0)..grid_cell(x1)//1,
+            cz <- grid_cell(z0)..grid_cell(z1)//1,
+            do: {cx, cz}
+
+      _ ->
+        :mobile
+    end
+  end
+
+  defp grid_cell(v), do: floor(v / @grid_cell)
+
+  # The guids worth testing for a query, or :all (no index, or a range so wide
+  # that a full scan is cheaper).
+  defp grid_candidates(%{grid: nil}, _position, _range), do: :all
+
+  defp grid_candidates(cs, {x, _y, z}, range)
+       when is_number(x) and is_number(z) and is_number(range) do
+    {cx0, cx1} = {grid_cell(x - range), grid_cell(x + range)}
+    {cz0, cz1} = {grid_cell(z - range), grid_cell(z + range)}
+
+    if (cx1 - cx0 + 1) * (cz1 - cz0 + 1) > @grid_max_cells do
+      :all
+    else
+      found =
+        for cx <- cx0..cx1//1, cz <- cz0..cz1//1, reduce: cs.grid_mobile do
+          acc ->
+            case Map.get(cs.grid, {cx, cz}) do
+              nil -> acc
+              members -> Map.merge(acc, members)
+            end
+        end
+
+      Map.keys(found)
+    end
+  end
+
+  defp grid_candidates(_cs, _position, _range), do: :all
 
   # A moving creature's entity.position is where its current leg ends (the client
   # animates the leg from one command); spells and other readers want where it

@@ -12366,6 +12366,19 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   times a second with no player, at a p95 of 54 ms, about a fifth of a core. `config :bezgelor_world,
   :empty_zone_rest, false` turns it off.
 
+## Creature range queries (2026-12-09)
+
+- **A zone's creatures are filed in a 40 m grid for `in_range/5`** (`Zone.Creatures`, designed; how retail's server
+  found nearby creatures is not known). Each creature is filed in every 40 m x/z cell it can be in until its stored
+  state changes: where it stands, or the bounding box of the leg it is walking (`:move`, a wander or patrol path). A
+  creature on a patrol spline is checked by every query. A query visits the cells within its range and applies the
+  same exact test as before, so it returns the same creatures (in another order: the old order was map order).
+  Why: on a 2-vCPU test copy of 1.1.5 with 30 bots fighting in Celestion, `in_range/5` was on the zone 51 process's
+  stack about 80% of the time and `lateness_p95_ms` was about 9.7 s; with the grid it was about 2.7 s and `in_range`
+  left the top of the profile. Values: cell edge 40 m (`Zone.Creatures:@grid_cell`), a query visiting more than
+  1,024 cells (a radius over about 640 m) scans every creature instead (`Zone.Creatures:@grid_max_cells`). A
+  `%Creatures{}` not made by `new/1` has no grid and scans every creature. Status: designed, to tune.
+
 ## Fall damage
 
 - **Fall damage** (2026-12-05). The client sends no fall of its own and no client table or capture gives retail's rule
