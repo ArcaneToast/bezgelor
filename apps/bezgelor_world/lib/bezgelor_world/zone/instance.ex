@@ -75,6 +75,7 @@ defmodule BezgelorWorld.Zone.Instance do
   }
 
   alias BezgelorWorld.Zone.EmptyZone
+  alias BezgelorWorld.Zone.SlowMessages
   alias BezgelorWorld.Zone.Mobility
   alias BezgelorWorld.Zone.PassThrough
   alias BezgelorWorld.Zone.PlayerPaths
@@ -189,7 +190,11 @@ defmodule BezgelorWorld.Zone.Instance do
     zone_id = Keyword.fetch!(opts, :zone_id)
     instance_id = Keyword.fetch!(opts, :instance_id)
 
-    GenServer.start_link(__MODULE__, opts, name: via_tuple(zone_id, instance_id))
+    # A message that holds the zone up too long is logged with its kind (Zone.SlowMessages).
+    GenServer.start_link(__MODULE__, opts,
+      name: via_tuple(zone_id, instance_id),
+      debug: SlowMessages.debug_options(zone_id, instance_id)
+    )
   end
 
   @doc """

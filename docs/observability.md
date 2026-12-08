@@ -101,6 +101,7 @@ counts are `%{count: n}`; durations are native time units (convert with
 | Event | Measurements | Metadata | Emitted by |
 |---|---|---|---|
 | `[:bezgelor, :zone, :tick, :start / :stop / :exception]` | span (`duration`) | `zone_id`, `instance_id`; stop: `players`, `creatures`, `queue_len`, `lateness_us` (how long after its due time the tick started; `nil` when unknown) | `Zone.Instance` (250 ms tick) via `Telemetry.Observe.zone_tick/3` |
+| `[:bezgelor, :zone, :slow_message]` | `duration_us`, `queue_len` | `zone_id`, `instance_id`, `kind` (`{:cast \| :call \| :info, tag}`) | `Zone.SlowMessages`, for a message the zone took 250 ms or more over (`:zone_slow_message_ms`); also logged as `[ZoneSlow]` |
 | `[:bezgelor, :zone, :creature_tick, :start / :stop / :exception]` | span (`duration`) | `zone_id`; stop: `casts` | `Observe.creature_tick/2` around `Zone.Creatures.tick/4` |
 | `[:bezgelor, :packet, :encode]` | `duration`, `bytes` (1 packet in 64) | `opcode` | `Connection`, via `BezgelorProtocol.PacketStats` |
 | `[:bezgelor, :zone, :population]` | `players`, `creatures`, `queue_len`, `tick_p50_ms`, `tick_p95_ms`, `tick_max_ms`, `lateness_p95_ms`, `lateness_max_ms` | `zone_id`, `instance_id` | poller, 10 s |

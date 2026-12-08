@@ -11663,6 +11663,14 @@ don't give, the geometry of places the tables don't anchor and how a mechanic is
   Lateness itself had never been measured, so its two values come from the tick figures: recheck after a day
   of data. Where: `BezgelorWorld.Telemetry.Alerts` `zone_tick_lateness_p95_ms`, `zone_tick_lateness_max_ms`,
   `zone_queue_len`, `zone_queue_clear_len` (`config :bezgelor_world, :alerts`). Status: designed, to tune.
+- **Slow zone message log** (2026-12-08). A zone instance times every message it handles, from the moment it
+  takes it to the end of its callback, and logs `[ZoneSlow] zone W/I: <cast|call|info> <tag> took N ms (queue Q)`
+  and sends `[:bezgelor, :zone, :slow_message]` for one that takes **250 ms** or longer: a whole tick period, the
+  same bar as the `zone_tick_missed` alert, so the line names the message behind a missed tick. The kind is the
+  message's shape only (its first atom), never a name or text. Basis: production zone 51/1 on 1.1.5 stalled 0.25
+  to 2 s at a time while its ticks stayed under 200 ms, and nothing said which message held it up. Where:
+  `BezgelorWorld.Zone.SlowMessages` (a `:sys` debug function given to `GenServer.start_link/3`; two clock reads a
+  message), `config :bezgelor_world, :zone_slow_message_ms` (nil turns it off). Status: designed, to tune.
 
 ## Arenas (the Slaughterdome)
 
