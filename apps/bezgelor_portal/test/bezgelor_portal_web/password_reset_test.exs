@@ -527,6 +527,44 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
 
   # ---- pages left open, and a borrowed session --------------------------------------
 
+  describe "a page left open across a reset" do
+    # The test client does not act on the disconnect: as a socket the broadcast does not reach.
+    test "cannot set the password back with the old one" do
+      account = verified()
+      {:ok, view, _} = live(signed_in(account) |> recycle(), ~p"/settings")
+
+      submit(token_for(account))
+
+      result =
+        render_submit(view, "change_password", %{
+          "password_change" => %{
+            "current_password" => @old,
+            "new_password" => "intruderpass1",
+            "new_password_confirmation" => "intruderpass1"
+          }
+        })
+
+      assert {:error, {:redirect, %{to: "/login"}}} = result
+      assert signs_in?(account, @new)
+      refute signs_in?(account, "intruderpass1")
+    end
+
+    test "still works while nothing has ended the session" do
+      account = verified()
+      {:ok, view, _} = live(signed_in(account) |> recycle(), ~p"/settings")
+
+      render_submit(view, "change_password", %{
+        "password_change" => %{
+          "current_password" => @old,
+          "new_password" => @new,
+          "new_password_confirmation" => @new
+        }
+      })
+
+      assert signs_in?(account, @new)
+    end
+  end
+
   describe "a borrowed session and the attacker's own mailbox" do
     # Ask for the account to move to the attacker's address, confirm from there, then reset the
     # password of "their" address. Without the current password it must stop at the confirmation.

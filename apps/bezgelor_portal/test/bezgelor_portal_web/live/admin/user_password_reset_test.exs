@@ -66,4 +66,18 @@ defmodule BezgelorPortalWeb.Admin.UserPasswordResetTest do
     assert Mailbox.all() == []
     assert audits(user) == []
   end
+
+  # The test client does not act on the disconnect: as a socket the broadcast does not reach.
+  test "a staff page left open across the staff member's own reset acts no more", %{
+    conn: conn,
+    admin: admin
+  } do
+    user = player()
+    {:ok, view, _} = live(conn, ~p"/admin/users/#{user.id}")
+    {:ok, _} = Accounts.reset_password(Accounts.get_by_id(admin.id), "brandnewpass")
+
+    assert {:error, {:redirect, %{to: "/login"}}} = render_click(view, "reset_password", %{})
+    assert Mailbox.all() == []
+    assert audits(user) == []
+  end
 end
