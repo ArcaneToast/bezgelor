@@ -147,8 +147,9 @@ defmodule BezgelorWorld.Handoff.Gate do
     version = Handoff.version()
 
     case Client.hello() do
-      {:ok, 200, %{"versions" => versions, "realm" => realm}} when is_list(versions) ->
+      {:ok, 200, %{"versions" => versions, "realm" => realm} = body} when is_list(versions) ->
         with true <- version in versions || {:incompatible, {:version, version, versions}},
+             false <- same_database?(body["database"]) && {:incompatible, :same_database},
              {:ok, live} <- Entry.realm_struct(realm) |> bad_realm(),
              true <- live.id != own || {:incompatible, {:same_realm_id, own}} do
           {:ok, Map.take(live, [:id, :name, :address, :port, :flags, :type])}
@@ -165,6 +166,19 @@ defmodule BezgelorWorld.Handoff.Gate do
         {:unavailable, reason}
     end
   end
+
+  @doc """
+  Whether live's database fingerprint (from `hello`) is this node's own: the test world is
+  connected to live's database and must not open. Nil (an older live) is never the same.
+  """
+  @spec same_database?(String.t() | nil) :: boolean()
+  def same_database?(fingerprint) when is_binary(fingerprint) do
+    fingerprint == BezgelorDb.DatabaseIdentity.fingerprint()
+  rescue
+    _ -> false
+  end
+
+  def same_database?(_), do: false
 
   defp bad_realm({:ok, _} = ok), do: ok
   defp bad_realm(_), do: {:incompatible, :bad_realm}

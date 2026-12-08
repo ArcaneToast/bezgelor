@@ -123,6 +123,33 @@ defmodule BezgelorDb.Release do
   end
 
   @doc """
+  Marks this node's database as a disposable test world's (`BezgelorDb.DatabaseIdentity`), once,
+  after the test world's own database is created and before its first start. Refuses unless this
+  node is configured as a disposable instance (`INSTANCE_DISPOSABLE=1`), so live's environment
+  cannot mark live's database.
+
+      INSTANCE_DISPOSABLE=1 bin/bezgelor eval 'BezgelorDb.Release.mark_disposable()'
+  """
+  @spec mark_disposable() :: :ok | {:error, :not_disposable}
+  def mark_disposable do
+    load_app()
+    for app <- [:bezgelor_realm, :bezgelor_world], do: Application.load(app)
+
+    if BezgelorCore.Realm.disposable?() do
+      {:ok, :ok, _} =
+        Ecto.Migrator.with_repo(BezgelorDb.Repo, fn _repo ->
+          BezgelorDb.DatabaseIdentity.mark_disposable()
+        end)
+
+      IO.puts("This database is marked disposable (a test world's).")
+      :ok
+    else
+      IO.puts("mark_disposable: refused, this node is not INSTANCE_DISPOSABLE=1")
+      {:error, :not_disposable}
+    end
+  end
+
+  @doc """
   Remove another server's row from this database's realm list (`put_realm/2` undone). Refuses
   this server's own realm and a realm that still has characters here.
   """

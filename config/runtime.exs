@@ -234,11 +234,22 @@ instance_name =
     name -> name
   end
 
-instance_roles =
-  System.get_env("INSTANCE_DEFAULT_ROLES") || if(instance_name == "testing", do: "Tester")
+# INSTANCE_DISPOSABLE=1 marks a disposable test world (Arboria, INSTANCE_NAME=arboria;
+# docs/design/test-world.md): wiped at will, every account a Tester there unless
+# INSTANCE_DEFAULT_ROLES says otherwise, and refused at boot when it looks like live or its database
+# is not marked disposable (BezgelorWorld.TestWorldGuard).
+instance_disposable =
+  String.downcase(String.trim(System.get_env("INSTANCE_DISPOSABLE", ""))) in ~w(1 true on yes)
 
-if instance_name || instance_roles do
-  config :bezgelor_world, :instance, name: instance_name, default_roles: instance_roles || ""
+instance_roles =
+  System.get_env("INSTANCE_DEFAULT_ROLES") ||
+    if(instance_name == "testing" or instance_disposable, do: "Tester")
+
+if instance_name || instance_roles || instance_disposable do
+  config :bezgelor_world, :instance,
+    name: instance_name,
+    default_roles: instance_roles || "",
+    disposable: instance_disposable
 end
 
 # Saving player progress (BezgelorDb.WriteBehind; docs/architecture.md, "Saving Player Progress").

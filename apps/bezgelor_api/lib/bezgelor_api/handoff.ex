@@ -7,7 +7,7 @@ defmodule BezgelorApi.Handoff do
 
   | Call | Answer |
   |---|---|
-  | `GET hello` | 200 `{versions, realm}`: the contract versions live speaks and live's realm |
+  | `GET hello` | 200 `{versions, realm, database}`: the contract versions live speaks, live's realm and its database fingerprint (`BezgelorDb.DatabaseIdentity.fingerprint/0`, added within v1) |
   | `POST redeem` | 200 `{account: {id, email, email_verified}, standing: "ok", return_ticket}`; 403 `{standing: "banned"}` or `{standing: "suspended", days}`, or `{standing: "not_permitted"}` when the caller realm's row on live has a `required_permission` the account lacks (the entry gate); 404 unknown, expired, reused or mismatched key; 410 deleted account |
   | `POST return` | 200 `{session_key, realm}`; 403 banned or suspended; 404 bad ticket; 410 deleted |
   | `POST standing` | 200 `{standing: {"<id>": "ok" \\| "banned" \\| "suspended" \\| "deleted" \\| "unknown" \\| "not_permitted"}}` |
@@ -34,7 +34,16 @@ defmodule BezgelorApi.Handoff do
 
   @doc "`GET hello`."
   @spec hello(map(), pos_integer()) :: {200, map()}
-  def hello(_params, _caller), do: {200, %{versions: versions(), realm: realm()}}
+  def hello(_params, _caller),
+    do: {200, %{versions: versions(), realm: realm(), database: database_fingerprint()}}
+
+  # A test world compares it with its own and refuses to open on live's database. Never fails
+  # hello: an unreadable fingerprint is left out (an older test world ignores the field anyway).
+  defp database_fingerprint do
+    BezgelorDb.DatabaseIdentity.fingerprint()
+  rescue
+    _ -> nil
+  end
 
   @doc "`POST redeem`: spends the session key live issued for the switch."
   @spec redeem(map(), pos_integer()) :: {pos_integer(), map()}
