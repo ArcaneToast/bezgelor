@@ -167,7 +167,8 @@ defmodule BezgelorWorld.Marketplace do
     echo = Wire.requested_order(req, now)
 
     with :ok <- check_open(ctx, :commodity),
-         :ok <- check_item(Rules.commodity_item?(req.item_id)) do
+         :ok <- check_item(Rules.commodity_item?(req.item_id)),
+         :ok <- check_item(side == :buy or not BezgelorWorld.Trade.Rules.soulbound?(req.item_id)) do
       s = Rules.settings()
       {tier, ents} = account(ctx)
 
@@ -619,6 +620,9 @@ defmodule BezgelorWorld.Marketplace do
     Rules.access?(kind, tier, ents)
   end
 
+  # A sell order of a bind-on-pickup item (`Trade.Rules.soulbound?/2`, as mail, auctions and the guild
+  # bank) is refused like an unknown item, as `post_auction/2` refuses one: the client's Sell tabs
+  # list only non-soulbound items, so only a modified client sends it (review 4, finding C1).
   defp check_item(true), do: :ok
   defp check_item(false), do: {:error, :item_bad_id}
 
