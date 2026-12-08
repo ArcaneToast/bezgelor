@@ -30,6 +30,7 @@ defmodule BezgelorWorld.EquipmentRefresh do
 
       info ->
         character = info.character
+        BezgelorDb.WornCache.invalidate(Map.get(character, :id))
         equipped = PlayerProperties.equipped_items(character)
 
         info = %{

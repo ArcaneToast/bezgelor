@@ -442,6 +442,12 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   """
   @spec imbuements_changed(map()) :: {map(), outbound()}
   def imbuements_changed(info) do
+    # With nothing worn that has an imbuement quest there is nothing to give or to finish, and
+    # the equipment is not read: this runs in the zone for every looted item.
+    if Enum.any?(worn_item_ids(info), &Imbuements.offered?/1), do: give_and_complete(info), else: {info, []}
+  end
+
+  defp give_and_complete(info) do
     {info, given} =
       info
       |> worn()
@@ -526,6 +532,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
       id when is_integer(id) -> BezgelorWorld.Spell.PlayerProperties.equipped_items(%{id: id})
       _ -> []
     end
+  end
+
+  # The Item2 ids worn, from `BezgelorDb.WornCache`; [] without a character or on error, as `worn/1`.
+  defp worn_item_ids(info) do
+    case character_id(info) do
+      id when is_integer(id) -> Enum.map(BezgelorDb.WornCache.equipped(id), & &1.item_id)
+      _ -> []
+    end
+  rescue
+    error ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{Exception.message(error)}")
+      []
+  catch
+    :exit, reason ->
+      Logger.debug("No equipment for character #{character_id(info)}: #{inspect(reason)}")
+      []
   end
 
   # A kill counts for an imbuement quest only while an item asking for it is worn.
@@ -686,7 +708,7 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
 
     case {wanted?, character_id(info)} do
       {true, id} when is_integer(id) ->
-        equipped(info, Enum.map(PlayerProperties.equipped_items(%{id: id}), & &1.item_id))
+        equipped(info, worn_item_ids(info))
 
       _ ->
         {info, []}

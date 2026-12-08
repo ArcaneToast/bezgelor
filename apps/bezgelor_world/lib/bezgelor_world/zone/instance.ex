@@ -2382,6 +2382,8 @@ defmodule BezgelorWorld.Zone.Instance do
     # Re-entering (e.g. back to character select and in again on the same
     # connection) replaces the previous registration.
     state = drop_player(state, entity.guid, :reenter)
+    # Whatever changed its equipment while it was away is read again.
+    BezgelorDb.WornCache.invalidate(Map.get(character, :id))
 
     others = Map.to_list(state.player_info)
     {spec, spec_spells} = SpecHooks.enter(character)
@@ -3310,6 +3312,7 @@ defmodule BezgelorWorld.Zone.Instance do
 
       {info, player_info} ->
         Process.demonitor(info.monitor, [:flush])
+        BezgelorDb.WornCache.invalidate(Map.get(info.character, :id))
 
         state = %{
           state

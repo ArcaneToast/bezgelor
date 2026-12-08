@@ -8,7 +8,9 @@ defmodule BezgelorDb.Application do
     children = [
       BezgelorDb.Repo,
       # Encrypted TOTP secrets, used by the portal and the auth server
-      BezgelorDb.Vault
+      BezgelorDb.Vault,
+      # What characters wear, in memory
+      BezgelorDb.WornCache
     ]
 
     # Per-character write-behind, after the Repo: it stops first and writes what is queued.

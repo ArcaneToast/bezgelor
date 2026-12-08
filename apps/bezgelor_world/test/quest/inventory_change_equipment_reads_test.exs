@@ -123,6 +123,18 @@ defmodule BezgelorWorld.Quest.InventoryChangeEquipmentReadsTest do
     assert quest_state(info) == QuestLog.state(:accepted)
   end
 
+  test "the items it skips are items the old read gave no quest for" do
+    ids = for row <- BezgelorData.Store.list(:item_imbuement_links), do: row.id
+    skipped = Enum.reject(ids, &BezgelorWorld.Imbuements.offered?/1)
+
+    assert ids != []
+    assert length(skipped) < length(ids)
+
+    for item_id <- [@plain | skipped], progress <- 0..15 do
+      assert BezgelorWorld.Imbuements.wanted([%{item_id: item_id, imbuement_progress: progress, durability: 100}]) == %{}
+    end
+  end
+
   # Queries the calling process runs inside `fun`, counted by table.
   defp count_queries(fun) do
     test = self()
