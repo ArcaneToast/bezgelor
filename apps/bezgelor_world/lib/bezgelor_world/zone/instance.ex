@@ -3602,6 +3602,7 @@ defmodule BezgelorWorld.Zone.Instance do
     :pets_go_to,
     :proxy_tick,
     :avoided,
+    :glanced,
     :cast_started,
     :consume_shield,
     :heal_shield,
@@ -5630,6 +5631,13 @@ defmodule BezgelorWorld.Zone.Instance do
     if hit_from_proc?(state, attacker, source),
       do: state,
       else: fire_unit_procs(state, victim, :avoided, attacker, source: source)
+  end
+
+  # An attack glanced: the victim's glance procs (trigger 249).
+  defp aura_action(state, _guid, {:glanced, victim, attacker, source}) do
+    if hit_from_proc?(state, attacker, source),
+      do: state,
+      else: fire_unit_procs(state, victim, :glanced, attacker, source: source)
   end
 
   # A player started a cast: stealth breaks unless the spell keeps it

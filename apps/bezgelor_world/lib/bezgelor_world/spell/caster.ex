@@ -4346,6 +4346,7 @@ defmodule BezgelorWorld.Spell.Caster do
            threat(victim, caster_unit, effect, dealt) ++
            lifesteal_heal(caster_unit, dealt + d.shield_absorb_amount) ++
            crit_procs(d, caster_unit, victim, source) ++ multi_procs(d, caster_unit, victim, source) ++
+           glance_procs(d, caster_unit, victim, source, opts) ++
            cc_breaks(victim, dealt)}
     end
   end
@@ -4386,6 +4387,16 @@ defmodule BezgelorWorld.Spell.Caster do
     do: [{:dealt_multi_hit, caster_unit.guid, victim.guid, source}]
 
   defp multi_procs(_d, _caster_unit, _victim, _source), do: []
+
+  # An attack that glanced: the victim's procs on a glance (trigger 249; Feedback becomes
+  # usable). A damage-over-time tick is no attack here.
+  defp glance_procs(%{glance_amount: glanced}, caster_unit, victim, source, opts) when glanced > 0 do
+    if Keyword.get(opts, :periodic, false) or not Application.get_env(:bezgelor_world, :glance_procs, true),
+      do: [],
+      else: [{:glanced, victim.guid, caster_unit.guid, source}]
+  end
+
+  defp glance_procs(_d, _caster_unit, _victim, _source, _opts), do: []
 
   # Crowd control that a hit breaks: CCStates.defaultBreakProbability is 1.0 for Sleep (CCState 1) and 0
   # for the other 27 states, and the client's tooltips for Sleep say damage wakes (texts 14341, 77509, 192082).
