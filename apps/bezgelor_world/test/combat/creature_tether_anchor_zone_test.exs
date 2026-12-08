@@ -18,7 +18,8 @@ defmodule BezgelorWorld.Combat.CreatureTetherAnchorZoneTest do
   import BezgelorWorld.CombatCase
 
   alias BezgelorData.{CreatureAbilities, Store}
-  alias BezgelorProtocol.Packets.World.ServerEntityCCTetherUnit
+  alias BezgelorProtocol.PacketReader
+  alias BezgelorProtocol.Packets.World.{ServerEntityCCTetherUnit, ServerSpellStart}
   alias BezgelorWorld.Spell.Tether
   alias BezgelorWorld.Zone.{CreatureAbilityRotation, CreatureCombat, Instance, TetherAnchors}
 
@@ -26,6 +27,8 @@ defmodule BezgelorWorld.Combat.CreatureTetherAnchorZoneTest do
   @loftite_lob 53_275
   @loftite_tether 51_942
   @cc_tether 20
+  # "CC - Tether - Beam - Default Tether CC Visual": the line from the anchor to the player.
+  @tether_beam 47_447
   # The Levian Bay Exile Warbot (25992): Sock 'Em (58550, instant), anchored on Creature2 54888.
   @warbot 25_992
   @sock_em 58_550
@@ -177,6 +180,67 @@ defmodule BezgelorWorld.Combat.CreatureTetherAnchorZoneTest do
     # It does not fight: passive, it stands, no swing.
     assert %{passive: true, stationary: true} = a.script_flags
     assert a.auto_attack == false
+  end
+
+  # The line from the player to the anchor. Nothing the tether sends draws it: CCStates row 20 (Tether)
+  # has no visual effects, the client's CC handler (0x14045de60, case 0x14) only sets the length, and
+  # Loftite Lob's visual group 12117 and client missile 7327 are the lob. "CC - Tether - Beam - Default
+  # Tether CC Visual" (Spell4 47447: one Fluff row, until removed; client missile 6738, a beam
+  # Tether_Beam_01_BLU.m3 from the caster to its primary target) is the line: cast from the anchor at the
+  # player, the client draws it at the Go (owner's retest W3, 2026-12-08: "tethered but saw no line").
+  @tag timeout: 60_000
+  test "the Loftite Tether casts the tether line at the player, and the line goes with the tether",
+       ctx do
+    {player, boulderback} = fight(ctx)
+    _ = tethered(ctx, player)
+    [anchor] = anchors(ctx.zone, @loftite_tether)
+
+    start_op = ServerSpellStart.opcode()
+    starts = for {^start_op, data} <- collect(500, 1), do: spell_start(data)
+    assert {@tether_beam, anchor, player} in starts, "no line cast: #{inspect(starts)}"
+    refute {@tether_beam, boulderback, player} in starts
+
+    # The line lasts as the tether does: destroying the anchor takes it off the player.
+    assert [_] = beam_auras(ctx.zone, player, anchor)
+    Instance.damage_creature(ctx.zone, anchor, player, 10_000_000)
+
+    eventually(
+      fn -> beam_auras(ctx.zone, player, anchor) == [] end,
+      3_000,
+      "the line outlived the tether"
+    )
+  end
+
+  @tag timeout: 60_000
+  test "the line's spell is a switch: 0 casts none", ctx do
+    Application.put_env(:bezgelor_world, :tether_beam_spell, 0)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :tether_beam_spell) end)
+
+    {player, _boulderback} = fight(ctx)
+    _ = tethered(ctx, player)
+
+    start_op = ServerSpellStart.opcode()
+    starts = for {^start_op, data} <- collect(500, 1), do: spell_start(data)
+    refute Enum.any?(starts, &match?({@tether_beam, _, _}, &1))
+  end
+
+  defp spell_start(payload) do
+    r = PacketReader.new(payload)
+    {:ok, _cast_id, r} = PacketReader.read_uint32(r)
+    {:ok, spell4, r} = PacketReader.read_bits(r, 18)
+    {:ok, _root, r} = PacketReader.read_bits(r, 18)
+    {:ok, _parent, r} = PacketReader.read_bits(r, 18)
+    {:ok, caster, r} = PacketReader.read_bits(r, 32)
+    {:ok, _, r} = PacketReader.read_bits(r, 16)
+    {:ok, target, _} = PacketReader.read_bits(r, 32)
+    {spell4, caster, target}
+  end
+
+  defp beam_auras(zone, player, anchor) do
+    for {_, a} <- Map.get(zone_state(zone).player_info[player], :auras) || %{},
+        a[:spell4_id] == @tether_beam,
+        a[:caster_guid] == anchor,
+        do: a
   end
 
   @tag timeout: 60_000
