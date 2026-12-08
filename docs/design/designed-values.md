@@ -5120,8 +5120,11 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   rule: a trigger sphere of `Teleporters.radius/0` around the captured unit) that carries the player down to the
   tower marker 17720, where the way up starts, one way (the way up stays step 8197's move). Provenance guess: no
   capture shows where retail landed the player. Where: `eldan_teleporters.json` (`cr25652-nest:down`, rule
-  designed). **Switch:** `config :bezgelor_world, :teleporters_off, ["cr25652-nest:down"]` leaves this pad out
-  (`Teleporters.switched_off?/1`; any pad id can be listed). Status: designed.
+  designed). **Off by default:** 17720 stands 18.5 m above flat terrain and nothing in the data shows a tower top there,
+  so a player at or under 8.75 % health could die of the fall; the landing is an owner question (17720, or
+  WorldLocation2 19143 of the same zone, 0.04 m above the terrain, 39 m away). `config :bezgelor_world,
+  :teleporters_off, []` turns it on (`Teleporters.switched_off?/1`, default `["cr25652-nest:down"]`; any pad id can be
+  listed). Status: designed, off.
 - **Objective teleports: the way out of Levian Bay, "A Daring Escape" (5866)** (2026-12-02, production reports 344, 533
   and 567): "Use the Navigation Controls aboard the Exile Transport Ship" (8999) is credited by using the controls
   (Creature2 46980), whose activate spell, "Leave Levian Bay for Ellevar Confirmation" (Spell4 45616), is a yes/no
