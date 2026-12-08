@@ -104,6 +104,8 @@ defmodule BezgelorPortalWeb.Router do
       live "/dashboard", DashboardLive, :index
       # The account's own bug reports, all of them (the dashboard shows the ten newest)
       live "/dashboard/bug-reports", MyBugReportsLive, :index
+      # The account's own ideas (/c idea), all of them (the dashboard shows the ten newest)
+      live "/dashboard/ideas", MyIdeasLive, :index
       live "/characters", CharactersLive, :index
       live "/characters/:id", CharacterDetailLive, :show
       # A player's own event stream data (F12): dashboard and export
