@@ -123,6 +123,23 @@ defmodule BezgelorWorld.Zone.QuarantineScanTest do
       refute @tag_spell in auras(zone, guid)
     end
 
+    test "the rule's givers in the client data: the generator (5646, 30972) and the two suit stands (5343, 29564)" do
+      assert BezgelorWorld.Quest.TagAuras.givers() == %{
+               @generator => [{@quest, @tag_spell}],
+               34_645 => [{5343, 29_564}],
+               34_646 => [{5343, 29_564}]
+             }
+    end
+
+    test "with the switch off the generator gives nothing", %{id: id} do
+      Application.put_env(:bezgelor_world, :quest_tag_auras, false)
+      on_exit(fn -> Application.delete_env(:bezgelor_world, :quest_tag_auras) end)
+      {zone, guid} = start(id, %{id: @quest, state: 1, flags: 2, objectives: [0, 0], reset: nil})
+      use_unit(zone, guid, spawn_unit(zone, @generator, {-2557.906, -889.5951, -1799.98}))
+      assert wait_for(fn -> objectives(id) == [1, 0] end)
+      refute @tag_spell in auras(zone, guid)
+    end
+
     test "Quarantine handed in: the generator gives nothing", %{id: id} do
       {zone, guid} = start(id, %{id: @quest, state: 3, flags: 2, objectives: [1, 4], reset: nil})
       use_unit(zone, guid, spawn_unit(zone, @generator, {-2557.906, -889.5951, -1799.98}))

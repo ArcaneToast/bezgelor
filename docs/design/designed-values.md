@@ -3493,6 +3493,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `missing_event_place?/2`; switch `config :bezgelor_world,
   event_direction_places: false`. Status: designed stand-in; client check: in
   Exo-Lab 14, after the first console, the step completes beside it.
+- **A quest step's unit gives the spell the next step's units ask for.** Two
+  quests ask, on a step's units, for UnderSpell(S) with a condition on the
+  quest, while the step before has only the generic activate spell 1817:
+  Quarantine (5646): the Lowborn Citizens (Creature2 24501, 24503, objective
+  8369) need Spell4 30972 "Q5646_InfiniteTag" (prerequisiteIdAnimState 8325);
+  the step before is the AI Module Generator (24829, 8490, "to obtain a
+  Scanning AI"). Hazmat Training Course (5343): the Hazmat Suit Recharging
+  Station (22731, 7890) needs 29564 "q5343 - Dominion Hazmat Suit", a
+  DisguiseOutfit (18148 via 7572); the step before is "Put on a Hazmat Suit"
+  (7888, the suit stands 34645, 34646). Using the earlier step's unit now makes
+  the player cast S on itself while the quest is Accepted. Rule: for objective
+  i+1 whose units' prerequisite (nested ones flattened) names the quest and
+  UnderSpell(S) equal, every unit of objective i with an activate spell that
+  is not S and does not name S gives S; over the client data that is these two
+  quests (asserted). Basis: client data (the prerequisites, the objective
+  order); that the use gives S is our reading. Not done: removing S when the
+  quest is handed in (it ends at logout). Where: `quest/tag_auras.ex`,
+  `zone/instance.ex` `tag_auras/4`; switch `config :bezgelor_world,
+  quest_tag_auras: false`. Reports 1048, 1135, 1137, 1492, 1493, 1567 (5646);
+  406, 731, 1842 (5343). Status: designed reading; client check: after the
+  generator a Lowborn Citizen offers "Initiating Scan" and the scan counts;
+  after a suit stand the player wears the suit and the station is offered.
 - **A successful public event credits CompleteEvent (25) objectives** (data =
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).

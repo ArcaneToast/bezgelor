@@ -6933,6 +6933,25 @@ defmodule BezgelorWorld.Zone.Instance do
     |> portal_activated(guid, unit_id)
     |> exit_unit_activated(guid, unit_id, quests)
     |> discovery_uncovered(guid, unit_id)
+    |> tag_auras(guid, unit_id, quests)
+  end
+
+  # A quest unit that hands the player the tag its quest's other units ask for (Quest.TagAuras: the AI
+  # Module Generator of Quarantine 5646 and Spell4 30972): the player casts the spell on itself, as a
+  # script's `{:apply_aura, player, spell}` does. `quests`: the log before the use.
+  defp tag_auras(state, guid, unit_id, quests) do
+    with %Entity{} = entity <- state.entities[guid],
+         creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
+         [_ | _] = spells <- BezgelorWorld.Quest.TagAuras.for_activation(creature_id, quests) do
+      Enum.reduce(spells, state, fn spell4_id, state ->
+        script_effect(
+          state,
+          {:player_cast, guid, %{spell4_id: spell4_id, target_id: guid, user_initiated: false}}
+        )
+      end)
+    else
+      _ -> state
+    end
   end
 
   # The virtual items the used unit drops for the player to loot (PlayerQuests.virtual_drops/2,
