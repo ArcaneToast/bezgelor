@@ -111,8 +111,26 @@ defmodule BezgelorWorld.Teleporters do
   @spec for_world(non_neg_integer()) :: [t()]
   def for_world(world_id) do
     if enabled?(),
-      do: Map.get(all(), world_id, []) ++ Map.get(marker_triggers(), world_id, []),
+      do:
+        Enum.reject(
+          Map.get(all(), world_id, []) ++ Map.get(marker_triggers(), world_id, []),
+          &switched_off?/1
+        ),
       else: []
+  end
+
+  @doc """
+  Is this teleporter switched off on its own? `config :bezgelor_world, :teleporters_off, [id]` lists
+  the ids of the pads to leave out (a hand-written pad whose landing is a guess, such as the whirlwind
+  down from Bride Vultura's nest, `cr25652-nest:down`); a door's marker trigger (`<id>@marker`) goes
+  with it. Empty by default.
+  """
+  @spec switched_off?(t()) :: boolean()
+  def switched_off?(%{id: id}) do
+    case Application.get_env(:bezgelor_world, :teleporters_off, []) do
+      [] -> false
+      off -> String.replace_suffix(id, "@marker", "") in off
+    end
   end
 
   # The trigger of a door found by a quest direction is the captured invisible unit within 30 m of

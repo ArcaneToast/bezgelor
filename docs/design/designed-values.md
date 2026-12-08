@@ -5113,6 +5113,15 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
   19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
   Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **The whirlwind down from Bride Vultura's nest (Secrets of the Falkrin, 5515)** (2026-12-08, production report
+  1424 and a Discord report: after the kill, the whirlwind back did nothing). The Teleport Whirlwind (Creature2 25652,
+  no activate spell) is captured twice: at the tower, beside step 8197's marker 17720, and at the nest's edge
+  (-4337.4, -721.9, -1932.4), 82 m from Bride Vultura. The one at the nest is a walk-in pad (the Eldan Teleporters'
+  rule: a trigger sphere of `Teleporters.radius/0` around the captured unit) that carries the player down to the
+  tower marker 17720, where the way up starts, one way (the way up stays step 8197's move). Provenance guess: no
+  capture shows where retail landed the player. Where: `eldan_teleporters.json` (`cr25652-nest:down`, rule
+  designed). **Switch:** `config :bezgelor_world, :teleporters_off, ["cr25652-nest:down"]` leaves this pad out
+  (`Teleporters.switched_off?/1`; any pad id can be listed). Status: designed.
 - **Objective teleports: the way out of Levian Bay, "A Daring Escape" (5866)** (2026-12-02, production reports 344, 533
   and 567): "Use the Navigation Controls aboard the Exile Transport Ship" (8999) is credited by using the controls
   (Creature2 46980), whose activate spell, "Leave Levian Bay for Ellevar Confirmation" (Spell4 45616), is a yes/no
