@@ -118,6 +118,32 @@ defmodule BezgelorWorld.Spell.IllusionaryBladesTest do
     eventually(fn -> stacks(ctx) == 0 end, 4_000, "the last stack stayed")
   end
 
+  # {Illusionary Blades, its stack aura, the extra damage it casts}: tiers 5 (tier 4 in game)
+  # and 9 (tier 8 in game).
+  for {blades, stack, extra} <- [{51_910, 83_072, 83_118}, {54_814, 83_137, 83_122}] do
+    @tag timeout: 60_000
+    test "tier row #{blades}: three casts give three stacks, and Frenzy's hit carries the extra damage", ctx do
+      count = fn ->
+        zone_state(ctx.zone).player_info[ctx.player]
+        |> Map.get(:auras, %{})
+        |> Map.values()
+        |> Enum.filter(&(&1.spell4_id == unquote(stack)))
+        |> Enum.map(& &1.stacks)
+        |> Enum.max(fn -> 0 end)
+      end
+
+      for n <- 1..3 do
+        press(ctx, unquote(blades), n)
+        eventually(fn -> count.() == n end, 5_000, "no stack #{n}")
+        Process.sleep(1_000)
+      end
+
+      starts(500)
+      press(ctx, @psychic_frenzy, 4)
+      assert unquote(extra) in starts(2_500)
+    end
+  end
+
   test "Psychic Frenzy's hit carries the Illusion's extra damage", ctx do
     with_illusion(ctx)
     press(ctx, @psychic_frenzy, 2)
