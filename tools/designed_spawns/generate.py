@@ -1197,7 +1197,8 @@ def main():
     # at the first one. A quest handed in over the communicator (Quest2 flags 0x0008) needs
     # no one there.
     VIEW_RANGE = 200.0
-    escort_quests = {r['quest_id'] for r in json.load(open(DATA + 'escort_routes.json'))['escort_routes']}
+    escort_routes = json.load(open(DATA + 'escort_routes.json'))['escort_routes']
+    escort_quests = {r['quest_id'] for r in escort_routes}
 
     # How close a receiver shown only for its quest's hand-in stands to the receiver location
     # (report 45, 94, 104, 111: "Waking Elderoot" 6302 is handed in at the espernetic interface, and
@@ -1241,6 +1242,20 @@ def main():
             e['creature_id'] in givers.get(qid, []) + receivers.get(qid, []) and sweep_zone_family(e['area_id']) is not None
             for e in out)
 
+    def escort_walks_to_hand_in(qid, loc):
+        """Does quest `qid`'s escorted unit walk to the hand-in itself? Yes unless every walked route of the quest
+        (an escort or a watch, which has a destination) ends further than MARKER_RANGE from the receiver location
+        `loc`, or in another world. Deciphering the Unknown 6878: Calidor's walk ends at the Recombination
+        Complex's door on the surface (spline 9681), and the quest is handed in inside the complex (WorldLocation2
+        25375, zone 1696, 103 m below and 154 m from the walk's end, reached by the pad): reports 1014 and 1235
+        found nobody at the marker."""
+        walks = [r for r in escort_routes if r['quest_id'] == qid and r.get('destination')]
+        if not walks:
+            return True
+        at = (loc['position0'], loc['position1'], loc['position2'])
+        return any(r.get('world_id') == loc['worldId'] and math.dist(r['destination'], at) <= MARKER_RANGE
+                   for r in walks)
+
     def place_far_receivers():
         before = len(out)
         for qid in sorted(quests):
@@ -1255,8 +1270,12 @@ def main():
                 continue
             # An escort's receiver is the escorted unit, which walks to the hand-in itself: a second,
             # standing copy at the marker would show two of him (Deciphering the Unknown 6878's Calidor,
-            # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test.
-            reach = VIEW_RANGE if qid in escort_quests else MARKER_RANGE
+            # 112 m from the route, escort_test), so an escort quest keeps the 200 m view test. Only when the walk
+            # ends at the hand-in, though (`escort_walks_to_hand_in`): 6878's ends at the complex's door, and the
+            # hand-in is inside, where nobody stood (reports 1014, 1235).
+            primary_loc = wl.get(q.get('WorldLocation2IdReceiver', 0))
+            walks_there = primary_loc is None or escort_walks_to_hand_in(qid, primary_loc)
+            reach = VIEW_RANGE if qid in escort_quests and walks_there else MARKER_RANGE
             # The hand-in the map marks is the quest's own receiver location (WorldLocation2IdReceiver);
             # an alternate receiver standing at an alternate location does not stand in for it (reports
             # on Positive Probability 5843: Preceptor Alpha 13746 waits at the alternate location 9796 in

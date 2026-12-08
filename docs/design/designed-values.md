@@ -4161,6 +4161,16 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   copy 112 m from his route showed two of him (`escort_test`). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
   `tools/designed_spawns/generate.py` (`MARKER_RANGE`), `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
   Status: designed.
+  **Amended 2026-12-08** (production reports 1014 and 1235, "Deciphering the Unknown" 6878): the escort exception holds
+  only when the escorted unit's walk ends at the hand-in, within 50 m of the receiver location
+  (`escort_walks_to_hand_in`). Calidor's walk (Spline2 9681) ends at the Recombination Complex's door on the surface;
+  the quest is handed in inside the complex (WorldLocation2 25375, zone 1696, 154 m from the walk's end and 103 m
+  below it, reached by the pad), where both reporters found nobody. 6878 now gets its receiver there like any quest:
+  one spawn, Calidor (32509) at 25375. The escort quests whose walks end elsewhere (4526, 4749, 4762, 4945, 6588,
+  8816) gain none: the regenerated file differs from the old one by 6878's entry only.
+  While the escort walks, the escorting player does not see the world's Calidors, this one included
+  (`Scripts.Escorts`). Where: `tools/designed_spawns/generate.py` (`escort_walks_to_hand_in`),
+  `test/quest/escort_hand_in_receiver_test.exs`. Status: derived (the client's own receiver location).
 - **A quest with only alternate hand-ins has a receiver at each of them** (2026-12-02, production reports 139 and 305,
   "Getting a Head" 5863): a quest whose own receiver location is 0 (Quest2 `WorldLocation2IdReceiver`) lists up to
   three alternates (`worldLocation2IdAltReceiver00-02`), and the client marks the one whose
