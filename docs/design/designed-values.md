@@ -3816,6 +3816,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
   credits. A challenge, public event or holdout can still make it a target. Basis: 139 creatures reviewed. Where:
   `faction.ex` `freed_by_use?/1`, `quest/foes.ex`. Status: designed.
+- **A player cannot hurt the Friendly To All walker of an escort** (player reports 1111, 1233, 1823). A Faction2
+  219 creature that escort_routes.json walks in an `escort` route (no quest objective counts the kill of any of
+  them) is refused as a target of the player's damage, as a holdout's defender is. Seven units: the Spatial Anomaly (4526: 12535, 23393,
+  51201), Pack Kurg's second unit 56492 (4749), Sera Melfield 19720 (5014), the Stormseeker Arcanist 31223 (6588)
+  and Myyn Longweed 46664 (8816). Walkers of other factions are unchanged. Basis: ours; the client shows a 219 unit
+  as neutral, so it may still offer the attack. Switch: `config :bezgelor_world, :escorts_protected, false`.
+  Where: `faction.ex` `protected_escort?/1`. Status: designed.
 - **Coldburrow Cavern prisoners** (2026-12-01, reports 73, 81, 223; quest 3668, objective 4745): the three top-up
   Imprisoned Survivors stand 1.5 m from captured units (Skeech Scratcher 11910, Xenobite 15728, Xenobite Egg 12836)
   at their height, not on the 12 m ring round marker 8858, whose units players found inside the cave walls. Where:

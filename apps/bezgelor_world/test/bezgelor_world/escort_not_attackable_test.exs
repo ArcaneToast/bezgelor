@@ -31,6 +31,28 @@ defmodule BezgelorWorld.EscortNotAttackableTest do
         do: refute(may_hurt?(faction, id), "#{id}")
   end
 
+  test "no quest objective counts the kill of a protected walker" do
+    for id <- [12_535, 23_393, 51_201, 19_720, 31_223, 46_664, 56_492] do
+      groups = BezgelorWorld.Quest.Relations.target_groups(id)
+
+      for row <- BezgelorData.Store.list(:quest_objectives) do
+        objective = %{
+          id: row.id,
+          type: Map.get(row, :type, 0),
+          data: Map.get(row, :data, 0),
+          flags: Map.get(row, :flags, 0),
+          count: Map.get(row, :count, 0),
+          target_group: Map.get(row, :targetGroupIdRewardPane, 0)
+        }
+
+        refute BezgelorWorld.Quest.ObjectiveRules.matches?(objective, {:kill, id}, groups),
+               "objective #{row.id} counts the kill of #{id}"
+      end
+
+      assert BezgelorWorld.Challenge.creature_groups(id) == [], "a challenge names #{id}"
+    end
+  end
+
   test "a unit of the same camp that nobody escorts is as before" do
     # The Stormseeker Arcanist Pell Hydris (30507, Faction2 1018): neutral, and no walker.
     assert may_hurt?(@dominion, 30_507)
