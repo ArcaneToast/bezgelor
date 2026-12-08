@@ -21,7 +21,8 @@ defmodule BezgelorWorld.Zone.Pets do
       the next ones alternately to one side and the other of it (designed:
       1.5 m apart, 2.5 m for the bots). A pet arrives facing its owner's way.
     * **AI** (`Zone.CreatureCombat.pet_tick/4`, every creature tick): attack
-      the owner's target when it is a living creature hostile to the owner,
+      the owner's target when it is a living unit the owner's own spells could
+      hurt (designed, the owner's rule C4: not an object the player uses),
       with the pet's auto-attack (`pet_attack/1`, else its model's, as
       creatures), with its owner's power (`with_owner_power/2`), turned to
       face its target; the pets of one cast take turns to swing
@@ -629,11 +630,22 @@ defmodule BezgelorWorld.Zone.Pets do
          unit = BezgelorWorld.Spell.Unit.from_creature(c),
          # A pet leaves gathering nodes alone (Zone.Harvest), whatever its order or stance.
          false <- gathering_node?(unit),
-         true <- Faction.units_hostile?(owner_unit(info), unit) do
+         true <- owner_may_hurt?(owner_unit(info), unit) do
       %{guid: guid, position: CreatureCombat.current_position(c, now), hit_radius: 1.0}
     else
       _ -> nil
     end
+  end
+
+  # A pet attacks only what its owner's own spells could hurt (`Spell.Caster.damageable?/2`: an
+  # attackable unit, `Spell.Unit.attackable?/1`, that the faction rules let the owner fight), the
+  # owner's rule C4 (designed): not the crates, terminals, mailboxes and other objects the player
+  # clicks to use (reports 1510, 1711). Switch: `config :bezgelor_world,
+  # pets_attack_only_damageable: false` goes back to the faction rule alone.
+  defp owner_may_hurt?(owner, unit) do
+    if Application.get_env(:bezgelor_world, :pets_attack_only_damageable, true),
+      do: BezgelorWorld.Spell.Caster.damageable?(unit, owner),
+      else: Faction.units_hostile?(owner, unit)
   end
 
   @doc "The owner of `guid` when it is a pet, else nil."

@@ -980,6 +980,14 @@ Within each area the most gameplay-relevant entries come first.
   non-player caster (GameFormula 712). Level 20, base Assault Power: a Phantom hits for about
   60 before mitigation (57 on its own). Applies to every class pet (bots, Geist). Where:
   `zone/pets.ex`, `zone/instance.ex` `update_creature_caster/3`. Status: designed (owner's call).
+- **A pet attacks only what its owner's own spells could hurt** (the owner's rule C4: "bots attack only
+  what the player could attack", until a source turns up): on the attack order and in every stance, the
+  target must pass `Spell.Caster.damageable?/2` for the owner (an attackable unit, `Spell.Unit.attackable?/1`,
+  not evading, that the faction rules let the owner fight), not the faction rule alone. Before, a bot fired at
+  the objects a player clicks to use: the Exile Supply Crates of Scattered Supplies (reports 1711, 1510), Transmat
+  Terminals, mailboxes, bank Depositrons and invisible field units (2,236 spawn keys, 14,373 spawns, of every
+  captured spawn and both player factions). Switch: `config :bezgelor_world, pets_attack_only_damageable: false`.
+  Where: `zone/pets.ex` `owner_may_hurt?/2`. Status: designed (owner's call).
 - **A creature's spell with no telegraph whose effects target "telegraph"
   hits its primary target** (the Bruiser Bot's Crush channel, targetFlags 4,
   no Spell4Telegraph row). NF would hit nothing; players keep the strict
