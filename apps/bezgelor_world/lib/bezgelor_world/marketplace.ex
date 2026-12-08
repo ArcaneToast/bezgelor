@@ -284,9 +284,14 @@ defmodule BezgelorWorld.Marketplace do
   defp satchel_stock(character_id, item_id, needed) do
     material = needed > 0 && SupplySatchel.material_id(item_id)
 
-    if material && Application.get_env(:bezgelor_world, :commodity_sell_from_satchel, true),
-      do: {SupplySatchel.load(character_id), material},
-      else: {%{}, nil}
+    if material && Application.get_env(:bezgelor_world, :commodity_sell_from_satchel, true) do
+      # The character lock every satchel spender takes before reading it (crafting, salvage, moves,
+      # plug payment, quest turn-ins), so a turn-in in flight is not overwritten (review 4, C2).
+      BezgelorDb.Tradeskills.lock_character!(character_id)
+      {SupplySatchel.load(character_id), material}
+    else
+      {%{}, nil}
+    end
   end
 
   defp take_from_satchel(_character_id, _satchel, _material, 0), do: {:ok, []}
