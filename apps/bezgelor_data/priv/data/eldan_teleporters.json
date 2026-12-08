@@ -2834,6 +2834,472 @@
    "to_marker": 32435
   },
   {
+   "basis": "QuestDirection 579, 913, 2280, 2281 list Sim Core G-33 (WorldZone 2534) and then WorldLocation2 38355, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2534 exits at WorldLocation2 38356 (the pad inside). The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     2665.065,
+     -1097.366,
+     971.39
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1336
+   },
+   "from_marker": 38355,
+   "id": "wl38355-wl38356:in",
+   "name": "Sim Core G-33: in",
+   "provenance": "derived",
+   "quests": [
+    8837,
+    9746
+   ],
+   "reverse": "wl38355-wl38356:out",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     2700.88,
+     -1226.491,
+     965.879
+    ],
+    "position": [
+     2700.88,
+     -1226.491,
+     965.879
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 2534
+   },
+   "to_marker": 38356
+  },
+  {
+   "basis": "QuestDirection 579, 913, 2280, 2281 list Sim Core G-33 (WorldZone 2534) and then WorldLocation2 38355, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2534 exits at WorldLocation2 38356 (the pad inside). The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     2700.88,
+     -1226.491,
+     965.879
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 2534
+   },
+   "from_marker": 38356,
+   "id": "wl38355-wl38356:out",
+   "name": "Sim Core G-33: out",
+   "provenance": "derived",
+   "quests": [
+    8837,
+    9746
+   ],
+   "reverse": "wl38355-wl38356:in",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     2665.18,
+     -1096.572,
+     971.404
+    ],
+    "position": [
+     2665.065,
+     -1097.366,
+     971.39
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1336
+   },
+   "to_marker": 38355
+  },
+  {
+   "basis": "QuestDirection 815, 816, 896, 897, 911 list Sim Core H-01 (WorldZone 2529) and then WorldLocation2 38338, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2529 has no exit marker; WorldLocation2 38339 (zone 2529) stands at (-0.1, -0.2, 37.7) from the room's captured hub unit Creature2 53117 \"Hycrest Adventure Hub - Thayd Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     4400.027,
+     -837.343,
+     -2096.016
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1088
+   },
+   "from_marker": 38338,
+   "id": "wl38338-wl38339:in",
+   "name": "Sim Core H-01: in",
+   "provenance": "derived",
+   "quests": [
+    8834,
+    9151
+   ],
+   "reverse": "wl38338-wl38339:out",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     4397.525,
+     -952.295,
+     -2089.458
+    ],
+    "position": [
+     4397.525,
+     -952.295,
+     -2089.458
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 2529
+   },
+   "to_marker": 38339
+  },
+  {
+   "basis": "QuestDirection 815, 816, 896, 897, 911 list Sim Core H-01 (WorldZone 2529) and then WorldLocation2 38338, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2529 has no exit marker; WorldLocation2 38339 (zone 2529) stands at (-0.1, -0.2, 37.7) from the room's captured hub unit Creature2 53117 \"Hycrest Adventure Hub - Thayd Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     4397.525,
+     -952.295,
+     -2089.458
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 2529
+   },
+   "from_marker": 38339,
+   "id": "wl38338-wl38339:out",
+   "name": "Sim Core H-01: out",
+   "provenance": "derived",
+   "quests": [
+    8834,
+    9151
+   ],
+   "reverse": "wl38338-wl38339:in",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     4400.039,
+     -836.667,
+     -2096.023
+    ],
+    "position": [
+     4400.027,
+     -837.343,
+     -2096.016
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 51,
+    "zone_id": 1088
+   },
+   "to_marker": 38338
+  },
+  {
+   "basis": "QuestDirection 898, 899, 900, 901, 910 list Sim Core A-01 (WorldZone 2530) and then WorldLocation2 38350, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2530 has no exit marker; WorldLocation2 38341 (zone 2530) stands at (-0.0, -0.5, 37.8) from the room's captured hub unit Creature2 53446 \"Astrovoid Adventure Hub - Illium Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -2751.945,
+     -867.214,
+     -1183.969
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2191
+   },
+   "from_marker": 38350,
+   "id": "wl38350-wl38341:in",
+   "name": "Sim Core A-01: in",
+   "provenance": "derived",
+   "quests": [
+    8833,
+    9150
+   ],
+   "reverse": "wl38350-wl38341:out",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     -2746.401,
+     -953.09,
+     -1155.387
+    ],
+    "position": [
+     -2746.401,
+     -953.09,
+     -1155.387
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2530
+   },
+   "to_marker": 38341
+  },
+  {
+   "basis": "QuestDirection 898, 899, 900, 901, 910 list Sim Core A-01 (WorldZone 2530) and then WorldLocation2 38350, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2530 has no exit marker; WorldLocation2 38341 (zone 2530) stands at (-0.0, -0.5, 37.8) from the room's captured hub unit Creature2 53446 \"Astrovoid Adventure Hub - Illium Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     -2746.401,
+     -953.09,
+     -1155.387
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2530
+   },
+   "from_marker": 38341,
+   "id": "wl38350-wl38341:out",
+   "name": "Sim Core A-01: out",
+   "provenance": "derived",
+   "quests": [
+    8833,
+    9150
+   ],
+   "reverse": "wl38350-wl38341:in",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     -2751.892,
+     -866.699,
+     -1183.989
+    ],
+    "position": [
+     -2751.945,
+     -867.214,
+     -1183.969
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2191
+   },
+   "to_marker": 38350
+  },
+  {
+   "basis": "QuestDirection 951, 2282, 2283 list Sim Core W-28 (WorldZone 2536) and then WorldLocation2 41154, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2536 exits at WorldLocation2 38357 (the pad inside). The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     2367.912,
+     -773.197,
+     -4768.012
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2785
+   },
+   "from_marker": 41154,
+   "id": "wl41154-wl38357:in",
+   "name": "Sim Core W-28: in",
+   "provenance": "derived",
+   "quests": [
+    9748
+   ],
+   "reverse": "wl41154-wl38357:out",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     2368.648,
+     -879.845,
+     -4742.766
+    ],
+    "position": [
+     2368.648,
+     -879.845,
+     -4742.766
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2536
+   },
+   "to_marker": 38357
+  },
+  {
+   "basis": "QuestDirection 951, 2282, 2283 list Sim Core W-28 (WorldZone 2536) and then WorldLocation2 41154, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2536 exits at WorldLocation2 38357 (the pad inside). The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     2368.648,
+     -879.845,
+     -4742.766
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2536
+   },
+   "from_marker": 38357,
+   "id": "wl41154-wl38357:out",
+   "name": "Sim Core W-28: out",
+   "provenance": "derived",
+   "quests": [
+    9748
+   ],
+   "reverse": "wl41154-wl38357:in",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     2367.706,
+     -772.724,
+     -4768.21
+    ],
+    "position": [
+     2367.912,
+     -773.197,
+     -4768.012
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 22,
+    "zone_id": 2785
+   },
+   "to_marker": 41154
+  },
+  {
+   "basis": "QuestDirection 956, 2284, 2285 list Sim Core M-24 (WorldZone 2537) and then WorldLocation2 41717, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2537 has no exit marker; WorldLocation2 41718 (zone 2537) stands at (0.1, 0.5, 37.7) from the room's captured hub unit Creature2 53083 \"Malgrave Adventure Hub - Grimvault Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     1915.713,
+     -866.819,
+     1341.032
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1061,
+    "zone_id": 2307
+   },
+   "from_marker": 41717,
+   "id": "wl41717-wl41718:in",
+   "name": "Sim Core M-24: in",
+   "provenance": "derived",
+   "quests": [
+    9749
+   ],
+   "reverse": "wl41717-wl41718:out",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     1885.293,
+     -988.152,
+     1296.587
+    ],
+    "position": [
+     1885.293,
+     -988.152,
+     1296.587
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1061,
+    "zone_id": 2537
+   },
+   "to_marker": 41718
+  },
+  {
+   "basis": "QuestDirection 956, 2284, 2285 list Sim Core M-24 (WorldZone 2537) and then WorldLocation2 41717, the way in for a player in any other zone, which stands on the captured pad unit Creature2 47375 \"Generic Transimulation Core Entrance Teleporter\" (0 units sideways from the marker): the door. WorldZone 2537 has no exit marker; WorldLocation2 41718 (zone 2537) stands at (0.1, 0.5, 37.7) from the room's captured hub unit Creature2 53083 \"Malgrave Adventure Hub - Grimvault Sim Core\", where the exit markers of Sim Core N-12 (WorldLocation2 38353), Sim Core G-33 (WorldLocation2 38356), Sim Core W-28 (WorldLocation2 38357) stand from theirs ((-0.1, -0.5, 37.8), (-0.0, -0.5, 37.4), (-0.0, -0.5, 38.0)): the pad inside. The trigger outside is the captured pad unit (rule sim_core_pads). A player arrives on its map marker.",
+   "from": {
+    "position": [
+     1885.293,
+     -988.152,
+     1296.587
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1061,
+    "zone_id": 2537
+   },
+   "from_marker": 41718,
+   "id": "wl41717-wl41718:out",
+   "name": "Sim Core M-24: out",
+   "provenance": "derived",
+   "quests": [
+    9749
+   ],
+   "reverse": "wl41717-wl41718:in",
+   "rule": "sim_core_pads",
+   "to": {
+    "arrival": [
+     1915.641,
+     -866.052,
+     1341.089
+    ],
+    "position": [
+     1915.713,
+     -866.819,
+     1341.032
+    ],
+    "rotation": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "world_id": 1061,
+    "zone_id": 2307
+   },
+   "to_marker": 41717
+  },
+  {
    "basis": "The Star-Comm Station surface pad (captured pad unit Creature2 47103, under WorldLocation2 19317/19318, zone 1306) is the way into The Elder Vault (zone 1309) in the client's own directions: QuestDirection 151 (the completion of 5868) lists The Elder Vault (19370) and then Star-Comm Station at 19318, and QuestDirection 2-6, 120, 249, 282, 557, 601, 752, 2115, 2118 and 2141 (places in or through the vault) and 12 and 2247 (Greyshore, beyond it) end with 19317/19318 as the way from anywhere else.tools/teleporters/generate.py does not pair it because the vault is a child zone of Star-Comm Station. Hand-written (rule designed, kept by the generator). The far end is the hub pad (WorldZone 1309 exit, WorldLocation2 20473); a player arrives on its map marker, as through the Surfskitter Cave door.",
    "from": {
     "position": [
