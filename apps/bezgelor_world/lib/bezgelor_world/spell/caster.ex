@@ -1427,6 +1427,9 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {targets, missed} = select_targets(cast, unit, telegraphs, world, step.phase)
 
+        # False Retreat's Return takes the caster's own marker (Spell.DesignedLinks).
+        {targets, marker} = with_marker(targets, spell4, cast, unit, world)
+
         if Map.get(cast, :telegraphs) && Map.get(unit, :type) == :creature,
           do: log_telegraph_hit(unit, cast_id, cast, telegraphs, targets, world)
 
@@ -1459,6 +1462,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
         proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
+        proxies = at_marker(proxies, marker)
 
         effect_actions =
           Enum.map(effect_actions, fn
@@ -4131,6 +4135,50 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp ground_proxies(_spell4, _cast, _targets, _unit, _params), do: []
+
+  # False Retreat's Return (Spell.DesignedLinks.marker_creature/2): the caster's own marker, the
+  # nearest living unit of the creature the first press summoned that the caster owns, within the
+  # Return's AoE range (Spell4AoeTargetConstraints maxRange, else its range), is its telegraph
+  # target. nil marker for every other execution.
+  defp with_marker(targets, spell4, cast, unit, world) do
+    with id when is_integer(id) <- DesignedLinks.marker_creature(spell4, root_spell4_id(cast, spell4)),
+         range = marker_range(spell4),
+         %{} = marker <-
+           world
+           |> units_near(unit.position, range + @search_margin)
+           |> Enum.filter(fn u ->
+             Map.get(u, :creature_id) == id and Map.get(u, :owner_guid) == unit.guid and
+               Map.get(u, :alive?, true) and Telegraph.distance(unit.position, u.position) <= range
+           end)
+           |> Enum.min_by(&Telegraph.distance(unit.position, &1.position), fn -> nil end) do
+      targets =
+        if Enum.any?(targets, &(&1.unit.guid == marker.guid)),
+          do: targets,
+          else: targets ++ [target(@target_telegraph, marker)]
+
+      {targets, marker}
+    else
+      _ -> {targets, nil}
+    end
+  end
+
+  defp marker_range(spell4) do
+    case Store.spell4_aoe_target_constraints(spell4.id) do
+      %{maxRange: max} when is_number(max) and max > 0 -> max / 1
+      _ -> (Map.get(spell4, :max_range) || 0.0) / 1
+    end
+  end
+
+  # The casts proxied at the marker carry its position as their point, so the Damage Proxy they
+  # cast at the caster takes its foes round the marker (`with_ground_position/3`).
+  defp at_marker(proxies, nil), do: proxies
+
+  defp at_marker(proxies, %{guid: guid, position: position}) do
+    Enum.map(proxies, fn
+      %{target_id: ^guid} = proxied -> Map.put(proxied, :ground_position, position)
+      proxied -> proxied
+    end)
+  end
 
   defp proxy_limit(effect) do
     case Map.get(effect, :dataBits04, 0) do

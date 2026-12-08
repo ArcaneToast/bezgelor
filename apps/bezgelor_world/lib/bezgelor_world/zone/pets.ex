@@ -150,7 +150,15 @@ defmodule BezgelorWorld.Zone.Pets do
         place: free_place(info)
       }
 
-      position = behind(entity, pet)
+      # A marker (False Retreat's, Spell.DesignedLinks.marker?/1) is dropped at its owner's
+      # feet and stays there: it holds that spot, attacks nothing and takes no place beside
+      # the owner (place -1, which `free_place/1` never hands out).
+      marker? = BezgelorWorld.Spell.DesignedLinks.marker?(creature_id)
+
+      {pet, position} =
+        if marker?,
+          do: {%{pet | passive: true, place: -1} |> Map.put(:spot, entity.position), entity.position},
+          else: {pet, behind(entity, pet)}
 
       # A bot's Dismiss bar: the first slot no other bot holds.
       pet =

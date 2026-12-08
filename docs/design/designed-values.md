@@ -1153,6 +1153,22 @@ Within each area the most gameplay-relevant entries come first.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.
+- **False Retreat: the marker stays, the second press returns to it** (2026-12-08, player reports
+  672, 1715). Client data: tooltip 317268 ("Drop a marker at your position for 5s and leap backwards
+  15m ... 2nd Press: Leap back to your marker, dealing ... damage and Knocking Down 5 foes within
+  8m"); the first press (39246, tiers 60280-60287) summons Creature2 35444 for 5 s and leaps 15 m back;
+  Return (Spell4Base 23592) proxies once (targetFlags 4) Return Proxy 39254 (ForcedMove kind 9), which
+  proxies Damage Proxy 39255 (constraints 299: 5 targets, 0-8 m) after 500 ms. Archive: 2015-09-29,
+  "The jump will no longer fail if the Stalker is too far away from the initial position". Designed,
+  since the data does not say how: the marker is summoned at the Stalker's feet (not 2 m behind), holds
+  its spot and attacks nothing (`Zone.Pets`); the Return's target is the caster's own marker (the
+  nearest living unit of the creature its first press summons, owned by the caster, within the
+  Return's 100 m AoE range); the Return Proxy carries the marker's position as its point, so the Damage
+  Proxy takes its foes round the marker by its constraints. The leap stops 1.5 m short of the marker
+  (the kind 9 rule of `Spell.SupportEffects`). Switch: `config :bezgelor_world, :false_retreat_marker`
+  (on; `FALSE_RETREAT_MARKER`), false restores 1.1.5. Where: `spell/designed_links.ex`
+  `marker?/1`, `marker_creature/2`; `spell/caster.ex` `with_marker/5`, `at_marker/2`;
+  `zone/pets.ex` `summon/3`. Status: designed (the mechanism), client data (the result).
 - **Effect base value: the client's formula, truncated.** The formula itself
   is the client's (`EffectValue` 0x140565600, checked by the client
   differential: stat part rounded half away from zero, level budget for

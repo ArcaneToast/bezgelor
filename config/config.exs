@@ -186,6 +186,12 @@ config :bezgelor_world,
   # FALL_DAMAGE overrides it when the server starts (config/runtime.exs); a GM's /c death fall
   # switches one server until it restarts.
   fall_damage: :on,
+  # The Stalker's False Retreat: the marker the first press drops stays where it was dropped, and
+  # the second press leaps back to it and knocks down the foes round it, as its tooltip says
+  # (BezgelorWorld.Spell.DesignedLinks; how the server finds the marker is designed). false: as in
+  # 1.1.5 (the marker follows, the second press does nothing). FALSE_RETREAT_MARKER overrides it at
+  # the start (config/runtime.exs).
+  false_retreat_marker: true,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).
