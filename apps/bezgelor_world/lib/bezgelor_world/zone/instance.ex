@@ -1300,6 +1300,19 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc """
+  What changes in a player's view at `position` (`Zone.Creatures.view_diff/7`): `{entering, leaving}`.
+  """
+  @spec view_diff({non_neg_integer(), instance_id()}, tuple(), float(), float(), MapSet.t(), MapSet.t()) ::
+          {[{non_neg_integer(), map()}], [non_neg_integer()]}
+  def view_diff({zone_id, instance_id}, position, view_range, forget_range, known, hidden) do
+    GenServer.call(
+      via_tuple(zone_id, instance_id),
+      {:view_diff, position, view_range, forget_range, known, hidden},
+      @call_timeout
+    )
+  end
+
+  @doc """
   The units the player `guid` does not see in this instance: those their quest state does
   not show (`Zone.VisibilityGates`) and those they used up. Empty when the instance isn't
   running or the player isn't in it.
@@ -2746,6 +2759,11 @@ defmodule BezgelorWorld.Zone.Instance do
 
   def handle_call({:creatures_in_range, position, range, include_dead}, _from, state) do
     {:reply, Creatures.in_range(state.zone_creatures, position, range, include_dead, now()),
+     state}
+  end
+
+  def handle_call({:view_diff, position, view_range, forget_range, known, hidden}, _from, state) do
+    {:reply, Creatures.view_diff(state.zone_creatures, position, view_range, forget_range, known, hidden, now()),
      state}
   end
 

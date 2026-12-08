@@ -419,6 +419,52 @@ defmodule BezgelorWorld.Zone.Creatures do
     near |> :maps.fold([], cs.creatures) |> :lists.reverse()
   end
 
+  @doc """
+  What changes in a player's view at `position`: `{entering, leaving}`. `entering` holds `{guid, creature}` (where
+  the creature is now) for each creature within `view_range` that is neither in `known` (the player has it) nor in
+  `hidden` (kept from this player); `leaving` the guids of `known` with no creature within `forget_range` any more.
+  Corpses count, despawned creatures do not (`in_range/5` with `include_dead`).
+
+  A moving player asks about once a second, so only the newcomers' states are in the answer: the rest are not
+  copied to the connection.
+  """
+  @spec view_diff(t(), {float(), float(), float()}, float(), float(), MapSet.t(), MapSet.t(), integer()) ::
+          {[{non_neg_integer(), creature_state()}], [non_neg_integer()]}
+  def view_diff(%__MODULE__{} = cs, {qx, qy, qz} = position, view_range, forget_range, known, hidden, now) do
+    reach = forget_range * (1 + 1.0e-9) + 1.0e-9
+
+    # `near`: every creature within the view range (its newcomer's state, or nil), so the newcomers come out in
+    # the order a map of all of them gives. `kept`: the known guids still within the forget range.
+    walk =
+      fn _guid, creature_state, {near, kept} = acc ->
+        {x, y, z} = current = position_now(creature_state, now)
+
+        if abs(qx - x) <= reach and abs(qz - z) <= reach and abs(qy - y) <= reach and
+             not Map.get(creature_state, :despawned, false) and
+             AI.distance(current, position) <= forget_range do
+          guid = creature_state.entity.guid
+          known? = MapSet.member?(known, guid)
+          kept = if known?, do: Map.put(kept, guid, true), else: kept
+
+          if AI.distance(current, position) <= view_range do
+            new =
+              unless known? or MapSet.member?(hidden, guid),
+                do: put_in(creature_state.entity.position, current)
+
+            {Map.put(near, guid, new), kept}
+          else
+            {near, kept}
+          end
+        else
+          acc
+        end
+      end
+
+    {near, kept} = :maps.fold(walk, {%{}, %{}}, cs.creatures)
+    entering = for {_guid, creature_state} = new <- near, creature_state != nil, do: new
+    {entering, Enum.reject(known, &Map.has_key?(kept, &1))}
+  end
+
   # `CreatureCombat.current_position/2` without its work for a creature that isn't moving: no combat
   # move, and no wander, patrol or spline leg under way (`AI.current_position/2` needs a start time for
   # every one of them), so it is where it is stored.
