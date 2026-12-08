@@ -209,6 +209,38 @@ defmodule BezgelorWorld.Travel.PeriodicPositionSaveTest do
     assert place(id) == @start
   end
 
+  # Makes the next move due for a periodic save (the save is 5 s apart on the monotonic clock).
+  defp due(state) do
+    put_in(state.session_data[:last_position_save], System.monotonic_time(:millisecond) - 60_000)
+  end
+
+  test "a walk across a zone line stores the world zone the place is in", %{state: state, id: id} do
+    # West of x = 32 is zone @west, east of it @east (the fixture map).
+    _state = walk(due(state), [{36.0, 20.0, 30.0}])
+    WriteBehind.flush(id)
+
+    assert %{world_zone_id: @east, location_x: 36.0} = Characters.get_character(id)
+  end
+
+  test "a drop off a cliff stores no mid-air place; the landing after it is saved", %{
+    state: state,
+    id: id
+  } do
+    state = walk(due(state), [{12.0, 20.0, 30.0}])
+    WriteBehind.flush(id)
+    assert {12.0, 20.0, 30.0} == place(id)
+
+    # The fall: 6 m down in one packet. The place must not be stored in mid-air.
+    state = walk(due(state), [{12.0, 14.0, 30.0}])
+    WriteBehind.flush(id)
+    assert {12.0, 20.0, 30.0} == place(id)
+
+    # The crash: it lands and stands (no further vertical change), so the landed place is saved.
+    _state = walk(due(state), [{12.0, 14.0, 30.0}])
+    WriteBehind.flush(id)
+    assert {12.0, 14.0, 30.0} == place(id)
+  end
+
   test "switched off by config, nothing is written during the walk", %{state: state, id: id} do
     Application.put_env(:bezgelor_protocol, :periodic_position_save, false)
 
