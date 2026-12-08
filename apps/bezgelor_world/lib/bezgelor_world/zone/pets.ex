@@ -543,7 +543,7 @@ defmodule BezgelorWorld.Zone.Pets do
       # It follows its own place beside the owner: two pets on one point would walk one path.
       follow = Map.get(pet, :spot) || aside(owner_position, yaw(entity), side(pet))
       {c, casts} = CreatureCombat.pet_tick(c, follow, target, now)
-      zone_creatures = %{state.zone_creatures | creatures: Map.put(state.zone_creatures.creatures, guid, c)}
+      zone_creatures = Creatures.update(state.zone_creatures, guid, fn _ -> c end)
       state = put_in(state.player_info[owner].pets[guid], pet)
       {%{state | zone_creatures: zone_creatures}, casts}
     else
