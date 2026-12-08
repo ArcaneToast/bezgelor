@@ -690,6 +690,15 @@
      "reason": "Designed credit units, our choice and not retail evidence (docs/design/designed-values.md, Quests): a kill of the Webwood Cocoon 32512 counts for 12584 (Out For Lunch); using the Lightreach mailbox, taxi kiosk and transmat terminal (47108, 33199, 34955) counts for 16585, 16586 and 16587 (The Amenities of Lightreach 9165, bez-fgs0)."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@event_success_keeps_marker",
+     "ids": [
+      19346
+     ],
+     "issue": "bez-ftow",
+     "reason": "Kept walk-past, a decision of review 8 and not retail evidence: objective 19346 of Infestation's expedition quest (10127) is done by event 95's success and also, as before, at its marker WorldLocation2 16586, because event 95 has never succeeded in production (6 runs, all reset, 2026-12-08) and the walk-past is the only route that ever completed the quest. Comes out once a run succeeds."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
      "match": "@designed",
      "ids": [
