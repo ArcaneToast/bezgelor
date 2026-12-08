@@ -26,7 +26,11 @@ defmodule BezgelorAuth.Sts.PasswordResetLoginTest do
     %{port: port, email: String.downcase(typed), account: account}
   end
 
-  test "the new password logs in to the game and the old one does not", %{port: port, email: email, account: account} do
+  test "the new password logs in to the game and the old one does not", %{
+    port: port,
+    email: email,
+    account: account
+  } do
     {:ok, _} = Accounts.reset_password(account, @new)
 
     c = StsClient.connect(port)
@@ -55,5 +59,20 @@ defmodule BezgelorAuth.Sts.PasswordResetLoginTest do
     {c, 200, finish} = StsClient.request(c, "/Auth/LoginFinish", @empty)
     assert finish =~ "<AuthType>5</AuthType>"
     {_c, 401, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+  end
+
+  test "a game login made before the reset gets no new game token", %{
+    port: port,
+    email: email,
+    account: account
+  } do
+    c = StsClient.connect(port)
+    {c, 200, _} = StsClient.srp_login(c, email, @old)
+    {c, 200, _} = StsClient.request(c, "/Auth/LoginFinish", @empty)
+
+    {:ok, _} = Accounts.reset_password(account, @new)
+
+    {_c, 401, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+    assert Accounts.get_by_id(account.id).game_token == nil
   end
 end
