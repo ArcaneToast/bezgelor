@@ -45,8 +45,7 @@ defmodule BezgelorPortalWeb.MyIdeasLive do
       <section class="mt-2" id="my-ideas">
         <h1 class="text-2xl font-bold mb-1">My ideas</h1>
         <p class="text-base-content/70 text-sm mb-3">
-          Every suggestion you sent in the game with
-          <SiteComponents.game_command>/c idea</SiteComponents.game_command>, newest first. You have sent
+          Every suggestion you sent in the game with <SiteComponents.game_command>/c idea</SiteComponents.game_command>, newest first. You have sent
           <span id="my-ideas-total">{@total}</span> {if @total == 1, do: "idea", else: "ideas"}.
         </p>
         <p :if={@ideas == []} class="text-base-content/50">

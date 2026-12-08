@@ -72,7 +72,8 @@ defmodule BezgelorDb.PlayerIdeas do
 
   @doc "When an account last sent an idea, or nil."
   @spec last_filed_at(integer()) :: DateTime.t() | nil
-  def last_filed_at(account_id), do: account_id |> of_account() |> Repo.aggregate(:max, :inserted_at)
+  def last_filed_at(account_id),
+    do: account_id |> of_account() |> Repo.aggregate(:max, :inserted_at)
 
   defp of_account(account_id), do: where(PlayerIdea, [i], i.account_id == ^account_id)
 

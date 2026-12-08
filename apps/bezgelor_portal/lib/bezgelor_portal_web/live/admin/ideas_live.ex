@@ -114,7 +114,12 @@ defmodule BezgelorPortalWeb.Admin.IdeasLive do
         <table class="table table-sm" id="ideas">
           <thead>
             <tr>
-              <th>#</th><th>When</th><th>Status</th><th>Idea</th><th>Character</th><th>Where</th>
+              <th>#</th>
+              <th>When</th>
+              <th>Status</th>
+              <th>Idea</th>
+              <th>Character</th>
+              <th>Where</th>
               <th>Server and build</th>
             </tr>
           </thead>
@@ -124,20 +129,29 @@ defmodule BezgelorPortalWeb.Admin.IdeasLive do
               <td class="whitespace-nowrap">{Calendar.strftime(i.inserted_at, "%Y-%m-%d %H:%M")}</td>
               <td>
                 <span :if={!@can_review} class="badge badge-sm">{i.status}</span>
-                <form :if={@can_review} method="post" id={"idea-status-#{i.id}"} phx-change="set_status">
+                <form
+                  :if={@can_review}
+                  method="post"
+                  id={"idea-status-#{i.id}"}
+                  phx-change="set_status"
+                >
                   <input type="hidden" name="idea_id" value={i.id} />
                   <select name="status" class="select select-bordered select-xs">
                     <option :for={s <- @statuses} value={s} selected={i.status == s}>{s}</option>
                   </select>
                 </form>
               </td>
-              <td class="max-w-md"><p class="whitespace-pre-wrap break-words">{i.text}</p></td>
+              <td class="max-w-md">
+                <p class="whitespace-pre-wrap break-words">{i.text}</p>
+              </td>
               <td>
                 <a :if={i.character_id} href={"/admin/characters/#{i.character_id}"} class="link">
                   {i.character_name}
                 </a>
                 <span :if={!i.character_id}>{i.character_name}</span>
-                <a href={"/admin/users/#{i.account_id}"} class="link text-xs block">account {i.account_id}</a>
+                <a href={"/admin/users/#{i.account_id}"} class="link text-xs block">
+                  account {i.account_id}
+                </a>
               </td>
               <td class="whitespace-nowrap">world {i.world_id}, zone {i.zone_id || "?"}</td>
               <td>{Realm.describe(i.realm_id)}, {i.server_build}</td>
@@ -150,7 +164,9 @@ defmodule BezgelorPortalWeb.Admin.IdeasLive do
       <div :if={@pages > 1} class="flex justify-center items-center gap-2">
         <.link :if={@page > 1} patch={ideas_path(@status, @page - 1)} class="btn btn-sm">Newer</.link>
         <span class="btn btn-sm btn-ghost">Page {@page} of {@pages}</span>
-        <.link :if={@page < @pages} patch={ideas_path(@status, @page + 1)} class="btn btn-sm">Older</.link>
+        <.link :if={@page < @pages} patch={ideas_path(@status, @page + 1)} class="btn btn-sm">
+          Older
+        </.link>
       </div>
     </div>
     """

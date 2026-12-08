@@ -113,7 +113,7 @@ defmodule BezgelorPortalWeb.Admin.IdeasLiveTest do
 
       audit =
         Repo.one(
-          from a in AdminAuditLog, where: a.action == "ideas.set_status" and a.target_id == ^i.id
+          from(a in AdminAuditLog, where: a.action == "ideas.set_status" and a.target_id == ^i.id)
         )
 
       assert audit.admin_account_id == admin.id
