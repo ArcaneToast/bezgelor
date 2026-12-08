@@ -5122,6 +5122,19 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   disarms the pads the player stands in, as an arrival does (`Zone.Instance` `carry_to`).
   Where: `eldan_teleporters.json`, `tools/teleporters/generate.py`, `test/bezgelor_world/zone/enter_the_station_test.exs`.
   Status: derived (the door, the arrival) / designed (one way).
+- **The Squirg Cave pit in Outbreak Fen (Whitevale) leads into the Squirg Cave; its landing leads out to the rim**
+  (2026-12-08, production reports 476, 663, 1850 on "If You Can't Beat Them, Blow Them Up" 5719 and 1853 on "Walking
+  on Eggshells" 5723; 5532 and 5536 are the Exile twins). The cave (WorldZone 1283) is a pocket of world 51 600 m from
+  the pit; 8529 / 8273 "Find the entrance" is the EnterArea of the pit's WorldLocation2 17770, and the cave steps'
+  marker 17938 is in 1283. The landing is 1283's exit marker 20738 (derived, the generator's reading of zone exits),
+  which is also the pad out. Designed: the way in is the floor of the pit's funnel (the terrain falls from about -975
+  at the rim to -1019 at the centre), a 6 m circle round the captured Water Geyser 35163 at its bottom; the way out
+  lands on the rim where a reporter stood (3784.8, -974.1, -35.3; terrain -974.2), not on the way in, because the
+  funnel cannot be climbed (`teleporters_test.exs` `@lands_off_pad`). How retail's geysers moved the player is not in
+  the data. Switch: `config :bezgelor_world, :teleporters_off, ["squirg-cave:in", "squirg-cave:out"]` (the list
+  switch of `Teleporters.switched_off?/1`). Where: `eldan_teleporters.json` (`squirg-cave:in`, `squirg-cave:out`),
+  `test/bezgelor_world/zone/squirg_cave_test.exs`. Status: derived (the cave, the landing) / designed (the trigger,
+  the way out's landing).
 - **The Elder Vault's hub pad leads up to Star-Comm Station; the Surfskitter Cave door only leads in**
   (2026-12-05, player reports 403, 984, 1158, 1196, 1211 on Levian Bay; the pairing is pull request 432 by
   quanticascience, from retail packet captures). The quest directions pair the hub pad (WorldLocation2 20473) with

@@ -9,6 +9,12 @@ defmodule BezgelorWorld.TeleportersTest do
 
   defp all, do: Teleporters.all() |> Map.values() |> List.flatten()
 
+  # Ways out that land beside the pad of the way in, not on it, and why (hand-written records only).
+  @lands_off_pad %{
+    "squirg-cave:out" =>
+      "the way into the Squirg Cave is the floor of a 44 m funnel no player can climb out of: the way out lands on the rim"
+  }
+
   # Exo-Lab 79 ("Terminite Mound containing Exo-Lab 79"): the door in the hillside and the pad inside.
   @lab_79_door {-5040.0, -1006.0, -2044.0}
   @lab_79_pad {-5026.0, -1197.0, -1998.0}
@@ -113,7 +119,7 @@ defmodule BezgelorWorld.TeleportersTest do
     end
 
     test "every teleporter lands on top of its destination pad: never below the pad, and on it" do
-      for t <- all(), t.rule != "captured" do
+      for t <- all(), t.rule != "captured", not Map.has_key?(@lands_off_pad, t.id) do
         # The pad is the reverse's trigger, or the trigger on its map marker where the unit stands off the marker
         # (a unit that far from the marker is not under the marker's pad).
         back_triggers =
