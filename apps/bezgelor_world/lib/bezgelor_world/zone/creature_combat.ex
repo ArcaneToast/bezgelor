@@ -1179,11 +1179,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     stop_distance = max(stop_distance, 0.5)
     leveller? = profile.flyer? and profile.range <= @melee_range
 
+    # A snared creature runs at its snared pace (`run_speed/3`), on the chase and the keep-pace alike.
+    speed = run_speed(c, profile, now)
+
     cond do
       # A flyer comes down beside its target, wherever that is from it.
-      leveller? -> run(c, position, level_toward(aim, position, stop_distance), threshold, profile.run_speed, now)
+      leveller? -> run(c, position, level_toward(aim, position, stop_distance), threshold, speed, now)
       distance(position, aim) <= stop_distance -> hold(c, position)
-      true -> run(c, position, toward(aim, position, stop_distance), threshold, profile.run_speed, now)
+      true -> run(c, position, toward(aim, position, stop_distance), threshold, speed, now)
     end
   end
 
@@ -1200,6 +1203,23 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  # The speed a creature chases at: its run speed less the strongest Snare on it (the aura's
+  # `:snare`, `Spell.AuraEffects`; designed: Snares do not add up). Never under half a metre a
+  # second, so a leg always ends. `config :bezgelor_world, :creature_snare, false` ignores them.
+  @slowest_chase 0.5
+  defp run_speed(c, profile, now) do
+    share =
+      for {_id, %{snare: share} = aura} <- Map.get(c, :auras, %{}),
+          not BezgelorWorld.Spell.Auras.expired?(aura, now),
+          reduce: 0.0 do
+        strongest -> max(strongest, share)
+      end
+
+    if share > 0 and Application.get_env(:bezgelor_world, :creature_snare, true),
+      do: max(profile.run_speed * (1.0 - share), @slowest_chase),
+      else: profile.run_speed
+  end
+
   # In reach of a moving target with no swing due: move with it, at its
   # velocity, renewing the leg each tick. At the creature's own run speed
   # (often faster than a player) each short leg would end long before the
@@ -1212,7 +1232,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   defp keep_pace(c, position, velocity, profile, now) do
     share = if fresh?(c, now), do: 1.0, else: 0.5
     destination = lead(position, velocity, @lead_ms / 1000 * share)
-    speed = min(max(speed(velocity) * share, 1.0), profile.run_speed)
+    # Capped at the snared pace (`run_speed/3`): a snare on a creature that keeps pace stays on it.
+    speed = min(max(speed(velocity) * share, 1.0), run_speed(c, profile, now))
 
     case Map.get(c, :move) do
       %{to: to, arrives_at: arrives_at} when is_tuple(to) ->

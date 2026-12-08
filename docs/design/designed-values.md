@@ -379,6 +379,13 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **A snared creature chases slower** (2026-12-08). The share is the client's (CCStateAdditionalData `dataFloat00` of
+  the row the Snare names; Chill's tooltip, text 405870, prints it as the Movement Speed it takes off). Ours: the
+  strongest Snare counts (they do not add up), never under 0.5 m a second, and only the chase of a fight is slowed
+  (not a patrol, a wander, the walk home, a script's move or a pet's follow). A Snare with no row slows nothing.
+  Where: `BezgelorWorld.Zone.CreatureCombat`, `Spell.AuraEffects`. Switch: `config :bezgelor_world, :creature_snare,
+  false`. Status: client (the share), designed (the rest).
+
 - **Proc trigger 249 is an attack on the holder glancing** (2026-12-08). No source names the trigger; the tooltips of
   its rows do: Feedback and Atomic Spear are "Usable after Glancing an attack" (texts 369389, 231502), Plasma Wall's
   "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a

@@ -250,7 +250,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         extra =
           if cc == Tether.cc_state(),
             do: %{cc_state: cc, tether: Tether.for_effect(effect, caster)},
-            else: %{cc_state: cc}
+            else: cc |> snare_share(effect) |> Map.put(:cc_state, cc)
 
         # The holder's CC resilience shortens it and its CC Duration Modifier can lengthen it
         # (Spell.CCResilience); with nothing of it left the state does not land.
@@ -673,6 +673,19 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   # The spells that set a proc off (dataBits07 the selector, dataBits08 the id; `Spell.Procs`):
   # none named (0 and 0) is any spell.
+  # A Snare (CCState 21) takes the share of Movement Speed its CCStateAdditionalData row
+  # (dataBits07) gives in dataFloat00: the tooltips print it as "Reduces Movement Speed by".
+  # A row that names none keeps no share.
+  @cc_snare 21
+  defp snare_share(@cc_snare, effect) do
+    case BezgelorData.Store.cc_state_additional_data(Map.get(effect, :dataBits07)) do
+      %{ccStatesId: @cc_snare,dataFloat00: share} when share > 0 -> %{snare: min(share / 1, 1.0)}
+      _ -> %{}
+    end
+  end
+
+  defp snare_share(_cc, _effect), do: %{}
+
   defp proc_filter(0, 0), do: nil
   defp proc_filter(selector, id), do: {selector, id}
 end
