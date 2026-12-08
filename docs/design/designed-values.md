@@ -3704,8 +3704,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   names an ActivateEntity or VirtualCollect objective counts for it when none of the objective's own units has an
   activate spell, or when the objective is a VirtualCollect with no TargetGroup and so names no unit at all
   (2026-12-05: "So, Ye Wanna Be a Pirate" 10587 and 10592, whose Clothesline and Footlocker gave no credit).
-  Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 57 units for 50
-  objectives (30 of the units for VirtualCollect steps with no TargetGroup, in 19 quests), among them 10298
+  Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 61 units for 54
+  objectives (57 for 50 before the four turret locations below; 30 of the units for VirtualCollect steps with no
+  TargetGroup, in 19 quests), among them 10298
   (Aurin Remains 48395/48396) and 12693 (Main Control 51747). A hidden ActivateEntity (flag 0x8) with no units
   of its own counts its tied unit too when another step of the quest names that unit, and is then not done by
   its marker (2026-12-08, reports 409, 737, 1845): Burn the Vermin Out (5360), "Place a turret at Location
