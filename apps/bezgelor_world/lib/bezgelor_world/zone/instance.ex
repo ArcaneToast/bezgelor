@@ -3480,13 +3480,13 @@ defmodule BezgelorWorld.Zone.Instance do
   defp update_caster_actions(state, guid, fun) do
     with %{caster: caster, ghost: nil} = info <- Map.get(state.player_info, guid),
          %Entity{} = entity <- Map.get(state.entities, guid) do
-      unit = spell_unit(state, entity, info)
-
+      # The player's spell unit is built only for a function that takes it: every movement packet comes
+      # here with one that does not (`Caster.moved/3`).
       {caster, actions} =
         case Function.info(fun, :arity) do
           {:arity, 1} -> fun.(caster)
-          {:arity, 2} -> fun.(caster, unit)
-          {:arity, 3} -> fun.(caster, unit, info)
+          {:arity, 2} -> fun.(caster, spell_unit(state, entity, info))
+          {:arity, 3} -> fun.(caster, spell_unit(state, entity, info), info)
         end
 
       all_actions = actions
