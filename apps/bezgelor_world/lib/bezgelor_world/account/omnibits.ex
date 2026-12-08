@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Account.OmniBits do
   alias BezgelorWorld.Account.{Currencies, Rewards, Tier}
   alias BezgelorWorld.Instances.Rules
 
+  require Logger
+
   @omnibits 6
   @loyalty 8
   @reason "experience"
@@ -78,6 +80,12 @@ defmodule BezgelorWorld.Account.OmniBits do
         _ -> []
       end
     end
+  rescue
+    # This runs in the zone process on a kill: a database error (or an account that is gone) costs the
+    # drop, never the zone.
+    error ->
+      Logger.error("[OmniBits] no drop for account #{account_id}: #{Exception.message(error)}")
+      []
   end
 
   def earn(_account_id, _player_guid, _now), do: []
@@ -95,9 +103,20 @@ defmodule BezgelorWorld.Account.OmniBits do
 
   def pinata(_guid, _amount), do: []
 
-  @doc "ServerOmnibitsWeeklyBonus for world entry."
-  @spec weekly_packet(integer()) :: ServerOmnibitsWeeklyBonus.t()
-  def weekly_packet(account_id), do: weekly(Tier.of(account_id), earned_this_week(account_id))
+  @doc """
+  ServerOmnibitsWeeklyBonus for world entry, as a list: empty without an account or when the database
+  can't say (the tooltip then shows the client's own maximum), so world entry never fails over it.
+  """
+  @spec weekly_packets(integer() | nil) :: [ServerOmnibitsWeeklyBonus.t()]
+  def weekly_packets(account_id) when is_integer(account_id) do
+    [weekly(Tier.of(account_id), earned_this_week(account_id))]
+  rescue
+    error ->
+      Logger.error("[OmniBits] no weekly total for account #{account_id}: #{Exception.message(error)}")
+      []
+  end
+
+  def weekly_packets(_account_id), do: []
 
   # The client shows (its maximum - earned) as what is left: send the earned value that leaves the real rest.
   defp weekly(tier, earned) do

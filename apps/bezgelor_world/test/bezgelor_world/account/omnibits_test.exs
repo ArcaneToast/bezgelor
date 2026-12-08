@@ -1,5 +1,5 @@
 defmodule BezgelorWorld.Account.OmniBitsTest do
-  use ExUnit.Case, async: true
+  use BezgelorDb.DataCase
 
   alias BezgelorWorld.Account.OmniBits
 
@@ -23,5 +23,15 @@ defmodule BezgelorWorld.Account.OmniBitsTest do
     assert length(notify.items) == 3
     assert Enum.all?(notify.items, &(&1.type == :account_currency and &1.item_id == 6 and &1.amount == 1))
     assert OmniBits.pinata(nil, 3) == []
+  end
+
+  describe "never in the way of world entry or a kill" do
+    test "world entry without an account sends no weekly packet and does not raise" do
+      assert OmniBits.weekly_packets(nil) == []
+    end
+
+    test "a kill for an account that is gone drops nothing and does not raise (the zone keeps running)" do
+      assert OmniBits.earn(-1, 77, DateTime.utc_now()) == []
+    end
   end
 end
