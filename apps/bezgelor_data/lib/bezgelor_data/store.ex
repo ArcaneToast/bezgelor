@@ -2769,15 +2769,18 @@ defmodule BezgelorData.Store do
       :ets.new(index_table_name(table), [:set, :public, :named_table, read_concurrency: true])
     end
 
+    # Values worked out from the tables (BezgelorData.Derived).
+    BezgelorData.Derived.new()
+
     # Load data
-    load_all_data()
+    load_data()
 
     {:ok, %{}}
   end
 
   @impl true
   def handle_call(:reload, _from, state) do
-    load_all_data()
+    load_data()
     {:reply, :ok, state}
   end
 
@@ -2796,6 +2799,17 @@ defmodule BezgelorData.Store do
   end
 
   defp index_table_name(table), do: :"bezgelor_index_#{table}"
+
+  # Everything worked out from the old tables is dropped with them.
+  defp load_data do
+    BezgelorData.Derived.loading()
+
+    try do
+      load_all_data()
+    after
+      BezgelorData.Derived.loaded()
+    end
+  end
 
   defp load_all_data do
     start_time = System.monotonic_time(:millisecond)
