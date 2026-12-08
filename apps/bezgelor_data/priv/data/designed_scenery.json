@@ -480,8 +480,7 @@
    "respawn_time_ms": 0,
    "quest_id": 0,
    "role": "activate",
-   "switch": "museum_spawns",
-   "basis": "'To Spaceport Alpha (From Museum)', the museum's way out (objective_teleports.json), on WorldLocation2 46315, WorldZone 4380's exit marker, turned as that marker's quaternion (yaw 1.57, pitch 0.55): the mirror of its twin 'To the New Imperial Museum of Illium' (62464, the same display group 29675), which the capture puts on the spaceport's marker 46316 turned as that marker's quaternion (yaw -1.56, pitch 0.43). No capture shows this unit. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "basis": "'To Spaceport Alpha (From Museum)', the museum's way out (objective_teleports.json), on WorldLocation2 46315, WorldZone 4380's exit marker, turned as that marker's quaternion (yaw 1.57, pitch 0.55): the mirror of its twin 'To the New Imperial Museum of Illium' (62464, the same display group 29675), which the capture puts on the spaceport's marker 46316 turned as that marker's quaternion (yaw -1.56, pitch 0.43). No capture shows this unit. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns. Not under the switch museum_spawns: the way out stays with the way in.",
    "provenance": "guess"
   }
  ]

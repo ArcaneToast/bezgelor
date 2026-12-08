@@ -21,9 +21,10 @@ defmodule BezgelorWorld.DesignedSpawns do
 
   # Switches a hand-written entry may name (`"switch"`): the entry is left out while
   # `config :bezgelor_world, <switch>: false`. On by default. docs/design/designed-values.md.
-  #   * museum_spawns: the New Imperial Museum of Illium's units (Artemis Zin, the Leg Bone of
-  #     Shala-Boog Display, the way out to the spaceport), placed by design on the relic quests'
-  #     own museum markers; the museum has no captured spawns (reports 1671, 713, 1068, 1173, 1721).
+  #   * museum_spawns: the New Imperial Museum of Illium's Artemis Zin and Leg Bone of Shala-Boog
+  #     Display, placed by design on the relic quests' own museum markers; the museum has no
+  #     captured spawns (reports 1671, 713, 1068, 1173, 1721). The museum's way out (62465) is not
+  #     switched, so the switch never strands a player inside.
   @switches %{"museum_spawns" => :museum_spawns}
 
   @doc """

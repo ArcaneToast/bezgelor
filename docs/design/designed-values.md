@@ -5136,10 +5136,12 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   2162); the other relic quests' displays are not placed. The generator's earlier guesses (Artemis Zin beside the
   quest giver 53366, the display around the quest giver 53681, `designed_spawns.json`) stay: the hand-in works at
   either Artemis Zin, but the quest's map points at the museum. Where: `objective_teleports.json` (two hand-written exit
-  units, quest null), `designed_scenery.json` (the three units, `"switch": "museum_spawns"`),
+  units, quest null), `designed_scenery.json` (the three units; Artemis Zin and the display with
+  `"switch": "museum_spawns"`),
   `BezgelorWorld.DesignedSpawns` (`switched_on?/1`). **Switch:** `config :bezgelor_world, museum_spawns: false`
-  leaves the three units out (the way in still works; the way out is then recall or `/c stuck`). Default on (the
-  owner's decision, 2026-12-08). Status: derived (the landings and the markers),
+  leaves Artemis Zin and the display out. It never takes the way in or the way out (62464's move, 62465 and its
+  move are not switched), so nobody is stranded in the museum. Default on (a project choice for 1.1.6, not yet
+  confirmed by the owner). Status: derived (the landings and the markers),
   designed (that these units stand on those markers; no capture shows them), guess (where the way-out unit stands).
 - **Transport ships: the capitals' ship terminals** (2026-12-03, a player report). Illium's Whitevale terminal
   (Creature2 67494) is an InstancePortal object whose InstancePortal row (165) is of type 1, so the client offers
