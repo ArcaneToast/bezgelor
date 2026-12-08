@@ -110,6 +110,18 @@ defmodule BezgelorDb.Characters do
     |> Repo.one()
   end
 
+  @doc "The level of each of these characters, by id, in one query. Deleted characters are left out."
+  @spec levels([integer()]) :: %{integer() => integer()}
+  def levels([]), do: %{}
+
+  def levels(character_ids) do
+    Character
+    |> where([c], c.id in ^character_ids and is_nil(c.deleted_at))
+    |> select([c], {c.id, c.level})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @doc """
   Get a character by name (case-insensitive).
 

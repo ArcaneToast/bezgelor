@@ -400,6 +400,16 @@ defmodule BezgelorDb.Accounts do
     Repo.get(Account, id)
   end
 
+  @doc "The email address of each of these accounts, by id, in one query."
+  @spec emails([integer()]) :: %{integer() => String.t()}
+  def emails([]), do: %{}
+
+  def emails(account_ids) do
+    from(a in Account, where: a.id in ^account_ids, select: {a.id, a.email})
+    |> Repo.all()
+    |> Map.new()
+  end
+
   @doc """
   Create a new account with email and password.
 
