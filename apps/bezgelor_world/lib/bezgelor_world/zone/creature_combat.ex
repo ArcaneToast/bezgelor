@@ -275,7 +275,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
           # A flyer's height doesn't hide a player under it: its range is measured along the ground
           # (the 3-D prefilter above still bounds the height).
-          measured = if flyer?(creature_state), do: ground_distance(position, player.position), else: d
+          measured = if facts.flyer?, do: ground_distance(position, player.position), else: d
 
           if measured <= reach and
                (Faction.disposition(unit.faction, player.faction) == :hostile or
@@ -338,6 +338,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       scene?: scene_creature?(c),
       still?: still?(c),
       holds_fire?: holds_fire?(c),
+      flyer?: flyer?(c),
       hit_radius: Unit.hit_radius(c.entity.creature_id)
     }
   end
