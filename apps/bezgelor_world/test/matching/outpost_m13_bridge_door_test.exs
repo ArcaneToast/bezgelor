@@ -22,10 +22,23 @@ defmodule BezgelorWorld.Matching.OutpostM13BridgeDoorTest do
   @milo 41_201
   @milo_at {9791.18, -932.67, 5264.28}
 
+  # The door is designed (open from the start) and only a client can show it drawn open: it is off by default and
+  # turned on for the test server only (review 9: Arboria and vm1). Each test sets the switch it needs; the
+  # configured value is put back after it.
   setup do
-    on_exit(fn -> Application.delete_env(:bezgelor_world, :m13_bridge_door) end)
+    before = Application.fetch_env(:bezgelor_world, :m13_bridge_door)
+
+    on_exit(fn ->
+      case before do
+        {:ok, value} -> Application.put_env(:bezgelor_world, :m13_bridge_door, value)
+        :error -> Application.delete_env(:bezgelor_world, :m13_bridge_door)
+      end
+    end)
+
     :ok
   end
+
+  defp door_on, do: Application.put_env(:bezgelor_world, :m13_bridge_door, true)
 
   defp m13 do
     start_zone(
@@ -36,7 +49,8 @@ defmodule BezgelorWorld.Matching.OutpostM13BridgeDoorTest do
     )
   end
 
-  test "reports 1575, 1810: the bridge door stands on its map prop, a door, open" do
+  test "reports 1575, 1810: switched on, the bridge door stands on its map prop, a door, open" do
+    door_on()
     zone = m13()
     assert [door] = creatures_of(zone, @door, @prop_at, 1.0)
     create = ServerEntityCreate.from_creature(door)
@@ -54,9 +68,25 @@ defmodule BezgelorWorld.Matching.OutpostM13BridgeDoorTest do
     end
   end
 
+  test "control: switched on, Captain Milo and the bridge crew still stand where they did" do
+    door_on()
+    zone = m13()
+    assert [_milo] = creatures_of(zone, @milo, @milo_at, 1.0)
+  end
+
   test "the switch: m13_bridge_door false leaves the door out" do
     Application.put_env(:bezgelor_world, :m13_bridge_door, false)
     zone = m13()
     assert creatures_of(zone, @door, @prop_at, 1.0) == []
+  end
+
+  test "the default: with the switch not set, the door is left out (Outpost M-13 as on 1.1.5)" do
+    Application.delete_env(:bezgelor_world, :m13_bridge_door)
+    zone = m13()
+    assert creatures_of(zone, @door, @prop_at, 1.0) == []
+  end
+
+  test "the configured default is off: config.exs sets m13_bridge_door false" do
+    assert Application.fetch_env(:bezgelor_world, :m13_bridge_door) == {:ok, false}
   end
 end
