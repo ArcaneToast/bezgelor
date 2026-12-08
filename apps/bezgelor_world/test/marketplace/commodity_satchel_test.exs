@@ -100,6 +100,44 @@ defmodule BezgelorWorld.Marketplace.CommoditySatchelTest do
     assert Db.holdings().open_orders == 0
   end
 
+  # Review 4, finding C1: a bind-on-pickup material (Item2 bind_flags 0x08) is soulbound and may not
+  # reach the exchange, from the satchel or the bags (the client's Sell tabs list only non-soulbound
+  # items; a modified client can still send the order). Eldan Power Fragment: Item2 14407, stacks to
+  # 250, bind_flags 8, TradeskillMaterial 209. Mail, auctions and the guild bank already refuse it
+  # (`Trade.Rules.soulbound?/2`).
+  @eldan_fragment 14_407
+  @eldan_material 209
+
+  defp sell_item(p, item_id, quantity) do
+    Marketplace.place_order(
+      %{character_id: p.character.id, character_name: p.character.name, account_id: p.account.id, access?: fn _ -> true end},
+      %{order_id: 0, item_id: item_id, quantity: quantity, price_per_unit: 1_000, price: quantity * 1_000, buy?: false,
+        force_immediate?: false, listed_at: 0, expires_at: 0}
+    )
+  end
+
+  test "the Eldan Power Fragment is a bind-on-pickup commodity and a satchel material" do
+    assert BezgelorWorld.Marketplace.Rules.commodity_item?(@eldan_fragment)
+    assert BezgelorWorld.SupplySatchel.material_id(@eldan_fragment) == @eldan_material
+    assert BezgelorWorld.Trade.Rules.soulbound?(@eldan_fragment)
+  end
+
+  test "a bind-on-pickup material in the satchel cannot be sold, and stays", %{seller: s} do
+    Satchel.put_satchel(s.character.id, %{@eldan_material => 10})
+
+    assert %ServerCommodityOrderResult{result: :item_bad_id} = result(sell_item(s, @eldan_fragment, 10))
+    assert Map.get(Satchel.satchel(s.character.id), @eldan_material, 0) == 10
+    assert Db.holdings().open_orders == 0
+  end
+
+  test "a bind-on-pickup commodity in the bags cannot be sold, and stays", %{seller: s} do
+    give(s, @eldan_fragment, 10, 250)
+
+    assert %ServerCommodityOrderResult{result: :item_bad_id} = result(sell_item(s, @eldan_fragment, 10))
+    assert [%{quantity: 10}] = bag_items(s)
+    assert Db.holdings().open_orders == 0
+  end
+
   test "the switch off (commodity_sell_from_satchel: false) sells from the bags only again", %{seller: s} do
     Application.put_env(:bezgelor_world, :commodity_sell_from_satchel, false)
     Satchel.put_satchel(s.character.id, %{@iron_material => 20})
