@@ -992,6 +992,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
     Map.get(objective, :locations, []) != [] and
       not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
+      not Map.has_key?(event_success_objectives(), Map.get(objective, :id)) and
       not BezgelorWorld.Tutorial.unit_objective?(Map.get(objective, :id)) and
       not MapSet.member?(anim_unit_steps(), Map.get(objective, :id)) and
       (objective.type == @enter_area or
@@ -1279,6 +1280,74 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
     objective.type == @complete_event and Map.get(objective, :locations, []) != [] and
       (not event_defined?(objective.data) or unserved?(objective))
   end
+
+  @expedition_quest_type 11
+  @expedition_event_type 19
+
+  @doc """
+  The in-instance expedition quests' steps that the expedition's public event does when it succeeds:
+  `%{objective id => PublicEvent id}`. A quest of type 11 whose WorldZone is the WorldZone of exactly
+  one public event of type 19 (the expeditions' events), and its ActivateEntity objectives with no
+  `data`, no TargetGroup and no marker in that event's world. "Expedition: They Came from Fragment
+  Zero!" (10126, WorldZone 4618 = event 680's): its step 19344 "Find out what happened to Lola's crew"
+  has only the marker 49362 in Deradune (world 22, the transport "Lost in the Ring" sends players to),
+  which did the step for a player walking past it and never for one who finished the run (reports 1511,
+  1513, 1543, 756). The instance's Lola (71762) gives and receives the quest, and its completed summary
+  tells the whole run. The same shape: Infestation 10127 (event 95), Space Madness 10128 (event 390).
+  Deep Space Exploration's steps (10130, 10131) have markers in the instance and stay places. That the
+  event's success is what did the step is a reading (designed-values.md, Quests); such a step is not a
+  place (`location_objective?/1`), and `PlayerQuests.objective/4` credits it with the event's
+  CompleteEvent. Switch: `config :bezgelor_world, expedition_quest_on_event: false`.
+  """
+  @spec event_success_objectives() :: %{non_neg_integer() => non_neg_integer()}
+  def event_success_objectives do
+    if Application.get_env(:bezgelor_world, :expedition_quest_on_event, true),
+      do: event_success_table(),
+      else: %{}
+  end
+
+  defp event_success_table do
+    case :persistent_term.get({__MODULE__, :event_success_objectives}, nil) do
+      nil ->
+        quests = Store.list(:quests)
+        table = build_event_success_objectives(quests, Store.list(:public_events))
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if quests != [], do: :persistent_term.put({__MODULE__, :event_success_objectives}, table)
+        table
+
+      table ->
+        table
+    end
+  end
+
+  defp build_event_success_objectives(quests, events) do
+    by_zone =
+      events
+      |> Enum.filter(&(Map.get(&1, :publicEventTypeEnum) == @expedition_event_type and (Map.get(&1, :worldZoneId) || 0) > 0))
+      |> Enum.group_by(& &1.worldZoneId)
+
+    for quest <- quests,
+        Map.get(quest, :type) == @expedition_quest_type,
+        [event] <- [Map.get(by_zone, Map.get(quest, :worldZoneId) || 0, [])],
+        key <- @quest_objective_keys,
+        (oid = Map.get(quest, key) || 0) != 0,
+        {:ok, row} <- [Store.get_quest_objective(oid)],
+        Map.get(row, :type) == @activate_entity,
+        (Map.get(row, :data) || 0) == 0,
+        (Map.get(row, :targetGroupIdRewardPane) || 0) == 0,
+        not Enum.any?(@indicator_keys, &(marker_world(Map.get(row, &1)) == event.worldId)),
+        into: %{},
+        do: {oid, Map.get(event, :ID) || Map.get(event, :id)}
+  end
+
+  defp marker_world(id) when is_integer(id) and id > 0 do
+    case Store.get_world_location(id) do
+      {:ok, %{worldId: world}} -> world
+      _ -> nil
+    end
+  end
+
+  defp marker_world(_id), do: nil
 
   @doc """
   CompleteEvent (25) objective that has neither an event the server runs for

@@ -402,10 +402,22 @@ defmodule BezgelorWorld.Zone.PlayerQuests do
   def set_ignored(info, quest_id, ignored),
     do: run(info, :ignore, quest_id, QuestLog.set_ignored(log(info), quest_id, ignored))
 
-  @doc "Progress objectives of QuestObjectiveType `type` with `data`."
+  @doc """
+  Progress objectives of QuestObjectiveType `type` with `data`. A public event's success (CompleteEvent 25,
+  `data` the event) also does the in-instance expedition quests' steps that event stands for
+  (`ObjectiveRules.event_success_objectives/0`).
+  """
   @spec objective(map(), non_neg_integer(), non_neg_integer(), non_neg_integer()) ::
           {map(), outbound()}
-  def objective(info, type, data, progress \\ 1),
+  def objective(info, type, data, progress \\ 1)
+
+  def objective(info, 25 = type, data, progress) do
+    events = ObjectiveRules.event_success_objectives()
+    match? = fn _quest_id, o -> (o.type == type and o.data == data) or Map.get(events, o.id) == data end
+    run(info, :objective, type, QuestLog.objective_update_matching(log(info), match?, progress))
+  end
+
+  def objective(info, type, data, progress),
     do: run(info, :objective, type, QuestLog.objective_update(log(info), type, data, progress))
 
   @doc """

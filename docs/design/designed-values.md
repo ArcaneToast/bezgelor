@@ -3539,6 +3539,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
   Status: designed.
+- **The in-instance expedition quests are done by their expedition's event succeeding, not by a marker in another
+  world.** A quest of type 11 whose WorldZone is the WorldZone of exactly one public event of type 19, and its
+  ActivateEntity objectives with no data, no TargetGroup and no marker in that event's world: "Expedition: They Came
+  from Fragment Zero!" 10126 (19344, event 680), Infestation 10127 (19346, event 95), Space Madness 10128 (19348,
+  event 390). Basis: 19344's only marker, WorldLocation2 49362, is the Deradune transport in world 22 (the one
+  "Lost in the Ring" 9837 sends players to), so reading it as the place did the step for a player walking past it
+  and never for one who finished the run (reports 1511, 1513, 1543, 756; production 2026-12-08: 127 characters at
+  0). The instance's Lola (71762) gives and receives 10126 and its completed summary tells the whole run. Deep Space
+  Exploration's steps (10130, 10131) have markers in the instance and stay places. No retail script survives: that
+  the success did it is our reading. Where: `ObjectiveRules.event_success_objectives/0`, `PlayerQuests.objective/4`,
+  `ObjectiveRules.location_objective?/1`. Switch: `config :bezgelor_world, expedition_quest_on_event: false` (the
+  marker again). Status: designed (client-derived reading).
 - **ClientSideInteraction objectives (type 28, #96)** advance when the player
   activates a unit of the objective's TargetGroup (like ActivateEntity). Basis:
   `data` is a ClientSideInteraction id (217: interactionType 5, 5 taps in 3 s;
