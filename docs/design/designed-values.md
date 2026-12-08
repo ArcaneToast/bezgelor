@@ -823,6 +823,17 @@ Within each area the most gameplay-relevant entries come first.
   known, and the client's drawing of the leash to it is untested. Where: `zone/tether_anchors.ex`,
   `spell/tether.ex` `anchor_creature/1` and `to_place/2`, `zone/creature_ability_rotation.ex`.
   Status: designed.
+- **A tether's anchor casts the line at the player it holds** (Tether line): with the player held to
+  a spawned anchor (a creature's placed anchor, Invulnotron's Tether Anchor; not a trap), the anchor
+  casts Spell4 47447 "CC - Tether - Beam - Default Tether CC Visual" at the player, and its aura goes
+  from the player when the Tether ends. Basis: nothing else draws a line (CCStates row 20 has no
+  visual effects; the client's CC handler 0x14045de60 only sets the length; Loftite Lob's visuals and
+  missile are the lob), and 47447 is one Fluff row (until removed) with client missile 6738, a
+  `Tether_Beam_01_BLU.m3` beam from the caster to its primary target. That retail cast this spell, from
+  the anchor, is inferred from its name and beam: no table names it. The owner saw no line in the
+  retest of 2026-12-08 without it. `config :bezgelor_world, :tether_beam_spell` (default 47447; 0 is
+  none), `/c creature tether beam <spell4 | off>`. Where: `zone/tether_anchors.ex` `beam_spell/0`,
+  `zone/instance.ex` `tether_line/3`. Status: designed.
 - **A SummonCreature's creatures stand where the row puts them, for its duration, on the
   summoner's side**: SummonCreature (0x15, no NexusForever handler) puts dataBits02 of dataBits00's
   Creature2 where the row lands (Fear Fetish Mojo: 31530 at the field unit for 10 s). Ours: each

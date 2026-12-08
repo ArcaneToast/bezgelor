@@ -61,6 +61,26 @@ defmodule BezgelorWorld.Zone.TetherAnchors do
   @spec enabled?() :: boolean()
   def enabled?, do: Application.get_env(:bezgelor_world, :creature_tether_anchors, true) != false
 
+  # "CC - Tether - Beam - Default Tether CC Visual": one Fluff row (until removed), client missile 6738,
+  # a beam (Tether_Beam_01_BLU.m3) from the caster to its primary target. No table names it; its name
+  # and its beam make it the line a tether's anchor draws to the held unit (inferred).
+  @tether_beam 47_447
+
+  @doc """
+  The spell a tether's anchor unit casts at the player it holds, so the client draws the line between
+  them, or 0 for none. Nothing else draws it: CCStates row 20 (Tether) has no visual effects, the
+  client's CC handler (WildStar64.exe 0x14045de60, case 0x14) only sets the length, and the tether
+  spells' own visuals and missiles are their throws (Loftite Lob's lob). `config :bezgelor_world,
+  :tether_beam_spell` (default 47447); `/c creature tether beam <spell4 | off>` on a running server.
+  """
+  @spec beam_spell() :: non_neg_integer()
+  def beam_spell do
+    case Application.get_env(:bezgelor_world, :tether_beam_spell, @tether_beam) do
+      id when is_integer(id) and id > 0 -> id
+      _ -> 0
+    end
+  end
+
   @doc "Can the server place Creature2 `creature_id` as an anchor (it has a Creature2 row)?"
   @spec placeable?(non_neg_integer()) :: boolean()
   def placeable?(creature_id), do: match?({:ok, _}, BezgelorData.get_creature(creature_id))
@@ -242,7 +262,37 @@ defmodule BezgelorWorld.Zone.TetherAnchors do
       [] -> [status()]
       ["anchors"] -> set(true, session)
       ["stopgap"] -> set(false, session)
-      _ -> ["Usage: /c creature tether [anchors | stopgap]"]
+      ["beam"] -> ["Tether line: #{beam_name()}"]
+      ["beam", "off"] -> set_beam(0, session)
+      ["beam", id] -> beam_arg(id, session)
+      _ -> ["Usage: /c creature tether [anchors | stopgap | beam [<spell4> | off]]"]
+    end
+  end
+
+  defp beam_arg(id, session) do
+    case Integer.parse(id) do
+      {n, ""} when n > 0 -> set_beam(n, session)
+      _ -> ["Usage: /c creature tether beam [<spell4> | off]"]
+    end
+  end
+
+  defp set_beam(spell, session) do
+    previous = beam_name()
+    Application.put_env(:bezgelor_world, :tether_beam_spell, spell)
+
+    Logger.info(
+      "[TetherAnchors] GM #{session[:character_name]} switched the tether line from #{previous} to #{beam_name()}"
+    )
+
+    [
+      "Tether line is now #{beam_name()} on this server (until it restarts), from the next tether."
+    ]
+  end
+
+  defp beam_name do
+    case beam_spell() do
+      0 -> "off"
+      id -> "spell #{id} (the anchor casts it at the held player)"
     end
   end
 

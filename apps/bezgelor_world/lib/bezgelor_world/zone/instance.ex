@@ -4810,12 +4810,27 @@ defmodule BezgelorWorld.Zone.Instance do
     state = TetherAnchors.aura_events(state, guid, Map.get(changes, :events, []))
 
     # A Tether anchored on a unit other than its caster (a trap, a spawned anchor): the unit targets
-    # the player, as a dropped weapon does (SubdueHooks.target_link/3).
-    for {:added, %{tether: %{anchor_id: anchor}} = aura} <- Map.get(changes, :events, []),
-        anchor != Map.get(aura, :caster_guid),
-        Map.has_key?(state.zone_creatures.creatures, anchor) do
-      SubdueHooks.target_link(state, anchor, guid)
-    end
+    # the player, as a dropped weapon does (SubdueHooks.target_link/3), and a spawned anchor casts the
+    # line at the player (TetherAnchors.beam_spell/0); the line goes with the tether.
+    state =
+      Enum.reduce(Map.get(changes, :events, []), state, fn
+        {:added, %{tether: %{anchor_id: anchor}} = aura}, state ->
+          if anchor != Map.get(aura, :caster_guid) and
+               Map.has_key?(state.zone_creatures.creatures, anchor) do
+            SubdueHooks.target_link(state, anchor, guid)
+            tether_line(state, anchor, guid)
+          else
+            state
+          end
+
+        {:removed, %{tether: %{anchor_id: anchor}} = aura, _reason}, state ->
+          if anchor != Map.get(aura, :caster_guid),
+            do: end_tether_line(state, anchor, guid),
+            else: state
+
+        _event, state ->
+          state
+      end)
 
     # A crowd control taken off early ends the cast that is still running it.
     state = Enum.reduce(Map.get(changes, :events, []), state, &stop_cc_cast(&2, guid, &1))
@@ -4919,6 +4934,45 @@ defmodule BezgelorWorld.Zone.Instance do
         )
       end
     }
+  end
+
+  # The tether's line: the anchor casts the line spell at the player it holds (TetherAnchors.beam_spell/0),
+  # so the client draws the beam from the anchor to the player. Not from a trap (Tether Mine draws its own).
+  defp tether_line(state, anchor, player) do
+    case TetherAnchors.beam_spell() do
+      0 ->
+        state
+
+      spell ->
+        if Map.has_key?(Traps.traps(state), anchor),
+          do: state,
+          else:
+            update_creature_caster(
+              state,
+              anchor,
+              &Caster.cast(&1, %{spell4_id: spell, target_id: player, user_initiated: false}, &2, now())
+            )
+    end
+  end
+
+  # The tether went: its line (the anchor's line aura on the player) goes too.
+  defp end_tether_line(state, anchor, player) do
+    case TetherAnchors.beam_spell() do
+      0 ->
+        state
+
+      spell ->
+        change_player_auras(
+          state,
+          player,
+          &PlayerAuras.remove(
+            &1,
+            player,
+            fn a -> a[:spell4_id] == spell and a[:caster_guid] == anchor end,
+            :removed
+          )
+        )
+    end
   end
 
   # Zone.SubdueHooks' view of the zone: show a creature, take one away, a unit's position.
