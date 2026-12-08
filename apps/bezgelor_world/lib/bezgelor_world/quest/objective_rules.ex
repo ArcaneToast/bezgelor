@@ -756,7 +756,7 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   """
   @spec approach_radius(non_neg_integer()) :: float() | nil
   def approach_radius(creature_id) do
-    if MapSet.member?(inert_steps().approach, creature_id),
+    if approach_unit?(creature_id),
       do: BezgelorWorld.Spell.Unit.hit_radius(creature_id) + @approach_reach
   end
 
@@ -767,7 +767,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   @doc "Is `creature_id` a unit whose step is done by coming up to it (`approach_radius/1`)?"
   @spec approach_unit?(non_neg_integer()) :: boolean()
-  def approach_unit?(creature_id), do: MapSet.member?(inert_steps().approach, creature_id)
+  def approach_unit?(creature_id),
+    do:
+      MapSet.member?(inert_steps().approach, creature_id) or designed_approach_unit?(creature_id)
+
+  # Units a step is done at by coming up to them though the client could do something with them, by
+  # objective: our choice, not retail evidence (docs/design/designed-values.md, Quests). "Find the wedding
+  # party caravan" (Where Have All the Groomsmen Gone? 5539, 8204): Lopp Groomsman 24218 alone, on the
+  # step's marker, with no activate spell or gossip; players can attack him, so he is not an
+  # `inert_step?/1` unit, and arriving gave nothing (reports 462 and 469).
+  @designed_approach_units %{8_204 => 24_218}
+
+  defp designed_approach_unit?(creature_id),
+    do:
+      creature_id in Map.values(@designed_approach_units) and
+        Application.get_env(:bezgelor_world, :designed_approach_steps, true)
 
   # The rule covers the steps of quests up to this level: the band the 2026-12-03 sweep read step by step.
   # Above it the same shape (28 steps) holds turret placements, a reputation threshold and steps done

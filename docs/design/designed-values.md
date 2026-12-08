@@ -3744,6 +3744,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   again. Nothing goes in the bags. Basis: recordings of the retail quest (guess); the client tables do not link
   the units to a drop. Where: `quest/objective_rules.ex` (`@looted_objectives`), `zone/loot.ex`
   (`virtual_dropped/4`). Status: designed.
+- **Where Have All the Groomsmen Gone? (5539): the caravan is found by coming up to it** (2026-12-08, reports 462,
+  469). Objective 8204 "Find the wedding party caravan" is an ActivateEntity over TargetGroup 7645, Lopp Groomsman
+  24218 alone, on the step's marker WorldLocation2 17755. He has no activate spell and no gossip, and nothing in the
+  client data says how retail ended the step. Our choice: coming within his hit radius + 4 m counts (the approach
+  column of the Vigilance entry). Only 8204; attacking him still counts as before. The next step, "Find the
+  groomsmen" (8307), still waits for it, so players who talked to the groomsmen early talk to them again. Code:
+  `quest/objective_rules.ex` `@designed_approach_units`. Switch: `config :bezgelor_world,
+  designed_approach_steps: false`. Status: designed, not checked in a client.
 - **"Vigilance" (6604): the brawl is broken up by coming within 5 m of Cadet Catian** (2026-12-02, reports 434,
   444, 619, 620). Objective 11553 is an ActivateEntity over TargetGroup 7574, Catian 31007 alone, whom a live
   client can neither use (no activate spell, prompt or gossip), talk to, nor attack (Dominion NPC 170 is
