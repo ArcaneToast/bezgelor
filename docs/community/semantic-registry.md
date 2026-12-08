@@ -111,9 +111,9 @@ Handled means our code has a generic route that could complete the row; whether 
 | where | kind | ids | issue |
 |---|---|---|---|
 | `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:89` | id list attribute `@scripted_dummies` | 70_966, 70_967, 70_968, 70_975, 71_382, 71_386 | #220 |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:477` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1286` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
-| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1293` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:509` | id list attribute `@designed_credit_units` | 12_584, 32_512 | bez-bchk |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1320` | id list attribute `@sole_step_stand_ins` | 4855 | bez-8fzv |
+| `apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex:1327` | id list attribute `@follow_up_stand_ins` | 13_062 | bez-83i0 |
 | `apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex:43` | id list attribute `@designed` | 9_447, 32_541 | #826 |
 
 ### Open questions: values the data uses whose meaning is unknown
