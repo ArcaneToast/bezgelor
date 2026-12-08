@@ -467,7 +467,12 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   # The unit a player's Tether is measured from, or nil.
   defp player_auras({zone_id, instance_id}, player), do: :sys.get_state(Instance.via_tuple(zone_id, instance_id)).player_info[player][:auras] || %{}
   # The crowd-control states on a player (CCState ids: 8 Knockdown, 20 Tether, 24 Subdue).
-  defp cc_states(zone, player), do: for({_, %{cc_state: cc}} <- player_auras(zone, player), uniq: true, do: cc)
+  # The crowd-control states on the player: auras without one (the tether's line, 47447, a visual) are not counted.
+  defp cc_states(zone, player), do: for({_, %{cc_state: cc}} <- player_auras(zone, player), is_integer(cc), uniq: true, do: cc)
+
+  # The tether's line on the player: the anchor's cast of "CC - Tether - Beam - Default Tether CC Visual" (47447).
+  defp tether_lines(zone, player, anchor),
+    do: for({_, %{spell4_id: 47_447, caster_guid: ^anchor} = a} <- player_auras(zone, player), do: a)
 
   defp tethered_to(zone, player) do
     case BezgelorWorld.Spell.Tether.active(player_auras(zone, player), System.monotonic_time(:millisecond)) do
@@ -633,6 +638,8 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert [anchor] = eventually(fn -> with [] <- creatures_of(zone, 33_916, {24.0, 0.0, 0.0}, 1.0), do: nil end, 3_000)
       assert tethered_to(zone, player) == anchor.entity.guid
       assert Enum.sort(cc_states(zone, player)) == [20]
+      # The anchor draws the line to the player (Zone.TetherAnchors.beam_spell/0).
+      assert eventually(fn -> match?([_], tether_lines(zone, player, anchor.entity.guid)) end, 2_000), "no tether line"
       # Nothing takes the tether off while the cast runs: the player has to break it. An interrupt does not either.
       Process.sleep(3_000)
       trigger(zone, script_name(zone, guid), :on_interrupted, [[76_109]])
@@ -645,6 +652,7 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert_action(zone, {:remove_aura, ^player, 76_110})
       assert_receive {:encounter_event, :mechanic, %{name: "Invulnotron", mechanic: "tether", outcome: "broken"}}, 2_000
       assert eventually(fn -> tethered_to(zone, player) == nil end, 2_000), "still tethered with the anchor gone"
+      assert eventually(fn -> tether_lines(zone, player, anchor.entity.guid) == [] end, 2_000), "the line outlived the tether"
       assert eventually(fn -> creatures_of(zone, 33_916, {24.0, 0.0, 0.0}, 1.0) == [] end, 2_000)
       assert script_errors(zone) == []
     end
