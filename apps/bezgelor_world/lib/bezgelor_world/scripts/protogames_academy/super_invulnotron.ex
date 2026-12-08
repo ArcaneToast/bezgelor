@@ -135,11 +135,33 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Generator do
   (target prerequisite 36882, `Spell.Prerequisite`), and it removes his Super ProtoShield aura and despawns the
   pillar. The shield here is a script flag, so the explosion tells him too; without it the pillar would go and
   the shield stay until a wipe.
+
+  The pillar is the players' (its faction 1230 is Beloved towards theirs and Reviled towards his, client
+  Faction2Relationship 2404 / 2408): they cannot hurt it, so the way to break the shield is to bring him to it. Its
+  field therefore pulses from the moment it stands, every 8 s from 2 s (the encounter data's cadence), whether it
+  fights or not. The encounter data's own Electrical Field ran only in combat, and only his cleaves ever engaged it,
+  for one tick each (production 3173/4, 2026-12-08: 73 engage/reset pairs, no field): designed.
   """
   use BezgelorWorld.Script, creature: 68_062
 
   @boss [68_096, 71_209]
   @pillar_explosion 76_981
+  @electrical_field 78_985
+  @first_pulse_ms 2_000
+  @pulse_ms 8_000
+
+  @impl true
+  def on_load(_ctx), do: [{:timer, :pulse, @first_pulse_ms}]
+
+  @impl true
+  def on_timer(:pulse, _data, ctx) do
+    case BezgelorWorld.Script.Context.owner(ctx) do
+      %{alive?: true} -> [{:cast, :self, @electrical_field, :self}, {:timer, :pulse, @pulse_ms}]
+      _ -> :ok
+    end
+  end
+
+  def on_timer(_name, _data, _ctx), do: :ok
 
   @impl true
   def on_death(_killer, _ctx), do: generator_down()

@@ -1055,7 +1055,6 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
   # -- Super-Invulnotron ---------------------------------------------------------------------------
 
   describe "Super-Invulnotron" do
-    @tag :to_build
     test "shielded; the shield breaks when he is brought to an Energized Generator, which gives the Moment of Opportunity" do
       capture_events()
       spec = spec(@super, abilities: [])
