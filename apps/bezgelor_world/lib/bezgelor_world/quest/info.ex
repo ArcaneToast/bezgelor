@@ -82,9 +82,55 @@ defmodule BezgelorWorld.Quest.Info do
   # QuestObjectiveType values whose progress is "dynamic" (per mille).
   @dynamic_types [2, 8, 15, 16, 46]
 
-  @doc "Quest info for a Quest2 id."
+  @doc """
+  Quest info for a Quest2 id: the one built at boot (`warm/0`), else built from the tables.
+  """
   @spec get(non_neg_integer()) :: {:ok, t()} | :error
   def get(quest_id) do
+    case kept() do
+      %{^quest_id => info} -> {:ok, info}
+      _ -> build(quest_id)
+    end
+  end
+
+  @doc """
+  Build every quest's info once and keep them. The infos are made of static data, and reading
+  one from `:persistent_term` copies nothing (an ETS table would copy the Quest2 row on every
+  read and gain nothing). They are put all together, at boot; no call puts one at a time.
+  """
+  @spec warm() :: :ok
+  def warm do
+    if :persistent_term.get({__MODULE__, :all}, nil) == nil and event_direction_places?() do
+      infos =
+        for row <- Store.list(:quests),
+            id = Map.get(row, :id) || Map.get(row, :ID),
+            {:ok, info} <- [build(id)],
+            into: %{},
+            do: {id, info}
+
+      # Static data not loaded yet: don't keep.
+      if infos != %{}, do: :persistent_term.put({__MODULE__, :all}, infos)
+    end
+
+    :ok
+  end
+
+  @doc "Drop the kept infos (after reloading static data)."
+  def reset do
+    :persistent_term.erase({__MODULE__, :all})
+    :ok
+  end
+
+  # The kept infos were built with the event direction places on; with the switch off every
+  # info is built afresh.
+  defp kept do
+    if event_direction_places?(), do: :persistent_term.get({__MODULE__, :all}, %{}), else: %{}
+  end
+
+  defp event_direction_places?,
+    do: Application.get_env(:bezgelor_world, :event_direction_places, true) == true
+
+  defp build(quest_id) do
     with {:ok, entry} <- Store.get_quest(quest_id) do
       objectives =
         for key <- @objective_keys,

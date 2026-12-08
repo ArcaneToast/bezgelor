@@ -153,6 +153,8 @@ defmodule BezgelorWorld.Application do
     Task.start(fn ->
       BezgelorWorld.Quest.Relations.warm()
       BezgelorWorld.Quest.ObjectiveRules.pass_through_units()
+      # Every quest's info, kept (about 20 MB).
+      BezgelorWorld.Quest.Info.warm()
       # A world's spawns are large; read the Holo-Crypts before a revive in a zone has to.
       BezgelorWorld.HoloCrypt.warm()
     end)
