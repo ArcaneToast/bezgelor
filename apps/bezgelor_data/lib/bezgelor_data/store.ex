@@ -2771,7 +2771,18 @@ defmodule BezgelorData.Store do
 
   # Private functions
 
+  # The listed names are resolved at compile time: every read of a row asks for one. The last
+  # clause of each keeps the answer for any other name.
+  for table <- @tables do
+    defp table_name(unquote(table)), do: unquote(:"bezgelor_data_#{table}")
+  end
+
   defp table_name(table), do: :"bezgelor_data_#{table}"
+
+  for table <- @index_tables do
+    defp index_table_name(unquote(table)), do: unquote(:"bezgelor_index_#{table}")
+  end
+
   defp index_table_name(table), do: :"bezgelor_index_#{table}"
 
   defp load_all_data do
