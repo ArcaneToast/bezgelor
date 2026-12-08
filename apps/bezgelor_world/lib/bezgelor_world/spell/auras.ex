@@ -214,7 +214,18 @@ defmodule BezgelorWorld.Spell.Auras do
           selected
       end
 
-    drop(auras, selected, reason)
+    # `one_stack: true` takes one stack and keeps an aura that has more (`Spell.Illusion`).
+    {fewer, selected} =
+      if Keyword.get(opts, :one_stack, false),
+        do: Enum.split_with(selected, &(&1.stacks > 1)),
+        else: {[], selected}
+
+    {auras, removed} = drop(auras, selected, reason)
+    fewer = Enum.map(fewer, &%{&1 | stacks: &1.stacks - 1})
+    auras = Enum.reduce(fewer, auras, &Map.put(&2, &1.effect_unique_id, &1))
+    counts = for app <- applications(fewer), do: {:stacks, hd(app), hd(app).stacks}
+
+    {auras, removed ++ counts}
   end
 
   @doc """

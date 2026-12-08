@@ -405,6 +405,13 @@ Within each area the most gameplay-relevant entries come first.
   a tick that starts over at each renewal cannot do. Retail's rule for renewals is not on record. Where:
   `BezgelorWorld.Spell.Auras`. Switch: `config :bezgelor_world, :refresh_keeps_tick, false`. Status: designed.
 
+- **Illusion stacks leave one at a time after 8 s without a cast** (2026-12-08). The tooltip (text 735664) says so,
+  and the client data runs it as a chain of delayed proxies (83557, 83558, 83556). The rows do not say how an
+  earlier cast's 8 s ends or how the force removal (effect 220880) takes one stack. Ours: a Removal (83558) due while
+  the newest stack is younger than 7.5 s is dropped, ending that chain, and a Removal takes one stack. Where:
+  `BezgelorWorld.Spell.Illusion`. Switch: `config :bezgelor_world, :illusion_stack_decay, false`. Status: client
+  (the rule), designed (how it is run).
+
 - **Illusion's extra hit fires on dealt damage** (2026-12-08). Illusionary Blades' proc (Spell4Base 58437, every
   tier) names proc trigger 13, whose meaning no source gives. We read it, for this proc only, as dealt damage: the
   tooltip (text 406167) says each hit of Psychic Frenzy or Blade Dance deals the extra damage, and the row names the

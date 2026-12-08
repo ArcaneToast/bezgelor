@@ -419,12 +419,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   @force_remove_selectors %{1 => :spell_group, 2 => :spell4, 3 => :spell4_base}
 
-  defp run(@effect_spell_force_remove, effect, effect_id, t, index, _spell4, _caster, acc) do
+  defp run(@effect_spell_force_remove, effect, effect_id, t, index, spell4, _caster, acc) do
     case Map.fetch(@force_remove_selectors, Map.get(effect, :dataBits00, 0)) do
       {:ok, kind} ->
+        selector = {kind, Map.get(effect, :dataBits01, 0)}
+
         acc
         |> listed(t, index, effect, effect_id)
-        |> add_action({:remove_auras, t.unit.guid, {kind, Map.get(effect, :dataBits01, 0)}, :removed, []})
+        |> add_action(
+          {:remove_auras, t.unit.guid, selector, :removed, BezgelorWorld.Spell.Illusion.removal_opts(spell4, selector)}
+        )
 
       :error ->
         acc

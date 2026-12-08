@@ -27,7 +27,16 @@ defmodule BezgelorWorld.Spell.IllusionaryBladesTest do
     {zone, world_id} = start_zone()
     test = self()
     conn = spawn_link(fn -> forward(test) end)
-    player = enter_player(zone, 1, position: @pos, health: 100_000, class: 3, level: 20, connection: conn)
+
+    player =
+      enter_player(zone, 1,
+        position: @pos,
+        health: 100_000,
+        class: 3,
+        level: 20,
+        connection: conn
+      )
+
     mob = spawn_creature(world_id, ahead(@pos, 0.0, 4.0), health: 100_000, level: 20)
     {:ok, zone: zone, player: player, mob: mob}
   end
@@ -76,7 +85,11 @@ defmodule BezgelorWorld.Spell.IllusionaryBladesTest do
 
   defp stacks(ctx) do
     auras = zone_state(ctx.zone).player_info[ctx.player] |> Map.get(:auras, %{}) |> Map.values()
-    auras |> Enum.filter(&(&1.spell4_id == @illusion)) |> Enum.map(& &1.stacks) |> Enum.max(fn -> 0 end)
+
+    auras
+    |> Enum.filter(&(&1.spell4_id == @illusion))
+    |> Enum.map(& &1.stacks)
+    |> Enum.max(fn -> 0 end)
   end
 
   defp gain(ctx, n) do
