@@ -2916,6 +2916,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `vehicle_routes.json`: the committed file predates the 1.1.2 level band, and regenerating it would also add five
   designed (guess) routes and two more derived ones (26359, 53341), which are left for review. Status: derived (routes), designed
   (the swap).
+- **An EnterArea that a ride does is still a place** (2026-12-08, reports 1660, 1936, 1977): "Travel to Sylvan
+  Glade" (7006, 16393, QuestObjectiveType 22, marker WorldLocation2 49466) is done by the Caravan Kurg's ride or by
+  being at the marker, as every EnterArea is. Making it a ride had left it to the ride alone, and a player who walked
+  there got nothing. It is the only EnterArea among the ride objectives; the other nine stay ride only. Where:
+  `Quest.ObjectiveRules.location_objective?/1`. Status: derived (the type's own rule), no switch.
 - **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
   `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
   boarding does, takes it out of the rider's view (they ride a copy; the world

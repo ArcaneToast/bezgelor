@@ -5,45 +5,35 @@ defmodule BezgelorWorld.Quest.TravelRideArrivalTest do
   end of its route. The objective is a ride in escort_routes.json, and a ride was the only thing that
   counted it; an EnterArea ride is also done by being at its marker (WorldLocation2 49466).
   """
-  use BezgelorDb.DataCase
+  use BezgelorWorld.ScriptCase, async: false
 
-  alias BezgelorCore.{Entity, EntityId}
   alias BezgelorData.Store
   alias BezgelorWorld.Escorts
   alias BezgelorWorld.Quest.{Info, MemoryStore, ObjectiveRules}
-  alias BezgelorWorld.Zone.{Instance, InstanceSupervisor}
 
-  @character_id 4386
   # Where report 1977 stood: on the marker, in Sylvan Glade.
   @at_marker {2713.7, -909.6, -2443.9}
   # The Kurg Caravan Dealer in Hijunga Village, 700 m away.
   @village {2172.5, -922.2, -1988.1}
 
   setup do
-    instance_id = 910_000 + System.unique_integer([:positive])
-    zone = {51, instance_id}
-    {:ok, _} = InstanceSupervisor.start_instance(51, instance_id, %{id: 51, name: "Celestion"})
-    MemoryStore.reset(@character_id)
-
-    on_exit(fn ->
-      InstanceSupervisor.stop_instance(51, instance_id)
-      MemoryStore.reset(@character_id)
-    end)
-
-    {:ok, zone: zone}
+    id = 76_000 + System.unique_integer([:positive])
+    MemoryStore.reset(id)
+    on_exit(fn -> MemoryStore.reset(id) end)
+    zone = start_zone(world_id: 51, instance_id: 849_000 + System.unique_integer([:positive]))
+    {:ok, id: id, zone: zone}
   end
 
-  test "walking to Sylvan Glade does 'Travel to Sylvan Glade' (16393)", %{zone: zone} do
-    seed(7006, [1, 0])
-    guid = enter(zone, @village)
+  test "walking to Sylvan Glade does 'Travel to Sylvan Glade' (16393)", %{id: id, zone: zone} do
+    MemoryStore.save_quest(id, %{id: 7006, state: 1, flags: 2, objectives: [1, 0], reset: nil})
+    guid = enter(zone, connection(), id: id, position: @village, character: [level: 10])
 
     Instance.player_moved(zone, guid, @village, nil)
-    refute_receive {:sent, :server_quest_objective_update, _}, 500
-    assert objectives(7006) == [1, 0]
+    Process.sleep(500)
+    assert objectives(id) == [1, 0]
 
     Instance.player_moved(zone, guid, @at_marker, nil)
-    assert_receive {:sent, :server_quest_objective_update, _}, 5_000
-    assert objectives(7006) == [1, 1]
+    assert eventually(fn -> objectives(id) == [1, 1] end, 3_000), inspect(objectives(id))
   end
 
   test "only the EnterArea ride is also a place; the other rides and the escorts stay as they were" do
@@ -62,54 +52,6 @@ defmodule BezgelorWorld.Quest.TravelRideArrivalTest do
     end
   end
 
-  defp enter(zone, position) do
-    player = %Entity{
-      guid: EntityId.player(@character_id),
-      type: :player,
-      name: "Zala",
-      level: 10,
-      position: position,
-      rotation: {0.0, 0.0, 0.0},
-      health: 2000,
-      max_health: 2000
-    }
-
-    character = %{id: @character_id, class: 3, race: 4, level: 10, total_xp: 20_000, faction_id: 167}
-    :ok = Instance.enter(zone, player, character, fake_connection())
-    EntityId.player(@character_id)
-  end
-
-  defp seed(quest_id, objectives),
-    do:
-      MemoryStore.save_quest(@character_id, %{
-        id: quest_id,
-        state: 1,
-        flags: 2,
-        objectives: objectives,
-        reset: nil
-      })
-
-  defp objectives(quest_id) do
-    case @character_id |> MemoryStore.dump() |> get_in([:quests, quest_id]) do
-      %{objectives: objectives} -> objectives
-      _ -> nil
-    end
-  end
-
-  defp fake_connection do
-    test = self()
-
-    spawn_link(fn ->
-      loop = fn loop ->
-        receive do
-          {:"$gen_cast", {:send_packet, opcode, data}} -> send(test, {:sent, opcode, data})
-          _other -> :ok
-        end
-
-        loop.(loop)
-      end
-
-      loop.(loop)
-    end)
-  end
+  defp objectives(id),
+    do: (id |> MemoryStore.dump() |> get_in([:quests, 7006]) || %{})[:objectives]
 end

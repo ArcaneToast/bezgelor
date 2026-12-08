@@ -1081,8 +1081,11 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   def location_objective?(objective) do
     # An escort ("Follow the Spatial Anomaly", 6165: no data, no TargetGroup, a 40 m marker where
     # it goes) is done when its unit arrives, not when the player is there (BezgelorWorld.Escorts).
+    # An EnterArea that a ride also does ("Travel to Sylvan Glade", 16393: the Caravan Kurg) stays a
+    # place: getting there some other way is travelling there (reports 1660, 1936, 1977).
     Map.get(objective, :locations, []) != [] and
-      not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id)) and
+      (objective.type == @enter_area or
+         not BezgelorWorld.Escorts.on_arrival?(Map.get(objective, :id))) and
       not (Map.has_key?(event_success_objectives(), Map.get(objective, :id)) and
              Map.get(objective, :id) not in @event_success_keeps_marker) and
       not BezgelorWorld.Tutorial.unit_objective?(Map.get(objective, :id)) and
