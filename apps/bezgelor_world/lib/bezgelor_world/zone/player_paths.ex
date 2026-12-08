@@ -756,7 +756,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
   ClientPathChangeRequest (NexusForever `ClientPathChangeRequestHandler`): the
   change cooldown (GameFormula 2366: seconds, token cost) can only be skipped
   with service tokens, which nobody has here. `force: true` (GM command)
-  skips the checks except "already active", and sends no ServerPathChangeResult: no
+  skips the checks (to the path already active it does nothing), and sends no ServerPathChangeResult: no
   request is being answered, and the client's PlayerPath addon reads that result into
   the Mission Log window it opened to ask (`OnPathChangeResult`), which is not there
   otherwise (an Addon Error).
@@ -777,6 +777,8 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     result =
       cond do
         path not in 0..3 -> @path_change_not_unlocked
+        # (a GM change to the path the character has: nothing to change and nobody asked)
+        force and path == info.path.active -> :unchanged
         path == info.path.active -> @path_change_requested
         force -> @ok
         on_cooldown and not use_tokens -> @path_change_on_cooldown
@@ -785,10 +787,10 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
         true -> @ok
       end
 
-    if result == @ok do
-      activate_path(info, path, now, not force)
-    else
-      {info, [player(%ServerPathChangeResult{result: result})]}
+    cond do
+      result == @ok -> activate_path(info, path, now, not force)
+      result == :unchanged -> {info, []}
+      true -> {info, [player(%ServerPathChangeResult{result: result})]}
     end
   end
 
