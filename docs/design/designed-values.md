@@ -3752,6 +3752,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   groomsmen" (8307), still waits for it, so players who talked to the groomsmen early talk to them again. Code:
   `quest/objective_rules.ex` `@designed_approach_units`. Switch: `config :bezgelor_world,
   designed_approach_steps: false`. Status: designed, not checked in a client.
+- **Yeti Extermination (4536): the Icemaw yetis count** (2026-12-08, reports 1232, 1598). Objective 6176 "Kill Yeti in
+  Icemaw Cavern" names group 1584 = 16040-16042, three "Cave Entrance" discovery units. Our choice: a kill of Alpha
+  16630, Mauler 16631 or Frostclaw 16632 (TargetGroup 1894) counts too; what counted before still counts. Code:
+  `quest/objective_rules.ex` `@designed_credit_units`. Switch: `config :bezgelor_world, icemaw_yeti_kills: false`.
+  Status: designed, not checked in a client.
 - **"Vigilance" (6604): the brawl is broken up by coming within 5 m of Cadet Catian** (2026-12-02, reports 434,
   444, 619, 620). Objective 11553 is an ActivateEntity over TargetGroup 7574, Catian 31007 alone, whom a live
   client can neither use (no activate spell, prompt or gossip), talk to, nor attack (Dominion NPC 170 is

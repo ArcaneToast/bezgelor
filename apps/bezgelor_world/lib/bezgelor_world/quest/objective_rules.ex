@@ -542,10 +542,21 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # and A Repugnant Position (7597) never opened (levelling bot, 2026-12-03).
   @designed_credit_units Map.put(@designed_credit_units, 11_557, [{[:activate], 31_663}])
 
+  # "Kill Yeti in Icemaw Cavern" (Yeti Extermination 4536, 6176): `data` 1584 is a type 9 group of
+  # 16040-16042, three "Cave Entrance" discovery units, so the cavern's yetis counted for nothing (reports
+  # 1232 and 1598). The Icemaw yetis of TargetGroup 1894 count: Alpha, Mauler, Frostclaw. What the group
+  # names still counts. Switch: `config :bezgelor_world, icemaw_yeti_kills: false`.
+  @designed_credit_units Map.put(
+                           @designed_credit_units,
+                           6_176,
+                           Enum.map([16_630, 16_631, 16_632], &{[:kill], &1})
+                         )
+
   defp designed_credit?(objective_id, {kind, creature_id}) do
     Enum.any?(Map.get(@designed_credit_units, objective_id, []), fn {kinds, id} ->
       id == creature_id and kind in kinds
-    end)
+    end) and
+      (objective_id != 6_176 or Application.get_env(:bezgelor_world, :icemaw_yeti_kills, true))
   end
 
   defp designed_credit?(_objective_id, _event), do: false
