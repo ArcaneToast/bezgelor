@@ -228,8 +228,9 @@ defmodule BezgelorWorld.ObjectiveTeleportsTest do
     # 46980, First Strike Mine's Escape Tunnel 69892), the consoles back to the starting zones (Tremor
     # Ridge's 45102, Bloodfire Village's 45366), and the portal back from Celestion (37049, not yet tried in the
     # client). (The capital ships to Whitevale are transport ships now, transport_ships.json.) Plus the
-    # Poxbrew Enclave's Black Hoods Sewer Exit (33186, reports 1495 and 1508).
-    assert length(entries) == 54
+    # Poxbrew Enclave's Black Hoods Sewer Exit (33186, reports 1495 and 1508), and the New Imperial Museum of
+    # Illium's way in from the spaceport and way out (62464, 62465; reports 1671, 1721).
+    assert length(entries) == 56
     assert Enum.any?(entries, &(&1.creature == 33_186 and &1.quest == nil))
     assert Enum.any?(entries, &(&1.creature == 60_247 and &1.quest == nil and &1.to.world_zone == 1577))
     assert Enum.any?(entries, &(&1.creature == 37049 and &1.to.world_id == 990))

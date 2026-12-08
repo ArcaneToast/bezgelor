@@ -1,5 +1,5 @@
 {
- "_comment": "Scenery the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships' and 'Camp Icefury fence'). Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
+ "_comment": "Scenery the client's world shows that neither the captures nor tools/designed_spawns/generate.py have, written by hand (docs/design/designed-values.md, 'Camp Icefury's Dominion ships', 'Camp Icefury fence' and 'The New Imperial Museum of Illium'). An entry with a `switch` is left out while config :bezgelor_world, <switch>: false. Same entry shape as designed_spawns.json; loaded with it by BezgelorWorld.DesignedSpawns.",
  "spawns": [
   {
    "world_id": 426,
@@ -404,6 +404,84 @@
    "quest_id": 0,
    "role": "scenery",
    "basis": "Default way back of a one-way ship (2026-12-05): the one-way ship 70782 arrives here; the unit (Creature2 44777, a client portal row the captures do not use, whose client row is drawn and clickable for faction 167 from level 48, the departure's own gate) stands 3 m from the arrival and returns the player to the departure unit 70782's spot. Placement a designed value.",
+   "provenance": "guess"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53616,
+   "entity_type": 10,
+   "position": [
+    -3381.194,
+    -1031.039,
+    -1721.921
+   ],
+   "rotation": [
+    3.141593,
+    0.0,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 25236,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 9129,
+   "role": "receiver",
+   "switch": "museum_spawns",
+   "basis": "Artemis Zin (Illium Museum Hologram), the receiver of the eight relic quests 9092, 9129, 9138, 9139, 9141, 9143, 9144 and 9146 (Creature2 questIdReceive00-07), on WorldLocation2 42141 (zone 4380), the marker of their hand-in: each quest's questDirectionIdCompletion is QuestDirection 2158, whose entry for the museum is 42141; facing as the marker (yaw 3.14). Reports 1671, 1068. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 53703,
+   "entity_type": 32,
+   "position": [
+    -3372.123,
+    -1032.306,
+    -1698.38
+   ],
+   "rotation": [
+    1.570796,
+    0.0,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 21375,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 9129,
+   "role": "activate",
+   "switch": "museum_spawns",
+   "basis": "The Leg Bone of Shala-Boog Display, the unit of objective 16488 of 'The Leg Bone of Shala-Boog' (9129, 'Take the Leg Bone of Shala-Boog to the New Imperial Museum'), on WorldLocation2 42208 (zone 4380), the objective's QuestDirection 2162 entry for the museum; facing as the marker (yaw 1.57). Entity type 32 for its CreationTypeEnum 20, as tools/designed_spawns/generate.py maps it. Report 1671. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 62465,
+   "entity_type": 10,
+   "position": [
+    -3376.684,
+    -1031.522,
+    -1876.902
+   ],
+   "rotation": [
+    1.570796,
+    0.550377,
+    0.0
+   ],
+   "area_id": 4380,
+   "display_info": 27415,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 1,
+   "respawn_time_ms": 0,
+   "quest_id": 0,
+   "role": "activate",
+   "switch": "museum_spawns",
+   "basis": "'To Spaceport Alpha (From Museum)', the museum's way out (objective_teleports.json), on WorldLocation2 46315, WorldZone 4380's exit marker, turned as that marker's quaternion (yaw 1.57, pitch 0.55): the mirror of its twin 'To the New Imperial Museum of Illium' (62464, the same display group 29675), which the capture puts on the spaceport's marker 46316 turned as that marker's quaternion (yaw -1.56, pitch 0.43). No capture shows this unit. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
    "provenance": "guess"
   }
  ]

@@ -5123,6 +5123,24 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (hand-written entry), `ObjectiveTeleports`. Status: derived (the destination), designed (that the step moves the
   player). The gate before the ship (the object "Q5866 - Gate - Levian Bay - ACT III", 26859; reports 304 and 532)
   is not changed by this entry.
+- **The New Imperial Museum of Illium** (2026-12-08, production reports 1671, 713, 1068, 1173 and 1721). The
+  spaceport's "To the New Imperial Museum of Illium" (Creature2 62464) asks yes or no (Spell4 72251, an Activate
+  effect only) and moved nobody, and the museum (WorldZone 4380, under Spaceport Alpha in world 22) has no captured
+  spawns, so the relic quests (9092, 9129, 9138, 9139, 9141, 9143, 9144, 9146) could not be handed in. The client's
+  markers of the trip come in two pairs: the unit's own spot 46316 (62464 is captured there, turned as the marker's
+  quaternion) with a level marker 6 m away (46314), and in the museum the zone's exit marker 46315 (turned the same
+  way) with a level marker 4 m away (46311). The way in lands on 46311; the museum's unit "To Spaceport Alpha (From
+  Museum)" (62465, Spell4 72252, Activate only, never captured) stands on 46315 and lands on 46314. Artemis Zin
+  (53616, the receiver of all eight) stands on 42141, the hand-in marker of every relic quest
+  (QuestDirection 2158), and the Leg Bone of Shala-Boog Display (53703, objective 16488) on 42208 (QuestDirection
+  2162); the other relic quests' displays are not placed. The generator's earlier guesses (Artemis Zin beside the
+  quest giver 53366, the display around the quest giver 53681, `designed_spawns.json`) stay: the hand-in works at
+  either Artemis Zin, but the quest's map points at the museum. Where: `objective_teleports.json` (two hand-written exit
+  units, quest null), `designed_scenery.json` (the three units, `"switch": "museum_spawns"`),
+  `BezgelorWorld.DesignedSpawns` (`switched_on?/1`). **Switch:** `config :bezgelor_world, museum_spawns: false`
+  leaves the three units out (the way in still works; the way out is then recall or `/c stuck`). Default on (the
+  owner's decision, 2026-12-08). Status: derived (the landings and the markers),
+  designed (that these units stand on those markers; no capture shows them), guess (where the way-out unit stands).
 - **Transport ships: the capitals' ship terminals** (2026-12-03, a player report). Illium's Whitevale terminal
   (Creature2 67494) is an InstancePortal object whose InstancePortal row (165) is of type 1, so the client offers
   the click, but the row names no map and the unit's activate spells (Spell4 76133 and 76134) have an Activate
