@@ -12,10 +12,11 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
   marker 4 m from it (46311). The way in lands on 46311; the way out, the museum's unit "To Spaceport Alpha (From
   Museum)" (62465, Spell4 72252, never captured), stands on 46315 and lands on 46314.
 
-  The museum has no captured spawns. Artemis Zin (53616, the receiver of the relic quests 9092, 9129, 9138, 9139,
-  9144, 9146), the Leg Bone of Shala-Boog Display (53703, objective 16488) and the way-out unit are designed spawns on
-  the quests' own museum markers (42141, the hand-in of every relic quest, QuestDirection 2158; 42208, objective
-  16488's, QuestDirection 2162; 46315), behind the switch `config :bezgelor_world, museum_spawns: false`.
+  The museum has no captured spawns. Artemis Zin (53616, the receiver of all eight relic quests), the Leg Bone of
+  Shala-Boog Display (53703, objective 16488) and the way-out unit are designed spawns on the quests' own museum
+  markers (42141, the hand-in of every relic quest, QuestDirection 2158; 42208, objective 16488's, QuestDirection 2162;
+  46315). The switch `config :bezgelor_world, museum_spawns: false` takes out Artemis Zin and the display only: the
+  way in and the way out stay, so nobody is left in the museum with no way back.
   """
   use BezgelorWorld.ScriptCase, async: false
 
@@ -122,7 +123,7 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
     assert [_ | _] = creatures_of(zone, 62_465, exit.position, 2.0)
   end
 
-  test "the switch museum_spawns: false leaves the museum's designed units out" do
+  test "the switch museum_spawns: false leaves Artemis Zin and the display out, never the way out" do
     # In the museum: within 2 m of the markers they stand on (42141, 42208, 46315).
     in_museum = fn ->
       for s <- DesignedSpawns.for_world(22),
@@ -145,7 +146,8 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
     Application.put_env(:bezgelor_world, :museum_spawns, false)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :museum_spawns) end)
 
-    assert in_museum.() == []
+    # The way out (62465) stays with the way in (62464's move, not switched), so the switch strands nobody.
+    assert in_museum.() == [62_465]
 
     # Controls: the generator's placements of the same creatures and the other hand-written units (Camp Icefury's
     # Dominion fighter, 50464) are not switched.
