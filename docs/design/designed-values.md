@@ -12372,12 +12372,21 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   found nearby creatures is not known). Each creature is filed in every 40 m x/z cell it can be in until its stored
   state changes: where it stands, or the bounding box of the leg it is walking (`:move`, a wander or patrol path). A
   creature on a patrol spline is checked by every query. A query visits the cells within its range and applies the
-  same exact test as before, so it returns the same creatures (in another order: the old order was map order).
-  Why: on a 2-vCPU test copy of 1.1.5 with 30 bots fighting in Celestion, `in_range/5` was on the zone 51 process's
-  stack about 80% of the time and `lateness_p95_ms` was about 9.7 s; with the grid it was about 2.7 s and `in_range`
-  left the top of the profile. Values: cell edge 40 m (`Zone.Creatures:@grid_cell`), a query visiting more than
-  1,024 cells (a radius over about 640 m) scans every creature instead (`Zone.Creatures:@grid_max_cells`). A
-  `%Creatures{}` not made by `new/1` has no grid and scans every creature. Status: designed, to tune.
+  same exact test as the walk, so it returns the same creatures, in no particular order (the walk gives map order).
+  Values: cell edge 40 m (`Zone.Creatures:@grid_cell`); a query visiting more than 1,024 cells (a radius over about
+  640 m) walks every creature instead (`Zone.Creatures:@grid_max_cells`). A `%Creatures{}` not made by `new/1` has no
+  grid and walks.
+- **Switch and check** (`Zone.CreatureIndex`, config `creature_index`): the index serves `in_range/5` only when on
+  (`CREATURE_INDEX=on`, or `/c creature index on`); off, the walk answers. One query in `check_every` (default 0)
+  is run both ways and the walk's answer is given; a mismatch is logged at most once per 10 s per node (creature
+  ids and positions only) and counted. The index is kept up to date while off, so switching needs no rebuild.
+- **Measured** (world 51, 27,948 creatures, test environment, a shared and loaded host; medians over 400 creature
+  positions): a query at 25 m walks in 2.8 to 3.5 ms and takes 9 to 22 us from the index; at 60 m, 2.8 to 2.9 ms
+  against 29 to 50 us; at 200 m (the view range), 2.9 ms against 163 us. The index costs 3.1 MB per world 51 zone,
+  adds 0.3 to 1.9 us to a creature write, and adds 0.25 to 0.4 s to a zone's boot.
+- **Why:** on a 2-vCPU test copy of 1.1.5 with 30 bots fighting in Celestion, `in_range/5` was on the zone 51 process's
+  stack about 80% of the time and `lateness_p95_ms` was about 9.7 s; with the grid it was about 2.7 s (a contributor's
+  measurement, not reproduced here). Status: off in the release until it has soaked on vm1 (designed, to tune).
 
 ## Fall damage
 
