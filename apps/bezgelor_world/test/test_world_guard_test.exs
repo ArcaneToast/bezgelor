@@ -15,28 +15,30 @@ defmodule BezgelorWorld.TestWorldGuardTest do
   @runtime Path.expand("../../../config/runtime.exs", __DIR__)
 
   # Arboria as the runbook sets it up.
-  defp arboria, do: %{
-    disposable: true,
-    label: "arboria",
-    handoff_client: true,
-    handoff_serving: false,
-    start_auth: false,
-    start_realm: false,
-    database_marked: fn -> true end,
-    database: fn -> "bezgelor_arboria" end
-  }
+  defp arboria,
+    do: %{
+      disposable: true,
+      label: "arboria",
+      handoff_client: true,
+      handoff_serving: false,
+      start_auth: false,
+      start_realm: false,
+      database_marked: fn -> true end,
+      database: fn -> "bezgelor_arboria" end
+    }
 
   # Live (Bezgelor): login servers, serves the handoff, not disposable.
-  defp live, do: %{
-    disposable: false,
-    label: "production",
-    handoff_client: false,
-    handoff_serving: true,
-    start_auth: true,
-    start_realm: true,
-    database_marked: fn -> flunk("live's database is never read for the marker") end,
-    database: fn -> "bezgelor" end
-  }
+  defp live,
+    do: %{
+      disposable: false,
+      label: "production",
+      handoff_client: false,
+      handoff_serving: true,
+      start_auth: true,
+      start_realm: true,
+      database_marked: fn -> flunk("live's database is never read for the marker") end,
+      database: fn -> "bezgelor" end
+    }
 
   describe "the boot check" do
     test "starts Arboria as set up, and live as before" do
@@ -47,14 +49,19 @@ defmodule BezgelorWorld.TestWorldGuardTest do
 
     test "refuses a test world pointing at live's database (no disposable marker)" do
       assert {:error, msg} =
-               TestWorldGuard.check(%{arboria() | database_marked: fn -> false end, database: fn -> "bezgelor" end})
+               TestWorldGuard.check(%{
+                 arboria()
+                 | database_marked: fn -> false end,
+                   database: fn -> "bezgelor" end
+               })
 
       assert msg =~ ~s(database "bezgelor" is not marked disposable)
       assert msg =~ "mark_disposable"
     end
 
     test "an unreadable marker counts as absent" do
-      assert {:error, _} = TestWorldGuard.check(%{arboria() | database_marked: fn -> raise "down" end})
+      assert {:error, _} =
+               TestWorldGuard.check(%{arboria() | database_marked: fn -> raise "down" end})
     end
 
     test "refuses a handoff client that is not marked disposable" do

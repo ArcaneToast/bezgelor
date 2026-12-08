@@ -217,7 +217,10 @@ defmodule BezgelorApi.PtrEntryGateTest do
     end
 
     test "sends a PTR Tester and Super Admin to the realm with a fresh key" do
-      for account <- [tester(create_account("tester")), staff(create_account("owner"), "Super Admin")] do
+      for account <- [
+            tester(create_account("tester")),
+            staff(create_account("owner"), "Super Admin")
+          ] do
         assert {:reply_world_encrypted, :server_new_realm, _, _} = select(account, @ptr)
         assert Repo.reload!(account).session_key != nil
         assert refusals(account) == []
@@ -279,11 +282,13 @@ defmodule BezgelorApi.PtrEntryGateTest do
       assert {200, %{"standing" => "ok", "return_ticket" => _}} =
                redeem(ctx, tester(create_account("tester")))
 
-      assert {200, %{"standing" => "ok"}} = redeem(ctx, staff(create_account("owner"), "Super Admin"))
+      assert {200, %{"standing" => "ok"}} =
+               redeem(ctx, staff(create_account("owner"), "Super Admin"))
     end
 
     test "403 for an Admin without the PTR Tester role", ctx do
-      assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, staff(create_account("gm"), "Admin"))
+      assert {403, %{"standing" => "not_permitted"}} =
+               redeem(ctx, staff(create_account("gm"), "Admin"))
     end
 
     test "removing the role revokes at the next redeem", ctx do
