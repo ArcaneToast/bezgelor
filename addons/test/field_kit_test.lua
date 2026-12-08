@@ -1368,12 +1368,53 @@ end
 -- The stock menu rows (QuestTracker.xml, QuestTrackerRightClick, RightClickOpenLogBtn and the rest).
 local ktStockRow = { height = 25, base = "BK3:btnHolo_ListView_Mid", font = "CRB_InterfaceSmall", margin = "8" }
 
+
 local function formAttrs(strForm)
 	local forms = assert(io.open(root .. "/FieldKit.xml")):read("*a")
 	local tag = forms:match('<Form [^>]*Name="' .. strForm .. '"[^>]*>')
 	local t = {}
 	for k, v in (tag or ""):gmatch('([%w_]+)="([^"]*)"') do t[k] = v end
 	return t
+end
+
+-- bez-5c1r (Discord): "Abandon" in the tracker's menu opened the Field Kit and the quest stayed. The stock
+-- layout (QuestTracker.xml, QuestTrackerRightClick, 200 x 222): RightClickList inset 30 px on every side;
+-- in it RightClickAbandonBtn at 137-162, whose child AbandonConfirmWindow (the Yes / No popout, NoClip)
+-- opens 25-115 px below the button's top, so over whatever lies below the stock rows.
+tests["tracker: our rows are not under the Abandon confirmation of the stock menu (bez-5c1r)"] = function()
+	local tracker = { xmlDoc = {} }
+	function tracker:ShowQuestRightClick(queQuest)
+		self.wndQuestRightClick = Apollo.LoadForm(self.xmlDoc, "QuestTrackerRightClick", nil, self)
+		self.wndQuestRightClick.offsets = { 500, 300, 700, 522 }
+		self.wndQuestRightClick:FindChild("RightClickList").offsets = { 30, 30, -30, -30 }
+		self.wndQuestRightClick:FindChild("RightClickList").points = { 0, 0, 1, 1 }
+	end
+	local addon = load(function() env.stock.QuestTracker = tracker end)
+	connect(addon, false)
+	local q = quest(3480, "Reporting for Duty", true, {
+		{ nIndex = 0, strDescription = "Kill the Frost Yetis", nCompleted = 0, nNeeded = 3 },
+		{ nIndex = 1, strDescription = "Talk to Durek", nCompleted = 0, nNeeded = 1 },
+	})
+	tracker:ShowQuestRightClick(q)
+	local menu = tracker.wndQuestRightClick
+	local nHeight = menu.offsets[4] - menu.offsets[2]
+
+	-- A window's top and bottom in the menu, from its anchor points (the form's, until set) and offsets.
+	local function span(wnd, attrs)
+		local p = wnd.points or { 0, tonumber(attrs.TAnchorPoint), 1, tonumber(attrs.BAnchorPoint) }
+		return p[2] * nHeight + wnd.offsets[2], p[4] * nHeight + wnd.offsets[4]
+	end
+	local nExtraTop, nExtraBottom = span(rows(menu, "TrackerMenuExtra")[1], formAttrs("TrackerMenuExtra"))
+	local nListTop, nListBottom = span(menu:FindChild("RightClickList"), {})
+	local nConfirmTop, nConfirmBottom = nListTop + 137 + 25, nListTop + 137 + 115
+
+	check(nExtraBottom <= nConfirmTop or nExtraTop >= nConfirmBottom, string.format(
+		"our rows (%d-%d) are not under the Abandon confirmation (%d-%d)", nExtraTop, nExtraBottom, nConfirmTop, nConfirmBottom))
+	check(nExtraBottom <= nListTop or nExtraTop >= nListBottom, string.format(
+		"nor over the stock rows (%d-%d, ours %d-%d)", nListTop, nListBottom, nExtraTop, nExtraBottom))
+	check(nListBottom - nListTop == 222 - 60, "the stock rows keep their room")
+	check(nExtraBottom - nExtraTop == 4 * ktStockRow.height and nHeight == 222 + 4 * ktStockRow.height,
+		"the menu grows by exactly our rows")
 end
 
 tests["tracker: our rows are the stock menu rows, the menu grows by their height, the text fits"] = function()
