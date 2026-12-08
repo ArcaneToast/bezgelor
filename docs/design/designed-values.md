@@ -6404,7 +6404,8 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   26,510 refusals fell in 2,704 bursts, none longer than 2.22 s and 7 longer than 1 s, so
   a burst becomes one to three requests. Cost: a second click within 1 s of a refused one
   (out of range, bags full) is not acted on. A refused pickup is logged at debug, not
-  warning (the telemetry count stays). Where: `TrustChecks` `loot_repeat_ms`,
+  warning (the telemetry count stays). At most 64 recent pickups are remembered per
+  connection (`LootHandler` `@asked_max`); beyond that the memory starts again. Where: `TrustChecks` `loot_repeat_ms`,
   `BezgelorWorld.Handler.LootHandler`. Status: designed.
 
 ## Statement timing (Postgres)

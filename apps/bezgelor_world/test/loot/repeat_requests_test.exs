@@ -113,6 +113,15 @@ defmodule BezgelorWorld.Loot.RepeatRequestsTest do
     assert casts() == List.duplicate({:loot_item, 5}, 3)
   end
 
+  test "a client naming ever new loot ids cannot grow the remembered pickups", %{state: state} do
+    configure(loot_repeat_ms: 60_000, mode: :off)
+    state = Enum.reduce(1..500, state, fn id, state -> send_loot(state, id) end)
+
+    assert map_size(state.session_data.loot_asked) <= 64
+    # Every one was still sent on.
+    assert length(casts()) == 500
+  end
+
   test "a window of 0 turns the filter off", %{state: state} do
     configure(loot_repeat_ms: 0)
     Enum.reduce(1..3, state, fn _, state -> send_loot(state, 5) end)

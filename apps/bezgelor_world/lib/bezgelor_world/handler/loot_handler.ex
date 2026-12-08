@@ -35,6 +35,8 @@ defmodule BezgelorWorld.Handler.LootHandler do
   # the unit update and marks nothing as pending). A pickup already sent to the zone is remembered for
   # `loot_repeat_ms`, per zone instance, unit and loot id.
   @asked :loot_asked
+  # A client that names ever new loot ids starts the memory again rather than growing it.
+  @asked_max 64
 
   @doc false
   def repeat?(payload, %{session_data: session}) do
@@ -48,12 +50,13 @@ defmodule BezgelorWorld.Handler.LootHandler do
   end
 
   # Only a request that was sent on is remembered, so repeats don't stretch the window. Entries past it
-  # are dropped here, so the map holds no more than one window's pickups.
+  # are dropped here, and the map never holds more than @asked_max.
   @doc false
   def asked(%{session_data: session} = state, loot_id) do
     now = System.monotonic_time(:millisecond)
     window = repeat_ms()
     recent = for {key, at} <- session[@asked] || %{}, now - at < window, into: %{}, do: {key, at}
+    recent = if map_size(recent) < @asked_max, do: recent, else: %{}
     put_in(state.session_data[@asked], Map.put(recent, asked_key(session, loot_id), now))
   end
 
