@@ -863,6 +863,17 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         (creature_id in Map.values(@construction_units) and
            Application.get_env(:bezgelor_world, :construction_wait_steps, true))
 
+  # Steps done by standing in their unit, only while that step is the open one, by creature:
+  # `{quest id, objective index}`. "Stand in the Flames of the Righteous" (Trial of Purity 6341, 9749) is
+  # sequential after lighting the same flames (40448), so moving into unlit flames must count nothing
+  # (reports 617, 936, 1839). Our choice (docs/design/designed-values.md, Quests); on unless
+  # `stand_in_steps: false`.
+  @stand_in_steps %{40_448 => {6341, 2}}
+
+  @doc "The step `{quest_id, index}` done by standing in Creature2 `creature_id`, or nil."
+  @spec stand_in_step(non_neg_integer()) :: {non_neg_integer(), non_neg_integer()} | nil
+  def stand_in_step(creature_id), do: Map.get(@stand_in_steps, creature_id)
+
   # The rule covers the steps of quests up to this level: the band the 2026-12-03 sweep read step by step.
   # Above it the same shape (28 steps) holds turret placements, a reputation threshold and steps done
   # with a tool the text names in words, which coming up to a unit would misread.

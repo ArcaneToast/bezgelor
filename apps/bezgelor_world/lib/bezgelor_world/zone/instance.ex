@@ -7459,6 +7459,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.filter(fn {unit_position, {unit_id, creature_id, {radius, height}}} ->
       not MapSet.member?(hidden, unit_id) and
         touch_open?(creature_id) and
+        stand_in_open?(state, guid, creature_id) and
         PassThrough.crossed?(from, to, unit_position, radius, height)
     end)
     |> Enum.reduce(state, fn {unit_position, {unit_id, creature_id, _}}, state ->
@@ -7819,6 +7820,23 @@ defmodule BezgelorWorld.Zone.Instance do
       ObjectiveRules.touch_collectable?(creature_id)
   end
 
+  # A unit stood in for one step (`ObjectiveRules.stand_in_step/1`) counts movement only while that step
+  # is the player's open one: before it, the same unit's use is another step.
+  defp stand_in_open?(state, guid, creature_id) do
+    case ObjectiveRules.stand_in_step(creature_id) do
+      nil ->
+        true
+
+      {quest_id, index} ->
+        Application.get_env(:bezgelor_world, :stand_in_steps, true) and
+          QuestLog.objective_active?(
+            get_in(state.player_info, [guid, :quests]) || QuestLog.new(),
+            quest_id,
+            index
+          )
+    end
+  end
+
   # The zone's pass-through units (spawn position + the unit they belong to and
   # the radius and height of its column, `Zone.PassThrough`), built once at zone load.
   # These units never move (no AI, no auto attack), and the units a step is done at by
@@ -7839,6 +7857,7 @@ defmodule BezgelorWorld.Zone.Instance do
   defp inert_unit_column(creature_id) do
     cond do
       ObjectiveRules.pass_through_unit?(creature_id) or
+        ObjectiveRules.stand_in_step(creature_id) != nil or
           MapSet.member?(ObjectiveRules.touch_collectables(), creature_id) ->
         {PassThrough.radius(creature_id), PassThrough.height()}
 

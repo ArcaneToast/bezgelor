@@ -2933,6 +2933,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `designed_scenery.json`. The generator places a receiver at the alternates only when the receiver location is in no
   spawned world; these two are written by hand and its rule is unchanged. Facing: not in the data (0). Status:
   derived (the place), not checked in a client.
+- **Standing in the Flames of the Righteous** (2026-12-08, reports 617, 936, 1839): while "Stand in the Flames"
+  (Trial of Purity 6341, 9749) is the open step, a movement into the column of the Flames 40448 (the pass-through
+  radius and height) counts it. Before the flames are lit (18108, on the same unit) movement counts nothing. A
+  second use of the flames still counts as before. Switch `stand_in_steps: false`. Where:
+  `Quest.ObjectiveRules.stand_in_step/1`, `Zone.Instance`. Status: designed, not checked in a client.
 - **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
   `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
   boarding does, takes it out of the rider's view (they ride a copy; the world
