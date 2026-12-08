@@ -35,6 +35,8 @@ defmodule BezgelorWorld.Account.OmniBits do
   # EntitlementType.CosmicRewardsOmnibitDropRate
   @cosmic_entitlement 35
   @weekly %{0 => 120, 1 => 360}
+  # The highest weekly limit: past it no tier can drop, so no tier lookup.
+  @most 360
   @cooldown_s 60
   @client_weekly_formula 1251
   @client_weekly_property 33
@@ -65,20 +67,14 @@ defmodule BezgelorWorld.Account.OmniBits do
   def earn(account_id, player_guid \\ nil, now \\ DateTime.utc_now())
 
   def earn(account_id, player_guid, now) when is_integer(account_id) do
-    if Db.gained_since(account_id, @omnibits, @reason, DateTime.add(now, -@cooldown_s)) > 0 do
-      []
-    else
-      tier = Tier.of(account_id)
-      earned = earned_this_week(account_id, now)
-      {base, bonus} = split(earned, tier, cosmic?(account_id), weekly_limit(tier))
+    # One query decides most kills: a drop inside the last minute, or a week used up for every tier.
+    {earned, recent} =
+      Db.gained_since_and_recent(account_id, @omnibits, @reason, week_start(now), DateTime.add(now, -@cooldown_s))
 
-      with amount when amount > 0 <- base + bonus,
-           {:ok, _balance, packets} <-
-             Currencies.grant(account_id, @omnibits, amount, @reason, signature_bonus: bonus) do
-        packets ++ pinata(player_guid, amount) ++ [weekly(tier, earned + amount)]
-      else
-        _ -> []
-      end
+    cond do
+      recent > 0 -> []
+      earned >= @most -> []
+      true -> drop(account_id, player_guid, earned)
     end
   rescue
     # This runs in the zone process on a kill: a database error (or an account that is gone) costs the
@@ -89,6 +85,19 @@ defmodule BezgelorWorld.Account.OmniBits do
   end
 
   def earn(_account_id, _player_guid, _now), do: []
+
+  defp drop(account_id, player_guid, earned) do
+    tier = Tier.of(account_id)
+    {base, bonus} = split(earned, tier, cosmic?(account_id), weekly_limit(tier))
+
+    with amount when amount > 0 <- base + bonus,
+         {:ok, _balance, packets} <-
+           Currencies.grant(account_id, @omnibits, amount, @reason, signature_bonus: bonus) do
+      packets ++ pinata(player_guid, amount) ++ [weekly(tier, earned + amount)]
+    else
+      _ -> []
+    end
+  end
 
   @doc """
   The OmniBits bursting out of the player: ServerLootNotify owned by the player, exploding at once, one

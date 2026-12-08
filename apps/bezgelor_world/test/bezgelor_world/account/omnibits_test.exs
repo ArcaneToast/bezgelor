@@ -1,7 +1,39 @@
 defmodule BezgelorWorld.Account.OmniBitsTest do
   use BezgelorDb.DataCase
 
+  import Ecto.Query
+
+  alias BezgelorDb.Schema.AccountCurrencyTransaction
+  alias BezgelorProtocol.Packets.World.{ServerAccountCurrencyGrant, ServerLootNotify, ServerOmnibitsWeeklyBonus}
   alias BezgelorWorld.Account.OmniBits
+
+  # Every OmniBits transaction of the account dated `at`.
+  defp backdate(account_id, at) do
+    from(t in AccountCurrencyTransaction, where: t.account_id == ^account_id and t.currency_id == 6)
+    |> BezgelorDb.Repo.update_all(set: [inserted_at: DateTime.truncate(at, :second)])
+  end
+
+  # The result of `fun` and the database queries it made.
+  defp queries(fun) do
+    me = self()
+    id = "omnibits-queries-#{System.unique_integer()}"
+    :telemetry.attach(id, [:bezgelor_db, :repo, :query], fn _, _, _, _ -> send(me, :query) end, nil)
+
+    try do
+      result = fun.()
+      {result, count_queries(0)}
+    after
+      :telemetry.detach(id)
+    end
+  end
+
+  defp count_queries(n) do
+    receive do
+      :query -> count_queries(n + 1)
+    after
+      0 -> n
+    end
+  end
 
   test "a drop is 1 OmniBit, 3 for a Signature account (2 as its bonus), one more with the Cosmic drop rate" do
     assert OmniBits.split(0, 0, false, 120) == {1, 0}
@@ -35,6 +67,43 @@ defmodule BezgelorWorld.Account.OmniBitsTest do
 
       :ok = BezgelorDb.Entitlements.set_account(account.id, 35, 1)
       assert OmniBits.cosmic?(account.id)
+    end
+  end
+
+  describe "a kill" do
+    # A Thursday: the week began at the Wednesday 10:00 UTC reset.
+    @now ~U[2026-12-03 12:00:00Z]
+
+    test "drops 1 OmniBit at once, then nothing for a minute; the tooltip value leaves 119 of 120" do
+      {account, _character} = account_with_character()
+
+      assert [grant, %ServerLootNotify{owner_unit_id: 77}, %ServerOmnibitsWeeklyBonus{earned: earned}] =
+               OmniBits.earn(account.id, 77, @now)
+
+      assert %ServerAccountCurrencyGrant{type: 6, new_amount: 1, signature_bonus: 0} = grant
+      # The client shows GameFormula 1251 (100 000) x reward property 33 (1.0 for Basic) minus this.
+      assert OmniBits.client_weekly_max(0) == 100_000
+      assert earned == 100_000 - 119
+
+      backdate(account.id, @now)
+      assert OmniBits.earn(account.id, 77, DateTime.add(@now, 59)) == []
+      assert [_, _, _] = OmniBits.earn(account.id, 77, DateTime.add(@now, 61))
+    end
+
+    test "costs one query when the week is used up (no tier, no balance lookups)" do
+      {account, _character} = account_with_character()
+      {:ok, _} = BezgelorDb.AccountCurrencies.add(account.id, 6, 360, "experience")
+      backdate(account.id, DateTime.add(@now, -3600))
+
+      assert queries(fn -> OmniBits.earn(account.id, 77, @now) end) == {[], 1}
+    end
+
+    test "costs one query inside the minute after a drop" do
+      {account, _character} = account_with_character()
+      {:ok, _} = BezgelorDb.AccountCurrencies.add(account.id, 6, 1, "experience")
+      backdate(account.id, DateTime.add(@now, -30))
+
+      assert queries(fn -> OmniBits.earn(account.id, 77, @now) end) == {[], 1}
     end
   end
 
