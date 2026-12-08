@@ -470,72 +470,78 @@ defmodule BezgelorWorld.Zone.Creatures do
       nil ->
         {{:error, :creature_not_found}, cs}
 
-      %{ai: %{state: :dead}} ->
-        {{:error, :creature_dead}, cs}
-
-      # Evading (leashed, running home): immune, and damage doesn't pull it
-      # back into combat (retail: "you can't keep them on you with damage";
-      # docs/research/2026-10-11-combat-audit.md).
-      %{ai: %{state: :evade}} ->
-        {{:error, :evading}, cs}
-
-      # A script made it invulnerable (a boss's shield phase).
-      %{script_flags: %{invulnerable: true}} ->
-        {{:error, :invulnerable}, cs}
-
       creature_state ->
-        # Threat and combat for creatures that fight (not objects). A hit is an exchange
-        # with the attacker, and with the owner of an attacking pet (the threat timeout,
-        # CreatureCombat.touch/3).
-        creature_state =
-          cond do
-            not fights?(creature_state) ->
-              creature_state
-
-            AI.in_combat?(creature_state.ai) ->
-              %{creature_state | ai: AI.add_threat(creature_state.ai, attacker_guid, amount)}
-              |> CreatureCombat.touch(attacker_guid, now)
-              |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
-              |> CreatureCombat.hit(attacker_guid, now)
-              |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
-
-            true ->
-              ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
-
-              enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
-              |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
-              |> CreatureCombat.hit(attacker_guid, now)
-              |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
-          end
-
-        entity = creature_state.entity
-        health = max((entity.health || 0) - amount, 0)
-        creature_state = %{creature_state | entity: %{entity | health: health}}
-        broadcast_to_viewers(guid, health_update(guid, health))
-
-        info = %{
-          remaining_health: health,
-          max_health: entity.max_health,
-          participants: AI.get_combat_participants(creature_state.ai)
-        }
-
-        if health == 0 do
-          # Procs on its death (a player's debuff such as Analyze Weakness),
-          # read before kill/2 clears its auras.
-          {_auras, _events, procs} =
-            BezgelorWorld.Spell.Procs.fire(
-              Map.get(creature_state, :auras, %{}),
-              :death,
-              guid,
-              attacker_guid,
-              now
-            )
-
-          {{:ok, :killed, Map.put(info, :procs, procs)},
-           put(cs, kill(creature_state, cs.world_id, now))}
-        else
-          {{:ok, :damaged, info}, put(cs, creature_state)}
+        case refusal(creature_state) do
+          nil -> do_damage(cs, guid, creature_state, attacker_guid, amount, now)
+          reason -> {{:error, reason}, cs}
         end
+    end
+  end
+
+  @doc """
+  Why a creature takes no damage right now, or `nil` when it does: `:creature_dead`, `:evading` (leashed and
+  running home: immune, and damage does not pull it back into combat; retail: "you can't keep them on you with
+  damage", docs/research/2026-10-11-combat-audit.md) or `:invulnerable` (a script made it so, a boss's shield
+  phase). `damage/5` refuses with the same reasons.
+  """
+  @spec refusal(map()) :: :creature_dead | :evading | :invulnerable | nil
+  def refusal(%{ai: %{state: :dead}}), do: :creature_dead
+  def refusal(%{ai: %{state: :evade}}), do: :evading
+  def refusal(%{script_flags: %{invulnerable: true}}), do: :invulnerable
+  def refusal(_creature_state), do: nil
+
+  defp do_damage(cs, guid, creature_state, attacker_guid, amount, now) do
+    # Threat and combat for creatures that fight (not objects). A hit is an exchange
+    # with the attacker, and with the owner of an attacking pet (the threat timeout,
+    # CreatureCombat.touch/3).
+    creature_state =
+      cond do
+        not fights?(creature_state) ->
+          creature_state
+
+        AI.in_combat?(creature_state.ai) ->
+          %{creature_state | ai: AI.add_threat(creature_state.ai, attacker_guid, amount)}
+          |> CreatureCombat.touch(attacker_guid, now)
+          |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
+          |> CreatureCombat.hit(attacker_guid, now)
+          |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
+
+        true ->
+          ai = AI.add_threat(creature_state.ai, attacker_guid, amount)
+
+          enter_combat_state(%{creature_state | ai: ai}, attacker_guid, now)
+          |> CreatureCombat.touch(pet_owner(cs, attacker_guid), now)
+          |> CreatureCombat.hit(attacker_guid, now)
+          |> CreatureCombat.hit(pet_owner(cs, attacker_guid), now)
+      end
+
+    entity = creature_state.entity
+    health = max((entity.health || 0) - amount, 0)
+    creature_state = %{creature_state | entity: %{entity | health: health}}
+    broadcast_to_viewers(guid, health_update(guid, health))
+
+    info = %{
+      remaining_health: health,
+      max_health: entity.max_health,
+      participants: AI.get_combat_participants(creature_state.ai)
+    }
+
+    if health == 0 do
+      # Procs on its death (a player's debuff such as Analyze Weakness),
+      # read before kill/2 clears its auras.
+      {_auras, _events, procs} =
+        BezgelorWorld.Spell.Procs.fire(
+          Map.get(creature_state, :auras, %{}),
+          :death,
+          guid,
+          attacker_guid,
+          now
+        )
+
+      {{:ok, :killed, Map.put(info, :procs, procs)},
+       put(cs, kill(creature_state, cs.world_id, now))}
+    else
+      {{:ok, :damaged, info}, put(cs, creature_state)}
     end
   end
 
