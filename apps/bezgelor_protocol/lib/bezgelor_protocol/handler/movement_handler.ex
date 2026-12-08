@@ -15,6 +15,8 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
   """
 
   @behaviour BezgelorProtocol.Handler
+  # The world app is compiled after this one.
+  @compile {:no_warn_undefined, [BezgelorWorld.Zone.Instance]}
 
   alias BezgelorProtocol.Packets.World.ClientMovement
   alias BezgelorProtocol.{PacketReader, PositionSave}
