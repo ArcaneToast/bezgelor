@@ -310,13 +310,16 @@ defmodule BezgelorApi.PtrEntryGateTest do
 
     # Review 2, P2: the gate fails closed. A trusted test world whose row on live has no
     # requirement, or that has no row at all, admits nobody, and live says why in its log.
-    test "without a requirement on the row, redeem admits nobody (fail closed) and logs it", ctx do
+    test "without a requirement on the row, redeem admits nobody (fail closed) and logs it",
+         ctx do
       {:ok, _} = Realms.update_realm(ctx.ptr, %{required_permission: nil})
 
       log =
         ExUnit.CaptureLog.capture_log(fn ->
           assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, create_account("plain"))
-          assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, tester(create_account("t")))
+
+          assert {403, %{"standing" => "not_permitted"}} =
+                   redeem(ctx, tester(create_account("t")))
         end)
 
       assert log =~ "no entry gate"
@@ -327,7 +330,8 @@ defmodule BezgelorApi.PtrEntryGateTest do
 
       log =
         ExUnit.CaptureLog.capture_log(fn ->
-          assert {403, %{"standing" => "not_permitted"}} = redeem(ctx, tester(create_account("t")))
+          assert {403, %{"standing" => "not_permitted"}} =
+                   redeem(ctx, tester(create_account("t")))
         end)
 
       assert log =~ "no entry gate"

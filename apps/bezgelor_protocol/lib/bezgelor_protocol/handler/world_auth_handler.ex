@@ -46,7 +46,7 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
   end
 
   defp process_auth(packet, state) do
-    with {:ok, account} <- validate_session(packet) do
+    with {:ok, account} <- validate_session(packet, state) do
       # Store account in session
       state = put_in(state.session_data[:account_id], account.id)
 
@@ -83,7 +83,7 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
     end
   end
 
-  defp validate_session(packet) do
+  defp validate_session(packet, state) do
     # The client sends raw bytes; the database holds the stored (hex) form.
     session_key_hex = Accounts.encode_session_key(packet.session_key)
 
@@ -93,7 +93,7 @@ defmodule BezgelorProtocol.Handler.WorldAuthHandler do
       {:error, :session_not_found} ->
         if Handoff.client?() do
           # A test world: a key it does not know may be one live issued for the switch here.
-          Handoff.Entry.redeem(packet)
+          Handoff.Entry.redeem(packet, state.session_data[:client_ip])
         else
           Logger.debug("Invalid session for email: #{packet.email}")
           {:error, :invalid_session}

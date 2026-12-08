@@ -27,6 +27,7 @@ defmodule BezgelorDb.Accounts do
   """
 
   import Ecto.Query
+  require Logger
 
   alias BezgelorDb.Repo
   alias BezgelorDb.Schema.{Account, AccountSuspension, Character}
@@ -445,6 +446,17 @@ defmodule BezgelorDb.Accounts do
           assign_default_role(account)
           account
 
+        # An account made here, not by a crossing (registered on this world's website before
+        # registration was closed, or made from a shell): adopting it would let its own password
+        # open a live player's account here. Refused; an operator resolves it.
+        %Account{salt: salt} when salt != @handoff_credential ->
+          Logger.warning(
+            "[Handoff] account #{id} exists here and was not made by a crossing: entry refused " <>
+              "(local_account_conflict)"
+          )
+
+          Repo.rollback(:local_account_conflict)
+
         existing ->
           existing
           |> Ecto.Changeset.change(
@@ -597,11 +609,18 @@ defmodule BezgelorDb.Accounts do
       {:ok, account} = Accounts.register_account("player@example.com", "secret123")
       # account.email_verified_at is nil
   """
-  @spec register_account(String.t(), String.t()) :: {:ok, Account.t()} | {:error, Ecto.Changeset.t()}
+  @spec register_account(String.t(), String.t()) ::
+          {:ok, Account.t()} | {:error, Ecto.Changeset.t() | :registration_closed}
   def register_account(email, password) do
-    with :ok <- check_password_length(password, :insert) do
+    # A disposable test world (Arboria) takes its accounts from live at the crossing only.
+    with :ok <- registration_open(),
+         :ok <- check_password_length(password, :insert) do
       do_register_account(email, password)
     end
+  end
+
+  defp registration_open do
+    if BezgelorCore.Realm.disposable?(), do: {:error, :registration_closed}, else: :ok
   end
 
   defp do_register_account(email, password) do

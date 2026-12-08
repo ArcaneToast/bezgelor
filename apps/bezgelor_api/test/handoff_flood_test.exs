@@ -33,7 +33,8 @@ defmodule BezgelorApi.HandoffFloodTest do
   end
 
   # A junk ClientHelloRealm as the world auth handler passes it on: any email, a random key.
-  defp junk, do: %{email: "junk@x.invalid", session_key: :crypto.strong_rand_bytes(16), account_id: 7}
+  defp junk,
+    do: %{email: "junk@x.invalid", session_key: :crypto.strong_rand_bytes(16), account_id: 7}
 
   # The test world, pointed at a live that refuses connections: a call to live fails fast as
   # :handoff_unavailable, a redeem stopped here is :handoff_rate_limited.

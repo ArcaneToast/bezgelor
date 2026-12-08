@@ -22,7 +22,12 @@ defmodule BezgelorDb.Release do
     load_app()
 
     for repo <- repos() do
-      {:ok, _, _} = Ecto.Migrator.with_repo(repo, &Ecto.Migrator.run(&1, :up, all: true))
+      {:ok, _, _} =
+        Ecto.Migrator.with_repo(repo, fn repo ->
+          # A test world on live's database stops before its first migration.
+          BezgelorDb.DisposableGuard.enforce!()
+          Ecto.Migrator.run(repo, :up, all: true)
+        end)
     end
 
     :ok
@@ -51,6 +56,7 @@ defmodule BezgelorDb.Release do
 
     {:ok, _, _} =
       Ecto.Migrator.with_repo(BezgelorDb.Repo, fn _repo ->
+        BezgelorDb.DisposableGuard.enforce!()
         seeds = Application.app_dir(@app, "priv/repo/seeds")
 
         for file <- ["permissions.exs", "roles.exs"] do
@@ -124,7 +130,8 @@ defmodule BezgelorDb.Release do
 
   @doc """
   Marks this node's database as a disposable test world's (`BezgelorDb.DatabaseIdentity`), once,
-  after the test world's own database is created and before its first start. Refuses unless this
+  right after the test world's own database is created, before its first migration (`migrate/0`
+  refuses on a disposable node until it is marked). Refuses unless this
   node is configured as a disposable instance (`INSTANCE_DISPOSABLE=1`), so live's environment
   cannot mark live's database.
 

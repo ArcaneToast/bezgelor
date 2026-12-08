@@ -44,7 +44,7 @@ It has not yet been run with the real client.
    `START_AUTH=off` and `START_REALM=off` are already set by `add`. `INSTANCE_DISPOSABLE=1` makes it a disposable
    test world: every account holds Tester there by default (never stored), and the guard rails below apply.
    (`INSTANCE_NAME=testing` works as before; any other name needs `INSTANCE_DISPOSABLE=1` for the Tester default.)
-5. Mark its database disposable, once, after it is created and before the first start (live's database is never
+5. Mark its database disposable, once, right after it is created and before its first migration (live's database is never
    marked, so a test world pointed at it refuses to start): `bezgelor-release --instance ptr eval
    'BezgelorDb.Release.mark_disposable()'` (it refuses on a node without `INSTANCE_DISPOSABLE=1`). Repeat after each
    wipe, which creates the database anew.
@@ -155,7 +155,11 @@ live answers v1 and v2 side by side, then test builds move to v2, then v1 is rem
   tells it whether given account ids are banned.
 * **Enumeration.** `redeem` answers the same 404 for a wrong key, email or id, and needs a 16-byte key that live issued
   in the last 30 minutes. `standing` is limited to 500 ids per call and to callers holding the secret.
-* **Limits.** 50 requests per second per peer address (429 after), bodies up to 64 KB (413 after). The test world's
+* **Limits.** Live: 50 requests per second per peer address for each kind of call, entries (`hello`, `redeem`),
+  the sweep (`standing`) and the way back (`return`) counted apart, so a flood of entries never stops the sweep (429
+  after); bodies up to 64 KB (413 after). The test world: every unknown key on its world port would become a
+  `redeem`, so it sends at most 5 per client address in 10 seconds and 20 a second in all (`entry_limit`,
+  `entry_global_limit` in the handoff settings) and refuses the rest itself (`:handoff_rate_limited`). The test world's
   calls time out after 3 seconds and are never retried.
 * **Logging.** One line per request: the call, the caller realm, the status, the account id. Refusals name the reason
   and the peer address; floods are not logged line by line. Never an email, a session key, a ticket, a signature or the
@@ -186,8 +190,9 @@ row when its entry gate refuses a `redeem`.
 
 ## Who may enter (the entry gate)
 
-Without a requirement on its realm row, every live account that is not banned or suspended can enter the test world.
-To open it only to chosen accounts, live's realm row for the test world names a permission, `testing.enter`. Every
+Live's realm row for the test world names the permission an account must hold to enter, `testing.enter`. The gate
+fails closed: while the handoff is on, a trusted test world with no row on live, or a row without a requirement,
+admits nobody (live logs `realm N has no entry gate on live ... nobody is admitted`) and the sweep empties it. Every
 account still sees the test world in Change Realm; live checks the permission, for the test world's realm id, at
 three doors:
 
@@ -203,8 +208,8 @@ three doors:
 
 The test world's sweep (every 60 seconds) asks live about the players inside: one whose permission was taken away is
 disconnected, and the key they entered with is cleared on the test world. Bans and suspensions apply as before, and
-live's Change Realm now refuses a banned or suspended player before issuing any key. A realm row without a
-requirement behaves exactly as before.
+live's Change Realm now refuses a banned or suspended player before issuing any key. On live, any other realm row
+without a requirement is listed and selected exactly as before.
 
 Who holds `testing.enter`: the **PTR Tester** role (nothing else; not staff, no admin pages, no command on live) and
 **Super Admin**. No staff tier grants it (it is restricted like the tester tools), so give PTR Tester to staff who
@@ -221,18 +226,27 @@ test as well. A production server refuses to start with a default role that gran
    permission is accepted (a typo is refused rather than locking everyone out). It takes effect at the next list,
    select and entry.
 
-Take someone out: remove the role; the sweep disconnects them within a minute. Turn the gate off: `put_realm` with
-`required_permission: nil`.
+Take someone out: remove the role; the sweep disconnects them within a minute. Close the test world to everyone:
+`put_realm` with `required_permission: nil` (nobody is admitted; the sweep disconnects whoever is inside). There is no
+ungated mode.
+
+Accounts on the test world come only from live, at the crossing. Sign-up on its website is closed
+(`INSTANCE_DISPOSABLE=1`), and a crossing never adopts a local account that an earlier crossing did not make (an old
+registration, an account made from a shell): the entry is refused (`:local_account_conflict` in the test world's log)
+until an operator removes or renames that account.
 
 ## Guard rails
 
 A test world is wiped at will and makes every account a Tester, so it must never run as live or on live's database.
 
-* At boot, a node with `INSTANCE_DISPOSABLE=1` refuses to start when it is named production (or has no
-  `INSTANCE_NAME`), runs the login or realm server, serves the handoff (`HANDOFF_REALMS`), or its database does not
-  carry the disposable marker (a comment on the database, set once by `BezgelorDb.Release.mark_disposable/0`; live's
-  database never has it). A node with `HANDOFF_URL` set (a test world) refuses to start without
-  `INSTANCE_DISPOSABLE=1`.
+* **Before anything is written**, a node with `INSTANCE_DISPOSABLE=1` refuses to go on when it is named production
+  (or has no `INSTANCE_NAME`), runs the login or realm server, serves the handoff (`HANDOFF_REALMS`), or its database
+  does not carry the disposable marker (a comment on the database, set once by `BezgelorDb.Release.mark_disposable/0`
+  right after the database is created; live's database never has it). A node with `HANDOFF_URL` set (a test world)
+  refuses without `INSTANCE_DISPOSABLE=1`. The check runs in `BezgelorDb.Release.migrate/0` and `seed/0` (which the
+  release and start scripts run first) and at boot as the first step after the database connection, before the
+  permissions and role rules are synced (`BezgelorDb.DisposableGuard`). A node that is neither disposable nor a test
+  world (live, any self-hosted server) is never probed.
 * Live's `hello` carries a fingerprint of live's database (its name, port and the database server's start time,
   hashed). A test world whose own fingerprint is the same is on live's database: it keeps its world port closed and
   logs `live refuses this world (:same_database)`.

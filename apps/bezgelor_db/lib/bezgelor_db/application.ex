@@ -5,8 +5,18 @@ defmodule BezgelorDb.Application do
 
   @impl true
   def start(_type, _args) do
+    opts = [strategy: :one_for_one, name: BezgelorDb.Supervisor]
+    Supervisor.start_link(children(), opts)
+  end
+
+  @doc false
+  # The children in start order. The test world's guard rails (BezgelorDb.DisposableGuard) come
+  # right after the Repo, before anything that writes (Authorization.Sync rewrites role
+  # permissions): a test world on live's database stops here.
+  def children do
     children = [
       BezgelorDb.Repo,
+      BezgelorDb.DisposableGuard,
       # Encrypted TOTP secrets, used by the portal and the auth server
       BezgelorDb.Vault,
       # What characters wear, in memory
@@ -22,7 +32,6 @@ defmodule BezgelorDb.Application do
         do: children ++ [BezgelorDb.Authorization.Sync],
         else: children
 
-    opts = [strategy: :one_for_one, name: BezgelorDb.Supervisor]
-    Supervisor.start_link(children, opts)
+    children
   end
 end

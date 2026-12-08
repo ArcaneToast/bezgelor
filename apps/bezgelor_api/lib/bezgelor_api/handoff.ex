@@ -121,30 +121,31 @@ defmodule BezgelorApi.Handoff do
   def standing_of(_params, _caller), do: {400, %{error: "bad_request"}}
 
   # An account in good standing that no longer holds the caller realm's required permission is
-  # "not_permitted", so the test world's sweep disconnects it.
+  # "not_permitted", so the test world's sweep disconnects it. Without a gate on live (no row, or
+  # a row without a requirement) nobody is permitted: the sweep empties the test world.
   defp not_permitted(standing, caller) do
-    case Realms.get_realm(caller) do
-      %{required_permission: key} when is_binary(key) ->
-        ok = for {id, "ok"} <- standing, do: id
-        holders = MapSet.new(BezgelorDb.Authorization.holders_on_realm(ok, key, caller))
+    ok = for {id, "ok"} <- standing, do: id
 
-        Map.new(standing, fn
-          {id, "ok"} -> {id, if(MapSet.member?(holders, id), do: "ok", else: "not_permitted")}
-          other -> other
-        end)
+    holders =
+      case gate(caller) do
+        {:ok, key} -> MapSet.new(BezgelorDb.Authorization.holders_on_realm(ok, key, caller))
+        :no_gate -> MapSet.new()
+      end
 
-      _ ->
-        standing
-    end
+    Map.new(standing, fn
+      {id, "ok"} -> {id, if(MapSet.member?(holders, id), do: "ok", else: "not_permitted")}
+      other -> other
+    end)
   end
 
-  # The entry gate: the caller realm's row on live may require a permission (Arboria's
-  # `testing.enter`). A row without one, or no row, admits as before. This is the check that
-  # counts: a modified client presenting a live key at the test world's port directly ends here.
+  # The entry gate: the caller realm's row on live names the permission an account must hold
+  # (Arboria's `testing.enter`). This is the check that counts: a modified client presenting a
+  # live key at the test world's port directly ends here. It fails closed: a trusted test world
+  # with no row on live, or a row without a requirement, admits nobody.
   defp permitted(account_id, caller) do
-    case Realms.get_realm(caller) do
-      %{required_permission: key} = realm when is_binary(key) ->
-        if Realms.entry_allowed?(realm, account_id) do
+    case gate(caller) do
+      {:ok, key} ->
+        if BezgelorDb.Authorization.has_permission_on_realm?(account_id, key, caller) do
           :ok
         else
           Logger.info("[Handoff] redeem: account #{account_id} lacks #{key} for realm #{caller}")
@@ -152,8 +153,21 @@ defmodule BezgelorApi.Handoff do
           {403, %{standing: "not_permitted"}}
         end
 
-      _ ->
-        :ok
+      :no_gate ->
+        Logger.warning(
+          "[Handoff] redeem: realm #{caller} has no entry gate on live (no realm row, or no " <>
+            "required_permission on it): nobody is admitted. Set it with put_realm(#{caller}, " <>
+            "%{..., required_permission: \"testing.enter\"})"
+        )
+
+        {403, %{standing: "not_permitted"}}
+    end
+  end
+
+  defp gate(caller) do
+    case Realms.get_realm(caller) do
+      %{required_permission: key} when is_binary(key) and key != "" -> {:ok, key}
+      _ -> :no_gate
     end
   end
 

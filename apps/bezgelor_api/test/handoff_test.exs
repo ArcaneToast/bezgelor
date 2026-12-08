@@ -32,6 +32,21 @@ defmodule BezgelorApi.HandoffTest do
     # The table of used signatures (started with the listener on a server).
     start_supervised!(BezgelorApi.Handoff.Replay)
 
+    # The entry gate fails closed (review 2, P2): the test worlds' rows on live name the
+    # permission, and the accounts these tests redeem hold it (`redeem/4`).
+    ExUnit.CaptureIO.capture_io(fn -> BezgelorDb.Authorization.Sync.run() end)
+
+    for id <- [2, 3] do
+      {:ok, _} =
+        BezgelorDb.Realms.upsert_realm(id, %{
+          name: "Handoff Test World #{id}",
+          address: "127.0.0.1",
+          port: 24_000 + id,
+          type: :pve,
+          required_permission: "testing.enter"
+        })
+    end
+
     # Each test calls from its own address, so the rate limit of one does not reach another.
     n = System.unique_integer([:positive])
     {:ok, ip: {10, rem(div(n, 65_536), 256), rem(div(n, 256), 256), rem(n, 256)}}
@@ -73,7 +88,16 @@ defmodule BezgelorApi.HandoffTest do
     Accounts.encode_session_key(raw)
   end
 
+  # The PTR Tester role (every realm), once per account.
+  defp permit(account) do
+    role = BezgelorDb.Authorization.get_role_by_name("PTR Tester")
+    _ = BezgelorDb.Authorization.assign_role(account, role)
+    account
+  end
+
   defp redeem(ctx, account, key, opts \\ []) do
+    permit(account)
+
     payload = %{
       email: Keyword.get(opts, :email, account.email),
       session_key: key,
@@ -158,7 +182,7 @@ defmodule BezgelorApi.HandoffTest do
     end
 
     test "the same signed POST works once (a captured request cannot be sent again)", ctx do
-      account = create_account("replay")
+      account = permit(create_account("replay"))
       key = with_key(account)
       path = Handoff.path("redeem")
       body = Jason.encode!(%{email: account.email, session_key: key, account_id: account.id})
@@ -328,7 +352,7 @@ defmodule BezgelorApi.HandoffTest do
 
   describe "standing" do
     test "reports each account's standing", ctx do
-      ok = create_account("ok")
+      ok = permit(create_account("ok"))
       banned = create_account("banned")
       {:ok, _} = Accounts.create_suspension(banned, "test", nil)
       suspended = create_account("suspended")

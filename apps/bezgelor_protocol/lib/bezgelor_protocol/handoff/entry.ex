@@ -22,6 +22,13 @@ defmodule BezgelorProtocol.Handoff.Entry do
   require Logger
 
   @tickets :bezgelor_handoff_tickets
+  @limits :bezgelor_handoff_entry_limits
+
+  # Redeems this world sends live, before any call: per client address, and in total. Every
+  # unknown key on the world port becomes a call to live, so junk logins are stopped here, well
+  # under live's budget for entries (50 a second per peer, BezgelorApi.Handoff.Router).
+  @default_entry_limit {5, 10_000}
+  @default_entry_global_limit {20, 1_000}
 
   @doc """
   Creates the in-memory table of return tickets (by account id). Called once by the world
@@ -33,18 +40,83 @@ defmodule BezgelorProtocol.Handoff.Entry do
       :ets.new(@tickets, [:named_table, :public, :set, read_concurrency: true])
     end
 
+    if :ets.whereis(@limits) == :undefined do
+      :ets.new(@limits, [:named_table, :public, :set, write_concurrency: true])
+    end
+
     :ok
   end
+
+  @doc """
+  The redeem limits, `{count, window_ms}` each: `entry_limit` per client address and
+  `entry_global_limit` for the whole world (handoff config keys of the same names).
+  """
+  @spec limits() :: keyword()
+  def limits do
+    config = BezgelorProtocol.Handoff.config()
+
+    [
+      entry_limit: Keyword.get(config, :entry_limit, @default_entry_limit),
+      entry_global_limit: Keyword.get(config, :entry_global_limit, @default_entry_global_limit)
+    ]
+  end
+
+  @doc false
+  def reset_limits do
+    if :ets.whereis(@limits) != :undefined, do: :ets.delete_all_objects(@limits)
+    :ok
+  end
+
+  # Per address first (a refused address does not use the world's budget), then the total.
+  defp entry_allowed?(ip) do
+    limits = limits()
+
+    (ip == nil or under?({:ip, ip}, limits[:entry_limit])) and
+      under?(:global, limits[:entry_global_limit])
+  end
+
+  defp under?(key, {count, window_ms}) do
+    if :ets.whereis(@limits) == :undefined do
+      true
+    else
+      window = div(System.monotonic_time(:millisecond), window_ms)
+      n = :ets.update_counter(@limits, {key, window}, 1, {{key, window}, 0})
+
+      if n == 1 do
+        # A new window: forget this key's older ones.
+        :ets.select_delete(@limits, [{{{key, :"$1"}, :_}, [{:<, :"$1", window}], [true]}])
+      end
+
+      if n == count + 1 do
+        Logger.warning("[Handoff] redeem: limit reached for #{describe(key)}; refusing until it passes")
+      end
+
+      n <= count
+    end
+  end
+
+  defp describe(:global), do: "this world"
+  defp describe({:ip, ip}), do: ip |> :inet.ntoa() |> to_string()
 
   @doc """
   Takes a player from live: `email`, the raw 16-byte `session_key` and `account_id` as the
   client sent them in `ClientHelloRealm`. Returns the local account, or an error the world
   auth handler logs and refuses with.
   """
-  @spec redeem(%{email: String.t(), session_key: binary(), account_id: non_neg_integer()}) ::
-          {:ok, BezgelorDb.Schema.Account.t()} | {:error, atom() | tuple()}
-  def redeem(%{email: email, session_key: raw_key, account_id: account_id})
+  @spec redeem(
+          %{email: String.t(), session_key: binary(), account_id: non_neg_integer()},
+          :inet.ip_address() | nil
+        ) :: {:ok, BezgelorDb.Schema.Account.t()} | {:error, atom() | tuple()}
+  def redeem(packet, client_ip \\ nil)
+
+  def redeem(%{email: email, session_key: raw_key, account_id: account_id}, client_ip)
       when is_binary(email) and is_binary(raw_key) and is_integer(account_id) do
+    if entry_allowed?(client_ip),
+      do: call_redeem(email, raw_key, account_id),
+      else: {:error, :handoff_rate_limited}
+  end
+
+  defp call_redeem(email, raw_key, account_id) do
     key_hex = Accounts.encode_session_key(raw_key)
 
     case Client.redeem(email, key_hex, account_id) do

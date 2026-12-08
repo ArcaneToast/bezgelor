@@ -54,11 +54,15 @@ defmodule BezgelorDb.DisposableGuardTest do
     assert :ignore = DisposableGuard.start_link(env: :prod, facts: live())
 
     assert_raise RuntimeError, ~r/refusing to start: .*not marked disposable/, fn ->
-      DisposableGuard.start_link(env: :prod, facts: %{arboria() | database_marked: fn -> false end})
+      DisposableGuard.start_link(
+        env: :prod,
+        facts: %{arboria() | database_marked: fn -> false end}
+      )
     end
 
     # Nothing is checked in test.
-    assert :ignore = DisposableGuard.start_link(env: :test, facts: %{arboria() | disposable: false})
+    assert :ignore =
+             DisposableGuard.start_link(env: :test, facts: %{arboria() | disposable: false})
   end
 
   describe "the release tasks refuse before writing" do

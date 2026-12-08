@@ -92,13 +92,25 @@ defmodule BezgelorApi.Handoff.Router do
     if Handoff.serving?(), do: :ok, else: {:refuse, 404, :not_serving}
   end
 
+  # One budget per peer address and kind of call: entries (hello, redeem), which junk logins on a
+  # test world's port can drive, never use up the sweep's (standing) or the way back's (return).
   defp rate_limit(conn) do
-    key = "handoff:" <> (conn.remote_ip |> :inet.ntoa() |> to_string())
+    key =
+      "handoff:" <> (conn.remote_ip |> :inet.ntoa() |> to_string()) <> ":" <>
+        bucket(conn.request_path)
 
     case Hammer.check_rate(key, @rate_window_ms, @rate_limit) do
       {:allow, _} -> :ok
       {:deny, _} -> {:refuse, 429, :rate_limited}
       {:error, _} -> :ok
+    end
+  end
+
+  defp bucket(path) do
+    cond do
+      String.ends_with?(path, "/standing") -> "sweep"
+      String.ends_with?(path, "/return") -> "return"
+      true -> "entry"
     end
   end
 

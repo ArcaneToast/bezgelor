@@ -94,13 +94,17 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
     # The test world's row in live's realm list (`BezgelorDb.Release.put_realm/2` on a server).
     test_world_port = free_port()
 
+    # Gated, as the entry gate fails closed (review 2, P2): `new_player/0` holds PTR Tester.
+    ExUnit.CaptureIO.capture_io(fn -> BezgelorDb.Authorization.Sync.run() end)
+
     {:ok, _} =
       Realms.upsert_realm(@test_realm, %{
         name: @test_realm_name,
         address: "127.0.0.1",
         port: test_world_port,
         type: :pve,
-        online: true
+        online: true,
+        required_permission: "testing.enter"
       })
 
     peer = start_test_world(handoff_port, test_world_port)
@@ -260,9 +264,16 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
 
   # --- The player's side: login, realm list, realm select ---------------------------------------
 
-  defp new_player do
+  # A live account; `permitted: true` (the default) gives it PTR Tester for the test world.
+  defp new_player(permitted \\ true) do
     email = "crossing#{System.unique_integer([:positive])}@test.com"
     {:ok, account} = Accounts.create_account(email, @password)
+
+    if permitted do
+      role = BezgelorDb.Authorization.get_role_by_name("PTR Tester")
+      {:ok, _} = BezgelorDb.Authorization.assign_role(account, role, nil, realm_id: @test_realm)
+    end
+
     account
   end
 
@@ -454,27 +465,23 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
 
   test "a gated test world: without the PTR Tester role no entry (nor a direct connect); with it in; losing it revokes",
        ctx do
-    ExUnit.CaptureIO.capture_io(fn -> BezgelorDb.Authorization.Sync.run() end)
     role = BezgelorDb.Authorization.get_role_by_name("PTR Tester")
-
-    {:ok, _} =
-      Realms.update_realm(Realms.get_realm(@test_realm), %{required_permission: "testing.enter"})
 
     try do
       # Without the role: live's Change Realm does not send the player there.
-      plain = new_player()
+      plain = new_player(false)
       live = enter_world(ctx.live_world_port, plain, log_in(ctx, plain))
       assert change_realm_ignored?(live, @test_realm)
       TestClient.close(live)
 
       # A modified client presenting its live login key at the test world's port directly:
       # live's redeem refuses it and nothing is copied to the test world.
-      direct = new_player()
+      direct = new_player(false)
       assert refused_at_world?(ctx.test_world_port, direct, log_in(ctx, direct))
       assert test_world_account(ctx, direct.id) == nil
 
       # With the role, assigned for the test world's realm only: in, as before.
-      tester = new_player()
+      tester = new_player(false)
       {:ok, _} = BezgelorDb.Authorization.assign_role(tester, role, nil, realm_id: @test_realm)
       live = enter_world(ctx.live_world_port, tester, log_in(ctx, tester))
       {live, test_key, port} = change_realm(live, @test_realm)
@@ -508,7 +515,7 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
       TestClient.close(live)
       assert refused_at_world?(ctx.test_world_port, tester, log_in(ctx, tester))
     after
-      {:ok, _} = Realms.update_realm(Realms.get_realm(@test_realm), %{required_permission: nil})
+      :ok
     end
   end
 
