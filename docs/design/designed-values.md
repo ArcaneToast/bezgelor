@@ -2438,6 +2438,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **A walking player's used-up units are looked at again at most once a second** (2026-12-08). A unit hidden from a
+  player because they used it comes back when it is of use again; some reasons no quest update announces (a record
+  running out, the unit's next life, a public event objective starting). Movement is what notices these, at most once
+  in 1,000 ms; a step that comes sooner is looked at when the second is up. A step that changes nothing of the quest
+  log, character, WorldZone or path no longer runs the rest of the quest change chain. Basis: server load (a look
+  walks the quest log for every hidden unit, 17 ms with 30 hidden units and 625 quests in the log). Where:
+  `Zone.Instance` `@hidden_nudge_ms`, `nudge_hidden/2`. Status: designed, to tune.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
   bez-95d). Creature2 `prerequisiteIdVisibility` names the quest state a unit is for: Artemis Zin of the Levian
   Bay Exo-Lab is 26072 until "The Elder Cube" (8826) and 50949 ("Post Q8826") from then on, whose prerequisite

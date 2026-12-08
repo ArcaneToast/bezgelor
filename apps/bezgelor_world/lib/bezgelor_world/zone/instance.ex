@@ -2922,6 +2922,18 @@ defmodule BezgelorWorld.Zone.Instance do
   @impl true
   def handle_info({:recheck_hidden, guid}, state), do: {:noreply, refresh_hidden(state, guid)}
 
+  # A step that came too soon after the last look at the player's hidden units (`nudge_hidden/2`).
+  def handle_info({:nudge_hidden, guid}, state) do
+    case Map.get(state.player_info, guid) do
+      %{} = info ->
+        state = put_in(state.player_info[guid], Map.delete(info, :hidden_nudge_due))
+        {:noreply, refresh_hidden(state, guid)}
+
+      nil ->
+        {:noreply, state}
+    end
+  end
+
   # The end of a mode 2 DelayDeath's hold (`delay_death/4`): the player it held dies now.
   def handle_info({:delayed_death, guid}, state) do
     case {Map.get(state.player_info, guid), Map.get(state.entities, guid)} do
@@ -6719,6 +6731,49 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # Nothing for the quest change chain in a step: nothing to send, nothing of the player's changed
+  # (`location_watch` is a cache), the log, character, WorldZone and path are those the chain last saw
+  # (whoever changed them), the level is the entity's and the visibility gates have been worked out.
+  defp settled?(info, moved, entity, []) do
+    Map.get(moved, :chain_seen) == chain_inputs(moved) and
+      Map.has_key?(moved, :gated_units) and
+      (Map.get(moved.character, :level) || entity.level) == entity.level and
+      Map.delete(moved, :location_watch) == Map.delete(info, :location_watch)
+  end
+
+  defp settled?(_info, _moved, _entity, _outbound), do: false
+
+  # What the quest change chain reads of the player, apart from the units hidden from them.
+  defp chain_inputs(info),
+    do: {Map.get(info, :quests), info.character, Map.get(info, :world_zone_id), get_in(info, [:path, :active])}
+
+  # Hidden units also come back for reasons no quest update announces (a record running out, the
+  # unit's next life, an event objective starting): movement looks again, at most once in
+  # @hidden_nudge_ms, and a step that comes sooner is looked at when that time is up, so the last
+  # step before standing still is not lost.
+  @hidden_nudge_ms 1_000
+
+  defp nudge_hidden(state, guid) do
+    with %{hidden_units: hidden} = info <- Map.get(state.player_info, guid),
+         true <- MapSet.size(hidden) > 0,
+         false <- Map.get(info, :hidden_nudge_due, false) do
+      wait =
+        case Map.get(info, :hidden_checked_at) do
+          nil -> 0
+          at -> at + @hidden_nudge_ms - now()
+        end
+
+      if wait > 0 do
+        Process.send_after(self(), {:nudge_hidden, guid}, wait)
+        put_in(state.player_info[guid], Map.put(info, :hidden_nudge_due, true))
+      else
+        refresh_hidden(state, guid)
+      end
+    else
+      _ -> state
+    end
+  end
+
   # Run a PlayerQuests function for a player and send what it produced. Its
   # level (which experience can raise) is kept on the entity too.
   defp update_quests(state, guid, fun) do
@@ -6733,6 +6788,12 @@ defmodule BezgelorWorld.Zone.Instance do
       # Designed calls: the zone, the level or a quest changed.
       {info, designed} = PlayerQuests.designed_calls(info)
       outbound = outbound ++ designed
+
+      # (A call that rang changed the log the records read: the next step runs the chain once more.)
+      info =
+        if designed == [],
+          do: Map.put(info, :chain_seen, chain_inputs(info)),
+          else: Map.delete(info, :chain_seen)
 
       level = Map.get(info.character, :level) || entity.level
       old_quests = get_in(state.player_info, [guid, :quests])
@@ -6853,8 +6914,24 @@ defmodule BezgelorWorld.Zone.Instance do
   defp locked_book(_info, _character, _old_level, _new_abilities), do: []
 
   # Quest events that only need the player (see the quest_event casts).
-  defp quest_event(state, guid, {:moved, position}),
-    do: update_quests(state, guid, &PlayerQuests.moved(&1, state.zone_id, position))
+  # Movement is by far the most frequent quest event and almost never changes anything: what a quest
+  # change runs (`update_quests/3`) is run only when this step counted something, or when something
+  # that chain reads has changed since it last ran (`settled?/4`).
+  defp quest_event(state, guid, {:moved, position}) do
+    with %{} = info <- Map.get(state.player_info, guid),
+         %Entity{} = entity <- Map.get(state.entities, guid) do
+      {moved, outbound} = PlayerQuests.moved(info, state.zone_id, position)
+
+      if settled?(info, moved, entity, outbound) do
+        state = %{state | player_info: Map.put(state.player_info, guid, moved)}
+        nudge_hidden(state, guid)
+      else
+        update_quests(state, guid, fn _info -> {moved, outbound} end)
+      end
+    else
+      _ -> state
+    end
+  end
 
   defp quest_event(state, guid, {:zone_entered, world_zone_id}) do
     # The player unit's zone is the one the client reports (a unit that entered the world by a
@@ -7923,6 +8000,7 @@ defmodule BezgelorWorld.Zone.Instance do
       info =
         %{info | hidden_units: MapSet.new(still ++ still_traps)}
         |> Map.put(:held_units, Map.take(held, still_traps))
+        |> Map.put(:hidden_checked_at, now())
 
       %{state | player_info: Map.put(state.player_info, guid, info)}
     else
