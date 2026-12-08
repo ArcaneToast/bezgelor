@@ -846,13 +846,14 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
   # objective: our choice, not retail evidence (docs/design/designed-values.md, Quests). "Find the wedding
   # party caravan" (Where Have All the Groomsmen Gone? 5539, 8204): Lopp Groomsman 24218 alone, on the
   # step's marker, with no activate spell or gossip; players can attack him, so he is not an
-  # `inert_step?/1` unit, and arriving gave nothing (reports 462 and 469).
+  # `inert_step?/1` unit, and arriving gave nothing (reports 462 and 469). Off unless switched on: the
+  # quest is above level 15, and whether the approach rule goes that far is an open question.
   @designed_approach_units %{8_204 => 24_218}
 
   defp designed_approach_unit?(creature_id),
     do:
       creature_id in Map.values(@designed_approach_units) and
-        Application.get_env(:bezgelor_world, :designed_approach_steps, true)
+        Application.get_env(:bezgelor_world, :designed_approach_steps, false)
 
   # The rule covers the steps of quests up to this level: the band the 2026-12-03 sweep read step by step.
   # Above it the same shape (28 steps) holds turret placements, a reputation threshold and steps done

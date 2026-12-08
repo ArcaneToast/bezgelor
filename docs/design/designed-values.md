@@ -3764,8 +3764,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   client data says how retail ended the step. Our choice: coming within his hit radius + 4 m counts (the approach
   column of the Vigilance entry). Only 8204; attacking him still counts as before. The next step, "Find the
   groomsmen" (8307), still waits for it, so players who talked to the groomsmen early talk to them again. Code:
-  `quest/objective_rules.ex` `@designed_approach_units`. Switch: `config :bezgelor_world,
-  designed_approach_steps: false`. Status: designed, not checked in a client.
+  `quest/objective_rules.ex` `@designed_approach_units`. **Off by default**: the quest is above level 15, and whether
+  coming up to a unit counts there is an open question. Switch: `config :bezgelor_world,
+  designed_approach_steps: true` turns it on. Status: designed, off, not checked in a client.
 - **Yeti Extermination (4536): the Icemaw yetis count** (2026-12-08, reports 1232, 1598). Objective 6176 "Kill Yeti in
   Icemaw Cavern" names group 1584 = 16040-16042, three "Cave Entrance" discovery units. Our choice: a kill of Alpha
   16630, Mauler 16631 or Frostclaw 16632 (TargetGroup 1894) counts too; what counted before still counts. Code:
