@@ -67,10 +67,11 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
 
       state
       |> put_in([Access.key(:session_data), :entity], updated_entity)
-      |> maybe_save_position(state.session_data[:character_id], updated_entity)
       |> maybe_sample_position(new_position, rotation)
-      # The zone the position is in, from the map (BezgelorProtocol.WorldZone).
+      # The zone the position is in, from the map (BezgelorProtocol.WorldZone). First, so that
+      # the periodic save below stores the zone of this place, not the zone of the last one.
       |> BezgelorProtocol.WorldZone.moved(new_position)
+      |> maybe_save_position(state.session_data[:character_id], updated_entity)
     else
       state
     end
@@ -119,17 +120,39 @@ defmodule BezgelorProtocol.Handler.MovementHandler do
     end
   end
 
-  # The periodic save: one queued write by id (BezgelorProtocol.PositionSave), when due and safe.
+  # The periodic save: one queued write by id (BezgelorProtocol.PositionSave), when due, safe and
+  # not in mid-air. A place in mid-air is not stored: the last grounded save stands, and the next
+  # try is PositionSave.retry_ms/0 later.
   defp maybe_save_position(state, character_id, entity) do
     now = System.monotonic_time(:millisecond)
+    session = state.session_data
 
-    if is_integer(character_id) and PositionSave.enabled?() and
-         PositionSave.due?(state.session_data, now) and
-         not PositionSave.unsafe?(state.session_data, now) do
-      PositionSave.queue(character_id, entity)
-      put_in(state.session_data[:last_position_save], now)
-    else
-      state
+    cond do
+      not (is_integer(character_id) and PositionSave.enabled?() and
+               PositionSave.due?(session, now)) ->
+        state
+
+      PositionSave.unsafe?(session, now) ->
+        state
+
+      airborne?(session) ->
+        last = now - PositionSave.interval_ms() + PositionSave.retry_ms()
+        put_in(state.session_data[:last_position_save], last)
+
+      true ->
+        PositionSave.queue(character_id, entity, session[:zone_id])
+        put_in(state.session_data[:last_position_save], now)
+    end
+  end
+
+  # The zone's word on mid-air (a fall under way or a vertical move); unknown counts as mid-air.
+  defp airborne?(session) do
+    case {session[:world_id], session[:entity_guid]} do
+      {world_id, guid} when is_integer(world_id) and is_integer(guid) ->
+        BezgelorWorld.Zone.Instance.airborne?({world_id, session[:instance_id] || 1}, guid)
+
+      _ ->
+        true
     end
   end
 end

@@ -63,23 +63,34 @@ defmodule BezgelorProtocol.PositionSave do
   defp held?(until, now) when is_integer(until), do: until > now
   defp held?(_, _), do: false
 
+  @retry_ms 1_000
+
+  @doc "After a save skipped in mid-air, the next try, in milliseconds."
+  @spec retry_ms() :: pos_integer()
+  def retry_ms, do: @retry_ms
+
   @doc """
-  Queue the write of `entity`'s place for `character_id`: location and rotation only (the world
-  and zone are written by the teleport and by the logout).
+  Queue the write of `entity`'s place for `character_id`: location, rotation and, when given,
+  the world zone the place is in (`zone_id`, the session's WorldZone id: a walk across a zone line
+  changes it without a teleport). The world is written by the teleport and by the logout.
   """
-  @spec queue(integer(), map()) :: :ok
-  def queue(character_id, entity) do
+  @spec queue(integer(), map(), integer() | nil) :: :ok
+  def queue(character_id, entity, zone_id \\ nil) do
     {x, y, z} = entity.position
     {rx, ry, rz} = entity.rotation || {0.0, 0.0, 0.0}
 
-    attrs = %{
-      location_x: x,
-      location_y: y,
-      location_z: z,
-      rotation_x: rx,
-      rotation_y: ry,
-      rotation_z: rz
-    }
+    attrs =
+      %{
+        location_x: x,
+        location_y: y,
+        location_z: z,
+        rotation_x: rx,
+        rotation_y: ry,
+        rotation_z: rz
+      }
+      |> then(fn attrs ->
+        if is_integer(zone_id), do: Map.put(attrs, :world_zone_id, zone_id), else: attrs
+      end)
 
     WriteBehind.enqueue(
       character_id,
