@@ -192,6 +192,11 @@ config :bezgelor_world,
   # 1.1.5 (the marker follows, the second press does nothing). FALSE_RETREAT_MARKER overrides it at
   # the start (config/runtime.exs).
   false_retreat_marker: true,
+  # The Stalker's Pounce with no foe in reach casts "Pounce - Blink no Target" (Spell4Base 26867: a
+  # 25 m leap forward) of the same tier (BezgelorWorld.Spell.DesignedLinks). Designed: no client row
+  # casts it, so it is off until the owner decides. POUNCE_WITHOUT_FOE overrides it at the start
+  # (config/runtime.exs).
+  pounce_without_foe: false,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).

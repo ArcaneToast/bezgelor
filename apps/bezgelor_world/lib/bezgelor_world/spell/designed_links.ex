@@ -26,6 +26,20 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   Found by checking every level 1-6 ability's tooltip references against the
   spells its effects and thresholds reach (2026-10-10).
 
+    * Pounce with no foe in reach (Spell4Base 26865, Stalker; player reports
+      596, 599, 1143, 1428): its only Proxy row casts "Pounce - Blink to
+      Target" (Spell4Base 26866, ForcedMove kind 9) on the nearest foe within
+      25 m (Spell4AoeTarget 42676: constraints 404). The client also has
+      "Pounce - Blink no Target" (Spell4Base 26867, Spell4 42678 and tiers 2-9
+      60535-60542: ForcedMove kind 3, 25 m forward in 250 ms, then the Pounce AE
+      42683), which no row casts. When the cast took no foe (none of its proxies
+      fired), the same tier of Blink no Target is cast on the caster
+      (`unaimed/2`). Which press retail cast it on is not in the data (archive:
+      the 2014-07-31 notes count Pounce among the "forward movement spells", the
+      2015-05-05 notes speak of a Pounce where "no enemies are hit"), so this is
+      designed and off unless `config :bezgelor_world, :pounce_without_foe` is
+      true (`POUNCE_WITHOUT_FOE`), the owner's call.
+
   Crafted food casts the buff its tooltip promises after eating when the meal's
   channel ends (`BezgelorWorld.Spell.FoodBuffs`, links derived by
   `tools/food_buffs.py`).
@@ -97,6 +111,27 @@ defmodule BezgelorWorld.Spell.DesignedLinks do
   end
 
   def marker_creature(_spell4, _root_spell4_id), do: nil
+
+  # Spell4Base whose cast, when it fired none of its proxies, casts this Spell4Base's spell of
+  # the same tier on the caster: Pounce -> Pounce - Blink no Target.
+  @unaimed %{26_865 => 26_867}
+
+  @doc """
+  Spell4 ids to cast on the caster when an execution of `spell4` fired none of its
+  `proxies` (Pounce with no foe in reach: Blink no Target of the same tier), while
+  `:pounce_without_foe` is on.
+  """
+  @spec unaimed(map(), list()) :: [non_neg_integer()]
+  def unaimed(%{base_spell_id: base} = spell4, []) when is_map_key(@unaimed, base) do
+    with true <- Application.get_env(:bezgelor_world, :pounce_without_foe, false) == true,
+         {:ok, %{id: id}} <- Store.get_spell4_for_tier(@unaimed[base], Map.get(spell4, :tier_index) || 1) do
+      [id]
+    else
+      _ -> []
+    end
+  end
+
+  def unaimed(_spell4, _proxies), do: []
 
   defp food(%{id: id}) when is_integer(id), do: List.wrap(FoodBuffs.buff(id))
   defp food(_spell4), do: []

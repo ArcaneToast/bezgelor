@@ -1535,6 +1535,9 @@ defmodule BezgelorWorld.Spell.Caster do
         designed =
           if last?, do: Enum.map(DesignedLinks.on_finish(spell4), &%{spell4_id: &1}), else: []
 
+        # ... and Pounce with no foe in reach (DesignedLinks.unaimed/2, behind a switch).
+        designed = designed ++ Enum.map(DesignedLinks.unaimed(spell4, proxies), &%{spell4_id: &1})
+
         # A single cast's last execution keeps its ServerSpellFinish until the casts it
         # proxies have finished (`schedule_finish/6`): they carry its cast id.
         tracked? = last? and Map.get(cast, :kind, :single) == :single

@@ -1169,6 +1169,19 @@ Within each area the most gameplay-relevant entries come first.
   (on; `FALSE_RETREAT_MARKER`), false restores 1.1.5. Where: `spell/designed_links.ex`
   `marker?/1`, `marker_creature/2`; `spell/caster.ex` `with_marker/5`, `at_marker/2`;
   `zone/pets.ex` `summon/3`. Status: designed (the mechanism), client data (the result).
+- **Pounce with no foe in reach leaps forward, behind a switch (off)** (2026-12-08, player
+  reports 596, 599, 1143, 1428). Pounce (Spell4Base 26865) takes the nearest foe within 25 m
+  (Spell4AoeTarget 42676: constraints 404) and its only Proxy row casts "Pounce - Blink to Target"
+  (26866, ForcedMove kind 9) on it; with no foe it did nothing but spend its cooldown. The client
+  has "Pounce - Blink no Target" (26867: Spell4 42678, tiers 2-9 60535-60542; ForcedMove kind 3,
+  25 m forward in 250 ms, then the Pounce AE 42683), which no client row casts. With
+  `:pounce_without_foe` true (`POUNCE_WITHOUT_FOE`), a Pounce execution that fired none of its
+  proxies casts Blink no Target of the same tier on the caster. Evidence for the leap: client data
+  (the spell and its effects). Evidence that retail cast it there: none in the data; archive hints
+  only (2014-07-31 notes: Pounce among the "forward movement spells" castable while sprinting;
+  2015-05-05 notes: "Tier 4 should no longer root enemies at the start of the cast if no enemies are
+  hit"). So it is off by default until the owner decides. Where: `spell/designed_links.ex`
+  `unaimed/2`, `config :bezgelor_world, :pounce_without_foe`. Status: designed.
 - **Effect base value: the client's formula, truncated.** The formula itself
   is the client's (`EffectValue` 0x140565600, checked by the client
   differential: stat part rounded half away from zero, level budget for
