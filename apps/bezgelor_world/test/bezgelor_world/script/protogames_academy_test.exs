@@ -1182,6 +1182,56 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert script_errors(zone) == []
     end
 
+    # The client's factions: the Energized Generator's faction (1230) is Beloved (10) towards the players' parent faction
+    # (165) and Reviled (0) towards the creatures' (164) (Faction2Relationship 2404, 2408). It is the players' pillar, not
+    # their target: their hits on it are refused (`Faction.at_peace?/3`). The way to break the shield is to bring him to it.
+    test "the players cannot hurt the Energized Generator: its faction is friendly to theirs" do
+      generator = %{type: :creature, faction: 1230, creature_id: 68_062}
+
+      for side <- [166, 167] do
+        refute BezgelorWorld.Faction.units_hostile?(%{type: :player, faction: side, reputation: %{}}, generator)
+      end
+
+      # (his side can: his cleaves land on it)
+      assert BezgelorWorld.Faction.can_attack?(1230, 164)
+    end
+
+    # Production 3173/4, 2026-12-08 07:23-07:27 (v1.1.5): 73 "Energized Generator engaged" / "reset (wipe or leash)" pairs
+    # 80-200 ms apart; 62 of them came the same millisecond as his own Smash (77033) or Swipe (77034), or a Botherbot's
+    # Smashy, landing on it. A creature's hit engages it, the next tick drops that creature and it evades, so it is never
+    # in combat for the 2 s its Electrical Field waits for: no field, no Pillar Explosion, the shield for good, even with
+    # him beside it. The pillar's field has to pulse whether it fights or not.
+    test "brought to his pillar while his cleaves hit it and nobody else does: its field pulses, Pillar Explosion hits him and the shield breaks" do
+      capture_events()
+      _ = capture_creature_spells()
+      spec = spec(@super, abilities: [])
+      spec = update_in(spec.extra, &Map.put(&1, "first_ms", 150))
+      extra = [{:creature, [68_062], module_of(68_062), spec_for(68_062)}, {:creature, [68_062], Generator, nil}]
+      {zone, _player, guid} = fight(@super, spec, {0.0, 0.0, 0.0}, {30.0, 0.0, 0.0}, extra: extra) |> pull()
+      assert eventually(fn -> untouchable?(zone, guid) end, 3_000), "the shield"
+      generator = eventually(fn -> List.first(creatures_of(zone, 68_062, {0.0, 0.0, 0.0}, 60.0)) end, 3_000)
+      assert generator, "no generator"
+      g = generator.entity.guid
+      {gx, gy, gz} = generator.entity.position
+
+      # he stands 3 m from it and his cleaves land on it once a second, for up to 12 s (the field's cadence is 8 s)
+      exploded =
+        Enum.find_value(1..120, fn i ->
+          :ok = Instance.update_creature(zone, guid, fn c -> %{c | entity: %{c.entity | position: {gx + 3.0, gy, gz}}} end)
+          if rem(i, 10) == 1 and creatures_of(zone, 68_062, {gx, gy, gz}, 1.0) != [], do: damage(zone, g, guid, 1)
+
+          receive do
+            {:creature_spell, 76_981, hit} -> guid in hit
+          after
+            100 -> nil
+          end
+        end)
+
+      assert exploded, "no Pillar Explosion on him in 12 s beside his pillar"
+      assert eventually(fn -> not untouchable?(zone, guid) end, 3_000), "the shield holds after the pillar exploded on him"
+      assert_receive {:encounter_event, :mechanic, %{mechanic: "shield", outcome: "broken"}}, 2_000
+    end
+
     # The safety net cannot be waited out: while his generator stands, the shield holds however long it has been up.
     test "the safety net cannot be waited out: while the generator stands, the shield holds" do
       {zone, player, guid} = super_quick()
