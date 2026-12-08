@@ -405,6 +405,12 @@ Within each area the most gameplay-relevant entries come first.
   a tick that starts over at each renewal cannot do. Retail's rule for renewals is not on record. Where:
   `BezgelorWorld.Spell.Auras`. Switch: `config :bezgelor_world, :refresh_keeps_tick, false`. Status: designed.
 
+- **Illusion's extra hit fires on dealt damage** (2026-12-08). Illusionary Blades' proc (Spell4Base 58437, every
+  tier) names proc trigger 13, whose meaning no source gives. We read it, for this proc only, as dealt damage: the
+  tooltip (text 406167) says each hit of Psychic Frenzy or Blade Dance deals the extra damage, and the row names the
+  spell group of exactly those (670). Where: `BezgelorWorld.Spell.AuraEffects`. Switch:
+  `config :bezgelor_world, :illusion_extra_hits, false`. Status: designed (trigger reading), client (damage, spells).
+
 - **Multi-Hit** (2026-12-04). Chance and share come from the client's rating formulas (UnitProperty2 29 and 154,
   60 and 112); trigger 251 fires on one. Ours: the extra hit is a share of the hit before the critical roll, after
   armor, damage-taken and Vulnerability; it lands after the main hit on what the absorb and health have left; it does

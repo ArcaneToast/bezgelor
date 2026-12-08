@@ -324,7 +324,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(@effect_proc, effect, effect_id, t, index, spell4, caster, acc) do
     proc = %{
-      trigger: Map.get(effect, :dataBits00, 0),
+      trigger: proc_trigger(Map.get(effect, :dataBits00, 0), spell4),
       spell4_id: Map.get(effect, :dataBits01, 0),
       chance: float(Map.get(effect, :dataBits02, 0), 1.0),
       target: Map.get(effect, :dataBits03, 0),
@@ -685,6 +685,18 @@ defmodule BezgelorWorld.Spell.AuraEffects do
   end
 
   defp snare_share(_cc, _effect), do: %{}
+
+  # Illusionary Blades' "Proc" (Spell4Base 58437, every tier) names trigger 13, whose meaning
+  # no source gives. Its tooltip (text 406167) says what this one does: extra damage with each
+  # hit of Psychic Frenzy or Blade Dance, the spells of the group the row names, so it fires as
+  # dealt damage (12). Other trigger-13 rows are left alone. `config :bezgelor_world,
+  # :illusion_extra_hits, false` turns it off.
+  @illusion_proc_base 58_437
+  defp proc_trigger(13, %{base_spell_id: @illusion_proc_base}) do
+    if Application.get_env(:bezgelor_world, :illusion_extra_hits, true), do: 12, else: 13
+  end
+
+  defp proc_trigger(trigger, _spell4), do: trigger
 
   defp proc_filter(0, 0), do: nil
   defp proc_filter(selector, id), do: {selector, id}
