@@ -227,12 +227,15 @@ defmodule BezgelorWorld.Portal do
     |> Enum.sort_by(&{&1.zone_id, &1.instance_id})
   end
 
-  @doc "Players per zone, with the zone's name, busiest first."
-  @spec zone_player_counts() :: [
+  @doc """
+  Players per zone, with the zone's name, busiest first. A caller that already has
+  `list_zone_instances/0`'s answer passes it, so the zones are not asked again.
+  """
+  @spec zone_player_counts([map()]) :: [
           %{zone_id: integer(), zone_name: String.t(), player_count: integer()}
         ]
-  def zone_player_counts do
-    names = Map.new(list_zone_instances(), &{&1.zone_id, &1.zone_name})
+  def zone_player_counts(instances \\ list_zone_instances()) do
+    names = Map.new(instances, &{&1.zone_id, &1.zone_name})
 
     players_by_zone()
     |> Enum.map(fn {zone_id, count} ->
