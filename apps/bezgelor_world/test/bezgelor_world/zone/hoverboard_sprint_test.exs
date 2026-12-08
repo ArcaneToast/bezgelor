@@ -1,88 +1,61 @@
 defmodule BezgelorWorld.Zone.HoverboardSprintTest do
   @moduledoc """
-  Sprint on a hoverboard (`Zone.Mobility` with `board?: true`) and the riding
-  spells of a board (`Zone.Mounts`). The client takes the second column of
-  GameFormula 415 / 1227 when the ridden UnitVehicle's type is 4
-  (WildStar64.exe 0x1403982a0, 0x14047be40).
+  The sprint key on a hoverboard (`Zone.Mobility` with `board?: true`): it is
+  remembered for the flame trail and casts nothing. The client takes a board's
+  sprint when the ridden UnitVehicle's type is 4 (WildStar64.exe 0x14047be40).
   """
   use ExUnit.Case, async: false
 
-  alias BezgelorWorld.Zone.{Mobility, Mounts}
+  alias BezgelorWorld.Zone.{BoardTrail, Mobility, Mounts}
 
   @board %{in_combat?: false, mounted?: true, board?: true, dead?: false}
   @board_fight %{@board | in_combat?: true}
-  @mounted %{in_combat?: false, mounted?: true, dead?: false}
 
-  defp info(auras \\ [], mobility \\ nil) do
-    %{
-      guid: 7,
-      mobility: mobility,
-      auras: Map.new(Enum.with_index(auras, 1), fn {id, i} -> {i, %{spell4_id: id, cast_id: i}} end)
-    }
+  defp info(mobility), do: %{guid: 7, mobility: mobility, auras: %{}}
+
+  test "the key casts nothing; the trail is wanted while it is held" do
+    run = %{mode: Mobility.run(), held: nil}
+
+    assert {held, []} = Mobility.request(info(run), @board, {:sprint, true})
+    assert BoardTrail.wanted?(held, false)
+    assert {released, []} = Mobility.request(held, @board, {:sprint, false})
+    refute BoardTrail.wanted?(released, false)
   end
 
-  describe "the sprint key on a board" do
-    test "out of combat in Run mode casts Hoverboard Sprint Tier 2, in combat Tier 1" do
-      run = %{mode: Mobility.run(), held: nil}
-
-      assert {_, [{:cast, 80_531}]} = Mobility.request(info([], run), @board, {:sprint, true})
-      assert {_, [{:cast, 56_621}]} = Mobility.request(info([], run), @board_fight, {:sprint, true})
-    end
-
-    test "letting go removes the board's sprint" do
-      held = %{mode: Mobility.run(), held: 80_531}
-
-      # (As on foot, a second remove of the free sprint may follow.)
-      assert {_, [{:remove, removed} | _]} = Mobility.request(info([80_531], held), @board, {:sprint, false})
-      assert 80_531 in removed and 56_621 in removed
-      assert {_, [{:remove, _} | _]} = Mobility.request(info([80_531], held), @board, {:stop_cast, 1})
-    end
-
-    test "a mount that is no board still ignores the key" do
-      assert {_, []} = Mobility.request(info(), @mounted, {:sprint, true})
+  test "Sprint mode wants it out of combat only; Run and Walk do not" do
+    for {mode, wanted?} <- [{Mobility.sprint(), true}, {Mobility.run(), false}, {Mobility.walk(), false}] do
+      assert BoardTrail.wanted?(info(%{mode: mode, held: nil}), false) == wanted?
+      refute BoardTrail.wanted?(info(%{mode: mode, held: nil}), true)
     end
   end
 
-  describe "movement mode and combat on a board" do
-    test "boarding in Sprint mode out of combat starts the free board sprint" do
-      sprint = %{mode: Mobility.sprint(), held: nil}
+  test "entering combat forgets a key pressed before it, not one pressed in it" do
+    run = %{mode: Mobility.run(), held: nil}
+    {before, []} = Mobility.request(info(run), @board, {:sprint, true})
+    {fought, []} = Mobility.request(before, @board_fight, {:combat, true})
+    refute BoardTrail.wanted?(fought, true)
 
-      assert {_, [{:cast, 80_531}]} = Mobility.request(info([], sprint), @board, :boarded)
-    end
-
-    test "boarding drops the foot sprint, which must not carry onto the board" do
-      run = %{mode: Mobility.run(), held: 80_529}
-
-      assert {after_info, [{:remove, removed}]} = Mobility.request(info([80_529], run), @board, :boarded)
-      assert 80_529 in removed and 1316 in removed
-      assert Mobility.mobility(after_info).held == nil
-    end
-
-    test "entering combat ends the free board sprint" do
-      sprint = %{mode: Mobility.sprint(), held: nil}
-
-      assert {_, [{:remove, [80_531]}]} = Mobility.request(info([80_531], sprint), @board_fight, {:combat, true})
-    end
+    {during, []} = Mobility.request(info(run), @board_fight, {:sprint, true})
+    assert BoardTrail.wanted?(during, true)
   end
 
-  describe "riding spells" do
-    setup do
-      before = Application.get_env(:bezgelor_world, :hoverboard_sprint, false)
-      on_exit(fn -> Application.put_env(:bezgelor_world, :hoverboard_sprint, before) end)
-    end
+  test "only a hoverboard, with the switch on, has the trail; its riding spells are as before" do
+    before = Application.get_env(:bezgelor_world, :hoverboard_trail)
 
-    test "with the switch on, a board gets no Mount Sprint; a ground mount keeps it" do
-      Application.put_env(:bezgelor_world, :hoverboard_sprint, true)
+    on_exit(fn ->
+      if before == nil,
+        do: Application.delete_env(:bezgelor_world, :hoverboard_trail),
+        else: Application.put_env(:bezgelor_world, :hoverboard_trail, before)
+    end)
 
-      assert Mounts.riding_spells_for(%{vehicle_id: 411}, []) == [52_539]
-      assert Mounts.riding_spells_for(%{vehicle_id: 0}, []) == [52_539, 80_530]
-    end
 
-    test "with the switch off, a board is as before" do
-      Application.put_env(:bezgelor_world, :hoverboard_sprint, false)
+    Application.put_env(:bezgelor_world, :hoverboard_trail, true)
+    assert Mounts.trail?(%{vehicle_id: 411})
+    refute Mounts.trail?(%{vehicle_id: 0})
+    refute Mounts.trail?(nil)
+    assert Mounts.riding_spells() == [52_539, 80_530]
 
-      assert Mounts.riding_spells_for(%{vehicle_id: 411}, []) == [52_539, 80_530]
-      refute Mounts.board_sprint?(%{vehicle_id: 411})
-    end
+    Application.put_env(:bezgelor_world, :hoverboard_trail, false)
+    refute Mounts.trail?(%{vehicle_id: 411})
   end
 end
