@@ -7456,8 +7456,9 @@ defmodule BezgelorWorld.Zone.Instance do
     hidden = get_in(state.player_info, [guid, :hidden_units]) || MapSet.new()
 
     state.inert_units
-    |> Enum.filter(fn {unit_position, {unit_id, _, {radius, height}}} ->
+    |> Enum.filter(fn {unit_position, {unit_id, creature_id, {radius, height}}} ->
       not MapSet.member?(hidden, unit_id) and
+        touch_open?(creature_id) and
         PassThrough.crossed?(from, to, unit_position, radius, height)
     end)
     |> Enum.reduce(state, fn {unit_position, {unit_id, creature_id, _}}, state ->
@@ -7511,7 +7512,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp passed_unit_spent(state, guid, position, unit_id, creature_id) do
     cond do
-      ObjectiveRules.scenery_object?(creature_id) ->
+      ObjectiveRules.scenery_object?(creature_id) or
+          ObjectiveRules.touch_collectable?(creature_id) ->
         hide_spent_unit(state, guid, unit_id)
 
       (traps = trap_units(state, position, unit_id)) != [] ->
@@ -7810,6 +7812,13 @@ defmodule BezgelorWorld.Zone.Instance do
     end
   end
 
+  # A touch collectable is indexed whatever its switch says: read at each move, so that it can be
+  # turned off in a running zone.
+  defp touch_open?(creature_id) do
+    not MapSet.member?(ObjectiveRules.touch_collectables(), creature_id) or
+      ObjectiveRules.touch_collectable?(creature_id)
+  end
+
   # The zone's pass-through units (spawn position + the unit they belong to and
   # the radius and height of its column, `Zone.PassThrough`), built once at zone load.
   # These units never move (no AI, no auto attack), and the units a step is done at by
@@ -7829,7 +7838,8 @@ defmodule BezgelorWorld.Zone.Instance do
 
   defp inert_unit_column(creature_id) do
     cond do
-      ObjectiveRules.pass_through_unit?(creature_id) ->
+      ObjectiveRules.pass_through_unit?(creature_id) or
+          MapSet.member?(ObjectiveRules.touch_collectables(), creature_id) ->
         {PassThrough.radius(creature_id), PassThrough.height()}
 
       radius = ObjectiveRules.approach_radius(creature_id) ->
@@ -7859,7 +7869,9 @@ defmodule BezgelorWorld.Zone.Instance do
   defp plain_activation_credit(state, guid, unit_id) do
     with %Entity{} = entity <- state.entities[guid],
          creature_id when is_integer(creature_id) <- visible_creature_id(state, entity, unit_id),
-         true <- BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) do
+         true <-
+           BezgelorWorld.Quest.ObjectiveRules.spell_less?(creature_id) or
+             BezgelorWorld.Quest.ObjectiveRules.touch_collectable?(creature_id) do
       Logger.debug("[Quest] plain activation of creature #{creature_id} by #{guid}")
 
       state

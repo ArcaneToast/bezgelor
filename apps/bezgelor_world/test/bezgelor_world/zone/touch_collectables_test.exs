@@ -30,12 +30,14 @@ defmodule BezgelorWorld.Zone.TouchCollectablesTest do
     do: hd((id |> MemoryStore.dump() |> get_in([:quests, 7192]) || %{})[:objectives])
 
   defp join(zone, id, position) do
-    guid = enter(zone, connection(), id: id, position: position, character: [level: 41], health: 9_000)
+    guid =
+      enter(zone, connection(), id: id, position: position, character: [level: 41], health: 9_000)
+
     collect_packets(200)
     guid
   end
 
-  # 20 m south of the page: out of its reach, and a step short enough to count as movement.
+  # 15 m from the page: out of its reach, and a step short enough to count as movement.
   defp beside(page) do
     {x, y, z} = page.entity.position
     {x, y, z - 15.0}

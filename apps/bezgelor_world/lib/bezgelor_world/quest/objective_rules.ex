@@ -151,6 +151,66 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
         Map.get(creature, :ID) || Map.get(creature, :id) || 0
       ) != nil
 
+  # -- touch collectables ---------------------------------------------------------
+
+  @collectable_unit 8
+
+  @doc """
+  Is `creature_id` a quest collectable with nothing to press: a CollectableUnit (Creature2
+  CreationTypeEnum 8) with no activate spell, activation prompt or datacube, in the reward pane of a
+  VirtualCollect objective that holds only such units? "Collect Singed Pages" (The Burned Journal 7192, QuestObjective 13192,
+  TargetGroup 8632 = 34983) is the one such in the client tables (player reports 730, 1542, 1601).
+  It is collected by running into it, and by a press should the client send one. Designed
+  (docs/design/designed-values.md, Quests): `config :bezgelor_world, :touch_collectables, false`
+  counts neither.
+  """
+  @spec touch_collectable?(non_neg_integer()) :: boolean()
+  def touch_collectable?(creature_id),
+    do:
+      Application.get_env(:bezgelor_world, :touch_collectables, true) and
+        MapSet.member?(touch_collectables(), creature_id)
+
+  @doc "Every creature `touch_collectable?/1` names, built once from the client tables."
+  @spec touch_collectables() :: MapSet.t()
+  def touch_collectables do
+    case :persistent_term.get({__MODULE__, :touch_collectables}, nil) do
+      nil ->
+        objectives = Store.list(:quest_objectives)
+        units = build_touch_collectables(objectives)
+        # Static data not loaded yet (a test without the Store): don't cache.
+        if objectives != [], do: :persistent_term.put({__MODULE__, :touch_collectables}, units)
+        units
+
+      units ->
+        units
+    end
+  end
+
+  # Only where the whole reward pane is such units: a pane that also holds a unit with something to
+  # press ("eldan relic fragment" 32819 beside its fellows) has its way already.
+  defp build_touch_collectables(objectives) do
+    for %{type: @virtual_collect} = row <- objectives,
+        group = Map.get(row, :targetGroupIdRewardPane, 0),
+        group != 0,
+        units = BezgelorData.Paths.target_group_creatures(group),
+        units != [],
+        Enum.all?(units, &bare_collectable?/1),
+        unit <- units,
+        into: MapSet.new(),
+        do: unit
+  end
+
+  defp bare_collectable?(creature_id) do
+    case Store.get_creature_full(creature_id) do
+      {:ok, creature} ->
+        Map.get(creature, :CreationTypeEnum) == @collectable_unit and no_activate_spell?(creature) and
+          not prompt?(creature) and not datacube?(creature)
+
+      _ ->
+        false
+    end
+  end
+
   defp creature?(id), do: match?({:ok, _}, Store.get_creature_full(id))
 
   @doc "Whether `event` advances `objective` (a `BezgelorWorld.Quest.Info` objective)."

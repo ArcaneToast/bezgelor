@@ -2853,6 +2853,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Simple objects used with an item or vehicle (4771, 6594) and combatants whose model
   has no auto attack. 11 units qualify. Where: `quest/objective_rules.ex`,
   `zone/pass_through.ex`, `zone/instance.ex` `inert_units_credit/4`. Status: designed.
+- **A quest collectable with nothing to press is collected by running into it** (player reports 730,
+  1542, 1601): a CollectableUnit (Creature2 CreationTypeEnum 8) with no activate spell, activation
+  prompt or datacube, in the reward pane of a VirtualCollect objective that holds only such units
+  (`ObjectiveRules.touch_collectable?/1`).
+  One creature in the client tables: the Singed Page 34983 of "The Burned Journal" (7192,
+  QuestObjective 13192, count 8, TargetGroup 8632). Movement through its column (as a pass-through
+  unit's, above) counts it once per page and hides it from that player; a ClientActivateUnit on it
+  counts the same, should a client send one. Basis: nothing in the client tables says how it is
+  collected; it has nothing to press, as the race checkpoint 71712 and other contact objects. Which
+  of the two the client does is not seen: only a client run can show it. Switch:
+  `config :bezgelor_world, :touch_collectables, false`. Where: `quest/objective_rules.ex`,
+  `zone/instance.ex`. Status: designed.
 - **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
   Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
   is created as that EntityType with its UnitVehicle, so the client offers to
