@@ -3813,6 +3813,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   16630, Mauler 16631 or Frostclaw 16632 (TargetGroup 1894) counts too; what counted before still counts. Code:
   `quest/objective_rules.ex` `@designed_credit_units`. Switch: `config :bezgelor_world, icemaw_yeti_kills: false`.
   Status: designed, not checked in a client.
+- **The Genetic Analysis Probe counts for 7753 and 8075** (2026-12-08, reports 670, 1996). Objectives 14398 and 14588
+  "Activate the Genetic Analysis Probe" are CompleteEvent rows naming event 419, the Hycrest Insurrection adventure
+  in another world, so nothing at the probe did them. Our choice: using the probe (Creature2 39208, whose anim state
+  names both quests) counts. The adventure's success still counts, as before. Code: `quest/objective_rules.ex`
+  `@designed_credit_units`. Switch: `config :bezgelor_world, genetic_probe_credit: false`. Status: designed, not
+  checked in a client.
 - **"Vigilance" (6604): the brawl is broken up by coming within 5 m of Cadet Catian** (2026-12-02, reports 434,
   444, 619, 620). Objective 11553 is an ActivateEntity over TargetGroup 7574, Catian 31007 alone, whom a live
   client can neither use (no activate spell, prompt or gossip), talk to, nor attack (Dominion NPC 170 is

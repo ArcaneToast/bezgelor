@@ -612,14 +612,28 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
                            Enum.map([16_630, 16_631, 16_632], &{[:kill], &1})
                          )
 
+  # "Activate the Genetic Analysis Probe" (7753 objective 14398, 8075 objective 14588, Wilderrun): CompleteEvent
+  # rows whose `data` 419 is the Hycrest Insurrection adventure (world 1149), which no step of these quests
+  # enters, so nothing did them (reports 670 and 1996). The objective text names the probe 39208, and the
+  # probe's Creature2 anim state names the two quests: using it counts. The adventure's success still counts.
+  # Switch: `config :bezgelor_world, genetic_probe_credit: false`.
+  @designed_credit_units Map.merge(@designed_credit_units, %{
+                           14_398 => [{[:activate], 39_208}],
+                           14_588 => [{[:activate], 39_208}]
+                         })
+
+  @designed_credit_switches %{6_176 => :icemaw_yeti_kills, 14_398 => :genetic_probe_credit, 14_588 => :genetic_probe_credit}
+
   defp designed_credit?(objective_id, {kind, creature_id}) do
     Enum.any?(Map.get(@designed_credit_units, objective_id, []), fn {kinds, id} ->
       id == creature_id and kind in kinds
-    end) and
-      (objective_id != 6_176 or Application.get_env(:bezgelor_world, :icemaw_yeti_kills, true))
+    end) and designed_credit_on?(Map.get(@designed_credit_switches, objective_id))
   end
 
   defp designed_credit?(_objective_id, _event), do: false
+
+  defp designed_credit_on?(nil), do: true
+  defp designed_credit_on?(switch), do: Application.get_env(:bezgelor_world, switch, true)
 
   @doc "The creatures a designed credit unit (see `@designed_credit_units`) lets the player use for `objective_id`."
   @spec designed_use_units(non_neg_integer()) :: [non_neg_integer()]
