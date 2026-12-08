@@ -5380,7 +5380,7 @@ defmodule BezgelorWorld.Zone.Instance do
       state
       | creature_casters: Map.put(state.creature_casters, guid, caster),
         zone_creatures:
-          Creatures.update(state.zone_creatures, guid, &Map.put(&1, :casting_until, nil))
+          Creatures.update(state.zone_creatures, guid, &BezgelorWorld.Zone.CreatureCombat.cast_interrupted(&1, now()))
     }
 
     # The cast bar stops; a Moment of Opportunity (Zone.CombatHooks).

@@ -1306,6 +1306,18 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
+  @doc """
+  A creature's casts were stopped by an interrupt: it is no longer casting, and a facing it
+  held for one is let go on its next free tick (`release_facing/3`). A stopped cast never
+  reports going off, so nothing else would let it go, and a creature that holds a facing
+  neither swings nor chases (report 1941).
+  """
+  @spec cast_interrupted(map(), integer()) :: map()
+  def cast_interrupted(c, now) do
+    c = Map.put(c, :casting_until, nil)
+    if Map.has_key?(c, :facing_held), do: Map.put(c, :facing_release_at, now), else: c
+  end
+
   # Its cast bar ran until now or a moment ago (the execution follows the bar, plus the spell's
   # effect delay).
   defp stood_for_cast?(c, now) do
