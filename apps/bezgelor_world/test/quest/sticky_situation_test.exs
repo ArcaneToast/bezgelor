@@ -31,7 +31,7 @@ defmodule BezgelorWorld.Quest.StickySituationTest do
   test "standing at the stuck tank locates it, and the escort can start" do
     log = walk(@at_tank)
     assert [1, 1, 0] = objectives(log)
-    route = Escorts.route(7305)
+    assert {:ok, route} = Escorts.route(7305)
     assert Escorts.ready?(log, route)
   end
 
