@@ -5926,6 +5926,11 @@ defmodule BezgelorWorld.Zone.Instance do
     state = CommandHooks.cancel(state, guid, :died)
     # NexusForever Player.OnDeath: Dismount first.
     state = dismount_player(state, guid)
+    # Its Dismount leaves any vehicle (IVehicleEntity.PassengerRemove), so a world vehicle's
+    # seat comes free too; otherwise the corpse held it until the player left the zone.
+    state =
+      if get_in(state.player_info, [guid, :vehicle]), do: leave_vehicle(state, guid), else: state
+
     # A cast in progress dies with its caster (CastResult CasterCannotBeDead).
     state = cancel_casts_on_death(state, guid)
 
