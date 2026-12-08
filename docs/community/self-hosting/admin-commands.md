@@ -10,7 +10,7 @@ appears in your own chat window as a System line.
 
 Many of these commands come from [NexusForever](https://github.com/NexusForever/NexusForever)'s command set and
 keep its names and forms; the sections below say which. The rest were added in Bezgelor for testing the systems
-built here. The commands every player can use (`/c bug`, `/c why`, `/c stuck`, `/c remember`,
+built here. The commands every player can use (`/c bug`, `/c idea`, `/c why`, `/c stuck`, `/c remember`,
 `/c progress`) are in the player guide, [Typing commands](../../players/typing-commands.md).
 
 ## Roles and permissions

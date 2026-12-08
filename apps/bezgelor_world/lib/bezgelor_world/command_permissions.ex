@@ -36,6 +36,7 @@ defmodule BezgelorWorld.CommandPermissions do
   @commands [
     # For everyone (docs/players/typing-commands.md)
     {"bug", :public, []},
+    {"idea", :public, []},
     {"remember", :public, []},
     {"stuck", :public, []},
     {"leave", :public, []},

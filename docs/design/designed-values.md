@@ -12408,3 +12408,16 @@ tooltip's maximum is GameFormula 1251 x reward property 33 (client binary). Wher
   maximum (100,000, Signature 200,000) is not the 120 / 360 limit; the tooltip shows maximum minus the packet's
   value, so this makes it show what is really left. Where: `BezgelorWorld.Account.OmniBits` (`weekly/2`). Status:
   designed.
+
+## Player ideas (`/c idea`)
+
+Design: `docs/design/player-commands.md`. Retail had no such command; all of it is our design.
+
+- **Rate limit per account:** at least 10 s between two ideas and at most 5 in any hour, counted from the stored
+  ideas (so it holds across restarts and across the account's characters). Why: an idea is not urgent and is read by
+  a person, so a few an hour is enough and a flood is not. Where: `config :bezgelor_world, :ideas, min_gap_s:,
+  max_per_hour:` (defaults in `BezgelorWorld.Ideas`). Status: designed, to tune.
+- **Text limit 500 characters**, counted as code points; longer is refused, never cut. Why: the same as bug reports
+  and `/c remember`. Where: `BezgelorDb.Schema.PlayerIdea.max_text/0`. Status: designed.
+- **`/c idea list` shows the 5 newest.** Why: the same as `/c bug list`, short enough for the chat window. Where:
+  `BezgelorWorld.Ideas.Chat`. Status: designed.
