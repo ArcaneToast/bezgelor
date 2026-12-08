@@ -57,6 +57,10 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       (its dynamic maximum: "kill the marauders" with the number we spawn);
     * `enter` - script objectives completed by a member being in their
       WorldLocation2 area (\"Enter the Crew Quarters\");
+    * `enter_zones` - `%{objective_id => world_zone_id}`: an `enter` objective that a member inside that WorldZone (or a
+      sub-zone; the zone its client last reported) also completes, where the area is a marker the group has already passed
+      when the objective opens (Fragment Zero's \"Search inside the Incubation Complex\": the marker 48521 lies outside the
+      airlock, and the step opens inside it);
     * `phase_on` - `[%{"phase" => n, "on" => "start" | "active:<objective>" |
       "succeeded:<objective>"}]`: phases that begin at those moments (the
       script of the event spawns that phase's creatures);
@@ -181,6 +185,7 @@ defmodule BezgelorWorld.PublicEvent.Definitions do
       bonus: e["bonus"] || [],
       hold_unless_failed: e["hold_unless_failed"] || [],
       enter: e["enter"] || [],
+      enter_zones: int_map(e["enter_zones"], & &1),
       counts: int_map(e["counts"], & &1),
       phase_on: Enum.map(e["phase_on"] || [], &phase_on/1),
       thresholds: e["thresholds"] || [25, 50, 100],

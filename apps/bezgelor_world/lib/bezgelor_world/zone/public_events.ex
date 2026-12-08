@@ -371,6 +371,8 @@ defmodule BezgelorWorld.Zone.PublicEvents do
   defp presence(state, event) do
     enter = Map.get(event.definition, :enter, [])
     radii = Map.get(event.definition, :radii, %{})
+    enter_zones = enter_zones(event.definition)
+    zones = get(state).zones
 
     for {oid, %{status: :active, def: %{type: type, location: loc}}} <- event.objectives,
         type == :participants_in_trigger_volume or oid in enter,
@@ -380,15 +382,28 @@ defmodule BezgelorWorld.Zone.PublicEvents do
       center = {wl.position0, wl.position1, wl.position2}
       # (the definition's radius where it gives one, `radii`)
       r = radii[oid] || max(wl.radius || 0.0, 5.0)
+      # An `enter` objective of `enter_zones` is also done by a member inside that WorldZone (as its client last reported it).
+      zone = if oid in enter, do: enter_zones[oid]
 
       {oid,
        Enum.count(event.members, fn {guid, _} ->
-         case state.entities[guid] do
-           %Entity{position: p} -> distance(p, center) <= r
-           _ -> false
-         end
+         inside? = zone != nil and zone in zone_and_parents(zones[guid])
+
+         inside? or
+           case state.entities[guid] do
+             %Entity{position: p} -> distance(p, center) <= r
+             _ -> false
+           end
        end)}
     end
+  end
+
+  # `enter_zones` (designed reading of the client data, docs/design/designed-values.md, Public events):
+  # `config :bezgelor_world, event_enter_zones: false` leaves every `enter` objective to its place alone.
+  defp enter_zones(definition) do
+    if Application.get_env(:bezgelor_world, :event_enter_zones, true),
+      do: Map.get(definition, :enter_zones, %{}),
+      else: %{}
   end
 
   defp idle_check(state, id, now, effect) do
