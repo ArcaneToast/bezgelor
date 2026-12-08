@@ -6425,6 +6425,14 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   `deploy/postgresql-bezgelor-statements.conf` and the runbook's "Statement timing"; not
   applied by provisioning. Status: designed, to tune once there is data.
 
+## Movement: search squares
+
+- **Interior markers are kept by 40 m squares** (the reach of the nearest zoned marker) and only the
+  player's square and the eight around it are searched, so the answers are those of a search of every
+  marker. Where: `BezgelorProtocol.WorldZone` (`bucket/1`, `@nearest_marker_reach`); test
+  `bezgelor_world/test/travel/interior_marker_grid_test.exs`. Basis: designed; the square must not be
+  smaller than the reach. Status: designed.
+
 ## Persistence: the client first, the database after (bez-7pn)
 
 - **Loot, loot credits, supply-satchel materials, experience (character and
