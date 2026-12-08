@@ -825,6 +825,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
           casting?(c, now) or Map.has_key?(c, :facing_held) ->
             {c |> stop(position, target_guid) |> touch(target_guid, now), []}
 
+          # Nothing to hit with (no swing, no ability, no script): it stands where it is rather
+          # than run after its target (`no_attack?/2`).
+          no_attack?(c, profile) ->
+            {stop(c, position, target_guid), []}
+
           not in_reach? ->
             if under?(cc, @cc_root) or Map.get(flags, :stationary, false),
               do: {stop(c, position, target_guid), []},
@@ -933,6 +938,17 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # A creature no script, GM or pet owner has taken charge of: scripts set flags and
   # auto-attacks (`Script.Encounter`), a GM overrides the attack (`/c creature attack`;
   # nil when cleared), a pet has its own.
+  # A creature in a fight with nothing to hit with: no swing (`profile.attacks`), no ability
+  # (`with_abilities/2`), no script, GM or pet attack (`unscripted?/1`). On 1.1.5 these are the
+  # units of one side (townspeople, janitors, shoppers) hit by a player of the other side: they get
+  # no attack (`appearance_attack/1`) and stay passive (owner decision, 2026-12-05), but they ran
+  # after that player and never swung (reports 913, 1238). Designed (docs/design/designed-values.md,
+  # Combat: creatures); `config :bezgelor_world, no_attack_stands: false` restores the chase.
+  defp no_attack?(c, profile) do
+    Application.get_env(:bezgelor_world, :no_attack_stands, true) and unscripted?(c) and
+      profile.attacks == [] and Map.get(profile, :abilities, []) == []
+  end
+
   defp unscripted?(c) do
     not (Map.has_key?(c, :script_flags) or Map.has_key?(c, :auto_attack) or
            Map.get(c, :attack_override) != nil or Map.has_key?(c, :pet_attack))
