@@ -24,33 +24,29 @@ It has not yet been run with the real client.
    # HANDOFF_LISTEN=127.0.0.1:4003   (the default; never a public address)
    ```
 
-3. Create the test world (no `--auth`: it runs no login servers):
+3. Create the test world (no `--auth`: it runs no login servers; `--no-website`: its accounts have no password to sign
+   in to a website with):
 
    ```
-   bezgelor-instance add ptr --host <test website host> --world-port 24001 --realm-id 2 --memory-max 3G
+   bezgelor-instance add arboria --host <a host name> --world-port 24001 --realm-id 2 --realm-name Arboria \
+     --disposable --no-website --memory-max 3G --cpu-weight 50
    ```
 
-4. In `/etc/bezgelor/ptr.env` set:
-
-   ```
-   REALM_HANDOFF_SECRET=<the same secret>
-   HANDOFF_URL=http://127.0.0.1:4003
-   INSTANCE_NAME=arboria
-   INSTANCE_DISPOSABLE=1
-   REALM_NAME=Arboria
-   STOREFRONT_MODE=free
-   ```
-
-   `START_AUTH=off` and `START_REALM=off` are already set by `add`. `INSTANCE_DISPOSABLE=1` makes it a disposable
-   test world: every account holds Tester there by default (never stored), and the guard rails below apply.
-   (`INSTANCE_NAME=testing` works as before; any other name needs `INSTANCE_DISPOSABLE=1` for the Tester default.)
-5. Mark its database disposable, once, right after it is created and before its first migration (live's database is never
-   marked, so a test world pointed at it refuses to start): `bezgelor-release --instance ptr eval
-   'BezgelorDb.Release.mark_disposable()'`. It refuses on a node without `INSTANCE_DISPOSABLE=1`, and on any database
-   that already has tables (migrations or data): such a database may be live's, through a settings file copied from
-   live, so marking can never reach it. To start over, drop and create the test world's own database and mark it
-   before migrating (what `bezgelor-instance wipe` does). Repeat after each wipe, which creates the database anew.
-6. Deploy a release to it: `deploy/deploy.sh --host <server> --instance ptr deploy <tag>`.
+   `--disposable` writes `INSTANCE_NAME=arboria` (the instance's name), `INSTANCE_DISPOSABLE=1`,
+   `HANDOFF_URL=http://127.0.0.1:4003` and `REALM_HANDOFF_SECRET=REPLACE_ME` into `/etc/bezgelor/arboria.env`, enables no
+   backup timers, and adds a drop-in that makes the kernel kill the test world before live when the host runs out of
+   memory. `INSTANCE_DISPOSABLE=1` makes it a disposable test world: every account holds Tester there by default (never
+   stored), sign-up is closed, and the guard rails below apply.
+4. In `/etc/bezgelor/arboria.env` set `REALM_HANDOFF_SECRET` to the same secret and `RESEND_API_KEY`, and add
+   `STOREFRONT_MODE=free`. `wipe` and `activate` refuse while a setting still says `REPLACE_ME`.
+5. Build a release for it without activating it: `deploy/deploy.sh --host <server> --instance arboria build <ref>`
+   (it prints the release id).
+6. Start it for the first time: `bezgelor-instance wipe arboria --release <id> --yes`. It drops and creates the test
+   world's database, marks it disposable with that release (`bezgelor-release mark-disposable`, which runs
+   `BezgelorDb.Release.mark_disposable/0`), then activates the release (migrate, seed, start, wait for `/health`), in
+   that order. A test world refuses to migrate or start on a database without the marker, and the marker is set only
+   on a database with no tables (live's never qualifies), so a settings file copied from live cannot reach live's
+   database. Later releases: `deploy/deploy.sh --host <server> --instance arboria deploy <ref>`.
 7. Add the test world to live's realm list (its public IPv4 address and world port), gated (see "Who may enter"):
 
    ```
@@ -58,7 +54,7 @@ It has not yet been run with the real client.
      'BezgelorDb.Release.put_realm(2, %{name: "Arboria", address: "<public IPv4>", port: 24001, required_permission: "testing.enter"})'
    ```
 
-8. Check both sides: `curl -s 127.0.0.1:<API_PORT of ptr>/health | jq .handoff` shows `"status": "open"`, and live's
+8. Check both sides: `curl -s 127.0.0.1:<API_PORT of arboria>/health | jq .handoff` shows `"status": "open"`, and live's
    shows `"role": "live"`. Within 30 seconds live's realm list shows the test world online.
 9. In the client: log in, **Change Realm**, pick the test world, enter. On its character select, **Change Realm**
    and pick live.
@@ -69,24 +65,29 @@ the test host), and the test world's `HANDOFF_URL` points there. Never publish t
 ## Wipe and reseed
 
 ```
-bezgelor-instance wipe ptr --yes
+bezgelor-instance --dry-run wipe arboria        # look first
+bezgelor-instance wipe arboria --yes            # or --release <id>: start a newly built release on the empty database
 ```
 
-It stops the test world, drops and creates its database, and starts its current release again (`activate`: migrate,
-seed the roles and its realm row, wait for `/health`). Live's realm row for it is untouched; it shows offline for the
-minute this takes. Accounts come back as players enter; live's realm row in the test world's list comes back from
-`hello`. Staff roles on the test world are granted again with `bezgelor-release --instance ptr eval
-'BezgelorDb.Release.grant_role("<email>", "Admin")'`.
+It stops the test world, drops and creates its database, marks the new database disposable, and starts the release
+again (`activate`: migrate, seed the roles and its realm row, wait for `/health`). Live's realm row for it is
+untouched; it shows offline for the minute this takes. Accounts come back as players enter; live's realm row in the
+test world's list comes back from `hello`. Staff roles on the test world are granted again with
+`bezgelor-release --instance arboria eval 'BezgelorDb.Release.grant_role("<email>", "Admin")'`.
 
 Wipe whenever a new test build's migrations cannot apply to the data there, when the data it relies on changed shape,
-or at any other time. `wipe` refuses an instance without `INSTANCE_DISPOSABLE=1` and any instance that runs the login
-servers.
+or at any other time. Before changing anything, `wipe` refuses an instance without `INSTANCE_DISPOSABLE=1`, any
+instance that runs the login servers, a database that another instance's settings file names, a database that has
+tables but no disposable marker (it may be live's), and a settings file that still says `REPLACE_ME`.
 
 ## Turn it off
 
 1. Remove the test world from live's list: `bezgelor-release --instance production eval 'BezgelorDb.Release.remove_realm(2)'`.
-2. Remove `REALM_HANDOFF_SECRET` and `HANDOFF_REALMS` from live's settings file and restart live: the listener is gone.
-3. `systemctl disable --now bezgelor@ptr`.
+2. Take it off the server: `bezgelor-instance --dry-run remove arboria`, then `bezgelor-instance remove arboria --yes`
+   (stops and disables its units, drops its database and role, deletes its settings, releases, home, drop-ins and
+   firewall rule; the same refusals as `wipe`). Or only stop it: `systemctl disable --now bezgelor@arboria`.
+3. Optionally remove `REALM_HANDOFF_SECRET` and `HANDOFF_REALMS` from live's settings file at live's next restart: the
+   listener is gone then. Left in place it listens on loopback only and admits nobody without a realm row.
 
 ## Troubleshooting
 
