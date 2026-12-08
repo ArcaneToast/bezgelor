@@ -31,7 +31,16 @@ defmodule BezgelorWorld.Spell.EsperAmpProcsTest do
     {zone, world_id} = start_zone()
     test = self()
     conn = spawn_link(fn -> forward(test) end)
-    player = enter_player(zone, 1, position: @pos, health: 100_000, class: 3, level: 50, connection: conn)
+
+    player =
+      enter_player(zone, 1,
+        position: @pos,
+        health: 100_000,
+        class: 3,
+        level: 50,
+        connection: conn
+      )
+
     mob = spawn_creature(world_id, ahead(@pos, 0.0, 4.0), health: 10_000_000, level: 50)
     {:ok, zone: zone, player: player, mob: mob}
   end
@@ -85,7 +94,13 @@ defmodule BezgelorWorld.Spell.EsperAmpProcsTest do
   # Press `spell4` up to `tries` times; true as soon as a cast of `wanted` is seen.
   defp casts?(ctx, spell4, wanted, tries) do
     Enum.any?(1..tries, fn n ->
-      Instance.change_vital(ctx.zone, ctx.player, @psi_points, if(spell4 == @mind_burst, do: 5, else: -5))
+      Instance.change_vital(
+        ctx.zone,
+        ctx.player,
+        @psi_points,
+        if(spell4 == @mind_burst, do: 5, else: -5)
+      )
+
       cast(ctx.zone, ctx.player, {:spell4, spell4}, ctx.mob, n)
       Process.sleep(2_200)
       wanted in starts()

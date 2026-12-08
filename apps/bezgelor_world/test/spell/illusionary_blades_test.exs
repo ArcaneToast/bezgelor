@@ -122,7 +122,8 @@ defmodule BezgelorWorld.Spell.IllusionaryBladesTest do
   # and 9 (tier 8 in game).
   for {blades, stack, extra} <- [{51_910, 83_072, 83_118}, {54_814, 83_137, 83_122}] do
     @tag timeout: 60_000
-    test "tier row #{blades}: three casts give three stacks, and Frenzy's hit carries the extra damage", ctx do
+    test "tier row #{blades}: three casts give three stacks, and Frenzy's hit carries the extra damage",
+         ctx do
       count = fn ->
         zone_state(ctx.zone).player_info[ctx.player]
         |> Map.get(:auras, %{})

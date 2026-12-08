@@ -25,18 +25,26 @@ defmodule BezgelorWorld.Spell.PsiChargeTest do
 
   setup do
     {zone, world_id} = start_zone()
-    player = enter_player(zone, 1, position: @pos, health: 100_000, class: 3, level: 50, report: false)
+
+    player =
+      enter_player(zone, 1, position: @pos, health: 100_000, class: 3, level: 50, report: false)
+
     mob = spawn_creature(world_id, ahead(@pos, 0.0, 4.0), health: 1_000_000, level: 50)
     {:ok, zone: zone, player: player, mob: mob}
   end
 
-  defp auras(ctx), do: zone_state(ctx.zone).player_info[ctx.player] |> Map.get(:auras, %{}) |> Map.values()
+  defp auras(ctx),
+    do: zone_state(ctx.zone).player_info[ctx.player] |> Map.get(:auras, %{}) |> Map.values()
 
   defp stacks(ctx) do
-    auras(ctx) |> Enum.filter(&(&1.spell4_id == @psi_charge)) |> Enum.map(& &1.stacks) |> Enum.max(fn -> 0 end)
+    auras(ctx)
+    |> Enum.filter(&(&1.spell4_id == @psi_charge))
+    |> Enum.map(& &1.stacks)
+    |> Enum.max(fn -> 0 end)
   end
 
-  defp psi(ctx), do: zone_state(ctx.zone).player_info[ctx.player].vitals |> Map.get(@psi_points, 0.0)
+  defp psi(ctx),
+    do: zone_state(ctx.zone).player_info[ctx.player].vitals |> Map.get(@psi_points, 0.0)
 
   # Press, then wait for the cast, its hit and what follows from it.
   defp press(ctx, spell4, n) do
