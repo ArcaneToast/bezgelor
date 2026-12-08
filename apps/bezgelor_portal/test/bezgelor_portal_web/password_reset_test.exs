@@ -299,7 +299,7 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
     test "stops working when the address changes" do
       account = verified()
       token = token_for(account)
-      {:ok, _} = Accounts.update_email(account, email("moved"))
+      {:ok, _} = Accounts.change_email(account, email("moved"), @old)
       assert_dead(submit(token))
     end
 
@@ -508,7 +508,7 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
 
       submit(token_for(account))
 
-      get(build_conn(), "/verify-email-change/#{change}")
+      post(build_conn(), "/verify-email-change/#{change}", %{"confirm" => %{"password" => @new}})
       assert reload(account).email == account.email
     end
 
@@ -520,7 +520,7 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
       [mail] = wait_for_mail(address)
       [_, change] = Regex.run(~r{/verify-email-change/([A-Za-z0-9_.\-]+)}, mail.text_body)
 
-      get(build_conn(), "/verify-email-change/#{change}")
+      post(build_conn(), "/verify-email-change/#{change}", %{"confirm" => %{"password" => @new}})
       assert reload(account).email == address
     end
   end

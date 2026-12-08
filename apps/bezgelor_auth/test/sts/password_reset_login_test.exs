@@ -75,4 +75,20 @@ defmodule BezgelorAuth.Sts.PasswordResetLoginTest do
     {_c, 401, _} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
     assert Accounts.get_by_id(account.id).game_token == nil
   end
+
+  test "after a change of address the same password logs in to the game", %{
+    port: port,
+    email: email,
+    account: account
+  } do
+    new_address = "moved" <> email
+    {:ok, _} = Accounts.change_email(account, new_address, @old)
+
+    c = StsClient.connect(port)
+    {c, 200, _} = StsClient.srp_login(c, new_address, @old)
+    {c, 200, finish} = StsClient.request(c, "/Auth/LoginFinish", @empty)
+    assert finish =~ "<AccessMask>1</AccessMask>"
+    {_c, 200, token} = StsClient.request(c, "/Auth/RequestGameToken", @empty)
+    assert token =~ "<Token>"
+  end
 end

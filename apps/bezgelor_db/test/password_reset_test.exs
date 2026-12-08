@@ -106,12 +106,15 @@ defmodule BezgelorDb.PasswordResetTest do
     assert signs_in?(reload(account), @old)
   end
 
-  test "after a change of address the reset password is made from the new address" do
+  # As the website left accounts before the change of address remade the verifier: a new
+  # address with the verifier of the old one, which no password matches.
+  test "a reset repairs an account whose verifier was made from an earlier address" do
     account = account()
     new_address = email("moved")
-    {:ok, moved} = Accounts.update_email(account, String.upcase(new_address))
+    {:ok, broken} = account |> Ecto.Changeset.change(email: new_address) |> Repo.update()
+    refute signs_in?(broken, @old)
 
-    assert {:ok, _} = Accounts.reset_password(moved, @new)
+    assert {:ok, _} = Accounts.reset_password(broken, @new)
     after_reset = reload(account)
     assert after_reset.email == new_address
     assert signs_in?(after_reset, @new)
@@ -133,5 +136,39 @@ defmodule BezgelorDb.PasswordResetTest do
 
     {:ok, _} = Accounts.reset_password(account, @new)
     assert_receive {:reset, %{account_id: ^id}}
+  end
+
+  describe "change_email/3" do
+    test "the same password verifies for the new address, in lower case" do
+      account = account()
+      new_address = email("Moved")
+
+      assert {:ok, changed} = Accounts.change_email(account, String.upcase(new_address), @old)
+      assert changed.email == String.downcase(new_address)
+      assert signs_in?(reload(account), @old)
+      assert reload(account).web_sessions_revoked_at
+    end
+
+    test "a wrong password, a stale account or a taken address changes nothing" do
+      account = account()
+      taken = account().email
+
+      assert {:error, :wrong_password} = Accounts.change_email(account, email("n"), "notit12345")
+      assert {:error, %Ecto.Changeset{}} = Accounts.change_email(account, taken, @old)
+      assert {:error, %Ecto.Changeset{}} = Accounts.change_email(account, "not an address", @old)
+      assert reload(account).email == account.email
+
+      {:ok, _} = Accounts.update_password(account, @new)
+      assert {:error, :stale} = Accounts.change_email(account, email("n"), @old)
+      assert reload(account).email == account.email
+    end
+
+    test "a password from before the length limits is kept as it is" do
+      long = String.duplicate("x", 20)
+      {:ok, account} = Accounts.create_account(email(), long)
+
+      assert {:ok, _} = Accounts.change_email(account, email("n"), long)
+      assert signs_in?(reload(account), long)
+    end
   end
 end
