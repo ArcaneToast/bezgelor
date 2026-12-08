@@ -11,7 +11,7 @@ Statuses: **established** (the client's code or several independent sources agre
 | subsystem | values | established | probable | hypothesis | unknown | handled generically | special cases |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Quest objective types | 40 | 8 | 18 | 10 | 4 | 7774 of 10031 (77%) | 5 |
-| Prerequisites | 273 | 35 | 20 | 173 | 45 | 36740 of 49184 (75%) | 0 |
+| Prerequisites | 273 | 35 | 20 | 173 | 45 | 36740 of 49184 (75%) | 1 |
 | Spell effects | 151 | 15 | 38 | 18 | 80 | 121315 of 131010 (93%) | 6 |
 | Public event objectives | 33 | 11 | 16 | 6 | 0 | 1248 of 3703 (34%) | 158 |
 | Creature default properties (max health) | 2 | 2 | 0 | 0 | 0 | 8616 of 8734 (99%) | 0 |
@@ -138,7 +138,7 @@ Coverage (data conditions our implementation handles generically, from the gener
 
 * all conditions: **36740 of 49184** (75%);
 * conditions of established or probable values: **35971 of 36084** (100%);
-* special cases: **2** registered; the lint finds 0 per-id code paths in the implementation (0 unlisted).
+* special cases: **3** registered; the lint finds 1 per-id code path in the implementation (0 unlisted).
 
 Handled means our code has a generic route that could complete the condition; whether that route is right is what the status says (a hypothesis can be handled by a reading the evidence contradicts).
 
@@ -387,7 +387,9 @@ Types in PrerequisiteType.tbl that no Prerequisite row uses (41) are in the regi
 
 ### Special cases (per-id code paths)
 
-The lint finds none in `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex`.
+| where | kind | ids | issue |
+|---|---|---|---|
+| `apps/bezgelor_world/lib/bezgelor_world/spell/prerequisite.ex:294` | id list attribute `@checked_is_creature` | 36_882 | #864 |
 
 Registered outside the linted files:
 
