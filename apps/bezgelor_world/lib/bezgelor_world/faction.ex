@@ -354,10 +354,8 @@ defmodule BezgelorWorld.Faction do
   @spec service_npc?(map()) :: boolean()
   def service_npc?(%{vendor?: true}), do: true
 
-  def service_npc?(%{creature_id: id}) when is_integer(id) and id > 0 do
-    Store.get_quests_for_creature_giver(id) != [] or Store.get_quests_for_creature_receiver(id) != [] or
-      match?({:ok, _}, Store.get_vendor_by_creature(id))
-  end
+  def service_npc?(%{creature_id: id}) when is_integer(id) and id > 0,
+    do: BezgelorWorld.Quest.Relations.service_creature?(id)
 
   def service_npc?(_unit), do: false
 

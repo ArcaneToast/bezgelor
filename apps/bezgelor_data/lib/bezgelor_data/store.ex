@@ -1234,42 +1234,32 @@ defmodule BezgelorData.Store do
   @spec get_quest_hub(non_neg_integer()) :: {:ok, map()} | :error
   def get_quest_hub(id), do: get(:quest_hubs, id)
 
+  # Creature2's quest columns, questIdGiven00-24 and questIdReceive00-24.
+  @quest_given_keys for i <- 0..24,
+                        do: :"questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+  @quest_receive_keys for i <- 0..24,
+                          do: :"questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}"
+
   @doc """
   Get quest IDs that a creature can give.
   Extracts non-zero questIdGiven00-24 fields from the full creature record.
   """
   @spec get_quests_for_creature_giver(non_neg_integer()) :: [non_neg_integer()]
-  def get_quests_for_creature_giver(creature_id) do
-    case get_creature_full(creature_id) do
-      {:ok, creature} ->
-        0..24
-        |> Enum.map(fn i ->
-          key = String.to_atom("questIdGiven#{String.pad_leading(Integer.to_string(i), 2, "0")}")
-          Map.get(creature, key)
-        end)
-        |> Enum.reject(&(&1 == 0 or is_nil(&1)))
-
-      :error ->
-        []
-    end
-  end
+  def get_quests_for_creature_giver(creature_id),
+    do: creature_quests(creature_id, @quest_given_keys)
 
   @doc """
   Get quest IDs that a creature can receive turn-ins for.
   Extracts non-zero questIdReceive00-24 fields from the full creature record.
   """
   @spec get_quests_for_creature_receiver(non_neg_integer()) :: [non_neg_integer()]
-  def get_quests_for_creature_receiver(creature_id) do
+  def get_quests_for_creature_receiver(creature_id),
+    do: creature_quests(creature_id, @quest_receive_keys)
+
+  defp creature_quests(creature_id, keys) do
     case get_creature_full(creature_id) do
       {:ok, creature} ->
-        0..24
-        |> Enum.map(fn i ->
-          key =
-            String.to_atom("questIdReceive#{String.pad_leading(Integer.to_string(i), 2, "0")}")
-
-          Map.get(creature, key)
-        end)
-        |> Enum.reject(&(&1 == 0 or is_nil(&1)))
+        for key <- keys, (id = Map.get(creature, key)) not in [0, nil], do: id
 
       :error ->
         []
