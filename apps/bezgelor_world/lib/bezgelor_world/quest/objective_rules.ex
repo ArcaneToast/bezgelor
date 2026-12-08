@@ -1588,6 +1588,20 @@ defmodule BezgelorWorld.Quest.ObjectiveRules do
 
   def hidden_follow_up?(_objective), do: false
 
+  # "Sylvan Test of Heart" (7025): 12833 and 12834, hidden and required, no text, 5 each, at the two root
+  # markers of the delivery before them (12891, 10). Their `data` 3975 and 3976, read as TargetGroups, are
+  # Junction Zeta units some 600 m away, so the quest never completed (reports 1952 and 1953). Read as the
+  # delivery's two root tallies: done with it. Designed (docs/design/designed-values.md, Quests); switch
+  # `config :bezgelor_world, sylvan_heart_tallies: false`.
+  @delivery_tallies [12_833, 12_834]
+
+  @doc "A hidden tally that completes with the delivery step before it (see `@delivery_tallies`)."
+  @spec delivery_tally?(map()) :: boolean()
+  def delivery_tally?(%{id: id}),
+    do: id in @delivery_tallies and Application.get_env(:bezgelor_world, :sylvan_heart_tallies, true)
+
+  def delivery_tally?(_objective), do: false
+
   @doc """
   A designed stand-in of class `store`: an objective with nothing to use whose text sends the player to the
   In-Game Store for an item it names in quotes (`Purchase "Title: Smart Shopper" ... from the Beginner

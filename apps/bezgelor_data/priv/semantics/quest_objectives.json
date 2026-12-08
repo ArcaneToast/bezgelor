@@ -723,6 +723,16 @@
      "reason": "Kept walk-past, a decision of review 8 and not retail evidence: objective 19346 of Infestation's expedition quest (10127) is done by event 95's success and also, as before, at its marker WorldLocation2 16586, because event 95 has never succeeded in production (6 runs, all reset, 2026-12-08) and the walk-past is the only route that ever completed the quest. Comes out once a run succeeds."
     },
     {
+     "where": "apps/bezgelor_world/lib/bezgelor_world/quest/objective_rules.ex",
+     "match": "@delivery_tallies",
+     "ids": [
+      12833,
+      12834
+     ],
+     "issue": "bez-6t8",
+     "reason": "Designed, not retail evidence (docs/design/designed-values.md, Quests): the hidden tallies of Sylvan Test of Heart 7025 complete with the delivery 12891 (reports 1952 and 1953; switch sylvan_heart_tallies)."
+    },
+    {
      "where": "apps/bezgelor_world/lib/bezgelor_world/quest/zone_abilities.ex",
      "match": "@designed",
      "ids": [

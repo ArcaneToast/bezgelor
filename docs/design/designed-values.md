@@ -3544,6 +3544,11 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   player's view as a used Flingatron does. What the toss shows and what the
   farmer does after (the RavelSignal's script) are not modelled. Status:
   designed, client check pending.
+- **Sylvan Test of Heart (7025): the two hidden tallies complete with the delivery** (2026-12-08, reports 1952,
+  1953). QuestObjectives 12833 and 12834 are hidden, required, without text, 5 each, at the two root markers of
+  12891 (deliver 10). Their `data` read as TargetGroups are Junction Zeta units far from the glade. Our choice: they
+  complete when 12891 does. Code: `quest/objective_rules.ex` `@delivery_tallies`. Switch: `config :bezgelor_world,
+  sylvan_heart_tallies: false`. Status: designed, not checked in a client.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with
