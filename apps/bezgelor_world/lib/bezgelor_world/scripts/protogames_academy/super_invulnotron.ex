@@ -15,13 +15,23 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
 
   `Scripts.ProtogamesAcademy.Generator` tells him when the generator dies. Signals to the map script:
   `boss_engaged` / `boss_reset` / `boss_down` (the JSON's) and `shield_broken`.
+
+  The safety net (designed, `docs/design/designed-values.md`): only the generator's death or its Pillar Explosion on
+  him lifts the shield, so a generator that leaves any other way (a DespawnUnit, a spawn that never came) would leave
+  him shielded until a wipe. While shielded he looks every `shield_watch_ms` (2 s) whether a generator of his wave
+  still stands; once none does and the shield has been up `shield_safety_ms` (10 s), it breaks as if the generator
+  had died. While a generator stands the shield holds, so waiting never ends it.
   """
   use BezgelorWorld.Script.Encounter
+
+  require Logger
 
   alias BezgelorWorld.Script.{Context, Encounter}
 
   @moo 77_002
   @generators [68_062]
+  @watch_ms 2_000
+  @safety_ms 10_000
 
   @impl true
   def on_load(ctx), do: Encounter.chain(super(ctx), ctx, fn ctx -> {[], Map.merge(state(ctx), %{shield: false, wave: 0})} end)
@@ -49,8 +59,27 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
         {[
            {:set_flags, :self, %{invulnerable: true}},
            {:spawn, hd(@generators), {:around, :self, extra["generator_radius"] || 14.0}, opts.(tag: "generators", count: 1, faction: 1230)},
-           {:spawn, bot(ctx), {:around, :self, 14.0}, opts.(tag: "bots", count: 3, faction: 1322, aggro: true)}
-         ], %{s | shield: true, wave: s.wave + 1}}
+           {:spawn, bot(ctx), {:around, :self, 14.0}, opts.(tag: "bots", count: 3, faction: 1322, aggro: true)},
+           {:timer, :shield_watch, watch_ms(ctx)}
+         ], s |> Map.merge(%{shield: true, wave: s.wave + 1}) |> Map.put(:shielded_at, Context.now(ctx))}
+    end
+  end
+
+  # The safety net: shielded, and no generator of his wave has stood for `shield_safety_ms`: the shield breaks.
+  def on_timer(:shield_watch, _data, ctx) do
+    s = state(ctx)
+    up_ms = Context.now(ctx) - Map.get(s, :shielded_at, Context.now(ctx))
+
+    cond do
+      s.phase == nil or not s.shield ->
+        :ok
+
+      generator_standing?(ctx) or up_ms < (args(ctx).extra["shield_safety_ms"] || @safety_ms) ->
+        [{:timer, :shield_watch, watch_ms(ctx)}]
+
+      true ->
+        Logger.warning("[Script] #{args(ctx).name}: no generator stands (wave #{s.wave}, shielded #{up_ms} ms): the safety net breaks the shield", zone_id: ctx.world_id)
+        break_shield(s, ctx, "no generator")
     end
   end
 
@@ -61,18 +90,7 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
   def on_signal(:generator_down, _data, ctx) do
     s = state(ctx)
 
-    if s.shield and s.phase != nil do
-      Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: args(ctx).name, mechanic: "shield", outcome: "broken"})
-
-      {[
-         {:set_flags, :self, %{invulnerable: false}},
-         {:cast, :self, @moo, :self},
-         {:signal, :map, "shield_broken", %{"boss" => "super_invulnotron"}},
-         {:timer, :wave, args(ctx).extra["cycle_ms"] || 14_000}
-       ], %{s | shield: false}}
-    else
-      :ok
-    end
+    if s.shield and s.phase != nil, do: break_shield(s, ctx, "generator down"), else: :ok
   end
 
   def on_signal(name, data, ctx), do: super(name, data, ctx)
@@ -82,6 +100,28 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.SuperInvulnotron do
 
   @impl true
   def on_death(killer, ctx), do: Encounter.chain(super(killer, ctx), ctx, fn ctx -> {[], %{state(ctx) | shield: false}} end)
+
+  defp break_shield(s, ctx, cause) do
+    Logger.info("[Script] #{args(ctx).name}: the shield breaks (#{cause}, wave #{s.wave})", zone_id: ctx.world_id)
+    Bezgelor.Events.emit(:encounter_mechanic, %{character_id: nil, name: args(ctx).name, mechanic: "shield", outcome: "broken"})
+
+    {[
+       {:cancel_timer, :shield_watch},
+       {:set_flags, :self, %{invulnerable: false}},
+       {:cast, :self, @moo, :self},
+       {:signal, :map, "shield_broken", %{"boss" => "super_invulnotron"}},
+       {:timer, :wave, args(ctx).extra["cycle_ms"] || 14_000}
+     ], %{s | shield: false}}
+  end
+
+  # A living generator of his wave (`spawned` keeps a unit's id until it despawns; a dead one does not count).
+  defp generator_standing?(ctx) do
+    Enum.any?(Context.spawned(ctx, "generators"), fn guid ->
+      match?(%{alive?: true, creature_id: id} when id in @generators, Context.creature(ctx, guid))
+    end)
+  end
+
+  defp watch_ms(ctx), do: args(ctx).extra["shield_watch_ms"] || @watch_ms
 
   defp bot(ctx), do: if(Encounter.difficulty(ctx) == "veteran", do: 71_213, else: 68_101)
 end
