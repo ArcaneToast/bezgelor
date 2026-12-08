@@ -3766,6 +3766,7 @@ defmodule BezgelorWorld.Zone.Instance do
     |> Enum.reduce(state, fn {target, _id}, state -> hide_spent_unit(state, guid, target) end)
     |> spell_cast_hooks(guid, spell4_id, hit)
     |> ActivityHooks.cast(guid, spell4_id, &script_effect/2)
+    |> cast_procs(guid, spell4_id)
   end
 
   defp apply_state_action(state, _guid, {:quest_advance_step, target, quest_id, index, amount}),
@@ -5157,6 +5158,16 @@ defmodule BezgelorWorld.Zone.Instance do
           nil
       end
     }
+  end
+
+  # A player's cast executed: its procs on casting, which name their spells (Spell.EsperProcs).
+  defp cast_procs(state, guid, spell4_id) do
+    if BezgelorWorld.Spell.EsperProcs.cast_procs?() do
+      source = %{spell4_id: spell4_id, root_spell4_id: spell4_id}
+      fire_player_procs(state, guid, :spell_cast, guid, source: source)
+    else
+      state
+    end
   end
 
   # A stack of Psi Charge landed on its Esper: its proc is due (Spell.EsperProcs).

@@ -8,7 +8,16 @@ defmodule BezgelorWorld.Spell.EsperProcs do
       trigger 27, read as "a spell of the holder landed". Its condition (22150) is three stacks of
       Psi Charge (51964), so it is fired when a stack lands: "at 3 stacks gain an additional Psi
       Point" (text 507478). Switch: `config :bezgelor_world, :psi_charge_point, false`.
+    * Mental Overflow (the AMP's 41594; report 386): trigger 10, read as "the holder's cast
+      executed". The row names the finishers (spell group 236): "casting a Finisher will consume
+      Mental Overflow" (text 364214). Fired after the finisher has paid its Psi Points, so the
+      points it gives back are not spent by that cast. Switch:
+      `config :bezgelor_world, :mental_overflow_use, false`.
   """
+
+  @doc "Is the proc on the Esper's casts (Mental Overflow's) switched on?"
+  @spec cast_procs?() :: boolean()
+  def cast_procs?, do: Application.get_env(:bezgelor_world, :mental_overflow_use, true)
 
   @psi_charge_stack 51_964
 
