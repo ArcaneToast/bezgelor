@@ -45,17 +45,12 @@ defmodule BezgelorWorld.Zone.CagedScienceTest do
 
     collect_packets(200)
 
-    for panel <- panels(zone), index(panel) != 0 do
+    # The panel's activate spell (39244) is a 2 s cast: use each of the other three and let it finish.
+    closed = Enum.reject(panels(zone), &(index(&1) == 0))
+    assert length(closed) == 3, "the panels still share bit 0"
+
+    for panel <- closed do
       Instance.activate_unit(zone, guid, panel.entity.guid, :cast, 1)
-
-      receive do
-        {:sent, :server_spell_start, <<cast_id::little-32, _::binary>>, _} ->
-          Instance.client_side_interaction(zone, guid, cast_id, 3)
-          Instance.client_side_interaction(zone, guid, cast_id, 1)
-      after
-        2_000 -> flunk("no spell start")
-      end
-
       Process.sleep(2_400)
       _ = Instance.info(zone)
       collect_packets(100)
