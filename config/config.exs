@@ -192,6 +192,11 @@ config :bezgelor_world,
   # 1.1.5 (the marker follows, the second press does nothing). FALSE_RETREAT_MARKER overrides it at
   # the start (config/runtime.exs).
   false_retreat_marker: true,
+  # Outpost M-13's bridge door (reports 1575, 1810): true spawns the door unit on the bridge's map
+  # prop, open from the start (BezgelorData.Instances, outpost-m-13.json spawn p0-5). Derived place,
+  # designed opening; whether the client draws it open needs a client look, so it is off until then
+  # and the test server turns it on. M13_BRIDGE_DOOR overrides it at the start (config/runtime.exs).
+  m13_bridge_door: false,
   # The Stalker's Pounce with no foe in reach casts "Pounce - Blink no Target" (Spell4Base 26867: a
   # 25 m leap forward) of the same tier (BezgelorWorld.Spell.DesignedLinks). Designed: no client row
   # casts it, so it is off until the owner decides. POUNCE_WITHOUT_FOE overrides it at the start

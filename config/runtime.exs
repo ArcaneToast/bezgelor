@@ -149,6 +149,15 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("POUNCE
   value -> raise "POUNCE_WITHOUT_FOE is not true or false: #{inspect(value)}"
 end
 
+# M13_BRIDGE_DOOR: true spawns Outpost M-13's bridge door, open (designed; BezgelorData.Instances).
+# Unset keeps config.exs (off).
+case config_env() != :test && String.downcase(String.trim(System.get_env("M13_BRIDGE_DOOR", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(1 true on yes) -> config :bezgelor_world, m13_bridge_door: true
+  value when value in ~w(0 false off no) -> config :bezgelor_world, m13_bridge_door: false
+  value -> raise "M13_BRIDGE_DOOR is not true or false: #{inspect(value)}"
+end
+
 # LOGOUT_COUNTDOWN_SECONDS: how long a logout outside a capital or a residence waits. Unset keeps
 # the game's 30 seconds; 0 lets a testing server switch characters at once.
 case config_env() != :test && String.trim(System.get_env("LOGOUT_COUNTDOWN_SECONDS", "")) do

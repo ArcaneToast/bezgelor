@@ -9761,11 +9761,13 @@ transformation of Katja. What they do not: Creature2 links to no spell, so
   area prop's own id as for the captured Explorer Door 884629). Designed: open
   from the start, the expeditions' door rule (no door can lock a group in), as
   Fragment Zero's iris doors; when retail opened it (after Captain Milo, 1441,
-  most likely) is not in the data. Switch: `config :bezgelor_world,
-  m13_bridge_door: false` leaves it out (instance spawn `"switch"`,
-  `BezgelorData.Instances`). Whether the client draws the door open needs a
-  client look (Arboria). Where: `outpost-m-13.json` spawn p0-5. Status:
-  derived (place), designed (open).
+  most likely) is not in the data. Switch: off by default (`config
+  :bezgelor_world, m13_bridge_door: false` in config.exs; instance spawn
+  `"switch"`, `BezgelorData.Instances`); `M13_BRIDGE_DOOR=true` turns it on at
+  the start. Whether the client draws the door open needs a client look, so
+  only the test server (Arboria, vm1) turns it on until then (review 9).
+  Where: `outpost-m-13.json` spawn p0-5. Status: derived (place), designed
+  (open).
 
 ## Ruins of Kel Voreth (dungeon, Level 1 and 2)
 
