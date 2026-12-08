@@ -5,6 +5,56 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
+## 2026-12-08: 1.1.5: Fall damage, Protogames Academy and Stormtalon's Lair bosses, Crafting Voucher turn-ins, lighter busy zones, and community fixes
+
+### ✨ New Features
+
+- Fall damage: long falls now hurt, and a drop of about 60 metres kills a character at full health. The Explorer's Safe Fall reduces it and fall immunity buffs prevent it; mounts, taxis and lifts are exempt. (Reported by players)
+
+### ⬆️ Improvements
+
+- Busy zones such as Alizar run lighter: creatures near players no longer re-check themselves from scratch every second, so lag in crowded areas drops.
+- Protogames Academy: a ready circle stands before every boss, and the fight starts once the whole group stands in it. The Launcher throws you across the first room, and teleporters take you on after each boss. (Community contribution)
+- Protogames Academy: Super-Invulnotron now throws, tethers and disarms, Phineas greets you with his welcome scene, and an interrupted boss's interrupt armor no longer comes back. Its boss mechanics keep improving. (Community contribution)
+- Stormtalon's Lair: Blade-Wind's Channelers now show their Sonic Barrier, and one opened by a Lightning Strike shows its Vulnerability with a timer. His Static Field Shock weakens as each Channeler falls. (Community contribution)
+- Stormtalon's Lair: Electrostatic Pulse in Blade-Wind's last phase comes about every 25 seconds, as in retail logs. (Community contribution)
+- Stormtalon's Lair: Aethros's second Air Shift starts at about 35% health, and Thunderbolt comes after each Gust round, then about every 32 seconds, as in retail logs. (Community contribution)
+- Stormtalon's Lair: Stormtalon calls Thunder on a timer, about every 35 seconds: Static Wave before the Eye of the Storm, the Eye's own Thunder Call and a Lightning Rod inside it. Its boss mechanics keep improving. (Community contribution)
+- Combat: dungeon, adventure and raid enemies, and the quest enemies the server places, now have the interrupt armor the game gives them, so breaking their casts takes as many interrupts as on retail. (Community contribution)
+- Spells: nine more spell effects work, among them items a spell gives (the Soldier's Weapon Lockers), creature counterspells, the Riding Licenses, Experience Stations, reputation buffs and faction disguises. (Community contribution)
+- Creatures that are stunned, asleep, knocked down or casting with a cast bar no longer keep turning to face you. (Reported by players)
+- On the website, the home page's release box now shows the headline of the current release, linked to its release notes, in place of the fixed text.
+
+### 🔧 Fixes
+
+- Quests that pay Crafting Vouchers, among them the work orders, can be handed in again; so can quests that pay Renown or Elder Gems. The hand-in used to do nothing and the quest stayed unfinished. (Reported by players)
+- Crafting: the Preview window no longer pops up beside the Crafting Result. Your materials are now taken when you press Start Craft. (Reported by players)
+- Algoroc: Wrathbone, the last boss of Protogames Academy, no longer stands beside the Protogames Recruiter in Gallow; he is fought in the dungeon only. (Reported by players)
+- Protogames Academy: Super-Invulnotron's Energized Generator can now be destroyed from range and no longer vanishes when someone stands beside it, so his shield can always be broken. (Reported by players)
+- Stationary enemies no longer heal to full when attacked from range. (Reported by players)
+- Protogames Academy: Wrathbone's Flamelings no longer drop boss loot.
+- Floating creatures now play their death instead of standing over their loot. (Reported by players)
+- Fragment Zero: the Life-Overseer's hologram no longer stacks into several copies after the ambush, and it goes away when the event ends. (Reported by players)
+- Shoveljaw Boulderbacks' Loftite Lob now ties you to a Loftite Tether object on the ground, which you can destroy to break free, instead of to the Boulderback, which could drag you underground when it dug in. (Reported by players)
+- The Black Hoods Sewer Exit in the Poxbrew Enclave's cave now takes you out, to the Wishing Well, instead of doing nothing. (Reported by players)
+- The teleporter pads inside the Bio-Mech AH47 Complex (Ellevar) now take you between Level One, Level Two and the Recombination Chamber, and the Eldan Teleporter in Scarhide Camp takes you into Exo-Lab 22 and back. (Reported by players)
+- Vital Harvest: after collecting the bingberries, a bingberry toss button appears on the quest tracker; use it next to a famished farmer to feed them. (Reported by players)
+- Rock 'Em Shock 'Em: the Game Facilitator now stands in Fortune's Ground, Thayd, so the quest can be handed in. (Reported by players)
+- Quests: a few collect steps that name their source only in their text, such as Batteries Not Included's Tech-Cache Guardian, now count when you use or defeat that creature. (Community contribution)
+- Changing path no longer crashes the client, and a GM path change no longer raises an addon error. (Community contribution)
+- Repairing a single item at a vendor works again; before, only Repair All did. (Community contribution)
+- Accepting a quest a group member shares with you now adds it to your quest log. (Community contribution)
+- Inspecting another player now shows their item level instead of 0. (Community contribution)
+- Timed effects that also carry an instant part (a Kick's Knockdown, for example) now show their remaining time on the target's frame. (Community contribution)
+
+### ⚠️ Known Issues
+
+- Mining and other gathering nodes do not open a target frame or show a health bar.
+- Protogames Academy does not yet show some of its effects, such as the tornado lift and the saucer, and Iruki Boldbeard does not explode when defeated.
+- In Fragment Zero, the Life-Overseer's hologram at the airlock may still not appear.
+- Two lifts in the Northern Wastes sit offset from their landings; this comes from the game data.
+- Protogames Academy and Stormtalon's Lair: boss mechanics keep improving; some abilities and phases are not in yet.
+
 ## 2026-12-07: 1.1.4: Gathering and crafting, Engineer bots, Stormtalon's Lair and Protogames Academy, ships, taxis and lifts, and crash fixes
 
 ### ✨ New Features
