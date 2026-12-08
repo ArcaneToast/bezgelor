@@ -635,7 +635,8 @@ defmodule BezgelorWorld.Zone.Pets do
     with guid when is_integer(guid) <- guid,
          %{entity: entity} = c <- Creatures.get(state.zone_creatures, guid, now),
          true <- (entity.health || 0) > 0,
-         unit = BezgelorWorld.Spell.Unit.from_creature(c),
+         # Not the whole unit: a pet asks this of the creatures around it four times a second.
+         unit = BezgelorWorld.Spell.Unit.target_fields(c),
          # A pet leaves gathering nodes alone (Zone.Harvest), whatever its order or stance.
          false <- gathering_node?(unit),
          true <- owner_may_hurt?(owner_unit(info), unit) do

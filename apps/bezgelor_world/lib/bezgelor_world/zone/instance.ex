@@ -4285,20 +4285,23 @@ defmodule BezgelorWorld.Zone.Instance do
 
   # The nearest unit within `radius` of a trap at `position` that its owner may hurt and that
   # meets the trap's prerequisite (Zone.Traps).
-  defp trap_foe(state, owner, position, radius, prerequisite) do
+  @doc false
+  # (Public for the test that holds it to the search over whole units.)
+  def trap_foe(state, owner, position, radius, prerequisite) do
     with %{} = info <- Map.get(state.player_info, owner),
-         %Entity{} = entity <- Map.get(state.entities, owner) do
+         %Entity{} = entity <- Map.get(state.entities, owner),
+         # Every armed trap asks four times a second: only the units within its reach are built, and its
+         # owner's only when there is one.
+         [_ | _] = reached <-
+           spell_world(state).units_near_where.(position, radius + 2.0, fn u ->
+             u.guid != owner and not FieldUnit.field_unit?(u) and
+               distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0)
+           end) do
       owner_unit = spell_unit(state, entity, info)
 
-      state
-      |> spell_world()
-      |> Map.fetch!(:units_near)
-      |> then(& &1.(position, radius + 2.0))
+      reached
       |> Enum.filter(fn u ->
-        u.guid != owner and not FieldUnit.field_unit?(u) and
-          distance(u.position, position) <= radius + (Map.get(u, :hit_radius) || 1.0) and
-          Caster.damageable?(u, owner_unit) and
-          BezgelorWorld.Spell.Prerequisite.met?(prerequisite, u)
+        Caster.damageable?(u, owner_unit) and BezgelorWorld.Spell.Prerequisite.met?(prerequisite, u)
       end)
       |> Enum.min_by(&distance(&1.position, position), fn -> nil end)
       |> case do

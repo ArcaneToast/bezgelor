@@ -172,6 +172,32 @@ defmodule BezgelorWorld.Spell.Unit do
     }
   end
 
+  @doc """
+  The fields of a creature's unit (`from_creature/1`) that say whether a player or its pet can attack it
+  (`Spell.Caster.damageable?/2`, `Faction.units_hostile?/2`), with the same values and none of the rest: for a
+  class pet's search, which builds no whole unit. A field those rules come to read belongs here too.
+  """
+  @spec target_fields(map()) :: map()
+  def target_fields(%{entity: entity} = creature_state) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    {faction, _} = ServerEntityCreate.creature_factions(creature_state)
+    ai = Map.get(creature_state, :ai)
+
+    %{
+      guid: entity.guid,
+      type: :creature,
+      entity_type: spawn_def[:entity_type] || @entity_type_non_player,
+      creature_id: entity.creature_id,
+      vendor?: spawn_def[:vendor] == true,
+      scene_prop?: spawn_def[:scene_prop] == true,
+      faction: faction,
+      health: entity.health || 0,
+      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
+      evading?: (ai && ai.state == :evade) || false,
+      owner_guid: get_in(spawn_def, [:pet, :owner])
+    }
+  end
+
   @doc "A creature's unit from its CreatureManager state."
   @spec from_creature(map()) :: map()
   def from_creature(%{entity: entity} = creature_state) do
