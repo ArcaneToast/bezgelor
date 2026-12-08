@@ -13,7 +13,7 @@ Of the **25,755** pieces of generated data on this page, **3,736** (14.5%) come 
 | **derived** | Worked out from client data by a rule we wrote | 13,103 | 50.9% |
 | **guess** | Nothing retail says; extrapolated or designed, with the reasoning given | 8,916 | 34.6% |
 
-Besides the data, 2,017 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 554 of them are guesses or still to be tuned.
+Besides the data, 2,022 behaviours and numbers are chosen in code (a swing timer, a respawn delay, a price formula); 554 of them are guesses or still to be tuned.
 
 ## Contents
 
@@ -120,8 +120,8 @@ The weakest areas are the ones with the most guesses. The last column counts the
 | [Crafting](#crafting) | 0 | 0 | 0 | - | 14 / 79 |
 | [Housing](#housing) | 0 | 440 | 0 | 0.0% | 3 / 37 |
 | [Social](#social) | 0 | 0 | 0 | - | 12 / 102 |
-| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 327 / 709 |
-| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 554 / 2,017 |
+| [Server and tooling](#server-and-tooling) | 0 | 1 | 1 | 50.0% | 327 / 714 |
+| **All** | 3,736 | 13,103 | 8,916 | 34.6% | 554 / 2,022 |
 
 ## Combat and classes
 
@@ -7419,7 +7419,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 
 ### Server and tooling: chosen in code
 
-709 entries in the [designed-values register](../design/designed-values.md): 327 guess or to tune, 331 designed with a stated basis, 4 deviations from NexusForever, 47 taken from the client.
+714 entries in the [designed-values register](../design/designed-values.md): 327 guess or to tune, 336 designed with a stated basis, 4 deviations from NexusForever, 47 taken from the client.
 
 | Register area | Entries | Guess or to tune | Designed | NF deviation | From the client |
 |---|---:|---:|---:|---:|---:|
@@ -7446,6 +7446,7 @@ Generated indexes used by the tools. 1 record in 1 file: reference 0, derived 1,
 | Login notices (character select and in game) | 12 | 2 | 10 | 0 | 0 |
 | Network and session | 12 | 1 | 8 | 2 | 1 |
 | Observability (F9) | 8 | 0 | 8 | 0 | 0 |
+| OmniBits from creature kills (PR 887, 1.1.6) | 5 | 0 | 5 | 0 | 0 |
 | Persistence: the client first, the database after (bez-7pn) | 11 | 2 | 8 | 1 | 0 |
 | Player bug reports (`!bug`, the client windows, the br tracker) | 17 | 3 | 14 | 0 | 0 |
 | Player commands for everyone (`!remember`, `!stuck`, `!why`, `!progress`) | 16 | 6 | 10 | 0 | 0 |
