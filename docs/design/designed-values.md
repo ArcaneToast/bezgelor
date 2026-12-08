@@ -4345,6 +4345,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   (Creature2 maxLevel) and a 60 s respawn, as the generator gives a kill target. Unlike a guessed kill stand-in beside a
   quest giver she does not hold her fire (`"stand_in": false`): she is in her own cave. Where: `designed_scenery.json`.
   Status: guess (the position; that she is in the cave is retail's, from her description and her eggs).
+- **Road Kill's Dominion hoverbike** (2026-12-08, reports 475, 741, 989, 1858). "Borrow a Hoverbike" (5722,
+  QuestObjective 15785, TargetGroup 6403: the Corpse Riders 24340 Exile and 46129 Dominion) had no bike at its marker
+  (WorldLocation2 37761, Inception's Hold): the generator put both bikes on the Exile twin quest's marker (5535's
+  15786, WorldLocation2 37755, 826 m away) and then saw the group as present. 46129 now also stands on 37761, the
+  generator's own activation placement for that marker. Where: `designed_scenery.json`. Status: derived (the place);
+  how retail made the run-overs count ("Run over Squirg Zombies", 8537: spell 38731 "Road Kill", which no table
+  grants) is not derived and not changed.
 
 ## Wounded quest units
 

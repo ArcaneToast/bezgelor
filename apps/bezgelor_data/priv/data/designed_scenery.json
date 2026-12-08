@@ -103,6 +103,31 @@
    "provenance": "derived"
   },
   {
+   "world_id": 51,
+   "creature_id": 46129,
+   "entity_type": 0,
+   "position": [
+    3400.636,
+    -962.592,
+    363.644
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1250,
+   "display_info": 27560,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 29,
+   "respawn_time_ms": 60000,
+   "quest_id": 5722,
+   "role": "activate",
+   "basis": "The Dominion Corpse Rider hoverbike (Creature2 46129 'Q5722 - Corpse Rider - Dominion', a Vehicle with UnitVehicle 346) on the marker of 'Road Kill' (5722) 'Borrow a Hoverbike from the Broken Bike Vendor at Inception's Hold' (QuestObjective 15785, TargetGroup 6403 = 24340, 46129; marker WorldLocation2 37761), the generator's activation placement (objective marker, activate of 1). tools/designed_spawns/generate.py placed the group's two bikes only at the Exile twin quest's marker (5535's 15786, WorldLocation2 37755, 826 m away) and, the group having live units, none here (reports 475, 741, 989, 1858). Display, faction and level as the generator gave 46129 there.",
+   "provenance": "derived"
+  },
+  {
    "world_id": 426,
    "creature_id": 36884,
    "entity_type": 0,
