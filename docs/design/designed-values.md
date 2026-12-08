@@ -6438,6 +6438,11 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
   `bezgelor_world/test/bezgelor_world/zone/speed_pads_grid_test.exs`. Basis: designed; any square
   size gives the same answers. Status: designed.
 
+- **A process keeps up to 1,024 terrain cells its lines of sight have read** (578 bytes of heights
+  each, under 1 MiB in all), then drops them all and starts again. Where: `BezgelorData.Terrain`
+  (`@max_cells`, `heights/2`); test `bezgelor_data/test/terrain_cells_test.exs`. Basis: guess (not
+  measured against production's fights). Status: guess, to tune.
+
 ## Persistence: the client first, the database after (bez-7pn)
 
 - **Loot, loot credits, supply-satchel materials, experience (character and
