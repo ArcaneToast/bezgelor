@@ -31,6 +31,31 @@ defmodule BezgelorWorld.EscortNotAttackableTest do
         do: refute(may_hurt?(faction, id), "#{id}")
   end
 
+  defp hurts_player?(creature_id, player_faction) do
+    {:ok, creature} = BezgelorData.Store.get_creature_full(creature_id)
+
+    Faction.units_hostile?(
+      %{type: :creature, creature_id: creature_id, faction: creature.factionId},
+      %{type: :player, faction: player_faction, reputation: %{}}
+    )
+  end
+
+  test "a protected walker's own spells still reach the player, as with the switch off" do
+    walkers = [12_535, 23_393, 51_201, 19_720, 31_223, 46_664, 56_492]
+    pairs = for id <- walkers, faction <- [@dominion, @exile], do: {id, faction}
+    protected = Map.new(pairs, fn {id, faction} -> {{id, faction}, hurts_player?(id, faction)} end)
+
+    Application.put_env(:bezgelor_world, :escorts_protected, false)
+    on_exit(fn -> Application.delete_env(:bezgelor_world, :escorts_protected) end)
+
+    for {id, faction} <- pairs do
+      assert protected[{id, faction}] == hurts_player?(id, faction),
+             "#{id} against player faction #{faction} changed"
+    end
+
+    assert protected[{31_223, @dominion}], "the Arcanist's spells no longer reach the player"
+  end
+
   test "no quest objective counts the kill of a protected walker" do
     for id <- [12_535, 23_393, 51_201, 19_720, 31_223, 46_664, 56_492] do
       groups = BezgelorWorld.Quest.Relations.target_groups(id)

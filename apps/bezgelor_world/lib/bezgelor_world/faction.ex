@@ -150,7 +150,8 @@ defmodule BezgelorWorld.Faction do
   # keeps NexusForever's rule), so what they cast is scripted on purpose (the New Player
   # Experience's mines, the environmental traps and hazards). Designed (2026-10-22).
   defp player_may_fight?(player_faction, reputation, creature, attacker) do
-    if protected_defender?(creature) or protected_escort?(creature),
+    # An escort's protection is against the player's damage only: its own spells still reach.
+    if protected_defender?(creature) or (attacker == :player and protected_escort?(creature)),
       do: false,
       else: disposition_may_fight?(player_faction, reputation, creature, attacker)
   end
