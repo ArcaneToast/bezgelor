@@ -413,6 +413,18 @@ defmodule BezgelorWorld.Zone.PlayerPathsTest do
       {_info, out} = PlayerPaths.change_path(info(), 0, false)
       assert [<<0xA7>>] = payloads(out, :server_path_change_result)
     end
+
+    # Retest I1 (vm1 r32g, 2026-12-08): `/c path activate` to the path the character already has
+    # raised a Lua error. The refusal is a ServerPathChangeResult, which the client's PlayerPath
+    # addon reads into the Mission Log window it asked from; a GM change asked nothing.
+    test "a GM change to the active path changes nothing and sends nothing" do
+      {info, _} = PlayerPaths.entered(info(), @northern_wilds_sub)
+
+      {info2, out} = PlayerPaths.request(info, {:force_change, info.path.active})
+
+      assert out == []
+      assert info2.path.active == info.path.active
+    end
   end
 
   describe "path unlock" do
