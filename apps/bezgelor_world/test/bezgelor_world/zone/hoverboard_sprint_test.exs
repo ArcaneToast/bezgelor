@@ -48,7 +48,6 @@ defmodule BezgelorWorld.Zone.HoverboardSprintTest do
         else: Application.put_env(:bezgelor_world, :hoverboard_trail, before)
     end)
 
-
     Application.put_env(:bezgelor_world, :hoverboard_trail, true)
     assert Mounts.trail?(%{vehicle_id: 411})
     refute Mounts.trail?(%{vehicle_id: 0})
