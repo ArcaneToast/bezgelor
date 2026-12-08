@@ -62,6 +62,13 @@ defmodule BezgelorPortalWeb.Router do
     get "/help/:slug", HelpController, :show
     get "/news", ContentController, :news
 
+    # Forgotten passwords. The mailed link carries its code after "#", never in the address
+    # the server sees; the page posts it in the body.
+    get "/forgot-password", PasswordResetController, :request_form
+    post "/forgot-password", PasswordResetController, :request
+    get "/reset-password", PasswordResetController, :new
+    post "/reset-password", PasswordResetController, :create
+
     # The test cases of the testing server (404 on every other instance)
     get "/qa", QaController, :index
     get "/qa/:id", QaController, :show

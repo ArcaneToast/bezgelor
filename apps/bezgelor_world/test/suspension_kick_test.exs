@@ -71,6 +71,14 @@ defmodule BezgelorWorld.SuspensionKickTest do
     assert_receive {:disconnect, "Your account has been closed"}
   end
 
+  test "resetting the password of an online account disconnects it", %{account: account, character: character} do
+    online(account, character)
+
+    {:ok, _} = Accounts.reset_password(Accounts.get_by_id(account.id), "newpassword2")
+
+    assert_receive {:disconnect, "Your password has been reset"}
+  end
+
   test "a mute does not kick", %{account: account, character: character} do
     online(account, character)
 

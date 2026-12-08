@@ -53,7 +53,8 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
     "10.#{rem(div(n, 65_536), 256)}.#{rem(div(n, 256), 256)}.#{rem(n, 256)}"
   end
 
-  defp request_reset(conn, address), do: post(conn, "/forgot-password", %{"reset" => %{"email" => address}})
+  defp request_reset(conn, address),
+    do: post(conn, "/forgot-password", %{"reset" => %{"email" => address}})
 
   defp mails_to(address), do: Enum.filter(Mailbox.all(), &(&1.to == [{"", address}]))
 
@@ -127,7 +128,10 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
 
     test "a registered address gets a mail with a link that carries the code after #" do
       account = verified()
-      assert visitor() |> request_reset("  " <> String.upcase(account.email) <> " ") |> html_response(200)
+
+      assert visitor()
+             |> request_reset("  " <> String.upcase(account.email) <> " ")
+             |> html_response(200)
 
       assert [mail] = wait_for_mail(account.email)
       assert mail.text_body =~ "/reset-password#"
@@ -143,7 +147,9 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
       unknown_address = email("nobody")
       unknown = visitor() |> request_reset(unknown_address)
 
-      strip = &String.replace(&1, ~r/(csrf-token" content=|name="_csrf_token"[^>]*value=)"[^"]*"/, "")
+      strip =
+        &String.replace(&1, ~r/(csrf-token" content=|name="_csrf_token"[^>]*value=)"[^"]*"/, "")
+
       assert known.status == unknown.status
       assert strip.(html_response(known, 200)) == strip.(html_response(unknown, 200))
       assert html_response(known, 200) =~ "If this address belongs to an account"
@@ -212,7 +218,12 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
     end
 
     test "odd input is answered like any other and sends nothing" do
-      for params <- [%{}, %{"reset" => "x"}, %{"reset" => %{"email" => ["a"]}}, %{"reset" => %{"email" => ""}}] do
+      for params <- [
+            %{},
+            %{"reset" => "x"},
+            %{"reset" => %{"email" => ["a"]}},
+            %{"reset" => %{"email" => ""}}
+          ] do
         assert visitor() |> post("/forgot-password", params) |> html_response(200) =~
                  "If this address belongs to an account"
       end
@@ -230,7 +241,9 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
   # ---- the reset page ------------------------------------------------------------
 
   describe "the page the link opens" do
-    test "takes the code from the address bar, removes it, and is neither stored nor referred", %{conn: conn} do
+    test "takes the code from the address bar, removes it, and is neither stored nor referred", %{
+      conn: conn
+    } do
       conn = get(conn, "/reset-password")
       html = html_response(conn, 200)
 
@@ -297,7 +310,8 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
       assert_dead(submit(Notifier.password_reset_token(account, signed_at: now - 3_601)))
       assert signs_in?(account, @old)
 
-      assert redirected_to(submit(Notifier.password_reset_token(account, signed_at: now - 3_500))) == "/login"
+      assert redirected_to(submit(Notifier.password_reset_token(account, signed_at: now - 3_500))) ==
+               "/login"
     end
 
     test "forged, foreign and missing codes get the same plain message" do
@@ -400,7 +414,9 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
     end
 
     test "the parameter filter covers codes as well as passwords" do
-      filtered = Phoenix.Logger.filter_values(%{"token" => "abc", "reset" => %{"password" => "p"}})
+      filtered =
+        Phoenix.Logger.filter_values(%{"token" => "abc", "reset" => %{"password" => "p"}})
+
       assert filtered == %{"token" => "[FILTERED]", "reset" => %{"password" => "[FILTERED]"}}
     end
   end
@@ -425,7 +441,7 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
       assert conn |> recycle() |> get("/login") |> html_response(200)
     end
 
-    test "a session made before sessions carried a time ends too" do
+    test "a session made before sessions recorded the last reset ends too" do
       account = verified()
       old = init_test_session(build_conn(), %{current_account_id: account.id})
       assert old |> get("/dashboard") |> html_response(200)
@@ -461,18 +477,25 @@ defmodule BezgelorPortalWeb.PasswordResetTest do
       end
 
       {:ok, _} = TwoFactor.enable(reload(account), Totp.new_secret(), [])
-      assert {:error, {:live_redirect, %{to: "/login"}}} = live(build_conn(), ~p"/auth/totp-verify?pending=#{pending}")
+
+      assert {:error, {:live_redirect, %{to: "/login"}}} =
+               live(build_conn(), ~p"/auth/totp-verify?pending=#{pending}")
     end
 
     test "a two-factor page already open before the reset signs nobody in" do
       account = verified()
       secret = Totp.new_secret()
       {:ok, account} = TwoFactor.enable(account, secret, [])
-      {:ok, view, _} = live(build_conn(), ~p"/auth/totp-verify?pending=#{Auth.totp_pending_token(account)}")
+
+      {:ok, view, _} =
+        live(build_conn(), ~p"/auth/totp-verify?pending=#{Auth.totp_pending_token(account)}")
 
       submit(token_for(account))
 
-      render_submit(view, "verify", %{"totp" => %{"code" => Totp.code(secret, System.os_time(:second))}})
+      render_submit(view, "verify", %{
+        "totp" => %{"code" => Totp.code(secret, System.os_time(:second))}
+      })
+
       assert {"/login", _} = assert_redirect(view)
     end
 

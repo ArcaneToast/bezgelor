@@ -23,7 +23,9 @@ defmodule BezgelorDb.PasswordResetTest do
   end
 
   defp reload(account), do: Repo.get!(Account, account.id)
-  defp signs_in?(account, password), do: Password.verify_password(account.email, password, account.salt, account.verifier)
+
+  defp signs_in?(account, password),
+    do: Password.verify_password(account.email, password, account.salt, account.verifier)
 
   test "the new password verifies and the old one does not" do
     account = account()
@@ -73,7 +75,9 @@ defmodule BezgelorDb.PasswordResetTest do
 
   test "an account that could not sign in is not reset" do
     {:ok, unverified} = Accounts.register_account(email("unverified"), @old)
-    assert {:error, {:ineligible, :email_not_verified}} = Accounts.reset_password(unverified, @new)
+
+    assert {:error, {:ineligible, :email_not_verified}} =
+             Accounts.reset_password(unverified, @new)
 
     banned = account()
     {:ok, _} = Accounts.create_suspension(banned, "test", nil)
@@ -95,7 +99,10 @@ defmodule BezgelorDb.PasswordResetTest do
   test "the length limits are those of every other password" do
     account = account()
     assert {:error, %Ecto.Changeset{}} = Accounts.reset_password(account, "short")
-    assert {:error, %Ecto.Changeset{}} = Accounts.reset_password(account, String.duplicate("a", 17))
+
+    assert {:error, %Ecto.Changeset{}} =
+             Accounts.reset_password(account, String.duplicate("a", 17))
+
     assert signs_in?(reload(account), @old)
   end
 

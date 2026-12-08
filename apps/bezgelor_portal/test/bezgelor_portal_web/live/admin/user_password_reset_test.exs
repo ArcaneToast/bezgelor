@@ -20,13 +20,21 @@ defmodule BezgelorPortalWeb.Admin.UserPasswordResetTest do
 
   defp player do
     {:ok, account} =
-      Accounts.create_account("player#{System.unique_integer([:positive])}@test.local", "password123")
+      Accounts.create_account(
+        "player#{System.unique_integer([:positive])}@test.local",
+        "password123"
+      )
 
     account
   end
 
   defp audits(user),
-    do: Repo.all(from(l in AdminAuditLog, where: l.action == "user.reset_password" and l.target_id == ^user.id))
+    do:
+      Repo.all(
+        from(l in AdminAuditLog,
+          where: l.action == "user.reset_password" and l.target_id == ^user.id
+        )
+      )
 
   test "the mailed link opens the reset page and sets the password", %{conn: conn} do
     user = player()
@@ -35,7 +43,9 @@ defmodule BezgelorPortalWeb.Admin.UserPasswordResetTest do
     assert [_] = audits(user)
 
     assert [mail] = Enum.filter(Mailbox.all(), &(&1.to == [{"", user.email}]))
-    [_, path, token] = Regex.run(~r{https?://[^/\s]+(/reset-password)#([A-Za-z0-9_.\-]+)}, mail.text_body)
+
+    [_, path, token] =
+      Regex.run(~r{https?://[^/\s]+(/reset-password)#([A-Za-z0-9_.\-]+)}, mail.text_body)
 
     assert build_conn() |> get(path) |> html_response(200) =~ ~s(name="reset[password]")
 

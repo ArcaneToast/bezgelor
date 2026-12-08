@@ -12565,3 +12565,16 @@ Design: `docs/design/player-commands.md`. Retail had no such command; all of it 
   and `/c remember`. Where: `BezgelorDb.Schema.PlayerIdea.max_text/0`. Status: designed.
 - **`/c idea list` shows the 5 newest.** Why: the same as `/c bug list`, short enough for the chat window. Where:
   `BezgelorWorld.Ideas.Chat`. Status: designed.
+
+## Password reset on the website (1.2.0)
+
+- **A reset link works once, for 1 hour.** Single use: its code carries a keyed digest of the account's address,
+  salt and verifier, so a reset or a change of either password or address ends it. Basis: our choice. Where:
+  `BezgelorPortal.Notifier.verify_password_reset_token/1`. Status: designed.
+- **Requests: 3 per hour per email address and 10 per hour per client address.** Basis: our choice. Where:
+  `BezgelorPortal.RateLimiter`. Status: designed.
+- **Only an account that could sign in is offered one** (not closed, banned, suspended or unverified). Basis: our
+  choice, from how both logins treat these. Where: `BezgelorDb.Accounts.password_reset_eligibility/1`. Status:
+  designed.
+- **A reset ends website sessions and game sessions and forgets trusted addresses; 2-Step Verification stays.**
+  Basis: our choice. Where: `BezgelorDb.Accounts.reset_password/2`. Status: designed.

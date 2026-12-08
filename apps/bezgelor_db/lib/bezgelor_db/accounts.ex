@@ -30,7 +30,7 @@ defmodule BezgelorDb.Accounts do
   require Logger
 
   alias BezgelorDb.Repo
-  alias BezgelorDb.Schema.{Account, AccountSuspension, Character}
+  alias BezgelorDb.Schema.{Account, AccountSuspension, AccountTrustedIp, Character}
 
   # Maximum limit for list queries to prevent abuse
   @max_query_limit 500
@@ -861,6 +861,107 @@ defmodule BezgelorDb.Accounts do
       |> Repo.update()
     end
   end
+
+  @doc """
+  Whether a password reset is offered to an account: only to one that could sign in with the
+  new password. A closed, banned, suspended or unverified account is refused, so a reset is
+  never a way around any of those.
+  """
+  @spec password_reset_eligibility(Account.t()) ::
+          :ok | {:error, :account_closed | :account_banned | :account_suspended | :email_not_verified}
+  def password_reset_eligibility(%Account{} = account) do
+    with false <- deleted?(account),
+         # Read the suspensions again, whatever the struct already holds
+         :ok <- check_suspension(Repo.preload(account, :suspensions, force: true)),
+         :ok <- check_email_verified(account) do
+      :ok
+    else
+      true -> {:error, :account_closed}
+      {:error, {:account_suspended, _days}} -> {:error, :account_suspended}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Set a new password for someone who proved control of the account's mailbox.
+
+  `account` is the account as it was when that proof was checked: the update happens only if its
+  address, salt and verifier are still the stored ones, so one proof sets one password, also
+  when two requests arrive together, and none after the password changed by other means
+  (`{:error, :stale}`). The account must still be eligible (`password_reset_eligibility/1`).
+
+  With the new salt and verifier (made from the stored address, as sign-up and the game login
+  expect) the same transaction ends the account's website sessions (`web_sessions_revoked_at`),
+  clears the game token and session key and forgets the trusted addresses of 2-Step
+  Verification. 2-Step Verification itself is not touched. Emits
+  `[:bezgelor, :account, :password_reset]`, which disconnects the account's game sessions.
+  """
+  @spec reset_password(Account.t(), String.t()) ::
+          {:ok, Account.t()}
+          | {:error, :stale | {:ineligible, atom()} | Ecto.Changeset.t()}
+  def reset_password(%Account{} = proven, new_password) do
+    with :ok <- check_password_length(new_password, :update),
+         {:ok, current} <- unchanged_since(proven),
+         :ok <- eligible(current) do
+      {salt, verifier} = BezgelorCrypto.Password.generate_salt_and_verifier(current.email, new_password)
+
+      fn -> replace_credentials(current, salt, verifier) end
+      |> Repo.transaction()
+      |> tap(&announce_password_reset/1)
+    end
+  end
+
+  defp unchanged_since(%Account{id: id, email: email, salt: salt, verifier: verifier}) do
+    case get_by_id(id) do
+      %Account{email: ^email, salt: ^salt, verifier: ^verifier} = current -> {:ok, current}
+      _ -> {:error, :stale}
+    end
+  end
+
+  defp eligible(account) do
+    case password_reset_eligibility(account) do
+      :ok -> :ok
+      {:error, reason} -> {:error, {:ineligible, reason}}
+    end
+  end
+
+  defp replace_credentials(%Account{id: id} = current, salt, verifier) do
+    now = DateTime.utc_now()
+
+    query =
+      from(a in Account,
+        where:
+          a.id == ^id and a.email == ^current.email and a.salt == ^current.salt and
+            a.verifier == ^current.verifier and is_nil(a.deleted_at),
+        select: a
+      )
+
+    changes = [
+      salt: salt,
+      verifier: verifier,
+      web_sessions_revoked_at: now,
+      game_token: nil,
+      game_token_issued_at: nil,
+      session_key: nil,
+      session_key_created_at: nil,
+      updated_at: DateTime.truncate(now, :second)
+    ]
+
+    case Repo.update_all(query, set: changes) do
+      {1, [account]} ->
+        Repo.delete_all(from(t in AccountTrustedIp, where: t.account_id == ^id))
+        account
+
+      {0, _} ->
+        Repo.rollback(:stale)
+    end
+  end
+
+  # As for a closure: the world disconnects the account's game sessions.
+  defp announce_password_reset({:ok, %Account{id: id}}),
+    do: :telemetry.execute([:bezgelor, :account, :password_reset], %{count: 1}, %{account_id: id})
+
+  defp announce_password_reset(_error), do: :ok
 
   # Only the SRP verifier is stored, so the length can be checked only here, whichever page or tool
   # sets the password. The game client's login box takes no more than the maximum, so a longer

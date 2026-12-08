@@ -369,7 +369,7 @@ defmodule BezgelorPortalWeb.PublicPagesTest do
       {html, text} = page_text(conn, "/privacy")
       assert html =~ ~s(id="draft-banner")
       assert html =~ "Draft, pending legal review"
-      assert text =~ "Draft of December 5, 2026."
+      assert text =~ "Draft of December 8, 2026."
 
       for phrase <- ["event stream", "Bug reports", "7 days", "30 days", "14 days", "trusted", "SRP6",
                      "Mail", "friends", "None has been published so far", "local storage", "under 13",

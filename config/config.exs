@@ -80,6 +80,9 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Request parameters left out of the logs: passwords, and sign-in and password reset codes.
+config :phoenix, :filter_parameters, ["password", "token", "secret"]
+
 
 config :bezgelor_db,
   ecto_repos: [BezgelorDb.Repo]

@@ -14,7 +14,9 @@ defmodule BezgelorPortal.Notifier do
   import Swoosh.Email
 
   alias BezgelorPortal.Mailer
+  alias BezgelorDb.Accounts
   alias BezgelorDb.Schema.Account
+  alias BezgelorPortal.Auth
 
   # Token validity: 24 hours for verification, 1 hour for password reset
   @verification_token_max_age 86_400
@@ -46,8 +48,9 @@ defmodule BezgelorPortal.Notifier do
   """
   @spec deliver_password_reset_email(Account.t()) :: {:ok, Swoosh.Email.t()} | {:error, any()}
   def deliver_password_reset_email(account) do
-    token = generate_password_reset_token(account)
-    reset_url = url("/reset-password/#{token}")
+    # After "#": a browser never sends that part, so the code is in no request address,
+    # server or proxy log, or referrer.
+    reset_url = url("/reset-password#" <> password_reset_token(account))
 
     email =
       new()
@@ -80,22 +83,48 @@ defmodule BezgelorPortal.Notifier do
   end
 
   @doc """
-  Verify a password reset token.
-
-  Returns `{:ok, account_id}` if valid, `{:error, reason}` otherwise.
+  The code of a password reset link: the account and a keyed digest of its address, salt and
+  verifier, so it stops working as soon as any of them changes (a reset, a change of password
+  or of address).
   """
-  @spec verify_password_reset_token(String.t()) :: {:ok, integer()} | {:error, atom()}
+  @spec password_reset_token(Account.t(), keyword()) :: String.t()
+  def password_reset_token(%Account{} = account, opts \\ []) do
+    data = {account.id, credential_stamp(account)}
+    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "password_reset", data, opts)
+  end
+
+  @doc """
+  Verify a password reset token: signed by us, at most an hour old, the account's credentials
+  unchanged since, and the account one a reset is offered to.
+
+  Returns `{:ok, account}`, the account as `Accounts.reset_password/2` takes it.
+  """
+  @spec verify_password_reset_token(String.t()) ::
+          {:ok, Account.t()} | {:error, :token_expired | :invalid_token}
   def verify_password_reset_token(token) do
-    case Phoenix.Token.verify(
-           BezgelorPortalWeb.Endpoint,
-           "password_reset",
-           token,
-           max_age: @password_reset_token_max_age
-         ) do
-      {:ok, account_id} -> {:ok, account_id}
+    with {:ok, {account_id, stamp}} when is_integer(account_id) and is_binary(stamp) <-
+           Phoenix.Token.verify(BezgelorPortalWeb.Endpoint, "password_reset", token,
+             max_age: @password_reset_token_max_age
+           ),
+         %Account{} = account <- Accounts.get_by_id(account_id),
+         true <- Plug.Crypto.secure_compare(stamp, credential_stamp(account)),
+         :ok <- Accounts.password_reset_eligibility(account) do
+      {:ok, account}
+    else
       {:error, :expired} -> {:error, :token_expired}
-      {:error, :invalid} -> {:error, :invalid_token}
+      _ -> {:error, :invalid_token}
     end
+  end
+
+  # Keyed with the site's secret: whoever holds a code can read it, and it must say nothing
+  # about the salt or verifier.
+  defp credential_stamp(%Account{} = account) do
+    key = BezgelorPortalWeb.Endpoint.config(:secret_key_base)
+
+    :hmac
+    |> :crypto.mac(:sha256, key, [account.email, 0, account.salt, 0, account.verifier])
+    |> binary_part(0, 16)
+    |> Base.url_encode64(padding: false)
   end
 
   @doc """
@@ -132,9 +161,24 @@ defmodule BezgelorPortal.Notifier do
            token,
            max_age: @verification_token_max_age
          ) do
-      {:ok, {account_id, new_email}} -> {:ok, {account_id, new_email}}
+      {:ok, {account_id, new_email}} -> since_last_reset(account_id, new_email, nil)
+      {:ok, {account_id, new_email, epoch}} -> since_last_reset(account_id, new_email, epoch)
       {:error, :expired} -> {:error, :token_expired}
       {:error, :invalid} -> {:error, :invalid_token}
+    end
+  end
+
+  # A change of address asked for before a password reset (perhaps by whoever knew the old
+  # password) cannot be confirmed after it.
+  defp since_last_reset(account_id, new_email, epoch) do
+    case Accounts.get_by_id(account_id) do
+      %Account{} = account ->
+        if Auth.session_epoch(account) == epoch,
+          do: {:ok, {account_id, new_email}},
+          else: {:error, :invalid_token}
+
+      nil ->
+        {:ok, {account_id, new_email}}
     end
   end
 
@@ -143,14 +187,16 @@ defmodule BezgelorPortal.Notifier do
     Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_verification", account.id)
   end
 
-  # Generate a signed token for email change (encodes account_id and new_email)
+  # Generate a signed token for email change (encodes account_id and new_email, and the last
+  # password reset when there has been one)
   defp generate_email_change_token(account, new_email) do
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", {account.id, new_email})
-  end
+    data =
+      case Auth.session_epoch(account) do
+        nil -> {account.id, new_email}
+        epoch -> {account.id, new_email, epoch}
+      end
 
-  # Generate a signed token for password reset
-  defp generate_password_reset_token(account) do
-    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "password_reset", account.id)
+    Phoenix.Token.sign(BezgelorPortalWeb.Endpoint, "email_change", data)
   end
 
   # Generate URL helper
@@ -252,7 +298,7 @@ defmodule BezgelorPortal.Notifier do
           </p>
           <p>Or copy and paste this link into your browser:</p>
           <p style="word-break: break-all; color: #6366f1;">#{url}</p>
-          <p><strong>This link will expire in 1 hour.</strong></p>
+          <p><strong>This link works once and expires in 1 hour.</strong></p>
         </div>
         <div class="footer">
           <p>If you didn't request a password reset, you can safely ignore this email.</p>
@@ -272,7 +318,7 @@ defmodule BezgelorPortal.Notifier do
 
     #{url}
 
-    This link will expire in 1 hour.
+    This link works once and expires in 1 hour.
 
     If you didn't request a password reset, you can safely ignore this email.
 

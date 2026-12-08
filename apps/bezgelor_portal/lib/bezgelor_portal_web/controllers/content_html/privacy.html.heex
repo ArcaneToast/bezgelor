@@ -13,7 +13,7 @@
     <div class="max-w-3xl mx-auto">
       <SiteComponents.draft_banner />
       <div class="card-gaming p-8 prose prose-invert max-w-none text-white/70">
-        <p class="text-white/70 text-sm mb-6">Draft of December 5, 2026.</p>
+        <p class="text-white/70 text-sm mb-6">Draft of December 8, 2026.</p>
 
         <p class="mb-4">
           This page says what the Bezgelor game server and this website record about you, why, how long it is kept,
@@ -49,7 +49,7 @@
             record also has fields for a linked Discord name, which are empty because linking is not offered.
           </li>
           <li>
-            <strong class="text-white">Your password:</strong> when you sign up, sign in or change it, your browser
+            <strong class="text-white">Your password:</strong> when you sign up, sign in, change or reset it, your browser
             sends your password to the website over an encrypted connection (HTTPS); the sign-up and password-change
             forms also send it as you type, to show how strong it is. The account stores the salt and verifier, not the
             password. The game client checks your password without sending it.
@@ -66,9 +66,12 @@
         <h3 class="text-lg font-bold text-white mt-6 mb-2">Email we send</h3>
         <ul class="list-disc list-inside mb-4 space-y-2">
           <li>
-            <strong class="text-white">What and why:</strong> messages to verify your address or a change of address.
-            The link in such a message carries a signed code (for a change of address it contains the new address), and
-            the web server log records the link when you open it.
+            <strong class="text-white">What and why:</strong> messages to verify your address or a change of address,
+            and to reset a password you forgot. The link in such a message carries a signed code (for a change of
+            address it contains the new address). For the two verification links the web server log records the link
+            when you open it. The code of a password reset link is not sent to the server when the link is opened, only
+            when you submit the new password, and is not logged. The server log records the account's number when a
+            reset link is sent and when the password is changed with one.
           </li>
           <li><strong class="text-white">Basis:</strong> needed to provide your account.</li>
           <li>
@@ -81,8 +84,8 @@
         <ul class="list-disc list-inside mb-4 space-y-2">
           <li>
             <strong class="text-white">What:</strong> a cookie in your browser (see section 11), a short-lived login
-            token and session key for the game, and the IP address you connect from. Sign-up and similar limits count
-            attempts by address in the server's memory for up to about an hour. Failed game logins are recorded in the
+            token and session key for the game, and the IP address you connect from. Sign-up, password reset and similar limits count
+            attempts by IP address (and some by the email address typed) in the server's memory for up to about an hour. Failed game logins are recorded in the
             event stream (below).
           </li>
           <li><strong class="text-white">Why:</strong> to log you in and to stop password guessing and floods.</li>
@@ -106,7 +109,7 @@
           </li>
           <li><strong class="text-white">Why and basis:</strong> to provide the protection you turned on.</li>
           <li>
-            <strong class="text-white">Kept:</strong> until you turn it off. A trusted address stops working after
+            <strong class="text-white">Kept:</strong> until you turn it off. A password reset deletes the trusted addresses. A trusted address stops working after
             7 days, but its entry stays stored until you next trust an address, or turn 2-Step Verification off.
           </li>
           <li><strong class="text-white">Seen by:</strong> staff according to their role; our hosting provider.</li>
