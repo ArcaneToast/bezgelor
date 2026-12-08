@@ -532,6 +532,56 @@
    "role": "activate",
    "basis": "'To Spaceport Alpha (From Museum)', the museum's way out (objective_teleports.json), on WorldLocation2 46315, WorldZone 4380's exit marker, turned as that marker's quaternion (yaw 1.57, pitch 0.55): the mirror of its twin 'To the New Imperial Museum of Illium' (62464, the same display group 29675), which the capture puts on the spaceport's marker 46316 turned as that marker's quaternion (yaw -1.56, pitch 0.43). No capture shows this unit. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns. Not under the switch museum_spawns: the way out stays with the way in.",
    "provenance": "guess"
+  },
+  {
+   "world_id": 51,
+   "creature_id": 75901,
+   "entity_type": 0,
+   "position": [
+    3913.316,
+    -858.589,
+    -1599.01
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2554,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10611,
+   "role": "receiver",
+   "basis": "Crankshaft, the copy shown for quest 10611's hand-in (its visibility prerequisite names the quest), on the quest's alternate receiver location (Quest2 worldLocation2IdAltReceiver00 = WorldLocation2 53249), beside the course of its last step. It stood only at the receiver location, and players who finished the course found nobody here (reports 710, 1758, 1919, 1931). That retail had one here is read from the alternate location: derived",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 75902,
+   "entity_type": 0,
+   "position": [
+    -2828.552,
+    -880.964,
+    -724.204
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 2194,
+   "display_info": 21328,
+   "faction1": 219,
+   "faction2": 219,
+   "level": 50,
+   "respawn_time_ms": 0,
+   "quest_id": 10613,
+   "role": "receiver",
+   "basis": "Throttle, the copy shown for quest 10613's hand-in (its visibility prerequisite names the quest), on the quest's alternate receiver location (Quest2 worldLocation2IdAltReceiver00 = WorldLocation2 53263), beside the course of its last step. It stood only at the receiver location, and players who finished the course found nobody here (reports 710, 1758, 1919, 1931). That retail had one here is read from the alternate location: derived",
+   "provenance": "derived"
   }
  ]
 }

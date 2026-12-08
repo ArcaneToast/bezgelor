@@ -2927,6 +2927,12 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   waited is not in the client data, so no wait is imposed, and no construction animation is played. Switch
   `construction_wait_steps: false`. Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed, not checked in
   a client.
+- **The mount quests' second receiver** (2026-12-08, reports 710, 1758, 1919, 1931): Crankshaft 75901 (10611) and
+  Throttle 75902 (10613) also stand on their quest's alternate receiver location (Quest2
+  `worldLocation2IdAltReceiver00`: WorldLocation2 53249 and 53263), beside the course of the last step, in
+  `designed_scenery.json`. The generator places a receiver at the alternates only when the receiver location is in no
+  spawned world; these two are written by hand and its rule is unchanged. Facing: not in the data (0). Status:
+  derived (the place), not checked in a client.
 - **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
   `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
   boarding does, takes it out of the rider's view (they ride a copy; the world
