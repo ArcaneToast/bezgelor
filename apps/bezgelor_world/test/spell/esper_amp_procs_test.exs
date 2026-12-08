@@ -120,6 +120,30 @@ defmodule BezgelorWorld.Spell.EsperAmpProcsTest do
     refute casts?(ctx, @telekinetic_strike, @follow_through_empower, 2)
   end
 
+  # The Power! (57005, report 582) is on the critical-hit trigger the server already fires.
+  test "The Power!: a critical hit grants the Empower", ctx do
+    take_amp(ctx, 57_005)
+    always_crit(ctx)
+    assert casts?(ctx, @telekinetic_strike, 57_006, 6)
+  end
+
+  # True Sight (57786, report 583), text 533085: "While at or above 3 Psi Points gain an
+  # Empower." Trigger 95 (the client's "OnResource1Gain test" row names it), condition 23651.
+  test "True Sight: a Psi Point gained at three or more grants the Empower", ctx do
+    take_amp(ctx, 57_786)
+    Instance.change_vital(ctx.zone, ctx.player, @psi_points, 2)
+    cast(ctx.zone, ctx.player, {:spell4, @telekinetic_strike}, ctx.mob, 1)
+    Process.sleep(2_200)
+    assert 57_787 in starts()
+  end
+
+  test "True Sight: below three Psi Points there is none", ctx do
+    take_amp(ctx, 57_786)
+    cast(ctx.zone, ctx.player, {:spell4, @telekinetic_strike}, ctx.mob, 1)
+    Process.sleep(2_200)
+    refute 57_787 in starts()
+  end
+
   test "the switch: esper_amp_procs off fires none of them", ctx do
     Application.put_env(:bezgelor_world, :esper_amp_procs, false)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :esper_amp_procs) end)
