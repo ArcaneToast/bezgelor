@@ -3828,11 +3828,12 @@ defmodule BezgelorWorld.Spell.Caster do
   # RapidTransport builds the facing quaternion from Facing0 twice (always yaw
   # 0 for these entries); the entry's real facing is used here.
   #
-  # A creature a Teleport lands on is moved to the location's position in the world it stands
-  # in (`{:teleport_unit, guid, position}`; the zone moves it as a ForcedMove does): a creature
-  # does not change worlds. Gromka's Teleport (Bottom) 76206 and (Top) 76207 name WorldLocations
-  # of her room. A script may place one elsewhere (the unit's `teleport_to`, Spell4 id => position:
-  # where a tester saw her stand).
+  # A creature a Teleport lands on is moved (`{:teleport_unit, guid, position}`; the zone moves it
+  # as a ForcedMove does) only when its script asked for that spell (the unit's `teleport_to`,
+  # Spell4 id => `:location`, the spell's WorldLocation, or a position of its own): Gromka's Teleport
+  # (Bottom) 76206 and (Top) 76207 name the two ends of her room. Designed: other dungeons' data and
+  # scripts name Teleport spells that have never moved a creature here, none of them tried, and a
+  # WorldLocation may be in another world.
   defp apply_travel_effect(type, effect, effect_id, t, index, params, acc) do
     {targets, actions, proxies} = acc
 
@@ -3886,10 +3887,16 @@ defmodule BezgelorWorld.Spell.Caster do
         {targets, actions ++ travel, proxies}
 
       {:creature, {:ok, %{position: position}}} when type == @effect_teleport ->
-        position = Map.get(Map.get(t.unit, :teleport_to) || %{}, Map.get(effect, :spellId), position)
-        info = %{entry: effect, effect_unique_id: effect_id}
-        targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
-        {targets, actions ++ [{:teleport_unit, t.unit.guid, position}], proxies}
+        case Map.fetch(Map.get(t.unit, :teleport_to) || %{}, Map.get(effect, :spellId)) do
+          {:ok, asked} ->
+            to = if asked == :location, do: position, else: asked
+            info = %{entry: effect, effect_unique_id: effect_id}
+            targets = List.replace_at(targets, index, %{t | effects: t.effects ++ [info]})
+            {targets, actions ++ [{:teleport_unit, t.unit.guid, to}], proxies}
+
+          :error ->
+            acc
+        end
 
       _ ->
         acc

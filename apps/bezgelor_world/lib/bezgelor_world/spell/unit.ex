@@ -264,7 +264,7 @@ defmodule BezgelorWorld.Spell.Unit do
       invulnerable?: get_in(creature_state, [Access.key(:script_flags, %{}), :invulnerable]) == true,
       # A script's `untargetable` flag: no spell takes it as a target (`attackable?/1`).
       untargetable?: get_in(creature_state, [Access.key(:script_flags, %{}), :untargetable]) == true,
-      # A script's `teleport_to` (Spell4 id => position): where its own Teleport of that spell lands (Spell.Caster).
+      # A script's `teleport_to` (Spell4 id => :location or position): the Teleports that move it (Spell.Caster).
       teleport_to: get_in(creature_state, [Access.key(:script_flags, %{}), :teleport_to]),
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),

@@ -90,8 +90,8 @@ defmodule BezgelorWorld.Script.Actions do
       turning to its target under a crowd control that stops it acting; every other creature
       holds its facing then, a Moment of Opportunity included),
       `untargetable` (`true`: no spell takes it as a target, `Spell.Unit.attackable?/1`),
-      `teleport_to` (`%{spell4_id => {x, y, z}}`: where its own Teleport of that spell lands, not the
-      spell's WorldLocation)
+      `teleport_to` (`%{spell4_id => :location | {x, y, z}}`: a Teleport of that spell moves it, to the
+      spell's WorldLocation or to the point; no other Teleport moves a creature)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or

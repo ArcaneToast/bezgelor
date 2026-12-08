@@ -858,7 +858,8 @@ defmodule BezgelorWorld.Script.ProtogamesAcademyTest do
       assert_in_delta her.facing_held, BezgelorCore.Telegraph.angle_to(her.entity.position, {fx, fy, fz}), 0.001
       assert eventually(fn -> creatures_of(zone, 67_609, @gromka_top, 150.0) != [] end, 3_000), "no totems"
       assert eventually(fn -> flames_held(zone) == 8 end, 3_000), "the totems' flame"
-      await_spell_start(76_209)
+      # (the harness checks every packet before passing it on, and eight held cones send one each tick: a wider margin)
+      await_spell_start(76_209, 15_000)
 
       # Eight of them, each where it was placed and turning its own way: all anticlockwise from above (left) but two.
       places = spec.extra["stages"]["1"]["totems"]

@@ -19,7 +19,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
   Each stage starts a Shield and Destroy; she never chases (a caster). The totems and waves belong to the
   cast: an interrupt that gets through takes them away, ends the shield (her Dispel, the cycle's `dispel`)
   and lets her attack, which she does not before (she opens with the cast). Her Teleport to the bottom lands
-  where `extra.teleport_at` says (the unit's `teleport_to`).
+  where `extra.teleport_at` says (the unit's `teleport_to`,
+  which also lets her Teleports move her at all).
 
   ## The totems
 
@@ -269,13 +270,18 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Gromka do
     end
   end
 
-  # Where her Teleports land when not at their WorldLocation (`extra.teleport_at`: spot => place).
+  # Her Teleports move her (`teleport_to` names each: a creature is moved by no other): to their WorldLocation, or
+  # where `extra.teleport_at` (spot => place) says.
   defp teleport_places(ctx) do
     extra = args(ctx).extra
 
     places =
-      for {spot, [x, y, z]} <- extra["teleport_at"] || %{}, spell = get_in(extra, ["teleport", spot]), is_integer(spell), into: %{},
-        do: {spell, {x / 1, y / 1, z / 1}}
+      for {spot, spell} <- extra["teleport"] || %{}, is_integer(spell), into: %{} do
+        case get_in(extra, ["teleport_at", spot]) do
+          [x, y, z] -> {spell, {x / 1, y / 1, z / 1}}
+          _ -> {spell, :location}
+        end
+      end
 
     if places == %{}, do: [], else: [{:set_flags, :self, %{teleport_to: places}}]
   end
