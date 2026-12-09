@@ -50,12 +50,14 @@ defmodule BezgelorPortalWeb.Admin.AnalyticsLiveTest do
     character()
     character()
     PageCost.fake_zone(999_101, "Stand-in Vale", 1)
+    # Other tests of the app leave sessions in the shared world manager: count from what is there.
+    before = BezgelorWorld.Portal.online_player_count()
     online_in(999_101)
 
     {:ok, _view, html} = live(conn, ~p"/admin/analytics")
 
     assert card(html, "Total Characters") == Integer.to_string(Accounts.count_characters())
-    assert card(html, "Online Players") == "1"
+    assert card(html, "Online Players") == Integer.to_string(before + 1)
     assert html =~ "Stand-in Vale"
     assert html =~ "1 players"
   end
