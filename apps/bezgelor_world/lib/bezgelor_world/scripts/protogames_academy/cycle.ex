@@ -16,6 +16,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
                              "2": {"spell": 76109, "cast_ms": 30000, "pushback": true,
                                    "hold": {"kind": "anchor", "aura": 76110, "creature": 33916}}}}
 
+  The boss keeps the facing it has while the cast runs (`hold_facing`): Gromka turned after the players through
+  it (a tester on the client, 2026-12-07). With `"face": [x, y, z]` it first turns to look at that point: Gromka
+  faces the middle of her room for each cast, wherever her Teleport left her (a tester on the client, 2026-12-08).
+
   ## Which cast, and when
 
   Without `repeat_ms` a variant is chosen by the boss's phase, and a new phase starts a new cycle (Gromka,
@@ -120,13 +124,18 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
     hold = if thrown != [] or v["hold"], do: [{:timer, :cycle_hold, (if(thrown != [], do: (cfg["pushback"] || %{})["ms"] || 1_500, else: 0)) + 50, landings}], else: []
 
     actions =
-      [{:set_interrupt_armor, :self, cfg["armor"] || 2}, {:set_flags, :self, %{invulnerable: true}}, {:cast, :self, v["spell"], :self}] ++
+      [{:set_interrupt_armor, :self, cfg["armor"] || 2}, {:set_flags, :self, %{invulnerable: true}}, {:cast, :self, v["spell"], :self, hold_facing: facing(cfg)}] ++
         freed ++ thrown ++ hold ++ [{:timer, :cycle_end, (v["cast_ms"] || 30_000) + @slack_ms}]
 
     mechanic(ctx, "shield", "up")
     holds = if freed == [], do: s.holds, else: %{}
     {actions, %{s | cycle: %{variant: variant, spell: v["spell"], hold: v["hold"], pushback: v["pushback"] == true}, started: s.phase, pending: false, retry: nil, casts: s.casts + 1, holds: holds}}
   end
+
+  # What the boss holds its facing to through the cast: the point `face` (`[x, y, z]`) when the cycle names one, else the
+  # facing it has.
+  defp facing(%{"face" => [x, y, z]}), do: {x / 1, y / 1, z / 1}
+  defp facing(_cfg), do: true
 
   # The throw of a variant with `pushback`: every living player lands `by_m` further from the boss along the
   # line from him to them, or where that line leaves the arena, so never nearer to him than they stood.
@@ -309,7 +318,8 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
   defp release_all(s), do: Enum.flat_map(s.holds, &release/1)
 
   @doc """
-  An interrupt got through the armor: the cast stops and the shield goes. What holds a player stays until
+  An interrupt got through the armor: the cast stops and the shield goes (with `dispel`, the Spell4 the boss
+  casts on itself to end the shield's aura). What holds a player stays until
   they end it. With `repeat_ms` the next cast is planned. `:ok` when the cast that stopped is not the cycle's.
   """
   def interrupted(ctx, spell4_ids) do
@@ -322,7 +332,10 @@ defmodule BezgelorWorld.Scripts.ProtogamesAcademy.Cycle do
 
           again = if is_number(config(ctx)["repeat_ms"]), do: [{:timer, :cycle_begin, config(ctx)["repeat_ms"]}], else: []
 
-          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_hold}, {:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}] ++ again,
+          # (the shield's aura ends with the boss's own Dispel, `dispel` of the cycle: Gromka's 76203 takes Shielded 76202)
+          dispel = if is_integer(config(ctx)["dispel"]), do: [{:cast, :self, config(ctx)["dispel"], :self}], else: []
+
+          {[{:cancel_timer, :cycle_end}, {:cancel_timer, :cycle_hold}, {:set_interrupt_armor, :self, -1}, {:set_flags, :self, %{invulnerable: false}}] ++ dispel ++ again,
            %{s | cycle: nil, retry: nil, pending: again != []}}
         else
           :ok

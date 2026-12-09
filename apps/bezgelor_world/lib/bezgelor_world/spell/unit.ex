@@ -172,6 +172,32 @@ defmodule BezgelorWorld.Spell.Unit do
     }
   end
 
+  @doc """
+  The fields of a creature's unit (`from_creature/1`) that say whether a player or its pet can attack it
+  (`Spell.Caster.damageable?/2`, `Faction.units_hostile?/2`), with the same values and none of the rest: for a
+  class pet's search, which builds no whole unit. A field those rules come to read belongs here too.
+  """
+  @spec target_fields(map()) :: map()
+  def target_fields(%{entity: entity} = creature_state) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+    {faction, _} = ServerEntityCreate.creature_factions(creature_state)
+    ai = Map.get(creature_state, :ai)
+
+    %{
+      guid: entity.guid,
+      type: :creature,
+      entity_type: spawn_def[:entity_type] || @entity_type_non_player,
+      creature_id: entity.creature_id,
+      vendor?: spawn_def[:vendor] == true,
+      scene_prop?: spawn_def[:scene_prop] == true,
+      faction: faction,
+      health: entity.health || 0,
+      alive?: (entity.health || 0) > 0 and not (ai && ai.state == :dead),
+      evading?: (ai && ai.state == :evade) || false,
+      owner_guid: get_in(spawn_def, [:pet, :owner])
+    }
+  end
+
   @doc "A creature's unit from its CreatureManager state."
   @spec from_creature(map()) :: map()
   def from_creature(%{entity: entity} = creature_state) do
@@ -233,6 +259,13 @@ defmodule BezgelorWorld.Spell.Unit do
       # Counters an encounter script keeps on it (`{:set_flags, who, %{counters: %{id => n}}}`),
       # read by Prerequisite type 76.
       script_counters: get_in(creature_state, [Access.key(:script_flags, %{}), :counters]) || %{},
+      # A script's `invulnerable` flag: spells still take it (an interrupt lands), but their damage is dropped
+      # before it is shown (Spell.Caster `damage_target/6`).
+      invulnerable?: get_in(creature_state, [Access.key(:script_flags, %{}), :invulnerable]) == true,
+      # A script's `untargetable` flag: no spell takes it as a target (`attackable?/1`).
+      untargetable?: get_in(creature_state, [Access.key(:script_flags, %{}), :untargetable]) == true,
+      # A script's `teleport_to` (Spell4 id => :location or position): the Teleports that move it (Spell.Caster).
+      teleport_to: get_in(creature_state, [Access.key(:script_flags, %{}), :teleport_to]),
       # Crowd-control states it is under (Vulnerability: DamageCalculator).
       cc_states: creature_state |> Map.get(:auras, %{}) |> BezgelorWorld.Spell.Auras.cc_states(),
       # SpellEffectTypes it is immune to (SpellEffectImmunity auras: Spell.Caster).
@@ -269,10 +302,12 @@ defmodule BezgelorWorld.Spell.Unit do
   to attack the Fallen Trees, and Creature2OverrideProperties gives them 200
   health), so a HarvestUnit is attackable too. Doors and the like can't be
   attacked, nor can a quest scene's props (designed,
-  `BezgelorWorld.Zone.SceneProps`: the Skywatch hologram, the dead of a scene).
+  `BezgelorWorld.Zone.SceneProps`: the Skywatch hologram, the dead of a scene), nor a unit a
+  script made `untargetable` (Gromka's Fire Totems: a cast meant for her is not spent on them).
   """
   @spec attackable?(map()) :: boolean()
   def attackable?(%{scene_prop?: true}), do: false
+  def attackable?(%{untargetable?: true}), do: false
 
   def attackable?(%{entity_type: type}),
     do:
@@ -284,6 +319,24 @@ defmodule BezgelorWorld.Spell.Unit do
       ]
 
   # Client-side defaults for the creature's level (CreatureLevel x multipliers).
+  @doc """
+  The few fields of `from_creature/1` a hit test reads (`guid`, `position`, `hit_radius`,
+  `field_unit?`), equal to those of the whole unit, without its properties: for picking the
+  creatures a telegraph covers before building the whole unit of each. `hit_radius` is
+  `hit_radius(creature_id)`, passed in so a caller can keep it per Creature2 id.
+  """
+  @spec light_from_creature(map(), float()) :: map()
+  def light_from_creature(%{entity: entity} = creature_state, hit_radius) do
+    spawn_def = Map.get(creature_state, :spawn_def) || %{}
+
+    %{
+      guid: entity.guid,
+      position: entity.position,
+      hit_radius: hit_radius,
+      field_unit?: spawn_def[:field_unit] != nil
+    }
+  end
+
   defp creature_properties(%{creature_id: id, level: level} = entity) when is_integer(id) do
     id
     |> BezgelorWorld.CreatureProperties.properties(level || 1)

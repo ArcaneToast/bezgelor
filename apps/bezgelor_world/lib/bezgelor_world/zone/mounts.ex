@@ -64,6 +64,8 @@ defmodule BezgelorWorld.Zone.Mounts do
   # "FIXME: also cast"): UnitPropertyModifier effects on MountSpeedMultiplier.
   @riding_spells [52539, 80530]
   @mount_speed_multiplier 191
+  # UnitVehicle.vehicleTypeEnum of a hoverboard.
+  @hoverboard_type 4
 
   @combat_result_hit 2
 
@@ -90,6 +92,18 @@ defmodule BezgelorWorld.Zone.Mounts do
   """
   def riding_spells(learned \\ []),
     do: @riding_spells ++ Enum.filter(learned, &mount_speed_spell?/1)
+
+  @doc """
+  Does `mount` have the flame trail (`Zone.BoardTrail`)? A hoverboard as the
+  client tells one (UnitVehicle type 4, 0x14047be40), with `:hoverboard_trail`
+  on. Its riding spells, and so its speed, are those of any mount.
+  """
+  def trail?(%{vehicle_id: id}) do
+    Application.get_env(:bezgelor_world, :hoverboard_trail, true) == true and
+      match?({:ok, %{vehicleTypeEnum: @hoverboard_type}}, Store.get_unit_vehicle(id))
+  end
+
+  def trail?(_mount), do: false
 
   @doc "Is `spell4_id` a spell whose UnitPropertyModifier changes the MountSpeedMultiplier (191)?"
   def mount_speed_spell?(spell4_id) do

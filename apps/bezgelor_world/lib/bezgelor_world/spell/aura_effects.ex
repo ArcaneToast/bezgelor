@@ -250,7 +250,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
         extra =
           if cc == Tether.cc_state(),
             do: %{cc_state: cc, tether: Tether.for_effect(effect, caster)},
-            else: %{cc_state: cc}
+            else: cc |> snare_share(effect) |> Map.put(:cc_state, cc)
 
         # The holder's CC resilience shortens it and its CC Duration Modifier can lengthen it
         # (Spell.CCResilience); with nothing of it left the state does not land.
@@ -324,7 +324,7 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   defp run(@effect_proc, effect, effect_id, t, index, spell4, caster, acc) do
     proc = %{
-      trigger: Map.get(effect, :dataBits00, 0),
+      trigger: proc_trigger(Map.get(effect, :dataBits00, 0), spell4),
       spell4_id: Map.get(effect, :dataBits01, 0),
       chance: float(Map.get(effect, :dataBits02, 0), 1.0),
       target: Map.get(effect, :dataBits03, 0),
@@ -419,12 +419,16 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   @force_remove_selectors %{1 => :spell_group, 2 => :spell4, 3 => :spell4_base}
 
-  defp run(@effect_spell_force_remove, effect, effect_id, t, index, _spell4, _caster, acc) do
+  defp run(@effect_spell_force_remove, effect, effect_id, t, index, spell4, _caster, acc) do
     case Map.fetch(@force_remove_selectors, Map.get(effect, :dataBits00, 0)) do
       {:ok, kind} ->
+        selector = {kind, Map.get(effect, :dataBits01, 0)}
+
         acc
         |> listed(t, index, effect, effect_id)
-        |> add_action({:remove_auras, t.unit.guid, {kind, Map.get(effect, :dataBits01, 0)}, :removed, []})
+        |> add_action(
+          {:remove_auras, t.unit.guid, selector, :removed, BezgelorWorld.Spell.Illusion.removal_opts(spell4, selector)}
+        )
 
       :error ->
         acc
@@ -673,6 +677,31 @@ defmodule BezgelorWorld.Spell.AuraEffects do
 
   # The spells that set a proc off (dataBits07 the selector, dataBits08 the id; `Spell.Procs`):
   # none named (0 and 0) is any spell.
+  # A Snare (CCState 21) takes the share of Movement Speed its CCStateAdditionalData row
+  # (dataBits07) gives in dataFloat00: the tooltips print it as "Reduces Movement Speed by".
+  # A row that names none keeps no share.
+  @cc_snare 21
+  defp snare_share(@cc_snare, effect) do
+    case BezgelorData.Store.cc_state_additional_data(Map.get(effect, :dataBits07)) do
+      %{ccStatesId: @cc_snare,dataFloat00: share} when share > 0 -> %{snare: min(share / 1, 1.0)}
+      _ -> %{}
+    end
+  end
+
+  defp snare_share(_cc, _effect), do: %{}
+
+  # Illusionary Blades' "Proc" (Spell4Base 58437, every tier) names trigger 13, whose meaning
+  # no source gives. Its tooltip (text 406167) says what this one does: extra damage with each
+  # hit of Psychic Frenzy or Blade Dance, the spells of the group the row names, so it fires as
+  # dealt damage (12). Other trigger-13 rows are left alone. `config :bezgelor_world,
+  # :illusion_extra_hits, false` turns it off.
+  @illusion_proc_base 58_437
+  defp proc_trigger(13, %{base_spell_id: @illusion_proc_base}) do
+    if Application.get_env(:bezgelor_world, :illusion_extra_hits, true), do: 12, else: 13
+  end
+
+  defp proc_trigger(trigger, _spell4), do: trigger
+
   defp proc_filter(0, 0), do: nil
   defp proc_filter(selector, id), do: {selector, id}
 end

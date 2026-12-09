@@ -52,7 +52,9 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     * Mission complete: path XP (`Missions.reward_xp/2`).
     * Episode complete (every mission of it done): its PathReward type 2 items.
     * Path level: NexusForever `GrantLevelUpReward` - PathReward type 0 rows of
-      the PathLevel id without flags or prerequisite: items (reason PathReward)
+      the PathLevel id without flags whose prerequisite the player meets (the
+      faction rows, Prerequisite 18 Dominion / 19 Exile: most path titles and the
+      uniforms; reports 1415, 1770): items (reason PathReward)
       and spells (the path abilities, added to the spell book now). Titles
       are published to `BezgelorWorld.Progress` (`{:title_grant, id}`);
       NexusForever's level-up spell 53234 isn't cast.
@@ -710,7 +712,7 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
 
     {info, out, spells} =
       Enum.reduce(levels, {info, [], []}, fn level, {info, out, spells} ->
-        rewards = for r <- PathData.level_rewards(path, level), r.prerequisiteId == 0, do: r
+        rewards = for r <- PathData.level_rewards(path, level), reward_met?(info, r.prerequisiteId), do: r
 
         items =
           for r <- rewards, r.item2Id > 0, packet <- give_item(info, r.item2Id, 1), do: player(packet)
@@ -727,6 +729,22 @@ defmodule BezgelorWorld.Zone.PlayerPaths do
     emit(info, :path_level_up, %{path: path, level: Enum.max(levels)})
     {info, ability_out} = add_abilities(info, spells)
     {info, out ++ ability_out}
+  end
+
+  # NexusForever GrantLevelUpReward: a row with a prerequisite is granted when the player meets it.
+  # The level rows' prerequisites are the player's faction (BaseFaction 250).
+  defp reward_met?(_info, id) when id in [0, nil], do: true
+
+  defp reward_met?(info, id) do
+    character = info.character
+
+    BezgelorWorld.Spell.Prerequisite.met?(id, %{
+      type: :player,
+      faction: Map.get(character, :faction_id),
+      level: Map.get(character, :level),
+      class: Map.get(character, :class),
+      race: Map.get(character, :race)
+    })
   end
 
   # Path ability spells into the spell book now (NexusForever SpellManager.AddSpell).

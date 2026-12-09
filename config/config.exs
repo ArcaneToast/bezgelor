@@ -80,6 +80,9 @@ config :logger, :default_formatter,
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
 
+# Request parameters left out of the logs: passwords, and sign-in and password reset codes.
+config :phoenix, :filter_parameters, ["password", "token", "secret"]
+
 
 config :bezgelor_db,
   ecto_repos: [BezgelorDb.Repo]
@@ -128,6 +131,13 @@ config :bezgelor_world,
   # Chat moderation log (docs/research/2026-10-11-social.md, "Privacy and retention"):
   # lines are kept this many days and then deleted; 0 logs nothing.
   chat_log_retention_days: String.to_integer(System.get_env("CHAT_LOG_RETENTION_DAYS", "7")),
+  # The spatial index behind Zone.Creatures.in_range/5 (BezgelorWorld.Zone.CreatureIndex). Off until it has
+  # soaked on vm1: CREATURE_INDEX=on serves queries from it; CREATURE_INDEX_CHECK_EVERY=n checks one query in n
+  # against the full walk and logs any mismatch (0 is off). Both can also be set at run time: /c creature index.
+  creature_index: [
+    use: System.get_env("CREATURE_INDEX", "off") == "on",
+    check_every: String.to_integer(System.get_env("CREATURE_INDEX_CHECK_EVERY", "0"))
+  ],
   # Channel types that are logged: say 4, yell 5, whisper 6, party 7, zone 9, trade 11,
   # custom 18, nexus 33, account whisper 34. Take 6 and 34 out to keep private messages unlogged.
   chat_log_channels: [4, 5, 6, 7, 9, 11, 18, 33, 34],
@@ -186,6 +196,30 @@ config :bezgelor_world,
   # FALL_DAMAGE overrides it when the server starts (config/runtime.exs); a GM's /c death fall
   # switches one server until it restarts.
   fall_damage: :on,
+  # The Stalker's False Retreat: the marker the first press drops stays where it was dropped, and
+  # the second press leaps back to it and knocks down the foes round it, as its tooltip says
+  # (BezgelorWorld.Spell.DesignedLinks; how the server finds the marker is designed). false: as in
+  # 1.1.5 (the marker follows, the second press does nothing). FALSE_RETREAT_MARKER overrides it at
+  # the start (config/runtime.exs).
+  false_retreat_marker: true,
+  # A hoverboard's flame trail while it moves where the client would be sprinting (Sprint mode out of
+  # combat, or the sprint key held); speed and Endurance are unchanged (BezgelorWorld.Zone.BoardTrail).
+  # HOVERBOARD_TRAIL overrides it at the start (config/runtime.exs).
+  hoverboard_trail: true,
+  # The ramps of the hoverboard courses launch a rider who crosses them (BezgelorWorld.Zone.SpeedPads,
+  # speed_pads.json kind jump_pad). false: the rider passes through them, as in 1.1.6. JUMP_PADS
+  # overrides it at the start (config/runtime.exs).
+  jump_pads: true,
+  # Outpost M-13's bridge door (reports 1575, 1810): true spawns the door unit on the bridge's map
+  # prop, open from the start (BezgelorData.Instances, outpost-m-13.json spawn p0-5). Derived place,
+  # designed opening; whether the client draws it open needs a client look, so it is off until then
+  # and the test server turns it on. M13_BRIDGE_DOOR overrides it at the start (config/runtime.exs).
+  m13_bridge_door: false,
+  # The Stalker's Pounce with no foe in reach casts "Pounce - Blink no Target" (Spell4Base 26867: a
+  # 25 m leap forward) of the same tier (BezgelorWorld.Spell.DesignedLinks). Designed: no client row
+  # casts it, so it is off until the owner decides. POUNCE_WITHOUT_FOE overrides it at the start
+  # (config/runtime.exs).
+  pounce_without_foe: false,
   # A player's channeled cast sends no TelegraphPositions in its ServerSpellGo: the client draws
   # the channel's telegraph on the caster itself, and positions left a second, fixed telegraph
   # where the channel began. true: send them, as before (BezgelorWorld.Spell.Caster).

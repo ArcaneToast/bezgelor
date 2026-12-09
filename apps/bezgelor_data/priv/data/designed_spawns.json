@@ -8042,6 +8042,31 @@
    "creature_id": 32509,
    "entity_type": 0,
    "position": [
+    -2943.994,
+    -856.355,
+    -2603.06
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "area_id": 1696,
+   "display_info": 24762,
+   "faction1": 170,
+   "faction2": 170,
+   "level": 11,
+   "respawn_time_ms": 0,
+   "quest_id": 6878,
+   "role": "receiver",
+   "basis": "quest 6878 receiver location (WorldLocation2 25375): no receiver of the quest within 50 m of it",
+   "provenance": "derived"
+  },
+  {
+   "world_id": 22,
+   "creature_id": 32509,
+   "entity_type": 0,
+   "position": [
     -3126.076,
     -943.937,
     -2428.514
@@ -20267,9 +20292,9 @@
    "creature_id": 18761,
    "entity_type": 0,
    "position": [
-    5248.396,
-    -882.082,
-    -2349.491
+    5245.442,
+    -882.4587,
+    -2349.449
    ],
    "rotation": [
     0.0,
@@ -20284,7 +20309,7 @@
    "respawn_time_ms": 0,
    "quest_id": 4926,
    "role": "talk",
-   "basis": "objective 6960 marker WorldLocation2 13559 (talk of 1)",
+   "basis": "objective 6960 marker WorldLocation2 13559 (talk of 1); corrected by hand: stood where the capture saw Technician Nanci - Objective (18617), retail's Nanci, 0.06 m from the marker; the ring place beside it was inside the rock (production reports 1004, 1818)",
    "provenance": "derived"
   },
   {
@@ -26817,9 +26842,9 @@
    "creature_id": 25413,
    "entity_type": 0,
    "position": [
-    4141.981,
-    -993.745,
-    -195.574
+    3966.749,
+    -1191.766,
+    -140.5911
    ],
    "rotation": [
     0.0,
@@ -26834,7 +26859,7 @@
    "respawn_time_ms": 60000,
    "quest_id": 5578,
    "role": "activate",
-   "basis": "objective 8685 marker WorldLocation2 17980 (activate of 1)",
+   "basis": "objective 8685 marker WorldLocation2 17980 (activate of 1); corrected by hand: stood on the captured Wooden Stake (25412) in the room inside the Fortune's Fool where QuestDirection 214 leads (WorldLocation2 17981); the marker is the hull door outside, 200 m above (production reports 708, 1703)",
    "provenance": "derived"
   },
   {

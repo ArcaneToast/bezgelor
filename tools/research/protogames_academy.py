@@ -243,20 +243,61 @@ _ax = [GROMKA[0] - GROMKA_BOTTOM[0], GROMKA[2] - GROMKA_BOTTOM[2]]
 _len = math.hypot(*_ax)
 _a = [_ax[0] / _len, _ax[1] / _len]          # along the room, bottom to top
 _u = [-_a[1], _a[0]]                         # across it
-ROOM_HALF_WIDTH = 40.0                       # guess: the room's width is not in any table
-WAVE_STARTS = [[round(_mid[0] + s * ROOM_HALF_WIDTH * _u[0] + 10.0 * _a[0], 2), _mid[1], round(_mid[2] + s * ROOM_HALF_WIDTH * _u[1] + 10.0 * _a[1], 2)] for s in (1, -1)]
+# The Flame Waves: seven rows across the room, starting on alternate sides (a tester's review of reference videos
+# and the row places measured on the client, 2026-12-07: the first row's start and the last's), evenly spaced
+# along it, on the floor (between the heights of her two Teleport anchors, which stand on it); each wave walks
+# straight across at the speed of Flame Wave (Move) 76222 (100 m in 15 s, derived) for 12.75 s, to the far wall
+# (a tester: 12.5 to 13 s), 85 m.
+WAVE_FIRST = [-24479.53, -972.9, -28882.72]
+WAVE_LAST = [-24411.18, -972.91, -28820.69]
+WAVE_ROWS_N = 7
+WAVE_RUN = 100 / 15 * 12.75
 
 
-def waves():
-    return [{'spawn': 67620, 'at': WAVE_STARTS, 'tag': 'waves', 'level': LEVEL, 'faction': 1322}]
+def _room(p):
+    d = [p[0] - GROMKA[0], p[2] - GROMKA[2]]
+    return d[0] * _a[0] + d[1] * _a[1], d[0] * _u[0] + d[1] * _u[1]
+
+
+def wave_rows():
+    (a1, l1), (a7, l7) = _room(WAVE_FIRST), _room(WAVE_LAST)
+    side, lateral = math.copysign(1, l1), (abs(l1) + abs(l7)) / 2
+    rows = []
+    for k in range(WAVE_ROWS_N):
+        along = a1 + k * (a7 - a1) / (WAVE_ROWS_N - 1)
+        across = side * lateral * (1 if k % 2 == 0 else -1)
+        floor = round(GROMKA[1] + (GROMKA_BOTTOM[1] - GROMKA[1]) * -along / _len, 2)
+        at = [round(GROMKA[0] + along * _a[0] + across * _u[0], 2), floor, round(GROMKA[2] + along * _a[1] + across * _u[1], 2)]
+        go = -math.copysign(1, across)
+        rows.append({'at': at, 'to': [round(at[0] + go * _u[0] * WAVE_RUN, 2), at[1], round(at[2] + go * _u[1] * WAVE_RUN, 2)]})
+    return rows
+
+
+def wave():
+    return {'creature': 67620, 'rows': wave_rows(), 'level': LEVEL, 'faction': 1322}
 
 
 def gromka_script():
     totems = lambda n: [spawn(nv(67609, 71320), count=n, radius=10.0, tag='totems', faction=1322)]  # noqa: E731
     despawn = [{'despawn': t} for t in ('totems', 'waves')]
+    # Gromka's eight Fire Totems, placed on the client by a tester with /c script mark (2026-12-07): where each
+    # stands, how it faces at first and which way it turns (left: anticlockwise from above).
+    totem_places = [
+        {'at': [-24488.69, -974.63, -28873.34], 'yaw': 0.63, 'spin': 'left'},
+        {'at': [-24515.18, -974.61, -28841.04], 'yaw': -1.822, 'spin': 'left'},  # (10 degrees clockwise of its stage 3 mark: its flame came too close to the ready circle)
+        {'at': [-24485.51, -974.07, -28840.95], 'yaw': -2.961, 'spin': 'left'},
+        {'at': [-24450.41, -974.14, -28843.45], 'yaw': -2.593, 'spin': 'left'},
+        {'at': [-24481.98, -974.46, -28811.28], 'yaw': -2.654, 'spin': 'right'},
+        {'at': [-24446.32, -974.71, -28783.54], 'yaw': 1.005, 'spin': 'right'},
+        {'at': [-24448.4, -974.31, -28811.46], 'yaw': -0.282, 'spin': 'left'},
+        {'at': [-24418.82, -974.71, -28808.88], 'yaw': -0.731, 'spin': 'left'},
+    ]
+    # How the six of stage 3 face (they do not turn), by place: marked on the client by a tester with /c script mark
+    # (2026-12-07); the top right one (5) faces as in stage 1.
+    p3_yaws = {1: -1.647, 2: -3.134, 3: 3.124, 6: -0.628, 7: -1.975}
     return {
         'module': 'ProtogamesAcademy.Gromka',
-        'label': 'derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves, no rotation in the last stage) / guess (cadence, stage thresholds, how the totems aim)',
+        'label': 'derived (spells, telegraphs, teleport anchors, interrupt armor) / reference (health, the three stages, totems and waves) / guess (cadence, stage thresholds)',
         'basis': ('Spell4 "e4496 - Gromka - ..." rows (derived). ' + WG + ': Shield and Destroy (35 s, interrupt armor 3, a 5 s Moment of Opportunity); the fight starts with Fire Totems spinning cones, then she teleports to the other '
                   'end with red Flame Waves crossing the room, then both at once. ' + P0303 + ' and ' + P0929 + ': totems no longer rotate in the final phase and Flame Waves come slightly less often. '
                   + tuning_basis('gromka')),
@@ -275,39 +316,39 @@ def gromka_script():
                 ph(1, 100, 'reference', 'Fire Totems with spinning cones; Shield and Destroy from the first second (' + WG + ')'),
                 ph(2, 66, 'reference (the stage) / guess (66%)', 'She teleports to the opposite end; Flame Waves from both sides; Shield and Destroy again (' + WG + ')',
                    on_enter=[{'despawn': 'totems'}]),
-                ph(3, 33, 'reference (the stage) / guess (33%)', 'She teleports back; totems and waves together; the totems no longer rotate (' + P0929 + ')'),
+                ph(3, 33, 'reference (the stage) / guess (33%)', 'She teleports back; six of the totems and the waves together; the totems no longer rotate (' + P0929 + '; six: a tester\'s review of reference videos, 2026-12-07)'),
             ],
             'abilities': [
-                ab('Firebolt Volley', 76199, 3000, 5500, 'target', 'derived (spell: 0.725 s cast) / guess (cadence)', 'Spell4 76199 "e4496 - Gromka - Auto-Attack #1": her ranged filler between casts',
-                   jitter=500, phases=[1, 2, 3]),
-                ab('Flame Wave', None, 8000, 22000, 'self',
-                   'derived (Spell4 76221 / 76222: a 10 m x 2 m square that crosses the room in 10 s) / reference (Flame Waves from left and right, ' + P0929 + ': slightly less often) / guess (cadence, two waves)',
-                   'The waves are Creature2 67620 units spawned by the script at the two sides of the room; each walks to the mirror point and casts the field on the way (Scripts.ProtogamesAcademy.FlameWave)',
-                   phases=[2], jitter=1500, actions=waves()),
-                ab('Flame Wave', None, 8000, 30000, 'self',
-                   'derived (spell) / reference (' + P0929 + ': less often in the last stage) / guess (cadence)', 'as above', phases=[3], jitter=1500, actions=waves()),
+                # (no Firebolt Volley, 76199 cast as an ability between her casts: it is her swing, and a tester saw her swing
+                # only after an interrupt and only beside a player; cast on a timer, it struck players across her room and
+                # before her first cast, 2026-12-08)
                 ab('Demon\'s Step', 82164, 12000, 30000, 'random_player',
                    'derived (spell: 8 m circle, 3 s cast, dmg magic 2.5, forced move; veteran) / guess (cadence; the Demon\'s Step units 71446 / Inferno 71906 are not built)',
                    'Spell4 82164 "e4496 - Gromka - Demon\'s Step - Base"', phases=[2, 3], jitter=2000, difficulty=V, hazard=hz(3200)),
             ],
             'extra': {
                 'cycle': {
-                    'armor': 3, 'first_ms': 2000, 'gap_ms': 3000, 'retry_ms': 5000, 'fail_share': [0.7, 1.0],
+                    'armor': 3, 'first_ms': 1000, 'gap_ms': 3000, 'retry_ms': 5000, 'fail_share': [1.0],
                     'variants': {
                         '1': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                         '2': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                         '3': {'spell': nv(76201, 81963), 'cast_ms': nv(35000, 10000)},
                     },
+                    'dispel': 76203,
+                    'face': [-24462.77, -974.41, -28831.55],
                 },
                 'stages': {
-                    '1': {'totems': 3, 'aim_ms': 6000, 'spot': 'top'},
-                    '2': {'totems': 0, 'waves': 2, 'spot': 'bottom'},
-                    '3': {'totems': 3, 'aim_ms': 14000, 'waves': 2, 'spot': 'top'},
+                    '1': {'totems': totem_places, 'spin': True, 'spot': 'top'},
+                    '2': {'totems': 0, 'waves': {'every_ms': 3800}, 'spot': 'bottom'},
+                    '3': {'totems': [dict(t, yaw=p3_yaws.get(i, t['yaw'])) for i, t in enumerate(totem_places) if i not in (0, 4)], 'spin': False, 'waves': {'every_ms': 3800}, 'spot': 'top'},
                 },
-                'spots': {'top': GROMKA, 'bottom': GROMKA_BOTTOM},
-                'dash_speed': 120.0,
-                'basis': ('the two spots are the anchors of Teleport 76207 (top, WL48386) and 76206 (bottom, WL48385) (derived); a creature cannot use the Teleport effect here, so she dashes at 120 m/s (guess); '
-                          'the totem\'s spinning cone is a Flamethrower aimed at a random player every 6 s, and every 14 s once the totems no longer rotate (guess); health thresholds 66% and 33% (guess)'),
+                'teleport': {'top': 76207, 'bottom': 76206},
+                'spin': {'turns': nv(0.3202, 1.5), 'ms': nv(29000, 60000)},
+                'wave': wave(),
+                'teleport_at': {'bottom': [-24513.94, -974.71, -28865.23]},
+                'opening_ms': 8000,
+                'attack_range': 5.0,
+                'basis': "she teleports by casting Teleport (Top) 76207 and (Bottom) 76206, whose WorldLocations 48386 and 48385 are the two ends of her room (derived), and lands at the bottom where a tester saw her stand, 4.5 m from 48385 (teleport_at, a tester 2026-12-07); an interrupt that gets through ends the shield with her Dispel 76203 (derived: SpellForceRemove of Shielded 76202) and takes away that cast's totems and waves (a tester, 2026-12-07); she auto-attacks only after an interrupt, never before her first cast (a tester, 2026-12-07); a Shield and Destroy that completes kills everyone (guess: a tester's review of reference videos); the totems hold their Flamethrower (76209, damage every 0.5 s until removed) on and turn all the time (derived: its proxy Random Spin 76210 picks Spin Left 76211 or Spin Right 76212 at 50 / 50; tester: constantly); on normal they turn 0.3202 of a turn in 29 s (a tester's marking on the client, 2026-12-07: the top left totem, which turns from the pull, at 2.012 rad, 115 degrees, past its first facing 20 s into her first cast bar, 29 s after the totems light as her opening line begins (the line's 8 s, then her cast 1 s after the pull); 34% slower than the 3 turns in 180 s of the ForcedMove rows' dataBits08 and dataBits03 read as turns in ms); on veteran 1.5 turns in 60 s, that reading (derived; the reading of dataBits08 as whole turns is ours: the housing Proto Hazard crosses, a half turn in 6 s, and Gloomclaw's beams, a quarter turn in 2 s, fit it); the script casts the cone again and turns each totem a step every 0.5 s (designed); in the last stage the totems no longer turn (reference: https://wildstar.fandom.com/wiki/Patch_09/29/2015; a tester's review of reference videos, 2026-12-07); eight totems stand in fixed places, two at each side of the room's bottom, middle and top and two on its axis between, each facing as placed and turning anticlockwise from above but the two on the right of the middle and of the top as seen from the bottom end, which turn clockwise (a tester's placing on the client with /c script mark, 2026-12-07); in stage 3 the same but for the bottom left and middle right ones, six (a tester's review of reference videos, 2026-12-07), each facing as a tester marked it on the client but the top right one, which faces as in stage 1 (2026-12-07); the bottom right one faces at the start of stage 1 10 degrees clockwise of its stage 3 mark (a tester, 2026-12-07: it stood too far anticlockwise, and at the mark its flame came a little too close to the ready circle); the Flame Waves come in stages 2 and 3 from the moment she begins her Teleport until the stage's Shield and Destroy ends: seven rows across the room, 15.4 m apart along it and starting on alternate sides 34.6 m from its axis, each send a wave every 3.8 s straight across (20% more often than the 4.75 s first read off the reference videos: a tester on the client, 2026-12-07) (a tester's review of reference videos and the row places measured on the client, 2026-12-07: the first row's start at -24479.53, -972.9, -28882.72, the last's at -24411.18, -972.91, -28820.69; 4.5 to 5 s between the waves of a row, at most three in a row at once, none crossing another; the same in stage 3, though https://wildstar.fandom.com/wiki/Patch_09/29/2015 has them slightly less often, guess); a wave walks at the speed of Flame Wave (Move) 76222, 100 m in 15 s (derived), for 12.75 s, 85 m, to the far wall (a tester: 12.5 to 13 s), and is gone; it stands on the floor, at a height between those of her two Teleport anchors, as the field reaches 0.5 m up and down (TelegraphDamage 14068; derived); health thresholds 66% and 33% (guess); the first time she appears she waits for Phineas's line as her assessment opens to end (CommunicatorMessages 7439, \"... there's a new challenge: Don't stand in the red!\", played as her objective 4496 opens) before she attacks the nearest player, unless someone strikes her or comes within her aggro range first, her totems lit and turning from the line's start (a tester on the client, 2026-12-07; opening_ms, the line's 8 s, is a guess: no table gives a voice-over's length); for each Shield and Destroy she turns to the middle of her room and holds that facing, wherever her Teleport left her (cycle face: the middle wave row's midpoint, on the room's axis, derived from the measured rows; a tester on the client, 2026-12-08); her swings (76199, 76200) reach 5 m, not their Spell4's max range of 200 m, a nominal one: with it she struck players across her room whom she does not chase (a tester on the client, 2026-12-07; the 5 m, the reach of a creature's melee swing, is a guess)",
             },
         },
     }
@@ -316,25 +357,23 @@ def gromka_script():
 def totem_kit():
     return kit('fire-totem', 'Fire Totem', nv(67609, 71320), [],
                tuning={N: {'health': 40000, 'damage_scale': DAMAGE_SCALE_NORMAL}, V: {'health': 320000}},
-               stationary=True, auto=False, invulnerable=True,
-               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable (guess: the guide never has the group attack it); Gromka aims it with Flamethrower 76209 (a 22 m 35 degree cone, derived) '
-               'every 6 s, every 14 s once it no longer rotates (' + P0929 + '); ' + WG + '; veteran 4931 "Demon\'s Stepping Stones" wants Demon\'s Step to hit the totem (not built)')
+               stationary=True, auto=False, invulnerable=True, untargetable=True,
+               note='Creature2 67609 / 71320 "e4496 - Room 1 - Boss 2 - Fire Totem": invulnerable and untargetable, so a cast at Gromka is not spent on a totem in between (guess: the guide never has the group attack it; a tester, 2026-12-07); it holds Flamethrower 76209 (a 22 m 35 degree cone, derived) '
+               'on and Gromka turns it all the time, and holds it still once it no longer rotates (' + P0929 + '); ' + WG + '; veteran 4931 "Demon\'s Stepping Stones" wants Demon\'s Step to hit the totem (not built)')
 
 
 def iruki_script():
-    meteors = ab('Meteor Fire', 76269, 9000, 20000, 'all_players',
-                 'derived (spell: a 6 m circle, 5 s cast; the field stays and fills a second time) / reference (every player is targeted, spread out and step out) / guess (cadence)',
-                 'Spell4 76268 / 76269 / 76278 "e4495 - Iruki - Tracking"; veteran 82274-82277; a unit on each player casts the circle (the client has no following telegraph)',
-                 phases=[1, 2, 3, 4], jitter=1500, hazard=hz(5400, creature=67838))
+    # One set (Annihilate, then Meteor Fire and Shield and Destroy together) at 66% and at 33%; the script casts all of
+    # it (`Scripts.ProtogamesAcademy.Iruki`), so he has no abilities on a timer.
     return {
         'module': 'ProtogamesAcademy.Iruki',
-        'label': 'derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (cadence, thresholds, where the bubble is, what a failed interrupt does)',
-        'basis': ('Spell4 "e4495 - Iruki - ..." rows (derived). ' + WG + ': Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; then Meteor Fire '
-                  '(a circle that follows each player, then stays and fills a second time); Shield and Destroy 15 s, interrupt armor 2; the objective says "interrupting him and running to the safe zone". '
+        'label': "derived (spells, telegraphs, interrupt armor, Moment of Opportunity, donut casts, Meteor Fire's chain) / reference (health, Annihilate, Meteor Fire, Shield and Destroy) / guess (the order and thresholds, the safe places, the timings: a tester's review of reference videos, 2026-12-08)",
+        'basis': ('Spell4 "e4495 - Iruki -..." rows (derived). https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/: Annihilate shields him and a safe bubble appears while the rest of the room fills red and wipes everyone outside; Meteor Fire follows each player, then stays and lands; Shield and Destroy 15 s, interrupt armor 2. '
                   + tuning_basis('iruki')),
         'encounter': {
             'tuning': tuning('iruki'),
             'leash_range': 120.0,
+            'stationary': True,
             'auto_attack': nv([76263], [82273]),
             'interrupt_armor': -1,
             'interrupt_armor_recharge': False,
@@ -343,25 +382,46 @@ def iruki_script():
             'on_reset': [SIGNAL_MAP('boss_reset', 'iruki')],
             'on_death': [SIGNAL_MAP('boss_down', 'iruki')],
             'phases': [
-                ph(1, 100, 'reference', 'Annihilate (donut 1, 19 s) after the interrupt of Shield and Destroy; Meteor Fire between (' + WG + ')'),
-                ph(2, 75, 'derived (four donut casts, 76292 / 76324 / 76326 / 76328: 19, 16, 13, 10 s) / guess (75%)', 'Donut 2: 16 s'),
-                ph(3, 50, 'derived (donut casts) / guess (50%)', 'Donut 3: 13 s'),
-                ph(4, 25, 'derived (donut casts) / guess (25%)', 'Donut 4: 10 s (the guide: "10 seconds cast time")'),
+                ph(1, 100, 'guess', "Energy Bolt only, no mechanics, until 66% (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)"),
+                ph(2, 66, 'guess', "Annihilate, then Meteor Fire and Shield and Destroy together (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08; the order agrees with https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/)"),
+                ph(3, 33, 'guess', "the same set once more, then Energy Bolt only until he dies (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08)"),
             ],
-            'abilities': [meteors],
+            'abilities': [],
             'extra': {
                 'cycle': {
-                    'armor': 2, 'first_ms': 3000, 'gap_ms': 4000, 'retry_ms': 6000, 'fail_share': [0.7, 1.0],
-                    'variants': {k: {'spell': nv(76300, 82272), 'cast_ms': nv(15000, 8000)} for k in '1234'},
+                    'armor': 2,
+                    'first_ms': 3000,
+                    'gap_ms': 4000,
+                    'retry_ms': 6000,
+                    'fail_share': [1.0],
+                    'dispel': 76302,
+                    'variants': {'1': {'spell': nv(76300, 82272), 'cast_ms': nv(15000, 8000)}},
                 },
                 'annihilate': {
-                    'anchor': 67690, 'distance': 38.0, 'radius': 10.0,
-                    'donuts': {'1': {'spell': nv(76292, 82235), 'cast_ms': nv(19000, 20000)}, '2': {'spell': nv(76324, 82235), 'cast_ms': nv(16000, 20000)},
-                               '3': {'spell': nv(76326, 82235), 'cast_ms': nv(13000, 20000)}, '4': {'spell': nv(76328, 82235), 'cast_ms': nv(10000, 20000)}},
-                    'angles': [0, 120, 240, 60],
+                    'anchor': 67690,
+                    'radius': 10.0,
+                    'spell': nv(76328, 82235),
+                    'cast_ms': nv(10000, 20000),
+                    'spots': [[-24400.12, -974.67, -28977.07], [-24323.63, -974.33, -28909.0]],
                 },
-                'basis': ('the bubble is the 10 m hole of the ring telegraph (76292: ring 10-135 m) around a Donut Anchor (Creature2 67690) 38 m from him in a different direction each time (guess); '
-                          'whoever is outside the hole when the cast ends loses all health (the guide: "wiping everyone outside the bubble"); a failed Shield and Destroy hurts 70% then kills (guess)'),
+                'meteor_fire': {
+                    'creature': 67838,
+                    'spell': 76269,
+                    'field_spell': 76271,
+                    'damage_spell': 76532,
+                    'targets': 5,
+                    'range': 200.0,
+                    'radius': 6.0,
+                    'cast_after_ms': 600,
+                    'follow_ms': 5500,
+                    'drop_ms': 2750,
+                    'field_ms': 20000,
+                    'tick_ms': 1000,
+                    'level': LEVEL,
+                    'faction': HOSTILE,
+                    'damage_scale': DAMAGE_SCALE_NORMAL,
+                },
+                'basis': "Annihilate: the ring telegraph (76328: ring 10-135 m, 10 s) around a Donut Anchor (Creature2 67690) at one of two places chosen at random, each about 51 m from him: his ready circle (WL48842, a stand-in until the near place is marked) and the far place a tester marked on the client with /c script mark (2026-12-08); whoever is outside the 10 m hole when the cast ends loses all health (https://wsguides.wordpress.com/eine-seite/dungeon-guides/protogames-academy-level-10/). 10 s both times (guess: tester's stopwatch; derived: 76328 is the 10 s donut row). Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m (derived: 76268 selects 5 targets, range 200 m); a unit casts the 6 m circle (76269, 5 s) at each player, and it stops 5.5 s after the start (guess: tester's stopwatch; the first 0.6 s stands in for the boss's 0.7 s selection cast 76268, which he cannot cast while he casts Shield and Destroy); the meteor lands 2.75 s later (guess: tester's stopwatch; no client value) and the ground hurts whoever stands in it with 76532 every 1 s for 20 s (derived: 76271 lasts 20 s, 76278 proxies 76532 every 1,000 ms; tester: 20 s). The circle is cast at the player: TelegraphDamage 14078 has no 0x1000 or 0x4000, so the client places it on the cast's primary target and moves it with them (derived: docs/research/2026-10-13-telegraph-rows.md); a unit moved after the player from the server lagged (a tester, 2026-12-08). At 5.5 s its caster goes, 0.1 s before the 5 s cast that began at 0.6 s would complete (designed: its own chain would land on the player and follow them), and a field unit where the player stands casts 76271 on itself. A set begins on his auto-attack's beat: Annihilate takes the place of his next swing (guess: a tester's review of reference videos, 2026-12-08). A completed Shield and Destroy wipes the group (guess: a tester's review of reference videos and stopwatch timings, 2026-12-08). Veteran is not reviewed: it runs the normal Meteor Fire. He does not move for the whole fight (guess: a tester's review of reference videos, 2026-12-08): Energy Bolt, his only attack, reaches 200 m (derived: Spell4 76263). On an interrupt he casts Dispel 76302 on himself, which takes Shielded 76301, the aura 76300 and 82272 proxy (derived: Spell4Effects, the same pair as Gromka's 76202 and 76203).",
             },
         },
     }
@@ -586,7 +646,7 @@ def flameling_kit():
                auto=False, note='Creature2 67977 / 71229 "e4346 - Room 3 - Boss - Fire Add"; health a guess; it detonates (Spell4 76781, "Adds (Detonate)") if it lives when the transition ends (Scripts.ProtogamesAcademy.Flameling); veteran challenge 4936 wants 15 killed within 10 s')
 
 
-def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=False, auto=True, invulnerable=False, leash=60.0, events=False):
+def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=False, auto=True, invulnerable=False, leash=60.0, events=False, untargetable=False):
     """spells: [(name, spell, first, every, target, label)] -> one phase, abilities with guessed cadence."""
     abilities = []
     for s in spells:
@@ -601,7 +661,7 @@ def kit(tid, name, ids, spells, armor=None, note=None, tuning=None, stationary=F
     if stationary:
         enc['stationary'] = True
     if invulnerable:
-        enc['on_spawn'] = [{'flags': {'invulnerable': True, 'passive': True}}]
+        enc['on_spawn'] = [{'flags': {'invulnerable': True, 'passive': True, **({'untargetable': True} if untargetable else {})}}]
     if tuning:
         enc['tuning'] = tuning
     return {
@@ -652,11 +712,8 @@ def spawn_entry(sid, creature, name, pos, yaw, basis, source='guess', **extra):
     return s
 
 
-# The exit portals that stand from the start (v1.1.4's places; the owner's decision of 2026-12-07 restored them after
-# PR 820 dropped them): one beside the first room's start (WL49006), one on the Review Zone floor (WL49041). The
-# end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel add to them.
-STANDING_EXITS = [{"id": "pa-exit-start", "creature_id": {"normal": 69790}, "name": "Exit Protogames Academy", "position": [-24413.3, -974.35, -28990.21], "yaw": 228.3, "basis": "Creature2 69790 (InstancePortal 188): an exit beside the start (WL49006), so that a group can leave before the first pull (guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "role": "portal", "entity_type": 14, "display_info": 22237, "faction1": 219, "faction2": 219, "provenance": "guess"}, {"id": "pa-exit", "creature_id": {"normal": 69790}, "name": "Exit Protogames Academy", "position": [-15755.38, -905.09, -29626.15], "yaw": 87.0, "role": "portal", "basis": "Creature2 69790 (InstancePortal 188), at WorldLocation2 49041 on the Review Zone floor, 13.5 m from the Phineas gather point WL48850 where the group lands for Wrathbone, not on it (players arrived inside it; in retest D2 the owner could not use it; the place derived, its use as the exit a guess). Entity type 14 (portal) with the display of the entrance portal of the Ruins of Kel Voreth (guess). Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "provenance": "guess", "entity_type": 14, "display_info": 22237, "faction1": 219, "faction2": 219}]
-ENTRANCES = [{"kind": "exit_portal", "label": "Leave Protogames Academy (portal)", "world_id": 3173, "creature_id": 69790, "instance_portal_id": 188, "position": [-15755.38, -905.09, -29626.15], "yaw": 87.0, "basis": "Creature2 69790 \"[UPJ] Exit Protogames Academy - Exit Instance Portal\" (InstancePortal 188, portal type 3 = exit); at WorldLocation2 49041, a marker on the floor of the Mandatory Review Zone (zone 4508) that nothing references, 13.5 m from the Phineas gather point WL48850 where the map script puts the group for Wrathbone (the place derived, its use as the exit a guess). It stood on WL48850 itself: every player arrived inside it, and in retest D2 on vm1 (2026-12-06) the owner could not use it. Restored by the owner's decision of 2026-12-07 (PR 820 had dropped it): an exit portal stands from the start so that a group that has left the saucer is never trapped; the end-of-run exit (`routes.transfers.exit`) and the saucer's Exit Panel (67330) add to it. Its place is v1.1.4's, not from a capture (guess).", "provenance": "guess"}]
+# (no exit portal in the last room: a tester on the client, 2026-12-05; the way out is the Exit Panel of the saucer)
+ENTRANCES = []
 # The gate of Wrathbone's arena: the Door unit 68396 on the map prop it stands for (see the entry's basis).
 DOORS = [{'creature_id': 68396, 'position': [-15746.06, -904.84, -29646.59], 'yaw': 1.8783, 'active_prop_id': 6589041, 'provenance': 'guess', 'basis': 'Creature2 68396 "[UPJ] e4346 - Room 3 - Gate [DNT]" (CreationTypeEnum 4, a Door; an invisible display: derived) is created on the map prop 6589041, PRP_Trap_DrakkenPitBone_Brown_Door_001 (the map\'s PROp records: position, rotation and id, derived), as its ActivePropId, so the client plays the prop\'s open and closed states for the door\'s. Guess: that this is the prop the gate unit stands for (of the nine props of this model in the Review Zone it is the one that stands across the way from the arrival anchor WL48294 to the gather volume of objective 4345, 17 m before it and at its height; no capture of this world exists). A tester on the client: the gate stands open when the group arrives. Designed: it shuts when the ready circle is filled and stays shut from then on, for as long as the instance lasts (a tester on the client; the Review Zone\'s Holo-Crypt stands inside it).'}]
 
@@ -713,11 +770,12 @@ def main():
                           % (why, PHASES[s['id']]))
             s['provenance'] = 'guess'
             spawns.append(s)
-        elif s['id'] in ('pa-exit-start', 'pa-exit'):
-            continue  # written again below, from STANDING_EXITS
+        elif s['id'] == 'pa-exit-start':
+            continue  # dropped: the Exit Panel in the saucer and the players' own ways out replace it
+        elif s['id'] == 'pa-exit':
+            continue  # dropped: no exit portal stands in the last room (a tester on the client, 2026-12-05)
         else:
             spawns.append(s)
-    spawns += [dict(x) for x in STANDING_EXITS]
     for s in spawns:
         ids = s['creature_id']
         first = (ids.get(N) or ids.get(V)) if isinstance(ids, dict) else ids
@@ -740,7 +798,7 @@ def main():
     doc['routes'] = {
         'gromka_room': {
             'center': _mid, 'provenance': 'guess',
-            'basis': 'The middle of Gromka\'s room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived). The Flame Waves start %g m to each side of the axis and walk to the mirror point (guess: the width of the room is in no table)' % ROOM_HALF_WIDTH,
+            'basis': 'The middle of Gromka\'s room: halfway between the anchors of her two Teleport spells (76207 top WL48386, 76206 bottom WL48385, derived)',
         },
         'tutors': {'holobase': 69845, 'stand_m': 1.8, 'stations': [{'role': 'tank', 'exile': 69840, 'dominion': 69841, 'position': [-19816.07, -944.35, -29506.24], 'yaw': 2.9304, 'text_ids': [654923, 655323]}, {'role': 'healer', 'exile': 69838, 'dominion': 69839, 'position': [-19823.49, -944.85, -29500.94], 'yaw': -2.4958, 'text_ids': [654896, 654902]}, {'role': 'dps', 'exile': 69842, 'dominion': 69844, 'position': [-19811.09, -944.74, -29513.26], 'yaw': 2.7088, 'text_ids': [655333, 655336]}], 'provenance': 'guess', 'basis': 'Creature2 69838 / 69839 (HEALER), 69840 / 69841 (TANK), 69842 / 69844 (DPS): the "Role Holo NPC" of the Exiles and of the Dominion (visibility prerequisites 19 and 18: faction 167 and 166), and 69845 "[UPJ] Holobase - Holo Role NPCs" (CreationTypeEnum 20, created as a SimpleCollidable, model scale 1.2: derived). Their places and facings are a tester\'s, set on the client with the placer (the foot of each Holobase; the hologram stands above it and faces the same way). stand_m: in the captured world data a hologram stands 1.43 to 1.51 m above a Holobase of this model at scale 1 (worlds 22 and 51, creatures 71788, 75267, 51495), times this base\'s 1.2 (derived). text_ids: the two copies of each role\'s text in the client\'s text table ("TANKs use support abilities that generate threat ...", "HEALERs ...", "DPSs ..."); no client table ties a text to a hologram. Guess: that a hologram says its text when a player uses it, and that the group sees the holograms of the first player\'s faction (the server does not apply faction visibility prerequisites).'},
         'scenes': {'phineas1': {'circle': 0, 'hold': False, 'restage': True, 'end_ms': 25590, 'mark_ms': 25590, 'units': [{'creature_id': 68342, 'name': 'Phineas A. Rotostar', 'keys': [{'at_ms': 0, 'position': [-24393.82, -965.56, -28971.7], 'look': [-24411.86, -965.56, -28988.45]}, {'at_ms': 19150, 'position': [-24393.82, -965.56, -28971.7], 'look': [-24411.86, -965.56, -28988.45]}, {'at_ms': 20460, 'position': [-24389.63, -965.56, -28980.54], 'look': [-24389.63, -965.56, -29006.45], 'ahead': True}, {'at_ms': 22400, 'position': [-24358.6, -961.56, -28981.57], 'look': [-24406.98, -965.56, -28992.4], 'ahead': True}, {'at_ms': 22945, 'position': [-24348.38, -960.56, -28978.26], 'look': [-24411.86, -965.56, -28988.45], 'ahead': True}, {'at_ms': 25260, 'position': [-24349.27, -959.56, -28970.57], 'look': [-24353.27, -959.56, -28967.57]}], 'events': [{'at_ms': 2450, 'say': 635960}, {'at_ms': 10540, 'say': 635961}, {'at_ms': 17000, 'say': 635962}, {'at_ms': 17160, 'emote_id': 97}, {'at_ms': 2520, 'emote_id': 97}, {'at_ms': 10600, 'emote_id': 75}, {'at_ms': 19160, 'stand_emote_id': 50}], 'still': True}, {'creature_id': 68372, 'name': 'Phineas Platform (rides u0)', 'rides': 0, 'below_m': 0.0, 'keys': [], 'events': []}]}, 'crossing': {'after_boss': 0, 'end_ms': 8000, 'units': [{'creature_id': 68342, 'name': 'Phineas A. Rotostar', 'still': True, 'birth': False, 'keys': [{'at_ms': 0, 'position': [-24349.27, -959.56, -28970.57], 'look': [-24353.27, -959.56, -28967.57]}, {'at_ms': 500, 'position': [-24349.27, -959.56, -28970.57], 'look': [-24504.89, -974.75, -28857.48], 'ahead': True}, {'at_ms': 6500, 'position': [-24434.61, -959.56, -28840.26], 'look': [-24445.92, -959.56, -28825.13]}, {'at_ms': 7300, 'position': [-24435.11, -960.06, -28839.76], 'look': [-24445.92, -959.56, -28825.13]}], 'events': []}, {'creature_id': 68372, 'name': 'Phineas Platform (rides u0)', 'rides': 0, 'below_m': 0.0, 'birth': False, 'keys': [], 'events': []}]}, 'crossing_back': {'after_boss': 1, 'end_ms': 8000, 'units': [{'creature_id': 68342, 'name': 'Phineas A. Rotostar', 'still': True, 'birth': False, 'keys': [{'at_ms': 0, 'position': [-24435.11, -960.06, -28839.76], 'look': [-24445.92, -959.56, -28825.13]}, {'at_ms': 500, 'position': [-24435.11, -960.06, -28839.76], 'look': [-24445.92, -959.56, -28825.13], 'ahead': True}, {'at_ms': 7500, 'position': [-24383.51, -959.56, -28921.12], 'look': [-24374.13, -959.56, -28932.24]}], 'events': []}, {'creature_id': 68372, 'name': 'Phineas Platform (rides u0)', 'rides': 0, 'below_m': 0.0, 'birth': False, 'keys': [], 'events': []}]}, 'phineas2': {'circle': 3, 'hold': True, 'end_ms': 24870, 'mark_ms': 16100, 'units': [{'creature_id': 68342, 'name': 'Phineas A. Rotostar', 'keys': [{'at_ms': 0, 'position': [-19785.54, -936.44, -29474.25], 'look': [-19809.34, -934.44, -29490.44]}, {'at_ms': 15940, 'position': [-19785.54, -936.44, -29474.25], 'look': [-19809.34, -936.44, -29490.44]}, {'at_ms': 15950, 'position': [-19785.54, -936.44, -29474.25], 'look': [-19809.34, -934.44, -29490.44], 'ahead': True}, {'at_ms': 17190, 'position': [-19797.04, -936.44, -29468.25], 'look': [-19800.29, -936.44, -29481.16], 'ahead': True}, {'at_ms': 18340, 'position': [-19796.84, -936.44, -29455.57], 'look': [-19785.25, -936.44, -29460.87], 'ahead': True}, {'at_ms': 20310, 'position': [-19745.0, -934.94, -29403.17], 'look': [-19783.31, -934.94, -29460.04], 'ahead': True}, {'at_ms': 22020, 'position': [-19725.94, -933.94, -29399.47], 'look': [-19719.42, -934.94, -29403.8], 'ahead': True}, {'at_ms': 23990, 'position': [-19733.23, -932.44, -29417.09], 'look': [-19777.14, -936.44, -29457.42]}], 'events': [{'at_ms': 500, 'say': 640598}, {'at_ms': 14320, 'say': 640601}, {'at_ms': 540, 'stand_emote_id': 75}, {'at_ms': 14340, 'stand_emote_id': 97}, {'at_ms': 15950, 'stand_emote_id': 30}], 'still': True, 'smooth': True, 'walls': [[[-19725.3, -946.08, -29397.44], [-19737.47, -942.76, -29385.09], [-19725.3, -949.08, -29397.44]]], 'wall_margin_m': 1.0}, {'creature_id': 68372, 'name': 'Phineas Platform (rides u0)', 'rides': 0, 'below_m': 0.0, 'keys': [], 'events': []}]}, 'phineas3': {'circle': 6, 'hold': True, 'end_ms': 18000, 'mark_ms': 16720, 'units': [{'creature_id': 68342, 'name': 'Phineas A. Rotostar', 'keys': [{'at_ms': 0, 'position': [-15785.42, -898.15, -29613.89], 'look': [-15760.69, -903.64, -29638.53]}, {'at_ms': 5490, 'position': [-15785.42, -898.15, -29613.89], 'look': [-15760.69, -903.64, -29638.53]}, {'at_ms': 5500, 'position': [-15785.42, -898.15, -29613.89], 'look': [-15760.69, -903.64, -29638.53], 'ahead': True}, {'at_ms': 5900, 'position': [-15784.36, -898.15, -29614.95], 'look': [-15760.69, -903.64, -29638.53], 'ahead': True}, {'at_ms': 6500, 'position': [-15784.35, -895.65, -29617.07], 'look': [-15760.69, -903.64, -29638.53], 'ahead': True}, {'at_ms': 7100, 'position': [-15786.47, -891.65, -29617.07], 'look': [-15760.69, -903.64, -29638.53], 'ahead': True}, {'at_ms': 11500, 'position': [-15830.26, -885.4, -29581.71], 'look': [-15849.51, -885.4, -29576.71]}, {'at_ms': 13180, 'position': [-15840.01, -880.4, -29574.71], 'look': [-15846.01, -880.4, -29583.71]}, {'at_ms': 16500, 'position': [-15846.8, -881.9, -29570.49], 'look': [-15760.69, -904.84, -29638.53]}, {'at_ms': 17500, 'position': [-15846.8, -880.9, -29570.49], 'look': [-15760.69, -904.84, -29638.53]}], 'events': [{'at_ms': 500, 'say': 642575}, {'at_ms': 7300, 'say': 642577}, {'at_ms': 11700, 'say': 644440}], 'still': True, 'smooth': True}, {'creature_id': 68372, 'name': 'Phineas Platform (rides u0)', 'rides': 0, 'below_m': 0.0, 'keys': [], 'events': []}]}, 'wrathbone': {'restage': True, 'replay_on_change': True, 'end_ms': 6000, 'units': [{'creature_id': 67944, 'name': 'Wrathbone (where and how he gets up)', 'keys': [{'at_ms': 0, 'position': [-15824.51, -895.4, -29586.21], 'look': [-15820.51, -895.4, -29588.71]}, {'at_ms': 3600, 'position': [-15824.51, -895.4, -29586.21], 'look': [-15820.51, -895.4, -29588.71]}, {'at_ms': 4150, 'position': [-15822.51, -897.9, -29588.21], 'look': [-15820.51, -897.9, -29588.71]}], 'events': [], 'faction': 219}]}, 'provenance': 'guess', 'basis': 'Scenes of `BezgelorWorld.Script.Scene`, each tuned on the client with `/c scene use <name>`. phineas1, phineas2, phineas3: Phineas A. Rotostar (Creature2 68342) at the first ready circle of the Basic Confrontation Zone, of the Intermediate Survival Seminar and of the Mandatory Review Zone (`circle`: the boss whose circle it is; the boss appears when the scene ends). From a tester\'s recollection of the live dungeon (guess: no recording): in the first room he appears when the circle fills, does his intro and flies up to the side of the room; in the other two he is there when the group arrives (`hold`) and flies up when the circle fills, in the Review Zone to above Wrathbone\'s place. His lines are the client\'s texts that carry his voice-over visual 45378 (derived that they are his and the dungeon\'s: 635960 to 635962 follow his welcome 635784; 640598 and 640601 speak of roles and "this next room"; 644440 names Wrathbone); which room each belongs to is our reading of the words, and their times are guesses (no table has a voice-over\'s length). He stands on his Phineas Platform (Creature2 68372 "[UPJ] Phineas Platform - Floating Phineas - Protogames Academy": derived that it is his and this dungeon\'s; a tester on the client: he was on his moving platform in the rooms), a unit that `rides` him: it has his keys, `below_m` under him (guess: 0). He is `still`: carried through his flights with no movement state, so that he does not run on the spot (guess that this is what stops it: not yet seen on the client). Every position and flight is a guess to be tuned; phineas1 is as a tester set it on the client with the Scene Tuner on 2026-12-05 (a baseline, not final). wrathbone: where Wrathbone appears and which way he faces while his birth sequence plays (the boss is created at this scene\'s first key): a tester on the client saw him get up a quarter turn to the left of where he should, and not in the fire. Guess: the middle of the three Fire_Ground_5m_RED props of the map\'s area files (ids 6227264, 6227267, 6227268) and his former yaw of 31.9 degrees turned 90 degrees clockwise (which faces the ready circle from there). In a preview he stands as faction 219 so that nobody fights him. crossing: when the first boss falls (`after_boss`: its index), he flies from where phineas1 left him to above the far side of Gromka\'s platform and turns to it (a tester on the client: he flies across as the first boss dies). The flight is as a tester set it on the client with the Scene Tuner on 2026-12-05; guess: that he says nothing; his units are made without their appearing (`birth` false), since he is there already. crossing_back: when the second boss falls he flies back from where crossing left him to the first platform, this time on its other side (a tester on the client: he watches from the group\'s right, no longer its left). It starts where crossing ends and ends where a tester put him on the client on 2026-12-05, in one straight flight between; guess: that he says nothing. phineas2 is as a tester set it on the client on 2026-12-05 (a baseline), and `smooth`: he goes through its keys on a curve (a natural cubic spline over each run of keys at different places, C2 as a curve, at each key at its time), not in straight lines, and does not cross the back wall of the room (`walls`: three points of its plane that a tester read off on the client; guess: the 1 m kept clear of it). `mark_ms` of a circle\'s scene is when its boss appears, while Phineas goes on (a tester on the client: in the Seminar he brings the boss in mid-scene); set to each scene\'s end until tuned. phineas3 (2026-12-05, a tester\'s account of the live dungeon): from where a tester put him on the client he says 642575 ("It\'s time for your final review, contestants. This will be your most difficult test yet."), makes a tight half turn on a small arc as it ends, flies back to the fire pit at about the same height saying 642577 ("Remember everything you\'ve learned!"), says 644440 as he reaches it, flies high over the pit, settles just behind where Wrathbone appears and turns back to the group; Wrathbone appears as he settles (`mark_ms`). 642575 and 642577 are the client\'s texts (derived that they are his: found by their words); every time, the arc (1.5 m), the heights (6 m, 18 m over the pit) and the 8 m behind Wrathbone are guesses. phineas3 and wrathbone are as a tester set them on the client on 2026-12-05. The boss follows wrathbone\'s track: until its last key he is not to be fought, then he is an ordinary boss at that place (his home) and attacks the nearest player.'},

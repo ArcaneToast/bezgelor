@@ -40,7 +40,11 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
   # RavelSignal and type 107, so the tool's zone rule does not take it) has the two farmers as its
   # cast group (TargetGroup 3059); the tool's cast-group rule takes SucceedCSI objectives only.
   # Reach: the spell's targetMaxRange, 5 m.
-  @designed %{9_447 => {32_541, 5.0}}
+  #
+  # "Use the Fire Extinguisher to extinguish fires on burning citizens and burning buildings" (Fire Brigade
+  # 4757, 6619: TargetGroup 2074, citizens 20404 and 20405 with nothing to press; report 1985). Spell4 26731
+  # "Q4757 - Extinguishing Fire" is granted by no table. Reach 10 m: ours (the spell's own range is 35 m).
+  @designed %{9_447 => {32_541, 5.0}, 6_619 => {26_731, 10.0}}
 
   @doc "`%{objective_id => spell4_id}` for every linked objective."
   @spec all() :: %{non_neg_integer() => non_neg_integer()}
@@ -112,7 +116,14 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
 
   @doc false
   def with_designed(%{links: links, radii: radii} = data) do
-    designed = Map.drop(@designed, Map.keys(links))
+    # `config :bezgelor_world, :fire_extinguisher, false` takes out Fire Brigade's link (read once, at load).
+    off =
+      for {key, ids} <- [fire_extinguisher: [6_619]],
+          Application.get_env(:bezgelor_world, key, true) == false,
+          id <- ids,
+          do: id
+
+    designed = Map.drop(@designed, Map.keys(links) ++ off)
 
     %{
       data

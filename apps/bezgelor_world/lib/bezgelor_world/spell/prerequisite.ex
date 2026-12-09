@@ -251,6 +251,7 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   @type_public_event_team 120
   @type_faction 243
   @type_vital 73
+  @type_moving 87
   @type_spell_base_id 214
   @type_action_set_spell_base 221
   @type_creature_difficulty 179
@@ -1052,6 +1053,13 @@ defmodule BezgelorWorld.Spell.Prerequisite do
   defp condition_met?({:is_creature, comparison, _object_id, creature_id}, unit)
        when comparison in [@equal, @not_equal],
        do: compare_value(comparison, Map.get(unit, :creature_id), creature_id)
+
+  # Type 87, "is moving" (Equal) or not (NotEqual): Hoverboard Sprint Visual lasts on it (9185).
+  # Answered only for a unit whose zone says (`moving?`, a hoverboard rider, `Zone.BoardTrail`); not in
+  # `@handled_types`, and unhandled for everyone else as before.
+  defp condition_met?({@type_moving, comparison, _object_id, _value}, %{moving?: moving?})
+       when comparison in [@equal, @not_equal] and is_boolean(moving?),
+       do: moving? == (comparison == @equal)
 
   defp condition_met?({type, _comparison, _object_id, _value}, _unit) do
     Logger.debug("Unhandled prerequisite type #{type}")

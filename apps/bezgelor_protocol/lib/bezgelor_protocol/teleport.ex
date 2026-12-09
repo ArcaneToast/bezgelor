@@ -740,8 +740,6 @@ defmodule BezgelorProtocol.Teleport do
         :mount_guid,
         :visible_creatures,
         :last_view_sync,
-        :zone_triggers,
-        :active_triggers,
         :zone_key
       ])
       |> Map.put(:entity, entity)

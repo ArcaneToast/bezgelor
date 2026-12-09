@@ -379,6 +379,46 @@ Within each area the most gameplay-relevant entries come first.
 
 ## Spells: auras and effects
 
+- **A snared creature chases slower** (2026-12-08). The share is the client's (CCStateAdditionalData `dataFloat00` of
+  the row the Snare names; Chill's tooltip, text 405870, prints it as the Movement Speed it takes off). Ours: the
+  strongest Snare counts (they do not add up), never under 0.5 m a second. The chase of a fight is slowed, and a snared
+  pet's follow of its owner too, which goes through the same chase; a patrol, a wander, the walk home and a script's
+  move are not. A Snare with no row slows nothing. On by default (the owner's decision, 2026-12-08). Where:
+  `BezgelorWorld.Zone.CreatureCombat`, `Spell.AuraEffects`. Switch: `CREATURE_SNARE=off`, or `config :bezgelor_world,
+  :creature_snare, false`. Status: client (the share), designed (the rest), not checked in a client.
+
+- **Proc trigger 249 is an attack on the holder glancing** (2026-12-08). No source names the trigger; the tooltips of
+  its rows do: Feedback and Atomic Spear are "Usable after Glancing an attack" (texts 369389, 231502), Plasma Wall's
+  "Glancing an attack deals damage to the attacker" (311216). Ours: it fires on a direct hit that glanced, not on a
+  damage-over-time tick, and not for a proc's own hit. Where: `BezgelorWorld.Spell.Procs`, `Spell.Caster`. Switch:
+  `config :bezgelor_world, :glance_procs, false`. Status: designed (the reading), client (the effects).
+
+- **Ricochet and Bio Shell cast their hidden Volatility spells** (2026-12-08). Their tooltips (texts 361760, 360858)
+  name the amounts of "Add 20 Volatility" (Spell4 35741) and "Add 30 Volatility" (35967), which no row of either
+  ability casts. Ours: they are cast on the Engineer when the ability executes, hit or not (both rows give only in
+  combat). Where: `BezgelorWorld.Spell.DesignedLinks`. Switch: `config :bezgelor_world, :engineer_volatility_links,
+  false`. Status: client (spells and amounts), designed (the link and its moment).
+
+- **A renewed damage or heal over time keeps the tick that is waiting** (2026-12-08). When the same caster renews
+  the same effect row at the same tick time, the new aura's first tick is the earlier of the waiting one and one
+  tick from now; duration and stacks follow the renewal as before. Basis: Nullifier's tooltip (text 574032) has its
+  field apply the Affliction every second and the Affliction damage every second (effects 141450 and 200387), which
+  a tick that starts over at each renewal cannot do. Retail's rule for renewals is not on record. Where:
+  `BezgelorWorld.Spell.Auras`. Switch: `config :bezgelor_world, :refresh_keeps_tick, false`. Status: designed.
+
+- **Illusion stacks leave one at a time after 8 s without a cast** (2026-12-08). The tooltip (text 735664) says so,
+  and the client data runs it as a chain of delayed proxies (83557, 83558, 83556). The rows do not say how an
+  earlier cast's 8 s ends or how the force removal (effect 220880) takes one stack. Ours: a Removal (83558) due while
+  the newest stack is younger than 7.5 s is dropped, ending that chain, and a Removal takes one stack. Where:
+  `BezgelorWorld.Spell.Illusion`. Switch: `config :bezgelor_world, :illusion_stack_decay, false`. Status: client
+  (the rule), designed (how it is run).
+
+- **Illusion's extra hit fires on dealt damage** (2026-12-08). Illusionary Blades' proc (Spell4Base 58437, every
+  tier) names proc trigger 13, whose meaning no source gives. We read it, for this proc only, as dealt damage: the
+  tooltip (text 406167) says each hit of Psychic Frenzy or Blade Dance deals the extra damage, and the row names the
+  spell group of exactly those (670). Where: `BezgelorWorld.Spell.AuraEffects`. Switch:
+  `config :bezgelor_world, :illusion_extra_hits, false`. Status: designed (trigger reading), client (damage, spells).
+
 - **Multi-Hit** (2026-12-04). Chance and share come from the client's rating formulas (UnitProperty2 29 and 154,
   60 and 112); trigger 251 fires on one. Ours: the extra hit is a share of the hit before the critical roll, after
   armor, damage-taken and Vulnerability; it lands after the main hit on what the absorb and health have left; it does
@@ -651,8 +691,17 @@ Within each area the most gameplay-relevant entries come first.
   condition. Nothing else grants these Fluffs. On the Engineer's and Medic's
   passives only trigger 251 fires: their other rows on triggers the server
   fires would give every character tier effects (Gamma Rays' tier-8 actuator
-  names only its spells and no condition on the holder). Esper 75261, Stalker
-  70634 and Spellslinger 69704 have no trigger-251 row and are not cast.
+  names only its spells and no condition on the holder). Esper 75261 and
+  Stalker 70634 have no trigger-251 row and are not cast. The Spellslinger's
+  69704 is cast for its trigger-145 row (175756) only (2026-12-08, reports
+  1354, 1469, 1588, 1635: "Flame Burst never becomes usable after a crit"): it
+  gives Flame Burst's Crit Fluff 69706 (5 s), which the ability's cast
+  prerequisite 29143 (type 50) asks for, on a critical by a group-333 spell
+  while Flame Burst (30666) is on the action set (holder condition 31497). The
+  only other grant of 69706 is the Multi-Burst AMP's trigger-251 row (135027).
+  Its trigger-214 rows (Runic Healing's no-move bonuses, one a tier-8 bonus)
+  do not fire; its Proxy row casts 29461 as the Warrior's does. Switch:
+  `config :bezgelor_world, :spellslinger_on_start, false` leaves it out.
   Basis: Spell4 "<Class> - On Start" and Spell4Base spellClass 40; that retail
   cast them on entry is not shown by any table or capture (first proposed in
   #460, "retail packet data", not supplied). Where: `zone/spec_hooks.ex`
@@ -980,6 +1029,14 @@ Within each area the most gameplay-relevant entries come first.
   non-player caster (GameFormula 712). Level 20, base Assault Power: a Phantom hits for about
   60 before mitigation (57 on its own). Applies to every class pet (bots, Geist). Where:
   `zone/pets.ex`, `zone/instance.ex` `update_creature_caster/3`. Status: designed (owner's call).
+- **A pet attacks only what its owner's own spells could hurt** (the owner's rule C4: "bots attack only
+  what the player could attack", until a source turns up): on the attack order and in every stance, the
+  target must pass `Spell.Caster.damageable?/2` for the owner (an attackable unit, `Spell.Unit.attackable?/1`,
+  not evading, that the faction rules let the owner fight), not the faction rule alone. Before, a bot fired at
+  the objects a player clicks to use: the Exile Supply Crates of Scattered Supplies (reports 1711, 1510), Transmat
+  Terminals, mailboxes, bank Depositrons and invisible field units (2,236 spawn keys, 14,373 spawns, of every
+  captured spawn and both player factions). Switch: `config :bezgelor_world, pets_attack_only_damageable: false`.
+  Where: `zone/pets.ex` `owner_may_hurt?/2`. Status: designed (owner's call).
 - **A creature's spell with no telegraph whose effects target "telegraph"
   hits its primary target** (the Bruiser Bot's Crush channel, targetFlags 4,
   no Spell4Telegraph row). NF would hit nothing; players keep the strict
@@ -1000,7 +1057,12 @@ Within each area the most gameplay-relevant entries come first.
   during a cast is not settled. Where: `spell/caster.ex` `start/6` (`{:hold_facing, yaw}`),
   `zone/creature_combat.ex` `hold_facing/2`, `zone/instance.ex` `aim_creature_cast/4`.
   Status: designed (client test: confirmed for the NPE Legionnaires and the Dominion lane's
-  turrets, which the instance data spawns as entity type 0).
+  turrets, which the instance data spawns as entity type 0). A script's cast with `hold_facing: true`
+  holds so too without a telegraph: the Protogames Academy's Shield and Destroy (`Cycle`), which
+  Gromka turned after the players through (a tester on the client, 2026-12-07). With `hold_facing: {x, y, z}`
+  (the cycle's `face`) it turns to the point first: Gromka faces the middle of her room for each cast, where the
+  middle row of Flame Waves crosses the room's axis, wherever her Teleport left her (a tester on the client,
+  2026-12-08; the point is derived from the measured wave rows).
 - **A creature's ability with a cast bar holds its facing too, telegraph or not (2026-12-07).** An
   unscripted creature's ability (`Zone.CreatureAbilityRotation`) with a cast bar turns it toward its
   target as the cast starts (SetRotation) and holds that facing for the bar; it faces its target again
@@ -1145,6 +1207,35 @@ Within each area the most gameplay-relevant entries come first.
 - **Volatile Injection casts its Volatility gain (78061)** when it executes:
   the tooltip names effect 204468; no table links it. Where:
   `spell/designed_links.ex`. Status: designed.
+- **False Retreat: the marker stays, the second press returns to it** (2026-12-08, player reports
+  672, 1715). Client data: tooltip 317268 ("Drop a marker at your position for 5s and leap backwards
+  15m ... 2nd Press: Leap back to your marker, dealing ... damage and Knocking Down 5 foes within
+  8m"); the first press (39246, tiers 60280-60287) summons Creature2 35444 for 5 s and leaps 15 m back;
+  Return (Spell4Base 23592) proxies once (targetFlags 4) Return Proxy 39254 (ForcedMove kind 9), which
+  proxies Damage Proxy 39255 (constraints 299: 5 targets, 0-8 m) after 500 ms. Archive: 2015-09-29,
+  "The jump will no longer fail if the Stalker is too far away from the initial position". Designed,
+  since the data does not say how: the marker is summoned at the Stalker's feet (not 2 m behind), holds
+  its spot and attacks nothing (`Zone.Pets`); the Return's target is the caster's own marker (the
+  nearest living unit of the creature its first press summons, owned by the caster, within the
+  Return's 100 m AoE range); the Return Proxy carries the marker's position as its point, so the Damage
+  Proxy takes its foes round the marker by its constraints. The leap stops 1.5 m short of the marker
+  (the kind 9 rule of `Spell.SupportEffects`). Switch: `config :bezgelor_world, :false_retreat_marker`
+  (on; `FALSE_RETREAT_MARKER`), false restores 1.1.5. Where: `spell/designed_links.ex`
+  `marker?/1`, `marker_creature/2`; `spell/caster.ex` `with_marker/5`, `at_marker/2`;
+  `zone/pets.ex` `summon/3`. Status: designed (the mechanism), client data (the result).
+- **Pounce with no foe in reach leaps forward, behind a switch (off)** (2026-12-08, player
+  reports 596, 599, 1143, 1428). Pounce (Spell4Base 26865) takes the nearest foe within 25 m
+  (Spell4AoeTarget 42676: constraints 404) and its only Proxy row casts "Pounce - Blink to Target"
+  (26866, ForcedMove kind 9) on it; with no foe it did nothing but spend its cooldown. The client
+  has "Pounce - Blink no Target" (26867: Spell4 42678, tiers 2-9 60535-60542; ForcedMove kind 3,
+  25 m forward in 250 ms, then the Pounce AE 42683), which no client row casts. With
+  `:pounce_without_foe` true (`POUNCE_WITHOUT_FOE`), a Pounce execution that fired none of its
+  proxies casts Blink no Target of the same tier on the caster. Evidence for the leap: client data
+  (the spell and its effects). Evidence that retail cast it there: none in the data; archive hints
+  only (2014-07-31 notes: Pounce among the "forward movement spells" castable while sprinting;
+  2015-05-05 notes: "Tier 4 should no longer root enemies at the start of the cast if no enemies are
+  hit"). So it is off by default until the owner decides. Where: `spell/designed_links.ex`
+  `unaimed/2`, `config :bezgelor_world, :pounce_without_foe`. Status: designed.
 - **Effect base value: the client's formula, truncated.** The formula itself
   is the client's (`EffectValue` 0x140565600, checked by the client
   differential: stat part rounded half away from zero, level budget for
@@ -1350,8 +1441,58 @@ Within each area the most gameplay-relevant entries come first.
   `zone/creature_combat.ex` `@lead_ms`, `@still_ms`, `@repath_moving`.
   Status: designed.
 - **In reach with no swing due, a creature keeps pace with a moving target**
-  at the target's own speed, instead of stopping at the edge of reach.
-  Where: `keep_pace/5`. Status: designed.
+  at the target's own speed, instead of stopping at the edge of reach. Only
+  from the edge of reach (within 0.75 of it) for a creature that stands: a
+  target well inside reach that runs through or past it is left to reach the
+  edge first; a creature already running after its target goes on, at half
+  the pace on a tick that saw no new position of the target (a target that
+  has stopped looks like a late update for 400 ms). Basis:
+  the target is "moving away" from the moment it passes the creature's centre,
+  and the creature ran along on top of it (Protogames Academy playtest).
+  Where: `keep_pace/5`, `fight/3`. Status: designed.
+- **Only a target moving away is led, and a creature never steps away from
+  its target.** A target coming closer or crossing is chased to where it is,
+  and with the target already within the stop distance the creature stands.
+  Basis: the led aim of an approaching player came toward the creature, and
+  the stop point short of it lay behind the creature, so a player walking at
+  a creature pushed it backwards for as long as they walked (Protogames
+  Academy playtest; `test/combat/chase_standoff_test.exs`). Where: `chase/7`.
+  Status: designed.
+- **Reach is that of the attacks in use:** a script's own auto-attacks, or a
+  GM's override, give the range (the least of their Spell4 maximum ranges) in
+  place of the model's attack. Basis: Iruki Boldbeard's auto-attack (Spell4
+  76263, range 200) was fired only from the model's 5 m, so he ran at the
+  player; Gromka, who is stationary, attacked no one beyond it. Where:
+  `attack_range/2`. Status: designed (the ranges are the client's).
+- **A creature whose swings are off engages at its abilities' range:** with
+  `auto_attack: false` a scripted creature comes as close as the shortest
+  Spell4 maximum range of the abilities it casts at its target. Basis: the
+  Protogames Academy's Melee Mech (Zap, Spell4 77292, range 4) and Flameling
+  (Burn, 76774, range 7) closed only to their models' unused 15 m attack, out
+  of their own reach and a melee player's. Where:
+  `Script.EncounterSpec.engage_range/1`, script flag `engage_range`. Status:
+  designed.
+- **The creature chase and reach are switchable** (`config :bezgelor_world, :creature_chase_reach`, env
+  `CREATURE_CHASE_REACH=on|off`, default on). Off restores the chase, the reach and the keep-pace from before PR 865
+  (whole hit radii, the model's attack range, the aim led whatever way the target walks); the snare applies either
+  way. Basis: the owner's decision to take PR 865 for the 1.2.0 release with a way back. Status: designed.
+- **A chase leg follows rising ground** (`config :bezgelor_world, :creature_chase_terrain`, env
+  `CREATURE_CHASE_TERRAIN=on|off`, default off). A straight leg runs inside a hill; with the switch on, the line is
+  sampled about every 3 m (at most 12 heights a leg) and lifted onto the terrain where the ground is higher, as a
+  path of at most 11 points. It stays straight unless the creature is within 1.5 m of the terrain and its target is
+  from 1.5 m under it to 3 m over it (caves, bridges, buildings), where the ground rises more than 10 m over the
+  line, for flyers, for tethered creatures, and on maps with no terrain file. A point is never lowered. Evade,
+  wander and patrol legs are not changed. Basis: the terrain heights are the client's; the tolerances are chosen.
+  Where: `Zone.ChaseTerrain`. Status: designed.
+- **Reach counts half of each hit radius:** a creature's reach is its
+  attack's range plus half its own hit radius and half its target's. Basis:
+  the telegraph hit test counts the halves (NexusForever `Telegraph`:
+  `Caster.HitRadius * 0.5f`, `hitRadius *= 0.5f`), and NexusForever has no
+  rule of its own for where a creature stands (its `CombatAI.Update` is
+  empty, Spell4 target ranges are never read). With the radii counted whole a
+  creature stopped beyond a melee player's 5 m swing by half its radius less
+  0.25 m, and beyond its own telegraphed abilities. Where: `bodies/2`,
+  `@radius_share`. Status: designed.
 - **Patrols walk through consecutive waypoints in one path**, up to the next
   pause, and start the next leg on the 250 ms tick, not the 1 s idle tick.
   Basis: one leg per waypoint, each started a tick later, made every
@@ -1540,7 +1681,12 @@ Within each area the most gameplay-relevant entries come first.
   unit some content asks to be killed. A unit of one side (friendly to its own
   side's players, hostile to the other's: townspeople, janitors, shoppers,
   wounded and caged characters) gets none and stays passive (owner decision,
-  2026-12-05). A display that draws an object makes it an object, except a
+  2026-12-05): hit by a player of the other side it stands where it is, in the
+  fight while it is hit, and does not run after them (an unscripted, unsummoned
+  unit of one side with no swing and no ability; on 1.1.5 that is 2,049 captured
+  spawns and 81 designed quest NPCs; summons and units hostile to both keep the
+  chase, retail's movement for them not being known; reports 913 and 1238;
+  switch: `config :bezgelor_world, no_attack_stands: false`). A display that draws an object makes it an object, except a
   summoned unit, which still joins its summoner's fight. The link was
   checked against the rows that name both: 31,449 of 33,947 (92.6 %) give the
   same attack. Which creatures retail armed is not in the client tables. Its run
@@ -1938,6 +2084,11 @@ docs/research/2026-10-14-death-and-flavour.md.
   "If you are in the open world, you can either revive at a nearby holo-crypt or pay a fine to
   revive here"; NexusForever offers Wake Here everywhere — `Death.options/3`, `Death.place/1` —
   derived (open world), guess (instances), NF deviation
+- `An instance's Holo-Crypt is refused while a member of the player's group is in combat in that
+  instance; the dialog comes back with a chat line that says why, and the auto-release waits for the
+  fight (it asks again every 5 s). Exit Instance stays open` — a player who died does not walk back
+  into the fight it died in; no source says whether retail held the Holo-Crypt back —
+  `Death.check/4`, `Zone.DeathHooks.resurrect/4`, `Zone.DeathHooks.info/3` — designed
 - `Wake Here stays in the dialog while it cools down (the button shows the time left)` — Death.lua
   shows the Wake Here frame when bWakeHere is set and disables it while fWakeHereCooldown > 0;
   NexusForever leaves the flag out instead — `Death.options/3` — derived, NF deviation
@@ -2262,6 +2413,25 @@ table or NF data has drop rates) and **to tune**.
 
 ## Classes and resources
 
+- **Psi Charge's point comes when the third stack lands** (2026-12-08). The proc of the tier 8 Telekinetic Strike and
+  Psychic Frenzy (51963) names proc trigger 27, whose meaning no source gives. Its condition (22150) is three stacks of
+  Psi Charge (51964) and its tooltip (text 507478) says "at 3 stacks gain an additional Psi Point", so it is fired when
+  a stack lands on its Esper. No other trigger-27 row fires. Where: `BezgelorWorld.Spell.EsperProcs`. Switch:
+  `config :bezgelor_world, :psi_charge_point, false`. Status: designed (trigger reading), client (stacks, point).
+- **Mental Overflow is used when a finisher executes** (2026-12-08). The AMP's proc (41594) names proc trigger 10,
+  read as "the holder's cast executed", for this proc only, with the spell group the row names (236, the finishers).
+  It is fired after the finisher has paid its Psi Points (tooltip text 364214). Where:
+  `BezgelorWorld.Spell.EsperProcs`. Switch: `config :bezgelor_world, :mental_overflow_use, false`. Status: designed
+  (trigger reading and moment), client (stacks, points).
+- **B-I-N-G-O, Quick Response and Follow Through** (2026-12-08). Their procs name triggers 49, 49 and 27, whose
+  meaning no source gives. We read 49 as a critical hit landed and 27 as a hit landed, for these spells only, with the
+  spell groups the rows name (builders 235, damage finishers 252, assault finishers 608), which match the tooltips
+  (texts 364171, 530840, 531416). Where: `BezgelorWorld.Spell.EsperProcs`. Switch:
+  `config :bezgelor_world, :esper_amp_procs, false`. Status: designed (trigger readings), client (effects, spells).
+  True Sight (57786) is on the same switch: its trigger 95 is read as a Resource1 point gained by a spell (an unused
+  client row, 27990, is named "OnResource1Gain test" and carries it). A bar that stays full gains nothing, so its
+  5 s Empower then runs out.
+
 - **Focus pool: 1000** for Esper, Medic and Spellslinger, regenerating 1.1%
   of the pool per second in and out of combat (UnitProperty2 default 0.011 for
   properties 107/108). Basis: no starting item gives BaseFocusPool and NF seeds
@@ -2313,6 +2483,13 @@ table or NF data has drop rates) and **to tune**.
 
 Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
+- **Hoverboard flame trail only** (`hoverboard_trail`, on): the server casts Hoverboard Sprint Visual
+  82298 itself, and neither board sprint (56621, 80531). A board keeps the permanent Mount Sprint:
+  same speed, no Endurance cost, in every mode and in combat. The trail runs where the client would
+  be sprinting (Sprint mode out of combat, or the sprint key held) and, unlike 56621's own visual,
+  only while moving. Owner's decision, 2026-12-08. Where: `zone/board_trail.ex`. Status: designed.
+- **A board rider has stopped after 500 ms** without a change of position, and the trail goes; each
+  change of position counts as moving. Where: `zone/board_trail.ex`. Status: designed.
 - **Endurance (500) and Dash (200) start full** on every zone entry, in the
   player's ServerEntityCreate (Stats 2 and 9) and the zone's stat updates.
   Maximums are NF's property seeds (ResourceMax_0 9 = 500, ResourceMax_7 38 =
@@ -2387,6 +2564,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
 
 ## Quests
 
+- **A walking player's used-up units are looked at again at most once a second** (2026-12-08). A unit hidden from a
+  player because they used it comes back when it is of use again; some reasons no quest update announces (a record
+  running out, the unit's next life, a public event objective starting). Movement is what notices these, at most once
+  in 1,000 ms; a step that comes sooner is looked at when the second is up. A step that changes nothing of the quest
+  log, character, WorldZone or path no longer runs the rest of the quest change chain. Basis: server load (a look
+  walks the quest log for every hidden unit, 17 ms with 30 hidden units and 625 quests in the log). Where:
+  `Zone.Instance` `@hidden_nudge_ms`, `nudge_hidden/2`. Status: designed, to tune.
 - **Quest-state copies of an NPC: a player sees only the copy their quest state shows** (2026-10-21, report 52,
   bez-95d). Creature2 `prerequisiteIdVisibility` names the quest state a unit is for: Artemis Zin of the Levian
   Bay Exo-Lab is 26072 until "The Elder Cube" (8826) and 50949 ("Post Q8826") from then on, whose prerequisite
@@ -2417,6 +2601,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   unit is our reading (`Zone.VisibilityGates` `@designed`). `/c why` near the gate says what opens it. Status:
   designed; that the client draws the unit open and lets players through is read from its code, not yet tried in a
   client.
+
+  **Our choice: Data Loss's thief arrives once the stolen data is recovered** (2026-12-08, production reports 463,
+  525, 652, 1687, 1688). "Data Loss" (6810): "Recover the stolen data" (11572, Creature2 31924) then "Kill Brinlanya
+  Moonstone" (11573, 31923, sequential); both on WorldLocation2 24587. The data's `prerequisiteIdAnimState` 11604 is
+  CreatureWithinDistance (PrerequisiteType 31, "Distance requirement not met") not equal, 31923, 128 m: the client
+  offers the data only while she is not within 128 m. Her designed spawn (role kill, on the shared marker) stood 3 m
+  from it. Ours: she is shown only while her step is the player's current one (`Zone.VisibilityGates` `@step_gates`,
+  `{:objective_active, 6810, 1}`); unseen, she does not start a fight (`Sight.in_view?`). Basis: client data (the
+  prerequisite and the objective order); that she arrives at the recovery is our reading. Switch `config
+  :bezgelor_world, step_gates_off: [31923]`. Status: designed; client check: at Meadow Point with 6810 taken the data
+  is offered, and Brinlanya stands there once it is recovered.
 
   **Our choice: where the zone has no copy for the player's step, the copy it has stands in** (2026-10-21,
   bez-95d audit). The audit of the release scope (`test/quest/visibility_gates_audit_test.exs`, 817 quests,
@@ -2633,8 +2828,6 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `quest/objective_rules.ex` `destination_zone/1`, `location_objective?/1`;
   `zone/player_quests.ex` `zone_entered/4`, `moved/3`. Status: derived (the
   reading of `data`) / designed (already there).
-- **Trigger volumes from WorldLocation2:** radius <= 1.0 is widened to 3.0.
-  Where: `trigger_manager.ex` `@default_radius`. Status: designed.
 - **CollectItem drops:** each kill **or activation** of a creature in the
   objective's target group gives 1 quest item while the objective is short.
   Basis: no drop data; some sources can't be killed (the Loftite Crystals of
@@ -2779,6 +2972,18 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   Simple objects used with an item or vehicle (4771, 6594) and combatants whose model
   has no auto attack. 11 units qualify. Where: `quest/objective_rules.ex`,
   `zone/pass_through.ex`, `zone/instance.ex` `inert_units_credit/4`. Status: designed.
+- **A quest collectable with nothing to press is collected by running into it** (player reports 730,
+  1542, 1601): a CollectableUnit (Creature2 CreationTypeEnum 8) with no activate spell, activation
+  prompt or datacube, in the reward pane of a VirtualCollect objective that holds only such units
+  (`ObjectiveRules.touch_collectable?/1`).
+  One creature in the client tables: the Singed Page 34983 of "The Burned Journal" (7192,
+  QuestObjective 13192, count 8, TargetGroup 8632). Movement through its column (as a pass-through
+  unit's, above) counts it once per page and hides it from that player; a ClientActivateUnit on it
+  counts the same, should a client send one. Basis: nothing in the client tables says how it is
+  collected; it has nothing to press, as the race checkpoint 71712 and other contact objects. Which
+  of the two the client does is not seen: only a client run can show it. Switch:
+  `config :bezgelor_world, :touch_collectables, false`. Where: `quest/objective_rules.ex`,
+  `zone/instance.ex`. Status: designed.
 - **Boarding a world vehicle uses it** (bez-c57): a spawn whose Creature2 is a
   Vehicle or Taxi (CreationTypeEnum 3 or 9) with a UnitVehicle that has a seat
   is created as that EntityType with its UnitVehicle, so the client offers to
@@ -2830,6 +3035,28 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   `vehicle_routes.json`: the committed file predates the 1.1.2 level band, and regenerating it would also add five
   designed (guess) routes and two more derived ones (26359, 53341), which are left for review. Status: derived (routes), designed
   (the swap).
+- **An EnterArea that a ride does is still a place** (2026-12-08, reports 1660, 1936, 1977): "Travel to Sylvan
+  Glade" (7006, 16393, QuestObjectiveType 22, marker WorldLocation2 49466) is done by the Caravan Kurg's ride or by
+  being at the marker, as every EnterArea is. Making it a ride had left it to the ride alone, and a player who walked
+  there got nothing. It is the only EnterArea among the ride objectives; the other nine stay ride only. Where:
+  `Quest.ObjectiveRules.location_objective?/1`. Status: derived (the type's own rule), no switch.
+- **The wait for Horizon's teleporter** (2026-12-08, reports 1151, 1844, 1935, 1983, 1995): "Wait as the Teleporter
+  is constructed" (6959, 13760, sequential after the materials) is done by being within the approach column of the
+  invisible Building Teleporter 36601 (its hit radius plus the approach reach). Retail ran a script; how long it
+  waited is not in the client data, so no wait is imposed, and no construction animation is played. Switch
+  `construction_wait_steps: false`. Where: `Quest.ObjectiveRules.approach_unit?/1`. Status: designed, not checked in
+  a client.
+- **The mount quests' second receiver** (2026-12-08, reports 710, 1758, 1919, 1931): Crankshaft 75901 (10611) and
+  Throttle 75902 (10613) also stand on their quest's alternate receiver location (Quest2
+  `worldLocation2IdAltReceiver00`: WorldLocation2 53249 and 53263), beside the course of the last step, in
+  `designed_scenery.json`. The generator places a receiver at the alternates only when the receiver location is in no
+  spawned world; these two are written by hand and its rule is unchanged. Facing: not in the data (0). Status:
+  derived (the place), not checked in a client.
+- **Standing in the Flames of the Righteous** (2026-12-08, reports 617, 936, 1839): while "Stand in the Flames"
+  (Trial of Purity 6341, 9749) is the open step, a movement into the column of the Flames 40448 (the pass-through
+  radius and height) counts it. Before the flames are lit (18108, on the same unit) movement counts nothing. A
+  second use of the flames still counts as before. Switch `stand_in_steps: false`. Where:
+  `Quest.ObjectiveRules.stand_in_step/1`, `Zone.Instance`. Status: designed, not checked in a client.
 - **Quest vehicles fly a route** (bez-2m8): boarding a Taxi that has a route in
   `vehicle_routes.json` (`BezgelorWorld.VehicleRoutes`) credits the unit as
   boarding does, takes it out of the rider's view (they ride a copy; the world
@@ -2877,7 +3104,7 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   and landing sounds (none on these vehicles' rows) and water effects;
   Creature2 has no despawn or exit effect for them. How long the client takes
   to blend the turn, the turn's timing, the beat and the parking are ours. A
-  logout mid-ride saves the destination, as a taxi flight does. The 11 vehicles of
+  logout mid-ride saves the destination, as a taxi flight does. The 12 vehicles of
   the 1-15 quests all have a client spline (derived, the generator's rule
   `spline`: an unused Spline2 that starts within 30 m of the vehicle and ends
   within 30 m of the quest's receiver, an objective marker or a following
@@ -2887,7 +3114,13 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   destination, the Thayd tours 22053, 22091, 22092 and the Illium tours 22113,
   22114, 22115 (docs/research/2026-10-21-quest-vehicle-routes.md; 22113 is
   Aexa's Tour Hot Rod 69791, placed since bez-yvb at its "Hop on" objective's
-  marker, Designed spawns, where the capture saw it). Boarding a vehicle that
+  marker, Designed spawns, where the capture saw it). The Hot Rod to Hycrest
+  (69943, "Auroria Deployment" 9905, reports 388, 1029, 1239, 1554, 1848) drives
+  22144 from Illium to 9905's receiver in Hycrest (derived, rule `spline`); the
+  capture has it only as a Taxi object spawn, which the zone does not spawn, so
+  `designed_scenery.json` places it at that captured spot (derived, capture).
+  Its step is an EnterZone (18949, WorldZone 38): boarding counts nothing, the
+  arrival in Hycrest does. Boarding a vehicle that
   has a route counts the objective the route belongs to, whatever that
   objective's TargetGroup holds (`ObjectiveRules.matches?/3`): Illium's "Hop
   on" (18912) names the Hot Rod in its text while its TargetGroup holds only the
@@ -3045,7 +3278,9 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   objectives holds (the two designed Potential Recruits 18876 of 4944 get 3 and 4 beside
   the captured 0, 1 and 2); captured units that share an index keep it. Which
   unit had which bit in retail is unknown; any distinct numbering behaves the
-  same. Where: `quest/checklist_index.ex`, `zone/creatures.ex`
+  same. Since 2026-12-08 the soldier-activate checklists (types 27 and 28) are numbered too, by their
+  TargetGroup: of those, only the four designed Cage Panels 35249 of Caged Science (5261, report 1791)
+  change. Where: `quest/checklist_index.ex`, `zone/creatures.ex`
   `world_spawn_defs/1`; checked for levels 1-15 by
   `test/quest/checklist_indices_data_test.exs`. Status: derived.
 - **A unit's activation counts when its activate spell succeeds** (not when
@@ -3409,6 +3644,20 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   player's view as a used Flingatron does. What the toss shows and what the
   farmer does after (the RavelSignal's script) are not modelled. Status:
   designed, client check pending.
+- **Sylvan Test of Heart (7025): the two hidden tallies complete with the delivery** (2026-12-08, reports 1952,
+  1953). QuestObjectives 12833 and 12834 are hidden, required, without text, 5 each, at the two root markers of
+  12891 (deliver 10). Their `data` read as TargetGroups are Junction Zeta units far from the glade. Our choice: they
+  complete when 12891 does. Code: `quest/objective_rules.ex` `@delivery_tallies`. Switch: `config :bezgelor_world,
+  sylvan_heart_tallies: false`. Status: designed, not checked in a client.
+- **Designed link: Fire Brigade (4757), the Fire Extinguisher** (2026-12-08, report 1985). QuestObjective 6619
+  counts citizens 20404 and 20405 (TargetGroup 2074), which have nothing to press. Spell4 26731 "Q4757 -
+  Extinguishing Fire" (2 s cast) is granted by no table. Designed: 26731 is the ability of 6619 (`@designed` in
+  `quest/zone_abilities.ex`); a cast within 10 m (our reach, the spell's is 35 m) counts the nearest citizen, who
+  then goes from that player's view. Burning buildings are not modelled. Switch: `config :bezgelor_world,
+  fire_extinguisher: false`. Status: designed, client check pending.
+- **A Sticky Situation (5101): the tank is also located from the honey** (2026-12-08, reports 705, 1975). 7536 is
+  done also inside WorldLocation2 15700 (radius 50), the quest's own marker for the clear and escort steps, not only
+  at its 1 m marker 37 m away. `designed_quest_areas.json`. Status: derived, not checked in a client.
 - **Reputation objectives (#94):** an ActivateEntity objective with no data, no
   TargetGroup, count **1000 or more** and flag **0x400** is a reputation
   threshold for the faction the quest rewards reputation with
@@ -3432,11 +3681,59 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   housing-dungeon maps (314, 319, 334, 336), while their markers are in
   Algoroc; no data says what happens there. Where:
   `quest/objective_rules.ex` `event_stand_in?/1`. Status: designed stand-in
-  until the events exist.
+  until the events exist. When the event is missing from PublicEvent.tbl and
+  the objective's QuestDirection begins with an entry in a sub-zone of the
+  marker's world, that entry is a place of the objective too (the marker is
+  often the door of the building the event is in): "Defeat Exo-Lab security
+  measures" (Last One In, Shut the Door 4853, QuestObjective 6751, event 97)
+  is done at WorldLocation2 13337 beside the console room's console as well as
+  at the lab's entrance marker 37190, 175 m away (reports 284, 1097, 1632,
+  1699, 1787, 1789). The rule adds a place to 6751, 9988 and 14337 of the 152
+  CompleteEvent rows. Basis: client data (QuestDirection 86, entry 123, zone
+  19); that the event would run there is our reading. Where: `quest/info.ex`
+  `missing_event_place?/2`; switch `config :bezgelor_world,
+  event_direction_places: false`. Status: designed stand-in; client check: in
+  Exo-Lab 14, after the first console, the step completes beside it.
+- **A quest step's unit gives the spell the next step's units ask for.** Two
+  quests ask, on a step's units, for UnderSpell(S) with a condition on the
+  quest, while the step before has only the generic activate spell 1817:
+  Quarantine (5646): the Lowborn Citizens (Creature2 24501, 24503, objective
+  8369) need Spell4 30972 "Q5646_InfiniteTag" (prerequisiteIdAnimState 8325);
+  the step before is the AI Module Generator (24829, 8490, "to obtain a
+  Scanning AI"). Hazmat Training Course (5343): the Hazmat Suit Recharging
+  Station (22731, 7890) needs 29564 "q5343 - Dominion Hazmat Suit", a
+  DisguiseOutfit (18148 via 7572); the step before is "Put on a Hazmat Suit"
+  (7888, the suit stands 34645, 34646). Using the earlier step's unit now makes
+  the player cast S on itself while the quest is Accepted. Rule: for objective
+  i+1 whose units' prerequisite (nested ones flattened) names the quest and
+  UnderSpell(S) equal, every unit of objective i with an activate spell that
+  is not S and does not name S gives S; over the client data that is these two
+  quests (asserted). Basis: client data (the prerequisites, the objective
+  order); that the use gives S is our reading. Not done: removing S when the
+  quest is handed in (it ends at logout). Where: `quest/tag_auras.ex`,
+  `zone/instance.ex` `tag_auras/4`; switch `config :bezgelor_world,
+  quest_tag_auras: false`. Reports 1048, 1135, 1137, 1492, 1493, 1567 (5646);
+  406, 731, 1842 (5343). Status: designed reading; client check: after the
+  generator a Lowborn Citizen offers "Initiating Scan" and the scan counts;
+  after a suit stand the player wears the suit and the station is offered.
 - **A successful public event credits CompleteEvent (25) objectives** (data =
   the event id) of every participant who gets the reward (NF has no event
   system feeding quests). Where: `zone/public_events.ex` (the `:reward` item).
   Status: designed.
+- **The in-instance expedition quests are done by their expedition's event succeeding, not by a marker in another
+  world.** A quest of type 11 whose WorldZone is the WorldZone of exactly one public event of type 19, and its
+  ActivateEntity objectives with no data, no TargetGroup and no marker in that event's world: "Expedition: They Came
+  from Fragment Zero!" 10126 (19344, event 680), Infestation 10127 (19346, event 95), Space Madness 10128 (19348,
+  event 390). Basis: 19344's only marker, WorldLocation2 49362, is the Deradune transport in world 22 (the one
+  "Lost in the Ring" 9837 sends players to), so reading it as the place did the step for a player walking past it
+  and never for one who finished the run (reports 1511, 1513, 1543, 756; production 2026-12-08: 127 characters at
+  0). The instance's Lola (71762) gives and receives 10126 and its completed summary tells the whole run. Deep Space
+  Exploration's steps (10130, 10131) have markers in the instance and stay places. Infestation's 19346 keeps its
+  marker as well while event 95 has no success in production (6 runs, all reset, 2026-12-08: the walk-past is the
+  only route that ever completed 10127; review 8), `@event_success_keeps_marker`. No retail script survives: that
+  the success did it is our reading. Where: `ObjectiveRules.event_success_objectives/0`, `PlayerQuests.objective/4`,
+  `ObjectiveRules.location_objective?/1`. Switch: `config :bezgelor_world, expedition_quest_on_event: false` (the
+  marker again). Status: designed (client-derived reading).
 - **ClientSideInteraction objectives (type 28, #96)** advance when the player
   activates a unit of the objective's TargetGroup (like ActivateEntity). Basis:
   `data` is a ClientSideInteraction id (217: interactionType 5, 5 taps in 3 s;
@@ -3588,9 +3885,17 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   names an ActivateEntity or VirtualCollect objective counts for it when none of the objective's own units has an
   activate spell, or when the objective is a VirtualCollect with no TargetGroup and so names no unit at all
   (2026-12-05: "So, Ye Wanna Be a Pirate" 10587 and 10592, whose Clothesline and Footlocker gave no credit).
-  Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 57 units for 50
-  objectives (30 of the units for VirtualCollect steps with no TargetGroup, in 19 quests), among them 10298
-  (Aurin Remains 48395/48396) and 12693 (Main Control 51747). Basis:
+  Index 0xFFFFFFFF means the steps its `prerequisiteIdAnimState` requires active. This covers 61 units for 54
+  objectives (57 for 50 before the four turret locations below; 30 of the units for VirtualCollect steps with no
+  TargetGroup, in 19 quests), among them 10298
+  (Aurin Remains 48395/48396) and 12693 (Main Control 51747). A hidden ActivateEntity (flag 0x8) with no units
+  of its own counts its tied unit too when another step of the quest names that unit, and is then not done by
+  its marker (2026-12-08, reports 409, 737, 1845): Burn the Vermin Out (5360), "Place a turret at Location
+  Alpha" to "Delta" (7876-7879, markers 16413-16416), tied to the Turret Locations 22696-22699, which are
+  TargetGroup 7608 of "Place Incendiary Turrets" (7848) and shown only while their step is open; walking into a
+  marker did the step and hid its unit before it was used. Over the client data those four steps
+  (`ObjectiveRules.anim_unit_steps/0`; the 24 other data-less marker steps with a tied unit keep their marker:
+  no other step names their unit and none is spawned). Basis:
   client table link (derived). **Our choice:** a kill of the Webwood Cocoon 32512 counts for 12584. No client
   data says so. Where: `quest/objective_rules.ex`, `faction.ex`. Status: designed.
 - **A "Defeat" step on its own unit counts that unit's kill** (2026-12-04, reports 358, 536, 919). An
@@ -3608,6 +3913,26 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   again. Nothing goes in the bags. Basis: recordings of the retail quest (guess); the client tables do not link
   the units to a drop. Where: `quest/objective_rules.ex` (`@looted_objectives`), `zone/loot.ex`
   (`virtual_dropped/4`). Status: designed.
+- **Where Have All the Groomsmen Gone? (5539): the caravan is found by coming up to it** (2026-12-08, reports 462,
+  469). Objective 8204 "Find the wedding party caravan" is an ActivateEntity over TargetGroup 7645, Lopp Groomsman
+  24218 alone, on the step's marker WorldLocation2 17755. He has no activate spell and no gossip, and nothing in the
+  client data says how retail ended the step. Our choice: coming within his hit radius + 4 m counts (the approach
+  column of the Vigilance entry). Only 8204; attacking him still counts as before. The next step, "Find the
+  groomsmen" (8307), still waits for it, so players who talked to the groomsmen early talk to them again. Code:
+  `quest/objective_rules.ex` `@designed_approach_units`. **Off by default**: the quest is above level 15, and whether
+  coming up to a unit counts there is an open question. Switch: `config :bezgelor_world,
+  designed_approach_steps: true` turns it on. Status: designed, off, not checked in a client.
+- **Yeti Extermination (4536): the Icemaw yetis count** (2026-12-08, reports 1232, 1598). Objective 6176 "Kill Yeti in
+  Icemaw Cavern" names group 1584 = 16040-16042, three "Cave Entrance" discovery units. Our choice: a kill of Alpha
+  16630, Mauler 16631 or Frostclaw 16632 (TargetGroup 1894) counts too; what counted before still counts. Code:
+  `quest/objective_rules.ex` `@designed_credit_units`. Switch: `config :bezgelor_world, icemaw_yeti_kills: false`.
+  Status: designed, not checked in a client.
+- **The Genetic Analysis Probe counts for 7753 and 8075** (2026-12-08, reports 670, 1996). Objectives 14398 and 14588
+  "Activate the Genetic Analysis Probe" are CompleteEvent rows naming event 419, the Hycrest Insurrection adventure
+  in another world, so nothing at the probe did them. Our choice: using the probe (Creature2 39208, whose anim state
+  names both quests) counts. The adventure's success still counts, as before. Code: `quest/objective_rules.ex`
+  `@designed_credit_units`. Switch: `config :bezgelor_world, genetic_probe_credit: false`. Status: designed, not
+  checked in a client.
 - **"Vigilance" (6604): the brawl is broken up by coming within 5 m of Cadet Catian** (2026-12-02, reports 434,
   444, 619, 620). Objective 11553 is an ActivateEntity over TargetGroup 7574, Catian 31007 alone, whom a live
   client can neither use (no activate spell, prompt or gossip), talk to, nor attack (Dominion NPC 170 is
@@ -3653,6 +3978,14 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   kill targets, whatever other objective names it, and is never turned as a quest foe. Its activation still
   credits. A challenge, public event or holdout can still make it a target. Basis: 139 creatures reviewed. Where:
   `faction.ex` `freed_by_use?/1`, `quest/foes.ex`. Status: designed.
+- **A player cannot hurt the Friendly To All walker of an escort** (player reports 1111, 1233, 1823). A Faction2
+  219 creature that escort_routes.json walks in an `escort` route (no quest objective counts the kill of any of
+  them) is refused as a target of the player's damage; the walker's own spells still reach the player. Seven units:
+  the Spatial Anomaly (4526: 12535, 23393, 51201), Pack Kurg's second unit 56492 (4749), Sera Melfield 19720 (5014),
+  the Stormseeker Arcanist 31223 (6588) and Myyn Longweed 46664 (8816). Only 19720 and 31223 change: the other five
+  could not be hurt before. Walkers of other factions are unchanged. Basis: ours; the client shows a 219 unit
+  as neutral, so it may still offer the attack. Switch: `config :bezgelor_world, :escorts_protected, false`.
+  Where: `faction.ex` `protected_escort?/1`. Status: designed.
 - **Coldburrow Cavern prisoners** (2026-12-01, reports 73, 81, 223; quest 3668, objective 4745): the three top-up
   Imprisoned Survivors stand 1.5 m from captured units (Skeech Scratcher 11910, Xenobite 15728, Xenobite Egg 12836)
   at their height, not on the 12 m ring round marker 8858, whose units players found inside the cave walls. Where:
@@ -3853,6 +4186,16 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   quest 6606 and stood nowhere. It is the only unit the rule places. Without the name and count limits it placed 26
   more (loot carriers of 6571 as activation targets among them), not reviewed. Basis: the marker is the client's;
   that the second copy stands there is our reading. Status: designed.
+- **A designed unit the rules place out of reach is stood by hand on the spot the data gives** (2026-12-08,
+  production reports 1004, 1818, 708 and 1703). The generator's `CORRECTED_PLACES` stands a placed unit, named by
+  world, creature and quest, on a given position after every rule has run, so no other placement moves with it; its
+  `basis` says why, and a correction that matches no placed unit stops the run. Two: Technician Nanci - Personal
+  (18761, Calling the Arkship 4926, objective 6960) on the spot where the capture saw Technician Nanci - Objective
+  (18617, retail's Nanci, 0.06 m from the marker 13559; the ring place 3 m beside it was inside the rock), and Young
+  Migisi (25413, Portside of Starboard 5578, objective 8685) on the captured Wooden Stake (25412) in the room inside
+  the Fortune's Fool where QuestDirection 214 leads (WorldLocation2 17981), not on the marker 17980 at the hull door
+  200 m above. Both were first made as moves in `designed_spawn_moves.json`, which is for captured units (the 1.1.6
+  gate); the positions are the same. Basis: the capture and the client's direction. Status: derived.
 - **Kill targets and objects to use respawn after 60 s; NPCs don't.** The
   same creature is not placed twice within **40 units** (a creature that is
   both a receiver and a talk target). Status: designed.
@@ -4027,6 +4370,16 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   copy 112 m from his route showed two of him (`escort_test`). The 50 m is a choice (the capture's NPC may well have walked there in retail). Where:
   `tools/designed_spawns/generate.py` (`MARKER_RANGE`), `test/bezgelor_world/zone/deradune_quest_npcs_test.exs`.
   Status: designed.
+  **Amended 2026-12-08** (production reports 1014 and 1235, "Deciphering the Unknown" 6878): the escort exception holds
+  only when the escorted unit's walk ends at the hand-in, within 50 m of the receiver location
+  (`escort_walks_to_hand_in`). Calidor's walk (Spline2 9681) ends at the Recombination Complex's door on the surface;
+  the quest is handed in inside the complex (WorldLocation2 25375, zone 1696, 154 m from the walk's end and 103 m
+  below it, reached by the pad), where both reporters found nobody. 6878 now gets its receiver there like any quest:
+  one spawn, Calidor (32509) at 25375. The escort quests whose walks end elsewhere (4526, 4749, 4762, 4945, 6588,
+  8816) gain none: the regenerated file differs from the old one by 6878's entry only.
+  While the escort walks, the escorting player does not see the world's Calidors, this one included
+  (`Scripts.Escorts`). Where: `tools/designed_spawns/generate.py` (`escort_walks_to_hand_in`),
+  `test/quest/escort_hand_in_receiver_test.exs`. Status: derived (the client's own receiver location).
 - **A quest with only alternate hand-ins has a receiver at each of them** (2026-12-02, production reports 139 and 305,
   "Getting a Head" 5863): a quest whose own receiver location is 0 (Quest2 `WorldLocation2IdReceiver`) lists up to
   three alternates (`worldLocation2IdAltReceiver00-02`), and the client marks the one whose
@@ -4297,6 +4650,13 @@ Incorruptible 657, whose Bio-Phage Illusions come with the Bio-Phage effect.
   (Creature2 maxLevel) and a 60 s respawn, as the generator gives a kill target. Unlike a guessed kill stand-in beside a
   quest giver she does not hold her fire (`"stand_in": false`): she is in her own cave. Where: `designed_scenery.json`.
   Status: guess (the position; that she is in the cave is retail's, from her description and her eggs).
+- **Road Kill's Dominion hoverbike** (2026-12-08, reports 475, 741, 989, 1858). "Borrow a Hoverbike" (5722,
+  QuestObjective 15785, TargetGroup 6403: the Corpse Riders 24340 Exile and 46129 Dominion) had no bike at its marker
+  (WorldLocation2 37761, Inception's Hold): the generator put both bikes on the Exile twin quest's marker (5535's
+  15786, WorldLocation2 37755, 826 m away) and then saw the group as present. 46129 now also stands on 37761, the
+  generator's own activation placement for that marker. Where: `designed_scenery.json`. Status: derived (the place);
+  how retail made the run-overs count ("Run over Squirg Zombies", 8537: spell 38731 "Road Kill", which no table
+  grants) is not derived and not changed.
 
 ## Wounded quest units
 
@@ -4412,6 +4772,16 @@ script.
   within 4 m of a walk-in portal's centre without using it logs `[Portal] ... passes portal ...` with the
   distance, so a further miss gives the numbers. Where: transport_ships.json `trigger_radius`,
   `PortalPads.radius_of/1`. Status: designed (guess).
+- **Morek Throg's Lair Out (17855) takes a trigger 4.0 m round its centre** (2026-12-08, report 1809 on 1.1.4: "The
+  portal to leave Morek Throg's Lair does not work"). The near-miss log above gave the numbers: on 1.1.4 (12-07)
+  six players reached the way out; three used it (steps 1.0 m and 0.3 m from the centre), three walked through it
+  2.6, 3.4 and 3.6 m from the centre and never used it (the reporter twice at 3.6 m, two minutes before the
+  report). 4.0 m takes every logged pass. The drawn size is still not decoded (display 23695,
+  Instance_Vortex_BLU.m3): 4.0 m is a guess sized to the players' own steps. The arrival in the lair (28399) is 48 m away; nothing else stands
+  within 20 m. The way in (14032) keeps 1.5 m: its players all got through on a later step. A pass is now logged
+  up to 2 m outside a trigger wider than 4 m. Switch: `config :bezgelor_world, :wide_portal_triggers, false` puts
+  the way out back to 1.5 m. Where: transport_ships.json `wide_trigger_radius`, `PortalPads.radius_of/1`.
+  Status: designed (guess, from production steps).
 - **Stormtalon's Lair In (23700) is used from where players stand, 2.5 m round (5592.87, -1005.37, -1783.6),
   as well as within 1.5 m of its unit's centre** (2026-12-06, reports 418 and 837: "You cannot walk into
   Stormtalon's Lair from the portal"). The unit stands at the retail capture's place (5597.3, -997.7, -1787.3);
@@ -4434,16 +4804,6 @@ script.
   so the trigger is put 8.4 m below the swirl here (with the 8 m standing band the two triggers cover a floor
   from 5.3 to 29.7). Where: `instances/stormtalons-lair.json` (exit_portal 23701, spawn stl-out-portal).
   Status: derived (unit, place), guess (floor), designed (radii); not tried in the client.
-- **Protogames Academy's Review Zone exit (69790) stands at WorldLocation2 49041, 13.5 m from where the group
-  lands for Wrathbone, not on that spot** (2026-12-06, retest D2 on vm1: every boss down, "I couldn't leave via
-  the portal after dropping wrathbone"). The exit stood on WL48850, the very place the map script teleports the
-  group to, so every player arrived inside the portal; the log of that run has no click on it at all (no
-  `[Portal]`, `[Reach]` or `[Instance] ... leaves` line after the clear), while the start's exit, 18.6 m from where
-  players arrive, was clicked 86 times on production. Derived: WL49041 is a marker on the Review Zone's floor
-  (zone 4508, y -905.09; the landing is at -904.84) that nothing in the client's data references. Guess: that it
-  is the exit's place, and that standing inside the unit is why the client offered no click (no capture of the
-  room; retail's exit there is not known). Where: `instances/protogames-academy.json` (exit_portal 69790, spawn
-  pa-exit). Status: derived (place), guess (its use); not tried in the client.
 - **Each room holds as many units of an objective's TargetGroup as the
   objective's count** (M.A.C. four, each Holo-Assailant colour three), which is
   what the coverage audit reads an activation count as (one unit per
@@ -4982,6 +5342,22 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   disarms the pads the player stands in, as an arrival does (`Zone.Instance` `carry_to`).
   Where: `eldan_teleporters.json`, `tools/teleporters/generate.py`, `test/bezgelor_world/zone/enter_the_station_test.exs`.
   Status: derived (the door, the arrival) / designed (one way).
+- **The Squirg Cave pit in Outbreak Fen (Whitevale) leads into the Squirg Cave; its landing leads out to the rim**
+  (2026-12-08, production reports 476, 663, 1850 on "If You Can't Beat Them, Blow Them Up" 5719 and 1853 on "Walking
+  on Eggshells" 5723; 5532 and 5536 are the Exile twins). The cave (WorldZone 1283) is a pocket of world 51 600 m from
+  the pit; 8529 / 8273 "Find the entrance" is the EnterArea of the pit's WorldLocation2 17770, and the cave steps'
+  marker 17938 is in 1283. The landing is 1283's exit marker 20738 (derived, the generator's reading of zone exits),
+  which is also the pad out. Designed: the way in is the floor of the pit's funnel (the terrain falls from about -975
+  at the rim to -1019 at the centre), a 6 m circle round the captured Water Geyser 35163 at its bottom; the way out
+  lands on the rim where a reporter stood (3784.8, -974.1, -35.3; terrain -974.2), not on the way in, because the
+  funnel cannot be climbed (`teleporters_test.exs` `@lands_off_pad`). How retail's geysers moved the player is not in
+  the data. **Both pads are off by default** (`default_off` in the data, review 8): the landing 20738 stands 50 m
+  above the captured geyser on the cave floor, so a player is likely stranded; the way out waits for the owner
+  (an open owner question). `config :bezgelor_world, :teleporters_on,
+  ["squirg-cave:in", "squirg-cave:out"]` turns the pair on (`Teleporters.held_off?/1`); it reads no other switch,
+  so it cannot turn on another default-off pad. Where: `eldan_teleporters.json` (`squirg-cave:in`, `squirg-cave:out`),
+  `test/bezgelor_world/zone/squirg_cave_test.exs`. Status: derived (the cave, the landing) / designed (the trigger,
+  the way out's landing).
 - **The Elder Vault's hub pad leads up to Star-Comm Station; the Surfskitter Cave door only leads in**
   (2026-12-05, player reports 403, 984, 1158, 1196, 1211 on Levian Bay; the pairing is pull request 432 by
   quanticascience, from retail packet captures). The quest directions pair the hub pad (WorldLocation2 20473) with
@@ -5108,6 +5484,18 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   there and has no activate spell), and carries the player to the next step's marker, the nest (WorldLocation2
   19137, where Mother Falkrin stands, 100 m up). Provenance guess: the landing spot is the marker of the kill step.
   Where: `objective_teleports.json` (hand-written entry), `ObjectiveTeleports`. Status: designed.
+- **The whirlwind down from Bride Vultura's nest (Secrets of the Falkrin, 5515)** (2026-12-08, production report
+  1424 and a Discord report: after the kill, the whirlwind back did nothing). The Teleport Whirlwind (Creature2 25652,
+  no activate spell) is captured twice: at the tower, beside step 8197's marker 17720, and at the nest's edge
+  (-4337.4, -721.9, -1932.4), 82 m from Bride Vultura. The one at the nest is a walk-in pad (the Eldan Teleporters'
+  rule: a trigger sphere of `Teleporters.radius/0` around the captured unit) that carries the player down to the
+  tower marker 17720, where the way up starts, one way (the way up stays step 8197's move). Provenance guess: no
+  capture shows where retail landed the player. Where: `eldan_teleporters.json` (`cr25652-nest:down`, rule
+  designed). **Off by default:** 17720 stands 18.5 m above flat terrain and nothing in the data shows a tower top there,
+  so a player at or under 8.75 % health could die of the fall; the landing is an owner question (17720, or
+  WorldLocation2 19143 of the same zone, 0.04 m above the terrain, 39 m away). `config :bezgelor_world,
+  :teleporters_off, []` turns it on (`Teleporters.switched_off?/1`, default `["cr25652-nest:down"]`; any pad id can be
+  listed). Status: designed, off.
 - **Objective teleports: the way out of Levian Bay, "A Daring Escape" (5866)** (2026-12-02, production reports 344, 533
   and 567): "Use the Navigation Controls aboard the Exile Transport Ship" (8999) is credited by using the controls
   (Creature2 46980), whose activate spell, "Leave Levian Bay for Ellevar Confirmation" (Spell4 45616), is a yes/no
@@ -5118,6 +5506,26 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   (hand-written entry), `ObjectiveTeleports`. Status: derived (the destination), designed (that the step moves the
   player). The gate before the ship (the object "Q5866 - Gate - Levian Bay - ACT III", 26859; reports 304 and 532)
   is not changed by this entry.
+- **The New Imperial Museum of Illium** (2026-12-08, production reports 1671, 713, 1068, 1173 and 1721). The
+  spaceport's "To the New Imperial Museum of Illium" (Creature2 62464) asks yes or no (Spell4 72251, an Activate
+  effect only) and moved nobody, and the museum (WorldZone 4380, under Spaceport Alpha in world 22) has no captured
+  spawns, so the relic quests (9092, 9129, 9138, 9139, 9141, 9143, 9144, 9146) could not be handed in. The client's
+  markers of the trip come in two pairs: the unit's own spot 46316 (62464 is captured there, turned as the marker's
+  quaternion) with a level marker 6 m away (46314), and in the museum the zone's exit marker 46315 (turned the same
+  way) with a level marker 4 m away (46311). The way in lands on 46311; the museum's unit "To Spaceport Alpha (From
+  Museum)" (62465, Spell4 72252, Activate only, never captured) stands on 46315 and lands on 46314. Artemis Zin
+  (53616, the receiver of all eight) stands on the museum floor under 42141 (y -1033.205, measured in the game from a saved position beside her; the first copy at -1032.306, from the zone's client rows, floated 0.9 m, owner case T6), the hand-in marker of every relic quest
+  (QuestDirection 2158), and the Leg Bone of Shala-Boog Display (53703, objective 16488) on 42208 (QuestDirection
+  2162); the other relic quests' displays are not placed. The generator's earlier guesses (Artemis Zin beside the
+  quest giver 53366, the display around the quest giver 53681, `designed_spawns.json`) stay: the hand-in works at
+  either Artemis Zin, but the quest's map points at the museum. Where: `objective_teleports.json` (two hand-written exit
+  units, quest null), `designed_scenery.json` (the three units; Artemis Zin and the display with
+  `"switch": "museum_spawns"`),
+  `BezgelorWorld.DesignedSpawns` (`switched_on?/1`). **Switch:** `config :bezgelor_world, museum_spawns: false`
+  leaves Artemis Zin and the display out. It never takes the way in or the way out (62464's move, 62465 and its
+  move are not switched), so nobody is stranded in the museum. Default on (a project choice for 1.1.6, not yet
+  confirmed by the owner). Status: derived (the landings and the markers),
+  designed (that these units stand on those markers; no capture shows them), guess (where the way-out unit stands).
 - **Transport ships: the capitals' ship terminals** (2026-12-03, a player report). Illium's Whitevale terminal
   (Creature2 67494) is an InstancePortal object whose InstancePortal row (165) is of type 1, so the client offers
   the click, but the row names no map and the unit's activate spells (Spell4 76133 and 76134) have an Activate
@@ -6040,6 +6448,16 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   Status: designed.
 ## Network and session
 
+- **A gated realm the account may not enter shows Standby in Change Realm.** A `realms` row with a
+  `required_permission` (the test world, `testing.enter`) is listed for every account; for one
+  without the permission an online row is sent with status 3 (Standby) instead of 4 (Up), and
+  selecting it is refused with no answer (no key, a log line and an audit row). Basis: the client's
+  realm list has no "locked" flag: its entries carry id, name, population, status, PvP type,
+  character count and last played (client UI script `PreGame/RealmSelect`), the select button is
+  enabled for any status, and the protocol has no refusal message for a realm select. What the
+  client draws for Standby, and what it does when a select gets no answer, are not known (not tried
+  in a client). Where: `ServerRealmList.status(:locked)`, `RealmListHandler.realm_list/1`,
+  `RealmSelectHandler`. Status: designed.
 - **The client's combat options are kept in the session and not used.** ClientCombatOptions
   (0x00D5, 19 bits: casting options 4, hide other players 1, hidden combat log categories 14),
   ClientCombatLogDisableOthers (0x0248) and ClientCombatLogDisables (0x0249) (a uint32 each) are
@@ -6096,6 +6514,12 @@ Research and evidence: `docs/research/2026-10-11-social.md`. Tunables are
   known. Where: `character_list_handler.ex` `account_entitlements/2`, `account_slots/1`;
   `character_create_handler.ex`; `characters.ex` `@max_characters` (14). Status: reference
   (14 and the client's count), designed (per realm).
+- **A disposable test world gives a new account twelve level 3 characters**: every class in both
+  factions, Veteran start, three on each path (each faction has all four), race, sex, name and look
+  drawn at random; only for an account that never had a character on the realm. The look takes a
+  value for every CharacterCustomization label of the race and sex and no face sliders (an empty
+  bone list). Names are two words made of syllables. The arrival waits at most 10 s for them. Where:
+  `bezgelor_protocol/starter_characters.ex`. Status: designed (not yet seen in a client).
 - **Expected client build 16042**; realm id 1, group 21; the realm list is
   always this one realm. Where: `connection.ex`, `handler/realm_auth_handler.ex`.
   Status: NF-default.
@@ -6187,6 +6611,70 @@ claims (plan `docs/plans/2026-10-22-three-instances-and-bots.md`, 4.5 a, b, h).
 - **`:reject`: 200 messages over a limit within 10 s disconnect** (`flood_drops`,
   `flood_window_ms`; disconnect reason `packet_flood`). Basis: designed. Status:
   designed.
+- **A pickup (ClientLootItem) of the same loot id repeated within `loot_repeat_ms` 1 s is
+  dropped at the connection**: not sent to the zone, not counted against the interaction
+  limit, in every mode; the window runs from the request that was sent on, so a retry after
+  it goes through (0 turns the filter off). Basis: the client sends the cash walk-over
+  pickup every frame until the grant arrives; in 10.6 h of one server's log (2026-12-07)
+  26,510 refusals fell in 2,704 bursts, none longer than 2.22 s and 7 longer than 1 s, so
+  a burst becomes one to three requests. Cost: a second click within 1 s of a refused one
+  (out of range, bags full) is not acted on. A refused pickup is logged at debug, not
+  warning (the telemetry count stays). At most 64 recent pickups are remembered per
+  connection (`LootHandler` `@asked_max`); beyond that the memory starts again. Where: `TrustChecks` `loot_repeat_ms`,
+  `BezgelorWorld.Handler.LootHandler`. Status: designed.
+
+## Statement timing (Postgres)
+
+- **The game role's statements of 250 ms or longer are logged**
+  (`log_min_duration_statement`), and `pg_stat_statements` keeps up to 5,000 statements
+  (`pg_stat_statements.max`), utility statements left out. Basis: designed; 250 ms is far
+  above an ordinary statement of the game and short enough to show a stall a player would
+  feel. Parameter values are not logged (`log_parameter_max_length` 0). Where:
+  `deploy/postgresql-bezgelor-statements.conf` and the runbook's "Statement timing"; not
+  applied by provisioning. Status: designed, to tune once there is data.
+
+## Movement: search squares
+
+- **Interior markers are kept by 40 m squares** (the reach of the nearest zoned marker) and only the
+  player's square and the eight around it are searched, so the answers are those of a search of every
+  marker. Where: `BezgelorProtocol.WorldZone` (`bucket/1`, `@nearest_marker_reach`); test
+  `bezgelor_world/test/travel/interior_marker_grid_test.exs`. Basis: designed; the square must not be
+  smaller than the reach. Status: designed.
+
+- **Speed pads that stand still are kept by 32 m squares**; a movement step looks at the squares within
+  three times the widest pad's radius (the near-miss reach, plus 1 m) of its segment, and at every
+  moving pad. The pads found are those of a search of all of them. Where:
+  `BezgelorWorld.Zone.SpeedPads` (`@square`, `near/3`); test
+  `bezgelor_world/test/bezgelor_world/zone/speed_pads_grid_test.exs`. Basis: designed; any square
+  size gives the same answers. Status: designed.
+
+- **A process keeps up to 1,024 terrain cells its lines of sight have read** (578 bytes of heights
+  each, under 1 MiB in all), then drops them all and starts again. Where: `BezgelorData.Terrain`
+  (`@max_cells`, `heights/2`); test `bezgelor_data/test/terrain_cells_test.exs`. Basis: guess (not
+  measured against production's fights). Status: guess, to tune.
+
+## Movement: position save
+
+- **A place is mid-air when its step moved the height by more than 1 m, or a fall run is under way** (the
+  zone's `FallDamage.note_step/3`, `@air_step_m`, and `Fall`'s `steps`). Mid-air is not stored: the save
+  is retried 1 s later and the last grounded save stands. A hop under 1 m in one step is not caught; it
+  lies inside the fall-damage safe drop. Where: `BezgelorWorld.Zone.FallDamage` (`airborne?/2`),
+  `BezgelorWorld.Zone.Instance.airborne?/2`; test `periodic_position_save_test.exs` (cliff drop).
+  Basis: guess (a walk's step is well under 1 m, a jump's rise and any fall are over it). Status: guess, to tune.
+
+- **The save waits 100 ms at most for the zone's word on mid-air** (`Zone.Instance`, `@airborne_timeout_ms`). The
+  player's connection asks, so a longer wait would hold that player's own traffic behind a busy zone; no answer
+  counts as mid-air and the save is retried. Test: `airborne_timeout_test.exs`. Basis: guess. Status: guess, to tune.
+
+- **A moving character's place is saved every 5 s** (one write by id, queued in write-behind under the
+  `:position` key, so at most one such write waits per character). Not saved while on a platform or
+  lift, riding, on a taxi or carried flight, in a teleport's hold, in an instance, or dead; logout and
+  the teleport write the place as before. Where: `BezgelorProtocol.PositionSave` (`@interval_ms`,
+  `unsafe?/2`), `BezgelorProtocol.Handler.MovementHandler` (`maybe_save_position/3`); switch
+  `config :bezgelor_protocol, :periodic_position_save` (default true). Tests:
+  `bezgelor_protocol/test/bezgelor_protocol/position_save_test.exs`,
+  `bezgelor_world/test/travel/periodic_position_save_test.exs`. Basis: the interval the design has
+  carried since the first save was written (5 s, never run until this change). Status: designed.
 
 ## Persistence: the client first, the database after (bez-7pn)
 
@@ -6750,10 +7238,13 @@ The scripting layer's own choices (`BezgelorWorld.Script`, `Zone.Scripts`,
 - `The Sim-Turrets (73494 Exile lane, 74862 Dominion lane): aggro range 30 m (their Charging telegraph's length), a charge 1 s after aggro and every 10 s (8 s cast, 2 s pause), interrupt armor 0` — no capture of the turrets' cadence or armor; one interrupt per turret matches "Interrupt the Sim-Turret ... then destroy it" — `new-player-experience.json` (`turret_exile_lane`, `turret_dominion_lane`), `tools/research/npe/gen_npe.py` — guess
 - `The NPE swordsmen (Virtual Legionnaire 73492 in the Exile lane, Virtual Elite Exile 73473 in the Dominion lane): Rapid Slash (85438) 3 s into the fight and every 12 s, Sonic Blade (85439) 9 s in and every 16 s, no interrupt armor (the zone's generic Moment of Opportunity when an interrupt lands), swinging between casts` — Creature2 lists no spells, armor or Moment of Opportunity for them; the objective "Kill ... using what you learned about your abilities and interrupts" (21317) wants the long casts interruptible; one cast ends before the next begins — `new-player-experience.json` (`legionnaire`, `elite_exile`), `tools/research/npe/gen_npe.py` — guess
 - `A stationary creature (one that never moves: a script's stationary flag or an AI turret) disengages beyond its max cast range: the most its abilities reach (each Spell4 max range or telegraph length, the greater, 30 m for the Sim-Turrets' Charging line) or its aggro range, whichever is more, plus hit radii; with no target in range it drops its threat, stops its casts (the cast bar is ended, nothing lands) and leaves combat where it stands, keeping its passives. A player who has hit it within the threat timeout (10 s) is kept at any range` — retail's leash for fixed turrets and bosses is not in the data; without it a turret that engaged once kept firing at a player 100 m away; without the hit rule a stationary unit shot from beyond its reach evaded and healed to full on the next tick (Super-Invulnotron's Energized Generator, production 2026-12-07: 87 resets, never destroyed) — `Zone.CreatureCombat.in_cast_range/6`, `Zone.CreatureCombat.hit/3`, `Script.EncounterSpec.cast_range/1`, `Telegraph.reach/1` — designed
+- `Super-Invulnotron's Energized Generator pulses its Electrical Field (78985) every 8 s from 2 s after it appears, whether it is in combat or not` — the pillar is the players' (faction 1230: Beloved towards 165, Reviled towards 164, client Faction2Relationship 2404 / 2408), so players cannot hurt it and only bringing him into its 8 m field (Pillar Explosion, prerequisite 36882) breaks his shield, as a tester's review of retail videos also has it (PR 863's spec test). The encounter data's field ran only in combat, and only his cleaves engaged it, for one tick each (production 3173/4, 2026-12-08: 73 engage/reset pairs, never a field); retail's cadence is not known (the data's 8 s is ours) — `Scripts.ProtogamesAcademy.Generator` (`on_timer(:pulse)`) — designed
+- `Super-Invulnotron's shield safety net: while shielded he checks every 2 s (shield_watch_ms) whether an Energized Generator of his wave still stands; once none does and the shield has been up 10 s (shield_safety_ms), the shield breaks as if the generator had died (Moment of Opportunity, the next wave 14 s later). While a generator stands the shield never ends by time` — how retail ended the Super ProtoShield is in no source we have (the generator's death is our guess, its Pillar Explosion on him the data's); with only those two ways out, a generator that leaves otherwise (a DespawnUnit, as on vm1 r32c, or a spawn that never came) left him shielded until a wipe. Not a timer the group can wait out: it only acts when no generator is left to destroy — `Scripts.ProtogamesAcademy.SuperInvulnotron` (`on_timer(:shield_watch)`) — designed
 - `Encounter targets random_player, nearest and farthest search live players within 40 units of the boss` — a typical boss room radius; falls back to its target — `Script.EncounterSpec:@random_player_range` — designed, to tune per encounter
 - `Encounter default leash range 60 units (when the spec gives none)` — larger than the 40 of ordinary creatures, about a world boss's anchor radius (Kraggar 44.2) — `Script.EncounterSpec:@default_leash` — designed
 - `Damage that crosses several health phases at once enters the deepest one` (100% -> 20% goes straight to phase 4) — a burst shouldn't replay skipped phases' openers — `Script.Encounter.on_damaged/3` — designed
 - `The invulnerable script flag refuses damage entirely (no health loss, no threat)` — a boss's shield phase; WildStar shows "Invulnerable" — `Zone.Creatures.damage/5` — designed
+- `A spell's damage on a unit with the invulnerable script flag is dropped before the Go, so no number shows; the spell still takes the unit and its other effects (an interrupt) land` — a tester on the client, 2026-12-08: Invulnotron and Gromka showed numbers behind Shield and Destroy that the zone then refused; no combat-log line is sent for it — `Spell.Caster.damage_target/6` — designed
 - `Creatures spawned by scripts don't respawn and leave the zone once their corpse despawns` — adds and world bosses come back through their scripts, not respawn timers — `Zone.Creatures.spawn_dynamic/2`, `despawn_corpse/2` — designed
 - `World boss natural respawn: uniformly 24-48 h after the zone instance starts or after the last kill` — "1-2 days" (official 2015 post); the zone keeps no persistent timer, so a restart starts a new wait — `Scripts.WorldBoss` (`natural_respawn_hours` in world-bosses.json) — designed (reference-based)
 - `World boss arrival: the public event starts, then the countdown objective's timer (Kraggar 120 s) before the boss spawns` — PublicEventObjective type 13 "... is reforming!" / "is coming" — `Scripts.WorldBoss` — derived timer, designed sequence
@@ -6818,6 +7309,7 @@ it is designed.
 - `Pressing the key on a unit with no activate spell counts for events and challenges, as an activation by spell does` — the quest and path credit already did; an event's click objective on such a unit could not be completed — `Zone.Instance.plain_activation_credit/3` — designed
 - `An event resting after a run starts again for a player in its area (or zone) whose quest has an unfinished CompleteEvent objective naming it` — a quest must not wait out the 5 minutes another player's run started — `Zone.PublicEvents.quest_waiting?/2`, `QuestLog.waiting_for_event?/2` — designed
 - `Events are not generated when the tables give no anchor (no WorldLocation2 on the event, its objectives or its zone), name no creature for a unit objective, or leave a required Script objective without a verb the rules above read` — 46 of the 115 open-world events wait for a script or a design decision (44 need a script, 2 a mechanic); the inventory lists each with its reason — `docs/research/2026-10-14-open-world-events.md` — open
+- `An "enter" objective listed in a definition's enter_zones is also done by a member inside that WorldZone (or a sub-zone), as its client last reported it (ClientZoneChange); only Fragment Zero's 4421 "Search inside the Incubation Complex for Crewmate Jo" (WorldZone 4625) is listed` — 4421's WorldLocation2 48521 is a 1 m marker in WorldZone 4625 "Incubation Complex", outside the airlock's outer door, and the step before (4426) is done at 48711 inside the airlock, 28 m further in, so the group had passed the marker when 4421 opened: the prototypes and Crewmate Jo's corpse never opened (reports 1361, 1430, 1609, 1749, 1766, 1798, 1335, 1536, 1720; 47 of 67 production runs past the airlock stuck there). Of the 50 `enter` objectives of the expedition and dungeon definitions, 4421 is the only one whose area lies behind the place where the step before leaves the group (`tools/research/shiphand_fragment_zero.py`). That retail's script did the step on entering the zone is a reading of the client data (the marker is on the zone's edge, the text says "inside the Incubation Complex"); no retail script survives. Switch: `config :bezgelor_world, event_enter_zones: false` (the marker alone, as before) — definition 680 `enter_zones`, `Zone.PublicEvents.presence/2` — designed (client-derived reading)
 
 ## Challenges
 
@@ -6835,6 +7327,7 @@ Challenges (`BezgelorWorld.Challenge`, `Zone.PlayerChallenges`); research doc
 - `General (2) with target 0 counts reaching worldLocation2IdIndicator (within its radius, at least 6 units)` — races and vistas ("Reach the top ... before time runs out") — `Challenge:@reach_radius` — designed
 - `General (2) with target 0 whose area has challenge NPCs counts touching them instead (Flitterfly Chaser, 410)` — the challenge NPCs are the Creature2 rows whose description reads "CHnnn ... Challenge NPC" (derived from the client data; only 410 has any: 28977 "CH410 - Everstar Butterfly - Challenge NPC", 129 spawns in world 990); tier 6 (ChallengeTier 929) and achievement 3505 "Flitter Flyin'" (type 12, value 6) agree. A catch is coming within 3.5 units (3D) of a flitterfly: it gives the Butterfly Buff (Spell4 50157, refreshed), counts one, starts the unlocked challenge anywhere in its area (no start place needed), steps 3505 (`{:scripted_step, id}`) and hides that flitterfly from the catcher for 5 minutes; reaching the indicator no longer counts — `Scripts.EverstarFlitterfly` (`catch_range/0`, `back_ms/0`, `buff/0`), `Challenge.touch_creatures/1`, `ScriptedAwards.for_touch/1` — designed (range, hide time), derived (the NPCs, buff, tier, achievement) (2026-12-04)
 - `General (2) with target 0 and a reward pane counts the uses of the pane's units (13 challenges: Frantic Field Medicine 112, Minefield Mayhem 114, Explosive Beginnings 302, Stinger Extraction 359, Tunnel Vision 472, Webwood Cocktail Party 516, Burn the Bodies 522, Picking the Desert Rose 552, Where There's Smoke 581, Garr Egg Squish 664, Spider Egg Poacher 986, It Looked Back! 1090, The Price of Clean Energy 1114)` — the client names nothing to count (target 0) but its targetGroupIdRewardPane lists the units the progress text names, as for Item and Collect challenges; Not when the challenge is time-tiered (Pulp-Gulp Guzzler 666) or its first tier is 0 (743, 753, 1078): they keep the indicator. Using a pane unit counts, reaching the indicator does not — `Challenge` (`pane_counts?/1`) — derived (2026-12-05)
+- `Collect (5) with no reward pane counts the uses of the one challenge object (Creature2 creation type 8) whose name is the collected virtual item's (target)` — 11 Collect challenges have no pane and were counted by nothing (reports 1021, 1466, 1697, 1745: "Grim Cargo" 1047's Grimvoid Shipping Manifests; production since 12-01: 1047 activated 57 times, 0 completed; Scrap Yard 80, 50 times, 0; Roan Skulls 576, 3, 0). Six get one: 80 "Eldan Scrap" 18441 (its description names CH80), 412 "Solarsting Stalk" 65601 (Ch412), 576 "Roan Skull" 36293, 839 "Phantom Bloom" 43430 (CH839), 1027 "Incongruous Item" 53569 (c1027), 1047 "Grimvoid Shipping Manifest" 54220; only 80, 576 and 1047's units are spawned. 996 "Eldan Artifact" names many collectables and takes none; 492, 622, 660 and 817 have no such unit. The name match is the rule quest VirtualCollect objectives already use for vendor items (`ObjectiveRules.purchase_matches?/3`). A kill does not count. Switch: `config :bezgelor_world, :challenge_collect_by_name, false` — `Challenge.collect_creatures/1`, `counts?/2` — designed (the link; the tables give no source for the item) (2026-12-08)
 - `Ability (1) counts each executed cast of the target spell` — the target is a Spell4 id (45 of 45 rows) — `Challenge.counts?/2` — designed
 - `Time-tiered (0x08): the goal is tier 0 (at least 1); silver and gold need tier 1 and tier 2 ms left` — the client computes Duration - tierGoal - elapsed for these — `Challenge.time_tiers/2` — derived (client)
 - `The timer running out with a tier reached completes the challenge with that tier (TimerExpired, then Completed)` — the client's TimerExpired shows "Time Expired: ... Achieved" when CurrentTier > 0 — `Challenge.tick/3` — derived (client)
@@ -7507,6 +8000,12 @@ prerequisites, the satchel stack limit 250 of RewardPropertyPremiumModifier
   ours (bags first keeps the turn-in's free-slot check right). Where:
   `Zone.PlayerQuests` (`collected_changed`), `Quest.ItemRewards`. Status:
   designed.
+- **A commodity sell order takes the material from the bags first, then the supply satchel**
+  (report 1871). Basis: the client's Commodities Exchange lists commodity items from the inventory
+  and the supply satchel on its Sell tabs (MarketplaceCommodity.lua, `Unit:GetSupplySatchelItems`),
+  so it offers orders for satchel stock; the order is ours, as for the CollectItem turn-in (an order
+  the bags fill alone is unchanged). Switch: `config :bezgelor_world, commodity_sell_from_satchel:
+  false`. Where: `Marketplace.escrow_items/4`. Status: designed (the order).
 - **A grid additive lands at a uniformly random point of its radius around
   the estimate.** The client draws the circle; the server owns the cursor.
   Where: `Crafting.Grid.apply_additive/3`. Status: designed; client check.
@@ -9583,6 +10082,24 @@ transformation of Katja. What they do not: Creature2 links to no spell, so
   the units stand in the static spawn data. No exit portal is placed: its
   Creature2 rows (23596, 23611, 36660) are in no capture. Where:
   `outpost-m-13.json` entrances. Status: designed (derived from the tables).
+- **Outpost M-13's bridge door stands open from the start** (2026-12-08, reports
+  1575, 1810: "the door doesn't open"; production since 12-01: 46 runs, none
+  finished). Derived: the place and the unit. Map/ShiphandAsteroidMining places
+  PRP_Shiphand_Door_000.m3 as area prop 1057013 at (9782.28, -929.38, 5224.59),
+  between the bridge (start 16970) and the cargo hold of objective 1442
+  (WorldLocation2 33115, radius 150; the doorway is 151.6 m from its centre);
+  Creature2 23591 "Shiphand Door - W1319" (CreationTypeEnum 4, display 24764)
+  has that model, and is spawned bound to the prop (ActivePropId 1057013, an
+  area prop's own id as for the captured Explorer Door 884629). Designed: open
+  from the start, the expeditions' door rule (no door can lock a group in), as
+  Fragment Zero's iris doors; when retail opened it (after Captain Milo, 1441,
+  most likely) is not in the data. Switch: off by default (`config
+  :bezgelor_world, m13_bridge_door: false` in config.exs; instance spawn
+  `"switch"`, `BezgelorData.Instances`); `M13_BRIDGE_DOOR=true` turns it on at
+  the start. Whether the client draws the door open needs a client look, so
+  only the test server (Arboria, vm1) turns it on until then (review 9).
+  Where: `outpost-m-13.json` spawn p0-5. Status: derived (place), designed
+  (open).
 
 ## Ruins of Kel Voreth (dungeon, Level 1 and 2)
 
@@ -9995,11 +10512,9 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   damage taken 0; MoO 76107 10 s, 76204 and 76303 5 s) and reference ([WG], [P0330]: 4 interrupts since 2016-03-30).
   The shield is a script flag, not the table's aura (the script cannot take an aura off a creature). Where:
   `Scripts.ProtogamesAcademy.Cycle`. Status: designed.
-- **A completed Shield and Destroy kills every player (Invulnotron); for Gromka and Iruki it hurts every player by 70%
-  of their health the first time and kills the second time, and the boss casts again 5 s (Iruki 6 s) later.** Basis:
-  Invulnotron: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a wipe; [WG]: "wipes the
-  group"). Gromka and Iruki: guess ([WG]; [P0330]: Invulnotron "will give players more than one chance before
-  eliminating them"), not yet brought in line with that review. Where: `extra.cycle.fail_share`. Status: guess.
+- **A completed Shield and Destroy kills every player (Invulnotron, Gromka, Iruki), and the boss casts again 5 s (Iruki
+  6 s) later if anyone is left.** Basis: guess (a tester's review of reference videos, 2026-12-05: a missed cast is a
+  wipe; [WG]: "wipes the group"). Where: `extra.cycle.fail_share`. Status: guess.
 - **Invulnotron: the first cast 1 s after he appears, a plain cast; every later cast begins when the Moment of
   Opportunity ends (10 s, veteran 5 s), whatever his health, throws the group back (nobody is knocked down: they move again as
   soon as they land), and tethers above 33% of his health or disarms below it; the basic cast (76164) is not used.** Basis: guess (a tester's review
@@ -10038,23 +10553,93 @@ way a mechanic is built are ours.** Every phase, ability and spawn carries its o
   row at the boss's level) and that a script places the units instead of the crowd-control states themselves. Where:
   `Scripts.ProtogamesAcademy.Cycle` (`land/2`, `watch/1`), `extra.cycle.variants`. Status: guess.
 - **A Protogames Academy boss appears already in combat with the nearest living player** (Wrathbone when his scene
-  lets him go). Basis: guess (a tester's review of reference videos, 2026-12-05). Where:
-  `Scripts.ProtogamesAcademy` `spawn_boss/2`. Status: guess.
-- **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy;
-  she dashes at 120 m/s between the two Teleport anchors (a creature cannot use the Teleport effect); the totems
-  are aimed at a random player every 6 s (14 s in the last stage, standing for "no longer rotate"), as a burst of
-  four Flamethrowers 0.8 s apart; the Flame Waves are two units that start 40 m to either side of the room's axis
-  and walk to the mirror point in 10 s, casting the field every 0.5 s.** Basis: reference for the stages ([WG],
-  [P0303], [P0929]), derived for the anchors and spells, guess for the rest (the width of the room is in no table).
+  lets him go; Gromka when Phineas's line ends), **except Iruki Boldbeard, who appears out of combat and is pulled as any
+  creature is: someone comes within his aggro range or strikes him.** Basis: guess (a tester's review of reference
+  videos, 2026-12-05; Iruki 2026-12-08). Where: `Scripts.ProtogamesAcademy` `spawn_boss/2`, `@pulled`. Status: guess.
+- **Gromka: three stages at 100, 66 and 33% (totems; waves from the opposite end; both), each with a Shield and Destroy,
+  the first 1 s after she appears; she casts her Teleport (76206 / 76207) between the room's two ends and the next
+  Shield and Destroy begins 1.5 s after it (the Teleport moves her 1.2 s in, its third SpellPhase); eight Fire Totems
+  stand in fixed places (two at each side of the room's bottom, middle and top, two on its axis between) from her spawn
+  (a wipe takes them, and the next pull brings them back) and from the pull hold their Flamethrower on, each one cast
+  held on (`repeat_ms`: its damage every 0.5 s in the one cast, its cone placed where the totem then faces; cast again
+  every 0.5 s, the client drew the cone afresh each time, a flicker, a tester 2026-12-07), the script turning each
+  totem a step every 0.5 s,
+  0.3202 of a turn in 29 s on normal (a tester's marking on the client, 2026-12-07: the top left totem 115 degrees past
+  its first facing 20 s into her first cast bar, 29 s after the totems light as her opening line begins; the
+  ForcedMove rows read as turns in ms give 3 in 180 s, 51% faster); the first time she appears she waits 8 s (`opening_ms`) for Phineas's line as her
+  assessment opens (CommunicatorMessages 7439, "... Don't stand in the red!", played as her objective 4496 opens)
+  before she attacks the nearest player, unless someone strikes her or comes within her aggro range first (a tester
+  on the client, 2026-12-07; the 8 s is a guess: no table gives a voice-over's length), her totems lit and turning
+  from the line's start (a tester on the client, 2026-12-07); her swings (76199, 76200)
+  reach 5 m (`attack_range`, guess: a melee swing's reach), not their Spell4's nominal 200 m, with which she struck
+  players across her room and 1.5 in 60 s on veteran (those rows), each anticlockwise from above but the two on the right of the middle and of
+  the top as seen from the bottom end, which turn clockwise; in the last stage six of them stand, not the bottom left
+  and middle right ones, and hold still (a tester's review of reference videos, 2026-12-07), each facing as a tester
+  marked it on the client but the top right one, which faces as in stage 1; the Flame Waves come in stages 2 and 3 from the moment she begins her
+  Teleport until the stage's Shield and Destroy ends (her auto-attack stops when the teleport begins: it has no cast
+  bar to hold her, and she swung across the room as she went, a tester 2026-12-07): seven rows, 15.4 m apart along the room and starting on
+  alternate sides 34.6 m from its axis, each send a wave every 3.8 s (20% more often than the 4.75 s first read off the
+  reference videos, a tester on the client 2026-12-07); a wave is a field unit (a Simple entity) that
+  walks straight across at 6.67 m/s for 12.75 s, 85 m, to the far wall, and is gone; it looks every 0.1 s and casts
+  the field when a player is inside it it has not burned in the last 0.5 s, sparing those it has (each player burns
+  at most once every 0.5 s, the field's tickTime, and nobody slips through the band between two looks; the band is
+  10 m across and 2 m deep, TelegraphDamage 14068's param00 and param02 read as whole sizes, as the client draws it:
+  a player between two rows' waves is not burned, a tester 2026-12-07), and a player counts as inside within their
+  1 m hit radius of its edge (with 0.5 m, a player a step inside was missed); the
+  wave does not follow the floor, so it finds the players on the ground its box covers within 3 m up or down
+  (a dip or rise of the floor, not another level) and burns exactly them, its telegraph measuring no height;
+  it stands on the floor (between the heights of her two Teleport anchors) and takes the instance's difficulty for
+  the field's rows. The totems and waves belong to the cast: an interrupt that
+  gets through takes them away and ends the shield with her Dispel 76203. She does not auto-attack before her first
+  interrupt. Her Teleport to the bottom lands at (-24513.94, -974.71, -28865.23), 4.5 m from WorldLocation 48385, and
+  places her there at once (an unblended SetPosition). The totems are untargetable.** Basis: reference for the stages
+  ([WG], [P0303], [P0929]: no rotation in the last stage), derived for the anchors, spells, phase times, the Dispel and
+  the turn (Spin Left 76211 / Spin Right 76212: dataBits08 turns in dataBits03 ms, our reading of dataBits08), tester
+  for "the totems turn all the time" (2026-12-06), for the bottom spot, the untargetable totems, no opening swing,
+  the interrupt taking the totems and waves away and the rows of waves (2026-12-07: the first and last row's starts
+  measured on the client, 4.5 to 5 s between the waves of a row, at most three in a row, none crossing another, the
+  first with the start of her Teleport, 12.5 to 13 s to the far wall), derived for the speed (Flame Wave (Move)
+  76222: 100 m in 15 s), guess for the rest (the totems' count and places and the wave cadence are in
+  no table; a tester recalls the same places and directions every run and placed
+  the eight on the client with `/c script mark`, 2026-12-07).
   Where: `Scripts.ProtogamesAcademy.Gromka`, `.FlameWave`. Status: guess.
-- **Iruki: a Shield and Destroy per phase (100, 75, 50, 25%), then 4 s after the interrupt Annihilate: a Donut Anchor
-  38 m away (a different direction each phase) casts the ring telegraph (19, 16, 13, 10 s: the four donut casts) around a
-  10 m bubble; whoever is outside it when the cast ends loses all health; Meteor Fire is held back meanwhile.**
-  Basis: derived (the donut spells, the ring 10-135 m, the generator 68957 / anchor 67690), reference ([WG]:
-  "wiping everyone outside the bubble", "just follow the line from boss to safe bubble"), guess (distance, directions, 25%
-  steps). Where: `Scripts.ProtogamesAcademy.Iruki`. Status: guess.
-- **Meteor Fire: a unit on every player casts the 6 m circle (5 s cast; the retail circle follows the player for the first
-  fill).** Basis: derived (76268-76278), guess (cadence 20 s; no following telegraph in the client). Status: guess.
+- **Iruki: he does not move for the whole fight; Energy Bolt reaches 200 m.** Basis: guess (a tester's review of
+  reference videos, 2026-12-08), derived (Spell4 76263's range). Where: `stationary` of his encounter. Status: guess.
+- **Iruki: Energy Bolt only until 66% of his health; at 66% and again at 33% one set: Annihilate (10 s), then Meteor
+  Fire and Shield and Destroy together; after the interrupt, Energy Bolt only. Annihilate takes the place of the swing
+  due next (he holds it and casts when it was due), not the moment his health reaches the step. A set owed while one runs (his health
+  passed 33% during the first) begins when it is over.** Basis: guess (a tester's review of reference videos and their
+  recollection, 2026-12-05 and 2026-12-08: the order, the thresholds, 10 s both times by stopwatch); derived (76328 is
+  the 10 s donut row). Where: `Scripts.ProtogamesAcademy.Iruki`. Status: guess.
+  While Annihilate goes off he is also untargetable: no spell takes him as a target, so players see no hits on him
+  (guess: a tester's review of reference videos, 2026-12-08: their telegraphs stop taking him).
+  As Annihilate's cast starts, every Meteor Fire volley goes: the fields on the ground and any circle still following a
+  player, so their red never covers the safe zone (reference: a tester's review of reference videos, 2026-12-08).
+- **Annihilate's safe bubble: a Donut Anchor at one of two places, chosen at random: his ready circle (WL48842,
+  -24400.12, -974.67, -28977.07) and a place on the far side of him (-24323.63, -974.33, -28909.0), each about 51 m from
+  him; whoever is outside the 10 m hole when the cast ends loses all health; the cast's own rows take nobody.** Basis:
+  guess (the far place marked on the client by a tester with `/c script mark`, 2026-12-08; the ready circle stands in
+  for the near place until it is marked), derived (the ring 10-135 m, TelegraphDamage 14092). The cast spares every
+  player because its 9 m circle (TelegraphDamage 14157, subtype 1, apparently the hole's own marker) is counted as
+  ground it hurts by our telegraph test. He casts it at the anchor, as its rows have it (his immunity on their caster,
+  the ring and the summon on their target), and the client draws the cast's beam from his staff to the bubble (a
+  tester's review of reference videos, 2026-12-08: a yellow beam for the whole cast; the visual itself is the client's
+  and not read here). Where: `extra.annihilate`. Status: guess.
+- **Meteor Fire: once per Annihilate, as it ends, on up to five players within 200 m; a unit casts the 6 m circle at
+  each player 0.6 s after it appears, and the client draws it on the player and moves it with them (TelegraphDamage 14078
+  is placed by its `targetTypeFlags` 2 on the cast's primary target); its Go leaves 0x4 off the player's TargetInfo, so
+  the client plays none of the spell's target visuals on them (designed: a tester, 2026-12-08, saw the player flinch as
+  if hit when it began; the client's visual rows for 76269 have not been checked); at 5.5 s the unit goes, cutting the cast short,
+  and a field unit where the player stands casts 76271, sparing the players and Iruki (its proxied 76278 would put a
+  periodic 76532 on whoever stood in it, and it went with them: a tester, 2026-12-08); the meteor lands 2.75 s later, and the ground hurts whoever stands in it (76532, magic 1.3) every 1 s for 20 s.** Basis:
+  derived (76268: 5 targets, range 200 m; 76269: 6 m, 5 s cast; 76271: 20 s; 76278: 76532 every 1,000 ms); guess (a
+  tester's stopwatch, 2026-12-08: 5.5 s to follow, 2.75 s to land, 20 s on the ground; the first 0.6 s stands in for
+  his 0.7 s selection cast 76268, which he cannot cast while he casts Shield and Destroy); designed (cutting the
+  cast 0.1 s before it would complete, so its own chain does not land on the player and follow them; a tester,
+  2026-12-08: a unit moved after the player from the server lagged behind them). Each volley has its own units and timers: a field
+  burns its own 20 s and goes by itself, whatever the next volley does. The script casts the ground's damage: 76278 names 76532 in `dataBits01`, which the Proxy does not read.
+  Only 76532 loses Stay Off Target (4439): the circle takes the player it followed as it stops, with no damage. Where:
+  `extra.meteor_fire`. Status: guess.
 - **Seek-N-Slaughter: interrupt armor 2 only while Barrage is cast (8.2 s, veteran 5.4 s); Bomb-O-Tron explodes after its
   own 20 s Explosion cast unless killed.** Basis: reference ([WG]: "interrupt armor 2", "only interruptable during
   Barrage"), derived (Explosion 76342). Status: designed.
@@ -11516,6 +12101,14 @@ don't give, the geometry of places the tables don't anchor and how a mechanic is
   Lateness itself had never been measured, so its two values come from the tick figures: recheck after a day
   of data. Where: `BezgelorWorld.Telemetry.Alerts` `zone_tick_lateness_p95_ms`, `zone_tick_lateness_max_ms`,
   `zone_queue_len`, `zone_queue_clear_len` (`config :bezgelor_world, :alerts`). Status: designed, to tune.
+- **Slow zone message log** (2026-12-08). A zone instance times every message it handles, from the moment it
+  takes it to the end of its callback, and logs `[ZoneSlow] zone W/I: <cast|call|info> <tag> took N ms (queue Q)`
+  and sends `[:bezgelor, :zone, :slow_message]` for one that takes **250 ms** or longer: a whole tick period, the
+  same bar as the `zone_tick_missed` alert, so the line names the message behind a missed tick. The kind is the
+  message's shape only (its first atom), never a name or text. Basis: production zone 51/1 on 1.1.5 stalled 0.25
+  to 2 s at a time while its ticks stayed under 200 ms, and nothing said which message held it up. Where:
+  `BezgelorWorld.Zone.SlowMessages` (a `:sys` debug function given to `GenServer.start_link/3`; two clock reads a
+  message), `config :bezgelor_world, :zone_slow_message_ms` (nil turns it off). Status: designed, to tune.
 
 ## Arenas (the Slaughterdome)
 
@@ -11623,6 +12216,16 @@ Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta
   Status: designed.
 
 ## Speed pads
+
+- **The hoverboard courses' jump pads launch a rider who crosses them** (2026-12-08, a tester rode through the ramps
+  of The Ungala). The ramps are Creature2 "HA15 - Jump ... Apex N" (71786 and its kin), captured as NonPlayer units,
+  which have no body: they are not meant to be driven up. Each casts the "HA15 - Hoverboard Jump - N Apex" spell of
+  its apex (Lifty's 75869 casts 88619), whose ForcedMove (kind 11, arc height N) is listed in ServerSpellGo for the
+  rider's client to perform; the server moves nothing. The trigger is 4 m round the spawn point, the half width of the
+  single ramp (`PRP_Racing_JumpPad_002.m3`, 3.16 m by its header bounds, times modelScale 1.25); the edges of the
+  double and triple ramps are outside it. The Knock to Target jumps of quests 10115 to 10117 are not built. Where:
+  `speed_pads.json` (kind `jump_pad`), `Zone.SpeedPads`, `Spell.SupportEffects`; switch `jump_pads` / `JUMP_PADS`.
+  Status: derived (pairs, arc height, trigger), designed (the crossing), not checked in a client.
 
 Hoverboard speed pads and holorings (bez-wb7). The pads are ordinary captured creatures with no activate
 spell, and the client has no touch/collide message, so the server detects the crossing, as retail did for the
@@ -12075,6 +12678,30 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   times a second with no player, at a p95 of 54 ms, about a fifth of a core. `config :bezgelor_world,
   :empty_zone_rest, false` turns it off.
 
+## Creature range queries (2026-12-09)
+
+- **A zone's creatures are filed in a 40 m grid for `in_range/5`** (`Zone.Creatures`, designed; how retail's server
+  found nearby creatures is not known). Each creature is filed in every 40 m x/z cell it can be in until its stored
+  state changes: where it stands, or the bounding box of the leg it is walking (`:move`, a wander or patrol path). A
+  creature on a patrol spline is checked by every query. A query visits the cells within its range and applies the
+  same exact test as the walk, so it returns the same creatures, in no particular order (the walk gives map order).
+  Values: cell edge 40 m (`Zone.Creatures:@grid_cell`); a query visiting more than 1,024 cells (a radius over about
+  640 m) walks every creature instead (`Zone.Creatures:@grid_max_cells`). A `%Creatures{}` not made by `new/1` has no
+  grid and walks. A creature whose leg or path box covers more than 64 cells (40 m cells: about 320 m by 320 m) is not
+  filed cell by cell but checked by every query, as a patrol spline is (`Zone.Creatures:@grid_max_box_cells`;
+  guess: a 200 m leg covers at most 36).
+- **Switch and check** (`Zone.CreatureIndex`, config `creature_index`): the index serves `in_range/5` only when on
+  (`CREATURE_INDEX=on`, or `/c creature index on`); off, the walk answers. One query in `check_every` (default 0)
+  is run both ways and the walk's answer is given; a mismatch is logged at most once per 10 s per node (creature
+  ids and positions only) and counted. The index is kept up to date while off, so switching needs no rebuild.
+- **Measured** (world 51, 27,948 creatures, test environment, a shared and loaded host; medians over 400 creature
+  positions): a query at 25 m walks in 2.8 to 3.5 ms and takes 9 to 22 us from the index; at 60 m, 2.8 to 2.9 ms
+  against 29 to 50 us; at 200 m (the view range), 2.9 ms against 163 us. The index costs 3.1 MB per world 51 zone,
+  adds 0.3 to 1.9 us to a creature write, and adds 0.25 to 0.4 s to a zone's boot.
+- **Why:** on a 2-vCPU test copy of 1.1.5 with 30 bots fighting in Celestion, `in_range/5` was on the zone 51 process's
+  stack about 80% of the time and `lateness_p95_ms` was about 9.7 s; with the grid it was about 2.7 s (a contributor's
+  measurement, not reproduced here). Status: off in the release until it has soaked on vm1 (designed, to tune).
+
 ## Fall damage
 
 - **Fall damage** (2026-12-05). The client sends no fall of its own and no client table or capture gives retail's rule
@@ -12137,3 +12764,58 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
     2.5 % a metre are guesses. GameFormula may hold retail's constants, but its rows are unlabelled.
   - No deviation left from what is known: falls kill (since 2026-12-07) and Safe Fall reduces, as retail's did. The
     earlier ones (never the last point; any aura on FallingDamageMultiplier exempting fully) are gone.
+
+## OmniBits from creature kills (PR 887, 1.1.6)
+
+Retail evidence, not designed (listed so the designed choices below read against it): 1 OmniBit per drop and
+120 a week, Signature 3 per drop and 360 a week (the client's Signature comparison text); the Cosmic Reward
+"OmniBit Drop Rate" adds 1 per drop (client text; entitlement 35, claimed from Cosmic tier 5); the weekly
+tooltip's maximum is GameFormula 1251 x reward property 33 (client binary). Where: `BezgelorWorld.Account.OmniBits`
+(`retail/0`).
+
+- **At most one drop a minute.** Basis: retail's one per 7 minutes comes from the wiki, not the client; a minute
+  suits a small server (contributor's choice, accepted by the owner for 1.1.6). Where:
+  `BezgelorWorld.Account.OmniBits:@cooldown_s`. Status: designed.
+- **Every creature kill that gives experience drops, inside the minute and the week's limit.** Basis: retail rolled
+  a chance (reward property 8 OmnibitDropChance, no value in the client tables); no source for the rate. Kills that
+  give no experience drop nothing: grey creatures, and every kill at level 50, where the server grants no
+  experience (no Elder Points). Where: `BezgelorWorld.Zone.PlayerQuests.grant_xp/3`. Status: designed (level 50: an
+  open question for the owner).
+- **The week is the server's weekly reset** (Wednesday 10:00 UTC, `config :bezgelor_world, :instance_reset`).
+  Basis: no source for OmniBits' own reset. Where: `BezgelorWorld.Account.OmniBits.week_start/1`. Status: designed.
+- **Signature with the Cosmic drop rate drops 2 + 2 = 4.** Basis: retail's combination is not on record (the client
+  has Signature as +200 % on reward property 5, which applied to 2 would give 6). Where:
+  `BezgelorWorld.Account.OmniBits.split/4`. Status: designed.
+- **The weekly packet carries the client's maximum minus what is left, not what was earned.** Basis: the client's
+  maximum (100,000, Signature 200,000) is not the 120 / 360 limit; the tooltip shows maximum minus the packet's
+  value, so this makes it show what is really left. Where: `BezgelorWorld.Account.OmniBits` (`weekly/2`). Status:
+  designed.
+
+## Player ideas (`/c idea`)
+
+Design: `docs/design/player-commands.md`. Retail had no such command; all of it is our design.
+
+- **Rate limit per account:** at least 10 s between two ideas and at most 5 in any hour, counted from the stored
+  ideas (so it holds across restarts and across the account's characters). Why: an idea is not urgent and is read by
+  a person, so a few an hour is enough and a flood is not. Where: `config :bezgelor_world, :ideas, min_gap_s:,
+  max_per_hour:` (defaults in `BezgelorWorld.Ideas`). Status: designed, to tune.
+- **Text limit 500 characters**, counted as code points; longer is refused, never cut. Why: the same as bug reports
+  and `/c remember`. Where: `BezgelorDb.Schema.PlayerIdea.max_text/0`. Status: designed.
+- **`/c idea list` shows the 5 newest.** Why: the same as `/c bug list`, short enough for the chat window. Where:
+  `BezgelorWorld.Ideas.Chat`. Status: designed.
+
+## Password reset on the website (1.2.0)
+
+- **A reset link works once, for 1 hour.** Single use: its code carries a keyed digest of the account's address,
+  salt and verifier, so a reset or a change of either password or address ends it. Basis: our choice. Where:
+  `BezgelorPortal.Notifier.verify_password_reset_token/1`. Status: designed.
+- **Requests: 3 per hour per email address and 10 per hour per client address.** Basis: our choice. Where:
+  `BezgelorPortal.RateLimiter`. Status: designed.
+- **Only an account that could sign in is offered one** (not closed, banned, suspended or unverified). Basis: our
+  choice, from how both logins treat these. Where: `BezgelorDb.Accounts.password_reset_eligibility/1`. Status:
+  designed.
+- **A reset ends website sessions and game sessions and forgets trusted addresses; 2-Step Verification stays.**
+  Basis: our choice. Where: `BezgelorDb.Accounts.reset_password/2`. Status: designed.
+- **Confirming a new email address asks for the current password: 5 attempts per 15 minutes per account.** The
+  link still lasts 24 hours and now works once. Basis: our choice. Where: `BezgelorPortal.RateLimiter`,
+  `BezgelorPortal.Notifier.verify_email_change_token/1`. Status: designed.

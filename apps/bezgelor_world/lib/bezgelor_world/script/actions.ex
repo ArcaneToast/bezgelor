@@ -50,7 +50,13 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:cast, who, spell4_id, target}` - the creature casts a spell through
       the spell pipeline (`target`: a unit id, `:target`, `:self`, or a
       reference); it faces the target, and stands still for the cast time and
-      channel (no auto-attack, no chase)
+      channel (no auto-attack, no chase). `{:cast, who, spell4_id, target, opts}` with `spared:` (unit ids
+      its telegraphs do not take) and `flat: true` (its telegraphs measure only the ground they cover, not height)
+      and `repeat_ms:` (its last execution runs again every `repeat_ms` until the unit goes: one cast held on)
+      and `hold_facing: true` (it keeps the facing it has until the cast is done, as for a telegraphed cast) or
+      `hold_facing: {x, y, z}` (it turns to look at the point and holds that) and `target_visuals: false` (its Go leaves
+      0x4 off the other units' TargetInfos, so the client plays no hit reaction or impact of it on them: a marker cast
+      at a player, Iruki's Meteor Fire circle)
     * `{:apply_aura, who, spell4_id}` - `who` (creature or player) casts the
       spell on itself: its lasting effects (CCStateSet, UnitPropertyModifier,
       Fluff) apply. `{:apply_aura, who, spell4_id, caster}` has another
@@ -63,6 +69,8 @@ defmodule BezgelorWorld.Script.Actions do
       or run there (ServerEntityCommand path)
     * `{:face, who, {x, y, z}}` - turn where it stands to look at the point (yaw and pitch);
       `{:face, who, {x, y, z}, ms}` takes `ms` over the turn
+    * `{:turn, who, radians, ms}` - turn where it stands by `radians` of yaw over `ms` (positive left,
+      negative right; more than half a turn goes the long way round): a sweeping cone turns a step at a time
     * `{:patrol, who, [positions], opts}` - patrol the points (`speed:`,
       `mode: :cyclic | :back_and_forth`)
     * `{:pose, who, [{ms, position, look}]}` - a scene's track (`BezgelorWorld.Script.Scene`): one
@@ -75,11 +83,15 @@ defmodule BezgelorWorld.Script.Actions do
     * `{:set_faction, who, faction_id}` - ServerEntityFaction (NF `SetFaction`)
     * `{:set_flags, who, %{...}}` - server-side behaviour flags, merged:
       `invulnerable` (damage refused), `passive` (never aggroes),
-      `stationary` (never chases), `aggro_range` (units), `armor_recharge`
+      `stationary` (never chases), `aggro_range` (units), `attack_range` (units: the most its swings reach,
+      whatever their spells' range), `armor_recharge`
       (`false`: interrupt armor that was taken does not come back),
       `fixed_facing` (`true`: never turns to its target, keeps the facing it has), `turns_while_held` (`true`: keeps
       turning to its target under a crowd control that stops it acting; every other creature
-      holds its facing then, a Moment of Opportunity included)
+      holds its facing then, a Moment of Opportunity included),
+      `untargetable` (`true`: no spell takes it as a target, `Spell.Unit.attackable?/1`),
+      `teleport_to` (`%{spell4_id => :location | {x, y, z}}`: a Teleport of that spell moves it, to the
+      spell's WorldLocation or to the point; no other Teleport moves a creature)
     * `{:set_leash, who, range}` - reset when farther than `range` from where
       combat started
     * `{:auto_attack, who, true | false | [spell4_id]}` - keep, disable or
@@ -229,7 +241,7 @@ defmodule BezgelorWorld.Script.Actions do
             evade set_health kill door advance_objective quest_objective teleport cinematic
             public_event set_phase world_phase timer cancel_timer cancel_timers signal packet log
             path_mission finish quest_push quest_finish tutorial match lua_event remove_aura visual visual_effect fade fade_end leave_instance screen_effect screen_effect_end visual_effect_end pvp hurt push
-            set_max_health set_damage_scale talking_head use_unit stand_state award touch settle pose face)a
+            set_max_health set_damage_scale talking_head use_unit stand_state award touch settle pose face turn)a
 
   @doc "Every action verb."
   def verbs, do: @verbs
