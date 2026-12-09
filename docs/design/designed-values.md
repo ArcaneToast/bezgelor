@@ -12209,6 +12209,16 @@ Convention in `docs/design/provenance.md`; report `docs/community/wildstar-delta
 
 ## Speed pads
 
+- **The hoverboard courses' jump pads launch a rider who crosses them** (2026-12-08, a tester rode through the ramps
+  of The Ungala). The ramps are Creature2 "HA15 - Jump ... Apex N" (71786 and its kin), captured as NonPlayer units,
+  which have no body: they are not meant to be driven up. Each casts the "HA15 - Hoverboard Jump - N Apex" spell of
+  its apex (Lifty's 75869 casts 88619), whose ForcedMove (kind 11, arc height N) is listed in ServerSpellGo for the
+  rider's client to perform; the server moves nothing. The trigger is 4 m round the spawn point, the half width of the
+  single ramp (`PRP_Racing_JumpPad_002.m3`, 3.16 m by its header bounds, times modelScale 1.25); the edges of the
+  double and triple ramps are outside it. The Knock to Target jumps of quests 10115 to 10117 are not built. Where:
+  `speed_pads.json` (kind `jump_pad`), `Zone.SpeedPads`, `Spell.SupportEffects`; switch `jump_pads` / `JUMP_PADS`.
+  Status: derived (pairs, arc height, trigger), designed (the crossing), not checked in a client.
+
 Hoverboard speed pads and holorings (bez-wb7). The pads are ordinary captured creatures with no activate
 spell, and the client has no touch/collide message, so the server detects the crossing, as retail did for the
 Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:

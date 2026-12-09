@@ -206,6 +206,10 @@ config :bezgelor_world,
   # combat, or the sprint key held); speed and Endurance are unchanged (BezgelorWorld.Zone.BoardTrail).
   # HOVERBOARD_TRAIL overrides it at the start (config/runtime.exs).
   hoverboard_trail: true,
+  # The ramps of the hoverboard courses launch a rider who crosses them (BezgelorWorld.Zone.SpeedPads,
+  # speed_pads.json kind jump_pad). false: the rider passes through them, as in 1.1.6. JUMP_PADS
+  # overrides it at the start (config/runtime.exs).
+  jump_pads: true,
   # Outpost M-13's bridge door (reports 1575, 1810): true spawns the door unit on the bridge's map
   # prop, open from the start (BezgelorData.Instances, outpost-m-13.json spawn p0-5). Derived place,
   # designed opening; whether the client draws it open needs a client look, so it is off until then

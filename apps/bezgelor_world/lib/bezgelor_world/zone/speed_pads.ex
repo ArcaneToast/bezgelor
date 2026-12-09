@@ -44,6 +44,11 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   (85483) casts the highest Power Boost tier whose prerequisite the rider
   meets, as the spell data says.
 
+  **Jump pads.** The ramps of the courses (kind "jump_pad", `:jump_pads`) are units with no body
+  (captured as NonPlayer): a rider is meant to be launched, not to drive up them. The pad casts the
+  jump of its apex, and the rider's client makes the jump from the ForcedMove row in ServerSpellGo
+  (`BezgelorWorld.Spell.SupportEffects`).
+
   **On foot.** A pad whose record says `on_foot: true` fires for a player who is not mounted too:
   the Loftite Crystals of Algoroc's Loftite Cliffs (Creature2 13120), which give the cliffs' jump
   buff (Spell4 29931, JumpHeight) to a player who jumps through one (a guess, see the record's
@@ -107,6 +112,12 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   @doc "Is the feature on? `config :bezgelor_world, :speed_pads, false` turns it off."
   @spec enabled?() :: boolean()
   def enabled?, do: Application.get_env(:bezgelor_world, :speed_pads, true)
+
+  # The jump pads (records of kind "jump_pad") have their own switch, `:jump_pads`.
+  defp switched_on?(%{kind: "jump_pad"}),
+    do: Application.get_env(:bezgelor_world, :jump_pads, true) == true
+
+  defp switched_on?(_record), do: true
 
   @doc """
   The live pads of a zone's creatures: one entry per spawned pad creature, with
@@ -469,7 +480,8 @@ defmodule BezgelorWorld.Zone.SpeedPads do
   defp pad_of(creature) do
     creature_id = creature.entity.creature_id
 
-    with record when record != nil <- record(creature_id) do
+    with record when record != nil <- record(creature_id),
+         true <- switched_on?(record) do
       height = center_height(creature_id)
       spell4_id = record[:spell4_id] || record[:spell4Id]
 

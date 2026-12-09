@@ -149,6 +149,15 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("HOVERB
   value -> raise "HOVERBOARD_TRAIL is not true or false: #{inspect(value)}"
 end
 
+# JUMP_PADS: false turns the hoverboard courses' jump pads off (BezgelorWorld.Zone.SpeedPads).
+# Unset keeps config.exs (on).
+case config_env() != :test && String.downcase(String.trim(System.get_env("JUMP_PADS", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ~w(1 true on yes) -> config :bezgelor_world, jump_pads: true
+  value when value in ~w(0 false off no) -> config :bezgelor_world, jump_pads: false
+  value -> raise "JUMP_PADS is not true or false: #{inspect(value)}"
+end
+
 # POUNCE_WITHOUT_FOE: true lets the Stalker's Pounce leap forward with no foe in reach (designed;
 # BezgelorWorld.Spell.DesignedLinks). Unset keeps config.exs (off).
 case config_env() != :test && String.downcase(String.trim(System.get_env("POUNCE_WITHOUT_FOE", ""))) do

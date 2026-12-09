@@ -62,6 +62,10 @@ defmodule BezgelorWorld.Spell.SupportEffects do
   # Spells whose RavelSignal row is not listed in ServerSpellGo (see apply/9 below).
   @ravel_signal_left_out [44_214]
 
+  # The hoverboard jump pads' spells (`Zone.SpeedPads`): ForcedMove kind 11, which the rider's own
+  # client performs.
+  @pad_jumps [82_554, 82_606, 82_607, 82_711, 82_854, 88_619]
+
   @combat_result_hit 2
 
   @doc "Effect types handled here."
@@ -215,6 +219,17 @@ defmodule BezgelorWorld.Spell.SupportEffects do
     else
       acc
     end
+  end
+
+  # A jump pad's launch: the row is only listed in ServerSpellGo, which the client turns into the
+  # jump (docs/research/2026-10-13-leap-landing.md). The server moves nothing: the rider's own
+  # movement says where it goes.
+  def apply(@effect_forced_move, effect, effect_id, %{unit: %{guid: guid}} = t, index, %{id: id}, %{guid: guid}, _opts, acc)
+      when id in @pad_jumps do
+    {targets, actions, proxies} = acc
+    info = %{entry: effect, effect_unique_id: effect_id}
+
+    {List.replace_at(targets, index, %{t | effects: t.effects ++ [info]}), actions, proxies}
   end
 
   def apply(@effect_forced_move, effect, effect_id, t, index, _spell4, caster_unit, _opts, acc) do
