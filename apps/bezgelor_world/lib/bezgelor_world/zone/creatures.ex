@@ -63,6 +63,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   # a full scan is cheaper (a 1 km radius is ~2,600 cells of 40 m).
   @grid_cell 40.0
   @grid_max_cells 1024
+  # The most cells one creature is filed in; a leg or path whose box covers more is filed as :mobile. A pet's
+  # leg can be kilometres long (it leads its owner by the owner's velocity, and a teleport reads as an
+  # enormous one): filed cell by cell that was 100,000 cells and a stalled zone, with the index off too.
+  @grid_max_box_cells 64
 
   @doc "No creatures yet, for `world_id`."
   @spec new(non_neg_integer() | nil) :: t()
@@ -2417,9 +2421,12 @@ defmodule BezgelorWorld.Zone.Creatures do
 
     case box do
       {x0, x1, z0, z1} ->
-        for cx <- grid_cell(x0)..grid_cell(x1)//1,
-            cz <- grid_cell(z0)..grid_cell(z1)//1,
-            do: {cx, cz}
+        {cx0, cx1} = {grid_cell(x0), grid_cell(x1)}
+        {cz0, cz1} = {grid_cell(z0), grid_cell(z1)}
+
+        if (cx1 - cx0 + 1) * (cz1 - cz0 + 1) > @grid_max_box_cells,
+          do: :mobile,
+          else: for(cx <- cx0..cx1//1, cz <- cz0..cz1//1, do: {cx, cz})
 
       _ ->
         :mobile

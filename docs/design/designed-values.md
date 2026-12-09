@@ -12566,7 +12566,9 @@ Eldan Teleporters (`docs/research/2026-10-14-exo-lab-teleporters.md`). Where:
   same exact test as the walk, so it returns the same creatures, in no particular order (the walk gives map order).
   Values: cell edge 40 m (`Zone.Creatures:@grid_cell`); a query visiting more than 1,024 cells (a radius over about
   640 m) walks every creature instead (`Zone.Creatures:@grid_max_cells`). A `%Creatures{}` not made by `new/1` has no
-  grid and walks.
+  grid and walks. A creature whose leg or path box covers more than 64 cells (40 m cells: about 320 m by 320 m) is not
+  filed cell by cell but checked by every query, as a patrol spline is (`Zone.Creatures:@grid_max_box_cells`;
+  guess: a 200 m leg covers at most 36).
 - **Switch and check** (`Zone.CreatureIndex`, config `creature_index`): the index serves `in_range/5` only when on
   (`CREATURE_INDEX=on`, or `/c creature index on`); off, the walk answers. One query in `check_every` (default 0)
   is run both ways and the walk's answer is given; a mismatch is logged at most once per 10 s per node (creature
