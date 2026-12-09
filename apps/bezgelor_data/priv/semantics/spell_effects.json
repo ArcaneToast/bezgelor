@@ -6006,6 +6006,16 @@
           "reason": "Ricochet and Bio Shell cast the Volatility spells only their tooltips name (35741, 35967); the same rule as @links would replace the list"
         },
         {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/procs.ex",
+          "match": "@only_spells",
+          "ids": [
+            51963,
+            41594
+          ],
+          "issue": "#238",
+          "reason": "Proc triggers 27 and 10 fire only the named Esper rows (Psi Charge tier 8, Mental Overflow); the other rows on those triggers have not been read. Reading them would replace the list"
+        },
+        {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@links",
           "ids": [
