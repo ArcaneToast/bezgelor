@@ -5995,6 +5995,18 @@
       "special_cases": [
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
+          "match": "@volatility_links",
+          "ids": [
+          25626,
+          35741,
+          25538,
+          35967
+         ],
+          "issue": "#238",
+          "reason": "Ricochet and Bio Shell cast the Volatility spells only their tooltips name (35741, 35967); the same rule as @links would replace the list"
+        },
+        {
+          "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
           "match": "@links",
           "ids": [
             26468,
