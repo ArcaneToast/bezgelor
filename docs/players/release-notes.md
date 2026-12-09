@@ -10,7 +10,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 ### ✨ New Features
 
 - Send a suggestion with /c idea followed by your words. /c idea list and your website dashboard show the ones you sent.
-- OmniBits: creature kills that give experience now drop OmniBits, 1 per drop (Signature 3), up to 120 a week (Signature 360), at most one drop a minute. None drop at level 50 yet. (Community contribution)
+- OmniBits: creature kills that give experience now drop OmniBits, 3 per drop, up to 360 a week, at most one drop a minute. None drop at level 50 yet. (Community contribution)
 - Website: the dashboard links to every bug report you have sent, 50 a page, where you can read all you wrote and see where each one stands.
 - Commodities Exchange: you can sell crafting materials straight from your supply satchel.
 - Forgot your password? The sign-in page can now email you a link to choose a new one. It works on the website and in the game.
@@ -19,7 +19,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### ⬆️ Improvements
 
-- The server does less work when players move, see creatures, loot, open vendors and log in, and spells in big zones find targets faster. How much this helps with lag in busy places is not yet measured.
+- The server does less work when players move, see creatures, loot, open vendors and log in, and spells in big zones find targets faster.
 - Walking in the open world, your place is saved every few seconds, so after a server crash you come back near where you were. It is not saved while you are mounted, riding or inside an instance.
 - Engineer bots and other class pets no longer attack crates, terminals, mailboxes and other objects you click to use. (Reported by players)
 - Protogames Academy: Gromka the Flamewitch and Iruki Boldbeard have been reworked, and the standing exit portals are gone. Leave by the Exit Panel, /c leave, or at the end of the run. (Community contribution)
