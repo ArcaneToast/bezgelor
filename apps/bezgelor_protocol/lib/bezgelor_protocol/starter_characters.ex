@@ -34,10 +34,13 @@ defmodule BezgelorProtocol.StarterCharacters do
   @arrival_timeout_ms 10_000
   @name_attempts 8
   @look_attempts 50
-  # The bone sliders of a race and sex, as counted on characters made in the client (vm1, 2026-12-08);
-  # 48 for one not seen. All at 0.0, their middle: a face with nothing moved.
-  @bone_counts %{{1, 1} => 46, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46, {5, 1} => 46,
-                 {12, 1} => 41, {16, 0} => 46, {16, 1} => 46}
+  # The bone sliders of a race and sex, as many as on the characters players made in the client (an
+  # aggregate of the live database, 2026-12-08: one length per combination). All at 0.0, their middle:
+  # a face with nothing moved.
+  @bone_counts %{{1, 0} => 48, {1, 1} => 46, {3, 0} => 48, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46,
+                 {5, 0} => 46, {5, 1} => 46, {12, 0} => 48, {12, 1} => 41, {13, 0} => 46, {16, 0} => 46,
+                 {16, 1} => 46}
+  # A combination no character has: none of the creation rows today (tested).
   @default_bones 48
 
   @starts ~w(Al Bar Bel Bren Cal Cor Dal Dar El Fen Gal Har Hel Jor Kal Kel Lan Lor Mar Mer Nor Or

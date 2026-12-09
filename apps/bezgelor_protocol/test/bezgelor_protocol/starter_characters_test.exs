@@ -188,11 +188,11 @@ defmodule BezgelorProtocol.StarterCharactersTest do
     assert {:ok, _} = CharacterCreateHandler.create(ctx.account.id, packet.(15))
   end
 
-  # Bone slider counts of characters made in the client (vm1, 2026-12-08); 48 where none was seen.
-  defp bone_count(race, sex) do
-    Map.get(%{{1, 1} => 46, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46, {5, 1} => 46, {12, 1} => 41,
-              {16, 0} => 46, {16, 1} => 46}, {race, sex}, 48)
-  end
+  # Bone sliders per race and sex on the characters players made in the client: an aggregate of the live
+  # database (2026-12-08), one length for every combination.
+  @bones %{{1, 0} => 48, {1, 1} => 46, {3, 0} => 48, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46, {5, 0} => 46,
+           {5, 1} => 46, {12, 0} => 48, {12, 1} => 41, {13, 0} => 46, {16, 0} => 46, {16, 1} => 46}
+  defp bone_count(race, sex), do: Map.fetch!(@bones, {race, sex})
 
   test "names are two words the creation handler accepts, all different", ctx do
     assert :ok = StarterCharacters.on_arrival(ctx.account.id)
