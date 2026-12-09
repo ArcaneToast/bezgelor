@@ -381,10 +381,11 @@ Within each area the most gameplay-relevant entries come first.
 
 - **A snared creature chases slower** (2026-12-08). The share is the client's (CCStateAdditionalData `dataFloat00` of
   the row the Snare names; Chill's tooltip, text 405870, prints it as the Movement Speed it takes off). Ours: the
-  strongest Snare counts (they do not add up), never under 0.5 m a second, and only the chase of a fight is slowed
-  (not a patrol, a wander, the walk home, a script's move or a pet's follow). A Snare with no row slows nothing.
-  Where: `BezgelorWorld.Zone.CreatureCombat`, `Spell.AuraEffects`. Switch: `config :bezgelor_world, :creature_snare,
-  false`. Status: client (the share), designed (the rest).
+  strongest Snare counts (they do not add up), never under 0.5 m a second. The chase of a fight is slowed, and a snared
+  pet's follow of its owner too, which goes through the same chase; a patrol, a wander, the walk home and a script's
+  move are not. A Snare with no row slows nothing. On by default (the owner's decision, 2026-12-08). Where:
+  `BezgelorWorld.Zone.CreatureCombat`, `Spell.AuraEffects`. Switch: `CREATURE_SNARE=off`, or `config :bezgelor_world,
+  :creature_snare, false`. Status: client (the share), designed (the rest), not checked in a client.
 
 - **Proc trigger 249 is an attack on the holder glancing** (2026-12-08). No source names the trigger; the tooltips of
   its rows do: Feedback and Atomic Spear are "Usable after Glancing an attack" (texts 369389, 231502), Plasma Wall's
