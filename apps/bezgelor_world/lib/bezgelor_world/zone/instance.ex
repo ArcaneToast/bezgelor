@@ -8891,23 +8891,28 @@ defmodule BezgelorWorld.Zone.Instance do
   # and path objectives count as an activation's do (SucceedCSI 6972 "Get in the Stinger"),
   # while the unit stays in the player's view until they get off. A Taxi with a route
   # (BezgelorWorld.VehicleRoutes) flies it instead (`ride_route/5`).
+  # Each check carries the words a refusal is logged with (at info: a tester who cannot get in must
+  # leave something in the log; guids only).
   defp seat_on_vehicle(state, guid, unit_id, seat_type, seat_position) do
-    with %{ghost: nil, taxi: nil} = info <- state.player_info[guid],
-         nil <- Map.get(info, :vehicle),
-         %Entity{health: health} = entity when health > 0 <- state.entities[guid],
-         false <- MapSet.member?(Map.get(info, :hidden_units, MapSet.new()), unit_id),
-         %{
-           entity: %{creature_id: creature_id, position: at} = vehicle_entity,
-           spawn_def: spawn_def
-         } = creature <-
-           Creatures.get(state.zone_creatures, unit_id, now()),
-         true <- VehicleSeats.vehicle_spawn?(spawn_def) and not AI.dead?(creature.ai),
-         true <-
-           distance(entity.position, at) <= VehicleSeats.board_range(creature_id) || :out_of_range,
-         %{} = vehicle <- VehicleSeats.vehicle(creature_id),
+    with {_, %{ghost: nil, taxi: nil} = info} <- {"dead, flying or not in the zone", state.player_info[guid]},
+         {_, nil} <- {"already in a vehicle", Map.get(info, :vehicle)},
+         {_, %Entity{health: health} = entity} when health > 0 <- {"no health", state.entities[guid]},
+         {_, false} <-
+           {"the unit is spent for this player",
+            MapSet.member?(Map.get(info, :hidden_units, MapSet.new()), unit_id)},
+         {_,
+          %{
+            entity: %{creature_id: creature_id, position: at} = vehicle_entity,
+            spawn_def: spawn_def
+          } = creature} <- {"no such unit", Creatures.get(state.zone_creatures, unit_id, now())},
+         {_, true} <-
+           {"not a vehicle, or destroyed", VehicleSeats.vehicle_spawn?(spawn_def) and not AI.dead?(creature.ai)},
+         {_, true} <-
+           {"out of range", distance(entity.position, at) <= VehicleSeats.board_range(creature_id)},
+         {_, %{} = vehicle} <- {"no vehicle data", VehicleSeats.vehicle(creature_id)},
          passengers = Map.get(creature, :passengers) || [],
-         {_seat_type, _seat_position} = seat <-
-           VehicleSeats.seat(vehicle, passengers, seat_type, seat_position) do
+         {_, {_seat_type, _seat_position} = seat} <-
+           {"no free seat", VehicleSeats.seat(vehicle, passengers, seat_type, seat_position)} do
       flight =
         VehicleSeats.taxi?(vehicle) &&
           VehicleRoutes.flight(
@@ -8921,8 +8926,8 @@ defmodule BezgelorWorld.Zone.Instance do
         do: ride_route(state, guid, unit_id, creature_id, flight),
         else: seat_in_vehicle(state, guid, creature, vehicle, seat)
     else
-      other ->
-        Logger.debug("[Vehicle] #{guid} can't board #{unit_id}: #{inspect(other, limit: 3)}")
+      {reason, _} ->
+        Logger.info("[Vehicle] #{guid} can't board #{unit_id}: #{reason}")
         state
     end
   end
