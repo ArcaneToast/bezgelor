@@ -1937,7 +1937,7 @@
         "apps/bezgelor_world/test/spell/class_mechanics_test.exs",
         "apps/bezgelor_world/test/semantics/generalisation_test.exs"
       ],
-      "special_cases": [],
+      "special_cases": [{"where": "apps/bezgelor_world/lib/bezgelor_world/spell/support_effects.ex", "match": "@pad_jumps", "ids": [82554, 82606, 82607, 82711, 82854, 88619], "issue": "bez-wb7", "reason": "The hoverboard jump pads' spells: their kind 11 row is listed in ServerSpellGo for the rider's client to perform, and the server moves nothing. Not yet seen in a client."}],
       "next_experiment": "Kinds 6, 7 and 8 (781 rows) aren't modelled; find them in a client session (cast a spell of each kind on a dummy).",
       "columns": {
         "dataBits00": {
