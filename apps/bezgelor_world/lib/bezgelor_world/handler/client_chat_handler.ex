@@ -426,6 +426,10 @@ defmodule BezgelorWorld.Handler.ClientChatHandler do
            &system/1
          ), state}
 
+      # Your exact position, to paste (BezgelorWorld.Where): the height checks of designed units.
+      ["where" | _] ->
+        {system(BezgelorWorld.Where.line(state.session_data)), state}
+
       # Out of the instance you are in, at once (BezgelorWorld.Instances.Leave).
       ["leave" | args] ->
         BezgelorWorld.Instances.Leave.run(args, state)

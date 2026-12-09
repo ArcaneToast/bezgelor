@@ -582,6 +582,15 @@ defmodule BezgelorWorld.Zone.Instance do
     :exit, _ -> :none
   end
 
+  @doc "A character's position in this zone instance (`/c where`), or nil."
+  @spec where({non_neg_integer(), instance_id()}, non_neg_integer()) ::
+          {number(), number(), number()} | nil
+  def where({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:where, guid}, @call_timeout)
+  catch
+    :exit, _ -> nil
+  end
+
   @doc """
   What `/c why`, `/c progress` and `/c remember` need about a player (`BezgelorWorld.Zone.CommandHooks.snapshot/3`).
   `target_guid`: the target as the connection knows it; `count`: creature ids to count in the
@@ -2854,6 +2863,10 @@ defmodule BezgelorWorld.Zone.Instance do
     if CommandHooks.waiting?(state, guid),
       do: {:reply, :cancelled, CommandHooks.cancel(state, guid, :cancelled)},
       else: {:reply, :none, state}
+  end
+
+  def handle_call({:where, guid}, _from, state) do
+    {:reply, get_in(state.entities, [guid, :position]), state}
   end
 
   def handle_call({:command_snapshot, guid, target_guid, count}, _from, state),

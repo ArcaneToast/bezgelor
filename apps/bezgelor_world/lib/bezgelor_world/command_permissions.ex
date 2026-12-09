@@ -39,6 +39,7 @@ defmodule BezgelorWorld.CommandPermissions do
     {"idea", :public, []},
     {"remember", :public, []},
     {"stuck", :public, []},
+    {"where", :public, []},
     {"leave", :public, []},
     {"why", :public, []},
     {"known", :public, []},
