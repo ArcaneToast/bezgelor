@@ -86,6 +86,7 @@ defmodule BezgelorApi.Handoff do
     with :ok <- Ticket.verify(ticket, id, caller) |> ticket_result(),
          account when not is_nil(account) <-
            Accounts.get_by_id(id) || {404, %{error: "not_found"}},
+         :ok <- since_credentials_changed(ticket, account),
          :ok <- standing(account),
          {:ok, raw_key} <- Accounts.issue_session_key(account) do
       {200, %{session_key: Accounts.encode_session_key(raw_key), realm: realm()}}
@@ -96,6 +97,16 @@ defmodule BezgelorApi.Handoff do
   end
 
   def return(_params, _caller), do: {400, %{error: "bad_request"}}
+
+  # A ticket from before a password reset or a change of address buys nothing.
+  defp since_credentials_changed(_ticket, %{web_sessions_revoked_at: nil}), do: :ok
+
+  defp since_credentials_changed(ticket, %{web_sessions_revoked_at: at}) do
+    {:ok, <<_version, _account::32, _realm::32, issued::64, _::binary>>} =
+      Base.url_decode64(ticket, padding: false)
+
+    if issued > DateTime.to_unix(at), do: :ok, else: {404, %{error: "bad_ticket"}}
+  end
 
   defp ticket_result(:ok), do: :ok
   defp ticket_result({:error, _reason}), do: {404, %{error: "bad_ticket"}}

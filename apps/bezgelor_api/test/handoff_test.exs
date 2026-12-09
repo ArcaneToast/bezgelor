@@ -286,6 +286,18 @@ defmodule BezgelorApi.HandoffTest do
       {:ok, account: account, ticket: ticket}
     end
 
+    test "a ticket from before a password reset buys nothing", ctx do
+      {:ok, _} = Accounts.reset_password(Accounts.get_by_id(ctx.account.id), "newpassword2")
+
+      assert {404, %{"error" => "bad_ticket"}} =
+               call(ctx, "POST", "return", %{
+                 account_id: ctx.account.id,
+                 return_ticket: ctx.ticket
+               })
+
+      assert Repo.reload!(ctx.account).session_key == nil
+    end
+
     test "the ticket buys a fresh live session key that live's world accepts", ctx do
       assert {200, %{"session_key" => key, "realm" => realm}} =
                call(ctx, "POST", "return", %{
