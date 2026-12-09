@@ -1476,6 +1476,14 @@ Within each area the most gameplay-relevant entries come first.
   `CREATURE_CHASE_REACH=on|off`, default on). Off restores the chase, the reach and the keep-pace from before PR 865
   (whole hit radii, the model's attack range, the aim led whatever way the target walks); the snare applies either
   way. Basis: the owner's decision to take PR 865 for the 1.2.0 release with a way back. Status: designed.
+- **A chase leg follows rising ground** (`config :bezgelor_world, :creature_chase_terrain`, env
+  `CREATURE_CHASE_TERRAIN=on|off`, default off). A straight leg runs inside a hill; with the switch on, the line is
+  sampled about every 3 m (at most 12 heights a leg) and lifted onto the terrain where the ground is higher, as a
+  path of at most 11 points. It stays straight unless the creature is within 1.5 m of the terrain and its target is
+  from 1.5 m under it to 3 m over it (caves, bridges, buildings), where the ground rises more than 10 m over the
+  line, for flyers, for tethered creatures, and on maps with no terrain file. A point is never lowered. Evade,
+  wander and patrol legs are not changed. Basis: the terrain heights are the client's; the tolerances are chosen.
+  Where: `Zone.ChaseTerrain`. Status: designed.
 - **Reach counts half of each hit radius:** a creature's reach is its
   attack's range plus half its own hit radius and half its target's. Basis:
   the telegraph hit test counts the halves (NexusForever `Telegraph`:

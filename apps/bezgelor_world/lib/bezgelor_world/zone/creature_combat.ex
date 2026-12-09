@@ -74,7 +74,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorWorld.{CreatureViewers, Faction, Sight}
   alias BezgelorWorld.Spell.{Tether, Unit}
-  alias BezgelorWorld.Zone.{CorpseFall, CreatureAbilityRotation, CreatureTurn, SceneProps}
+  alias BezgelorWorld.Zone.{ChaseTerrain, CorpseFall, CreatureAbilityRotation, CreatureTurn, SceneProps}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -904,7 +904,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
             (not chase_reach?() or Map.get(c, :move) != nil or distance(position, target.position) >= reach - @reach_margin) and
             not under?(cc, @cc_root) and
               not Map.get(flags, :stationary, false) ->
-            {keep_pace(c, position, velocity, profile, now), []}
+            {keep_pace(c, position, velocity, over(target, profile), profile, now), []}
 
           true ->
             c = stop(c, position, target_guid)
@@ -1192,7 +1192,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         do: level_toward(aim, position, stop_distance),
         else: toward(aim, position, stop_distance)
 
-    run(c, position, destination, threshold, run_speed(c, profile, now), now)
+    run(c, position, destination, threshold, run_speed(c, profile, now), now, over(target, profile))
   end
 
   defp chase_reach(c, position, target, velocity, stop_distance, profile, now) do
@@ -1212,23 +1212,37 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       # A flyer comes down beside its target, wherever that is from it.
       leveller? -> run(c, position, level_toward(aim, position, stop_distance), threshold, speed, now)
       distance(position, aim) <= stop_distance -> hold(c, position)
-      true -> run(c, position, toward(aim, position, stop_distance), threshold, speed, now)
+      true -> run(c, position, toward(aim, position, stop_distance), threshold, speed, now, over(target, profile))
     end
   end
 
   # Keep the leg it is on when that still ends near enough to `destination`, else a new one.
-  defp run(c, position, destination, threshold, speed, now) do
+  defp run(c, position, destination, threshold, speed, now, over \\ nil) do
     {c, threshold} = pace(c, speed, threshold)
 
     case Map.get(c, :move) do
-      %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
-        if distance(to, destination) < threshold and arrives_at > now,
+      %{to: to, arrives_at: arrives_at} = leg when is_tuple(to) ->
+        if off(leg, destination) < threshold and arrives_at > now,
           do: c,
-          else: move(c, position, destination, speed, now)
+          else: move(c, position, destination, speed, now, over)
 
       _ ->
-        move(c, position, destination, speed, now)
+        move(c, position, destination, speed, now, over)
     end
+  end
+
+  # How far a leg's end is from the one now wanted. A leg lifted onto the ground is compared along
+  # the ground, from the end asked for: the creature is off the straight line then, so the height of
+  # a point on its line to the target moves without the target moving.
+  defp off(%{aim: aim}, destination), do: ground_distance(aim, destination)
+  defp off(%{to: to}, destination), do: distance(to, destination)
+
+  # What a chase leg may follow the ground by (Zone.ChaseTerrain): the world and where the target
+  # is. Nil, the straight line, with the switch off, for a flyer, or for a target with no world.
+  defp over(%{position: at} = target, profile) do
+    world_id = Map.get(target, :world_id)
+
+    if ChaseTerrain.on?() and not profile.flyer? and is_integer(world_id), do: {world_id, at}
   end
 
   # A leg is planned at the pace it was planned at. When the pace changes (a Snare landed or ran out),
@@ -1265,7 +1279,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   # that has stopped: the two look alike for @still_ms) it goes on at half the pace. A target
   # that stopped is then closed in on by three quarters of what it was, and one that had not
   # is caught up with by the chase.
-  defp keep_pace(c, position, velocity, profile, now) do
+  defp keep_pace(c, position, velocity, over, profile, now) do
     share = if chase_reach?() and not fresh?(c, now), do: 0.5, else: 1.0
     destination = lead(position, velocity, @lead_ms / 1000 * share)
     # Capped at the snared pace (`run_speed/3`): a snare on a creature that keeps pace stays on it.
@@ -1274,13 +1288,13 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     {c, threshold} = pace(c, run_speed(c, profile, now), @repath_moving)
 
     case Map.get(c, :move) do
-      %{to: to, arrives_at: arrives_at} when is_tuple(to) ->
-        if distance(to, destination) < threshold and arrives_at > now,
+      %{to: to, arrives_at: arrives_at} = leg when is_tuple(to) ->
+        if off(leg, destination) < threshold and arrives_at > now,
           do: c,
-          else: move(c, position, destination, speed, now)
+          else: move(c, position, destination, speed, now, over)
 
       _ ->
-        move(c, position, destination, speed, now)
+        move(c, position, destination, speed, now, over)
     end
   end
 
@@ -1846,10 +1860,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   # A tethered creature (CCState 20, Spell.Tether) goes no farther than its tether's length from
   # the anchor: the leg ends at the circle, and a leg that would not move it is no leg.
-  defp move(c, from, to, speed, now) do
+  defp move(c, from, to, speed, now, over \\ nil) do
     case Tether.active(Map.get(c, :auras), now) do
       nil ->
-        leg(c, from, to, speed, now)
+        leg(c, from, to, speed, now, over)
 
       tether ->
         to = Tether.clamp(to, tether)
@@ -1871,15 +1885,41 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     end
   end
 
-  defp leg(c, from, to, speed, now) do
-    send_commands(c, CreatureMovement.path_commands([from, to], speed))
-    duration = trunc(distance(from, to) / speed * 1000)
+  defp leg(c, from, to, speed, now, over \\ nil) do
+    path =
+      case over do
+        {world_id, target} -> ChaseTerrain.path(world_id, from, to, target)
+        nil -> [from, to]
+      end
+
+    send_commands(c, CreatureMovement.path_commands(path, speed))
+    finish = List.last(path)
+    duration = trunc(path_length(path) / speed * 1000)
+    move = %{from: from, to: finish, started_at: now, arrives_at: now + duration}
+    # A lifted leg keeps its points (`current_position/2`) and the end asked for (`off/2`).
+    move = if path == [from, to], do: move, else: Map.merge(move, %{points: path, aim: to})
 
     c
-    |> Map.put(:move, %{from: from, to: to, started_at: now, arrives_at: now + duration})
+    |> Map.put(:move, move)
     # Like patrols, the entity's position is where the leg ends.
-    |> then(&%{&1 | entity: %{&1.entity | position: to}})
+    |> then(&%{&1 | entity: %{&1.entity | position: finish}})
   end
+
+  defp path_length([a, b | rest]), do: distance(a, b) + path_length([b | rest])
+  defp path_length(_), do: 0.0
+
+  # The point `left` metres along a path.
+  defp along([a, b | rest], left) do
+    length = distance(a, b)
+
+    cond do
+      left > length -> along([b | rest], left - length)
+      length < 0.001 -> b
+      true -> lerp(a, b, left / length)
+    end
+  end
+
+  defp along([last], _left), do: last
 
   @doc """
   Where a creature is now: along its combat movement, else its patrol or
@@ -1888,10 +1928,12 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   @spec current_position(map(), integer()) :: {float(), float(), float()}
   def current_position(c, now) do
     case Map.get(c, :move) do
-      %{from: from, to: to, started_at: started, arrives_at: arrives} ->
-        if now >= arrives or arrives <= started,
-          do: to,
-          else: lerp(from, to, (now - started) / (arrives - started))
+      %{from: from, to: to, started_at: started, arrives_at: arrives} = leg ->
+        cond do
+          now >= arrives or arrives <= started -> to
+          points = Map.get(leg, :points) -> along(points, path_length(points) * (now - started) / (arrives - started))
+          true -> lerp(from, to, (now - started) / (arrives - started))
+        end
 
       nil ->
         AI.current_position(c.ai, now) || c.entity.position

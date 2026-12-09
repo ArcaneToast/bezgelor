@@ -205,6 +205,14 @@ case config_env() != :test && String.downcase(String.trim(System.get_env("CREATU
   value -> raise "CREATURE_CHASE_REACH is not on or off: #{inspect(value)}"
 end
 
+# CREATURE_CHASE_TERRAIN (on or off): a chasing creature's leg follows the ground where it rises over the straight
+# line (BezgelorWorld.Zone.ChaseTerrain). Off unless on. Needs the terrain files (BEZGELOR_TERRAIN_DIR).
+case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_CHASE_TERRAIN", ""))) do
+  value when value in [false, ""] -> :ok
+  value when value in ["on", "off"] -> config :bezgelor_world, creature_chase_terrain: value == "on"
+  value -> raise "CREATURE_CHASE_TERRAIN is not on or off: #{inspect(value)}"
+end
+
 # CREATURE_SNARE (on or off): a snared creature chases slower (BezgelorWorld.Zone.CreatureCombat). On unless off.
 case config_env() != :test && String.downcase(String.trim(System.get_env("CREATURE_SNARE", ""))) do
   value when value in [false, ""] -> :ok
