@@ -582,9 +582,7 @@ defmodule BezgelorWorld.Zone.Instance do
     :exit, _ -> :none
   end
 
-  @doc "A character's position in this zone instance (`/c where`), or nil."
-  @spec player_position({non_neg_integer(), instance_id()}, non_neg_integer()) ::
-          {number(), number(), number()} | nil
+  @doc "A character's `{x, y, z}` in this zone instance (`/c where`), or nil."
   def player_position({zone_id, instance_id}, guid) do
     GenServer.call(via_tuple(zone_id, instance_id), {:player_position, guid}, @call_timeout)
   catch
