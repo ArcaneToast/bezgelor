@@ -6,7 +6,7 @@
     "new": [
       "Send a suggestion with /c idea followed by your words. /c idea list and your website dashboard show the ones you sent.",
       {
-        "text": "OmniBits: creature kills that give experience now drop OmniBits, 1 per drop (Signature 3), up to 120 a week (Signature 360), at most one drop a minute. None drop at level 50 yet.",
+        "text": "OmniBits: creature kills that give experience now drop OmniBits, 3 per drop, up to 360 a week, at most one drop a minute. None drop at level 50 yet.",
         "credit": "Community contribution"
       },
       "Website: the dashboard links to every bug report you have sent, 50 a page, where you can read all you wrote and see where each one stands.",
@@ -16,7 +16,7 @@
       "For the test world, which is not open to players yet: an account with no characters there is given ready-made level 3 ones."
     ],
     "improved": [
-      "The server does less work when players move, see creatures, loot, open vendors and log in, and spells in big zones find targets faster. How much this helps with lag in busy places is not yet measured.",
+      "The server does less work when players move, see creatures, loot, open vendors and log in, and spells in big zones find targets faster.",
       "Walking in the open world, your place is saved every few seconds, so after a server crash you come back near where you were. It is not saved while you are mounted, riding or inside an instance.",
       {
         "text": "Engineer bots and other class pets no longer attack crates, terminals, mailboxes and other objects you click to use.",
