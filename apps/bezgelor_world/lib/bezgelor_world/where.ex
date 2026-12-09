@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Where do
     world_id = session[:world_id]
     instance_id = session[:instance_id] || 1
 
-    case ZoneInstance.where({world_id, instance_id}, session[:entity_guid]) do
+    case ZoneInstance.player_position({world_id, instance_id}, session[:entity_guid]) do
       {x, y, z} ->
         zone =
           case ZoneMap.zone_at(world_id, {x, y, z}) do

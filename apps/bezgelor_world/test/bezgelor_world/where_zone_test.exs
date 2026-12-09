@@ -13,7 +13,7 @@ defmodule BezgelorWorld.WhereZoneTest do
     guid =
       enter(zone, connection(), id: 75_000 + System.unique_integer([:positive]), position: {-1715.598, -923.0801, -1162.788}, character: [level: 19])
 
-    assert {x, y, z} = Instance.where(zone, guid)
+    assert {x, y, z} = Instance.player_position(zone, guid)
     assert_in_delta x, -1715.598, 0.01
     assert_in_delta y, -923.0801, 0.01
     assert_in_delta z, -1162.788, 0.01
@@ -21,7 +21,7 @@ defmodule BezgelorWorld.WhereZoneTest do
   end
 
   test "a guid that is not in the zone has no position", %{zone: zone} do
-    assert Instance.where(zone, 999_999_999) == nil
+    assert Instance.player_position(zone, 999_999_999) == nil
   end
 
   test "the line for a session in the zone holds its position", %{zone: zone} do

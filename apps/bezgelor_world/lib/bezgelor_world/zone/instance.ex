@@ -583,10 +583,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   @doc "A character's position in this zone instance (`/c where`), or nil."
-  @spec where({non_neg_integer(), instance_id()}, non_neg_integer()) ::
+  @spec player_position({non_neg_integer(), instance_id()}, non_neg_integer()) ::
           {number(), number(), number()} | nil
-  def where({zone_id, instance_id}, guid) do
-    GenServer.call(via_tuple(zone_id, instance_id), {:where, guid}, @call_timeout)
+  def player_position({zone_id, instance_id}, guid) do
+    GenServer.call(via_tuple(zone_id, instance_id), {:player_position, guid}, @call_timeout)
   catch
     :exit, _ -> nil
   end
@@ -2865,7 +2865,7 @@ defmodule BezgelorWorld.Zone.Instance do
       else: {:reply, :none, state}
   end
 
-  def handle_call({:where, guid}, _from, state) do
+  def handle_call({:player_position, guid}, _from, state) do
     case state.entities[guid] do
       %Entity{position: position} -> {:reply, position, state}
       _ -> {:reply, nil, state}
