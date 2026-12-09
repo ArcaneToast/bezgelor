@@ -378,6 +378,15 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
     not Enum.any?(packets, fn {op, _} -> op == :server_new_realm end)
   end
 
+  # Whatever is still on the wire is read away; true once the server has closed.
+  defp closed?(client, tries \\ 200) do
+    case :gen_tcp.recv(client.socket, 0, 100) do
+      {:error, :closed} -> true
+      _ when tries > 0 -> closed?(client, tries - 1)
+      _ -> false
+    end
+  end
+
   defp test_world_account(ctx, id), do: on_test_world(ctx, Accounts, :get_by_id, [id])
 
   # --- Tests -------------------------------------------------------------------------------
@@ -428,8 +437,8 @@ defmodule BezgelorApi.Handoff.TwoNodeTest do
     live = enter_world(ctx.live_world_port, banned, key)
     {:ok, _} = Accounts.create_suspension(banned, "test", nil)
 
-    # Live's own switch no longer sends a player banned while connected anywhere (1.1.6)...
-    assert change_realm_ignored?(live, @test_realm)
+    # A ban closes live's connection at character select too, so there is no switch left to pick...
+    assert closed?(live)
     TestClient.close(live)
 
     # ...and the test world's door refuses a live key of a banned account (a direct connect).

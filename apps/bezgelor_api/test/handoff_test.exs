@@ -227,8 +227,9 @@ defmodule BezgelorApi.HandoffTest do
 
       # The key is spent: not again, and not on live's own world either.
       assert Repo.reload!(account).session_key == nil
-      # (Another request: a second earlier, so not the same signature.)
-      assert {404, _} = redeem(ctx, account, key, call: [ts: System.os_time(:second) - 1])
+      # (Another request: a second after now, so never the first one's signature; a second before now was
+      # the first one's own when the clock had moved on between the two.)
+      assert {404, _} = redeem(ctx, account, key, call: [ts: System.os_time(:second) + 1])
 
       assert {:error, :session_not_found} =
                Accounts.validate_session_key_with_account(account.email, key, account.id)
