@@ -23,7 +23,7 @@ defmodule BezgelorProtocol.StarterCharacters do
   alias BezgelorData.Store
   alias BezgelorDb.{Accounts, Characters, DatabaseIdentity}
   alias BezgelorProtocol.Handler.{CharacterCreateHandler, CharacterListHandler}
-  alias BezgelorProtocol.Packets.World.ClientCharacterCreate
+  alias BezgelorProtocol.Packets.World.{ClientCharacterCreate, ServerCharacterList}
 
   require Logger
 
@@ -34,6 +34,11 @@ defmodule BezgelorProtocol.StarterCharacters do
   @arrival_timeout_ms 10_000
   @name_attempts 8
   @look_attempts 50
+  # The bone sliders of a race and sex, as counted on characters made in the client (vm1, 2026-12-08);
+  # 48 for one not seen. All at 0.0, their middle: a face with nothing moved.
+  @bone_counts %{{1, 1} => 46, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46, {5, 1} => 46,
+                 {12, 1} => 41, {16, 0} => 46, {16, 1} => 46}
+  @default_bones 48
 
   @starts ~w(Al Bar Bel Bren Cal Cor Dal Dar El Fen Gal Har Hel Jor Kal Kel Lan Lor Mar Mer Nor Or
              Per Quin Ral Ren Sar Sel Tal Tor Val Var Wen Yor Zan Zel)
@@ -180,7 +185,7 @@ defmodule BezgelorProtocol.StarterCharacters do
 
   defp create_one(account_id, slot, create, attempts) do
     row = pick_row(slot)
-    {labels, values} = look(row.raceId, row.sex)
+    {labels, values, bones} = appearance(row.raceId, row.sex)
 
     packet = %ClientCharacterCreate{
       character_creation_id: row.id,
@@ -188,7 +193,7 @@ defmodule BezgelorProtocol.StarterCharacters do
       path: slot.path,
       labels: labels,
       values: values,
-      bones: []
+      bones: bones
     }
 
     case create.(account_id, packet) do
@@ -222,6 +227,32 @@ defmodule BezgelorProtocol.StarterCharacters do
     of_race = Enum.filter(rows, &(&1.raceId == race))
     sex = of_race |> Enum.map(& &1.sex) |> Enum.uniq() |> Enum.random()
     Enum.find(of_race, &(&1.sex == sex))
+  end
+
+  @doc false
+  # The look a starter of a race and sex gets: its pairs, no more than the character list can carry,
+  # and its bone sliders. Public for the test over every row.
+  def appearance(race, sex) do
+    {labels, values} = look(race, sex)
+    {labels, values} = fit(race, sex, Enum.zip(labels, values)) |> Enum.unzip()
+    {labels, values, List.duplicate(0.0, Map.get(@bone_counts, {race, sex}, @default_bones))}
+  end
+
+  # Too many pairs: leave out, from the highest label down, those no body slot needs.
+  defp fit(race, sex, pairs) do
+    if length(pairs) <= ServerCharacterList.max_look_pairs() do
+      pairs
+    else
+      slots = &filled_slots(race, sex, Enum.map(&1, fn p -> elem(p, 0) end), Enum.map(&1, fn p -> elem(p, 1) end))
+      all = slots.(pairs)
+
+      spare =
+        pairs
+        |> Enum.reverse()
+        |> Enum.find(List.last(pairs), &MapSet.equal?(slots.(List.delete(pairs, &1)), all))
+
+      fit(race, sex, List.delete(pairs, spare))
+    end
   end
 
   # A value for every label of the race and sex, each from the values CharacterCustomization

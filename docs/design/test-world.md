@@ -246,6 +246,11 @@ among those the class and faction allow, with random names and looks. They are m
 creation with the Veteran start, so gear and start place are those of a Veteran character. They fit in the 14
 character slots, leaving two for characters of the tester's own.
 
+A look is at most 15 customization pairs, the most the character list message can carry (the client reads their
+count in 4 bits): where a race and sex has more, those no body slot needs are left out. The face sliders are stored
+at their middle, as many as the client sent for that race and sex on characters made in it (41, 46 or 48; 48 for a
+combination not seen yet).
+
 * Once per account and realm: an account that has ever had a character there, deleted or not, gets none. A wipe starts
   over.
 * Only where `INSTANCE_DISPOSABLE=1`, the instance has a name of its own and the database carries the disposable

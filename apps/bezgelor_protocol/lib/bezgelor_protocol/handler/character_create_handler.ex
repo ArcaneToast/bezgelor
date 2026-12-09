@@ -44,7 +44,9 @@ defmodule BezgelorProtocol.Handler.CharacterCreateHandler do
   @name_regex ~r/^[A-Za-z][A-Za-z0-9' ]*$/
 
   # Customization limits to prevent abuse
-  @max_customization_count 100
+  # The character list carries at most 15 pairs (ServerCharacterList), so a longer look could be stored
+  # and never shown; the creation screen sends far fewer.
+  @max_customization_count BezgelorProtocol.Packets.World.ServerCharacterList.max_look_pairs()
   @max_bone_count 200
   @max_bone_value 10.0
   @min_bone_value -10.0
