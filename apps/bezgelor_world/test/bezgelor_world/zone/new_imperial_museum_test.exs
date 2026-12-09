@@ -26,6 +26,8 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
   alias BezgelorWorld.Zone.Instance
 
   @dominion 166
+  # The museum floor's height, measured in the game (see the Artemis test below).
+  @museum_floor_y -1033.205
   # Beside the spaceport unit (62464 at -3485.6, -883.5, -840.9), 2.1 m from it, as the player of report 1671 stood.
   @spaceport {-3487.5, -883.6, -840.0}
 
@@ -111,19 +113,18 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
     assert {:ok, hand_in} = Teleport.world_location(42_141)
     assert {:ok, display} = Teleport.world_location(42_208)
 
-    assert [zin | _] = creatures_of(zone, 53_616, hand_in.position, 2.0),
+    # (she stands 2.2 m under the hand-in marker's height, on the floor: the range takes that in)
+    assert [zin | _] = creatures_of(zone, 53_616, hand_in.position, 3.0),
            "no Artemis Zin (53616) at the hand-in marker 42141"
 
-    # Her hand-in marker (42141) floats 1.27 m above the museum floor: six of the zone's markers
-    # (42140, 42208, 42307, 42353, 42355, 42356) stand at the floor height of 42208. She stands on the floor,
-    # on the hand-in marker's spot (WorldLocation2 42141, the owner's report of a float, case T6).
-    {:ok, floor_marker} = Teleport.world_location(42_208)
-    {_, floor_y, _} = floor_marker.position
+    # She stands on the museum floor, on the hand-in marker's spot (WorldLocation2 42141). The floor is measured
+    # in the game (@museum_floor_y): a character stood beside her and its saved position read -1033.205 (vm1,
+    # 2026-12-09 05:59:32 UTC); the owner confirmed she stood 0.9 m above it at the client rows' -1032.306 (case T6).
     {zx, zy, zz} = zin.entity.position
     {hx, _, hz} = hand_in.position
 
-    assert abs(zy - floor_y) < 0.01,
-           "Artemis Zin floats: y #{zy}, the museum floor is y #{floor_y} (marker 42208)"
+    assert abs(zy - @museum_floor_y) < 0.01,
+           "Artemis Zin floats: y #{zy}, the museum floor is y #{@museum_floor_y}"
 
     assert abs(zx - hx) < 0.01 and abs(zz - hz) < 0.01
 
@@ -135,13 +136,13 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
   end
 
   test "the switch museum_spawns: false leaves Artemis Zin and the display out, never the way out" do
-    # In the museum: within 2 m of the markers they stand on (42141, 42208, 46315).
+    # In the museum: within 3 m of the markers they stand on (42141, 42208, 46315); Artemis is 2.2 m under 42141.
     in_museum = fn ->
       for s <- DesignedSpawns.for_world(22),
           {creature, marker} <- [{53_616, 42_141}, {53_703, 42_208}, {62_465, 46_315}],
           s.creature_id == creature,
           {:ok, %{position: at}} = Teleport.world_location(marker),
-          dist(s.position, at) < 2.0,
+          dist(s.position, at) < 3.0,
           do: creature
     end
 

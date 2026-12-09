@@ -5514,7 +5514,7 @@ from a trigger beside the pad); `docs/research/2026-10-14-exo-lab-teleporters.md
   quaternion) with a level marker 6 m away (46314), and in the museum the zone's exit marker 46315 (turned the same
   way) with a level marker 4 m away (46311). The way in lands on 46311; the museum's unit "To Spaceport Alpha (From
   Museum)" (62465, Spell4 72252, Activate only, never captured) stands on 46315 and lands on 46314. Artemis Zin
-  (53616, the receiver of all eight) stands on the museum floor under 42141 (y -1032.306, the height of six of the zone's markers; 42141 itself is 1.27 m above the floor, where the first copy floated, owner case T6), the hand-in marker of every relic quest
+  (53616, the receiver of all eight) stands on the museum floor under 42141 (y -1033.205, measured in the game from a saved position beside her; the first copy at -1032.306, from the zone's client rows, floated 0.9 m, owner case T6), the hand-in marker of every relic quest
   (QuestDirection 2158), and the Leg Bone of Shala-Boog Display (53703, objective 16488) on 42208 (QuestDirection
   2162); the other relic quests' displays are not placed. The generator's earlier guesses (Artemis Zin beside the
   quest giver 53366, the display around the quest giver 53681, `designed_spawns.json`) stay: the hand-in works at
