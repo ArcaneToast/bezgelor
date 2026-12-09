@@ -74,6 +74,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Fair Trade: you can no longer hurt the Arcanist you are escorting. (Reported by players)
 - Yeti Extermination: killing the Icemaw yetis now counts. (Reported by players)
 - The Burned Journal: the Singed Pages can now be collected, by running into them. (Reported by players)
+- Facing a creature no longer disconnects you when the game saves your place.
 
 ### ⚠️ Known Issues
 

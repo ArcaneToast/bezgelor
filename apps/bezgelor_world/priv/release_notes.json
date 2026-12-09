@@ -188,7 +188,8 @@
       {
         "text": "The Burned Journal: the Singed Pages can now be collected, by running into them.",
         "credit": "Reported by players"
-      }
+      },
+      "Facing a creature no longer disconnects you when the game saves your place."
     ],
     "known_issues": [
       "Tresayne's Late Arrival: the energy orbs to jump through are not in the world yet, so that step cannot be done.",
