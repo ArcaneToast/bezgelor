@@ -114,7 +114,18 @@ defmodule BezgelorWorld.Zone.NewImperialMuseumTest do
     assert [zin | _] = creatures_of(zone, 53_616, hand_in.position, 2.0),
            "no Artemis Zin (53616) at the hand-in marker 42141"
 
-    assert dist(zin.entity.position, hand_in.position) < 0.01
+    # Her hand-in marker (42141) floats 1.27 m above the museum floor: six of the zone's markers
+    # (42140, 42208, 42307, 42353, 42355, 42356) stand at the floor height of 42208. She stands on the floor,
+    # on the hand-in marker's spot (WorldLocation2 42141, the owner's report of a float, case T6).
+    {:ok, floor_marker} = Teleport.world_location(42_208)
+    {_, floor_y, _} = floor_marker.position
+    {zx, zy, zz} = zin.entity.position
+    {hx, _, hz} = hand_in.position
+
+    assert abs(zy - floor_y) < 0.01,
+           "Artemis Zin floats: y #{zy}, the museum floor is y #{floor_y} (marker 42208)"
+
+    assert abs(zx - hx) < 0.01 and abs(zz - hz) < 0.01
 
     assert [_ | _] = creatures_of(zone, 53_703, display.position, 2.0),
            "no Leg Bone of Shala-Boog Display (53703) at objective 16488's marker 42208"
