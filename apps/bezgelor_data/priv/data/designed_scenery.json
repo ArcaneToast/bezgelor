@@ -462,7 +462,7 @@
    "entity_type": 10,
    "position": [
     -3381.194,
-    -1031.039,
+    -1032.305908,
     -1721.921
    ],
    "rotation": [
@@ -479,7 +479,7 @@
    "quest_id": 9129,
    "role": "receiver",
    "switch": "museum_spawns",
-   "basis": "Artemis Zin (Illium Museum Hologram), the receiver of the eight relic quests 9092, 9129, 9138, 9139, 9141, 9143, 9144 and 9146 (Creature2 questIdReceive00-07), on WorldLocation2 42141 (zone 4380), the marker of their hand-in: each quest's questDirectionIdCompletion is QuestDirection 2158, whose entry for the museum is 42141; facing as the marker (yaw 3.14). Reports 1671, 1068. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
+   "basis": "Artemis Zin (Illium Museum Hologram), the receiver of the eight relic quests 9092, 9129, 9138, 9139, 9141, 9143, 9144 and 9146 (Creature2 questIdReceive00-07), on WorldLocation2 42141 (zone 4380), the marker of their hand-in: each quest's questDirectionIdCompletion is QuestDirection 2158, whose entry for the museum is 42141; facing as the marker (yaw 3.14). Height: the museum floor, -1032.306 (the height of six of the zone's markers, 42140, 42208, 42307, 42353, 42355 and 42356; world_locations.json), not the hand-in marker's -1031.039, which is 1.27 m above it: the first copy floated (owner case T6, 2026-12-08). Reports 1671, 1068. Designed (docs/design/designed-values.md, \"The New Imperial Museum of Illium\"): the museum has no captured spawns; config :bezgelor_world, museum_spawns: false leaves this unit out.",
    "provenance": "derived"
   },
   {
