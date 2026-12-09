@@ -124,6 +124,17 @@ defmodule BezgelorWorld.TestWorldGuardTest do
       assert BezgelorCore.Realm.parse_roles(config[:default_roles]) == ["Tester"]
     end
 
+    test "a disposable test world allows a new tester's ready-made characters before the churn alert" do
+      System.put_env("INSTANCE_NAME", "arboria")
+      System.put_env("INSTANCE_DISPOSABLE", "1")
+      read = Config.Reader.read!(@runtime, env: :dev, target: :host)
+      assert get_in(read, [:bezgelor_world, :abuse, :character_churn]) == {30, 60}
+
+      System.delete_env("INSTANCE_DISPOSABLE")
+      read = Config.Reader.read!(@runtime, env: :dev, target: :host)
+      assert get_in(read, [:bezgelor_world, :abuse]) == nil
+    end
+
     test "INSTANCE_NAME=arboria alone is neither disposable nor gives a default role" do
       System.put_env("INSTANCE_NAME", "arboria")
       config = instance_config()

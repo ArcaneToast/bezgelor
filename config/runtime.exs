@@ -294,6 +294,9 @@ if instance_name || instance_roles || instance_disposable do
     default_roles: instance_roles || "",
     disposable: instance_disposable,
     starter_characters: instance_starter_characters
+
+  # A new tester's ready-made characters are twelve creations at once.
+  if instance_disposable, do: config(:bezgelor_world, :abuse, character_churn: {30, 60})
 end
 
 # Saving player progress (BezgelorDb.WriteBehind; docs/architecture.md, "Saving Player Progress").
