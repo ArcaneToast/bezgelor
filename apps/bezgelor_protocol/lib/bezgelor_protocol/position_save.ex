@@ -77,7 +77,12 @@ defmodule BezgelorProtocol.PositionSave do
   @spec queue(integer(), map(), integer() | nil) :: :ok
   def queue(character_id, entity, zone_id \\ nil) do
     {x, y, z} = entity.position
-    {rx, ry, rz} = entity.rotation || {0.0, 0.0, 0.0}
+    # A rotation that is not a triple (a facing on a unit) saves as no turn, as the logout does.
+    {rx, ry, rz} =
+      case entity.rotation do
+        {rx, ry, rz} = rotation when is_number(rx) and is_number(ry) and is_number(rz) -> rotation
+        _ -> {0.0, 0.0, 0.0}
+      end
 
     attrs =
       %{
