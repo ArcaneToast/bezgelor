@@ -2042,7 +2042,8 @@ defmodule BezgelorWorld.Zone.Instance do
       allowed ->
         Logger.info(
           "[Quest] Player #{guid}'s quest ability #{spell4_id} refused: none of its units within " <>
-            "#{BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id)} m"
+            "#{BezgelorWorld.Quest.ZoneAbilities.radius(spell4_id)} m; " <>
+            zone_ability_diagnosis(state, guid, spell4_id, Map.get(request, :target_id))
         )
 
         refuse_cast(state, guid, request, @cast_result_spell_prerequisites)
@@ -7850,6 +7851,44 @@ defmodule BezgelorWorld.Zone.Instance do
           %{entity: %Entity{guid: unit_id, creature_id: creature_id}} -> {unit_id, creature_id}
           nil -> nil
         end
+    end
+  end
+
+  # Where a refused press stood, for the log (guids and numbers only): the player's place and the nearest
+  # unit of the ability's open objectives that is not spent, within `@diagnosis_radius` m.
+  @diagnosis_radius 200.0
+  defp zone_ability_diagnosis(state, guid, spell4_id, target_id) do
+    with %Entity{position: {x, y, z} = position} <- state.entities[guid],
+         %{} = info <- state.player_info[guid] do
+      where = "player at {#{Float.round(x / 1, 1)}, #{Float.round(y / 1, 1)}, #{Float.round(z / 1, 1)}}"
+      log = Map.get(info, :quests) || QuestLog.new()
+
+      wanted =
+        for {^spell4_id, id} <- BezgelorWorld.Quest.Abilities.wanted(log), do: id
+
+      objectives = objective_infos(log, wanted)
+
+      cond do
+        spent_target?(state, guid, spell4_id, target_id) ->
+          "#{where}; the pressed unit #{target_id} is already used"
+
+        objectives == [] ->
+          "#{where}; no open objective calls for it"
+
+        true ->
+          case nearest_zone_ability_unit(state, guid, position, @diagnosis_radius, objectives) do
+            {unit_id, creature_id} ->
+              %{entity: %Entity{position: at}} = Creatures.get(state.zone_creatures, unit_id, now())
+
+              "#{where}; nearest candidate unit #{unit_id} (creature #{creature_id}) " <>
+                "#{Float.round(distance(at, position) / 1, 1)} m away"
+
+            nil ->
+              "#{where}; no candidate unit within #{@diagnosis_radius} m"
+          end
+      end
+    else
+      _ -> "player position unknown"
     end
   end
 
