@@ -869,6 +869,9 @@ defmodule BezgelorDb.Accounts do
   """
   @spec password_reset_eligibility(Account.t()) ::
           :ok | {:error, :account_closed | :account_banned | :account_suspended | :email_not_verified}
+  # A test world's copy of a live account (upsert_handoff_account/1) never gets a password of its own.
+  def password_reset_eligibility(%Account{salt: @handoff_credential}), do: {:error, :account_closed}
+
   def password_reset_eligibility(%Account{} = account) do
     with false <- deleted?(account),
          # Read the suspensions again, whatever the struct already holds

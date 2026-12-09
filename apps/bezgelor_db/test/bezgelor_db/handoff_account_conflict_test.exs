@@ -46,6 +46,15 @@ defmodule BezgelorDb.HandoffAccountConflictTest do
     assert again.email_verified_at
   end
 
+  test "a test world's copy of a live account is offered no password reset" do
+    id = 900_000 + rem(System.unique_integer([:positive]), 99_999)
+
+    {:ok, copy} =
+      Accounts.upsert_handoff_account(%{id: id, email: "copy#{id}@example.com", email_verified: true})
+
+    assert {:error, :account_closed} = Accounts.password_reset_eligibility(Accounts.get_by_id(copy.id))
+  end
+
   test "registration is closed on a disposable test world, open elsewhere" do
     Application.put_env(:bezgelor_world, :instance, name: "arboria", disposable: true)
 
