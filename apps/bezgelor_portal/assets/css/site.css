@@ -651,6 +651,14 @@
 }
 .site .rel-ver { font-family: var(--f-display); font-size: 2.6rem; line-height: 1; color: var(--exile); font-variant-numeric: tabular-nums; }
 .site .rel-ver.patch { font-size: 1.2rem; color: var(--dust); letter-spacing: 0.04em; }
+/* The copy-link button beside a release's version, and its brief "Copied". */
+.site .rel-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.site .rel-link { display: inline-flex; align-items: center; gap: 4px; padding: 4px; background: none; border: 1px solid transparent; color: var(--dust); cursor: pointer; }
+.site .rel-link[hidden] { display: none; }
+.site .rel-link:hover, .site .rel-link:focus-visible { color: var(--eldan); border-color: var(--rule); }
+.site .rel-link[data-copied="true"] { color: var(--eldan); }
+.site .rel-link-note { font-size: 0.8rem; }
+.site .release { scroll-margin-top: 80px; }
 .site .rel-date { color: var(--dust); }
 .site .rel-body { padding: 26px 30px 30px; display: grid; gap: 22px; min-width: 0; }
 .site .rel-body h2 { font-family: var(--f-hud); font-weight: 700; font-size: 1.5rem; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.02em; color: var(--ink); margin: 0; }
