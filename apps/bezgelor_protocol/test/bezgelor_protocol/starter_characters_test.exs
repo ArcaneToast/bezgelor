@@ -122,8 +122,11 @@ defmodule BezgelorProtocol.StarterCharactersTest do
       allowed = Store.customization_values(c.race, c.sex)
       pairs = Enum.zip(c.appearance.labels, c.appearance.values)
 
-      assert Enum.sort(c.appearance.labels) == Enum.sort(Map.keys(allowed))
+      assert Enum.all?(c.appearance.labels, &Map.has_key?(allowed, &1))
+      assert length(pairs) == min(map_size(allowed), 15)
+      assert length(c.appearance.labels) == length(c.appearance.values)
       assert Enum.all?(pairs, fn {label, value} -> value in allowed[label] end)
+      assert c.appearance.bones == List.duplicate(0.0, bone_count(c.race, c.sex))
 
       first = for {label, [value | _]} <- allowed, do: {label, value}
       slots = &(&1 |> Enum.map(fn v -> v.slot end) |> MapSet.new())
@@ -135,6 +138,60 @@ defmodule BezgelorProtocol.StarterCharactersTest do
 
       assert c.appearance.visuals != []
     end
+  end
+
+  # The list message carries at most 15 pairs, and a stored look holds the bone sliders of its race and
+  # sex at their middle, as one made on the creation screen with nothing moved does.
+  test "every row a starter can use gets at most 15 pairs, its bones and every body slot" do
+    rows = veteran_rows() |> Enum.filter(&(&1.entitlementIdRequired == 0))
+    assert rows != []
+    over = Enum.count(rows, &(map_size(Store.customization_values(&1.raceId, &1.sex)) > 15))
+    assert over > 0, "no race and sex has more than 15 labels, so this test proves nothing"
+
+    for row <- rows, _draw <- 1..10 do
+      {labels, values, bones} = StarterCharacters.appearance(row.raceId, row.sex)
+      allowed = Store.customization_values(row.raceId, row.sex)
+      who = inspect({row.id, row.raceId, row.sex})
+
+      assert length(labels) == min(map_size(allowed), 15), who
+      assert length(values) == length(labels), who
+      assert labels == Enum.uniq(labels), who
+      assert bones == List.duplicate(0.0, bone_count(row.raceId, row.sex)), who
+
+      first = for {label, [value | _]} <- allowed, do: {label, value}
+      slots = &(&1 |> Enum.map(fn v -> v.slot end) |> MapSet.new())
+
+      assert MapSet.subset?(
+               slots.(Store.get_item_visuals(row.raceId, row.sex, first)),
+               slots.(Store.get_item_visuals(row.raceId, row.sex, Enum.zip(labels, values)))
+             ),
+             who
+    end
+  end
+
+  test "a creation request with more than 15 pairs is refused", ctx do
+    row = hd(Enum.filter(veteran_rows(), &(&1.entitlementIdRequired == 0)))
+
+    packet = fn count ->
+      %BezgelorProtocol.Packets.World.ClientCharacterCreate{
+        character_creation_id: row.id,
+        name: "Manypairs Here",
+        path: 0,
+        labels: Enum.to_list(1..count),
+        values: List.duplicate(1, count),
+        bones: []
+      }
+    end
+
+    assert {:error, :server_error} = CharacterCreateHandler.create(ctx.account.id, packet.(16))
+    assert characters(ctx.account, ctx.realm) == []
+    assert {:ok, _} = CharacterCreateHandler.create(ctx.account.id, packet.(15))
+  end
+
+  # Bone slider counts of characters made in the client (vm1, 2026-12-08); 48 where none was seen.
+  defp bone_count(race, sex) do
+    Map.get(%{{1, 1} => 46, {3, 1} => 46, {4, 0} => 46, {4, 1} => 46, {5, 1} => 46, {12, 1} => 41,
+              {16, 0} => 46, {16, 1} => 46}, {race, sex}, 48)
   end
 
   test "names are two words the creation handler accepts, all different", ctx do
