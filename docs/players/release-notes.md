@@ -30,7 +30,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 - Logging out after a teleport and a walk back now saves the place where you are standing.
 - Closing the game in the middle of a fall no longer saves that spot in mid-air: you come back where your place was last saved on the ground.
-- Creatures that are snared, for example by an Esper's Chill, now chase you more slowly.
+- Creatures that are snared, for example by a Spellslinger's Chill, now chase you more slowly.
 - Creatures chasing you over a hill now follow the ground instead of running through it.
 - Deradune hoverboard course: riding over a jump ramp now launches you.
 - Protogames Academy: Super-Invulnotron's shield breaks when you bring him into his Energized Generator's field, which now pulses whether the generator is fighting or not. Do not attack the generator: it is on your side. (Reported by players)
