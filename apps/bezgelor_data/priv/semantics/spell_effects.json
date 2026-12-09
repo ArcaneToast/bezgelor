@@ -6010,10 +6010,14 @@
           "match": "@only_spells",
           "ids": [
             51963,
-            41594
+            56992,
+            41594,
+            41579,
+            61006,
+            57786
           ],
           "issue": "#238",
-          "reason": "Proc triggers 27 and 10 fire only the named Esper rows (Psi Charge tier 8, Mental Overflow); the other rows on those triggers have not been read. Reading them would replace the list"
+          "reason": "Proc triggers 27, 10, 49 and 95 fire only the named Esper rows (Psi Charge tier 8, Follow Through, Mental Overflow, B-I-N-G-O, Quick Response, True Sight); the other rows on those triggers have not been read. Reading them would replace the list"
         },
         {
           "where": "apps/bezgelor_world/lib/bezgelor_world/spell/designed_links.ex",
