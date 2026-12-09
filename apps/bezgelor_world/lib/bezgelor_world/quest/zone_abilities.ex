@@ -116,7 +116,14 @@ defmodule BezgelorWorld.Quest.ZoneAbilities do
 
   @doc false
   def with_designed(%{links: links, radii: radii} = data) do
-    designed = Map.drop(@designed, Map.keys(links))
+    # `config :bezgelor_world, :fire_extinguisher, false` takes out Fire Brigade's link (read once, at load).
+    off =
+      for {key, ids} <- [fire_extinguisher: [6_619]],
+          Application.get_env(:bezgelor_world, key, true) == false,
+          id <- ids,
+          do: id
+
+    designed = Map.drop(@designed, Map.keys(links) ++ off)
 
     %{
       data

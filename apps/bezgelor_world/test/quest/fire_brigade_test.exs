@@ -29,6 +29,22 @@ defmodule BezgelorWorld.Quest.FireBrigadeTest do
     refute {@extinguish, @douse} in Abilities.wanted(log([5]))
   end
 
+  # The links are read once and kept: the switch is seen after the kept copy is dropped.
+  test "fire_extinguisher off: the step has no ability, the other designed link stays" do
+    Application.put_env(:bezgelor_world, :fire_extinguisher, false)
+    :persistent_term.erase({ZoneAbilities, :data})
+
+    on_exit(fn ->
+      Application.delete_env(:bezgelor_world, :fire_extinguisher)
+      :persistent_term.erase({ZoneAbilities, :data})
+    end)
+
+    assert ZoneAbilities.spell_for(@douse) == nil
+    refute {@extinguish, @douse} in Abilities.wanted(log([0]))
+    # Vital Harvest's bingberry toss (9447)
+    assert ZoneAbilities.spell_for(9_447) == 32_541
+  end
+
   test "a cast beside a burning citizen counts that one" do
     id = 74_700 + System.unique_integer([:positive])
     MemoryStore.reset(id)

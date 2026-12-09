@@ -3644,7 +3644,8 @@ Evidence for everything here: `docs/research/2026-10-13-sprint-and-dash.md`.
   counts citizens 20404 and 20405 (TargetGroup 2074), which have nothing to press. Spell4 26731 "Q4757 -
   Extinguishing Fire" (2 s cast) is granted by no table. Designed: 26731 is the ability of 6619 (`@designed` in
   `quest/zone_abilities.ex`); a cast within 10 m (our reach, the spell's is 35 m) counts the nearest citizen, who
-  then goes from that player's view. Burning buildings are not modelled. Status: designed, client check pending.
+  then goes from that player's view. Burning buildings are not modelled. Switch: `config :bezgelor_world,
+  fire_extinguisher: false`. Status: designed, client check pending.
 - **A Sticky Situation (5101): the tank is also located from the honey** (2026-12-08, reports 705, 1975). 7536 is
   done also inside WorldLocation2 15700 (radius 50), the quest's own marker for the clear and escort steps, not only
   at its 1 m marker 37 m away. `designed_quest_areas.json`. Status: derived, not checked in a client.
