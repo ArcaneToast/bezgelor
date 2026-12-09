@@ -2866,7 +2866,10 @@ defmodule BezgelorWorld.Zone.Instance do
   end
 
   def handle_call({:where, guid}, _from, state) do
-    {:reply, get_in(state.entities, [guid, :position]), state}
+    case state.entities[guid] do
+      %Entity{position: position} -> {:reply, position, state}
+      _ -> {:reply, nil, state}
+    end
   end
 
   def handle_call({:command_snapshot, guid, target_guid, count}, _from, state),

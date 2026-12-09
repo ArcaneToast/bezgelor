@@ -19,7 +19,13 @@ defmodule BezgelorWorld.Where do
 
     case ZoneInstance.where({world_id, instance_id}, session[:entity_guid]) do
       {x, y, z} ->
-        format(world_id, ZoneMap.zone_at(world_id, {x, y, z}), {x, y, z}, instance_id)
+        zone =
+          case ZoneMap.zone_at(world_id, {x, y, z}) do
+            {:ok, id} -> id
+            other -> other
+          end
+
+        format(world_id, zone, {x, y, z}, instance_id)
 
       nil ->
         "You are not in a zone, so there is no position to show."
