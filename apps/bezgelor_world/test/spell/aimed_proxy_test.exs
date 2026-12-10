@@ -246,10 +246,14 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
         |> Map.fetch!(:position)
 
       {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: unquote(spell4)}, unit, 0)
-      {caster, actions, _go} = run_until_go(caster, actions, unit, world([]))
+      {caster, actions, cast_go} = run_until_go(caster, actions, unit, world([]))
 
       assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
       assert close?(field.position, far)
+
+      # The cast's own Go lists the field unit as a telegraph target (0x4), as it would a foe it
+      # hit, so its telegraph-target visuals play there (Pyrokinetic Flame's ground fire, 33228).
+      assert [%{flags: 0x4}] = for(t <- cast_go.targets, t.unit_id == field.guid, do: t)
 
       # Only the AoE goes there; Pyrokinetic Flame's Focus point (30900) is for a foe hit.
       assert [%{spell4_id: unquote(child), target_id: guid}] =

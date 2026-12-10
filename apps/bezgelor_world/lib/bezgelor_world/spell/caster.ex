@@ -1485,6 +1485,14 @@ defmodule BezgelorWorld.Spell.Caster do
         # The field unit an empty-point shot is aimed at is placed now, ahead of its shot.
         field_spawns =
           for %{field_unit: field, field_spawned: true} <- proxies, do: {:spawn_field_unit, field}
+
+        # It stands in for the foe the cast didn't find: listed as a telegraph target (0x4) of this
+        # cast, with no effect, so the client plays the cast's visuals for its telegraph targets
+        # (Spell4Visual targetTypeFlags 0x4, such as a ground effect) there, as on a foe it hit.
+        targets =
+          targets ++
+            for {:spawn_field_unit, field} <- field_spawns,
+                do: @target_telegraph |> target(FieldUnit.unit(field)) |> Map.put(:target_shown, true)
         proxies = at_marker(proxies, marker)
 
         effect_actions =
