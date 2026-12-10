@@ -2667,7 +2667,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # A ground-targeted cast the player placed (`ground_position/3` took the client's point) whose
   # spell names a positional unit gets its own field unit at the point, as its primary target
   # (Spell.FieldUnit). A cast it proxies at that unit carries the unit on (`with_ground_position/3`).
-  # (A cast a Rapid Fire tap fired at no foe places its unit itself: `empty_point_proxies/6`.)
+  # (A cast at an empty-point shot's field unit is placed by that shot: `empty_point_proxies/6`.)
   defp field_unit(_spell4, %{field_unit: %{guid: _} = field} = request, _ground, _unit),
     do: {request, field, Map.get(request, :places_field_unit, false) == true}
 
@@ -4248,20 +4248,27 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp ground_proxies(_spell4, _cast, _targets, _unit, _params), do: []
 
-  # Rapid Fire's taps (Spell4Base 21056 Tap 1, 21057 Tap 2, 21059 Tap 4, 23306 the T8 extra tap,
-  # and their Surged versions 53001, 53002, 53004, 62207) proxy their Damage spell onto each foe in
-  # the tap's circle 25 m ahead (a Proxy row aimed at telegraph targets, at most one cast). Fired at
-  # no foe, retail still drew the Damage's telegraph and played its gunfire there (player report,
-  # 2026-12-10). Each tap's base names a positional unit (Creature2 16623, "Invisible Unit for
-  # Field Spell Visuals"), which a server places as a telegraph target; here, as for a ground cast
-  # (Spell.FieldUnit), a tap that found no foe places that unit at its circle's centre and casts the
-  # Damage at it, the unit going when that cast finishes. The unit is placed with the tap and the
-  # Damage cast `@field_unit_lead_ms` later: cast in the same instant, the client dropped the first
-  # tap's shot whole, no telegraph and no sound (player report, 2026-12-10; the next taps, and a
-  # first tap at a foe, were drawn). Designed and kept to these taps: 70-odd
-  # other player spells pair a positional unit with such a Proxy row, and whether retail fired them
-  # at an empty point is not shown.
-  @shots_at_empty_point [21_056, 21_057, 21_059, 23_306, 53_001, 53_002, 53_004, 62_207]
+  # Empty-point shots: a player spell that proxies its AoE onto each foe in a telegraph ahead (a
+  # Proxy row aimed at telegraph targets) and, on retail, still fired it when no foe was there, at
+  # its hit area farthest from the caster. The spell's base names a positional unit (Spell4Base
+  # creature2IdPositionalAoe). As for a ground cast (Spell.FieldUnit), a cast that found no foe
+  # places that unit at the point and casts the AoE at it, and the unit goes when that cast
+  # finishes. The unit is placed with the cast and the AoE is cast `@field_unit_lead_ms` later:
+  # cast in the same instant, the client dropped the first one.
+  #
+  # Designed and kept to the spells listed: about 70 other player spells pair a positional unit
+  # with such a Proxy row, and whether retail fired them at an empty point is not shown.
+  @shots_at_empty_point [
+    # Rapid Fire: taps 1, 2 and 4, the T8 extra tap, and their Surged versions
+    21_056,
+    21_057,
+    21_059,
+    23_306,
+    53_001,
+    53_002,
+    53_004,
+    62_207
+  ]
   @field_unit_lead_ms 100
 
   defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, proxies, telegraphs, %{type: :player} = unit, params)
@@ -4274,8 +4281,8 @@ defmodule BezgelorWorld.Spell.Caster do
           Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
           do: effect
 
-    # A tap's other Proxy rows (the Surged Tap 1's 82409 on the caster) don't count: only a shot
-    # its telegraph row fired at a foe does.
+    # The cast's other Proxy rows (one on the caster, say) don't count: only a shot of its
+    # telegraph-target row that found a foe does.
     shots = Enum.map(rows, &proxied_spell/1)
     fired? = Enum.any?(proxies, fn p -> Enum.any?(shots, &(Map.take(p, Map.keys(&1)) == &1)) end)
 
@@ -5142,14 +5149,11 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   # A player's cast the server makes at another unit: a proxy row's spell cast at the unit the
-  # proxy hit (Rapid Fire's Damage 35360 from its Tap 35356, at each foe in the tap's circle). Its
-  # primary target is that unit (`primary_target/2`), and its InitialPositions name the caster as
-  # caster (0x1) and the unit as primary target (0x2) where it stands. Before, they named only the
-  # caster, with 0x2 in the start and 0x3 in the Go, so the client drew the spell's target rows
-  # (TelegraphDamage targetTypeFlags 0x2 with 0x1000: Rapid Fire's 137) under the player instead of
-  # on the foe, and a start without 0x1 played none of the spell's caster visuals (Rapid Fire's
-  # gunfire sound, Spell4Visual 5808: stage 1, targetTypeFlags 0x1, VisualEffect 7697 with
-  # SoundEvent 7979; player report, 2026-12-10). The unit or nil.
+  # proxy hit. Its primary target is that unit (`primary_target/2`), and its InitialPositions name
+  # the caster as caster (0x1) and the unit as primary target (0x2) where it stands. Naming only
+  # the caster (0x2 in the start, 0x3 in the Go) made the client draw the spell's target rows
+  # (TelegraphDamage targetTypeFlags 0x2) under the player, and a start without 0x1 played none of
+  # the spell's caster visuals (Spell4Visual targetTypeFlags 0x1), such as its sound. The unit or nil.
   defp aimed_at(%{type: :player, guid: guid}, request) do
     with false <- user_initiated?(request),
          false <- Map.has_key?(request, :field_unit) and not Map.get(request, :places_field_unit, false),
