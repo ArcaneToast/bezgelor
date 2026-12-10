@@ -3,7 +3,7 @@
     "date": "2026-12-10",
     "title": "Spellslinger fixes",
     "fixed": [
-      "Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, and its shots make their sound."
+      "Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, its shots make their sound, and with no target it still fires at the spot ahead of you."
     ]
   },
   {

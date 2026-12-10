@@ -1480,6 +1480,7 @@ defmodule BezgelorWorld.Spell.Caster do
 
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
         proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
+        proxies = proxies ++ empty_point_proxies(spell4, cast, proxies, telegraphs, unit, params)
         proxies = at_marker(proxies, marker)
 
         effect_actions =
@@ -2658,8 +2659,9 @@ defmodule BezgelorWorld.Spell.Caster do
   # A ground-targeted cast the player placed (`ground_position/3` took the client's point) whose
   # spell names a positional unit gets its own field unit at the point, as its primary target
   # (Spell.FieldUnit). A cast it proxies at that unit carries the unit on (`with_ground_position/3`).
+  # (A cast a Rapid Fire tap fired at no foe places its unit itself: `empty_point_proxies/6`.)
   defp field_unit(_spell4, %{field_unit: %{guid: _} = field} = request, _ground, _unit),
-    do: {request, field, false}
+    do: {request, field, Map.get(request, :places_field_unit, false) == true}
 
   defp field_unit(spell4, request, {_, _, _} = ground, unit) do
     with true <- user_initiated?(request),
@@ -4238,6 +4240,47 @@ defmodule BezgelorWorld.Spell.Caster do
 
   defp ground_proxies(_spell4, _cast, _targets, _unit, _params), do: []
 
+  # Rapid Fire's taps (Spell4Base 21056 Tap 1, 21057 Tap 2, 21059 Tap 4, 23306 the T8 extra tap,
+  # and their Surged versions 53001, 53002, 53004, 62207) proxy their Damage spell onto each foe in
+  # the tap's circle 25 m ahead (a Proxy row aimed at telegraph targets, at most one cast). Fired at
+  # no foe, retail still drew the Damage's telegraph and played its gunfire there (player report,
+  # 2026-12-10). Each tap's base names a positional unit (Creature2 16623, "Invisible Unit for
+  # Field Spell Visuals"), which a server places as a telegraph target; here, as for a ground cast
+  # (Spell.FieldUnit), a tap that found no foe places that unit at its circle's centre and casts the
+  # Damage at it, the unit going when that cast finishes. Designed and kept to these taps: 70-odd
+  # other player spells pair a positional unit with such a Proxy row, and whether retail fired them
+  # at an empty point is not shown.
+  @shots_at_empty_point [21_056, 21_057, 21_059, 23_306, 53_001, 53_002, 53_004, 62_207]
+
+  defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, [], telegraphs, %{type: :player} = unit, params)
+       when base in @shots_at_empty_point do
+    with nil <- Map.get(cast, :ground_position),
+         [_ | _] = areas <- TelegraphRows.hit_areas(telegraphs),
+         %{position: {_, _, _} = point} <- Enum.max_by(areas, &Telegraph.distance(unit.position, &1.position)),
+         %{} = field <- FieldUnit.new(spell4, point, unit) do
+      for effect <- Store.get_spell4_effects(spell4.id),
+          Map.get(effect, :effectType) == @effect_proxy,
+          Bitwise.band(Map.get(effect, :targetFlags, 0) || 0, @target_telegraph) != 0,
+          CastMethod.in_phase?(effect, Map.get(params, :phase, -1)),
+          Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
+          do:
+            effect
+            |> proxied_spell()
+            |> Map.merge(%{
+              target_id: field.guid,
+              field_unit: field,
+              places_field_unit: true,
+              ground_position: field.position,
+              target_position: field.position,
+              proxy_delay_ms: proxy_delay(effect, spell4)
+            })
+    else
+      _ -> []
+    end
+  end
+
+  defp empty_point_proxies(_spell4, _cast, _proxies, _telegraphs, _unit, _params), do: []
+
   # False Retreat's Return (Spell.DesignedLinks.marker_creature/2): the caster's own marker, the
   # nearest living unit of the creature the first press summoned that the caster owns, within the
   # Return's AoE range (Spell4AoeTargetConstraints maxRange, else its range), is its telegraph
@@ -5086,7 +5129,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # SoundEvent 7979; player report, 2026-12-10). The unit or nil.
   defp aimed_at(%{type: :player, guid: guid}, request) do
     with false <- user_initiated?(request),
-         false <- Map.has_key?(request, :field_unit),
+         false <- Map.has_key?(request, :field_unit) and not Map.get(request, :places_field_unit, false),
          target when is_integer(target) and target > 0 and target != guid <- Map.get(request, :target_id) do
       target
     else

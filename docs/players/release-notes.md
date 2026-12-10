@@ -9,7 +9,7 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 
 ### 🔧 Fixes
 
-- Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, and its shots make their sound.
+- Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, its shots make their sound, and with no target it still fires at the spot ahead of you.
 
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 

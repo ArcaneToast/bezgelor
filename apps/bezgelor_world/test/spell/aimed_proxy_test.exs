@@ -165,4 +165,59 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
     [bin] = for {_, :server_spell_start, bin} <- actions, do: bin
     assert [%{unit_id: 0x2000_0001, flags: 0x2}] = SpellPacketDecode.start(bin).initial_positions
   end
+
+  test "a tap at no foe still fires its Damage at the circle's point, at a field unit placed there" do
+    world = world([])
+
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: @tap}, @player, 0)
+    {caster, actions, _go} = run_until_go(caster, actions, @player, world)
+
+    spawn_at = Enum.find_index(actions, &match?({:spawn_field_unit, _}, &1))
+    assert {:spawn_field_unit, field} = Enum.at(actions, spawn_at)
+    assert close?(field.position, tap_point())
+
+    start_at =
+      Enum.find_index(actions, fn
+        {_, :server_spell_start, bin} -> SpellPacketDecode.start(bin).spell4_id == @damage
+        _ -> false
+      end)
+
+    assert spawn_at < start_at
+    {_, :server_spell_start, bin} = Enum.at(actions, start_at)
+    start = SpellPacketDecode.start(bin)
+    assert start.primary_target_id == field.guid
+
+    assert [%{unit_id: 0x2000_0001, flags: 0x1}, %{unit_id: guid, flags: 0x2, position: at}] =
+             start.initial_positions
+
+    assert guid == field.guid
+    assert close?(at, field.position)
+
+    # The Damage's Go draws its target rows at the point; its Finish takes the unit away.
+    {caster, actions, go} = run_until_go(caster, actions, @player, world, 1_000)
+    placed = for t <- go.telegraphs, t.telegraph_id in target_rows(@damage), do: t.position
+    assert placed != [] and Enum.all?(placed, &close?(&1, field.position))
+
+    gone = drain(caster, actions, world, 2_000)
+    assert {:despawn_field_unit, field.guid} in gone
+  end
+
+  test "a tap that hits a foe places no field unit" do
+    foe = creature(tap_point())
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: @tap}, @player, 0)
+    {_caster, actions, _go} = run_until_go(caster, actions, @player, world([foe]))
+    refute Enum.any?(actions, &match?({:spawn_field_unit, _}, &1))
+  end
+
+  # Runs every scheduled execution until none is left, collecting the actions.
+  defp drain(caster, actions, world, now, acc \\ []) do
+    case Enum.find(actions, &match?({:schedule, _, _}, &1)) do
+      {:schedule, delay, id} ->
+        {caster, next} = Caster.execute(caster, id, @player, now + delay, world)
+        drain(caster, next, world, now + delay, acc ++ next)
+
+      nil ->
+        acc
+    end
+  end
 end
