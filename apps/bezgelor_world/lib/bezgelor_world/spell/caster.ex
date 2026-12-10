@@ -1618,7 +1618,13 @@ defmodule BezgelorWorld.Spell.Caster do
             server_unique_id: cast_id,
             primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos:
-              target_infos(targets, spell4, unit.guid, Map.get(cast, :go_shift, 0), Map.get(cast, :target_visuals, true)),
+              target_infos(
+                empty_point_target(targets, cast),
+                spell4,
+                unit.guid,
+                Map.get(cast, :go_shift, 0),
+                Map.get(cast, :target_visuals, true)
+              ),
             initial_positions: go_initial_positions(unit, Map.get(cast, :aimed_at), aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
@@ -2510,6 +2516,8 @@ defmodule BezgelorWorld.Spell.Caster do
       # Its invisible unit at the point (Spell.FieldUnit), and whether this cast placed it.
       field_unit: field,
       owns_field_unit: own_field?,
+      # Cast at the field unit an empty-point shot placed (`empty_point_proxies/6`).
+      empty_point: Map.get(request, :places_field_unit, false) == true,
       root_spell4_id: Map.get(request, :root_spell4_id, 0),
       # SpellParameters.TaxiNode (Rapid Transport), for the RapidTransport effect.
       taxi_node: Map.get(request, :taxi_node),
@@ -4867,6 +4875,19 @@ defmodule BezgelorWorld.Spell.Caster do
     end)
   end
 
+  # The client plays a spell's target visuals only on a TargetInfo's unit, and a target that took
+  # no effect yet (a periodic AoE whose first tick comes later) gets no TargetInfo. A cast at an
+  # empty-point shot's field unit (`empty_point_proxies/6`) has no other target, so its visuals
+  # had nowhere to play: the field unit, its primary target, is always listed (`target_shown`).
+  defp empty_point_target(targets, %{empty_point: true, field_unit: %{guid: id}}) do
+    Enum.map(targets, fn
+      %{unit: %{guid: ^id}} = t -> Map.put(t, :target_shown, true)
+      t -> t
+    end)
+  end
+
+  defp empty_point_target(targets, _cast), do: targets
+
   # NexusForever SendSpellGo: targets with effects; targets whose every effect
   # was dropped (deflected) are left out; proxy effects aren't listed. After a
   # player's early Go (`go_shift`), a hit or heal the client times carries the
@@ -4876,7 +4897,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
     targets
     |> Enum.filter(fn t ->
-      t.effects != [] and Enum.any?(t.effects, &(not Map.get(&1, :dropped, false)))
+      Map.get(t, :target_shown, false) or
+        (t.effects != [] and Enum.any?(t.effects, &(not Map.get(&1, :dropped, false))))
     end)
     |> Enum.map(fn t ->
       sent = Enum.reject(t.effects, &(Map.get(&1, :dropped, false) or Map.get(&1, :proxy, false)))

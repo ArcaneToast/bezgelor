@@ -246,7 +246,7 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
         |> Map.fetch!(:position)
 
       {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: unquote(spell4)}, unit, 0)
-      {_caster, actions, _go} = run_until_go(caster, actions, unit, world([]))
+      {caster, actions, _go} = run_until_go(caster, actions, unit, world([]))
 
       assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
       assert close?(field.position, far)
@@ -256,6 +256,16 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
                for({:delayed_cast, _, request} <- actions, do: request)
 
       assert guid == field.guid
+
+      # The AoE's Go lists the field unit as its target (0x2 primary, 0x4 target), so the client
+      # plays the AoE's target visuals there: Pyrokinetic Flame's flames, whose periodic damage
+      # has no effect in the Go.
+      [request] = for {:delayed_cast, _, request} <- actions, do: request
+      {caster, actions} = Caster.cast(caster, request, unit, 100)
+      {_caster, _actions, go} = run_until_go(caster, actions, unit, world([]), 100)
+
+      assert [%{flags: flags}] = for(t <- go.targets, t.unit_id == field.guid, do: t)
+      assert band(flags, 0x6) == 0x6
     end
   end
 
