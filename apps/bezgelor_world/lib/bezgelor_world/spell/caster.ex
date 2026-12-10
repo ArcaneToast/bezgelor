@@ -1428,10 +1428,14 @@ defmodule BezgelorWorld.Spell.Caster do
         # a creature's were placed when its cast started.
         # A repeating cast's are placed again at each execution, where its caster now faces: a Fire Totem turns
         # while it holds its cone on (`repeat_ms`).
+        # A player's cast at another unit (`aimed_at/2`) places its target rows on that unit.
+        aim = aim_point(cast, world)
+        placement = Map.get(cast, :ground_position) || aim
+
         telegraphs =
           if repeats?(cast),
-            do: telegraphs(spell4, unit, Map.get(cast, :ground_position)),
-            else: Map.get(cast, :telegraphs) || telegraphs(spell4, unit, Map.get(cast, :ground_position))
+            do: telegraphs(spell4, unit, placement),
+            else: Map.get(cast, :telegraphs) || telegraphs(spell4, unit, placement)
 
         # A multiphase spell's telegraphs, like its effects, belong to phases
         # (TelegraphDamage.phaseFlags: Static Wave's ring closing in a step per
@@ -1610,7 +1614,7 @@ defmodule BezgelorWorld.Spell.Caster do
             primary_destination: Map.get(cast, :ground_position) || unit.position,
             target_infos:
               target_infos(targets, spell4, unit.guid, Map.get(cast, :go_shift, 0), Map.get(cast, :target_visuals, true)),
-            initial_positions: [initial_position(unit)],
+            initial_positions: go_initial_positions(unit, Map.get(cast, :aimed_at), aim),
             telegraph_positions: go_telegraph_positions(telegraphs, cast, unit),
             phase: step.phase
           })
@@ -2491,6 +2495,10 @@ defmodule BezgelorWorld.Spell.Caster do
       spell4: spell4,
       client_cast_id: Map.get(request, :client_cast_id, 0),
       target_id: Map.get(request, :target_id, 0),
+      # A player's cast the server makes at another unit (`aimed_at/2`): that unit, and where it
+      # stood when the cast was made (`with_target_position/3`).
+      aimed_at: aimed_at(unit, request),
+      target_position: Map.get(request, :target_position),
       # The point a ground-targeted cast is aimed at (`ground_position/3`), or nil.
       ground_position: ground,
       # Its invisible unit at the point (Spell.FieldUnit), and whether this cast placed it.
@@ -2590,7 +2598,7 @@ defmodule BezgelorWorld.Spell.Caster do
         primary_target_id: primary_target(unit, request),
         field_position: ground || unit.position,
         yaw: yaw(unit),
-        initial_positions: [start_initial_position(unit)],
+        initial_positions: start_initial_positions(unit, request),
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit)),
         user_initiated_spell_cast: user_initiated?(request),
         use_creature_overrides: activation?(request)
@@ -2733,7 +2741,7 @@ defmodule BezgelorWorld.Spell.Caster do
         primary_target_id: primary_target(unit, request),
         position: Map.get(request, :field_position, unit.position),
         yaw: yaw(unit),
-        initial_positions: [start_initial_position(unit)],
+        initial_positions: start_initial_positions(unit, request),
         telegraph_positions: Enum.map(start_telegraphs, &telegraph_position(&1, unit))
       })
 
@@ -5052,13 +5060,69 @@ defmodule BezgelorWorld.Spell.Caster do
   # went off. Creatures' casts are placed at their start and keep both bits.
   # `config :bezgelor_world, player_start_caster_position: true` sends both bits, as before.
   @initial_primary_target 0x2
+  @initial_caster 0x1
 
-  defp start_initial_position(unit) do
-    if Map.get(unit, :type) == :player and
-         Application.get_env(:bezgelor_world, :player_start_caster_position, false) != true,
-       do: Map.put(initial_position(unit), :target_flags, @initial_primary_target),
-       else: initial_position(unit)
+  defp start_initial_positions(unit, request) do
+    case aimed_at(unit, request) do
+      nil ->
+        if Map.get(unit, :type) == :player and
+             Application.get_env(:bezgelor_world, :player_start_caster_position, false) != true,
+           do: [Map.put(initial_position(unit), :target_flags, @initial_primary_target)],
+           else: [initial_position(unit)]
+
+      target ->
+        aimed_initial_positions(unit, target, Map.get(request, :target_position))
+    end
   end
+
+  # A player's cast the server makes at another unit: a proxy row's spell cast at the unit the
+  # proxy hit (Rapid Fire's Damage 35360 from its Tap 35356, at each foe in the tap's circle). Its
+  # primary target is that unit (`primary_target/2`), and its InitialPositions name the caster as
+  # caster (0x1) and the unit as primary target (0x2) where it stands. Before, they named only the
+  # caster, with 0x2 in the start and 0x3 in the Go, so the client drew the spell's target rows
+  # (TelegraphDamage targetTypeFlags 0x2 with 0x1000: Rapid Fire's 137) under the player instead of
+  # on the foe, and a start without 0x1 played none of the spell's caster visuals (Rapid Fire's
+  # gunfire sound, Spell4Visual 5808: stage 1, targetTypeFlags 0x1, VisualEffect 7697 with
+  # SoundEvent 7979; player report, 2026-12-10). The unit or nil.
+  defp aimed_at(%{type: :player, guid: guid}, request) do
+    with false <- user_initiated?(request),
+         false <- Map.has_key?(request, :field_unit),
+         target when is_integer(target) and target > 0 and target != guid <- Map.get(request, :target_id) do
+      target
+    else
+      _ -> nil
+    end
+  end
+
+  defp aimed_at(_unit, _request), do: nil
+
+  # Where a player's cast at another unit is placed when it executes: where that unit stands now,
+  # or, if it is no longer found, where it stood when the cast was made. nil for other casts.
+  defp aim_point(%{aimed_at: target} = cast, world) when is_integer(target) do
+    with lookup when is_function(lookup, 1) <- Map.get(world || %{}, :unit),
+         %{position: {_, _, _} = position} <- lookup.(target) do
+      position
+    else
+      _ -> Map.get(cast, :target_position)
+    end
+  end
+
+  defp aim_point(_cast, _world), do: nil
+
+  defp aimed_initial_positions(unit, _target, nil),
+    do: [Map.put(initial_position(unit), :target_flags, @initial_caster)]
+
+  defp aimed_initial_positions(unit, target, {_, _, _} = position) do
+    [
+      Map.put(initial_position(unit), :target_flags, @initial_caster),
+      %{unit_id: target, target_flags: @initial_primary_target, position: position, yaw: yaw(unit)}
+    ]
+  end
+
+  # ServerSpellGo's InitialPositions: the caster (0x3), or for a player's cast at another unit
+  # (`aimed_at/2`) the caster and that unit where it now stands.
+  defp go_initial_positions(unit, nil, _aim), do: [initial_position(unit)]
+  defp go_initial_positions(unit, target, aim), do: aimed_initial_positions(unit, target, aim)
 
   # TelegraphDamage.targetTypeFlags 0x2: the shape is placed on the spell's
   # target, not its caster (designed reading of the client table: 1 on cones
@@ -5090,10 +5154,10 @@ defmodule BezgelorWorld.Spell.Caster do
     end)
   end
 
-  # A proxy a creature casts at a unit its spell hit: where that unit stands
+  # A proxy a creature or a player casts at a unit its spell hit: where that unit stands
   # (for telegraphs placed on the target).
-  defp with_target_position(%{target_id: id} = request, %{type: :creature} = unit, world)
-       when is_integer(id) and id != 0 do
+  defp with_target_position(%{target_id: id} = request, %{type: type} = unit, world)
+       when type in [:creature, :player] and is_integer(id) and id != 0 do
     with false <- id == unit.guid,
          lookup when is_function(lookup, 1) <- Map.get(world || %{}, :unit),
          %{position: {_, _, _} = position} <- lookup.(id) do
