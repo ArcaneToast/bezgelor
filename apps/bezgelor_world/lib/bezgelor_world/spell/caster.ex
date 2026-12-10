@@ -4266,7 +4266,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Empty-point shots: a player spell that proxies its AoE onto each foe in a telegraph ahead (a
   # Proxy row aimed at telegraph targets) and, on retail, still fired it when no foe was there, at
-  # the drawn telegraph farthest from the caster (its circle, or the one at the end of its lane).
+  # the telegraph point farthest from the caster (a circle at the end of its lane, or the lane's end:
+  # `far_end/2`).
   # The spell's base names a positional unit (Spell4Base creature2IdPositionalAoe). As for a ground
   # cast (Spell.FieldUnit), a cast that found no foe places that unit at the point and casts the
   # AoE at it, and the unit goes when that cast finishes. The unit is placed with the cast and the
@@ -4288,7 +4289,15 @@ defmodule BezgelorWorld.Spell.Caster do
     # Bio Shell
     25_538,
     # Pyrokinetic Flame
-    22_282
+    22_282,
+    # Mortar Strike
+    25_739,
+    # Telekinetic Storm's Hit, which the ability proxies onto the caster
+    27_426,
+    # Unstable Anomaly
+    20_639,
+    # Unsteady Miasma
+    25_680
   ]
   # Focus Point Add (Pyrokinetic Flame's Focus per foe hit)
   @not_at_empty_point [30_900]
@@ -4303,6 +4312,7 @@ defmodule BezgelorWorld.Spell.Caster do
           CastMethod.in_phase?(effect, Map.get(params, :phase, -1)),
           Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
           Map.get(effect, :dataBits00) not in @not_at_empty_point,
+          Vital.emm_applies?(effect, Map.get(params, :emm)),
           do: effect
 
     # The cast's other Proxy rows (one on the caster, say) don't count: only a shot of its
@@ -4313,7 +4323,8 @@ defmodule BezgelorWorld.Spell.Caster do
     with false <- fired?,
          nil <- Map.get(cast, :ground_position),
          [_ | _] <- telegraphs,
-         %{position: {_, _, _} = point} <- Enum.max_by(telegraphs, &Telegraph.distance(unit.position, &1.position)),
+         {_, _, _} = point <-
+           telegraphs |> Enum.map(&far_end(&1, unit)) |> Enum.max_by(&Telegraph.distance(unit.position, &1)),
          %{} = field <- FieldUnit.new(spell4, point, unit) do
       for effect <- rows,
           do:
@@ -4334,6 +4345,18 @@ defmodule BezgelorWorld.Spell.Caster do
   end
 
   defp empty_point_proxies(_spell4, _cast, _proxies, _telegraphs, _unit, _params), do: []
+
+  # The point of a telegraph farthest along the caster's facing: a rectangle's (shape 7, a lane
+  # from the caster) far end, its zPositionOffset plus its length (param02) ahead; any other
+  # shape's position. A spell whose only row is its lane has no circle at the end to place at.
+  @shape_rectangle 7
+  defp far_end(%{telegraph_damage: %{damageShapeEnum: @shape_rectangle} = td}, unit) do
+    length = Map.get(td, :param02, 0) || 0
+    td = Map.update(td, :zPositionOffset, length, &((&1 || 0) + length))
+    BezgelorCore.Telegraph.new(td, unit.position, yaw(unit)).position
+  end
+
+  defp far_end(%{position: position}, _unit), do: position
 
   # False Retreat's Return (Spell.DesignedLinks.marker_creature/2): the caster's own marker, the
   # nearest living unit of the creature the first press summoned that the caster owns, within the

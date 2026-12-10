@@ -228,11 +228,15 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
            end)
   end
 
-  # Bio Shell (41341) and Pyrokinetic Flame (36821) draw a lane and a circle at its far end (rows
-  # 9606, 25 m, and 12293, 35 m): cast at no foe, their AoE goes to that circle.
+  # Bio Shell (41341), Pyrokinetic Flame (36821), Mortar Strike (41543), Unstable Anomaly (34669)
+  # and Unsteady Miasma (41484) draw a lane and a circle at its far end (rows 9606, 25 m; 12293,
+  # 35 m; 2874, 25 m; 9611, 30 m; 10955, 25 m): cast at no foe, their AoE goes there.
   for {name, spell4, row, child, unit} <- [
         {"Bio Shell", 41_341, 9606, 41_343, 2},
-        {"Pyrokinetic Flame", 36_821, 12_293, 43_973, 3}
+        {"Pyrokinetic Flame", 36_821, 12_293, 43_973, 3},
+        {"Mortar Strike", 41_543, 2874, 41_457, 2},
+        {"Unstable Anomaly", 34_669, 9611, 35_272, 2},
+        {"Unsteady Miasma", 41_484, 10_955, 41_491, 2}
       ] do
     test "#{name} cast at no foe places its AoE at the end of its path" do
       # Enough of every vital for the cast's cost (Pyrokinetic Flame spends Focus).
@@ -271,6 +275,26 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
       assert [%{flags: flags}] = for(t <- go.targets, t.unit_id == field.guid, do: t)
       assert band(flags, 0x6) == 0x6
     end
+  end
+
+  # Telekinetic Storm (32814) proxies its Hit (43248) onto the caster; the Hit's lane (row 3646, 34 m
+  # from 1 m ahead) has no circle at its end, and its Proxy rows pick the storm by the Psi Points
+  # spent (emmValue 0 to 4: 32828 to 32834). Cast at no foe, the storm for the points spent goes to
+  # the lane's end, 35 m ahead.
+  test "Telekinetic Storm's Hit at no foe places one storm at the end of its lane" do
+    unit = Map.merge(@player, %{class: 3, vitals: Map.new(0..30, &{&1, 1_000.0})})
+
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 43_248}, unit, 0)
+    {_caster, actions, _go} = run_until_go(caster, actions, unit, world([]))
+
+    assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
+    {x, _, z} = field.position
+    {px, _, pz} = @pos
+    assert abs(:math.sqrt((x - px) ** 2 + (z - pz) ** 2) - 35.0) < 0.01
+
+    assert [%{target_id: guid} = storm] = for({:delayed_cast, _, request} <- actions, do: request)
+    assert guid == field.guid
+    assert Map.get(storm, :spell4_id) in [32_828, 32_831, 32_832, 32_833, 32_834]
   end
 
   test "a tap that hits a foe places no field unit" do
