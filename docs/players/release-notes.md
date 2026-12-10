@@ -5,11 +5,12 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-10: Spellslinger fixes
+## 2026-12-10: Spellslinger, Engineer and Esper fixes
 
 ### 🔧 Fixes
 
 - Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, its shots make their sound, and with no target it still fires at the spot ahead of you.
+- Engineer and Esper: Bio Shell, Mortar Strike, Unstable Anomaly, Unsteady Miasma, Pyrokinetic Flame and Telekinetic Storm now go off at the end of their range when they hit no foe, as their tooltips say.
 
 ## 2026-12-09: 1.2.0: OmniBits from kills, Esper fixes, /c idea, less server work in busy places, Forgot password, and many quest fixes
 

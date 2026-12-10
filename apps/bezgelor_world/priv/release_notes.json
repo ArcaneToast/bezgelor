@@ -1,9 +1,10 @@
 [
   {
     "date": "2026-12-10",
-    "title": "Spellslinger fixes",
+    "title": "Spellslinger, Engineer and Esper fixes",
     "fixed": [
-      "Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, its shots make their sound, and with no target it still fires at the spot ahead of you."
+      "Spellslinger: Rapid Fire's telegraph is drawn on your target instead of under you, its area hits around the target, its shots make their sound, and with no target it still fires at the spot ahead of you.",
+      "Engineer and Esper: Bio Shell, Mortar Strike, Unstable Anomaly, Unsteady Miasma, Pyrokinetic Flame and Telekinetic Storm now go off at the end of their range when they hit no foe, as their tooltips say."
     ]
   },
   {
