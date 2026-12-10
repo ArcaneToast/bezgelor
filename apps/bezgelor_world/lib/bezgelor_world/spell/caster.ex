@@ -1481,6 +1481,10 @@ defmodule BezgelorWorld.Spell.Caster do
         {targets, effect_actions, proxies} = execute_effects(spell4, unit, targets, world, params)
         proxies = proxies ++ ground_proxies(spell4, cast, targets, unit, params)
         proxies = proxies ++ empty_point_proxies(spell4, cast, proxies, telegraphs, unit, params)
+
+        # The field unit an empty-point shot is aimed at is placed now, ahead of its shot.
+        field_spawns =
+          for %{field_unit: field, field_spawned: true} <- proxies, do: {:spawn_field_unit, field}
         proxies = at_marker(proxies, marker)
 
         effect_actions =
@@ -1645,7 +1649,8 @@ defmodule BezgelorWorld.Spell.Caster do
           end
 
         {caster,
-         cost_actions ++
+         field_spawns ++
+           cost_actions ++
            item_actions ++
            cooldown_actions ++
            modify_actions ++
@@ -2626,7 +2631,10 @@ defmodule BezgelorWorld.Spell.Caster do
     start_request = Map.put(request, :field_position, ground || unit.position)
 
     # The field unit is created first: the client looks the primary target up as the start arrives.
-    spawn = if own_field?, do: [{:spawn_field_unit, field}], else: []
+    spawn =
+      if own_field? and not Map.get(request, :field_spawned, false),
+        do: [{:spawn_field_unit, field}],
+        else: []
 
     # A creature's telegraphed cast: it turns to the facing its telegraphs were placed with, and
     # holds it until the cast is done (`Zone.CreatureCombat.hold_facing/2`). The client draws a
@@ -4247,22 +4255,36 @@ defmodule BezgelorWorld.Spell.Caster do
   # 2026-12-10). Each tap's base names a positional unit (Creature2 16623, "Invisible Unit for
   # Field Spell Visuals"), which a server places as a telegraph target; here, as for a ground cast
   # (Spell.FieldUnit), a tap that found no foe places that unit at its circle's centre and casts the
-  # Damage at it, the unit going when that cast finishes. Designed and kept to these taps: 70-odd
+  # Damage at it, the unit going when that cast finishes. The unit is placed with the tap and the
+  # Damage cast `@field_unit_lead_ms` later: cast in the same instant, the client dropped the first
+  # tap's shot whole, no telegraph and no sound (player report, 2026-12-10; the next taps, and a
+  # first tap at a foe, were drawn). Designed and kept to these taps: 70-odd
   # other player spells pair a positional unit with such a Proxy row, and whether retail fired them
   # at an empty point is not shown.
   @shots_at_empty_point [21_056, 21_057, 21_059, 23_306, 53_001, 53_002, 53_004, 62_207]
+  @field_unit_lead_ms 100
 
-  defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, [], telegraphs, %{type: :player} = unit, params)
+  defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, proxies, telegraphs, %{type: :player} = unit, params)
        when base in @shots_at_empty_point do
-    with nil <- Map.get(cast, :ground_position),
-         [_ | _] = areas <- TelegraphRows.hit_areas(telegraphs),
-         %{position: {_, _, _} = point} <- Enum.max_by(areas, &Telegraph.distance(unit.position, &1.position)),
-         %{} = field <- FieldUnit.new(spell4, point, unit) do
+    rows =
       for effect <- Store.get_spell4_effects(spell4.id),
           Map.get(effect, :effectType) == @effect_proxy,
           Bitwise.band(Map.get(effect, :targetFlags, 0) || 0, @target_telegraph) != 0,
           CastMethod.in_phase?(effect, Map.get(params, :phase, -1)),
           Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
+          do: effect
+
+    # A tap's other Proxy rows (the Surged Tap 1's 82409 on the caster) don't count: only a shot
+    # its telegraph row fired at a foe does.
+    shots = Enum.map(rows, &proxied_spell/1)
+    fired? = Enum.any?(proxies, fn p -> Enum.any?(shots, &(Map.take(p, Map.keys(&1)) == &1)) end)
+
+    with false <- fired?,
+         nil <- Map.get(cast, :ground_position),
+         [_ | _] = areas <- TelegraphRows.hit_areas(telegraphs),
+         %{position: {_, _, _} = point} <- Enum.max_by(areas, &Telegraph.distance(unit.position, &1.position)),
+         %{} = field <- FieldUnit.new(spell4, point, unit) do
+      for effect <- rows,
           do:
             effect
             |> proxied_spell()
@@ -4270,9 +4292,10 @@ defmodule BezgelorWorld.Spell.Caster do
               target_id: field.guid,
               field_unit: field,
               places_field_unit: true,
+              field_spawned: true,
               ground_position: field.position,
               target_position: field.position,
-              proxy_delay_ms: proxy_delay(effect, spell4)
+              proxy_delay_ms: max(proxy_delay(effect, spell4), @field_unit_lead_ms)
             })
     else
       _ -> []

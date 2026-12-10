@@ -172,18 +172,27 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: @tap}, @player, 0)
     {caster, actions, _go} = run_until_go(caster, actions, @player, world)
 
-    spawn_at = Enum.find_index(actions, &match?({:spawn_field_unit, _}, &1))
-    assert {:spawn_field_unit, field} = Enum.at(actions, spawn_at)
+    # The unit is placed with the tap; the Damage is cast at it a moment later, so the client
+    # has the unit before the shot names it.
+    assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
     assert close?(field.position, tap_point())
 
-    start_at =
-      Enum.find_index(actions, fn
-        {_, :server_spell_start, bin} -> SpellPacketDecode.start(bin).spell4_id == @damage
-        _ -> false
-      end)
+    refute Enum.any?(actions, fn
+             {_, :server_spell_start, bin} -> SpellPacketDecode.start(bin).spell4_id == @damage
+             _ -> false
+           end)
 
-    assert spawn_at < start_at
-    {_, :server_spell_start, bin} = Enum.at(actions, start_at)
+    assert [{:delayed_cast, lead, request}] = for({:delayed_cast, _, _} = a <- actions, do: a)
+    assert lead >= 100
+
+    {caster, actions} = Caster.cast(caster, request, @player, lead)
+    refute Enum.any?(actions, &match?({:spawn_field_unit, _}, &1))
+
+    [bin] =
+      for {_, :server_spell_start, bin} <- actions,
+          SpellPacketDecode.start(bin).spell4_id == @damage,
+          do: bin
+
     start = SpellPacketDecode.start(bin)
     assert start.primary_target_id == field.guid
 
@@ -200,6 +209,23 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
 
     gone = drain(caster, actions, world, 2_000)
     assert {:despawn_field_unit, field.guid} in gone
+  end
+
+  test "the Surged Tap 1, whose other Proxy row casts on the caster, still fires at the point" do
+    # 76834 proxies its Damage (76838) at telegraph targets and 82409 at the caster.
+    # Under Spell Surge (its buff 47439) with Spell Power (vital 9) to spend.
+    surged =
+      @player |> Map.put(:auras, [47439]) |> Map.put(:vitals, %{9 => 100.0}) |> Map.put(:class, 7)
+
+    {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: 76_834}, surged, 0)
+    {_caster, actions, _go} = run_until_go(caster, actions, surged, world([]))
+
+    assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
+
+    assert Enum.any?(actions, fn
+             {:delayed_cast, _, %{spell4_id: 76_838, target_id: guid}} -> guid == field.guid
+             _ -> false
+           end)
   end
 
   test "a tap that hits a foe places no field unit" do
