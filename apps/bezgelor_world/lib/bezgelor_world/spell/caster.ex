@@ -4250,11 +4250,12 @@ defmodule BezgelorWorld.Spell.Caster do
 
   # Empty-point shots: a player spell that proxies its AoE onto each foe in a telegraph ahead (a
   # Proxy row aimed at telegraph targets) and, on retail, still fired it when no foe was there, at
-  # its hit area farthest from the caster. The spell's base names a positional unit (Spell4Base
-  # creature2IdPositionalAoe). As for a ground cast (Spell.FieldUnit), a cast that found no foe
-  # places that unit at the point and casts the AoE at it, and the unit goes when that cast
-  # finishes. The unit is placed with the cast and the AoE is cast `@field_unit_lead_ms` later:
-  # cast in the same instant, the client dropped the first one.
+  # the drawn telegraph farthest from the caster (its circle, or the one at the end of its lane).
+  # The spell's base names a positional unit (Spell4Base creature2IdPositionalAoe). As for a ground
+  # cast (Spell.FieldUnit), a cast that found no foe places that unit at the point and casts the
+  # AoE at it, and the unit goes when that cast finishes. The unit is placed with the cast and the
+  # AoE is cast `@field_unit_lead_ms` later: cast in the same instant, the client dropped the first
+  # one. Proxy rows in `@not_at_empty_point` reward a foe hit and are not cast at the point.
   #
   # Designed and kept to the spells listed: about 70 other player spells pair a positional unit
   # with such a Proxy row, and whether retail fired them at an empty point is not shown.
@@ -4267,8 +4268,14 @@ defmodule BezgelorWorld.Spell.Caster do
     53_001,
     53_002,
     53_004,
-    62_207
+    62_207,
+    # Bio Shell
+    25_538,
+    # Pyrokinetic Flame
+    22_282
   ]
+  # Focus Point Add (Pyrokinetic Flame's Focus per foe hit)
+  @not_at_empty_point [30_900]
   @field_unit_lead_ms 100
 
   defp empty_point_proxies(%{base_spell_id: base} = spell4, cast, proxies, telegraphs, %{type: :player} = unit, params)
@@ -4279,6 +4286,7 @@ defmodule BezgelorWorld.Spell.Caster do
           Bitwise.band(Map.get(effect, :targetFlags, 0) || 0, @target_telegraph) != 0,
           CastMethod.in_phase?(effect, Map.get(params, :phase, -1)),
           Prerequisite.met?(Map.get(effect, :dataBits06, 0), unit),
+          Map.get(effect, :dataBits00) not in @not_at_empty_point,
           do: effect
 
     # The cast's other Proxy rows (one on the caster, say) don't count: only a shot of its
@@ -4288,8 +4296,8 @@ defmodule BezgelorWorld.Spell.Caster do
 
     with false <- fired?,
          nil <- Map.get(cast, :ground_position),
-         [_ | _] = areas <- TelegraphRows.hit_areas(telegraphs),
-         %{position: {_, _, _} = point} <- Enum.max_by(areas, &Telegraph.distance(unit.position, &1.position)),
+         [_ | _] <- telegraphs,
+         %{position: {_, _, _} = point} <- Enum.max_by(telegraphs, &Telegraph.distance(unit.position, &1.position)),
          %{} = field <- FieldUnit.new(spell4, point, unit) do
       for effect <- rows,
           do:

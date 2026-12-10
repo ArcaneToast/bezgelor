@@ -228,6 +228,37 @@ defmodule BezgelorWorld.Spell.AimedProxyTest do
            end)
   end
 
+  # Bio Shell (41341) and Pyrokinetic Flame (36821) draw a lane and a circle at its far end (rows
+  # 9606, 25 m, and 12293, 35 m): cast at no foe, their AoE goes to that circle.
+  for {name, spell4, row, child, unit} <- [
+        {"Bio Shell", 41_341, 9606, 41_343, 2},
+        {"Pyrokinetic Flame", 36_821, 12_293, 43_973, 3}
+      ] do
+    test "#{name} cast at no foe places its AoE at the end of its path" do
+      # Enough of every vital for the cast's cost (Pyrokinetic Flame spends Focus).
+      unit = Map.merge(@player, %{class: unquote(unit), vitals: Map.new(0..30, &{&1, 1_000.0})})
+      {:ok, spell} = Store.get(:spells, unquote(spell4))
+
+      far =
+        spell
+        |> Caster.telegraphs(unit)
+        |> Enum.find(&(&1.telegraph_damage.id == unquote(row)))
+        |> Map.fetch!(:position)
+
+      {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: unquote(spell4)}, unit, 0)
+      {_caster, actions, _go} = run_until_go(caster, actions, unit, world([]))
+
+      assert [{:spawn_field_unit, field}] = for({:spawn_field_unit, _} = a <- actions, do: a)
+      assert close?(field.position, far)
+
+      # Only the AoE goes there; Pyrokinetic Flame's Focus point (30900) is for a foe hit.
+      assert [%{spell4_id: unquote(child), target_id: guid}] =
+               for({:delayed_cast, _, request} <- actions, do: request)
+
+      assert guid == field.guid
+    end
+  end
+
   test "a tap that hits a foe places no field unit" do
     foe = creature(tap_point())
     {caster, actions} = Caster.cast(Caster.new(), %{spell4_id: @tap}, @player, 0)
