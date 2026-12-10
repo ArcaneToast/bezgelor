@@ -4274,8 +4274,7 @@ defmodule BezgelorWorld.Spell.Caster do
   # AoE is cast `@field_unit_lead_ms` later: cast in the same instant, the client dropped the first
   # one. Proxy rows in `@not_at_empty_point` reward a foe hit and are not cast at the point.
   #
-  # Designed and kept to the spells listed: about 70 other player spells pair a positional unit
-  # with such a Proxy row, and whether retail fired them at an empty point is not shown.
+  # Empty-point shots are kept to the spells listed.
   @shots_at_empty_point [
     # Rapid Fire: taps 1, 2 and 4, the T8 extra tap, and their Surged versions
     21_056,
