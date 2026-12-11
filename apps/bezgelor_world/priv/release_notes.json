@@ -2,7 +2,7 @@
   {
     "version": "1.2.1",
     "date": "2026-12-10",
-    "title": "Press F to mine, a Discovery Stash, Everstar Grove brought to life, and 112 fixes",
+    "title": "Press F to mine, a Discovery Stash, Everstar Grove brought to life, and 110 fixes",
     "new": [
       {"text": "Northern Wilds: once Wreckage Refuge is done, drinking Nooks' Warm Brew by the wreckage fire now gives Feeling Warm, a small run speed bonus.", "group": "Quests", "credit": "Community contribution"},
       {"text": "Settler: an improvement built at a depot now appears beside it while it lasts, such as a health station, the bank box, a mortar team or the Aurin War Council.", "group": "Quests", "credit": "Community contribution"},

@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-10: 1.2.1: Press F to mine, a Discovery Stash, Everstar Grove brought to life, and 112 fixes
+## 2026-12-10: 1.2.1: Press F to mine, a Discovery Stash, Everstar Grove brought to life, and 110 fixes
 
 ### ✨ New Features
 
