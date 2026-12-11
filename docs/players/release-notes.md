@@ -61,21 +61,21 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Seek-N-Slaughter sends out a Bomb-O-Tron in the middle of the room at 75, 50 and 25 percent health. Taking him past more than one of these at once sends out only one bomb. (Community contribution)
 - A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed. (Community contribution)
 - A warning appears in the middle of the screen each time Seek-N-Slaughter sends out a Bomb-O-Tron. (Community contribution)
-- Protogames Academy: Icebox Mk. 2 waits to be pulled, and his Frost Machine stands in the middle of the arena from the start.
-- Protogames Academy: the Frost Machine freezes three quarters of the room and leaves one quarter safe, a different one each time. The frost hurts every second you stand in it.
-- Protogames Academy: a warning appears in the middle of the screen each time the Frost Machine activates, and the chat log says when Melee Mechs join the fight.
-- Protogames Academy: Melee Mechs come in threes from the Frost Machine's second cast. A new wave waits while mechs of an earlier one are still alive.
-- Protogames Academy: Icebox Mk. 2 hits his target with melee attacks and Blast, and none of his attacks can be interrupted.
-- Protogames Academy: Phineas comments on the Frost Machine during the Icebox Mk. 2 fight.
-- Protogames Academy: Super-Invulnotron waits in his room until the group pulls him, faces his ready circle, and runs faster than a player, so he can no longer be outwalked.
-- Protogames Academy: at 75%, 50% and 25% Super-Invulnotron shields himself and a gold beam links him to an Energized Generator. Bring him into its field to break the shield.
-- Protogames Academy: Super-Invulnotron's first two generators stand at the edges of the room, never twice in the same place, and the last one in the middle.
-- Protogames Academy: damage him past more than one shield at once and each skipped generator appears too. Any of them breaks his shield, and the others stay until the fight ends.
-- Protogames Academy: Botherbots arrive 10 seconds into the Super-Invulnotron fight, one at first and two more each time his shield breaks. They come in from the walls and bounce across the room much faster than before.
+- Protogames Academy: Icebox Mk. 2 waits to be pulled, and his Frost Machine stands in the middle of the arena from the start. (Community contribution)
+- Protogames Academy: the Frost Machine freezes three quarters of the room and leaves one quarter safe, a different one each time. The frost hurts every second you stand in it. (Community contribution)
+- Protogames Academy: a warning appears in the middle of the screen each time the Frost Machine activates, and the chat log says when Melee Mechs join the fight. (Community contribution)
+- Protogames Academy: Melee Mechs come in threes from the Frost Machine's second cast. A new wave waits while mechs of an earlier one are still alive. (Community contribution)
+- Protogames Academy: Icebox Mk. 2 hits his target with melee attacks and Blast, and none of his attacks can be interrupted. (Community contribution)
+- Protogames Academy: Phineas comments on the Frost Machine during the Icebox Mk. 2 fight. (Community contribution)
+- Protogames Academy: Super-Invulnotron waits in his room until the group pulls him, faces his ready circle, and runs faster than a player, so he can no longer be outwalked. (Community contribution)
+- Protogames Academy: at 75%, 50% and 25% Super-Invulnotron shields himself and a gold beam links him to an Energized Generator. Bring him into its field to break the shield. (Community contribution)
+- Protogames Academy: Super-Invulnotron's first two generators stand at the edges of the room, never twice in the same place, and the last one in the middle. (Community contribution)
+- Protogames Academy: damage him past more than one shield at once and each skipped generator appears too. Any of them breaks his shield, and the others stay until the fight ends. (Community contribution)
+- Protogames Academy: Botherbots arrive 10 seconds into the Super-Invulnotron fight, one at first and two more each time his shield breaks. They come in from the walls and bounce across the room much faster than before. (Community contribution)
 - Protogames Academy: a warning appears in the middle of the screen as each wave of Botherbots arrives. (Community contribution)
 - Protogames Academy: the Energized Generators cannot be destroyed; only Super-Invulnotron sets them off. (Community contribution)
 - Protogames Academy: on normal difficulty Super-Invulnotron no longer uses Smash and Pound, Blast or Kinetic Lance. (Community contribution)
-- Protogames Academy: a generator explodes once when Super-Invulnotron reaches it, not three times, and Phineas speaks when the first Botherbots arrive.
+- Protogames Academy: a generator explodes once when Super-Invulnotron reaches it, not three times, and Phineas speaks when the first Botherbots arrive. (Community contribution)
 - Looting and quest steps no longer wait on the database for your bags, so one slow save no longer holds up everyone in the zone.
 
 **Website**
@@ -202,8 +202,8 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - Only one Artemis Zin stands in the Exo-Lab after The Elder Cube is taken. (Reported by players)
 - They Came from Fragment Zero!: Captain Hugo now waits at each stop until the Skeech who ambush him there are defeated, for up to 90 seconds, instead of running on alone. (Reported by players)
 - They Came from Fragment Zero!: defeating Project Matron before the expedition reaches her step no longer locks it; the defeat counts when her step opens. (Reported by players)
-- Protogames Academy: Phineas's line about managing threat plays when the Icebox Mk. 2 fight begins, not at Seek-N-Slaughter.
-- Protogames Academy: Phineas introduces Super-Invulnotron after Icebox Mk. 2 falls.
+- Protogames Academy: Phineas's line about managing threat plays when the Icebox Mk. 2 fight begins, not at Seek-N-Slaughter. (Community contribution)
+- Protogames Academy: Phineas introduces Super-Invulnotron after Icebox Mk. 2 falls. (Community contribution)
 - A communicator line that opens a dungeon objective no longer plays again each time the objective makes progress.
 
 **Website**
