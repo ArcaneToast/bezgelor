@@ -5,7 +5,7 @@
 What changed in Bezgelor and in the Field Kit add-on, release by release, newest first. The Field
 Kit's News tab and the `/c news` command in the game show the latest of these.
 
-## 2026-12-10: 1.2.1: Press F to mine, a Discovery Stash, Everstar Grove brought to life, and 110 fixes
+## 2026-12-10: 1.2.1: Protogames Academy rebuilt: Super-Invulnotron and Seek-N-Slaughter reworked, Everstar Grove brought to life, a Discovery Stash, and 110 fixes
 
 ### ✨ New Features
 
@@ -56,11 +56,11 @@ Kit's News tab and the `/c news` command in the game show the latest of these.
 - A creature ability whose damage the game data leaves empty now hits for 1.5 times the creature's own attack, so such abilities no longer hit for 0. (Community contribution)
 - Path holdouts: each wave sends three or four creatures, the easier versions first and the harder ones in later waves, and every kind of creature in the holdout comes. (Community contribution)
 - Protogames Academy: Seek-N-Slaughter has been reworked. He waits to be pulled, also after a wipe. (Community contribution)
-- Seek-N-Slaughter's Homing Missile comes 10 seconds into the fight and every 25 seconds after, and can pick anyone in the group within his room. (Community contribution)
-- Seek-N-Slaughter's Barrage comes 15 seconds into the fight, then 25 seconds after each one ends or is interrupted. (Community contribution)
-- Seek-N-Slaughter sends out a Bomb-O-Tron in the middle of the room at 75, 50 and 25 percent health. Taking him past more than one of these at once sends out only one bomb. (Community contribution)
-- A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed. (Community contribution)
-- A warning appears in the middle of the screen each time Seek-N-Slaughter sends out a Bomb-O-Tron. (Community contribution)
+- Protogames Academy: Seek-N-Slaughter's Homing Missile comes 10 seconds into the fight and every 25 seconds after, and can pick anyone in the group within his room. (Community contribution)
+- Protogames Academy: Seek-N-Slaughter's Barrage comes 15 seconds into the fight, then 25 seconds after each one ends or is interrupted. (Community contribution)
+- Protogames Academy: Seek-N-Slaughter sends out a Bomb-O-Tron in the middle of the room at 75, 50 and 25 percent health. Taking him past more than one of these at once sends out only one bomb. (Community contribution)
+- Protogames Academy: A Bomb-O-Tron shows its cast bar but no circle on the ground, and disappears at once when killed. (Community contribution)
+- Protogames Academy: A warning appears in the middle of the screen each time Seek-N-Slaughter sends out a Bomb-O-Tron. (Community contribution)
 - Protogames Academy: Icebox Mk. 2 waits to be pulled, and his Frost Machine stands in the middle of the arena from the start. (Community contribution)
 - Protogames Academy: the Frost Machine freezes three quarters of the room and leaves one quarter safe, a different one each time. The frost hurts every second you stand in it. (Community contribution)
 - Protogames Academy: a warning appears in the middle of the screen each time the Frost Machine activates, and the chat log says when Melee Mechs join the fight. (Community contribution)
