@@ -67,7 +67,7 @@ defmodule BezgelorWorld.Zone.Instance do
   alias BezgelorWorld.LevelScaling
   alias BezgelorWorld.Ability.Loadout
   alias BezgelorWorld.Zone.{Harvest, Loot, QuestCrystals}
-  alias BezgelorWorld.Zone.StepBars
+  alias BezgelorWorld.Zone.{CreatureAwareness, StepBars}
   alias BezgelorWorld.Zone.HealThreat
   alias BezgelorWorld.Group.ZoneHooks, as: GroupHooks
   alias BezgelorWorld.Social.ZoneHooks, as: SocialHooks
@@ -4783,6 +4783,12 @@ defmodule BezgelorWorld.Zone.Instance do
   def handle_info({:despawn_corpse, guid}, state) do
     state = release_riders(state, guid)
     {:noreply, %{state | zone_creatures: Creatures.despawn_corpse(state.zone_creatures, guid)}}
+  end
+
+  # A creature that has just shown its awareness eye takes its stance and turns to the player (Zone.CreatureAwareness).
+  def handle_info({:creature_notices, guid, since}, state) do
+    now = now()
+    {:noreply, %{state | zone_creatures: Creatures.update(state.zone_creatures, guid, &CreatureAwareness.take_notice(&1, since, now))}}
   end
 
   # A unit is back in its own look: its lasting effects again (Zone.Creatures.show_lasting_effects/2).

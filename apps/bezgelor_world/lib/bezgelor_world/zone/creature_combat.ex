@@ -80,10 +80,11 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   alias BezgelorProtocol.{Connection, CreatureMovement, PacketWriter}
   alias BezgelorData.Tradeskills
   alias BezgelorWorld.{Bank, BindPoint, CreatureViewers, Faction, Sight, Taxi}
+  alias BezgelorWorld.CreatureProperties
   alias BezgelorWorld.Loot.Profile
   alias BezgelorWorld.Progress.ReputationOverrides
   alias BezgelorWorld.Spell.{Tether, Unit}
-  alias BezgelorWorld.Zone.{ChaseTerrain, CorpseFall, CreatureAbilityRotation, CreatureTurn, SceneProps}
+  alias BezgelorWorld.Zone.{ChaseTerrain, CorpseFall, CreatureAbilityRotation, CreatureTurn, NoticeCone, SceneProps}
 
   alias BezgelorProtocol.Packets.World.{
     ServerEntityAggroSwitch,
@@ -94,6 +95,8 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     ServerEntityTargetUnit,
     ServerEntityThreatListUpdate,
     ServerEntityThreatUpdate,
+    ServerUnitAware,
+    ServerUnitUnaware,
     ServerUnitEnteredCombat
   }
 
@@ -256,10 +259,118 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
             if excluded?(creature_state, flags, facts),
               do: {nil, creature_state},
-              else: {aggro_choose(creature_state, candidates, position, flags, facts), creature_state}
+              else: {chosen(aggro_choose(creature_state, candidates, position, flags, facts)), creature_state}
         end
     end
   end
+
+  @doc """
+  The player an idle creature notices, with what it makes of them (`BezgelorWorld.Zone.NoticeCone.look/5`), or nil:
+  `:aggro`, it attacks at once; `{:notice, share, grow_ms}`, its aggro zone reaches them when it has grown by `share`, and
+  takes `grow_ms` to grow whole. The nearest one to attack, else the nearest to notice, of those it would fight by every
+  rule of `aggro_target/3` but two: the range is the notice range, and a stealthed player right beside a creature of a
+  higher level is seen too. `grown` is the share its zone has grown by. Returned with the creature, its scan facts kept as
+  `aggro_scan_target/3` keeps them.
+  """
+  @spec aware_scan_target(map(), players(), {float(), float(), float()}, float(), integer() | nil) ::
+          {{non_neg_integer(), :aggro | {:notice, float(), pos_integer()}} | nil, map()}
+  def aware_scan_target(creature_state, players, position, grown, now \\ nil) do
+    flags = Map.get(creature_state, :script_flags, %{})
+
+    case aggro_candidates(creature_state, players, position, flags, NoticeCone.max_range()) do
+      [] ->
+        {nil, creature_state}
+
+      candidates ->
+        creature_state = with_aggro_scan(creature_state)
+        facts = creature_state.aggro_scan
+
+        if excluded?(creature_state, flags, facts) do
+          {nil, creature_state}
+        else
+          yaw = if facts.humanoid?, do: NoticeCone.facing(creature_state, now || scan_clock())
+          look = &notice(&1, &2, &3, NoticeCone.in_front?(yaw, position, &3.position), grown, facts)
+          choose = &aggro_choose(creature_state, candidates, position, flags, facts, &1)
+
+          seen = choose.(&if(look.(&1, &2, &3) == :aggro, do: :aggro)) || choose.(look)
+          {seen, creature_state}
+        end
+    end
+  end
+
+  defp notice(distance, unit, %{stealthed?: true} = player, _front?, _grown, %{sees_stealth?: false} = facts),
+    do: NoticeCone.look_stealthed(distance, unit.level, Map.get(player, :level), facts.stealth_modifier)
+
+  defp notice(distance, unit, player, front?, grown, _facts) do
+    level = Map.get(player, :level)
+
+    case NoticeCone.look(distance, front?, NoticeCone.level_scale(unit.level, level), unit.hit_radius + player.hit_radius, grown) do
+      {:notice, share} -> {:notice, share, NoticeCone.grow_ms(unit.level, level)}
+      other -> other
+    end
+  end
+
+  @doc """
+  A creature became aware of `player_guid`: ServerUnitAware to its viewers (the client plays its
+  aware sound and runs its OnAware action set).
+
+  TEMPORARY: retail captures show this message only at a creature's first hit (`Zone.Loot` sends it then as well).
+  Sending it as the eye appears is our choice; if the sound plays twice in one pull, this is the one to drop.
+  """
+  @spec aware_cue(map(), non_neg_integer()) :: :ok
+  def aware_cue(c, player_guid),
+    do: send_to_viewers(c, %ServerUnitAware{unit_id: guid(c), other_id: player_guid})
+
+  @doc """
+  A creature is no longer aware of anyone, and no fight began: ServerUnitUnaware to its viewers (the client runs its
+  OnUnaware action set).
+  """
+  @spec unaware_cue(map()) :: :ok
+  def unaware_cue(c), do: send_to_viewers(c, %ServerUnitUnaware{unit_id: guid(c)})
+
+  @doc "Turn the creature to face `unit_guid` and keep facing it (SetRotationFaceUnit)."
+  @spec face(map(), non_neg_integer()) :: :ok
+  def face(c, unit_guid), do: send_commands(c, [face_unit(unit_guid)])
+
+  @doc """
+  Turn a creature that stands back the way it looked before `face/2` (the client otherwise keeps it turned to the
+  player). One that walks faces where it goes by itself.
+  """
+  @spec face_ahead(map()) :: :ok
+  def face_ahead(%{entity: %{rotation: {_, _, _} = rotation}} = c) do
+    if standing?(c), do: send_commands(c, CreatureMovement.face_commands(rotation, true))
+    :ok
+  end
+
+  def face_ahead(_c), do: :ok
+
+  @doc "Does a creature out of combat stand still (no patrol leg, wander or other motion under way)?"
+  @spec standing?(map()) :: boolean()
+  def standing?(%{ai: %{state: state} = ai} = c),
+    do: Map.get(c, :move) == nil and (state == :idle or (state in [:patrol, :wandering] and ai.movement_start_time == nil))
+
+  @doc """
+  Stop a creature that patrols or wanders where it is now, on the server and in its clients. A patrol goes on from
+  there, along its spline or to the waypoint it was walking to, at the AI's next turn; a wander is over.
+  """
+  @spec stand_still(map(), integer()) :: map()
+  def stand_still(%{ai: %{state: state}} = c, now) when state in [:idle, :patrol, :wandering] do
+    cond do
+      standing?(c) ->
+        c
+
+      c.ai.patrol_enabled ->
+        script_pause_patrol(c, now, 0)
+
+      true ->
+        position = current_position(c, now)
+        send_commands(c, CreatureMovement.stop_commands(position))
+        entity = %{c.entity | position: position, rotation: way_ahead(c, position, now)}
+        %{Map.put(c, :move, nil) | ai: AI.complete_wander(c.ai), entity: entity}
+    end
+  end
+
+  def stand_still(c, _now), do: c
 
   # A script's passive flag: it only fights back. It fights if it has an attack spell, or a script gives it
   # attacks or abilities.
@@ -270,10 +381,13 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
     Map.get(flags, :passive, false) or facts.scene? or facts.still? or not attacks? or facts.holds_fire?
   end
 
+  # The AI's clock (`BezgelorCore.AI`): the monotonic millisecond, or the one a test put in the process.
+  defp scan_clock, do: Process.get(:ai_clock) || System.monotonic_time(:millisecond)
+
   defp aggro_pick(creature_state, players, position, flags, facts) do
     case aggro_candidates(creature_state, players, position, flags) do
       [] -> nil
-      candidates -> aggro_choose(creature_state, candidates, position, flags, facts)
+      candidates -> chosen(aggro_choose(creature_state, candidates, position, flags, facts))
     end
   end
 
@@ -286,14 +400,14 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
 
   defp within_aggro_height?(_creature_state, _position, _player_position), do: true
 
-  defp aggro_candidates(creature_state, players, position, flags) do
+  # `notice`: the furthest notice range (`aware_scan_target/5`), which also ask about stealthed players.
+  defp aggro_candidates(creature_state, players, position, flags, notice \\ nil) do
     # A script's own range keeps its meaning (plus both hit radii); the default is centre to centre.
     aggro_range = Map.get(flags, :aggro_range) || @notice_range
+    furthest = max(notice || aggro_range, @aggro_range)
 
     for {guid, player} <- players,
         player.alive?,
-        # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth).
-        not Map.get(player, :stealthed?, false),
         # Still behind its loading screen (Zone.Arrival).
         not Map.get(player, :arriving?, false),
         # Nor are those an AggroImmune aura covers (Spell.AuraEffects): no new fight with them,
@@ -301,7 +415,10 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         # end a fight say so with a ThreatModification row of their own.
         not Map.get(player, :aggro_immune?, false),
         d = distance(position, player.position),
-        d <= max(aggro_range, @aggro_range) + player.hit_radius + 2.0,
+        d <= furthest + player.hit_radius + 2.0,
+        # Stealthed players aren't seen (designed; see Spell.AuraEffects Stealth), but by the creatures the client's data
+        # says see through it, and as `NoticeCone.look_stealthed/4` says.
+        not Map.get(player, :stealthed?, false) or notice != nil or sees_stealth?(creature_state.entity.creature_id),
         # A spawn's `aggro_height` (opt-in): no notice through a deck above or below (a ship's walkway over its bay,
         # where the server has no line of sight to ask).
         within_aggro_height?(creature_state, position, player.position),
@@ -314,9 +431,21 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         do: {d, guid, player}
   end
 
-  defp aggro_choose(creature_state, candidates, position, flags, facts) do
-    scripted_range = Map.get(flags, :aggro_range)
-    aggro_range = scripted_range || @notice_range
+  # UnitProperty2 109, SeeThroughStealth, and 106, Stealth Detection Modifier: the creature's own value, else that of its
+  # archetype, difficulty and tier (109 is 1 for archetype 30, the guards, and 0 for the others; 106 is 1).
+  defp sees_stealth?(creature_id), do: stealth_property(creature_id, 109) >= 1.0
+  defp stealth_modifier(creature_id), do: stealth_property(creature_id, 106)
+
+  defp stealth_property(creature_id, property),
+    do: CreatureProperties.own_value(creature_id, property) || CreatureProperties.property(creature_id, 1, property)
+
+  defp chosen({guid, _look}), do: guid
+  defp chosen(nil), do: nil
+
+  # The nearest player it would fight, and what `look` says of the distance, the creature and the player (nil: not this
+  # one); without `look`, :aggro for one in its plain aggro reach.
+  defp aggro_choose(creature_state, candidates, position, flags, facts, look \\ nil) do
+    look = look || (&reach_zone(&1, &2, &3, Map.get(flags, :aggro_range)))
 
     if candidates == [] do
       nil
@@ -328,32 +457,38 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         candidates
         |> Enum.sort()
         |> Enum.find_value(fn {d, guid, player} ->
-          factor = level_factor(unit.level, Map.get(player, :level))
-          contact = unit.hit_radius + player.hit_radius
-
-          reach =
-            cond do
-              scripted_range -> scripted_range * factor + contact
-              factor > 0.0 -> max(aggro_range * factor, contact)
-              true -> 0.0
-            end
-
           # A flyer's height doesn't hide a player under it: its range is measured along the ground
           # (the 3-D prefilter above still bounds the height).
           measured = if facts.flyer?, do: ground_distance(position, player.position), else: d
 
+          found = look.(measured, unit, player)
+
           # A standing named in `Progress.ReputationOverrides` (the Coldburrow Skeech's, the Wilderrun Torine's)
           # keeps the unit from starting the fight.
-          if measured <= reach and
+          if found != nil and
                not ReputationOverrides.peaceful?(Map.get(player, :reputation), unit.faction) and
                (Faction.disposition(unit.faction, player.faction) == :hostile or
                   (Map.get(flags, :aggressive, false) and
                      Faction.client_disposition(player.faction, unit.faction, Map.get(player, :reputation) || %{}) != :friendly)) and
                Sight.clear?(Map.get(player, :world_id), position, player.position),
-             do: guid
+             do: {guid, found}
         end)
       end
     end
+  end
+
+  defp reach_zone(distance, unit, player, scripted_range) do
+    factor = level_factor(unit.level, Map.get(player, :level))
+    contact = unit.hit_radius + player.hit_radius
+
+    reach =
+      cond do
+        scripted_range -> scripted_range * factor + contact
+        factor > 0.0 -> max(@notice_range * factor, contact)
+        true -> 0.0
+      end
+
+    if distance <= reach, do: :aggro
   end
 
   # The player's ReputationModify overrides name the creature's faction (or an ancestor) and leave
@@ -408,6 +543,9 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
       still?: still?(c),
       holds_fire?: holds_fire?(c),
       flyer?: flyer?(c),
+      humanoid?: NoticeCone.humanoid?(c.entity.creature_id),
+      sees_stealth?: sees_stealth?(c.entity.creature_id),
+      stealth_modifier: stealth_modifier(c.entity.creature_id),
       hit_radius: Unit.hit_radius(c.entity.creature_id)
     }
   end

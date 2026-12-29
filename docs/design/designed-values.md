@@ -3893,6 +3893,77 @@ Within each area the most gameplay-relevant entries come first.
   reach of at least 15. Reported by a contributor from retail captures, not published or checked by us. Neutral
   creatures only fight back. Basis: period feel; no table. Where:
   `zone/creature_combat.ex` `@aggro_range`. Status: to tune.
+- **The awareness eye: blue, then red 1.5 s before the creature attacks.** A creature with no script, not fighting, that
+  would aggro on a player by every rule but the distance becomes aware of the nearest one in its notice range (the next
+  entry but three): ServerUnitAware to its viewers, its combat stance (StandState Stand, weapons out), a turn to the
+  player, and the eye over its head: Spell4 29658 "Generic (Blue) VFX to display Awareness", or 53531 "Generic (Red) VFX
+  to display Awareness" when its growing aggro zone is 1.5 s or less from reaching the player. The current eye is cast
+  again every 2 s: its aura lasts 7 s, but the client plays it once a cast, for about 2.2 s (seen in a client test,
+  2026-12-29). With no one in the notice range for 1.5 s the eye goes, ServerUnitUnaware (0x0902) is sent and the stance
+  is put back. One eye at a time: as the colour changes, either way, the old one is taken off in the same look, before the
+  new one is cast. The eye is a warning before a fight only: it goes when the fight begins, and one cast just before does not
+  land in it. Basis: a player's recollection of retail (blue while passing by, red when about to aggro; neutral creatures
+  show none; none in combat), retail patch notes 09/29/2015 ("aggro players that hang out in his aware radius for too
+  long"), the client's own eye spells, and for the two messages the openstar client specification
+  (github.com/TheResinger/openstar, spec/rules/threat-and-aggro.md 2.3). TEMPORARY, each open to change: the 1.5 s of red
+  (a guess); the 2 s recast (from the length of the animation); the colour chosen by the time left (the client's chooser,
+  41368 "Generic - Choose Color of Awareness Eye", proxies one of the two by a prerequisite of type 222 we have not
+  decoded); no eye on scripted creatures; ServerUnitAware sent as the eye appears (retail captures show it only at the
+  first hit). Combat audit #41, issue #101. Where: `zone/creature_awareness.ex`, tuning in
+  `config :bezgelor_world, :creature_awareness` (`red_lead_ms`). Status: designed, to tune in a client test.
+- **A creature that waits burrowed shows no awareness eye.** It takes notice as any other (ServerUnitAware, on which some come
+  up, and the stance), its aggro zone grows and it attacks, but no eye is cast until it is unaware again. Burrowed are four
+  creatures whose client action set (Creature2Action) holds a dug-in pose while idle and brings them up later: 24167 Grove
+  Rootbrute and 24168 Grove Strangler (set 553), 37858 Windfall Gronyx (set 945) and 45933 Elderoot Brute (set 2383); and
+  the creatures of `creature_rest_cycles.json` (Shoveljaws, Whimthorns, two in the Nursery) while they lie dug in. The
+  creatures that only burst up as they spawn (some 60) are not. Basis: a tester's account of retail (2026-12-29) for the
+  rule; the client's tables for the four (derived). TEMPORARY: the list, which may miss creatures that retail's server
+  put in the ground by itself. Where: `zone/creature_awareness.ex` `@burrowed`, `burrowed?/1`. Status: designed, to
+  tune in a client test.
+- **A creature that has noticed a player plays no idle emote.** While it shows the awareness eye, no ambient emote
+  starts or ends on it, and its rest cycle waits, as in a fight: an emote's end put it back to State0 and took its combat
+  stance (a client test, 2026-12-29, a Scarhide Raider). Where: `zone/creatures.ex` `put_attentive/2`. Status: designed.
+- **A patrolling or wandering creature stops for a player it notices.** It stops where it is as it takes its stance, turns to
+  the player and stands while it shows the awareness eye. When it loses interest a patrol goes on from there and a
+  wander is over. TEMPORARY: a tester's wish (2026-12-29), not a retail source. Where: `zone/creature_combat.ex`
+  `stand_still/2`, `zone/creature_awareness.ex` `take_notice/3`. Status: designed, to tune in a client test.
+- **A creature's stance follows its eye by 300 ms.** The stance, the turn to the player and ServerUnitAware are sent
+  300 ms after the eye is cast. Sent in the same millisecond, the creature was seen to move before the eye appeared (a
+  client test, 2026-12-29). TEMPORARY: the 300 ms are a guess at how long the effect takes to appear. Where:
+  `zone/creature_awareness.ex`, setting `stance_delay_ms`. Status: designed, to tune in a client test.
+- **A creature notices a player from 20 m, and its aggro zone grows to that in 2 to 3 s.** The notice range is a circle of 20 m.
+  The aggro zone inside it, where a player is attacked at once, reaches at rest 12 m in front of a humanoid (65 degrees
+  either side of its facing) and 6.5 m on its other sides, and 12 m all round any other creature; at least both hit radii.
+  While the creature has noticed someone it grows by the same metres a second on every side, 13.5 m in 3.2 s, until it
+  reaches the notice range: in 1.9 s in front of a humanoid and round any other creature, in 3.2 s behind a humanoid. With
+  no one left it shrinks 1.5 times as fast. So a near player is caught soon and a far one late, and one who comes back soon
+  is caught sooner. A creature looks once a second, so it acts up to a second late. The facing is the way it walks, else the
+  rotation it was last given; it stays so while the creature is turned to a player it has noticed. The humanoids are a
+  list of Creature2 `unitRaceId`: the playable races, other two-legged peoples, robots of that shape, and the undead of
+  those peoples. Creatures with a script, or sparring, show no eye and attack from their whole aggro reach. Basis: a
+  tester's demonstration and account of retail (2026-12-29); the ranges and speeds are read from it (210 px
+  notice range, 129 px front, 68 px back, 45 px a second out and 68 back), with the notice range taken as 20 m. The width
+  of the front, about 130 degrees, is read from it too, and was chosen by the tester over an earlier 180. The client has no aggro radius, cone, level scaling or timing of any kind (openstar client
+  specification, spec/rules/threat-and-aggro.md 2.1). TEMPORARY, each open to change: the ranges, the width of the front,
+  the speeds, the facing that stays, the list of kinds, and the exception for scripted creatures. Where:
+  `zone/notice_cone.ex`, tuning in `config :bezgelor_world, :creature_awareness` (`notice_range`, `front_range`,
+  `back_range`, `cone_degrees`, `grow_ms`, `shrink_rate`). Status: designed, to tune in a client test.
+- **A creature above the player notices them from further, and catches them sooner.** All its ranges are 10 % longer for
+  each level it is above the player, 30 % at most, and its aggro zone takes 2.45, 1.7 and 1 s for its whole growth
+  for one, two, and three or more levels. For a player above it the ranges shrink to 80, 60 and 40 %, and to none from 4 levels up, as its
+  aggro reach did. Basis: a tester's account of retail (2026-12-29): longer ranges for higher creatures, and 1 s for one 3
+  or more levels higher. TEMPORARY: the 10 and 30 % and the steps between are guesses. Where: `zone/notice_cone.ex`,
+  settings `level_step`, `level_cap`, `grow_ms_step`, `grow_ms_least`. Status: designed, to tune in a client test.
+- **Who sees a stealthed player.** A creature with unit property 109, "Can see through stealth" (432 by
+  Creature2OverrideProperties: bosses, sentries, spotlights; and the 617 of archetype 30, guards), treats a stealthed player as any other, with a
+  script or without. A creature without a script that is 3 or more levels above the player, or has a property 106, "Stealth Detection Modifier", above
+  1, attacks them at once within 5 m, times the modifier and the level's share, and never past the notice range. No other
+  creature sees them. Basis: the two properties are the client's (openstar client specification,
+  spec/rules/threat-and-aggro.md 2.2, which reads 106 as a scalar on the server's detection radius); the 3 levels are a
+  tester's account of a Steam community levelling guide, which we have not found. TEMPORARY: the 5 m are a guess, and that
+  a modifier above 1 works at any level is our reading. Where: `zone/notice_cone.ex` `look_stealthed/4`,
+  `zone/creature_combat.ex` `sees_stealth?/1`, settings `stealth_levels`, `stealth_range`. Status: designed, to tune in a
+  client test.
 - **Quest-scene creatures do not start fights.** A creature whose Creature2
   `prerequisiteIdVisibility` is set (the client shows it only to players who
   meet a prerequisite, usually a quest state) never aggroes on sight; it

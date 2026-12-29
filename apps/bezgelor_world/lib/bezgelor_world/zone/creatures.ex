@@ -32,6 +32,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   alias BezgelorWorld.Zone.{
     CorpseFall,
     CreatureActivity,
+    CreatureAwareness,
     CreatureCombat,
     CreatureIndex,
     CreatureRest,
@@ -87,9 +88,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   # Grid cell edge (metres, x/z) and the most cells one query may visit before
   # a full scan is cheaper (a 1 km radius is ~2,600 cells of 40 m).
   @grid_cell 40.0
-  # The aggro reach of a creature that is not fighting yet: `CreatureCombat` notices a player at 15 m at most, and
-  # the prefilter adds the player's hit radius and 2 m (`aggro_candidates/4`).
-  @aggro_reach 15.0 + 2.0
+  # How far a creature that is not fighting yet looks for players: `NoticeCone.max_range/0` with its defaults (20 m, and
+  # 30 % more for a creature of a higher level), and the prefilter adds the player's hit radius and 2 m
+  # (`CreatureCombat`, `aggro_candidates/5`). Wider ranges set in the config are only seen by the uncull tick.
+  @aggro_reach 26.0 + 2.0
   # Metres added to that reach by the spatial prefilter of the culled tick, over the grid's cells.
   @aggro_margin 4.0
   @grid_max_cells 1024
@@ -1974,7 +1976,10 @@ defmodule BezgelorWorld.Zone.Creatures do
         cs
 
       {%{ai: %{state: state}} = c, _aura} when state not in [:dead, :evade] ->
-        apply_diminished(cs, c, guid, aura, now, eligible_threat?)
+        # (an awareness eye cast just before a fight began does not show in it)
+        if CreatureAwareness.late_eye?(c, aura),
+          do: cs,
+          else: apply_diminished(cs, c, guid, aura, now, eligible_threat?)
 
       _ ->
         cs
@@ -2538,6 +2543,10 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp enter_combat_state(creature_state, target_guid, now) do
     position = CreatureCombat.current_position(creature_state, now)
 
+    # An aware creature's eye goes; entering combat sets its stance itself (CreatureAwareness).
+    {creature_state, eyes} = CreatureAwareness.drop(creature_state, false)
+    creature_state = take_off_eyes(creature_state, eyes)
+
     if moving?(creature_state, now),
       do:
         broadcast_entity_commands(
@@ -2747,7 +2756,7 @@ defmodule BezgelorWorld.Zone.Creatures do
       idle? ->
         if CreatureActivity.awake?(cells, creature_state.entity.position, range) and
              not quiet_idle?(creature_state, scan?(ctx, guid, creature_state), now),
-           do: {idle_tick(cs, creature_state, players, now, scan?(ctx, guid, creature_state)), casts},
+           do: idle_tick(cs, creature_state, players, now, scan?(ctx, guid, creature_state), casts),
            else: {cs, casts}
 
       # Between idle ticks, creatures already patrolling or wandering still
@@ -2769,11 +2778,11 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp hazard_tick(cs, guid, players, now, idle?, casts, scan?) do
     creature_state = Map.fetch!(cs.creatures, guid)
 
-    cs =
+    {cs, casts} =
       cond do
-        idle? -> idle_tick(cs, creature_state, players, now, scan?)
-        creature_state.ai.state in [:patrol, :wandering] -> move_tick(cs, creature_state, now)
-        true -> cs
+        idle? -> idle_tick(cs, creature_state, players, now, scan?, casts)
+        creature_state.ai.state in [:patrol, :wandering] -> {move_tick(cs, creature_state, now), casts}
+        true -> {cs, casts}
       end
 
     {creature_state, new_casts} = Hazards.cast(Map.fetch!(cs.creatures, guid), players, now)
@@ -2832,11 +2841,28 @@ defmodule BezgelorWorld.Zone.Creatures do
 
   # An idle creature (standing, patrolling or wandering): aggro on a hostile
   # player in range, else carry on.
-  defp idle_tick(cs, creature_state, players, now, scan?) do
-    cs
-    |> idle_ai_tick(creature_state, players, now, scan?)
-    |> ambient_emote(creature_state.entity.guid, now)
-    |> rest(creature_state.entity.guid, now)
+  # Returns the zone's casts with the eye casts of an aware creature (`CreatureAwareness`) added.
+  defp idle_tick(cs, creature_state, players, now, scan?, casts) do
+    {cs, eye_casts} = idle_ai_tick(cs, creature_state, players, now, scan?)
+
+    guid = creature_state.entity.guid
+    c = Map.get(cs.creatures, guid)
+
+    cs =
+      if c != nil and CreatureAwareness.aware?(c),
+        do: put_attentive(cs, c),
+        else: cs |> ambient_emote(guid, now) |> rest(guid, now)
+
+    {cs, eye_casts ++ casts}
+  end
+
+  # A creature that has noticed a player (CreatureAwareness) holds its combat stance, as one in a fight does: no idle
+  # emote starts or ends on it (the end puts it back to State0), and one that rests lies down again later.
+  defp put_attentive(cs, c) do
+    case c |> Map.drop([:next_emote_at, :emote_ends_at]) |> CreatureRest.disturbed() do
+      ^c -> cs
+      attentive -> put(cs, attentive)
+    end
   end
 
   # An idle tick would leave this creature as it is: it stands (or is dead), does not look at the players, is
@@ -2844,7 +2870,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp quiet_idle?(%{ai: %{state: :dead}}, _scan?, _now), do: true
 
   defp quiet_idle?(%{ai: %{state: :idle} = ai} = c, scan?, now) do
-    not scan? and not ai.patrol_enabled and not ai.wander_enabled and not Map.has_key?(c, :spar_partner) and
+    not scan? and not CreatureAwareness.aware?(c) and not ai.patrol_enabled and not ai.wander_enabled and not Map.has_key?(c, :spar_partner) and
       not CreatureRest.rests?(c) and
       not Map.has_key?(c, :emote_ends_at) and
       ((is_integer(Map.get(c, :next_emote_at)) and c.next_emote_at > now) or
@@ -2859,9 +2885,12 @@ defmodule BezgelorWorld.Zone.Creatures do
   defp scan?(%{near: near}, guid, c), do: Map.has_key?(near, guid) or Map.has_key?(c, :script_flags)
 
   defp idle_ai_tick(cs, %{ai: ai} = creature_state, players, now, scan?) do
+    idle? = ai.state in [:idle, :patrol, :wandering]
+
     # What the scan learns of the creature is kept with it (CreatureCombat.aggro_scan_target/3).
     {target, cs, creature_state} =
-      if scan? and ai.state in [:idle, :patrol, :wandering] do
+      # One that shows the awareness eye attacks by its growing aggro zone (CreatureAwareness.tick/4, below).
+      if scan? and idle? and not CreatureAwareness.eligible?(creature_state) do
         position = CreatureCombat.current_position(creature_state, now)
 
         case CreatureCombat.aggro_scan_target(creature_state, players, position) do
@@ -2872,22 +2901,59 @@ defmodule BezgelorWorld.Zone.Creatures do
         {nil, cs, creature_state}
       end
 
-    cond do
-      target != nil ->
-        put(cs, enter_combat_state(creature_state, target, now))
+    # No one to aggro on: its notice range (CreatureAwareness). A creature that was aware but does not look at
+    # the players this tick (no one near) sees no one, and becomes unaware after the grace.
+    {target, cs, creature_state, eye_casts} =
+      if target == nil and idle? and (scan? or CreatureAwareness.aware?(creature_state)) do
+        position = CreatureCombat.current_position(creature_state, now)
+        seen = if scan?, do: players, else: %{}
+        {c, aggro, eye_casts, eyes_off} = CreatureAwareness.tick(creature_state, seen, position, now)
+        c = take_off_eyes(c, eyes_off)
+        cs = if c == creature_state, do: cs, else: put(cs, c)
+        {aggro, cs, c, eye_casts}
+      else
+        {target, cs, creature_state, []}
+      end
 
-      # A staged fighter stays put and spars with its partner (Zone.Sparring).
-      Sparring.staged?(creature_state) ->
-        Sparring.tick(cs, creature_state, now, players)
+    cs =
+      cond do
+        target != nil ->
+          put(cs, enter_combat_state(creature_state, target, now))
 
-      needs_ai_processing?(creature_state, now) ->
-        case process_creature_ai(creature_state, now) do
-          {:no_change, _} -> cs
-          {:updated, new_creature_state} -> put_moved(cs, new_creature_state)
-        end
+        # A staged fighter stays put and spars with its partner (Zone.Sparring).
+        Sparring.staged?(creature_state) ->
+          Sparring.tick(cs, creature_state, now, players)
 
-      true ->
-        cs
+        needs_ai_processing?(creature_state, now) ->
+          case process_creature_ai(creature_state, now) do
+            {:no_change, _} -> cs
+            {:updated, new_creature_state} -> put_moved(cs, new_creature_state)
+          end
+
+        true ->
+          cs
+      end
+
+    {cs, eye_casts}
+  end
+
+  # The awareness eye auras `spells` come off the creature, told to its viewers (CreatureAwareness).
+  defp take_off_eyes(c, []), do: c
+
+  defp take_off_eyes(c, spells) do
+    case Map.get(c, :auras, %{}) do
+      auras when map_size(auras) > 0 ->
+        {left, events} =
+          Enum.reduce(spells, {auras, []}, fn spell4_id, {auras, events} ->
+            {auras, more} = Auras.remove(auras, {:spell4, spell4_id}, :removed)
+            {auras, events ++ more}
+          end)
+
+        announce(c, events, left)
+        Map.put(c, :auras, left)
+
+      _ ->
+        c
     end
   end
 
@@ -3030,6 +3096,10 @@ defmodule BezgelorWorld.Zone.Creatures do
       (ai.state == :idle and ai.patrol_enabled) or
       (ai.state == :idle and AI.can_wander?(ai, now))
   end
+
+  # One that has noticed a player waits for what comes of it: it stands (`CreatureAwareness.take_notice/3`), and walks on
+  # once it has lost interest.
+  defp process_creature_ai(%{aware: _} = creature_state, _now), do: {:no_change, creature_state}
 
   # Patrols and wandering (combat and evade are CreatureCombat's). A creature under crowd control that stops it
   # acting (Stun, Sleep, Hold, Knockdown, Disable, ...: `CreatureCombat.incapacitated?/2`) does not walk, as it
@@ -3928,7 +3998,7 @@ defmodule BezgelorWorld.Zone.Creatures do
   # has ambient emotes? Everything else standing idle does nothing until a player comes within reach of it
   # (`CreatureCombat.aggro_scan_target/3`), whatever the time.
   def autonomous?(%{ai: %AI{} = ai, entity: %{creature_id: creature_id}} = c) do
-    ai.state in [:patrol, :wandering] or ai.patrol_enabled or ai.wander_enabled or
+    ai.state in [:patrol, :wandering] or ai.patrol_enabled or ai.wander_enabled or CreatureAwareness.aware?(c) or
       Map.has_key?(c, :script_flags) or Map.has_key?(c, :spar_partner) or Hazards.hazard?(c) or
       BezgelorData.AmbientEmotes.get(creature_id) != nil or CreatureRest.rests?(c)
   end

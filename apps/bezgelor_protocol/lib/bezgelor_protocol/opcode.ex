@@ -110,6 +110,8 @@ defmodule BezgelorProtocol.Opcode do
     {:server_unlocked_amps, 0x019C, "ServerUnlockedAmps"},
     # The client's "creature became aware" cue (ServerUnitAware).
     {:server_unit_aware, 0x0879, "ServerUnitAware"},
+    # Its stand-down (ServerUnitUnaware).
+    {:server_unit_unaware, 0x0902, "ServerUnitUnaware"},
     # Housing neighbours (docs/research/2026-10-11-housing.md), from the client's
     # sender HousingLib.NeighborInviteByName (residence identity + name). The answer,
     # NeighborInviteAccept/Decline (1 bit), is NexusForever's
