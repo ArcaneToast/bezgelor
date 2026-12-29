@@ -21,7 +21,7 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
 
   Which kinds of creature are humanoids is a list, `@humanoids` in `NoticeCone`, with how to change it beside it.
 
-  Which creatures wait burrowed, and so show no eye, is a list too: `@burrowed` below.
+  Which creatures wait hidden, and so show no eye, is set below too: `@burrowed` (a list) and `@cloaked_sets`.
 
   Not settings, and TEMPORARY as well: `@refresh_ms` and `@grace_ms` below, the colour chosen by time left, no eye on
   scripted creatures (`eligible?/1`), and ServerUnitAware sent as the eye appears (`CreatureCombat.aware_cue/2`).
@@ -47,8 +47,9 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
       prerequisite (type 222) we have not decoded, so the server picks the colour. One eye at a time: as the colour
       changes the old one is taken off in the same look, before the new one is cast.
 
-  A creature that waits **burrowed** (`burrowed?/1`) does all of this but shows no eye: it comes up as it takes notice.
-  TEMPORARY: a tester's account of retail (2026-12-29).
+  A creature that waits **hidden**, burrowed (`burrowed?/1`) or cloaked (`cloaked?/1`), does all of this but shows no eye,
+  which would give it away. TEMPORARY: for the burrowed a tester's account of retail (2026-12-29), for the cloaked our
+  extension of it.
 
   A creature looks once a second, so each of these falls on the next look, up to a second late.
 
@@ -64,7 +65,7 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
   the client holds none (openstar client specification, spec/rules/threat-and-aggro.md 2.1).
   """
 
-  alias BezgelorData.RestCycles
+  alias BezgelorData.{RestCycles, Store}
   alias BezgelorWorld.Zone.{CreatureCombat, NoticeCone}
 
   @blue_eye 29_658
@@ -94,6 +95,10 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
     # Set 2383: dug in when idle, comes up as it enters combat.
     45_933 => "Elderoot Brute (Everstar Grove)"
   }
+  # TEMPORARY, open to change: the client action sets (Creature2.creature2ActionSetId) whose creatures wait cloaked. Set 1626
+  # "NPC Stealth" puts a stealth shimmer on them as they spawn, takes it off as a fight begins and puts it back after
+  # (ICI and Black Hoods agents, mostly in Whitevale).
+  @cloaked_sets [1626]
   # StandState 7 with Emotes 80: Default_Cast_Burrow_Loop.
   @dug_in {7, 80}
 
@@ -149,7 +154,18 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
     is_map_key(@burrowed, id) or (Map.get(c, :pose) == @dug_in and RestCycles.get(id) != nil)
   end
 
-  @doc "The eye aura the creature shows, or nil (none, or it was burrowed as it took notice)."
+  @doc "Does the creature wait cloaked, under the stealth shimmer of its client action set?"
+  @spec cloaked?(map()) :: boolean()
+  def cloaked?(%{entity: %{creature_id: id}}) when is_integer(id) do
+    case Store.get_creature_full(id) do
+      {:ok, %{creature2ActionSetId: set}} -> set in @cloaked_sets
+      _ -> false
+    end
+  end
+
+  def cloaked?(_c), do: false
+
+  @doc "The eye aura the creature shows, or nil (none, or it was hidden as it took notice)."
   @spec eye(map()) :: non_neg_integer() | nil
   def eye(%{aware: %{eye: eye}}), do: eye
   def eye(_c), do: nil
@@ -255,14 +271,14 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
     Process.send_after(self(), {:creature_notices, guid(c), now}, stance_delay_ms())
 
     c = grow(c, ms, now)
-    eye = if burrowed?(c), do: nil, else: colour(c, share, ms, now)
+    eye = if burrowed?(c) or cloaked?(c), do: nil, else: colour(c, share, ms, now)
     casts = if eye, do: [eye_cast(c, eye)], else: []
     {Map.put(c, :aware, %{target: target, since: now, seen_at: now, eye: eye, cast_at: now}), nil, casts, []}
   end
 
   # Still someone there: the eye turns red when the zone is near them, blue again for one who has moved away, else it is
   # kept up. One eye at a time: the zone takes the old one off before it runs the cast of the new one. One that was
-  # burrowed as it took notice shows none until it is unaware again.
+  # hidden as it took notice shows none until it is unaware again.
   defp step(c, %{} = aware, {target, {:notice, share, ms}}, now) do
     if target != aware.target, do: face_if_still(c, target)
     aware = %{aware | target: target, seen_at: now}

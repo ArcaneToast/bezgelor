@@ -415,6 +415,25 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       end
     end
 
+    for id <- [19_900, 22_583] do
+      test "a creature that waits cloaked (#{id}) shows no eye, but takes notice and attacks as any other" do
+        c = of_kind(unquote(id))
+        assert CreatureAwareness.cloaked?(c)
+        players = at_z(19.5)
+        {c, nil, [], []} = CreatureAwareness.tick(c, players, @origin, 0)
+        assert CreatureAwareness.aware?(c)
+        assert_receive {:creature_notices, 1, 0}, 1_000
+        assert [{s, :attack}] = watch(of_kind(unquote(id)), players, 8)
+        assert s in 2..3
+        assert {_, []} = CreatureAwareness.drop(c, false)
+      end
+    end
+
+    test "one that is not cloaked shows it: a Raider, an unknown kind" do
+      for id <- [24_140, 999_999_999], do: refute(CreatureAwareness.cloaked?(of_kind(id)))
+      assert {_, nil, [_eye], []} = CreatureAwareness.tick(raider(), at_z(-19.5), @origin, 0)
+    end
+
     test "a creature that rests dug in shows no eye; the same one, up on its walk, does" do
       up = of_kind(61_554)
       dug_in = Map.put(up, :pose, {7, 80})

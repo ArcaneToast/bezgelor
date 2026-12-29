@@ -82,23 +82,26 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessZoneTest do
         do: assert(b - a <= 2_200, "no eye for #{b - a - 2_200} ms")
   end
 
-  test "a burrowed creature comes up for a player it notices, with no eye, and attacks", %{zone: {world, instance} = zone, guid: guid} do
-    :sys.replace_state(BezgelorWorld.Zone.Instance.via_tuple(world, instance), fn state ->
-      put_in(state.zone_creatures.creatures[guid].entity.creature_id, 24_168)
-    end)
+  for {kind, id} <- [burrowed: 24_168, cloaked: 19_900] do
+    test "a #{kind} creature takes its stance for a player it notices, with no eye, and attacks", %{zone: {world, instance} = zone, guid: guid} do
+      :sys.replace_state(BezgelorWorld.Zone.Instance.via_tuple(world, instance), fn state ->
+        put_in(state.zone_creatures.creatures[guid].entity.creature_id, unquote(id))
+      end)
 
-    conn = connection(1)
-    view(guid, conn)
-    enter_player(zone, 1, position: @near, health: 100_000, connection: conn)
+      conn = connection(1)
+      view(guid, conn)
+      # In front of it (it looks along -z): the cloaked one is a humanoid.
+      enter_player(zone, 1, position: {1000.0, 10.0, 984.0}, health: 100_000, connection: conn)
 
-    assert_receive {:sent, 1, :server_unit_aware, <<^guid::little-32, _::binary>>}, 3_000
-    assert_receive {:sent, 1, :server_entity_stand_state, _}, 1_000
+      assert_receive {:sent, 1, :server_unit_aware, <<^guid::little-32, _::binary>>}, 3_000
+      assert_receive {:sent, 1, :server_entity_stand_state, _}, 1_000
 
-    eventually(fn ->
-      c = creature(zone, guid)
-      assert eyes(c) == []
-      c.ai.state == :combat
-    end)
+      eventually(fn ->
+        c = creature(zone, guid)
+        assert eyes(c) == []
+        c.ai.state == :combat
+      end)
+    end
   end
 
   test "the stance and the aware cue come after the eye, not before it", %{zone: zone, guid: guid} do

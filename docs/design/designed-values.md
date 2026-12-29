@@ -3920,6 +3920,13 @@ Within each area the most gameplay-relevant entries come first.
   rule; the client's tables for the four (derived). TEMPORARY: the list, which may miss creatures that retail's server
   put in the ground by itself. Where: `zone/creature_awareness.ex` `@burrowed`, `burrowed?/1`. Status: designed, to
   tune in a client test.
+- **A creature that waits cloaked shows no awareness eye.** As a burrowed one: it takes notice (ServerUnitAware, the stance), its
+  aggro zone grows, it attacks, and it stands down with ServerUnitUnaware, but no eye is cast. Cloaked are the creatures of the
+  client action set 1626 "NPC Stealth", whose actions put a stealth shimmer on them at spawn, after a fight and on
+  unaware, and take it off as a fight begins: 24 kinds with a spawn (129 spawns), ICI and Black Hoods agents mostly in
+  Whitevale. Basis: the set is the client's (derived); that they show no eye is our extension of the rule for the
+  burrowed, not a retail source. TEMPORARY: the rule and the list of sets. Where: `zone/creature_awareness.ex`
+  `@cloaked_sets`, `cloaked?/1`. Status: designed, to tune in a client test.
 - **A creature that has noticed a player plays no idle emote.** While it shows the awareness eye, no ambient emote
   starts or ends on it, and its rest cycle waits, as in a fight: an emote's end put it back to State0 and took its combat
   stance (a client test, 2026-12-29, a Scarhide Raider). Where: `zone/creatures.ex` `put_attentive/2`. Status: designed.
