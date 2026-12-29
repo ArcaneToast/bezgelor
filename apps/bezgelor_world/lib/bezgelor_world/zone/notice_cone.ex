@@ -1,15 +1,14 @@
 defmodule BezgelorWorld.Zone.NoticeCone do
   @moduledoc """
-  From where a creature notices a player and from where it attacks them (`look/5`), and which way it looks.
+  From where a creature sees a player and from where it attacks them (`look/5`), and which way it looks.
 
-    * The **notice range**: a circle of 20 m round every creature. A player in it is noticed: the awareness eye shows
-      (`BezgelorWorld.Zone.CreatureAwareness`).
-    * The **aggro zone**, inside it. A player in it is attacked at once. At rest it reaches 12 m in front of a humanoid (a
-      cone) and 6.5 m on its other sides; round any other creature it is a circle of 12 m.
-    * While the creature has noticed someone, the aggro zone **grows** by the same metres a second on every side (about 4),
-      until it reaches the notice range: in 2 s in front of a humanoid and round any other creature, in 3 s behind a
-      humanoid. So it catches a near player soon and a far one late. With no one left to notice it shrinks, half as fast
-      again as it grew.
+    * The **notice zone**: a player in it is seen, and the awareness eye shows (`BezgelorWorld.Zone.CreatureAwareness`).
+      A humanoid sees 12 m all round, and 20 m in the cone in front of it. Any other creature sees 20 m all round.
+    * The **aggro zone**: a circle round every creature, 6.5 m at rest. A player in it is attacked at once.
+    * While the creature sees someone, the aggro zone **grows** by the same metres a second (about 4), up to 20 m in 3.2 s,
+      until it reaches them: a near player is caught soon and a far one late. It catches only a player who is seen,
+      never one behind a humanoid outside its notice zone. With no one left to see it shrinks, half as fast again
+      as it grew.
 
   A creature with a script, or sparring, does not use these: it attacks from the whole of its aggro reach, as before
   (`CreatureCombat.aggro_scan_target/3`).
@@ -19,11 +18,11 @@ defmodule BezgelorWorld.Zone.NoticeCone do
   All under `config :bezgelor_world, :creature_awareness` (the eye's own are listed in `CreatureAwareness`). Ranges are
   centre to centre, for a player of the creature's level, and at least both hit radii:
 
-    * `notice_range` - 20.0 (metres): from how far a player is noticed, on any side.
-    * `front_range` - 12.0 (metres): the aggro zone at rest, in front of a humanoid and all round any other creature.
-    * `back_range` - 6.5 (metres): the aggro zone at rest, on the other sides of a humanoid.
+    * `notice_range` - 20.0 (metres): from how far a player is seen, in front of a humanoid and all round any other creature.
+    * `notice_range_sides` - 12.0 (metres): from how far a humanoid sees a player on its other sides.
+    * `aggro_start` - 6.5 (metres): the aggro zone at rest, a circle round every creature.
     * `cone_degrees` - 130 (degrees): the whole width of a humanoid's front.
-    * `grow_ms` - 3200 (ms): how long the aggro zone takes to grow from `back_range` to the notice range.
+    * `grow_ms` - 3200 (ms): how long the aggro zone takes to grow from `aggro_start` to `notice_range`.
     * `grow_ms_step` - 750 (ms): it takes this much less for each level the creature is above the player.
     * `grow_ms_least` - 1000 (ms): but never less than this (so about 2.5, 1.7 and 1 s for 1, 2 and 3 or more levels).
     * `shrink_rate` - 1.5 (times): how much faster it shrinks than it grows.
@@ -43,13 +42,13 @@ defmodule BezgelorWorld.Zone.NoticeCone do
 
   To change some, put one line in `config/dev.exs` (a local server) with only those that differ, and restart the server:
 
-      config :bezgelor_world, :creature_awareness, front_range: 10.0, back_range: 5.0, grow_ms: 4_000
+      config :bezgelor_world, :creature_awareness, notice_range_sides: 10.0, aggro_start: 5.0, grow_ms: 4_000
 
-  Basis: a tester's demonstration and account of retail (2026-12-29): the shapes, the growth, a circle for creatures that
-  are not humanoids, longer ranges for higher creatures, 1 s for one 3 or more levels higher. The ranges and
-  the speeds are read from the demonstration (210 px notice range, 129 px front, 68 px back, 45 px a second out and 68
-  back), with its notice range taken as 20 m; so is the width of the front, about 130 degrees, which the tester chose
-  over an earlier 180. That creatures 3 or more levels above a Stalker
+  Basis: a tester's sketch, demonstration and account of retail (2026-12-29): the shapes (the sketch is not to scale),
+  the growth, longer ranges for higher creatures, 1 s for one 3 or more levels higher, and the width of the front, about
+  130 degrees, which the tester chose over an earlier 180. The sizes are guesses; the 6.5 m and the speeds
+  come from the proportions of the demonstration, with its notice range taken as 20 m. That creatures 3 or more levels
+  above a Stalker
   are harder to stay hidden from is the tester's account of a levelling guide of the Steam community, which we have not
   found. The other numbers are guesses.
   """
@@ -60,8 +59,8 @@ defmodule BezgelorWorld.Zone.NoticeCone do
 
   # TEMPORARY: guesses (see the moduledoc).
   @notice_range 20.0
-  @front_range 12.0
-  @back_range 6.5
+  @notice_range_sides 12.0
+  @aggro_start 6.5
   @cone_degrees 130
   @grow_ms 3_200
   @grow_ms_step 750
@@ -73,7 +72,7 @@ defmodule BezgelorWorld.Zone.NoticeCone do
   @stealth_range 5.0
 
   # TEMPORARY: the humanoids, a first guess: two-legged peoples, and robots and undead of that shape. Every kind that is not
-  # listed (animals, insects, plants, elementals, turrets, probes, constructs) has the same reach all round.
+  # listed (animals, insects, plants, elementals, turrets, probes, constructs) sees as far all round.
   #
   # To add or remove a kind, add or remove its line and restart the server (a code change, not a setting). The number is
   # the creature's Creature2 `unitRaceId` in the client's table (`creatures_part*.json` of the extracted data). The table
@@ -154,25 +153,24 @@ defmodule BezgelorWorld.Zone.NoticeCone do
   @ahead_ms 100
 
   @doc """
-  What a creature makes of a player `distance` away: `:aggro` for one in its aggro zone, `{:notice, share}` for one in its
-  notice range (they are caught when the zone has grown by that share of the way), or nil. `front?` as `in_front?/3` says,
-  `scale` as `level_scale/2` (0: it leaves the player alone), `contact` both hit radii, `grown` the share (0 to 1) of its
-  whole growth, from its shortest side to the notice range, that the aggro zone has made. Every side grows by the same
-  metres, so the longer ones are done sooner.
+  What a creature makes of a player `distance` away: nil for one it does not see; `:aggro` for one it sees in its aggro
+  zone, or right beside it; `{:notice, share}` for another it sees (they are caught when the zone has grown by that share
+  of the way). `front?` as `in_front?/3` says, `scale` as `level_scale/2` (0: it leaves the player alone), `contact` both
+  hit radii, `grown` the share (0 to 1) of its whole growth, from its rest to `notice_range/0`, that the aggro zone has
+  made.
   """
   @spec look(number(), boolean(), number(), number(), number()) :: :aggro | {:notice, float()} | nil
   def look(distance, front?, scale, contact, grown) do
-    front = max(setting(:front_range, @front_range) * scale, contact)
-    back = max(setting(:back_range, @back_range) * scale, contact)
-    rest = if front?, do: front, else: back
-    notice = max(notice_range() * scale, rest)
-    whole = notice - min(front, back)
+    rest = max(setting(:aggro_start, @aggro_start) * scale, contact)
+    whole = max(notice_range() * scale - rest, 0.0)
+    sight = if front?, do: notice_range(), else: setting(:notice_range_sides, @notice_range_sides)
 
     cond do
       scale <= 0.0 -> nil
-      distance <= min(rest + whole * grown, notice) -> :aggro
-      distance <= notice -> {:notice, (distance - rest) / whole}
-      true -> nil
+      distance <= rest -> :aggro
+      distance > min(sight * scale, rest + whole) -> nil
+      distance <= rest + whole * grown -> :aggro
+      true -> {:notice, (distance - rest) / whole}
     end
   end
 
@@ -211,14 +209,14 @@ defmodule BezgelorWorld.Zone.NoticeCone do
   @spec shrink_rate() :: number()
   def shrink_rate, do: setting(:shrink_rate, @shrink_rate)
 
-  @doc "Metres from which a creature notices a player of its level."
+  @doc "Metres from which a creature sees a player of its level: in front of a humanoid, all round any other."
   @spec notice_range() :: number()
   def notice_range, do: setting(:notice_range, @notice_range)
 
   @doc "The furthest a creature of any level notices a player from."
   @spec max_range() :: number()
   def max_range,
-    do: max(notice_range(), setting(:front_range, @front_range)) * (1.0 + setting(:level_cap, @level_cap))
+    do: max(notice_range(), setting(:aggro_start, @aggro_start)) * (1.0 + setting(:level_cap, @level_cap))
 
   @doc "The width of a humanoid's front, in degrees."
   @spec cone_degrees() :: number()
@@ -251,9 +249,7 @@ defmodule BezgelorWorld.Zone.NoticeCone do
 
   @doc """
   The way a creature looks at `now`, as a yaw (nil: no facing is known, so it is all front): one that walks, the way it
-  goes; else the rotation it was last given. One that has noticed a player turns to them in the client
-  (`CreatureCombat.face/2`), but its front and back stay as they were until it is unaware again: else it would turn and
-  catch at once whoever came up behind it. TEMPORARY: our reading of the demonstration.
+  goes; else the rotation it was last given.
   """
   @spec facing(map(), integer()) :: float() | nil
   def facing(c, now) do
@@ -264,6 +260,17 @@ defmodule BezgelorWorld.Zone.NoticeCone do
       do: Telegraph.angle_to(from, to),
       else: rotation(c)
   end
+
+  @doc """
+  The way it looks for `players` from `position`: at the one it has noticed, whom it turned to
+  (`CreatureCombat.face/2`), so they do not leave its sight by stepping aside; else as `facing/2`.
+  TEMPORARY: our choice.
+  """
+  @spec sight(map(), map(), {number(), number(), number()}, integer()) :: float() | nil
+  def sight(%{aware: %{target: target}}, players, position, _now) when is_map_key(players, target),
+    do: Telegraph.angle_to(position, players[target].position)
+
+  def sight(c, _players, _position, now), do: facing(c, now)
 
   defp rotation(%{entity: entity}) do
     case Map.get(entity, :rotation) do

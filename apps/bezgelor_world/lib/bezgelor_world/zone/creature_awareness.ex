@@ -17,7 +17,7 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
 
   To change some, put one line in `config/dev.exs` (a local server) with only those that differ, and restart the server:
 
-      config :bezgelor_world, :creature_awareness, front_range: 10.0, grow_ms: 5_000
+      config :bezgelor_world, :creature_awareness, notice_range: 15.0, grow_ms: 5_000
 
   Which kinds of creature are humanoids is a list, `@humanoids` in `NoticeCone`, with how to change it beside it.
 
@@ -30,15 +30,14 @@ defmodule BezgelorWorld.Zone.CreatureAwareness do
 
   A creature that is not fighting and has no script becomes **aware** of the nearest player it would fight
   (`CreatureCombat.aware_scan_target/5`: hostile, in the player's level range, not stealthed, every other aggro
-  rule but the distance) in its notice range, 20 m on any side:
+  rule but the distance) in its notice zone: 20 m, but 12 m on the sides and back of a humanoid (`NoticeCone`):
 
     * ServerUnitAware to its viewers (its aware sound and OnAware action set), its combat stance
       (StandState Stand, weapons out: the attack-idle pose); it stops if it patrols or wanders, and turns to
       face the player. TEMPORARY: a tester's wish (2026-12-29), not a retail source. It walks on when unaware again.
       Sent `stance_delay_ms/0` after the eye, so that they are seen together;
-    * its aggro zone grows (`NoticeCone`: at rest 12 m in front of a humanoid and 6.5 m behind it, 12 m all round any other
-      creature; to the whole notice range in 2 to 3 s, in 1 s for one 3 or more levels above the player). It attacks the
-      player the zone reaches: one already in it at once, eye or no eye;
+    * its aggro zone grows (`NoticeCone`: a circle, 6.5 m at rest, to 20 m in 3.2 s, in 1 s for one 3 or more levels above the
+      player). It attacks the player the zone reaches: one already in it at once, eye or no eye;
     * the eye over its head: Spell4 29658 "Generic (Blue) VFX to display Awareness" while the zone is far from
       reaching the player, 53531 "Generic (Red) VFX to display Awareness" when it is `red_lead_ms/0` or less from it
       (about to aggro). Both are 7 s Fluff auras, but the client plays the eye once a cast, for about 2.2 s (seen

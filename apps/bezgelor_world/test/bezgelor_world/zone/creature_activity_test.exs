@@ -77,7 +77,7 @@ defmodule BezgelorWorld.Zone.CreatureActivityTest do
     test "a creature near a player aggroes; the same creature far from every player sleeps" do
       {near, cs} = hostile(Creatures.new(@world), {5000.0, 0.0, 5000.0})
       {far, cs} = hostile(cs, {-5000.0, 0.0, -5000.0})
-      players = %{77 => player({5008.0, 0.0, 5000.0})}
+      players = %{77 => player({5006.0, 0.0, 5000.0})}
 
       {cs, _} = Creatures.tick(cs, players, now(), idle: true)
       assert AI.in_combat?(Creatures.get(cs, near, now()).ai)
@@ -86,7 +86,7 @@ defmodule BezgelorWorld.Zone.CreatureActivityTest do
 
     test "the radius decides: the same creature is awake with a wide range and asleep with a narrow one" do
       {guid, cs} = hostile(Creatures.new(@world), {5000.0, 0.0, 5000.0})
-      players = %{77 => player({5008.0, 0.0, 5000.0})}
+      players = %{77 => player({5006.0, 0.0, 5000.0})}
 
       {narrow, _} = Creatures.tick(cs, players, now(), idle: true, activity_range: 4.0)
       refute AI.in_combat?(Creatures.get(narrow, guid, now()).ai)

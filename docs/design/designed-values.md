@@ -3938,23 +3938,24 @@ Within each area the most gameplay-relevant entries come first.
   300 ms after the eye is cast. Sent in the same millisecond, the creature was seen to move before the eye appeared (a
   client test, 2026-12-29). TEMPORARY: the 300 ms are a guess at how long the effect takes to appear. Where:
   `zone/creature_awareness.ex`, setting `stance_delay_ms`. Status: designed, to tune in a client test.
-- **A creature notices a player from 20 m, and its aggro zone grows to that in 2 to 3 s.** The notice range is a circle of 20 m.
-  The aggro zone inside it, where a player is attacked at once, reaches at rest 12 m in front of a humanoid (65 degrees
-  either side of its facing) and 6.5 m on its other sides, and 12 m all round any other creature; at least both hit radii.
-  While the creature has noticed someone it grows by the same metres a second on every side, 13.5 m in 3.2 s, until it
-  reaches the notice range: in 1.9 s in front of a humanoid and round any other creature, in 3.2 s behind a humanoid. With
-  no one left it shrinks 1.5 times as fast. So a near player is caught soon and a far one late, and one who comes back soon
-  is caught sooner. A creature looks once a second, so it acts up to a second late. The facing is the way it walks, else the
-  rotation it was last given; it stays so while the creature is turned to a player it has noticed. The humanoids are a
-  list of Creature2 `unitRaceId`: the playable races, other two-legged peoples, robots of that shape, and the undead of
-  those peoples. Creatures with a script, or sparring, show no eye and attack from their whole aggro reach. Basis: a
-  tester's demonstration and account of retail (2026-12-29); the ranges and speeds are read from it (210 px
-  notice range, 129 px front, 68 px back, 45 px a second out and 68 back), with the notice range taken as 20 m. The width
-  of the front, about 130 degrees, is read from it too, and was chosen by the tester over an earlier 180. The client has no aggro radius, cone, level scaling or timing of any kind (openstar client
+- **A creature sees a player from 20 m, a humanoid from 12 m on its sides and back, and its aggro zone grows from 6.5 m until it reaches them.**
+  The notice zone, where the eye shows: for a humanoid a circle of 12 m and a cone of 20 m in front (65 degrees either side of
+  the way it looks), for any other creature a circle of 20 m. The aggro zone, where a player is attacked at once: a circle of
+  6.5 m at rest round every creature; at least both hit radii. While the creature sees someone (in the notice zone, and in
+  its line of sight) it grows by 13.5 m in 3.2 s, up to 20 m, until it reaches them. It never catches a player who is not
+  seen. With no one left to see it shrinks 1.5 times as fast. So a near player is caught soon and a far one late, and one who
+  comes back soon is caught sooner. A creature looks once a second, so it acts up to a second late. A humanoid looks the
+  way it walks, else as the rotation it was last given, and at the player it has noticed, to whom it turns, so they do
+  not leave its sight by stepping aside. The humanoids are a list of Creature2 `unitRaceId`: the playable races, other
+  two-legged peoples, robots of that shape, and the undead of those peoples. Creatures with a script, or sparring, show no eye
+  and attack from their whole aggro reach. Basis: a tester's sketch (2026-12-29, not to scale) for the shapes, sizes guessed;
+  the 6.5 m and the speeds are read from the same tester's demonstration (68 px of a 210 px notice range, 45 px a second out
+  and 68 back), with its notice range taken as 20 m; the width of the front, about 130 degrees, was chosen by the
+  tester over an earlier 180. The client has no aggro radius, cone, level scaling or timing of any kind (openstar client
   specification, spec/rules/threat-and-aggro.md 2.1). TEMPORARY, each open to change: the ranges, the width of the front,
-  the speeds, the facing that stays, the list of kinds, and the exception for scripted creatures. Where:
-  `zone/notice_cone.ex`, tuning in `config :bezgelor_world, :creature_awareness` (`notice_range`, `front_range`,
-  `back_range`, `cone_degrees`, `grow_ms`, `shrink_rate`). Status: designed, to tune in a client test.
+  the speeds, the sight that turns with the creature, the list of kinds, and the exception for scripted creatures. Where:
+  `zone/notice_cone.ex`, tuning in `config :bezgelor_world, :creature_awareness` (`notice_range`, `notice_range_sides`,
+  `aggro_start`, `cone_degrees`, `grow_ms`, `shrink_rate`). Status: designed, to tune in a client test.
 - **A creature above the player notices them from further, and catches them sooner.** All its ranges are 10 % longer for
   each level it is above the player, 30 % at most, and its aggro zone takes 2.45, 1.7 and 1 s for its whole growth
   for one, two, and three or more levels. For a player above it the ranges shrink to 80, 60 and 40 %, and to none from 4 levels up, as its

@@ -1,7 +1,7 @@
 defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
   @moduledoc """
   The awareness eye (`BezgelorWorld.Zone.CreatureAwareness`): a creature that would aggro on a player becomes aware
-  of one in its notice range, shows the eye while its aggro zone grows (`BezgelorWorld.Zone.NoticeCone`), and attacks
+  of one in its notice zone, shows the eye while its aggro zone grows (`BezgelorWorld.Zone.NoticeCone`), and attacks
   when the zone reaches them. A hostile Famished Boreal Snowstalker (Creature2 11441, level 3), as in
   `CreatureCombatTest`, is the animal; a Scarhide Raider (24140) the humanoid.
   """
@@ -76,11 +76,11 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
   defp reach(c, seen, opts), do: Enum.filter(1..120, &(seen(c, at_z(-(&1 / 4 - 0.01), opts)) == seen)) |> Enum.max(fn -> 0 end) |> Kernel./(4)
 
   describe "who is noticed" do
-    test "one in the notice range, on any side, not one beyond it" do
-      for c <- [creature(), raider()], side <- [-1, 1] do
-        assert seen(c, at_z(19.5 * side)) == :notice
-        assert scan(c, at_z(20.5 * side)) == nil
-      end
+    test "20 m all round, but 12 m on the sides and back of a humanoid" do
+      for z <- [-19.5, 18.0, 19.5], do: assert(seen(creature(), at_z(z)) == :notice, "#{z} m")
+      for z <- [-20.5, 20.5], do: assert(scan(creature(), at_z(z)) == nil, "#{z} m")
+      for z <- [-19.5, -18.0, 10.0, 11.5], do: assert(seen(raider(), at_z(z)) == :notice, "#{z} m")
+      for z <- [-20.5, 12.5, 15.0, 19.5], do: assert(scan(raider(), at_z(z)) == nil, "#{z} m")
     end
 
     test "not by a creature that would not aggro: friendly, or the player 4+ levels above it" do
@@ -92,46 +92,50 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
   end
 
   describe "the aggro zone (NoticeCone)" do
-    test "at rest, a fight at once and no eye: 12 m in front of a humanoid, 6.5 m behind it, 12 m round any other" do
-      for {c, z} <- [{raider(), -10.0}, {raider(), -11.5}, {raider(), 6.3}, {creature(), -11.5}, {creature(), 10.0}, {creature(), 11.5}],
-          do: assert(watch(c, at_z(z), 1) == [{0, :attack}])
-
-      for {c, z} <- [{raider(), -12.5}, {raider(), 6.7}, {raider(), 10.0}, {creature(), 12.5}],
-          do: assert(seen(c, at_z(z)) == :notice)
+    test "at rest, a fight at once and no eye: a circle of 6.5 m round every creature" do
+      for c <- [creature(), raider()], side <- [-1, 1] do
+        assert watch(c, at_z(6.3 * side), 1) == [{0, :attack}]
+        assert seen(c, at_z(6.7 * side)) == :notice
+      end
     end
 
-    test "a humanoid's front is 65 degrees either side of its facing; past it only the shorter reach counts" do
-      # 9 m away, between its reach behind (6.5 m) and in front (12 m).
+    test "a humanoid's front is 65 degrees either side of its facing; past it only the shorter range counts" do
+      # 15 m away, between how far it sees behind (12 m) and in front (20 m).
       at = fn degrees ->
         a = degrees * :math.pi() / 180
-        %{10 => %{player_at(0.0) | position: {9.0 * :math.sin(a), 0.0, -9.0 * :math.cos(a)}}}
+        %{10 => %{player_at(0.0) | position: {15.0 * :math.sin(a), 0.0, -15.0 * :math.cos(a)}}}
       end
 
       for side <- [-1, 1] do
-        for degrees <- [0, 60, 64], do: assert(seen(raider(), at.(degrees * side)) == :aggro, "#{degrees * side} degrees")
-        for degrees <- [66, 70, 90, 180], do: assert(seen(raider(), at.(degrees * side)) == :notice, "#{degrees * side} degrees")
-        assert seen(creature(), at.(70 * side)) == :aggro
+        for degrees <- [0, 60, 64], do: assert(seen(raider(), at.(degrees * side)) == :notice, "#{degrees * side} degrees")
+        for degrees <- [66, 70, 90, 180], do: assert(scan(raider(), at.(degrees * side)) == nil, "#{degrees * side} degrees")
+        assert seen(creature(), at.(70 * side)) == :notice
       end
     end
 
     test "it grows by the same metres a second on every side: the further away, the later it catches a player who stays" do
       # (metres beyond its rest) of the 13.5 m it grows in 3.2 s, less the 250 ms by which a look may be early.
-      for {c, z, metres} <- [{raider(), 8.0, 1.5}, {raider(), 13.0, 6.5}, {raider(), 20.0, 13.5}, {raider(), -14.0, 2.0}, {raider(), -18.0, 6.0}, {raider(), -20.0, 8.0}, {creature(), 14.0, 2.0}, {creature(), 20.0, 8.0}],
+      for {c, z, metres} <- [{raider(), 8.0, 1.5}, {raider(), 10.0, 3.5}, {raider(), 12.0, 5.5}, {raider(), -14.0, 7.5}, {raider(), -20.0, 13.5}, {creature(), 14.0, 7.5}, {creature(), 20.0, 13.5}],
           do: assert_in_delta(caught_after(c, at_z(z)), metres / 13.5 * 3_200 - 250, 10, "at #{z} m")
     end
 
-    test "at 19.5 m, by the second: a fight at 2 s, or at 3 s behind a humanoid; red one look before it" do
+    test "a player a humanoid does not see is never caught, however large its zone has grown" do
+      large = Map.put(raider(), :grown, %{share: 0.9, at: 0, ms: 3_200, up?: true})
+      assert seen(large, at_z(-15.0), 0) == :aggro
+      assert scan(large, at_z(15.0), 0) == nil
+      assert watch(raider(), at_z(15.0), 10) == []
+    end
+
+    test "at 19.5 m, by the second: a fight at 3 s; red one look before it" do
       {blue, red} = CreatureAwareness.eyes()
 
       for {c, z} <- [{creature(), -19.5}, {creature(), 19.5}, {raider(), -19.5}],
-          do: assert(watch(c, at_z(z), 10) == [{0, blue}, {1, red}, {2, :attack}])
-
-      assert watch(raider(), at_z(19.5), 10) == [{0, blue}, {2, red}, {3, :attack}]
+          do: assert(watch(c, at_z(z), 10) == [{0, blue}, {2, red}, {3, :attack}])
     end
 
     test "a player it is about to reach: red at once" do
       {_blue, red} = CreatureAwareness.eyes()
-      assert watch(creature(), at_z(-14.0), 10) == [{0, red}, {1, :attack}]
+      assert watch(creature(), at_z(-10.5), 10) == [{0, red}, {1, :attack}]
     end
 
     test "with no one left it shrinks, 1.5 times as fast: one who comes back soon is caught sooner" do
@@ -145,9 +149,9 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       refute CreatureAwareness.aware?(c)
       assert_in_delta CreatureAwareness.grown(c, 7_600), 0.225, 0.001
 
-      # 13.9 m is 0.14 of the way: caught at once by this zone, not by one at rest.
-      assert {_, 10, [], []} = CreatureAwareness.tick(c, at_z(-13.9), @origin, 7_600)
-      assert {_, nil, [_], []} = CreatureAwareness.tick(creature(), at_z(-13.9), @origin, 7_600)
+      # 9.4 m is 0.21 of the way: caught at once by this zone, not by one at rest.
+      assert {_, 10, [], []} = CreatureAwareness.tick(c, at_z(-9.4), @origin, 7_600)
+      assert {_, nil, [_], []} = CreatureAwareness.tick(creature(), at_z(-9.4), @origin, 7_600)
 
       # At rest again 4 s after they left, and forgotten.
       assert CreatureAwareness.grown(c, 9_900) > 0.0
@@ -161,11 +165,8 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       assert CreatureAwareness.grown(c, 3_000) == 0.0
     end
 
-    test "of two players it attacks the one its zone has reached, though the other is nearer" do
-      behind = at_z(10.0)[10]
-      front = at_z(-11.0)[10]
-      assert scan(raider(), %{10 => behind}) |> elem(0) == 10
-      assert scan(raider(), %{10 => behind, 11 => front}) == {11, :aggro}
+    test "of two players it notices the one it sees, though the other is nearer" do
+      assert {11, {:notice, _, _}} = scan(raider(), %{10 => at_z(15.0)[10], 11 => at_z(-18.0)[10]})
     end
 
     test "a scripted creature still attacks from its whole reach, on any side, with no eye" do
@@ -191,29 +192,29 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
 
     test "the settings" do
       config(cone_degrees: 360)
-      assert seen(raider(), at_z(11.0)) == :aggro
-      config(notice_range: 15.0, front_range: 7.0, back_range: 3.0, grow_ms: 1_000, grow_ms_step: 0)
-      assert seen(creature(), at_z(8.0)) == :notice
-      assert seen(raider(), at_z(4.0)) == :notice
-      assert scan(creature(), at_z(16.0)) == nil
-      assert_in_delta caught_after(creature(), at_z(11.0)), 83, 10
+      assert seen(raider(), at_z(15.0)) == :notice
+      config(notice_range: 15.0, notice_range_sides: 7.0, aggro_start: 3.0, grow_ms: 1_000, grow_ms_step: 0)
+      for {c, z} <- [{creature(), 4.0}, {raider(), 6.5}, {raider(), -8.0}], do: assert(seen(c, at_z(z)) == :notice)
+      for {c, z} <- [{creature(), 16.0}, {raider(), 7.5}], do: assert(scan(c, at_z(z)) == nil)
+      assert_in_delta caught_after(creature(), at_z(9.0)), 250, 10
     end
   end
 
   describe "levels" do
     test "a creature above the player has longer ranges, 10 % a level and 30 % at most; one below, shorter" do
-      for {creature, aggro, notice} <- [{10, 12.0, 20.0}, {11, 13.2, 22.0}, {12, 14.4, 24.0}, {13, 15.6, 26.0}, {20, 15.6, 26.0}, {9, 9.6, 16.0}, {8, 7.2, 12.0}, {7, 4.8, 8.0}, {6, 0.0, 0.0}] do
+      # (never less than both hit radii, 3 m: 2.6 m at level 7)
+      for {creature, aggro, notice} <- [{10, 6.5, 20.0}, {11, 7.15, 22.0}, {12, 7.8, 24.0}, {13, 8.45, 26.0}, {20, 8.45, 26.0}, {9, 5.2, 16.0}, {8, 3.9, 12.0}, {7, 3.0, 8.0}, {6, 0.0, 0.0}] do
         c = level(creature(), creature)
         assert_in_delta reach(c, :aggro, level: 10), aggro, 0.25, "level #{creature}"
         assert_in_delta reach(c, :notice, level: 10), notice, 0.25, "level #{creature}"
       end
     end
 
-    test "behind a humanoid too: 6.5 m, 8.45 m from 3 levels above" do
-      for {creature, z} <- [{10, 6.5}, {13, 8.45}, {20, 8.45}, {9, 5.2}] do
+    test "behind a humanoid too: seen from 12 m, 15.6 m from 3 levels above" do
+      for {creature, z} <- [{10, 12.0}, {13, 15.6}, {20, 15.6}, {9, 9.6}] do
         c = level(raider(), creature)
-        assert seen(c, at_z(z - 0.1, level: 10)) == :aggro, "level #{creature}"
-        assert seen(c, at_z(z + 0.1, level: 10)) == :notice, "level #{creature}"
+        assert seen(c, at_z(z - 0.1, level: 10)) == :notice, "level #{creature}"
+        assert scan(c, at_z(z + 0.1, level: 10)) == nil, "level #{creature}"
       end
     end
 
@@ -221,11 +222,11 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       for {creature, ms} <- [{8, 3_200}, {10, 3_200}, {11, 2_450}, {12, 1_700}, {13, 1_000}, {30, 1_000}] do
         c = level(raider(), creature)
         edge = 20.0 * NoticeCone.level_scale(creature, 10) - 0.01
-        assert_in_delta caught_after(c, at_z(edge, level: 10)), ms - 250, 20, "level #{creature}"
+        assert_in_delta caught_after(c, at_z(-edge, level: 10)), ms - 250, 20, "level #{creature}"
       end
 
-      # From any side of any kind, at the first look after a second.
-      for c <- [creature(), raider()], z <- [-25.9, 25.9],
+      # From the edge of its sight, at the first look after a second.
+      for {c, z} <- [{creature(), -25.9}, {creature(), 25.9}, {raider(), -25.9}, {raider(), 15.5}],
           do: assert([{0, _red}, {1, :attack}] = watch(level(c, 13), at_z(z, level: 10), 8))
     end
 
@@ -263,7 +264,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       id = with_property(109, 1.0)
       c = id |> of_kind() |> level(10)
 
-      for z <- [-10.0, -16.0], do: assert(NoticeCone.look(-z, true, 1.0, 0.0, 0.0) |> then(&if(&1 == :aggro, do: :aggro, else: :notice)) == seen_any(c, hidden(z)))
+      for z <- [-6.0, -16.0], do: assert(NoticeCone.look(-z, true, 1.0, 0.0, 0.0) |> then(&if(&1 == :aggro, do: :aggro, else: :notice)) == seen_any(c, hidden(z)))
 
       scripted = Map.merge(c, %{script_flags: %{}, auto_attack: [1]})
       assert CreatureCombat.aggro_target(scripted, hidden(-10.0), @origin) == 10
@@ -273,7 +274,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       guard = 47_533
       assert BezgelorWorld.CreatureProperties.own_value(guard, 109) == nil
       c = guard |> of_kind() |> level(10)
-      assert seen_any(c, hidden(-10.0)) == :aggro
+      assert seen_any(c, hidden(-6.0)) == :aggro
       assert seen_any(c, hidden(-16.0)) == :notice
     end
 
@@ -317,16 +318,16 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
   describe "which way a humanoid looks" do
     test "where it is turned" do
       turned = put_in(raider(), [:entity, Access.key(:rotation)], {:math.pi(), 0.0, 0.0})
-      assert seen(turned, at_z(10.0)) == :aggro
-      assert seen(turned, at_z(-10.0)) == :notice
+      assert seen(turned, at_z(15.0)) == :notice
+      assert scan(turned, at_z(-15.0)) == nil
     end
 
     test "where it goes, if it walks, whatever its rotation" do
       ai = AI.start_wander(creature().ai, [@origin, {0.0, 0.0, 20.0}], 10_000, 0)
       walking = %{raider() | ai: ai}
       assert_in_delta abs(NoticeCone.facing(walking, 1_000)), :math.pi(), 0.001
-      assert seen(walking, at_z(10.0), 1_000) == :aggro
-      assert seen(walking, at_z(-10.0), 1_000) == :notice
+      assert seen(walking, at_z(15.0), 1_000) == :notice
+      assert scan(walking, at_z(-15.0), 1_000) == nil
     end
 
     test "a wandering one stops where it is when it takes notice" do
@@ -338,14 +339,17 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       assert {_, _, z} = c.entity.position
       assert_in_delta z, 10.0, 0.01
       assert CreatureCombat.current_position(c, 9_000) == c.entity.position
-      # Its front stays the way it went.
+      # It is turned the way it went.
       assert_in_delta abs(NoticeCone.facing(c, 9_000)), :math.pi(), 0.001
     end
 
-    test "its front and back stay as they were while it is aware of a player, though it turns to them" do
-      {c, nil, [_], []} = CreatureAwareness.tick(raider(), at_z(10.0), @origin, 0)
-      c = CreatureAwareness.take_notice(c, 0, 300)
-      assert seen(c, at_z(10.0), 300) == :notice
+    test "at the player it has noticed, whom it turned to: they stay in its sight, until it has forgotten them" do
+      assert scan(raider(), at_z(15.0)) == nil
+      {c, nil, [_], []} = CreatureAwareness.tick(raider(), at_z(11.0), @origin, 0)
+      assert seen(c, at_z(15.0), 300) == :notice
+
+      {c, _} = CreatureAwareness.drop(c)
+      assert scan(c, at_z(15.0), 300) == nil
     end
   end
 
@@ -353,7 +357,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
     test "blue, then red, then aggro on the player who stays" do
       {blue, red} = CreatureAwareness.eyes()
       # Caught at 4 s.
-      config(grow_ms: 7_200)
+      config(grow_ms: 4_000)
       players = %{10 => player_at(19.5)}
 
       {c, nil, [{1, %{spell4_id: ^blue, target_id: 1}}], []} = CreatureAwareness.tick(creature(), players, @origin, 0)
@@ -373,7 +377,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
 
     test "a player who backs off: the red eye goes and the blue one comes, at the next look" do
       {blue, red} = CreatureAwareness.eyes()
-      config(front_range: 1.0, grow_ms: 100_000, red_lead_ms: 50_000)
+      config(aggro_start: 1.0, grow_ms: 100_000, red_lead_ms: 50_000)
       {c, nil, [{1, %{spell4_id: ^red}}], []} = CreatureAwareness.tick(creature(), %{10 => player_at(7.0)}, @origin, 0)
       {c, nil, [{1, %{spell4_id: ^blue}}], [^red]} = CreatureAwareness.tick(c, %{10 => player_at(16.0)}, @origin, 1_000)
       assert {_, nil, [], []} = CreatureAwareness.tick(c, %{10 => player_at(16.0)}, @origin, 2_000)
@@ -381,7 +385,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
 
     test "never two eyes, whatever the player does: the old one is off before the new one is cast" do
       {blue, red} = CreatureAwareness.eyes()
-      config(front_range: 1.0, grow_ms: 100_000, red_lead_ms: 50_000)
+      config(aggro_start: 1.0, grow_ms: 100_000, red_lead_ms: 50_000)
       # Near (red), further (blue), gone, and back, a look a second; far enough apart for every change of colour.
       walk = [7.0, 7.0, 16.0, 16.0, 7.0, 16.0, 7.0, 40.0, 40.0, 40.0, 16.0, 7.0, 7.0, 40.0, 7.0, 16.0]
 
@@ -404,8 +408,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       test "a creature that waits burrowed (#{id}) shows no eye, but takes notice and attacks as any other" do
         c = of_kind(unquote(id))
         assert CreatureAwareness.burrowed?(c)
-        # (behind it, so that it takes a while whatever its kind)
-        players = at_z(19.5)
+        players = at_z(-19.5)
         {c, nil, [], []} = CreatureAwareness.tick(c, players, @origin, 0)
         assert CreatureAwareness.aware?(c)
         assert_receive {:creature_notices, 1, 0}, 1_000
@@ -419,7 +422,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessTest do
       test "a creature that waits cloaked (#{id}) shows no eye, but takes notice and attacks as any other" do
         c = of_kind(unquote(id))
         assert CreatureAwareness.cloaked?(c)
-        players = at_z(19.5)
+        players = at_z(-19.5)
         {c, nil, [], []} = CreatureAwareness.tick(c, players, @origin, 0)
         assert CreatureAwareness.aware?(c)
         assert_receive {:creature_notices, 1, 0}, 1_000

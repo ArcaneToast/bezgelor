@@ -268,7 +268,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
   The player an idle creature notices, with what it makes of them (`BezgelorWorld.Zone.NoticeCone.look/5`), or nil:
   `:aggro`, it attacks at once; `{:notice, share, grow_ms}`, its aggro zone reaches them when it has grown by `share`, and
   takes `grow_ms` to grow whole. The nearest one to attack, else the nearest to notice, of those it would fight by every
-  rule of `aggro_target/3` but two: the range is the notice range, and a stealthed player right beside a creature of a
+  rule of `aggro_target/3` but two: the range is its notice zone, and a stealthed player right beside a creature of a
   higher level is seen too. `grown` is the share its zone has grown by. Returned with the creature, its scan facts kept as
   `aggro_scan_target/3` keeps them.
   """
@@ -288,7 +288,7 @@ defmodule BezgelorWorld.Zone.CreatureCombat do
         if excluded?(creature_state, flags, facts) do
           {nil, creature_state}
         else
-          yaw = if facts.humanoid?, do: NoticeCone.facing(creature_state, now || scan_clock())
+          yaw = if facts.humanoid?, do: NoticeCone.sight(creature_state, players, position, now || scan_clock())
           look = &notice(&1, &2, &3, NoticeCone.in_front?(yaw, position, &3.position), grown, facts)
           choose = &aggro_choose(creature_state, candidates, position, flags, facts, &1)
 

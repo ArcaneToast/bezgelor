@@ -15,7 +15,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessZoneTest do
   @close {1004.0, 10.0, 1000.0}
 
   setup do
-    Application.put_env(:bezgelor_world, :creature_awareness, grow_ms: 10_000)
+    Application.put_env(:bezgelor_world, :creature_awareness, grow_ms: 4_200)
     on_exit(fn -> Application.delete_env(:bezgelor_world, :creature_awareness) end)
     {zone, world_id} = start_zone()
     %{zone: zone, guid: spawn_creature(world_id, @at, health: 100_000)}
@@ -75,7 +75,7 @@ defmodule BezgelorWorld.Zone.CreatureAwarenessZoneTest do
     started = System.monotonic_time(:millisecond)
     casts = eye_casts(started, [started])
 
-    # Blue at 0, red at 1 s, then the attack at 2 s.
+    # Blue at 0, red at 2 s, then the attack at 3 s.
     assert length(casts) == 2, "eyes cast at #{inspect(Enum.map(casts, &(&1 - started)))} ms"
 
     for {a, b} <- Enum.zip(casts, tl(casts) ++ [System.monotonic_time(:millisecond)]),

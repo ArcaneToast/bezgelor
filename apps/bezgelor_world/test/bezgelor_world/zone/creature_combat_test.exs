@@ -196,13 +196,13 @@ defmodule BezgelorWorld.Zone.CreatureCombatTest do
   test "a hostile creature aggroes, runs in, hits the player, and the player is in combat",
        %{zone: zone, world_id: w} do
     conn = connection()
-    # 12 units away: inside aggro range (15 + hit radii), outside reach (5 + 2 + 1).
+    # 12 units away: inside its notice zone, outside its aggro zone at rest (6.5) and its reach (5 + 2 + 1).
     guid = snowstalker(w, {1012.0, 10.0, 1000.0})
     CreatureViewers.add(guid, conn)
     enter(zone, conn)
 
-    # Everything up to the creature's first attack, in whatever order it came.
-    sent = collect_until(:server_spell_go)
+    # Everything up to the creature's first attack, in whatever order it came. (Its eye's casts come before the fight.)
+    sent = collect_until(:server_unit_entered_combat) ++ collect_until(:server_spell_go)
     ops = Enum.map(sent, &elem(&1, 0))
 
     # The creature enters combat, targets the player (and tells it), runs over
